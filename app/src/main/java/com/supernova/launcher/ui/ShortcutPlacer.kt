@@ -15,9 +15,10 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.search.viewIntent
 import com.supernova.launcher.ui.settings.EnumLabels
 
-// A shortcut picked from the add sheet, placed as an icon: one an app makes
+// A shortcut picked from search or the add sheet, placed as an icon: one an app makes
 // on its own shortcut screen, a launcher action, or any exported activity of
 // an app. A tapped row's icon goes on the first free cell of the page in
 // view, a dragged row's on the cell it was dropped on. A field of the
@@ -56,20 +57,35 @@ class ShortcutPlacer(
         if (DesktopLock.refused(activity, viewModel())) return
         when (target) {
             is ShortcutTarget.Create -> {
-                val intent = Intent(Intent.ACTION_CREATE_SHORTCUT)
-                    .setClassName(target.packageName, target.activityName)
-                // Kept in the view model: a recreate while the app's screen is
-                // up still places its answer where the row was dropped.
-                viewModel().pendingShortcutCell = cell
-                runLogged("open shortcut creator") { createShortcutLauncher.launch(intent) }
-                    .onFailure {
-                        viewModel().pendingShortcutCell = null
-                        Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
-                    }
+                // Nebula: a private app's screen (a chat app's lists its
+                // chats) after its lock; refused, nothing opens.
+                val open = { openCreator(target, cell) }
+                if (!PackageLock.guardPackage(activity, target.packageName, open)) open()
+            }
+            is ShortcutTarget.Contact -> {
+                val contact = target.contact
+                addIntentItem(
+                    contact.viewIntent().toUri(Intent.URI_INTENT_SCHEME),
+                    contact.name, contact.photo?.let { GalleryIconCodec.encode(it) }, cell
+                )
             }
             is ShortcutTarget.Action -> pickAction(target.action, cell)
             ShortcutTarget.Activities -> showActivitiesPicker(cell)
         }
+    }
+
+    // An app's own shortcut screen; its answer comes to createShortcutLauncher.
+    private fun openCreator(target: ShortcutTarget.Create, cell: DropCell?) {
+        val intent = Intent(Intent.ACTION_CREATE_SHORTCUT)
+            .setClassName(target.packageName, target.activityName)
+        // Kept in the view model: a recreate while the app's screen is
+        // up still places its answer where the row was dropped.
+        viewModel().pendingShortcutCell = cell
+        runLogged("open shortcut creator") { createShortcutLauncher.launch(intent) }
+            .onFailure {
+                viewModel().pendingShortcutCell = null
+                Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+            }
     }
 
     // A launcher action as an icon. Jump to page asks for its page first and

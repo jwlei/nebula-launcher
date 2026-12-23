@@ -7,6 +7,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
     android:background="@color/background"
     android:defaultFocusHighlightEnabled="false"
     android:focusable="true"
@@ -18,7 +19,6 @@
          bar, not in it, so the preview there can scroll away under it. -->
     <LinearLayout
         android:id="@+id/settingsToolbar"
-        android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:gravity="center_vertical"
@@ -78,7 +78,8 @@
 
         <!-- Section search: swapped in for the title while active. The
              row's full height, so a tap anywhere on it brings the
-             keyboard back after a scroll took it down. -->
+             keyboard back after a scroll took it down. Neither search
+             field saves its text: SettingsActivity keeps the search. -->
         <EditText
             android:id="@+id/settingsSearchInput"
             android:layout_width="0dp"
@@ -92,6 +93,7 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
+            android:saveEnabled="false"
             android:textColor="@color/settingsText"
             android:textSize="@dimen/text_body"
             android:visibility="gone" />
@@ -124,26 +126,25 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- The app bar. On the root and Style lists a large title scrolls
+        <!-- Nebula: the app bar. On the two main lists a large title scrolls
              away with the list and the search pill stays pinned at the top;
-             a section's preview stays, folding to a strip (PreviewFold). A child
-             only scrolls if every visible child above it does, so the title
-             comes first. -->
+             a section's preview stays, folding to a strip (PreviewFold). A
+             child only scrolls if every visible child above it does, so the
+             title comes first. -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/settingsAppBar"
-            android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
             app:elevation="0dp">
 
             <!-- Padding, not margins: a hidden child's margins still count
-                 toward the bar's scroll range. The root list and the Style
-                 tab share one grid (item_setting_section): a 16dp gutter
-                 holds the title, the search bar and the cards; the title
-                 sits 32dp under the status bar and 16dp over the bar (8dp here,
-                 8dp in the bar's own padding, which it keeps once pinned). Its
-                 text is the tab's name (applyHeader). -->
+                 toward the bar's scroll range. The two main lists share one
+                 grid (item_setting_section): a 16dp gutter holds the title,
+                 the search bar and the cards; the title sits 32dp under the
+                 status bar and 16dp over the bar (8dp here, 8dp in the bar's
+                 own padding, which it keeps once pinned). Its text is the
+                 tab's name (applyHeader). -->
             <TextView
                 android:id="@+id/rootTitle"
                 android:layout_width="match_parent"
@@ -163,10 +164,10 @@
                  preview here, over the list, on a card of its own 8dp under the toolbar, in the cards'
                  gutter. The frame's padding, not margins, holds it there
                  (margins of a hidden child count toward the bar's scroll
-                 range). -->
+                 range). It stays there while the rows scroll under it. -->
             <FrameLayout
                 android:id="@+id/previewFrame"
-                app:layout_scrollFlags="scroll"
+                app:layout_scrollFlags="noScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/settings_gutter"
@@ -255,6 +256,7 @@
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:maxLines="1"
+                        android:saveEnabled="false"
                         android:textColor="@color/settingsText"
                         android:textColorHint="@color/settingsTextSecondary"
                         android:textSize="@dimen/text_body" />
@@ -263,32 +265,43 @@
         </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout
+            android:id="@+id/settingsPages"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+            <!-- The incoming list is only a preview during a horizontal drag. -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/tabPreview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:descendantFocusability="blocksDescendants"
+                android:focusable="false"
+                android:importantForAccessibility="noHideDescendants"
+                android:visibility="gone" />
+
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/settingsRecycler"
-                android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:paddingBottom="@dimen/space_lg" />
-
-            <!-- The Drawer groups page (DrawerGroupsPane), in the list's place
-                 while it is open. -->
-            <FrameLayout
-                android:id="@+id/groupsPane"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone" />
         </FrameLayout>
+
+        <!-- The Drawer groups page (DrawerGroupsPane), in the list's place
+             while it is open. -->
+        <FrameLayout
+            android:id="@+id/groupsPane"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior" />
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <!-- The tab bar: the two tabs with equal space before, between and
-         after them, each with its icon and label side by side, the current
-         tab on an accent pill. -->
-    <LinearLayout
+    <!-- Nebula: the tab bar (SettingsTabBar): the two tabs with equal space
+         before, between and after them, each with its icon and label side by
+         side, the current tab on an accent pill. -->
+    <com.supernova.launcher.ui.settings.SettingsTabBar
         android:id="@+id/settingsTabs"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -324,5 +337,5 @@
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_weight="1" />
-    </LinearLayout>
+    </com.supernova.launcher.ui.settings.SettingsTabBar>
 </LinearLayout>

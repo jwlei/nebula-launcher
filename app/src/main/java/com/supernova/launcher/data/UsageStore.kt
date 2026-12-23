@@ -3,14 +3,28 @@ package com.supernova.launcher.data
 import android.content.Context
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.supernova.launcher.Diagnostics
 import kotlinx.coroutines.flow.first
+
+// Nebula: an unreadable file is replaced with an empty one, as the main store's
+// is (StoreRecovery). It used to throw to the view model's collectors, so the
+// launcher crashed on every start until its data, layout included, was cleared.
+// Nothing is kept or restored: only counts and recents go. The migration runs
+// on the empty store after this, and moves only what the main store still holds.
+// Above the store, which takes it as this file's fields are set in order.
+internal val usageCorruptionHandler = ReplaceFileCorruptionHandler<Preferences> { failure ->
+    Diagnostics.caught("read usage store", failure)
+    emptyPreferences()
+}
 
 // Usage data in a file of its own. Launch counts and recents are written on
 // every app launch, the dock page on every dock swipe, and a store write
@@ -21,7 +35,8 @@ import kotlinx.coroutines.flow.first
 // LauncherPrefs, never backed up, untouched by a reset.
 val Context.supernovaUsageStore by preferencesDataStore(
     name = "supernova_usage",
-    produceMigrations = { context -> listOf(UsageMigration { context.supernovaStore }) }
+    produceMigrations = { context -> listOf(UsageMigration { context.supernovaStore }) },
+    corruptionHandler = usageCorruptionHandler
 )
 
 object UsageKeys {
@@ -39,6 +54,10 @@ object UsageKeys {
     // Recent search queries, newest first, '\n'-joined (a string set would
     // lose recency order).
     val searchRecents: Preferences.Key<String> = stringPreferencesKey("search_recents")
+
+    // The tab last picked over the empty search window's apps (#590), by
+    // name. Never in the main store, so not in `all`.
+    val searchAppTab: Preferences.Key<String> = stringPreferencesKey("search_app_tab")
 
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }

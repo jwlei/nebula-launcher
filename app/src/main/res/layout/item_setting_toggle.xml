@@ -48,18 +48,47 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- A switch with rows nested under it: the Label group's chevron,
-         set by the adapter (#227). -->
-    <ImageView
-        android:id="@+id/settingChevron"
-        android:layout_width="22dp"
-        android:layout_height="22dp"
+    <!-- A switch with rows nested under it (#227). Nebula: a pill with how
+         many and the chevron, then a hairline that splits the row: the
+         row's tap opens them, the switch only switches (NestPill). -->
+    <LinearLayout
+        android:id="@+id/settingNest"
+        android:layout_width="wrap_content"
+        android:layout_height="28dp"
         android:layout_marginStart="@dimen/space_sm"
-        android:layout_marginEnd="@dimen/space_sm"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_chevron_down"
-        android:visibility="gone"
-        app:tint="@color/settingsTextSecondary" />
+        android:background="@drawable/bg_setting_nest_pill"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_ms"
+        android:paddingEnd="@dimen/space_sm"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/settingNestCount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_xxs"
+            android:fontFamily="sans-serif-medium"
+            android:maxLines="1"
+            android:textSize="@dimen/text_caption" />
+
+        <ImageView
+            android:id="@+id/settingChevron"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_chevron_down" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/settingNestDivider"
+        android:layout_width="1dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="@dimen/space_ms"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:background="@color/settingsDivider"
+        android:visibility="gone" />
 
     <!-- The id stays so the adapter's CompoundButton handling is untouched. -->
     <androidx.appcompat.widget.SwitchCompat

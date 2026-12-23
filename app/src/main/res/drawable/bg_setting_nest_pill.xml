@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the pill on a switch row that has rows under it (NestPill
+     paints it: a tint of the accent closed, the accent whole open). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="14dp" />
+    <solid android:color="?attr/colorAccent" />
+</shape>

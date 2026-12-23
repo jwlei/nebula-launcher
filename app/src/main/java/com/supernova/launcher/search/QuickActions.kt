@@ -1,8 +1,8 @@
 package com.supernova.launcher.search
 
 // Nebula: what a search query asks to have done, rather than found: "timer 5
-// min", "7:30", "event Dentist", "example.com". Pure Kotlin, no Android types;
-// QuickActionProvider says what each opens.
+// min", "7:30", "event Dentist", "example.com", "+47 900 12 345". Pure Kotlin,
+// no Android types; QuickActionProvider says what each opens.
 sealed interface QuickAction {
     // Whether Enter does it, or only a tap on its row: "7pm" may as well be
     // something to look up on the web.
@@ -20,6 +20,12 @@ sealed interface QuickAction {
     data class Site(val url: String) : QuickAction {
         override val onEnter get() = true
         override val overApps get() = false
+    }
+
+    // typed: as it was written; number: as it is dialed. An unknown number
+    // may as well be something to look up on the web.
+    data class Phone(val typed: String, val number: String) : QuickAction {
+        override val onEnter get() = false
     }
 }
 
@@ -46,6 +52,7 @@ class QuickActions(private val words: Words) {
     fun parse(query: String): QuickAction? {
         val text = query.trim()
         return site(text)?.let(QuickAction::Site)
+            ?: phone(text)
             ?: after(words.timer, text)?.let { timer(it, named = true) }
             ?: after(words.alarm, text)?.let { alarm(it, named = true) }
             ?: after(words.event, text)?.let(QuickAction::Event)
@@ -114,6 +121,38 @@ class QuickActions(private val words: Words) {
             ADDRESS.matches(text) -> "http://$text"
             HOST.matches(text) && !isFileName(text) -> "https://$text"
             else -> null
+        }
+
+        // The longest number there is has 15 digits (E.164); with fewer than
+        // 7 it is more likely something else.
+        private val PHONE_DIGITS = 7..15
+        private val PHONE = Regex("^(?:\\+\\(?|\\(\\+?)?[0-9][0-9 ()-]*[0-9]$")
+        private val DATE = Regex(
+            "^(?:[0-9]{1,2}[ -][0-9]{1,2}[ -](?:19|20)[0-9]{2}|(?:19|20)[0-9]{2}[ -][0-9]{1,2}[ -][0-9]{1,2})(?: |$)"
+        )
+
+        // With only dashes in it, a phone number is a sum to the calculator.
+        // It is still a phone number when it starts with 0, as no number in a
+        // sum does, or is written as in North America: 212-555-1234.
+        private val DASHED_PHONE = Regex("^\\(?0[0-9]|^(?:1-)?[2-9][0-9]{2}-[2-9][0-9]{2}-[0-9]{4}$")
+
+        // 250 000 - 100 000 is one too, though not to the calculator.
+        private val SPACED_SUM = Regex("^[1-9].* - ")
+
+        // The phone number to call or write to, or null for text that isn't one.
+        fun phone(text: String): QuickAction.Phone? {
+            val written = PHONE.matches(text) && !DATE.containsMatchIn(text) && !SPACED_SUM.containsMatchIn(text) &&
+                (DASHED_PHONE.containsMatchIn(text) || Calculator.evaluate(text) == null)
+            val phone = QuickAction.Phone(text, dialed(text))
+            return phone.takeIf { written && it.number.count(Char::isDigit) in PHONE_DIGITS }
+        }
+
+        // The (0) of "+44 (0)20 7946 0000" is only dialed inside the country,
+        // and 00 is a + too.
+        private fun dialed(text: String): String {
+            val abroad = '+' in text || text.trimStart('(').startsWith("00")
+            val number = if (abroad) text.replace("(0)", "") else text
+            return number.filter { it == '+' || it in '0'..'9' }
         }
 
         // Nebula: a file's name, unless written as a site's ("www.readme.md")

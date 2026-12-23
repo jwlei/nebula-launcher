@@ -19,6 +19,68 @@ class DrawerGroupOrderTest {
         DrawerGroupOrder.sorted(groups).filter { it.type == type }.map { it.name }
 
     @Test
+    fun manualOrderSurvivesReopeningWithNestedFoldersAndProfiles() {
+        val child = TabFolders.keyOf("Maps, travel")
+        val defaults = listOf(child, "0/a/A", "10/a/A")
+        val folder = social.copy(members = defaults.toSet(), id = "#social", hideLabel = true)
+        val manual = listOf("10/a/A", child, "0/a/A")
+        val moved = DrawerGroupOrder.reorderMembers(folder, manual)
+        val reopened = requireNotNull(DrawerGroup.decode(moved.encode()))
+        assertEquals(folder.copy(memberOrder = manual), reopened)
+        assertEquals(manual, DrawerGroupOrder.orderedMembers(reopened, defaults) { it })
+    }
+
+    @Test
+    fun untouchedFoldersFollowDrawerOrderAndNewMembersFollowRankedOnes() {
+        val folder = requireNotNull(DrawerGroup.decode("Tools|a,b,c,d|0|FOLDER|"))
+        val defaults = listOf("d", "c", "b", "a")
+        assertEquals(defaults, DrawerGroupOrder.orderedMembers(folder, defaults) { it })
+        val moved = DrawerGroupOrder.reorderMembers(folder, listOf("b", "gone", "a"))
+        assertEquals(folder.members, moved.members)
+        assertEquals(listOf("b", "a", "d", "c"), DrawerGroupOrder.orderedMembers(moved, defaults) { it })
+    }
+
+    @Test
+    fun filteredMembersKeepTheirSlotsAndRemovedKeysAreForgotten() {
+        val folder = social.copy(members = setOf("a", "b", "c"), memberOrder = listOf("a", "b", "c"))
+        val moved = DrawerGroupOrder.reorderMembers(folder, listOf("c", "a"))
+        assertEquals(listOf("c", "b", "a"), moved.memberOrder)
+        val edited = moved.copy(members = moved.members - "b")
+        assertEquals(listOf("c", "a"), DrawerGroup.decode(edited.encode())?.memberOrder)
+    }
+
+    @Test
+    fun aDragClaimsASmartFolderAndActivityChangesKeepTheOrder() {
+        val folder = social.copy(members = setOf("a", "b"), smart = true)
+        val moved = DrawerGroupOrder.reorderMembers(folder, listOf("b", "a"))
+        assertFalse(moved.smart)
+        val updated = AppKeyMoves.movedGroups(listOf(moved), mapOf("b" to "new")).single()
+        assertEquals(listOf("new", "a"), updated.memberOrder)
+    }
+
+    // Nebula: Reset custom app order on a tab.
+    @Test
+    fun aResetPutsTheTabsFoldersAndThoseInsideThemBackInTheSort() {
+        val inner = tools.copy(members = setOf("a", "b"), memberOrder = listOf("b", "a"))
+        val outer = social.copy(
+            members = setOf("c", TabFolders.keyOf(inner.id)), memberOrder = listOf(TabFolders.keyOf(inner.id), "c")
+        )
+        val elsewhere = DrawerGroup("Else", setOf("d", "e"), 5, DrawerGroupType.FOLDER, memberOrder = listOf("e", "d"))
+        val folders = listOf(inner, outer, elsewhere)
+        val ids = DrawerGroupOrder.arrangedIn(listOf(outer), folders)
+        assertEquals(setOf(inner.id, outer.id), ids)
+        assertEquals(
+            listOf(inner.copy(memberOrder = emptyList()), outer.copy(memberOrder = emptyList()), elsewhere),
+            DrawerGroupOrder.unarranged(folders, ids)
+        )
+    }
+
+    @Test
+    fun foldersNeverArrangedLeaveNothingToReset() {
+        assertEquals(emptySet<String>(), DrawerGroupOrder.arrangedIn(listOf(social, tools), listOf(social, tools)))
+    }
+
+    @Test
     fun aDragReordersTheTabsAndLeavesTheFoldersInPlace() {
         val moved = DrawerGroupOrder.reordered(all, DrawerGroupType.TAB, listOf("Travel", "Money", "Games"))
         assertEquals(listOf("Travel", "Money", "Games"), names(moved, DrawerGroupType.TAB))

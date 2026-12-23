@@ -182,6 +182,62 @@ class FolderLooksTest {
         assertEquals(FolderOpen.STATIC, FolderOpenRows.pageOpen(FolderLook(open = FolderOpen.STATIC), page))
     }
 
+    // Immersive full screen is kept in the page's look and sets the folder
+    // mode to full screen, so what reads only the mode treats it as one.
+    @Test
+    fun thePagesImmersiveIsItsLookOverAFullScreenMode() {
+        fun applied(prefs: LauncherPrefs, open: FolderOpen): LauncherPrefs {
+            val writes = FolderOpenRows.opensWrites(prefs, open)
+            return prefs.copy(
+                drawerExtras = writes.first().value as String,
+                folderMode = writes.getOrNull(1)?.value as? FolderMode ?: prefs.folderMode
+            )
+        }
+        val immersive = applied(page, FolderOpen.IMMERSIVE)
+        assertEquals(FolderMode.IMMERSIVE, immersive.folderMode)
+        assertEquals(FolderOpen.IMMERSIVE, FolderOpenRows.pageOpen(FolderLooks.page(immersive), immersive))
+        assertTrue(FolderLooks.opening(immersive, null).fillsScreen)
+        // Back to plain full screen: the look forgets Immersive.
+        val full = applied(immersive, FolderOpen.FULL_SCREEN)
+        assertEquals(FolderOpen.FULL_SCREEN, FolderOpenRows.pageOpen(FolderLooks.page(full), full))
+        assertTrue(!FolderLooks.opening(full, null).fillsScreen)
+    }
+
+    // Unset, an immersive folder's contents sit in the middle, as they
+    // always did, and a static card grows from the foot; a set edge wins.
+    @Test
+    fun anImmersiveFolderGrowsFromTheMiddleUntilSet() {
+        assertEquals(FolderGrow.CENTER, FolderLook(open = FolderOpen.IMMERSIVE).growEdge)
+        assertEquals(FolderGrow.BOTTOM, FolderLook(open = FolderOpen.STATIC).growEdge)
+        assertEquals(FolderGrow.TOP, FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.TOP).growEdge)
+        assertTrue(FolderLook(open = FolderOpen.IMMERSIVE).grows && !FolderLook(open = FolderOpen.WINDOW).grows)
+    }
+
+    // The old reading that drops a stored bottom edge from a card that is
+    // not static must keep an immersive folder's own bottom.
+    @Test
+    fun anImmersiveFoldersOwnBottomEdgeIsKept() {
+        val own = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
+        assertEquals(FolderGrow.BOTTOM, FolderLook.of(own).grow)
+        assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
+    }
+
+    // Large title is off until set, and kept once it is.
+    @Test
+    fun largeTitleIsOffUntilSetAndKept() {
+        assertTrue(!DrawerExtras.of(page).folderLargeTitle)
+        val on = page.copy(drawerExtras = DrawerExtras.of(page).copy(folderLargeTitle = true).encode())
+        assertTrue(DrawerExtras.of(on).folderLargeTitle)
+    }
+
+    @Test
+    fun aFolderOfItsOwnImmersiveOpensFullScreenOverAWindowPage() {
+        val own = FolderLook(open = FolderOpen.IMMERSIVE)
+        assertEquals(FolderMode.IMMERSIVE, own.mode(FolderMode.WINDOW))
+        assertTrue(FolderLooks.opening(page, own).fillsScreen)
+        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode)))
+    }
+
     @Test
     fun aFoldersPageKeyNamesItsFolder() {
         val placed = FolderTarget.fromKey(FolderTarget.Placed("f1").key())

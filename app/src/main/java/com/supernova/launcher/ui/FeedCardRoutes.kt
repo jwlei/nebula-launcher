@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchTarget
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.feed.CardItems
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.feed.FeedCard
 import java.util.UUID
@@ -86,7 +87,7 @@ class FeedCardRoutes(
                 menus = menus
             ),
             longPressMenu = !inFeed
-        )
+        ).apply { hidesTarget = { PrivateCards.hides(viewModel.state.value.prefs, it) } }
 
     private fun appForCardTarget(target: String): LaunchableApp? {
         val (body, serial) = LaunchTarget.split(target)
@@ -143,10 +144,16 @@ class FeedCardRoutes(
         at: android.graphics.PointF,
         onResize: ((FeedCard, View) -> Unit)?
     ) {
-        val widget = com.supernova.launcher.feed.CardItems.isWidget(card)
+        val widgetCard = CardItems.isWidget(card)
+        val widget = widgetCard && widgets().hosts(card)
         val rows = ArrayList<Triple<Int, Int, () -> Unit>>()
         fun add(label: Int, icon: Int, run: () -> Unit) {
             rows.add(Triple(label, icon, run))
+        }
+        // Nebula: what the menu was opened for, by a tap on "Widget not
+        // available" (CardStandIn).
+        if (widgetCard && !widget) {
+            add(R.string.card_widget_again, R.drawable.ic_menu_widgets) { widgets().bindCardAgain(card) }
         }
         // Adding another card is the feed's own doing rather than this
         // card's, but the long-press is where a hand already is - and it
@@ -158,8 +165,8 @@ class FeedCardRoutes(
         }
         // The widget's own settings screen, as its menu on the home screen
         // offers (#417).
-        if (widget && widgets().isReconfigurable(card.appWidgetId)) {
-            add(R.string.widget_settings, R.drawable.ic_menu_edit) { widgets().openWidgetSettings(card.appWidgetId) }
+        CardItems.widgetSettingsId(card) { widget && widgets().isReconfigurable(it) }?.let { widgetId ->
+            add(R.string.widget_settings, R.drawable.ic_menu_edit) { widgets().openWidgetSettings(widgetId) }
         }
         if (widget) {
             val label = if (card.fillPage) R.string.card_menu_fullscreen_off else R.string.card_menu_fullscreen
@@ -183,3 +190,7 @@ class FeedCardRoutes(
         }.show()
     }
 }
+
+// Nebula: whether a card's widget is there to resize or fill the screen with.
+private fun WidgetController.hosts(card: FeedCard): Boolean =
+    card.appWidgetId?.let { cardWidgetView(it) } != null

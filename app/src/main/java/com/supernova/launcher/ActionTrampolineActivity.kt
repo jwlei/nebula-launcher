@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.app.Activity
 import com.supernova.launcher.gesture.ExternalActions
+import com.supernova.launcher.ui.OutsideIntent
 
 // Nebula: where Nebula's app shortcuts point (shortcuts.xml, the Nebula
 // actions picker). Android starts a shortcut with FLAG_ACTIVITY_CLEAR_TASK;
@@ -15,6 +16,7 @@ import com.supernova.launcher.gesture.ExternalActions
 class ActionTrampolineActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         val query = intent.getStringExtra(ExternalActions.EXTRA_QUERY)
         if (ExternalActions.binding(intent.action, query) != null) {

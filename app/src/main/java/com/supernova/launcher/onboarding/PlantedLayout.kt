@@ -14,5 +14,13 @@ internal object PlantedLayout {
         current.isNotEmpty() && current.size == planted.size &&
             current.map { place(it) }.toSet() == planted.map { place(it) }.toSet()
 
+    // The same for either screen's layout, the phone's or the tablet's: a
+    // foldable opened part way through the first run asks on the other screen
+    // than the one it was planted for. plantedFor builds it (tablet or not).
+    fun isPlantedForEither(
+        current: List<LauncherItem>,
+        plantedFor: (tablet: Boolean) -> List<LauncherItem>
+    ): Boolean = listOf(false, true).any { isPlanted(current, plantedFor(it)) }
+
     private fun place(item: LauncherItem): LauncherItem = item.copy(id = "", label = "")
 }

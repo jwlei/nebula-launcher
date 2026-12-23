@@ -66,6 +66,15 @@ class WidgetStacksTest {
         assertSame(both, PackageRemoval.applied(both, "other", 0L, 0L))
     }
 
+    // A widget goes with its own profile's app: the personal copy leaving
+    // keeps the work profile's widget, and the work copy takes it.
+    @Test
+    fun anUninstallTakesOnlyItsOwnProfilesWidgets() {
+        val work = model(item.copy(id = "work", userSerial = 10L))
+        assertSame(work, PackageRemoval.applied(work, "a", 0L, 0L))
+        assertEquals(emptyList<String>(), PackageRemoval.applied(work, "a", 10L, 0L).items.map { it.id })
+    }
+
     @Test
     fun aRestoreFollowsOrClearsEveryOneOfThem() {
         val moved = RestoredWidgets.withRemappedIds(model(stack), mapOf(1 to 10, 2 to 20)) { _, _ -> true }

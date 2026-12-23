@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.settings.preview.ShownFolder
 import com.supernova.launcher.ui.settings.preview.ShownWidget
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.Contrast
 import com.supernova.launcher.ui.theme.generalOn
 import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -58,11 +59,28 @@ object StylePickerSheet {
         // Nebula: the one it is, for the page's preview in the sheet; null
         // shows the sample.
         val preview: ItemPreview? = null,
+        // Nebula: the whole style while a pick is still under the finger,
+        // for one the preview reads where it is kept (a widget's look);
+        // null for one the preview's prefs carry (a folder's).
+        val shown: ((SurfaceStyle) -> Unit)? = null,
         val save: (SurfaceStyle) -> Unit
     ) : Edited {
         // All three; a widget's background and content colour (no accent,
-        // nor a minimum contrast); a Blur panel's background alone.
-        enum class Slots { ALL, SURFACE_TEXT, SURFACE }
+        // nor a minimum contrast), which is a Clock's text, solid (its
+        // opacity is a row of its page), or a tint over all another app's
+        // widget shows; a Blur panel's background alone.
+        enum class Slots(
+            @androidx.annotation.StringRes val text: Int = R.string.style_slot_text,
+            val textOpacity: Boolean = true
+        ) {
+            ALL,
+            SURFACE_TEXT,
+            SURFACE_SOLID_TEXT(textOpacity = false),
+            SURFACE_TINT(R.string.style_slot_tint),
+            SURFACE;
+
+            val pair: Boolean get() = this != ALL && this != SURFACE
+        }
     }
 
     // Nebula: one folder or widget in the sheet's preview, as its page's
@@ -81,19 +99,6 @@ object StylePickerSheet {
     class General(val group: SurfaceGroup) : Edited
 
     private enum class Slot { SURFACE, TEXT, ACCENT }
-
-    private fun barGlassOn(surfaceId: SurfaceId, prefs: com.supernova.launcher.data.LauncherPrefs): Boolean {
-        val bars = com.supernova.launcher.ui.SearchBarConfig.decode(prefs.searchBarConfig)
-        val glass = when (surfaceId) {
-            SurfaceId.SEARCH_BAR -> com.supernova.launcher.data.IconGlass.fromName(bars.desktop.glass)
-            SurfaceId.DRAWER_SEARCH_BAR -> com.supernova.launcher.data.IconGlass.fromName(bars.drawer.glass)
-            // Nebula (B2): a glass folder window is drawn by the glass, as a
-            // glass bar is, so its colour's opacity and blur do nothing.
-            SurfaceId.FOLDER -> prefs.folderGlass
-            else -> com.supernova.launcher.data.IconGlass.OFF
-        }
-        return glass != com.supernova.launcher.data.IconGlass.OFF
-    }
 
     fun show(
         context: Context,
@@ -116,7 +121,10 @@ object StylePickerSheet {
         val openedBlur = own?.let { it.opened?.blur ?: BackdropStrength.of(prefs, surfaceId) }
             ?: group?.let { BackdropStrength.of(prefs, it) }
             ?: BackdropStrength.of(prefs, surfaceId).takeIf { surfaceId.blurInStyle }
-        val styleBlur = openedBlur?.let { StyleSheetBackdrop.StyleBlur(it) { b -> onBlur(b) } }
+        var onBlurLive: (Int) -> Unit = {}
+        val styleBlur = openedBlur?.let {
+            StyleSheetBackdrop.StyleBlur(it, shown = { b -> onBlurLive(b) }) { b -> onBlur(b) }
+        }
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, edited)
         backdrop.paintSheet(dialog)
 
@@ -146,7 +154,7 @@ object StylePickerSheet {
         // The surface's opacity, in percent, wherever it is kept
         // (SurfaceOpacity). A glass bar draws its own, so it has none here.
         // Nebula (G3): set in the sheet too (SheetGlass), so read as it goes.
-        var glass = group == null && barGlassOn(surfaceId, prefs)
+        var glass = group == null && SheetGlass.isDrawn(prefs, surfaceId)
         fun hasOpacity() = group != null || surfaceId in SurfaceOpacity.SURFACES && !glass
         var opacity = when {
             !hasOpacity() -> FULL_OPACITY
@@ -200,6 +208,13 @@ object StylePickerSheet {
             persist()
             showRevert()
         }
+
+        // Nebula: the edit as it stands on an own style's item, before it
+        // is saved (OwnStyle.shown).
+        fun showLive(now: SurfaceStyle = style) {
+            own?.shown?.invoke(openedWhole.pickedIn(night, now))
+        }
+        onBlurLive = { blur -> showLive(style.copy(blur = blur)) }
 
         // A drag saves once it settles, not on every step.
         val persistLater = Runnable { persist() }
@@ -290,7 +305,11 @@ object StylePickerSheet {
             }
             // Nebula: the text and the accent have an opacity of their own;
             // the surface can be the wallpaper gradient.
-            panel.opacityShown = slot != Slot.SURFACE || hasOpacity()
+            panel.opacityShown = when (slot) {
+                Slot.SURFACE -> hasOpacity()
+                Slot.TEXT -> own?.slots?.textOpacity != false
+                Slot.ACCENT -> true
+            }
             panel.offersGradient = slot == Slot.SURFACE
             panel.gradientLight = activeSpec().gradientLight
             panel.gradientDirection = activeSpec().gradientPick()?.direction ?: GradientDirection.DEFAULT
@@ -300,6 +319,16 @@ object StylePickerSheet {
                 Slot.ACCENT -> SurfaceAlpha.percent(style.accentAlpha)
             }
             panel.show(color or OPAQUE, shownOpacity)
+            // Nebula: glass is drawn from its frost and tint alone, so no
+            // colour picked under them would show, nor its note hold. One
+            // folder's own colours have no glass to set in their place.
+            val colored = slot != Slot.SURFACE || !glass || own != null
+            listOf(
+                binding.colorPanel to true,
+                binding.styleGlassNote to (config.material && StyleCopy.inPalette(surfaceId))
+            ).forEach { (view, has) ->
+                view.visibility = if (colored && has) android.view.View.VISIBLE else android.view.View.GONE
+            }
         }
 
         // A surface whose opacity is its style's colour's own (the home
@@ -316,6 +345,7 @@ object StylePickerSheet {
             if (live) {
                 // The strip resolves the copy, so it can run ahead of the save.
                 config = stored(config)
+                showLive()
                 persistSoon()
             } else {
                 binding.root.removeCallbacks(persistLater)
@@ -335,7 +365,7 @@ object StylePickerSheet {
                 } else {
                     style.copy(accentAlpha = SurfaceAlpha.of(percent))
                 }
-                if (!live) persist()
+                if (live) showLive() else persist()
                 renderStrip()
                 return
             }
@@ -349,7 +379,7 @@ object StylePickerSheet {
             } else {
                 style = style.copy(alpha = percent / FULL_OPACITY.toFloat())
             }
-            if (!live) persist()
+            if (live) showLive() else persist()
             renderStrip()
         }
 
@@ -380,23 +410,33 @@ object StylePickerSheet {
         fun renderSlotButtons() {
             val id = slotButtonId(slot)
             if (binding.slotGroup.checkedButtonId != id) binding.slotGroup.check(id)
+            // Nebula: Default is the open slot's alone, and says so where
+            // there are slots to choose from.
+            if (binding.slotGroup.visibility != android.view.View.VISIBLE) return
+            val open = binding.root.findViewById<android.widget.TextView>(id).text
+            val name = context.getString(R.string.color_default_for, open)
+            binding.styleDefault.contentDescription = name
+            binding.styleDefault.tooltipText = name
         }
 
-        // Minimum contrast: 0 to 60 tones in steps of 5, 0 being off.
+        // Minimum contrast: 0 to 60 tones, a tone at a time, 0 being off.
         fun renderContrast() {
-            val contrast = slot == Slot.TEXT && own?.slots != OwnStyle.Slots.SURFACE_TEXT
+            val contrast = slot == Slot.TEXT && own?.slots?.pair != true
             binding.contrastRow.visibility = if (contrast) android.view.View.VISIBLE else android.view.View.GONE
             val value = style.minContrast ?: 0
             binding.contrastValue.text = if (value == 0) {
                 context.getString(R.string.mode_off)
             } else {
-                context.getString(R.string.style_min_contrast_value, value)
+                value.toString()
             }
             binding.contrastSeek.progress = value / CONTRAST_STEP
             // Read out as the row shows it, on the bar and on its steppers.
             androidx.core.view.ViewCompat.setStateDescription(binding.contrastSeek, binding.contrastValue.text)
             StepperSpeech.state(binding.contrastDown, binding.contrastUp, binding.contrastValue.text)
         }
+        // Nebula: from the constant, not the layout: a bar's length written there
+        // stayed at 12 when the step went from 5 tones to 1.
+        binding.contrastSeek.max = Contrast.MAX_TONES / CONTRAST_STEP
         binding.contrastSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -414,7 +454,7 @@ object StylePickerSheet {
         // the write waits for the press to end.
         fun stepContrast(delta: Int): Boolean {
             val current = style.minContrast ?: 0
-            val target = (current + delta).coerceIn(0, binding.contrastSeek.max * CONTRAST_STEP)
+            val target = (current + delta).coerceIn(0, Contrast.MAX_TONES)
             if (target == current) return false
             style = style.copy(minContrast = target.takeIf { it > 0 })
             renderContrast()
@@ -432,7 +472,7 @@ object StylePickerSheet {
             others = { listOf(binding.contrastSeek) }
         ) { listOf(binding.contrastDown, binding.contrastUp) }
 
-        // Nebula (G3): Solid or Glass, on the background slot of a bar or
+        // Nebula (G3): Color or Glass, on the background slot of a bar or
         // the folder window; not for one folder's own colours.
         val sheetGlass = if (group == null && own == null) {
             SheetGlass.of(context, viewModel, surfaceId, binding) { on ->
@@ -540,18 +580,17 @@ object StylePickerSheet {
                 binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow
             ).forEach { it.visibility = android.view.View.GONE }
         }
-        if (group == null && (surfaceId in NO_ACCENT) || own?.slots == OwnStyle.Slots.SURFACE_TEXT) {
+        if (group == null && (surfaceId in NO_ACCENT) || own?.slots?.pair == true) {
             // The dock's Text colours its labels on a plate; nothing on it
             // takes an accent, nor on Search by index or its buttons.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
+        own?.let { binding.slotText.setText(it.slots.text) }
         if (glass) backdrop.blurShown = false
         // Nebula: a colour picked wins over Material You, for a kind as for
         // one surface (MaterialOverrides); Default goes back to it.
-        if (config.material && StyleCopy.inPalette(surfaceId)) {
-            binding.styleGlassNote.setText(R.string.material_sheet_pick)
-            binding.styleGlassNote.visibility = android.view.View.VISIBLE
-        }
+        // Shown by showPanel.
+        binding.styleGlassNote.setText(R.string.material_sheet_pick)
         renderSlotButtons()
         renderContrast()
         renderStrip()

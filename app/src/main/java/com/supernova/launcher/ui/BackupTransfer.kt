@@ -19,7 +19,7 @@ import java.io.File
 // Backup export and import through the system file picker, for every screen
 // that offers them (Settings, the first-run wizard). A field of the activity,
 // so both pickers are registered before it starts.
-// An import takes Supernova's own backup or another launcher's backup file,
+// An import takes Super Launcher's own backup or another launcher's backup file,
 // told apart by what is inside.
 //
 // Export and a confirmed restore finish across recreation. Preview belongs to
@@ -28,12 +28,20 @@ import java.io.File
 class BackupTransfer(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,
+    // Once a backup has been restored, seen through like the restore itself:
+    // what has to land with it even if the screen goes.
+    private val onRestored: suspend () -> Unit = {},
     // After a backup has been restored, with the activity still alive.
     private val onImported: () -> Unit = {}
 ) {
+    // Nebula: what exportThen waits to run, for the one export it opened.
+    private var onExportEnd: () -> Unit = {}
+
     private val exportLauncher =
         activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-            if (uri != null) export(uri)
+            val onEnd = onExportEnd
+            onExportEnd = {}
+            if (uri != null) export(uri, onEnd) else onEnd()
         }
 
     private val importLauncher =
@@ -43,11 +51,19 @@ class BackupTransfer(
 
     fun pickExportFile() = exportLauncher.launch(ExportNames.backup(activity))
 
+    // Nebula: the same export, then onEnd once it is over: written, failed or
+    // the picker closed with no file. The backup reads what it holds while it
+    // is written, so nothing it should keep may change before then.
+    fun exportThen(onEnd: () -> Unit) {
+        onExportEnd = onEnd
+        pickExportFile()
+    }
+
     // Any file: another launcher's backup has an extension of its own, which
     // the picker knows no type for.
     fun pickImportFile() = importLauncher.launch(arrayOf("*/*"))
 
-    private fun export(uri: Uri) {
+    private fun export(uri: Uri, onEnd: () -> Unit) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
             // Nebula: the message inside the NonCancellable part too: past
@@ -56,8 +72,7 @@ class BackupTransfer(
                 runCatching {
                     val payload = viewModel().exportBackup()
                     withContext(Dispatchers.IO) {
-                        val stream = checkNotNull(app.contentResolver.openOutputStream(uri)) { "can't open the file" }
-                        stream.bufferedWriter().use { it.write(payload) }
+                        app.contentResolver.openForExport(uri).bufferedWriter().use { it.write(payload) }
                     }
                 }.onSuccess {
                     Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
@@ -66,13 +81,14 @@ class BackupTransfer(
                         app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
                     ).show()
                 }
+                onEnd()
             }
         }
     }
 
     // The file is read before anything changes, so an unreadable one fails
     // here; a readable one is confirmed, since it replaces the layout (and,
-    // for Supernova's own, every setting).
+    // for Super Launcher's own, every setting).
     private fun import(uri: Uri) = read {
         viewModel().readBackupFile(uri) to activity.displayName(uri)
     }
@@ -115,7 +131,13 @@ class BackupTransfer(
             .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)
             .setMessage(message)
             .setPositiveButton(if (pick?.home == false) R.string.import_parts else R.string.restore) { _, _ ->
-                restore(picked, pick)
+                // Nebula: its own backup replaces every setting, the
+                // private apps list too.
+                if (pick == null) {
+                    PrivateApps.beforeClearing(activity, viewModel().state.value.prefs) { restore(picked, null) }
+                } else {
+                    restore(picked, pick)
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -147,7 +169,7 @@ class BackupTransfer(
             // cancels this coroutine before anything after it runs.
             val outcome = withContext(NonCancellable) {
                 runCatching {
-                    viewModel().importPicked(picked, pick)
+                    viewModel().importPicked(picked, pick).also { onRestored() }
                 }.onSuccess { result ->
                     Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
                 }.onFailure {

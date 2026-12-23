@@ -4,7 +4,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.TabFolders
 
-// Another launcher's drawer tabs and folders as Supernova's drawer groups:
+// Another launcher's drawer tabs and folders as Super Launcher's drawer groups:
 // each holding the apps of its own that are on this phone, a tab or a
 // folder holding its folders as it holds apps. A folder left with no app,
 // itself or in a folder inside it, is left out; a tab stays, as one made
@@ -82,9 +82,11 @@ internal object DrawerGroupConverter {
 
     // An app's member key, "serial/package/class", for an app on this phone.
     fun key(app: ForeignApp, phone: LayoutConverter.Phone): String? {
-        val cls = app.takeIf { phone.installed(it.packageName, it.userSerial) }
-            ?.let { phone.activityFor(it.packageName, it.className, it.userSerial) }
-        val key = cls?.let { "${app.userSerial}/${app.packageName}/$it" }
+        // The backup's work profile has another number here.
+        val user = phone.profileOf(app.userSerial)
+        val cls = app.takeIf { phone.installed(it.packageName, user) }
+            ?.let { phone.activityFor(it.packageName, it.className, user) }
+        val key = cls?.let { "$user/${app.packageName}/$it" }
         // A key is stored between ',' and '|'.
         return key?.takeIf { k -> k.none { it == ',' || it == '|' } }
     }

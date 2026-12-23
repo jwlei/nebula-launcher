@@ -1,6 +1,15 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
+import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.StyleGestures
+import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelContext
+import com.supernova.launcher.ui.LabelOverride
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -42,6 +51,63 @@ class RowResetTest {
         assertEquals(listOf(rows[1]), RowReset.pending(rows, now, LauncherPrefs()))
     }
 
+    // A row that opens a picker, as the Home button's action.
+    @Test
+    fun aRowOfOneValueGoesBackToTheSnapshots() = runTest {
+        val row = SettingItem.Row(3, onClick = {}).resettable(
+            RowReset.of({ it.homeButtonAction }) { store.value = store.value.copy(homeButtonAction = it) }
+        )
+        store.value = LauncherPrefs().copy(homeButtonAction = "NONE")
+
+        assertEquals(listOf(row), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
+        assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
+        assertEquals(LauncherPrefs().homeButtonAction, store.value.homeButtonAction)
+        assertEquals(emptyList(), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
+    }
+
+    // The Home button's row, writing as LauncherViewModel.setHomeButton does:
+    // the grid's in the shared setting, another style's among its own.
+    private val homeButton = SettingItem.Row(4, onClick = {}).resettable(
+        HomeButtonReset.of { binding ->
+            val mode = HomeScreens.mode(store.value)
+            store.value = if (mode == LauncherMode.GRID) {
+                store.value.copy(homeButtonAction = GestureDefaults.encodeBinding(binding))
+            } else {
+                StyleGestures.withHome(store.value, mode, binding)
+            }
+        }
+    )
+
+    private fun inStyle(mode: LauncherMode) =
+        LauncherPrefs(homeScreens = HomeScreens(experimental = true, mode = mode).encode())
+
+    // The List's does nothing until it is given something.
+    @Test
+    fun anUntouchedHomeButtonIsAtItsDefaultInEveryStyle() {
+        LauncherMode.entries.forEach { mode ->
+            assertEquals(
+                emptyList(), RowReset.changed(listOf(homeButton), inStyle(mode), LauncherPrefs()), mode.name
+            )
+        }
+    }
+
+    @Test
+    fun theHomeButtonGoesBackToItsStylesDefaultAndUndoes() = runTest {
+        val defaults = mapOf(
+            LauncherMode.LIST to GestureAction.NONE, LauncherMode.INDEX to GestureAction.OPEN_DRAWER
+        )
+        for ((mode, action) in defaults) {
+            val before = StyleGestures.withHome(inStyle(mode), mode, GestureBinding(GestureAction.OPEN_SEARCH))
+            store.value = before
+
+            assertEquals(1, RowReset.toDefaults(listOf(homeButton), LauncherPrefs(), { store.value }, store))
+            assertEquals(action, HomeButtonReset.current(store.value).action)
+
+            RowReset.run(listOf(homeButton), before, { store.value }, store)
+            assertEquals(before, store.value)
+        }
+    }
+
     @Test
     fun aRowNoSettingCanBringBackIsLeftAlone() {
         val hidden = SettingItem.Toggle(
@@ -77,6 +143,47 @@ class RowResetTest {
         store.value = LauncherPrefs().copy(dockCount = 8)
         assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
         assertEquals(6, store.value.dockCount)
+    }
+
+    // A page's Custom labels and the size under it, as the folders' are.
+    private fun folderLabels(): List<SettingItem> {
+        fun stored(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.FOLDER)
+        fun own(prefs: LauncherPrefs) = stored(prefs).active()
+        fun edit(change: (LabelOverride) -> LabelOverride) {
+            val config = LabelConfig.decode(store.value.labelConfig)
+            val edited = config.with(LabelContext.FOLDER, change(stored(store.value)))
+            store.value = store.value.copy(labelConfig = edited.encode())
+        }
+        val switch = SettingItem.Toggle(1, get = ::own, set = { on -> edit { it.copy(off = !on) } })
+        val size = SettingItem.Slider(
+            2, min = 9, max = 18,
+            get = { stored(it).size ?: it.labelSize },
+            set = { v -> edit { it.copy(size = v) } },
+            display = { it.toString() }
+        )
+        size.resettable(requireNotNull(size.reset).whileOwn(::own))
+        return listOf(switch, size)
+    }
+
+    @Test
+    fun aSizeThePageOnlyInheritsIsNoChangeToIt() {
+        val now = LauncherPrefs().copy(labelSize = 15)
+        assertEquals(emptyList(), RowReset.changed(folderLabels(), now, LauncherPrefs()))
+    }
+
+    @Test
+    fun aPagesOwnLabelsAreBackAsTheyWereAfterAnUndo() = runTest {
+        val own = LabelConfig(folder = LabelOverride(size = 14)).encode()
+        val before = LauncherPrefs().copy(labelSize = 15, labelConfig = own)
+        store.value = before
+        val rows = RowReset.changed(folderLabels(), before, LauncherPrefs())
+        assertEquals(2, rows.size)
+
+        RowReset.toDefaults(rows, LauncherPrefs(), { store.value }, store)
+        assertEquals(LabelOverride(), LabelConfig.decode(store.value.labelConfig).of(LabelContext.FOLDER))
+
+        RowReset.run(rows, before, { store.value }, store)
+        assertEquals(before, store.value)
     }
 
     @Test

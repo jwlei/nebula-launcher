@@ -15,13 +15,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.OutsideIntent
 import com.supernova.launcher.widget.WidgetSizing
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 // Handles "add to home screen" requests from other apps. The system routes
-// these here only while Supernova is the default launcher.
+// these here only while Super Launcher is the default launcher.
 class PinRequestActivity : AppCompatActivity() {
 
     private val repository get() = appGraph.repository
@@ -52,10 +53,13 @@ class PinRequestActivity : AppCompatActivity() {
         }
     }
 
+    // Nebula: none when another app started this with something else under
+    // the request's key, which throws as Android reads it (OutsideIntent).
     private fun pinRequest(): PinItemRequest? =
-        getSystemService(LauncherApps::class.java)?.getPinItemRequest(intent)
+        runCatching { getSystemService(LauncherApps::class.java)?.getPinItemRequest(intent) }.getOrNull()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
@@ -163,7 +167,11 @@ class PinRequestActivity : AppCompatActivity() {
     // needs the user's say-so once per launcher, through the system's
     // dialog, unless it was given before.
     private suspend fun bindWidget(request: PinItemRequest, info: AppWidgetProviderInfo) {
-        val prefs = preferences.flow.first()
+        // Nebula: with the grid of the screen whose layout shows: placed by
+        // the main grid, a pin refitted a screen that has its own.
+        val prefs = com.supernova.launcher.modes.ScreenLayouts.onScreen(
+            preferences.flow.first(), repository.modelFlow.first().screen
+        )
         val (cellWidth, cellHeight) = estimatedCellSizePx(prefs.gridCols, prefs.gridRows, prefs.desktopPaddingH, prefs.desktopPaddingV)
         val (spanX, spanY) = WidgetSizing.defaultSpans(this, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
         val widgetId = widgetHost.allocateAppWidgetId()
@@ -261,7 +269,7 @@ class PinRequestActivity : AppCompatActivity() {
     // accepted, and the repository drops an item that has no room.
     private suspend fun findPlacement(spanX: Int, spanY: Int): Placement {
         val model = repository.modelFlow.first()
-        val prefs = preferences.flow.first()
+        val prefs = com.supernova.launcher.modes.ScreenLayouts.onScreen(preferences.flow.first(), model.screen)
         val defaultPage = model.defaultPage.coerceIn(0, (model.pageCount - 1).coerceAtLeast(0))
         val pages = listOf(defaultPage) + (0 until model.pageCount).filterNot { it == defaultPage }
 

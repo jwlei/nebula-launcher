@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 // Nebula (F2): the Folders page for one folder, opened from its Edit
 // sheet's Style row. Only the settings a folder can have its own of show,
-// each its own or the Folders page's; "Reset this folder" in the page's
+// each its own or the Folders page's; "Reset this folder's style" in the page's
 // menu puts every one back to following. Its preview draws this folder.
 internal class FolderStylePage(
     private val context: Context,
@@ -90,10 +90,10 @@ internal class FolderStylePage(
                 .nested(),
             rows.slider(R.string.surface_padding_side, MARGIN, side, { FolderSpacing.of(it).marginH }, dp).nested(),
             SettingsFold.label(R.string.dock_spacing_icons),
-            rows.slider(R.string.drawer_padding_h, PADDING, own({ it.paddingH }) { l, v -> l.copy(paddingH = v) }, {
+            rows.slider(R.string.folder_gap_side, PADDING, own({ it.paddingH }) { l, v -> l.copy(paddingH = v) }, {
                 it.folderPaddingH
             }, dp).nested(),
-            rows.slider(R.string.drawer_padding_v, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
+            rows.slider(R.string.folder_gap_ends, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
                 it.folderPaddingV
             }, dp).nested()
         )
@@ -115,7 +115,9 @@ internal class FolderStylePage(
         ) { context.getString(R.string.opacity_percent, it) }
             .waitsOn(R.string.icon_size_own) { rows.look().matchIcons ?: it.folderMatchDesktop }
             .nested(),
-        rows.toggle(R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }) { it.folderLabels }
+        rows.toggle(
+            R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }, R.string.folder_labels_summary
+        ) { it.folderLabels }
     )
 
     // The labels' size, font, shadow and lines, each over the page's.
@@ -148,9 +150,10 @@ internal class FolderStylePage(
         rows.toggle(
             R.string.folder_close_on_launch, own({ it.closeOnLaunch }) { l, v -> l.copy(closeOnLaunch = v) }
         ) { it.folderCloseOnLaunch },
-        rows.toggle(R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) }) {
-            it.folderShowName
-        },
+        rows.toggle(
+            R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) },
+            R.string.folder_show_name_summary
+        ) { it.folderShowName },
         rows.toggle(R.string.folder_show_count, own({ it.showCount }) { l, v -> l.copy(showCount = v) }) {
             it.folderShowCount
         }.hiddenWhen { needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folderShowName)) }.nested()

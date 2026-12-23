@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.UserHandle
+import android.os.UserManager
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -40,9 +42,14 @@ object PackageLock {
         open: () -> Unit
     ): Boolean = guard(activity, hides(viewModel.state.value.prefs, userSerial, packageName), open)
 
-    private fun guard(activity: Activity, hidden: Boolean, open: () -> Unit, refused: () -> Unit = {}): Boolean {
+    private fun guard(
+        activity: Activity,
+        hidden: Boolean,
+        open: () -> Unit,
+        asked: LockPrompt = LockPrompt()
+    ): Boolean {
         if (!hidden) return false
-        AppLock.authenticate(activity, refused) {
+        AppLock.authenticate(activity, asked) {
             open()
             AppLock.closed()
         }
@@ -56,18 +63,31 @@ object PackageLock {
     // one, so the guard is the app's: asked first, `open` runs after it.
     // Only the phone's own profile, as an intent names no other. True when
     // it took over, so the caller stops there.
-    fun guardStart(context: Context, intent: Intent, open: () -> Unit): Boolean =
-        guardPackage(context, targetOf(context, intent), open)
+    fun guardStart(
+        context: Context,
+        intent: Intent,
+        asked: LockPrompt = LockPrompt(),
+        open: () -> Unit
+    ): Boolean = guardPackage(context, targetOf(context, intent), open, asked)
 
     // Nebula: guardStart by the app's package, for a start that names no
     // intent to resolve (another app's PendingIntent names only its maker).
-    // `refused` runs when nothing will open, for a screen that exists only
-    // to make the start (WidgetTapActivity) and closes either way.
-    fun guardPackage(context: Context, packageName: String?, open: () -> Unit, refused: () -> Unit = {}): Boolean {
+    // `asked.refused` runs when nothing will open, for a screen that exists
+    // only to make the start (WidgetTapActivity) and closes either way.
+    // `user` is the profile the app is in, where the start names it.
+    fun guardPackage(
+        context: Context,
+        packageName: String?,
+        open: () -> Unit,
+        asked: LockPrompt = LockPrompt(),
+        user: UserHandle? = null
+    ): Boolean {
         val activity = activityOf(context)
         val prefs = context.appGraph.preferences.latest
         if (activity == null || prefs == null) return false
-        return guard(activity, hides(prefs, context.appGraph.catalog.ownSerial, packageName), open, refused)
+        val serial = user?.let { context.getSystemService(UserManager::class.java)?.getSerialNumberForUser(it) }
+            ?: context.appGraph.catalog.ownSerial
+        return guard(activity, hides(prefs, serial, packageName), open, asked)
     }
 
     // The package an intent opens. One with neither a component nor a

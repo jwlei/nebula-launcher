@@ -10,6 +10,9 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.SystemClock
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -69,11 +72,17 @@ object AppLock {
     // Before a locked app opens from anywhere but the card (an icon left on
     // the home screen, a gesture set before it was locked): true when it
     // took over, asking for the unlock and opening it after.
-    fun guard(activity: Activity, viewModel: LauncherViewModel, key: String, open: () -> Unit): Boolean {
+    fun guard(
+        activity: Activity,
+        viewModel: LauncherViewModel,
+        key: String,
+        asked: LockPrompt = LockPrompt(),
+        open: () -> Unit
+    ): Boolean {
         if (!isLocked(viewModel.state.value.prefs, key) || unlocked()) return false
         // With Ask every time, locked again once it has opened: the unlock
         // was for this launch, not the next one from the home screen.
-        authenticate(activity) {
+        authenticate(activity, asked) {
             open()
             closed()
         }
@@ -81,10 +90,11 @@ object AppLock {
     }
 
     // The phone's lock, then onSuccess. A phone with no screen lock has
-    // nothing to lock with: it says so and opens nothing. Nebula: `refused`
-    // runs when nothing will open (no lock, the prompt closed or failed), for
-    // a screen that only waits for the answer and must close either way.
-    fun authenticate(activity: Activity, refused: () -> Unit = {}, onSuccess: () -> Unit) {
+    // nothing to lock with: it says so and opens nothing. Nebula:
+    // `asked.refused` runs when nothing will open (no lock, the prompt closed
+    // or failed), for a screen that only waits for the answer and must close
+    // either way.
+    fun authenticate(activity: Activity, asked: LockPrompt = LockPrompt(), onSuccess: () -> Unit) {
         if (unlocked()) {
             onSuccess()
             return
@@ -92,7 +102,7 @@ object AppLock {
         val keyguard = activity.getSystemService(KeyguardManager::class.java)
         if (keyguard?.isDeviceSecure != true) {
             Toast.makeText(activity, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
-            refused()
+            asked.refused()
             return
         }
         val passed = {
@@ -100,42 +110,62 @@ object AppLock {
             onSuccess()
         }
         when {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> prompt(activity, passed, refused) {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> prompt(activity, asked, passed) {
                 setAllowedAuthenticators(
                     BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
                 )
             }
-            Build.VERSION.SDK_INT == Build.VERSION_CODES.Q -> prompt(activity, passed, refused) {
+            Build.VERSION.SDK_INT == Build.VERSION_CODES.Q -> prompt(activity, asked, passed) {
                 @Suppress("DEPRECATION")
                 setDeviceCredentialAllowed(true)
             }
             // Android 9's prompt can't fall back to the PIN: the system's
             // own confirm screen instead, which offers both on most phones.
-            else -> ConfirmCredentialActivity.confirm(activity, passed, refused)
+            else -> ConfirmCredentialActivity.confirm(activity, asked, passed)
         }
     }
 
     private fun prompt(
         activity: Activity,
+        asked: LockPrompt,
         passed: () -> Unit,
-        refused: () -> Unit,
         allow: BiometricPrompt.Builder.() -> Unit
     ) {
         val prompt = BiometricPrompt.Builder(activity)
             .setTitle(activity.getString(R.string.locked_apps))
-            .setSubtitle(activity.getString(R.string.locked_apps_prompt))
+            .setSubtitle(asked.text(activity))
             .apply(allow)
             .build()
+        // Nebula: a rotation replaces the screen that asked (Settings), and
+        // its prompt goes with it: passed, it would open on a dead screen.
+        // Only until it is answered: a cancel later could close a newer one.
+        val gone = CancellationSignal()
+        val stopWatching = whenDestroyed(activity, gone::cancel)
         prompt.authenticate(
-            CancellationSignal(), activity.mainExecutor,
+            gone, activity.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = passed()
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    stopWatching()
+                    if (!activity.isDestroyed) passed()
+                }
 
                 // Closed, cancelled or locked out: the prompt is gone.
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) = refused()
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
+                    stopWatching()
+                    asked.refused()
+                }
             }
         )
     }
+}
+
+// Runs `gone` once the activity is destroyed; what it returns stops the watch.
+// Never for a bare Activity, which has no lifecycle to watch (WidgetTapActivity).
+private fun whenDestroyed(activity: Activity, gone: () -> Unit): () -> Unit {
+    val lifecycle = (activity as? LifecycleOwner)?.lifecycle ?: return {}
+    val watch = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) gone() }
+    lifecycle.addObserver(watch)
+    return { lifecycle.removeObserver(watch) }
 }
 
 // Nebula: the system's confirm-your-PIN screen, for AppLock on Android 9. No
@@ -148,7 +178,7 @@ class ConfirmCredentialActivity : Activity() {
         val keyguard = getSystemService(KeyguardManager::class.java)
         @Suppress("DEPRECATION")
         val ask = keyguard?.createConfirmDeviceCredentialIntent(
-            getString(R.string.locked_apps), getString(R.string.locked_apps_prompt)
+            getString(R.string.locked_apps), intent.getStringExtra(EXTRA_TEXT)
         )
         if (ask == null) {
             finishWith(passed = false)
@@ -175,24 +205,25 @@ class ConfirmCredentialActivity : Activity() {
 
     companion object {
         private const val REQUEST = 1
+        private const val EXTRA_TEXT = "text"
         private var waiting: (() -> Unit)? = null
         private var refusedWaiting: (() -> Unit)? = null
 
-        fun confirm(activity: Activity, passed: () -> Unit, refused: () -> Unit = {}) {
+        fun confirm(activity: Activity, asked: LockPrompt, passed: () -> Unit) {
             waiting = passed
-            refusedWaiting = refused
+            refusedWaiting = asked.refused
             // Nebula: passed holds the activity that asked. Destroyed before
             // an answer came (the screen left open behind Home), it is let
             // go of, and a later pass opens nothing on a dead screen.
-            (activity as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(
-                androidx.lifecycle.LifecycleEventObserver { _, event ->
-                    if (event == androidx.lifecycle.Lifecycle.Event.ON_DESTROY && waiting === passed) {
-                        waiting = null
-                        refusedWaiting = null
-                    }
+            whenDestroyed(activity) {
+                if (waiting === passed) {
+                    waiting = null
+                    refusedWaiting = null
                 }
+            }
+            activity.startActivity(
+                Intent(activity, ConfirmCredentialActivity::class.java).putExtra(EXTRA_TEXT, asked.text(activity))
             )
-            activity.startActivity(Intent(activity, ConfirmCredentialActivity::class.java))
         }
     }
 }

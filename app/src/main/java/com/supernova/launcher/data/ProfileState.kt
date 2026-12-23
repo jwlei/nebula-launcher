@@ -62,7 +62,8 @@ class ProfileState(
         return runLogged("lock private space") { userManager.requestQuietModeEnabled(locked, user) }.getOrDefault(false)
     }
 
-    private fun workUsers(): List<UserHandle> = runCatching {
+    // Nebula: not private, for a backup's work profiles (PhoneProfiles).
+    fun workUsers(): List<UserHandle> = runCatching {
         val self = android.os.Process.myUserHandle()
         WorkProfiles.workUsers(launcherApps.profiles, self, privateSpaceUser(), ::isWorkUser)
     }.getOrDefault(emptyList())

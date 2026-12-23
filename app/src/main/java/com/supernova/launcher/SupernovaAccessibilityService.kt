@@ -11,6 +11,8 @@ class SupernovaAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        // Nebula: an action asked for before this was up (ui/ServiceActions).
+        onConnected?.invoke()
     }
 
     override fun onDestroy() {
@@ -25,6 +27,9 @@ class SupernovaAccessibilityService : AccessibilityService() {
     companion object {
         @Volatile
         private var instance: SupernovaAccessibilityService? = null
+
+        // Nebula: told once the service is connected, on the main thread.
+        var onConnected: (() -> Unit)? = null
 
         // Switched on in the system's accessibility settings; the service
         // may not be connected yet even so.

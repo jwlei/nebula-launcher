@@ -1,20 +1,24 @@
 package com.supernova.launcher.widget
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import android.text.format.DateFormat
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.own.WidgetTimes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Locale
 
-// Nebula: the Calendar widget's events: every calendar's instances from now
-// to a week ahead, those ended left out, soonest first.
+// Nebula: the events of the Calendar widget, At a glance and the feed's
+// Calendar card: every calendar's instances from now to a week ahead, those
+// ended left out, soonest first.
 object CalendarEvents {
 
     data class Event(
@@ -92,6 +96,31 @@ object CalendarEvents {
     private fun dayLabel(day: LocalDate, zone: ZoneId): String {
         val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMM")
         return DateFormat.format(pattern, day.atStartOfDay(zone).toInstant().toEpochMilli()).toString()
+    }
+
+    // Nebula: the day the feed's card lists an event under. RUNNING began on
+    // an earlier day and is still on: today's, but the time it began is not.
+    enum class Day { RUNNING, TODAY, TOMORROW, LATER }
+
+    fun dayOf(event: Event, now: Long, zone: ZoneId = ZoneId.systemDefault()): Day {
+        val ahead = WidgetTimes.daysAhead(now, event.beginMs, zone)
+        return when {
+            ahead < 0L -> Day.RUNNING
+            ahead == 0L -> Day.TODAY
+            ahead == 1L -> Day.TOMORROW
+            else -> Day.LATER
+        }
+    }
+
+    // Nebula: the calendar app on that event. An instance of a repeating
+    // event is its event at its own times: without them the app may open the
+    // first of the series.
+    fun opens(event: Event): Intent {
+        val (begin, end) = storedTimes(event)
+        val uri = ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.eventId)
+        return Intent(Intent.ACTION_VIEW, uri)
+            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
     }
 
     // Nebula: the times a calendar app is to be opened at: an all-day

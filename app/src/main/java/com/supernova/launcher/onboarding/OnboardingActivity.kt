@@ -86,11 +86,18 @@ import kotlin.random.Random
 //
 // The fresh-install home screen is planted as the wizard opens, so it is
 // there under the first run and in the preview; picking another grid
-// plants it again on that grid. Finishing, skipping or restoring a backup
-// writes onboarding_done and homePromptShown together, so the launcher's own
-// home prompt never asks again. Settings' "Quick start" re-runs it with
-// EXTRA_RERUN: the same pages over the current setup, back to Settings at
-// the end.
+// plants it again on that grid. The starting picks come with the planting
+// only: a run that opens again, after one left unfinished, shows the home
+// screen as it now is and changes nothing until something is picked (#583).
+// Nebula: a grid picked then plants it again only while it is still as
+// planted (PlantedLayout), whichever run planted it, where upstream leaves
+// that to the run that did.
+// Finishing, skipping or restoring a backup writes onboarding_done and
+// homePromptShown together, so the launcher's own home prompt never asks
+// again; a restore writes them as it lands, not once the home-role prompt
+// answers, which a process restart loses. Settings' "Quick start" re-runs it
+// with EXTRA_RERUN: the same pages over the current setup, back to Settings
+// at the end.
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
@@ -117,7 +124,9 @@ class OnboardingActivity : AppCompatActivity() {
     // The backup brought its own home screen and settings: nothing is left
     // to set up but making it the home app, as the last page would.
     private val backup = com.supernova.launcher.ui.BackupTransfer(
-        this, { viewModel }, onImported = { askHomeRoleThen(::finishOnboarding) }
+        this, { viewModel },
+        onRestored = { viewModel.markOnboardingComplete() },
+        onImported = { askHomeRoleThen(::finishOnboarding) }
     )
 
     // What Set as my home screen does once the default-home prompt answers
@@ -492,7 +501,7 @@ class OnboardingActivity : AppCompatActivity() {
             when {
                 step != STEP_DONE -> R.string.next
                 // Nebula: Done too where Nebula is the home app already.
-                isRerun || !HomeRole.isNeeded(this) -> R.string.onboarding_done_rerun
+                !asksForHome() -> R.string.onboarding_done_rerun
                 else -> R.string.onboarding_set_home
             }
         )
@@ -542,17 +551,18 @@ class OnboardingActivity : AppCompatActivity() {
     private fun refreshChoices(prefs: LauncherPrefs) {
         for (choice in tiles.choices) {
             val chosen = choice.isChosen(prefs)
+            // TalkBack says "selected" for this by itself: the name leaves it out.
             choice.view.isSelected = chosen
-            choice.view.contentDescription =
-                if (chosen) getString(R.string.onboarding_selected, choice.label) else choice.label
+            choice.view.contentDescription = choice.label
             choice.onChosen(chosen)
         }
         liveText?.let { (view, text) -> view.text = text(prefs) }
     }
 
     // Writes a choice. A new grid on the first run plants the home screen
-    // again for it, so its apps keep their places.
-    private fun choose(writes: List<PrefWrite<*>>) {
+    // again for it, so its apps keep their places. byHand: the person's own
+    // pick, not Shuffle's (ShufflePick.picked).
+    private fun choose(writes: List<PrefWrite<*>>, byHand: Boolean = true) {
         val current = prefs
         val gridMoves = writes.any {
             it.spec == Pref.gridCols && it.value != current.gridCols ||
@@ -565,6 +575,7 @@ class OnboardingActivity : AppCompatActivity() {
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
         val expected = com.supernova.launcher.data.LauncherPreferences.applied(current, writes)
+        if (byHand) shuffle.picked(current, expected, profile)
         pendingPrefs = expected
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
@@ -587,9 +598,10 @@ class OnboardingActivity : AppCompatActivity() {
         val tile = PresetStep.Shuffle(getString(R.string.onboarding_shuffle), { shuffle.on }) {
             shuffle.shuffled(prefs, profile)
             val now = night()
-            choose(PresetStep.shuffleWrites(prefs, blurs, Random.Default) { worn, finishes ->
+            val look = PresetStep.shuffleWrites(prefs, blurs, Random.Default) { worn, finishes ->
                 OnboardingChoices.shuffleWrites(worn, profile, now, accents, Random.Default, finishes)
-            })
+            }
+            choose(look, byHand = false)
         }
         return PresetStep.build(this, tiles, prefs, tile) {
             // Nebula: a preset after a Shuffle is that preset, not the
@@ -606,15 +618,7 @@ class OnboardingActivity : AppCompatActivity() {
             WallpaperManager.getInstance(this).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.let { colors ->
                 colors.primaryColor.toArgb() to (colors.secondaryColor ?: colors.primaryColor).toArgb()
             }
-        }.getOrNull() ?: systemColors()
-    }
-
-    // Some wallpapers report no colours; the system palette, which Android
-    // draws from the wallpaper, stands in.
-    private fun systemColors(): Pair<Int, Int>? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        getColor(android.R.color.system_accent1_300) to getColor(android.R.color.system_accent2_600)
-    } else {
-        null
+        }.getOrNull() ?: SystemColour.accents(this)
     }
 
     private fun buildColors(): View {
@@ -727,7 +731,8 @@ class OnboardingActivity : AppCompatActivity() {
                 textSize = SMALL_SP
             }, tiles.wrap().apply { topMargin = dp(OnboardingTiles.GAP_DP) })
             val isChosen = { prefs: LauncherPrefs -> OnboardingChoices.Density.of(prefs, profile) == density }
-            tiles.tile(OnboardingSpeech.grid(this, density.labelRes, cols, rows), column, DENSITY_TILE_DP, isChosen) {
+            val spoken = OnboardingSpeech.grid(this, density.labelRes, cols, rows)
+            tiles.tile(getString(density.labelRes), column, DENSITY_TILE_DP, isChosen, spoken = spoken) {
                 choose(density.writes(profile))
             }
         }
@@ -765,11 +770,11 @@ class OnboardingActivity : AppCompatActivity() {
         liveText = binding.onboardingSubtitle to { prefs -> summary(prefs) }
         val column = tiles.vertical()
         column.addView(TextView(this).apply {
-            if (!isRerun) setText(R.string.onboarding_done_later)
+            if (!isRerun) setText(R.string.onboarding_done_quick_start)
             setTextColor(getColor(R.color.onboardingSummary))
             textSize = SMALL_TEXT_SP
         }, tiles.matchWrap())
-        if (!isRerun && HomeRole.isNeeded(this)) {
+        if (asksForHome()) {
             column.addView(TextView(this).apply {
                 setTextColor(Color.WHITE)
                 textSize = SMALL_TEXT_SP
@@ -810,14 +815,14 @@ class OnboardingActivity : AppCompatActivity() {
 
     // Home role and finishing ---------------------------------------------
 
+    // Nebula: whether the last step is Set as my home screen. A Quick start's
+    // is Done: asked there too, a no kept it on that step for good.
+    private fun asksForHome(): Boolean = !isRerun && HomeRole.isNeeded(this)
+
     // Asked once, on Set as my home screen, and carries on whatever the
     // answer.
     private fun askHomeRoleThen(then: () -> Unit) {
-        val request = if (HomeRole.isNeeded(this)) homeAsk.request(this) else null
-        if (request == null) {
-            then()
-            return
-        }
+        val request = (if (asksForHome()) homeAsk.request(this) else null) ?: return then()
         OnboardingHomeHandover.asked(this, then)
         runLogged("ask for home role") { requestHomeRole.launch(request) }.onFailure {
             OnboardingHomeHandover.answered(this)?.invoke()

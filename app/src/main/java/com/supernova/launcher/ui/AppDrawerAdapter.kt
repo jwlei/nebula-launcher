@@ -31,6 +31,9 @@ class AppDrawerAdapter(
     private val onFolderLongPress: (View, FolderEntry) -> Unit = { _, _ -> }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    // An app's menu rows a screen reader also gets as actions (IconActions).
+    var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
     // A folder's tile was touched or let go of (IconTileLayout.onTouched).
     var onFolderTouched: ((FolderEntry, Boolean) -> Unit)? = null
 
@@ -73,6 +76,7 @@ class AppDrawerAdapter(
     private fun keyAt(position: Int): String = when (val item = displayItems[position]) {
         is Entry -> item.key
         is FolderEntry -> item.key
+        is LetterHeading -> item.key
         HeaderItem -> HEADER_KEY
         PrivateHeaderItem -> PRIVATE_HEADER_KEY
         else -> position.toString()
@@ -155,23 +159,22 @@ class AppDrawerAdapter(
     var tileCompactPx: Int = 0
 
     // A tile's content height at the current icon size and label style
-    // (tileContentPx, then tileCompactPx), taken from the app whose label
-    // runs longest, the likeliest to wrap; null with no apps or no column
-    // width yet. Measured without the tile's padding and its minimum
-    // height: a tile whose icon the column's width shrank is shorter than
-    // that minimum, and a row only has to hold what the tile draws.
+    // (tileContentPx, then tileCompactPx), taken from the app or folder whose
+    // label runs longest, the likeliest to wrap, so both grids can fit their
+    // rows before a tab switch; null with neither or no column width yet.
+    // Measured without the tile's padding and its minimum height: a tile
+    // whose icon the column's width shrank is shorter than that minimum, and
+    // a row only has to hold what the tile draws.
     fun measureTile(parent: ViewGroup): IntArray? {
-        val longest = allEntries.filterNot { it.app.hideLabel }.maxByOrNull { it.app.label.length }
-            ?: allEntries.firstOrNull()
+        val longest = longestLabelled()
         val width = tileWidthPx
         if (longest == null || width <= 0) return null
         val binding = ItemDrawerAppBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        val holder = TileHolder(binding)
-        val fixed = tileHeightPx
-        tileHeightPx = 0
-        holder.bind(longest.app)
-        tileHeightPx = fixed
         val root = binding.root
+        // Measure the unscaled content without applying the previous row's
+        // fit or attaching a live folder drawable to the temporary view.
+        bindTileLabel(binding, drawnLabel(longest), (longest as? Entry)?.app?.hideLabel == true)
+        sizeIcon(root, binding.appIcon, binding.appIcon.layoutParams.width, keepInsideTile = true)
         root.minimumHeight = 0
         root.setPadding(root.paddingLeft, 0, root.paddingRight, 0)
         fun measured(): Int {
@@ -186,6 +189,20 @@ class AppDrawerAdapter(
         return intArrayOf(content, measured())
     }
 
+    private fun longestLabelled(): Any? = DrawerTileFit.longest(allEntries, folderEntries, ::drawnLabel)
+
+    // A tile's label as it shows: none where it is hidden.
+    private fun drawnLabel(item: Any): String = when (item) {
+        is Entry -> if (item.app.hideLabel) "" else item.app.label
+        is FolderEntry -> item.group.shownLabel
+        else -> ""
+    }
+
+    // What measureTile's answer hangs on besides the sizes: another tab's
+    // longest label may wrap where this one's does not. Null with nothing
+    // to measure.
+    val measuredFrom: String? get() = longestLabelled()?.let(::drawnLabel)
+
     // How a grid tile with an `iconPx` icon box sits in its row now.
     private fun tileFit(density: Float, iconPx: Int): DrawerTileFit = DrawerTileFit.of(
         tileHeightPx,
@@ -195,18 +212,24 @@ class AppDrawerAdapter(
         iconPx
     )
 
-    // A grid tile as the drawer draws it, for the search window's tiles,
-    // which line up with the drawer's grid: the row, the icon box the
-    // column leaves it and the fit. Null before the drawer has measured a
-    // tile, or while its rows are the tiles' own height.
-    class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit)
+    // Search uses the same scaled icon box even when rows have automatic height.
+    class TileLook(val rowPx: Int, val iconPx: Int, val fit: DrawerTileFit) {
+        val drawnIconPx = (iconPx * fit.iconScale).roundToInt().coerceAtLeast(1)
+    }
 
-    fun tileLook(context: android.content.Context): TileLook? {
-        if (tileHeightPx <= 0 || tileContentPx <= 0) return null
+    fun tileLook(
+        context: android.content.Context,
+        row: Int = tileHeightPx,
+        content: Int = tileContentPx,
+        compact: Int = tileCompactPx,
+        baseDp: Int = TILE_ICON_DP
+    ): TileLook {
         val density = context.resources.displayMetrics.density
-        val side = (TILE_PADDING_H_DP * density).toInt()
-        val box = iconBoxPx((TILE_ICON_DP * density).roundToInt(), side, side, keepInsideTile = true)
-        return TileLook(tileHeightPx, box, tileFit(density, box))
+        val side = (TILE_PADDING_H_DP * density).roundToInt()
+        val box = iconBoxPx((baseDp * density).roundToInt(), side, side, keepInsideTile = true)
+        val height = if (content > 0) row else 0
+        val fit = DrawerTileFit.of(height, context.dp(TILE_PADDING_V_DP), content, compact, box)
+        return TileLook(height, box, fit)
     }
 
     // A grid's spare tiles: RecyclerView keeps five of a kind by default, and
@@ -309,6 +332,43 @@ class AppDrawerAdapter(
     // sort's order: an app installed since goes at the end. Set before submit.
     var customOrder: List<String>? = null
 
+    // Nebula: how the list goes by its letters (DrawerLetterList); null
+    // where it doesn't, as in Search by index. Set before submit.
+    internal var letterList: DrawerLetterList? = null
+    private val letterReads = DrawerLetterList.Reads(::labelOf, ::sectionOf, ::appsOf)
+
+    // The list's columns: the rows that go first under a letter are so many
+    // apps wide, so the list is arranged again when they change.
+    var columns: Int = 1
+        set(value) {
+            if (field == value) return
+            field = value
+            if (headed) applyFilter(replace = true)
+        }
+
+    // The list as last arranged by its letters, while no search filters it.
+    private var letterRows: DrawerLetterList.Rows? = null
+
+    private fun arrangeByLetter(): List<Any>? {
+        letterRows = letterList?.rows(allEntries, folderEntries, letterReads, columns)
+        return letterRows?.items
+    }
+
+    // Whether a letter's rest begins there, after the rows that go first.
+    fun isRestAt(position: Int): Boolean =
+        query.isBlank() && displayItems.getOrNull(position)?.let { letterRows?.restStarts?.contains(it) } == true
+
+    // Its headings show, so every row has the place its letter gives it.
+    val headed: Boolean get() = letterList?.headed == true
+
+    fun isLetterAt(position: Int): Boolean = displayItems.getOrNull(position) is LetterHeading
+
+    private fun appsOf(item: Any): List<LaunchableApp> = when (item) {
+        is Entry -> listOf(item.app)
+        is FolderEntry -> item.members
+        else -> emptyList()
+    }
+
     // The keys of the rows as shown: what a drag's new order is written as.
     fun shownKeys(): List<String> = displayItems.filter { it is Entry || it is FolderEntry }.map(::keyOf)
 
@@ -363,7 +423,9 @@ class AppDrawerAdapter(
     }
 
     // The flat, filtered list the paged style cuts its pages from.
-    fun items(): List<Any> = displayItems.filter { it !== HeaderItem }
+    // Nebula: nor has a page room for a letter, which the list still has as
+    // the style changes.
+    fun items(): List<Any> = displayItems.filter { it !== HeaderItem && it !is LetterHeading }
 
     // Paged mode: a page is an exact slice of items(), already ordered and
     // filtered, so it bypasses submit()/applyFilter() entirely.
@@ -380,7 +442,7 @@ class AppDrawerAdapter(
 
     // The apps and folders with no search: folders first, after the apps,
     // or among them by name.
-    private fun unfiltered(): List<Any> = when {
+    private fun unfiltered(): List<Any> = arrangeByLetter() ?: when {
         folderEntries.isEmpty() -> allEntries
         foldersFirst -> folderEntries + allEntries
         // Not first, and no name order to put them in: after the apps.
@@ -437,7 +499,7 @@ class AppDrawerAdapter(
                     // Folder rows always rebind: their composed icon is a
                     // fresh drawable each submit and rebinding is cheap.
                     if (old is FolderEntry || new is FolderEntry) return false
-                    return (old as? Entry)?.app == (new as? Entry)?.app
+                    return if (old is LetterHeading) old == new else (old as? Entry)?.app == (new as? Entry)?.app
                 }
             }
         ).dispatchUpdatesTo(this)
@@ -446,6 +508,7 @@ class AppDrawerAdapter(
     private fun keyOf(item: Any): String = when (item) {
         is Entry -> item.key
         is FolderEntry -> item.key
+        is LetterHeading -> item.key
         HeaderItem -> HEADER_KEY
         PrivateHeaderItem -> PRIVATE_HEADER_KEY
         else -> ""
@@ -458,19 +521,27 @@ class AppDrawerAdapter(
     // run. Folders shown first sit outside the name order, so they don't
     // count - a folder called Travel at the top would otherwise open T there.
     // None for a list not sorted by name.
+    // Nebula: under headings they are where those are, in any sort, and the
+    // folders on top and the private space have a mark (DrawerLetterList).
     internal fun fastScrollSections(): List<FastScrollMath.Section> {
-        if (order == Order.UNSORTED) return emptyList()
+        val atHeadings = headed && query.isBlank()
+        if (order == Order.UNSORTED && !atHeadings) return emptyList()
         val privateStart = privateSectionPosition().takeIf { it >= 0 } ?: displayItems.size
         val initials = displayItems.withIndex()
             .filter { (index, _) -> index < privateStart }
-            .filter { (_, item) -> item is Entry || (item is FolderEntry && !foldersFirst) }
+            .filter { (_, item) ->
+                if (atHeadings) item is LetterHeading else item is Entry || (item is FolderEntry && !foldersFirst)
+            }
             .map { (index, item) -> index to sectionOf(item) }
-        return FastScrollMath.sections(initials)
+        val sections = FastScrollMath.sections(initials)
+        val firstFolder = displayItems.indexOfFirst { it is FolderEntry }
+        return letterList?.marked(sections, firstFolder, privateSectionPosition()) ?: sections
     }
 
     private fun sectionOf(item: Any): String = when (item) {
         is Entry -> item.section
         is FolderEntry -> item.section
+        is LetterHeading -> item.letter
         else -> "#"
     }
 
@@ -529,13 +600,14 @@ class AppDrawerAdapter(
         if (showWebRow() || showEmpty() || isHeaderAt(position)) spanCount else 1
 
     private fun isHeaderAt(position: Int): Boolean =
-        displayItems.getOrNull(position).let { it === HeaderItem || it === PrivateHeaderItem }
+        displayItems.getOrNull(position).let { it === HeaderItem || it === PrivateHeaderItem || it is LetterHeading }
 
     override fun getItemViewType(position: Int): Int = when {
         showWebRow() -> footerTypes()[position]
         showEmpty() -> TYPE_EMPTY
         displayItems[position] === HeaderItem -> TYPE_LIST_HEADER
         displayItems[position] === PrivateHeaderItem -> TYPE_PRIVATE_HEADER
+        displayItems[position] is LetterHeading -> TYPE_LETTER
         displayItems[position] is FolderEntry ->
             if (displayMode == DisplayMode.ROW) TYPE_FOLDER_ROW else TYPE_FOLDER_TILE
         displayMode == DisplayMode.ROW -> TYPE_ROW
@@ -573,12 +645,15 @@ class AppDrawerAdapter(
                     )
                 }
             )
-            TYPE_EMPTY -> EmptyHolder(parent.context)
+            TYPE_EMPTY, TYPE_LETTER -> textHolder(parent.context, viewType)
             TYPE_FOLDER_TILE -> FolderTileHolder(tileBinding(inflater, parent))
             TYPE_FOLDER_ROW -> FolderRowHolder(rowBinding(inflater, parent))
             else -> TileHolder(tileBinding(inflater, parent))
         }
     }
+
+    private fun textHolder(context: android.content.Context, viewType: Int): RecyclerView.ViewHolder =
+        if (viewType == TYPE_LETTER) LetterHeadingHolder(context) else EmptyHolder(context)
 
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
         ItemDrawerAppBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
@@ -598,6 +673,7 @@ class AppDrawerAdapter(
             is ListHeaderHolder -> holder.bind(
                 if (displayItems[position] === PrivateHeaderItem) privateHeader else headerView
             )
+            is LetterHeadingHolder -> labelPrefs?.let { holder.bind(displayItems[position] as LetterHeading, it) }
             is EmptyHolder -> emptyState?.let(holder::bind)
         }
     }
@@ -662,12 +738,16 @@ class AppDrawerAdapter(
     // overnight, say - for every visible tile's icon, seconds on a dense
     // grid (#277). Until then the view keeps the app's previous icon (an
     // icon setting changed) or shows none (recycled from another app).
-    private fun bindIcon(view: android.widget.ImageView, app: LaunchableApp) {
+    // `row` is the tile or row the icon is in: it is described by the app's
+    // name and the shown badge's count (IconDescriptions).
+    private fun bindIcon(view: android.widget.ImageView, app: LaunchableApp, row: View) {
         val key = "${app.userSerial}/${app.packageName}/${app.className}"
+        describeApp(row, app, icon = null)
         val cached = appCatalog.cachedIcon(app)
         if (cached != null) {
             view.setTag(R.id.tag_icon_app, key)
             view.setImageDrawable(decorateIcon(cached, app))
+            describeApp(row, app, view.drawable)
             return
         }
         if (view.getTag(R.id.tag_icon_app) != key) view.setImageDrawable(null)
@@ -677,8 +757,22 @@ class AppDrawerAdapter(
             // evicted and redrawn.
             if (view.getTag(R.id.tag_icon_app) == key) {
                 view.setImageDrawable(decorateIcon(appCatalog.cachedIcon(app) ?: icon, app))
+                describeApp(row, app, view.drawable)
             }
         }
+    }
+
+    // Nebula: as spokenName has it, which says "hidden" and "paused" too and
+    // counts the badge itself, as a mark drawn over the icon hides its count.
+    private fun describeApp(row: View, app: LaunchableApp, icon: Drawable?) {
+        val spoken = spokenName?.invoke(app)
+        if (spoken != null) row.contentDescription = spoken else row.describeIcon(app.label, folder = false, icon)
+    }
+
+    private fun bindTileLabel(binding: ItemDrawerAppBinding, label: String, hidden: Boolean = false) {
+        binding.appLabel.text = label
+        styleLabel(binding.appLabel, inGrid = true)
+        binding.appLabel.visibility = if (showLabels && !hidden) View.VISIBLE else View.GONE
     }
 
     inner class TileHolder(private val binding: ItemDrawerAppBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -686,18 +780,16 @@ class AppDrawerAdapter(
 
         fun bind(app: LaunchableApp) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = app.label
-            styleLabel(binding.appLabel, inGrid = true)
-            binding.appLabel.visibility = if (showLabels && !app.hideLabel) View.VISIBLE else View.GONE
-            binding.root.contentDescription = spokenName?.invoke(app) ?: app.label
+            bindTileLabel(binding, app.label, app.hideLabel)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
-            bindIcon(binding.appIcon, app)
+            bindIcon(binding.appIcon, app, binding.root)
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
                 onLongPress(it, app)
                 true
             }
+            IconActions.attach(binding.root) { appActions(app) }
         }
     }
 
@@ -707,16 +799,15 @@ class AppDrawerAdapter(
         fun bind(app: LaunchableApp) {
             binding.appLabel.text = app.label
             styleLabel(binding.appLabel, inGrid = false)
-            // Nebula: the name as a screen reader says it (spokenName).
-            binding.root.contentDescription = spokenName?.invoke(app)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
-            bindIcon(binding.appIcon, app)
+            bindIcon(binding.appIcon, app, binding.root)
             binding.root.setOnClickListener { onClick(it, app) }
             binding.root.setOnLongClickListener {
                 onLongPress(it, app)
                 true
             }
+            IconActions.attach(binding.root) { appActions(app) }
         }
     }
 
@@ -725,15 +816,13 @@ class AppDrawerAdapter(
 
         fun bind(folder: FolderEntry) {
             applyTileWidth(binding.root)
-            binding.appLabel.text = folder.group.shownLabel
-            styleLabel(binding.appLabel, inGrid = true)
-            binding.appLabel.visibility = if (showLabels) View.VISIBLE else View.GONE
-            // Announce like workspace folders ("Folder: name"), not as a bare app label.
-            binding.root.contentDescription =
-                binding.root.context.getString(R.string.folder_desc, folder.group.name)
+            bindTileLabel(binding, folder.group.shownLabel)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
+            // Announced as workspace folders are ("Games, folder"), with the
+            // shown badge's count.
+            binding.root.describeIcon(folder.group.name, folder = true, icon = binding.appIcon.drawable)
             binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
             binding.root.setOnLongClickListener {
@@ -749,12 +838,11 @@ class AppDrawerAdapter(
         fun bind(folder: FolderEntry) {
             binding.appLabel.text = folder.group.name
             styleLabel(binding.appLabel, inGrid = false)
-            // As the tile: "Folder: name", not a name that could be an app's.
-            binding.root.contentDescription =
-                binding.root.context.getString(R.string.folder_desc, folder.group.name)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
+            // A list row says "folder" too, as a grid tile does (#602).
+            binding.root.describeIcon(folder.group.name, folder = true, icon = binding.appIcon.drawable)
             binding.root.onTouched = { down -> onFolderTouched?.invoke(folder, down) }
             binding.root.setOnClickListener { onFolderClick(it, folder) }
             binding.root.setOnLongClickListener {
@@ -833,11 +921,10 @@ class AppDrawerAdapter(
         private val view: FrequentAppsRowView
     ) : RecyclerView.ViewHolder(view) {
         fun bind() {
-            view.bind(
+            view.bindProviders(
                 SearchMarks.entries(view.context, labelPrefs, renderer(view.context), accent(view.context)) { chip ->
                     onChip(chip, query)
-                },
-                SearchMarks.MARK_DP
+                }
             )
         }
     }
@@ -869,6 +956,7 @@ class AppDrawerAdapter(
         private const val TYPE_WEB_ROW = 8
         private const val TYPE_PRIVATE_HEADER = 9
         private const val TYPE_NO_MATCHES = 10
+        private const val TYPE_LETTER = 11
         private const val EMPTY_PAD_DP = 32
         private const val EMPTY_BUTTON_SP = 16f
         private const val EMPTY_BUTTON_MIN_DP = 48

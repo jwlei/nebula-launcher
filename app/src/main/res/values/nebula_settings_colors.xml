@@ -15,6 +15,9 @@
     <color name="settingsCard">@color/settingsBaseCard</color>
     <color name="settingsInk">@color/settingsBaseInk</color>
     <color name="settingsInkSecondary">@color/settingsBaseInkSecondary</color>
+    <!-- The settings tab bar (SettingsTabBar): the cards' colour, apart from
+         the page. Settings colors rewrite it with them. -->
+    <color name="settingsNav">@color/settingsCard</color>
     <!-- Nebula: the text of a dialog, the launcher's own; Settings colors
          rewrite these to their ink, as they do the dialogs' plate (raised),
          so a dialog in a dark Settings on a phone in light mode reads. -->

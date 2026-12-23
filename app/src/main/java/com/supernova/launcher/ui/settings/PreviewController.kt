@@ -45,7 +45,10 @@ class PreviewController(private val viewModel: LauncherViewModel) {
         onShown?.invoke(kind, prefs)
     }
 
-    fun onTick(item: SettingItem.Slider, value: Int) = onTick(item.preview, value)
+    fun onTick(item: SettingItem.Slider, value: Int) {
+        item.tick?.invoke(value)
+        onTick(item.preview, value)
+    }
 
     // For a bar that isn't a Slider row of its own (the Label card's size).
     fun onTick(transform: ((LauncherPrefs, Int) -> LauncherPrefs)?, value: Int) {

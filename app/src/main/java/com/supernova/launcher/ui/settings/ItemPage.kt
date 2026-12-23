@@ -32,6 +32,10 @@ internal interface ItemPage {
     // now; none but on a folder's page.
     fun folder(): com.supernova.launcher.ui.settings.preview.ShownFolder? = null
 
+    // Nebula: Settings is in front again, maybe back from a system screen
+    // that gave an access the page asked for.
+    fun resumed() = Unit
+
     // What SettingsActivity hands a page: refresh shows the rows and the
     // preview again after a change kept outside the prefs (a widget's look).
     class Host(

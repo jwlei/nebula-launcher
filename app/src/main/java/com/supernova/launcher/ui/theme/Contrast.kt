@@ -10,6 +10,10 @@ import kotlin.math.pow
 // hue and saturation and only changes shade, lighter or darker.
 object Contrast {
 
+    // Nebula: the most tones the setting asks for, the top of its bar
+    // (StylePickerSheet): text that far off reads on any surface.
+    const val MAX_TONES = 60
+
     // Whichever of `dark` and `light` stands further from the surface's tone.
     fun readableOn(surface: Int, dark: Int, light: Int): Int {
         val base = tone(surface)
@@ -44,6 +48,24 @@ object Contrast {
         }
         return withTone(text, target)
     }
+
+    // Nebula: as ensure, for a surface that is a faint tint of its text laid
+    // on another (`under`, null for none): the text is read on the two
+    // together. Measured on the tint alone, its alpha ignored, white text
+    // stood no clearer than itself and was greyed toward the dark drawer it
+    // was on. Where neither covers the wallpaper much there is no telling
+    // what the text is read on, and it stays.
+    fun ensureOver(text: Int, surface: Int, under: Int?, minimum: Int?): Int = when {
+        under == null -> ensure(text, surface, minimum)
+        !isSeeThrough(under) -> ensure(text, ContrastRatio.over(surface, under), minimum)
+        isSeeThrough(surface) -> text
+        else -> ensure(text, surface, minimum)
+    }
+
+    private const val ALPHA_SHIFT = 24
+    private const val OPAQUE = 255f
+
+    private fun isSeeThrough(argb: Int): Boolean = Styles.isSeeThrough((argb ushr ALPHA_SHIFT) / OPAQUE)
 
     // The same hue and saturation at the HSL lightness whose tone is target:
     // tone only rises with lightness, so halving the range finds it.

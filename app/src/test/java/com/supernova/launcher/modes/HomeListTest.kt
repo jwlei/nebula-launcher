@@ -6,6 +6,10 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.LauncherUiState
+import com.supernova.launcher.ui.LetterGroups
+import com.supernova.launcher.ui.LetterPlace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -37,6 +41,29 @@ class HomeListTest {
     fun theGridIsTheDefaultAndStoresNothing() {
         assertEquals(LauncherMode.GRID, HomeScreens.mode(LauncherPrefs()))
         assertEquals("", HomeScreens().encode())
+    }
+
+    // Desktop previews open as a grid until its button is used, and stay as it
+    // was left. What an earlier version stored says nothing of it.
+    @Test
+    fun thePreviewsAreAGridUntilTheRowIsPicked() {
+        assertEquals(false, HomeScreens.of(LauncherPrefs()).previewsInRow)
+        assertEquals(false, HomeScreens.decode("""{"mode":"LIST"}""").previewsInRow)
+        val row = HomeScreens.withPreviewsInRow(LauncherPrefs(), true)
+        assertEquals(true, HomeScreens.of(row).previewsInRow)
+        assertEquals("", HomeScreens.withPreviewsInRow(row, false).homeScreens)
+    }
+
+    // What was stored before the setting came opens as it was left.
+    @Test
+    fun thePreviewsOpenAsLeftUnlessThatIsOff() {
+        assertEquals(false, HomeScreens().previewsOpenInRow)
+        assertEquals(true, HomeScreens.decode("""{"previewsInRow":true}""").previewsOpenInRow)
+        val row = HomeScreens.withPreviewsInRow(LauncherPrefs(), true)
+        val off = HomeScreens.withPreviewsRemembered(row, false)
+        assertEquals(false, HomeScreens.of(off).previewsOpenInRow)
+        assertEquals(false, HomeScreens.of(HomeScreens.withPreviewsInRow(off, true)).previewsOpenInRow)
+        assertEquals(true, HomeScreens.of(HomeScreens.withPreviewsRemembered(off, true)).previewsOpenInRow)
     }
 
     @Test
@@ -124,6 +151,103 @@ class HomeListTest {
         assertEquals(3, ListRows.lines(3, columns = 1))
     }
 
+    // An open letter is set in its place again when its rows can have moved,
+    // and not as a swipe makes an app a favorite.
+    @Test
+    fun onlyTheListsOwnLookMovesAnOpenLetter() {
+        val list = HomeList(letterPlace = LetterPlace.BOTTOM)
+        assertTrue(list.copy(favorites = listOf(Favorite(app = key("Maps")))).standsAs(list))
+        assertFalse(list.copy(letterPlace = LetterPlace.CENTER).standsAs(list))
+        assertFalse(list.copy(headingSp = list.headingSp + 1).standsAs(list))
+        assertFalse(list.copy(appRows = AppRowLook(iconSize = 60)).standsAs(list))
+        assertFalse(list.copy(letterScroll = LetterScroll.SMOOTH).standsAs(list))
+    }
+
+    // The pages beside it are attached too: the list took their swipes.
+    @Test
+    fun aPieceIsInViewOnItsOwnPageAlone() {
+        val piece = LauncherItem(
+            "list", ItemType.WIDGET, ContainerType.WORKSPACE, page = 1, widgetProvider = HomePiece.LIST.provider
+        )
+        val state = LauncherUiState(LauncherModel(items = listOf(piece), pageCount = 3))
+        assertEquals(listOf(false, true, false), (0..2).map { state.copy(currentPage = it).pageHas(HomePiece.LIST) })
+        assertFalse(state.copy(currentPage = 1).pageHas(HomePiece.INDEX))
+    }
+
+    // The letters in name order, the apps under each as they are sorted, and
+    // the favorites as they were put.
+    @Test
+    fun aLettersAppsHaveAnOrderOfTheirOwn() {
+        val byUse = listOf(app("Maps"), app("Clock"), app("Mail"), app("Camera"))
+        val sorted = ListRows(apps, byUse) { it.take(1) }
+        val list = HomeList(favorites = listOf(Favorite(app = key("Camera")), Favorite(app = key("Maps"))))
+        val expected = listOf(
+            ListRow.Favorites(listOf(ListRow.Fav(app("Camera")), ListRow.Fav(app("Maps")))),
+            ListRow.Letter("C"), ListRow.App(app("Clock")), ListRow.App(app("Camera")),
+            ListRow.Letter("M"), ListRow.App(app("Maps")), ListRow.App(app("Mail"))
+        )
+        assertEquals(expected, sorted.home(list, openFolder = null))
+        assertEquals(expected.drop(4), sorted.letter("M"))
+        assertEquals(rows.letters, sorted.letters)
+    }
+
+    @Test
+    fun onlySoManyRowsOfALettersAppsGoByItsOrder() {
+        val more = apps + app("Music")
+        val byUse = listOf(app("Music"), app("Maps"), app("Mail"), app("Clock"), app("Camera"))
+        fun under(columns: Int) = ListRows(more, byUse, LetterGroups.First(1, columns)) { it.take(1) }
+            .letter("M").mapNotNull { it.app?.label }
+        assertEquals(listOf("Music", "Mail", "Maps"), under(columns = 1))
+        assertEquals(listOf("Music", "Maps", "Mail"), under(columns = 2))
+    }
+
+    // Where the line goes: over the first app past them, under each letter.
+    @Test
+    fun theRestOfALettersAppsIsMarkedWhereItBegins() {
+        val more = apps + app("Music")
+        val byUse = listOf(app("Music"), app("Maps"), app("Mail"), app("Clock"), app("Camera"))
+        fun lined(columns: Int, shown: ListRows.() -> List<ListRow>) =
+            ListRows(more, byUse, LetterGroups.First(1, columns)) { it.take(1) }.shown()
+                .mapIndexedNotNull { index, row -> index.takeIf { (row as? ListRow.App)?.startsRest == true } }
+        // C, Clock, Camera, M, Music, Mail, Maps.
+        assertEquals(listOf(2, 5), lined(columns = 1) { home(HomeList(), null) })
+        assertEquals(listOf(2, 5), lined(columns = 1) { allLetters })
+        assertEquals(listOf(2), lined(columns = 1) { letter("M") })
+        // Two to a line: C has no rest, M's is Mail.
+        assertEquals(listOf(6), lined(columns = 2) { home(HomeList(), null) })
+        // No letters: tiles run on from C's to M's, and rows still end.
+        assertEquals(emptyList(), lined(columns = 2) { home(HomeList(headers = false), null) })
+        assertEquals(listOf(1, 3), lined(columns = 1) { home(HomeList(headers = false), null) })
+    }
+
+    // At the size it comes with a letter has a line's room, as it always had.
+    @Test
+    fun aBigLetterTakesTheRoomItNeedsOverItsApps() {
+        assertEquals(54 * 4, ListRows.height(4, columns = 1, line = 54, letter = 43))
+        assertEquals(54 * 4, ListRows.height(4, columns = 1, line = 54, letter = 37))
+        assertEquals(88 + 54 * 3, ListRows.height(4, columns = 1, line = 54, letter = 88))
+        assertEquals(88 + 54, ListRows.height(5, columns = 4, line = 54, letter = 88))
+        assertEquals(0, ListRows.height(0, columns = 1, line = 54, letter = 88))
+    }
+
+    @Test
+    fun theLettersOrderAndSizeAreStoredWithTheList() {
+        val set = HomeScreens.withList(LauncherPrefs()) {
+            copy(
+                headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false,
+                letterPlace = LetterPlace.CENTER
+            )
+        }
+        assertEquals(
+            HomeList(
+                headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false,
+                letterPlace = LetterPlace.CENTER
+            ),
+            HomeScreens.list(set)
+        )
+        assertEquals("", HomeScreens.withList(set) { HomeList() }.homeScreens)
+    }
+
     @Test
     fun anOpenFolderShowsItsAppsUnderIt() {
         val folder = Favorite(folder = "Both", apps = listOf(key("Mail"), key("Gone"), key("Maps")))
@@ -174,6 +298,36 @@ class HomeListTest {
         val before = listOf(Favorite(app = key("Maps")), hidden, folder, Favorite(app = key("Clock")))
         val after = Favorites.picked(before, apps.map(AppKeys::of), listOf(key("Camera"), key("Clock")))
         assertEquals(listOf(hidden, folder, Favorite(app = key("Clock")), Favorite(app = key("Camera"))), after)
+    }
+
+    // A folder of hidden apps alone went when it was saved.
+    @Test
+    fun savingAFolderKeepsWhatWasNotOffered() {
+        val offered = apps.map(AppKeys::of)
+        val held = listOf(key("Clock"), key("Hidden"), key("Mail"))
+        assertEquals(held, Favorites.pickedInFolder(held, offered, listOf(key("Mail"), key("Clock"))))
+        assertEquals(
+            listOf(key("Clock"), key("Hidden"), key("Camera")),
+            Favorites.pickedInFolder(held, offered, listOf(key("Camera"), key("Clock")))
+        )
+        assertEquals(listOf(key("Hidden")), Favorites.pickedInFolder(held, offered, emptyList()))
+    }
+
+    // So the picker shows it ticked, and can take it out.
+    @Test
+    fun anAppWhoseActivityWasRenamedHasItsNewKey() {
+        val held = listOf("0/com.Mail/Old", key("Gone"), key("Mail"), key("Maps"))
+        assertEquals(listOf(key("Mail"), key("Gone"), key("Maps")), AppKeys.current(held, apps))
+    }
+
+    // Undo, after Remove from favorites.
+    @Test
+    fun aFavoriteIsPutBackWhereItWas() {
+        val three = listOf("a", "b", "c").map { Favorite(app = it) }
+        val left = Favorites.toggled(three, "b")
+        assertEquals(three, FavoriteToggle.putBack(left, "b", 1))
+        assertEquals(listOf("a", "b"), FavoriteToggle.putBack(left.take(1), "b", 2).map { it.app })
+        assertEquals(three, FavoriteToggle.putBack(three, "b", 0))
     }
 
     @Test

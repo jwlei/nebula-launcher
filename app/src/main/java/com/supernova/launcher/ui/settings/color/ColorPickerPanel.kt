@@ -208,8 +208,9 @@ class ColorPickerPanel(
         binding.colorPalettePage.isVisible = palette
         binding.colorCustom.isActivated = !palette
         binding.colorCustom.alpha = if (palette) BUTTON_IDLE_ALPHA else 1f
-        binding.colorCustom.contentDescription =
-            context.getString(if (palette) R.string.color_tab_picker else R.string.color_tab_palette)
+        val leadsTo = context.getString(if (palette) R.string.color_tab_picker else R.string.color_tab_palette)
+        binding.colorCustom.contentDescription = leadsTo
+        binding.colorCustom.tooltipText = leadsTo
     }
 
     // A swatch: given as it is (a tone keeps its place in the palette),

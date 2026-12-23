@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.GradientDrawable
@@ -13,13 +14,14 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.graphics.createBitmap
 import androidx.viewpager2.widget.ViewPager2
-import com.supernova.launcher.runLogged
 import kotlin.math.roundToInt
 
 // Edit mode's page order: a long-press on a zoomed page lifts it and the finger
 // carries it along the row of pages, the others closing up behind it; the order
 // changes once, on the release. The row is pictures over a hidden pager, so
-// nothing is written or rebound under the finger. Pages the pager has recycled
+// nothing is written or rebound under the finger. Nebula: each picture is a
+// whole small home screen, as the page it stands in for (EditStage), those not
+// lifted smaller and dimmed as beside it. Pages the pager has recycled
 // (beyond its offscreen window) draw as a numbered plate.
 class PageDragController(
     private val parent: ViewGroup,
@@ -30,6 +32,9 @@ class PageDragController(
         fun pageCount(): Int
         fun currentPage(): Int
         fun pageView(page: Int): View?
+
+        // Nebula: the small home screens a page is lifted from.
+        fun stage(): EditStage?
         fun animationMs(baseMs: Long): Long
         // Writes the new order and puts the pager on `to`, then calls `done`.
         fun commit(from: Int, to: Int, done: () -> Unit)
@@ -63,9 +68,9 @@ class PageDragController(
             if (!isActive || settling) return
             val direction = edgeDirection
             if (direction == 0) return
-            val min = -from * step
-            val max = (count - 1 - from) * step
-            scroll = (scroll + direction * context.dp(EDGE_SPEED_DP)).coerceIn(min, max)
+            val first = -from * step
+            val last = (count - 1 - from) * step
+            scroll = (scroll + direction * context.dp(EDGE_SPEED_DP)).coerceIn(minOf(first, last), maxOf(first, last))
             row?.translationX = -scroll
             updateTarget()
             parent.postOnAnimation(this)
@@ -75,7 +80,8 @@ class PageDragController(
     // False when there is no other page to swap with.
     fun start(): Boolean {
         count = host.pageCount()
-        if (isActive || count < 2 || pager.width <= 0) return false
+        val stage = host.stage()?.takeIf { pager.width > 0 }
+        if (isActive || stage == null || count < 2) return false
         isActive = true
         settling = false
         from = host.currentPage().coerceIn(0, count - 1)
@@ -83,27 +89,33 @@ class PageDragController(
         scroll = 0f
         startX = Float.NaN
 
-        val scale = pager.scaleX
-        val width = (pager.width * scale).roundToInt()
-        val height = (pager.height * scale).roundToInt()
-        left = pager.left + (pager.width - width) / 2f
-        top = pager.top + pager.translationY
-        step = width + context.dp(GAP_DP).toFloat()
+        val carousel = stage.carousel()
+        val card = carousel.card
+        val width = (parent.width * card.scale).roundToInt()
+        val height = (parent.height * card.scale).roundToInt()
+        left = card.left
+        top = card.top
+        // Right to left, the next page is on the left.
+        val mirrored = parent.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        step = carousel.offset(if (mirrored) -1f else 1f)
 
-        val strip = FrameLayout(context).apply { clipChildren = false }
-        val cover = FrameLayout(context).apply { clipChildren = false }
+        val strip = pageLayer(context)
+        val cover = pageLayer(context)
         cover.addView(
             strip,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
         for (page in 0 until count) {
-            val picture = picture(page, width, height, scale)
+            val picture = picture(stage, page, width, height)
             picture.translationX = slotX(page)
             picture.translationY = top
             pictures[page] = picture
             if (page == from) {
                 cover.addView(picture, FrameLayout.LayoutParams(width, height))
             } else {
+                picture.scaleX = EditCarousel.NEIGHBOR
+                picture.scaleY = EditCarousel.NEIGHBOR
+                (picture as? ImageView)?.setColorFilter(DIM)
                 strip.addView(picture, FrameLayout.LayoutParams(width, height))
             }
         }
@@ -231,10 +243,11 @@ class PageDragController(
 
     private fun slotX(slot: Int): Float = left + (slot - from) * step
 
-    private fun picture(page: Int, width: Int, height: Int, scale: Float): View {
+    private fun picture(stage: EditStage, page: Int, width: Int, height: Int): View {
+        val scale = stage.card.scale
         val plate = GradientDrawable().apply {
             setColor(PLATE_COLOR)
-            cornerRadius = context.dp(CORNER_DP).toFloat()
+            cornerRadius = stage.corner * scale
         }
         val source = host.pageView(page)
         if (source == null || source.width <= 0 || source.height <= 0) {
@@ -249,7 +262,7 @@ class PageDragController(
         val bitmap = createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1))
         val canvas = Canvas(bitmap)
         canvas.scale(scale, scale)
-        runLogged("draw dragged page") { source.draw(canvas) }
+        stage.drawScreen(canvas, source)
         bitmaps.add(bitmap)
         return ImageView(context).apply {
             setImageBitmap(bitmap)
@@ -258,8 +271,6 @@ class PageDragController(
     }
 
     private companion object {
-        const val GAP_DP = 16
-        const val CORNER_DP = 16
         const val LIFT_ELEVATION_DP = 8
         const val EDGE_SPEED_DP = 6
         const val EDGE_FRACTION = 0.1f
@@ -269,5 +280,14 @@ class PageDragController(
         const val SETTLE_MS = Motion.DRAG_SETTLE_MS
         const val PLACEHOLDER_SP = 28f
         const val PLATE_COLOR = 0x1AFFFFFF
+
+        // As a page beside the one in view (EditStageFront): 38% dark.
+        const val DIM = 0x61000000
     }
+}
+
+// Its pictures are placed in px from the left, in every language.
+private fun pageLayer(context: Context) = FrameLayout(context).apply {
+    clipChildren = false
+    layoutDirection = View.LAYOUT_DIRECTION_LTR
 }

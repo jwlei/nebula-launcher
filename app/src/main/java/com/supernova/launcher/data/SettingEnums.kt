@@ -52,7 +52,8 @@ private const val FIVE_MINUTES_MS = 300_000L
 @kotlinx.serialization.Serializable(with = LockMethod.Names::class)
 enum class LockMethod {
     ACCESSIBILITY,
-    DEVICE_ADMIN;
+    DEVICE_ADMIN,
+    ROOT;
 
     object Names : SettingEnumSerializer<LockMethod>("LockMethod", entries, ACCESSIBILITY)
 }

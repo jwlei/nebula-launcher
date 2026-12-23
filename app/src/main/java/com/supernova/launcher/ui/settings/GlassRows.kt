@@ -14,12 +14,14 @@ import com.supernova.launcher.data.PaneGlass
 internal class GlassRows(private val context: Context, private val actions: SettingsCatalogue.Actions) {
 
     // One pane's setting: what it stores, how a change is written, the
-    // prefs now, and (for a Preview row that draws it) a drag's prefs.
+    // prefs now, (for a Preview row that draws it) a drag's prefs, and a
+    // line under the switch, null for none.
     class Pane(
         val stored: (LauncherPrefs) -> PaneGlass.Stored,
         val write: (PaneGlass.Stored) -> Unit,
         val prefs: () -> LauncherPrefs,
-        val preview: ((LauncherPrefs, PaneGlass.Stored) -> LauncherPrefs)? = null
+        val preview: ((LauncherPrefs, PaneGlass.Stored) -> LauncherPrefs)? = null,
+        val note: ((LauncherPrefs) -> CharSequence?)? = null
     )
 
     fun rows(pane: Pane, between: List<SettingItem> = emptyList()): List<SettingItem> {
@@ -33,7 +35,8 @@ internal class GlassRows(private val context: Context, private val actions: Sett
         val toggle = SettingItem.Toggle(
             R.string.icon_glass,
             get = { pane.stored(it).style != IconGlass.OFF },
-            set = { edit(on = it) }
+            set = { edit(on = it) },
+            subtitleText = pane.note
         )
         val frost = SettingItem.Slider(
             R.string.glass_frost,

@@ -7,12 +7,14 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.WidgetStackView
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.widget.BlurPanelDrawable
 import com.supernova.launcher.widget.BlurPanels
 import com.supernova.launcher.widget.LiveWidgets
+import com.supernova.launcher.widget.LookText
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.own.OwnWidget
@@ -21,11 +23,13 @@ import kotlin.math.roundToInt
 // Nebula: a widget's page's preview: that widget as the home screen draws
 // it, on the wallpaper, with no grid. Its content is the system's latest
 // for it, in a view of its own made by a host under the launcher's id that
-// never listens (so the launcher's host keeps every update); its look is
-// put on by WidgetLooks, as on the home screen, and drawn by this window,
-// effects and all. Its cell is the home screen view's size and margins
+// never listens (so the launcher's host keeps every update); a Folder
+// widget's is a view that host is given to make (ShownWidget.folder). Its
+// look is put on by WidgetLooks, as on the home screen, and drawn by this
+// window, effects and all. Its cell is the home screen view's size and margins
 // (LiveWidgets), else the size last told to the widget, else its smallest,
-// in its margins as kept. Shrunk to fit, never enlarged; touches are the
+// in its margins as kept, and in a stack its background, padding and dots
+// are round it (StackFrame). Shrunk to fit, never enlarged; touches are the
 // page's.
 @android.annotation.SuppressLint("ViewConstructor") // Only ever made in code.
 internal class WidgetPagePreview private constructor(
@@ -38,7 +42,9 @@ internal class WidgetPagePreview private constructor(
 ) : FrameLayout(context) {
 
     private val host = SupernovaWidgetHost(context.applicationContext, SupernovaWidgetHost.HOST_ID, live = false)
+        .also { it.folderContent = shown.folder }
     private val stage = Stage(context)
+    private val frame = StackFrame(context)
     private var copy: SupernovaWidgetHostView? = null
     private var prefs: LauncherPrefs? = null
     private var cell = WidgetFit.Box(1, 1)
@@ -50,7 +56,8 @@ internal class WidgetPagePreview private constructor(
 
     // Nebula's own widgets draw on a thread of their own after a change
     // (OwnWidget.redraw): their content is fetched again once that is done.
-    private val own = OwnWidget.of(context, info.provider.flattenToString()) != null
+    private val own = OwnWidget.of(context, info.provider.flattenToString()) != null ||
+        LookText.of(info.provider.flattenToString(), context.packageName) == LookText.OWN
     private val catchUp = Runnable { if (fetch()) prefs?.let(::show) }
 
     init {
@@ -59,6 +66,7 @@ internal class WidgetPagePreview private constructor(
         clipChildren = false
         clipToPadding = false
         addView(stage)
+        stage.addView(frame)
     }
 
     // The widget's content as the system has it now, in a new view.
@@ -66,9 +74,9 @@ internal class WidgetPagePreview private constructor(
         val next = runCatching { host.createView(context.applicationContext, shown.id, info) }.getOrNull()
             as? SupernovaWidgetHostView ?: return false
         next.contentScale = shown.scale()
-        copy?.let(stage::removeView)
+        copy?.let(frame::removeView)
         copy = next
-        stage.addView(next)
+        frame.addView(next, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         return true
     }
 
@@ -76,7 +84,11 @@ internal class WidgetPagePreview private constructor(
     private fun findCell(view: SupernovaWidgetHostView): WidgetFit.Box {
         val kept = WidgetFit.Room.of(shown.margins(), density)
         val live = LiveWidgets.find(shown.id)
-        if (live != null) return WidgetFit.cell(WidgetFit.Box(live.width, live.height), liveRoom(live) ?: kept)
+        if (live != null) {
+            val inset = (live.parent as? WidgetStackView)?.paddingLeft ?: 0
+            val box = WidgetFit.stack(WidgetFit.Box(live.width, live.height), inset)
+            return WidgetFit.cell(box, liveRoom(live) ?: kept)
+        }
         val padding = WidgetFit.Box(view.paddingLeft + view.paddingRight, view.paddingTop + view.paddingBottom)
         val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(shown.id)
         val told = WidgetFit.reported(
@@ -84,7 +96,7 @@ internal class WidgetPagePreview private constructor(
             options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
             density, view.contentScale, padding
         ) ?: WidgetFit.Box(info.minWidth + padding.width, info.minHeight + padding.height)
-        return WidgetFit.cell(told, kept)
+        return WidgetFit.cell(WidgetFit.stack(told, StackFrame.inset(shown.stack(), density)), kept)
     }
 
     // The margins the home screen view is laid out in, on it or its stack.
@@ -100,7 +112,8 @@ internal class WidgetPagePreview private constructor(
         val view = copy ?: return
         val room = WidgetFit.Room.of(WidgetRoom.margin(prefs), density)
         val size = WidgetFit.inside(cell, room)
-        view.layoutParams = LayoutParams(size.width, size.height).apply {
+        frame.show(shown.stack())
+        frame.layoutParams = LayoutParams(size.width, size.height).apply {
             leftMargin = room.side
             topMargin = room.top
         }

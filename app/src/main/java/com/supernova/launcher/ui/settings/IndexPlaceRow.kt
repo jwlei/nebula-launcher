@@ -11,7 +11,7 @@ import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.IndexButtonPlace
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula (H3): Search by index's one "Index button placement": beside the
+// Nebula (H3): Search by index's one "Button placement": beside the
 // tab bar or beside the drawer's search bar, left or right. The search
 // bar's two are greyed, with the reason, while the drawer has no search
 // bar; one picked before keeps its side by the tab bar till it is back.
@@ -30,7 +30,7 @@ internal object IndexPlaceRow {
                     IndexButtonPlace.with(viewModel.state.value.prefs, IndexButtonPlace.of(then)).searchBarConfig
                 )
             }
-        ).searchableBy(R.string.index_place_keywords).waitsOnIndex()
+        ).searchableBy(R.string.index_place_keywords).waitsOnIndex().nested()
 
     @androidx.annotation.StringRes
     fun label(place: IndexButtonPlace): Int = when (place) {

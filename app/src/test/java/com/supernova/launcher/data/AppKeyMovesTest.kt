@@ -62,6 +62,35 @@ class AppKeyMovesTest {
         assertEquals(other.members, groups.getValue("Tools").members)
     }
 
+    // Left behind, its cell in the dock was empty, and the app went to the
+    // end of an order of the user's own.
+    @Test
+    fun itsPlaceInTheDrawersDockAndOrderFollows() {
+        val clockKey = "0/com.clock/Main"
+        val dockClock = DrawerDock.appKey(0, "com.clock", "Main")
+        val dockOld = DrawerDock.appKey(0, "com.vault", "Default")
+        val dockNew = DrawerDock.appKey(0, "com.vault", "Masked")
+        val dock = DrawerDock(perTab = true).withAdded("work", dockOld).withAdded("work", dockClock)
+            .withAdded(null, DrawerDock.folderKey("g1")).withAdded(null, dockOld)
+            .withGesture(dockOld, IconGesture.UP, "com.b/com.b.Main@0", "B")
+        val extras = DrawerExtras(dock = dock).withOrder(null, listOf(clockKey, "folder/g1", default))
+        val prefs = mutablePreferencesOf(Pref.drawerExtras.key to extras.encode())
+        AppKeyMoves.moveSettings(prefs, mapOf(default to masked))
+        val after = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
+        assertEquals(listOf(dockNew, dockClock), after.dock.entriesFor("work"))
+        assertEquals(listOf(DrawerDock.folderKey("g1"), dockNew), after.dock.entriesFor(null))
+        assertEquals("B", after.dock.gestureOf(dockNew, IconGesture.UP)?.label)
+        assertEquals(listOf(clockKey, "folder/g1", masked), after.orderOf(null))
+    }
+
+    @Test
+    fun aDrawersExtrasWithNothingToMoveStayAsStored() {
+        val unreadable = "{\"dock\":"
+        val prefs = mutablePreferencesOf(Pref.drawerExtras.key to unreadable)
+        AppKeyMoves.moveSettings(prefs, mapOf(default to masked))
+        assertEquals(unreadable, prefs[Pref.drawerExtras.key])
+    }
+
     @Test
     fun theDrawerEditFollowsUnlessTheNewOneHasItsOwn() {
         val moves = mapOf(default to masked)

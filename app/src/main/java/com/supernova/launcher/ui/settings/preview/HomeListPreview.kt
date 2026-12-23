@@ -7,19 +7,23 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.descendants
+import androidx.core.view.doOnNextLayout
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.modes.AppKeys
 import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.FavoriteWidget
+import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeListAdapter
+import com.supernova.launcher.modes.LetterScroll
+import com.supernova.launcher.modes.LetterStand
 import com.supernova.launcher.modes.LettersPiece
 import com.supernova.launcher.modes.ListIcons
 import com.supernova.launcher.modes.ListFrame
 import com.supernova.launcher.modes.ListLook
+import com.supernova.launcher.modes.ListOrder
 import com.supernova.launcher.modes.ListPiece
 import com.supernova.launcher.modes.ListRow
-import com.supernova.launcher.modes.ListRows
 import com.supernova.launcher.modes.SearchPiece
 import com.supernova.launcher.modes.WidgetStandIn
 import com.supernova.launcher.ui.ItemIcons
@@ -30,16 +34,26 @@ import com.supernova.launcher.ui.dp
 
 // Nebula: the List launcher's frame with the phone's own apps, at the
 // screen's width and shrunk into the settings page's card. A picture: it
-// takes no touch.
+// takes no touch. page: whether it shows the favorites or a picked letter.
 @SuppressLint("ViewConstructor") // Only ever made here, never from a layout.
-class HomeListPreview(context: Context, private val viewModel: LauncherViewModel) : FrameLayout(context) {
+class HomeListPreview(
+    context: Context,
+    private val viewModel: LauncherViewModel,
+    private val page: ListPreviewPage
+) : FrameLayout(context) {
 
     private val list = ListPiece(context)
     private val letters = LettersPiece(context)
     private val search = SearchPiece(context)
     private val screen = ListFrame(context, list, letters, search)
     private val apps = viewModel.visibleApps()
-    private val rows = ListRows(apps, LabelSections::of)
+    private val order = ListOrder(LabelSections::of, viewModel::sortedApps)
+    private var drawn = HomeList()
+    private val stand = LetterStand(list, { order.rows }, { drawn })
+
+    // The letter shown as picked, null for the favorites.
+    private var letter: String? = null
+    private val smooth: Boolean get() = drawn.letterScroll == LetterScroll.SMOOTH && !drawn.scrollLock
     // Nebula: the icons as the list draws them (ListIcons): badged, and a
     // folder's made of its apps.
     private val icons = ListIcons(viewModel, ItemIcons(context, viewModel))
@@ -56,19 +70,46 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         list.recycler.adapter = adapter
         list.backgrounds.spreadBehind(listOf(letters, search))
-        list.favoritesShare = FAVORITES_SHARE
         addView(screen)
     }
 
     fun show(prefs: LauncherPrefs) {
         val look = ListLook(context, prefs)
+        order.follow(apps, look.list)
         // Not filled until the list is first turned on.
         val shown = if (look.list.favorites == null) look.list.copy(favorites = sample()) else look.list
-        adapter.show(rows.home(shown, openFolder = null), look, restyled = true)
+        drawn = look.list
+        page.follow(drawn)
+        val sections = order.rows.letters
+        letter = if (page.onLetter) sections.getOrNull(sections.size / 2) else null
+        // A locked list never gets to the apps under them.
+        list.favoritesShare = if (drawn.scrollLock) 1f else FAVORITES_SHARE
+        adapter.show(rows(shown), look, restyled = true)
         screen.arrange(look.list)
         list.wear(look)
-        letters.wear(prefs, look, rows.letters)
+        letters.wear(prefs, look, sections)
+        letters.letters.marked = letter
         search.wear(prefs, look.list.search)
+        // A letter's place goes by the list's height: out of sight until then.
+        list.recycler.alpha = if (letter == null) 1f else 0f
+        if (letter == null) list.rest(0)
+        list.recycler.scrollToPosition(0)
+        if (letter != null) list.recycler.doOnNextLayout { post(::standAtLetter) }
+    }
+
+    private fun rows(shown: HomeList): List<ListRow> =
+        letter?.let { if (smooth) order.rows.allLetters else order.rows.letter(it) }
+            ?: order.rows.home(shown, openFolder = null)
+
+    // As the list does with a finger halfway down the letters (ListScreen.show).
+    private fun standAtLetter() {
+        val label = letter ?: return
+        if (smooth) {
+            stand.goTo(label, smooth = false)
+        } else {
+            list.rest(list.lowered(adapter.itemCount, list.recycler.height / 2f))
+        }
+        list.recycler.alpha = 1f
     }
 
     // Its backgrounds' blur is of the picture the preview stands on, which

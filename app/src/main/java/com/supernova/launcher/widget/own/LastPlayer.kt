@@ -5,6 +5,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.view.KeyEvent
 import androidx.core.content.edit
+import com.supernova.launcher.ui.PrivateApps
 
 // Nebula: the media app last heard by MediaWatch, so the Media player widget
 // still offers play once nothing is playing. Kept on disk: the widget is
@@ -20,9 +21,11 @@ internal object LastPlayer {
         if (store.getString(KEY, null) != packageName) store.edit { putString(KEY, packageName) }
     }
 
-    // The last player and how to open it, while it is still installed.
+    // The last player and how to open it, while it is still installed. None
+    // while it is a private app: the widget would name it.
     fun of(context: Context): Pair<String, Intent>? {
         val pkg = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, null)
+            ?.takeUnless { it in PrivateApps.packages(context) }
         val launch = pkg?.let { context.packageManager.getLaunchIntentForPackage(it) }
         return launch?.let { pkg to it }
     }

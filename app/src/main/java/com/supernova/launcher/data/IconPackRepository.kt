@@ -85,6 +85,14 @@ class IconPackRepository(private val context: Context) {
         load(pack)
     }
 
+    // Nebula: a pack that is not the applied one was updated: Edit's picker
+    // and the icons picked from it opened it once, and kept its old icons,
+    // and its old names on the new ones, until a restart.
+    fun forgetBrowsed(packageName: String) {
+        synchronized(browsed) { browsed.remove(packageName) }
+        synchronized(artBoxes) { artBoxes.remove(packageName) }
+    }
+
     // The launcher turned dark or light. True when the loaded pack's icons
     // change with it: its resources are opened afresh for the new mode, and
     // the caller has to draw every icon again. A pack with no night

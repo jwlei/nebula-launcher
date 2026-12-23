@@ -13,8 +13,9 @@ data class DrawerExtras(
     val folderLooks: Map<String, FolderLook> = emptyMap(),
     // A tab's own order (DrawerOrders), by the tab's key; none sorts.
     val orders: Map<String, List<String>> = emptyMap(),
-    // Locked from Settings' top: nothing in the drawer or its dock is moved
-    // by a drag (DrawerController.canReorder).
+    // Locked from Settings' top: nothing in the drawer, its folders or its
+    // dock is moved by a drag (DrawerController.canReorder,
+    // LauncherActivity.drawerFolderDrag).
     val locked: Boolean = false,
     // Folder settings' Centered, under the Window style: every card opens
     // on the row above or below its icon, centred on the screen
@@ -23,13 +24,29 @@ data class DrawerExtras(
     // Folder settings' Show arrow: a card on the row above or below its
     // icon wears a small arrow pointing at it (ui/FolderArrow).
     val folderArrow: Boolean = false,
+    // Folder settings' Large title, for Immersive full screen: the name
+    // above the apps, large, as a settings page's title is (FolderPopup).
+    val folderLargeTitle: Boolean = false,
+    // App drawer's Remember scroll position, under Remember position
+    // (drawerRememberPosition): the drawer reopens where its list was left
+    // (ui/DrawerMemory). On, as the drawer always kept its scroll.
+    val drawerRememberScroll: Boolean = true,
+    // Under it, For every tab: each tab keeps its own place when another is
+    // picked. Off, a picked tab starts at the top, as it always did.
+    val drawerRememberEveryTab: Boolean = false,
+    // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
+    // Off, the drawer keeps corners of its own, as it always did.
+    val drawerScreenCorners: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
     // Nebula (F3): the Folders page's Static opening with its grow edge, a
     // card's side and the rows shown before scrolling, which were a
     // folder's own only: every folder that doesn't say follows these.
-    val folderPage: FolderLook = FolderLook()
+    val folderPage: FolderLook = FolderLook(),
+    // Nebula: the list by its letters: headings, how many go first in each,
+    // where folders go and the letter column's icons (ui/DrawerLetters).
+    val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
@@ -77,7 +94,8 @@ data class DrawerExtras(
 
 // The drawer's dock: a row over the tab bar, one cell per drawer column,
 // holding apps and the drawer's folders. One row for every tab (shared), or
-// one per tab (perTab), each tab's its own and empty until filled. Entries
+// one per tab (perTab), each tab's its own, started from the shared one
+// (withPerTab). Entries
 // are keyed by what they hold (appKey, folderKey); a folder in the dock
 // leaves the drawer's list it would show in.
 @Serializable
@@ -112,7 +130,11 @@ data class DrawerDock(
     // The folders, by key, with Swipe to open folder on, as a home folder
     // has it (LauncherItem.swipeToOpen): a tap opens the folder's first app
     // and a swipe up the folder, whose icon is that app's until it has its own.
-    val swipeOpen: Set<String> = emptySet()
+    val swipeOpen: Set<String> = emptySet(),
+    // A widget's provider, by its key: written into a backup only
+    // (LauncherRepository.encodeBackup). Its id alone means nothing to the
+    // install that restores the backup, or names another widget there.
+    val providers: Map<String, String> = emptyMap()
 ) {
 
 
@@ -149,7 +171,7 @@ data class DrawerDock(
             } else {
                 it.copy(
                     names = it.names - key, spans = it.spans - key, gestures = it.gestures - key,
-                    swipeOpen = it.swipeOpen - key
+                    swipeOpen = it.swipeOpen - key, providers = it.providers - key
                 )
             }
         }
@@ -161,7 +183,8 @@ data class DrawerDock(
         names = names - key,
         spans = spans - key,
         gestures = gestures - key,
-        swipeOpen = swipeOpen - key
+        swipeOpen = swipeOpen - key,
+        providers = providers - key
     )
 
     private fun emptied(keys: List<String>, key: String): List<String> =
@@ -249,6 +272,11 @@ fun DrawerDock.withGesture(key: String, gesture: IconGesture, target: String?, l
     val next = if (target == null) own - gesture.name else own + (gesture.name to DockGesture(target, label))
     return copy(gestures = if (next.isEmpty()) gestures - key else gestures + (key to next))
 }
+
+// Several at once, as an Edit sheet's Save has them: the dock is stored whole,
+// so one write per gesture would each start from the dock before the others.
+fun DrawerDock.withGestures(key: String, picks: Map<IconGesture, GesturePick>): DrawerDock =
+    picks.entries.fold(this) { dock, (gesture, pick) -> dock.withGesture(key, gesture, pick.target, pick.label) }
 
 // The entry as the home screen's gesture code reads an icon: an item that
 // holds nothing but the entry's gestures and its app's profile. opens: as a

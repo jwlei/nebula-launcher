@@ -51,6 +51,20 @@ class DockSwapTest {
         assertEquals(3, displaced.cellY)
     }
 
+    // A Large icon's own spot is the middle of its 2x2; the dock icon that
+    // takes its place sits on a cell, not where the four meet.
+    @Test
+    fun aLargeIconsPlaceIsTakenOnACell() {
+        val large = app("L", ContainerType.WORKSPACE, x = 1, y = 1)
+            .copy(spanX = 2, spanY = 2, workspaceX = 0.5f, workspaceY = 0.5f)
+        val model = LauncherModel(items = listOf(large, app("d", ContainerType.DOCK, rank = 0)), pageCount = 1)
+        val displaced = LauncherRepository.movedToDock(model, "L", 0).item("d")
+        assertEquals(ContainerType.WORKSPACE, displaced.container)
+        assertEquals(1, displaced.cellX)
+        assertNull(displaced.workspaceX)
+        assertNull(displaced.workspaceY)
+    }
+
     @Test
     fun folderToDockPutsTheDisplacedIconInTheFolder() {
         val folder = LauncherItem(id = "f", itemType = ItemType.FOLDER, page = 0, cellX = 1, cellY = 1, label = "F")

@@ -1,18 +1,21 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import android.os.Build
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.GridLimits
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.modes.ScreenGrid
 import com.supernova.launcher.modes.ScreenKind
 import com.supernova.launcher.modes.ScreenSettings
+import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: Labs' rows for the screens with a home screen of their own
 // (ScreenLayouts): a switch per screen and, under it while it is on, that
-// screen's grid and dock and a way to start it again from the main one.
+// screen's grid and dock and a way to copy the main one to it again.
 class ScreenLayoutRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -44,7 +47,26 @@ class ScreenLayoutRows(
                 R.string.screen_landscape_use, R.string.screen_landscape_summary, R.string.screen_landscape_columns,
                 R.string.screen_landscape_rows, R.string.screen_landscape_dock, R.string.screen_landscape_restart
             )
-        )
+        ).also(::whileTurning)
+
+    // The landscape rows while the home screen never turns, as on a phone by
+    // default: the switch is greyed and says why, and the rows under it are
+    // away, which the settings search says too.
+    private fun whileTurning(rows: List<SettingItem>) {
+        rows.first().blockedWhen { prefs -> R.string.needs_screen_rotation.takeIf { _ -> upright(prefs) } }
+        rows.drop(1).forEach { row ->
+            row.hiddenWhen { prefs ->
+                SettingItem.HiddenBy(
+                    R.string.home_orientation, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_home
+                ).takeIf { upright(prefs) }
+            }
+        }
+    }
+
+    private fun upright(prefs: LauncherPrefs): Boolean = staysUpright(
+        HomeOrientation.fromPrefs(prefs), wide = DeviceProfile.isWide(context),
+        systemTurns = Build.VERSION.SDK_INT >= ANDROID_16
+    )
 
     private fun screen(kind: ScreenKind, titles: Titles): List<SettingItem> {
         val on: (LauncherPrefs) -> Boolean = { ScreenSettings.of(it).has(kind) }
@@ -98,9 +120,22 @@ class ScreenLayoutRows(
         )
     }
 
-    private companion object {
+    companion object {
+        // Whether the home screen is never held sideways (as
+        // LauncherActivity.homeOrientationRequest asks for it). systemTurns:
+        // from Android 16 a wide screen turns with the phone whatever an app
+        // asks for.
+        internal fun staysUpright(orientation: HomeOrientation, wide: Boolean, systemTurns: Boolean): Boolean =
+            when (orientation) {
+                HomeOrientation.DEFAULT -> !wide
+                HomeOrientation.PORTRAIT -> !(wide && systemTurns)
+                HomeOrientation.AUTO_ROTATE, HomeOrientation.LANDSCAPE -> false
+            }
+
+        private const val ANDROID_16 = 36
+
         // As the Home screen's grid dialog and the Dock's own bar.
-        const val GRID_MIN = 2
-        const val DOCK_MIN = 3
+        private const val GRID_MIN = 2
+        private const val DOCK_MIN = 3
     }
 }

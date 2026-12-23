@@ -81,8 +81,12 @@ enum class GestureAction {
             this == SEARCH_QUERY || this == LAUNCH_INTENT
 
     companion object {
+        // Nebula: Open drawer by letter, which 0.3.6-dev.1 had.
+        private const val WAS_DRAWER_LETTERS = "DRAWER_LETTERS"
+
         fun fromName(name: String): GestureAction =
-            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: NONE
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                ?: if (name == WAS_DRAWER_LETTERS) OPEN_DRAWER else NONE
     }
 }
 
@@ -91,9 +95,13 @@ enum class GestureAction {
 // target of an app or shortcut to open after it (#394); "" for nothing.
 object HomeButtonAction {
 
-    // The launcher actions its picker offers: the gestures' own, the first
-    // four leading as before, less those that need the accessibility service
-    // (#504). Nothing, the apps and their shortcuts are the picker's own.
+    // The launcher actions its picker offers: all of the gestures' own, the
+    // first four leading as before (#504), as the reference launcher's list
+    // does. Lock screen, recents and quick settings prompt for the
+    // accessibility service as a gesture does (#586, #592). A Home press
+    // that closes recents or the shade doesn't run the action again: the
+    // launcher was stopped or had lost focus, so it isn't a press on home.
+    // Nothing, the apps and their shortcuts are the picker's own.
     val choices: List<GestureAction> = run {
         val first = listOf(
             GestureAction.OPEN_SEARCH,
@@ -101,9 +109,11 @@ object HomeButtonAction {
             GestureAction.EXPAND_NOTIFICATIONS,
             GestureAction.DEFAULT_PAGE
         )
-        val needsAccessibility = setOf(GestureAction.LOCK_SCREEN, GestureAction.RECENTS, GestureAction.QUICK_SETTINGS) +
-            DeviceActions.needAccessibility
-        first + GestureDefaults.pickerActions.filterNot { it in first || it in needsAccessibility }
+        // Nebula: less its own two that need the accessibility service. The
+        // picker lists them all by group (ActionGroup).
+        first + GestureDefaults.pickerActions.filterNot {
+            it in first || it in DeviceActions.needAccessibility
+        }
     }
 
     // "" is Nothing; the old Home-opens-search flag was carried in (RetiredPrefs).
@@ -128,7 +138,9 @@ object GestureDefaults {
         Gesture.SWIPE_UP to GestureBinding(GestureAction.OPEN_DRAWER),
         Gesture.SWIPE_DOWN to GestureBinding(GestureAction.EXPAND_NOTIFICATIONS),
         Gesture.DOUBLE_TAP to GestureBinding(GestureAction.NONE),
-        Gesture.PINCH_IN to GestureBinding(GestureAction.NONE),
+        // Nebula: the pages at a glance. Stored only once it is set, so
+        // Nothing picked for it stays Nothing.
+        Gesture.PINCH_IN to GestureBinding(GestureAction.DESKTOP_PREVIEWS),
         Gesture.PINCH_OUT to GestureBinding(GestureAction.NONE),
         Gesture.TWO_FINGER_SWIPE_UP to GestureBinding(GestureAction.NONE),
         Gesture.TWO_FINGER_SWIPE_DOWN to GestureBinding(GestureAction.NONE),

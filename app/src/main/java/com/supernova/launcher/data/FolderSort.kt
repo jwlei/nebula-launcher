@@ -1,13 +1,17 @@
 package com.supernova.launcher.data
 
-// A folder's order. Sort: its members re-ranked by label (LabelOrder).
-// Apps with the same label keep their order.
+// A folder's order. Sort: its members re-ranked by the name each shows
+// (LabelOrder, LauncherItem.givenName). Apps with the same name keep their
+// order.
 // Reordered: an app dragged to a new place in the open folder. Either way
 // nothing else in the model moves.
 object FolderSort {
 
     fun sorted(current: LauncherModel, folderId: String): LauncherModel =
-        ranked(current, LabelOrder.sorted(members(current, folderId)) { it.label })
+        ranked(current, byName(members(current, folderId)))
+
+    // The order Sort gives them.
+    fun byName(members: List<LauncherItem>): List<LauncherItem> = LabelOrder.sorted(members) { it.givenName }
 
     // Every folder sorted, once: what the retired "Sort apps A-Z" folder
     // setting showed, made each folder's own order (#156).

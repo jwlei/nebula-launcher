@@ -72,13 +72,20 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             scheduleMidnight(context)
         }
 
+        // One widget again, its list too, as its text colour was changed.
+        fun redraw(context: Context, appWidgetId: Int) {
+            val manager = AppWidgetManager.getInstance(context)
+            update(context, manager, appWidgetId)
+            manager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widgetCalendarList)
+        }
+
         private fun update(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_calendar)
             val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMMd")
             views.setCharSequence(R.id.widgetCalendarDate, "setFormat12Hour", pattern)
             views.setCharSequence(R.id.widgetCalendarDate, "setFormat24Hour", pattern)
             WidgetTheme.applyPanel(context, views, R.id.widgetCalendarRoot)
-            val text = WidgetTheme.onPanel(context)
+            val text = LookInk.on(context, appWidgetId, WidgetTheme.onPanel(context))
             views.setTextColor(R.id.widgetCalendarWeekday, text.secondary)
             views.setTextColor(R.id.widgetCalendarDate, text.main)
             views.setTextColor(R.id.widgetCalendarEmpty, text.secondary)

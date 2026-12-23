@@ -32,6 +32,9 @@ enum class DrawerSort {
     // Only the name orders have letters to scroll by.
     val byName: Boolean get() = this == ALPHA || this == ALPHA_REVERSE
 
+    // Nebula: by use or date, where only so many can go first (LetterGroups).
+    val ranks: Boolean get() = !byName && this != CUSTOM
+
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerSort>("DrawerSort", entries, ALPHA)
 

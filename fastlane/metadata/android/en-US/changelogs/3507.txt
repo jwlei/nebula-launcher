@@ -1,26 +1,26 @@
 Added:
 - Shadows for the dock, search bars, drawer dock and long-press menu
-- Shadow direction, for these and for widget backgrounds and content
-- Fine positioning for widgets, in tiny steps and past the grid's edge
-- Widgets have their own look, and each widget its own style page
+- Widgets: fine positioning, in tiny steps and past the grid's edge
+- Widgets: a look of their own, and a style page for each widget
 - Clock line widget: time and date in one slim row
-- More color choices for themed icons, with or without a plate
-- Search bar can be placed freely on a page, moved and resized
-- Search window that sits on the keyboard and grows up
-- Hold an app over a drawer tab to move it there
-- Separate setting for page transitions in the app drawer
-- Uninstall available in a home app's menu
+- Themed icons: more color choices, with or without a plate
+- Search bar: free placement on a page, movable and resizable
+- Search window that sits on the keyboard and grows upward
+- App drawer: hold an app over a tab to move it there
+- App drawer: its own page transition setting
+- Uninstall in a home screen app's menu
 
 Fixed:
-- Home icons that could be left empty
-- Widgets cut off at the top of the home screen
-- Search results scrolling over the search field
-- Strong shadows being cut off
+- Home screen icons could be left empty
+- Widgets were cut off at the top of the home screen
+- Search results scrolled over the search field
+- Strong shadows were cut off
 
 Adjusted:
-- Improved live previews for home, dock, drawer, folders, widgets and search
-- Improved preview collapse on scroll behaviour
-- App drawer dock icons work like home dock icons, with gestures
-- Improved and streamlined interface for surface pages and Edit sheets
-- Recents stay in place in full-screen search, and its list fades out
-- Simpler search bar placement: Top, Above dock, Bottom or freely
+- Widget shadows can now fall in any direction
+- Better live previews for home, dock, drawer, folders, widgets and search
+- Settings previews collapse more smoothly as you scroll
+- Drawer dock icons work like home dock icons, with gestures
+- Simpler, tidier settings pages and Edit sheets
+- Full-screen search: recents stay in place and the list fades out
+- Simpler search bar placement: Top, Above dock, Bottom or free

@@ -1,5 +1,10 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.PieceRoom
+import com.supernova.launcher.modes.ScreenKind
+import com.supernova.launcher.modes.ScreenLayouts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -52,6 +57,40 @@ class PageRemovalTest {
         assertEquals(model.pageCount, back.pageCount)
         assertEquals(model.defaultPage, back.defaultPage)
         assertEquals(model.items.sortedBy { it.id }, back.items.sortedBy { it.id })
+    }
+
+    private fun turned(model: LauncherModel, screen: ScreenKind): LauncherModel {
+        var made = 0
+        return ScreenLayouts.switched(model, screen) { "$screen${made++}" }
+    }
+
+    // The page put back while `now` shows another home screen: that one stays
+    // as it is, and the grid of the main screen has the page again.
+    private fun assertBackOnTheMainGrid(now: LauncherModel, removed: RemovedPage) {
+        val restored = PageRemoval.restored(now, removed)
+        assertEquals(now.items, restored.items)
+        assertEquals(now.pageCount, restored.pageCount)
+        assertEquals(now.defaultPage, restored.defaultPage)
+        val main = turned(restored, ScreenKind.MAIN)
+        val grid = LauncherModes.switched(main, LauncherMode.GRID, PieceRoom(cols = 5, rows = 6))
+        assertEquals(model.pageCount, grid.pageCount)
+        assertEquals(model.defaultPage, grid.defaultPage)
+        assertEquals(model.items.sortedBy { it.id }, grid.items.sortedBy { it.id })
+    }
+
+    @Test
+    fun undoAfterTurningOrFoldingPutsThePageBackOnItsOwnScreen() {
+        val (after, removed) = PageRemoval.removed(model, 1)!!
+        assertBackOnTheMainGrid(turned(after, ScreenKind.LANDSCAPE), removed)
+        assertBackOnTheMainGrid(turned(after, ScreenKind.WIDE), removed)
+    }
+
+    @Test
+    fun undoInAnotherStylePutsThePageBackOnTheGrid() {
+        val (after, removed) = PageRemoval.removed(model, 1)!!
+        val listed = LauncherModes.switched(after, LauncherMode.LIST, PieceRoom(cols = 5, rows = 6))
+        assertBackOnTheMainGrid(listed, removed)
+        assertBackOnTheMainGrid(turned(listed, ScreenKind.LANDSCAPE), removed)
     }
 
     @Test

@@ -165,7 +165,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         if (!looping) return
         val position = pager.currentItem
         if (position < span || position >= span * 2) {
-            pager.setCurrentItem(centerPosition(realPage(position)), false)
+            pager.turnTo(centerPosition(realPage(position)), false)
         }
     }
 
@@ -191,11 +191,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             if (!addSlot || slotRemovalPending) return
             if (isAddPage(pager.currentItem) && Animations.scrollPages(host.state().prefs)) {
                 slotRemovalPending = true
-                pager.setCurrentItem(pager.currentItem - 1, true)
+                pager.turnTo(pager.currentItem - 1, true)
             } else {
                 // With animations off the pager lands on the last page at
                 // once and never settles, so the slot goes now.
-                if (isAddPage(pager.currentItem)) pager.setCurrentItem(pager.currentItem - 1, false)
+                if (isAddPage(pager.currentItem)) pager.turnTo(pager.currentItem - 1, false)
                 removeSlot(pager)
             }
         }
@@ -208,7 +208,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             rebuildAround(pager, current)
         } else {
             notifyItemRemoved(pageCount)
-            if (pager.currentItem >= pageCount) pager.setCurrentItem(current, false)
+            if (pager.currentItem >= pageCount) pager.turnTo(current, false)
         }
     }
 
@@ -217,7 +217,24 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     private fun rebuildAround(pager: ViewPager2, realPage: Int) {
         renderedPages.clear()
         notifyDataSetChanged()
-        pager.setCurrentItem(centerPosition(realPage), false)
+        pager.turnTo(centerPosition(realPage), false)
+    }
+
+    // refresh() with the pager kept on the page it shows. With infinite
+    // scroll a page added or taken away changes the length of every copy,
+    // and the position the pager held then stood for another page: an app
+    // installed onto a new last page moved the home screen a page along.
+    // Whoever wants another page (a drag, a removal) sets it after this.
+    fun refresh(pager: ViewPager2) {
+        val wasLooping = looping
+        val count = pageCount
+        val shown = realPage(pager.currentItem)
+        refresh()
+        val changed = count != pageCount || wasLooping != looping
+        val loops = wasLooping || looping
+        if (changed && loops && realPage(pager.currentItem) != shown) {
+            pager.turnTo(centerPosition(shown), false)
+        }
     }
 
     fun refresh() {
@@ -292,6 +309,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
         }
     }
+
+    // Whether this attached copy of its page still has the page's widgets.
+    fun hasWidgets(page: View): Boolean =
+        (list?.getChildViewHolder(page) as? PageViewHolder)?.lostWidgets() != true
 
     fun invalidateAll() {
         renderedPages.clear()
@@ -546,6 +567,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                 // is authoritative that the item lives here, so it always
                 // lands visible and unshifted - unless its drop is still in flight, in which
                 // case the drag layer reveals it.
+                // Nebula: a preview still sliding stops first. An accepted
+                // drop leaves it running, and it would go on to its offset
+                // over the reset below, a cell or more off the widget's own.
+                if (child.getTag(R.id.tag_preview_base) != null) child.animate().cancel()
                 child.alpha = if (host.isSettling(item.id)) 0f else 1f
                 child.translationX = 0f
                 child.translationY = 0f

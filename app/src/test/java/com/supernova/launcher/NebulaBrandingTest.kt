@@ -5,17 +5,25 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Nebula's identity on top of upstream Supernova (docs/MAINTAINING.md). An upstream
-// merge can bring "Supernova" back in new or changed text, or a static
-// shortcut pointing at the official app: this fails until
-// nebula/rebrand-strings.ps1 has been run or the shortcut fixed.
+// Nebula's identity on top of upstream, Super Launcher, called Supernova before
+// 0.3.6 (docs/MAINTAINING.md). An upstream merge can bring either name back in
+// new or changed text, or a static shortcut pointing at the official app: this
+// fails until nebula/rebrand-strings.ps1 has been run or the shortcut fixed.
 class NebulaBrandingTest {
 
     private val src = listOf(File("src"), File("app/src")).first { it.isDirectory }
 
+    // Either name on its own. Latin letters make a longer name of it; another
+    // script's can stand right against it, as in Japanese.
+    private val name = """(?:Supernova|Super Launcher)(?![A-Za-z0-9_])"""
+
+    // Upstream's short form, "Super Settings", in the strings that have it.
+    private val short = """<string name="(?:settings_launcher_label|badge_test_text|badge_test_summary)"[^<]*""" +
+        """(?<![A-Za-z])Super(?![A-Za-z])"""
+
     @Test
-    fun `no text shows the Supernova name`() {
-        val word = Regex("""(?:(?<=\\n)|(?<![/\w]))Supernova(?!\w)""")
+    fun `no text shows upstream's name`() {
+        val word = Regex("""(?:(?<=\\n)|(?<![/A-Za-z0-9_]))$name|$short""")
         val left = listOf("main", "debug")
             .flatMap { File(src, "$it/res").listFiles { f -> f.name.startsWith("values") }.orEmpty().toList() }
             .map { File(it, "strings.xml") }
@@ -30,9 +38,12 @@ class NebulaBrandingTest {
 
     // File names and headers written in code, which the script doesn't reach.
     @Test
-    fun `no file it hands out is named Supernova`() {
-        val named = Regex(""""(?:Supernova[ _$]|supernova-)""")
-        val left = File(src, "main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+    fun `no file it hands out has upstream's name`() {
+        // Log tags ("Super Launcher") and a thread's name (RootLock) may keep it;
+        // AppNames lists upstream's old labels to replace them.
+        val named = Regex(""""(?:Supernova[ _$]|supernova-|Super ?Launcher[ _$]|super-launcher(?:"|-[^"]*\.))""")
+        val code = File(src, "main/java").walkTopDown().filter { it.extension == "kt" && it.name != "AppNames.kt" }
+        val left = code.flatMap { file ->
             file.readLines().withIndex()
                 .filter { (_, line) -> !line.trimStart().startsWith("//") && named.containsMatchIn(line) }
                 .map { (i, _) -> "${file.name}:${i + 1}" }
@@ -43,7 +54,7 @@ class NebulaBrandingTest {
     // What F-Droid shows: its own name, and short descriptions as it asks for.
     @Test
     fun `the store listing is Nebula's`() {
-        val word = Regex("""(?<!\w)Supernova(?!\w| by tanujnotes)""")
+        val word = Regex("""(?<![A-Za-z0-9_])$name(?! by tanujnotes)""")
         val languages = File(src, "../../fastlane/metadata/android").listFiles { f -> f.isDirectory }.orEmpty()
         assertTrue("No listing found", languages.isNotEmpty())
         val left = languages
@@ -81,14 +92,24 @@ class NebulaBrandingTest {
     }
 
     @Test
-    fun `action tiles and the placeholder icon wear Nebula's colours`() {
-        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIconBackground")
-        val drawables = File(src, "main/res/drawable")
-        val tiles = drawables.listFiles { f -> f.name.startsWith("ic_action_") }.orEmpty().toList()
-        val left = (tiles + File(drawables, "ic_supernova.xml"))
-            .filter { file -> supernova.any { it in file.readText() } }
+    fun `action tiles wear Nebula's colours`() {
+        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIcon")
+        val left = File(src, "main/res/drawable").listFiles { f -> f.name.startsWith("ic_action_") }.orEmpty()
+            .filter { file -> file.name !in ownDrawings && supernova.any { it in file.readText() } }
             .map { it.name }
         assertTrue("Run nebula/recolor-icons.ps1: $left", left.isEmpty())
+    }
+
+    // Upstream drew these two anew in 0.3.6, out of its own icon's shapes.
+    private val ownDrawings = listOf("ic_action_settings.xml", "ic_supernova.xml")
+
+    @Test
+    fun `the settings tile and the placeholder icon keep Nebula's drawing`() {
+        val left = ownDrawings.filter { name ->
+            val drawing = File(src, "main/res/drawable/$name").readText()
+            "#9059FF" !in drawing || "launcher" in drawing
+        }
+        assertTrue("Take Nebula's side of these: $left", left.isEmpty())
     }
 
     private fun targetPackages(sourceSet: String): List<String> =

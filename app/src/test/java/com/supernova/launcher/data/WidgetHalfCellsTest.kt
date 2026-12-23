@@ -13,6 +13,20 @@ class WidgetHalfCellsTest {
         LauncherItem(id = "w", itemType = ItemType.WIDGET, cellX = x, cellY = y, spanX = w, spanY = h)
             .let { if (half) WidgetUnits.withSteps(it, WidgetUnits.Steps(2, 2)) else it }
 
+    // An eighth of a column on a phone eight columns wide is under 6 dp, and
+    // its lines went missing while those down the page stayed.
+    @Test
+    fun everyPrecisionHasItsLinesAndFinePositioningNone() {
+        for (across in WidgetUnits.LEVELS) {
+            for (down in WidgetUnits.LEVELS) {
+                val steps = WidgetUnits.Steps(across, down)
+                assertEquals(steps, steps.lines)
+            }
+        }
+        val fine = WidgetUnits.Steps(WidgetUnits.FINE, WidgetUnits.FINE)
+        assertEquals(WidgetUnits.Steps(1, 1), fine.lines)
+    }
+
     @Test
     fun halfCellsCountHalves() {
         val rect = WorkspaceGeometry.itemRect(widget(x = 1, y = 2, w = 5, h = 4, half = true), 5, 6)

@@ -23,7 +23,11 @@ import com.supernova.launcher.ui.LauncherViewModel
 // scrolling.
 internal object FolderOpenRows {
 
-    private val OPENS = listOf(FolderOpen.WINDOW, FolderOpen.FULL_SCREEN, FolderOpen.STATIC)
+    private val OPENS = listOf(FolderOpen.WINDOW, FolderOpen.FULL_SCREEN, FolderOpen.IMMERSIVE, FolderOpen.STATIC)
+
+    // The ways the Folders page keeps in its own look; the others are said
+    // by the folder mode alone.
+    private val PAGE_LOOK_OPENS = setOf(FolderOpen.STATIC, FolderOpen.IMMERSIVE)
     // Nebula: where a card opens, two choices (decision of 18 December): on
     // the folder's own row, over its icon, or one row away from the finger.
     // A look stored with UP or DOWN still opens that way and is named so,
@@ -51,8 +55,9 @@ internal object FolderOpenRows {
             rows.choice(
                 R.string.folder_look_grow, FolderGrow.entries, { name(growLabel(it)) },
                 FolderStyleRows.Own({ it.grow }) { look, v -> look.copy(grow = v) }
-            ) { name(growLabel(FolderLooks.page(it).growEdge)) }
-                .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.STATIC) }.nested(),
+                // Following: the page's edge, else this way of opening's own.
+            ) { name(growLabel(FolderLook(open = opens(it), grow = FolderLooks.page(it).grow).growEdge)) }
+                .hiddenWhen { dependsOn(R.string.folder_look_open, !FolderLook(open = opens(it)).grows) }.nested(),
             rows.choice(
                 R.string.folder_card_side, SIDES, { name(sideLabel(it)) },
                 FolderStyleRows.Own({ it.direction }) { look, v -> look.copy(direction = v) }
@@ -73,8 +78,14 @@ internal object FolderOpenRows {
         )
     }
 
-    // The Folders page's: Opens as, then the rows that go with its way.
-    fun page(context: Context, viewModel: LauncherViewModel, pick: (Choice) -> Unit): List<SettingItem> {
+    // The Folders page's: Opens as, then the rows that go with its way, and
+    // the grid it shows: columns (the page's own row) over the rows.
+    fun page(
+        context: Context,
+        viewModel: LauncherViewModel,
+        pick: (Choice) -> Unit,
+        columns: SettingItem
+    ): List<SettingItem> {
         fun edit(change: (FolderLook) -> FolderLook) {
             val extras = DrawerExtras.of(viewModel.state.value.prefs)
             viewModel.set(Pref.drawerExtras, extras.copy(folderPage = change(extras.folderPage)).encode())
@@ -84,19 +95,23 @@ internal object FolderOpenRows {
             viewModel.set(Pref.drawerExtras, change(now).encode())
         }
         val choose = Chooser(context, pick) { viewModel.state.value.prefs }
+        val resets = FolderOpenResets({ viewModel.state.value.prefs }) { viewModel.setAll(it) }
         return listOf(
             choose.row(R.string.folder_mode, OPENS, ::openLabel, { pageOpen(FolderLooks.page(it), it) }) {
                 viewModel.setAll(opensWrites(viewModel.state.value.prefs, it))
-            },
+            }.resettable(resets.opens),
             choose.row(R.string.folder_look_grow, FolderGrow.entries, ::growLabel, { FolderLooks.page(it).growEdge }) {
                 edit { look -> look.copy(grow = it) }
-            }.hiddenWhen { dependsOn(R.string.folder_mode, FolderLooks.page(it).open != FolderOpen.STATIC) }.nested(),
+            }.resettable(resets.grow)
+                .hiddenWhen { dependsOn(R.string.folder_mode, !FolderLooks.page(it).grows) }.nested(),
             choose.row(R.string.folder_card_side, PAGE_SIDES, ::sideLabel, {
                 FolderLooks.page(it).direction
             }) { edit { look -> look.copy(direction = it) } }.windowOnly(),
-            // Across the screen: over its icon's middle, or the screen's
-            // (Centered, which was a switch).
-            choose.row(R.string.folder_card_across, listOf(false, true), ::acrossLabel, {
+            // Center the window on: its icon's middle, or the screen's
+            // (which was a switch, Centered).
+            choose.row(R.string.folder_card_across, listOf(false, true), {
+                if (it) R.string.folder_centred else R.string.folder_across_icon
+            }, {
                 DrawerExtras.of(it).folderCentred
             }) { on -> extras { it.copy(folderCentred = on) } }.windowOnly(),
             SettingItem.Toggle(
@@ -105,6 +120,17 @@ internal object FolderOpenRows {
                 set = { on -> extras { it.copy(folderArrow = on) } },
                 subtitle = R.string.folder_arrow_summary
             ).windowOnly(),
+            SettingItem.Toggle(
+                R.string.folder_large_title,
+                get = { DrawerExtras.of(it).folderLargeTitle },
+                set = { on -> extras { it.copy(folderLargeTitle = on) } },
+                subtitle = R.string.folder_large_title_summary
+            ).hiddenWhen {
+                // It enlarges the name, so there must be one.
+                dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
+                    ?: needsOn(R.string.folder_show_name, !it.folderShowName)
+            }.nested(),
+            columns,
             choose.row(R.string.folder_look_rows, listOf(null) + (1..MAX_ROWS).toList(), { null }, {
                 FolderLooks.page(it).rows
             }) { edit { look -> look.copy(rows = it) } }
@@ -117,28 +143,38 @@ internal object FolderOpenRows {
             .nested()
 
     // Card and full screen are the old Window and Immersive; Static is the
-    // page's look, the folder mode left as it was.
-    fun opensWrites(prefs: LauncherPrefs, open: FolderOpen): List<PrefWrite<*>> {
+    // page's look, the folder mode left as it was. Immersive full screen is
+    // the page's look too, with the folder mode full screen, so whatever
+    // reads only the mode treats it as full screen. grow: the edge with it,
+    // kept as it is but for a reset (FolderOpenResets).
+    fun opensWrites(
+        prefs: LauncherPrefs,
+        open: FolderOpen,
+        grow: FolderGrow? = FolderLooks.page(prefs).grow
+    ): List<PrefWrite<*>> {
         val extras = DrawerExtras.of(prefs)
-        val page = extras.folderPage.copy(open = FolderOpen.STATIC.takeIf { open == FolderOpen.STATIC })
+        val page = extras.folderPage.copy(open = open.takeIf { it in PAGE_LOOK_OPENS }, grow = grow)
         val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.drawerExtras, extras.copy(folderPage = page).encode()))
         if (open != FolderOpen.STATIC) {
-            val mode = if (open == FolderOpen.FULL_SCREEN) FolderMode.IMMERSIVE else FolderMode.WINDOW
-            writes += PrefWrite(Pref.folderMode, mode)
+            val fullScreen = open == FolderOpen.FULL_SCREEN || open == FolderOpen.IMMERSIVE
+            writes += PrefWrite(Pref.folderMode, if (fullScreen) FolderMode.IMMERSIVE else FolderMode.WINDOW)
         }
         return writes
     }
 
-    // How the page opens a folder: Static, else by its folder mode.
+    // How the page opens a folder: its look's Static or Immersive, else by
+    // its folder mode.
     fun pageOpen(look: FolderLook, prefs: LauncherPrefs): FolderOpen = when (look.open) {
         FolderOpen.STATIC -> FolderOpen.STATIC
+        FolderOpen.IMMERSIVE -> FolderOpen.IMMERSIVE
         FolderOpen.FULL_SCREEN -> FolderOpen.FULL_SCREEN
         FolderOpen.WINDOW, FolderOpen.SAME_ROW -> FolderOpen.WINDOW
         null -> if (prefs.folderMode == FolderMode.IMMERSIVE) FolderOpen.FULL_SCREEN else FolderOpen.WINDOW
     }
 
-    // Nebula (F3): how many folders have a style of their own, and a way to
-    // put every one back to following the Folders page, with Undo.
+    // Nebula (F3): how many folders have settings of their own, and a way to
+    // put every one back to following the Folders page, with Undo. It is
+    // about those folders, not the page's groups, so it has a card alone.
     fun ownStyles(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
         SettingItem.Row(
             R.string.folder_own_styles_reset,
@@ -156,11 +192,12 @@ internal object FolderOpenRows {
             visibleIf = { viewModel.ownFolderLooks().count > 0 },
             // Nebula: it runs on the tap, so no chevron (RowLook.end).
             look = SettingItem.RowLook(end = 0)
-        ).searchableBy(R.string.folder_own_styles_keywords)
+        ).searchableBy(R.string.folder_own_styles_keywords).leadingCard()
 
     fun openLabel(open: FolderOpen): Int = when (open) {
         FolderOpen.WINDOW, FolderOpen.SAME_ROW -> R.string.folder_open_window
         FolderOpen.FULL_SCREEN -> R.string.folder_open_full_screen
+        FolderOpen.IMMERSIVE -> R.string.folder_open_immersive
         FolderOpen.STATIC -> R.string.folder_open_static
     }
 
@@ -176,9 +213,6 @@ internal object FolderOpenRows {
         FolderDirection.DOWN -> R.string.folder_direction_down
         FolderDirection.ON_ICON -> R.string.folder_opens_on_row
     }
-
-    private fun acrossLabel(centred: Boolean): Int =
-        if (centred) R.string.folder_centred else R.string.folder_across_icon
 
     // A Folders page row: one of values, its label from a string, or the
     // number itself (null as many rows as fit).
@@ -201,7 +235,7 @@ internal object FolderOpenRows {
             return SettingItem.Row(title, subtitle = { name(current(it)) }, onClick = {
                 val now = current(prefs())
                 pick(Choice(title, values.map(name), values.indexOf(now), onPick = { set(values[it]) }))
-            })
+            }).resettable(RowReset.of(current, set))
         }
     }
 }

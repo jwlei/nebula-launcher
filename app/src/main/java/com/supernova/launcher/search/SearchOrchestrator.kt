@@ -11,8 +11,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // Two-tier fan-out for the global search overlay. The immediate tier (apps,
-// calculator, web fallback) runs synchronously on the caller so
-// every keystroke paints without a frame of latency; the async tier
+// calculator, web fallback) runs synchronously for completion and Enter.
+// The drawer uses onPreview for these and paints the list just once, when
+// all providers have answered. The overlay paints both passes. The async tier
 // (shortcuts, contacts - binder and content-provider backed) runs in a
 // cancel-and-restart coroutine and re-delivers the merged list. A new query
 // cancels the previous async pass; a stale pass that already finished is
@@ -30,6 +31,7 @@ class SearchOrchestrator(
 
     private var asyncJob: Job? = null
     private var generation = 0
+    private var shortcuts: List<SearchResult.Shortcut> = emptyList()
 
     // Nebula: false while the slow tier is still to answer the latest query.
     // Until then what Enter opens can change, and nothing found is not yet
@@ -39,7 +41,11 @@ class SearchOrchestrator(
 
     // Must be called from the main thread (the generation guard relies on
     // callbacks and searches sharing the main dispatcher).
-    fun search(query: String, onResults: (List<SearchResult>) -> Unit) {
+    fun search(
+        query: String,
+        onPreview: ((List<SearchResult>) -> Unit)? = null,
+        onResults: (List<SearchResult>) -> Unit
+    ) {
         asyncJob?.cancel()
         generation++
         val startedGeneration = generation
@@ -48,13 +54,18 @@ class SearchOrchestrator(
         val active = if (trimmed.isEmpty()) emptyList() else asyncProviders.filter { isEnabled(it.id) }
         settled = active.isEmpty()
         if (trimmed.isEmpty()) {
+            shortcuts = emptyList()
             onResults(emptyList())
             return
         }
 
         val immediate = collect(immediateProviders, trimmed)
-        onResults(sectioned(immediate))
-
+        // Keep matching rows attached while the next lookup runs. Otherwise
+        // every keystroke removes the whole section for one or more frames.
+        if (active.none { it.id == ShortcutSearchProvider.ID }) shortcuts = emptyList()
+        val retained = ShortcutSearchProvider.matching(shortcuts, trimmed, immediate)
+        val first = if (active.isEmpty()) onResults else onPreview ?: onResults
+        first(sectioned(immediate + retained))
         if (active.isEmpty()) return
         asyncJob = scope.launch(backgroundDispatcher) {
             // Nebula: the slow tier waits for typing to pause, and a new
@@ -65,10 +76,13 @@ class SearchOrchestrator(
                 runLogged("search provider") { provider.search(trimmed) }.getOrDefault(emptyList())
             }
             ensureActive()
-            // Nebula: delivered even when it adds nothing, as the settled list.
             withContext(mainDispatcher) {
                 if (generation == startedGeneration) {
+                    shortcuts = async.filterIsInstance<SearchResult.Shortcut>()
                     settled = true
+                    // Nebula: delivered even when it changes nothing, as the
+                    // settled list: the spoken count, "No matches" and an
+                    // Enter that waited all come with it.
                     onResults(sectioned(immediate + async))
                 }
             }
@@ -78,6 +92,7 @@ class SearchOrchestrator(
     fun cancel() {
         asyncJob?.cancel()
         asyncJob = null
+        shortcuts = emptyList()
         // Orphans any async pass already past its ensureActive check.
         generation++
         settled = true
@@ -114,7 +129,9 @@ class SearchOrchestrator(
         // open is in yet. What that tier adds (a page of settings, a
         // shortcut, a contact) ranks below anything the fast tier opens
         // (SearchResult.firstOpenable), so it can't change Enter's pick then.
+        // A shortcut in the list before then is one kept from the last query,
+        // which that tier may still put another over or take away.
         fun enterWaits(results: List<SearchResult>, settled: Boolean): Boolean =
-            !settled && SearchResult.firstOpenable(results) == null
+            !settled && SearchResult.firstOpenable(results).let { it == null || it is SearchResult.Shortcut }
     }
 }

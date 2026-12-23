@@ -1,35 +1,43 @@
 Added:
-- Seven curated and adjusted presets, and any part of one can be changed
-- My themes: save your look under a name, switch, share or import it
-- Any part can take the same look as another part
+- Seven presets to start from, each shown as a small home screen
+- My themes: save, switch, share and import your own looks
+- Any part of the launcher can take the same look as another part
 - Five new widgets: Media player, Battery, At a glance, Photo frame, Screen time
-- Shadows and theme colors for widgets, shown in the picker as they look
-- Folders darken and blur what is behind them, and can point at their icon
-- Screen layouts (beta): own home screens for unfolded and landscape
+- Widgets: text and background shadows, and theme colors
+- Folders: dim and blur behind them, and an arrow pointing at their icon
+- Folders can open on their own row or one row away
+- List style: place it on any home screen as a movable, resizable frame
+- Screen layouts (beta): separate home screens for unfolded and landscape
 - Norwegian (Bokmål)
-- Settings can follow the launcher's look, and opens where you left it
-- Search ignores accents and opens web addresses in their app
-- Undo after a preset, a theme and a reset, with a backup saved first
+- Settings can follow the launcher's look and reopen where you left off
+- Search: ignores accents, opens web addresses in their app, arrow key support
+- Undo after a preset, theme or reset, and in the private and hidden app lists
+- Automatic backups before every big change
+- Private apps: Add to home and App info in their menu, behind the lock
 
 Fixed:
-- Crashes and unreadable settings on Android 9
-- Private apps ask for the lock however they are started
-- Panels, glass icons and switches stay readable in every look
-- Bar icons and labels turn dark on a pale wallpaper
-- An interrupted first run continues where it was left
-- Open folders stay inside the screen
-- Search results no longer jump or go stale while typing
-- Widgets in the drawer dock are kept at start-up
-- Dragged icons land where they are dropped
-- Fixes for screen readers and right-to-left languages
+- Crashes on Android 9, and settings that could not be read with a dark preset
+- Private apps could be opened without the lock from search, widgets or links
+- Panels, glass icons, switches and dialogs were hard to read in some looks
+- Status bar icons and labels stayed light on a pale wallpaper
+- An interrupted first run did not continue where it stopped
+- Open folders could extend past the screen or go out of date
+- Search results jumped or went stale while typing
+- Drawer dock widgets were lost at start-up, and stacks ignored swipes
+- Dragged icons did not always land where they were dropped
+- Backups from a newer version failed to restore
+- Many fixes for screen readers and right-to-left languages
 
 Adjusted:
-- New installs start on the Nebula preset with the phone's accent
+- New installs start on the Nebula preset, with the phone's accent color
 - The first run opens on the presets
-- Reset to default puts back a new install's home screen
+- Reset to default restores a new install's home screen
 - Material presets take their colors from the wallpaper
-- Settings search is better at finding what you mean
+- Widget picker shows each widget as it really looks
+- Settings search finds more: single words, synonyms and switched-off parts
 - Every search behaves the same wherever it is started
-- Lock home screen locks the home screen only
-- The home page has an outline while the home screen is edited
-- The app is now built so that F-Droid can verify and offer it
+- Lock home screen locks only the home screen
+- The home page is outlined while you edit the home screen
+- Small buttons are easier to hit
+- Animations have their own settings page
+- Built so that F-Droid can verify and offer the app

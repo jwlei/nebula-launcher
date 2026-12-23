@@ -17,6 +17,13 @@ class ShortcutNameRankTest {
     }
 
     @Test
+    fun accentsAreLeftAside() {
+        assertEquals(0, ShortcutSearchProvider.nameRank("Écran partagé", "ecran"))
+        assertEquals(1, ShortcutSearchProvider.nameRank("Nueva canción", "cancion"))
+        assertEquals(0, ShortcutSearchProvider.nameRank("Cafe", "café"))
+    }
+
+    @Test
     fun midWordIsNoMatch() {
         assertNull(ShortcutSearchProvider.nameRank("Alice Smith", "mith"))
         assertNull(ShortcutSearchProvider.nameRank("", "a"))

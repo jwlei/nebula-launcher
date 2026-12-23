@@ -88,17 +88,21 @@ enum class SettingsColors {
         fun themed(context: Context, palette: TonalPalette, config: StyleConfig, window: ResolvedSurface?): Scheme =
             when {
                 config.material -> fromPalette(palette, ThemedColors.isNight(context))
-                window != null -> fromWindow(window.surface, window.text)
+                window != null -> fromWindow(window.surface, window.text, window.textPicked)
                 else -> base(context)
             }
 
         // A page in the window's colour, made solid (Settings can't be see-
         // through), with cards lifted from it and its text in two strengths.
         // A light page steps a touch toward the text, so white cards show.
-        fun fromWindow(window: Int, text: Int): Scheme {
+        // A faint window's text is the wallpaper's or the theme's (PickedPlate),
+        // white on a pale colour by night: on the solid one it is read off that,
+        // unless it was picked or is on the other side of it already.
+        fun fromWindow(window: Int, text: Int, textPicked: Boolean): Scheme {
             val surface = window or OPAQUE
-            val ink = text or OPAQUE
             val light = Contrast.tone(surface) > MID_TONE
+            val reads = textPicked || (Contrast.tone(text) > MID_TONE) != light
+            val ink = if (reads) text or OPAQUE else Contrast.readableOn(surface, Styles.DARK_TEXT, WHITE)
             return Scheme(
                 page = if (light) mix(surface, ink, LIGHT_PAGE_STEP) else surface,
                 card = mix(surface, WHITE, if (light) CARD_LIFT_LIGHT else CARD_LIFT_DARK),

@@ -32,6 +32,14 @@ enum class IconGesture {
     }
 }
 
+// What a gesture is picked to run and the name shown for it; both null for
+// nothing.
+data class GesturePick(val target: String?, val label: String?) {
+    companion object {
+        val NONE = GesturePick(null, null)
+    }
+}
+
 fun LauncherItem.gestureTarget(gesture: IconGesture): String? = when (gesture) {
     IconGesture.UP -> swipeAction
     IconGesture.DOWN -> swipeActionDown

@@ -17,9 +17,7 @@ object TappedPlacement {
         add: (LauncherViewModel.FreeSpot) -> Unit
     ): Boolean {
         val context = viewModel.getApplication<android.app.Application>()
-        val locked = DesktopLock.refused(context, viewModel)
-        val spot = if (locked) null else viewModel.freeSpotFrom(page, spanX, spanY)
-        if (!locked && spot == null) Toast.makeText(context, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
+        val spot = find(viewModel, page, spanX, spanY)
         if (spot != null) {
             add(spot)
             if (spot.page != page) {
@@ -28,5 +26,15 @@ object TappedPlacement {
             }
         }
         return spot != null
+    }
+
+    // Nebula: the place alone, for one that says itself where it went. Null,
+    // with the same messages, when there is none.
+    fun find(viewModel: LauncherViewModel, page: Int, spanX: Int = 1, spanY: Int = 1): LauncherViewModel.FreeSpot? {
+        val context = viewModel.getApplication<android.app.Application>()
+        val locked = DesktopLock.refused(context, viewModel)
+        val spot = if (locked) null else viewModel.freeSpotFrom(page, spanX, spanY)
+        if (!locked && spot == null) Toast.makeText(context, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
+        return spot
     }
 }

@@ -14,14 +14,12 @@ internal class StackRows(private val held: HeldWidget, private val rows: HeldRow
     private fun set(next: StackStyle) = held.viewModel.setStackStyle(held.target.itemId, next)
 
     fun reset() {
-        if (shown()) set(StackStyle())
+        if (held.stacked()) set(StackStyle())
     }
-
-    private fun shown(): Boolean = held.item()?.let(WidgetStacks::isStack) == true
 
     // Shown while it is a stack, which the layout says once it is read.
     fun rows(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.widget_stack_title),
+        SettingItem.Header(R.string.widget_stack_all),
         rows.choice(R.string.stack_swipe, SWIPES, { style().vertical }) { set(style().copy(vertical = it)) },
         rows.choice(R.string.stack_indicator, INDICATORS, { style().indicator }) {
             set(style().copy(indicator = it))
@@ -35,7 +33,7 @@ internal class StackRows(private val held: HeldWidget, private val rows: HeldRow
         rows.slider(R.string.stack_padding, 0..StackStyle.MAX_PADDING_DP, { style().paddingDp }, rows::dp) {
             set(style().copy(paddingDp = it))
         }
-    ).onEach { row -> row.hiddenWhen { notStack.takeUnless { shown() } } }
+    ).onEach { row -> row.hiddenWhen { notStack.takeUnless { held.stacked() } } }
 
     private fun turnLabel(seconds: Int): String = if (seconds == 0) {
         held.context.getString(R.string.stack_auto_turn_off)
@@ -43,7 +41,7 @@ internal class StackRows(private val held: HeldWidget, private val rows: HeldRow
         held.context.getString(R.string.stack_auto_turn_s, seconds)
     }
 
-    private val notStack = SettingItem.HiddenBy(R.string.widget_stack_title, SettingItem.HiddenBy.Needs.OTHER)
+    private val notStack = SettingItem.HiddenBy(R.string.widget_stack_all, SettingItem.HiddenBy.Needs.OTHER)
 
     private companion object {
         const val ALPHA_STEP = 5

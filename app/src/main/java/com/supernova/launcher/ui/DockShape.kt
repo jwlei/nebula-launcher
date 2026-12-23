@@ -47,7 +47,7 @@ internal object DockShape {
     // Behind the navigation bar the dock's bottom corners are the screen's
     // own, unless it is the pill (DockPill), which stays round.
     fun screenCornered(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners): Boolean =
-        edges.behindNav && corners.known && !prefs.dockBgPill
+        edges.behindNav && corners.hasBottomCorners && !prefs.dockBgPill
 
     // [TL, TR, BR, BL] in px: the top ones the Background radius, the bottom
     // ones the screen's where it meets them, square where the dock runs to
@@ -59,6 +59,21 @@ internal object DockShape {
             val bottom = if (DockPill.squareBottom(prefs, edges.toBottom)) 0f else radiusPx
             floatArrayOf(radiusPx, radiusPx, bottom, bottom)
         }
+
+    // Those radii as the background is drawn with in a dock so wide and high:
+    // where two of them don't fit on a side, all four shrink alike, as
+    // Android draws a round rect. The pill (DockPill) comes out half the
+    // height all round, one row or three; a round top over a square bottom
+    // keeps a radius past half the height.
+    fun fitted(radii: FloatArray, width: Float, height: Float): FloatArray {
+        // Each side's two are neighbors, clockwise from the top side.
+        val scale = radii.indices.minOf { i ->
+            val both = radii[i] + radii[(i + 1) % radii.size]
+            val side = if (i % 2 == 0) width else height
+            if (both > side) side / both else 1f
+        }
+        return FloatArray(radii.size) { radii[it] * scale }
+    }
 
     // A dock's row of icons, in px: its width, its padding at each side,
     // how many slots it splits into, an icon's box and its top's distance

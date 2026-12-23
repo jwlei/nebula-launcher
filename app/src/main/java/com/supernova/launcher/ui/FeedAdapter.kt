@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.drawable.GradientDrawable
-import android.text.format.DateUtils
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +12,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.isNotEmpty
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemFeedCalendarBinding
 import com.supernova.launcher.databinding.ItemFeedContactsBinding
@@ -25,6 +25,7 @@ import com.supernova.launcher.feed.FeedCard
 import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.CalendarEvents
 
 // Renders the feed pane's card list. One view type per card kind; the list is
 // tiny (a handful of cards), so submits rebuild wholesale and the pane's
@@ -39,12 +40,15 @@ class FeedAdapter(
     class Callbacks(
         val onGrantCalendar: () -> Unit,
         val onGrantContacts: () -> Unit,
-        val onOpenEvent: (Long) -> Unit,
+        val onOpenEvent: (CalendarEvents.Event) -> Unit,
         val onOpenContact: (ContactsCardSource.Starred, View) -> Unit,
-        // The footer's Add card (the add sheet) and Feed settings; the empty
-        // page's two kinds of card, and a ready-made card turned on by its
-        // order key.
         val onFeedSettings: () -> Unit,
+        val emptyPage: EmptyPage
+    )
+
+    // The empty page's two kinds of card, and a ready-made card turned on by
+    // its order key.
+    class EmptyPage(
         val onAddWidget: () -> Unit,
         val onAddShortcuts: () -> Unit,
         val onShowBuiltIn: (String) -> Unit
@@ -218,21 +222,13 @@ class FeedAdapter(
                     val context = binding.root.context
                     state.events.forEach { event ->
                         val row = FadingTextView(context).apply {
-                            text = buildString {
-                                append(dayLabel(event.beginMs))
-                                if (!event.allDay) {
-                                    append("  ")
-                                    append(com.supernova.launcher.AppFormat.time(context, event.beginMs))
-                                }
-                                append("  ")
-                                append(event.title)
-                            }
+                            text = eventLine(event)
                             setTextColor(textColor)
                             textSize = 14f
                             maxLines = 1
                             setPadding(0, dp(6), 0, dp(6))
                             foreground = PressScale.ripple(textColor, dp(EVENT_CORNER_DP).toFloat())
-                            setOnClickListener { callbacks.onOpenEvent(event.eventId) }
+                            setOnClickListener { callbacks.onOpenEvent(event) }
                         }
                         binding.calendarEvents.addView(row)
                     }
@@ -240,15 +236,21 @@ class FeedAdapter(
             }
         }
 
-        // Today / Tomorrow / weekday, like the spec's event labels.
-        private fun dayLabel(timeMs: Long): String {
+        // Today / Tomorrow / weekday, like the spec's event labels, then the
+        // time and the title. Nebula: one running since an earlier day is
+        // today's, with no time: the one it began at was that day's.
+        private fun eventLine(event: CalendarEvents.Event): String {
             val context = binding.root.context
-            return when {
-                DateUtils.isToday(timeMs) -> context.getString(R.string.today)
-                DateUtils.isToday(timeMs - DateUtils.DAY_IN_MILLIS) ->
-                    context.getString(R.string.tomorrow)
-                else -> com.supernova.launcher.AppFormat.date(context, timeMs, com.supernova.launcher.AppFormat.WEEKDAY)
+            val day = CalendarEvents.dayOf(event, System.currentTimeMillis())
+            val dayText = when (day) {
+                CalendarEvents.Day.RUNNING, CalendarEvents.Day.TODAY -> context.getString(R.string.today)
+                CalendarEvents.Day.TOMORROW -> context.getString(R.string.tomorrow)
+                CalendarEvents.Day.LATER -> AppFormat.date(context, event.beginMs, AppFormat.WEEKDAY)
             }
+            val timed = !event.allDay && day != CalendarEvents.Day.RUNNING
+            val time = if (timed) AppFormat.time(context, event.beginMs) else null
+            val title = event.title.ifBlank { context.getString(R.string.widget_event_untitled) }
+            return listOfNotNull(dayText, time, title).joinToString("  ")
         }
     }
 
@@ -346,8 +348,8 @@ class FeedAdapter(
             val cardMuted = (0xB3 shl 24) or (textColor and 0xFFFFFF)
             binding.feedEmptyWidgetText.setTextColor(cardMuted)
             binding.feedEmptyShortcutsText.setTextColor(cardMuted)
-            binding.feedEmptyWidget.setOnClickListener { callbacks.onAddWidget() }
-            binding.feedEmptyShortcuts.setOnClickListener { callbacks.onAddShortcuts() }
+            binding.feedEmptyWidget.setOnClickListener { callbacks.emptyPage.onAddWidget() }
+            binding.feedEmptyShortcuts.setOnClickListener { callbacks.emptyPage.onAddShortcuts() }
             val flow = binding.feedEmptyReady
             val context = binding.root.context
             flow.removeAllViews()
@@ -355,7 +357,7 @@ class FeedAdapter(
                 val label = BUILT_IN_LABELS[key] ?: return@forEach
                 flow.addView(
                     CardViewBinder.pill(context, null, context.getString(label), paneTextColor) {
-                        callbacks.onShowBuiltIn(key)
+                        callbacks.emptyPage.onShowBuiltIn(key)
                     }
                 )
             }

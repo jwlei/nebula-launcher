@@ -71,6 +71,20 @@ class FeedOrderTest {
         assertEquals(listOf("plain", MEDIA, "other", "full"), entries.map { it.key })
     }
 
+    // The Feed page's rows: what is off is listed too, in its place.
+    @Test
+    fun listedHasEveryCardInTheFeedsOrder() {
+        val full = FeedCard(id = "full", fillPage = true)
+        val plain = FeedCard(id = "plain")
+        val off = FeedCard(id = "off", enabled = false)
+        val entries = FeedOrder.listed(
+            listOf("full", "off", MEDIA, "plain", CONTACTS, CALENDAR), listOf(full, plain, off)
+        )
+        assertEquals(listOf("off", MEDIA, "plain", CONTACTS, CALENDAR, "full"), entries.map { it.key })
+        assertEquals(off, entries.first().card)
+        assertNull(entries.first { it.key == MEDIA }.card)
+    }
+
     // A fullscreen card that is switched off is not the feed's fullscreen
     // card: it would hide the status bar over a feed that doesn't show it.
     @Test

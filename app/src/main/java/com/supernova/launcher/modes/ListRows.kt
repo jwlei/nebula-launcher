@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.LetterGroups
 
 // One row of the A-Z list.
 sealed interface ListRow {
@@ -17,7 +18,10 @@ sealed interface ListRow {
     // An app in the open folder.
     data class Member(val app: LaunchableApp) : ListRow
     data class Letter(val label: String) : ListRow
-    data class App(val app: LaunchableApp) : ListRow
+
+    // startsRest: the first of its letter's that follow by name, which the
+    // line goes over (LetterGroups.Arranged.restAt, RestLine).
+    data class App(val app: LaunchableApp, val startsRest: Boolean = false) : ListRow
 }
 
 // The app a row stands for; null for a letter, a folder, a widget.
@@ -31,11 +35,19 @@ val ListRow.app: LaunchableApp?
 
 // Which rows the list shows, apart from the views. letterOf: the letter a
 // name is under (LabelSections, which needs the phone's own alphabet data).
-class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
+// sorted: the same apps in the order they have under a letter, null for by
+// name; first: how many rows of a letter's go by it (LetterGroups).
+class ListRows(
+    apps: List<LaunchableApp>,
+    sorted: List<LaunchableApp>? = null,
+    private val first: LetterGroups.First = LetterGroups.First(),
+    letterOf: (String) -> String
+) {
 
     // By name whatever the drawer's order: the letters need it.
     val apps: List<LaunchableApp> = LabelOrder.sorted(apps) { it.label }
-    private val byLetter: Map<String, List<LaunchableApp>> = this.apps.groupBy { letterOf(it.label) }
+    private val byLetter: Map<String, LetterGroups.Arranged<LaunchableApp>> =
+        LetterGroups.of(this.apps, sorted ?: this.apps, first) { letterOf(it.label) }.toMap()
 
     val letters: List<String> get() = byLetter.keys.toList()
 
@@ -73,7 +85,11 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
 
     private fun letterRows(label: String, header: Boolean): List<ListRow> {
         val held = byLetter[label] ?: return emptyList()
-        return listOfNotNull(ListRow.Letter(label).takeIf { header }) + held.map(ListRow::App)
+        // Tiles with no letters over them run on from one letter's to the
+        // next one's: the rest starts partway along a line there.
+        val restAt = held.restAt.takeIf { header || first.columns == 1 }
+        return listOfNotNull(ListRow.Letter(label).takeIf { header }) +
+            held.items.mapIndexed { index, app -> ListRow.App(app, startsRest = index == restAt) }
     }
 
     companion object {
@@ -85,5 +101,10 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
         // apps, so many to a line.
         fun lines(count: Int, columns: Int): Int =
             if (count == 0) 0 else 1 + (count - 1 + columns - 1) / columns
+
+        // How tall those lines are together, in px. A small letter has a
+        // whole line's room, a big one what it takes.
+        fun height(count: Int, columns: Int, line: Int, letter: Int): Int =
+            if (count == 0) 0 else maxOf(line, letter) + line * (lines(count, columns) - 1)
     }
 }

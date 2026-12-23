@@ -43,6 +43,15 @@ class IndexAppsTest {
         assertEquals(15, LabelConfig.decode(changed.labelConfig).of(LabelContext.DRAWER).size)
     }
 
+    // As small as the drawer's own bar goes.
+    @Test
+    fun theyFollowTheDrawersSmallestIcons() {
+        val smallest = drawer.copy(drawerIconScale = 0.5f)
+
+        assertEquals(0.5f, IndexApps.look(smallest).drawerIconScale)
+        assertEquals(50, IndexApps.stored(IndexApps.withOwn(smallest, true)).iconSize)
+    }
+
     @Test
     fun aPagedDrawerStartsThemAsAGrid() {
         fun started(style: DrawerStyle) =
@@ -59,6 +68,52 @@ class IndexAppsTest {
 
         assertNull(IndexApps.of(follows))
         assertEquals(3, IndexApps.of(IndexApps.withOwn(follows, true))?.columns)
+    }
+
+    private fun picked(sort: DrawerSort) =
+        IndexApps.with(drawer) { copy(letterSort = sort, first = 3, line = false) }
+
+    // The order picked under a letter is stored beside the layout, and is none.
+    @Test
+    fun withOnlyAnOrderPickedTheirLayoutStillStartsFromTheDrawers() {
+        val own = assertNotNull(IndexApps.of(IndexApps.withOwn(picked(DrawerSort.INSTALL_DATE), true)))
+
+        assertEquals(listOf(6, 130, 10), listOf(own.columns, own.iconSize, own.paddingH))
+        assertEquals(Triple(DrawerSort.INSTALL_DATE, 3, false), Triple(own.letterSort, own.first, own.line))
+    }
+
+    @Test
+    fun anOrderPutBackLeavesNoLayoutBehind() {
+        val order = picked(DrawerSort.INSTALL_DATE)
+        // The line still off is no layout either.
+        val back = IndexApps.with(order) { copy(letterSort = null, first = LetterGroups.ALL) }
+
+        assertEquals(6, IndexApps.of(IndexApps.withOwn(back, true))?.columns)
+    }
+
+    // With the layout itself still as the index comes.
+    @Test
+    fun labelsOfTheirOwnComeBackToo() {
+        val own = IndexApps.withOwn(LauncherPrefs(), true)
+        val looks = LabelConfig.decode(own.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
+        val off = IndexApps.withOwn(own.copy(labelConfig = looks.encode()), false)
+
+        val again = IndexApps.withOwn(off, true)
+        assertEquals(11, LabelConfig.decode(again.labelConfig).of(LabelContext.INDEX).size)
+    }
+
+    @Test
+    fun theOrderIsTheOnePickedElseTheLayoutsElseTheDrawers() {
+        val own = IndexApps.with(IndexApps.withOwn(drawer, true)) { copy(sort = DrawerSort.INSTALL_DATE) }
+
+        assertEquals(DrawerSort.MOST_USED, IndexApps.letterOrder(drawer))
+        assertEquals(DrawerSort.INSTALL_DATE, IndexApps.letterOrder(own))
+        assertEquals(DrawerSort.MOST_USED, IndexApps.letterOrder(IndexApps.withOwn(own, false)))
+        assertEquals(
+            DrawerSort.ALPHA_REVERSE,
+            IndexApps.letterOrder(IndexApps.with(own) { copy(letterSort = DrawerSort.ALPHA_REVERSE) })
+        )
+        assertEquals(DrawerSort.ALPHA, IndexApps.letterOrder(drawer.copy(drawerSort = DrawerSort.CUSTOM)))
     }
 
     @Test

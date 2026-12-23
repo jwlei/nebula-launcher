@@ -97,6 +97,52 @@ class ScrollRowsTest {
         assertEquals(0, rows.total)
     }
 
+    // Nebula: one column of ten, with a letter's heading over every few apps.
+    private fun byLetter(vararg headings: Int): ScrollRows = ScrollRows().apply {
+        group(10, 1, heading = { it in headings }) { 1 }
+    }
+
+    @Test
+    fun aHeadingNotSeenCountsAsAHeadingAndAnAppAsAnApp() {
+        val rows = byLetter(0, 2, 4, 7)
+        // On screen: more headings than any one height of app.
+        listOf(40, 80, 40, 80, 40).forEachIndexed(rows::record)
+        assertEquals(4 * 40 + 6 * 80, rows.total)
+        assertEquals(3 * 40 + 4 * 80, rows.top(7))
+    }
+
+    @Test
+    fun anAppsHeightStandsInUntilAHeadingIsSeen() {
+        // A screenful of folders over the first letter.
+        val rows = byLetter(6, 8)
+        rows.record(0, 80)
+        assertEquals(800, rows.total)
+        rows.record(6, 40)
+        assertEquals(8 * 80 + 2 * 40, rows.total)
+    }
+
+    @Test
+    fun headingsThatMoveStartOverThoughEveryItemStillStartsARow() {
+        val rows = byLetter(0, 4)
+        rows.record(0, 40)
+        rows.record(1, 80)
+        rows.group(10, 1, heading = { it == 0 || it == 4 }) { 1 }
+        assertEquals(2 * 40 + 8 * 80, rows.total)
+        rows.group(10, 1, heading = { it == 0 || it == 5 }) { 1 }
+        assertEquals(0, rows.total)
+    }
+
+    @Test
+    fun aHeadingTakesAWholeRowOfTheGrid() {
+        // Three apps under one letter and two under the next, three across.
+        val headings = setOf(0, 4)
+        val rows = ScrollRows().apply { group(7, 3, heading = { it in headings }) { if (it in headings) 3 else 1 } }
+        assertEquals(listOf(0, 1, 4, 5), (0 until rows.rowCount).map(rows::firstPosition))
+        rows.record(0, 40)
+        rows.record(1, 100)
+        assertEquals(280, rows.total)
+    }
+
     @Test
     fun anEmptyListHasNoRows() {
         val rows = ScrollRows().apply { group(0, 5) { 1 } }

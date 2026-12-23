@@ -10,13 +10,20 @@ import com.supernova.launcher.gesture.Gesture
 // it (FeedController's pull, from the side FeedSide gives), so that swipe's
 // own action never fires: right, or left where the feed comes in from the
 // right. Its row on the Gestures page says so, greyed (SettingItem.blockedWhen).
+// So do both while Loop home pages turns the page with every such swipe.
 internal object FeedSwipe {
 
-    // The reason for [gesture]'s row, the side read from [context].
-    fun reason(context: Context, gesture: Gesture): (LauncherPrefs) -> Int? {
+    // The reason for [gesture]'s row, the side read from [context]; pages,
+    // how many home pages there are now.
+    fun reason(context: Context, gesture: Gesture, pages: () -> Int): (LauncherPrefs) -> Int? {
         val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        return { prefs -> blocked(gesture, rtl, prefs) }
+        return { prefs -> looping(prefs, pages()) ?: blocked(gesture, rtl, prefs) }
     }
+
+    // Round and round, the pages have no end to swipe past; one page alone
+    // doesn't loop (LauncherActivity.workspaceCanScroll).
+    fun looping(prefs: LauncherPrefs, pages: Int): Int? =
+        R.string.gesture_left_right_looping.takeIf { prefs.infiniteScroll && pages > 1 }
 
     fun taken(rtl: Boolean): Gesture = if (rtl) Gesture.SWIPE_LEFT else Gesture.SWIPE_RIGHT
 

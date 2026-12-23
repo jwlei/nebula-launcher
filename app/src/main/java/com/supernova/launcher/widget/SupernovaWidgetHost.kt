@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.ui.theme.SurfaceShadows
 import android.widget.TextView
 import androidx.core.graphics.withClip
+import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.abs
@@ -47,6 +48,10 @@ class SupernovaWidgetHost(
     // where the id was another widget's (KeptLooks).
     private val app = context.applicationContext
 
+    // Nebula: what a Folder widget's view holds (FolderWidgetView), from
+    // whoever this host shows its widgets for.
+    var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
+
     override fun allocateAppWidgetId(): Int =
         super.allocateAppWidgetId().also { KeptLooks.forget(app, listOf(it)) }
 
@@ -54,7 +59,14 @@ class SupernovaWidgetHost(
         context: Context,
         appWidgetId: Int,
         appWidget: AppWidgetProviderInfo?
-    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context)).also { if (live) LiveWidgets.add(it) }
+    ): AppWidgetHostView {
+        val clicks = WidgetClickContext(context)
+        return SupernovaWidgetHostView(clicks).also {
+            clicks.widget = WeakReference(it)
+            it.folderContent = folderContent
+            if (live) LiveWidgets.add(it)
+        }
+    }
 }
 
 // The context every hosted widget's content sees. A widget click - a plain
@@ -65,6 +77,11 @@ class SupernovaWidgetHost(
 // The public API has no click handler for a host to set, so the options are
 // completed here instead.
 private class WidgetClickContext(base: Context) : ContextWrapper(base) {
+
+    // Nebula: the widget's view, which knows the launcher it is in
+    // (WidgetTapLock); this context is the application's.
+    var widget: WeakReference<View>? = null
+
     override fun startIntentSender(
         intent: IntentSender,
         fillInIntent: Intent?,
@@ -80,9 +97,15 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
         flagsValues: Int,
         extraFlags: Int,
         options: Bundle?
-    ) = super.startIntentSender(
-        intent, fillInIntent, flagsMask, flagsValues, extraFlags, PendingStarts.widgetOptions(options)
-    )
+    ) {
+        val start = {
+            super.startIntentSender(
+                intent, fillInIntent, flagsMask, flagsValues, extraFlags, PendingStarts.widgetOptions(options)
+            )
+        }
+        // Nebula: a private app's widget opens the app after the phone's lock.
+        if (!WidgetTapLock.guard(widget?.get(), intent, start)) start()
+    }
 }
 
 // Jobs the stock AppWidgetHostView can't do:
@@ -353,9 +376,27 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     //    or an update applied to the views it has, which may finish after
     //    this call returns; ClockDecor's settings outlast an update either way.
     override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) {
+        if (holdsOwnContent()) return
         super.updateAppWidget(remoteViews)
         post { decorateClock() }
         LiveWidgets.updated(this, remoteViews)
+    }
+
+    // 9. Nebula: a widget Nebula draws itself (HostedContent), a Folder
+    //    widget's open folder: made once, and nothing its provider sends for
+    //    other launchers replaces it.
+    internal var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
+    var hosted: HostedContent? = null
+        private set
+
+    private fun holdsOwnContent(): Boolean {
+        if (!FolderWidgetProvider.isFolder(appWidgetInfo)) return false
+        if (hosted == null) {
+            hosted = folderContent?.invoke(this)?.also {
+                addView(it.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            }
+        }
+        return hosted != null
     }
 
     private fun decorateClock() {
@@ -367,6 +408,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         super.setAppWidget(appWidgetId, info)
         // setAppWidget is where the framework applies its default padding.
         setPadding(0, 0, 0, 0)
+        // Before its look, which colours its words.
+        holdsOwnContent()
         // 5. Nebula: a Blur panel has no content of its own; the host draws
         //    it, blurred wallpaper and all (BlurPanelDrawable). Any widget
         //    can have such a background, padding, and a tint and blur on its
@@ -395,16 +438,16 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val longPressCheck = Runnable {
-        if (parent != null && hasWindowFocus() && !longPressFired) {
-            longPressFired = performLongClick()
-        }
+        val waiting = parent != null && hasWindowFocus() && !longPressFired
+        // Nebula: held on an icon in an open folder, that icon has its own.
+        if (waiting && hosted?.holdsPress != true) longPressFired = performLongClick()
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 longPressFired = false
-                contentOwnsTouch = hasScrollableContent()
+                contentOwnsTouch = false
                 downX = ev.x
                 downY = ev.y
                 postDelayed(longPressCheck, ViewConfiguration.getLongPressTimeout().toLong())
@@ -438,12 +481,13 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         return true
     }
 
-    // True while the hosted content is driving the current gesture: either it
-    // could already scroll where the finger landed, or a child asked its
-    // parents to stop intercepting - what AbsListView, ScrollView and the
-    // stack/flipper widgets all do the moment they start moving. The launcher
-    // reads this so a scroll inside a widget isn't also read as a home swipe
-    // (see LauncherActivity.trackWidgetScroll).
+    // True while the hosted content is driving the current gesture: a child
+    // asked its parents to stop intercepting - what AbsListView, ScrollView
+    // and the stack/flipper widgets all do the moment they start moving. The
+    // launcher reads this so a scroll inside a widget isn't also read as a
+    // home swipe (see WidgetController.trackWidgetScroll).
+    // Nebula: not from the press on for content that could scroll: a list
+    // that goes up and down has no use for a swipe to the side.
     var contentOwnsTouch = false
         private set
 
@@ -454,7 +498,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 
     // Scrollable content announces itself up front, before the finger has
-    // moved far enough for anything to claim the stream.
+    // moved far enough for anything to claim the stream: the swipes up and
+    // down are its own from the press (WidgetController.swipeClaims).
     fun hasScrollableContent(): Boolean = scrollsVertically(this)
 
     // The workspace pager calls this on children when it takes over the
@@ -466,8 +511,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 }
 
-private fun scrollsVertically(view: View): Boolean =
-    view.canScrollVertically(1) || view.canScrollVertically(-1) ||
+// Nebula: a text cut off at its last line says it can scroll too, but no
+// finger scrolls one without a movement method: counted, it kept the swipe up
+// for the drawer from working over any widget with a long text in it.
+internal fun scrollsVertically(view: View): Boolean =
+    (view.canScrollVertically(1) || view.canScrollVertically(-1)) &&
+        (view !is TextView || view.movementMethod != null) ||
         view is ViewGroup && (0 until view.childCount).any { i ->
             val child = view.getChildAt(i)
             child.visibility == View.VISIBLE && scrollsVertically(child)

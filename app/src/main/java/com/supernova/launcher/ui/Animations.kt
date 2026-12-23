@@ -87,10 +87,8 @@ enum class LaunchAnimation {
     // The icon's color fills the screen from it as a circle, then the app
     // fades in (LaunchPrelude.circle).
     CIRCLE,
-    // The icon lifts toward the screen's center and fades, and the system
-    // scales the app up out of it (LaunchPrelude.liftIcon). One UI plays
-    // that as its own splash, whose centered icon takes over from the
-    // lifted one.
+    // The tapped icon lifts on launch and settles in place on Back.
+    // Supply its position when the system handles the return.
     ADAPTIVE_ICON,
     // The clip reveal from the icon (Marshmallow style).
     REVEAL,
@@ -220,4 +218,13 @@ enum class WallpaperScrollMode {
         }
         return if (this == REVERSE) 1f - forward else forward
     }
+
+    // Whether an offset goes to the wallpaper now. Off holds it still, so it
+    // goes once: when the mode is picked, and when this window has been told
+    // nothing yet (`sentPages`, the page count last sent with, -1 for a new
+    // or resized window). It was skipped altogether there, so a start with
+    // the scrolling off left the wallpaper where the system puts one nobody
+    // placed, at its left edge instead of the middle (upstream #708).
+    fun sends(modeChanged: Boolean, pages: Int, sentPages: Int): Boolean =
+        this != OFF || modeChanged || pages != sentPages
 }

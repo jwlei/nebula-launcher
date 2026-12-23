@@ -74,7 +74,7 @@ class BlurPanelSheet(
         slider(R.string.backdrop_style, BlurPanelConfig.BLUR_MAX, config.blur, blurLabel) {
             config.copy(blur = it)
         }
-        slider(R.string.blur_panel_corners, BlurPanelConfig.CORNER_MAX_DP, config.cornerDp, ::dpLabel) {
+        slider(R.string.style_corner_radius, BlurPanelConfig.CORNER_MAX_DP, config.cornerDp, ::dpLabel) {
             config.copy(cornerDp = it)
         }
         slider(R.string.blur_panel_margin_x, BlurPanelConfig.MARGIN_MAX_DP, config.marginXDp, ::dpLabel) {

@@ -15,6 +15,7 @@ import com.supernova.launcher.ui.DrawerPageEffect
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerScrollSide
 import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerTabAlign
@@ -124,7 +125,8 @@ class ChoicePref<E : Enum<E>> internal constructor(
 // LauncherPreferences.set all follow from the two. The key strings are the
 // stored format: renaming one orphans what users have saved under it.
 object Pref {
-    private const val ICON_SCALE_MIN = 0.7f
+    const val ICON_PERCENT_MIN = 50
+    private const val ICON_SCALE_MIN = ICON_PERCENT_MIN / 100f
     private const val ICON_SCALE_MAX = 2f
     private const val BADGE_SCALE_MIN = 0.6f
     private const val BADGE_SCALE_MAX = 1.6f
@@ -137,6 +139,9 @@ object Pref {
     // The drawer's letter column, as a share of the screen's height.
     const val ALPHABET_HEIGHT_MIN = 30
     const val ALPHABET_HEIGHT_MAX = 100
+    // Its width in dp: from a strip a letter just fits, to a full touch target.
+    const val ALPHABET_WIDTH_MIN = 20
+    const val ALPHABET_WIDTH_MAX = 48
     // Up to the room a dock of a few icons needs to be no wider than them.
     private const val DOCK_MARGIN_MAX = 96
     private const val WIDGET_PADDING_MAX = 24
@@ -265,6 +270,7 @@ object Pref {
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)
+    val drawerBgDim = int("drawer_bg_dim", 0..DrawerOpenCurve.DIM_MAX)
     val drawerFastScroller = bool("drawer_fast_scroller")
     val drawerPullSearch = choice("drawer_pull_search", com.supernova.launcher.ui.DrawerPullSearch.entries)
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")
@@ -275,6 +281,7 @@ object Pref {
     val drawerScrollSide = choice("drawer_scroll_side", DrawerScrollSide.entries)
     val drawerAlphabetColor = text("drawer_alphabet_color")
     val drawerAlphabetHeight = int("drawer_alphabet_height", ALPHABET_HEIGHT_MIN..ALPHABET_HEIGHT_MAX)
+    val drawerAlphabetWidth = int("drawer_alphabet_width", ALPHABET_WIDTH_MIN..ALPHABET_WIDTH_MAX)
     val drawerAlphabetAutoHide = bool("drawer_alphabet_auto_hide")
     val drawerAlphabetHaptic = bool("drawer_alphabet_haptic")
     val drawerAlphabetBubble = bool("drawer_alphabet_bubble")

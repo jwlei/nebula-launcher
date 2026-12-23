@@ -1,7 +1,9 @@
 package com.supernova.launcher.data
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // "Add new apps to Home": the first free cell from the first page on,
@@ -49,5 +51,25 @@ class AutoAddAppTest {
     fun alreadyOnHomeIsLeftAlone() {
         val model = LauncherModel(items = listOf(app("x", 0, 0, 0).copy(packageName = "p.new")))
         assertSame(model, AutoAdd.place(model, newApp, "n", 2, 2))
+    }
+
+    // Nebula: private and hidden apps installed again stay out.
+    @Test
+    fun aPrivateAppInstalledAgainIsNotAdded() {
+        // Private by another entry of the same app, as the set covers it whole.
+        val prefs = LauncherPrefs(lockedApps = setOf("0/p.new/c.other"))
+        assertFalse(AutoAdd.mayShow(prefs, "0/p.new/c.new"))
+        assertTrue(AutoAdd.mayShow(prefs, "10/p.new/c.new"))
+    }
+
+    @Test
+    fun aHiddenAppInstalledAgainIsNotAdded() {
+        assertFalse(AutoAdd.mayShow(LauncherPrefs(hiddenApps = setOf("0/p.new/c.new")), "0/p.new/c.new"))
+    }
+
+    @Test
+    fun anyOtherAppMayBeAdded() {
+        val prefs = LauncherPrefs(hiddenApps = setOf("0/p.x/c.x"), lockedApps = setOf("0/p.y/c.y"))
+        assertTrue(AutoAdd.mayShow(prefs, "0/p.new/c.new"))
     }
 }

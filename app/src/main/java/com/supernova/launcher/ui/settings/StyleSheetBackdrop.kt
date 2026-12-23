@@ -43,7 +43,8 @@ class StyleSheetBackdrop(
     private val general = edited is StylePickerSheet.General
     private val item = (edited as? StylePickerSheet.OwnStyle)?.preview
 
-    class StyleBlur(val start: Int, val save: (Int) -> Unit)
+    // shown: each step of the bar's drag, before save has it.
+    class StyleBlur(val start: Int, val shown: (Int) -> Unit = {}, val save: (Int) -> Unit)
 
     private val pref = BackdropStrength.pref(surface)
     // The drawer's blur is the window's (WindowBlur): no Blur bar, and none
@@ -141,6 +142,8 @@ class StyleSheetBackdrop(
         val row = PickerRows.seek(
             context, range, label = { BackdropSettings.label(context, BackdropSettings.strength(it)) }
         ) { percent, live ->
+            // An item's own look first, so the preview below draws it.
+            if (live) styleBlur?.shown?.invoke(BackdropSettings.strength(percent))
             show(BackdropSettings.strength(percent))
             if (!live) save()
             onMoved()

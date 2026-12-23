@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.preview
 
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -24,10 +25,18 @@ import kotlin.math.roundToInt
 
 // Nebula: the Feed page's preview, a miniature of the feed as FeedController
 // styles it: its shade over the wallpaper, the search bar it embeds (the
-// home bar's look with the feed's own buttons, while it is shown) and two
-// cards in the CARDS surface's colours, border and blur on the card's own
-// plate (bg_feed_card). show() restyles it in place, so it follows a slider.
-internal class FeedPreview(context: Context) : LinearLayout(context) {
+// home bar's look with the feed's own buttons, while it is shown) and its
+// first cards (names, FeedPreviewCards) in the CARDS surface's colours,
+// border and blur on the card's own plate (bg_feed_card). show() restyles it
+// in place, so it follows a slider.
+// dims: whether it fades while the feed is off, as the page's rows do; not in
+// a colour sheet, which shows the colours as they are.
+@android.annotation.SuppressLint("ViewConstructor") // Only ever made in code.
+internal class FeedPreview(
+    context: Context,
+    names: List<String>,
+    private val dims: Boolean
+) : LinearLayout(context) {
 
     private class Card(val plate: GradientDrawable, val title: TextView, val lines: List<View>, val mark: View)
 
@@ -48,10 +57,7 @@ internal class FeedPreview(context: Context) : LinearLayout(context) {
         val side = dp(SIDE_DP)
         setPadding(side, dp(TOP_DP), side, dp(TOP_DP))
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, dp(BAR_DP)))
-        val names = resources.getStringArray(R.array.sample_apps)
-        cards = listOf(context.getString(R.string.cards_media_title), names.first()).mapIndexed { at, name ->
-            card(name, lines = at + 1)
-        }
+        cards = names.mapIndexed { at, name -> card(name, lines = at + 1) }
     }
 
     // A card as the feed lays one out (item_feed_custom): its name over its
@@ -68,6 +74,7 @@ internal class FeedPreview(context: Context) : LinearLayout(context) {
         val title = TextView(context).apply {
             text = name
             maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
         }
         box.addView(title)
@@ -91,6 +98,7 @@ internal class FeedPreview(context: Context) : LinearLayout(context) {
 
     // As FeedController.applyStyle styles the feed.
     fun show(prefs: LauncherPrefs) {
+        alpha = if (dims && !prefs.feedEnabled) OFF_ALPHA else 1f
         setBackgroundColor(feedShade(prefs))
         val styles = Styles.resolve(context, prefs)
         bar.visibility = if (prefs.feedShowSearch) VISIBLE else GONE
@@ -128,5 +136,7 @@ internal class FeedPreview(context: Context) : LinearLayout(context) {
         const val LINE_SHORT = 0.5f
         const val LINE_ALPHA = 0x59
         const val MARK_DP = 12
+        // As the page's rows that wait on the feed (SettingsAdapter).
+        const val OFF_ALPHA = 0.38f
     }
 }

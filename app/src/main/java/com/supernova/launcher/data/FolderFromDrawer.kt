@@ -25,8 +25,18 @@ object FolderFromDrawer {
         }
     }
 
+    // Nebula: the placed folder with what the drawer's was given: its icon,
+    // and its own look out of `looks` (DrawerExtras.folderLooks).
+    fun dressed(group: DrawerGroup, folder: LauncherItem, looks: Map<String, FolderLook>): LauncherItem =
+        group.withIconOn(folder).copy(folderLook = looks[group.id])
+
     // The contents as items of the placed folder, every level of them.
-    fun items(folderId: String, contents: List<FolderCopy>, newId: () -> String): List<LauncherItem> =
+    fun items(
+        folderId: String,
+        contents: List<FolderCopy>,
+        newId: () -> String,
+        looks: Map<String, FolderLook> = emptyMap()
+    ): List<LauncherItem> =
         contents.flatMapIndexed { rank, copy ->
             val item = LauncherItem(
                 id = newId(), itemType = ItemType.FOLDER, container = ContainerType.FOLDER,
@@ -44,10 +54,10 @@ object FolderFromDrawer {
                 )
                 is FolderCopy.Folder ->
                     listOf(
-                        copy.group.withIconOn(
-                            item.copy(label = copy.group.name, hideLabel = copy.group.hideLabel)
+                        dressed(
+                            copy.group, item.copy(label = copy.group.name, hideLabel = copy.group.hideLabel), looks
                         )
-                    ) + items(item.id, copy.contents, newId)
+                    ) + items(item.id, copy.contents, newId, looks)
             }
         }
 }

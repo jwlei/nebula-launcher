@@ -5,8 +5,10 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.imports.ImportChange
 
 // Nebula: what the dialog before bringing another launcher's home screen
-// over says it does: the settings it changes to fit that home screen are
-// named, so "Your other settings stay" holds for the rest.
+// over says it does: the settings it changes with that home screen are
+// named, so "Your other settings stay" holds for the rest. With none to name
+// it says only that: upstream's text (import_confirm_other_look) always lists
+// the looks, also where the backup brings none.
 internal object ImportChangeText {
 
     fun confirm(res: Resources, changes: Set<ImportChange>): String {
@@ -21,5 +23,9 @@ internal object ImportChangeText {
         ImportChange.DOCK -> R.string.import_change_dock
         ImportChange.DRAWER_GRID -> R.string.import_change_drawer_grid
         ImportChange.FOLDERS -> R.string.import_change_folders
+        ImportChange.ICON_SIZES -> R.string.import_change_icon_sizes
+        ImportChange.LABELS -> R.string.import_change_labels
+        ImportChange.ICON_PACK -> R.string.import_change_icon_pack
+        ImportChange.SEARCH_BAR -> R.string.import_change_search_bar
     }
 }

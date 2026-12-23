@@ -13,77 +13,61 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
-// Nebula: a switch that gives a page settings of its own (Override theme,
-// Customize labels, Same layout as the app drawer off, Match icon size off)
-// starts them from what is drawn now, so turning it on changes nothing in
-// sight. What it kept from an earlier time on is dropped, but the bar shown
-// after offers it back (undo, null when nothing was kept apart from it).
+// Nebula: a switch that gives a page settings of its own (Custom style,
+// Customize labels, Same layout as the app drawer off, Match icon size off).
+// On again after it was switched off, it has the settings it had then, with
+// no bar: the row's reset starts it over. With nothing of its own from
+// before, it starts from what is drawn now, so turning it on changes nothing
+// in sight.
 object OverrideStart {
 
-    class Switch(
-        val writes: List<PrefWrite<*>>,
-        val undo: ((LauncherPrefs) -> List<PrefWrite<*>>)?
-    )
+    class Switch(val writes: List<PrefWrite<*>>)
 
-    // A surface's own style, from the one it follows, and its blur too where
-    // that is a pref of its own.
+    // A surface's own style. Kept (StyleConfig.kept: switched off by hand):
+    // that style again, with the surface picked for it. Else from the one
+    // it follows, and its blur too where that is a pref of its own.
     fun surface(prefs: LauncherPrefs, surface: SurfaceId): Switch {
         val config = StyleConfig.decode(prefs.styleConfig)
-        val fresh = config.withOwn(surface, true, fresh = true)
+        val fresh = freshSurface(config, surface)
         val blur = BackdropStrength.pref(surface)
-        val writes = listOfNotNull(
-            PrefWrite(Pref.styleConfig, fresh.encode()),
-            blur?.let { PrefWrite(it, BackdropStrength.of(prefs, surface)) }
-        )
+        val writes = freshWrites(prefs, surface)
         val kept = config.withOwn(surface, true)
-        if (kept.styleFor(surface) == fresh.styleFor(surface) && kept.over[surface] == fresh.over[surface] &&
+        val same = kept.styleFor(surface) == fresh.styleFor(surface) && kept.over[surface] == fresh.over[surface] &&
+            kept.sameAs[surface] == null &&
             blur?.let { BackdropStrength.own(prefs, surface) == BackdropStrength.of(prefs, surface) } != false
-        ) {
-            return Switch(writes, null)
-        }
-        val keptBlur = blur?.let { it to BackdropStrength.own(prefs, surface) }
-        return Switch(writes) { now ->
-            val current = StyleConfig.decode(now.styleConfig)
-            val back = current.with(surface, kept.styleFor(surface)).copy(
-                over = kept.over[surface]?.let { current.over + (surface to it) } ?: (current.over - surface)
-            )
-            listOfNotNull(
-                PrefWrite(Pref.styleConfig, back.encode()),
-                keptBlur?.let { (spec, value) -> PrefWrite(spec, value) }
-            )
-        }
+        // A style stored but never switched off by hand (a preset's, or
+        // from before kept was marked) is started over like none.
+        if (same || surface !in config.kept) return Switch(writes)
+        return Switch(listOf(PrefWrite(Pref.styleConfig, kept.copy(kept = config.kept - surface).encode())))
     }
 
-    // A page's labels, from the ones they inherit.
+    // From the style it follows, as prefs draw it: no surface picked for
+    // it, and nothing kept any more.
+    private fun freshSurface(config: StyleConfig, surface: SurfaceId): StyleConfig =
+        config.withOwn(surface, true, fresh = true).let {
+            it.copy(sameAs = it.sameAs - surface, kept = it.kept - surface)
+        }
+
+    private fun freshWrites(prefs: LauncherPrefs, surface: SurfaceId): List<PrefWrite<*>> = listOfNotNull(
+        PrefWrite(Pref.styleConfig, freshSurface(StyleConfig.decode(prefs.styleConfig), surface).encode()),
+        BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.of(prefs, surface)) }
+    )
+
+    // A page's labels: the ones it had (stored, switched off), else from
+    // the ones they inherit.
     fun labels(prefs: LauncherPrefs, context: LabelContext): Switch {
         val config = LabelConfig.decode(prefs.labelConfig)
         val kept = config.stored(context)
-        val fresh = LabelOverride(prefs.labelSize, prefs.labelFont.name, prefs.labelShadow, prefs.labelSingleLine)
-        val writes = listOf(PrefWrite(Pref.labelConfig, config.with(context, fresh).encode()))
-        if (kept.isEmpty() || kept.copy(off = false) == fresh) return Switch(writes, null)
-        return Switch(writes) { now ->
-            val current = LabelConfig.decode(now.labelConfig)
-            listOf(PrefWrite(Pref.labelConfig, current.with(context, kept.copy(off = false)).encode()))
-        }
+        val inherited = LabelOverride(prefs.labelSize, prefs.labelFont.name, prefs.labelShadow, prefs.labelSingleLine)
+        val on = if (kept.isEmpty()) inherited else kept.copy(off = false)
+        return Switch(listOf(PrefWrite(Pref.labelConfig, config.with(context, on).encode())))
     }
 
-    // Search by index's own layout, from the drawer's.
+    // Search by index's own layout: the one it had, else from the drawer's.
     fun index(prefs: LauncherPrefs): Switch {
-        val fresh = IndexApps.withOwn(prefs, on = true, fresh = true)
-        val writes = listOf(
-            PrefWrite(Pref.styleConfig, fresh.styleConfig),
-            PrefWrite(Pref.labelConfig, fresh.labelConfig)
-        )
-        val keptApps = SurfaceSpacing.of(prefs, SurfaceId.INDEX).apps
-        if (keptApps == null || keptApps.copy(own = true) == SurfaceSpacing.of(fresh, SurfaceId.INDEX).apps) {
-            return Switch(writes, null)
-        }
-        val keptLabels = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.INDEX)
-        return Switch(writes) { now ->
-            val back = SurfaceSpacing.with(now, SurfaceId.INDEX) { it.copy(apps = keptApps.copy(own = true)) }
-            val labels = LabelConfig.decode(now.labelConfig).with(LabelContext.INDEX, keptLabels)
-            listOf(PrefWrite(Pref.styleConfig, back.styleConfig), PrefWrite(Pref.labelConfig, labels.encode()))
-        }
+        // withOwn starts it from the drawer's only where it has none kept.
+        val on = IndexApps.withOwn(prefs, on = true)
+        return Switch(listOf(PrefWrite(Pref.styleConfig, on.styleConfig), PrefWrite(Pref.labelConfig, on.labelConfig)))
     }
 
     // The pages whose icon size can match the home screen's.
@@ -97,28 +81,27 @@ object OverrideStart {
         FOLDER(Pref.folderMatchDesktop, Pref.folderIconScale, { it.folderIconScale })
     }
 
-    // A Match icon size switch: off, the page's own size starts at the home
-    // screen's.
+    // A Match icon size switch: off, the page has the size it had, else its
+    // own starts at the home screen's.
     fun matchScale(
         viewModel: com.supernova.launcher.ui.LauncherViewModel,
-        offerUndo: ((LauncherPrefs) -> List<PrefWrite<*>>) -> Unit,
         page: Scale,
         match: Boolean
     ) {
         if (match) {
             viewModel.set(page.matches, true)
         } else {
-            val start = scale(viewModel.state.value.prefs, page)
-            viewModel.setAll(start.writes)
-            start.undo?.let(offerUndo)
+            viewModel.setAll(scale(viewModel.state.value.prefs, page).writes)
         }
     }
 
-    // A page's icon size apart from the home screen's, from that size.
+    // A page's icon size apart from the home screen's: the size it was set
+    // to, else from the home screen's. A size still at the pref's default
+    // was never set, so it is not gone back to.
     fun scale(prefs: LauncherPrefs, page: Scale): Switch {
         val kept = page.own(prefs)
-        val writes = listOf(PrefWrite(page.matches, false), PrefWrite(page.scale, prefs.iconScale))
-        if (kept == prefs.iconScale) return Switch(writes, null)
-        return Switch(writes) { listOf(PrefWrite(page.scale, kept)) }
+        val set = kept != prefs.iconScale && kept != page.own(LauncherPrefs())
+        if (!set) return Switch(listOf(PrefWrite(page.matches, false), PrefWrite(page.scale, prefs.iconScale)))
+        return Switch(listOf(PrefWrite(page.matches, false)))
     }
 }

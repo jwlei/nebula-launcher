@@ -32,6 +32,16 @@ internal object AlphabetMath {
         return if (first > last) letters.asReversed().toList() else letters
     }
 
+    // Nebula: the whole column, top to bottom: the letters, with the marks the
+    // list has ahead of its first letter above them and any other below. The
+    // marks stay out of `letters`, which tells the list's direction by its
+    // first and last label.
+    fun places(alphabet: List<String>, sections: List<FastScrollMath.Section>): List<String> {
+        val above = sections.takeWhile { it.mark != null }
+        val (below, lettered) = sections.drop(above.size).partition { it.mark != null }
+        return above.map { it.label } + letters(alphabet, lettered.map { it.label }) + below.map { it.label }
+    }
+
     // For each letter, the section it takes the list to: its own, else the
     // next one down the column the list has, else the last before it; -1
     // for every letter when the list has no sections.

@@ -29,7 +29,7 @@ object StoreKeys {
     val deviceProfileApplied: Preferences.Key<Boolean> = booleanPreferencesKey("device_profile_applied")
     val homePromptShown: Preferences.Key<Boolean> = booleanPreferencesKey("home_prompt_shown")
 
-    // When Labs' Clear icon cache last ran. Every open activity's catalog
+    // When Redraw all icons (Icons and labels) last ran. Every open activity's catalog
     // keeps its own cache, so the request travels through the store.
     // A signal, not a setting: not a backup item.
     val iconCacheCleared: Preferences.Key<Long> = longPreferencesKey("icon_cache_cleared")

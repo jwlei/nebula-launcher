@@ -38,6 +38,8 @@ internal class OnboardingTiles(private val context: Context) {
     // it is the chosen one. Nebula: a tap on the chosen one does nothing
     // (picking a preset again put its own accent back over the colour
     // shown), unless it does something new each time (again: Shuffle).
+    // spoken is what a screen reader says for it, where the picture tells
+    // more than the name.
     @Suppress("LongParameterList")
     fun tile(
         label: CharSequence,
@@ -47,6 +49,7 @@ internal class OnboardingTiles(private val context: Context) {
         showLabel: Boolean = true,
         onChosen: (Boolean) -> Unit = {},
         again: Boolean = false,
+        spoken: CharSequence = label,
         onPick: () -> Unit
     ): View {
         val tile = LinearLayout(context)
@@ -61,7 +64,7 @@ internal class OnboardingTiles(private val context: Context) {
             tile.addView(tileName(context, label), wrap().apply { if (content != null) topMargin = dp(GAP_DP) })
         }
         tile.setOnClickListener { if (again || !tile.isSelected) onPick() }
-        choices += Choice(tile, label, isChosen, onChosen)
+        choices += Choice(tile, spoken, isChosen, onChosen)
         return tile
     }
 

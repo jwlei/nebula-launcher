@@ -45,6 +45,11 @@ object WidgetUnits {
 
     data class Steps(val x: Int, val y: Int) {
         val fine: Boolean get() = x > 1 || y > 1
+
+        // Nebula: how many parts the drag grid's lines cut a cell into: a
+        // level's own, so there is a line at every place the widget can
+        // land, and no more than the cell (1) for Fine positioning's.
+        val lines: Steps get() = Steps(x.takeIf { it in LEVELS } ?: WHOLE, y.takeIf { it in LEVELS } ?: WHOLE)
     }
 
     fun of(item: LauncherItem): Steps = Steps(item.unitsX.coerceAtLeast(1), item.unitsY.coerceAtLeast(1))

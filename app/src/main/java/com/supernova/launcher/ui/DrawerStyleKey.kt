@@ -1,0 +1,50 @@
+package com.supernova.launcher.ui
+
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+
+// Every pref the drawer's style pass (DrawerController.applyStyle) reads: a
+// prefs emission with the same key changes nothing there and is skipped.
+// Background blur was left out, so a blur-only change waited for another
+// pref (opacity) to move before the drawer took it (#628).
+object DrawerStyleKey {
+
+    // iconScale: the drawer's icon size as the controller resolves it (its
+    // own, or the desktop's when it follows that).
+    fun of(prefs: LauncherPrefs, iconScale: Float): List<Any?> = listOf(
+        prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
+        prefs.drawerColumnsLand, prefs.drawerRowsLand,
+        prefs.drawerBgOpacity, prefs.drawerBgBlur,
+        prefs.drawerFastScroller,
+        prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
+        prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
+        prefs.drawerScrubberColor,
+        prefs.drawerActionButtons, prefs.drawerTransition,
+        prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
+        // The scrubber's visibility and direction follow the sort.
+        prefs.drawerSort,
+        // The automatic column count and the page rows follow the icon size
+        // (columnCount, syncPages).
+        iconScale,
+        prefs.drawerPaddingH, prefs.drawerPaddingV
+    ) + nebulas(prefs)
+
+    // Nebula: what the pass reads of its own beside upstream's. Not here, as
+    // it is set apart from the pass on every emission or read where it is
+    // used: the drawer dock, the page dots, the labels, the tabs' own look,
+    // the remembered scroll and how folders open.
+    private fun nebulas(prefs: LauncherPrefs): List<Any?> = listOf(
+        prefs.drawerIndexButton, prefs.drawerSearchShow,
+        prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
+        prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
+        prefs.drawerAlphabetBubble, prefs.drawerAlphabetWidth,
+        // The list's headings, whose size its rows' heights are kept for, and
+        // the line under each letter's first rows.
+        DrawerLetters.of(prefs),
+        // Which the drawer's effect follows until it has its own.
+        prefs.scrollEffect,
+        // Turns the effect between tabs off with the rest (Animations.pageEffects).
+        prefs.disableAnimations,
+        DrawerExtras.of(prefs).drawerScreenCorners
+    )
+}

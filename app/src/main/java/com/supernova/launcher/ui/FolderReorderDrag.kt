@@ -13,12 +13,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
-// An app held in an open home or dock folder and moved: it stays in the
+// An app held in an open folder and moved: it stays in the
 // card as a picture under the finger, and once it rests over another place
 // for a moment the others shift to make room there. Let go inside the card,
 // it settles into that place and the folder keeps the new order. Taken past
 // the card's edge, it goes on to the home screen as any drag out of a folder
-// does (LiveDragController, which runs the gesture and calls in here).
+// does (LiveDragController, which runs the gesture and calls in here). An
+// immersive full screen card has no edge to go past (leavesWindow false): a
+// drag there only reorders, and an app's long-press menu takes it out.
 //
 // root is the folder window's content (FolderPopup): it holds the card,
 // and the picture is drawn in a layer of its own laid over the card, as the
@@ -27,21 +29,38 @@ import com.supernova.launcher.data.LauncherPrefs
 // shift the tiles, and their layout positions are what the finger is
 // matched against.
 class FolderReorderDrag(
-    root: ViewGroup,
+    private val place: Place,
     private val adapter: FolderMemberAdapter,
     private val prefs: () -> LauncherPrefs,
+    override val leavesWindow: Boolean,
     private val onReordered: (List<String>) -> Unit
 ) : LiveDragController.WindowDrag {
 
-    private val card: View = root.findViewById(R.id.folderCard)
-    private val grid: RecyclerView = root.findViewById(R.id.folderGrid)
-    private val layer = DragLayer(root.context).also { layer ->
-        // Above the card, whose own elevation would otherwise draw it over
-        // the picture. The layer has no background, so no shadow of its own.
-        layer.translationZ = root.context.dp(LAYER_Z_DP).toFloat()
-        val fill = ViewGroup.LayoutParams.MATCH_PARENT
-        root.addView(layer, ViewGroup.LayoutParams(fill, fill))
-    }
+    // Nebula: where the apps move about: what the finger is inside of, their
+    // grid and the layer of the picture. held: for a Folder widget, which is
+    // still there after the drag has left it: told as an app is picked up
+    // and as it is let go of. Null for a card, which goes with its window.
+    class Place(
+        val card: View,
+        val grid: RecyclerView,
+        val layer: DragLayer,
+        val held: ((Boolean) -> Unit)? = null
+    )
+
+    constructor(
+        root: ViewGroup,
+        adapter: FolderMemberAdapter,
+        prefs: () -> LauncherPrefs,
+        leavesWindow: Boolean,
+        onReordered: (List<String>) -> Unit
+    ) : this(
+        Place(root.findViewById(R.id.folderCard), root.findViewById(R.id.folderGrid), reorderLayerOver(root)),
+        adapter, prefs, leavesWindow, onReordered
+    )
+
+    private val card: View = place.card
+    private val grid: RecyclerView = place.grid
+    private val layer = place.layer
     private val handler = Handler(Looper.getMainLooper())
     private val edge = GridEdgeScroll(grid, smooth = { Animations.scrollPages(prefs()) }) { itemId != null }
 
@@ -78,6 +97,7 @@ class FolderReorderDrag(
         adapter.hiddenItemId = item.id
         anchor.alpha = 0f
         target = -1
+        place.held?.invoke(true)
         grid.addOnScrollListener(reaim)
         move(rawX, rawY)
         return true
@@ -122,14 +142,21 @@ class FolderReorderDrag(
     override fun pictureRect(): RectF? = layer.visualRect()
 
     // The home drag has taken over, with a picture of its own; the card
-    // goes with it, so the tiles stay as they are.
+    // goes with it, so the tiles stay as they are. Nebula: a widget's go
+    // back as they were, the one in the hand kept out of sight by that drag.
     override fun handOff() {
+        val id = itemId
+        if (place.held != null && id != null) {
+            adapter.move(adapter.positionOf(id), pickedUpOrder.indexOf(id))
+            adapter.hiddenItemId = null
+        }
         layer.cancel()
         handler.removeCallbacks(reorder)
         edge.stop()
         grid.removeOnScrollListener(reaim)
         itemId = null
         target = -1
+        place.held?.invoke(false)
     }
 
     // The place the finger aims at, waited on before the others make room;
@@ -185,6 +212,8 @@ class FolderReorderDrag(
     // a hand-off stops, stops here too.
     private fun reveal() {
         val position = itemId?.let(adapter::positionOf) ?: -1
+        // The order it has now is the one that stays.
+        pickedUpOrder = adapter.members.map { it.id }
         handOff()
         adapter.hiddenItemId = null
         if (position < 0) return
@@ -201,9 +230,18 @@ class FolderReorderDrag(
         const val PICKUP_SCALE = 1.15f
         const val PICKUP_MS = Motion.DRAG_LIFT_MS
         const val SETTLE_MS = Motion.DRAG_SETTLE_MS
-        const val LAYER_Z_DP = 24
         const val REVEAL = "reveal"
     }
+}
+
+private const val LAYER_Z_DP = 24
+
+// Above the card, whose own elevation would otherwise draw it over the
+// picture. The layer has no background, so no shadow of its own.
+internal fun reorderLayerOver(root: ViewGroup): DragLayer = DragLayer(root.context).also { layer ->
+    layer.translationZ = root.context.dp(LAYER_Z_DP).toFloat()
+    val fill = ViewGroup.LayoutParams.MATCH_PARENT
+    root.addView(layer, ViewGroup.LayoutParams(fill, fill))
 }
 
 // The icon's picture at the size it is seen, with room for its shadow

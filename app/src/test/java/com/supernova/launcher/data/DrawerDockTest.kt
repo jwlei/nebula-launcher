@@ -91,6 +91,58 @@ class DrawerDockTest {
         assertEquals(DrawerExtras(), DrawerExtras.decode("not json"))
     }
 
+    // After a restore: a widget follows its new id with its width, and one
+    // that is no widget here goes, its cell left empty.
+    @Test
+    fun `a restored widget follows its new id or leaves`() {
+        val old = DrawerDock.widgetKey(7)
+        val dock = DrawerDock().withAdded(null, old).withAdded(null, app)
+            .copy(spans = mapOf(old to 2), providers = mapOf(old to "p/W"))
+        val moved = DockWidgetRestore.applied(dock) { id, provider -> if (provider == "p/W") id + 1 else null }
+        assertEquals(listOf(DrawerDock.widgetKey(8), app), moved.entriesFor(null))
+        assertEquals(mapOf(DrawerDock.widgetKey(8) to 2), moved.spans)
+        val gone = DockWidgetRestore.applied(dock) { _, _ -> null }
+        assertEquals(emptySet<Int>(), gone.widgetIds())
+        assertEquals(app, gone.entriesFor(null).last())
+        assertEquals(emptyMap<String, Int>(), gone.spans)
+        assertEquals(dock, DockWidgetRestore.applied(dock) { id, _ -> id })
+    }
+
+    // New ids that are other widgets' old ones: moved one after the other,
+    // the first two became one widget and lost a width.
+    @Test
+    fun `restored widgets whose ids overlap each keep their own`() {
+        fun key(id: Int) = DrawerDock.widgetKey(id)
+        val dock = DrawerDock().withAdded(null, key(5)).withAdded(null, key(6)).withAdded(null, app)
+            .copy(spans = mapOf(key(5) to 2, key(6) to 3), providers = mapOf(key(5) to "p/A", key(6) to "p/B"))
+        val moved = DockWidgetRestore.applied(dock) { id, _ -> id + 1 }
+        assertEquals(listOf(key(6), key(7), app), moved.entriesFor(null))
+        assertEquals(mapOf(key(6) to 2, key(7) to 3), moved.spans)
+        assertEquals(mapOf(key(6) to "p/A", key(7) to "p/B"), moved.providers)
+        // Six got no new id, and its old one is five's now.
+        val one = DockWidgetRestore.applied(dock) { id, _ -> if (id == 5) 6 else id }
+        assertEquals(listOf(key(6), DrawerDock.gapKey(1), app), one.entriesFor(null))
+        assertEquals(mapOf(key(6) to 2), one.spans)
+    }
+
+    // Another launcher's import keeps this phone's own dock, and an older
+    // backup names no providers: neither is a reason to empty the dock.
+    @Test
+    fun `a dock widget without a provider stays while this install holds its id`() {
+        val dock = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
+            .withWidget(null, DrawerDock.widgetKey(8), 1)
+        val bound = { _: Int, provider: String? -> provider == "p/W" }
+        assertEquals(dock, DockWidgetRestore.checked(dock, setOf(7, 8), bound))
+        assertEquals(setOf(7), DockWidgetRestore.checked(dock, setOf(7), bound).widgetIds())
+        // Named, the name decides: this phone's 8 is another widget.
+        val named = dock.copy(
+            providers = mapOf(DrawerDock.widgetKey(7) to "p/W", DrawerDock.widgetKey(8) to "p/Other")
+        )
+        val checked = DockWidgetRestore.checked(named, setOf(7, 8), bound)
+        assertEquals(setOf(7), checked.widgetIds())
+        assertTrue(checked.providers.isEmpty())
+    }
+
     @Test
     fun `a widget takes its width in cells`() {
         val widget = DrawerDock.widgetKey(7)
@@ -156,6 +208,29 @@ class DrawerDockTest {
         assertEquals(listOf(app, null, c), dock.cells(null, 3))
         assertEquals(listOf(app, folder, c), dock.withAdded(null, folder).cells(null, 3))
         assertTrue(dock.withRemoved(null, c).withRemoved(null, app).entries.isEmpty())
+    }
+
+    // What a drag from the list outlines is where the drop then puts it.
+    @Test
+    fun `an app from the list lands in the first empty cell, else after the last`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b)
+        assertEquals(2, dock.landingColumn(null, folder, 4))
+        assertEquals(1, dock.withAdded(null, c).withRemoved(null, b).landingColumn(null, folder, 3))
+        // A widget takes its width.
+        val wide = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
+        assertEquals(2, wide.landingColumn(null, app, 3))
+        assertNull(wide.landingColumn(null, app, 2))
+    }
+
+    @Test
+    fun `a full dock has no cell for another app, and one there already keeps its own`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b)
+        assertNull(dock.landingColumn(null, folder, 2))
+        assertEquals(1, dock.landingColumn(null, b, 2))
+        // An empty cell while others wait past the columns: full, as isFull has it.
+        val narrow = dock.withAdded(null, c).withAdded(null, folder).withRemoved(null, b)
+        assertTrue(narrow.isFull(null, 3))
+        assertNull(narrow.landingColumn(null, b, 3))
     }
 
     @Test
@@ -230,6 +305,25 @@ class DrawerDockTest {
         // Stored and read back with the rest.
         val extras = DrawerExtras(dock = bound)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
+    }
+
+    @Test
+    fun `an edit sheet's gestures land together, the ones it left alone kept`() {
+        val dock = DrawerDock().withAdded(null, app)
+            .withGesture(app, IconGesture.UP, "t", "T")
+            .withGesture(app, IconGesture.DOWN, "d", "D")
+        val saved = dock.withGestures(
+            app,
+            mapOf(
+                IconGesture.UP to GesturePick.NONE,
+                IconGesture.LEFT to GesturePick("l", "L"),
+                IconGesture.DOUBLE_TAP to GesturePick("x", "X")
+            )
+        )
+        assertNull(saved.gestureOf(app, IconGesture.UP))
+        assertEquals(DockGesture("d", "D"), saved.gestureOf(app, IconGesture.DOWN))
+        assertEquals(DockGesture("l", "L"), saved.gestureOf(app, IconGesture.LEFT))
+        assertEquals(DockGesture("x", "X"), saved.gestureOf(app, IconGesture.DOUBLE_TAP))
     }
 
     @Test

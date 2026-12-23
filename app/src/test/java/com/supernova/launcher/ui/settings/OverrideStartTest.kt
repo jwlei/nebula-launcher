@@ -2,11 +2,11 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.IndexApps
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelOverride
-import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -17,10 +17,10 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 
-// Switching an override on changes nothing in sight: it starts from what is
-// drawn, whatever it kept from before, and Undo brings what it kept back.
+// Switching an override on brings back what it had when it was switched off,
+// with no bar. With nothing of its own from before it changes nothing in
+// sight: it starts from what is drawn.
 class OverrideStartTest {
 
     private val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"), alpha = 0.6f, borderWidth = 2)
@@ -40,15 +40,41 @@ class OverrideStartTest {
         ).encode()
     )
 
+    // A style stored but never switched off by hand is no one's custom
+    // style: it starts from what is drawn, as with none stored.
     @Test
-    fun aSurfaceStartsAsItIsDrawnAndUndoBringsBackItsOwn() {
-        val start = OverrideStart.surface(following, SurfaceId.DOCK)
-        val switched = on(following, start)
+    fun aSurfaceNeverSwitchedOffStartsAsItIsDrawn() {
+        val switched = on(following, OverrideStart.surface(following, SurfaceId.DOCK))
 
         assertEquals(drawn(following, SurfaceId.DOCK), drawn(switched, SurfaceId.DOCK))
-        val undone = LauncherPreferences.applied(switched, assertNotNull(start.undo)(switched))
-        assertEquals(red, drawn(undone, SurfaceId.DOCK))
-        assertEquals(true, SurfaceRows.isOwn(undone, SurfaceId.DOCK))
+        assertEquals(true, SurfaceRows.isOwn(switched, SurfaceId.DOCK))
+    }
+
+    // Switched off by hand (kept), the dock's red is what it wears again.
+    private val switchedOff = following.copy(
+        styleConfig = StyleConfig.decode(following.styleConfig).copy(kept = setOf(SurfaceId.DOCK)).encode()
+    )
+
+    @Test
+    fun aSurfaceSwitchedOffByHandWearsItsOwnAgain() {
+        val start = OverrideStart.surface(switchedOff, SurfaceId.DOCK)
+        val switched = on(switchedOff, start)
+
+        assertEquals(red, drawn(switched, SurfaceId.DOCK))
+        assertEquals(true, SurfaceRows.isOwn(switched, SurfaceId.DOCK))
+        assertEquals(emptySet(), StyleConfig.decode(switched.styleConfig).kept)
+    }
+
+    // Same look as, picked before it was switched off, is on again with it.
+    @Test
+    fun theSurfacePickedForItComesBackToo() {
+        val picked = switchedOff.copy(
+            styleConfig = StyleConfig.decode(switchedOff.styleConfig)
+                .copy(sameAs = mapOf(SurfaceId.DOCK to SurfaceId.POPUP)).encode()
+        )
+        val start = OverrideStart.surface(picked, SurfaceId.DOCK)
+        val switched = on(picked, start)
+        assertEquals(SurfaceId.POPUP, StyleConfig.decode(switched.styleConfig).sameAs[SurfaceId.DOCK])
     }
 
     @Test
@@ -76,15 +102,14 @@ class OverrideStartTest {
     }
 
     @Test
-    fun nothingKeptOffersNoUndo() {
-        val prefs = LauncherPrefs(
-            styleConfig = StyleConfig(general = mapOf(SurfaceGroup.PANELS to blue), own = emptySet()).encode()
-        )
-        assertNull(OverrideStart.surface(prefs, SurfaceId.DOCK).undo)
+    fun labelsNeverSetStartAsTheOnesTheyInherit() {
+        val prefs = LauncherPrefs(labelSize = 12)
+        val start = OverrideStart.labels(prefs, LabelContext.DOCK)
+        assertEquals(12, LabelConfig.decode(on(prefs, start).labelConfig).of(LabelContext.DOCK).size)
     }
 
     @Test
-    fun labelsStartAsTheOnesTheyInherit() {
+    fun labelsComeBackAsTheyWere() {
         val kept = LabelOverride(size = 16, shadow = true, off = true)
         val prefs = LauncherPrefs(
             labelSize = 12,
@@ -93,35 +118,51 @@ class OverrideStartTest {
         val start = OverrideStart.labels(prefs, LabelContext.DOCK)
         val switched = on(prefs, start)
 
-        assertEquals(12, LabelConfig.decode(switched.labelConfig).of(LabelContext.DOCK).size)
-        val single = { p: LauncherPrefs -> LabelStyler.singleLineFor(LabelContext.DOCK, p) }
-        assertEquals(single(prefs), single(switched))
-        val undone = LauncherPreferences.applied(switched, assertNotNull(start.undo)(switched))
-        assertEquals(kept.copy(off = false), LabelConfig.decode(undone.labelConfig).of(LabelContext.DOCK))
+        assertEquals(kept.copy(off = false), LabelConfig.decode(switched.labelConfig).of(LabelContext.DOCK))
     }
 
     @Test
-    fun searchByIndexStartsFromTheDrawerAsItIsNow() {
+    fun searchByIndexHasItsLayoutAgain() {
         val drawer = LauncherPrefs(drawerColumns = 6)
         val kept = IndexApps.with(IndexApps.withOwn(drawer.copy(drawerColumns = 3), true)) { copy(own = false) }
             .copy(drawerColumns = 6)
         val start = OverrideStart.index(kept)
         val switched = on(kept, start)
 
-        assertEquals(6, assertNotNull(IndexApps.of(switched)).columns)
-        val undone = LauncherPreferences.applied(switched, assertNotNull(start.undo)(switched))
-        assertEquals(3, assertNotNull(IndexApps.of(undone)).columns)
-        assertEquals(true, SurfaceSpacing.of(undone, SurfaceId.INDEX).apps?.own)
+        assertEquals(3, assertNotNull(IndexApps.of(switched)).columns)
+        assertEquals(true, SurfaceSpacing.of(switched, SurfaceId.INDEX).apps?.own)
+    }
+
+    // Whatever the drawer goes by, and whether or not one was picked.
+    @Test
+    fun searchByIndexKeepsTheOrderUnderItsLetters() {
+        for (drawers in DrawerSort.entries) for (picked in DrawerSort.entries + null) {
+            val prefs = IndexApps.with(LauncherPrefs(drawerSort = drawers, drawerColumns = 6)) {
+                copy(letterSort = picked, first = 2)
+            }
+            val switched = on(prefs, OverrideStart.index(prefs))
+
+            assertEquals(IndexApps.letterOrder(prefs), IndexApps.letterOrder(switched), "$drawers, $picked")
+            assertEquals(2 to 6, assertNotNull(IndexApps.of(switched)).let { it.first to it.columns })
+        }
     }
 
     @Test
-    fun anIconSizeStartsAtTheHomeScreens() {
+    fun anIconSizeSetBeforeIsBack() {
         val prefs = LauncherPrefs(iconScale = 1.2f, dockIconScale = 0.8f, dockMatchDesktop = true)
         val start = OverrideStart.scale(prefs, OverrideStart.Scale.DOCK)
         val switched = on(prefs, start)
 
+        assertEquals(false to 0.8f, switched.dockMatchDesktop to switched.dockIconScale)
+    }
+
+    // The pref's default is no size anyone set: nothing to go back to.
+    @Test
+    fun anIconSizeNeverSetStartsAtTheHomeScreens() {
+        val prefs = LauncherPrefs(iconScale = 1.2f, dockMatchDesktop = true)
+        val start = OverrideStart.scale(prefs, OverrideStart.Scale.DOCK)
+        val switched = on(prefs, start)
+
         assertEquals(false to 1.2f, switched.dockMatchDesktop to switched.dockIconScale)
-        val undone = LauncherPreferences.applied(switched, assertNotNull(start.undo)(switched))
-        assertEquals(0.8f, undone.dockIconScale)
     }
 }

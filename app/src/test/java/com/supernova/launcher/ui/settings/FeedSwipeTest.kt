@@ -31,4 +31,23 @@ class FeedSwipeTest {
         assertNull(FeedSwipe.blocked(Gesture.SWIPE_RIGHT, rtl = false, off))
         assertNull(FeedSwipe.blocked(Gesture.SWIPE_LEFT, rtl = true, off))
     }
+
+    // Loop home pages takes both, but one page alone doesn't loop.
+    @Test
+    fun loopingPagesTakeTheSwipesFromTwoPagesUp() {
+        val looping = LauncherPrefs(infiniteScroll = true)
+
+        assertEquals(R.string.gesture_left_right_looping, FeedSwipe.looping(looping, pages = 2))
+        assertNull(FeedSwipe.looping(looping, pages = 1))
+        assertNull(FeedSwipe.looping(LauncherPrefs(infiniteScroll = false), pages = 2))
+    }
+
+    // The Gestures page's names say where the swipe works; an icon's don't.
+    @Test
+    fun onlyThePagesOwnRowsNameTheLastAndTheFirstPage() {
+        assertEquals(R.string.gesture_swipe_left_last_page, GestureTitles.of(Gesture.SWIPE_LEFT))
+        assertEquals(R.string.gesture_swipe_right_first_page, GestureTitles.of(Gesture.SWIPE_RIGHT))
+        assertEquals(R.string.gesture_swipe_left, EnumLabels.of(Gesture.SWIPE_LEFT))
+        assertEquals(R.string.gesture_double_tap, GestureTitles.of(Gesture.DOUBLE_TAP))
+    }
 }

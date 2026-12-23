@@ -15,6 +15,7 @@ import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.core.animation.doOnEnd
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import kotlin.math.abs
@@ -26,6 +27,7 @@ import kotlin.math.roundToInt
 // it, carries the list along with it, and shows the letter there in a
 // bubble up by the finger; let go and the thumb settles back to where the
 // list landed. A touch that misses the thumb goes through to the list.
+// Nebula: it can keep out of sight until it is used (hideAtRest).
 class FastScrollerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -46,6 +48,11 @@ class FastScrollerView @JvmOverloads constructor(
     // Nebula: whether a drag ticks as it reaches each letter, as the
     // alphabet scroller does (drawerAlphabetHaptic).
     internal var haptics: () -> Boolean = { false }
+
+    // Nebula: out of sight until the list moves or the thumb is dragged.
+    var hideAtRest: Boolean
+        get() = fade.hides
+        set(value) { fade.hides = value }
 
     // Nebula: the track runs down the list's left edge instead.
     var onLeft = false
@@ -96,11 +103,21 @@ class FastScrollerView @JvmOverloads constructor(
     // Nebula: the letter a screen reader's last step went to; -1 with none.
     private var stepped = -1
 
+    // Nebula: how much of the bar shows, and its colours' own alphas under that.
+    private val fade = ScrollbarFade(this, held = { tracking }, durationMs = { animationMs(FADE_MS) })
+    private var thumbAlpha = thumbPaint.alpha
+    private var trackAlpha = trackPaint.alpha
+
     fun attach(recycler: RecyclerView, letterBubble: TextView) {
         list = recycler
         bubble = letterBubble
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = updateThumb()
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                updateThumb()
+                // Nebula: 0 for a layout pass, as when the list fills or is
+                // filtered: nobody moved it.
+                if (dy != 0 && isVisible) fade.used()
+            }
 
             // A finger moved the list: the next step starts from where it is.
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
@@ -120,6 +137,8 @@ class FastScrollerView @JvmOverloads constructor(
     fun setColors(thumb: Int, track: Int, bubbleText: Int) {
         thumbPaint.color = thumb
         trackPaint.color = track
+        thumbAlpha = thumbPaint.alpha
+        trackAlpha = trackPaint.alpha
         bubble?.backgroundTintList = ColorStateList.valueOf(thumb)
         bubble?.setTextColor(bubbleText)
         invalidate()
@@ -149,7 +168,11 @@ class FastScrollerView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val offset = heldOffset ?: listOffset ?: return
-        if (span() <= 0f) return
+        if (span() <= 0f || fade.shade == 0f) return
+        // Nebula: in the paints, as the drawer fades the view's own alpha while
+        // a tab slides in.
+        thumbPaint.alpha = (thumbAlpha * fade.shade).roundToInt()
+        trackPaint.alpha = (trackAlpha * fade.shade).roundToInt()
         val centre = if (onLeft) edgeInset else width - edgeInset
         val half = trackWidth / 2f
         canvas.drawRoundRect(centre - half, trackTop(), centre + half, trackBottom(), half, half, trackPaint)
@@ -162,13 +185,15 @@ class FastScrollerView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val offset = listOffset ?: return false
+                // Nebula: with the bar out of sight, the press is the list's.
+                val offset = listOffset?.takeIf { fade.shade > 0f } ?: return false
                 val top = trackTop() + offset
                 if (event.y < top - thumbReach || event.y > top + thumbHeight + thumbReach) return false
                 tracking = true
                 downY = event.y
                 grabOffset = (event.y - top).coerceIn(0f, thumbHeight)
                 settleAnimator?.cancel()
+                fade.used()
                 // Neither the drawer sheet nor the home gestures get this drag.
                 parent?.requestDisallowInterceptTouchEvent(true)
                 return true
@@ -183,18 +208,23 @@ class FastScrollerView @JvmOverloads constructor(
                 if (!tracking) return false
                 tracking = false
                 if (dragging) endDrag()
+                fade.used()
                 return true
             }
         }
         return false
     }
 
+    // Nebula: the letters alone: the bar shows and speaks text, which the
+    // marks the letter column draws as icons have none of.
+    private fun letterSections() = sections().filter { it.mark == null }
+
     private fun startDrag() {
         dragging = true
         onDragStart()
         // A fling still running would fight the thumb for the list.
         list?.stopScroll()
-        dragSections = sections()
+        dragSections = letterSections()
         tickedLabel = null
         heldOffset = listOffset
         animateWidth(dragWidth)
@@ -321,7 +351,7 @@ class FastScrollerView @JvmOverloads constructor(
     // sorted by name has no letters, and the bar is then nothing to it.
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
-        val letters = sections()
+        val letters = letterSections()
         if (letters.isEmpty()) return
         val at = letterAt(letters)
         info.className = android.widget.SeekBar::class.java.name
@@ -347,11 +377,12 @@ class FastScrollerView @JvmOverloads constructor(
 
     private fun stepBy(by: Int): Boolean {
         val recycler = list
-        val letters = sections()
+        val letters = letterSections()
         val from = letterAt(letters)
         val next = (from + by).coerceIn(0, (letters.size - 1).coerceAtLeast(0))
         if (recycler == null || letters.isEmpty() || next == from) return false
         onDragStart()
+        fade.used()
         recycler.stopScroll()
         val layout = recycler.layoutManager as? DrawerLayoutManager
         if (layout != null) {
@@ -367,6 +398,7 @@ class FastScrollerView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         widthAnimator?.cancel()
         settleAnimator?.cancel()
+        fade.rest()
         super.onDetachedFromWindow()
     }
 

@@ -28,7 +28,8 @@ import com.supernova.launcher.ui.theme.pickedIn
 // are kept in the surface's style, as its corner radius is,
 // or with a group, in that kind's general style (Theme page). They show the
 // border drawn, and set one while the surface follows another style too:
-// its own border then (BorderLayer), over the colours it follows.
+// its own border then (BorderLayer), over the colours it follows. Drawn as
+// another surface (Same look as) it has that one's border, and they wait.
 
 object BorderSettings {
 
@@ -73,7 +74,7 @@ object BorderSettings {
                 edit(viewModel, surface, group, { it }) { it.copy(borderWidth = width(then)) }
             }
         )
-    }.layered(viewModel, surface, group, BorderPart.WIDTH)
+    }.layered(viewModel, surface, group, BorderPart.WIDTH).unlessSameLook(surface, group)
 
     // How thick the border is, while there is one.
     fun thickness(
@@ -98,7 +99,7 @@ object BorderSettings {
                 )
             )
         }
-    ).hiddenWhen { needsBorder(it, surface, group) }
+    ).hiddenWhen { needsBorder(it, surface, group) }.unlessSameLook(surface, group)
 
     // Which sides the border runs along.
     fun sides(
@@ -131,6 +132,7 @@ object BorderSettings {
                 )
             }
         ).hiddenWhen { needsBorder(it, surface, group) }.layered(viewModel, surface, group, BorderPart.SIDES)
+            .unlessSameLook(surface, group)
     }
 
     // The offered thickness for the one stored, the widest for any from
@@ -178,6 +180,7 @@ object BorderSettings {
         return built
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
             .layered(viewModel, surface, group, BorderPart.COLOR)
+            .unlessSameLook(surface, group)
     }
 
     // The style the rows show: the one the surface is drawn with (its own,
@@ -215,6 +218,7 @@ object BorderSettings {
 internal fun borderTitle(surface: SurfaceId): Int = when (surface) {
     SurfaceId.LIST_PANEL -> R.string.list_panel_border
     SurfaceId.LIST_APPS -> R.string.list_container_border
+    SurfaceId.LETTERS -> R.string.list_letters_border
     SurfaceId.INDEX_TILE -> R.string.index_tile_border
     else -> R.string.surface_border
 }

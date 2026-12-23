@@ -1,8 +1,13 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.PopupExtraRow.CLOSE_APP
+import com.supernova.launcher.ui.PopupExtraRow.DRAWER_GROUPS
 import com.supernova.launcher.ui.PopupExtraRow.HIDE
 import com.supernova.launcher.ui.PopupExtraRow.LOCK
 import com.supernova.launcher.ui.PopupExtraRow.PLAY_STORE
+import com.supernova.launcher.ui.PopupExtraRow.RELAUNCH
+import com.supernova.launcher.ui.PopupExtraRow.SAVE_APK
 import com.supernova.launcher.ui.PopupExtraRow.SHORTCUTS
 import com.supernova.launcher.ui.PopupExtraRow.UNINSTALL
 import kotlin.test.Test
@@ -31,5 +36,44 @@ class PopupRowsTest {
         listOf(emptySet(), setOf(PLAY_STORE), setOf(PLAY_STORE, SHORTCUTS)).forEach { rows ->
             assertEquals(rows, PopupRows.decode(PopupRows.encode(rows), PopupRows.homeDefaults))
         }
+    }
+
+    // As the menu itself has them: Add to first, Uninstall last of the
+    // actions, the app's shortcuts at the end.
+    @Test
+    fun theRowsAreListedInTheMenusOrder() {
+        val home = listOf(PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, UNINSTALL, SHORTCUTS)
+
+        assertEquals(home, PopupRows.homeChoices)
+        assertEquals(listOf(DRAWER_GROUPS, HIDE, LOCK) + home, PopupRows.drawerChoices)
+    }
+
+    // Android 14 (34) ended a launcher's say over other apps' processes.
+    @Test
+    fun closeAppAndRelaunchAreOfferedOnlyBelowAndroid14() {
+        listOf(PopupRows.homeChoices, PopupRows.drawerChoices).forEach { choices ->
+            assertEquals(choices, PopupRows.offered(choices, sdk = 33))
+            assertEquals(choices - setOf(CLOSE_APP, RELAUNCH), PopupRows.offered(choices, sdk = 34))
+            assertEquals(choices - setOf(CLOSE_APP, RELAUNCH), PopupRows.offered(choices, sdk = 36))
+        }
+    }
+
+    // Not shown there, but still in the stored list, for a phone that can.
+    @Test
+    fun aStoredListKeepsTheRowsThisAndroidCannotOffer() {
+        val stored = PopupRows.decode("PLAY_STORE,CLOSE_APP,RELAUNCH", PopupRows.homeDefaults)
+
+        assertEquals(setOf(PLAY_STORE, SHORTCUTS), PopupRows.offered(stored, sdk = 34).toSet())
+        assertEquals(stored, PopupRows.decode(PopupRows.encode(stored), PopupRows.homeDefaults))
+    }
+
+    @Test
+    fun theMenusDifferByTheirRowsNotByHowTheyAreStored() {
+        val fresh = LauncherPrefs()
+        val sameByHand = fresh.copy(popupItemsHome = PopupRows.encode(PopupRows.homeDefaults))
+
+        assertEquals(false, PopupRows.differ(sameByHand, fresh))
+        assertEquals(true, PopupRows.differ(fresh.copy(popupItemsHome = PopupRows.encode(emptySet())), fresh))
+        assertEquals(true, PopupRows.differ(fresh.copy(popupItemsDrawer = "UNINSTALL"), fresh))
     }
 }

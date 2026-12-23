@@ -13,13 +13,10 @@ class FolderSearchProvider(
     override val id: String = ID
 
     override fun search(query: String): List<SearchResult> {
-        val all = hits().filter { it.label.isNotBlank() }
-        val matched = all.filter { it.label.startsWith(query, ignoreCase = true) } +
-            all.filter {
-                !it.label.startsWith(query, ignoreCase = true) &&
-                    it.label.contains(query, ignoreCase = true)
-            }
-        return matched.take(MAX_RESULTS).map { hit ->
+        // Nebula: accents aside, as apps are found.
+        val matched = hits().filter { it.label.isNotBlank() && AccentFold.contains(it.label, query) }
+        val (starting, others) = matched.partition { AccentFold.startsWith(it.label, query) }
+        return (starting + others).take(MAX_RESULTS).map { hit ->
             SearchResult.Folder(hit.itemId, hit.groupId, hit.label, icon(hit))
         }
     }

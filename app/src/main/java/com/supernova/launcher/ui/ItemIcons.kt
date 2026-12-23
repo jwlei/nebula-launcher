@@ -9,6 +9,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GalleryIconCodec
+import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
@@ -102,18 +103,6 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
-    // Nebula: the count a home or dock item's badge shows, 0 for none. The
-    // badge is only drawn, so TalkBack reads this with the item's name.
-    fun badgeCount(item: LauncherItem): Int {
-        if (item.itemType == ItemType.FOLDER) return folderBadgeCount(item)
-        val prefs = viewModel.state.value.prefs
-        return item.packageName
-            ?.takeIf { prefs.badges && badgeAllowed(prefs, it, item.className, item.userSerial) }
-            ?.let { badgeTarget(it, item.userSerial, item.shortcutId) }
-            ?.let(SupernovaNotificationListener.badgeState.value::count)
-            ?: 0
-    }
-
     // Nebula: an app's count where it is no home item, the drawer's tiles:
     // what withBadge draws on them, for a screen reader to say.
     fun badgeCount(packageName: String, className: String?, userSerial: Long): Int {
@@ -135,14 +124,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     ): Drawable {
         val prefs = viewModel.state.value.prefs
         if (!prefs.badges || !prefs.folderBadges) return icon
-        val count = members.sumOf { app ->
-            val key = "${app.userSerial}/${app.packageName}/${app.className}"
-            if (prefs.badgeApps.isNotEmpty() && key !in prefs.badgeApps) {
-                return@sumOf 0
+        val targets = members.mapNotNull { app ->
+            if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
+                badgeTarget(app.packageName, app.userSerial, null)
+            } else {
+                null
             }
-            val user = viewModel.appCatalog().userForSerial(app.userSerial) ?: Process.myUserHandle()
-            SupernovaNotificationListener.countFor(app.packageName, user.hashCode())
         }
+        val count = SupernovaNotificationListener.badgeState.value.sum(targets)
         return if (count > 0) badgeDrawable(icon, count) else icon
     }
 
@@ -184,10 +173,11 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         onLate: (() -> Unit)? = null,
         pendingAsNull: Boolean = false
     ): Drawable? {
-        customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
-        )
-            ?.let { return it }
+        // A Large folder's own icon at the Large icons' resolution. Only one
+        // that has an icon of its own: this waits for the render lock, on
+        // the main thread, and a folder drawn from its members needs none.
+        val picked = !folder.iconBase64.isNullOrEmpty() || folder.customIconName != null
+        ownFolderIcon(folder, large = picked && folder.isLargeIcon)?.let { return it }
         val late = onLate?.let { LateIcons() }
         val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
@@ -207,13 +197,29 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return if (pending && pendingAsNull) null else icon
     }
 
+    // Nebula: the picture or pack icon picked for a home or dock folder, null
+    // for none. A picture is kept with the shortcuts' icons: each bind of its
+    // page decoded and drew it again on the main thread. Handed out as a
+    // copy, since a caller may size it.
+    private fun ownFolderIcon(folder: LauncherItem, large: Boolean): Drawable? {
+        val draw = {
+            customFolderIcon(
+                folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            )
+        }
+        val render = { if (large) viewModel.appCatalog().atLargeResolution(draw) else draw() }
+        if (folder.iconBase64.isNullOrEmpty()) return render()
+        val key = "${folder.id}|${viewModel.state.value.iconGeneration}|$large|" +
+            FolderIconDrawable.customIconKey(folder)
+        val icon = shortcutLooks.get(key)?.icon ?: render()?.also { shortcutLooks.put(key, ShortcutLook(it)) }
+        return icon?.let { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
+    }
+
     // A folder inside the previewed one (#369) takes its place as its own
     // icon, drawn from its apps alone: its own folders leave empty places,
     // so a preview never goes more than a level deeper.
     private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
-        customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
-        ) ?: composedFolderIcon(
+        ownFolderIcon(folder, large = false) ?: composedFolderIcon(
             previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
                     emptySlot()
@@ -282,7 +288,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // the dark or light theme and the wallpaper's palette move too.
         val state = viewModel.state.value
         val folderLook = Styles.resolve(context, state.prefs).of(SurfaceId.FOLDER)
+        // And from the installed apps: a folder inside it that lost an app
+        // to an uninstall is drawn without it, which nothing else here says.
         val key = "${group.hashCode()}|${members.hashCode()}|$nested|${state.iconGeneration}|" +
+            "${System.identityHashCode(state.apps)}|" +
             "${state.prefs.hashCode()}|${state.pausedApps.hashCode()}|" +
             "${viewModel.drawerGroups().hashCode()}|${folderLook.surface}|${folderLook.accent}"
         drawerFolderIcons.get(key)?.let { return it }
@@ -296,6 +305,9 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     private val drawerFolderIcons = android.util.LruCache<String, Drawable>(DRAWER_FOLDER_ICONS)
 
+    // A new day: a preview holding a date icon was kept with yesterday's.
+    fun forgetDrawerFolderIcons() = drawerFolderIcons.evictAll()
+
     private fun drawerFolderIcon(
         group: DrawerGroup,
         members: List<LaunchableApp>,
@@ -305,7 +317,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
                 previewMembers(
-                    if (nested) viewModel.drawerFolderContents(group, members) else members.map(GroupPick::App),
+                    viewModel.drawerFolderContents(group, members, nested),
                     viewModel.groupFolderLook(group.id)
                 ).mapNotNull { pick ->
                     when (pick) {
@@ -463,7 +475,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // Drawer folder icons kept, across tabs.
         private const val DRAWER_FOLDER_ICONS = 32
 
-        // Shortcut icons kept: a few home screens' worth.
+        // Shortcut icons and folders' own pictures kept: a few home screens' worth.
         private const val SHORTCUT_LOOKS = 128
     }
 }

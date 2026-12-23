@@ -14,7 +14,12 @@ import androidx.recyclerview.widget.RecyclerView
 // position is the rows above the top one plus how far that one has gone.
 // The ends come out exact whatever a row never seen is guessed at: at the
 // top nothing is above, and at the bottom the same guess is in the total.
-class DrawerLayoutManager(context: Context, spanCount: Int) : GridLayoutManager(context, spanCount) {
+// Nebula: isLetter: whether the item there is a letter's heading.
+class DrawerLayoutManager(
+    context: Context,
+    spanCount: Int,
+    private val isLetter: (Int) -> Boolean = { false }
+) : GridLayoutManager(context, spanCount) {
 
     private val rows = ScrollRows()
     // Every change to the items or the columns ends in a layout pass, and
@@ -60,12 +65,20 @@ class DrawerLayoutManager(context: Context, spanCount: Int) : GridLayoutManager(
         return rows.top(rows.rowOf(position))
     }
 
+    // Nebula: how tall the rows holding the items from `from` up to `until`
+    // are together (LetterPlace).
+    fun heightOf(from: Int, until: Int): Int {
+        syncRows()
+        if (rows.rowCount == 0 || until <= from) return 0
+        return rows.top(rows.rowOf(until - 1) + 1) - rows.top(rows.rowOf(from))
+    }
+
     // Brings the rows up to date with the items and measures the ones laid
     // out; returns the topmost child, null when there is none.
     private fun syncRows(): View? {
         if (regroup) {
             regroup = false
-            rows.group(itemCount, spanCount) { spanSizeLookup.getSpanSize(it) }
+            rows.group(itemCount, spanCount, isLetter) { spanSizeLookup.getSpanSize(it) }
         }
         if (width != rowsWidth) {
             rowsWidth = width

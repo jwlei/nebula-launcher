@@ -24,21 +24,20 @@ internal object ThemedIconRows {
     private val hasThemedIcons: (LauncherPrefs) -> Boolean =
         { Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU }
 
-    // Under the switch, and gone with it. Found by the switch's name too:
-    // "Colors from" and "Plate" alone don't say what they are of.
+    // Under the switch, and gone with it. Found by the switch's name too.
     private fun SettingItem.underThemedIcons(): SettingItem =
         hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested().searchableBy(R.string.themed_icons)
 
     // The source's name, with the picked colour's dot while it is One color.
     fun colors(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
         SettingItem.Row(
-            R.string.widget_look_colors_from,
+            R.string.themed_icon_colors,
             subtitle = { context.getString(EnumLabels.of(ThemedIconLook.of(it).source)) },
             onClick = {
                 val now = ThemedIconLook.of(viewModel.state.value.prefs).source
                 val labels = SOURCES.map { context.getString(EnumLabels.of(it)) }
                 actions.pickChoice(
-                    Choice(R.string.widget_look_colors_from, labels, SOURCES.indexOf(now), { which ->
+                    Choice(R.string.themed_icon_colors, labels, SOURCES.indexOf(now), { which ->
                         pickSource(context, viewModel, actions, SOURCES[which])
                     })
                 )
@@ -108,7 +107,7 @@ internal object ThemedIconRows {
         viewModel.set(Pref.themedIconLook, look.encode())
     }
 
-    // What the Colors from row shows and resets: the source, and One color's
+    // What the Themed icon colors row shows and resets: the source, and One color's
     // colour while it is the source. A colour kept from an earlier One color
     // under another source is left as it is, ready for One color again.
     private fun colorsOf(prefs: LauncherPrefs): Pair<ThemedIconLook.Source, String?> =

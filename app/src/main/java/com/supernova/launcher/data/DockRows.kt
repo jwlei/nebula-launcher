@@ -22,6 +22,13 @@ object DockRows {
     // Slots over every dock page.
     fun slots(prefs: LauncherPrefs): Int = perPage(prefs) * prefs.dockPages.coerceAtLeast(1)
 
+    // The dock's items past its last slot: stored, not drawn, until the dock
+    // has room for them again.
+    fun leftOut(model: LauncherModel, prefs: LauncherPrefs): Int {
+        val slots = slots(prefs)
+        return model.items.count { it.container == ContainerType.DOCK && it.rank >= slots }
+    }
+
     // Every home screen's dock regridded: the shown one, its other styles'
     // (the list's dock), and the screens that wait, each with its own
     // columns (countOf a screen's key, ScreenLayouts.onScreen). The rows are

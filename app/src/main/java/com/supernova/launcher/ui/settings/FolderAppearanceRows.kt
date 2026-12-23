@@ -4,6 +4,7 @@ import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderOwnStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -26,6 +27,13 @@ internal class FolderAppearanceRows(
 ) {
     private val dp: (Int) -> String = { context.getString(R.string.padding_dp_value, it) }
 
+    // Its corner, saying so while this folder opens with square ones. Not
+    // greyed: an Open folder widget of it is as round as this all the same.
+    private val radius = FolderStyleRows.Own(FolderStyleLenses.radius.get, FolderStyleLenses.radius.put).noted {
+        context.getString(R.string.folder_corner_square)
+            .takeIf { _ -> FolderLooks.opening(it, rows.look()).fillsScreen }
+    }
+
     // Nebula: in the order and with the rows of the Folders page's
     // Appearance (SurfaceTemplate): the colour row with its strip, the
     // corner, then the Border switch with its Thickness and colour under it.
@@ -41,7 +49,7 @@ internal class FolderAppearanceRows(
             ),
             FolderStyleLenses.colors
         ),
-        rows.slider(R.string.style_corner_radius, 0..RADIUS_MAX, FolderStyleLenses.radius, ::pageRadius, dp)
+        rows.slider(R.string.style_corner_radius, 0..RADIUS_MAX, radius, ::pageRadius, dp)
     ) + border()
 
     // Its width is one value, 0 for none (FolderStyleLenses.border): the
@@ -138,7 +146,7 @@ internal class FolderAppearanceRows(
                 preview = StylePickerSheet.ItemPreview(
                     shown = { prefs, picked ->
                         val look = picked?.let { FolderStyleLenses.withColors(rows.look(), it) } ?: rows.look()
-                        com.supernova.launcher.ui.FolderLooks.prefs(prefs, look)
+                        FolderLooks.prefs(prefs, look)
                     },
                     folder = { com.supernova.launcher.ui.settings.preview.ShownFolder.of(context, viewModel, target) }
                 )

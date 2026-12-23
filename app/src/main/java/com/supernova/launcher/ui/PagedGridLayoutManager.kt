@@ -17,7 +17,11 @@ class PagedGridLayoutManager(private val columns: Int, private val rows: Int) : 
     // the page in view stays in view.
     private var offset = 0
 
-    private val perPage: Int get() = columns * rows
+    // Nebula: the page the first layout opens on (FolderPlace), or the last
+    // one if there are fewer now. A page, not px: its width may have changed.
+    var startPage: Int? = null
+
+    val perPage: Int get() = columns * rows
     private val pageWidth: Int get() = width - paddingLeft - paddingRight
     private val cellWidth: Int get() = pageWidth / columns
     private val cellHeight: Int get() = (height - paddingTop - paddingBottom) / rows
@@ -33,6 +37,8 @@ class PagedGridLayoutManager(private val columns: Int, private val rows: Int) : 
             offset = 0
             return
         }
+        startPage?.let { offset = it * pageWidth }
+        startPage = null
         offset = offset.coerceIn(0, maxOffset(state.itemCount))
         fill(recycler, state.itemCount)
     }

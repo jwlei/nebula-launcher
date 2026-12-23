@@ -50,6 +50,7 @@ object ColorReset {
         PrefWrite(Pref.feedShadeColor, plain.feedShadeColor),
         PrefWrite(Pref.dockBgOpacity, plain.dockBgOpacity),
         PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity),
+        PrefWrite(Pref.drawerBgDim, plain.drawerBgDim),
         PrefWrite(Pref.folderGlassBlur, plain.folderGlassBlur),
         PrefWrite(Pref.folderBehindBlur, plain.folderBehindBlur),
         PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
@@ -90,6 +91,7 @@ fun StyleConfig.withoutColors(): StyleConfig {
         folderIconOver = null,
         generalOver = emptyMap(),
         sameAs = emptyMap(),
+        kept = emptySet(),
         preset = null,
         baseColors = emptyMap(),
         borders = emptyMap(),

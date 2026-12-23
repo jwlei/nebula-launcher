@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -93,6 +94,17 @@ class WallpaperCropTest {
         // Off: the middle on every page, where switching it off leaves the wallpaper.
         assertEquals(0.5f, WallpaperScrollMode.OFF.offset(0f, 3), delta)
         assertEquals(0.5f, WallpaperScrollMode.OFF.offset(2f, 3), delta)
+    }
+
+    // Upstream #708: Off sends the middle once to a window not told yet,
+    // then holds still; the other modes send every time.
+    @Test
+    fun offPlacesTheWallpaperOnceForAWindow() {
+        assertTrue(WallpaperScrollMode.OFF.sends(modeChanged = false, pages = 3, sentPages = -1))
+        assertFalse(WallpaperScrollMode.OFF.sends(modeChanged = false, pages = 3, sentPages = 3))
+        assertTrue(WallpaperScrollMode.OFF.sends(modeChanged = true, pages = 3, sentPages = 3))
+        assertTrue(WallpaperScrollMode.ON.sends(modeChanged = false, pages = 3, sentPages = 3))
+        assertTrue(WallpaperScrollMode.REVERSE.sends(modeChanged = false, pages = 3, sentPages = 3))
     }
 
     @Test

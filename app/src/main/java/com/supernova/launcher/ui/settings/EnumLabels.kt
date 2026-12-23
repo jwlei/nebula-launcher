@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
@@ -62,7 +63,7 @@ object EnumLabels {
         GestureAction.NONE -> R.string.action_none
         GestureAction.SEARCH_QUERY -> R.string.action_open_search
         GestureAction.OPEN_DRAWER -> R.string.action_open_drawer
-        GestureAction.EXPAND_NOTIFICATIONS -> R.string.action_expand_notifications
+        GestureAction.EXPAND_NOTIFICATIONS -> R.string.action_open_notifications
         GestureAction.OPEN_SETTINGS -> R.string.action_open_settings
         GestureAction.LOCK_SCREEN -> R.string.action_lock_screen
         GestureAction.DEFAULT_PAGE -> R.string.action_default_page
@@ -74,11 +75,11 @@ object EnumLabels {
         GestureAction.LAUNCH_APP -> R.string.action_launch_app
         GestureAction.LAUNCH_SHORTCUT -> R.string.action_launch_shortcut
         GestureAction.LAUNCH_FOLDER_ITEM -> R.string.action_first_item_in_folder
-        GestureAction.TOGGLE_STATUS_BAR -> R.string.action_toggle_status_bar
-        GestureAction.TOGGLE_DOCK -> R.string.action_toggle_dock
+        GestureAction.TOGGLE_STATUS_BAR -> R.string.action_show_hide_status_bar
+        GestureAction.TOGGLE_DOCK -> R.string.action_show_hide_dock
         GestureAction.JUMP_TO_PAGE -> R.string.action_jump_to_page
-        GestureAction.DESKTOP_PREVIEWS -> R.string.action_desktop_previews
-        GestureAction.OPEN_FEED -> R.string.action_open_feed
+        GestureAction.DESKTOP_PREVIEWS -> R.string.page_overview
+        GestureAction.OPEN_FEED -> R.string.action_open_the_feed
         GestureAction.VOICE_SEARCH -> R.string.action_voice_search
         GestureAction.PRIVATE_SPACE -> R.string.action_private_space
         GestureAction.LAUNCH_INTENT -> R.string.action_launch_shortcut
@@ -150,7 +151,7 @@ object EnumLabels {
         PopupExtraRow.CLOSE_APP -> R.string.popup_row_close_app
         PopupExtraRow.RELAUNCH -> R.string.popup_row_relaunch
         PopupExtraRow.SAVE_APK -> R.string.popup_row_save_apk
-        PopupExtraRow.DRAWER_GROUPS -> R.string.drawer_groups
+        PopupExtraRow.DRAWER_GROUPS -> R.string.drawer_tabs_folders
         PopupExtraRow.SHORTCUTS -> R.string.popup_row_shortcuts
         PopupExtraRow.LOCK -> R.string.lock_app
     }
@@ -186,8 +187,8 @@ object EnumLabels {
     @StringRes
     fun of(style: BadgeStyle): Int = when (style) {
         BadgeStyle.DOTS -> R.string.badge_style_dots
-        BadgeStyle.NUMERIC -> R.string.badge_style_numeric
-        BadgeStyle.DYNAMIC -> R.string.badge_style_dynamic
+        BadgeStyle.NUMERIC -> R.string.badge_style_number
+        BadgeStyle.DYNAMIC -> R.string.badge_style_sender
     }
 
     @StringRes
@@ -350,6 +351,14 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.FADE -> R.string.transition_fade
     }
 
+    // Nebula: where the drawer's folders go in its list.
+    @StringRes
+    fun of(place: com.supernova.launcher.ui.DrawerFolderPlace): Int = when (place) {
+        com.supernova.launcher.ui.DrawerFolderPlace.TOP -> R.string.folder_place_top
+        com.supernova.launcher.ui.DrawerFolderPlace.LETTER_FIRST -> R.string.folder_place_letter_first
+        com.supernova.launcher.ui.DrawerFolderPlace.LETTER_SORTED -> R.string.folder_place_letter_sorted
+    }
+
     fun of(sort: DrawerSort): Int = when (sort) {
         DrawerSort.ALPHA -> R.string.sort_alpha
         DrawerSort.ALPHA_REVERSE -> R.string.sort_alpha_reverse
@@ -407,8 +416,8 @@ object EnumLabels {
     @StringRes
     fun of(source: ThemedIconLook.Source): Int = when (source) {
         ThemedIconLook.Source.THEME -> R.string.themed_icon_from_theme
-        ThemedIconLook.Source.SYSTEM -> R.string.palette_system
-        ThemedIconLook.Source.WALLPAPER -> R.string.palette_wallpaper
+        ThemedIconLook.Source.SYSTEM -> R.string.palette_phone
+        ThemedIconLook.Source.WALLPAPER -> R.string.palette_from_wallpaper
         ThemedIconLook.Source.OWN -> R.string.palette_one_color
         ThemedIconLook.Source.WHITE -> R.string.color_white
         ThemedIconLook.Source.BLACK -> R.string.color_black
@@ -416,9 +425,9 @@ object EnumLabels {
 
     @StringRes
     fun of(style: com.supernova.launcher.ui.PopupMenuStyle): Int = when (style) {
-        com.supernova.launcher.ui.PopupMenuStyle.BLOCK -> R.string.popup_style_block
-        com.supernova.launcher.ui.PopupMenuStyle.PILLS -> R.string.popup_style_pills
-        com.supernova.launcher.ui.PopupMenuStyle.ANDROID12 -> R.string.popup_style_android12
+        com.supernova.launcher.ui.PopupMenuStyle.BLOCK -> R.string.popup_shape_panel
+        com.supernova.launcher.ui.PopupMenuStyle.PILLS -> R.string.popup_shape_pills
+        com.supernova.launcher.ui.PopupMenuStyle.ANDROID12 -> R.string.popup_shape_roomy
     }
 
     @StringRes
@@ -431,7 +440,7 @@ object EnumLabels {
         SurfaceId.DRAWER_SEARCH_BAR -> R.string.drawer_search_bar
         SurfaceId.SETTINGS -> R.string.settings
         SurfaceId.HOME -> R.string.settings_section_home
-        SurfaceId.CARDS -> R.string.style_cards
+        SurfaceId.CARDS -> R.string.surface_feed_cards
         SurfaceId.INDEX -> R.string.action_index_search
         SurfaceId.INDEX_TILE -> R.string.index_tiles
         SurfaceId.DRAWER_DOCK -> R.string.drawer_dock
@@ -441,8 +450,8 @@ object EnumLabels {
     // The A-Z list's own surfaces.
     private fun ofList(surface: SurfaceId): Int = when (surface) {
         SurfaceId.WIDGETS -> R.string.widgets_page
-        SurfaceId.LIST_PANEL -> R.string.list_panel
-        SurfaceId.LIST_APPS -> R.string.list_container
+        SurfaceId.LIST_PANEL -> R.string.list_panel_named
+        SurfaceId.LIST_APPS -> R.string.list_container_named
         else -> R.string.list_letters
     }
 
@@ -496,5 +505,12 @@ object EnumLabels {
         LabelFont.SERIF -> R.string.font_serif
         LabelFont.MONOSPACE -> R.string.font_monospace
         LabelFont.OWN -> R.string.font_custom
+    }
+
+    @StringRes
+    fun of(place: LetterPlace): Int = when (place) {
+        LetterPlace.TOP -> R.string.folder_place_top
+        LetterPlace.CENTER -> R.string.letter_place_middle
+        LetterPlace.BOTTOM -> R.string.letter_place_bottom
     }
 }

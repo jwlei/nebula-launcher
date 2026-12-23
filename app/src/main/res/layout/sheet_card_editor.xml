@@ -87,6 +87,16 @@
                     android:text="@string/card_widget_change" />
             </LinearLayout>
 
+            <!-- Nebula: from Settings, which has no Change: where the widget
+                 and its height are changed. -->
+            <TextView
+                android:id="@+id/cardWidgetInFeed"
+                style="@style/SheetRowSubtitle"
+                android:layout_marginHorizontal="@dimen/space_ml"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:text="@string/card_widget_in_feed"
+                android:visibility="gone" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/cardNameLayout"
                 android:layout_width="match_parent"
@@ -196,7 +206,7 @@
                     <TextView
                         android:id="@+id/cardFullscreenNote"
                         style="@style/SheetRowSubtitle"
-                        android:text="@string/card_fullscreen_note" />
+                        android:text="@string/card_fullscreen_one" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat

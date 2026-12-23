@@ -25,6 +25,14 @@ internal data class BeforeShuffle(
             density?.writes(profile).orEmpty() +
             names?.writes().orEmpty()
 
+    // With each part a later choice changed as that choice left it.
+    fun changed(was: BeforeShuffle, now: BeforeShuffle) = BeforeShuffle(
+        shape = if (now.shape != was.shape) now.shape else shape,
+        finish = if (now.finish != was.finish) now.finish else finish,
+        density = if (now.density != was.density) now.density else density,
+        names = if (now.names != was.names) now.names else names
+    )
+
     // For the saved instance state: a rotation between Shuffle and the
     // preset keeps it.
     fun encode(): Array<String> =
@@ -70,6 +78,12 @@ internal class ShufflePick {
     fun shuffled(prefs: LauncherPrefs, profile: DeviceProfile) {
         if (!on) before = BeforeShuffle.of(prefs, profile)
         on = true
+    }
+
+    // A choice made by hand after a Shuffle is the person's own, so a named
+    // preset picked later leaves it, where it puts Shuffle's back.
+    fun picked(was: LauncherPrefs, now: LauncherPrefs, profile: DeviceProfile) {
+        before = before?.changed(BeforeShuffle.of(was, profile), BeforeShuffle.of(now, profile))
     }
 
     // A named preset was picked: the writes that go under its own, which are

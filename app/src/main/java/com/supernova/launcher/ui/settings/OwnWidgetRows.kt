@@ -1,9 +1,6 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Intent
 import com.supernova.launcher.R
-import com.supernova.launcher.widget.CalendarEvents
-import com.supernova.launcher.widget.CalendarPermissionActivity
 import com.supernova.launcher.widget.own.BatterySettings
 import com.supernova.launcher.widget.own.GlanceSettings
 import com.supernova.launcher.widget.own.MediaSettings
@@ -11,15 +8,22 @@ import com.supernova.launcher.widget.own.OwnSettings
 import com.supernova.launcher.widget.own.OwnWidget
 import com.supernova.launcher.widget.own.PhotoPickActivity
 import com.supernova.launcher.widget.own.PhotoSettings
+import com.supernova.launcher.widget.own.PhotoStore
 import com.supernova.launcher.widget.own.ScreenTimeSettings
 import com.supernova.launcher.widget.own.SettingsOf
 
 // Nebula: the rows of Nebula's own widgets (widget/own) on their widget
 // page, each kind's settings by widget id: stored, and the widget drawn
-// again, with every change.
-internal class OwnWidgetRows(private val held: HeldWidget, private val rows: HeldRows) {
+// again, with every change. Their built-in panel is with the look's rows
+// (WidgetLookRows), under the background it covers.
+internal class OwnWidgetRows(
+    private val held: HeldWidget,
+    private val rows: HeldRows,
+    actions: SettingsCatalogue.Actions
+) {
 
-    private val kind: OwnWidget? = OwnWidget.of(held.context, held.provider)
+    private val kind: OwnWidget? = held.own
+    private val access = GlanceAccess(held.context, actions)
 
     fun rows(): List<SettingItem> = when (kind) {
         OwnWidget.MEDIA -> media()
@@ -42,6 +46,12 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
         }
     }
 
+    // At a glance drawn again: the access it lacked may have come on a system
+    // screen, which tells nobody.
+    fun resumed() {
+        if (kind == OwnWidget.GLANCE) OwnWidget.GLANCE.redraw(held.context, held.id)
+    }
+
     // One widget's settings of its kind, read as each row is bound.
     private inner class Held<T>(private val store: SettingsOf<T>) {
         fun value(): T = store.of(held.context, held.id)
@@ -51,9 +61,6 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             kind?.redraw(held.context, held.id)
             held.refresh()
         }
-
-        fun panel(get: (T) -> Boolean, put: (T, Boolean) -> T): SettingItem =
-            rows.toggle(R.string.widget_panel, { get(value()) }) { set(put(value(), it)) }
     }
 
     private fun media(): List<SettingItem> {
@@ -63,8 +70,7 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             rows.choice(R.string.widget_media_art, MEDIA_ART, { own.value().art }) {
                 own.set(own.value().copy(art = it))
             },
-            rows.toggle(R.string.widget_media_skip, { own.value().skip }) { own.set(own.value().copy(skip = it)) },
-            own.panel({ it.panel }) { s, v -> s.copy(panel = v) }
+            rows.toggle(R.string.widget_media_skip, { own.value().skip }) { own.set(own.value().copy(skip = it)) }
         )
     }
 
@@ -77,8 +83,7 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             },
             rows.toggle(R.string.widget_battery_detail, { own.value().detail }) {
                 own.set(own.value().copy(detail = it))
-            },
-            own.panel({ it.panel }) { s, v -> s.copy(panel = v) }
+            }
         )
     }
 
@@ -89,20 +94,21 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             rows.choice(R.string.clock_align, GLANCE_ALIGNS, { own.value().align }) {
                 own.set(own.value().copy(align = it))
             },
-            rows.toggle(R.string.widget_glance_events, { own.value().events }) { on ->
-                own.set(own.value().copy(events = on))
-                // Events need the calendar: asked for here, as the Calendar
-                // widget asks from its own tap.
-                if (on && !CalendarEvents.granted(held.context)) {
-                    held.context.startActivity(Intent(held.context, CalendarPermissionActivity::class.java))
-                }
-            },
-            rows.toggle(R.string.widget_glance_alarm, { own.value().alarm }) { own.set(own.value().copy(alarm = it)) },
-            rows.toggle(R.string.widget_glance_media, { own.value().media }) { own.set(own.value().copy(media = it)) },
+            // The widget has one line under the date, these in the order it
+            // takes them (Glance.pick; charging only with nothing else to say).
+            SettingItem.Header(R.string.widget_glance_one_at_a_time),
             rows.toggle(R.string.widget_glance_battery, { own.value().battery }) {
                 own.set(own.value().copy(battery = it))
             },
-            own.panel({ it.panel }) { s, v -> s.copy(panel = v) }
+            rows.toggle(R.string.widget_glance_media, { own.value().media }) { own.set(own.value().copy(media = it)) },
+            access.row(GlanceAccess.Need.NOTIFICATIONS, own::value),
+            rows.toggle(R.string.widget_glance_events, { own.value().events }) {
+                own.set(own.value().copy(events = it))
+                // Switched on by hand, it asks at once.
+                if (access.missing(GlanceAccess.Need.CALENDAR, own.value())) access.ask(GlanceAccess.Need.CALENDAR)
+            },
+            access.row(GlanceAccess.Need.CALENDAR, own::value),
+            rows.toggle(R.string.widget_glance_alarm, { own.value().alarm }) { own.set(own.value().copy(alarm = it)) }
         )
     }
 
@@ -112,6 +118,7 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             SettingItem.Header(R.string.widget_photo_title),
             SettingItem.Row(
                 R.string.widget_photo_pick,
+                subtitle = { photos() },
                 onClick = { held.context.startActivity(PhotoPickActivity.intent(held.context, held.id)) }
             ),
             rows.choice(R.string.widget_photo_shape, PHOTO_SHAPES, { own.value().shape }) {
@@ -126,14 +133,17 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
         )
     }
 
+    // How many it has, and that a new pick replaces them; nothing for none.
+    private fun photos(): String? = PhotoStore.files(held.context, held.id).size.takeIf { it > 0 }
+        ?.let { held.context.resources.getQuantityString(R.plurals.widget_photo_picked, it, it) }
+
     private fun screenTime(): List<SettingItem> {
         val own = Held(OwnSettings.screenTime)
         return listOf(
             SettingItem.Header(R.string.widget_screen_time_title),
             rows.slider(R.string.widget_screen_time_apps, 0..ScreenTimeSettings.MAX_APPS, { own.value().apps }, {
                 it.toString()
-            }) { own.set(own.value().copy(apps = it)) },
-            own.panel({ it.panel }) { s, v -> s.copy(panel = v) }
+            }) { own.set(own.value().copy(apps = it)) }
         )
     }
 

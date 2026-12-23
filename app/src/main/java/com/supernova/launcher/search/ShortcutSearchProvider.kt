@@ -85,7 +85,8 @@ class ShortcutSearchProvider(
             for (shortcut in shortcuts) {
                 if (results.size >= MAX_RESULTS) break
                 val label = labelOf(shortcut)
-                if (label.isEmpty() || !label.contains(trimmed, ignoreCase = true)) continue
+                // Nebula: accents aside, as apps are found; in nameRank too.
+                if (label.isEmpty() || !AccentFold.contains(label, trimmed)) continue
                 if (seen.add(keyOf(app.userSerial, shortcut))) {
                     results.add(result(app.userSerial, shortcut, label, app.label))
                 }
@@ -170,6 +171,23 @@ class ShortcutSearchProvider(
             LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST
         private const val FLAG_PINNED = LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED
 
+        // Recheck just the last few rows on the main thread. Mid-word hits
+        // are valid only for one of the top matching apps in the same profile.
+        internal fun matching(
+            previous: List<SearchResult.Shortcut>,
+            query: String,
+            immediate: List<SearchResult>
+        ): List<SearchResult.Shortcut> {
+            if (previous.isEmpty()) return emptyList()
+            val apps = immediate.filterIsInstance<SearchResult.App>().take(MAX_APPS)
+            return previous.filter { shortcut ->
+                val byName = query.length >= MIN_NAME_QUERY && nameRank(shortcut.label, query) != null
+                byName || shortcut.label.contains(query, ignoreCase = true) && apps.any {
+                    it.app.userSerial == shortcut.userSerial && it.app.packageName == shortcut.packageName
+                }
+            }
+        }
+
         // A home item's key in homeShortcuts: only pinned app shortcuts, not
         // launcher actions or intent shortcuts, which no query returns.
         fun homeKey(item: com.supernova.launcher.data.LauncherItem): String? {
@@ -208,8 +226,8 @@ class ShortcutSearchProvider(
             val words = label.split(' ', '-', '_', '.', ',', '(', '/')
             return when {
                 label.isEmpty() || query.isEmpty() -> null
-                label.startsWith(query, ignoreCase = true) -> 0
-                words.any { it.startsWith(query, ignoreCase = true) } -> 1
+                AccentFold.startsWith(label, query) -> 0
+                words.any { AccentFold.startsWith(it, query) } -> 1
                 else -> null
             }
         }

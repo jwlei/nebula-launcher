@@ -38,12 +38,20 @@ internal object ChangedPage {
         else -> null
     }
 
+    // Whether a page's More menu, Reset this page, has anything it could
+    // reset: Backup, About, Permissions and Drawer tabs and folders have
+    // not, and it only ever said they were at their defaults. item is the
+    // page of one folder or widget, which resets what it keeps outside the
+    // prefs.
+    fun canReset(section: SettingsSection?, item: ItemPage?): Boolean =
+        section != null && (section.title == item?.section?.title || section.items.any { it.reset != null })
+
     // The toolbar for the page showing; title for a main list shown as a
     // page (pageTitle), which has neither search nor a page menu. A page's
-    // menu goes while its search is open.
-    fun toolbar(binding: ActivitySettingsBinding, @StringRes title: Int?, searchActive: Boolean) {
+    // menu (menu, where it has one) goes while its search is open.
+    fun toolbar(binding: ActivitySettingsBinding, @StringRes title: Int?, searchActive: Boolean, menu: Boolean) {
         binding.settingsSearchButton.isVisible = title == null
-        binding.settingsMoreButton.isVisible = !searchActive && title == null
+        binding.settingsMoreButton.isVisible = menu && !searchActive && title == null
         if (title == null) return
         binding.settingsTitleBox.isVisible = true
         binding.settingsTitle.setText(title)

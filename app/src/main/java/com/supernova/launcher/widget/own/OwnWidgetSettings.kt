@@ -129,9 +129,10 @@ object WidgetSettings {
             (value as? String)?.let { id to it }
         }.toMap()
 
-    // Far past any widget's settings: what a backup hands over is kept only
+    // Far past any widget's settings (a Folder widget's own apps, by their
+    // full names, are the longest): what a backup hands over is kept only
     // up to this.
-    private const val RAW_MAX = 4096
+    private const val RAW_MAX = 65_536
 
     private fun store(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }

@@ -7,8 +7,9 @@ package com.supernova.launcher.gesture
 // comes to front as the home screen and runs it there.
 //
 // Any app can send these, so only actions that open one of the launcher's
-// own surfaces are offered: nothing that locks the screen, changes a
-// setting or launches something else. The manifest's filter on
+// own surfaces, its settings among them, or one of the phone's own panels
+// are offered: nothing that locks the screen, changes a setting or
+// launches something else. The manifest's filter on
 // LauncherActivity lists the same actions (ExternalActionsTest checks).
 object ExternalActions {
 
@@ -26,8 +27,11 @@ object ExternalActions {
         GestureAction.OPEN_DRAWER,
         GestureAction.OPEN_FEED,
         GestureAction.EXPAND_NOTIFICATIONS,
+        GestureAction.QUICK_SETTINGS,
+        GestureAction.RECENTS,
         GestureAction.DEFAULT_PAGE,
-        GestureAction.DESKTOP_PREVIEWS
+        GestureAction.DESKTOP_PREVIEWS,
+        GestureAction.OPEN_SETTINGS
     )
 
     fun intentAction(action: GestureAction): String = PREFIX + action.name

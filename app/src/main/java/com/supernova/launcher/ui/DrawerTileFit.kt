@@ -28,7 +28,12 @@ data class DrawerTileFit(
     // Icon size, 1 at its own.
     val iconScale: Float,
     // Gap and label size, 1 at their own.
-    val labelScale: Float = iconScale
+    val labelScale: Float = iconScale,
+    // Nebula: where the icon starts in a row with room, the same for every
+    // tile of the grid: a tile whose label took one line was centred on its
+    // own, lower than a neighbour whose label took two (upstream #710). Null
+    // centres the tile, which is right where every tile is the same height.
+    val topPx: Int? = null
 ) {
     companion object {
         // A grid row's height when the list's `heightPx` is shared out
@@ -43,6 +48,13 @@ data class DrawerTileFit(
             return if (landscape) maxOf(shared, compactPx) else shared
         }
 
+        // Nebula: what a grid's tiles are measured from: the app or folder
+        // whose label, as drawn, runs longest. Folders count, or a tab of
+        // folders alone had nothing to measure and lost its set rows. Null
+        // with neither.
+        fun <T> longest(apps: List<T>, folders: List<T>, label: (T) -> String): T? =
+            (apps + folders).maxByOrNull { label(it).length }
+
         // rowPx: the row's height, 0 for the tile's own. paddingPx: the tile's
         // own top and bottom padding. contentPx: its icon, gap and label with
         // the labels wrapping as set; compactPx: the same on one line. 0 for
@@ -54,7 +66,9 @@ data class DrawerTileFit(
             val compact = compactPx.takeIf { it in 1..contentPx } ?: contentPx
             return when {
                 rowPx <= 0 || contentPx <= 0 -> DrawerTileFit(paddingPx, singleLine = false, iconScale = 1f)
-                spare >= 0 -> DrawerTileFit(minOf(paddingPx, spare / 2), singleLine = false, iconScale = 1f)
+                spare >= 0 -> DrawerTileFit(
+                    minOf(paddingPx, spare / 2), singleLine = false, iconScale = 1f, topPx = spare / 2
+                )
                 rowPx >= compact -> DrawerTileFit(0, singleLine = true, iconScale = 1f)
                 else -> shrunk(rowPx, compact, iconPx.coerceIn(0, compact))
             }
@@ -92,10 +106,19 @@ data class DrawerTileFit(
             val root = tile.root
             val height = if (rowPx > 0) rowPx else ViewGroup.LayoutParams.WRAP_CONTENT
             if (root.layoutParams.height != height) root.layoutParams = root.layoutParams.apply { this.height = height }
-            val gravity = if (rowPx > 0) Gravity.CENTER else Gravity.CENTER_HORIZONTAL
+            // A row with room starts every tile at the same height (topPx);
+            // a tight one has one-line tiles alone, which centre alike.
+            val top = fit.topPx?.takeIf { rowPx > 0 }
+            val gravity = when {
+                rowPx <= 0 -> Gravity.CENTER_HORIZONTAL
+                top != null -> Gravity.CENTER_HORIZONTAL or Gravity.TOP
+                else -> Gravity.CENTER
+            }
             if (root.gravity != gravity) root.gravity = gravity
-            if (root.paddingTop != fit.paddingPx || root.paddingBottom != fit.paddingPx) {
-                root.setPadding(root.paddingLeft, fit.paddingPx, root.paddingRight, fit.paddingPx)
+            val padTop = top ?: fit.paddingPx
+            val padBottom = if (top != null) 0 else fit.paddingPx
+            if (root.paddingTop != padTop || root.paddingBottom != padBottom) {
+                root.setPadding(root.paddingLeft, padTop, root.paddingRight, padBottom)
             }
             val box = (iconPx * fit.iconScale).roundToInt().coerceAtLeast(1)
             val icon = tile.appIcon.layoutParams

@@ -1,27 +1,21 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
+import androidx.core.view.doOnLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherRepository
-import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.theme.ResolvedSurface
 
 // Full-screen desktop-previews overlay (the DESKTOP_PREVIEWS action): page
-// thumbnails in a horizontal row over a dim scrim, with jump / set-default /
-// remove / reorder / add-page controls. Thumbnails are live renders of
-// the attached page views captured ONCE per (re)build at 1/4 scale. Pages the
+// thumbnails over the wallpaper, blurred and darkened (Nebula:
+// PreviewWallpaper), in a grid or (Nebula: PagePreviewGrid) in a horizontal
+// row, as the bar at the foot has it (PreviewBar), which also adds a page. A
+// page's own menu sets it as the home page, removes it and moves it
+// (PreviewPageAction). Thumbnails are live renders of the attached page
+// views captured ONCE per (re)build, small (PreviewPictures). Pages the
 // pager has recycled (beyond its offscreen window) draw as a numbered
 // placeholder at first; Nebula then has the pager bind every page for a
 // moment (bindAllPages) and draws them all - the pager, not this,
@@ -31,11 +25,36 @@ class DesktopPreviewsOverlay(
     private val container: ViewGroup,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
-    // Nebula: binds every page in the pager for a moment and runs its
-    // argument once they are laid out, so pages it had let go can be drawn.
-    private val bindAllPages: (then: () -> Unit) -> Unit,
+    private val pager: Pager,
+    // Nebula: opened or closed, whichever way.
+    private val onShowing: (Boolean) -> Unit,
     private val host: Host
 ) {
+
+    // Nebula: what drawing the pages needs of the pager.
+    class Pager(
+        // Binds every page for a moment and runs its argument once they are
+        // laid out, so pages the pager had let go can be drawn.
+        val bindAllPages: (then: () -> Unit) -> Unit,
+        // Whether a page's view has its widgets. With infinite scroll they
+        // can be on another copy of the page.
+        val hasWidgets: (View) -> Boolean,
+        // The layout the pages show, another object once it has changed.
+        val layout: () -> Any
+    )
+
+    // Nebula: what the previews show of the home screen besides its pages,
+    // and what they take from it.
+    class Home(
+        // The dock, the search bar and the widget in its place.
+        val chrome: () -> List<View>,
+        // The window's blur of the wallpaper, while there is no picture of it.
+        val wallpaperBlur: WindowBlur.Source,
+        // The popup menu's look, which the bar wears.
+        val surface: () -> ResolvedSurface,
+        // Opens the launcher's own menu on a button, with those rows.
+        val showMenu: (anchor: View, rows: (SupernovaPopupMenu) -> Unit) -> Unit
+    )
 
     interface Host {
         fun pageCount(): Int
@@ -44,303 +63,222 @@ class DesktopPreviewsOverlay(
         // The live view rendering this page, when the pager still has one.
         fun pageViewFor(page: Int): View?
         fun accentColor(): Int
+        // Nebula: whether they open as the row rather than the grid. What
+        // it is set to is kept.
+        var previewsInRow: Boolean
         fun jumpToPage(page: Int)
         fun addPage()
         fun removePage(page: Int)
-        fun movePage(from: Int, to: Int)
+        // dragged (Nebula): this very page, let go there or moved by its own
+        // menu; else a screen reader's action, which may be repeated in place.
+        fun movePage(from: Int, to: Int, dragged: Boolean = false)
         fun setDefaultPage(page: Int)
+        // Nebula: Lock layout is on, and the message has said so.
+        val refusesDrag: () -> Boolean
+        val home: Home
     }
 
-    // A page drew as its number in the last build: no view to draw from.
-    private var missing = false
+    // Nebula: one opening of them: what stands on the scrim from then on.
+    private class Shown(
+        val scrim: PreviewScrim, val wallpaper: PreviewWallpaper, val title: PreviewTitle, val bar: PreviewBar
+    )
 
-    private val density = context.resources.displayMetrics.density
+    private var overlay: Shown? = null
+    // Nebula: the row or the grid on show, and a page held and moved over it.
+    private var board: PreviewBoard? = null
+    private var drag: PagePreviewDrag? = null
+    private val pictures = PreviewPictures(container, pager, host)
+    private val behindThem = PreviewHome(container, host.home.wallpaperBlur)
 
-    private var overlay: FrameLayout? = null
-    private var thumbRow: LinearLayout? = null
-    private val bitmaps = mutableListOf<Bitmap>()
+    // Nebula: set when a page goes, comes or moves. The previews still show the old
+    // ones, whose controls would act on other pages until it is built again (rebuild).
+    var behind = false
 
     val isShowing: Boolean get() = overlay != null
 
-    fun show() {
+    // editing (Nebula): opened from edit mode, whose bar has Done and names
+    // Add page.
+    fun show(editing: Boolean = false) {
         if (isShowing) return
-        val scrim = FrameLayout(context).apply {
-            setBackgroundColor(SCRIM_COLOR)
+        // One still fading away has the home screen half in sight.
+        behindThem.comeBack()
+        val wallpaper = PreviewWallpaper(container)
+        val scrim = PreviewScrim(context, wallpaper).apply {
             isClickable = true
+            // A second finger is the picture's in the hand (PagePreviewDrag).
+            isMotionEventSplittingEnabled = false
             setOnClickListener { dismiss() }
             // Named, so a screen reader says what opened (PaneTitles).
-            PaneTitles.name(this, context.getString(R.string.action_desktop_previews))
+            PaneTitles.name(this, context.getString(R.string.page_overview))
         }
-        val scroll = HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            // Taps on the strip's empty space fall through to the scrim.
-            isClickable = false
-        }
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(context.dp(24), 0, context.dp(24), 0)
-        }
-        scroll.addView(
-            row,
-            FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-        scrim.addView(
-            scroll,
-            FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER
-            )
-        )
         container.addView(
             scrim,
-            ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-            )
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
-        scrim.elevation = context.dp(24).toFloat()
-        overlay = scrim
-        thumbRow = row
-        rebuild()
+        scrim.elevation = context.dp(ELEVATION_DP).toFloat()
+        val bar = PreviewBar(context, host.accentColor(), host.home.surface().surface, editing)
+        val shown = Shown(scrim, wallpaper, PreviewTitle(context), bar)
+        overlay = shown
+        scrim.addView(shown.title)
+        scrim.addView(bar)
+        bar.row.setOnClickListener { act { switchView(toRow = true) } }
+        bar.grid.setOnClickListener { act { switchView(toRow = false) } }
+        bar.add.setOnClickListener {
+            act(ofPage = false) {
+                addedAt = host.pageCount()
+                host.addPage()
+            }
+        }
+        bar.done?.setOnClickListener { dismiss() }
+        onShowing(true)
+        layOut(inRow = host.previewsInRow, fillIn = true)
+        val duration = animationMs(OPEN_MS)
+        if (duration > 0L) {
+            scrim.alpha = 0f
+            scrim.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT)
+                .setUpdateListener { if (overlay === shown) behindThem.follow(scrim.alpha) }.start()
+        }
+        wallpaper.load { found ->
+            if (overlay !== shown) return@load
+            if (!found) {
+                scrim.openToWallpaper()
+                behindThem.makeWay(under = scrim.elevation, progress = scrim.alpha)
+            }
+            scrim.invalidate()
+            board?.redraw(openings = !found)
+        }
+    }
+
+    // Nebula: in place, with the pictures there are, unless the pages have
+    // changed since. Like a page's own controls, not with one in the hand or
+    // on its way (act): the build would show the old pages as up to date.
+    private fun switchView(toRow: Boolean) {
+        if (board?.grid != toRow) return
+        host.previewsInRow = toRow
+        layOut(toRow, fillIn = pictures.outdated)
+    }
+
+    private fun layOut(inRow: Boolean, fillIn: Boolean) {
+        val shown = overlay ?: return
+        drag?.cancel()
+        board?.let { shown.scrim.removeView(it.room) }
+        val next = PreviewBoard(context, grid = !inRow)
+        next.onTapBeside { dismiss() }
+        // Under the title and the bar.
+        shown.scrim.addView(
+            next.room, 0,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        board = next
+        if (shown.wallpaper.missing) next.redraw(openings = true)
+        drag = PagePreviewDrag(
+            next.scroll, next.pages, animationMs,
+            mayLift = { board != null && !behind && !host.refusesDrag() },
+            // A move under way leaves the row behind until it is built again.
+            onDrop = { from, to -> !behind && run { host.movePage(from, to, dragged = true); behind } }
+        )
+        rebuild(fillIn)
         // Opened on the page shown, which past the first few pages (#453)
         // would start off the screen.
-        scroll.post {
-            val thumb = row.getChildAt(host.currentPage()) ?: return@post
-            scroll.scrollTo(thumb.left + thumb.width / 2 - scroll.width / 2, 0)
-        }
+        next.scroll.post { next.show(host.currentPage()) }
         val duration = animationMs(OPEN_MS)
         if (duration <= 0L) return
-        scrim.alpha = 0f
-        scrim.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
-        scroll.scaleX = FROM_SCALE
-        scroll.scaleY = FROM_SCALE
-        scroll.animate().scaleX(1f).scaleY(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
+        next.scroll.scaleX = FROM_SCALE
+        next.scroll.scaleY = FROM_SCALE
+        next.scroll.animate().scaleX(1f).scaleY(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
     }
 
     // Closed at once; only its picture fades. The scrim still takes the
-    // touches on it meanwhile, and its controls do nothing (onTap). instant:
+    // touches on it meanwhile, and its controls do nothing (act). instant:
     // for a reset nobody sees, where a fade might not run.
     fun dismiss(instant: Boolean = false) {
-        val scrim = overlay ?: return
+        val shown = overlay ?: return
+        val scrim = shown.scrim
+        // Let go of too: it holds the row and its pictures.
+        drag?.cancel()
+        drag = null
         overlay = null
-        thumbRow = null
+        board = null
+        onShowing(false)
         // Those on show now: opened again mid-fade, it has its own.
-        val shown = bitmaps.toList()
-        bitmaps.clear()
+        val drawn = pictures.letGo()
         scrim.animate().cancel()
         val remove = Runnable {
             container.removeView(scrim)
-            shown.forEach { it.recycle() }
+            shown.wallpaper.close()
+            drawn.forEach { it.recycle() }
+            if (overlay == null) behindThem.comeBack()
         }
         val duration = if (instant) 0L else animationMs(CLOSE_MS)
         if (duration <= 0L) {
             remove.run()
         } else {
-            scrim.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT).withEndAction(remove).start()
+            scrim.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT)
+                .setUpdateListener { if (overlay == null) behindThem.follow(scrim.alpha) }
+                .withEndAction(remove).start()
         }
     }
 
-    // A control's tap, while it is on an overlay that is still open.
-    private fun View.onTap(action: () -> Unit) = setOnClickListener {
-        if (thumbRow != null) action()
+    // A control's tap, while it is on an overlay that is still open. ofPage:
+    // a page's own control, which stands for that page only while the row is
+    // up to date. None acts while a page is in the hand.
+    // How many pages there were when "+" was tapped: the build that has more
+    // shows the last one. Builds before the new page is stored have no more,
+    // and nor has any after an add that was refused.
+    private var addedAt = Int.MAX_VALUE
+
+    private fun act(ofPage: Boolean = true, action: () -> Unit) {
+        val free = board != null && drag?.active != true
+        if (free && !(ofPage && behind)) action()
     }
 
     // Repository ops round-trip through DataStore; the caller re-invokes this
     // once the new model lands (or after a short beat). fillIn (Nebula):
     // pages the pager had let go drew as numbers, so it binds them all for a
-    // moment and builds again, once, with every page's live picture.
+    // moment and builds again, once, with every page's live picture. That
+    // build keeps the pictures that are whole: with infinite scroll the pages
+    // bound for it take the widgets from the copies already drawn. Not when a
+    // page went or moved in between: they would be other pages' pictures. Nor
+    // while a change is on its way, which builds the row again itself.
     fun rebuild(fillIn: Boolean = true) {
-        val row = thumbRow ?: return
-        row.removeAllViews()
-        recycleBitmaps()
-        missing = false
+        behind = false
+        val board = board
+        val shown = overlay
+        if (board == null || shown == null) return
+        drag?.cancel()
+        board.pages.removeAllViews()
+        pictures.start(again = fillIn)
 
         val pages = host.pageCount()
-        val current = host.currentPage()
-        val default = host.defaultPage()
-        val accent = host.accentColor()
-
+        val sizes = PreviewSizes(container, pages, shown.title.lineHigh)
+        board.place(sizes)
+        shown.title.place(sizes.insets)
+        shown.bar.place(sizes.screen.width, sizes.insets)
+        shown.bar.show(inGrid = board.grid, mayAdd = pages < LauncherRepository.MAX_PAGES)
+        val tiles = PagePreviewTiles(
+            context, host, shown.wallpaper, if (board.grid) sizes.grid else sizes.row,
+            if (board.grid) PreviewCell(sizes.fit.cellWidth, sizes.gap) else null
+        ) { action -> act(action = action) }
         for (page in 0 until pages) {
-            row.addView(buildThumbColumn(page, pages, current, default, accent))
-        }
-        row.addView(buildAddColumn(pages))
-        if (fillIn && missing) bindAllPages { if (thumbRow != null) rebuild(fillIn = false) }
-    }
-
-    private fun buildThumbColumn(
-        page: Int,
-        pages: Int,
-        current: Int,
-        default: Int,
-        accent: Int
-    ): View {
-        val column = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = context.dp(12) }
-        }
-
-        val metrics = context.resources.displayMetrics
-        val thumbWidth = metrics.widthPixels / 4
-        val thumbHeight = metrics.heightPixels / 4
-
-        val thumb = FrameLayout(context).apply {
-            background = thumbBackground(highlighted = page == current, accent = accent)
-            layoutParams = LinearLayout.LayoutParams(thumbWidth, thumbHeight)
-            contentDescription = context.getString(R.string.page_desc, page + 1, pages)
-            foreground = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
-            PressScale.attach(this)
-            onTap {
+            val column = tiles.page(page, pictures.of(page, sizes.captured)) {
                 host.jumpToPage(page)
                 dismiss()
             }
+            column.pagePicture?.let { drag?.watch(it) }
+            board.pages.addView(column)
         }
-        val bitmap = capturePage(page, thumbWidth, thumbHeight)
-        if (bitmap != null) {
-            bitmaps.add(bitmap)
-            thumb.addView(
-                ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageBitmap(bitmap)
-                },
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
-        } else {
-            // Recycled page (outside the pager's offscreen window): numbered
-            // until rebuild has the pager bind it (bindAllPages).
-            missing = true
-            thumb.addView(
-                TextView(context).apply {
-                    text = (page + 1).toString()
-                    setTextColor(Color.WHITE)
-                    textSizeOf(R.dimen.text_headline)
-                    gravity = Gravity.CENTER
-                },
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
+        // A page "+" added may lie past what is in sight: scrolled to, once.
+        if (pages > addedAt) {
+            addedAt = Int.MAX_VALUE
+            board.pages.doOnLayout { board.show(pages - 1) }
         }
-        column.addView(thumb)
-
-        val actions = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = context.dp(6) }
-        }
-        if (page > 0) {
-            actions.addView(glyphButton("◀", R.string.move_page_left) {
-                host.movePage(page, page - 1)
-            })
-        }
-        actions.addView(
-            glyphButton(
-                if (page == default) "★" else "☆",
-                R.string.set_default_page
-            ) { host.setDefaultPage(page) }.apply {
-                if (page == default) {
-                    setTextColor(accent)
-                    // The filled star, in words: this one is the home page.
-                    androidx.core.view.ViewCompat.setStateDescription(this, context.getString(R.string.edit_home_page))
-                }
-            }
-        )
-        if (pages > 1) {
-            actions.addView(glyphButton("✕", R.string.remove_page) {
-                host.removePage(page)
-            })
-        }
-        if (page < pages - 1) {
-            actions.addView(glyphButton("▶", R.string.move_page_right) {
-                host.movePage(page, page + 1)
-            })
-        }
-        column.addView(actions)
-        // Nebula: the controls take a touch a little above them too, short of
-        // the page; side by side, they have no gap to share.
-        TouchRoom.attach(column, others = { listOf(thumb) }) { (0 until actions.childCount).map(actions::getChildAt) }
-        return column
+        pictures.end()
+        if (!fillIn || pictures.whole) return
+        pager.bindAllPages { if (this.board != null && !behind) rebuild(fillIn = pictures.outdated) }
     }
-
-    private fun buildAddColumn(pages: Int): View {
-        val metrics = context.resources.displayMetrics
-        val thumbWidth = metrics.widthPixels / 4
-        val thumbHeight = metrics.heightPixels / 4
-        return TextView(context).apply {
-            text = "+"
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 32f)
-            background = thumbBackground(highlighted = false, accent = 0)
-            contentDescription = context.getString(R.string.add_page)
-            layoutParams = LinearLayout.LayoutParams(thumbWidth, thumbHeight)
-            visibility = if (pages < LauncherRepository.MAX_PAGES) View.VISIBLE else View.GONE
-            foreground = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
-            PressScale.attach(this)
-            onTap { host.addPage() }
-        }
-    }
-
-    // ~1/4-scale live render of the page view. Runs once per (re)build.
-    private fun capturePage(page: Int, thumbWidth: Int, thumbHeight: Int): Bitmap? {
-        val view = host.pageViewFor(page) ?: return null
-        if (view.width <= 0 || view.height <= 0) return null
-        val scale = minOf(
-            thumbWidth / view.width.toFloat(),
-            thumbHeight / view.height.toFloat()
-        )
-        val bitmap = Bitmap.createBitmap(
-            (view.width * scale).toInt().coerceAtLeast(1),
-            (view.height * scale).toInt().coerceAtLeast(1),
-            Bitmap.Config.ARGB_8888
-        )
-        val canvas = Canvas(bitmap)
-        canvas.scale(scale, scale)
-        runLogged("draw page preview") { view.draw(canvas) }
-        return bitmap
-    }
-
-    private fun thumbBackground(highlighted: Boolean, accent: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(THUMB_BG)
-            cornerRadius = context.dp(THUMB_CORNER_DP).toFloat()
-            if (highlighted) setStroke(context.dp(2), accent) else setStroke(context.dp(1), THUMB_STROKE)
-        }
-
-    private fun glyphButton(glyph: String, descriptionRes: Int, onClick: () -> Unit): TextView =
-        TextView(context).apply {
-            text = glyph
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            contentDescription = context.getString(descriptionRes)
-            setPadding(context.dp(10), context.dp(6), context.dp(10), context.dp(6))
-            background = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
-            PressScale.attach(this)
-            onTap(onClick)
-        }
-
-    private fun recycleBitmaps() {
-        bitmaps.forEach { it.recycle() }
-        bitmaps.clear()
-    }
-
 
     private companion object {
-        // 70%-black dim, matching the immersive folder scrim.
-        const val SCRIM_COLOR = -0x4D000000
-        const val THUMB_BG = 0x33000000
-        const val THUMB_STROKE = 0x66FFFFFF
-        const val THUMB_CORNER_DP = 12
+        const val ELEVATION_DP = 24
 
         const val FROM_SCALE = 0.95f
         const val OPEN_MS = Motion.SHORT_MS

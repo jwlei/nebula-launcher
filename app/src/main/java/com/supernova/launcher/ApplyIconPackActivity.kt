@@ -8,6 +8,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.OutsideIntent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -16,7 +17,7 @@ import kotlinx.coroutines.runBlocking
 // one per launcher it knows about, firing an action at that launcher with the
 // pack named in an extra; ADW, Apex and others each defined their own, and pack
 // templates carry all of them, so this answers to the lot rather than asking
-// pack authors for Supernova-specific code.
+// pack authors for code specific to Super Launcher.
 //
 // The pack is not always in an extra: a dashboard that only knows how to fire
 // a bare action still identifies itself as the caller, so the calling package
@@ -33,6 +34,7 @@ class ApplyIconPackActivity : AppCompatActivity() {
     private val iconPacks get() = appGraph.iconPacks
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
@@ -98,13 +100,16 @@ class ApplyIconPackActivity : AppCompatActivity() {
         callingActivity?.packageName?.let { return it }
         // referrer is set for a startActivity from a normal app even when the
         // caller didn't ask for a result, which callingActivity requires.
-        referrer?.takeIf { it.scheme == "android-app" }?.host?.takeIf { it.isNotBlank() }
+        // Nebula: the caller can put an object of any class under its key,
+        // which Android 13 and older take for a Uri (OutsideIntent).
+        runCatching { referrer }.getOrNull()
+            ?.takeIf { it.scheme == "android-app" }?.host?.takeIf { it.isNotBlank() }
             ?.let { return it }
         return null
     }
 
     companion object {
-        // Extras the common pack dashboards put the package in. Supernova's own
+        // Extras the common pack dashboards put the package in. Super Launcher's own
         // comes first; the rest are what the templates already send.
         private val PACK_EXTRAS = listOf(
             "com.supernova.launcher.extra.ICON_THEME_PACKAGE",

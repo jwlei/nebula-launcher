@@ -16,11 +16,12 @@ import com.supernova.launcher.ui.dp
 // icon on a strip of the home screen and the card where the settings open
 // it, placed by the launcher's own rules (FolderPlacement): over the icon
 // (on the folder's row), or on the row above it (one row away, the icon in
-// the lower half), centred on the icon or across the strip. With Show arrow
+// the lower half), centred on the icon or on the strip. With Show arrow
 // the card's plate carries the arrow at the icon (FolderArrow.still), drawn
 // by the card's own drawable as on the home screen; none over the icon.
-// The strip is as wide as the card and its margins, so Across the screen
-// looks the same either way: the card fills it, as a wide card does.
+// The strip is wider than the card where the screen is, so a card centred on
+// the screen stands apart from one centred on its icon; one that fills the
+// screen looks the same either way, as it does there.
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class FolderStage(
     context: Context,
@@ -59,7 +60,9 @@ internal class FolderStage(
         val exact = MeasureSpec.makeMeasureSpec(iconPx, MeasureSpec.EXACTLY)
         icon.measure(exact, exact)
         val height = if (onIcon) card.measuredHeight + 2 * margin else 2 * margin + card.measuredHeight + gap + iconPx
-        setMeasuredDimension(card.measuredWidth + 2 * margin, height)
+        val screen = resources.displayMetrics.widthPixels
+        val width = FolderBackdrop.stripWidth(card.measuredWidth + 2 * margin, screen, context.dp(SPARE_DP))
+        setMeasuredDimension(width, height)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
@@ -110,5 +113,6 @@ internal class FolderStage(
         private const val MARGIN_DP = 12
         private const val GAP_DP = 8
         private const val ICON_AT = 0.3f
+        private const val SPARE_DP = 64
     }
 }

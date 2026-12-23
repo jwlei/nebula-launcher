@@ -63,11 +63,12 @@ internal object BorderLayer {
     }
 
     // Under the switch while the surface follows: Set here once any part
-    // is its own, else whose border it shows. Nothing with Custom style on.
+    // is its own, else whose border it shows. With Custom style on, the
+    // surface it is drawn as, if any (Same look as).
     fun note(context: Context, prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): String? {
         val followed = SurfaceRows.followedLabel(surface)?.takeIf { following(prefs, surface, group) }
         return when {
-            followed == null -> null
+            followed == null -> if (group == null) SameLook.text(context, prefs, surface) else null
             partsOf(prefs, surface) != null -> context.getString(R.string.surface_own_style_on)
             else -> context.getString(R.string.general_follows, context.getString(followed))
         }

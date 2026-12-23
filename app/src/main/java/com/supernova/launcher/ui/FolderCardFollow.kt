@@ -28,10 +28,13 @@ object FolderCardFollow {
     class Show(val members: List<LauncherItem>) : Step
 
     // What a card showing `shown` does for its folder's members `now`, null
-    // once the folder is gone. Only which members there are counts: an
-    // order moved in the card (FolderReorderDrag) is the card's own.
+    // once the folder is gone. Only which members there are counts, and what
+    // the folders among them are called (one renamed in its own card is saved
+    // after Back has this card up again): an order moved in the card
+    // (FolderReorderDrag) is the card's own.
     fun step(shown: List<LauncherItem>, now: List<LauncherItem>?): Step = when {
-        now != null && ids(now) == ids(shown) -> Keep
+        now != null && ids(now) == ids(shown) ->
+            if (folderNames(now) == folderNames(shown)) Keep else Show(inOrderOf(shown, now))
         now.isNullOrEmpty() -> Close
         else -> Show(now)
     }
@@ -44,6 +47,14 @@ object FolderCardFollow {
         } else {
             items.filter { it.container == ContainerType.FOLDER && it.folderId == folderId }.sortedBy { it.rank }
         }
+
+    private fun folderNames(items: List<LauncherItem>): Map<String, String> =
+        items.filter { it.itemType == ItemType.FOLDER }.associate { it.id to it.label }
+
+    private fun inOrderOf(shown: List<LauncherItem>, now: List<LauncherItem>): List<LauncherItem> {
+        val byId = now.associateBy { it.id }
+        return shown.mapNotNull { byId[it.id] }
+    }
 
     private fun ids(items: List<LauncherItem>): Set<String> = items.mapTo(HashSet()) { it.id }
 }
@@ -64,7 +75,7 @@ class FolderCardFollower(
                 if (held()) return@collect
                 when (val step = FolderCardFollow.step(adapter.members, members(state))) {
                     FolderCardFollow.Keep -> Unit
-                    FolderCardFollow.Close -> window.dismiss()
+                    FolderCardFollow.Close -> window.dismiss(animate = true)
                     is FolderCardFollow.Show -> adapter.submit(step.members)
                 }
             }

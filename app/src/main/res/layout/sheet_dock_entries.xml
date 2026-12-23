@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: Apps in the dock, from the Drawer dock page (DockEntriesSheet):
+     the entries' card fills dockEntries. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_md">
+
+        <include layout="@layout/sheet_handle" />
+
+        <TextView
+            style="@style/SheetTitle"
+            android:text="@string/drawer_dock_entries" />
+
+        <LinearLayout
+            android:id="@+id/dockEntries"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

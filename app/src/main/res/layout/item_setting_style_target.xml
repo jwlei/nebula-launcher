@@ -60,6 +60,16 @@
 
     <!-- Nebula: a kind's row folds the surfaces under it, as
          item_setting_group_row.xml's rows do theirs. -->
+    <!-- Nebula: a hairline before the fold, as a switch has before it
+         (item_setting_toggle.xml): the row's tap is one button, the fold
+         another. -->
+    <View
+        android:id="@+id/styleTargetFoldDivider"
+        android:layout_width="1dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="@dimen/space_sm"
+        android:background="@color/settingsDivider"
+        android:visibility="gone" />
     <ImageView
         android:id="@+id/styleTargetFold"
         android:layout_width="48dp"

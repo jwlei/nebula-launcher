@@ -33,6 +33,18 @@ class FolderSortTest {
     }
 
     @Test
+    fun aRenamedAppSortsByTheNameItShows() {
+        // An app's own Edit leaves its label alone; a shortcut's name is its
+        // label, and what is left in its appEdit isn't read.
+        val renamed = member("a", "Chrome", 0).copy(appEdit = AppOverride(customLabel = "Web"))
+        val shortcut = member("b", "Maps", 1)
+            .copy(itemType = ItemType.SHORTCUT, appEdit = AppOverride(customLabel = "Aaa"))
+        val model = LauncherModel(items = listOf(folder, renamed, shortcut, member("c", "Gmail", 2)))
+        assertEquals(listOf("c", "b", "a"), FolderSort.sorted(model, "f").order("f"))
+        assertEquals("Web", renamed.givenName)
+    }
+
+    @Test
     fun appsWithTheSameLabelKeepTheirOrder() {
         val model = LauncherModel(
             items = listOf(

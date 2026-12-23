@@ -255,7 +255,8 @@ class BackupRoundTripTest {
         val payload = BackupPayload(
             exportedAtEpochMs = 1_722_000_000_000,
             model = sampleModel(),
-            prefs = nonDefaultPrefs()
+            prefs = nonDefaultPrefs(),
+            workProfiles = setOf(10L)
         )
         val decoded = json.decodeFromString<BackupPayload>(json.encodeToString(BackupPayload.serializer(), payload))
         assertEquals(payload, decoded)
@@ -286,6 +287,8 @@ class BackupRoundTripTest {
         assertEquals(0, decoded.prefs.dockPaddingH)
         assertEquals(0, decoded.prefs.drawerPaddingH)
         assertEquals(0, decoded.prefs.drawerPaddingV)
+        // Not "no work profiles", which would leave them where they are.
+        assertEquals(null, decoded.workProfiles)
     }
 
     // Nebula: a saved theme from a newer build (a surface this one doesn't

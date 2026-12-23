@@ -46,14 +46,19 @@ object DockPageSpeech {
         )
     }
 
-    // A page over, as a drag that lands there turns it.
-    private fun turn(host: DockPageDrag.Host, toRight: Boolean): Boolean {
-        val next = DockPages.step(host.dockPage, host.dockPages, toRight, host.dockWraps)
-        val turns = next != host.dockPage
+    // The dock on the page an icon was moved to by an action
+    // (ItemMoveActions), said as a turn is: left on the page it had, the icon
+    // was gone from it with nothing to say where to. True when it turned.
+    fun follow(host: DockPageDrag.Host, page: Int): Boolean {
+        val turns = page != host.dockPage
         if (turns) {
-            host.showDockPage(next)
-            host.landed(next)
+            host.showDockPage(page)
+            host.landed(page)
         }
         return turns
     }
+
+    // A page over, as a drag that lands there turns it.
+    private fun turn(host: DockPageDrag.Host, toRight: Boolean): Boolean =
+        follow(host, DockPages.step(host.dockPage, host.dockPages, toRight, host.dockWraps))
 }

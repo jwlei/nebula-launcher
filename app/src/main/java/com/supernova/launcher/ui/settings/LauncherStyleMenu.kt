@@ -7,6 +7,7 @@ import com.supernova.launcher.modes.HomePieceLabels
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.settings.SettingItem.HiddenBy
 
 // The row only while one of these styles is on the home screen. Otherwise
@@ -23,7 +24,8 @@ internal fun styleMissing(prefs: LauncherPrefs, modes: Set<LauncherMode>): Hidde
 }
 
 // Nebula: Launcher style on Settings' main list: the menu that picks the home
-// screen, under Default launcher, and the card of the one picked. The rows
+// screen, under Default launcher, and the card of the one picked; the List's
+// also while a List stands on another style's home screen. The rows
 // follow the style on their own, so the list is built once for all of them.
 class LauncherStyleMenu(
     private val context: Context,
@@ -41,23 +43,8 @@ class LauncherStyleMenu(
     )
 
     fun card(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.mode_list),
-        link(
-            R.string.home_list_settings, R.drawable.ic_settings_style,
-            R.string.home_list_settings_summary, page = R.string.home_list
-        ).shownFor(LauncherMode.LIST),
-        link(
-            HomeListPage.BACKGROUNDS, R.drawable.ic_settings_style,
-            R.string.list_page_backgrounds_summary, page = HomeListPage.BACKGROUNDS
-        ).shownFor(LauncherMode.LIST),
-        link(
-            HomeListPage.LETTERS, R.drawable.ic_settings_search,
-            R.string.list_page_letters_summary, page = HomeListPage.LETTERS
-        ).shownFor(LauncherMode.LIST),
-        link(
-            HomeListPage.BEHAVIOR, R.drawable.ic_settings_gestures,
-            R.string.list_page_behavior_summary, page = HomeListPage.BEHAVIOR
-        ).shownFor(LauncherMode.LIST),
+        SettingItem.Header(R.string.mode_list)
+    ) + ListPageLinks(actions, context::getString).all().map { it.shownWithList(viewModel) } + listOf(
         SettingItem.Header(R.string.mode_index),
         link(
             R.string.mode_index_settings, R.drawable.ic_settings_search,
@@ -76,22 +63,29 @@ class LauncherStyleMenu(
             link
         }
 
-    // The menu is on no page the search index reads, so it is matched here.
-    // The styles' names find it too.
-    fun searchHit(query: String, open: () -> Unit): SettingItem.Row? {
-        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
-        val title = context.getString(R.string.launcher_style)
-        val names = (listOf(title) + styleNames()).joinToString(" ").lowercase()
-        val offered = HomeScreens.of(viewModel.state.value.prefs).experimental
-        if (!offered || words.isEmpty() || !words.all(names::contains)) return null
-        return SettingItem.Row(R.string.launcher_style, subtitle = ::styleName, onClick = open, titleText = title)
-    }
+    // The menu is on no page the search index reads, so the search is given
+    // the words it goes by, the styles' names too; null while it isn't offered.
+    fun searchName(): String? = (
+        listOf(context.getString(R.string.launcher_style)) + styleNames() +
+            context.getString(R.string.launcher_styles_keywords)
+        ).joinToString(" ").takeIf { HomeScreens.of(viewModel.state.value.prefs).experimental }
 
+    fun searchHit(open: () -> Unit): SettingItem.Row = SettingItem.Row(
+        R.string.launcher_style, subtitle = ::styleName, onClick = open,
+        titleText = context.getString(R.string.launcher_style)
+    )
+
+    // Each style with what it is under its name: three bare words said little.
     private fun pick() {
-        val current = LauncherMode.entries.indexOf(HomeScreens.of(viewModel.state.value.prefs).mode)
+        val prefs = viewModel.state.value.prefs
+        val current = LauncherMode.entries.indexOf(HomeScreens.of(prefs).mode)
+        val muted = PickerLook.of(context, prefs).muted
+        val labels = LauncherMode.entries.zip(styleNames()) { mode, name ->
+            NotedOption.of(name, context.getString(HomePieceLabels.note(mode)), muted)
+        }
         actions.pickChoice(
             Choice(
-                R.string.launcher_style, styleNames(), current,
+                R.string.launcher_style, labels, current,
                 { viewModel.setLauncherMode(true, LauncherMode.entries[it]) }
             )
         )

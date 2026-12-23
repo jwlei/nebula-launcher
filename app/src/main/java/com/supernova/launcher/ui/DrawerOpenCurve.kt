@@ -15,6 +15,9 @@ import kotlin.math.pow
 // invisible until the sheet is nearly half way up, then fades in over the
 // next 40% - until then the sheet is a bare panel with the search row on
 // its top edge. The fling settles in about 240 ms, decelerating.
+//
+// Nebula: upstream has the desktop gone and the apps coming in at 20%, and
+// a search bar by the dock grow into the drawer's own (e45a6093). Left out.
 object DrawerOpenCurve {
     // Progress at which the desktop has fully faded.
     const val HOME_FADE_END = 0.3f
@@ -24,7 +27,8 @@ object DrawerOpenCurve {
     private const val HOME_DRIFT_REST = 0.5f
     const val CONTENT_FADE_START = 0.35f
     const val CONTENT_FADE_END = 0.7f
-    const val SCRIM_MAX = 0.5f
+    const val DIM_MAX = 100
+    const val DIM_DEFAULT = 50
 
     // The animated opens and closes, before the Animation speed pref: the
     // slide, and Zoom and Fade, which play in place. All of them ease out
@@ -59,5 +63,14 @@ object DrawerOpenCurve {
     fun contentAlpha(progress: Float): Float =
         ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
 
-    fun scrimAlpha(progress: Float): Float = SCRIM_MAX * progress.coerceIn(0f, 1f)
+    // The keyboard travels its full height over the top half of the screen,
+    // on the same curve whether the drawer is opening or closing.
+    fun keyboardProgress(progress: Float): Float = (2f * progress - 1f).coerceIn(0f, 1f)
+
+    // Nebula: dim is Wallpaper dim, 0-100 (LauncherPrefs.drawerBgDim): how
+    // dark the wallpaper is behind the open drawer, or behind a search window
+    // (searchHold) while the drawer closes. Its default, 50, is the dim the
+    // drawer always had. Upstream dims during the transition alone.
+    fun scrimAlpha(progress: Float, dim: Int = DIM_DEFAULT, searchHold: Float = 0f): Float =
+        maxOf(progress.coerceIn(0f, 1f), searchHold.coerceIn(0f, 1f)) * dim.coerceIn(0, DIM_MAX) / DIM_MAX
 }

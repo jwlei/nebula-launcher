@@ -37,7 +37,7 @@ data class BlurPanelConfig(
     val gradientAngle: Int = com.supernova.launcher.ui.theme.GradientDirection.DEFAULT,
     // A Clock's text as a wallpaper gradient, over contentColor; a Clock
     // takes contentColor as its text's colour (solid: its opacity is the
-    // Clock style's), where other widgets wear it as a tint (ClockDecor).
+    // Clock style's, ClockDecor). What it goes on elsewhere: LookText.
     val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null,
     // Nebula: a shadow under the content (a Clock's text, else the whole
     // content from Android 12) and one under the background.
@@ -54,10 +54,15 @@ data class BlurPanelConfig(
     // side's while this is unset (ownPadding).
     val padding: OwnRoom? = null,
     // Nebula: its own border (WidgetBorder), each part null for the Widgets
-    // look's while it wears that, else none: a width in dp (0: none here) and
-    // a colour "#AARRGGBB".
+    // look's while it wears that, else none: a width in dp (0: none here), a
+    // colour "#AARRGGBB", and a line or a fade (BorderType, by name).
     val borderWidth: Int? = null,
-    val borderColor: String? = null
+    val borderColor: String? = null,
+    val borderType: String? = null,
+    // Nebula: a Folder widget's corners and blur are its folder card's
+    // (LookSource.FOLDER), not cornerDp and blur, until each is set here.
+    val cornerFollows: Boolean = false,
+    val blurFollows: Boolean = false
 ) {
     // Its padding of its own: the sides set, else the one amount from before.
     fun ownPadding(): OwnRoom? = padding ?: paddingDp.takeIf { it > 0 }?.let(OwnRoom::all)
@@ -69,13 +74,22 @@ data class BlurPanelConfig(
         get() = LookSource.of(colorsFrom) ?: if (followStyle) LookSource.THEME else LookSource.OWN
 
     // followStyle goes along, for a build from before the choice reading
-    // this look (a backup restored there).
-    fun from(source: LookSource): BlurPanelConfig =
-        copy(colorsFrom = source.name, followStyle = source == LookSource.THEME)
+    // this look (a backup restored there). The folder card's look comes
+    // whole, its corners and blur too; from any other, they stay its own.
+    fun from(source: LookSource): BlurPanelConfig = copy(
+        colorsFrom = source.name, followStyle = source == LookSource.THEME,
+        cornerFollows = source == LookSource.FOLDER, blurFollows = source == LookSource.FOLDER
+    )
 
     // Whether there is a background for its shadow to fall from.
-    fun castsShadow(): Boolean = backShadow.shown &&
-        (source != LookSource.OWN || blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0)
+    fun castsShadow(): Boolean = backShadow.shown && hasBackground
+
+    val hasBackground: Boolean get() = source != LookSource.OWN || showsBackground
+
+    // Nebula: whether these colours and blur draw anything at all; a look
+    // that takes its colours from elsewhere is asked as worn.
+    val showsBackground: Boolean
+        get() = blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0
 
     // Its background's gradient, if it is one.
     fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =
@@ -136,6 +150,8 @@ object BlurPanels {
     private const val FILE = "nebula_blur_panels"
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Read from the thread Nebula's own widgets draw on too (LookInk).
+    @Volatile
     private var cache: MutableMap<Int, BlurPanelConfig>? = null
     private val drawn: MutableMap<View, Int> = Collections.synchronizedMap(WeakHashMap())
 
@@ -150,9 +166,12 @@ object BlurPanels {
     var live: Set<Int>? = null
 
     // Whether any panel blurs, so the wallpaper's picture is wanted
-    // (Backdrop.wanted). False until load.
+    // (Backdrop.wanted). False until load. A blur that is a folder card's is
+    // counted with the cards (FolderCards.anyBlur).
     val anyBlur: Boolean
-        get() = cache?.any { (id, config) -> config.blur > 0 && live?.contains(id) != false } == true
+        get() = cache?.any { (id, config) ->
+            config.blur > 0 && !config.blurFollows && live?.contains(id) != false
+        } == true
 
     // The looks as stored, read without the ones on screen being touched:
     // for a backup, which reads them off the main thread (KeptLooks).
@@ -163,9 +182,10 @@ object BlurPanels {
             config?.let { id to it }
         }.toMap()
 
+    @Synchronized
     fun load(context: Context) {
         if (cache != null) return
-        cache = stored(context).toMutableMap()
+        cache = java.util.concurrent.ConcurrentHashMap(stored(context))
     }
 
     fun of(context: Context, id: Int): BlurPanelConfig {

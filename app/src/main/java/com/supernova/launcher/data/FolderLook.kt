@@ -3,9 +3,10 @@ package com.supernova.launcher.data
 import kotlinx.serialization.Serializable
 
 // Nebula: one folder's own way of opening, set in its Edit sheet, over the
-// Folder settings every folder follows. Kept on the folder itself
-// (LauncherItem.folderLook on Home, DrawerGroup.folderLook in the drawer).
-// Null in a field follows the setting.
+// Folder settings every folder follows. A home folder keeps it on its item
+// (LauncherItem.folderLook), a drawer folder's is kept by its group's id
+// (DrawerExtras.folderLooks), and one moved or copied from one to the other
+// takes it along. Null in a field follows the setting.
 @Serializable
 data class FolderLook(
     val open: FolderOpen? = null,
@@ -45,8 +46,13 @@ data class FolderLook(
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 
-    // The edge a static card grows from.
-    val growEdge: FolderGrow get() = grow ?: FolderGrow.BOTTOM
+    // The edge a static card grows from, or an immersive one's contents:
+    // unset, a static card's foot, an immersive card's middle (as each
+    // always opened).
+    val growEdge: FolderGrow get() = grow ?: if (open == FolderOpen.IMMERSIVE) FolderGrow.CENTER else FolderGrow.BOTTOM
+
+    // Whether it opens a way that has an edge to grow from.
+    val grows: Boolean get() = open == FolderOpen.STATIC || open == FolderOpen.IMMERSIVE
 
     // How a folder opens: its own way, else the Folders page's (F3).
     fun over(page: FolderLook): FolderLook = copy(
@@ -58,11 +64,15 @@ data class FolderLook(
     )
 
     // Full screen or a card: the setting's, unless this folder says.
+    // Immersive is full screen too, its card the whole screen.
     fun mode(setting: com.supernova.launcher.ui.FolderMode): com.supernova.launcher.ui.FolderMode = when (open) {
         null -> setting
-        FolderOpen.FULL_SCREEN -> com.supernova.launcher.ui.FolderMode.IMMERSIVE
+        FolderOpen.FULL_SCREEN, FolderOpen.IMMERSIVE -> com.supernova.launcher.ui.FolderMode.IMMERSIVE
         else -> com.supernova.launcher.ui.FolderMode.WINDOW
     }
+
+    // Immersive full screen: the card's background is the whole screen.
+    val fillsScreen: Boolean get() = open == FolderOpen.IMMERSIVE
 
     // Folder settings' Centered, for a folder that opens as their card: in
     // one spot for its row (SAME_ROW, which no folder is given of its own).
@@ -78,7 +88,7 @@ data class FolderLook(
         // edge whatever it opened as: that is following, unless it is static.
         fun of(look: FolderLook?): FolderLook = when {
             look == null -> FolderLook()
-            look.grow == FolderGrow.BOTTOM && look.open != FolderOpen.STATIC -> look.copy(grow = null)
+            look.grow == FolderGrow.BOTTOM && !look.grows -> look.copy(grow = null)
             else -> look
         }
 
@@ -102,7 +112,12 @@ enum class FolderOpen {
     // On the row above or below, centred on the screen, so every folder of
     // one row opens in the same spot: Folder settings' Centered, never a
     // folder's own (one stored before is still read).
-    SAME_ROW
+    SAME_ROW,
+
+    // Immersive full screen: as FULL_SCREEN, but the card is the whole
+    // screen, edge to edge and under the bars, so its colour and opacity
+    // are the background (opaque black blacks the screen out).
+    IMMERSIVE
 }
 
 // A card's side of its icon.

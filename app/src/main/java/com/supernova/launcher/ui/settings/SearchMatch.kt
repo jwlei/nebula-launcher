@@ -71,6 +71,47 @@ internal object SearchMatch {
     private fun startsAsWord(title: String, word: String): Boolean =
         title.startsWith(word) && (title.length == word.length || !title[word.length].isLetterOrDigit())
 
+    // Nebula: the letters of label that the words were found by, for the
+    // results to embolden: each word's first form that the label holds, a
+    // synonym too ("transparent" marks Opacity). None where folding changed
+    // the label's length, since the places would no longer line up.
+    fun marks(label: String, words: List<List<String>>): List<IntRange> {
+        val folded = SettingsSearchIndex.fold(label)
+        if (folded.length != label.length) return emptyList()
+        return words.mapNotNull { forms ->
+            forms.firstNotNullOfOrNull { form ->
+                folded.indexOf(form).takeIf { it >= 0 }?.let { it until it + form.length }
+            }
+        }
+    }
+
+    // Nebula: whether typed is one typo off word, or off its start while it
+    // is still being typed: a wrong letter, two swapped, one too many or one
+    // missing. The first letter has to be right, which keeps "lock" off Dock.
+    fun oneTypoOff(typed: String, word: String): Boolean =
+        typed.length >= MIN_TYPO && typed[0] == word[0] && (
+            oneEdit(typed, word) ||
+                (typed.length - 1..typed.length + 1).any { it < word.length && oneEdit(typed, word.take(it)) }
+            )
+
+    // At most one edit apart: i is where the two first differ.
+    private fun oneEdit(a: String, b: String): Boolean {
+        val (short, long) = if (a.length <= b.length) a to b else b to a
+        var i = 0
+        while (i < short.length && short[i] == long[i]) i++
+        // Whether the two are the same from these places on.
+        fun same(s: Int, l: Int) =
+            short.length - s == long.length - l && short.regionMatches(s, long, l, short.length - s)
+        val swapped = i + 1 < short.length && short[i] == long[i + 1] && short[i + 1] == long[i]
+        return when {
+            long.length - short.length > 1 -> false
+            short.length < long.length -> same(i, i + 1)
+            i == short.length -> true
+            else -> same(i + 1, i + 1) || (swapped && same(i + 2, i + 2))
+        }
+    }
+
+    private const val MIN_TYPO = 4
     private const val MIN_PLURAL = 4
     private const val MIN_PREFIX = 4
 
@@ -86,5 +127,5 @@ internal object SearchMatch {
     private const val PAGE_HOLDS = 2
     private const val PAGE_NONE = 3
     // After the links to pages, whose ranks are their title ranks.
-    private const val LINKS = TITLE_NONE + 1
+    internal const val LINKS = TITLE_NONE + 1
 }

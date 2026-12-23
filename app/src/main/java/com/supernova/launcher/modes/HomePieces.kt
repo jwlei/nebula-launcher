@@ -11,6 +11,10 @@ import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.screenRect
 
+// Nebula: whether that piece is on the page in view.
+internal fun LauncherUiState.pageHas(piece: HomePiece): Boolean =
+    model.items.any { it.page == currentPage && it.homePiece == piece }
+
 // Nebula: the pieces of the launcher mode that shows (HomePiece), on the home
 // screen among the widgets. The workspace places and sizes them; this makes
 // their views, keeps them up to date and tells the home screen's gestures
@@ -98,13 +102,16 @@ class HomePieces(
     // Back, and a press of Home: whatever is open or scrolled goes first.
     // False when nothing was.
     fun back(animate: Boolean = true): Boolean =
-        mode == LauncherMode.INDEX && index.value.back() || listShows && listScreen.value.back(animate)
+        mode == LauncherMode.INDEX && index.value.back(aloud = animate) || listShows && listScreen.value.back(animate)
 
     // Whether something is open that Back closes: a letter, a folder, or the
     // Index's hidden apps. Not a scrolled list, so the side edges still flip
     // pages over one.
     val canGoBack: Boolean
-        get() = mode == LauncherMode.INDEX && index.value.canGoBack || listShows && listScreen.value.opened
+        get() = indexCanGoBack || listShows && listScreen.value.opened
+
+    private val indexCanGoBack: Boolean
+        get() = mode == LauncherMode.INDEX && index.value.canGoBack && viewModel.state.value.pageHas(HomePiece.INDEX)
 
     // A press of Home, or the launcher left for an app. True when going back
     // was all the press was for, so its action stays out of it. The favorites

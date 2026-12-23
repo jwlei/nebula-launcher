@@ -39,9 +39,15 @@ class PreviewMenuRowsTest {
     @Test
     fun extrasComeAfterEditInTheMenusOrder() {
         val stored = PopupRows.encode(setOf(PopupExtraRow.SAVE_APK, PopupExtraRow.PLAY_STORE, PopupExtraRow.RELAUNCH))
-        val shown = PreviewMenuRows.of(stored, notifications = false)
+        val shown = PreviewMenuRows.of(stored, notifications = false, sdk = 33)
         assertEquals(always + listOf(Row.STORE, Row.RELAUNCH, Row.SAVE_APK), shown.rows)
         assertFalse(shown.shortcut)
+    }
+
+    @Test
+    fun closeAppAndRelaunchAreLeftOutFromAndroid14() {
+        val stored = PopupRows.encode(setOf(PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK))
+        assertEquals(always + Row.SAVE_APK, PreviewMenuRows.of(stored, notifications = false, sdk = 34).rows)
     }
 
     @Test
@@ -62,7 +68,7 @@ class PreviewMenuRowsTest {
 
     @Test
     fun everyHomeChoiceIsShownWhenTicked() {
-        val shown = PreviewMenuRows.of(PopupRows.encode(PopupRows.homeChoices.toSet()), notifications = false)
+        val shown = PreviewMenuRows.of(PopupRows.encode(PopupRows.homeChoices.toSet()), notifications = false, sdk = 33)
         assertEquals(always.size + PopupRows.homeChoices.size - 1, shown.rows.size)
         assertTrue(shown.shortcut)
     }

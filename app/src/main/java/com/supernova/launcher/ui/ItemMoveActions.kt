@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.AccessibilityDelegateCompat
@@ -10,51 +11,41 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.AccessibleMoves
 import com.supernova.launcher.data.AccessibleMoves.Move
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DockRows
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WorkspaceGeometry
 
 // Moving a home screen icon is a long-press and a drag, which a screen
-// reader or a switch can't perform. Each dock and desktop icon offers the
-// same moves as actions instead: a cell over, a page over, into the dock or
-// out of it. The actions are listed only when an accessibility service asks
-// for the icon, so they cost a bound icon nothing.
+// reader or a switch can't perform. Each dock and desktop item offers Move
+// item instead (among the host's quickActions), which lets it pick the spot
+// (MoveItemMode), as the reference launcher's does (#607). Widgets also
+// offer resize actions. Only build the list when a service asks for it.
+// Nebula: beside Move item, a dock icon goes a slot along, trading places
+// with the one there, and a widget a page over (AccessibleMoves).
 class ItemMoveActions(private val host: Host) {
 
     interface Host {
         fun state(): LauncherUiState
-        fun moveToCell(itemId: String, target: AccessibleMoves.Target.Cell)
         fun moveToDock(itemId: String, rank: Int)
-        // A widget's new cells; done says whether there was room for them.
+        fun moveWidget(itemId: String, target: AccessibleMoves.Target.Area)
+        // A widget's new cells on its page; done says whether there was room.
         fun placeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, done: (Boolean) -> Unit)
-        fun announce(message: Int)
+        fun announce(text: CharSequence)
+        // The item's everyday menu rows (IconActionPlan), Move item first.
+        fun quickActions(itemId: String): List<IconAction>
     }
 
-    fun attach(view: View, itemId: String) {
-        ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
-            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
-                super.onInitializeAccessibilityNodeInfo(host, info)
-                offered(itemId).forEach { move ->
-                    val (id, label) = ACTIONS.getValue(move)
-                    info.addAction(AccessibilityActionCompat(id, host.context.getString(label)))
-                }
-            }
+    // Move item leads the icon's actions (the host's quickActions), as it
+    // leads its menu's everyday rows (#615).
+    fun attach(view: View, itemId: String) = IconActions.attach(view) { actions(view.context, itemId) }
 
-            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
-                val move = MOVES_BY_ACTION[action] ?: return super.performAccessibilityAction(host, action, args)
-                perform(itemId, move)
-                return true
-            }
-        })
-    }
-
-    // A widget is moved and resized by dragging its frame. As actions: a
-    // cell over in each direction, and a cell wider, narrower, taller or
-    // shorter (from its right and bottom edges), each only where the grid
-    // has room for it.
+    // Resize from the right and bottom edges, one cell at a time.
     fun attachWidget(view: View, itemId: String) {
         ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
+                IconActions.addTo(host, info, actions(host.context, itemId))
                 widgetChanges(itemId).forEach { change ->
                     info.addAction(AccessibilityActionCompat(change.action, host.context.getString(change.label)))
                 }
@@ -62,14 +53,11 @@ class ItemMoveActions(private val host: Host) {
 
             override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
                 val change = widgetChanges(itemId).firstOrNull { it.action == action }
-                    ?: return super.performAccessibilityAction(host, action, args)
+                    ?: return IconActions.perform(actions(host.context, itemId), action) ||
+                        super.performAccessibilityAction(host, action, args)
                 this@ItemMoveActions.host.placeWidget(itemId, change.rect) { placed ->
-                    val said = when {
-                        !placed -> R.string.a11y_no_room
-                        change.resizes -> R.string.a11y_resized
-                        else -> R.string.a11y_moved
-                    }
-                    this@ItemMoveActions.host.announce(said)
+                    val message = if (placed) R.string.a11y_resized else R.string.a11y_no_room
+                    this@ItemMoveActions.host.announce(host.context.getString(message))
                 }
                 return true
             }
@@ -79,8 +67,7 @@ class ItemMoveActions(private val host: Host) {
     private class WidgetChange(
         val action: Int,
         val label: Int,
-        val rect: WorkspaceGeometry.CellRect,
-        val resizes: Boolean
+        val rect: WorkspaceGeometry.CellRect
     )
 
     private fun widgetChanges(itemId: String): List<WidgetChange> {
@@ -92,22 +79,14 @@ class ItemMoveActions(private val host: Host) {
         val r = WorkspaceGeometry.itemRect(widget, cols, rows)
         val width = r.right - r.left
         val height = r.bottom - r.top
-        fun moved(dx: Float, dy: Float) =
-            WorkspaceGeometry.CellRect(r.left + dx, r.top + dy, r.right + dx, r.bottom + dy)
         return listOfNotNull(
-            WidgetChange(R.id.a11y_move_left, R.string.a11y_move_left, moved(-1f, 0f), false).takeIf { r.left >= 1f },
-            WidgetChange(R.id.a11y_move_right, R.string.a11y_move_right, moved(1f, 0f), false)
+            WidgetChange(R.id.a11y_wider, R.string.a11y_wider, r.copy(right = r.right + 1f))
                 .takeIf { r.right <= cols - 1f },
-            WidgetChange(R.id.a11y_move_up, R.string.a11y_move_up, moved(0f, -1f), false).takeIf { r.top >= 1f },
-            WidgetChange(R.id.a11y_move_down, R.string.a11y_move_down, moved(0f, 1f), false)
-                .takeIf { r.bottom <= rows - 1f },
-            WidgetChange(R.id.a11y_wider, R.string.a11y_wider, r.copy(right = r.right + 1f), true)
-                .takeIf { r.right <= cols - 1f },
-            WidgetChange(R.id.a11y_narrower, R.string.a11y_narrower, r.copy(right = r.right - 1f), true)
+            WidgetChange(R.id.a11y_narrower, R.string.a11y_narrower, r.copy(right = r.right - 1f))
                 .takeIf { width >= 2f },
-            WidgetChange(R.id.a11y_taller, R.string.a11y_taller, r.copy(bottom = r.bottom + 1f), true)
+            WidgetChange(R.id.a11y_taller, R.string.a11y_taller, r.copy(bottom = r.bottom + 1f))
                 .takeIf { r.bottom <= rows - 1f },
-            WidgetChange(R.id.a11y_shorter, R.string.a11y_shorter, r.copy(bottom = r.bottom - 1f), true)
+            WidgetChange(R.id.a11y_shorter, R.string.a11y_shorter, r.copy(bottom = r.bottom - 1f))
                 .takeIf { height >= 2f }
         )
     }
@@ -116,40 +95,52 @@ class ItemMoveActions(private val host: Host) {
     private fun movable(state: LauncherUiState, itemId: String): LauncherItem? =
         state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.desktopLocked }
 
+    // Nebula: the host's everyday rows, then the moves of its own.
+    private fun actions(context: Context, itemId: String): List<IconAction> =
+        host.quickActions(itemId) + offered(itemId).map { move ->
+            val (id, label) = ACTIONS.getValue(move)
+            IconAction(id, label) { perform(context, itemId, move) }
+        }
+
     private fun grid(state: LauncherUiState) = AccessibleMoves.Grid(
         state.prefs.gridCols,
         state.prefs.gridRows,
-        if (state.prefs.dockEnabled) com.supernova.launcher.data.DockRows.slots(state.prefs) else 0
+        if (state.prefs.dockEnabled) DockRows.slots(state.prefs) else 0,
+        DockRows.rows(state.prefs),
+        state.prefs.dockPages.coerceAtLeast(1)
     )
 
+    // A desktop icon's steps are Move item's to make: of AccessibleMoves,
+    // only a dock icon's along the dock and a widget's to another page.
     private fun offered(itemId: String): List<Move> {
         val state = host.state()
-        return movable(state, itemId)?.let { AccessibleMoves.offered(state.model, it, grid(state)) }.orEmpty()
+        val item = movable(state, itemId) ?: return emptyList()
+        val kept = if (item.itemType == ItemType.WIDGET) WIDGET_MOVES else DOCK_MOVES
+        return AccessibleMoves.offered(state.model, item, grid(state)).filter { it in kept }
     }
 
-    private fun perform(itemId: String, move: Move) {
+    private fun perform(context: Context, itemId: String, move: Move) {
         val state = host.state()
         val item = movable(state, itemId) ?: return
         val target = AccessibleMoves.target(state.model, item, move, grid(state), state.currentPage)
+        // Said first: a move to another dock page then says that page.
+        host.announce(context.getString(if (target == null) R.string.a11y_no_room else R.string.a11y_moved))
         when (target) {
-            is AccessibleMoves.Target.Cell -> host.moveToCell(itemId, target)
+            is AccessibleMoves.Target.Area -> host.moveWidget(itemId, target)
             is AccessibleMoves.Target.Dock -> host.moveToDock(itemId, target.rank)
-            null -> Unit
+            // No kept move ends on an icon's cell.
+            is AccessibleMoves.Target.Cell, null -> Unit
         }
-        host.announce(if (target == null) R.string.a11y_no_room else R.string.a11y_moved)
     }
 
     private companion object {
+        val DOCK_MOVES = setOf(Move.EARLIER, Move.LATER)
+        val WIDGET_MOVES = setOf(Move.PREVIOUS_PAGE, Move.NEXT_PAGE)
         val ACTIONS: Map<Move, Pair<Int, Int>> = mapOf(
-            Move.LEFT to (R.id.a11y_move_left to R.string.a11y_move_left),
-            Move.RIGHT to (R.id.a11y_move_right to R.string.a11y_move_right),
-            Move.UP to (R.id.a11y_move_up to R.string.a11y_move_up),
-            Move.DOWN to (R.id.a11y_move_down to R.string.a11y_move_down),
             Move.PREVIOUS_PAGE to (R.id.a11y_move_previous_page to R.string.a11y_move_previous_page),
             Move.NEXT_PAGE to (R.id.a11y_move_next_page to R.string.a11y_move_next_page),
-            Move.TO_DOCK to (R.id.a11y_move_to_dock to R.string.a11y_move_to_dock),
-            Move.TO_HOME to (R.id.a11y_move_to_home to R.string.a11y_move_to_home)
+            Move.EARLIER to (R.id.a11y_move_earlier to R.string.a11y_move_earlier),
+            Move.LATER to (R.id.a11y_move_later to R.string.a11y_move_later)
         )
-        val MOVES_BY_ACTION: Map<Int, Move> = ACTIONS.entries.associate { (move, action) -> action.first to move }
     }
 }

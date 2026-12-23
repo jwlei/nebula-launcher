@@ -32,6 +32,14 @@ class FolderCardFollowTest {
     }
 
     @Test
+    fun aFolderInsideShowsItsNewNameInTheCardsOrder() {
+        val inner = app("in").copy(itemType = ItemType.FOLDER, label = "Old")
+        val renamed = inner.copy(label = "New")
+        val step = FolderCardFollow.step(listOf(b, inner, a), listOf(a, b, renamed))
+        assertEquals(listOf(b, renamed, a), (step as FolderCardFollow.Show).members)
+    }
+
+    @Test
     fun anUninstalledAppLeavesTheCard() {
         val step = FolderCardFollow.step(listOf(a, b, c), listOf(a, c))
         assertTrue(step is FolderCardFollow.Show)

@@ -41,6 +41,18 @@ class SettingsSearchHooksTest {
         assertNull(ChangedPage.pageTitle(changed = false, themeFromRow = false))
     }
 
+    // Backup and About had a More menu that could only say there was nothing to reset.
+    @Test
+    fun onlyAPageWithSomethingToResetHasTheMenu() {
+        val link = SettingItem.Row(R.string.export_backup, onClick = {})
+        val switch = SettingItem.Toggle(R.string.labs_big_grid, get = { it.labsBigGrid }, set = {})
+
+        assertTrue(ChangedPage.canReset(SettingsSection(R.string.labs, listOf(link, switch)), item = null))
+        assertFalse(ChangedPage.canReset(SettingsSection(R.string.settings_section_backup, listOf(link)), item = null))
+        assertFalse(ChangedPage.canReset(SettingsSection(R.string.drawer_tabs_folders, emptyList()), item = null))
+        assertFalse(ChangedPage.canReset(null, item = null))
+    }
+
     @Test
     fun aHitOnAPickersRowOpensThePicker() {
         var opened = false
@@ -57,7 +69,8 @@ class SettingsSearchHooksTest {
     fun eachSameLookAsRowHasATitleOfItsOwn() {
         val surfaces = listOf(
             SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.DRAWER_DOCK, SurfaceId.FOLDER, SurfaceId.POPUP,
-            SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.CARDS, SurfaceId.INDEX, SurfaceId.LETTERS
+            SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.CARDS, SurfaceId.INDEX, SurfaceId.LETTERS,
+            SurfaceId.INDEX_TILE, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.WIDGETS
         )
         val titles = surfaces.map(SameAsTitles::of)
 
@@ -71,5 +84,7 @@ class SettingsSearchHooksTest {
         assertEquals(SurfaceGroup.PANELS, SurfaceGroup.of(SurfaceId.DOCK))
         assertEquals(EnumLabels.of(SurfaceGroup.PANELS), SurfaceRows.followedLabel(SurfaceId.DOCK))
         assertEquals(EnumLabels.of(SurfaceId.DRAWER), SurfaceRows.followedLabel(SurfaceId.DRAWER_DOCK))
+        // "Cards" alone says too little away from the feed's own page.
+        assertEquals(R.string.surface_feed_cards, SurfaceRows.followedLabel(SurfaceId.WIDGETS))
     }
 }

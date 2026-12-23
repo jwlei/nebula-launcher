@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.os.Build
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.PopupExtraRow
@@ -37,8 +38,8 @@ internal object PreviewMenuRows {
     )
 
     // popupItemsHome as stored: "" is the home menu's defaults.
-    fun of(popupItemsHome: String, notifications: Boolean): Shown {
-        val set = PopupRows.decode(popupItemsHome, PopupRows.homeDefaults)
+    fun of(popupItemsHome: String, notifications: Boolean, sdk: Int = Build.VERSION.SDK_INT): Shown {
+        val set = PopupRows.offered(PopupRows.decode(popupItemsHome, PopupRows.homeDefaults), sdk)
         val rows = listOf(Row.REMOVE, Row.NEW_FOLDER, Row.APP_INFO, Row.EDIT) +
             extras.filter { it.first in set }.map { it.second }
         return Shown(notifications, rows, shortcut = PopupExtraRow.SHORTCUTS in set)

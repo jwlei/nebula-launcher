@@ -6,8 +6,6 @@
     <string name="remove_page">Rimuovi questa pagina</string>
     <string name="page_removed">Pagina rimossa</string>
     <string name="set_default_page">Imposta come pagina principale</string>
-    <string name="move_page_left">Sposta pagina a sinistra</string>
-    <string name="move_page_right">Sposta pagina a destra</string>
     <string name="settings_title">Impostazioni del launcher</string>
     <string name="search_apps">Cerca app</string>
     <string name="drawer_search_hint">Cerca</string>
@@ -110,6 +108,7 @@
     <string name="dock_count">Posti nel dock</string>
     <string name="show_labels">Mostra etichette delle icone</string>
     <string name="wallpaper_scroll">Scorri lo sfondo con le pagine</string>
+    <string name="subgrid">Posizionamento su sottogriglia (mezze celle)</string>
     <string name="badges">Badge di notifica</string>
     <string name="badges_need_access_summary">Tocca per concederlo e visualizzare i badge</string>
     <string name="popup_needs_access_summary">Tocca per concederlo e vedere le notifiche nel menu</string>
@@ -189,7 +188,6 @@
     <string name="drawer_sort_apps_desc">Ordine delle app: %1$s</string>
     <string name="drawer_remember_position">Ricorda la posizione</string>
     <string name="drawer_auto_close">Chiudi automaticamente</string>
-    <string name="drawer_folders_first">Mostra prima le cartelle</string>
     <string name="smart_folders">Cartelle intelligenti</string>
     <string name="smart_folders_summary">Raggruppa le app in cartelle in base alla categoria</string>
     <string name="category_games">Giochi</string>
@@ -202,7 +200,6 @@
     <string name="category_finance">Finanza</string>
     <string name="drawer_icon_scale">Dimensione delle icone</string>
     <string name="drawer_bg_blur">Sfocatura dello sfondo</string>
-    <string name="drawer_fast_scroller">Barra di scorrimento veloce</string>
     <string name="drawer_labels">Etichette delle icone</string>
     <string name="drawer_sort">Ordinamento</string>
     <string name="sort_alpha">Alfabetico</string>
@@ -381,7 +378,6 @@
     <string name="accent_green">Verde</string>
     <string name="accent_teal">Verde acqua</string>
     <string name="accent_cyan">Ciano</string>
-    <string name="folder_desc">Cartella: %1$s</string>
     <string name="page_desc">Pagina %1$d di %2$d</string>
     <string name="auto_backups">Backup automatici</string>
     <string name="no_auto_backups">Ancora nessun backup automatico</string>
@@ -1019,9 +1015,9 @@
     <string name="reset_failed">Reimpostazione non riuscita: %1$s</string>
     <string name="quick_start">Configurazione rapida</string>
     <string name="quick_start_subtitle">Ripete la configurazione iniziale</string>
-    <string name="restart_supernova">Riavvia Nebula</string>
+    <string name="restart_launcher">Riavvia Nebula</string>
     <string name="restart_link">Riavvia</string>
-    <string name="restart_supernova_subtitle">Chiude e riapre il launcher</string>
+    <string name="restart_launcher_subtitle">Chiude e riapre il launcher</string>
     <string name="app_language">Lingua</string>
     <string name="app_language_system">Lingua di sistema</string>
     <string name="restart_launcher_q">Riavviare Nebula?</string>
@@ -1073,8 +1069,6 @@
     <string name="a11y_move_down">Sposta in basso</string>
     <string name="a11y_move_previous_page">Sposta nella pagina precedente</string>
     <string name="a11y_move_next_page">Sposta nella pagina successiva</string>
-    <string name="a11y_move_to_dock">Sposta nel dock</string>
-    <string name="a11y_move_to_home">Sposta nella schermata Home</string>
     <string name="a11y_moved">Elemento spostato</string>
     <string name="a11y_swatch_tone">%1$s, tonalità %2$d</string>
     <string name="a11y_expanded">Visualizzazione espansa</string>

@@ -79,12 +79,19 @@ class WidgetController(
         fun onWidgetLongPress(view: View, item: LauncherItem)
         fun onSearchBarWidgetLongPress(anchor: View)
 
+        // Nebula: what a Folder widget's view holds, and the question which
+        // folder it is to show.
+        fun folderContent(widget: SupernovaWidgetHostView): com.supernova.launcher.widget.HostedContent
+        fun chooseFolder(widgetId: Int)
+
         // The picker's shortcut rows (create, action, activities).
         fun pickShortcutTarget(target: ShortcutTarget)
     }
 
     private val appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(activity)
-    private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID)
+    private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID).also {
+        it.folderContent = host::folderContent
+    }
 
     fun startListening() {
         // The system hands back every widget's pending update in one reply,
@@ -271,6 +278,10 @@ class WidgetController(
     private var pressStartY = 0f
     private val touchSlop = android.view.ViewConfiguration.get(activity).scaledTouchSlop
     private var hostedSearchWidgetId: Int = 0
+    // Nebula: the search bar's widget is one Android restored, and its app is
+    // not installed yet (bindSearchBarWidget).
+    var searchBarWidgetWaits = false
+        private set
 
     // For the crash log when an add fails (WidgetAddTrail): this screen's
     // age, where its pending add came from, and when a setup screen opened.
@@ -440,28 +451,21 @@ class WidgetController(
         resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY, resizeSteps)
     }
 
-    // True while the widget under the finger is handling this gesture itself.
-    // Two signals, because they arrive at different times: content that can
-    // already scroll is known at the down, while a stack or flipper only
-    // claims the stream once the drag passes its own slop.
+    // True while the widget under the finger is handling this gesture itself:
+    // from the move on which its content claimed the stream.
+    // Nebula: content that could scroll up and down had the whole stream from
+    // the press, so a swipe left or right over a list was never seen. What it
+    // keeps from the press on is the swipes up and down (swipeClaims).
     fun trackWidgetScroll(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchedWidget = widgetHostUnder(ev.rawX, ev.rawY)
-                scrollingWidget = touchedWidget?.takeIf { it.hasScrollableContent() }
+                scrollingWidget = null
             }
-            MotionEvent.ACTION_MOVE -> if (scrollingWidget == null) {
-                touchedWidget?.takeIf { it.contentOwnsTouch }?.let {
-                    scrollingWidget = it
-                    // The detector already saw the down and the moves before
-                    // the takeover; cancel so that half-read swipe can't fire.
-                    val cancel = MotionEvent.obtain(ev)
-                    cancel.action = MotionEvent.ACTION_CANCEL
-                    host.cancelGesture(cancel)
-                    cancel.recycle()
-                }
-            }
+            MotionEvent.ACTION_MOVE -> noteContentClaim(ev)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                // In a short flick the last move may be the one it claimed.
+                noteContentClaim(ev)
                 val owned = scrollingWidget != null
                 scrollingWidget = null
                 touchedWidget = null
@@ -471,12 +475,24 @@ class WidgetController(
         return scrollingWidget != null
     }
 
+    private fun noteContentClaim(ev: MotionEvent) {
+        if (scrollingWidget != null) return
+        scrollingWidget = touchedWidget?.takeIf { it.contentOwnsTouch } ?: return
+        // The detector already saw the down and the moves before the
+        // takeover; cancel so that half-read swipe can't fire.
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        host.cancelGesture(cancel)
+        cancel.recycle()
+    }
+
     // For a second finger on a widget handling the stream (#523): the
     // launcher's two-finger gestures take it from the widget. Returns null
     // when no widget had it, else whether trackWidgetScroll had been keeping
     // the stream from the gesture detector.
     fun releaseWidgetScroll(): Boolean? {
-        val owned = scrollingWidget != null || touchedWidget?.contentOwnsTouch == true
+        val owned = scrollingWidget != null ||
+            touchedWidget?.let { it.contentOwnsTouch || it.hasScrollableContent() } == true
         if (!owned) return null
         val keptFromDetector = scrollingWidget != null
         scrollingWidget = null
@@ -508,6 +524,7 @@ class WidgetController(
     fun bindSearchBarWidget(prefs: LauncherPrefs): View? {
         val slot = binding.desktopSearchWidget
         val id = prefs.searchBarWidgetId
+        searchBarWidgetWaits = false
         if (id == 0) {
             if (slot.childCount > 0) slot.removeAllViews()
             hostedSearchWidgetId = 0
@@ -520,6 +537,11 @@ class WidgetController(
             // leaving an empty slot.
             slot.removeAllViews()
             hostedSearchWidgetId = 0
+            // Nebula: an uninstall takes the id from the host too. One the
+            // host still has, or whose new id is still to be taken over,
+            // waits for its app: the built-in bar stands in until then.
+            searchBarWidgetWaits = id in appWidgetHost.appWidgetIds || id in WidgetHostRestore.pending(activity)
+            if (searchBarWidgetWaits) return null
             viewModel.setSearchBarWidget(0, "", expectedId = id)
             Toast.makeText(activity, R.string.search_bar_widget_gone, Toast.LENGTH_SHORT).show()
             return null
@@ -554,8 +576,10 @@ class WidgetController(
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            // Nebula: search widgets that don't declare the category too.
             filter = { info ->
-                info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0
+                val label = info.loadLabel(activity.packageManager)
+                SearchWidgets.offers(info.widgetCategory, info.provider.className, label)
             },
             prefs = prefs,
             onPicked = { info -> bind(info, Target.SearchBar) },
@@ -704,7 +728,10 @@ class WidgetController(
         if (!WidgetStacks.isStack(item)) {
             stackViews.remove(item.id)?.removeAllViews()
             // Out of a stack, it may have been one of those not showing.
-            return buildStackedView(item, 0) { host.onWidgetLongPress(it, item) }.also { it.visibility = View.VISIBLE }
+            return buildStackedView(item, 0) { host.onWidgetLongPress(it, item) }.also {
+                it.visibility = View.VISIBLE
+                scrollSideways(listOf(it), false)
+            }
         }
         val stack = stackViews.getOrPut(item.id) {
             WidgetStackView(activity) { shownInStack[item.id] = it }
@@ -717,8 +744,13 @@ class WidgetController(
         }
         stack.show(pages, shownIn(item))
         styleStack(stack, WidgetStacks.style(item))
+        scrollSideways(pages, stack.turns && stack.vertical)
         return stack
     }
+
+    // Nebula: an open folder scrolls the way its stack doesn't turn.
+    private fun scrollSideways(views: List<View>, sideways: Boolean) =
+        views.forEach { (it as? SupernovaWidgetHostView)?.hosted?.sideways = sideways }
 
     // Nebula: a stack's look, from its settings or their preview.
     fun styleStack(stack: WidgetStackView, style: com.supernova.launcher.data.StackStyle) {
@@ -730,18 +762,24 @@ class WidgetController(
     // The stack view showing this item, if it is one.
     fun stackView(item: LauncherItem): WidgetStackView? = stackViews[item.id]
 
+    // Nebula: the view this item is on its page, a stack's or a widget's.
+    fun viewOf(item: LauncherItem): View? = stackView(item) ?: item.appWidgetId?.let { widgetHostViews[it] }
+
     // The place in its stack of the widget showing.
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
 
     // Whether a press there, in the screen's coordinates, is on a stack that
-    // turns sideways: a sideways swipe is then its own.
-    fun stackAt(x: Float, y: Float): Boolean = stackClaims(x, y).sideways
+    // turns sideways: a sideways swipe is then its own. Nebula: or on an open
+    // folder with a page before the one it shows, which a swipe to the right
+    // (the feed's) brings back.
+    fun stackAt(x: Float, y: Float): Boolean =
+        stackClaims(x, y).sideways || widgetHostUnder(x, y)?.hosted?.turns(1f) == true
 
     // Nebula: the swipes a press there leaves to a stack, the ones along
     // its axis: up and down for one that turns that way, kept from the
     // drawer pull and the shade, else sideways. None for a stack of one,
     // which has nothing to turn to.
-    fun stackClaims(x: Float, y: Float): HomePieces.Claims {
+    private fun stackClaims(x: Float, y: Float): HomePieces.Claims {
         val stack = stackViews.values.firstOrNull {
             it.turns && it.isShown && it.screenRect().contains(x.toInt(), y.toInt())
         }
@@ -751,6 +789,11 @@ class WidgetController(
             else -> HomePieces.Claims(sideways = true)
         }
     }
+
+    // Nebula: the swipes a press there leaves to the widget under it, alone
+    // or in a stack (WidgetSwipes).
+    fun swipeClaims(x: Float, y: Float): HomePieces.Claims =
+        WidgetSwipes.kept(widgetHostUnder(x, y)?.hasScrollableContent() == true, stackClaims(x, y))
 
     fun addToStack(item: LauncherItem) = showPickerForCard { bind(it, Target.Stack(item.id)) }
 
@@ -1000,6 +1043,13 @@ class WidgetController(
     // Widget-featured custom card: bind into the card instead of a cell.
     fun bindToCard(info: AppWidgetProviderInfo, cardId: String) {
         bind(info, Target.Card(cardId))
+    }
+
+    // Nebula: a card whose widget is gone gets it back where its app is
+    // installed, else one picked.
+    fun bindCardAgain(card: com.supernova.launcher.feed.FeedCard) {
+        val info = installedProvider(card.widgetProvider)
+        if (info != null) bindToCard(info, card.id) else showPickerForCard { bindToCard(it, card.id) }
     }
 
     fun bind(info: AppWidgetProviderInfo, target: Target) {
@@ -1317,6 +1367,14 @@ class WidgetController(
         }
         reboundIds += pending.widgetId
         pendingWidget = null
+        askForFolder(pending, info)
+    }
+
+    // Nebula: a Folder widget just placed has no folder yet; one a restore
+    // brought back has the one it had.
+    private fun askForFolder(placed: PendingWidget, info: AppWidgetProviderInfo) {
+        if (placed.target is Target.Restored) return
+        if (com.supernova.launcher.widget.FolderWidgetProvider.isFolder(info)) host.chooseFolder(placed.widgetId)
     }
 
     private fun abortPendingWidget() {

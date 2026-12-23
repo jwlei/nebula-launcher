@@ -13,13 +13,14 @@ import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherPrefs
 import java.util.UUID
 
 // Builds the home screen a fresh install starts with, from its recipes
 // (default_workspace layouts, in Launcher3's layout format). On a phone:
 // phone, messages, maps, browser and camera in the dock, and on the first page
 // the email app, the gallery and the app store along the bottom row with
-// Supernova Settings in the top-right corner (default_workspace_5x5). On a
+// Super Settings in the top-right corner (default_workspace_5x5). On a
 // tablet, which has no phone: email, calendar, gallery, app store, browser
 // and camera in the dock and nothing on the page (default_workspace_6x5).
 // Each place tries its sources in order and takes the first that resolves to
@@ -46,7 +47,7 @@ object DefaultLayoutBuilder {
         // The default SMS app, Android's SMS role.
         data object DefaultSms : Source
 
-        // Supernova Settings' drawer entry. Supernova has a second one, the
+        // Super Settings' drawer entry. Super Launcher has a second one, the
         // launcher itself, so it is asked for by name.
         data object Self : Source
 
@@ -107,7 +108,14 @@ object DefaultLayoutBuilder {
         )
     }
 
-    fun buildItems(context: Context, catalog: AppCatalog, cols: Int, rows: Int, dockCount: Int): List<LauncherItem> {
+    // On prefs' grid, from the layout of the screen it was picked for: a
+    // tablet grid gets the tablet layout.
+    fun buildItems(
+        context: Context,
+        catalog: AppCatalog,
+        prefs: LauncherPrefs,
+        tablet: Boolean = DeviceProfile.isWide(context)
+    ): List<LauncherItem> {
         val pm = context.packageManager
         val apps = HashMap<String, LaunchableApp?>()
         val own = catalog.ownSerial
@@ -131,13 +139,11 @@ object DefaultLayoutBuilder {
             }
         )
 
-        // The screen the install's grid was picked for: a tablet grid gets
-        // the tablet layout.
-        val places = recipe(DeviceProfile.isWide(context)).map { slot ->
+        val places = recipe(tablet).map { slot ->
             Place(slot.cell, slot.sources.asSequence().map(::resolve))
         }
         var rank = 0
-        return arrange(places, cols, rows, dockCount).mapNotNull { seat ->
+        return arrange(places, prefs.gridCols, prefs.gridRows, prefs.dockCount).mapNotNull { seat ->
             val app = apps[seat.packageName] ?: return@mapNotNull null
             LauncherItem(
                 id = UUID.randomUUID().toString(),

@@ -55,6 +55,17 @@ class FastScrollMathTest {
     }
 
     @Test
+    fun aboveTheFirstLetterTheListIsAtItsFoldersWhenTheyHaveAMark() {
+        // The frequent row at 0, the folders from 1, the private space at 11.
+        val marked = listOf(Section(SectionMark.FOLDERS, 1)) + sections + Section(SectionMark.PRIVATE, 11)
+        assertEquals("FOLDERS", FastScrollMath.label(0, marked))
+        assertEquals("FOLDERS", FastScrollMath.label(1, marked))
+        assertEquals("A", FastScrollMath.label(2, marked))
+        assertEquals("M", FastScrollMath.label(10, marked))
+        assertEquals("PRIVATE", FastScrollMath.label(12, marked))
+    }
+
+    @Test
     fun aListNotByNameHasNoLetter() {
         assertNull(FastScrollMath.label(5, emptyList()))
     }
@@ -89,6 +100,20 @@ class FastScrollMathTest {
         assertEquals(500, FastScrollMath.sectionTarget(0.9f, intArrayOf(0, 900), 500)[1])
         // The first letter counts from the top, above folders shown first.
         assertEquals(0, FastScrollMath.sectionTarget(0f, intArrayOf(300, 900), 1200)[1])
+    }
+
+    // The private space's own apps are not the last letter's, whether or not
+    // it has an icon in the letter column.
+    @Test
+    fun theLastLetterEndsWhereThePrivateSpaceBegins() {
+        val c = FastScrollMath.Section("C", 3)
+        val m = FastScrollMath.Section("M", 7)
+        val private = FastScrollMath.Section(SectionMark.PRIVATE, 10)
+        fun ends(sections: List<FastScrollMath.Section>, privateSpace: Int) =
+            sections.map { FastScrollMath.end(it, sections, privateSpace, itemCount = 40) }
+        assertEquals(listOf(7, 10), ends(listOf(c, m), privateSpace = 10))
+        assertEquals(listOf(7, 10, 40), ends(listOf(c, m, private), privateSpace = 10))
+        assertEquals(listOf(7, 40), ends(listOf(c, m), privateSpace = -1))
     }
 
     @Test

@@ -84,6 +84,16 @@
     <!-- Nebula: a row with rows nested under it (Border's sides and
          colour) folds them away: the row's tap stays its own, this one
          opens or closes them. -->
+    <!-- Nebula: a hairline before the fold, as a switch has before it
+         (item_setting_toggle.xml): the row's tap is one button, the fold
+         another. -->
+    <View
+        android:id="@+id/groupRowFoldDivider"
+        android:layout_width="1dp"
+        android:layout_height="28dp"
+        android:layout_marginStart="@dimen/space_sm"
+        android:background="@color/settingsDivider"
+        android:visibility="gone" />
     <ImageView
         android:id="@+id/groupRowFold"
         android:layout_width="48dp"

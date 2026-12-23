@@ -34,8 +34,8 @@ object MaterialSurfaces {
     const val NIGHT_ACCENT = 80
 
     // Under this opacity the text is read on the wallpaper as much as on
-    // the plate, so it is left to the surface's own default.
-    private const val INK_MIN_ALPHA = 0.5f
+    // the plate, so it is left to the surface's own default (PickedPlate too).
+    const val INK_MIN_ALPHA = 0.5f
     private const val MID_TONE = 50.0
 
     fun on(prefs: LauncherPrefs): Boolean = StyleConfig.decode(prefs.styleConfig).material

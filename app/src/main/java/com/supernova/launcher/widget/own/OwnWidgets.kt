@@ -17,7 +17,9 @@ import android.os.SystemClock
 import android.widget.RemoteViews
 import com.supernova.launcher.LauncherActivity
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetTheme
 import java.time.LocalDate
 import java.util.concurrent.Executors
@@ -76,6 +78,21 @@ object OwnWidgets {
 
     fun redrawAll(context: Context) = OwnWidget.entries.forEach { it.redraw(context) }
 
+    // The private apps as the widgets were last drawn for them; null before
+    // the first look, which draws them once.
+    private var drawnFor: Set<String>? = null
+
+    // From the launcher, with each change of settings: the widgets that name
+    // an app are drawn again once the private apps change. At a glance names
+    // only what is playing, and is drawn when that does (MediaWatch).
+    fun followPrivate(context: Context, prefs: LauncherPrefs) {
+        if (prefs.lockedApps == drawnFor) return
+        drawnFor = prefs.lockedApps
+        MediaWatch.lookAgain()
+        OwnWidget.MEDIA.redraw(context)
+        OwnWidget.SCREEN_TIME.redraw(context)
+    }
+
     // From the app's start: what only a running app can be told. The battery's
     // level is sent to no one who isn't listening, and Screen time moves on
     // with every return to the home screen. Without it the widgets still
@@ -85,9 +102,11 @@ object OwnWidgets {
             private var last = -1 to false
             override fun onReceive(context: Context, intent: Intent) {
                 val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-                val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-                if (last == level to plugged) return
-                last = level to plugged
+                // Not whether it is plugged in: a phone can say so first and
+                // that it charges a moment later.
+                val charging = BatteryWidgetProvider.Level.charging(intent)
+                if (last == level to charging) return
+                last = level to charging
                 OwnWidget.BATTERY.redraw(app)
                 OwnWidget.GLANCE.redraw(app)
             }
@@ -100,6 +119,7 @@ object OwnWidgets {
             // Nebula: a new day is drawn at once, however soon after the last.
             private var drawnOn: LocalDate? = null
             override fun onActivityResumed(activity: Activity) {
+                if (activity is LauncherActivity) MediaTicker.homeShown(app)
                 val now = SystemClock.elapsedRealtime()
                 val today = LocalDate.now()
                 val recent = now - drawnAt < HOME_REDRAW_MS && today == drawnOn
@@ -112,7 +132,9 @@ object OwnWidgets {
 
             override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
             override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) {
+                if (activity is LauncherActivity) MediaTicker.homeLeft()
+            }
             override fun onActivityStopped(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit
@@ -188,9 +210,14 @@ internal object OwnViews {
 
     // On the widgets' panel, or straight on the wallpaper: the background,
     // and the text colours that read on it. Nebula: the system's palette in
-    // another launcher, as SystemLook decides.
+    // another launcher, as SystemLook decides; the text colour picked for
+    // the widget over either (LookInk).
     fun ground(context: Context, views: RemoteViews, rootId: Int, panel: Boolean, widgetId: Int): WidgetTheme.Text {
-        SystemLook.ground(context, views, rootId, panel, widgetId)?.let { return it }
+        val text = SystemLook.ground(context, views, rootId, panel, widgetId) ?: plain(context, views, rootId, panel)
+        return LookInk.on(context, widgetId, text)
+    }
+
+    private fun plain(context: Context, views: RemoteViews, rootId: Int, panel: Boolean): WidgetTheme.Text {
         views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel else 0)
         if (panel) WidgetTheme.applyPanel(context, views, rootId)
         return if (panel) WidgetTheme.onPanel(context) else WidgetTheme.onWallpaper(context)

@@ -2,21 +2,18 @@
 <!-- The private space's section header at the end of the drawer's list,
      shown while the drawer has no tab bar (DrawerController). The space's
      apps follow it in the list. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.supernova.launcher.ui.TextAndButtonsRow xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:gravity="center_vertical"
     android:minHeight="48dp"
-    android:orientation="horizontal"
     android:paddingStart="@dimen/space_ml"
     android:paddingTop="@dimen/space_ml"
     android:paddingEnd="@dimen/space_sm">
 
     <TextView
         android:id="@+id/privateSectionTitle"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:accessibilityHeading="true"
         android:ellipsize="end"
         android:maxLines="1"
@@ -38,4 +35,4 @@
         android:id="@+id/privateSectionLock"
         style="@style/DrawerPrivateButton"
         android:text="@string/private_space_lock" />
-</LinearLayout>
+</com.supernova.launcher.ui.TextAndButtonsRow>

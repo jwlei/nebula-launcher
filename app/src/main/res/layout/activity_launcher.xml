@@ -63,7 +63,7 @@
         android:layout_height="24dp"
         android:layout_gravity="bottom"
         android:layout_marginBottom="94dp"
-        android:importantForAccessibility="no" />
+        android:importantForAccessibility="yes" />
 
     <!-- The swipe indicator, a small arrow above the dock that hints a
          swipe up opens the drawer. applyDockChrome places it, shows it and
@@ -229,6 +229,9 @@
             style="@style/DrawerIndexButton.Tabs"
             android:contentDescription="@string/action_index_search" />
 
+        <!-- No press ripple on a tab: the indicator (underline or bubble)
+             already marks the tab picked (#588). DrawerController gives each
+             tab a keyboard focus and hover highlight instead (tabFocus). -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
             android:layout_width="wrap_content"
@@ -243,6 +246,7 @@
             app:tabMode="scrollable"
             app:tabPaddingEnd="12dp"
             app:tabPaddingStart="12dp"
+            app:tabRippleColor="@android:color/transparent"
             app:tabSelectedTextColor="@color/textPrimary"
             app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
             app:tabTextColor="@color/textSecondary" />
@@ -255,22 +259,21 @@
 
         <!-- The private space tab's controls; DrawerController shows it
              while that tab is selected. -->
-        <LinearLayout
+        <com.supernova.launcher.ui.TextAndButtonsRow
             android:id="@+id/drawerPrivateBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
             android:minHeight="48dp"
-            android:orientation="horizontal"
             android:paddingStart="@dimen/space_ml"
             android:paddingEnd="@dimen/space_sm"
             android:visibility="gone">
 
             <TextView
                 android:id="@+id/drawerPrivateStatus"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:minHeight="32dp"
                 android:textColor="@color/textSecondary"
                 android:textSize="@dimen/text_secondary" />
 
@@ -288,7 +291,7 @@
                 android:id="@+id/drawerPrivateLock"
                 style="@style/DrawerPrivateButton"
                 android:text="@string/private_space_lock" />
-        </LinearLayout>
+        </com.supernova.launcher.ui.TextAndButtonsRow>
 
         <!-- The Work tab's pause button while work apps are on;
              DrawerController shows it while that tab is selected. -->
@@ -347,6 +350,18 @@
                 android:id="@+id/drawerPager"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:visibility="gone" />
+
+            <!-- Nebula: its page indicator, the home screen's. DrawerPageDots
+                 raises it over the bars at the foot; like the home screen's
+                 it takes no touches and is no stop for a screen reader,
+                 which turns the pages by the pager's scroll actions. -->
+            <com.supernova.launcher.ui.PageIndicatorView
+                android:id="@+id/drawerPageIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom"
+                android:importantForAccessibility="no"
                 android:visibility="gone" />
 
             <!-- The Work tab while the work profile is paused: this card
@@ -516,14 +531,24 @@
 
     <!-- Global search overlay: stub-lazy so cold start pays nothing; its
          inflated root out-elevates the drawer sheet (12dp). -->
-    <!-- Home edit mode (part of long-press handling): the overlay with the
-         home marker and chips, and the peeking add sheet. Both stay out of
-         the way until a long-press on empty space. -->
+    <!-- Home edit mode (part of long-press handling): the overlay with its
+         controls, and the sheet of widgets its Widgets action opens. All out
+         of the way until a long-press on empty space. -->
     <ViewStub
         android:id="@+id/editModeStub"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout="@layout/view_edit_mode" />
+
+    <!-- Nebula: darkens edit mode behind the widgets sheet; a tap closes the
+         sheet alone. Under the sheet's elevation. -->
+    <View
+        android:id="@+id/editSheetScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#4D000000"
+        android:elevation="13dp"
+        android:visibility="gone" />
 
     <!-- clickable for the same reason as the drawer sheet above. -->
     <LinearLayout
@@ -542,81 +567,11 @@
              sheet opened from the menu (sheet_widget_picker). -->
         <include layout="@layout/sheet_handle" />
 
-        <!-- With the layout locked the sheet holds this in place of the
-             widgets: a long-press on the padlock unlocks it, and the switch
-             says whether it locks again by itself (#539). A scroll view, so
-             the sheet has a scrolling child to drag by, as the widget list
-             is for it. -->
-        <androidx.core.widget.NestedScrollView
-            android:id="@+id/editLockedPanel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone">
-
-        <LinearLayout
-            android:id="@+id/editLockedContent"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_ml">
-
-            <TextView
-                android:id="@+id/editLockedTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:text="@string/desktop_locked_toast"
-                android:textColor="@color/textPrimary"
-                android:textSize="@dimen/text_title" />
-
-            <ImageView
-                android:id="@+id/editLockedPadlock"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
-                android:layout_marginTop="@dimen/space_sm"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/desktop_unlock"
-                android:padding="@dimen/space_md"
-                android:src="@drawable/ic_padlock"
-                app:tint="@color/textPrimary" />
-
-            <TextView
-                android:id="@+id/editLockedHint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_md"
-                android:gravity="center_horizontal"
-                android:text="@string/desktop_unlock_hint"
-                android:textColor="@color/textSecondary"
-                android:textSize="@dimen/text_body" />
-
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/editLockedRelock"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_ml"
-                android:minHeight="48dp"
-                android:text="@string/desktop_auto_relock"
-                android:textColor="@color/textPrimary"
-                android:textSize="@dimen/text_body" />
-
-            <TextView
-                android:id="@+id/editLockedRelockSummary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_lg"
-                android:minLines="2"
-                android:textColor="@color/textSecondary"
-                android:textSize="@dimen/text_body" />
-        </LinearLayout>
-        </androidx.core.widget.NestedScrollView>
-
         <TextView
             android:id="@+id/editWidgetTitle"
             style="@style/SheetTitle"
             android:accessibilityHeading="true"
-            android:text="@string/edit_widgets_title" />
+            android:text="@string/edit_widgets_shortcuts" />
 
         <!-- No saved state, as with drawerSearch. -->
         <EditText

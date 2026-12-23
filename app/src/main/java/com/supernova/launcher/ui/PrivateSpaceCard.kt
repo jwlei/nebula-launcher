@@ -4,7 +4,6 @@ import android.content.IntentSender
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.View
-import android.view.ViewGroup
 import android.widget.PopupWindow
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -59,6 +58,9 @@ class PrivateSpaceCard(
         // An app held in the card: the drawer's menu for it, and no drag,
         // as nothing of the private space goes home.
         fun holdApp(view: View, app: LaunchableApp, card: PopupWindow?)
+
+        // That menu's rows a screen reader also gets as actions on the app.
+        fun appActions(app: LaunchableApp, card: PopupWindow?): List<IconAction>
 
         fun decorate(icon: Drawable?, item: LauncherItem): Drawable?
 
@@ -210,7 +212,10 @@ class PrivateSpaceCard(
                 }
             },
             onLongPress = { view, item -> appsById[item.id]?.let { host.holdApp(view, it, card) } }
-        ).apply { decorateIcon = host::decorate }
+        ).apply {
+            decorateIcon = host::decorate
+            actions = { _, item -> appsById[item.id]?.let { host.appActions(it, card) }.orEmpty() }
+        }
     }
 
     // Kept to the space while open: an app installed or uninstalled shows
@@ -261,14 +266,6 @@ class PrivateSpaceCard(
             className = app.className,
             userSerial = app.userSerial
         )
-    }
-
-    // The home icon or dock icon bound to a desktop item, if it is showing.
-    private fun findItemView(root: View, itemId: String): View? = when {
-        root.getTag(R.id.tag_item_id) == itemId && root.isShown -> root
-        root is ViewGroup ->
-            (0 until root.childCount).firstNotNullOfOrNull { findItemView(root.getChildAt(it), itemId) }
-        else -> null
     }
 
     private companion object {

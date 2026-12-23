@@ -60,7 +60,7 @@ object Backdrop {
 
     fun wanted(): Boolean = supported() &&
         (BackdropStrength.surfaces.any { BackdropStrength.picture(prefs, it) > 0 } ||
-            com.supernova.launcher.widget.BlurPanels.anyBlur)
+            com.supernova.launcher.widget.BlurPanels.anyBlur || com.supernova.launcher.widget.FolderCards.anyBlur)
 
     fun update(next: LauncherPrefs) {
         val changed = BackdropStrength.surfaces.any {

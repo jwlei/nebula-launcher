@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.view.View
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
@@ -18,7 +19,7 @@ class DrawerGroupsPick(
     private val viewModel: LauncherViewModel,
     private val app: LaunchableApp
 ) {
-    private val groups = viewModel.drawerGroups()
+    private val groups = listed(viewModel.drawerGroups())
     private val saved = groups.map { viewModel.isPicked(GroupPick.App(app), it) }.toBooleanArray()
     private val ticks = saved.copyOf()
 
@@ -44,10 +45,17 @@ class DrawerGroupsPick(
             "${group.name} · $type"
         }
         val look = PickerLook.of(context, viewModel.state.value.prefs)
-        PickSheet(look, context.getString(R.string.drawer_groups), labels).many(ticks, onSave = onOk)
+        PickSheet(look, context.getString(R.string.drawer_tabs_folders), labels).many(ticks, onSave = onOk)
     }
 
     companion object {
+        // The tick list's order, as the Drawer groups page lists them: the
+        // tabs in the tab bar's order, then the folders in theirs (#571).
+        // Tabs and folders share one stored order, so the drawer's own list
+        // had them interleaved.
+        fun listed(groups: List<DrawerGroup>): List<DrawerGroup> =
+            groups.filter { it.type == DrawerGroupType.TAB } + groups.filter { it.type == DrawerGroupType.FOLDER }
+
         // Only for an app opened from the drawer; a private space app has
         // no drawer groups.
         fun forSheet(

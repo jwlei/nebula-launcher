@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.GridLimits
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlinx.serialization.Serializable
@@ -24,7 +25,14 @@ data class IndexApps(
     val paddingH: Int = 0,
     val paddingV: Int = 0,
     val labels: Boolean = true,
-    val evenRows: Boolean = false
+    val evenRows: Boolean = false,
+    // The order of the apps under a letter, whether or not they are set out
+    // on their own; null until it is picked (letterOrder). first: how many
+    // rows go first where it is by use or date (LetterGroups); line: a thin
+    // line between those and the rest (RestLine).
+    val letterSort: DrawerSort? = null,
+    val first: Int = LetterGroups.ALL,
+    val line: Boolean = true
 ) {
 
     // The prefs with these in the drawer's place, so whatever sets out or
@@ -48,7 +56,8 @@ data class IndexApps(
     }
 
     companion object {
-        const val ICON_MIN = 70
+        // The drawer's: a cell is never narrower than it is at 100%.
+        const val ICON_MIN = Pref.ICON_PERCENT_MIN
         const val ICON_MAX = 200
         const val PADDING_MAX = 48
         private const val PERCENT = 100f
@@ -58,6 +67,15 @@ data class IndexApps(
 
         // Null while a letter's apps are set out as the drawer's.
         fun of(prefs: LauncherPrefs): IndexApps? = stored(prefs).takeIf { it.own }
+
+        // How a letter's apps are sorted: as picked, else as they came before
+        // there was a choice of it, in the drawer's order or their own
+        // layout's. An order dragged in the drawer is none of the index's.
+        fun letterOrder(prefs: LauncherPrefs): DrawerSort {
+            val set = stored(prefs)
+            val order = set.letterSort ?: if (set.own) set.sort else prefs.drawerSort
+            return if (order == DrawerSort.CUSTOM) DrawerSort.ALPHA else order
+        }
 
         // The prefs a letter's apps are drawn with, for a preview: their own
         // layout, or the drawer's with its labels.
@@ -73,13 +91,25 @@ data class IndexApps(
 
         // On for the first time, it starts from how the drawer is set, so
         // little moves. Not its rows: those share out the whole drawer.
-        // Nebula: fresh starts it so whatever it kept (OverrideStart).
+        // Nebula: fresh starts it so whatever it kept (OverrideStart). The
+        // order picked under a letter is no part of the layout: it stays.
         fun withOwn(prefs: LauncherPrefs, on: Boolean, fresh: Boolean = false): LauncherPrefs {
-            val first = on && (fresh || SurfaceSpacing.of(prefs, SurfaceId.INDEX).apps == null)
-            if (!first) return with(prefs) { copy(own = on) }
+            if (!on || (!fresh && hasLayout(prefs))) return with(prefs) { copy(own = on) }
             val looks = LabelConfig.decode(prefs.labelConfig)
             val labels = looks.with(LabelContext.INDEX, looks.stored(LabelContext.DRAWER))
-            return with(prefs.copy(labelConfig = labels.encode())) { fromDrawer(prefs) }
+            return with(prefs.copy(labelConfig = labels.encode())) { fromDrawer(prefs).orderedAs(stored(prefs)) }
+        }
+
+        // With the other's order under a letter.
+        private fun IndexApps.orderedAs(other: IndexApps): IndexApps =
+            copy(letterSort = other.letterSort, first = other.first, line = other.line)
+
+        // Whether there is a layout or labels of its own to go back to. With
+        // only an order picked under a letter, stored beside it, there is not.
+        private fun hasLayout(prefs: LauncherPrefs): Boolean {
+            val layout = SurfaceSpacing.of(prefs, SurfaceId.INDEX).apps?.orderedAs(IndexApps())
+            val labels = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.INDEX)
+            return layout != null && (layout != IndexApps() || !labels.isEmpty())
         }
 
         private fun fromDrawer(prefs: LauncherPrefs) = IndexApps(

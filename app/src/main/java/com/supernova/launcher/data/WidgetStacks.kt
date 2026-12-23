@@ -60,10 +60,14 @@ object WidgetStacks {
 
     // An uninstalled app's widgets leave the stacks they share with others.
     // An item with none left stays as it was, for PackageRemoval to take.
-    fun withoutPackage(model: LauncherModel, packageName: String): LauncherModel {
+    // inProfile: whether a widget's profile (its userSerial) lost the app.
+    fun withoutPackage(model: LauncherModel, packageName: String, inProfile: (Long) -> Boolean): LauncherModel {
         if (model.items.none { it.stacked.isNotEmpty() }) return model
         val items = model.items.map { item ->
-            with(item, of(item).filterNot { it.provider?.substringBefore('/') == packageName })
+            with(
+                item,
+                of(item).filterNot { it.provider?.substringBefore('/') == packageName && inProfile(it.userSerial) }
+            )
         }
         return if (items == model.items) model else model.copy(items = items)
     }

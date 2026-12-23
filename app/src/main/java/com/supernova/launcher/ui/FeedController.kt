@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -22,6 +23,7 @@ import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.widget.CalendarEvents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -83,7 +85,7 @@ class FeedController(
         // The media card reads sessions through notification access.
         fun requestMediaAccess()
 
-        fun openCalendarEvent(eventId: Long)
+        fun openCalendarEvent(event: CalendarEvents.Event)
 
         fun openContact(contact: ContactsCardSource.Starred, anchor: View)
 
@@ -97,8 +99,14 @@ class FeedController(
 
     private val context get() = binding.root.context
 
+    var onOpenStateChanged: ((Boolean) -> Unit)? = null
     var isOpen = false
-        private set
+        private set(value) {
+            if (field == value) return
+            field = value
+            ui?.root?.accessibilityPaneTitle = if (value) context.getString(R.string.settings_section_feed) else null
+            onOpenStateChanged?.invoke(value)
+        }
 
     private var ui: ViewFeedPaneBinding? = null
     private var shown = false
@@ -107,12 +115,14 @@ class FeedController(
         FeedAdapter.Callbacks(
             onGrantCalendar = { host.requestCalendarPermission() },
             onGrantContacts = { host.requestContactsPermission() },
-            onOpenEvent = { id -> host.openCalendarEvent(id) },
+            onOpenEvent = { event -> host.openCalendarEvent(event) },
             onOpenContact = { contact, view -> host.openContact(contact, view) },
             onFeedSettings = { host.openFeedSettings() },
-            onAddWidget = { host.addWidgetCard() },
-            onAddShortcuts = { host.addShortcutsCard() },
-            onShowBuiltIn = { key -> showBuiltIn(key) }
+            emptyPage = FeedAdapter.EmptyPage(
+                onAddWidget = { host.addWidgetCard() },
+                onAddShortcuts = { host.addShortcutsCard() },
+                onShowBuiltIn = { key -> showBuiltIn(key) }
+            )
         ),
         cardBinder
     )
@@ -469,8 +479,9 @@ class FeedController(
             launch {
                 // Card edits made while the pane is open (editor sheet on top),
                 // and moves. The first emission is where they stood as it
-                // opened, which the rebuild below shows.
-                viewModel.state.map { it.model.feedCards to it.model.feedOrder }
+                // opened, which the rebuild below shows. Nebula: and an app
+                // made private, which its cards leave out (PrivateCards).
+                viewModel.state.map { Triple(it.model.feedCards, it.model.feedOrder, it.prefs.lockedApps) }
                     .distinctUntilChanged().drop(1).collect { rebuild() }
             }
         }
@@ -515,6 +526,8 @@ class FeedController(
     // card on each return. (A runtime permission taken back ends the process.)
     fun refreshSources() {
         if (!shown) return
+        // Private apps drawn while unlocked: leaving the home screen locked them.
+        if (drawnUnlocked && !AppLock.unlocked()) rebuild()
         mediaSource.refresh()
         if (calendarSource.state.value == CalendarCardSource.CalendarState.NeedsPermission) calendarSource.refresh()
         if (contactsSource.state.value == ContactsCardSource.ContactsState.NeedsPermission) contactsSource.refresh()
@@ -529,6 +542,7 @@ class FeedController(
             return
         }
         rebuildPending = false
+        drawnUnlocked = AppLock.unlocked()
         val prefs = viewModel.state.value.prefs
         // The built-in cards with something to show, by their order key.
         val builtIns = HashMap<String, FeedAdapter.Row>()
@@ -555,7 +569,8 @@ class FeedController(
             }
         }
         val rows = ArrayList<FeedAdapter.Row>()
-        FeedOrder.layout(viewModel.feedOrder(), viewModel.feedCards(), builtIns.keys).forEach { entry ->
+        val cards = PrivateCards.shown(prefs, viewModel.feedCards())
+        FeedOrder.layout(viewModel.feedOrder(), cards, builtIns.keys).forEach { entry ->
             val card = entry.card
             rows.add(if (card != null) FeedAdapter.Row.Custom(card) else builtIns.getValue(entry.key))
         }
@@ -612,6 +627,9 @@ class FeedController(
     }
 
     private var rebuildPending = false
+
+    // Nebula: whether the rows were last built with the private apps unlocked.
+    private var drawnUnlocked = false
 
     // Moving cards: a long-press picks one up and a drag moves it.
     private val cardOrder = FeedCardOrder(adapter, viewModel)

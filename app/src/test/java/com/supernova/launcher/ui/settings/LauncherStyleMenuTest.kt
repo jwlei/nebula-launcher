@@ -1,13 +1,17 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.R
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class LauncherStyleMenuTest {
@@ -40,6 +44,22 @@ class LauncherStyleMenuTest {
 
         assertEquals(R.string.launcher_styles_use, why.setting)
         assertEquals(R.string.labs, why.pageFrom(own = R.string.home_list))
+    }
+
+    // The four links and every row on their pages (shownWithList).
+    @Test
+    fun theListsPagesShowWhileAListIsOnTheHomeScreen() {
+        val list = listOf(LauncherItem("list", ItemType.WIDGET, widgetProvider = HomePiece.LIST.provider))
+        val other = listOf(
+            LauncherItem("app", ItemType.APP), LauncherItem("index", ItemType.WIDGET, widgetProvider = "other/widget")
+        )
+
+        assertNull(listMissing(prefs(LauncherMode.LIST), emptyList()))
+        assertNull(listMissing(prefs(LauncherMode.GRID), list))
+        assertNull(listMissing(prefs(LauncherMode.GRID, on = false), other + list))
+        assertNull(listMissing(prefs(LauncherMode.INDEX), list))
+        assertNotNull(listMissing(prefs(LauncherMode.GRID), other))
+        assertNotNull(listMissing(prefs(LauncherMode.LIST, on = false), emptyList()))
     }
 
     @Test

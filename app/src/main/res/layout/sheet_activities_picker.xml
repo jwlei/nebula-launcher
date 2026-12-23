@@ -13,7 +13,7 @@
     <TextView
         style="@style/SheetTitle"
         android:paddingBottom="@dimen/space_ms"
-        android:text="@string/add_category_activities" />
+        android:text="@string/app_screens" />
 
     <!-- The sheets' shared search field. No saved state, as with drawerSearch. -->
     <EditText
@@ -22,7 +22,7 @@
         android:importantForAutofill="no"
         android:layout_marginTop="0dp"
         android:layout_marginBottom="@dimen/space_ms"
-        android:hint="@string/search_activities_hint"
+        android:hint="@string/app_screens_search"
         android:saveEnabled="false" />
 
     <FrameLayout
@@ -48,7 +48,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="@string/no_activities"
+            android:text="@string/app_screens_none"
             android:textColor="@color/textSecondary"
             android:textSize="@dimen/text_body"
             android:visibility="gone" />

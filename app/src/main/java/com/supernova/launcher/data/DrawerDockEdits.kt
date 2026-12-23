@@ -28,5 +28,32 @@ fun DrawerDock.withMoved(tab: String?, key: String, index: Int): DrawerDock {
 fun DrawerDock.withShortcut(tab: String?, key: String, name: String): DrawerDock =
     withAdded(tab, key).copy(names = names + (key to name))
 
+// One dock per tab on or off, with nothing gone from the dock on the way.
+// tabs: the drawer's tabs in the bar's order (DrawerDockTabs). On, each tab
+// with no dock of its own starts with the shared one's entries, which stay
+// stored as they were; a widget is one view, so only the first tab that gets
+// them takes it. Off, the shared dock is back as it was left, or, never
+// filled, starts with the first dock a tab has; the tabs keep theirs for the
+// next time.
+fun DrawerDock.withPerTab(on: Boolean, tabs: List<String?>): DrawerDock {
+    if (on == perTab) return this
+    val scopes = tabs.map { it ?: DrawerDock.MAIN }
+    return copy(perTab = on, entries = if (on) handedOut(scopes) else handedBack(scopes))
+}
+
+private fun DrawerDock.handedOut(scopes: List<String>): Map<String, List<String>> {
+    val shared = entries[DrawerDock.SHARED].orEmpty()
+    val held = scopes.flatMap { entries[it].orEmpty() }.toSet()
+    val filled = scopes.filter { it !in entries }.mapIndexed { index, scope ->
+        scope to gapsNumbered(shared.filter { DrawerDock.widgetOf(it) == null || (index == 0 && it !in held) })
+    }
+    return entries + filled.filter { (_, keys) -> keys.isNotEmpty() }
+}
+
+private fun DrawerDock.handedBack(scopes: List<String>): Map<String, List<String>> {
+    val first = scopes.firstNotNullOfOrNull { entries[it] }
+    return if (DrawerDock.SHARED in entries || first == null) entries else entries + (DrawerDock.SHARED to first)
+}
+
 fun DrawerDock.withWidget(tab: String?, key: String, span: Int): DrawerDock =
     withAdded(tab, key).copy(spans = spans + (key to span.coerceAtLeast(1)))

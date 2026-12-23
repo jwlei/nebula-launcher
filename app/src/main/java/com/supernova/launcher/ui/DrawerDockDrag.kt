@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.graphics.drawable.toDrawable
@@ -32,10 +31,11 @@ class DrawerDockDrag(
         val home: HomeDropMark
     )
 
-    sealed class Drop {
-        class Place(val from: Int, val to: Int) : Drop()
-        class Off(val from: Int) : Drop()
-        class ToTab(val from: Int, val tab: Any) : Drop()
+    // from: the cell it was held in.
+    sealed class Drop(val from: Int) {
+        class Place(from: Int, val to: Int) : Drop(from)
+        class Off(from: Int) : Drop(from)
+        class ToTab(from: Int, val tab: Any) : Drop(from)
     }
 
     private val row get() = parts.row
@@ -52,11 +52,7 @@ class DrawerDockDrag(
     private var drop: Drop? = null
 
     // Round the cell or tab it would land in.
-    private val mark = GradientDrawable().apply {
-        cornerRadius = context.dp(MARK_RADIUS_DP).toFloat()
-        setStroke(context.dp(MARK_STROKE_DP), MARK_COLOR)
-        setColor(MARK_FILL)
-    }
+    private val outline = DropOutline(host)
 
     override fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean {
         PressScale.release(anchor)
@@ -83,12 +79,12 @@ class DrawerDockDrag(
         val column = columnAt(row, parts.columns, rawX - screenAt(row)[0])
         drop = when {
             atTop -> null
-            row.isShown && rawY in rowBand() ->
-                Drop.Place(from, column).also { markRect(columnRect(row, parts.columns, column)) }
-            tab != null -> Drop.ToTab(from, tab.first).also { markRect(tab.second) }
+            row.isShown && rawY in rowBand() -> Drop.Place(from, column)
+                .also { outline.show(DropOutline.columnRect(row, parts.columns, column), picture) }
+            tab != null -> Drop.ToTab(from, tab.first).also { outline.show(tab.second, picture) }
             else -> Drop.Off(from)
         }
-        if (drop == null || drop is Drop.Off) host.overlay.remove(mark)
+        if (drop == null || drop is Drop.Off) outline.hide()
         return !atTop
     }
 
@@ -116,7 +112,7 @@ class DrawerDockDrag(
     private fun end() {
         picture?.let(host.overlay::remove)
         picture = null
-        host.overlay.remove(mark)
+        outline.hide()
         home.hide()
         held?.alpha = 1f
         held = null
@@ -128,19 +124,6 @@ class DrawerDockDrag(
         val top = screenAt(row)[1].toFloat()
         val slack = context.dp(ROW_SLACK_DP)
         return top - slack..top + row.height + slack
-    }
-
-    // A rect on the screen, marked in the host.
-    private fun markRect(onScreen: Rect) {
-        val hostAt = screenAt(host)
-        mark.bounds = Rect(onScreen).apply { offset(-hostAt[0], -hostAt[1]) }
-        host.overlay.remove(mark)
-        host.overlay.add(mark)
-        // The picture stays over the mark.
-        picture?.let {
-            host.overlay.remove(it)
-            host.overlay.add(it)
-        }
     }
 
     // The picture at the finger, held where it was grabbed, a touch larger.
@@ -158,10 +141,6 @@ class DrawerDockDrag(
     private companion object {
         const val LIFT = 1.08f
         const val ROW_SLACK_DP = 16
-        const val MARK_RADIUS_DP = 14
-        const val MARK_STROKE_DP = 2
-        const val MARK_COLOR = 0x99FFFFFF.toInt()
-        const val MARK_FILL = 0x22FFFFFF
     }
 }
 
@@ -175,14 +154,6 @@ private fun childOf(parent: View, view: View): View? {
         if (up === parent) return child
         child = up
     }
-}
-
-// A column of the row, on the screen.
-private fun columnRect(row: View, columns: Int, column: Int): Rect {
-    val rowAt = screenAt(row)
-    val width = (row.width - row.paddingLeft - row.paddingRight) / columns
-    val left = rowAt[0] + row.paddingLeft + column * width
-    return Rect(left, rowAt[1], left + width, rowAt[1] + row.height)
 }
 
 // The column a point on the row falls in, x from the row's left.

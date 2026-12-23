@@ -23,19 +23,20 @@ class LauncherStylePage(private val viewModel: LauncherViewModel) {
         )
     )
 
-    // First on the Gestures page: whether the rows under it are the style's.
-    fun ownGestures(): SettingItem = SettingItem.Toggle(
-        R.string.style_gestures_own,
-        get = { StyleGestures.of(it, HomeScreens.mode(it)).own },
-        set = viewModel::setOwnGestures,
-        subtitle = R.string.style_gestures_own_summary
-    ).shownFor(LauncherMode.LIST, LauncherMode.INDEX)
+    // First on the Gestures page: whether the gestures under it are the
+    // style's, which the row names.
+    fun ownGestures(): List<SettingItem> = listOf(
+        ownGestures(R.string.style_gestures_own_list, LauncherMode.LIST),
+        ownGestures(R.string.style_gestures_own_index, LauncherMode.INDEX)
+    )
 
     // Where the Home button's action runs, and where Home from an app leads:
     // the favorites are the list's home page.
     fun homeOnMain(): List<SettingItem> = listOf(
-        homeOnMain(R.string.home_button_main_page_only).shownFor(LauncherMode.GRID, LauncherMode.INDEX),
-        homeOnMain(R.string.list_home_favorites_only).shownFor(LauncherMode.LIST)
+        homeOnMain(R.string.home_press_page_first, R.string.home_press_page_first_summary)
+            .shownFor(LauncherMode.GRID, LauncherMode.INDEX),
+        homeOnMain(R.string.list_home_favorites_only, R.string.list_home_favorites_only_summary)
+            .shownFor(LauncherMode.LIST)
     )
 
     fun returnHome(): List<SettingItem> = listOf(
@@ -45,10 +46,19 @@ class LauncherStylePage(private val viewModel: LauncherViewModel) {
             .shownFor(LauncherMode.LIST)
     )
 
-    private fun homeOnMain(title: Int): SettingItem = SettingItem.Toggle(
+    // On only in its own style: hidden in another, it is no changed setting there.
+    private fun ownGestures(title: Int, mode: LauncherMode): SettingItem = SettingItem.Toggle(
+        title,
+        get = { HomeScreens.mode(it) == mode && StyleGestures.of(it, mode).own },
+        set = viewModel::setOwnGestures,
+        subtitle = R.string.style_gestures_own_summary
+    ).shownFor(mode)
+
+    private fun homeOnMain(title: Int, summary: Int): SettingItem = SettingItem.Toggle(
         title,
         get = { HomeScreens.onHome(it).homeButtonOnMainPage },
-        set = viewModel::setHomeOnMainPage
+        set = viewModel::setHomeOnMainPage,
+        subtitle = summary
     )
 
     private fun returnHome(title: Int, summary: Int): SettingItem = SettingItem.Toggle(

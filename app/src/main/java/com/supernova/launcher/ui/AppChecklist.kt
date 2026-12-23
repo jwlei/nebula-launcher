@@ -12,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetAppTrayBinding
 import com.supernova.launcher.search.AppMatcher
@@ -71,17 +72,18 @@ class AppChecklist<T>(
 
     // Nebula: the private and hidden apps' lists. Each tick applies at once
     // and says so in a bar with Undo; no Save, as there is nothing to keep
-    // back, and Back or Done only closes the list.
-    fun showLive(title: CharSequence, live: Live<T>) {
+    // back, and Back or Done only closes the list. Returns the list's
+    // dialog, for one that must also close by itself; null with no apps.
+    fun showLive(title: CharSequence, live: Live<T>): BottomSheetDialog? {
         this.live = live
         views.appTrayTitle.text = title
         views.appTraySave.isVisible = false
         views.appTrayCancel.setText(R.string.picker_done)
-        open {}
+        return open {}
     }
 
-    private fun open(onSave: () -> Unit) {
-        if (apps.isEmpty()) return
+    private fun open(onSave: () -> Unit): BottomSheetDialog? {
+        if (apps.isEmpty()) return null
         val dialog = Sheets.open(context)
         fill()
         views.appTrayCancel.setOnClickListener { dialog.dismiss() }
@@ -90,6 +92,7 @@ class AppChecklist<T>(
             onSave()
         }
         AppTraySheet.show(dialog, views, look)
+        return dialog
     }
 
     private fun fill() {

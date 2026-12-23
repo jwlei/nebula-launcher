@@ -27,11 +27,17 @@ import java.io.Reader
 class ThemeTransfer(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,
+    // Nebula: the Backup page's own export, for a theme about to be replaced.
+    private val backup: BackupTransfer,
     // Nebula: puts a theme on with an Undo bar after (Settings' own).
-    private val looks: () -> LookUndo? = { null }
+    private val looks: () -> LookUndo? = { null },
+    // Nebula: a theme was saved, renamed or deleted, for the row that names
+    // the one worn (PresetRow.themes).
+    private val onSaved: () -> Unit = {}
 ) : ThemesSheet.Host {
 
-    private val store by lazy { SavedThemes(activity.applicationContext) }
+    // An import writes off the main thread.
+    private val store by lazy { SavedThemes(activity.applicationContext) { activity.runOnUiThread(onSaved) } }
 
     // The theme the file picker is open for.
     private var exporting: ThemeFile? = null
@@ -85,13 +91,14 @@ class ThemeTransfer(
         exportLauncher.launch(ExportNames.theme(theme.name))
     }
 
+    override fun makeBackup(onEnd: () -> Unit) = backup.exportThen(onEnd)
+
     // Any file: a theme sent through a chat app often arrives with no type.
     override fun pickImport() = importLauncher.launch(arrayOf("*/*"))
 
     private fun export(theme: ThemeFile, uri: Uri) = working(R.string.backup_export_failed) {
         withContext(Dispatchers.IO) {
-            val stream = checkNotNull(activity.contentResolver.openOutputStream(uri)) { "can't open the file" }
-            stream.bufferedWriter().use { it.write(ThemeFiles.encode(theme)) }
+            activity.contentResolver.openForExport(uri).bufferedWriter().use { it.write(ThemeFiles.encode(theme)) }
         }
         toast(activity.getString(R.string.theme_exported))
     }

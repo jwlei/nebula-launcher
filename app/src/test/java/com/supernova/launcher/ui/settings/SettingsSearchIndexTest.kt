@@ -110,6 +110,26 @@ class SettingsSearchIndexTest {
         assertTrue(index.search("ecran", LauncherPrefs()).single().byDescription)
     }
 
+    // Nebula: å is a letter of its own, typed whole or as a with a ring.
+    @Test
+    fun aWithARingIsNotAnA() {
+        val index = SettingsSearchIndex(listOf(entry("Lås oppsettet", toggle()), entry("Plassering", toggle())))
+
+        assertEquals(listOf("Lås oppsettet"), index.search("LÅS", LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(listOf("Lås oppsettet"), index.search("la\u030As", LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(listOf("Plassering"), index.search("las", LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(listOf(0..2), SearchMatch.marks("Lås oppsettet", SearchMatch.words("lås")))
+    }
+
+    // Nebula: the synonyms are in more than one language; a typo is put
+    // right only to one that finds something in this one's texts.
+    @Test
+    fun aTypoIsNotPutRightToAnotherLanguagesWord() {
+        assertNull(pages.find("vibrasjom", LauncherPrefs()).corrected)
+        val norwegian = SettingsSearchIndex(listOf(on("Bevegelser", "Vibrer ved sveip ned")))
+        assertEquals("vibrasjon", norwegian.find("vibrasjom", LauncherPrefs()).corrected)
+    }
+
     // Nebula: words matched on their own, their synonyms too, and the hits
     // ranked by their title (U25, U18, C2).
     private fun on(page: String, label: String, keywords: String = "") = SettingsSearchIndex.Entry(
@@ -155,6 +175,102 @@ class SettingsSearchIndexTest {
     fun aPluralFindsItsSingularAndAWordBeingTypedFindsItsSynonyms() {
         assertEquals(listOf("Dock: Corner radius"), pages.labels("dock corners"))
         assertEquals(listOf("Dock: Dock background"), pages.labels("transp dock"))
+    }
+
+    // Nebula: one typo a word is put right, only when nothing is found as typed.
+    private fun SettingsSearchIndex.found(query: String) = find(query, LauncherPrefs()).let { found ->
+        found.corrected to found.hits.map { "${it.entry.sectionLabel}: ${it.entry.itemLabel}" }
+    }
+
+    @Test
+    fun oneTypoIsPutRightAndTheResultSaysSo() {
+        assertEquals("corner" to listOf("Dock: Corner radius"), pages.found("cornr"))
+        assertEquals("backup" to listOf("Backup: Automatic backups", "Backup: Import backup"), pages.found("bakcup"))
+        // A synonym misspelt, beside a word that is right.
+        assertEquals("transparent dock" to listOf("Dock: Dock background"), pages.found("transparant dock"))
+        // A word still being typed.
+        assertEquals("automatic" to pages.labels("automatic"), pages.found("autonat"))
+    }
+
+    // Changed settings and Launcher style are on no page of the index: their
+    // names were taken for typos ("changed" for the "change" of a row).
+    @Test
+    fun aRowBesideTheIndexIsFoundAndItsNamePutRight() {
+        val index = SettingsSearchIndex(listOf(entry("Pages change on swipe", toggle())))
+        val beside = listOf("Launcher style Grid List Index", "Changed settings")
+        fun found(query: String) = index.find(query, LauncherPrefs(), beside)
+
+        assertEquals("change", index.find("changed", LauncherPrefs()).corrected)
+        assertNull(found("changed").corrected)
+        assertTrue(found("changed").hits.isEmpty())
+        assertEquals("changed settings", found("chagned settings").corrected)
+        assertEquals("launcher style", found("launcher stile").corrected)
+        // A word of theirs beside one that isn't: a typo for the row's after all.
+        assertEquals("change dock", found("changed dock").corrected)
+        assertEquals(1, found("changed dock").hits.size)
+        // What is on neither is still nothing.
+        assertNull(found("zebra").corrected)
+    }
+
+    @Test
+    fun aQueryThatFindsSomethingIsLeftAsTyped() {
+        assertEquals(null to pages.labels("dock"), pages.found("dock"))
+        assertEquals(null to pages.labels("automat"), pages.found("automat"))
+    }
+
+    @Test
+    fun twoTyposAShortWordOrAWrongFirstLetterFindNothing() {
+        assertEquals(null to emptyList(), pages.found("bakcpu"))
+        assertEquals(null to emptyList(), pages.found("dck"))
+        assertEquals(null to emptyList(), pages.found("sock"))
+        assertEquals(null to emptyList(), pages.found("zzzz"))
+    }
+
+    @Test
+    fun theLettersAHitWasFoundByAreMarked() {
+        assertEquals(listOf(0..3), SearchMatch.marks("Icon size", SearchMatch.words("icon")))
+        assertEquals(listOf(5..8, 0..3), SearchMatch.marks("Dock icon size", SearchMatch.words("icons dock")))
+        // By the settings' word for the one typed.
+        assertEquals(listOf(11..17), SearchMatch.marks("Background opacity", SearchMatch.words("opaque")))
+        assertEquals(emptyList(), SearchMatch.marks("Größe", SearchMatch.words("grosse")))
+    }
+
+    @Test
+    fun hitsGoUnderTheirPagesInTheOrderOfTheirBestHit() {
+        val index = SettingsSearchIndex(
+            listOf(
+                on("Folders", "Folder icon"),
+                on("Dock", "Icon size"),
+                on("Folders", "Icon size"),
+                entry("Reshape", toggle(), "Fit the icon to the shape")
+            )
+        )
+        val layout = SearchGroups.of(index.search("icon", LauncherPrefs()))
+
+        assertEquals(listOf("Dock", "Folders"), layout.pages.map { it.label })
+        assertEquals(listOf("Icon size", "Folder icon"), layout.pages[1].hits.map { it.entry.itemLabel })
+        assertEquals(listOf("Reshape"), layout.mentions.map { it.entry.itemLabel })
+    }
+
+    @Test
+    fun aPageShowsItsFirstRowsUntilOpenedUnlessOnlyOneWouldHide() {
+        fun page(rows: Int) = SearchGroups.of(
+            SettingsSearchIndex(List(rows) { on("Dock", "Icon $it") }).search("icon", LauncherPrefs())
+        ).pages.single()
+
+        assertEquals(SearchGroups.PAGE_ROWS, page(8).shown(open = false).size)
+        assertEquals(8, page(8).shown(open = true).size)
+        assertEquals(5, page(5).shown(open = false).size)
+    }
+
+    @Test
+    fun theNewEverydayWordsFindTheSettingsWords() {
+        val index = SettingsSearchIndex(
+            listOf(on("Gestures", "Vibrate on swipe down"), on("Dock", "Border"), on("Badges", "Badge color"))
+        )
+        assertEquals(listOf("Gestures: Vibrate on swipe down"), index.labels("haptics"))
+        assertEquals(listOf("Dock: Border"), index.labels("outline"))
+        assertEquals(listOf("Badges: Badge color"), index.labels("dots"))
     }
 
     @Test
@@ -241,5 +357,25 @@ class SettingsSearchIndexTest {
 
         assertEquals(listOf("Labels"), index.changed(now, LauncherPrefs()).map { it.entry.itemLabel })
         assertEquals(emptyList(), index.changed(LauncherPrefs(), LauncherPrefs()))
+    }
+
+    // The list shows the pages alone: a row with a description, or one that
+    // a search would lead with, has to be under its page too.
+    @Test
+    fun everyChangedRowIsUnderItsPageInTheSettingsOrder() {
+        fun changedOn(page: Int, label: String) = SettingsSearchIndex.Entry(
+            sectionTitleRes = page, row = SettingItem.Toggle(9, get = { it.showLabels }, set = {}),
+            sectionLabel = "Page $page", itemLabel = label, haystack = label.lowercase(), description = "Says more"
+        )
+        val index = SettingsSearchIndex(
+            listOf(changedOn(2, "Zoom"), changedOn(2, "Labels"), changedOn(1, "Page 1"), changedOn(3, "Names"))
+        )
+        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+        val layout = SearchGroups.of(index.changed(now, LauncherPrefs()))
+
+        assertEquals(
+            listOf(2 to listOf("Zoom", "Labels"), 1 to listOf("Page 1"), 3 to listOf("Names")),
+            layout.pages.map { page -> page.titleRes to page.hits.map { it.entry.itemLabel } }
+        )
     }
 }

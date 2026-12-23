@@ -11,8 +11,9 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-// Color palette is one choice over two stored settings: whether a palette
+// Launcher palette is one choice over two stored settings: whether a palette
 // colours the surfaces, and which.
 class PaletteRowTest {
 
@@ -55,6 +56,33 @@ class PaletteRowTest {
             assertEquals(nebula.accentCustom, back.accentCustom, "$before")
             assertEquals(nebula.paletteSeed, back.paletteSeed, "$before")
         }
+    }
+
+    // Tapped while it is on already, an option changes nothing: Default took
+    // the accent picked under it back to Nebula's.
+    @Test
+    fun theOptionAlreadyOnChangesNothing() {
+        val red = LauncherPrefs(accentColor = AccentColor.CUSTOM, accentCustom = "#AA3300")
+        PaletteRow.OPTIONS.forEach { choice ->
+            val on = if (choice == null) red else pick(red, choice)
+            assertTrue(PaletteRow.picked(on, choice).isEmpty(), "$choice")
+        }
+        val system = pick(red, PaletteSourceMode.SYSTEM)
+        assertFalse(PaletteRow.picked(system, null).isEmpty())
+    }
+
+    // Below Android 12 the phone's palette is the wallpaper's by another
+    // name: not offered, but for a phone that has it picked already.
+    @Test
+    fun thePhonesPaletteIsOfferedWhereThereIsOne() {
+        val plain = LauncherPrefs()
+        val picked = pick(plain, PaletteSourceMode.SYSTEM)
+
+        assertEquals(PaletteRow.OPTIONS, PaletteRow.offered(plain, phoneHasPalette = true))
+        assertEquals(
+            PaletteRow.OPTIONS - PaletteSourceMode.SYSTEM, PaletteRow.offered(plain, phoneHasPalette = false)
+        )
+        assertEquals(PaletteRow.OPTIONS, PaletteRow.offered(picked, phoneHasPalette = false))
     }
 
     @Test

@@ -21,6 +21,10 @@ object AppKeys {
         return keys.mapNotNull { key -> byKey[key] ?: byPackage[key.substringBeforeLast('/')]?.singleOrNull() }
             .distinct()
     }
+
+    // Each key as its app has it now; one whose app is gone stays as it is.
+    fun current(keys: List<String>, apps: List<LaunchableApp>): List<String> =
+        keys.map { key -> resolve(listOf(key), apps).firstOrNull()?.let(::of) ?: key }.distinct()
 }
 
 // The list's favorites and what can be done to them. An uninstalled app's
@@ -68,6 +72,12 @@ object Favorites {
         val off = offered.toSet() - ticked.toSet()
         val kept = favorites.filterNot { !it.isFolder && it.app in off }
         return kept + ticked.filterNot { has(kept, it) }.map { Favorite(app = it) }
+    }
+
+    // The same for the apps held in a folder.
+    fun pickedInFolder(held: List<String>, offered: List<String>, ticked: List<String>): List<String> {
+        val off = offered.toSet() - ticked.toSet()
+        return held.filterNot { it in off } + ticked.filterNot { it in held }
     }
 
     fun moved(favorites: List<Favorite>, from: Int, to: Int): List<Favorite> {

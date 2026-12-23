@@ -12,6 +12,11 @@ object CardItems {
 
     fun isWidget(card: FeedCard): Boolean = FeaturedType.fromName(card.featuredType) == FeaturedType.WIDGET
 
+    // The card menu configures the hosted instance. A restored card can
+    // still have a featured target while it waits to be bound again.
+    fun widgetSettingsId(card: FeedCard, isReconfigurable: (Int) -> Boolean): Int? =
+        if (isWidget(card)) card.appWidgetId?.takeIf(isReconfigurable) else null
+
     // The featured app or shortcut, as an item, when there is one.
     private fun tile(card: FeedCard): CardAction? {
         val type = FeaturedType.fromName(card.featuredType)
@@ -28,6 +33,15 @@ object CardItems {
     // The editor's list: the large tile first, then the actions.
     fun of(card: FeedCard): List<CardAction> =
         listOfNotNull(tile(card).takeUnless { isWidget(card) }) + card.actions
+
+    // Nebula: whether the card has anything to draw while the targets
+    // `hidden` names are left off it (a private app's, ui/PrivateCards): its
+    // widget, or an app or shortcut still there. One with none to begin with
+    // shows as it always did.
+    fun shows(card: FeedCard, hidden: (String) -> Boolean): Boolean {
+        val items = of(card)
+        return isWidget(card) || items.isEmpty() || items.any { !hidden(it.target) }
+    }
 
     // The list written back. With the large tile on, the first item becomes
     // the featured one; a widget card keeps its widget and takes the list as

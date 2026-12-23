@@ -146,7 +146,7 @@ internal class GroupRowHolder(
         }
     }
 
-    // "8 apps · 1 folder · kept in main tab", or "Empty".
+    // "8 apps · 1 folder · also in main list", or "Empty".
     private fun summary(row: GroupListRow.Group): String {
         val resources = binding.root.resources
         val held = buildList {
@@ -157,7 +157,7 @@ internal class GroupRowHolder(
             }
         }
         if (held.isEmpty()) return resources.getString(R.string.group_empty)
-        val kept = if (row.kept) listOf(resources.getString(R.string.group_kept_in_main)) else emptyList()
+        val kept = if (row.kept) listOf(resources.getString(R.string.group_in_list_too)) else emptyList()
         return (held + kept).joinToString(resources.getString(R.string.separator))
     }
 }

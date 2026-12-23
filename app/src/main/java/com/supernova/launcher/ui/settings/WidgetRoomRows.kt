@@ -17,9 +17,11 @@ import com.supernova.launcher.widget.BlurPanelConfig
 // Nebula: one widget's Layout on its page: the Padding and margins fold of
 // every surface page (its margin out from it in its cells, kept on its item,
 // and its padding in to what it shows, kept in its look), each side the
-// Widgets surface's until it is set; a Blur panel's own margins in place of
-// the padding, which it has no content for; then its scale and precision.
-// The rows kept on the item wait while the home screen is locked.
+// Widgets surface's until it is set (a Folder widget's padding: its folder's
+// card's); a Blur panel's own margins in place of the padding, which it has
+// no content for; then its scale and precision. The rows kept on the item
+// wait while the home screen is locked, and in a stack say that they are the
+// whole stack's.
 internal class WidgetRoomRows(private val held: HeldWidget, private val rows: HeldRows) {
 
     private val context: Context get() = held.context
@@ -27,7 +29,8 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     fun rows(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
         SettingsFold.head(R.string.padding_margins, summary = ::summary),
-        SettingsFold.label(R.string.widget_margin),
+        SettingsFold.label(R.string.widget_margin) { !held.stacked() },
+        SettingsFold.label(R.string.widget_margin_stack) { held.stacked() },
         margin(R.string.surface_margin_top, { it.top }, { r, v -> r.copy(top = v) }) { s, v -> s.copy(marginTop = v) },
         margin(R.string.surface_margin_bottom, { it.bottom }, { r, v -> r.copy(bottom = v) }) { s, v ->
             s.copy(marginBottom = v)
@@ -68,7 +71,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     }
 
     private fun padding(@StringRes title: Int, side: (WidgetRoom) -> Int, put: (OwnRoom, Int) -> OwnRoom) =
-        rows.slider(title, 0..BlurPanelConfig.PADDING_MAX_DP, { side(paddings(held.prefs())) }, rows::dp) { dp ->
+        rows.lookSlider(title, 0..BlurPanelConfig.PADDING_MAX_DP, { side(paddings(held.prefs())) }, rows::dp) { dp ->
             held.edit { it.withPadding(put(it.ownPadding() ?: OwnRoom(), dp)) }
         }.nested()
 
@@ -76,7 +79,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
         @StringRes title: Int,
         get: (BlurPanelConfig) -> Int,
         put: (BlurPanelConfig, Int) -> BlurPanelConfig
-    ) = rows.slider(title, 0..BlurPanelConfig.MARGIN_MAX_DP, { get(held.look()) }, rows::dp) { dp ->
+    ) = rows.lookSlider(title, 0..BlurPanelConfig.MARGIN_MAX_DP, { get(held.look()) }, rows::dp) { dp ->
         held.edit { put(it, dp) }
     }.nested()
 
@@ -86,15 +89,16 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     } else {
         rows.slider(
             R.string.widget_scale, WidgetScale.MIN..WidgetScale.MAX step WidgetScale.STEP,
-            { held.item()?.let(WidgetScale::percent) ?: WidgetScale.NONE }, rows::percent
+            { held.item()?.let(WidgetScale::percent) ?: WidgetScale.NONE },
+            HeldRows.Shown(rows::percent, note = held::wholeStack)
         ) { held.viewModel.setWidgetScale(held.target.itemId, it) }.blockedWhen(held.locked)
     }
 
     // Its own steps for moves and resizes (WidgetUnits); Default follows
-    // Widget precision, its step in brackets. One for a stack.
+    // Widgets snap to, its step in brackets. One for a stack.
     private fun precision(): SettingItem {
         val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
-        return rows.choiceText(
+        val row = rows.choiceText(
             R.string.widget_precision_own, levels,
             { level ->
                 val prefs = held.prefs()
@@ -108,14 +112,22 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
                 }
             },
             { held.item()?.widgetPrecision }
-        ) { held.viewModel.setWidgetPrecision(held.target.itemId, it) }.blockedWhen(held.locked)
+        ) { held.viewModel.setWidgetPrecision(held.target.itemId, it) }
+        return SettingItem.Row(
+            row.title,
+            subtitle = { prefs ->
+                val said = listOfNotNull(row.subtitle(prefs), held.wholeStack())
+                said.joinToString(context.getString(R.string.separator))
+            },
+            onClick = row.onClick
+        ).blockedWhen(held.locked)
     }
 
     // The room it has: its own sides over the surface's.
     fun margins(prefs: LauncherPrefs): WidgetRoom = WidgetRoom.margin(prefs, held.item()?.ownMargins)
 
     private fun paddings(prefs: LauncherPrefs): WidgetRoom =
-        if (held.panel) WidgetRoom.NONE else WidgetRoom.padding(prefs).over(held.look().ownPadding())
+        if (held.panel) WidgetRoom.NONE else held.basePadding(prefs).over(held.look().ownPadding())
 
     private fun summary(prefs: LauncherPrefs): String {
         val margin = margins(prefs)

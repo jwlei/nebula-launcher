@@ -20,6 +20,7 @@ import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import com.supernova.launcher.R
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetIntents
 import com.supernova.launcher.widget.WidgetTheme
 
@@ -52,10 +53,13 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
 
             val art = now?.art?.takeIf { settings.art != MediaSettings.Art.HIDDEN }
             val backdrop = art?.takeIf { settings.art == MediaSettings.Art.BACKGROUND }
-            // Over its own picture the text is white whatever the theme.
+            // Over its own picture the text is white whatever the theme, but
+            // for a colour picked for it.
             val text = if (backdrop != null) {
                 views.setInt(R.id.widgetMediaRoot, "setBackgroundResource", 0)
-                WidgetTheme.Text(context.getColor(R.color.widgetText), context.getColor(R.color.widgetTextSecondary))
+                val white = context.getColor(R.color.widgetText)
+                val faint = context.getColor(R.color.widgetTextSecondary)
+                LookInk.on(context, widgetId, WidgetTheme.Text(white, faint))
             } else {
                 OwnViews.ground(context, views, R.id.widgetMediaRoot, settings.panel, widgetId)
             }
@@ -86,6 +90,21 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
             }
             views.setOnClickPendingIntent(R.id.widgetMediaOpen, opens(context, widgetId, allowed, now, last?.second))
             manager.updateAppWidget(widgetId, views)
+            MediaTicker.follow()
+        }
+
+        // Nebula: the bar alone, moved to where the track is now, on every
+        // Media widget: one number put into what they show (a partial
+        // update). Whether there is more to come (MediaTicker).
+        fun step(context: Context): Boolean {
+            val progress = MediaWatch.now?.takeIf { it.playing }?.progress
+            val ids = if (progress != null) OwnWidget.MEDIA.ids(context) else IntArray(0)
+            if (progress == null || ids.isEmpty()) return false
+            val at = android.os.SystemClock.elapsedRealtime()
+            val views = RemoteViews(context.packageName, R.layout.widget_media)
+            views.setProgressBar(R.id.widgetMediaProgress, MediaProgress.MAX, progress.at(at, playing = true), false)
+            AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(ids, views)
+            return progress.moves(at)
         }
 
         // What a tap on the widget opens: notification access while it has
@@ -140,7 +159,8 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         }
 
         // Nebula: how far into the track, where the player says how long it
-        // is. Worked out at each drawing (MediaProgress), with no ticker.
+        // is. Worked out at each drawing (MediaProgress), and moved on
+        // between them while the home screen is in front (step).
         private fun progress(views: RemoteViews, now: MediaWatch.Now?, text: WidgetTheme.Text) {
             val progress = now?.progress
             OwnViews.show(views, R.id.widgetMediaProgress, progress != null)
@@ -177,6 +197,9 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         private const val SCRIM = 0x73000000
     }
 }
+
+// Whether a widget that shows what is playing is up.
+private fun wanted(context: Context): Boolean = OwnWidget.MEDIA.any(context) || OwnWidget.GLANCE.any(context)
 
 // Nebula: what is playing, for the Media player and At a glance widgets,
 // followed while the app runs: the phone's media sessions, the one playing
@@ -244,14 +267,26 @@ object MediaWatch {
         }
     }
 
+    // The private apps changed (OwnWidgets.followPrivate): the player shown
+    // may be one now, and one left out may no longer be.
+    fun lookAgain() {
+        main.post {
+            val app = app ?: return@post
+            val listener = ComponentName(app, SupernovaNotificationListener::class.java)
+            try {
+                manager?.let { adopt(it.getActiveSessions(listener)) }
+            } catch (_: SecurityException) {
+                stop()
+            }
+        }
+    }
+
     // Nebula: ends the watch once no widget needs it, the last one removed.
     // From any thread.
     fun release(context: Context) {
         val app = context.applicationContext
         main.post { if (manager != null && !wanted(app)) stop() }
     }
-
-    private fun wanted(context: Context): Boolean = OwnWidget.MEDIA.any(context) || OwnWidget.GLANCE.any(context)
 
     fun press(context: Context, button: Button) {
         ensure(context)
@@ -275,7 +310,10 @@ object MediaWatch {
         publish()
     }
 
-    private fun adopt(found: List<MediaController>) {
+    private fun adopt(all: List<MediaController>) {
+        // A private app's player is not shown, nor kept as the last one.
+        val private = app?.let { com.supernova.launcher.ui.PrivateApps.packages(it) }.orEmpty()
+        val found = all.filterNot { it.packageName in private }
         val next = found.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: found.firstOrNull()
         if (next?.sessionToken != controller?.sessionToken) {
             detach()

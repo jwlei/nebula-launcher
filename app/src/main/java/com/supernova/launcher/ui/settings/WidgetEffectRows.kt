@@ -6,12 +6,13 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.widget.BlurPanelConfig
+import com.supernova.launcher.widget.WidgetBorder
 import com.supernova.launcher.widget.WidgetShadow
 
 // Nebula: what a widget's look does besides its colours, on its page: a blur
-// on its content, a shadow under its background and one under its content
-// (a Clock's text, anything else's from Android 12), each with its colour
-// while it is on. A Blur panel has none of them: it has no content, and
+// on its content (from Android 12), a shadow under its background and one
+// under its content (a Clock's text, anything else's from Android 12), each
+// with its colour while it is on. A Blur panel has none of them: it has no content, and
 // nothing lifts it.
 internal class WidgetEffectRows(
     private val held: HeldWidget,
@@ -22,16 +23,21 @@ internal class WidgetEffectRows(
 
     fun rows(): List<SettingItem> {
         if (held.panel) return emptyList()
-        val contentShadow = held.clockDefault != null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val blur = rows.slider(
+        // What Android draws effects on a view with (SupernovaWidgetHostView).
+        val effects = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val contentShadow = held.clockDefault != null || effects
+        val blur = rows.lookSlider(
             R.string.widget_look_content_blur, 0..BlurPanelConfig.BLUR_MAX, { held.look().contentBlur },
             { if (it == 0) context.getString(R.string.mode_off) else blurLabel(it) }
-        ) { blur -> held.edit { it.copy(contentBlur = blur) } }
+        ) { blur -> held.edit { it.copy(contentBlur = blur) } }.takeIf { effects }
+        // No background casts none, and a faded border leaves no edge to
+        // cast one from (WidgetLooks.apply).
         val back = shadow(R.string.widget_look_back_shadow, { it.backShadow }) { l, s -> l.copy(backShadow = s) }
+            .map { row -> row.hiddenWhen { bare() ?: faded() } }
         val content = shadow(R.string.widget_look_content_shadow, { it.contentShadow }) { l, s ->
             l.copy(contentShadow = s)
         }.takeIf { contentShadow }.orEmpty()
-        return listOf(SettingItem.Header(R.string.widget_effects), blur) + back + content
+        return listOfNotNull(SettingItem.Header(R.string.widget_effects), blur) + back + content
     }
 
     // How strong, 0 for none, and its colour (its opacity how dark) while on.
@@ -40,7 +46,7 @@ internal class WidgetEffectRows(
         get: (BlurPanelConfig) -> WidgetShadow,
         put: (BlurPanelConfig, WidgetShadow) -> BlurPanelConfig
     ): List<SettingItem> = listOf(
-        rows.slider(
+        rows.lookSlider(
             title, 0..WidgetShadow.MAX, { get(held.look()).strength },
             { if (it == 0) context.getString(R.string.mode_off) else rows.percent(it) }
         ) { strength -> held.edit { put(it, get(it).copy(strength = strength)) } },
@@ -57,6 +63,14 @@ internal class WidgetEffectRows(
         ).hiddenWhen { off(title, get) }.nested(),
         direction(get, put).hiddenWhen { off(title, get) }.nested()
     )
+
+    private fun bare(): SettingItem.HiddenBy? =
+        SettingItem.HiddenBy(R.string.surface_colors, SettingItem.HiddenBy.Needs.OTHER)
+            .takeUnless { held.look().hasBackground }
+
+    private fun faded(): SettingItem.HiddenBy? =
+        SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER)
+            .takeIf { WidgetBorder.outline(held.worn(), held.followedOutline()).fades }
 
     private fun off(@StringRes title: Int, get: (BlurPanelConfig) -> WidgetShadow): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(title, SettingItem.HiddenBy.Needs.ON).takeIf { !get(held.look()).shown }

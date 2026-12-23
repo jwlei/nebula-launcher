@@ -11,15 +11,18 @@ internal object PackageRemoval {
         userSerial: Long,
         ownUserSerial: Long
     ): LauncherModel {
-        val current = if (userSerial == ownUserSerial) WidgetStacks.withoutPackage(original, packageName) else original
+        // A widget is its own profile's: one placed before widgets kept a
+        // profile (0) is the launcher's own user's.
+        fun mine(serial: Long) = (if (serial == 0L) ownUserSerial else serial) == userSerial
+        val current = WidgetStacks.withoutPackage(original, packageName, ::mine)
         val removed = current.items.filter { item ->
             when (item.itemType) {
                 ItemType.APP,
                 ItemType.SHORTCUT -> item.packageName == packageName && item.userSerial == userSerial
-                // So only the launcher's own user losing the app takes
-                // its widgets: the work copy of an app going leaves the
-                // personal widget alone.
-                ItemType.WIDGET -> userSerial == ownUserSerial &&
+                // Only the profile that lost the app loses its widgets: the
+                // work copy going leaves the personal widget alone, and the
+                // personal one going leaves the work profile's.
+                ItemType.WIDGET -> mine(item.userSerial) &&
                     item.widgetProvider?.substringBefore('/') == packageName
                 ItemType.FOLDER -> false
             }

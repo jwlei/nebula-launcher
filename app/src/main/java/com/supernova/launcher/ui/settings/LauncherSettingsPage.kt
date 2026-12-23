@@ -7,12 +7,13 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.OpenFromIcon
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: what belongs to the launcher as a whole rather than to one of its
-// surfaces: how Settings looks, the language, the default launcher and a
-// restart, in the main list's Nebula card; and every animation, on a page of
+// surfaces: the language, the default launcher, a restart and how Settings
+// looks, in the main list's Nebula card; and every animation, on a page of
 // its own under Customize.
 object LauncherSettingsPage {
 
@@ -38,12 +39,15 @@ object LauncherSettingsPage {
     fun section(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(
             R.string.launcher_settings,
-            listOf(SettingItem.Preview(PreviewKind.SETTINGS)) + look(context, viewModel, actions) +
-                app(context, actions)
+            // The page's old name finds its rows, as the one it has does: it
+            // has no row of its own that OldNames could give it to.
+            listOf(SettingItem.Preview(PreviewKind.SETTINGS)) +
+                (app(context, actions) + look(context, viewModel, actions))
+                    .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 
-    // Nebula: the animations' own page, which was a group of Launcher
-    // settings; a row of the main list's Customize card.
+    // Nebula: the animations' own page, which was a group of Language
+    // and app; a row of the main list's Customize card.
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(R.string.group_animations, animations(context, viewModel, actions))
 
@@ -92,6 +96,7 @@ object LauncherSettingsPage {
                 { it.launchAnimation }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
+            openFromIcon(viewModel),
             motionRows.choice(
                 R.string.home_page_transition, ChoicePreview.PageEffect,
                 { it.scrollEffect }, { EnumLabels.of(it) }
@@ -105,12 +110,26 @@ object LauncherSettingsPage {
             ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .searchableBy(R.string.drawer_swipe_keywords),
             motionRows.choice(
-                R.string.drawer_transition, ChoicePreview.Drawer,
+                R.string.drawer_opening, ChoicePreview.Drawer,
                 { it.drawerTransition }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
         )
     }
+
+    // Nebula: whether the app opens out of the icon tapped and settles back
+    // on it (ui/OpenFromIcon), which only Adaptive icon can.
+    private fun openFromIcon(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.open_from_icon,
+        get = OpenFromIcon::isOn,
+        set = { on ->
+            viewModel.set(Pref.homeScreens, OpenFromIcon.with(viewModel.state.value.prefs, on).homeScreens)
+        },
+        subtitle = R.string.open_from_icon_summary
+    ).searchableBy(R.string.open_from_icon_keywords)
+        .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }
+        .waitsOn(R.string.disable_animations, noAnimations)
+        .blockedWhen(phoneAnimationsOff)
 
     // The app as a whole, in a card of its own.
     private fun app(context: Context, actions: SettingsCatalogue.Actions) =
@@ -132,15 +151,9 @@ object LauncherSettingsPage {
             ),
             SettingItem.Row(
                 R.string.restart_link,
-                subtitle = { context.getString(R.string.restart_supernova_subtitle) },
+                subtitle = { context.getString(R.string.restart_launcher_subtitle) },
                 onClick = actions.restartLauncher,
                 look = SettingItem.RowLook(icon = R.drawable.ic_settings_restart, end = 0)
-            ),
-            SettingItem.Row(
-                R.string.permission_asks_reset,
-                subtitle = { context.getString(R.string.permission_asks_reset_summary) },
-                onClick = actions.resetPermissionAsks,
-                look = SettingItem.RowLook(icon = R.drawable.ic_settings_permissions, end = 0)
             )
         )
 }

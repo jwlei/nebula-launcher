@@ -42,6 +42,7 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.WidgetResizeFrame
 import com.supernova.launcher.widget.WidgetSizing
 import kotlin.math.abs
@@ -190,6 +191,11 @@ class LiveDragController(
         // home screen takes it there and then; false, it goes back as it was,
         // so only a held finger takes it home.
         val leavesOnRelease: Boolean get() = true
+
+        // Nebula: false, the drag stays in its window wherever the finger
+        // goes: an immersive folder's card is the whole screen, with no
+        // edge to be taken past.
+        val leavesWindow: Boolean get() = true
     }
 
     private val context: Context get() = binding.root.context
@@ -232,9 +238,9 @@ class LiveDragController(
                 val adapter = host.workspaceAdapter
                 val pager = binding.workspacePager
                 if (adapter.realPage(pager.currentItem) != page) {
-                    pager.setCurrentItem(adapter.centerPosition(page - 1), false)
+                    pager.turnTo(adapter.centerPosition(page - 1), false)
                 }
-                pager.setCurrentItem(adapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+                pager.turnTo(adapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
             }
         }
     }
@@ -248,8 +254,8 @@ class LiveDragController(
         pendingFrontPageCount = -1
         if (!dragLayer.isDragging) return
         val pager = binding.workspacePager
-        pager.setCurrentItem(adapter.centerPosition(1), false)
-        pager.setCurrentItem(adapter.centerPosition(0), Animations.scrollPages(viewModel.state.value.prefs))
+        pager.turnTo(adapter.centerPosition(1), false)
+        pager.turnTo(adapter.centerPosition(0), Animations.scrollPages(viewModel.state.value.prefs))
         pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
     }
 
@@ -267,6 +273,11 @@ class LiveDragController(
     // must still run inside the touch stream), dismissing the menu. A finger
     // lift instead upgrades the menu to a normal modal popup (makeModal).
     var activeItemPopup: SupernovaPopupMenu? = null
+    // The windows (null: the activity's) with a finger on them now, as
+    // routeGesture saw the presses and lifts. A menu opened in one with none
+    // came from an accessibility service's long-press, which no lift or move
+    // will ever follow (arm).
+    private val fingersIn = HashSet<android.widget.PopupWindow?>()
     private var pendingDrag: Pair<View, DragPayload>? = null
     // A long-press on a locked layout that would have picked the item up: the
     // first move off it says why nothing follows the finger. NaN when none.
@@ -275,6 +286,9 @@ class LiveDragController(
     private var pendingDragStartX = Float.NaN
     private var pendingDragStartY = Float.NaN
     private var dragSourceView: View? = null
+    // Nebula: the widget an icon was lifted out of (an open folder's). Let go
+    // over it, the icon goes back to its place there.
+    private var dragOrigin: SupernovaWidgetHostView? = null
     // The desktop page the dragged item was picked up from: emptied by the
     // drag, it goes even while in view.
     private var dragSourcePage: Int? = null
@@ -297,7 +311,7 @@ class LiveDragController(
         val window: PopupWindow?
     ) {
         // Nebula: it ends in its window, never on the home screen (a locked
-        // desktop: armInPlaceDrag).
+        // desktop: armInPlaceDrag; an immersive folder: leavesWindow).
         var stays = false
     }
 
@@ -366,6 +380,11 @@ class LiveDragController(
     // the window their finger went down in, and only its events move them
     // on. True when the event was taken.
     fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean {
+        when (ev.actionMasked) {
+            MotionEvent.ACTION_DOWN -> fingersIn.add(window)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> fingersIn.remove(window)
+            else -> Unit
+        }
         // A second finger in another window (split touch) while one window's
         // item is held or dragged: that window's gesture keeps its press point.
         val otherWindowsGesture = (pendingDrag != null && pendingDragWindow !== window) ||
@@ -457,7 +476,11 @@ class LiveDragController(
         // the threshold turns it into the live drag; a lift keeps the menu
         // and makes it modal. Runs before every early return - drawer items
         // arm while the drawer is expanded.
-        pendingDrag?.takeIf { pendingDragWindow === window }?.let { (anchor, payload) ->
+        pendingDrag?.takeIf { pendingDragWindow === window }?.let { (pressed, payload) ->
+            // Nebula: a redraw with the menu up (an app installed or updated)
+            // puts a new view in the pressed one's place. Lifted off the old
+            // one, the picture hung off the finger, and the icon stayed too.
+            val anchor = shownView(pressed, payload)
             // Measured by the finger that long-pressed the item. With a palm
             // or another finger already on the screen that isn't pointer 0,
             // and reading pointer 0 the drag never started, or jumped over
@@ -646,7 +669,7 @@ class LiveDragController(
     private fun releaseDragWindow() {
         val window = dragWindow ?: return
         dragWindow = null
-        window.dismiss()
+        window.dismissForAction()
     }
 
     // Whether a gesture in this window is the engine's: an item armed in it,
@@ -674,6 +697,13 @@ class LiveDragController(
         pendingWindowDrag = null
         lockedArm = null
         pendingStays = false
+        // An accessibility service's Long press (TalkBack's actions, Switch
+        // Access, Voice Access): no finger is down, so nothing can be
+        // dragged, and the menu is an ordinary one from the start (#604).
+        // Only a menu's own window misses presses here (ownsGestureIn), and
+        // its shortcuts arm with no menu.
+        val serviceLongPress = menu != null && window !in fingersIn &&
+            context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)?.isEnabled == true
         activeItemPopup = menu?.invoke()
         // Ancestors (workspace pager, drawer list, the drawer sheet's own
         // drag-to-close) must not steal the held gesture for a scroll: before
@@ -682,9 +712,9 @@ class LiveDragController(
         anchor.parent?.requestDisallowInterceptTouchEvent(true)
         // A locked desktop long-press is menu-only, so nothing can be moved
         // by accident.
-        if (desktopLocked || !draggable) {
+        if (desktopLocked || !draggable || serviceLongPress) {
             activeItemPopup?.makeModal()
-            if (desktopLocked && draggable) {
+            if (desktopLocked && draggable && !serviceLongPress) {
                 lockedProbeX = pressRawX
                 lockedProbeY = pressRawY
                 lockedArm = anchor to payload
@@ -702,7 +732,9 @@ class LiveDragController(
     // offered right after arm: it has the gesture first once the finger
     // moves. Nothing for a press that is menu-only, or not in a window.
     fun armWindowDrag(drag: WindowDrag) {
-        if (pendingDrag != null && pendingDragWindow != null) pendingWindowDrag = drag
+        if (pendingDrag == null || pendingDragWindow == null) return
+        pendingWindowDrag = drag
+        pendingStays = !drag.leavesWindow
     }
 
     // Nebula: the same for a press armed in this activity's own window: the
@@ -814,6 +846,8 @@ class LiveDragController(
         dragLayer.cancel()
         val prefs = viewModel.state.value.prefs
         dragSourceView = anchor
+        dragOrigin = generateSequence(anchor.parent) { it.parent }
+            .firstNotNullOfOrNull { it as? SupernovaWidgetHostView }
         dragSourcePage = (payload as? DragPayload.ExistingItem)?.itemId?.let(::itemById)
             ?.takeIf { it.container == ContainerType.WORKSPACE }?.page
         dragFromDrawer = payload.isNew
@@ -1053,19 +1087,13 @@ class LiveDragController(
 
     // The icon a dock drop would merge with grows a little until the hover
     // leaves it.
-    private var dockMergeSlot: View? = null
+    private val dockMergeHover = MergeHover()
 
-    private fun showDockMerge(slot: View?) {
-        if (slot === dockMergeSlot) return
-        dockMergeSlot?.let { markDockMerge(it, on = false) }
-        dockMergeSlot = slot
-        slot?.let { markDockMerge(it, on = true) }
-    }
+    private fun showDockMerge(slot: View?) =
+        dockMergeHover.show((slot as? ViewGroup)?.getChildAt(0), viewModel.state.value.prefs)
 
-    private fun markDockMerge(slot: View, on: Boolean) {
-        val icon = (slot as? ViewGroup)?.getChildAt(0) ?: return
-        MergeMark.show(icon, on, viewModel.state.value.prefs)
-    }
+    private fun overOrigin(x: Int, y: Int): Boolean =
+        dragOrigin?.takeIf { it.isShown }?.screenRect()?.contains(x, y) == true
 
     private fun findDragTarget(rawX: Float, rawY: Float): DragTarget {
         val x = rawX.toInt()
@@ -1075,6 +1103,7 @@ class LiveDragController(
                 if (zone.isVisible && zone.screenRect().contains(x, y)) return DragTarget.Zone(zone)
             }
         }
+        if (overOrigin(x, y)) return DragTarget.None
         // Widgets never dock, so for one the dock is no target: a release over
         // it counts as a release over nothing, and a placed widget flies back.
         // Nor does a shortcut row from the add sheet.
@@ -1299,7 +1328,7 @@ class LiveDragController(
         if (!wraps && next in 0 until adapter.itemCount && !adapter.isAddPage(next)) {
             drops.cancelReorderPreview(animate = false)
             dragGrid.hide(animate = true)
-            pager.setCurrentItem(next, Animations.scrollPages(viewModel.state.value.prefs))
+            pager.turnTo(next, Animations.scrollPages(viewModel.state.value.prefs))
             pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             return true
         }
@@ -1405,7 +1434,8 @@ class LiveDragController(
         dragSourceView = currentDragSource(payload)
         // From a folder inside a folder (#369), the nearest of them whose
         // icon is in view.
-        val holders = (payload as? DragPayload.ExistingItem)
+        // Nebula: one lifted out of a widget goes back to the widget.
+        val holders = (payload as? DragPayload.ExistingItem)?.takeIf { dragOrigin == null }
             ?.let { com.supernova.launcher.data.NestedFolders.holders(viewModel.state.value.model.items, it.itemId) }
             .orEmpty()
         val source = if (holders.isNotEmpty()) {
@@ -1416,8 +1446,9 @@ class LiveDragController(
         // Nebula: and in view. After a page flip the source is still shown,
         // on the page left behind, and the picture flew off the screen's edge
         // to it; it fades at the finger instead.
+        val fromPicker = dragFromDrawer && dragOrigin == null
         val home = source?.takeIf {
-            it.isShown && isOnScreen(it) && !dragFromDrawer &&
+            it.isShown && isOnScreen(it) && !fromPicker &&
                 payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         }
             ?.let { sourceRect(it, payload) }
@@ -1458,12 +1489,13 @@ class LiveDragController(
     // and the old view, detached, never shows again: a missed drop faded at
     // the finger instead of flying home, and the new view, added hidden,
     // stayed hidden.
-    private fun currentDragSource(payload: DragPayload?): View? {
-        val source = dragSourceView
-        if (source == null || source.isAttachedToWindow) return source
-        val itemId = (payload as? DragPayload.ExistingItem)?.itemId ?: return source
-        val matches = viewsOfItem(itemId)
-        return matches.firstOrNull(::isOnScreen) ?: matches.firstOrNull() ?: source
+    private fun currentDragSource(payload: DragPayload?): View? = dragSourceView?.let { shownView(it, payload) }
+
+    // The item's view as it is now, for one a rebind may have replaced.
+    private fun shownView(view: View, payload: DragPayload?): View {
+        if (view.isAttachedToWindow) return view
+        val matches = (payload as? DragPayload.ExistingItem)?.let { viewsOfItem(it.itemId) }.orEmpty()
+        return matches.firstOrNull(::isOnScreen) ?: matches.firstOrNull() ?: view
     }
 
     // The views an item is drawn in, on the pager's live pages and in the
@@ -1678,6 +1710,7 @@ class LiveDragController(
         pendingFrontPageCount = -1
         val prefs = viewModel.state.value.prefs
         dragSourceView = null
+        dragOrigin = null
         dragFromDrawer = false
         // A fly-back's picture lands exactly over the source, so the source is
         // simply there as the picture goes: fading in from nothing would leave

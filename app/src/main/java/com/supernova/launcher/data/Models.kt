@@ -157,6 +157,13 @@ data class LauncherItem(
     // The label as drawn under the icon. A folder's hidden one is blank, not
     // gone, so it keeps its line and the icon stays level with its row.
     val shownLabel: String get() = if (hideLabel) "" else label
+
+    // Nebula: the item's own Edit, a shortcut's or an app copy's.
+    val ownEdit: AppOverride? get() = if (itemType == ItemType.SHORTCUT) shortcutEdit else appEdit
+
+    // Nebula: the name it goes by, hidden or not: the one its own Edit gave
+    // it, else its label. A folder shows and sorts what it holds by this.
+    val givenName: String get() = ownEdit?.customLabel ?: label
 }
 
 // Per-app customization, keyed "userSerial/pkg/cls" in LauncherModel: the
@@ -352,7 +359,7 @@ data class LauncherPrefs(
     val indexRows: Int = 0,
     val indexTitle: Boolean = true,
     val indexTileShadow: Boolean = false,
-    // Isolate tabs: a sideways swipe on the list stays on the tab.
+    // A sideways swipe on the list stays on the tab: Swipe between tabs off.
     val drawerTabsNoSwipe: Boolean = false,
     val drawerTabsLoop: Boolean = false,
     // The top row over the drawer list: the recently opened apps.
@@ -385,6 +392,9 @@ data class LauncherPrefs(
     // off, the default. Only offered where the phone can blur behind a
     // window (WindowBlur.isSupported).
     val drawerBgBlur: Int = 0,
+    // Nebula: how dark the wallpaper is behind the open drawer, Search by
+    // index and the full-screen search window, 0-100 (DrawerOpenCurve.scrimAlpha).
+    val drawerBgDim: Int = 50,
     // On by default.
     val drawerFastScroller: Boolean = true,
     // Overscrolling past the bottom of the drawer list opens global search,
@@ -412,6 +422,8 @@ data class LauncherPrefs(
     val drawerAlphabetAutoHide: Boolean = false,
     val drawerAlphabetHaptic: Boolean = true,
     val drawerAlphabetBubble: Boolean = false,
+    // How wide a strip takes the finger, in dp; the list makes room for it.
+    val drawerAlphabetWidth: Int = 32,
     // The buttons inside the drawer search field (comma-joined
     // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
     // until changed.
@@ -471,7 +483,7 @@ data class LauncherPrefs(
     // Nebula: the themed icons' colours and plate, as one JSON
     // (data/ThemedIconLook).
     val themedIconLook: String = "",
-    // Screen-lock mechanism: ACCESSIBILITY (default) or DEVICE_ADMIN.
+    // Screen-lock mechanism: ACCESSIBILITY (default), DEVICE_ADMIN or ROOT.
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     val badgeColor: String = "",
     val badgePosition: BadgePosition = BadgePosition.TOP_RIGHT,
@@ -781,7 +793,9 @@ data class DrawerGroup(
     val id: String = name,
     // A folder's Hide label, as a placed folder has (LauncherItem.hideLabel).
     // Never set on a tab.
-    val hideLabel: Boolean = false
+    val hideLabel: Boolean = false,
+    // Keys in manual order after a drag. Unranked members follow in drawer order.
+    val memberOrder: List<String> = emptyList()
 ) {
     // As LauncherItem.shownLabel.
     val shownLabel: String get() = if (hideLabel) "" else name
@@ -812,7 +826,8 @@ data class DrawerGroup(
     // name, "raw" and photo after it; none of them can hold a "|". An id
     // other than the name comes next; an entry without one has its name as
     // its id, so groups stored before ids keep the identity tabs hold them by.
-    // "hide" comes last for a folder whose label is hidden, always after an id.
+    // "hide" follows the id. An optional manual order uses the same keys
+    // as membership, dropping removed members on any group edit.
     fun encode(): String {
         val base = "$name|${members.joinToString(",")}|$order|${type.name}|${if (smart) SMART_MARKER else ""}"
         val keep = when (keepInMain) {
@@ -822,7 +837,9 @@ data class DrawerGroup(
         }
         val raw = if (iconRaw) RAW_MARKER else ""
         val icon = "${iconPack.orEmpty()}|${iconName.orEmpty()}|$raw|${iconBase64.orEmpty()}"
+        val manual = memberOrder.filter { it in members }.joinToString(",")
         return when {
+            manual.isNotEmpty() -> "$base|$keep|$icon|$id|${if (hideLabel) HIDE_MARKER else ""}|$manual"
             hideLabel -> "$base|$keep|$icon|$id|$HIDE_MARKER"
             // An id other than the name follows the segments before it.
             id != name -> "$base|$keep|$icon|$id"
@@ -843,6 +860,7 @@ data class DrawerGroup(
         private const val ICON_PHOTO_FIELD = 9
         private const val ID_FIELD = 10
         private const val HIDE_LABEL_FIELD = 11
+        private const val MEMBER_ORDER_FIELD = 12
         private const val RAW_MARKER = "raw"
         private const val HIDE_MARKER = "hide"
         private const val ID_PREFIX = "#"
@@ -876,7 +894,9 @@ data class DrawerGroup(
                 iconBase64 = parts.getOrNull(ICON_PHOTO_FIELD)?.ifEmpty { null },
                 iconRaw = parts.getOrNull(ICON_RAW_FIELD) == RAW_MARKER,
                 id = parts.getOrNull(ID_FIELD)?.takeIf { it.isNotBlank() } ?: name,
-                hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER
+                hideLabel = parts.getOrNull(HIDE_LABEL_FIELD) == HIDE_MARKER,
+                memberOrder = parts.getOrNull(MEMBER_ORDER_FIELD)?.split(',')
+                    ?.filter { it in members }?.distinct().orEmpty()
             )
         }
     }
@@ -896,7 +916,10 @@ data class BackupPayload(
     // file of their own and no setting. Read one by one, so a theme this
     // build can't read is left out and the rest of the backup still restores.
     @Serializable(with = com.supernova.launcher.ui.theme.ReadableThemes::class)
-    val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList()
+    val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList(),
+    // Nebula: the numbers of the phone's work profiles, which are others on
+    // another phone (PhoneProfiles). Null in a backup from before it.
+    val workProfiles: Set<Long>? = null
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.
@@ -907,6 +930,9 @@ data class LaunchableApp(
     val label: String,
     val userSerial: Long = 0L,
     val installTime: Long = 0L,
+    // When the package was last installed or updated (equal to installTime
+    // for one never updated): search's New/Updated tab.
+    val updateTime: Long = 0L,
     // Resolved from the app's override so list surfaces can honor it.
     val hideLabel: Boolean = false,
     // In the private space: drawer and search only, never the home screen.

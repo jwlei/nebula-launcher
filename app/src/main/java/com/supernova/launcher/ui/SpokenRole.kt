@@ -24,6 +24,22 @@ object SpokenRole {
         })
     }
 
+    // The space round a card, whose tap closes it: a stop with no name to a
+    // screen reader, which closes the card with Back. Its tap is left out
+    // rather than the view itself, which may be the named pane (PaneTitles).
+    fun outside(view: View) {
+        ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                // A view that takes a tap takes the focus too, and either makes a stop.
+                info.isClickable = false
+                info.isFocusable = false
+                info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK)
+                info.removeAction(AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_FOCUS)
+            }
+        })
+    }
+
     fun heading(view: View) = ViewCompat.setAccessibilityHeading(view, true)
 
     // A row that opens and closes what is under it. Which it is now is only

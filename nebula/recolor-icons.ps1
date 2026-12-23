@@ -1,12 +1,16 @@
-# Puts Nebula's colours on the icons Supernova draws itself: the launcher
-# action tiles (drawable/ic_action_*.xml) and the placeholder app icon
-# (drawable/ic_supernova.xml). Supernova paints them denim blue with a brick
+# Puts Nebula's colours on the launcher action tiles Supernova draws itself
+# (drawable/ic_action_*.xml). Supernova paints them denim blue with a brick
 # red half on warm paper; Nebula's are ultraviolet with a magenta-pink half on the night
 # blue of its own icon (ic_nebula), so they sit with it.
 #
 # Safe to run any number of times. Run it after merging upstream: when one of
 # these files conflicts, take upstream's side, run this, and Nebula's colours
 # are back. NebulaBrandingTest fails until it has been run.
+#
+# Not the settings tile (ic_action_settings.xml) and the placeholder app icon
+# (ic_supernova.xml): upstream drew those anew in 0.3.6, and Nebula keeps the
+# drawings it had, in its colours. When one of them conflicts, take Nebula's
+# side.
 #
 #   powershell -File nebula/recolor-icons.ps1
 
@@ -17,11 +21,10 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 $swaps = [ordered]@{
     '#3F72AF' = '#9059FF'                                       # blue -> ultraviolet
     '#D4574B' = '#FF4AA2'                                       # red -> magenta-pink
-    '#F4F0E9' = '#0A081C'                                       # paper -> space navy (ic_supernova's own)
     '@color/launcherIconBackground' = '@color/nebulaIconBackground'
 }
 
-$files = @(Get-ChildItem $drawables -Filter 'ic_action_*.xml') + @(Get-Item (Join-Path $drawables 'ic_supernova.xml'))
+$files = Get-ChildItem $drawables -Filter 'ic_action_*.xml' | Where-Object { $_.Name -ne 'ic_action_settings.xml' }
 foreach ($file in $files) {
     $text = [IO.File]::ReadAllText($file.FullName, $utf8)
     $new = $text

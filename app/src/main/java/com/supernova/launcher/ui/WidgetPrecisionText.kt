@@ -5,7 +5,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WidgetUnits
 
-// Nebula: how Widget precision reads, in Settings and in a widget's own
+// Nebula: how Widget precision ("Widgets snap to") reads, in Settings and in a widget's own
 // Layout section: each level as the step a widget snaps to, named by its
 // width ("¼ of a cell"). The step down is matched to the cells' shape
 // (WidgetUnits.steps) and goes unnamed: it is about as long.

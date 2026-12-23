@@ -184,8 +184,8 @@ class LauncherRepository(private val context: Context) {
     }
 
     // A drawer folder placed on the home screen: a new folder with the
-    // group's name and icon, holding the apps and folders given, in their
-    // order. The copy is the home screen's own; the drawer group stays as
+    // group's name, icon and own look, holding the apps and folders given, in
+    // their order. The copy is the home screen's own; the drawer group stays as
     // it is.
     suspend fun addFolderToWorkspace(
         group: DrawerGroup,
@@ -200,7 +200,9 @@ class LauncherRepository(private val context: Context) {
         displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
     ) {
         if (contents.isEmpty()) return
-        val folder = group.withIconOn(
+        val looks = drawerFolderLooks()
+        val folder = FolderFromDrawer.dressed(
+            group,
             LauncherItem(
                 id = id(),
                 itemType = ItemType.FOLDER,
@@ -212,11 +214,16 @@ class LauncherRepository(private val context: Context) {
                 workspaceY = workspaceY,
                 label = group.name,
                 hideLabel = group.hideLabel
-            )
+            ),
+            looks
         )
-        val members = FolderFromDrawer.items(folder.id, contents, ::id)
+        val members = FolderFromDrawer.items(folder.id, contents, ::id, looks)
         mutateFitted(cols, rows) { withNewFolder(it, folder, members, displace, cols, rows) }
     }
+
+    // Nebula: the drawer folders' own looks, by their groups' ids.
+    private suspend fun drawerFolderLooks(): Map<String, FolderLook> =
+        DrawerExtras.decode(context.supernovaStore.data.first()[Pref.drawerExtras.key].orEmpty()).folderLooks
 
     // A launcher action, an activity, or a legacy created shortcut: a SHORTCUT
     // item carrying an intentUri (and an optional snapshot icon) rather than an
@@ -302,14 +309,17 @@ class LauncherRepository(private val context: Context) {
         preferredPage: Int = 0
     ) {
         if (contents.isEmpty()) return
-        val folder = group.withIconOn(
+        val looks = drawerFolderLooks()
+        val folder = FolderFromDrawer.dressed(
+            group,
             LauncherItem(
                 id = id(), itemType = ItemType.FOLDER, container = ContainerType.DOCK, rank = rank, label = group.name,
                 hideLabel = group.hideLabel
-            )
+            ),
+            looks
         )
         addNewItemToDock(
-            folder, FolderFromDrawer.items(folder.id, contents, ::id), rank, cols, rows, preferredPage
+            folder, FolderFromDrawer.items(folder.id, contents, ::id, looks), rank, cols, rows, preferredPage
         )
     }
 
@@ -390,15 +400,21 @@ class LauncherRepository(private val context: Context) {
     // The app list went from [before] to [now]: see AppNames and
     // AppRetargets. Icons left on a switched-off activity are looked for on
     // every scan, not only on a change: one may have been left so while the
-    // launcher wasn't running, or by an older version.
+    // launcher wasn't running, or by an older version. So are app icons an
+    // older import left with no name (AppNames.filled, #610).
     suspend fun followApps(
         before: List<LaunchableApp>,
         now: List<LaunchableApp>,
         main: (packageName: String, userSerial: Long) -> String?
     ) {
         AppKeyMoves.moves(before, now).takeIf { it.isNotEmpty() }?.let { moveAppKeys(it) }
-        if (before == now && !AppRetargets.needed(modelFlow.first(), now)) return
-        mutate { current -> AppNames.followed(AppRetargets.followed(current, before, now, main), before, now) }
+        val model = modelFlow.first()
+        // Nebula: a missing name is filled in on every home screen too.
+        val everywhere = model.copy(items = LauncherModes.itemsOf(model))
+        if (before == now && !AppRetargets.needed(model, now) && AppNames.blanks(everywhere, now) == 0) return
+        mutate { current ->
+            LauncherModes.onEvery(AppRetargets.followedOnEvery(current, before, now, main)) { AppNames.filled(it, now) }
+        }
     }
 
     // What the drawer keeps by activity, moved to the one an app swapped to:
@@ -437,12 +453,21 @@ class LauncherRepository(private val context: Context) {
 
     // Select apps' result, in one change: the ticked apps come in as new items
     // (drawer copies), the unticked ones go, and a folder left too small gives
-    // way.
-    suspend fun applyFolderChecklist(folderId: String, added: List<LaunchableApp>, removedIds: Set<String>) {
+    // way. Returns what it did, for its Undo (undoChange).
+    suspend fun applyFolderChecklist(
+        folderId: String,
+        added: List<LaunchableApp>,
+        removedIds: Set<String>
+    ): ItemChange? {
+        var change: ItemChange? = null
         mutate { current ->
             FolderChecklist.applied(current, folderId, added.map { app -> app to id() }, removedIds)
+                .also { change = ItemChange.between(current, it) }
         }
+        return change
     }
+
+    suspend fun undoChange(change: ItemChange, home: UndoHome) = mutate { home.undone(it, change) }
 
     // Nebula: a folder in an icon's place, with it and these apps (NewFolders).
     suspend fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
@@ -485,14 +510,22 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> ItemRemoval.removed(current, itemId) }
     }
 
+    // Nebula: a private app's icons off the home screen, in one change.
+    // Returns what it did, for its Undo (undoChange).
+    suspend fun removePrivateCopies(key: String): ItemChange? {
+        var change: ItemChange? = null
+        mutate { current ->
+            PrivateCopies.removed(current, key, ownUserSerial).also { change = ItemChange.between(current, it) }
+        }
+        return change
+    }
+
     // Undo for a removal: re-adds the captured items verbatim. The first
     // workspace item goes back to its original cell when free, else the
     // nearest free cell; folder members re-attach by their kept folderId.
     // Items whose ids still exist (double-undo, races) are skipped.
-    // dockSlots: the dock's slots over all its pages (count x pages).
-    suspend fun restoreItems(items: List<LauncherItem>, cols: Int, rows: Int, dockSlots: Int) {
-        mutateFitted(cols, rows) { current -> restored(current, items, cols, rows, dockSlots) }
-    }
+    // home: the home screen they were on, shown or not by now.
+    suspend fun restoreItems(items: List<LauncherItem>, home: UndoHome) = mutate { home.restored(it, items) }
 
     // A home or dock folder moved into the drawer (FolderToDrawer): it leaves
     // the home screen and its groups come in with one write, so neither side
@@ -503,7 +536,8 @@ class LauncherRepository(private val context: Context) {
         var moved: MovedFolder? = null
         mutateFitted(
             cols, rows,
-            groups = { stored -> moved?.let { FolderToDrawer.withGroupsAdded(stored, it.groups, target) } ?: stored }
+            groups = { stored -> moved?.let { FolderToDrawer.withGroupsAdded(stored, it.groups, target) } ?: stored },
+            extras = { it.copy(folderLooks = it.folderLooks + moved?.looks.orEmpty()) }
         ) { current ->
             moved = FolderToDrawer.moved(current, folderId, target, unnamed, DrawerGroup::newId)
             moved?.home ?: current
@@ -513,18 +547,14 @@ class LauncherRepository(private val context: Context) {
 
     // Undo of that move, with one write too: its groups go, and the home
     // screen gets back what it took away or changed, as it was.
-    suspend fun undoFolderMove(move: FolderMove, cols: Int, rows: Int, dockSlots: Int) {
-        mutateFitted(
-            cols, rows,
-            groups = { stored -> FolderToDrawer.withGroupsRemoved(stored, move.groupIds) }
-        ) { current -> ItemRemoval.replaced(current, move.items, cols, rows, dockSlots) }
-    }
+    suspend fun undoFolderMove(move: FolderMove, home: UndoHome) = mutate(
+        groups = { stored -> FolderToDrawer.withGroupsRemoved(stored, move.groupIds) },
+        extras = { it.copy(folderLooks = it.folderLooks - move.groupIds) }
+    ) { home.replaced(it, move.items) }
 
     // Undo of a removal that dissolved the folder: what took the folder's
     // place gives way, and the folder comes back as it was.
-    suspend fun replaceItems(items: List<LauncherItem>, cols: Int, rows: Int, dockSlots: Int) {
-        mutateFitted(cols, rows) { current -> ItemRemoval.replaced(current, items, cols, rows, dockSlots) }
-    }
+    suspend fun replaceItems(items: List<LauncherItem>, home: UndoHome) = mutate { home.replaced(it, items) }
 
     suspend fun addWidget(
         page: Int,
@@ -807,16 +837,14 @@ class LauncherRepository(private val context: Context) {
             if (from == to || from !in 0 until current.pageCount || to !in 0 until current.pageCount) {
                 return@mutate current
             }
-            fun remap(page: Int): Int = when {
-                page == from -> to
-                from < to && page in (from + 1)..to -> page - 1
-                to < from && page in to until from -> page + 1
-                else -> page
-            }
             current.copy(
-                defaultPage = remap(current.defaultPage),
+                defaultPage = PageNumbers.afterMove(current.defaultPage, from, to),
                 items = current.items.map {
-                    if (it.container == ContainerType.WORKSPACE) it.copy(page = remap(it.page)) else it
+                    if (it.container == ContainerType.WORKSPACE) {
+                        it.copy(page = PageNumbers.afterMove(it.page, from, to))
+                    } else {
+                        it
+                    }
                 }
             )
         }
@@ -943,6 +971,9 @@ class LauncherRepository(private val context: Context) {
         mutate { FolderSort.sorted(it, folderId) }
     }
 
+    suspend fun undoFolderSort(folderId: String, orderedIds: List<String>, home: UndoHome) =
+        mutate { home.reordered(it, folderId, orderedIds) }
+
     // An app moved inside the open folder: the members in the order it shows.
     suspend fun reorderFolder(folderId: String, orderedIds: List<String>) {
         mutate { FolderSort.reordered(it, folderId, orderedIds) }
@@ -972,8 +1003,8 @@ class LauncherRepository(private val context: Context) {
         mutate { CustomIcons.reset(it, kinds) }
     }
 
-    suspend fun resetHiddenLabels() {
-        mutate { HiddenLabels.reset(it) }
+    suspend fun resetHiddenLabels(apps: List<LaunchableApp>) {
+        mutate { HiddenLabels.reset(it, apps) }
     }
 
     // Feed cards (model v5). Upsert-by-id so the editor's save path is one
@@ -1105,6 +1136,8 @@ class LauncherRepository(private val context: Context) {
             files.map { it.name }, written.name, System.currentTimeMillis(), java.time.ZoneId.systemDefault()
         )
         files.filter { it.name in gone }.forEach { it.delete() }
+        // Only asked for here: it copies on a thread of its own.
+        BackupFolder.copy(context, ::autoBackups)
     }
 
     fun autoBackups(): List<File> =
@@ -1115,15 +1148,31 @@ class LauncherRepository(private val context: Context) {
         encodeBackup(context.supernovaStore.data.first())
     }
 
+    // Nebula: the drawer dock keeps a widget by its id alone, so the backup
+    // says whose each is: a restore can then tell the widget from a dead id,
+    // or from another widget that has the id on that phone.
+    private fun withDockProviders(prefs: LauncherPrefs): LauncherPrefs {
+        val extras = DrawerExtras.of(prefs)
+        val ids = extras.dock.widgetIds()
+        if (ids.isEmpty()) return prefs
+        val manager = android.appwidget.AppWidgetManager.getInstance(context)
+        val providers = ids.mapNotNull { id ->
+            runCatching { manager.getAppWidgetInfo(id) }.getOrNull()?.provider?.flattenToString()
+                ?.let { DrawerDock.widgetKey(id) to it }
+        }.toMap()
+        return prefs.copy(drawerExtras = extras.copy(dock = extras.dock.copy(providers = providers)).encode())
+    }
+
     private fun encodeBackup(values: Preferences): String {
         val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = LauncherPreferences.decode(values),
+            prefs = withDockProviders(LauncherPreferences.decode(values)),
             widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model)),
-            themes = com.supernova.launcher.ui.theme.SavedThemes(context).all()
+            themes = com.supernova.launcher.ui.theme.SavedThemes(context).all(),
+            workProfiles = PhoneProfiles.workOf(context)
         )
         return json.encodeToString(payload)
     }
@@ -1155,9 +1204,10 @@ class LauncherRepository(private val context: Context) {
 
     data class ImportResult(
         val restored: Int,
-        val droppedMissingApps: Int,
+        // Nebula: the apps not on this phone (SkippedApps).
+        val droppedApps: List<SkippedApp>,
         val widgetsNeedingRebind: Int,
-        // Another launcher's items Supernova has no place for.
+        // Another launcher's items Super Launcher has no place for.
         val leftOut: Int = 0,
         // Nebula: the parts of another launcher's backup besides its home
         // screen, and whether that came too.
@@ -1169,9 +1219,13 @@ class LauncherRepository(private val context: Context) {
         // fit, named before it is confirmed (ImportChanges).
         val changes: Set<com.supernova.launcher.data.imports.ImportChange> = emptySet()
     ) {
+        val droppedMissingApps: Int get() = droppedApps.size
+
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
-        // confirmed, the first says what it will restore.
+        // confirmed, the first says what it will restore. Nebula: and the
+        // missing apps are named on a line under their sentence; not after
+        // it, in a toast, which Android 12 and later cut at two lines.
         fun summary(res: Resources, preview: Boolean = false): String {
             val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
             val counts = listOf(
@@ -1180,13 +1234,21 @@ class LauncherRepository(private val context: Context) {
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
             ).filter { (text, count) -> if (text == total) home else count > 0 }
-                .map { (text, count) -> res.getQuantityString(text, count, count) }
+                .map { (text, count) ->
+                    val sentence = res.getQuantityString(text, count, count)
+                    val names = if (preview && text == R.plurals.backup_dropped_apps) {
+                        SkippedApps.line(droppedApps)
+                    } else {
+                        ""
+                    }
+                    if (names.isEmpty()) sentence else "$sentence\n$names\n"
+                }
             val parts = listOf(
                 R.string.import_count_tabs to tabs,
                 R.string.import_count_folders to folders,
                 R.string.import_count_names to names
             ).filter { (_, count) -> count > 0 }.map { (text, count) -> res.getString(text, count) }
-            return (counts + parts).joinToString(" ")
+            return (counts + parts).joinToString(" ").replace("\n ", "\n").trim()
         }
     }
 
@@ -1218,10 +1280,21 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload
         }
-        val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        // Nebula: on every home screen, not only the one that shows.
+        val named = LauncherModes.onEvery(current.model) { layout ->
+            AppNames.restored(
+                layout, context.packageName, context.getString(R.string.app_label),
+                context.getString(R.string.settings_launcher_label)
+            )
+        }
+        val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current.copy(model = named)))
         // Each bar's own search behaviour, folded into one (SearchUnify).
         val carried = retired.copy(prefs = SearchUnify.carried(retired.prefs))
-        return restore(carried, isInstalled, widgetBound, snapshotFirst, preview)
+        // Nebula: before anything is looked up here by its profile.
+        val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
+        val now = LauncherPreferences.decode(context.supernovaStore.data.first())
+        val here = moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
+        return restore(here, isInstalled, widgetBound, snapshotFirst, preview)
     }
 
     // Nebula: what a backup held in settings since retired, in the ones
@@ -1243,7 +1316,7 @@ class LauncherRepository(private val context: Context) {
 
     // Another launcher's home screen in place of this one: its icons, folders
     // and widgets where they were, the grids sized to hold them. Everything
-    // else stays Supernova's: the other settings, per-app looks, feed cards.
+    // else stays Super Launcher's: the other settings, per-app looks, feed cards.
     internal suspend fun importLayout(
         picked: com.supernova.launcher.data.imports.PickedLayout,
         currentPrefs: LauncherPrefs,
@@ -1263,7 +1336,7 @@ class LauncherRepository(private val context: Context) {
             appOverrides = com.supernova.launcher.data.imports.ImportedAppNames.applied(current.appOverrides, names)
         )
         val brought = ImportResult(
-            0, 0, 0,
+            0, emptyList(), 0,
             home = pick.home,
             tabs = if (pick.tabs) layout.groups.orEmpty().count { !it.folder } else 0,
             folders = pick.folders.size,
@@ -1298,7 +1371,9 @@ class LauncherRepository(private val context: Context) {
         return brought.copy(
             changes = com.supernova.launcher.data.imports.ImportChanges.of(currentPrefs, payload.prefs, current.screen),
             restored = restored.restored,
-            droppedMissingApps = restored.droppedMissingApps + converted.missing,
+            droppedApps = SkippedApps.told(
+                restored.droppedApps + converted.missing, SkippedApps.unnamed(payload.prefs)
+            ),
             widgetsNeedingRebind = restored.widgetsNeedingRebind,
             leftOut = converted.skipped
         )
@@ -1314,10 +1389,12 @@ class LauncherRepository(private val context: Context) {
         val migrated = ModelMigrations.migrate(payload.model)
 
         // Apps that vanished since the backup would render as dead icons.
-        val missing = LauncherModes.itemsOf(migrated).filter { item ->
-            (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) &&
-                item.packageName?.let { !isInstalled(it, item.userSerial) } ?: false
-        }.map { it.id }.toSet()
+        val skipped = SkippedApps.itemsOf(LauncherModes.itemsOf(migrated), isInstalled)
+        val missing = skipped.map { it.id }.toSet()
+        // Nebula: private here counts too, in a backup from before it was.
+        // Read before the restore below replaces it.
+        val unnamed = SkippedApps.unnamed(payload.prefs) +
+            SkippedApps.unnamed(LauncherPreferences.decode(context.supernovaStore.data.first()))
 
         // A folder left empty goes, and one that held only that folder too.
         // Another launcher's folder of only folders or widgets arrives empty.
@@ -1333,6 +1410,7 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
+            .let { withDockWidgetsChecked(it, widgetBound) }
 
         if (!preview) {
             applyRestore(validated, restoredPrefs, snapshotFirst)
@@ -1349,10 +1427,25 @@ class LauncherRepository(private val context: Context) {
 
         return ImportResult(
             restored = validated.items.size,
-            droppedMissingApps = missing.size,
+            droppedApps = SkippedApps.told(SkippedApps.appsOf(skipped), unnamed),
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
                 if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )
+    }
+
+    // The drawer dock's widgets that are not this install's go: a dead id
+    // shows nothing, and a live one is some other widget's.
+    private fun withDockWidgetsChecked(
+        prefs: LauncherPrefs,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): LauncherPrefs {
+        val extras = DrawerExtras.of(prefs)
+        if (extras.dock.widgetIds().isEmpty()) return prefs
+        val hostIds = android.appwidget.AppWidgetHost(
+            context, com.supernova.launcher.widget.SupernovaWidgetHost.HOST_ID
+        ).appWidgetIds.toSet()
+        val dock = DockWidgetRestore.checked(extras.dock, hostIds, widgetBound)
+        return if (dock == extras.dock) prefs else prefs.copy(drawerExtras = extras.copy(dock = dock).encode())
     }
 
     private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
@@ -1378,11 +1471,13 @@ class LauncherRepository(private val context: Context) {
     }
 
     // The first run's grid step: the planted layout again, built for the
-    // grid just picked. Only ever over the layout the wizard planted, which
-    // nobody can have touched under it.
-    suspend fun replantDefaultLayout(items: List<LauncherItem>) {
+    // grid just picked. Nebula: over the items its caller found still as
+    // planted (PlantedLayout), whichever run planted them, where upstream
+    // remembers in memory what this process planted. They are looked at
+    // again under the lock: a home edit or a restore may have landed since.
+    suspend fun replantDefaultLayout(found: List<LauncherItem>, items: List<LauncherItem>) {
         if (items.isEmpty()) return
-        mutate { current -> current.copy(items = items) }
+        mutate { current -> if (current.items == found) current.copy(items = items) else current }
     }
 
     // Settings > Reset to default. The auto-backup snapshot goes first so the
@@ -1452,7 +1547,12 @@ class LauncherRepository(private val context: Context) {
                     createNewFolderModel(current, item, target)
                 else -> {
                     val placed = resolvePlacement(current, item, cols, rows) ?: return@mutateFitted original
-                    current.copy(items = current.items + placed)
+                    // A page it made counts as one: shown but not counted, it
+                    // could not be made the home page or moved.
+                    current.copy(
+                        items = current.items + placed,
+                        pageCount = maxOf(current.pageCount, placed.page + 1)
+                    )
                 }
             }
         }
@@ -1561,8 +1661,10 @@ class LauncherRepository(private val context: Context) {
     // resize and edit encoded the whole layout there.
     // groups: the drawer groups' side of an edit that changes both, saved
     // with the layout or, when the layout doesn't change, not at all.
+    // extras: the same for the drawer's other settings (DrawerExtras).
     private suspend fun mutate(
         groups: ((List<DrawerGroup>) -> List<DrawerGroup>)? = null,
+        extras: ((DrawerExtras) -> DrawerExtras)? = null,
         block: (LauncherModel) -> LauncherModel
     ) {
         withContext(Dispatchers.Default) {
@@ -1575,6 +1677,7 @@ class LauncherRepository(private val context: Context) {
                 context.supernovaStore.edit { prefs ->
                     prefs[StoreKeys.model] = json.encodeToString(next)
                     if (groups != null) LauncherPreferences.editDrawerGroups(prefs, groups)
+                    if (extras != null) LauncherPreferences.editDrawerExtras(prefs, extras)
                 }
             }
         }
@@ -1587,9 +1690,10 @@ class LauncherRepository(private val context: Context) {
         cols: Int,
         rows: Int,
         groups: ((List<DrawerGroup>) -> List<DrawerGroup>)? = null,
+        extras: ((DrawerExtras) -> DrawerExtras)? = null,
         block: (LauncherModel) -> LauncherModel
     ) {
-        mutate(groups) { current ->
+        mutate(groups, extras) { current ->
             val shown = WorkspaceGeometry.fitted(current, cols, rows)
             val next = block(shown)
             if (next == shown) current else next
@@ -1885,8 +1989,11 @@ class LauncherRepository(private val context: Context) {
                                 page = moving.page,
                                 cellX = moving.cellX,
                                 cellY = moving.cellY,
-                                workspaceX = moving.workspaceX,
-                                workspaceY = moving.workspaceY,
+                                // A Large icon's own spot is the middle of its
+                                // four cells: the icon taking its place sits
+                                // on the first of them, not between them.
+                                workspaceX = moving.workspaceX.takeIf { moving.spanX <= 1 },
+                                workspaceY = moving.workspaceY.takeIf { moving.spanX <= 1 },
                                 rank = 0,
                                 folderId = null
                             )

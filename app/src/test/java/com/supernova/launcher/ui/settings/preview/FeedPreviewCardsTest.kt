@@ -1,0 +1,48 @@
+package com.supernova.launcher.ui.settings.preview
+
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.feed.CardAction
+import com.supernova.launcher.feed.FeedCard
+import com.supernova.launcher.feed.FeedOrder
+import com.supernova.launcher.ui.AppLock
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+
+// The Feed page's preview follows the cards' switches and their order.
+class FeedPreviewCardsTest {
+
+    private val mail = FeedCard(id = "mail", name = "Mail")
+    private val maps = FeedCard(id = "maps", name = "Maps")
+    private val noneReadyMade =
+        LauncherPrefs(feedShowMedia = false, feedShowCalendar = false, feedShowContacts = false)
+
+    @Before
+    fun lock() = AppLock.relock()
+
+    private fun keys(prefs: LauncherPrefs, order: List<String>, vararg cards: FeedCard) =
+        FeedPreviewCards.shown(prefs, order, cards.toList()).map { it.key }
+
+    @Test
+    fun theFirstTwoThatAreOnInTheFeedsOrder() {
+        val media = noneReadyMade.copy(feedShowMedia = true)
+        val order = listOf("maps", FeedOrder.MEDIA, "mail")
+        assertEquals(listOf("maps", FeedOrder.MEDIA), keys(media, order, mail, maps))
+        assertEquals(listOf(FeedOrder.MEDIA, "mail"), keys(media, order, mail, maps.copy(enabled = false)))
+    }
+
+    @Test
+    fun aReadyMadeCardGoesWithItsSwitch() {
+        assertEquals(listOf(FeedOrder.CALENDAR), keys(noneReadyMade.copy(feedShowCalendar = true), emptyList()))
+        assertEquals(emptyList<String>(), keys(noneReadyMade, emptyList()))
+    }
+
+    // As in the feed: its name can give the app away.
+    @Test
+    fun aCardOfPrivateAppsAloneIsLeftOut() {
+        val chat = FeedCard(id = "chat", actions = listOf(CardAction("APP", "org.chat/org.chat.Main@0")))
+        val locked = noneReadyMade.copy(lockedApps = setOf("0/org.chat/org.chat.Main"))
+        assertEquals(listOf("mail"), keys(locked, emptyList(), chat, mail))
+        assertEquals(listOf("chat", "mail"), keys(noneReadyMade, emptyList(), chat, mail))
+    }
+}

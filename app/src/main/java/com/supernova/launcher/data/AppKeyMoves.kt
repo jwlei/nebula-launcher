@@ -30,7 +30,10 @@ object AppKeyMoves {
 
     fun movedGroups(groups: List<DrawerGroup>, moves: Map<String, String>): List<DrawerGroup> =
         groups.map { group ->
-            if (group.members.none { it in moves }) group else group.copy(members = movedSet(group.members, moves))
+            if (group.members.none { it in moves }) group else group.copy(
+                members = movedSet(group.members, moves),
+                memberOrder = group.memberOrder.map { moves[it] ?: it }.distinct()
+            )
         }
 
     // A drawer edit the new activity already has stays; the old one goes.
@@ -47,6 +50,12 @@ object AppKeyMoves {
             prefs[key]?.let { prefs[key] = movedSet(it, moves) }
         }
         LauncherPreferences.editDrawerGroups(prefs) { movedGroups(it, moves) }
+        // Nebula: its place in the drawer's dock and in a tab's own order.
+        prefs[Pref.drawerExtras.key]?.let { stored ->
+            val extras = DrawerExtras.decode(stored)
+            val moved = extras.withKeysMoved(app = { moves[it] ?: it })
+            if (moved != extras) prefs[Pref.drawerExtras.key] = moved.encode()
+        }
     }
 
     private fun packageKey(app: LaunchableApp) = "${app.userSerial}/${app.packageName}"

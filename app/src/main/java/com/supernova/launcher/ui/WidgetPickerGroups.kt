@@ -10,9 +10,12 @@ import android.os.Build
 import android.os.Process
 import android.os.UserManager
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WorkProfiles
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetSizing
@@ -62,6 +65,9 @@ sealed interface ShortcutTarget {
 
     // One of the launcher's own actions placed as a home icon.
     data class Action(val action: GestureAction) : ShortcutTarget
+
+    // A contact picked up from search, already resolved.
+    data class Contact(val contact: SearchResult.Contact) : ShortcutTarget
 
     // Opens the any-activity picker.
     object Activities : ShortcutTarget
@@ -129,7 +135,8 @@ object WidgetPickerGroups {
             AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(packageName, null)
         }.getOrDefault(emptyList())
         if (widgets.any(WidgetFeatures::listable)) return true
-        return runCatching {
+        // The launcher's own shortcut screen is for other apps (#591).
+        return packageName != context.packageName && runCatching {
             context.packageManager.queryIntentActivities(
                 Intent(Intent.ACTION_CREATE_SHORTCUT).setPackage(packageName), 0
             ).isNotEmpty()
@@ -169,6 +176,9 @@ object WidgetPickerGroups {
         }.getOrDefault(emptyList())
             .filter { filterPackage == null || it.activityInfo.packageName == filterPackage }
             .filter { filter == null }
+            // Its own "Super Launcher action" screen is for other apps (#591): the
+            // launcher's row lists every action itself.
+            .filter { it.activityInfo.packageName != context.packageName }
             .groupBy { it.activityInfo.packageName }
 
         val packages = (widgetsByPackage.keys + shortcutsByPackage.keys).distinct()
@@ -187,8 +197,27 @@ object WidgetPickerGroups {
                 )
             }
         }
-        return (personal + workGroups(context, filterPackage, filter, grid, icons))
-            .sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
+        val all = personal + workGroups(context, filterPackage, filter, grid, icons)
+        // Nebula: one app's own picker was opened past its lock already.
+        val shown = if (filterPackage == null) {
+            withoutLocked(all, context.appGraph.preferences.latest, mySerial)
+        } else {
+            all
+        }
+        return shown.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
+    }
+
+    // Nebula: the rows without the private apps' while those are locked, as
+    // the activities picker leaves them out: a row names its app, and shows
+    // its widgets. By profile, as the row's key has it: an app private at
+    // work leaves the personal copy's row, and the other way round.
+    fun withoutLocked(
+        groups: List<WidgetPickerGroup>,
+        prefs: LauncherPrefs?,
+        ownSerial: Long
+    ): List<WidgetPickerGroup> = groups.filterNot { group ->
+        val serial = group.key.substringBefore('/', "").toLongOrNull() ?: ownSerial
+        prefs != null && PackageLock.hides(prefs, serial, group.key.substringAfter('/'))
     }
 
     private fun shortcutEntries(
@@ -330,7 +359,7 @@ object WidgetPickerGroups {
             }
             val activities = WidgetPickerEntry.Shortcut(
                 packageName = context.packageName,
-                label = context.getString(R.string.add_category_activities),
+                label = context.getString(R.string.app_screens),
                 icon = context.getDrawable(R.drawable.ic_action_drawer)?.let(renderTile),
                 target = ShortcutTarget.Activities
             )

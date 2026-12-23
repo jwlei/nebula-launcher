@@ -11,9 +11,8 @@ import androidx.core.content.edit
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.LockMethod
-import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.runLogged
 
@@ -74,7 +73,7 @@ object PermissionPrompts {
         return installer != "com.android.vending"
     }
 
-    // Supernova's own entry where the system has one (API 30+), else the list.
+    // Super Launcher's own entry where the system has one (API 30+), else the list.
     fun openNotificationAccess(context: Context) {
         val component = ComponentName(context, SupernovaNotificationListener::class.java)
         val detail = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -160,14 +159,13 @@ object PermissionPrompts {
         }
     }
 
-    // A gesture is bound to something only the accessibility service can do.
-    fun gesturesNeedAccessibility(prefs: LauncherPrefs): Boolean =
-        GestureDefaults.decode(prefs.gestureBindings).values.any { binding ->
-            when (binding.action) {
-                GestureAction.RECENTS, GestureAction.QUICK_SETTINGS -> true
-                in com.supernova.launcher.gesture.DeviceActions.needAccessibility -> true
-                GestureAction.LOCK_SCREEN -> prefs.lockMethod != LockMethod.DEVICE_ADMIN
-                else -> false
-            }
+    // A gesture, or the Home button pressed on the home screen (#586), is
+    // bound to something only the accessibility service can do.
+    fun gesturesNeedAccessibility(prefs: LauncherPrefs): Boolean {
+        val home = HomeButtonAction.effective(prefs.homeButtonAction)
+        // Nebula: which those are, as the action picker says it too (ActionNeeds).
+        return (GestureDefaults.decode(prefs.gestureBindings).values + home).any { binding ->
+            ActionNeeds.service(binding.action, prefs)
         }
+    }
 }

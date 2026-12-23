@@ -3,14 +3,15 @@
     <!-- The name the system shows (drawers, the default-home chooser, the
          accessibility and notification-access lists); debug builds rename it. -->
     <string name="app_label" translatable="false">Nebula</string>
+    <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
+         shortcut pickers) for placing a launcher action; debug builds rename it. -->
+    <string name="action_shortcut_label">Nebula action</string>
     <string name="settings">Settings</string>
     <string name="default_launcher">Default launcher</string>
     <string name="add_page">Add page</string>
     <string name="remove_page">Remove this page</string>
     <string name="page_removed">Page removed</string>
     <string name="set_default_page">Make this the home page</string>
-    <string name="move_page_left">Move page left</string>
-    <string name="move_page_right">Move page right</string>
     <string name="settings_title">Launcher settings</string>
     <string name="search_apps">Search apps</string>
     <string name="drawer_search_hint">Search</string>
@@ -117,6 +118,7 @@
     <string name="dock_count">Dock slots</string>
     <string name="show_labels">Show icon labels</string>
     <string name="wallpaper_scroll">Scroll wallpaper with pages</string>
+    <string name="subgrid">Subgrid positioning (half cells)</string>
     <string name="badges">Notification badges</string>
     <string name="badges_need_access_summary">Tap to grant it, so badges can show</string>
     <string name="popup_needs_access_summary">Tap to grant it, so the menu can list notifications</string>
@@ -194,13 +196,12 @@
     <string name="drawer_tab_bar_hidden_note">When off, the drawer shows all apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
-    <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
+    <string name="drawer_frequent_row_summary">Show recently opened apps above the sorted list</string>
     <string name="drawer_sort_buttons">Sort buttons</string>
     <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
     <string name="drawer_remember_position">Remember position</string>
     <string name="drawer_auto_close">Automatically close</string>
-    <string name="drawer_folders_first">Show folders first</string>
     <string name="smart_folders">Smart folders</string>
     <string name="smart_folders_summary">Groups apps into folders by their category</string>
     <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
@@ -214,7 +215,6 @@
     <string name="category_finance">Finance</string>
     <string name="drawer_icon_scale">Icon size</string>
     <string name="drawer_bg_blur">Background blur</string>
-    <string name="drawer_fast_scroller">Fast scroller</string>
     <string name="drawer_labels">Icon labels</string>
     <string name="drawer_sort">Sort order</string>
     <!-- The app drawer's sort orders. -->
@@ -258,6 +258,8 @@
     <string name="reshape">Reshape</string>
     <string name="reshape_summary">Fit the icon to the icon shape</string>
     <string name="folder_menu">Folder options</string>
+    <!-- What a screen reader announces as an item's long-press menu opens: the app's or folder's name, as in "Chrome options". -->
+    <string name="popup_menu_title">%1$s options</string>
     <string name="reset">Reset</string>
     <string name="pick_icon">Choose icon</string>
     <string name="no_icons_in_pack">No icons found in this pack</string>
@@ -428,9 +430,34 @@
     <string name="blur_panel_corners">Corners</string>
     <string name="blur_panel_margin_x">Side margins</string>
     <string name="blur_panel_margin_y">Top and bottom margins</string>
-    <string name="blur_panel_dp">%1$d</string>
-    <string name="folder_desc">Folder: %1$s</string>
+    <string name="blur_panel_dp">%1$d dp</string>
+    <!-- What a screen reader says for a folder icon: its name, then the word folder. -->
+    <string name="folder_named_desc">%1$s, folder</string>
+    <!-- What a screen reader says for an app icon showing a notification badge: its name, then how many notifications it has. -->
+    <plurals name="icon_notifications_desc">
+        <item quantity="one">%1$s, %2$d notification</item>
+        <item quantity="other">%1$s, %2$d notifications</item>
+    </plurals>
+    <!-- What a screen reader says for a folder icon showing a notification badge: its name, the word folder, then how many notifications its apps have. -->
+    <plurals name="folder_notifications_desc">
+        <item quantity="one">%1$s, folder, %2$d notification</item>
+        <item quantity="other">%1$s, folder, %2$d notifications</item>
+    </plurals>
     <string name="page_desc">Page %1$d of %2$d</string>
+    <!-- Said by a screen reader as the user comes back to the home screen. -->
+    <string name="home_page_pane_title">Home screen, page %1$d of %2$d</string>
+    <!-- Said by a screen reader as a folder opens; %1$s is the folder's name. -->
+    <string name="folder_opened_pane_title">%1$s folder opened</string>
+    <!-- As folder_opened_pane_title, for a folder of more than one page: the page it opens on and how many. -->
+    <string name="folder_opened_pane_title_page">%1$s folder opened, page %2$d of %3$d</string>
+    <!-- As folder_opened_pane_title, for a folder with no name. -->
+    <string name="folder_opened_pane_title_unnamed">Folder opened</string>
+    <!-- As folder_opened_pane_title_page, for a folder with no name. -->
+    <string name="folder_opened_pane_title_page_unnamed">Folder opened, page %1$d of %2$d</string>
+    <!-- Said when the user closes a folder with Back, Home or a tap outside. -->
+    <string name="folder_closed">Folder closed</string>
+    <!-- Said by a screen reader as the app drawer opens in the Horizontal pages style. -->
+    <string name="drawer_pane_title_page">App drawer, page %1$d of %2$d</string>
     <string name="auto_backups">Automatic backups</string>
     <string name="no_auto_backups">No automatic backups yet</string>
     <string name="auto_backups_latest">Latest %1$s</string>
@@ -468,7 +495,7 @@
     <string name="index_tile_circle">Circle</string>
     <string name="index_tile_square">Square</string>
     <string name="index_tile_size">Button size</string>
-    <string name="index_rows">Rows</string>
+    <string name="index_rows">Button rows</string>
     <string name="index_rows_summary">A set number keeps the panel the same height whatever apps you have. With Button columns on Auto, the letters spread over these rows.</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>
@@ -482,9 +509,9 @@
     <string name="wallpaper_notice_channel">New wallpaper</string>
     <string name="wallpaper_notice_title">New wallpaper</string>
     <string name="wallpaper_notice_text">Tap to update the blur to it. The screen blinks once.</string>
-    <string name="nebula_accessibility_disclosure">Nebula uses Android\'s Accessibility API for gestures set to lock the screen, open Recent apps, open Quick settings, open the power menu or take a screenshot, and, if you turn on blur, to take a picture of your wallpaper.\n\nA screenshot from a gesture is taken and saved by Android, as with the phone\'s buttons; Nebula does not see it. For the wallpaper\'s picture Nebula hides its own icons for a moment, so it holds only the wallpaper and the status and navigation bars. It is kept on this phone, small and blurred, and used only to draw blur behind the dock, folders and menus. Apart from that picture, Nebula does not read what is on the screen or what you type, and it collects no data. Nebula has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Nebula on the next screen. You can turn it off there at any time.</string>
+    <string name="nebula_accessibility_disclosure">Nebula uses Android\'s Accessibility API for gestures set to lock the screen, open Recent apps, open Quick settings, open the power menu or take a screenshot, and, if you turn on blur, to take a picture of your wallpaper. Other apps can ask Nebula to open Recent apps or Quick settings too, but none of the rest.\n\nA screenshot from a gesture is taken and saved by Android, as with the phone\'s buttons; Nebula does not see it. For the wallpaper\'s picture Nebula hides its own icons for a moment, so it holds only the wallpaper and the status and navigation bars. It is kept on this phone, small and blurred, and used only to draw blur behind the dock, folders and menus. Apart from that picture, Nebula does not read what is on the screen or what you type, and it collects no data. Nebula has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Nebula on the next screen. You can turn it off there at any time.</string>
     <string name="nebula_accessibility_restricted">If the switch for Nebula is grayed out, Android is blocking it because Nebula was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the accessibility screen again.</string>
-    <string name="nebula_accessibility_service_summary">Lets Nebula lock the screen, open Recent apps, Quick settings and the power menu, and take a screenshot from your gestures, and take a picture of your wallpaper for blur. Apart from that picture it does not read the screen, and it collects no data. Optional.</string>
+    <string name="nebula_accessibility_service_summary">Lets Nebula lock the screen, open Recent apps, Quick settings and the power menu, and take a screenshot from your gestures, and take a picture of your wallpaper for blur. Other apps can ask it to open Recent apps or Quick settings. Apart from that picture it does not read the screen, and it collects no data. Optional.</string>
     <!-- Other apps' shortcut pickers list this, and title the list of
          launcher actions with it (ActionShortcutActivity). -->
     <string name="action_shortcuts_label">Nebula actions</string>
@@ -545,8 +572,8 @@
     <string name="folder_window_radius">Window corner radius</string>
     <string name="drawer_bar_filled">Filled background</string>
     <string name="drawer_search_bar">Drawer search bar</string>
-    <string name="scroll_style_bar">Scrollbar</string>
-    <string name="scroll_style_alphabet">Alphabet list</string>
+    <string name="scroll_style_bar">Plain</string>
+    <string name="scroll_style_alphabet">Letters</string>
     <string name="side_right">Right</string>
     <string name="side_left">Left</string>
     <string name="drawer_alphabet_color">Letter color</string>
@@ -567,7 +594,7 @@
     <string name="tab_align_center">Center</string>
     <string name="index_button_start">Left</string>
     <string name="index_button_end">Right</string>
-    <string name="index_button_side">Index button placement</string>
+    <string name="index_button_side">Button placement</string>
     <string name="pull_search_type">Search by typing</string>
     <string name="group_keep_in_main">Also show its apps in All</string>
     <string name="group_keep_in_main_summary">Its apps stay in the All tab too</string>
@@ -692,7 +719,7 @@
     <string name="section_feed_subtitle">The page before home and its cards</string>
     <string name="section_folders_subtitle">Window, icon and labels</string>
     <string name="section_icons_subtitle">Shape, packs, labels and badges</string>
-    <string name="section_style_subtitle">Palette, light or dark, and each surface\'s colors</string>
+    <string name="section_style_subtitle">Presets, light or dark, and the colors of each part</string>
     <string name="section_gestures_subtitle">Swipes, taps, pinch and home button</string>
     <string name="section_backup_subtitle">Back up, restore or reset</string>
     <string name="advanced">Advanced</string>
@@ -714,7 +741,6 @@
     <string name="group_folder_window">Window</string>
     <string name="group_one_finger">One finger</string>
     <string name="group_two_fingers">Two fingers</string>
-    <!-- A letter sample in a lettering, as fonts are shown. -->
 
     <string name="dock_enabled">Show dock</string>
     <string name="dock_pages">Dock pages</string>
@@ -731,7 +757,7 @@
     <string name="color_hex">Hex</string>
     <!-- Nebula: the colour picker (ColorPickerPanel). Its two tabs, the
          check that closes it, the square, its bars and the hex buttons. -->
-    <string name="color_tab_picker">Picker</string>
+    <string name="color_tab_picker">Any color</string>
     <string name="color_tab_palette">Palette</string>
     <string name="color_plane">Saturation and brightness</string>
     <string name="color_plane_state">Saturation %1$d%%, brightness %2$d%%</string>
@@ -798,7 +824,7 @@
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Pull to search</string>
     <string name="folder_prioritize_first">Prioritize first icon</string>
-    <string name="folder_prioritize_first_summary">The first app large in the folder icon, the rest small</string>
+    <string name="folder_prioritize_first_summary">Make the first app larger in folder previews. Swipe-to-open folders show only the first app.</string>
     <string name="folder_icon_scale">Icon size</string>
 
     <!-- Animations for moving between pages, named for what they look like. -->
@@ -854,7 +880,7 @@
     <string name="dock_overlay_summary">The dock sits over the home screen instead of below it</string>
     <string name="dock_auto_close">Automatically close</string>
     <string name="dock_remember_position">Remember position</string>
-    <!-- Group labels on the grouped settings pages (the root list and Style). -->
+    <!-- Group labels on the grouped settings pages (the root list and Styles). -->
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Nebula</string>
     <string name="style_group_theme">Launcher colors</string>
@@ -863,14 +889,14 @@
     <string name="general_panels">Panels</string>
     <string name="general_windows">Windows and menus</string>
     <string name="general_bars">Search bars</string>
-    <string name="general_panels_members">Dock and app drawer</string>
-    <string name="general_windows_members">Folders, long-press menu, feed cards and letter buttons</string>
-    <string name="general_bars_members">Home screen and drawer search bars</string>
+    <string name="general_panels_members">Colors, opacity and blur of the dock and app drawer</string>
+    <string name="general_windows_members">Colors, opacity and blur of folders, the long-press menu, feed cards, widgets and letter buttons</string>
+    <string name="general_bars_members">Colors, opacity and blur of the home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>
     <string name="surface_own_style_on">Set here</string>
     <!-- %1$s: the kind of surface, as Panels. -->
-    <string name="surface_own_style_off">Follows %1$s</string>
+    <string name="surface_own_style_off">Follows %1$s on the Theme page</string>
     <string name="style_tab">Theme</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
@@ -969,7 +995,15 @@
     <string name="search_bar_wireframe_summary">Only an outline, with no fill</string>
     <!-- These three name the hint in a search bar: use the same word as search_hint. -->
     <string name="search_recent_searches">Recent searches</string>
-    <string name="search_recent_apps">Recent apps</string>
+    <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
+    <string name="search_suggested_apps">Suggested apps</string>
+    <!-- "Window" is the Search window style option (search_window_window). -->
+    <string name="search_suggested_apps_summary">Recent apps, or the Window style’s Frequent, Recent and New/Updated tabs</string>
+    <!-- The tabs over the apps in the empty search window (Window style); shown in capitals. -->
+    <string name="search_tab_frequent">Frequent</string>
+    <string name="search_tab_recent">Recent</string>
+    <!-- Apps installed or updated lately. -->
+    <string name="search_tab_new_updated">New/Updated</string>
     <string name="search_bar_chips">Buttons</string>
     <string name="search_bar_chip_voice">Voice search</string>
     <string name="search_bar_chip_assistant">Assistant</string>
@@ -1077,6 +1111,12 @@
     <string name="lock_method_device_admin">Device admin</string>
     <string name="lock_admin_explanation">Allows Nebula to lock the screen. It never wipes data or manages passwords.</string>
     <string name="lock_admin_note">Device admin locks instantly, but biometric unlock is turned off right after; turn admin off before uninstalling.</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Asking for root access…</string>
+    <string name="root_granted">Root access granted</string>
+    <string name="root_unavailable">Root isn\'t available on this device</string>
+    <string name="root_denied">Root access was denied</string>
+    <string name="root_timed_out">The root request timed out</string>
     <string name="voice_search_unavailable">No voice search app found</string>
     <string name="page_number">Page %1$d</string>
 
@@ -1282,10 +1322,10 @@
     <string name="reset_failed">Couldn\'t reset Nebula: %1$s</string>
     <string name="quick_start">Quick start</string>
     <string name="quick_start_subtitle">Run the first-run setup again</string>
-    <string name="restart_supernova">Restart Nebula</string>
+    <string name="restart_launcher">Restart Nebula</string>
     <!-- The root list sits under the Nebula header (#360); Backup keeps the long form. -->
     <string name="restart_link">Restart</string>
-    <string name="restart_supernova_subtitle">Close and reopen Nebula</string>
+    <string name="restart_launcher_subtitle">Close and reopen Nebula</string>
     <!-- Settings > Language (#462): Nebula's own language, or the phone's. -->
     <string name="app_language">Language</string>
     <string name="app_language_system">System default</string>
@@ -1295,7 +1335,7 @@
     <!-- Popup row jumping straight to one app's widgets. -->
     <string name="widgets_row">Widgets</string>
     <!-- Switch: shows badges on folders too. -->
-    <string name="folder_badges">Badge folders</string>
+    <string name="folder_badges">Folder badges</string>
     <string name="themed_icons">Themed icons</string>
     <string name="icon_variant">Icon style</string>
     <!-- One app's icon style. -->
@@ -1344,9 +1384,25 @@
     <string name="a11y_move_down">Move down</string>
     <string name="a11y_move_previous_page">Move to previous page</string>
     <string name="a11y_move_next_page">Move to next page</string>
-    <string name="a11y_move_to_dock">Move to dock</string>
-    <string name="a11y_move_to_home">Move to Home</string>
     <string name="a11y_moved">Moved</string>
+    <!-- Move item (#607): a screen reader's way to pick where a home, dock or
+         folder icon goes. The spots it explores say where they are; a double
+         tap drops the icon and says where it landed. -->
+    <string name="a11y_edit_home">Edit Home</string>
+    <string name="a11y_move_item">Move item</string>
+    <string name="a11y_cancel_move">Cancel move</string>
+    <string name="a11y_move_cancelled">Move cancelled</string>
+    <string name="a11y_moving">Moving %1$s. Pick where it goes, or go back to cancel.</string>
+    <string name="a11y_spot_cell">Row %1$d, Column %2$d</string>
+    <string name="a11y_moved_to_cell">Moved to Row %1$d, Column %2$d</string>
+    <string name="a11y_spot_dock">Dock position %1$d</string>
+    <string name="a11y_moved_to_dock">Moved to dock position %1$d</string>
+    <string name="a11y_spot_new_folder">Create folder with %1$s</string>
+    <string name="a11y_folder_created">Folder created with %1$s</string>
+    <string name="a11y_spot_into_folder">Add to folder %1$s</string>
+    <string name="a11y_added_to_folder">Added to folder %1$s</string>
+    <string name="a11y_spot_position">Position %1$d of %2$d</string>
+    <string name="a11y_moved_to_position">Moved to position %1$d of %2$d</string>
     <string name="a11y_swatch_tone">%1$s, tone %2$d</string>
     <string name="a11y_expanded">Expanded</string>
     <string name="a11y_collapsed">Collapsed</string>
@@ -1362,28 +1418,29 @@
     <string name="a11y_shorter">Make shorter</string>
     <string name="a11y_no_room">No free spot there</string>
     <string name="folder_look_open">Opens as</string>
-    <string name="folder_look_grow">Grows from</string>
+    <string name="folder_look_grow">Anchored to</string>
     <string name="folder_look_follow">Same as Folders</string>
-    <string name="folder_open_window">Window on the row above or below</string>
-    <string name="folder_open_full_screen">Full screen</string>
-    <string name="folder_open_static">Static, in one place</string>
-    <string name="folder_grow_top">Top</string>
-    <string name="folder_grow_center">Center</string>
-    <string name="folder_grow_bottom">Bottom</string>
+    <string name="folder_open_window">Window</string>
+    <string name="folder_open_full_screen">Full screen, as a card</string>
+    <string name="folder_open_immersive">Full screen, edge to edge</string>
+    <string name="folder_open_static">Window in a fixed place</string>
+    <string name="folder_grow_top">Top of the screen</string>
+    <string name="folder_grow_center">Middle of the screen</string>
+    <string name="folder_grow_bottom">Bottom of the screen</string>
     <string name="folder_direction_up">Up, on the row above</string>
     <string name="folder_direction_down">Down, on the row below</string>
     <string name="folder_look_rows">Rows shown</string>
     <string name="folder_rows_fit">As many as fit</string>
-    <string name="folder_centred">Centered</string>
+    <string name="folder_centred">The screen</string>
     <string name="add_to">Add to</string>
     <string name="add_to_home_short">Home</string>
     <string name="add_to_dock_short">Drawer dock</string>
     <string name="sort_custom">Custom (as you arrange them)</string>
     <string name="reset_order">Reset custom app order</string>
-    <string name="lock_home">Lock home</string>
-    <string name="unlock_home">Unlock home</string>
-    <string name="lock_drawer">Lock drawer</string>
-    <string name="unlock_drawer">Unlock drawer</string>
+    <string name="lock_home">Lock layout</string>
+    <string name="unlock_home">Unlock layout</string>
+    <string name="lock_drawer">Lock app order</string>
+    <string name="unlock_drawer">Unlock app order</string>
     <string name="reset_order_title">Reset custom app order?</string>
     <string name="reset_order_message">The apps go back to the sort order. The order you made by dragging is lost.</string>
     <string name="reset_order_confirm">Reset</string>

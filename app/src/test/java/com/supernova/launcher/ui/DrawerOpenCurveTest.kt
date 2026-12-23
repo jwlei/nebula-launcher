@@ -1,15 +1,28 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // The open choreography is a set of curves over progress. What matters is
 // that both rest states are clean (nothing left half faded or shifted once
-// the drawer is open or closed) and that each part moves one way between
-// them.
+// the drawer is open or closed) and the desktop and content fade in one
+// direction between them.
 class DrawerOpenCurveTest {
     private val steps = (0..100).map { it / 100f }
+    private val half = 0.5f
+
+    @Test
+    fun keyboardTracksTheUpperHalfInBothDirections() {
+        val positions = listOf(
+            -0.1f to 0f, 0f to 0f, 0.49f to 0f, 0.5f to 0f,
+            0.625f to 0.25f, 0.75f to 0.5f, 0.875f to 0.75f, 1f to 1f, 1.1f to 1f
+        )
+        for ((drawer, keyboard) in positions + positions.asReversed()) {
+            assertEquals(keyboard, DrawerOpenCurve.keyboardProgress(drawer), 0f)
+        }
+    }
 
     @Test
     fun restStatesAreClean() {
@@ -20,7 +33,7 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.contentAlpha(0f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(1f), 0f)
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(0f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(1f), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(1f), 0f)
     }
 
     @Test
@@ -32,7 +45,19 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.contentAlpha(-1f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(2f), 0f)
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(-1f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(2f), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(2f), 0f)
+    }
+
+    @Test
+    fun dimIsAsDarkAsItIsSet() {
+        // Wallpaper dim: none at 0 (reported on Reddit as a tint that never
+        // goes), the wallpaper black at 100, and by default the half it
+        // always was.
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(1f, dim = 0), 0f)
+        assertEquals(0.25f, DrawerOpenCurve.scrimAlpha(1f, dim = 25), 0f)
+        assertEquals(1f, DrawerOpenCurve.scrimAlpha(1f, dim = 100), 0f)
+        assertEquals(1f, DrawerOpenCurve.scrimAlpha(1f, dim = 140), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(1f, dim = LauncherPrefs().drawerBgDim), 0f)
     }
 
     @Test
@@ -50,11 +75,25 @@ class DrawerOpenCurveTest {
     }
 
     @Test
-    fun eachPartMovesOneWay() {
+    fun theDrawerStaysDimmedOnceOpenAndSearchHoldsTheDimWhileItCloses() {
+        // Nebula: Wallpaper dim stays behind the open drawer, where upstream
+        // lets it go once the apps are in.
+        assertTrue(DrawerOpenCurve.scrimAlpha(0.2f) > 0f)
+        for (p in steps) {
+            assertEquals(half, DrawerOpenCurve.scrimAlpha(p, searchHold = 1f), 0f)
+            assertEquals(half, DrawerOpenCurve.scrimAlpha(1f, searchHold = p), 0f)
+            assertEquals(DrawerOpenCurve.scrimAlpha(p), DrawerOpenCurve.scrimAlpha(0f, searchHold = p), 0f)
+        }
+        steps.zipWithNext { a, b ->
+            assertTrue(DrawerOpenCurve.scrimAlpha(b) >= DrawerOpenCurve.scrimAlpha(a))
+        }
+    }
+
+    @Test
+    fun desktopAndContentFadeOneWay() {
         steps.zipWithNext { a, b ->
             assertTrue(DrawerOpenCurve.homeAlpha(b) <= DrawerOpenCurve.homeAlpha(a))
             assertTrue(DrawerOpenCurve.contentAlpha(b) >= DrawerOpenCurve.contentAlpha(a))
-            assertTrue(DrawerOpenCurve.scrimAlpha(b) >= DrawerOpenCurve.scrimAlpha(a))
         }
     }
 

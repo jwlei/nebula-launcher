@@ -34,6 +34,19 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         @get:StringRes
         val itemTitleRes: Int get() = row.title
 
+        // Nebula: which of its page's rows it is, and the card it stands on
+        // where the page has the same title on another ("" where it hasn't),
+        // so three Borders on Theme are three hits that say whose they are.
+        var spot: RowSpot = RowSpot(row.title)
+            private set
+        var card: String = ""
+            private set
+
+        fun at(spot: RowSpot, card: String): Entry = apply {
+            this.spot = spot
+            this.card = card
+        }
+
         // The description's lowercased words, matched from their start.
         internal val descriptionWords: List<String> =
             fold(description).split(WORD_BREAK).filter { it.isNotEmpty() }
@@ -49,7 +62,70 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
     // A found entry; byDescription when its description line was needed
     // to match, so the hit can show that line.
-    class Hit(val entry: Entry, val byDescription: Boolean)
+    // Nebula: leads for a link to a page the query names, which the results
+    // list before any page's rows (SearchMatch.rank).
+    class Hit(val entry: Entry, val byDescription: Boolean, val leads: Boolean = false)
+
+    // Nebula: what a query found, and the query it was found by where that
+    // isn't the one typed (a typo put right), else null.
+    class Found(val hits: List<Hit>, val corrected: String?)
+
+    // Nebula: search, forgiving one typo a word, and only when the query as
+    // typed finds nothing: a word that finds nothing on its own becomes the
+    // index's word it is one typo off (SearchMatch.oneTypoOff), a whole word
+    // before one still being typed, then the shorter, then the commoner one. Looser matching
+    // on every query would only lengthen lists that are long already.
+    // beside: the names of rows the results list that are on no page here
+    // (Changed settings, Launcher style). One of them found is something
+    // found, and their words are put right too.
+    // A word of theirs can still be a typo for one of a page's rows, where
+    // it finds nothing with the rest ("changed dock").
+    fun find(query: String, prefs: LauncherPrefs, beside: List<String> = emptyList()): Found {
+        val exact = search(query, prefs)
+        if (exact.isNotEmpty() || named(query, beside)) return Found(exact, null)
+        return righted(query, prefs, beside) ?: righted(query, prefs, emptyList()) ?: Found(exact, null)
+    }
+
+    private fun named(words: String, beside: List<String>) = beside.any { SearchMatch.finds(words, it) }
+
+    // The query with each word that finds nothing put right, and what it
+    // finds then; null for nothing.
+    private fun righted(query: String, prefs: LauncherPrefs, beside: List<String>): Found? {
+        val typed = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        val others = beside.flatMap { fold(it).split(WORD_BREAK) }.filter { it.isNotEmpty() }
+        val words = typed.map { word ->
+            word.takeIf { search(it, prefs).isNotEmpty() || named(it, beside) } ?: nearest(word, others) ?: word
+        }
+        if (words == typed) return null
+        val right = words.joinToString(" ")
+        val hits = search(right, prefs)
+        return Found(hits, right).takeIf { hits.isNotEmpty() || named(right, beside) }
+    }
+
+    // The words the index can be searched by, each with how many rows hold it.
+    private val vocabulary: Map<String, Int> by lazy {
+        val counts = HashMap<String, Int>()
+        for (entry in entries) {
+            (entry.haystack.split(WORD_BREAK) + entry.descriptionWords).toSet()
+                .filter { it.length >= MIN_DESCRIPTION_WORD && it !in STOP_WORDS }
+                .forEach { counts[it] = (counts[it] ?: 0) + 1 }
+        }
+        // Nebula: a synonym only where a word it stands for is in the index:
+        // the list has more than one language, and a typo isn't put right to
+        // a word that finds nothing in this one.
+        SearchSynonyms.WORDS
+            .filterValues { words -> words.any { word -> entries.any { word in it.haystack } } }
+            .keys.forEach { counts.putIfAbsent(it, 1) }
+        counts
+    }
+
+    private fun nearest(word: String, others: List<String>): String? =
+        (vocabulary.keys + others).filter { SearchMatch.oneTypoOff(word, it) }
+            .minWithOrNull(
+                // Longer by two letters or more is a word still being typed;
+                // the shorter word finds what the longer would, and more.
+                compareBy({ it.length - word.length > 1 }, { it.length }, { -(vocabulary[it] ?: 1) })
+            )
 
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
         // Each word on its own, so "dock labels" finds the Dock page's
@@ -64,11 +140,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             if (!entry.row.visibleIf(prefs)) continue
             val byTitle = words.all { forms -> forms.any(entry.haystack::contains) }
             if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
-                found += Hit(entry, byDescription = !byTitle) to
-                    SearchMatch.rank(
-                        entry.title, entry.page, words, byDescription = !byTitle,
-                        link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
-                    )
+                val rank = SearchMatch.rank(
+                    entry.title, entry.page, words, byDescription = !byTitle,
+                    link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
+                )
+                found += Hit(entry, byDescription = !byTitle, leads = rank < SearchMatch.LINKS) to rank
             }
         }
         // Nebula: a page linked from two pages is one hit, the first (U12).
@@ -93,9 +169,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
 
         // Nebula: lowercased, without accents, and ß as ss, on both sides,
-        // so "grosse" finds Größe and "ecran" finds Écran.
+        // so "grosse" finds Größe and "ecran" finds Écran. Not å, a letter of
+        // its own as æ and ø are: as an a, "lås" was in every "Plassering".
         internal fun fold(text: String): String =
             Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
+                .replace("a\u030A", "å")
                 .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
                 .replace("ß", "ss")
 
@@ -105,6 +183,12 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             "the", "and", "for", "you", "your", "its", "with", "from",
             "when", "while", "into", "onto", "are", "will", "than", "then"
         )
+
+        // Nebula: the texts with more words an entry is found by: its row's
+        // own and its old name, and those for the title it is listed under,
+        // which for a control inside the row is the control's (SearchWords).
+        internal fun wordsOf(item: SettingItem, @StringRes title: Int): List<Int> =
+            item.keywords + listOfNotNull(OldNames.of(item.title)) + SearchWords.of(title)
 
         // Built from the declarative catalogue with inert Actions: the index
         // needs only titles and visibility, never behavior. Every row is
@@ -117,6 +201,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             val entries = buildList {
                 for (section in sections) {
                     val sectionLabel = context.getString(section.title)
+                    val cards = RowSpot.cards(section.items)
                     for (item in section.items) {
                         // Preview headers carry no title and aren't rows;
                         // group labels and accordion toggles aren't settings.
@@ -126,11 +211,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // A row's inner controls are listed under their own
                         // names but lead to the row that holds them; the
                         // row's description is the row's own, not theirs.
-                        val keywords = (item.keywords + listOfNotNull(OldNames.of(item.title)))
-                            .joinToString(" ") { context.getString(it).lowercase() }
                         val description = item.searchDescription.takeIf { it != 0 }?.let(context::getString).orEmpty()
                         for (titleRes in listOf(item.title) + item.searchTitles) {
                             val itemLabel = context.getString(titleRes)
+                            val keywords = wordsOf(item, titleRes)
+                                .joinToString(" ") { context.getString(it).lowercase() }
                             add(
                                 Entry(
                                     sectionTitleRes = section.title,
@@ -139,7 +224,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                                     itemLabel = itemLabel,
                                     haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
                                     description = if (titleRes == item.title) description else ""
-                                )
+                                ).at(RowSpot.of(item, section.items), cards[item]?.let(context::getString).orEmpty())
                             )
                         }
                     }

@@ -23,7 +23,17 @@ class RowReset(
     val default: (now: LauncherPrefs, fresh: LauncherPrefs) -> LauncherPrefs = { _, fresh -> fresh },
     val apply: (LauncherPrefs) -> Unit
 ) {
+    // For a row that has a value of its own only while its page does (own),
+    // as under Custom labels. Until then it reads what it inherits, which is
+    // no change to this page: written back by an Undo, it would be one.
+    fun whileOwn(own: (LauncherPrefs) -> Boolean): RowReset =
+        RowReset({ a, b -> (own(a) || own(b)) && differs(a, b) }, default, apply)
+
     companion object {
+        // For a row of one value: the one it reads, written as its tap does.
+        fun <T> of(current: (LauncherPrefs) -> T, set: (T) -> Unit): RowReset =
+            RowReset({ a, b -> current(a) != current(b) }) { set(current(it)) }
+
         // What a fresh install on this screen starts with, as Backup's
         // Reset to default writes it (LauncherViewModel.resetToDefaults).
         fun defaults(context: Context): LauncherPrefs = fresh(DeviceProfile.forDevice(context.applicationContext))

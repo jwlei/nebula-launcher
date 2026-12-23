@@ -131,6 +131,11 @@ data class StyleConfig(
     // following that one (the Same look as row): the drawer dock as the
     // home dock.
     val sameAs: Map<SurfaceId, SurfaceId> = emptyMap(),
+    // Nebula: surfaces whose Custom style was switched off by hand, with
+    // the style they had still in surfaces (and sameAs): switched on again
+    // they wear it again (OverrideStart). Not every stored style is one:
+    // a preset leaves some, and a folder's corners are its shape.
+    val kept: Set<SurfaceId> = emptySet(),
     // Nebula: room in and around surfaces, where a pref doesn't hold it
     // (SurfaceSpacing). Their shape, not their theme: set whichever style
     // colours them.

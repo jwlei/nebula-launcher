@@ -4,6 +4,7 @@ import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SkippedApp
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
@@ -13,7 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Another launcher's home screen turned into Supernova's items and settings.
+// Another launcher's home screen turned into Super Launcher's items and settings.
 class LayoutConverterTest {
 
     private var nextId = 0
@@ -83,13 +84,14 @@ class LayoutConverterTest {
         val half = noProvider.copy(id = 2, x = 0.5f, y = 4f, spanX = 2.5f, spanY = 1f, widgetProvider = "com.w/com.w.Q")
         val gone = noProvider.copy(id = 4, y = 5f, widgetProvider = "com.gone/com.gone.P")
         val named = LayoutConverter.Phone(
-            widgetName = { provider, _ -> "Clock".takeIf { !provider.startsWith("com.gone") } }, newId = phone.newId
+            widgetName = { provider, _ -> "Clock".takeIf { !provider.startsWith("com.gone") } },
+            installed = { pkg, _ -> pkg != "com.gone" }, newId = phone.newId
         )
         val layout = ForeignLayout(listOf(whole, half, noProvider, gone), ForeignGrid(cols = 5, rows = 6))
         val result = LayoutConverter.convert(layout, LauncherPrefs(), named)
         assertEquals(2, result.items.size)
         assertEquals(1, result.skipped)
-        assertEquals(1, result.missing)
+        assertEquals(listOf(SkippedApp("com.gone", 0L, "com.gone")), result.missing)
         val first = result.items[0]
         assertEquals("Clock", first.label)
         assertEquals(ItemType.WIDGET, first.itemType)
@@ -204,7 +206,7 @@ class LayoutConverterTest {
     }
 
     @Test
-    fun shortcutsAndActionsBecomeSupernovasOwn() {
+    fun shortcutsAndActionsBecomeLocalItems() {
         val shortcut = ForeignItem(
             1, ForeignKind.APP_SHORTCUT, ForeignPlace.DESKTOP, title = "Route",
             intent = IntentText.parse("#Intent;action=android.intent.action.MAIN;package=com.maps;end"),
@@ -247,6 +249,67 @@ class LayoutConverterTest {
         assertEquals("com.mail.Main", mail.className)
 
         assertEquals(1, result.skipped)
+    }
+
+    // Upstream #696: an internet shortcut stored as its link alone is kept.
+    @Test
+    fun aBareLinkBecomesAShortcut() {
+        val link = ForeignItem(
+            1, ForeignKind.INTENT, ForeignPlace.DESKTOP, title = "News", icon = ByteArray(2),
+            intent = IntentText.parse("https://example.com/news")
+        )
+        val result = convert(listOf(link))
+        val news = result.items.single()
+        assertEquals(ItemType.SHORTCUT, news.itemType)
+        assertEquals("intent://example.com/news#Intent;scheme=https;end", news.intentUri)
+        assertEquals(0, result.skipped)
+    }
+
+    // The home page held only the other launcher's own widgets: the page
+    // that takes its place is home, not the first.
+    @Test
+    fun anEmptiedHomePageHandsHomeToThePageInItsPlace() {
+        val ownWidget = ForeignItem(2, ForeignKind.WIDGET, ForeignPlace.DESKTOP, page = 1)
+        val layout = ForeignLayout(
+            listOf(app(1, "com.a/.A", page = 0), ownWidget, app(3, "com.c/.C", page = 2)),
+            ForeignGrid(),
+            literalPages = false,
+            homePage = 1
+        )
+        assertEquals(1, LayoutConverter.convert(layout, LauncherPrefs(), phone).defaultPage)
+    }
+
+    // Its icon keeps its place, so the app is not missing: only the widget,
+    // which has no provider yet, is left out.
+    @Test
+    fun aWidgetOfAnAppStillInstallingIsLeftOutAndItsAppNotMissing() {
+        val coming = LayoutConverter.Phone(widgetName = { _, _ -> null }, installed = { _, _ -> true })
+        val widget = ForeignItem(2, ForeignKind.WIDGET, ForeignPlace.DESKTOP, y = 1f, widgetProvider = "com.b/com.b.P")
+        val layout = ForeignLayout(listOf(app(1, "com.b/.Main"), widget), ForeignGrid())
+        val result = LayoutConverter.convert(layout, LauncherPrefs(), coming)
+        assertEquals(listOf("com.b"), result.items.map { it.packageName })
+        assertEquals(emptyList<SkippedApp>(), result.missing)
+        assertEquals(1, result.skipped)
+    }
+
+    // A work profile's number is the other phone's, and an old shortcut to
+    // an app this phone hasn't got would open nothing.
+    @Test
+    fun profilesAreThisPhonesAndDeadShortcutsCountAsMissing() {
+        val here = LayoutConverter.Phone(
+            installed = { pkg, _ -> pkg != "com.gone" },
+            profileOf = { if (it == 10L) 12L else it },
+            newId = { "id${nextId++}" }
+        )
+        val work = app(1, "com.mail/.Main").copy(userSerial = 10L)
+        val dead = ForeignItem(
+            2, ForeignKind.INTENT, ForeignPlace.DESKTOP, x = 1f, title = "Old",
+            intent = IntentText.parse("#Intent;action=android.intent.action.VIEW;component=com.gone/.Doc;end")
+        )
+        val result = LayoutConverter.convert(ForeignLayout(listOf(work, dead), ForeignGrid()), LauncherPrefs(), here)
+        assertEquals(listOf(12L), result.items.map { it.userSerial })
+        assertEquals(listOf(SkippedApp("com.gone", 0L, "Old")), result.missing)
+        assertEquals(0, result.skipped)
     }
 
     @Test

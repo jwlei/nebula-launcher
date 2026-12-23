@@ -16,6 +16,12 @@ fun DrawerDock.cells(tab: String?, columns: Int): List<String?> {
     return out
 }
 
+// The column an app or folder let go on the dock goes in: the one withAdded
+// gives it, or its own when it is there already. null with no room for it.
+fun DrawerDock.landingColumn(tab: String?, key: String, columns: Int): Int? =
+    if (!holds(tab, key) && isFull(tab, columns)) null
+    else withAdded(tab, key).cells(tab, columns).indexOf(key).takeIf { it >= 0 }
+
 // How many of the tab's entries fit in columns, counted from the first. The
 // rest wait for a wider drawer (more columns, landscape, smaller icons): they
 // are not shown, but they are kept.

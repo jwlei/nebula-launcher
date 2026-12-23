@@ -23,6 +23,11 @@ data class IndexReveal(val hidden: Boolean = false, val locked: Boolean = false)
         return viewModel.sortedApps(listed + viewModel.lockedAppsForCard(), prefs.drawerSort)
     }
 
+    // Under their letters, as the panel lists them, so many to a row: in the
+    // order they have at the moment, as a launch moves an order by use.
+    fun letters(viewModel: LauncherViewModel, columns: Int): List<Pair<String, LetterApps>> =
+        IndexLetters.of(apps(viewModel), viewModel.state.value.prefs, columns, viewModel::sortedApps)
+
     companion object {
         // What the menu has a row for. The private apps always need it: a list
         // that named them unasked would give away what the lock keeps.

@@ -115,7 +115,11 @@ object MenuMotion {
 // animate = false: no exit, the window is gone by the time this returns. For one
 // that isn't being drawn, which can't play its exit and would still be there
 // when the screen came back, and for one a slow screen takes over from.
+// Nebula: the way for code to close a folder card, animated or not: a Back
+// press called off before it (slid off the button) stays tracked, and
+// FolderWindow would take the bare dismiss() for that Back.
 fun PopupWindow.dismiss(animate: Boolean) {
+    contentView?.keyDispatcherState?.reset()
     if (!animate) exitTransition = null
     dismiss()
 }

@@ -13,7 +13,10 @@ enum class PreviewKind {
     ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS,
 
     // Nebula: the feed's miniature (FeedPreview).
-    FEED
+    FEED,
+
+    // Nebula: the Icons and labels page's icons, with no menu beside them (IconSamples).
+    ICONS
 }
 
 // One user-facing setting row. The catalogue declares these; the adapter
@@ -24,15 +27,13 @@ sealed class SettingItem {
     abstract val title: Int
     abstract val visibleIf: (LauncherPrefs) -> Boolean
 
-    // More names the settings search finds this row by: the controls a
-    // row holds inside itself, which have no row of their own to match.
-    open val searchTitles: List<Int> get() = innerTitles
+    // Nebula (K1): the settings inside the dialog a row opens, or in the
+    // row itself, which have no row of their own: the settings search finds
+    // each by its own name, leading to the row.
+    var searchTitles: List<Int> = emptyList()
+        protected set
 
-    // Nebula (K1): the settings inside the dialog a row opens, each found by
-    // its own name and leading to the row.
-    private var innerTitles: List<Int> = emptyList()
-
-    fun findsInside(vararg titles: Int): SettingItem = apply { innerTitles = titles.toList() }
+    fun findsInside(@StringRes vararg titles: Int): SettingItem = apply { searchTitles = titles.toList() }
 
     // Why the row can't do anything now, or null while it can: a row whose
     // effect waits on a setting elsewhere stays listed, greyed, with a line
@@ -180,6 +181,10 @@ sealed class SettingItem {
         // A note under the bar; null = none.
         val note: ((LauncherPrefs) -> CharSequence?)? = null
     ) : SettingItem() {
+        // Nebula: each step of a drag, for a value kept outside the prefs
+        // that the preview reads where it is kept (a widget's look).
+        var tick: ((Int) -> Unit)? = null
+
         init {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }
@@ -206,6 +211,7 @@ sealed class SettingItem {
 
         fun withLook(look: RowLook): Row =
             Row(title, subtitle, onClick, visibleIf, titleText, look).also { row ->
+                row.searchTitles = searchTitles
                 row.onLongClick = onLongClick
                 reset?.let { row.resettable(it) }
             }
@@ -289,7 +295,6 @@ sealed class SettingItem {
         val setSingleLine: (Boolean) -> Unit,
         // As Slider.preview, for the size bar.
         val previewSize: ((LauncherPrefs, Int) -> LauncherPrefs)? = null,
-        override val searchTitles: List<Int> = emptyList(),
         override val visibleIf: (LauncherPrefs) -> Boolean = { true }
     ) : SettingItem()
 

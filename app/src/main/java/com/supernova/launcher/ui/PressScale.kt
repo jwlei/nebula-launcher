@@ -61,11 +61,16 @@ object PressScale {
     // to its corners. The scale alone would leave it with no feedback at all
     // once animations are off. color: what reads on the view; its alpha is
     // the ripple's own.
-    fun ripple(color: Int, cornerRadius: Float): Drawable = RippleDrawable(
+    fun ripple(color: Int, cornerRadius: Float): Drawable = ripple(color) { this.cornerRadius = cornerRadius }
+
+    // Nebula: with corners that differ, two radii each (GradientDrawable).
+    fun ripple(color: Int, radii: FloatArray): Drawable = ripple(color) { cornerRadii = radii }
+
+    private fun ripple(color: Int, corners: GradientDrawable.() -> Unit): Drawable = RippleDrawable(
         ColorStateList.valueOf((RIPPLE_ALPHA shl ALPHA_SHIFT) or (color and RGB)),
         null,
         GradientDrawable().apply {
-            this.cornerRadius = cornerRadius
+            corners()
             setColor(Color.WHITE)
         }
     )

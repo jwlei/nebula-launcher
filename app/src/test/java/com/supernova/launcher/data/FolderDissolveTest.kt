@@ -227,6 +227,35 @@ class FolderDissolveTest {
         assertEquals(listOf("w"), uninstalled(model, "a").items.map { it.id })
     }
 
+    // The last app out of a folder inside another takes that folder, and
+    // the outer one, left with one app, gives way too: Undo puts all of it
+    // back, and a lone folder's last app comes back in its folder.
+    @Test
+    fun undoPutsBackEveryFolderARemovalTook() {
+        val inner = LauncherItem(
+            id = "g", itemType = ItemType.FOLDER, container = ContainerType.FOLDER, folderId = "f", rank = 1
+        )
+        val nested = LauncherModel(
+            items = listOf(
+                pageFolder,
+                app("a", ContainerType.FOLDER, rank = 0, folder = "f"),
+                inner,
+                app("c", ContainerType.FOLDER, rank = 0, folder = "g")
+            ),
+            pageCount = 2
+        )
+        val taken = ItemRemoval.taken(nested, "c")
+        assertEquals(setOf("f", "a", "g", "c"), taken.map { it.id }.toSet())
+        val back = ItemRemoval.replaced(ItemRemoval.removed(nested, "c"), taken, 4, 5, 4)
+        assertEquals(nested.items.toSet(), back.items.toSet())
+
+        val lone = LauncherModel(
+            items = listOf(pageFolder, app("a", ContainerType.FOLDER, rank = 0, folder = "f")), pageCount = 2
+        )
+        val undone = ItemRemoval.replaced(ItemRemoval.removed(lone, "a"), ItemRemoval.taken(lone, "a"), 4, 5, 4)
+        assertEquals(lone.items.toSet(), undone.items.toSet())
+    }
+
     @Test
     fun anotherUsersCopyGoingLeavesTheFolderAlone() {
         val model = LauncherModel(

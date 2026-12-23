@@ -52,7 +52,7 @@
 <ul>
 <li>Sikkerhetskopier og gjenopprett hele oppsettet ditt til en fil</li>
 <li>Importer sikkerhetskopier fra Supernova by tanujnotes, eller deler av en annen startskjermapps</li>
-<li>På ti språk</li>
+<li>På tretten språk</li>
 </ul>
 
 <p>Nebula bygger på Supernova by tanujnotes, startskjermappen med åpen kildekode som er inspirert av den populære Nova Launcher. Den tar inn alle oppdateringer derfra, legger til sine egne og installeres ved siden av originalen. Nova Launcher er et varemerke som tilhører eieren; Nebula har ingen tilknytning til det.</p>

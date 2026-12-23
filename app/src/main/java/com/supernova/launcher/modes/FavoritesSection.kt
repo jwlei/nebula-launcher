@@ -57,12 +57,13 @@ class FavoritesSection(context: Context) : ViewGroup(context) {
         requestLayout()
     }
 
-    // Left alone when they are the same: a widget taken out and put back
-    // starts its list over.
+    // Left alone up to the first that differs: a widget taken out and put
+    // back starts its list over, and a screen reader loses its place on a
+    // row that is: a folder's, as its apps come in under it.
     private fun hold(views: List<View>) {
-        if (views == children.toList()) return
-        removeAllViews()
-        views.forEach {
+        val kept = children.zip(views.asSequence()).takeWhile { (now, next) -> now === next }.count()
+        removeViews(kept, childCount - kept)
+        views.drop(kept).forEach {
             (it.parent as? ViewGroup)?.removeView(it)
             addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
@@ -71,6 +72,14 @@ class FavoritesSection(context: Context) : ViewGroup(context) {
     private fun spanOf(item: ListRow): TilePacking.Span {
         val widget = (item as? ListRow.Widget)?.widget ?: return TilePacking.Span(1, 1)
         return TilePacking.Span(widget.cols, widget.rows)
+    }
+
+    // The open folder's row while a screen reader is on one of its apps:
+    // where it reads on from once they are gone.
+    fun folderRead(): View? {
+        val here = rows.filter { it.parent === this }
+        val inside = here.any { it.shown is ListRow.Member && it.isAccessibilityFocused }
+        return if (inside) here.firstOrNull { (it.shown as? ListRow.Folder)?.open == true } else null
     }
 
     // The app or the widget there, in this view.

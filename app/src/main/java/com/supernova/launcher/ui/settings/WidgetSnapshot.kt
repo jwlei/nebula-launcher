@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WidgetStacks
 import com.supernova.launcher.data.ownMargins
+import com.supernova.launcher.ui.FolderWidgetViews
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 import com.supernova.launcher.widget.ClockStyle
@@ -13,8 +14,8 @@ import com.supernova.launcher.widget.own.WidgetSettings
 
 // Nebula: all a widget's page can change, as it was before a Reset to
 // default, for its Undo: the look (none for none), a Clock's style, the
-// settings of one of Nebula's own widgets as stored, and its item's margins,
-// scale, precision and stack style.
+// settings of one of Nebula's own widgets as stored (a Folder widget's
+// too), and its item's margins, scale, precision and stack style.
 internal class WidgetSnapshot private constructor(
     private val look: BlurPanelConfig?,
     private val clock: ClockStyle?,
@@ -35,6 +36,7 @@ internal class WidgetSnapshot private constructor(
             WidgetSettings.remove(context, intArrayOf(id))
         }
         OwnWidgets.redrawAll(context)
+        FolderWidgetViews.redraw(id)
         item?.let { restore(held, it) }
         held.refresh()
     }

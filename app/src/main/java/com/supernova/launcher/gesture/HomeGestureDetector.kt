@@ -15,9 +15,9 @@ import kotlin.math.hypot
 //
 // Contract: this detector observes the dispatchTouchEvent stream and consumes
 // nothing - drags, page swipes and icon taps keep working underneath - with
-// one exception: a swipe up or down it runs as the finger moves, which
-// takeSwipedMidStream() reports once, for the caller to take the rest of the
-// stream.
+// one exception: a swipe up or down, or a pinch, it runs as the fingers move,
+// which takeSwipedMidStream() reports once, for the caller to take the rest of
+// the stream.
 class HomeGestureDetector(
     context: Context,
     private val onGesture: (Gesture) -> Boolean,
@@ -69,6 +69,12 @@ class HomeGestureDetector(
     // The stream is the second press of a double tap, which DOUBLE_TAP and
     // DOUBLE_TAP_SWIPE_* own.
     val inDoubleTap: Boolean get() = doubleTapActive
+
+    // A second finger has landed in this stream: it is a two-finger gesture
+    // from there, and the icon under the first finger keeps its own swipe
+    // out of it (both ran).
+    var sawSecondFinger = false
+        private set
 
     // Two-finger rotate state: pointer-to-pointer angle and distance at the
     // moment the second finger lands.
@@ -153,7 +159,9 @@ class HomeGestureDetector(
                 return false
             }
             pinchHandled = true
-            return onGesture(gesture)
+            // Nebula: the views are cancelled as by a swipe, or the lift was a
+            // tap on the icon under a finger too, behind what the pinch opened.
+            return onGesture(gesture).also { if (it) swipedMidStream = true }
         }
     }).apply {
         // The platform's "quick scale" reads a double tap held and dragged as
@@ -181,26 +189,37 @@ class HomeGestureDetector(
                 // Belt and braces: the double-tap's own lift clears this, but
                 // a stream that ends without one must not arm the next.
                 doubleTapActive = false
-                // The same for the two-finger state: a pinch that opened the
-                // desktop previews ends in a lift this detector never sees
-                // (the previews take the stream), and left pinchHandled set -
+                sawSecondFinger = false
+                // The same for the two-finger state: a pinch whose lift this
+                // detector never saw, as when the desktop previews it opened
+                // took the stream, left pinchHandled set -
                 // the next pinch, and two-finger swipe, did nothing.
                 pinchHandled = false
                 rotateHandled = false
                 twoFingerTracking = false
+                // Left by a pinch over a widget, whose stream was taken already.
+                swipedMidStream = false
                 previousPressOnItem = pressOnItemNow
                 pressOnItemNow = pressOnItem(event.rawX, event.rawY)
             }
             MotionEvent.ACTION_POINTER_DOWN -> {
                 // A second finger: whatever this becomes, it is not a
-                // single-finger swipe.
+                // single-finger swipe. Nor a double tap: the tap detector is
+                // not shown two fingers, so it could not call its own off, and
+                // a tap then a quick pinch ran Double tap as the pinch ended.
                 swipeTracking = false
+                doubleTapActive = false
+                sawSecondFinger = true
                 if (event.pointerCount == 2) {
                     twoFingerStart = pointers(event)
                     twoFingerTracking = true
                     rotateStartAngle = pointerAngle(event)
                     rotateStartDistance = pointerDistance(event)
                     rotateHandled = false
+                } else {
+                    // A third finger: no two-finger swipe, which its lift
+                    // ran when the three had moved far enough.
+                    twoFingerTracking = false
                 }
             }
             MotionEvent.ACTION_MOVE -> {
@@ -229,9 +248,11 @@ class HomeGestureDetector(
                 // The scale detector has already ended the pinch on this very
                 // lift, so isInProgress alone can't tell a pinch from a swipe:
                 // pinchHandled does.
-                if (twoFingerTracking && event.pointerCount >= 2 &&
-                    !scaleDetector.isInProgress && !rotateHandled && !pinchHandled
-                ) {
+                // Only on one of the two lifting: a stream the system took
+                // (cancel) ran the swipe it had been so far.
+                val oneOfTwoLifts = event.actionMasked == MotionEvent.ACTION_POINTER_UP && event.pointerCount == 2
+                val unclaimed = !scaleDetector.isInProgress && !rotateHandled && !pinchHandled
+                if (twoFingerTracking && oneOfTwoLifts && unclaimed) {
                     val dy = pointers(event).midY - twoFingerStart.midY
                     twoFingerTracking = false
                     if (abs(dy) >= minSwipeDistance) {
@@ -277,7 +298,7 @@ class HomeGestureDetector(
     // the lift, which never comes when the system takes the stream (#476).
     var moveSwipeDownAllowed = true
 
-    // True once after a swipe up or down ran mid-stream: the caller cancels
+    // True once after a swipe up or down or a pinch ran mid-stream: the caller cancels
     // the views under it and keeps the rest of the stream from them.
     fun takeSwipedMidStream(): Boolean = swipedMidStream.also { swipedMidStream = false }
 

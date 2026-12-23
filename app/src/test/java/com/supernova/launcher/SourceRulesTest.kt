@@ -49,6 +49,15 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `the home pager is turned through turnTo`() {
+        // ViewPager2 throws from setCurrentItem during a fake drag, which edit
+        // mode's swipe beside the page is: turnTo ends it first.
+        val homePager = listOf("LauncherActivity.kt", "ui/LiveDragController.kt", "ui/WorkspacePagerAdapter.kt")
+        val direct = filesMatching(Regex("""\.setCurrentItem\(""")).filter { it in homePager }
+        assertEquals("turn the home pager with turnTo (ui/AroundPageTaps.kt)", emptyList<String>(), direct)
+    }
+
+    @Test
     fun `every view tree listener added is removed`() {
         // The tree observer belongs to the window, which can outlive the
         // activity that added the listener. Pair adds with removes, or use
@@ -148,6 +157,17 @@ class SourceRulesTest {
                 .map { "${file.name}: ${it.androidAttr("id")}" }
         }
         assertEquals("name these for TalkBack", emptyList<String>(), unnamed)
+    }
+
+    @Test
+    fun `edit page buttons take taps above the shadowed top search bar`() {
+        // Touch order compares the bar with the overlay root, not its buttons.
+        val searchShadowDp = 4 // SearchBarView.apply
+        val overlay = viewWithId("view_edit_mode.xml", "editModeRoot")
+        val sheet = viewWithId("activity_launcher.xml", "editWidgetSheet")
+        fun Element.elevationDp() = androidAttr("elevation").removeSuffix("dp").toFloatOrNull() ?: 0f
+        assertTrue(overlay.elevationDp() > searchShadowDp)
+        assertTrue(overlay.elevationDp() < sheet.elevationDp())
     }
 
     private fun viewWithId(layout: String, id: String): Element {

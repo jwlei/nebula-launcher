@@ -30,7 +30,7 @@ object SampleLabel {
     // no blur to turn on there.
     private val onPicture = setOf(
         PreviewKind.ICON_ROW, PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.DOCK, PreviewKind.FOLDER,
-        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME, PreviewKind.FEED
+        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME, PreviewKind.FEED, PreviewKind.ICONS
     )
 
     // Whether a preview of kind shows the sample: it stands on the picture,

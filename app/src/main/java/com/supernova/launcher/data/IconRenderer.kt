@@ -51,6 +51,17 @@ class IconRenderer(context: Context) {
     // at its own size rather than a 48dp bitmap stretched soft.
     var resolutionScale: Float = 1f
 
+    // What `draw` renders at another resolution, and back to this one after.
+    fun <T> atResolution(scale: Float, draw: () -> T): T {
+        val normal = resolutionScale
+        resolutionScale = scale
+        try {
+            return draw()
+        } finally {
+            resolutionScale = normal
+        }
+    }
+
     // Read each time, from the density now: Display size changes it under a
     // view model that outlives the activity, and the icons stayed at the
     // old resolution.
@@ -307,7 +318,13 @@ class IconRenderer(context: Context) {
         // One that isn't square stays clear here, so it is no picture.
         val pixels = IntArray(side * side)
         if (side == picture.height) picture.getPixels(pixels, 0, side, 0, 0, side, side)
-        val box = PictureFrame.frame(pixels, side) ?: return null
+        val box = PictureFrame.frame(pixels, side)
+        if (box == null) {
+            // A clear PNG can be an intentional invisible icon (#677).
+            // Falling through to legacy shaping gives it a solid plate.
+            val clear = side == picture.height && pixels.all { Color.alpha(it) == 0 }
+            return if (clear) picture.toDrawable(resources) else null
+        }
         val size = iconSizePx
         val shapePath = shape.pathFor(size.toFloat(), customShape)
         return if (shapePath == null && reshapeLegacy == ReshapeLegacy.OFF && glass == null) {
@@ -434,25 +451,45 @@ class IconRenderer(context: Context) {
         return packArtDrawable(bitmap, margin)
     }
 
-    // An app shortcut's picture as a home icon. One that fills its frame (a
-    // Fossify contact's photo) is drawn across the shape the same way every
-    // time; through glass it came out whole, small or half cleared,
-    // depending on the photo.
-    fun renderShortcutItem(picture: Bitmap, shape: IconShape, customShape: CustomShapeSpec?): Drawable =
-        renderPicture(picture, shape, customShape)
-            ?: render(picture.toDrawable(resources), null, shape, customShape)
+    // Shortcuts in a list have no glass or shadow. The system outline is
+    // already on the published drawable, but it can still contain padding.
+    fun renderShortcut(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable =
+        shortcutArt(source, shape, customShape, styleHomeIcon = false).toDrawable(resources)
 
-    // An app shortcut's icon in its app's shape, for the places that list
-    // shortcuts beside text: without the shadow, which their rows have no
-    // room for, and without glass. A contact's photo fills the shape; the
-    // rest is drawn as an app's own icon is.
-    fun renderShortcut(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable {
+    // A stored shortcut still has the publisher's padding. Add the home
+    // shadow only after sizing the art so it never counts toward the fit.
+    fun renderShortcutItem(
+        picture: Bitmap,
+        shape: IconShape,
+        customShape: CustomShapeSpec?,
+        original: Boolean = false
+    ): Drawable {
+        val art = shortcutArt(picture.toDrawable(resources), shape, customShape, styleHomeIcon = !original)
+        return if (shadow) withShadow(art) else art.toDrawable(resources)
+    }
+
+    private fun shortcutArt(
+        source: Drawable,
+        shape: IconShape,
+        customShape: CustomShapeSpec?,
+        styleHomeIcon: Boolean
+    ): Bitmap {
+        val size = iconSizePx
+        val restyle = styleHomeIcon && (reshapeLegacy != ReshapeLegacy.OFF || glass != null)
+        if (shape == IconShape.SYSTEM && !restyle) return ShortcutArtwork.fit(source, size)
         val shadows = shadow
         shadow = false
         try {
-            val picture = (source as? BitmapDrawable)?.bitmap
-            return picture?.let { renderPicture(it, shape, customShape) }
-                ?: renderOwnIcon(source, shape, customShape, null)
+            val shaped = if (source is AdaptiveIconDrawable) {
+                // Replace the platform mask while we still have both layers.
+                renderOwnIcon(source, shape, customShape, null)
+            } else {
+                val fitted = ShortcutArtwork.fit(source, size)
+                renderPicture(fitted, shape, customShape)
+                    ?: renderOwnIcon(fitted.toDrawable(resources), shape, customShape, glass.takeIf { styleHomeIcon })
+            }
+            // Some device masks have margins of their own.
+            return ShortcutArtwork.fit(shaped, size)
         } finally {
             shadow = shadows
         }
@@ -752,7 +789,7 @@ class IconRenderer(context: Context) {
     private fun drawableToBitmap(drawable: Drawable): Bitmap {
         (drawable as? BitmapDrawable)?.bitmap?.let { return it }
         maskMemo?.let { (memoDrawable, memoBitmap) ->
-            if (memoDrawable === drawable) return memoBitmap
+            if (memoDrawable === drawable && memoBitmap.width == iconSizePx) return memoBitmap
         }
         val bitmap = Bitmap.createBitmap(iconSizePx, iconSizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

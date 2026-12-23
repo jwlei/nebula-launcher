@@ -2,6 +2,7 @@ package com.supernova.launcher.search
 
 import com.supernova.launcher.search.QuickAction.Alarm
 import com.supernova.launcher.search.QuickAction.Event
+import com.supernova.launcher.search.QuickAction.Phone
 import com.supernova.launcher.search.QuickAction.Site
 import com.supernova.launcher.search.QuickAction.Timer
 import kotlin.test.Test
@@ -82,6 +83,58 @@ class QuickActionsTest {
         assertEquals(Site("https://www.readme.md"), parse("www.readme.md"))
         assertEquals(Site("https://readme.md/about"), parse("readme.md/about"))
         assertEquals(Site("https://readme.md"), parse("https://readme.md"))
+    }
+
+    private fun dialed(query: String) = (parse(query) as? Phone)?.number
+
+    @Test
+    fun phoneNumbersAsPeopleWriteThem() {
+        assertEquals(Phone("+47 900 12 345", "+4790012345"), parse(" +47 900 12 345 "))
+        assertEquals("90012345", dialed("90012345"))
+        assertEquals("22122026", dialed("22 12 20 26"))
+        assertEquals("2125551234", dialed("(212) 555-1234"))
+        assertEquals("2125551234", dialed("(212) 555 - 1234"))
+        assertEquals("+4790012345", dialed("(+47) 90012345"))
+        assertEquals("123456789012345", dialed("123456789012345"))
+        assertEquals("+123456789012345", dialed("+123456789012345"))
+    }
+
+    @Test
+    fun theZeroInBracketsIsNotDialedFromAbroad() {
+        assertEquals("+442079460000", dialed("+44 (0)20 7946 0000"))
+        assertEquals("00442079460000", dialed("0044 (0)20 7946 0000"))
+        assertEquals("02079460000", dialed("(0)20 7946 0000"))
+    }
+
+    // To the calculator these are sums.
+    @Test
+    fun aNumberWithOnlyDashesIsAPhonesWhereItCanBeNothingElse() {
+        assertEquals("2125551234", dialed("212-555-1234"))
+        assertEquals("18005551234", dialed("1-800-555-1234"))
+        assertEquals("09012345678", dialed("090-1234-5678"))
+        listOf("1000-250-125", "2025-2026", "1000000-250000", "100-200-1000").forEach { assertNull(parse(it), it) }
+    }
+
+    @Test
+    fun noPhoneNumberInASumADateOrAnAddress() {
+        listOf(
+            "250 000 - 100 000", "1 000 000 - 1",
+            "1000000+1", "2(3456789)", "(1234)(5678)", "1234567*2", "3.1415926", "1,234,567",
+            "22-12-2026", "01-12-2026", "22 12 2026", "2026-12-22", "2026 12 22", "2026-12-22 10-30", "22.12.2026"
+        ).forEach { assertNull(dialed(it), it) }
+        assertEquals(Site("http://192.168.1.10"), parse("192.168.1.10"))
+    }
+
+    @Test
+    fun noPhoneNumberTooShortOrTooLong() {
+        listOf("123456", "+47 1234", "1234567890123456", "4111 1111 1111 1111", "+", "-5551234", "555 1234 x")
+            .forEach { assertNull(parse(it), it) }
+    }
+
+    // It may as well be something to look up.
+    @Test
+    fun enterDoesNotCall() {
+        assertEquals(false, Phone("90012345", "90012345").onEnter)
     }
 
     @Test

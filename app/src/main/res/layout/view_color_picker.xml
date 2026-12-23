@@ -59,6 +59,7 @@
             android:padding="7dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_color_custom"
+            android:tooltipText="@string/color_tab_picker"
             app:tint="@color/textPrimary" />
     </LinearLayout>
 

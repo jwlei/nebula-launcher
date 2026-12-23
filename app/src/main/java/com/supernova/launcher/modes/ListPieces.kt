@@ -5,10 +5,10 @@ import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
@@ -17,8 +17,10 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AlphabetLook
 import com.supernova.launcher.ui.AlphabetScrollerView
+import com.supernova.launcher.ui.EmptyTaps
 import com.supernova.launcher.ui.FastScrollMath
 import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.RestLine
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -44,6 +46,15 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     private var lower = 0
     private var under = 0
 
+    // The list's height changed, and is laid out: the screen was turned or
+    // unfolded, or the piece resized.
+    var onResized: () -> Unit = {}
+
+    // A letter over its apps, and one line of them, as tall as this look
+    // draws them.
+    private var letterHeight = 0
+    private var appHeight = 0
+
     // One column, or a letter's tiles in several with the rest across them.
     private val lines = LockableLines(context).apply {
         spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -52,47 +63,47 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         }
     }
 
+    private val restLine = RestLine(context) { (recycler.adapter as? HomeListAdapter)?.isLined(it) == true }
+
     init {
         recycler.layoutManager = lines
+        recycler.addItemDecoration(restLine)
         recycler.clipToPadding = false
         recycler.isVerticalFadingEdgeEnabled = true
         recycler.setFadingEdgeLength(dp(FADE_DP))
         recycler.overScrollMode = OVER_SCROLL_NEVER
         // Rows change as a finger slides over the letters, many times a second.
         recycler.itemAnimator = null
-        recycler.addOnItemTouchListener(EmptyTaps())
+        recycler.addOnItemTouchListener(EmptyTaps(recycler, { x, y -> recycler.itemAt(x, y) }) { onEmptyTap() })
         addView(recycler, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         recycler.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resized() }
+            if (bottom - top != oldBottom - oldTop) {
+                post {
+                    (recycler.adapter as? HomeListAdapter)?.resized()
+                    onResized()
+                }
+            }
         }
     }
 
     private fun favoritesRoom(): Int = ((recycler.measuredHeight - recycler.paddingTop) * favoritesShare).toInt()
 
-    private inner class EmptyTaps : RecyclerView.SimpleOnItemTouchListener() {
-        private val taps = android.view.GestureDetector(
-            context,
-            object : android.view.GestureDetector.SimpleOnGestureListener() {
-                override fun onSingleTapUp(e: MotionEvent): Boolean {
-                    if (recycler.itemAt(e.x, e.y) == null) onEmptyTap()
-                    return false
-                }
-            }
-        ).apply { setIsLongpressEnabled(false) }
-
-        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-            taps.onTouchEvent(e)
-            return false
-        }
-    }
-
     fun itemAt(x: Float, y: Float): View? = recycler.itemAt(x - recycler.left, y - recycler.top)
+
+    // FavoritesSection.folderRead, while the favorites show.
+    fun folderRead(): View? =
+        recycler.children.filterIsInstance<FavoritesSection>().firstOrNull()?.folderRead()
 
     // The apps and widgets have a hold of their own.
     override fun holdsAt(x: Float, y: Float): Boolean = itemAt(x, y) == null
 
     fun wear(look: ListLook) {
+        if (look !== this.look) {
+            letterHeight = LetterRow.heightOf(context, look)
+            appHeight = AppRow.heightOf(context, look)
+        }
         this.look = look
+        restLine.color = look.color(look.list.appsLook.color)
         lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
         lines.locked = look.list.scrollLock
         (recycler.adapter as? HomeListAdapter)?.room = ::favoritesRoom
@@ -100,57 +111,49 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         rest(lower, under)
     }
 
-    // The rows' room. lower: how far down a letter's few apps start, near
-    // the finger. under: what the last letter needs under it to reach the top.
+    // Where the rows' room starts, and where it ends clear of the fade.
+    val roomTop: Int get() = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
+    val roomBottom: Int get() = recycler.height - dp(LAST_ROW_DP)
+
+    // The rows' room. lower: how far down it they start: a letter's few apps
+    // near the finger, all the letters where the first is to stand
+    // (LetterStand). under: what the last letter needs under it to reach its
+    // place.
     fun rest(lower: Int, under: Int = 0) {
         this.lower = lower
         this.under = under
         val side = dp(look?.list?.marginSide ?: return)
-        val top = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
-        recycler.setPadding(side, top + lower, side, maxOf(dp(LAST_ROW_DP), under))
+        recycler.setPadding(side, roomTop + lower, side, maxOf(dp(LAST_ROW_DP), under))
     }
 
     // How far down a letter's rows start for their middle to be at y, with
     // all of them in the piece where they fit.
-    fun lowered(count: Int, list: HomeList, y: Float): Int {
-        val rowsHeight = lineHeight(list) * ListRows.lines(count, lines.spanCount)
-        val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
+    fun lowered(count: Int, y: Float): Int {
+        val rowsHeight = ListRows.height(count, lines.spanCount, appHeight, letterHeight)
+        val lowest = roomBottom - rowsHeight
         return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
     }
 
-    // What is left of the piece under a letter of so many rows at its top.
-    fun under(count: Int, list: HomeList): Int {
-        val apps = lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
-        return recycler.height - recycler.paddingTop - dp(LETTER_DP) - apps
-    }
+    // How tall a letter of so many rows is, itself and its apps.
+    fun heightOf(count: Int): Int = letterHeight + appHeight * (ListRows.lines(count, lines.spanCount) - 1)
 
-    private fun lineHeight(list: HomeList): Int {
-        val apps = list.appsLook
-        val name = if (list.grid && apps.showsNames) {
-            (apps.textSize * LINE_HEIGHT).toInt() + AppRow.TILE_NAME_GAP_DP
-        } else {
-            0
-        }
-        return dp(maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap)
-    }
-
-    val firstShown: Int get() = lines.findFirstVisibleItemPosition()
-
-    fun scrollTo(position: Int, smooth: Boolean) {
+    // offset: how far under the rows' own top (rest) that row goes.
+    fun scrollTo(position: Int, smooth: Boolean, offset: Int = 0) {
         // A locked list only jumps: a smooth scroll is a scroll all the same.
         if (!smooth || lines.locked) {
-            lines.scrollToPositionWithOffset(position, 0)
+            lines.scrollToPositionWithOffset(position, offset)
             return
         }
         val scroller = object : LinearSmoothScroller(context) {
-            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+            override fun calculateDtToFit(start: Int, end: Int, boxStart: Int, boxEnd: Int, snap: Int): Int =
+                boxStart + offset - start
         }
         scroller.targetPosition = position
         // From far off it starts close by: at its steady pace, every app
         // from Z back to the favorites took seconds.
         val first = lines.findFirstVisibleItemPosition()
         if (abs(first - position) > NEAR_ROWS) {
-            lines.scrollToPositionWithOffset(position + if (first > position) NEAR_ROWS else -NEAR_ROWS, 0)
+            lines.scrollToPositionWithOffset(position + if (first > position) NEAR_ROWS else -NEAR_ROWS, offset)
         }
         recycler.post { lines.startSmoothScroll(scroller) }
     }
@@ -159,9 +162,6 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         const val FADE_DP = 32
         const val NEAR_ROWS = 12
         const val LAST_ROW_DP = 40
-        // A letter over its apps (LetterRow).
-        const val LETTER_DP = 44
-        const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
     }
 }
@@ -204,8 +204,11 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
     private val plate = View(context)
     private var look: LettersLook? = null
 
-    // Longer than elsewhere: a finger resting on a letter reads its apps.
+    // Longer than elsewhere: beside the letters, a finger may be meant for them.
     override val holdMs: Long = HOLD_MS
+
+    // A finger resting on a letter reads its apps, however long it stays.
+    override fun holdsAt(x: Float, y: Float): Boolean = !letters.takes(x - letters.left)
 
     init {
         addView(plate, LayoutParams(dp(PLATE_WIDTH_DP), LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL))
@@ -235,10 +238,11 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
         val metrics = resources.displayMetrics
         val within = (parent as? ViewGroup)?.width ?: 0
         letters.onLeft = within > 0 && left + right < within
-        letters.edgeDp = width / 2f / metrics.density
+        val middle = width / 2f / metrics.density
         letters.look = AlphabetLook(
             (height - dp(END_DP) * 2).coerceAtLeast(1) / metrics.heightPixels.toFloat(),
-            column.autoHide, column.haptic, column.bubble
+            column.autoHide, column.haptic, column.bubble,
+            stripDp = middle + STRIP_PAST_LETTERS_DP, edgeDp = middle
         )
     }
 
@@ -251,6 +255,8 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
         const val HOLD_MS = 900L
         const val OPAQUE = 0xFF000000.toInt()
         const val PLATE_WIDTH_DP = 28
+        // How far past the letters' centre line a touch still counts.
+        const val STRIP_PAST_LETTERS_DP = 18f
         const val END_DP = 8
     }
 }

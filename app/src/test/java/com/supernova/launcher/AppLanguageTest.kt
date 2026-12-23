@@ -59,7 +59,10 @@ class AppLanguageTest {
         assertEquals(1, AppLanguage.indexOf("en-GB"))
         assertEquals(7, AppLanguage.indexOf("pt-BR"))
         assertEquals(7, AppLanguage.indexOf("pt-PT"))
-        assertEquals(9, AppLanguage.indexOf("zh-cn"))
+        assertEquals(8, AppLanguage.indexOf("tr-TR"))
+        assertEquals(9, AppLanguage.indexOf("el-GR"))
+        assertEquals(11, AppLanguage.indexOf("ja-JP"))
+        assertEquals(12, AppLanguage.indexOf("zh-cn"))
         assertEquals(0, AppLanguage.indexOf("de-AT"))
         assertEquals(5, AppLanguage.indexOf("nb-NO"))
     }
@@ -68,7 +71,7 @@ class AppLanguageTest {
     fun `no language, or one not shipped, is none of them`() {
         assertEquals(-1, AppLanguage.indexOf(null))
         assertEquals(-1, AppLanguage.indexOf(""))
-        assertEquals(-1, AppLanguage.indexOf("ja"))
+        assertEquals(-1, AppLanguage.indexOf("nl"))
     }
 
     @Test
@@ -76,6 +79,7 @@ class AppLanguageTest {
         assertEquals("English", AppLanguage.nameOf("en-GB"))
         assertEquals("Русский", AppLanguage.nameOf("ru"))
         assertEquals("日本語", AppLanguage.nameOf("ja"))
+        assertEquals("Nederlands", AppLanguage.nameOf("nl"))
     }
 
     @Test

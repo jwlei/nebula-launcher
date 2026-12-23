@@ -1,12 +1,16 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.widget.FrameLayout
+import com.supernova.launcher.ui.settings.PreviewSwipe
 
 // The pinned preview's frame under the section toolbar. For the Home screen
 // page it shows the real wallpaper behind its preview: the
@@ -39,6 +43,33 @@ class PreviewPane @JvmOverloads constructor(
             value?.setBounds(0, 0, width, height)
             invalidate()
         }
+
+    // Nebula: a swipe up or down that starts on the preview, wherever on it
+    // (PreviewFold). What it shows keeps its taps and its sideways swipes.
+    internal var onSwipe: ((PreviewSwipe.Way) -> Unit)? = null
+    private val swipe = PreviewSwipe(ViewConfiguration.get(context).scaledTouchSlop)
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = swiped(ev)
+
+    // A touch nothing in the preview took: kept, to see where it goes.
+    @SuppressLint("ClickableViewAccessibility") // The chevron is its button.
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked != MotionEvent.ACTION_DOWN) swiped(event)
+        return onSwipe != null
+    }
+
+    // The app bar the pane sits in takes a drag up or down that starts on it
+    // for its own (AppBarLayout's behaviour), though it has nothing to
+    // scroll: it is told to leave this touch.
+    private fun swiped(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
+            swipe.down(ev.x, ev.y)
+            if (onSwipe != null) parent?.requestDisallowInterceptTouchEvent(true)
+        }
+        val way = if (ev.actionMasked == MotionEvent.ACTION_MOVE) swipe.moved(ev.x, ev.y) else null
+        way?.let { onSwipe?.invoke(it) }
+        return way != null
+    }
 
     // Nebula: given a height (folded, PreviewFold), its preview keeps its own
     // and is cut off at the pane's foot: the strip shows the top of it.

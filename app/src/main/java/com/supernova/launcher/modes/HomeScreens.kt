@@ -2,10 +2,15 @@ package com.supernova.launcher.modes
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.LetterGroups
+import com.supernova.launcher.ui.LetterPlace
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Nebula: the launcher mode, and the settings of the A-Z list, as one JSON
+// Nebula: the launcher mode, the settings of the A-Z list and what else the
+// home screens keep, as one JSON
 // pref (Pref.homeScreens): LauncherPrefs has no room for a field each. Where
 // a mode's pieces lie is in the layout (LauncherModes).
 @Serializable
@@ -19,8 +24,17 @@ data class HomeScreens(
     val gestures: Map<String, ModeGestures> = emptyMap(),
     // The screens with a home screen of their own, and their grids
     // (ScreenLayouts).
-    val screens: ScreenSettings = ScreenSettings()
+    val screens: ScreenSettings = ScreenSettings(),
+    // Desktop previews in a row rather than the grid, as last left, and
+    // whether they open so again; if not, always as the grid.
+    val previewsInRow: Boolean = false,
+    val previewsRemembered: Boolean = true,
+    // An app opens out of the icon tapped, which settles as it returns
+    // (ui/OpenFromIcon).
+    val openFromIcon: Boolean = true
 ) {
+    val previewsOpenInRow: Boolean get() = previewsRemembered && previewsInRow
+
     fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 
     companion object {
@@ -61,6 +75,12 @@ data class HomeScreens(
             LauncherMode.LIST -> StyleGestures.onHome(prefs, LauncherMode.LIST).copy(dockEnabled = list(prefs).dock)
             LauncherMode.INDEX -> StyleGestures.onHome(prefs, LauncherMode.INDEX).copy(dockEnabled = false)
         }
+
+        fun withPreviewsInRow(prefs: LauncherPrefs, inRow: Boolean): LauncherPrefs =
+            prefs.copy(homeScreens = of(prefs).copy(previewsInRow = inRow).encode())
+
+        fun withPreviewsRemembered(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
+            prefs.copy(homeScreens = of(prefs).copy(previewsRemembered = on).encode())
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 
@@ -107,8 +127,17 @@ data class HomeList(
     val tiles: AppRowLook = AppRowLook(iconSize = 48, textSize = 12, gap = 16),
     // A letter over each one's apps.
     val headers: Boolean = true,
+    // That letter's size, in sp, and the order of the apps under it: so many
+    // rows of them first where it is by use or date (LetterGroups).
+    val headingSp: Int = DrawerLetters.HEADING_SP,
+    val letterSort: DrawerSort = DrawerSort.ALPHA,
+    val letterFirst: Int = LetterGroups.ALL,
+    // A thin line between those rows and the rest (RestLine).
+    val letterLine: Boolean = true,
     // How one letter's apps lead on to the next one's.
     val letterScroll: LetterScroll = LetterScroll.SNAP,
+    // Where a picked letter comes to stand, in one long scroll (LetterStand).
+    val letterPlace: LetterPlace = LetterPlace.TOP,
     // The shelf stays put: no finger scrolls it, and the letters are the
     // only way to the apps past what fits.
     val scrollLock: Boolean = false,

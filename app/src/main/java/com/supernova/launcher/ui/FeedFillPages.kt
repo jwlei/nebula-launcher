@@ -42,8 +42,11 @@ class FeedFillPages(
     private var headerSpace = 0
     private var attached: RecyclerView? = null
     private var header: View? = null
-    // The drag began with the pill in: it ends on the full-page card,
-    // whole screen or pill, and never flings past it.
+    // The drag began with the pill in, over a full-page card that is the
+    // first: it ends on that card, whole screen or pill, and never flings
+    // past it. Nebula: only the first. One caught on its way back up with
+    // cards above it is flung as from rest: to the page again, or freely to
+    // those cards.
     private var revealing = false
 
     // A full-page card has the whole screen right now: the status bar is
@@ -99,7 +102,7 @@ class FeedFillPages(
 
             override fun onScrollStateChanged(recyclerView: RecyclerView, state: Int) {
                 when (state) {
-                    RecyclerView.SCROLL_STATE_DRAGGING -> revealing = revealOf(recyclerView) != null
+                    RecyclerView.SCROLL_STATE_DRAGGING -> revealing = isFill(0) && revealOf(recyclerView) != null
                     RecyclerView.SCROLL_STATE_IDLE -> revealing = false
                     else -> Unit
                 }

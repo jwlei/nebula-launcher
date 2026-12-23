@@ -53,6 +53,12 @@ class LauncherPreferences(private val context: Context) {
             prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
         }
 
+        // Nebula: the same for what DrawerExtras holds.
+        internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
+            val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
+            prefs[Pref.drawerExtras.key] = transform(stored).encode()
+        }
+
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.
         fun decode(values: Preferences): LauncherPrefs = PrefStoreFormat.read(values)
 
@@ -252,6 +258,12 @@ class LauncherPreferences(private val context: Context) {
         raw.orEmpty().split('\n').filter { it.isNotBlank() }
 
     // Device-local dock page state for dockRememberPosition.
+    suspend fun searchAppTab(): String? = context.supernovaUsageStore.data.first()[UsageKeys.searchAppTab]
+
+    suspend fun setSearchAppTab(name: String) {
+        context.supernovaUsageStore.edit { it[UsageKeys.searchAppTab] = name }
+    }
+
     suspend fun setDockPageState(value: Int) {
         context.supernovaUsageStore.edit { it[UsageKeys.dockPageState] = value.coerceAtLeast(0) }
     }
@@ -265,7 +277,7 @@ class LauncherPreferences(private val context: Context) {
     // Read once at process start so the theme is set before any inflation.
     suspend fun snapshot(): LauncherPrefs = flow.first()
 
-    // Labs' Clear icon cache: every catalog listening drops its icons.
+    // Redraw all icons (Icons and labels): every catalog listening drops its icons.
     val iconCacheClearsFlow: Flow<Long> = context.supernovaStore.data
         .map { it[StoreKeys.iconCacheCleared] ?: 0L }
         .distinctUntilChanged()

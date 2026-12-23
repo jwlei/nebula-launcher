@@ -29,4 +29,23 @@ object AppIconSource {
             LaunchableApp(pkg, cls, label = "", userSerial = serial)
         }
     }
+
+    // Nebula: the app whose icon an edit picked; null for a pack's or none.
+    private fun sourceOf(edit: AppOverride?): LaunchableApp? =
+        edit?.iconDrawableName?.takeIf { isAppIcon(edit.iconPackPackage) }?.let(::appOf)
+
+    // Nebula: what a picked icon was drawn from, for its copy on disk: the
+    // source app as `app` stamps it, or the pack as `pack` does; "" with no
+    // pick. PACK is no package: stamped as one, it never changed.
+    fun stamp(edit: AppOverride?, app: (LaunchableApp) -> String?, pack: (String) -> Long): String {
+        val picked = edit?.iconPackPackage ?: return ""
+        return "|" + if (isAppIcon(picked)) sourceOf(edit)?.let(app) else pack(picked)
+    }
+
+    // Nebula: the apps wearing an icon of this package, another app's own or
+    // one of a pack's, whichever pack is applied: its update is theirs too.
+    fun wearers(edits: Map<String, AppOverride>, packageName: String): Set<String> =
+        edits.filterValues { edit ->
+            packageName == if (isAppIcon(edit.iconPackPackage)) sourceOf(edit)?.packageName else edit.iconPackPackage
+        }.keys
 }

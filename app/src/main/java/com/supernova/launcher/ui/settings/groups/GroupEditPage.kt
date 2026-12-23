@@ -8,6 +8,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.GridLayout
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LabelOrder
@@ -20,7 +21,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
 
 // One drawer group's page: its name, tab or folder, a folder's icon, its
-// apps, and two choices: Keep apps in main app tab, and a tab's Default tab
+// apps, and two choices: Keep its apps in the main list, and a tab's Default tab
 // or a folder's Hide label. Every control commits as it changes and the page
 // is bound again from what was stored, so nothing here holds a value of its
 // own; the name commits when its field is left (Done, a tap elsewhere, Back).
@@ -42,7 +43,7 @@ class GroupEditPage(
     private var group: DrawerGroup? = null
 
     private val places = GroupPlacePick(binding, viewModel)
-    private val dockCard = DockEntriesCard(binding, viewModel)
+    private val dockCard = DockEntriesCard(binding.groupDockCard, viewModel)
 
     // True while a bind sets the controls, so that is not taken for a tap.
     private var syncing = false
@@ -108,7 +109,7 @@ class GroupEditPage(
                 binding.groupResetOrder.isVisible = false
             }
         }
-        wireToggle(binding.groupKeep, R.string.group_keep_in_main, R.string.group_keep_in_main_summary) { on ->
+        wireToggle(binding.groupKeep, R.string.group_keep_in_list, R.string.group_keep_in_list_summary) { on ->
             named()?.let { viewModel.setGroupKeepInMain(it, on) }
         }
         wireToggle(binding.groupDefault, R.string.drawer_default_tab, R.string.group_default_tab_summary) { on ->
@@ -171,8 +172,19 @@ class GroupEditPage(
         binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
         binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
-        dockCard.bind(next)
+        binding.bindWaits(viewModel.state.value.prefs, tab)
+        bindDock(next)
         syncing = false
+    }
+
+    // Nebula: a tab's drawer dock, while there is one. With one dock for
+    // every tab, the card edits that one and says so.
+    private fun bindDock(next: DrawerGroup) {
+        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
+        val shown = next.type == DrawerGroupType.TAB && dock.enabled
+        binding.groupDockLabel.isVisible = shown
+        binding.groupDockCard.isVisible = shown
+        if (shown) dockCard.bind(next.id, listOfNotNull(R.string.drawer_dock_shared_hint.takeUnless { dock.perTab }))
     }
 
     // The group's apps in a grid, after the drawer folders a tab holds; past

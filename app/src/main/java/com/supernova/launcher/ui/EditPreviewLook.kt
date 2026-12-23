@@ -15,7 +15,6 @@ import com.supernova.launcher.data.DockRows
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
-import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.settings.preview.ItemSamples
@@ -42,7 +41,9 @@ object EditPreviewLook {
         internal val itemId: String? = null,
         // In the drawer's dock: the entry's key, the tab whose dock it is
         // and the drawer's columns.
-        internal val entry: Entry? = null
+        internal val entry: Entry? = null,
+        // In a folder: that folder's id.
+        internal val folderId: String? = null
     ) {
         internal class Entry(val key: String, val tab: String?, val columns: Int)
 
@@ -52,8 +53,11 @@ object EditPreviewLook {
             // A placed item's: in the dock, or on the home screen (a folder's
             // member too, its card not drawn here). None, a drawer app's:
             // as the home screen draws it.
-            fun of(item: LauncherItem?): Place =
-                if (item?.container == ContainerType.DOCK) Place(LabelContext.DOCK, SurfaceId.DOCK, item.id) else HOME
+            fun of(item: LauncherItem?): Place = when {
+                item?.container == ContainerType.DOCK -> Place(LabelContext.DOCK, SurfaceId.DOCK, item.id)
+                item?.container == ContainerType.FOLDER -> Place(LabelContext.DESKTOP, folderId = item.folderId)
+                else -> HOME
+            }
 
             fun drawerDock(key: String, tab: String?, columns: Int): Place =
                 Place(LabelContext.DRAWER, SurfaceId.DRAWER_DOCK, entry = Entry(key, tab, columns))
@@ -77,10 +81,11 @@ object EditPreviewLook {
         // With the Label color over them, as the dock itself has it (DrawerController).
         val dockText = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
             .let { labelColorOn(it.text, it.textPicked, prefs.labelColor) }
+        val named = EditNotes.labelsShown(prefs, place, EditNotes.folderLook(viewModel, place))
         fun style(name: TextView) {
             LabelStyler.apply(name, prefs, onWallpaper = !plated && !drawer, context = place.labels)
             if (drawer) name.setTextColor(dockText)
-            if (!shown(prefs, place)) name.visibility = View.GONE
+            if (!named) name.visibility = View.GONE
         }
         style(binding.previewLabel)
         val dock = binding.previewDock
@@ -202,13 +207,6 @@ object EditPreviewLook {
         }
         val slot = own.rank % perPage
         return Docked(rows, DockRows.rows(prefs) - 1 - slot / columns, slot % columns)
-    }
-
-    // Whether the place draws names at all.
-    private fun shown(prefs: LauncherPrefs, place: Place): Boolean = when (place.dock) {
-        SurfaceId.DOCK -> prefs.dockLabels
-        SurfaceId.DRAWER_DOCK -> prefs.drawerLabels && DrawerExtras.of(prefs).dock.labels
-        else -> prefs.showLabels
     }
 
     private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
