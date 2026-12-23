@@ -62,7 +62,7 @@
 <li>In thirteen languages</li>
 </ul>
 
-<p>Nebula is built on Supernova by tanujnotes, the open source launcher inspired by the popular Nova Launcher. It takes in every update from there, adds its own, and installs beside the original. Nova Launcher is a trademark of its owner; Nebula is not affiliated with it.</p>
+<p>Nebula is an independent fork of Supernova by tanujnotes, the open source launcher inspired by the popular Nova Launcher, and installs beside the original. Nova Launcher is a trademark of its owner; Nebula is not affiliated with it.</p>
 
 <p><b>Permissions</b></p>
 <p>Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen or open recents and quick settings, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.</p>

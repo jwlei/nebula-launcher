@@ -2,7 +2,7 @@
 
 Effective 22 December 2026. Applies to the Nebula launcher app
 (`com.jwlei.nebula`), as released at
-https://github.com/jwlei/nebula-launcher. Nebula is a fork of
+https://github.com/jwlei/nebula-launcher. Nebula is an independent fork of
 [Supernova](https://github.com/tanujnotes/Supernova); this policy covers
 Nebula only.
 

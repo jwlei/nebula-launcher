@@ -7,10 +7,9 @@
 
 Nebula is a private, open-source home screen for Android that can work and
 look exactly the way you want, so you find and launch your apps quickly, with
-a workflow that fits you best. It is a fork of
+a workflow that fits you best. It is an independent fork of
 [Super Launcher](https://github.com/tanujnotes/Supernova) (formerly Supernova)
-by [tanujnotes](https://github.com/tanujnotes): it follows Super Launcher's
-updates and adds its own work on top. Free, for Android 9 and newer.
+by [tanujnotes](https://github.com/tanujnotes). Free, for Android 9 and newer.
 
 ## Why Nebula
 
