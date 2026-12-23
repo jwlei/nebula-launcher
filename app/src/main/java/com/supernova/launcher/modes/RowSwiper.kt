@@ -16,7 +16,10 @@ class RowSwiper(
     // What a swipe that way does to the row; null when nothing.
     private val actionFor: (row: AppRow, toRight: Boolean) -> (() -> Unit)?,
     // Animations.factor, read as the row is let go: 0 and it is back at once.
-    private val speed: () -> Float
+    private val speed: () -> Float,
+    // Whether it ticks: Vibrate on gestures, as an icon's own swipes ask
+    // (GestureTick.onGestures).
+    private val ticks: () -> Boolean
 ) : RecyclerView.SimpleOnItemTouchListener() {
 
     private val slop = ViewConfiguration.get(recycler.context).scaledTouchSlop
@@ -61,7 +64,7 @@ class RowSwiper(
                 val travel = (e.x - downX).coerceIn(-reach * MAX_TRAVEL, reach * MAX_TRAVEL)
                 view.translationX = travel * DRAG
                 val far = abs(travel) >= reach
-                if (far && !armed) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                if (far && !armed && ticks()) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                 armed = far
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {

@@ -21,8 +21,9 @@ object GestureTick {
         else -> onGestures(prefs)
     }
 
-    // Vibrate on gestures: every other home screen gesture, and an icon's own
-    // swipes and double tap (LauncherActivity.iconGestureTick).
+    // Vibrate on gestures: every other home screen gesture, an icon's own
+    // swipes and double tap (LauncherActivity.iconGestureTick), and a swipe
+    // on an app in the List style (modes/RowSwiper).
     fun onGestures(prefs: LauncherPrefs): Boolean = DrawerExtras.of(prefs).gestureHaptic
 
     // Nothing, a target that is missing, and a folder's own item, which only

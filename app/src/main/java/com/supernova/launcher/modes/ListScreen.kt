@@ -97,7 +97,8 @@ class ListScreen(
         frame.onShown = { if (order.refresh()) redraw() }
         list.backgrounds.spreadBehind(listOf(letters, search))
         val speed = { Animations.factor(viewModel.state.value.prefs) }
-        list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed))
+        val ticks = { com.supernova.launcher.gesture.GestureTick.onGestures(viewModel.state.value.prefs) }
+        list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed, ticks))
         val reach = { label: String ->
             if (label != letter) {
                 letter = label
