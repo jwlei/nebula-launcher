@@ -3617,11 +3617,12 @@ class LauncherActivity :
         val dockPadLeft = frame.padSide + if (dockBehindNav) systemInsets.left else 0
         val dockPadRight = frame.padSide + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's bottom corners are the
-        // screen's own, unless it is Nebula's pill (DockPill), which stays
-        // round. Its top corners keep the Background radius, square at 0.
+        // screen's own, unless they are set round (Nebula: DockPill), as
+        // the top ones are. Its top corners keep the Corner radius, square
+        // at 0.
         val screenCornered = com.supernova.launcher.ui.DockShape.screenCornered(prefs, edges, screenCorners)
         val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
-            dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
+            dp(com.supernova.launcher.ui.DockShape.radiusDp(prefs, edges)).toFloat()
         } else {
             0f
         }

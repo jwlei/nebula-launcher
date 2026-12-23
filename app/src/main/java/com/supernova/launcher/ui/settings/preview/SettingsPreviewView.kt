@@ -651,13 +651,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // own at its bottom behind the navigation bar (DockShape.radii).
     private fun roundDock(prefs: LauncherPrefs, edges: com.supernova.launcher.ui.DockShape.Edges) {
         val bg = surfaceBg as? GradientDrawable ?: return
-        val r = com.supernova.launcher.ui.DockShape.radii(prefs, edges, screenCorners(), dockRadiusPx(prefs))
+        val r = com.supernova.launcher.ui.DockShape.radii(prefs, edges, screenCorners(), dockRadiusPx(prefs, edges))
         // GradientDrawable wants each corner twice, [TL, TL, TR, TR, ...].
         bg.cornerRadii = r.flatMap { listOf(it, it) }.toFloatArray()
     }
 
-    private fun dockRadiusPx(prefs: LauncherPrefs): Float =
-        com.supernova.launcher.ui.DockPlate.homeRadiusPx(prefs, resources.displayMetrics.density)
+    private fun dockRadiusPx(prefs: LauncherPrefs, edges: com.supernova.launcher.ui.DockShape.Edges): Float =
+        com.supernova.launcher.ui.DockPlate.homeRadiusPx(
+            prefs, resources.displayMetrics.density,
+            com.supernova.launcher.ui.DockPill.squareBottom(prefs, edges.toBottom)
+        )
 
     // The screen's bottom corners, none until the preview is on screen.
     private fun screenCorners(): com.supernova.launcher.ui.ScreenCorners =
@@ -1224,7 +1227,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The dock's edges as the home screen works them out, with the search
     // bar's slot beside a dock that is on (the preview always shows it).
     private fun dockEdges(prefs: LauncherPrefs): com.supernova.launcher.ui.DockShape.Edges =
-        com.supernova.launcher.ui.DockShape.edges(prefs, dockBarSlot(prefs), sideBySide = false)
+        com.supernova.launcher.ui.DockShape.edgesWhenOn(prefs)
 
     private fun dockBarSlot(prefs: LauncherPrefs): com.supernova.launcher.ui.BottomChrome.BarSlot? {
         val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
@@ -1305,7 +1308,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val box = IconFitRoom.dockBoxPx((dp(ICON_BASE_DP) * scale).toInt(), slotWidth.coerceAtLeast(1))
         val iconTop = frame.padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         return com.supernova.launcher.ui.DockShape.cornerRoomPx(
-            dockRadiusPx(prefs).toInt(),
+            dockRadiusPx(prefs, edges).toInt(),
             com.supernova.launcher.ui.DockShape.Row(width, frame.padSide, frame.padSide, count, box, iconTop)
         )
     }
@@ -1423,7 +1426,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         edges: com.supernova.launcher.ui.DockShape.Edges
     ): Drawable? {
         if (prefs.dockBgStyle == DockBgStyle.NONE) return null
-        val radius = dockRadiusPx(prefs)
+        val radius = dockRadiusPx(prefs, edges)
         return com.supernova.launcher.ui.theme.SurfaceShapes.background(
             resolved.surface, com.supernova.launcher.ui.DockShape.radii(prefs, edges, screenCorners(), radius), radius
         )

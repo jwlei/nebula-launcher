@@ -577,6 +577,11 @@
     <string name="drawer_bg_dim_note">Synes når bakgrunnen i skuffen er gjennomsiktig</string>
     <string name="feed_background">Bakgrunn</string>
     <string name="dock_corner_full">Helt (pille)</string>
+    <!-- The dock's corner radius at its end while its bottom corners are square: no pill. -->
+    <string name="dock_corner_full_top">Helt</string>
+    <!-- Under the dock's Corner radius, for a dock that reaches the bottom of the screen. -->
+    <string name="dock_round_bottom">Runde hjørner nederst</string>
+    <string name="dock_round_bottom_summary">Samme radius som hjørnene øverst</string>
     <string name="dock_spacing_icons">Ikoner</string>
     <string name="dock_spacing_background">Bakgrunn</string>
     <string name="index_place_tabs_start">Til venstre for fanelinjen</string>

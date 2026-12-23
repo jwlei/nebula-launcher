@@ -192,7 +192,8 @@ class HomePreviewView @JvmOverloads constructor(
         if (com.supernova.launcher.ui.DockPlate.dress(plate, prefs)) {
             if (chrome.reach > 0) {
                 // Behind the navigation bar its foot is square, as there.
-                val radius = com.supernova.launcher.ui.DockPlate.homeRadiusPx(prefs, resources.displayMetrics.density)
+                val radius = com.supernova.launcher.ui.DockPlate
+                    .homeRadiusPx(prefs, resources.displayMetrics.density, squareBottom = true)
                 (plate.background as? GradientDrawable)?.cornerRadii =
                     floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
             }

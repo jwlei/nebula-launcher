@@ -31,9 +31,14 @@ internal object DockPlate {
     }
 
     // The home dock's corner radius in px (DockPill), 0 unless rounded;
-    // the screen's foot may square or reshape its bottom corners (DockShape).
-    fun homeRadiusPx(prefs: LauncherPrefs, density: Float): Float =
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) (DockPill.radiusDp(prefs) * density).toInt().toFloat() else 0f
+    // the screen's foot may square or reshape its bottom corners
+    // (DockShape), which squareBottom says of the dock it is asked for.
+    fun homeRadiusPx(prefs: LauncherPrefs, density: Float, squareBottom: Boolean = false): Float =
+        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+            (DockPill.radiusDp(prefs, squareBottom) * density).toInt().toFloat()
+        } else {
+            0f
+        }
 
     // The drawer dock's corner radius, with a background or none: a border
     // goes round it either way.

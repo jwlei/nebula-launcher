@@ -715,6 +715,12 @@
     <!-- H1: one dock corner radius. -->
     <string name="dock_corner_full">Full (pill)</string>
     <string name="dock_corner_keywords" translatable="false">pill shape, pill radius, background radius, rounded</string>
+    <!-- The dock's corner radius at its end while its bottom corners are square: no pill. -->
+    <string name="dock_corner_full_top">Full</string>
+    <!-- Under the dock's Corner radius, for a dock that reaches the bottom of the screen. -->
+    <string name="dock_round_bottom">Round bottom corners</string>
+    <string name="dock_round_bottom_summary">The same radius as the top corners</string>
+    <string name="dock_round_bottom_keywords" translatable="false">square bottom, bottom radius, pill, rounded rectangle, all corners</string>
     <!-- H2: the dock's Padding & margins fold. -->
     <string name="dock_spacing_icons">Icons</string>
     <string name="dock_spacing_background">Background</string>

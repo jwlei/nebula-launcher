@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,7 +10,7 @@ import org.junit.Test
 class DockPillTest {
 
     @Test
-    fun aPillKeepsItsBottomCornersRoundAtTheEdge() {
+    fun roundBottomCornersStayRoundAtTheEdge() {
         assertTrue(DockPill.squareBottom(LauncherPrefs(dockBgPill = false), toBottomEdge = true))
         assertFalse(DockPill.squareBottom(LauncherPrefs(dockBgPill = true), toBottomEdge = true))
         assertFalse(DockPill.squareBottom(LauncherPrefs(dockBgPill = false), toBottomEdge = false))
@@ -60,13 +61,63 @@ class DockPillTest {
         val twenty = applied(pill, DockPill.cornerWrites(pill, 20))
         assertEquals(20, DockPill.radiusDp(twenty))
         assertEquals(20, DockPill.cornerDp(twenty))
-        assertFalse(twenty.dockBgPill)
         val full = applied(twenty, DockPill.cornerWrites(twenty, DockPill.FULL_DP))
-        assertTrue(full.dockBgPill)
         assertEquals(DockPill.FULL_DP, DockPill.cornerDp(full))
         // A square dock from before becomes a rounded one at the radius picked.
         val square = LauncherPrefs(dockBgStyle = DockBgStyle.SQUARE)
         assertEquals(DockBgStyle.ROUNDED, applied(square, DockPill.cornerWrites(square, 8)).dockBgStyle)
+    }
+
+    // The bar set the bottom corners too once: Full was round all the way,
+    // one step less square at the bottom edge. They are a setting apart now,
+    // and stay as set from one end of the bar to the other.
+    @Test
+    fun theBarLeavesTheBottomCornersAsTheyAreSet() {
+        val atEdge = DockShape.Edges(behindNav = false, fullBleed = true)
+        for (round in listOf(true, false)) {
+            var dock = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgPill = round)
+            for (dp in listOf(DockPill.FULL_DP, DockPill.FULL_DP - 1, 0, 20, DockPill.FULL_DP)) {
+                dock = applied(dock, DockPill.cornerWrites(dock, dp))
+                assertEquals("round $round at $dp", dp, DockPill.cornerDp(dock))
+                assertEquals("round $round at $dp", round, dock.dockBgPill)
+            }
+            val twenty = applied(dock, DockPill.cornerWrites(dock, 20))
+            val bottom = if (round) 20f else 0f
+            assertArrayEquals(
+                floatArrayOf(20f, 20f, bottom, bottom),
+                DockShape.radii(twenty, atEdge, ScreenCorners.NONE, DockShape.radiusDp(twenty, atEdge).toFloat()),
+                0f
+            )
+        }
+    }
+
+    // Round bottom corners keeps the radius the bar shows, each way, also
+    // from a pill of before with an old background radius under it.
+    @Test
+    fun settingTheBottomCornersKeepsTheRadius() {
+        val square = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgRadius = 22)
+        val round = applied(square, DockPill.bottomWrites(square, true))
+        assertTrue(round.dockBgPill)
+        assertEquals(22, DockPill.cornerDp(round))
+        val back = applied(round, DockPill.bottomWrites(round, false))
+        assertFalse(back.dockBgPill)
+        assertEquals(22, DockPill.cornerDp(back))
+
+        val pill = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgPill = true, dockBgRadius = 14)
+        val squared = applied(pill, DockPill.bottomWrites(pill, false))
+        assertFalse(squared.dockBgPill)
+        assertEquals(DockPill.FULL_DP, DockPill.cornerDp(squared))
+    }
+
+    // Full is half the dock's height all round: over a square bottom that
+    // would be an arch, so it is the corner the pill has on one row.
+    @Test
+    fun fullOverASquareBottomIsACorner() {
+        val full = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgRadius = DockPill.FULL_DP)
+        assertEquals(DockPill.FULL_DP, DockPill.radiusDp(full, squareBottom = true))
+        assertTrue(DockPill.radiusDp(full) > DockPill.FULL_DP)
+        assertEquals(DockPill.radiusDp(full), DockPill.radiusDp(full.copy(dockBgPill = true)))
+        assertEquals(20, DockPill.radiusDp(full.copy(dockBgRadius = 20), squareBottom = true))
     }
 
     @Test

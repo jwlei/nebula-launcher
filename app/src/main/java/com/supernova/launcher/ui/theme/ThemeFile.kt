@@ -57,15 +57,26 @@ data class ThemeFile(
 // the drawer's dock has a background: their shape, which is the look's.
 @Serializable
 data class Corners(
-    // DockPill.cornerDp: 0, square, to DockPill.FULL_DP, the pill.
+    // DockPill.cornerDp: 0, square, to DockPill.FULL_DP, fully round.
     val dock: Int = 0,
     val homeBar: Int = DesktopSearchBarConfig.MAX_RADIUS,
     // Null for the stock outlined box's.
     val drawerBar: Int? = null,
     val drawerDock: Int = DrawerDock.RADIUS_DEFAULT,
     val drawerDockPill: Boolean = false,
-    val drawerDockPanel: Boolean = true
+    val drawerDockPanel: Boolean = true,
+    // Whether the dock's bottom corners take its radius at the bottom edge
+    // (DockPill). A file from before that was a setting has none, and reads
+    // as it did: Full was the pill, round all the way, anything less square
+    // there. A look that keeps to that writes none either.
+    val dockRoundBottom: Boolean = dock >= DockPill.FULL_DP
 ) {
+    private val dockDp: Int get() = dock.coerceIn(0, DockPill.FULL_DP)
+
+    // The pill's own radius, which is the dock's while its bottom corners
+    // are round, and none without: kept with the spacing (ThemeFiles.writes).
+    fun dockOwnRadius(): Int = if (dockRoundBottom) dockDp else DockPill.FULL_DP
+
     // The bars with these corners.
     fun on(bars: SearchBarConfig) = bars.copy(
         desktop = bars.desktop.copy(radius = homeBar.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)),
@@ -74,13 +85,13 @@ data class Corners(
 
     // The docks' corners and the drawer dock's background. Whether the
     // home dock has a background is the file's dockBgStyle; its pill's own
-    // radius goes with the spacing (ThemeFiles.writes).
+    // radius goes with the spacing (dockOwnRadius).
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val set = DockPill.cornerWrites(prefs, dock.coerceIn(0, DockPill.FULL_DP))
+        val set = DockPill.writes(prefs, dockDp, dockRoundBottom)
             .filter { it.spec == Pref.dockBgPill || it.spec == Pref.dockBgRadius }
-        // A pill leaves the rounded dock's radius unread, and unwritten: back
-        // to the launcher's own, so a file gives the same settings whatever
-        // was worn before it.
+        // Round bottom corners leave the rounded dock's radius unread, and
+        // unwritten: back to the launcher's own, so a file gives the same
+        // settings whatever was worn before it.
         val home = if (set.any { it.spec == Pref.dockBgRadius }) {
             set
         } else {
@@ -99,9 +110,12 @@ data class Corners(
         fun of(prefs: LauncherPrefs): Corners {
             val bars = SearchBarConfig.decode(prefs.searchBarConfig)
             val dock = DrawerExtras.of(prefs).dock
+            val corner = DockPill.cornerDp(prefs)
             return Corners(
-                DockPill.cornerDp(prefs), bars.desktop.radius, bars.drawer.radius,
-                dock.radiusDp, dock.pill, dock.background
+                corner, bars.desktop.radius, bars.drawer.radius,
+                dock.radiusDp, dock.pill, dock.background,
+                // A square dock has no radius for them to take.
+                dockRoundBottom = corner > 0 && prefs.dockBgPill
             )
         }
     }
@@ -223,7 +237,7 @@ object ThemeFiles {
         val corners = theme.corners
         // The pill's own radius is the dock's corner, kept with the spacing.
         val spacing = StyleConfig.decode(
-            (if (corners == null) prefs else DockPill.withRadius(prefs, DockPill.FULL_DP)).styleConfig
+            (if (corners == null) prefs else DockPill.withRadius(prefs, corners.dockOwnRadius())).styleConfig
         ).spacing
         // Nebula: a shadow the theme has none for stays the phone's (SurfaceShadow).
         val shadows = StyleConfig.decode(prefs.styleConfig).shadows + theme.style.shadows

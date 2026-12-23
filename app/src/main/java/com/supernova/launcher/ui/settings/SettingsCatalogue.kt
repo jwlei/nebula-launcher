@@ -807,8 +807,11 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SurfaceRows.colors(context, actions, SurfaceId.DOCK).hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Nebula (H1): one Corner radius, ending at Full, the pill.
+                // Nebula (H1): one Corner radius, ending at Full, and whether
+                // the bottom corners take it at the bottom edge.
                 DockCornerRow.row(context, viewModel).hiddenWhen(dockBgHidden)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                DockCornerRow.bottom(viewModel, dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,

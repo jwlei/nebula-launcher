@@ -293,6 +293,7 @@ data class LauncherPrefs(
     val dockBgOpacity: Float = 0.3f,
     // The dock background's corner radius, in dp.
     val dockBgRadius: Int = 14,
+    // Nebula: its bottom corners round too at the bottom edge (DockPill).
     val dockBgPill: Boolean = false,
     val dockMargin: Int = 10,
     // Dock background runs flush to the window's bottom edge (no side or

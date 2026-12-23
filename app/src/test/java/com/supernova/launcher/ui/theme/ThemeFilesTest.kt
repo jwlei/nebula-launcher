@@ -99,6 +99,40 @@ class ThemeFilesTest {
         assertEquals(mine.dock.entries, DrawerExtras.of(kept).dock.entries)
     }
 
+    // Round bottom corners are the dock's shape, so a theme's: at any
+    // radius, and square ones under a dock at Full.
+    @Test
+    fun aThemeCarriesTheDocksBottomCorners() {
+        val round = DockPill.withRadius(styled().copy(dockBgPill = true), 18)
+        val square = styled().copy(dockBgPill = false, dockBgRadius = DockPill.FULL_DP)
+        for (shaped in listOf(round, square)) {
+            val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Shape")))!!
+            // Over a phone with the other kind's radius set.
+            val mine = DockPill.withRadius(LauncherPrefs(dockBgPill = !shaped.dockBgPill, dockBgRadius = 5), 7)
+            val after = worn(mine, theme)
+            assertEquals(shaped.dockBgPill, after.dockBgPill)
+            assertEquals(DockPill.cornerDp(shaped), DockPill.cornerDp(after))
+        }
+    }
+
+    // A file from before they were a setting says only the radius: Full was
+    // the pill, round all the way, and anything less square at the bottom
+    // edge. It reads as it did, and a look that keeps to that writes none.
+    @Test
+    fun aFileWithoutBottomCornersReadsAsItDid() {
+        fun file(dock: Int) = """{"nebulaTheme":1,"name":"Old","corners":{"dock":$dock}}"""
+        val pill = worn(LauncherPrefs(dockBgRadius = 9), ThemeFiles.decode(file(DockPill.FULL_DP))!!)
+        assertTrue(pill.dockBgPill)
+        assertEquals(DockPill.FULL_DP, DockPill.cornerDp(pill))
+        val less = worn(LauncherPrefs(dockBgPill = true), ThemeFiles.decode(file(12))!!)
+        assertFalse(less.dockBgPill)
+        assertEquals(12, DockPill.cornerDp(less))
+
+        for (kept in listOf(styled().copy(dockBgPill = false, dockBgRadius = 12), styled().copy(dockBgPill = true))) {
+            assertFalse(ThemeFiles.encode(ThemeFiles.of(kept, "Kept")).contains("dockRoundBottom"))
+        }
+    }
+
     // A file from before corners were a theme's leaves the phone's.
     @Test
     fun aFileWithoutCornersLeavesThem() {

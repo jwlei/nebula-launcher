@@ -41,12 +41,25 @@ internal object DockShape {
         return Edges(behindNav, free && !behindNav && DockFrame.bgSide(prefs) == 0)
     }
 
+    // The edges of a dock that is on, in a row of its own: what the Dock
+    // page's preview shows, and what its rows go by.
+    fun edgesWhenOn(prefs: LauncherPrefs): Edges {
+        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        return edges(prefs, slot(barPlacement(prefs, bar), dockEnabled = true), sideBySide = false)
+    }
+
     // Behind the navigation bar the dock's bottom corners are the screen's
-    // own, unless it is the pill (DockPill), which stays round.
+    // own, unless they are set round (DockPill), as the top ones are.
     fun screenCornered(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners): Boolean =
         edges.behindNav && corners.hasBottomCorners && !prefs.dockBgPill
 
-    // [TL, TR, BR, BL] in px: the top ones the Background radius, the bottom
+    // The rounded dock's Corner radius in dp as a dock with these edges
+    // draws it (DockPill.radiusDp): at Full a pill's, unless its bottom
+    // corners are square or the screen's own.
+    fun radiusDp(prefs: LauncherPrefs, edges: Edges): Int =
+        DockPill.radiusDp(prefs, DockPill.squareBottom(prefs, edges.toBottom))
+
+    // [TL, TR, BR, BL] in px: the top ones the Corner radius, the bottom
     // ones the screen's where it meets them, square where the dock runs to
     // the bottom edge, else the same as the top.
     fun radii(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners, radiusPx: Float): FloatArray =

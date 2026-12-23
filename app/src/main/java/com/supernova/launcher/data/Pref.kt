@@ -149,8 +149,8 @@ object Pref {
     // Nebula: as far as a surface's Corner radius goes (SurfaceTemplate.CORNER_MAX),
     // which one widget's own corner on its page has too.
     const val WIDGET_RADIUS_MAX = 64
-    // Below the dock's Full (DockPill.FULL_DP), which is the pill.
-    private const val DOCK_BG_RADIUS_MAX = 39
+    // Up to the dock's Full (DockPill.FULL_DP), over square bottom corners.
+    private const val DOCK_BG_RADIUS_MAX = 40
     private const val LABEL_SIZE_MIN = 9
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439
@@ -222,7 +222,8 @@ object Pref {
     val dockBgStyle = choice("dock_bg_style", DockBgStyle.entries)
     val dockBgOpacity = float("dock_bg_opacity", 0f..1f)
     val dockBgRadius = int("dock_bg_radius", 0..DOCK_BG_RADIUS_MAX)
-    // Nebula: the dock's background as a pill (DockPill).
+    // Nebula: the dock's Round bottom corners (DockPill); with the radius at
+    // Full, the pill it was first kept for.
     val dockBgPill = bool("dock_bg_pill")
     // Nebula: how far a floating dock background sits from the screen's
     // sides and bottom.
