@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.backdrop
 
 import android.accessibilityservice.AccessibilityService
+import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.os.Build
@@ -16,6 +17,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.supernova.launcher.SupernovaAccessibilityService
+import com.supernova.launcher.ui.HomeWallpaperColors
 
 // Nebula: takes the picture of the wallpaper that Backdrop blurs. A launcher
 // can't read the wallpaper, so the accessibility service screenshots the
@@ -47,9 +49,14 @@ class BackdropCapture(
     private var tries = 0
     private val restore = Runnable { show() }
     private val run = Runnable { capture() }
-    private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { _, which ->
+    // What the wallpaper last reported: a live one reports the colours it
+    // has over and over, and only others are a change (ColorReports).
+    private var reported = ColorReports<WallpaperColors>()
+    // Every report has the picture's age asked again, as a wallpaper set
+    // anew is told by its id whatever its colours.
+    private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and WallpaperManager.FLAG_SYSTEM != 0) {
-            changed = true
+            if (reported.changed(colors)) changed = true
             soon()
         }
     }
@@ -62,6 +69,9 @@ class BackdropCapture(
     }
 
     override fun onCreate(owner: LifecycleOwner) {
+        // The colours the wallpaper has now, to tell a report of others by.
+        // Only the home screen acts on one (auto), so Settings reads none.
+        if (auto) reported = ColorReports(HomeWallpaperColors.read(activity))
         WallpaperManager.getInstance(activity)
             .addOnColorsChangedListener(wallpaperChanged, Handler(Looper.getMainLooper()))
     }
