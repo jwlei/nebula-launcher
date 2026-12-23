@@ -3154,7 +3154,8 @@ class DrawerController(
                     keepInMain = false,
                     id = DrawerGroup.newId()
                 ),
-                groupShown?.id
+                groupShown?.id,
+                onto = viewModel.hiddenKey(drop.onto)
             )
             is DrawerReorderDrag.Drop.IntoFolder -> viewModel.setGroupMembership(
                 drop.folder.id, mapOf(com.supernova.launcher.data.GroupPick.App(drop.held) to true)

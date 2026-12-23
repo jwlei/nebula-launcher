@@ -2031,7 +2031,13 @@ class LauncherViewModel(
     }
 
     // Nebula: first among the folders, in the tab with that id (NewFolders).
-    fun addDrawerFolder(folder: DrawerGroup, tab: String?) = persist {
+    // onto: the key of the app it was made on by a drag, whose place it takes
+    // where the tab has an order of its own.
+    fun addDrawerFolder(folder: DrawerGroup, tab: String?, onto: String? = null) = persist {
+        preferences.updateDrawerExtras { extras ->
+            val order = extras.orderOf(tab) ?: return@updateDrawerExtras extras
+            extras.withOrder(tab, com.supernova.launcher.data.NewFolders.placed(order, folder.id, onto))
+        }
         preferences.updateDrawerGroups { com.supernova.launcher.data.NewFolders.added(it, folder, tab) }
     }
 

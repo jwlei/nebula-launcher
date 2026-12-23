@@ -18,6 +18,17 @@ object NewFolders {
         return held + folder.copy(order = first)
     }
 
+    // Its place in a tab's own order (DrawerExtras.orders, by the rows' keys),
+    // which puts a row it doesn't know last: where the app it was made on
+    // stands, or first for one made from a menu.
+    fun placed(order: List<String>, folderId: String, onto: String?): List<String> {
+        val at = if (onto == null) 0 else order.indexOf(onto)
+        return if (at < 0) order else order.toMutableList().apply { add(at, "$ROW$folderId") }
+    }
+
+    // What a folder's row is known by there, before its id.
+    const val ROW = "folder/"
+
     // A folder in the place of an icon on the home screen or the dock, with
     // that icon first in it and the others (each with its new item's id)
     // after. With no others nothing changes: one app makes no folder.

@@ -39,6 +39,16 @@ class NewFoldersTest {
         assertEquals(games.members, held.members - TabFolders.keyOf("Racing"))
     }
 
+    // Unknown to a tab's own order, it would be the last row.
+    @Test
+    fun inATabsOwnOrderItStandsWhereTheAppItWasMadeOnDoes() {
+        val order = listOf("0/a/A", "folder/x", "0/b/B")
+        assertEquals(listOf("0/a/A", "folder/x", "folder/new", "0/b/B"), NewFolders.placed(order, "new", "0/b/B"))
+        assertEquals(listOf("folder/new") + order, NewFolders.placed(order, "new", onto = null))
+        // An app newer than the order is among the last ones, and so is it.
+        assertEquals(order, NewFolders.placed(order, "new", "0/c/C"))
+    }
+
     private val mail = LauncherItem(
         id = "mail", itemType = ItemType.APP, page = 1, cellX = 2, cellY = 3, packageName = "m", className = "m.M"
     )

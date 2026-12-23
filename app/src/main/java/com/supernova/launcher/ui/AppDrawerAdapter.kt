@@ -49,7 +49,7 @@ class AppDrawerAdapter(
         val icon: Drawable,
         val members: List<LaunchableApp>
     ) {
-        val key: String = "folder/${group.id}"
+        val key: String = "${com.supernova.launcher.data.NewFolders.ROW}${group.id}"
         val lowerLabel: String = group.name.lowercase()
         val section: String by lazy { LabelSections.of(group.name) }
     }
