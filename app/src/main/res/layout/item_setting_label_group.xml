@@ -20,6 +20,7 @@
 
         <LinearLayout
             android:id="@+id/labelHeader"
+            android:baselineAligned="false"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -56,15 +57,22 @@
                     android:textSize="@dimen/text_secondary" />
             </LinearLayout>
 
-            <ImageView
-                android:id="@+id/labelChevron"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:layout_marginStart="@dimen/space_sm"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_chevron_down"
-                app:tint="@color/settingsTextSecondary" />
+            <include
+                android:id="@+id/labelNest"
+                layout="@layout/view_setting_nest_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginStart="@dimen/space_sm" />
         </LinearLayout>
+
+        <!-- Nebula: the hairline a switch row has between its pill and its
+             switch (item_setting_toggle.xml). -->
+        <View
+            android:id="@+id/labelNestDivider"
+            android:layout_width="1dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="@dimen/space_ms"
+            android:background="@color/settingsDivider" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/labelSwitch"
