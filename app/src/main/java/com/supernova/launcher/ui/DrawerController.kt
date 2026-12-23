@@ -1403,6 +1403,24 @@ class DrawerController(
         addView(sortBars.listBar)
     }
 
+    // Nebula: over pages with their apps at the bottom, the row stands on them.
+    private val headerRide = DrawerHeaderRide(listHeader, binding.drawerPager, ::pageStand)
+
+    // Nebula: null with no top row over pages: nothing to move.
+    private fun pageStand(): PageStand? {
+        val pager = binding.drawerPager
+        val shown = pager.visibility == View.VISIBLE && binding.drawerFrequentRow.visibility == View.VISIBLE
+        if (currentStyle != DrawerStyle.PAGED_GRID || !shown) return null
+        return PageStand(
+            DrawerGrow.shown(viewModel.state.value.prefs),
+            room = pager.height - pager.paddingTop - pager.paddingBottom,
+            covered = footCovered,
+            rowHeight = pageTileHeightPx,
+            columns = pagerAdapter.columns,
+            items = pagerAdapter.pages.map { it.size }
+        )
+    }
+
     // The private space's header at the end of the list while the tab bar
     // is off (privateSectionActive); the list holds it, as it does the
     // header above.
@@ -3570,6 +3588,8 @@ class DrawerController(
             adapter.setHeader(if (headerVisible) header else null)
             if (!headerVisible) recordHeaderHeight(0)
         }
+        // Nebula: down on the apps, or back where it is laid out.
+        headerRide.place()
     }
 
     // The All tab and the group tabs have a menu; the work and private tabs
@@ -4497,6 +4517,8 @@ class DrawerController(
             pager.setCurrentItem(pagerAdapter.firstPosition(), false)
         }
         pageDots.show(prefs, pages.size)
+        // Nebula: the row over them, by the new pages.
+        headerRide.place()
         if (pages.size > 1) stockSparePages(perPage)
     }
 
