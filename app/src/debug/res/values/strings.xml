@@ -7,4 +7,7 @@
     <string name="app_label">Nebula Debug</string>
     <string name="settings_launcher_label">Debug Settings</string>
     <string name="action_shortcut_label">Nebula Debug action</string>
+    <!-- The test live wallpapers' names in Android's wallpaper picker. -->
+    <string name="test_wallpaper_steady" translatable="false">Nebula test: same colours</string>
+    <string name="test_wallpaper_shifting" translatable="false">Nebula test: changing colours</string>
 </resources>

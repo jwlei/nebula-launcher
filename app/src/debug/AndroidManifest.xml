@@ -8,6 +8,34 @@
             android:name=".LeakWatchSetup"
             android:authorities="${applicationId}.leak-watch-setup"
             android:exported="false" />
+
+        <!-- Live wallpapers to try the home screen over (TestLiveWallpaper).
+             Debug builds only. Exported to Android alone, which is all that
+             holds BIND_WALLPAPER. -->
+        <service
+            android:name=".SteadyTestWallpaper"
+            android:exported="true"
+            android:label="@string/test_wallpaper_steady"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/test_live_wallpaper" />
+        </service>
+        <service
+            android:name=".ShiftingTestWallpaper"
+            android:exported="true"
+            android:label="@string/test_wallpaper_shifting"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/test_live_wallpaper" />
+        </service>
     </application>
 
 </manifest>

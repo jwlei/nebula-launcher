@@ -23,6 +23,12 @@ import shark.ReferenceMatcher
 // the app itself still points at is reached through the app's own reference
 // first, and still reported as the app's.
 //
+// A live wallpaper hands the system three: its service's, its engine's and
+// the engine's window, and the last of them kept a test wallpaper
+// (TestLiveWallpaper) reachable after another was set, 22 kB with its
+// engine. That window is an anonymous class, numbered differently from one
+// Android version to the next, so each number it may have is named.
+//
 // A content provider because that is what runs before anything else in a
 // debug build without the main source set knowing the detector exists.
 class LeakWatchSetup : ContentProvider() {
@@ -60,6 +66,10 @@ class LeakWatchSetup : ContentProvider() {
             "The system's process holds this binder until its own garbage collector releases it; " +
                 "the destroyed service it points back at goes with it. Nothing in the app holds it."
 
+        private const val WALLPAPER = "android.service.wallpaper.WallpaperService"
+        // More anonymous classes than a wallpaper's engine has had so far.
+        private const val ENGINE_CLASSES = 9
+
         val systemHeldServices: List<ReferenceMatcher> = listOf(
             AndroidReferenceMatchers.nativeGlobalVariableLeak(
                 "android.service.notification.NotificationListenerService\$NotificationListenerWrapper",
@@ -68,7 +78,11 @@ class LeakWatchSetup : ContentProvider() {
             AndroidReferenceMatchers.nativeGlobalVariableLeak(
                 "android.accessibilityservice.AccessibilityService\$IAccessibilityServiceClientWrapper",
                 HELD_BY_SYSTEM
-            )
-        )
+            ),
+            AndroidReferenceMatchers.nativeGlobalVariableLeak("$WALLPAPER\$IWallpaperServiceWrapper", HELD_BY_SYSTEM),
+            AndroidReferenceMatchers.nativeGlobalVariableLeak("$WALLPAPER\$IWallpaperEngineWrapper", HELD_BY_SYSTEM)
+        ) + (1..ENGINE_CLASSES).map {
+            AndroidReferenceMatchers.nativeGlobalVariableLeak("$WALLPAPER\$Engine\$$it", HELD_BY_SYSTEM)
+        }
     }
 }
