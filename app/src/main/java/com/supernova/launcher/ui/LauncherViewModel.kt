@@ -55,6 +55,8 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
+import com.supernova.launcher.data.packages
+import com.supernova.launcher.data.withoutPackages
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
@@ -580,17 +582,23 @@ class LauncherViewModel(
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
         // Nebula: every home screen's items, not only the shown one's: the
         // removal below reaches the waiting screens and styles too.
-        val unlisted = com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
+        val placed = com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
             .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
+        // Nebula: and the drawer dock's, whose cell would stay blank.
+        val docked = com.supernova.launcher.data.DrawerExtras.of(preferences.snapshot()).dock.packages()
+        val unlisted = (placed + docked)
             .distinct()
             .filter { (pkg, serial) -> "$serial/$pkg" !in listed }
             .toList()
         if (unlisted.isEmpty()) return
         val pending = com.supernova.launcher.data.PendingInstalls.now(getApplication())
-        unlisted
+        val gone = unlisted
             .filterNot { (pkg, serial) -> pending.keeps(pkg, serial) { p, s -> !catalog.isUninstalled(p, s) } }
-            .forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
+        gone.forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
+        if (gone.any { it in docked }) {
+            preferences.updateDrawerExtras { extras -> extras.copy(dock = extras.dock.withoutPackages(gone)) }
+        }
     }
 
     // Auto-add: an app newly installed in the launcher's own profile lands

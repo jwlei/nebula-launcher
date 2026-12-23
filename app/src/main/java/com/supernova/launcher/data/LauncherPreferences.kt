@@ -161,6 +161,11 @@ class LauncherPreferences(private val context: Context) {
         }
     }
 
+    // Nebula: what DrawerExtras holds alone, read and written in one edit.
+    suspend fun updateDrawerExtras(transform: (DrawerExtras) -> DrawerExtras) {
+        context.supernovaStore.edit { prefs -> editDrawerExtras(prefs, transform) }
+    }
+
     suspend fun setGestureBinding(gesture: String, encoded: String) {
         context.supernovaStore.edit { prefs ->
             val current = prefs[Pref.gestureBindings.key].orEmpty()

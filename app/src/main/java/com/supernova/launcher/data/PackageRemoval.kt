@@ -47,3 +47,16 @@ internal object PackageRemoval {
         return next.copy(items = NestedFolders.withEmptyFoldersRemoved(next.items))
     }
 }
+
+// Nebula: the drawer dock without several apps that are gone, in one edit.
+fun DrawerDock.withoutPackages(gone: List<Pair<String, Long>>): DrawerDock =
+    gone.fold(this) { dock, (packageName, userSerial) -> dock.withoutPackage(userSerial, packageName) }
+
+// Nebula: the apps every tab's dock and the shared one hold, themselves or a
+// shortcut of theirs: package and user serial.
+fun DrawerDock.packages(): Set<Pair<String, Long>> = entries.values.flatten().mapNotNullTo(LinkedHashSet()) { key ->
+    DrawerDock.shortcutOf(key)?.let { (serial, name) -> name to serial }
+        // A key that is not "serial/package/class" (a backup edited by hand) names no app.
+        ?: DrawerDock.appOf(key)?.split('/')?.takeIf { it.size >= 2 }
+            ?.let { (serial, name) -> serial.toLongOrNull()?.let { name to it } }
+}

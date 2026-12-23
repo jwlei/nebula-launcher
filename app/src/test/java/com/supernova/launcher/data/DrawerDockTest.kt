@@ -380,4 +380,26 @@ class DrawerDockTest {
         assertEquals(dock, dock.withoutPackage(0, "com.c"))
         assertTrue(DrawerDock().withAdded(null, app).withoutPackage(0, "com.a").entries.isEmpty())
     }
+
+    // What a missed uninstall is looked for among, and cleared by.
+    @Test
+    fun `the apps a dock holds are known by package, and several leave at once`() {
+        val chat = DrawerDock.shortcutKey(10, "com.b", "chat/1")
+        val dock = DrawerDock(perTab = true).withAdded(null, app).withAdded(null, folder)
+            .withAdded("work", chat).withAdded("work", DrawerDock.widgetKey(7))
+
+        assertEquals(setOf("com.a" to 0L, "com.b" to 10L), dock.packages())
+
+        val left = dock.withoutPackages(listOf("com.a" to 0L, "com.b" to 10L, "com.c" to 0L))
+        assertEquals(listOf(DrawerDock.gapKey(0), folder), left.entriesFor(null))
+        assertEquals(listOf(DrawerDock.gapKey(0), DrawerDock.widgetKey(7)), left.entriesFor("work"))
+        assertTrue(left.packages().isEmpty())
+    }
+
+    // One such key threw, and the search for apps that are gone then failed at every scan.
+    @Test
+    fun `a dock key that is no app's names no package`() {
+        val dock = DrawerDock().with(null, listOf("app:broken", app))
+        assertEquals(setOf("com.a" to 0L), dock.packages())
+    }
 }
