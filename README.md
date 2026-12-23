@@ -288,15 +288,24 @@ Everything else in the [feature list](#features) comes from
 
 Releases marked Pre-release are test builds from the `dev` branch.
 
+Every release is signed with the same key. To check an APK before you install
+it, `apksigner verify --print-certs nebula-<version>.apk` prints its
+certificate, or paste these two lines into
+[AppVerifier](https://github.com/soupslurpr/AppVerifier):
+
+```
+com.jwlei.nebula
+8A:89:44:E4:1A:B4:37:98:7C:31:FC:F6:4B:28:8C:BA:A1:17:93:E6:96:F8:95:7D:08:1F:8C:D7:C6:CF:38:78
+```
+
 To bring your setup across, export a backup from your launcher and import it
 in Nebula: on the welcome page (Restore from a file), or later in Settings >
-Backup > Import backup.
+Backup > Import backup. Nebula imports backups from:
 
-- **Super Launcher:** the whole backup (Settings > Backup in Super Launcher)
-- **Nova Launcher, Lawnchair and Smart Launcher:** pick what to bring: the home
-  screen and dock, the drawer's tabs and folders, and app names
-
-Other launchers' backups can't be read.
+- Super Launcher
+- Nova Launcher
+- Lawnchair
+- Smart Launcher
 
 ## Super Launcher
 
@@ -305,7 +314,12 @@ If you want the original app, get Super Launcher from
 [its releases](https://github.com/tanujnotes/Supernova/releases). Please
 report bugs in Nebula here, not to Super Launcher.
 
-## Translate
+## Contribute
+
+Found a bug or have an idea? Open an
+[issue](https://github.com/jwlei/nebula-launcher/issues/new/choose). To
+change the code, see [CONTRIBUTING.md](CONTRIBUTING.md); a security problem
+is reported in private, see [SECURITY.md](SECURITY.md).
 
 To translate, see [TRANSLATING.md](TRANSLATING.md).
 
