@@ -33,7 +33,10 @@ object DockRows {
 
     // Each icon keeps its page, row and column. One on a row that is gone
     // takes the first free slot on any page, else waits past the last one, as
-    // an icon does when the dock loses columns or pages.
+    // an icon does when the dock loses columns or pages. One that was waiting
+    // there already (its page is past the last) is placed the same way: read
+    // as a page and a slot, its rank only moved further out, and a row taken
+    // away and put back left its icons hidden.
     fun regrid(model: LauncherModel, count: Int, from: Int, to: Int, pages: Int): LauncherModel {
         val columns = count.coerceAtLeast(1)
         val before = perPage(columns, from)
@@ -42,12 +45,14 @@ object DockRows {
         val dock = model.items.filter { it.container == ContainerType.DOCK }.sortedBy { it.rank }
         val placed = mutableMapOf<String, Int>()
         val homeless = mutableListOf<LauncherItem>()
+        val pageCount = pages.coerceAtLeast(1)
         dock.forEach { item ->
             val page = item.rank / before
             val slot = item.rank % before
-            if (slot / columns < to.coerceIn(1, MAX)) placed[item.id] = page * after + slot else homeless += item
+            val stays = page < pageCount && slot / columns < to.coerceIn(1, MAX)
+            if (stays) placed[item.id] = page * after + slot else homeless += item
         }
-        val capacity = after * pages.coerceAtLeast(1)
+        val capacity = after * pageCount
         val taken = placed.values.toMutableSet()
         var past = maxOf(capacity, (taken.maxOrNull() ?: -1) + 1)
         homeless.forEach { item ->
