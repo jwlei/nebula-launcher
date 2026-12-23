@@ -25,6 +25,16 @@ body:
       label: What happened, and how do we reproduce it?
     validations:
       required: true
+  - type: textarea
+    id: crash
+    attributes:
+      label: Crash log (if Nebula crashed, froze or restarted)
+      description: >-
+        In Nebula, open Settings > About > Crash log and tap Share: send the
+        file to yourself, then drag it in here or paste what it says. The row
+        says "No crashes recorded" when there is nothing to send. The log
+        holds Nebula's version, your phone's model and Android version, and
+        the error with where in the code it happened.
   - type: input
     id: device
     attributes:
