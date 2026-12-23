@@ -364,7 +364,8 @@ class AppCatalog(
         // A gallery image outranks a pack icon (they are mutually exclusive
         // by construction); decoding happens only here, on a cache miss.
         val gallery = override?.iconBase64?.takeIf { it.isNotEmpty() }?.let { data ->
-            GalleryIconCodec.decode(data)?.let { BitmapDrawable(context.resources, it) }
+            // Nebula: at the size it is drawn at (PickedPicture).
+            PickedPicture.decode(data, iconRenderer.iconSizePx)?.let { BitmapDrawable(context.resources, it) }
         }
 
         // A per-app custom icon skips the pack pipeline entirely; if its
@@ -760,6 +761,10 @@ class AppCatalog(
                 profileBadge.on(renderThemedDrawable(raw) ?: raw, user)
             }
     }
+
+    // Nebula: a stored picture, read for the resolution icons render at now.
+    fun storedPicture(stored: String): android.graphics.Bitmap? =
+        PickedPicture.decode(stored, synchronized(renderLock) { iconRenderer.iconSizePx })
 
     // Art picked for a folder, under the icons' glass when that is on.
     fun renderFolderPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {

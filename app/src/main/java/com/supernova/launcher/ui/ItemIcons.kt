@@ -357,7 +357,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     ): Drawable? {
         val catalog = viewModel.appCatalog()
         val picture = photo?.takeIf { it.isNotEmpty() }
-            ?.let { GalleryIconCodec.decode(it) }
+            ?.let(catalog::storedPicture) // Nebula: as large as it is drawn
         // Reshape off draws it as it is, with the icons' shadow all the same.
         return when {
             picture != null -> (
