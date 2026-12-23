@@ -27,7 +27,9 @@ data class NotificationPreview(
     val postTime: Long,
     // For a swipe in the popup to clear it (#424); null when the app
     // marked it ongoing or not clearable, as the shade won't clear it.
-    val clearKey: String? = null
+    val clearKey: String? = null,
+    // Nebula: the shortcut it names, a chat's: that icon's menu shows its own.
+    val shortcutId: String? = null
 )
 
 // What a Dynamic badge shows for an app: its newest badged notification's
@@ -227,7 +229,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
             text = text,
             contentIntent = sbn.notification.contentIntent,
             postTime = sbn.postTime,
-            clearKey = sbn.key.takeIf { sbn.isClearable }
+            clearKey = sbn.key.takeIf { sbn.isClearable },
+            shortcutId = sbn.notification.shortcutId
         )
     }
 
@@ -308,7 +311,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
         fun countFor(packageName: String, userHash: Int): Int =
             state.value.counts["$userHash/$packageName"] ?: 0
 
-        fun previewsFor(packageName: String, userHash: Int): List<NotificationPreview> =
-            previews["$userHash/$packageName"].orEmpty()
+        // Nebula: a shortcut's are those its badge counts (BadgeState.count).
+        fun previewsFor(packageName: String, userHash: Int, shortcutId: String?): List<NotificationPreview> =
+            previews["$userHash/$packageName"].orEmpty().filter { shortcutId == null || it.shortcutId == shortcutId }
     }
 }

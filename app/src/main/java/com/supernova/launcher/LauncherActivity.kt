@@ -4567,7 +4567,11 @@ class LauncherActivity :
     // by notification access (previews are empty without the listener). A
     // swiped line's place goes to the app's next notification, read fresh so
     // one cleared or posted meanwhile is skipped or shown.
-    private fun addNotificationRows(menu: SupernovaPopupMenu, packageName: String?, userSerial: Long) {
+    // Nebula: shortcutId, for an app shortcut's icon: only what is about it, as
+    // its badge counts (#388).
+    private fun addNotificationRows(
+        menu: SupernovaPopupMenu, packageName: String?, userSerial: Long, shortcutId: String? = null
+    ) {
         packageName ?: return
         // Nebula: nor a private app's before the unlock, which say what it holds.
         val prefs = viewModel.state.value.prefs
@@ -4585,12 +4589,12 @@ class LauncherActivity :
                 runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
             }
         }
-        SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+        SupernovaNotificationListener.previewsFor(packageName, user.hashCode(), shortcutId)
             .take(SupernovaNotificationListener.PREVIEWS_SHOWN)
             .map(::lineOf)
             .forEach { menu.addNotification(it.title, it.text, it.onSwipeAway, it.onClick) }
         menu.nextNotification = {
-            SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+            SupernovaNotificationListener.previewsFor(packageName, user.hashCode(), shortcutId)
                 .firstOrNull { it.key !in shown }
                 ?.let(::lineOf)
         }
@@ -5216,7 +5220,7 @@ class LauncherActivity :
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
         if (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) {
-            addNotificationRows(menu, item.packageName, item.userSerial)
+            addNotificationRows(menu, item.packageName, item.userSerial, item.shortcutId)
         }
 
         when (item.itemType) {
@@ -6063,7 +6067,7 @@ class LauncherActivity :
         val barHost = {
             com.supernova.launcher.ui.barHost(memberView, root).takeUnless { root === binding.root.rootView }
         }
-        addNotificationRows(menu, member.packageName, member.userSerial)
+        addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId)
         if (!locked) {
             menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                 removeFolderMember(folder, member, barHost, applied)
