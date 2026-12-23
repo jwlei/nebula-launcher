@@ -6404,13 +6404,14 @@ class LauncherActivity :
     }
 
     // Nebula: a folder's apps a place at a time, for a screen reader, as a
-    // drag in the card moves them (FolderReorderDrag).
+    // drag in the card moves them (FolderReorderDrag): not on a locked desktop.
     private fun speakFolderMoves(content: ViewGroup, adapter: FolderMemberAdapter, folderId: String) {
         val grid = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.folderGrid) ?: return
         com.supernova.launcher.ui.ListMoveActions.attach(
-            grid, { adapter.members.getOrNull(it.bindingAdapterPosition)?.id }
+            grid, { row -> adapter.members.getOrNull(row.bindingAdapterPosition)?.id.takeUnless { desktopLocked } }
         ) { id, delta ->
             val order = com.supernova.launcher.ui.ListMoveActions.moved(adapter.members.map { it.id }, id, delta)
+                .takeUnless { desktopLocked }
             order?.let {
                 adapter.move(adapter.positionOf(id), it.indexOf(id))
                 viewModel.reorderFolder(folderId, it)
