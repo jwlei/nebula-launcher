@@ -1393,7 +1393,10 @@ class DrawerController(
     // list.
     private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel)
 
-    private val listHeader: LinearLayout = LinearLayout(context).apply {
+    // Nebula: closes the drawer by a pull down on it over the pages too.
+    private val listHeader: LinearLayout = DrawerHeaderRow(
+        context, binding.drawerPager.getChildAt(0) as RecyclerView, newPageSwipeClose()
+    ) { !isVisible || isClosing }.apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1502,9 +1505,13 @@ class DrawerController(
             if (currentStyle != DrawerStyle.PAGED_GRID || inner <= 0 || inner == cutHeight) {
                 return@addOnLayoutChangeListener
             }
-            pager.post {
+            // Nebula: before the frame, not posted: rows of the old height
+            // showed for a frame or two, and the top row placed by them.
+            pager.beforeDraw {
                 val now = pager.height - pager.paddingTop - pager.paddingBottom
-                if (currentStyle == DrawerStyle.PAGED_GRID && now != cutHeight) syncPages()
+                val recut = currentStyle == DrawerStyle.PAGED_GRID && now > 0 && now != cutHeight
+                if (recut) syncPages()
+                recut
             }
         }
         // The top row takes one app per grid column, counted from the sheet's
