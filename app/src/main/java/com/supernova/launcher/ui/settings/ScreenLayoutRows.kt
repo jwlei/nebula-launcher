@@ -73,9 +73,7 @@ class ScreenLayoutRows(
         fun grid(prefs: LauncherPrefs): ScreenGrid = ScreenSettings.of(prefs).gridOf(kind)
         // Hidden by the screen's switch rather than ruled out, so the
         // settings search still finds the row and leads to that switch.
-        fun SettingItem.whileOn() = hiddenWhen { prefs ->
-            SettingItem.HiddenBy(titles.use, SettingItem.HiddenBy.Needs.ON).takeUnless { on(prefs) }
-        }
+        fun SettingItem.whileOn() = hiddenWhen { needsOn(titles.use, !on(it)) }
         fun bar(
             title: Int, most: Int, mostBig: Int, least: Int,
             get: (LauncherPrefs) -> Int, with: ScreenGrid.(Int) -> ScreenGrid

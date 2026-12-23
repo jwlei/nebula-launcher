@@ -1,7 +1,6 @@
 package com.supernova.launcher.data
 
-import com.supernova.launcher.modes.layout
-import com.supernova.launcher.modes.showing
+import com.supernova.launcher.modes.LauncherModes
 
 // Nebula: a dock of up to three rows (pref dockRows). A dock page holds
 // dockCount x dockRows slots, stored as ranks page * perPage + row * dockCount
@@ -33,18 +32,8 @@ object DockRows {
     // (the list's dock), and the screens that wait, each with its own
     // columns (countOf a screen's key, ScreenLayouts.onScreen). The rows are
     // one pref for all of them, so all of them change.
-    fun regridEvery(model: LauncherModel, countOf: (String) -> Int, from: Int, to: Int, pages: Int): LauncherModel {
-        fun on(screen: String, layout: HomeLayout): HomeLayout =
-            regrid(model.showing(layout), countOf(screen), from, to, pages).layout()
-        fun onAll(screen: String, layouts: Map<String, HomeLayout>) =
-            layouts.mapValues { (_, layout) -> on(screen, layout) }
-        return regrid(model, countOf(model.screen), from, to, pages).copy(
-            layouts = onAll(model.screen, model.layouts),
-            screens = model.screens.mapValues { (key, screen) ->
-                screen.copy(home = on(key, screen.home), layouts = onAll(key, screen.layouts))
-            }
-        )
-    }
+    fun regridEvery(model: LauncherModel, countOf: (String) -> Int, from: Int, to: Int, pages: Int): LauncherModel =
+        LauncherModes.onEvery(model) { regrid(it, countOf(it.screen), from, to, pages) }
 
     // The dock's icons once its rows go from `from` to `to`: each keeps its
     // page, row and column. One on a row that is gone takes the first free

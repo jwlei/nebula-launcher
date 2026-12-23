@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.BorderLayer.layered
 import com.supernova.launcher.ui.theme.BorderPart
@@ -141,8 +140,7 @@ object BorderSettings {
         WIDTHS.indexOf((styleOf(prefs, surface, group).borderWidth ?: 0).coerceIn(WIDTHS.first(), WIDTHS.last()))
 
     internal fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(borderTitle(surface), SettingItem.HiddenBy.Needs.ON)
-            .takeIf { (styleOf(prefs, surface, group).borderWidth ?: 0) == 0 }
+        needsOn(borderTitle(surface), (styleOf(prefs, surface, group).borderWidth ?: 0) == 0)
 
     // Default: the surface's text, faint, as drawn without a colour.
     // hidden: why the surface's background isn't there to outline.
@@ -202,12 +200,13 @@ object BorderSettings {
         if (BorderLayer.following(viewModel.state.value.prefs, surface, group)) {
             return BorderLayer.edit(viewModel, surface, layered)
         }
-        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val changed = group?.let { kind ->
-            MaterialOverrides.withEditedGeneral(config, kind, change(MaterialOverrides.editedGeneral(config, kind)))
+        viewModel.editStyle {
+            if (group != null) {
+                MaterialOverrides.withEditedGeneral(this, group, change(MaterialOverrides.editedGeneral(this, group)))
+            } else {
+                MaterialOverrides.withEdited(this, surface, change(MaterialOverrides.edited(this, surface)))
+            }
         }
-            ?: MaterialOverrides.withEdited(config, surface, change(MaterialOverrides.edited(config, surface)))
-        viewModel.set(Pref.styleConfig, changed.encode())
     }
 }
 

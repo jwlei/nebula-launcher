@@ -57,6 +57,7 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
+import com.supernova.launcher.ui.editDrawerExtras
 import com.supernova.launcher.ui.isShown
 import com.supernova.launcher.ui.place
 import com.supernova.launcher.ui.placedAt
@@ -545,7 +546,7 @@ object SettingsCatalogue {
         }
         val stylePage = LauncherStylePage(viewModel)
         val homePages = { viewModel.state.value.model.pageCount }
-        val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice)
+        val indexApps = IndexAppsRows(context, viewModel, actions)
         // Nebula: hidden and private apps' own page, linked from App
         // drawer and Search.
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
@@ -1012,19 +1013,13 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.drawer_remember_scroll,
                     get = { com.supernova.launcher.data.DrawerExtras.of(it).drawerRememberScroll },
-                    set = { on ->
-                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                        viewModel.set(Pref.drawerExtras, extras.copy(drawerRememberScroll = on).encode())
-                    },
+                    set = { on -> viewModel.editDrawerExtras { copy(drawerRememberScroll = on) } },
                     subtitle = R.string.drawer_remember_scroll_summary
                 ).hiddenWhen { dependsOn(R.string.drawer_remember_position, !it.drawerRememberPosition) }.nested(),
                 SettingItem.Toggle(
                     R.string.drawer_remember_every_tab,
                     get = { com.supernova.launcher.data.DrawerExtras.of(it).drawerRememberEveryTab },
-                    set = { on ->
-                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                        viewModel.set(Pref.drawerExtras, extras.copy(drawerRememberEveryTab = on).encode())
-                    },
+                    set = { on -> viewModel.editDrawerExtras { copy(drawerRememberEveryTab = on) } },
                     subtitle = R.string.drawer_remember_every_tab_summary
                 ).hiddenWhen {
                     val scroll = com.supernova.launcher.data.DrawerExtras.of(it).drawerRememberScroll
@@ -1165,10 +1160,8 @@ object SettingsCatalogue {
                     R.string.scroller_style, com.supernova.launcher.ui.DrawerScrollStyle.entries,
                     { it.drawerScrollStyle }, { EnumLabels.of(it) },
                     subtitle = { context.getString(DrawerRowValues.scrollStyle(it)) }
-                ) { viewModel.set(Pref.drawerScrollStyle, it) }.hiddenWhen {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                        ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                }.searchableBy(R.string.drawer_scrollbar).nested(),
+                ) { viewModel.set(Pref.drawerScrollStyle, it) }.hiddenWhen(::noScrollbar)
+                    .searchableBy(R.string.drawer_scrollbar).nested(),
                 rows.color(
                     R.string.drawer_alphabet_color, { it.drawerAlphabetColor },
                 ) { viewModel.set(Pref.drawerAlphabetColor, it) }.hiddenWhen(::noLetterColumn)
@@ -1212,18 +1205,13 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerAlphabetHaptic, it) }
                     // Nebula: the scrollbar's thumb ticks at each letter
                     // too, so the switch shows for either style.
-                ).hiddenWhen {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                        ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                }.searchableBy(R.string.drawer_scrollbar).nested(2)
+                ).hiddenWhen(::noScrollbar).searchableBy(R.string.drawer_scrollbar).nested(2)
             ) + letterRows.hiding() + listOf(
                 rows.choice(
                     R.string.letters_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
                     { it.drawerScrollSide }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerScrollSide, it) }.hiddenWhen {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                        ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                }.searchableBy(R.string.drawer_scrollbar).nested(),
+                ) { viewModel.set(Pref.drawerScrollSide, it) }.hiddenWhen(::noScrollbar)
+                    .searchableBy(R.string.drawer_scrollbar).nested(),
                 // Nebula: with the page tabs are made on first: until there is a
                 // tab, the rows about them are left out (DrawerTabRows).
                 SettingItem.Header(R.string.group_tab_bar),
@@ -1708,7 +1696,7 @@ object SettingsCatalogue {
                 // decides which of the rows after it there are.
                 SettingItem.Header(R.string.group_folder_window)
             ) + FolderOpenRows.page(
-                context, viewModel, actions.pickChoice,
+                context, viewModel, rows,
                 columns = SettingItem.Slider(
                     R.string.folder_columns_named,
                     min = 0, max = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS,
@@ -2143,10 +2131,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.popup_arrow,
                     get = { com.supernova.launcher.data.DrawerExtras.of(it).menuArrow },
-                    set = { on ->
-                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                        viewModel.set(Pref.drawerExtras, extras.copy(menuArrow = on).encode())
-                    },
+                    set = { on -> viewModel.editDrawerExtras { copy(menuArrow = on) } },
                     subtitle = R.string.popup_arrow_summary
                 ).hiddenWhen {
                     dependsOn(R.string.popup_shape, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)

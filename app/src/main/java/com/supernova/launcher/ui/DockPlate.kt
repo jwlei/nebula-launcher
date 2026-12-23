@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.view.View
+import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
@@ -23,7 +24,7 @@ internal object DockPlate {
     fun radiusPx(prefs: LauncherPrefs, surface: SurfaceId, density: Float): Float? = when (surface) {
         SurfaceId.DRAWER_DOCK -> DrawerExtras.of(prefs).dock
             .takeIf { it.background }
-            ?.let { dock -> (if (dock.pill) PILL_DP else dock.radiusDp) * density }
+            ?.let { drawerRadiusDp(it) * density }
         else -> when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED -> homeRadiusPx(prefs, density)
@@ -35,6 +36,10 @@ internal object DockPlate {
     // the screen's foot may square or reshape its bottom corners (DockShape).
     fun homeRadiusPx(prefs: LauncherPrefs, density: Float): Float =
         if (prefs.dockBgStyle == DockBgStyle.ROUNDED) (DockPill.radiusDp(prefs) * density).toInt().toFloat() else 0f
+
+    // The drawer dock's corner radius, with a background or none: a border
+    // goes round it either way.
+    fun drawerRadiusDp(dock: DrawerDock): Int = if (dock.pill) PILL_DP else dock.radiusDp
 
     // Puts the dock's panel behind view; false, and none, where that dock
     // draws no background.
@@ -54,6 +59,6 @@ internal object DockPlate {
         return true
     }
 
-    // As DrawerDockRow's pill: round at any height.
+    // Round at any height.
     private const val PILL_DP = 999
 }

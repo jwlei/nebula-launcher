@@ -2,24 +2,21 @@ package com.supernova.launcher.ui.settings.preview
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.Typeface
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import com.supernova.launcher.R
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerStyle
-import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelSections
-import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LetterGroups
 import com.supernova.launcher.ui.LetterGroups.Arranged
+import com.supernova.launcher.ui.LetterHeadingText
 import com.supernova.launcher.ui.RestLine
 import com.supernova.launcher.ui.dp
 import kotlin.math.roundToInt
@@ -50,15 +47,9 @@ internal class PreviewLetters private constructor(
             .map { (letter, under) -> letter to parts(under) }
     }
 
-    fun heading(letter: String): View = TextView(context).apply {
-        text = letter
-        isAllCaps = true
+    fun heading(letter: String): View = LetterHeadingText.view(context).apply {
         gravity = Gravity.START
-        setTypeface(LabelStyler.typeface(prefs, LabelContext.DRAWER), Typeface.BOLD)
-        setTextColor(ink)
-        // From where a row's icon starts (item_drawer_app_row.xml).
-        val side = resources.getDimensionPixelSize(R.dimen.space_ml)
-        setPaddingRelative(side, dp(TOP_DP), side, dp(BOTTOM_DP))
+        LetterHeadingText.wear(this, letter, prefs, ink)
         headings += this
     }
 
@@ -87,9 +78,6 @@ internal class PreviewLetters private constructor(
     }
 
     companion object {
-        private const val TOP_DP = 20
-        private const val BOTTOM_DP = 4
-
         // Null while the drawer's list has no headings.
         fun of(context: Context, prefs: LauncherPrefs, ink: Int): PreviewLetters? =
             if (DrawerLetters.headed(prefs)) PreviewLetters(context, prefs, ink) else null

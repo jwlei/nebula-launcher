@@ -15,10 +15,7 @@ internal object DockCornerRow {
         R.string.style_corner_radius, min = 0, max = DockPill.FULL_DP,
         get = DockPill::cornerDp,
         set = { viewModel.setAll(DockPill.cornerWrites(viewModel.state.value.prefs, it)) },
-        display = { dp ->
-            if (dp >= DockPill.FULL_DP) context.getString(R.string.dock_corner_full)
-            else context.getString(R.string.padding_dp_value, dp)
-        },
+        display = { fullOrDp(context, it, DockPill.FULL_DP) },
         preview = { prefs, dp -> LauncherPreferences.applied(prefs, DockPill.cornerWrites(prefs, dp)) }
     ).searchableBy(R.string.dock_corner_keywords)
 }

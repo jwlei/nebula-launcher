@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.theme
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.EdgeFade
 
@@ -79,7 +80,7 @@ object SurfaceBorder {
         if (id in SURFACES) (style.borderWidth ?: 0).coerceIn(0, MAX_DP) else 0
 
     fun color(style: SurfaceStyle, text: Int): Int =
-        style.borderColor?.let(HexColor::parse) ?: ((DEFAULT_ALPHA shl ALPHA_SHIFT) or (text and RGB))
+        style.borderColor?.let(HexColor::parse) ?: ColorUtils.setAlphaComponent(text, DEFAULT_ALPHA)
 
     // Strokes a background made by SurfaceShapes (or the blur that took its
     // place) with the surface's border; a zero width takes one away.
@@ -119,7 +120,4 @@ object SurfaceBorder {
     // A plain background (Android 10 and older, a menu over Settings) can't
     // fade: it takes the line.
     private fun Outline.fadesOn(background: Drawable?): Boolean = fades && background is BackdropDrawable
-
-    private const val ALPHA_SHIFT = 24
-    private const val RGB = 0x00FFFFFF
 }

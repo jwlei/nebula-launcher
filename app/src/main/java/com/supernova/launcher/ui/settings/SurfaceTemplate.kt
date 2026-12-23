@@ -92,26 +92,15 @@ internal class SurfaceTemplate(
             limits[part] ?: if (part.margin) 0..SurfaceSpacing.MARGIN_MAX else paddingMin..SurfaceSpacing.PADDING_MAX
     }
 
-    fun rows(surface: SurfaceId, borderColor: BorderSettings.ColorRow, own: Own = Own()): List<SettingItem> =
-        whose(surface) + SettingItem.Header(R.string.group_appearance) + look(surface, borderColor, own) +
-            spacing(surface, own)
-
     // title: the Same look as row's, where a page names it apart.
     fun whose(surface: SurfaceId, @StringRes title: Int = SameAsTitles.of(surface)): List<SettingItem> = listOf(
         SurfaceRows.own(context, viewModel, surface),
         SurfaceRows.sameAs(context, viewModel, surface, title)
     )
 
-    fun appearance(
-        surface: SurfaceId,
-        borderColor: BorderSettings.ColorRow,
-        corner: SettingItem? = null
-    ): List<SettingItem> =
-        listOf(SettingItem.Header(R.string.group_appearance)) + look(surface, borderColor, Own(corner = corner))
-
-    // The Appearance group's rows without its header, for a page that has
-    // its own (several surfaces on one page): the colours (colors, where
-    // the page names its row), the corner, the border and the shadow.
+    // The Appearance group's rows without its header, which is the page's:
+    // the colours (colors, where the page names its row), the corner, the
+    // border and the shadow.
     fun look(
         surface: SurfaceId,
         borderColor: BorderSettings.ColorRow,
@@ -218,10 +207,8 @@ internal class SurfaceTemplate(
         fun corner(prefs: LauncherPrefs, surface: SurfaceId): Int? =
             StyleConfig.decode(prefs.styleConfig).styleFor(surface).cornerRadii?.firstOrNull()?.toInt()
 
-        fun withCorner(prefs: LauncherPrefs, surface: SurfaceId, dp: Int): LauncherPrefs {
-            val config = StyleConfig.decode(prefs.styleConfig)
-            val style = config.styleFor(surface).copy(cornerRadii = List(CORNERS) { dp.toFloat() })
-            return prefs.copy(styleConfig = config.with(surface, style).encode())
+        fun withCorner(prefs: LauncherPrefs, surface: SurfaceId, dp: Int): LauncherPrefs = prefs.withStyle {
+            with(surface, styleFor(surface).copy(cornerRadii = List(CORNERS) { dp.toFloat() }))
         }
 
         private const val CORNERS = 4

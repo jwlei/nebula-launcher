@@ -1,13 +1,13 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemSettingToggleBinding
+import com.supernova.launcher.ui.theme.ContrastRatio
 
 // Nebula: how many rows a tap on a switch brings: those shown under it, but
 // for the ones a closed switch among them keeps away in its turn, and counts
@@ -42,14 +42,7 @@ internal object NestPill {
 
     // The chevron on the open pill: black or white, whichever stands
     // further from the accent (the theme's on-accent was white on a pale one).
-    fun inkOn(accent: Int): Int {
-        val solid = ColorUtils.setAlphaComponent(accent, OPAQUE)
-        val onBlack = ColorUtils.calculateContrast(Color.BLACK, solid)
-        val onWhite = ColorUtils.calculateContrast(Color.WHITE, solid)
-        return if (onBlack >= onWhite) Color.BLACK else Color.WHITE
-    }
-
-    private const val OPAQUE = 255
+    fun inkOn(accent: Int): Int = ContrastRatio.stronger(accent)
 
     // visibility: the pill's and the hairline's, as the chevron's was (GONE
     // with no rows under the switch, INVISIBLE while none of them shows).

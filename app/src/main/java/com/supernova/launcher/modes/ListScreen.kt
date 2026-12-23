@@ -7,7 +7,6 @@ import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LabelSections
@@ -17,6 +16,7 @@ import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.PlaceSpeech
 import com.supernova.launcher.ui.SpokenRole
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.iconDescription
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.withPaused
@@ -282,8 +282,8 @@ object FavoriteStore {
     fun toggle(viewModel: LauncherViewModel, app: LaunchableApp) =
         edit(viewModel) { Favorites.toggled(it, AppKeys.of(app)) }
 
-    fun edit(viewModel: LauncherViewModel, change: (List<Favorite>) -> List<Favorite>) {
-        val prefs = HomeScreens.withList(viewModel.state.value.prefs) { copy(favorites = change(favorites.orEmpty())) }
-        viewModel.set(Pref.homeScreens, prefs.homeScreens)
-    }
+    fun edit(viewModel: LauncherViewModel, change: (List<Favorite>) -> List<Favorite>) =
+        viewModel.editHomeScreens { prefs ->
+            HomeScreens.withList(prefs) { copy(favorites = change(favorites.orEmpty())) }
+        }
 }

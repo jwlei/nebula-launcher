@@ -158,7 +158,7 @@ class DrawerDockRow(private val context: Context) {
         place(shownRoom)
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         textColor = resolved.text
-        val radius = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
+        val radius = context.dp(DockPlate.drawerRadiusDp(dock)).toFloat()
         // With no background, a clear one of the same shape, for a border.
         val outlined = resolved.outline.widthDp > 0
         view.background = when {
@@ -347,7 +347,6 @@ class DrawerDockRow(private val context: Context) {
     }
 
     private companion object {
-        const val PILL_DP = 999
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }

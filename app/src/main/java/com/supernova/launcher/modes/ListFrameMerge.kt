@@ -25,7 +25,7 @@ object ListFrameMerge {
         if (retired.isEmpty()) return items
         // With the list taken off, the first of the others stands in for it.
         val frame = items.firstOrNull { it.homePiece == HomePiece.LIST }
-            ?: retired.first().copy(id = "piece-${HomePiece.LIST.name}", widgetProvider = HomePiece.LIST.provider)
+            ?: retired.first().copy(id = HomePiece.LIST.itemId, widgetProvider = HomePiece.LIST.provider)
         val beside = retired.filter { it.page == frame.page && it.container == frame.container }
         val grown = over(frame, beside)
         // In the place of the first of them, so what lay over them still does.

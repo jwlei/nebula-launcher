@@ -33,10 +33,8 @@ data class DrawerLetters(
 
         fun of(prefs: LauncherPrefs): DrawerLetters = DrawerExtras.of(prefs).letters
 
-        fun with(prefs: LauncherPrefs, change: DrawerLetters.() -> DrawerLetters): LauncherPrefs {
-            val extras = DrawerExtras.of(prefs)
-            return prefs.copy(drawerExtras = extras.copy(letters = extras.letters.change()).encode())
-        }
+        fun with(prefs: LauncherPrefs, change: DrawerLetters.() -> DrawerLetters): LauncherPrefs =
+            DrawerExtras.with(prefs) { copy(letters = letters.change()) }
 
         // Whether the drawer's list has its headings now: pages have no room
         // for them, and an order dragged by hand is not by letter.

@@ -55,10 +55,8 @@ data class ScreenSettings(
         fun of(prefs: LauncherPrefs): ScreenSettings = HomeScreens.of(prefs).screens
 
         // prefs with the screens' settings changed: what a settings row writes.
-        fun edited(prefs: LauncherPrefs, change: ScreenSettings.() -> ScreenSettings): LauncherPrefs {
-            val screens = HomeScreens.of(prefs)
-            return prefs.copy(homeScreens = screens.copy(screens = screens.screens.change()).encode())
-        }
+        fun edited(prefs: LauncherPrefs, change: ScreenSettings.() -> ScreenSettings): LauncherPrefs =
+            HomeScreens.edited(prefs) { copy(screens = screens.change()) }
     }
 }
 
@@ -114,12 +112,14 @@ object ScreenLayouts {
     fun waitingItems(model: LauncherModel) =
         model.screens.values.flatMap { screen -> screen.home.items + screen.layouts.values.flatMap { it.items } }
 
-    // An edit for every home screen, on the screens that wait.
+    // An edit for every home screen, on the screens that wait: each is shown
+    // to it as the screen it is, for an edit that goes by a screen's grid.
     fun onWaiting(model: LauncherModel, edit: (LauncherModel) -> LauncherModel): Map<String, ScreenLayout> =
-        model.screens.mapValues { (_, screen) ->
+        model.screens.mapValues { (key, screen) ->
+            val on = model.copy(screen = key)
             screen.copy(
-                home = edit(model.showing(screen.home)).layout(),
-                layouts = screen.layouts.mapValues { (_, layout) -> edit(model.showing(layout)).layout() }
+                home = edit(on.showing(screen.home)).layout(),
+                layouts = screen.layouts.mapValues { (_, layout) -> edit(on.showing(layout)).layout() }
             )
         }
 

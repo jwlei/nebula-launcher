@@ -39,7 +39,7 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
         SettingItem.Header(R.string.widget_folder_title),
         SettingItem.Row(R.string.widget_folder_choose, subtitle = { folderName() }, onClick = picker::choose),
         SettingItem.Row(R.string.select_apps, onClick = picker::selectApps)
-            .hiddenWhen { notOwn.takeUnless { picker.ownApps } }
+            .hiddenWhen { dependsOn(R.string.widget_folder_choose, !picker.ownApps) }
     )
 
     private fun folderName(): String {
@@ -82,11 +82,8 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
         rows.toggle(R.string.widget_folder_header, { value().header }) { set(value().copy(header = it)) },
         rows.choice(R.string.widget_folder_header_at, PLACES, { value().headerAt }) {
             set(value().copy(headerAt = it))
-        }.hiddenWhen { noHeader.takeUnless { value().header } }.nested()
+        }.hiddenWhen { needsOn(R.string.widget_folder_header, !value().header) }.nested()
     )
-
-    private val notOwn = SettingItem.HiddenBy(R.string.widget_folder_choose, SettingItem.HiddenBy.Needs.OTHER)
-    private val noHeader = SettingItem.HiddenBy(R.string.widget_folder_header, SettingItem.HiddenBy.Needs.ON)
 
     private companion object {
         val COUNTS = (FolderWidgetSettings.AUTO..FolderWidgetSettings.MAX).toList()

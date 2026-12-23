@@ -4,16 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
-import android.graphics.Outline
 import android.graphics.Path
-import android.graphics.PixelFormat
 import android.graphics.RectF
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
@@ -99,10 +94,7 @@ internal class PagePictureView(
     init {
         setWillNotDraw(false)
         foreground = PressScale.ripple(Color.WHITE, radii)
-        outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) =
-                outline.setRoundRect(0, 0, view.width, view.height, shape.corners.max())
-        }
+        outlineProvider = RoundOutline(shape.corners.max())
         PressScale.attach(this)
     }
 
@@ -136,7 +128,7 @@ internal class PagePictureView(
 internal val View.pagePicture: PagePictureView? get() = (this as? ViewGroup)?.getChildAt(0) as? PagePictureView
 
 // The place a held page would land in, drawn under the pages.
-internal class PreviewSlot(context: Context) : Drawable() {
+internal class PreviewSlot(context: Context) : PlainDrawable() {
 
     private val shape = GradientDrawable().apply {
         setColor(FILL)
@@ -163,13 +155,6 @@ internal class PreviewSlot(context: Context) : Drawable() {
     override fun draw(canvas: Canvas) {
         if (shown) shape.draw(canvas)
     }
-
-    override fun setAlpha(alpha: Int) = Unit
-
-    override fun setColorFilter(filter: ColorFilter?) = Unit
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     private companion object {
         const val FILL = 0x14FFFFFF

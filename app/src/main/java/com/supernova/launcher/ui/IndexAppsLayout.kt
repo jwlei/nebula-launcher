@@ -54,15 +54,12 @@ internal class IndexAppsLayout(private val list: RecyclerView, private val adapt
     }
 
     companion object {
-        // The drawer's own Auto cells (DrawerController).
-        private const val CELL_DP = 72
-        private const val WIDE_CELL_DP = 96
-
         // How many apps share a row, set or Auto, in a list that wide.
         fun columns(context: Context, look: LauncherPrefs, width: Int): Int {
             if (look.drawerStyle == DrawerStyle.VERTICAL_LIST) return 1
             val metrics = context.resources.displayMetrics
-            val cell = context.dp(if (DeviceProfile.isWide(context)) WIDE_CELL_DP else CELL_DP)
+            val wide = DeviceProfile.isWide(context)
+            val cell = context.dp(if (wide) DrawerColumns.WIDE_CELL_DP else DrawerColumns.MIN_CELL_DP).toInt()
             val portrait = minOf(metrics.widthPixels, metrics.heightPixels).takeIf { isLandscape(context) }
             return IndexApps.columns(
                 look.drawerColumns, width, (cell * look.drawerIconScale.coerceAtLeast(1f)).toInt(), portrait

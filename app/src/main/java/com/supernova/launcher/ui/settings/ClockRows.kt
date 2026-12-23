@@ -46,14 +46,12 @@ internal class ClockRows(private val held: HeldWidget, private val rows: HeldRow
     }
 
     private fun noDate(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.clock_date, SettingItem.HiddenBy.Needs.OTHER)
-            .takeIf { style().date == ClockStyle.DatePlace.HIDDEN }
+        dependsOn(R.string.clock_date, style().date == ClockStyle.DatePlace.HIDDEN)
 
     // The look's Content shadow is drawn in place of the Clock's own
     // (ClockDecor).
     private fun shadowed(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.widget_look_content_shadow, SettingItem.HiddenBy.Needs.OFF)
-            .takeIf { held.look().contentShadow.shown }
+        needsOff(R.string.widget_look_content_shadow, held.look().contentShadow.shown)
 
     private fun switches(): List<SettingItem> = listOf(
         rows.toggle(R.string.clock_tight, { style().tight }) { set(style().copy(tight = it)) },

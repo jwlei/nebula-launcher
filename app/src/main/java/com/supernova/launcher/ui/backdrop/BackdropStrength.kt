@@ -20,6 +20,29 @@ object BackdropStrength {
         SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK, SurfaceId.WIDGETS
     )
 
+    // A blur that is a pref of its own: read, and with it set to a value.
+    // Interfaces, not function types, so a read while drawing boxes no Int.
+    private fun interface Read { fun from(prefs: LauncherPrefs): Int }
+    private fun interface Write { fun on(prefs: LauncherPrefs, value: Int): LauncherPrefs }
+    private class Held(val pref: PrefSpec<Int>, val read: Read, val write: Write)
+
+    // The others keep theirs in their style (blurInStyle), or have none.
+    private val held = mapOf(
+        SurfaceId.HOME to Held(Pref.homeBgBlur, { it.homeBgBlur }) { prefs, to -> prefs.copy(homeBgBlur = to) },
+        SurfaceId.DOCK to Held(Pref.dockBgBlur, { it.dockBgBlur }) { prefs, to -> prefs.copy(dockBgBlur = to) },
+        SurfaceId.FOLDER to
+            Held(Pref.folderBgBlur, { it.folderBgBlur }) { prefs, to -> prefs.copy(folderBgBlur = to) },
+        SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.popupBgBlur }) { prefs, to -> prefs.copy(popupBgBlur = to) },
+        SurfaceId.SEARCH_BAR to
+            Held(Pref.searchBarBgBlur, { it.searchBarBgBlur }) { prefs, to -> prefs.copy(searchBarBgBlur = to) },
+        SurfaceId.CARDS to Held(Pref.cardsBgBlur, { it.cardsBgBlur }) { prefs, to -> prefs.copy(cardsBgBlur = to) },
+        SurfaceId.DRAWER_SEARCH_BAR to Held(Pref.drawerSearchBarBgBlur, { it.drawerSearchBarBgBlur }) { prefs, to ->
+            prefs.copy(drawerSearchBarBgBlur = to)
+        },
+        SurfaceId.DRAWER to
+            Held(Pref.drawerBgBlur, { it.drawerBgBlur }) { prefs, to -> prefs.copy(drawerBgBlur = to) }
+    )
+
     // How strongly the surface draws the picture itself: none for the
     // drawer dock while it is the drawer's, whose blur is the window's.
     fun picture(prefs: LauncherPrefs, surface: SurfaceId): Int {
@@ -42,16 +65,9 @@ object BackdropStrength {
     }
 
     // The surface's own, as its colour sheet's Blur sets it.
-    fun own(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
-        SurfaceId.HOME -> prefs.homeBgBlur
-        SurfaceId.DOCK -> prefs.dockBgBlur
-        SurfaceId.FOLDER -> prefs.folderBgBlur
-        SurfaceId.POPUP -> prefs.popupBgBlur
-        SurfaceId.SEARCH_BAR -> prefs.searchBarBgBlur
-        SurfaceId.CARDS -> prefs.cardsBgBlur
-        SurfaceId.DRAWER_SEARCH_BAR -> prefs.drawerSearchBarBgBlur
-        SurfaceId.DRAWER -> prefs.drawerBgBlur
-        else -> if (surface.blurInStyle) styled(prefs, surface) ?: unstyled(prefs, surface) else 0
+    fun own(prefs: LauncherPrefs, surface: SurfaceId): Int {
+        held[surface]?.let { return it.read.from(prefs) }
+        return if (surface.blurInStyle) styled(prefs, surface) ?: unstyled(prefs, surface) else 0
     }
 
     // What a surface that keeps its blur in its style has until it is set.
@@ -71,17 +87,7 @@ object BackdropStrength {
 
     // The pref a slider writes; null for a surface with no blur, and for
     // one that keeps it in its style (blurInStyle).
-    fun pref(surface: SurfaceId): PrefSpec<Int>? = when (surface) {
-        SurfaceId.HOME -> Pref.homeBgBlur
-        SurfaceId.DOCK -> Pref.dockBgBlur
-        SurfaceId.FOLDER -> Pref.folderBgBlur
-        SurfaceId.POPUP -> Pref.popupBgBlur
-        SurfaceId.SEARCH_BAR -> Pref.searchBarBgBlur
-        SurfaceId.CARDS -> Pref.cardsBgBlur
-        SurfaceId.DRAWER_SEARCH_BAR -> Pref.drawerSearchBarBgBlur
-        SurfaceId.DRAWER -> Pref.drawerBgBlur
-        else -> null
-    }
+    fun pref(surface: SurfaceId): PrefSpec<Int>? = held[surface]?.pref
 
     // A general style's blur as its sheet opens on it: its own, or while it
     // sets none, the strongest among the surfaces following it. They keep
@@ -104,20 +110,14 @@ object BackdropStrength {
     }
 
     // prefs with a surface's own blur set to value.
-    fun with(prefs: LauncherPrefs, surface: SurfaceId, value: Int): LauncherPrefs = when (surface) {
-        SurfaceId.HOME -> prefs.copy(homeBgBlur = value)
-        SurfaceId.DOCK -> prefs.copy(dockBgBlur = value)
-        SurfaceId.FOLDER -> prefs.copy(folderBgBlur = value)
-        SurfaceId.POPUP -> prefs.copy(popupBgBlur = value)
-        SurfaceId.SEARCH_BAR -> prefs.copy(searchBarBgBlur = value)
-        SurfaceId.CARDS -> prefs.copy(cardsBgBlur = value)
-        SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
-        SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
-        SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS,
-        SurfaceId.DRAWER_DOCK, SurfaceId.WIDGETS ->
-            StyleConfig.decode(prefs.styleConfig).let {
+    fun with(prefs: LauncherPrefs, surface: SurfaceId, value: Int): LauncherPrefs {
+        val own = held[surface]
+        return when {
+            own != null -> own.write.on(prefs, value)
+            surface.blurInStyle -> StyleConfig.decode(prefs.styleConfig).let {
                 prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
             }
-        else -> prefs
+            else -> prefs
+        }
     }
 }

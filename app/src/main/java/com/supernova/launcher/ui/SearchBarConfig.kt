@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LastRead
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.modes.HomeScreens
@@ -210,18 +211,10 @@ data class SearchBarConfig(
 
         // Nebula: the last one read, as StyleConfig keeps its own: the style
         // resolver, the search switches and the previews each ask per draw.
-        @Volatile
-        private var last: Pair<String, SearchBarConfig> = "" to DEFAULT
-
-        fun decode(raw: String): SearchBarConfig {
-            last.let { (key, config) -> if (key == raw) return config }
-            val config = if (raw.isBlank()) {
-                DEFAULT
-            } else {
-                runLogged("read search bar settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(DEFAULT)
-            }
-            last = raw to config
-            return config
+        private val last = LastRead(DEFAULT) { raw ->
+            runLogged("read search bar settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(DEFAULT)
         }
+
+        fun decode(raw: String): SearchBarConfig = last.of(raw)
     }
 }

@@ -3081,8 +3081,7 @@ class DrawerController(
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
         undo.offer(context.getString(R.string.custom_order_set)) {
             draggedOrder = null
-            val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-            viewModel.set(Prefs.drawerExtras, now.withOrder(tab, before).encode())
+            viewModel.editDrawerExtras { withOrder(tab, before) }
             viewModel.set(Prefs.drawerSort, sort)
         }
     }

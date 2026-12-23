@@ -6,6 +6,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
+import com.supernova.launcher.ui.ownCopy
 import com.supernova.launcher.ui.settings.FolderTarget
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -35,21 +36,18 @@ class ShownFolder(
                     .firstOrNull { it.id == target.id && it.itemType == ItemType.FOLDER }
                     ?.let { folder ->
                         ShownFolder(
-                            folder.label, icons.folderPreviewDrawable(folder)?.let(::copy),
+                            folder.label, icons.folderPreviewDrawable(folder)?.ownCopy(),
                             viewModel.folderMembers(folder.id).map(samples::of), target.look(viewModel), blur
                         )
                     }
                 is FolderTarget.Group -> viewModel.drawerGroups().firstOrNull { it.id == target.id }?.let { group ->
                     val apps = viewModel.drawerFolderApps(group)
                     ShownFolder(
-                        group.name, copy(icons.drawerFolderIcon(group, apps)), apps.map(samples::of),
+                        group.name, icons.drawerFolderIcon(group, apps).ownCopy(), apps.map(samples::of),
                         target.look(viewModel), blur
                     )
                 }
             }
         }
-
-        // The cache's icons are shared, and the preview sizes its own.
-        private fun copy(icon: Drawable): Drawable = icon.constantState?.newDrawable()?.mutate() ?: icon
     }
 }

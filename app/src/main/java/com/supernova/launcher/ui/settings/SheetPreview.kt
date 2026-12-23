@@ -87,7 +87,7 @@ class SheetPreview private constructor(
             val now = viewModel.state.value.prefs.let {
                 if (item != null) return@let item.shown(it, null)
                 if (!general) return@let it
-                it.copy(styleConfig = StyleConfig.decode(it.styleConfig).generalOn(surface).encode())
+                it.withStyle { generalOn(surface) }
             }
             val prefs = shownFor(now, surface, general)
             val frame = PreviewFrame(stage, kind, prefs, viewModel, showsInks = general) { view ->

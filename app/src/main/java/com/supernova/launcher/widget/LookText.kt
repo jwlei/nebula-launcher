@@ -1,10 +1,11 @@
 package com.supernova.launcher.widget
 
 import android.content.Context
+import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.ui.theme.ContrastRatio
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.widget.own.OwnWidget
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.math.roundToInt
 
 // Nebula: what the content colour of a widget's look
 // (BlurPanelConfig.contentColor) goes on, by the kind of widget.
@@ -69,18 +70,8 @@ object LookInk {
     // The picked colour over the text's own, as strong as its opacity says,
     // and the text as see-through as it was: what a tint made of the text,
     // so a colour picked as one still reads the same on it.
-    internal fun over(own: Int, picked: Int): Int {
-        val strength = (picked ushr ALPHA_SHIFT) / OPAQUE.toFloat()
-        fun channel(shift: Int): Int {
-            val from = own ushr shift and OPAQUE
-            val to = picked ushr shift and OPAQUE
-            return (from + (to - from) * strength).roundToInt() shl shift
-        }
-        return (own ushr ALPHA_SHIFT shl ALPHA_SHIFT) or channel(RED_SHIFT) or channel(GREEN_SHIFT) or channel(0)
-    }
+    internal fun over(own: Int, picked: Int): Int =
+        ColorUtils.setAlphaComponent(ContrastRatio.over(picked, own), own ushr ALPHA_SHIFT)
 
-    private const val OPAQUE = 0xFF
     private const val ALPHA_SHIFT = 24
-    private const val RED_SHIFT = 16
-    private const val GREEN_SHIFT = 8
 }

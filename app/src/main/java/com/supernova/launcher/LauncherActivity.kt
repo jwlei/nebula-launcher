@@ -145,6 +145,8 @@ import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderTileSwipeHold
 import com.supernova.launcher.ui.drawFolderTiles
 import com.supernova.launcher.ui.drawerFolderTiles
+import com.supernova.launcher.ui.editDrawerDock
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.IconDoubleTap
 import com.supernova.launcher.ui.FolderBack
 import com.supernova.launcher.ui.OuterFolder
@@ -1071,10 +1073,7 @@ class LauncherActivity :
                 AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
             override var previewsInRow: Boolean
                 get() = HomeScreens.of(viewModel.state.value.prefs).previewsOpenInRow
-                set(inRow) = viewModel.set(
-                    com.supernova.launcher.data.Pref.homeScreens,
-                    HomeScreens.withPreviewsInRow(viewModel.state.value.prefs, inRow).homeScreens
-                )
+                set(inRow) = viewModel.editHomeScreens { HomeScreens.withPreviewsInRow(it, inRow) }
             override fun jumpToPage(page: Int) {
                 binding.workspacePager.turnTo(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -5819,9 +5818,7 @@ class LauncherActivity :
             picks.forEach { (gesture, pick) -> viewModel.setSwipeAction(itemId, gesture, pick.target, pick.label) }
             return
         }
-        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-        val dock = extras.dock.withGestures(key, picks)
-        viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
+        viewModel.editDrawerDock { withGestures(key, picks) }
     }
 
     // Nebula: a drawer dock entry's gestures for an Edit sheet's rows, read
@@ -6801,8 +6798,7 @@ class LauncherActivity :
         val forget = { appWidgetId?.let { widgets.removeDrawerDockWidget(it) } ?: Unit }
         if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) return forget()
         drawer.undo.offer(getString(R.string.item_removed), onGone = forget) {
-            val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-            viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, now.copy(dock = before).encode())
+            viewModel.editDrawerDock { before }
         }
     }
 

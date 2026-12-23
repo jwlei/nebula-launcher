@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.BorderPart
 import com.supernova.launcher.ui.theme.OwnBorder
@@ -24,11 +23,8 @@ internal object BorderLayer {
     fun following(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Boolean =
         group == null && !StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 
-    fun edit(viewModel: LauncherViewModel, surface: SurfaceId, change: StyleConfig.(OwnBorder) -> OwnBorder) {
-        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val changed = config.withBorder(surface, config.change(config.borderOf(surface) ?: OwnBorder.NONE))
-        viewModel.set(Pref.styleConfig, changed.encode())
-    }
+    fun edit(viewModel: LauncherViewModel, surface: SurfaceId, change: StyleConfig.(OwnBorder) -> OwnBorder) =
+        viewModel.editStyle { withBorder(surface, change(borderOf(surface) ?: OwnBorder.NONE)) }
 
     // The row's reset: while the surface follows, its part of the border
     // back to the snapshot's (none set in a theme's: the followed border

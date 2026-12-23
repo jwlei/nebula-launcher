@@ -4,10 +4,8 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -126,7 +124,7 @@ class HomeDropMark(
     // A dark plate with a light edge, and on it a house beside the words.
     // entered: how far it has dropped into place. filled: how far the light
     // fill has spread from the middle, the house and words dark on it.
-    private class Plate(context: Context) : Drawable() {
+    private class Plate(context: Context) : PlainDrawable() {
         private val iconSize = context.dp(ICON_DP)
         private val between = context.dp(BETWEEN_DP)
         private val radius = context.dp(RADIUS_DP).toFloat()
@@ -202,13 +200,6 @@ class HomeDropMark(
             val baseline = box.centerY() - (text.descent() + text.ascent()) / 2
             canvas.drawText(words, 0, words.length, (left + iconSize + between).toFloat(), baseline, text)
         }
-
-        override fun setAlpha(alpha: Int) = Unit
-
-        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
-
-        @Deprecated("Deprecated in Drawable")
-        override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
     companion object {

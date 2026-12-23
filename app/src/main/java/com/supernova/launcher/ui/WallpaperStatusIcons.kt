@@ -3,11 +3,11 @@ package com.supernova.launcher.ui
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Build
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropStore
 import com.supernova.launcher.ui.theme.ContrastRatio
+import com.supernova.launcher.ui.theme.ThemedColors
 
 // Nebula: whether dark text and dark icons read on the home wallpaper. One
 // rule for the status and navigation bar icons ("Match wallpaper",
@@ -39,7 +39,7 @@ object WallpaperStatusIcons {
         }.getOrNull() ?: announced
         val main = colors?.let { listOfNotNull(it.primaryColor, it.secondaryColor, it.tertiaryColor) }
             ?.map { it.toArgb() }.orEmpty()
-        return darkText(colors?.let(::hints), main, picture(context), isNight(context))
+        return darkText(colors?.let(::hints), main, picture(context), ThemedColors.isNight(context))
     }
 
     // The rule. hints: the system's colour hints (null when it gave no
@@ -75,10 +75,6 @@ object WallpaperStatusIcons {
         val now = BackdropStore.wallpaperId(context)
         return if (now != BackdropStore.NO_ID && now == saved.wallpaperId) PictureColor.mean(saved.image) else null
     }
-
-    private fun isNight(context: Context): Boolean =
-        context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     fun darkIconsForHints(hints: Int): Boolean = hints and HINT_SUPPORTS_DARK_TEXT != 0
 

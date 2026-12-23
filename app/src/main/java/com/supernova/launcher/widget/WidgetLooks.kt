@@ -85,7 +85,7 @@ object WidgetLooks {
     // Material's widget plate and ink of the system's or the wallpaper's palette.
     private fun tones(context: Context, source: LookSource): Followed {
         val mode = if (source == LookSource.SYSTEM) PaletteSourceMode.SYSTEM else PaletteSourceMode.WALLPAPER
-        val colors = MaterialSurfaces.widget(PaletteFactory.resolve(context, mode, ""), ThemedColors.isNight(context))
+        val colors = widgetColorsOf(context, mode)
         return Followed(colors.panel, colors.ink)
     }
 
@@ -167,6 +167,11 @@ object WidgetLooks {
         host.lookCornerPx = worn?.takeUnless { panel }?.let { it.cornerDp * density }
     }
 }
+
+// Material's widget colours of the system's or the wallpaper's palette, by
+// day or by night as the context is.
+internal fun widgetColorsOf(context: Context, mode: PaletteSourceMode): MaterialSurfaces.WidgetColors =
+    MaterialSurfaces.widget(PaletteFactory.resolve(context, mode, ""), ThemedColors.isNight(context))
 
 // What a widget shows on its background, by what of the look's goes on it as
 // a whole: its content colour, as a tint, and its content shadow.

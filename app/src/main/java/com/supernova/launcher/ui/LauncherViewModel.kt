@@ -1608,10 +1608,8 @@ class LauncherViewModel(
     fun setFolderLook(folderId: String, look: com.supernova.launcher.data.FolderLook) =
         persist { repository.setFolderLook(folderId, com.supernova.launcher.data.FolderLook.orNull(look)) }
 
-    fun setGroupFolderLook(id: String, look: com.supernova.launcher.data.FolderLook) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
-        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withLook(id, look).encode())
-    }
+    fun setGroupFolderLook(id: String, look: com.supernova.launcher.data.FolderLook) =
+        editDrawerExtras { withLook(id, look) }
 
     // Nebula: a tab arranged by drag, its list (DrawerExtras.orders) or a
     // folder on it (DrawerGroup.memberOrder); tab null is the main list.
@@ -1620,9 +1618,8 @@ class LauncherViewModel(
             arrangedFolders(tab).isNotEmpty()
 
     fun resetDrawerOrder(tab: String?) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
         val folders = arrangedFolders(tab)
-        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withOrder(tab, null).encode())
+        editDrawerExtras { withOrder(tab, null) }
         if (folders.isEmpty()) return
         viewModelScope.launch {
             preferences.updateDrawerGroups { DrawerGroupOrder.unarranged(it, folders) }
@@ -1648,8 +1645,7 @@ class LauncherViewModel(
     }
 
     fun setOwnFolderLooks(owned: com.supernova.launcher.ui.FolderLooks.Owned) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
-        set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(folderLooks = owned.drawer).encode())
+        editDrawerExtras { copy(folderLooks = owned.drawer) }
         persist { repository.setFolderLooks(owned.home) }
     }
 

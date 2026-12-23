@@ -103,9 +103,7 @@ internal class DrawerLetterSettings(
             set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
             subtitle = R.string.scroller_hide_summary
             // What it was called before its last name.
-        ).searchableBy(R.string.was_letters_hide).hiddenWhen {
-            paged(it) ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-        }.nested(),
+        ).searchableBy(R.string.was_letters_hide).hiddenWhen(::noScrollbar).nested(),
         SettingItem.Toggle(
             R.string.letters_room,
             get = { DrawerLetters.of(it).keepRoom },
@@ -180,11 +178,14 @@ internal class DrawerLetterSettings(
 
 private fun paged(prefs: LauncherPrefs) = dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
 
+// What keeps the rows about the scrollbar away, whichever its style.
+internal fun noScrollbar(prefs: LauncherPrefs) = paged(prefs)
+    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
+
 // What keeps the letter column's own rows away. Last, a list that is by use
 // or date has no letters to go by until it is grouped by them, and the plain
 // bar stands in (AlphabetLook.lettered).
-internal fun noLetterColumn(prefs: LauncherPrefs) = paged(prefs)
-    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
+internal fun noLetterColumn(prefs: LauncherPrefs) = noScrollbar(prefs)
     ?: dependsOn(R.string.scroller_style, prefs.drawerScrollStyle != DrawerScrollStyle.ALPHABET)
     ?: needsOn(R.string.drawer_group_letters, !DrawerLetters.lettered(prefs))
 

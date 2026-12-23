@@ -7,6 +7,7 @@ import androidx.core.net.toUri
 import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.appLabel
 import com.supernova.launcher.ui.PackageLock
 
 // Nebula: "youtube.com" offers "Open in YouTube" when an installed app, not a
@@ -32,17 +33,14 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
         pm.queryIntentActivities(view(url), PackageManager.MATCH_ALL)
             .mapTo(LinkedHashSet()) { it.activityInfo.packageName }
 
-    private fun row(url: String, pkg: String): SearchResult.Action? {
-        val label = runCatching { pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)) }.getOrNull()
-        return label?.let {
-            SearchResult.Action(
-                id = "$ID/$pkg", label = context.getString(R.string.search_open_in_app, it),
-                icon = R.drawable.ic_search_site, intent = view(url).setPackage(pkg),
-                detail = url.substringAfter("://"),
-                // Next to the site's own row; Enter still opens the site.
-                quick = true, onEnter = false, app = it.toString()
-            )
-        }
+    private fun row(url: String, pkg: String): SearchResult.Action? = pm.appLabel(pkg)?.let {
+        SearchResult.Action(
+            id = "$ID/$pkg", label = context.getString(R.string.search_open_in_app, it),
+            icon = R.drawable.ic_search_site, intent = view(url).setPackage(pkg),
+            detail = url.substringAfter("://"),
+            // Next to the site's own row; Enter still opens the site.
+            quick = true, onEnter = false, app = it.toString()
+        )
     }
 
     private fun view(url: String): Intent =

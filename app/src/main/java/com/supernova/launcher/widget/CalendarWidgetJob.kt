@@ -16,10 +16,7 @@ import com.supernova.launcher.runLogged
 class CalendarWidgetJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
-        CalendarWidgetProvider.refreshAll(this)
-        // At a glance shows the next event too.
-        com.supernova.launcher.widget.own.OwnWidget.GLANCE.redraw(this)
-        schedule(this)
+        refresh(this)
         return false
     }
 
@@ -30,6 +27,14 @@ class CalendarWidgetJob : JobService() {
         private const val JOB_ID = 0x4E42
         private const val SETTLE_MS = 2_000L
         private const val MAX_WAIT_MS = 15_000L
+
+        // Every widget that shows events again (At a glance has the next one),
+        // and the next change watched for.
+        fun refresh(context: Context) {
+            CalendarWidgetProvider.refreshAll(context)
+            com.supernova.launcher.widget.own.OwnWidget.GLANCE.redraw(context)
+            schedule(context)
+        }
 
         fun schedule(context: Context) {
             if (!CalendarEvents.granted(context)) return

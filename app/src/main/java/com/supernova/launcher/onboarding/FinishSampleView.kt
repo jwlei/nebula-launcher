@@ -21,6 +21,7 @@ import androidx.core.graphics.withTranslation
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.onboarding.OnboardingChoices.Finish
+import com.supernova.launcher.ui.dp
 import kotlin.math.roundToInt
 
 // Nebula: what a finish does, drawn rather than named: a corner of a home
@@ -142,8 +143,6 @@ internal class FinishSampleView(
         }
         return small
     }
-
-    private fun dp(value: Float): Float = value * resources.displayMetrics.density
 
     companion object {
         private const val WIDTH_DP = 58

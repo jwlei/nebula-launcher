@@ -33,15 +33,9 @@ object IndexInBar {
             importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
         } else {
             contentDescription = context.getString(R.string.action_index_search)
-            setBackgroundResource(borderless(context))
+            background = PressScale.borderlessRipple(context)
             setOnClickListener { onClick() }
         }
-    }
-
-    private fun borderless(context: Context): Int {
-        val value = android.util.TypedValue()
-        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, value, true)
-        return value.resourceId
     }
 
     // A 20dp glyph in the 36dp button, as the bar's icons and as the button

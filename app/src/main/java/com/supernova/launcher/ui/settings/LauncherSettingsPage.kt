@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.OpenFromIcon
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -55,7 +56,7 @@ object LauncherSettingsPage {
         listOf(
             // Settings' own look, which was a page of its own under Theme.
             SettingItem.Header(R.string.settings_look),
-            SettingsColorsRow.row(context, viewModel, actions.pickChoice),
+            SettingsColorsRow.row(viewModel, SettingsCatalogue.Rows(context, viewModel, actions)),
             SettingItem.StyleTarget(
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
             ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings),
@@ -122,9 +123,7 @@ object LauncherSettingsPage {
     private fun openFromIcon(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.open_from_icon,
         get = OpenFromIcon::isOn,
-        set = { on ->
-            viewModel.set(Pref.homeScreens, OpenFromIcon.with(viewModel.state.value.prefs, on).homeScreens)
-        },
+        set = { on -> viewModel.editHomeScreens { OpenFromIcon.with(it, on) } },
         subtitle = R.string.open_from_icon_summary
     ).searchableBy(R.string.open_from_icon_keywords)
         .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }

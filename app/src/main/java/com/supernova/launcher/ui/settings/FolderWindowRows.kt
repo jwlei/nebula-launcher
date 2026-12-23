@@ -24,10 +24,7 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
     val corner: SettingItem = SettingItem.Slider(
         R.string.style_corner_radius,
         min = 0, max = RADIUS_MAX,
-        get = {
-            StyleConfig.decode(it.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
-                ?: RADIUS_DEFAULT
-        },
+        get = { cornerOf(it) },
         set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, v).styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = ::withCorner,
@@ -55,11 +52,8 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         )
     )
 
-    private fun withCorner(prefs: LauncherPrefs, dp: Int): LauncherPrefs {
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val style = config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = List(CORNERS) { dp.toFloat() })
-        return prefs.copy(styleConfig = config.with(SurfaceId.FOLDER, style).encode())
-    }
+    private fun withCorner(prefs: LauncherPrefs, dp: Int): LauncherPrefs =
+        SurfaceTemplate.withCorner(prefs, SurfaceId.FOLDER, dp)
 
     private fun gap(
         title: Int,
@@ -75,11 +69,13 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         preview = with
     )
 
-    private companion object {
+    companion object {
         const val RADIUS_MAX = 32
+        private const val GAP_MAX = 48
+
         // Unset, the stock card's corner (bg_folder), which the window draws.
-        const val RADIUS_DEFAULT = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
-        const val GAP_MAX = 48
-        const val CORNERS = 4
+        fun cornerOf(prefs: LauncherPrefs): Int =
+            StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
+                ?: com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
     }
 }

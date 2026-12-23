@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.theme
 
+import com.supernova.launcher.data.LastRead
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -226,19 +227,11 @@ data class StyleConfig(
         private val EMPTY_SURFACE = SurfaceStyle()
 
         // The last one read: drawing reads it per surface, per bind.
-        @Volatile
-        private var last: Pair<String, StyleConfig> = "" to EMPTY
-
-        fun decode(raw: String): StyleConfig {
-            last.let { (key, config) -> if (key == raw) return config }
-            val config = if (raw.isBlank()) {
-                EMPTY
-            } else {
-                runLogged("read style settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
-            }
-            last = raw to config
-            return config
+        private val last = LastRead(EMPTY) { raw ->
+            runLogged("read style settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
         }
+
+        fun decode(raw: String): StyleConfig = last.of(raw)
     }
 }
 

@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
-import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -117,8 +115,7 @@ object SurfaceRows {
         },
         onClick = {
             SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->
-                val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-                viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, config.withSameAs(surface, target).encode())))
+                viewModel.editStyle { withSameAs(surface, target) }
             }
         }
     ).ownOnly(surface)
@@ -132,11 +129,8 @@ object SurfaceRows {
     // Off, it is drawn with the style it follows again. Its own stays
     // stored, the surface picked for it (Same look as) too, and it is
     // marked kept: on again, it wears them again (OverrideStart).
-    private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) {
-        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val off = config.withOwn(surface, false).copy(kept = config.kept + surface)
-        viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, off.encode())))
-    }
+    private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) =
+        viewModel.editStyle { withOwn(surface, false).copy(kept = kept + surface) }
 
     // The switch, as the rows waiting on it name it.
     @StringRes

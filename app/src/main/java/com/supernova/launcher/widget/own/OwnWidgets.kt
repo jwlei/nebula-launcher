@@ -31,13 +31,14 @@ import java.util.concurrent.Executors
 // the calendar, app usage or a picture file.
 enum class OwnWidget(
     val provider: Class<out AppWidgetProvider>,
+    val settings: SettingsOf<*>,
     private val draw: (Context, AppWidgetManager, Int) -> Unit
 ) {
-    MEDIA(MediaWidgetProvider::class.java, MediaWidgetProvider::draw),
-    BATTERY(BatteryWidgetProvider::class.java, BatteryWidgetProvider::draw),
-    GLANCE(GlanceWidgetProvider::class.java, GlanceWidgetProvider::draw),
-    PHOTO(PhotoWidgetProvider::class.java, PhotoWidgetProvider::draw),
-    SCREEN_TIME(ScreenTimeWidgetProvider::class.java, ScreenTimeWidgetProvider::draw);
+    MEDIA(MediaWidgetProvider::class.java, OwnSettings.media, MediaWidgetProvider::draw),
+    BATTERY(BatteryWidgetProvider::class.java, OwnSettings.battery, BatteryWidgetProvider::draw),
+    GLANCE(GlanceWidgetProvider::class.java, OwnSettings.glance, GlanceWidgetProvider::draw),
+    PHOTO(PhotoWidgetProvider::class.java, OwnSettings.photo, PhotoWidgetProvider::draw),
+    SCREEN_TIME(ScreenTimeWidgetProvider::class.java, OwnSettings.screenTime, ScreenTimeWidgetProvider::draw);
 
     // As LauncherItem.widgetProvider holds it.
     fun component(context: Context): String = ComponentName(context, provider).flattenToString()
@@ -234,11 +235,15 @@ internal object OwnViews {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    fun activity(context: Context, request: Int, intent: Intent): PendingIntent =
-        PendingIntent.getActivity(
-            context, request, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+    // "3 h 12 min", or "12 min" under an hour.
+    fun duration(context: Context, ms: Long): String {
+        val (hours, minutes) = ScreenTime.hoursAndMinutes(ms)
+        return if (hours > 0) {
+            context.getString(R.string.widget_duration_h_min, hours, minutes)
+        } else {
+            context.getString(R.string.widget_duration_min, minutes)
+        }
+    }
 
     // Nebula: the action broadcast to the widget's provider at atMs. Each
     // widget its own, so two widgets' wake-ups never replace each other.

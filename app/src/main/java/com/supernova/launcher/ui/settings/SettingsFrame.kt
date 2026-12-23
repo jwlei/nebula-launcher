@@ -2,7 +2,6 @@ package com.supernova.launcher.ui.settings
 
 import android.view.View
 import android.view.Window
-import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -10,6 +9,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.supernova.launcher.databinding.ActivitySettingsBinding
+import com.supernova.launcher.ui.theme.ContrastRatio
 
 // Nebula: the settings screen between the system's bars, with its tab bar at
 // the foot (SettingsTabBar). The tabs belong to the two main lists; a section
@@ -83,12 +83,7 @@ internal class SettingsFrame(
     private fun readNavButtons() {
         val under = if (tabs.isVisible) tabs.plate else pageColor
         WindowCompat.getInsetsController(window, binding.root).isAppearanceLightNavigationBars =
-            ColorUtils.calculateLuminance(under or OPAQUE) > HALF
-    }
-
-    private companion object {
-        const val OPAQUE = 0xFF000000.toInt()
-        const val HALF = 0.5
+            ContrastRatio.isLight(under)
     }
 }
 

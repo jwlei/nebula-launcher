@@ -11,7 +11,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -19,6 +18,7 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.ContrastRatio
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -153,12 +153,11 @@ internal fun rowParams() =
 
 // Only light text: round dark text, on a light background, it is a smudge.
 private fun TextView.shade(on: Boolean) =
-    if (on && ColorUtils.calculateLuminance(currentTextColor) > HALF) {
+    if (on && ContrastRatio.isLight(currentTextColor)) {
         com.supernova.launcher.ui.LabelShadow.layer(this, dp(SHADOW_DP), dp(1f), SHADOW)
     } else {
         setShadowLayer(0f, 0f, 0f, 0)
     }
 
-private const val HALF = 0.5
 private const val SHADOW_DP = 3f
 private const val SHADOW = 0x99000000.toInt()

@@ -1,13 +1,14 @@
 package com.supernova.launcher.modes
 
+import com.supernova.launcher.Diagnostics
+import com.supernova.launcher.data.JsonPref
+import com.supernova.launcher.data.LastRead
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LetterGroups
 import com.supernova.launcher.ui.LetterPlace
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 // Nebula: the launcher mode, the settings of the A-Z list and what else the
 // home screens keep, as one JSON
@@ -35,37 +36,28 @@ data class HomeScreens(
 ) {
     val previewsOpenInRow: Boolean get() = previewsRemembered && previewsInRow
 
-    fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
+    fun encode(): String = json.encode(this)
 
     companion object {
         private val EMPTY = HomeScreens()
-        private val json = Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
+        private val json = JsonPref(serializer(), EMPTY) { Diagnostics.caught("read home screen settings", it) }
 
         // The last one read: every state and every settings row asks.
-        @Volatile
-        private var last: Pair<String, HomeScreens> = "" to EMPTY
+        private val last = LastRead(EMPTY, json::decode)
 
-        fun decode(raw: String): HomeScreens {
-            last.let { (key, screens) -> if (key == raw) return screens }
-            val screens = if (raw.isBlank()) {
-                EMPTY
-            } else {
-                runLogged("read home screen settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
-            }
-            last = raw to screens
-            return screens
-        }
+        fun decode(raw: String): HomeScreens = last.of(raw)
 
         fun of(prefs: LauncherPrefs): HomeScreens = decode(prefs.homeScreens)
+
+        // prefs with these changed: what every setter of theirs is made of.
+        fun edited(prefs: LauncherPrefs, change: HomeScreens.() -> HomeScreens): LauncherPrefs =
+            prefs.copy(homeScreens = of(prefs).change().encode())
 
         fun mode(prefs: LauncherPrefs): LauncherMode =
             of(prefs).let { if (it.experimental) it.mode else LauncherMode.GRID }
 
         fun withMode(prefs: LauncherPrefs, mode: LauncherMode): LauncherPrefs =
-            prefs.copy(homeScreens = of(prefs).copy(mode = mode).encode())
+            edited(prefs) { copy(mode = mode) }
 
         // The settings as the home screen draws them: a mode's pieces stand
         // in for the dock, but for the list with one of its own, and its
@@ -77,19 +69,17 @@ data class HomeScreens(
         }
 
         fun withPreviewsInRow(prefs: LauncherPrefs, inRow: Boolean): LauncherPrefs =
-            prefs.copy(homeScreens = of(prefs).copy(previewsInRow = inRow).encode())
+            edited(prefs) { copy(previewsInRow = inRow) }
 
         fun withPreviewsRemembered(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
-            prefs.copy(homeScreens = of(prefs).copy(previewsRemembered = on).encode())
+            edited(prefs) { copy(previewsRemembered = on) }
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 
         // prefs with the list changed: what a settings row writes and, while
         // its bar is dragged, previews.
-        fun withList(prefs: LauncherPrefs, change: HomeList.() -> HomeList): LauncherPrefs {
-            val screens = of(prefs)
-            return prefs.copy(homeScreens = screens.copy(list = screens.list.change()).encode())
-        }
+        fun withList(prefs: LauncherPrefs, change: HomeList.() -> HomeList): LauncherPrefs =
+            edited(prefs) { copy(list = list.change()) }
     }
 }
 

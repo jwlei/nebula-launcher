@@ -78,9 +78,7 @@ object StyleGestures {
 
     private fun edited(
         prefs: LauncherPrefs, mode: LauncherMode, change: ModeGestures.() -> ModeGestures
-    ): LauncherPrefs {
-        val screens = HomeScreens.of(prefs)
-        val gestures = screens.gestures + (mode.name to of(prefs, mode).change())
-        return prefs.copy(homeScreens = screens.copy(gestures = gestures).encode())
+    ): LauncherPrefs = HomeScreens.edited(prefs) {
+        copy(gestures = gestures + (mode.name to of(prefs, mode).change()))
     }
 }

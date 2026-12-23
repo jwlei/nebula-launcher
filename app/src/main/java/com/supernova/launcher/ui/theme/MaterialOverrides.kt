@@ -82,10 +82,7 @@ object MaterialOverrides {
 }
 
 // style with the colours of another, and nothing else of it.
-private fun tinted(style: SurfaceStyle, colors: SurfaceStyle): SurfaceStyle = style.copy(
-    surface = colors.surface, text = colors.text, accent = colors.accent,
-    textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, borderColor = colors.borderColor,
-    night = colors.night
-)
+private fun tinted(style: SurfaceStyle, from: SurfaceStyle): SurfaceStyle =
+    style.wearing(from.colors()).copy(night = from.night)
 
 private val BLANK = SurfaceStyle()

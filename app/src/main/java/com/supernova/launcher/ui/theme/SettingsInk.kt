@@ -70,9 +70,9 @@ object SettingsInk {
     // (each black or white where even that doesn't read there). colorOf
     // gives a resource's base colour.
     fun sheetSwaps(page: Int, primary: Int, ink: Int, muted: Int, colorOf: (Int) -> Int): Map<Int, Int> {
-        if (ContrastRatio.of(primary, page) >= MIN_CONTRAST) return emptyMap()
-        val strong = readable(ink, page)
-        val soft = readable(muted, page)
+        if (ContrastRatio.of(primary, page) >= ContrastRatio.TEXT_MIN) return emptyMap()
+        val strong = ContrastRatio.readable(ink, page)
+        val soft = ContrastRatio.readable(muted, page)
         return swapsFor(
             listOf(
                 primary to strong,
@@ -81,12 +81,6 @@ object SettingsInk {
                 colorOf(R.color.settingsTextSecondary) to soft
             )
         )
-    }
-
-    private fun readable(ink: Int, page: Int): Int = when {
-        ContrastRatio.of(ink, page) >= MIN_CONTRAST -> ink
-        ContrastRatio.of(BLACK, page) >= ContrastRatio.of(WHITE, page) -> BLACK
-        else -> WHITE
     }
 
     internal fun recolor(view: View, swaps: Map<Int, Int>) {
@@ -142,10 +136,6 @@ object SettingsInk {
         android.R.attr.state_focused
     )
 
-    // As much as text needs to be made out: the large-text line.
-    private const val MIN_CONTRAST = 3.0
-    private const val BLACK = 0xFF000000.toInt()
-    private const val WHITE = 0xFFFFFFFF.toInt()
     private const val RGB = 0xFFFFFF
     private const val ALPHA = 0xFF shl 24
 }

@@ -1,20 +1,18 @@
 package com.supernova.launcher.modes
 
-import android.graphics.Outline
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.ui.RoundOutline
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.SurfaceBorder
-import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // What the A-Z list stands on: the apps' container, under their rows, and the
 // whole list's background under that, which goes behind the letters and the
@@ -46,10 +44,7 @@ class ListBackgrounds(private val piece: FrameLayout, private val rows: View) {
 
             override fun onViewDetachedFromWindow(v: View) = close()
         })
-        rows.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) =
-                outline.setRoundRect(0, 0, view.width, view.height, view.dp(RADIUS_DP))
-        }
+        rows.outlineProvider = RoundOutline(rows.dp(RADIUS_DP))
     }
 
     // The pieces the whole list's background is behind, wherever on the page
@@ -140,15 +135,9 @@ class ListBackgrounds(private val piece: FrameLayout, private val rows: View) {
 internal fun View.wearSurface(
     resolved: ResolvedSurface, surface: SurfaceId, radiusDp: Float, squareBottom: Boolean = false
 ) {
-    background = GradientDrawable().apply {
-        SurfaceGradients.fill(this, surface, resolved.surface)
-        val radius = dp(radiusDp)
-        if (squareBottom) {
-            cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        } else {
-            cornerRadius = radius
-        }
-    }
+    val radius = dp(radiusDp)
+    val radii = if (squareBottom) floatArrayOf(radius, radius, 0f, 0f) else null
+    background = SurfaceShapes.background(resolved.surface, radii, radius, surface)
     Backdrop.apply(this, surface)
     SurfaceBorder.apply(this, resolved.outline, resources.displayMetrics.density)
 }

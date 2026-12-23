@@ -26,5 +26,10 @@ fun StyleConfig.withSameAs(id: SurfaceId, target: SurfaceId?): StyleConfig =
         sameAs = if (target == null) sameAs - id else sameAs + (id to target)
     )
 
+// Its own style on and started from what it is drawn with: drawn as no
+// other surface, and with nothing kept to go back to.
+fun StyleConfig.startedFresh(id: SurfaceId): StyleConfig =
+    withOwn(id, true, fresh = true).let { it.copy(sameAs = it.sameAs - id, kept = it.kept - id) }
+
 // A pick that would come round to the surface again is none.
 private fun StyleConfig.pickedFor(id: SurfaceId): SurfaceId? = sameAs[id]?.takeIf { !leadsTo(it, id) }

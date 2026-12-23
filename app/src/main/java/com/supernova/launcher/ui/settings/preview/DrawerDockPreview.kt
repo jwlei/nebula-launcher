@@ -9,6 +9,7 @@ import android.widget.TextView
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DockPlate
 import com.supernova.launcher.ui.FrequentAppsRowView
 import com.supernova.launcher.ui.settings.DrawerDockSpacing
 import com.supernova.launcher.ui.dp
@@ -82,12 +83,11 @@ internal class DrawerDockPreview(
         }
     }
 
-    private fun radius(dock: DrawerDock): Float = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
+    private fun radius(dock: DrawerDock): Float = context.dp(DockPlate.drawerRadiusDp(dock)).toFloat()
 
     private fun dock(prefs: LauncherPrefs): DrawerDock = DrawerExtras.of(prefs).dock
 
     private companion object {
-        const val PILL_DP = 999
         const val PERCENT = 100f
     }
 }

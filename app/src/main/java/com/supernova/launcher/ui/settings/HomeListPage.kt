@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.modes.AppRowLook
 import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeScreens
@@ -18,6 +17,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the List style's pages, one to a card on the main list
@@ -258,15 +258,11 @@ private fun page(@StringRes title: Int, rows: List<SettingItem>) =
     SettingsSection(title, listOf(SettingItem.Preview(PreviewKind.LIST)) + rows)
 
 // Rows and tiles each keep a look of their own: only the one in use shows.
-private fun SettingItem.shownAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
-    SettingItem.HiddenBy(R.string.list_apps_layout, SettingItem.HiddenBy.Needs.OTHER)
-        .takeIf { of(prefs).grid != grid }
-}
+private fun SettingItem.shownAs(grid: Boolean): SettingItem =
+    hiddenWhen { dependsOn(R.string.list_apps_layout, of(it).grid != grid) }
 
-private fun SettingItem.favoritesAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
-    SettingItem.HiddenBy(R.string.list_favorites_layout, SettingItem.HiddenBy.Needs.OTHER)
-        .takeIf { of(prefs).favoriteGrid != grid }
-}
+private fun SettingItem.favoritesAs(grid: Boolean): SettingItem =
+    hiddenWhen { dependsOn(R.string.list_favorites_layout, of(it).favoriteGrid != grid) }
 
 private fun layoutLabel(grid: Boolean): Int = if (grid) R.string.preview_grid else R.string.style_vertical_list
 
@@ -291,9 +287,10 @@ private class HomeListItems(
     private val colorRow: BorderSettings.ColorRow
 ) {
     private val template = SurfaceTemplate(context, viewModel, actions)
+    private val rows = SettingsCatalogue.Rows(context, viewModel, actions)
 
     fun edit(change: HomeList.() -> HomeList) =
-        viewModel.set(Pref.homeScreens, HomeScreens.withList(viewModel.state.value.prefs, change).homeScreens)
+        viewModel.editHomeScreens { HomeScreens.withList(it, change) }
 
     fun toggle(
         @StringRes title: Int,
@@ -370,13 +367,5 @@ private class HomeListItems(
         current: (LauncherPrefs) -> T,
         label: (T) -> Int,
         onPick: (T) -> Unit
-    ): SettingItem = SettingItem.Row(
-        title,
-        subtitle = { context.getString(label(current(it))) },
-        onClick = {
-            val labels = values.map { context.getString(label(it)) }
-            val selected = values.indexOf(current(viewModel.state.value.prefs))
-            actions.pickChoice(Choice(title, labels, selected, { onPick(values[it]) }))
-        }
-    ).resettable(RowReset({ a, b -> current(a) != current(b) }) { onPick(current(it)) })
+    ): SettingItem = rows.choice(title, values, current, label, onPick = onPick)
 }

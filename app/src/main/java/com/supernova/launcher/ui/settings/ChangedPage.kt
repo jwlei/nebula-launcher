@@ -2,7 +2,6 @@ package com.supernova.launcher.ui.settings
 
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
-import androidx.core.view.updatePadding
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ActivitySettingsBinding
 
@@ -55,7 +54,5 @@ internal object ChangedPage {
         if (title == null) return
         binding.settingsTitleBox.isVisible = true
         binding.settingsTitle.setText(title)
-        binding.settingsTitlePlace.isVisible = false
-        binding.settingsTitle.updatePadding(bottom = 0)
     }
 }

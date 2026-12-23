@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LauncherPrefs
@@ -119,7 +120,7 @@ internal class IndexSearchViews(
             } else {
                 setColor(android.graphics.Color.TRANSPARENT)
                 val width = context.dp(OUTLINE_DP).toInt().coerceAtLeast(1)
-                setStroke(width, (OUTLINE_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
+                setStroke(width, ColorUtils.setAlphaComponent(textColor, OUTLINE_ALPHA))
             }
         }
     }
@@ -223,7 +224,5 @@ internal class IndexSearchViews(
         const val ELEVATION_DP = 4f
         const val TEXT_SHADOW_DP = 3f
         const val SHADOW_COLOR = 0x66000000
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0xFFFFFF
     }
 }

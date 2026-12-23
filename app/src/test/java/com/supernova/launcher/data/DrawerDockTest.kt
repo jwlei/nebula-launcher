@@ -54,29 +54,6 @@ class DrawerDockTest {
     }
 
     @Test
-    fun `a deleted folder leaves every tab, its cell kept empty`() {
-        val dock = DrawerDock(perTab = true).withAdded("a", folder).withAdded("b", folder).withAdded("b", app)
-        val after = dock.withoutEverywhere(folder)
-        assertEquals(mapOf("b" to listOf(DrawerDock.gapKey(0), app)), after.entries)
-    }
-
-    @Test
-    fun `an uninstalled app leaves a gap in every scope, and its name and width go`() {
-        val widget = DrawerDock.widgetKey(7)
-        val shortcut = DrawerDock.shortcutKey(0, "com.a", "s1")
-        val dock = DrawerDock(perTab = true)
-            .withAdded("a", app).withAdded("a", b).withWidget("a", widget, 2)
-            .withShortcut("b", shortcut, "Call").withAdded("b", c)
-        val noWidget = dock.withoutEverywhere(widget)
-        assertEquals(listOf(app, b), noWidget.entriesFor("a"))
-        assertTrue(noWidget.spans.isEmpty())
-        val noShortcut = dock.withoutEverywhere(shortcut)
-        assertEquals(listOf(DrawerDock.gapKey(0), c), noShortcut.entriesFor("b"))
-        assertTrue(noShortcut.names.isEmpty())
-        assertEquals(listOf(DrawerDock.gapKey(0), b, widget), dock.withoutEverywhere(app).entriesFor("a"))
-    }
-
-    @Test
     fun `keys say what they hold`() {
         assertEquals("g1", DrawerDock.folderOf(folder))
         assertNull(DrawerDock.folderOf(app))
@@ -301,7 +278,6 @@ class DrawerDockTest {
         val bound = DrawerDock().withAdded(null, app).withGesture(app, IconGesture.UP, "t", "T")
         assertTrue(bound.withGesture(app, IconGesture.UP, null, null).gestures.isEmpty())
         assertTrue(bound.withRemoved(null, app).gestures.isEmpty())
-        assertTrue(bound.withoutEverywhere(app).gestures.isEmpty())
         // Stored and read back with the rest.
         val extras = DrawerExtras(dock = bound)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
@@ -341,7 +317,6 @@ class DrawerDockTest {
         // Off again, or its entry gone, leaves nothing behind.
         assertTrue(dock.withSwipeOpen(folder, false).swipeOpen.isEmpty())
         assertTrue(dock.withRemoved(null, folder).swipeOpen.isEmpty())
-        assertTrue(dock.withoutEverywhere(folder).swipeOpen.isEmpty())
         // Stored and read back with the rest, and off for a dock stored before it.
         val extras = DrawerExtras(dock = dock)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))

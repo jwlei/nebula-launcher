@@ -5,7 +5,6 @@ import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
-import kotlin.math.roundToInt
 
 // Nebula: the settings pages' colours: the launcher's own look (THEME), Nebula's
 // fixed colours (NEBULA, offered as Default), those on black in dark mode
@@ -46,7 +45,6 @@ enum class SettingsColors {
         private const val DARK_PAGE = 0.6f
         private const val DARK_CARD = 0.35f
         private const val OPAQUE = 0xFF shl 24
-        private const val HALF = 0.5
         private const val CARD_LIFT_LIGHT = 0.7f
         private const val CARD_LIFT_DARK = 0.06f
         // Contrast.tone's middle (0 black to 100 white).
@@ -58,9 +56,6 @@ enum class SettingsColors {
         private const val BLACK_PAGE = 0xFF000000.toInt()
         private const val BLACK_CARD = 0xFF141414.toInt()
         private const val BLACK_LINE = 0xFF2A2A2A.toInt()
-        private const val CHANNEL = 0xFF
-        private const val RED = 16
-        private const val GREEN = 8
 
         // Nebula: the hairlines between a card's rows, the text this faint
         // (SettingsActivity's cards and their preview, SettingsWindowPreview).
@@ -104,26 +99,16 @@ enum class SettingsColors {
             val reads = textPicked || (Contrast.tone(text) > MID_TONE) != light
             val ink = if (reads) text or OPAQUE else Contrast.readableOn(surface, Styles.DARK_TEXT, WHITE)
             return Scheme(
-                page = if (light) mix(surface, ink, LIGHT_PAGE_STEP) else surface,
-                card = mix(surface, WHITE, if (light) CARD_LIFT_LIGHT else CARD_LIFT_DARK),
+                page = if (light) ContrastRatio.mix(surface, ink, LIGHT_PAGE_STEP) else surface,
+                card = ContrastRatio.mix(surface, WHITE, if (light) CARD_LIFT_LIGHT else CARD_LIFT_DARK),
                 ink = ink,
-                inkSecondary = mix(ink, surface, MUTED_STEP),
-                divider = mix(ink, surface, LINE_STEP)
+                inkSecondary = ContrastRatio.mix(ink, surface, MUTED_STEP),
+                divider = ContrastRatio.mix(ink, surface, LINE_STEP)
             )
         }
 
         // Nebula's own on a black page, its cards a near-black step up.
         fun onBlack(own: Scheme): Scheme = own.copy(page = BLACK_PAGE, card = BLACK_CARD, divider = BLACK_LINE)
-
-        // a toward b by t, channel by channel, opaque.
-        private fun mix(a: Int, b: Int, t: Float): Int {
-            fun channel(shift: Int): Int {
-                val from = a shr shift and CHANNEL
-                val to = b shr shift and CHANNEL
-                return (from + (to - from) * t).roundToInt() shl shift
-            }
-            return OPAQUE or channel(RED) or channel(GREEN) or channel(0)
-        }
 
         // Nebula's own, from the base colours, which nothing overrides.
         fun base(context: Context) = Scheme(
@@ -164,7 +149,7 @@ enum class SettingsColors {
         // touch on a dark one). SettingsActivity and its preview share it.
         fun cardOn(surface: Int, scheme: Scheme): Int = when {
             surface == scheme.page -> scheme.card
-            ColorUtils.calculateLuminance(surface or OPAQUE) > HALF ->
+            ContrastRatio.isLight(surface) ->
                 ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_LIGHT)
             else -> ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
         }
@@ -172,7 +157,7 @@ enum class SettingsColors {
         // Dialogs, over the cards: a touch lighter than a dark card, a light
         // one's own colour (as raised is in colors.xml).
         fun raisedOn(card: Int): Int =
-            if (ColorUtils.calculateLuminance(card or OPAQUE) > HALF) {
+            if (ContrastRatio.isLight(card)) {
                 card
             } else {
                 ColorUtils.blendARGB(card, android.graphics.Color.WHITE, CARD_LIFT_DARK)

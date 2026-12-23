@@ -30,9 +30,7 @@ class CalendarPermissionActivity : Activity() {
     }
 
     private fun done() {
-        CalendarWidgetProvider.refreshAll(this)
-        com.supernova.launcher.widget.own.OwnWidget.GLANCE.redraw(this)
-        CalendarWidgetJob.schedule(this)
+        CalendarWidgetJob.refresh(this)
         finish()
     }
 

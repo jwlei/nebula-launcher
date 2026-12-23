@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -20,6 +21,7 @@ import com.supernova.launcher.ui.WallpaperLabels
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
+import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.theme.AccentTheme
@@ -77,7 +79,7 @@ internal class ThemeSamples(
 
     // The box and its samples, to add to the preview. It reaches out
     // through the preview's side padding to the cards' gutter.
-    fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
+    fun build(): View = WallpaperBox(context, context.dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
         // The pill lies over the padding, which a view group otherwise
@@ -198,7 +200,7 @@ internal class ThemeSamples(
     ): Int {
         if (group != SurfaceGroup.BARS || resolved.styledAlpha != null) return resolved.surface
         val alpha = (SearchBarConfig.decode(prefs.searchBarConfig).desktop.alpha.coerceIn(0f, 1f) * ALPHA_MAX).toInt()
-        return (alpha shl ALPHA_SHIFT) or (resolved.surface and RGB)
+        return ColorUtils.setAlphaComponent(resolved.surface, alpha)
     }
 
     // vertical: where in the plate its name and dot sit.
@@ -223,15 +225,13 @@ internal class ThemeSamples(
             }
         }
         val sample = Sample(group, plate, label, dot)
-        sample.shape.cornerRadius = dp(radiusDp).toFloat()
+        sample.shape.cornerRadius = context.dp(radiusDp).toFloat()
         sample.shape.stage = stage
         sample.shape.stageMap = BackdropDrawable.StageMap.CENTER
         plate.background = sample.shape
         samples += sample
         return plate
     }
-
-    private fun dp(value: Int): Int = (value * density).toInt()
 
     private companion object {
         // Whether the samples show in the other mode than Settings': the
@@ -255,8 +255,6 @@ internal class ThemeSamples(
         const val MENU_RADIUS_DP = 16
         const val LABEL_SP = 14f
         const val ALPHA_MAX = 255
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0x00FFFFFF
         const val MATCH = FrameLayout.LayoutParams.MATCH_PARENT
         const val WRAP = FrameLayout.LayoutParams.WRAP_CONTENT
     }

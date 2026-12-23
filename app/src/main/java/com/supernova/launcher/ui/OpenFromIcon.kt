@@ -18,7 +18,7 @@ internal object OpenFromIcon {
     fun isOn(prefs: LauncherPrefs): Boolean = HomeScreens.of(prefs).openFromIcon
 
     fun with(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
-        prefs.copy(homeScreens = HomeScreens.of(prefs).copy(openFromIcon = on).encode())
+        HomeScreens.edited(prefs) { copy(openFromIcon = on) }
 
     // Whether the switch does anything: the other styles have no icon of
     // their own to open from or settle.

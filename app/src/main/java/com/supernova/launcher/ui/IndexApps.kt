@@ -129,12 +129,10 @@ data class IndexApps(
         // Auto from the width a cell needs, a set number as it is, and in
         // landscape (portraitWidth given) as many more as keep a cell's size.
         fun columns(set: Int, width: Int, minCell: Int, portraitWidth: Int? = null): Int = when {
-            set <= 0 -> (width / minCell.coerceAtLeast(1)).coerceAtLeast(AUTO_LEAST)
+            set <= 0 -> (width / minCell.coerceAtLeast(1)).coerceAtLeast(DrawerColumns.MIN_AUTO_COLUMNS)
             portraitWidth == null -> set
             else -> (width * set / portraitWidth.coerceAtLeast(1).toFloat()).roundToInt()
                 .coerceIn(set, maxOf(set, GridLimits.DRAWER_COLUMNS_BIG))
         }
-
-        private const val AUTO_LEAST = 3
     }
 }

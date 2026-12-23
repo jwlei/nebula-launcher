@@ -1,10 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.graphics.Canvas
-import android.graphics.ColorFilter
 import android.graphics.Path
-import android.graphics.PixelFormat
-import android.graphics.drawable.Drawable
 import android.view.View
 import androidx.core.view.isVisible
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
@@ -20,7 +17,7 @@ internal class PillShadows(
     private val pills: List<View>,
     private val cornerPx: Float,
     private val shadow: (blurs: Boolean) -> SurfaceShadows.Painted?
-) : Drawable() {
+) : PlainDrawable() {
     private val painter = ShadowPainter()
     private val shapes = Path()
 
@@ -35,13 +32,6 @@ internal class PillShadows(
         }
         if (!shapes.isEmpty) painter.draw(canvas, shapes, cast, OPAQUE)
     }
-
-    override fun setAlpha(alpha: Int) = Unit
-
-    override fun setColorFilter(filter: ColorFilter?) = Unit
-
-    @Deprecated("Deprecated in Java")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     private companion object {
         const val OPAQUE = 255

@@ -1,8 +1,8 @@
 package com.supernova.launcher.ui.theme
 
-import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.drawable.GradientDrawable
+import com.supernova.launcher.ui.HomeWallpaperColors
 
 // Nebula: the wallpaper gradients, fills any surface's colour can be (the
 // picker's Wallpaper drawer, ColorSpec.gradient): each pair of the
@@ -68,9 +68,7 @@ object WallpaperGradient {
 
     // Android's three for the wallpaper, most used first.
     private fun wallpaperColors(context: Context): List<Int> = found ?: run {
-        val colors = runCatching {
-            WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        }.getOrNull()
+        val colors = HomeWallpaperColors.read(context)
         listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor)
             .map { it.toArgb() or ALPHA }
             .also { found = it }

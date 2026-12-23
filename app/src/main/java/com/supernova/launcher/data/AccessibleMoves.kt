@@ -94,11 +94,8 @@ object AccessibleMoves {
             }
         }
 
-    // A page exists once an item sits on it, whatever the stored count says.
-    private fun pages(model: LauncherModel): Int = maxOf(
-        model.pageCount,
-        model.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page + 1 } ?: 1
-    )
+    // The pages the pager shows, the first one even while none is stored.
+    private fun pages(model: LauncherModel): Int = maxOf(1, PageRemoval.shownPages(model))
 
     // The cells a side an icon takes on the desktop: a large one keeps its
     // 2x2 when it moves there.

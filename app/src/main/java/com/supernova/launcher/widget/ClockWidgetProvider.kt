@@ -1,7 +1,6 @@
 package com.supernova.launcher.widget
 
 import android.app.AlarmManager
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
@@ -9,12 +8,10 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.AlarmClock
-import android.text.format.DateFormat
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.supernova.launcher.R
-import java.util.Locale
 
 // Nebula: the Clock widget: the time, the date, and the next alarm when one
 // is set. The time and date are TextClocks, which the host keeps ticking;
@@ -85,11 +82,9 @@ open class ClockWidgetProvider : AppWidgetProvider() {
             val kind = ClockLayouts.kind(style)
             val views = RemoteViews(context.packageName, ClockViews.layout(kind))
             val dates = ClockViews.dates(kind)
-            val datePattern = datePattern(style.dateStyle)
             val shownDate = ClockLayouts.shownDate(style)
             dates.forEach { (slot, date) ->
-                views.setCharSequence(date, "setFormat12Hour", datePattern)
-                views.setCharSequence(date, "setFormat24Hour", datePattern)
+                WidgetDates.show(views, date, style.dateStyle.skeleton)
                 views.setViewVisibility(date, if (slot == shownDate) View.VISIBLE else View.GONE)
             }
             if (kind == ClockLayouts.Kind.STACKED) {
@@ -117,19 +112,14 @@ open class ClockWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(appWidgetId, views)
         }
 
-        // The date's pattern for `dateStyle` in the phone's language: the
-        // widget's TextClocks and the widget page's examples both read it.
-        fun datePattern(dateStyle: ClockStyle.DateStyle): String =
-            DateFormat.getBestDateTimePattern(Locale.getDefault(), dateStyle.skeleton)
+        // The date's pattern for `dateStyle` as the widget shows it, for the
+        // widget page's examples.
+        fun datePattern(dateStyle: ClockStyle.DateStyle): String = WidgetDates.pattern(dateStyle.skeleton)
 
-        // "Wed 07:30" for the next alarm the system knows of, in the
-        // phone's 12 or 24 hour clock; null with none set.
-        private fun nextAlarm(context: Context): String? {
-            val next = context.getSystemService(AlarmManager::class.java)?.nextAlarmClock ?: return null
-            val skeleton = if (DateFormat.is24HourFormat(context)) "EEEHHmm" else "EEEhmma"
-            val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
-            return DateFormat.format(pattern, next.triggerTime).toString()
-        }
+        // The next alarm the system knows of; null with none set.
+        private fun nextAlarm(context: Context): String? =
+            context.getSystemService(AlarmManager::class.java)?.nextAlarmClock
+                ?.let { WidgetDates.alarm(context, it.triggerTime) }
 
         private const val DEFAULT_DP = 110
     }
@@ -181,36 +171,4 @@ private object ClockViews {
     )
 
     private const val REQUEST_CALENDAR = 2
-}
-
-// Nebula: the taps the Clock and Calendar widgets hand the host, as
-// PendingIntents that open another app.
-internal object WidgetIntents {
-
-    fun activity(context: Context, request: Int, intent: Intent): PendingIntent =
-        PendingIntent.getActivity(
-            context, request, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-    // The calendar app on today's date: the day of the tap, which
-    // WidgetTapActivity reads then, not the day the widget was drawn.
-    fun calendarToday(context: Context, request: Int): PendingIntent =
-        activity(context, request, WidgetTapActivity.today(context))
-
-    // What the next alarm's own app set to open (the clock), else the
-    // alarms list. Nebula: both behind the lock of the app they open.
-    fun nextAlarm(context: Context, key: String): PendingIntent =
-        context.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.showIntent?.let { sends(context, key, it) }
-            ?: opens(context, key, Intent(AlarmClock.ACTION_SHOW_ALARMS))
-
-    // Nebula: a tap that opens another app goes through WidgetTapActivity,
-    // which asks for the phone's lock first when that app is private. `key`
-    // names the tap (the widget and what it opens), so two stay two.
-    fun opens(context: Context, key: String, intent: Intent): PendingIntent =
-        activity(context, 0, WidgetTapActivity.open(context, key, intent))
-
-    // Nebula: as opens, for another app's own PendingIntent.
-    fun sends(context: Context, key: String, sender: PendingIntent): PendingIntent =
-        activity(context, 0, WidgetTapActivity.send(context, key, sender))
 }

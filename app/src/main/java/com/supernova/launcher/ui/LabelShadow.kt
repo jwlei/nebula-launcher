@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.ui.theme.ContrastRatio
 
 // Nebula: the icon label's drop shadow. Sized in dp, so it reads the same on
 // every screen density (3px was about 1dp on a modern phone, invisible).
@@ -18,8 +19,6 @@ object LabelShadow {
     private const val RADIUS_DP = 3f
     private const val DROP_DP = 1f
     private const val COLOR = 0xB3000000.toInt()
-    // Text above this luminance is light; it is the shadow's only use.
-    private const val LIGHT_TEXT = 0.5
     const val DEFAULT_STRENGTH = 50
     const val MAX_STRENGTH = 100
 
@@ -70,10 +69,9 @@ object LabelShadow {
 
     // The colour with its alpha taken down to fade (0-1) of itself.
     fun faded(color: Int, fade: Float): Int =
-        (((color ushr ALPHA_SHIFT) * fade.coerceIn(0f, 1f)).toInt() shl ALPHA_SHIFT) or (color and RGB)
+        ColorUtils.setAlphaComponent(color, ((color ushr ALPHA_SHIFT) * fade.coerceIn(0f, 1f)).toInt())
 
     private const val ALPHA_SHIFT = 24
-    private const val RGB = 0x00FFFFFF
 
     // darkOnWallpaper: the label is dark for its wallpaper (WallpaperLabels),
     // and a shadow, if it has one, is light.
@@ -84,7 +82,7 @@ object LabelShadow {
         onWallpaper: Boolean,
         darkOnWallpaper: Boolean = false
     ) {
-        val lightText = ColorUtils.calculateLuminance(view.currentTextColor) > LIGHT_TEXT
+        val lightText = ContrastRatio.isLight(view.currentTextColor)
         if (shows(override, pref, onWallpaper, lightText) { lightWallpaper(view.context) }) {
             layer(view, view.dp(RADIUS_DP), view.dp(DROP_DP), shadowColor(darkOnWallpaper))
         } else {

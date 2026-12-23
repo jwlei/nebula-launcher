@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.modes.HomeScreens
@@ -17,12 +16,13 @@ import com.supernova.launcher.ui.SearchBarPlacement
 internal object HomeBarNotes {
 
     fun opensDrawer(context: Context): SettingItem =
-        note(context, R.string.search_bar_opens_drawer_note, ::isAboutDrawer)
+        noticeRow(context.getString(R.string.search_bar_opens_drawer_note), ::isAboutDrawer)
 
-    fun replaced(context: Context): SettingItem = note(context, R.string.search_bar_replaced_note, ::isReplaced)
+    fun replaced(context: Context): SettingItem =
+        noticeRow(context.getString(R.string.search_bar_replaced_note), ::isReplaced)
 
     fun noPlace(context: Context): SettingItem =
-        note(context, R.string.search_bar_no_place_note) { !hasPlace(it) }
+        noticeRow(context.getString(R.string.search_bar_no_place_note)) { !hasPlace(it) }
 
     // Whether the built-in bar is on the home screen and opens the drawer.
     fun isAboutDrawer(prefs: LauncherPrefs): Boolean =
@@ -39,15 +39,6 @@ internal object HomeBarNotes {
 
     private fun placement(prefs: LauncherPrefs): SearchBarPlacement =
         SearchBarPlacement.onHome(prefs, SearchBarPrefs.desktopBar(prefs))
-
-    private fun note(context: Context, @StringRes text: Int, shows: (LauncherPrefs) -> Boolean): SettingItem =
-        SettingItem.Row(
-            0,
-            onClick = {},
-            visibleIf = shows,
-            titleText = context.getString(text),
-            look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE, end = 0)
-        )
 }
 
 // One of the bar's buttons: on the home screen's bar alone, so greyed while a

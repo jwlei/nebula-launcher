@@ -33,15 +33,13 @@ internal class StackRows(private val held: HeldWidget, private val rows: HeldRow
         rows.slider(R.string.stack_padding, 0..StackStyle.MAX_PADDING_DP, { style().paddingDp }, rows::dp) {
             set(style().copy(paddingDp = it))
         }
-    ).onEach { row -> row.hiddenWhen { notStack.takeUnless { held.stacked() } } }
+    ).onEach { row -> row.hiddenWhen { dependsOn(R.string.widget_stack_all, !held.stacked()) } }
 
     private fun turnLabel(seconds: Int): String = if (seconds == 0) {
         held.context.getString(R.string.stack_auto_turn_off)
     } else {
         held.context.getString(R.string.stack_auto_turn_s, seconds)
     }
-
-    private val notStack = SettingItem.HiddenBy(R.string.widget_stack_all, SettingItem.HiddenBy.Needs.OTHER)
 
     private companion object {
         const val ALPHA_STEP = 5

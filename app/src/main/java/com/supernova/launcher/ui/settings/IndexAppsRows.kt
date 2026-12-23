@@ -18,10 +18,10 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 class IndexAppsRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    pickChoice: (Choice) -> Unit
+    actions: SettingsCatalogue.Actions
 ) {
 
-    private val items = IndexAppItems(context, viewModel, pickChoice)
+    private val items = IndexAppItems(context, viewModel, SettingsCatalogue.Rows(context, viewModel, actions))
 
     // On Hidden & private apps, among the other places hidden apps show.
     fun alwaysHidden(): SettingItem = SettingItem.Toggle(
@@ -106,17 +106,15 @@ class IndexAppsRows(
     )
 
     // What hides the rows about the labels: a list always shows its own.
-    fun labelsHidden(prefs: LauncherPrefs): SettingItem.HiddenBy? = follows(prefs) ?: SettingItem.HiddenBy(
-        R.string.drawer_labels, SettingItem.HiddenBy.Needs.ON
-    ).takeIf { IndexApps.stored(prefs).let { !it.labels && it.style != DrawerStyle.VERTICAL_LIST } }
+    fun labelsHidden(prefs: LauncherPrefs): SettingItem.HiddenBy? = follows(prefs) ?: needsOn(
+        R.string.drawer_labels, IndexApps.stored(prefs).let { !it.labels && it.style != DrawerStyle.VERTICAL_LIST }
+    )
 
     private fun follows(prefs: LauncherPrefs): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.index_apps_match, SettingItem.HiddenBy.Needs.OFF)
-            .takeIf { IndexApps.of(prefs) == null }
+        needsOff(R.string.index_apps_match, IndexApps.of(prefs) == null)
 
     private fun notGrid(prefs: LauncherPrefs): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.index_apps_style, SettingItem.HiddenBy.Needs.OTHER)
-            .takeIf { IndexApps.stored(prefs).style == DrawerStyle.VERTICAL_LIST }
+        dependsOn(R.string.index_apps_style, IndexApps.stored(prefs).style == DrawerStyle.VERTICAL_LIST)
 
     private fun SettingItem.ownOnly(): SettingItem = hiddenWhen(::follows).nested()
 

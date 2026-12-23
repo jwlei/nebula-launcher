@@ -5,6 +5,7 @@ import android.view.View
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.constraintlayout.widget.ConstraintSet
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
+import com.supernova.launcher.ui.dp
 
 // Nebula (decision of 18 December): the first run on a screen wider than it
 // is tall (a phone turned sideways, a tablet in landscape) lays the live
@@ -52,7 +53,7 @@ internal object OnboardingColumns {
         val flow: ConstraintLayout = binding.onboardingFlow
         if (!of(flow.context)) return
         val split = View.generateViewId()
-        val gap = (GAP_DP * flow.resources.displayMetrics.density).toInt()
+        val gap = flow.dp(GAP_DP)
         val pane = binding.onboardingPreviewPane.id
         val panel = binding.onboardingPanelScroll.id
         val next = binding.onboardingNext.id

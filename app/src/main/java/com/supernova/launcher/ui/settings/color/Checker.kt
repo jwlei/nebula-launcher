@@ -3,13 +3,11 @@ package com.supernova.launcher.ui.settings.color
 import android.content.Context
 import android.graphics.BitmapShader
 import android.graphics.Canvas
-import android.graphics.ColorFilter
 import android.graphics.Paint
-import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
+import com.supernova.launcher.ui.PlainDrawable
 import com.supernova.launcher.ui.dp
 
 // Nebula: the checkerboard that shows how see-through a colour is, under the
@@ -36,7 +34,7 @@ object Checker {
     }
 
     // A rounded sample of a colour, the board showing through it.
-    class Swatch(context: Context, private val radius: Float) : Drawable() {
+    class Swatch(context: Context, private val radius: Float) : PlainDrawable() {
         private val board = paint(context)
         private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         private val area = RectF()
@@ -53,11 +51,5 @@ object Checker {
             canvas.drawRoundRect(area, radius, radius, board)
             canvas.drawRoundRect(area, radius, radius, fill)
         }
-
-        override fun setAlpha(alpha: Int) = Unit
-        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
-
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 }

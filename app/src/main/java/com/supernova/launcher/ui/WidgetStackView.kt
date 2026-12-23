@@ -101,7 +101,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     // the style's alpha; cornerPx: the widgets' corner radius.
     fun apply(next: StackStyle, panelColor: Int, cornerPx: Float) {
         style = next
-        val inset = (next.paddingDp * resources.displayMetrics.density).toInt()
+        val inset = dp(next.paddingDp)
         setPadding(inset, inset, inset, inset)
         panelPaint.color = panelColor
         panelPaint.alpha = next.backgroundAlpha * ALPHA_MAX / StackStyle.MAX_ALPHA

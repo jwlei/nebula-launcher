@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import android.content.res.ColorStateList
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
 import kotlin.math.roundToInt
@@ -76,7 +77,7 @@ object SwitchTrack {
     private fun onPage(track: Int, page: Int): Double = ContrastRatio.of(ContrastRatio.over(track, page), page)
 
     // color at step twentieths of full opacity.
-    private fun withAlpha(color: Int, step: Int): Int = (step * MAX_ALPHA / STEPS shl ALPHA_SHIFT) or (color and RGB)
+    private fun withAlpha(color: Int, step: Int): Int = ColorUtils.setAlphaComponent(color, step * MAX_ALPHA / STEPS)
 
     private const val STEPS = 20
     // AppCompat's track, 30%.
@@ -84,7 +85,5 @@ object SwitchTrack {
     // AppCompat's disabled track, 10%.
     private const val DISABLED_STEPS = 2
     private const val MAX_ALPHA = 255
-    private const val ALPHA_SHIFT = 24
-    private const val RGB = 0xFFFFFF
-    private const val OPAQUE = 0xFF shl ALPHA_SHIFT
+    private const val OPAQUE = 0xFF shl 24
 }

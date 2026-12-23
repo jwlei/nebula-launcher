@@ -9,13 +9,11 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
-import android.text.format.DateFormat
 import android.view.View
 import android.widget.RemoteViews
 import com.supernova.launcher.R
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.Locale
 
 // Nebula: the Calendar widget: today's date over the coming week's events
 // (CalendarWidgetService lists them). It follows the calendar through
@@ -61,6 +59,8 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             AppWidgetManager.getInstance(context)
                 .getAppWidgetIds(ComponentName(context, CalendarWidgetProvider::class.java))
 
+        fun any(context: Context): Boolean = ids(context).isNotEmpty()
+
         // Every Calendar widget redrawn and its list read again: the
         // calendar changed, access was granted, or the day turned over.
         fun refreshAll(context: Context) {
@@ -81,9 +81,7 @@ class CalendarWidgetProvider : AppWidgetProvider() {
 
         private fun update(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
             val views = RemoteViews(context.packageName, R.layout.widget_calendar)
-            val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMMd")
-            views.setCharSequence(R.id.widgetCalendarDate, "setFormat12Hour", pattern)
-            views.setCharSequence(R.id.widgetCalendarDate, "setFormat24Hour", pattern)
+            WidgetDates.show(views, R.id.widgetCalendarDate, "MMMMd")
             WidgetTheme.applyPanel(context, views, R.id.widgetCalendarRoot)
             val text = LookInk.on(context, appWidgetId, WidgetTheme.onPanel(context))
             views.setTextColor(R.id.widgetCalendarWeekday, text.secondary)

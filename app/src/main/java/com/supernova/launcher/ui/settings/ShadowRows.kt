@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.ShadowCast
 import com.supernova.launcher.ui.theme.ShadowDirection
@@ -43,14 +42,14 @@ internal class ShadowRows(
     ): List<SettingItem> {
         require(surface in SurfaceShadows.SURFACES) { "No shadow for $surface" }
         val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-            SettingItem.HiddenBy(shadowTitle(surface), SettingItem.HiddenBy.Needs.ON)
-                .takeIf { cast(prefs, surface) == null }
+            needsOn(shadowTitle(surface), cast(prefs, surface) == null)
         }
         // A faded border leaves no edge to cast one from (BackdropDrawable).
         val gone: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-            hidden(prefs) ?: SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER).takeIf {
+            hidden(prefs) ?: dependsOn(
+                R.string.border_type,
                 SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
-            }
+            )
         }
         return listOf(
             toggle(surface).hiddenWhen(gone),
@@ -85,23 +84,21 @@ internal class ShadowRows(
     ).layered(surface, ShadowPart.STRENGTH)
 
     // The way it falls: down as a lift's does, to a side or a corner, or
-    // the same all round. Picked on a 3 by 3 grid that draws each way
-    // (CompassSheet).
-    private fun direction(surface: SurfaceId): SettingItem = SettingItem.Row(
-        R.string.shadow_direction,
-        subtitle = { context.getString(directionLabel(cast(it, surface)?.direction ?: ShadowDirection.DOWN)) },
-        onClick = {
-            val ways = ShadowDirection.COMPASS
-            pickChoice(
-                Choice(
-                    R.string.shadow_direction,
-                    ways.map { context.getString(directionLabel(it)) },
-                    ways.indexOf(cast(viewModel.state.value.prefs, surface)?.direction ?: ShadowDirection.DOWN),
-                    onPick = { index -> edit(surface) { directed(surface, it, ways[index]) } }
-                ).apply { compass = true }
-            )
-        }
-    ).layered(surface, ShadowPart.DIRECTION)
+    // the same all round.
+    private fun direction(surface: SurfaceId): SettingItem {
+        fun now(prefs: LauncherPrefs) = cast(prefs, surface)?.direction ?: ShadowDirection.DOWN
+        return SettingItem.Row(
+            R.string.shadow_direction,
+            subtitle = { context.getString(directionLabel(now(it))) },
+            onClick = {
+                pickChoice(
+                    directionChoice(context, now(viewModel.state.value.prefs)) { way ->
+                        edit(surface) { directed(surface, it, way) }
+                    }
+                )
+            }
+        ).layered(surface, ShadowPart.DIRECTION)
+    }
 
     // A row's reset: its part of the shadow back to the snapshot's, none
     // set in a theme's or a fresh install's: the surface's default again.
@@ -113,17 +110,13 @@ internal class ShadowRows(
         )
     )
 
-    private fun edit(surface: SurfaceId, change: StyleConfig.(SurfaceShadow) -> SurfaceShadow) {
-        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val changed = config.withShadow(surface, config.change(config.shadowOf(surface) ?: SurfaceShadow.NONE))
-        viewModel.set(Pref.styleConfig, changed.encode())
-    }
+    private fun edit(surface: SurfaceId, change: StyleConfig.(SurfaceShadow) -> SurfaceShadow) =
+        viewModel.editStyle { withShadow(surface, change(shadowOf(surface) ?: SurfaceShadow.NONE)) }
 
-    private fun withStrength(prefs: LauncherPrefs, surface: SurfaceId, strength: Int): LauncherPrefs {
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val shadow = (config.shadowOf(surface) ?: SurfaceShadow.NONE).copy(strength = strength)
-        return prefs.copy(styleConfig = config.withShadow(surface, shadow).encode())
-    }
+    private fun withStrength(prefs: LauncherPrefs, surface: SurfaceId, strength: Int): LauncherPrefs =
+        prefs.withStyle {
+            withShadow(surface, (shadowOf(surface) ?: SurfaceShadow.NONE).copy(strength = strength))
+        }
 
     private fun layer(prefs: LauncherPrefs, surface: SurfaceId): SurfaceShadow? =
         StyleConfig.decode(prefs.styleConfig).shadowOf(surface)
@@ -136,6 +129,18 @@ internal class ShadowRows(
 @StringRes
 internal fun shadowTitle(surface: SurfaceId): Int =
     if (surface == SurfaceId.SEARCH_BAR) R.string.search_bar_shadow_named else R.string.surface_shadow
+
+// Nebula: the ways a shadow falls, a surface's or a widget's, picked on a 3
+// by 3 grid that draws each way (CompassSheet).
+internal fun directionChoice(context: Context, now: ShadowDirection, onPick: (ShadowDirection) -> Unit): Choice {
+    val ways = ShadowDirection.COMPASS
+    return Choice(
+        R.string.shadow_direction,
+        ways.map { context.getString(directionLabel(it)) },
+        ways.indexOf(now),
+        onPick = { onPick(ways[it]) }
+    ).apply { compass = true }
+}
 
 @StringRes
 internal fun directionLabel(direction: ShadowDirection): Int = when (direction) {

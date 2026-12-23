@@ -41,9 +41,9 @@ fun SurfaceStyle.pickedIn(night: Boolean, edited: SurfaceStyle): SurfaceStyle =
 // Whether a style has other colours by night than by day.
 val SurfaceStyle.splitByMode: Boolean get() = night != null
 
-private fun SurfaceStyle.colors() = ModeColors(surface, text, accent, textAlpha, accentAlpha, borderColor)
+internal fun SurfaceStyle.colors() = ModeColors(surface, text, accent, textAlpha, accentAlpha, borderColor)
 
-private fun SurfaceStyle.wearing(colors: ModeColors): SurfaceStyle = copy(
+internal fun SurfaceStyle.wearing(colors: ModeColors): SurfaceStyle = copy(
     surface = colors.surface, text = colors.text, accent = colors.accent,
     textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, borderColor = colors.borderColor
 )

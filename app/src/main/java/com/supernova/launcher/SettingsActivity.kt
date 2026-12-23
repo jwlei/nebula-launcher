@@ -96,6 +96,7 @@ import com.supernova.launcher.ui.settings.SettingsTabSwipe
 import com.supernova.launcher.ui.settings.StylePickerSheet
 import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.settings.UpdateCheck
+import com.supernova.launcher.ui.settings.noticeRow
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.Styles
@@ -1125,12 +1126,8 @@ class SettingsActivity : AppCompatActivity() {
         )
 
     private fun showTitle(@androidx.annotation.StringRes section: Int) {
-        val page = com.supernova.launcher.ui.settings.PageTitle.of(section)
-        binding.settingsTitle.setText(page.title)
+        binding.settingsTitle.setText(section)
         itemPage?.takeIf { section == it.section.title }?.let { binding.settingsTitle.text = it.title() }
-        binding.settingsTitlePlace.isVisible = page.place != null
-        page.place?.let(binding.settingsTitlePlace::setText)
-        binding.settingsTitle.updatePadding(bottom = if (page.place != null) dp(TITLE_PLACE_DP) else 0)
         sayPage(binding.settingsTitle.text)
     }
 
@@ -1688,9 +1685,9 @@ class SettingsActivity : AppCompatActivity() {
             UpdateCheck.link(this).takeIf { SearchMatch.finds(by, updateName) }
         )
         // A query that finds nothing says so, rather than leave a blank list.
-        val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
+        val nothing = noticeRow(getString(R.string.settings_search_no_matches, query.trim()))
         resultCount = found.hits.size + onMainList.size
-        val showing = found.corrected?.let { searchNotice(getString(R.string.settings_search_showing, it)) }
+        val showing = found.corrected?.let { noticeRow(getString(R.string.settings_search_showing, it)) }
         val words = SearchMatch.words(by)
         return if (resultCount == 0) {
             listOf(nothing)
@@ -1757,7 +1754,7 @@ class SettingsActivity : AppCompatActivity() {
         listedChanged = hits.map { it.entry.row }
         val about = if (hits.isEmpty()) R.string.changed_settings_none else R.string.changed_settings_about
         return buildList {
-            add(searchNotice(getString(about)))
+            add(noticeRow(getString(about)))
             for (page in SearchGroups.of(hits).pages) {
                 add(SettingItem.Header(page.titleRes))
                 page.hits.forEach { add(hitRow(it, underPage = true)) }
@@ -1774,13 +1771,6 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun changedListIsOld(): Boolean =
         ChangedPage.shows(searchActive, typedQuery) && changedHits().any { it.entry.row !in listedChanged }
-
-    private fun searchNotice(text: CharSequence): SettingItem = SettingItem.Row(
-        0,
-        onClick = {},
-        titleText = text,
-        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE)
-    )
 
     // One hit as a row of the results. The entry's own name: a control found
     // inside a row (the Label card's size) is listed as itself and leads to
@@ -3373,8 +3363,6 @@ class SettingsActivity : AppCompatActivity() {
         // was for (recreateForAccent), kept across it; null once a page
         // wears what its prefs ask for.
         private var recreatedFor: Triple<Int, Int?, String>? = null
-        // Nebula: the room under a page's title for where it belongs.
-        private const val TITLE_PLACE_DP = 24
 
         private const val DISABLED_ALPHA = 0.38f
         // The drawer grid preview at Auto: portrait rows and columns, and the

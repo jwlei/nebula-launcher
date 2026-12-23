@@ -18,6 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.ui.theme.ContrastRatio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -200,7 +201,7 @@ class EditWidgetSheet(
     private fun paint() {
         val look = PickerLook.of(activity, viewModel.state.value.prefs)
         adapter.look = look
-        isLight = ColorUtils.calculateLuminance(look.page) > LIGHT_SURFACE
+        isLight = ContrastRatio.isLight(look.page)
         (sheet.background?.mutate() as? GradientDrawable)?.apply {
             setColor(if (isLight) look.page else ColorUtils.setAlphaComponent(look.page, SEE_THROUGH))
             setStroke(sheet.dp(1), if (isLight) 0 else EDGE)
@@ -253,7 +254,6 @@ class EditWidgetSheet(
         const val OPEN_SHARE = 0.645f
         const val LOW_WINDOW_DP = 480
         const val LIST_END_DP = 24
-        const val LIGHT_SURFACE = 0.5
 
         // 96% of the color, and white at 14% round its top.
         const val SEE_THROUGH = 0xF5

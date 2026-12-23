@@ -6,8 +6,8 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.WidgetPrecisionText
-import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.WidgetRoom
 
 // Nebula: the home screen's widgets, a page under Home screen (B2): first
 // what every widget takes unless it is given its own on its own page (its
@@ -54,22 +54,14 @@ internal class WidgetsPage(
     }
 
     // Which widgets the look below reaches.
-    private fun wearers(): SettingItem = SettingItem.Row(
-        0,
-        onClick = {},
-        titleText = context.getString(R.string.widgets_look_note),
-        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE, end = 0)
-    )
+    private fun wearers(): SettingItem = noticeRow(context.getString(R.string.widgets_look_note))
 
     // What is the widgets' own on the template: no corner among the look's
     // rows (every widget's is above), each margin from the Widget padding
     // setting until it is set, and no padding below zero (a view has none).
     private fun own() = SurfaceTemplate.Own(
         parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.CORNER,
-        room = { prefs ->
-            val all = prefs.widgetPadding
-            Spacing(marginTop = all, marginBottom = all, marginSide = all)
-        },
+        room = { WidgetRoom.unset(it) },
         paddingMin = 0
     )
 

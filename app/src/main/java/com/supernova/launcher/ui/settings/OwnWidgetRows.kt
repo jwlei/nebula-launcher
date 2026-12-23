@@ -36,14 +36,9 @@ internal class OwnWidgetRows(
 
     // Back to the kind's defaults.
     fun reset() {
-        when (kind) {
-            OwnWidget.MEDIA -> Held(OwnSettings.media).set(MediaSettings())
-            OwnWidget.BATTERY -> Held(OwnSettings.battery).set(BatterySettings())
-            OwnWidget.GLANCE -> Held(OwnSettings.glance).set(GlanceSettings())
-            OwnWidget.PHOTO -> Held(OwnSettings.photo).set(PhotoSettings())
-            OwnWidget.SCREEN_TIME -> Held(OwnSettings.screenTime).set(ScreenTimeSettings())
-            null -> Unit
-        }
+        if (kind == null) return
+        kind.settings.reset(held.context, held.id)
+        changed()
     }
 
     // At a glance drawn again: the access it lacked may have come on a system
@@ -58,9 +53,13 @@ internal class OwnWidgetRows(
 
         fun set(next: T) {
             store.save(held.context, held.id, next)
-            kind?.redraw(held.context, held.id)
-            held.refresh()
+            changed()
         }
+    }
+
+    private fun changed() {
+        kind?.redraw(held.context, held.id)
+        held.refresh()
     }
 
     private fun media(): List<SettingItem> {

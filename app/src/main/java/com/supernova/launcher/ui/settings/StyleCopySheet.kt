@@ -11,7 +11,6 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSamplePlace
 import com.supernova.launcher.ui.theme.SurfaceSampleView
-import kotlin.math.roundToInt
 
 // Nebula: Copy from in the colour sheet: the surface being edited, drawn in
 // each look there is to copy (StyleCopy). A tap puts that one on it; the
@@ -35,9 +34,9 @@ class StyleCopySheet(
 
     // The look on this surface, whose border it keeps.
     private fun sample(look: StyleCopy.Look): SurfaceSampleView {
-        val alpha = (look.opacity * OPAQUE / FULL_PERCENT).roundToInt()
         val worn = ResolvedSurface(
-            ColorUtils.setAlphaComponent(look.drawn.surface, alpha), look.drawn.text, look.drawn.accent,
+            ColorUtils.setAlphaComponent(look.drawn.surface, ColorSheet.alpha(look.opacity)),
+            look.drawn.text, look.drawn.accent,
             cornerRadiiDp = null, outline = Styles.resolve(context, prefs).of(surface).outline
         )
         return SurfaceSampleView(context, surface, worn, look.blur)
@@ -45,7 +44,5 @@ class StyleCopySheet(
 
     private companion object {
         const val COLUMNS = 2
-        const val OPAQUE = 255
-        const val FULL_PERCENT = 100f
     }
 }

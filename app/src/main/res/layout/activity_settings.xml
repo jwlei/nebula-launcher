@@ -34,9 +34,8 @@
             android:src="@drawable/ic_back"
             app:tint="@color/settingsText" />
 
-        <!-- Nebula: the title, and under it where the page belongs when
-             the title alone doesn't say (PageTitle). It shrinks to fit: its
-             height is fixed, or it could not grow back for a shorter one. -->
+        <!-- Nebula: the title. It shrinks to fit: its height is fixed, or
+             it could not grow back for a shorter one. -->
         <FrameLayout
             android:id="@+id/settingsTitleBox"
             android:layout_width="0dp"
@@ -61,19 +60,6 @@
                 android:textColor="@color/settingsText"
                 android:textSize="@dimen/text_headline"
                 android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/settingsTitlePlace"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:layout_marginBottom="@dimen/space_sm"
-                android:ellipsize="end"
-                android:includeFontPadding="false"
-                android:maxLines="2"
-                android:textColor="@color/settingsTextSecondary"
-                android:textSize="@dimen/text_caption"
-                android:visibility="gone" />
         </FrameLayout>
 
         <!-- Section search: swapped in for the title while active. The

@@ -152,8 +152,7 @@ object EditPreviewLook {
             addView(
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    // A copy: the cache's own is shared, and this view sizes it.
-                    setImageDrawable(cell.icon?.let { it.constantState?.newDrawable(resources)?.mutate() ?: it })
+                    setImageDrawable(cell.icon?.ownCopy(resources))
                 },
                 LinearLayout.LayoutParams(own.width, own.height)
             )

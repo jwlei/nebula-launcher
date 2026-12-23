@@ -9,6 +9,7 @@ import android.net.Uri
 import android.widget.RemoteViews
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.WidgetIntents
 import java.io.File
 import java.time.ZoneId
 
@@ -72,7 +73,7 @@ class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
 
             OwnViews.show(views, R.id.widgetPhotoImage, picture != null)
             OwnViews.show(views, R.id.widgetPhotoEmpty, picture == null)
-            val choose = OwnViews.activity(context, widgetId, PhotoPickActivity.intent(context, widgetId))
+            val choose = WidgetIntents.activity(context, widgetId, PhotoPickActivity.intent(context, widgetId))
             if (picture == null) {
                 views.setOnClickPendingIntent(R.id.widgetPhotoRoot, choose)
             } else {

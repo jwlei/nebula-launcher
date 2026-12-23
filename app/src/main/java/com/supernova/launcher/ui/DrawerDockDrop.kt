@@ -62,10 +62,7 @@ class DrawerDockDrop(
         undo.offer(context.getString(R.string.item_removed)) { putBack(before) }
     }
 
-    private fun putBack(before: DrawerDock) {
-        val now = DrawerExtras.of(viewModel.state.value.prefs)
-        viewModel.set(Pref.drawerExtras, now.copy(dock = before).encode())
-    }
+    private fun putBack(before: DrawerDock) = viewModel.editDrawerDock { before }
 
     companion object {
 

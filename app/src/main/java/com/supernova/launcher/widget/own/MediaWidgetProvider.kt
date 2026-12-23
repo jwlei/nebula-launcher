@@ -19,6 +19,7 @@ import android.widget.RemoteViews
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import com.supernova.launcher.R
+import com.supernova.launcher.data.appLabel
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetIntents
@@ -154,7 +155,8 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         // that play resumes.
         private fun under(context: Context, allowed: Boolean, now: MediaWatch.Now?, last: String?): String = when {
             !allowed -> context.getString(R.string.widget_media_allow)
-            last != null -> context.getString(R.string.widget_media_last, LastPlayer.label(context, last) ?: last)
+            last != null ->
+                context.getString(R.string.widget_media_last, context.packageManager.appLabel(last) ?: last)
             else -> now?.artist.orEmpty()
         }
 

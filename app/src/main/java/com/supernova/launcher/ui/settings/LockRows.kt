@@ -4,6 +4,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editDrawerExtras
 
 // Nebula (K1): the locks as rows, so search finds them: the home screen's
 // layout (desktopLocked) and its relock (desktopAutoRelock), which edit
@@ -29,10 +30,7 @@ internal object LockRows {
     fun drawer(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.lock_drawer_order,
         get = { DrawerExtras.of(it).locked },
-        set = { on ->
-            val extras = DrawerExtras.of(viewModel.state.value.prefs)
-            viewModel.set(Pref.drawerExtras, extras.copy(locked = on).encode())
-        },
+        set = { on -> viewModel.editDrawerExtras { copy(locked = on) } },
         subtitle = R.string.lock_drawer_order_summary
     )
 }

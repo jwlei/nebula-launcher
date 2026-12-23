@@ -2,7 +2,6 @@ package com.supernova.launcher.data
 
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 // Nebula: how themed icons are coloured and whether they sit on a plate, as
 // one JSON (Pref.themedIconLook). New themed icon settings go here.
@@ -42,23 +41,15 @@ data class ThemedIconLook(
         else -> null
     }
 
-    fun encode(): String = if (this == ThemedIconLook()) "" else json.encodeToString(serializer(), this)
+    fun encode(): String = json.encode(this)
 
     companion object {
         private const val WHITE_ARGB = 0xFFFFFFFF.toInt()
         private const val BLACK_ARGB = 0xFF000000.toInt()
 
-        private val json = Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
+        private val json = JsonPref(serializer(), ThemedIconLook())
 
-        fun decode(stored: String): ThemedIconLook =
-            if (stored.isBlank()) {
-                ThemedIconLook()
-            } else {
-                runCatching { json.decodeFromString(serializer(), stored) }.getOrDefault(ThemedIconLook())
-            }
+        fun decode(stored: String): ThemedIconLook = json.decode(stored)
 
         fun of(prefs: LauncherPrefs): ThemedIconLook = decode(prefs.themedIconLook)
     }

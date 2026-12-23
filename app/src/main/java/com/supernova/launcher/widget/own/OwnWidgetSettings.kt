@@ -87,6 +87,8 @@ class SettingsOf<T>(private val serializer: KSerializer<T>, private val default:
 
     fun save(context: Context, widgetId: Int, value: T) = WidgetSettings.save(context, widgetId, encode(value))
 
+    fun reset(context: Context, widgetId: Int) = save(context, widgetId, default)
+
     internal fun encode(value: T): String = json.encodeToString(serializer, value)
 
     // The default for none, and for anything that can't be read (a backup

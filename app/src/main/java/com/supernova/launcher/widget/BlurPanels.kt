@@ -99,6 +99,18 @@ data class BlurPanelConfig(
             null
         }
 
+    // With that gradient for its background, at color's opacity; null for
+    // none, the last one's index, light and direction kept.
+    fun withGradient(pick: com.supernova.launcher.ui.theme.GradientPick?): BlurPanelConfig =
+        if (pick == null) {
+            copy(gradient = false)
+        } else {
+            copy(
+                gradient = true, gradientIndex = pick.index, gradientLight = pick.light,
+                gradientFlip = pick.flip, gradientAngle = pick.angle
+            )
+        }
+
     companion object {
         const val DEFAULT_COLOR = "#1FFFFFFF"
         const val DEFAULT_BLUR = 60

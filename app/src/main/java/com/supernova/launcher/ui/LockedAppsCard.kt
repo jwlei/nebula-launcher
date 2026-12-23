@@ -7,7 +7,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
-import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.ui.theme.Styles
@@ -111,7 +110,7 @@ class LockedAppsCard(
             appCatalog = viewModel.appCatalog(),
             showLabels = prefs.folderLabels,
             labelPrefs = prefs,
-            iconScale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale,
+            iconScale = FolderLooks.iconScale(prefs),
             onClick = { item ->
                 appsById[item.id]?.let { app ->
                     if (viewModel.state.value.prefs.folderCloseOnLaunch) card?.dismiss()
@@ -183,14 +182,7 @@ class LockedAppsCard(
         return viewModel.lockedAppsForCard().associateBy(viewModel::hiddenKey)
     }
 
-    private fun items(apps: Map<String, LaunchableApp>): List<LauncherItem> = apps.map { (id, app) ->
-        LauncherItem(
-            id = id,
-            itemType = ItemType.APP,
-            label = app.label,
-            packageName = app.packageName,
-            className = app.className,
-            userSerial = app.userSerial
-        )
-    }
+    // Named here even with Hide label on in the drawer.
+    private fun items(apps: Map<String, LaunchableApp>): List<LauncherItem> =
+        apps.map { (id, app) -> appTile(app, id).copy(appEdit = null) }
 }

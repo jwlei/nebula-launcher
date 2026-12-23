@@ -1,7 +1,6 @@
 package com.supernova.launcher.data
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 // Nebula: the drawer's settings that came after LauncherPrefs filled up, as
 // one JSON (Pref.drawerExtras). New drawer settings go here.
@@ -64,31 +63,23 @@ data class DrawerExtras(
     fun withLook(groupId: String, look: FolderLook): DrawerExtras =
         copy(folderLooks = if (look.isDefault) folderLooks - groupId else folderLooks + (groupId to look))
 
-    fun encode(): String = if (this == DrawerExtras()) "" else json.encodeToString(serializer(), this)
+    fun encode(): String = json.encode(this)
 
     companion object {
-        private val json = Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
+        private val DEFAULT = DrawerExtras()
+        private val json = JsonPref(serializer(), DEFAULT)
 
         // The last one read: a tab swipe reads it each frame, the list once
         // for every folder, and a tab's custom order makes it long.
-        @Volatile
-        private var last: Pair<String, DrawerExtras> = "" to DrawerExtras()
+        private val last = LastRead(DEFAULT, json::decode)
 
-        fun decode(stored: String): DrawerExtras {
-            last.let { (key, extras) -> if (key == stored) return extras }
-            val extras = if (stored.isBlank()) {
-                DrawerExtras()
-            } else {
-                runCatching { json.decodeFromString(serializer(), stored) }.getOrDefault(DrawerExtras())
-            }
-            last = stored to extras
-            return extras
-        }
+        fun decode(stored: String): DrawerExtras = last.of(stored)
 
         fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
+
+        // prefs with these changed: what a row writes, and what its preview draws.
+        fun with(prefs: LauncherPrefs, change: DrawerExtras.() -> DrawerExtras): LauncherPrefs =
+            prefs.copy(drawerExtras = of(prefs).change().encode())
     }
 }
 
@@ -175,17 +166,6 @@ data class DrawerDock(
                 )
             }
         }
-
-    // Every scope's: an app uninstalled or a folder deleted. Nebula: as
-    // withRemoved does it, so the others keep their cells.
-    fun withoutEverywhere(key: String): DrawerDock = copy(
-        entries = entries.mapValues { (_, keys) -> emptied(keys, key) }.filterValues { it.isNotEmpty() },
-        names = names - key,
-        spans = spans - key,
-        gestures = gestures - key,
-        swipeOpen = swipeOpen - key,
-        providers = providers - key
-    )
 
     private fun emptied(keys: List<String>, key: String): List<String> =
         gapsNumbered(keys.map { if (it == key) gapKey(0) else it })

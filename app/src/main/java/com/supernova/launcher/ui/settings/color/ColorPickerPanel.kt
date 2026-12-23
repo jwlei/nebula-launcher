@@ -11,6 +11,7 @@ import com.supernova.launcher.databinding.ViewColorPickerBinding
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.TouchRoom
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.WallpaperGradient
@@ -237,7 +238,7 @@ class ColorPickerPanel(
     }
 
     private fun render() {
-        val argb = (alphaOf(opacity) shl ALPHA_SHIFT) or (rgb and RGB)
+        val argb = (ColorSheet.alpha(opacity) shl ALPHA_SHIFT) or (rgb and RGB)
         binding.colorPlane.hue = hsv[0]
         binding.colorPlane.show(hsv[1], hsv[2])
         ViewCompat.setStateDescription(
@@ -255,7 +256,7 @@ class ColorPickerPanel(
     }
 
     private fun hex(): String =
-        if (opacityShown) HexColor.format((alphaOf(opacity) shl ALPHA_SHIFT) or (rgb and RGB))
+        if (opacityShown) HexColor.format((ColorSheet.alpha(opacity) shl ALPHA_SHIFT) or (rgb and RGB))
         else HexColor.format(rgb, withAlpha = false)
 
     // A whole colour, typed or pasted: its opacity too, when it has one.
@@ -264,7 +265,7 @@ class ColorPickerPanel(
         Color.colorToHSV(color, hsv)
         made = rgb
         if (opacityShown && HexColor.hasAlpha(text)) {
-            opacity = ((color ushr ALPHA_SHIFT) * FULL / ALPHA_MAX.toFloat()).roundToInt()
+            opacity = ColorSheet.percent(color)
             listener.onOpacity(opacity, live)
         }
         render()
@@ -277,7 +278,6 @@ class ColorPickerPanel(
         const val FULL = 100
         const val FULL_HUE = 360f
         const val HUE_STEP = 10f
-        const val ALPHA_MAX = 255
         const val ALPHA_SHIFT = 24
         const val RGB = 0x00FFFFFF
         const val GREY = 0.08f
@@ -289,8 +289,5 @@ class ColorPickerPanel(
 }
 
 private const val PERCENT = 100
-private const val MAX_ALPHA = 255
-
-private fun alphaOf(percent: Int): Int = (percent * MAX_ALPHA / PERCENT.toFloat()).roundToInt()
 
 private fun percentOf(fraction: Float): Int = (fraction * PERCENT).roundToInt()

@@ -42,16 +42,7 @@ class FinePositionPanel(
     private val onNudge: (Int, Int) -> Unit
 ) {
 
-    private val density = activity.resources.displayMetrics.density
     private val ink = surface.text
-    // The back chevron's press ripple, round it as on a toolbar, and the
-    // arrows', kept to their plates as on the menu's rows.
-    private val ripple = TypedValue().also {
-        activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, it, true)
-    }.resourceId
-    private val plateRipple = TypedValue().also {
-        activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
-    }.resourceId
     private val readout = TextView(activity).apply {
         setTextColor(ink)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, READOUT_SP)
@@ -68,7 +59,7 @@ class FinePositionPanel(
         orientation = LinearLayout.VERTICAL
         setPadding(dp(PAD_DP), dp(PAD_DP), dp(PAD_DP), dp(PAD_DP))
         MenuPlate.paint(this, surface, dp(cornerDp(style)).toFloat())
-        elevation = ELEVATION_DP * density
+        elevation = dp(ELEVATION_DP)
         addView(header())
         addView(readout)
         addView(cross, LinearLayout.LayoutParams(dp(CROSS_DP), dp(CROSS_DP)).apply {
@@ -123,7 +114,7 @@ class FinePositionPanel(
     // Opens beside `widget` (its rect in the window), as the long-press
     // menu does: below it, else above, else over it.
     fun show(anchor: View, widget: Rect) {
-        val pad = dp(SHADOW_PAD_DP)
+        val pad = activity.dp(SHADOW_PAD_DP)
         shadowRoom.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         popup.width = shadowRoom.measuredWidth
         popup.height = shadowRoom.measuredHeight
@@ -146,22 +137,22 @@ class FinePositionPanel(
     fun keepClear(anchor: View, widget: Rect) {
         if (!popup.isShowing || !Rect.intersects(placed, widget)) return
         place(anchor, widget)
-        val pad = dp(SHADOW_PAD_DP)
+        val pad = activity.dp(SHADOW_PAD_DP)
         popup.update(placed.left - pad, placed.top - pad, popup.width, popup.height)
     }
 
     private fun place(anchor: View, widget: Rect) {
-        val pad = dp(SHADOW_PAD_DP)
+        val pad = activity.dp(SHADOW_PAD_DP)
         val width = popup.width - pad * 2
         val height = popup.height - pad * 2
         val window = anchor.rootView
         val bars = ViewCompat.getRootWindowInsets(anchor)?.getInsets(WindowInsetsCompat.Type.systemBars())
             ?: androidx.core.graphics.Insets.NONE
-        val edge = dp(EDGE_DP)
+        val edge = activity.dp(EDGE_DP)
         val usable = (bars.top + edge)..(window.height - bars.bottom - edge)
         val span = widget.top..widget.bottom
-        val slot = MenuSide.of(span, usable, height, dp(GAP_DP), dp(MIN_SIDE_DP))
-        val top = MenuSide.top(slot, span, usable, height, dp(GAP_DP))
+        val slot = MenuSide.of(span, usable, height, activity.dp(GAP_DP), activity.dp(MIN_SIDE_DP))
+        val top = MenuSide.top(slot, span, usable, height, activity.dp(GAP_DP))
         val leftmost = bars.left + edge
         val rightmost = maxOf(leftmost, window.width - bars.right - width - edge)
         val left = (widget.centerX() - width / 2).coerceIn(leftmost, rightmost)
@@ -200,11 +191,12 @@ class FinePositionPanel(
                     intArrayOf(MenuPlate.tile(ink, pressed = true), MenuPlate.tile(ink))
                 )
             }
-            foreground = plateRipple.takeIf { it != 0 }?.let(activity::getDrawable)
+            foreground = activity.boundedRipple()
             clipToOutline = true
         }
         NudgeButton(button, activity.getString(R.string.fine_position_jump), nudge)
-        cross.addView(button, FrameLayout.LayoutParams(dp(BUTTON_DP), dp(BUTTON_DP), gravity))
+        val side = activity.dp(BUTTON_DP)
+        cross.addView(button, FrameLayout.LayoutParams(side, side, gravity))
     }
 
     // The menu's chevron, turned to point the way it moves.
@@ -213,12 +205,10 @@ class FinePositionPanel(
         imageTintList = ColorStateList.valueOf(ink)
         rotation = turn
         scaleType = ImageView.ScaleType.CENTER
-        background = ripple.takeIf { it != 0 }?.let(activity::getDrawable)
+        background = PressScale.borderlessRipple(activity)
         isClickable = true
         isFocusable = true
     }
-
-    private fun dp(value: Int) = (value * density).toInt()
 
     private companion object {
         // The chevron points down; these turn it.
@@ -241,7 +231,7 @@ class FinePositionPanel(
         const val TITLE_SPACING = 0.08f
         const val MEDIUM_FAMILY = "sans-serif-medium"
         // The long-press menu's lift and gutter (SupernovaPopupMenu).
-        const val ELEVATION_DP = 8
+        const val ELEVATION_DP = 8f
         const val SHADOW_PAD_DP = 22
         // The least room beside the widget it opens in (as MenuSide's callers).
         const val MIN_SIDE_DP = 96

@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetThemeScheduleBinding
+import com.supernova.launcher.timeOfDay
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Sheets
 
@@ -50,13 +51,8 @@ object ThemeScheduleSheet {
         dialog.show()
     }
 
-    private fun label(context: Context, minute: Int): String {
-        val time = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, minute / MINUTES_PER_HOUR)
-            set(java.util.Calendar.MINUTE, minute % MINUTES_PER_HOUR)
-        }
-        return AppFormat.time(context, time.timeInMillis)
-    }
+    private fun label(context: Context, minute: Int): String =
+        AppFormat.timeOfDay(context, minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR)
 
     private const val MINUTES_PER_HOUR = 60
 }

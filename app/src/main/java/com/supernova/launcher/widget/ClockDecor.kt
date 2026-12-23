@@ -1,6 +1,5 @@
 package com.supernova.launcher.widget
 
-import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -10,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.HomeWallpaperColors
 import com.supernova.launcher.ui.LabelShadow
 import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.HexColor
@@ -124,9 +124,7 @@ object ClockDecor {
     // The far end of the gradient: the wallpaper's own colour, made light
     // and coloured enough to read as the time over that same wallpaper.
     private fun gradientEnd(context: Context): Int {
-        val wallpaper = runCatching {
-            WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        }.getOrNull()
+        val wallpaper = HomeWallpaperColors.read(context)
         val base = (wallpaper?.secondaryColor ?: wallpaper?.primaryColor)?.toArgb() ?: FALLBACK_TINT
         val hsl = FloatArray(HSL_SIZE).also { ColorUtils.colorToHSL(base, it) }
         hsl[SATURATION] = hsl[SATURATION].coerceAtLeast(GRADIENT_MIN_SATURATION)

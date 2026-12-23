@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.theme
 
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.widget.WidgetShadow
@@ -187,9 +188,10 @@ object SurfaceShadows {
         val color = look.argb()
         val alpha = ((color ushr ALPHA_SHIFT) * share).toInt().coerceIn(0, OPAQUE)
         val blur = look.liftPx(density)
-        val far = hypot(direction.x.toFloat(), direction.y.toFloat()).coerceAtLeast(1f)
-        val off = blur * DROP_OF_BLUR / far
-        return Painted((alpha shl ALPHA_SHIFT) or (color and RGB), blur, off * direction.x, off * direction.y)
+        val off = blur * DROP_OF_BLUR
+        return Painted(
+            ColorUtils.setAlphaComponent(color, alpha), blur, direction.across(off), direction.down(off)
+        )
     }
 
     // What a surface paints: none while it casts none or its built-in lift
@@ -205,5 +207,4 @@ object SurfaceShadows {
     private const val BLUR_TAIL = 1.75f
     private const val ALPHA_SHIFT = 24
     private const val OPAQUE = 0xFF
-    private const val RGB = 0x00FFFFFF
 }

@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.annotation.StringRes
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetStylePickerBinding
@@ -18,11 +19,12 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.BackdropSettings
+import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
-import kotlin.math.roundToInt
+import com.supernova.launcher.ui.theme.gradientPick
 
 // Nebula: a Blur panel's settings, in the Style sheet's layout and colour:
 // a sample of the panel on the wallpaper (StyleStage), Blur, Corners and
@@ -84,7 +86,7 @@ class BlurPanelSheet(
             config.copy(marginYDp = it)
         }
         val tint = HexColor.parse(config.color) ?: Color.TRANSPARENT
-        picker.show(tint, (Color.alpha(tint) * PERCENT / OPAQUE.toFloat()).roundToInt())
+        picker.show(tint, ColorSheet.percent(tint))
         dialog.setContentView(binding.root)
         StyleStage.paintSheet(context, dialog, prefs)
         dialog.setOnDismissListener {
@@ -97,7 +99,8 @@ class BlurPanelSheet(
 
     override fun onColor(spec: ColorSpec, live: Boolean) {
         val rgb = when {
-            spec.gradient -> null
+            // A gradient goes over the colour there was.
+            spec.gradient -> HexColor.parse(config.color) ?: 0
             spec.fixed != null -> HexColor.parse(spec.fixed)
             spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
             else -> null
@@ -106,25 +109,15 @@ class BlurPanelSheet(
         // gradient picked at 0% drew nothing).
         val alpha = Color.alpha(HexColor.parse(config.color) ?: 0).takeIf { it > 0 }
             ?: OPAQUE.also { picker.showOpacity(PERCENT) }
-        when {
-            spec.gradient -> change(
-                config.copy(
-                    color = HexColor.format((alpha shl ALPHA_SHIFT) or ((HexColor.parse(config.color) ?: 0) and RGB)),
-                    gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
-                    gradientFlip = false, gradientAngle = spec.gradientAngle
-                ),
-                live
-            )
-            rgb != null -> change(
-                config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB)), gradient = false), live
-            )
-        }
+        if (rgb == null) return
+        val color = HexColor.format(ColorUtils.setAlphaComponent(rgb, alpha))
+        change(config.copy(color = color).withGradient(spec.gradientPick()), live)
     }
 
     override fun onOpacity(percent: Int, live: Boolean) {
         val rgb = HexColor.parse(config.color) ?: 0
-        val alpha = (percent * OPAQUE / PERCENT.toFloat()).roundToInt()
-        change(config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB))), live)
+        val color = ColorUtils.setAlphaComponent(rgb, ColorSheet.alpha(percent))
+        change(config.copy(color = HexColor.format(color)), live)
     }
 
     private fun change(next: BlurPanelConfig, live: Boolean) {
@@ -172,8 +165,6 @@ class BlurPanelSheet(
         const val GAP_DP = 12
         const val PERCENT = 100
         const val OPAQUE = 0xFF
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0x00FFFFFF
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }

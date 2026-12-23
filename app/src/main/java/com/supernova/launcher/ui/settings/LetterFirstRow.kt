@@ -40,9 +40,7 @@ internal fun SettingItem.whileSomeFirst(
     sort: (LauncherPrefs) -> DrawerSort,
     first: (LauncherPrefs) -> Int
 ): SettingItem = hiddenWhen { prefs ->
-    unranked(sort(prefs)) ?: SettingItem.HiddenBy(R.string.letter_first, SettingItem.HiddenBy.Needs.OTHER)
-        .takeIf { first(prefs) == LetterGroups.ALL }
+    unranked(sort(prefs)) ?: dependsOn(R.string.letter_first, first(prefs) == LetterGroups.ALL)
 }.nested()
 
-private fun unranked(sort: DrawerSort): SettingItem.HiddenBy? =
-    SettingItem.HiddenBy(R.string.letter_sort, SettingItem.HiddenBy.Needs.OTHER).takeIf { !sort.ranks }
+private fun unranked(sort: DrawerSort): SettingItem.HiddenBy? = dependsOn(R.string.letter_sort, !sort.ranks)

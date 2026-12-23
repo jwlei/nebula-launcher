@@ -45,18 +45,11 @@ data class FolderCard(
     // it has none of its own (cornerFollows, blurFollows). Where the corners
     // differ, the look has the smallest, which cuts into none of them
     // (uneven has each).
-    fun wear(look: BlurPanelConfig): BlurPanelConfig {
-        val worn = look.copy(
-            color = HexColor.format(surface), gradient = gradient != null,
-            contentColor = HexColor.format(text), contentGradient = null,
-            cornerDp = if (look.cornerFollows) cornersDp.min().roundToInt() else look.cornerDp,
-            blur = if (look.blurFollows) blur else look.blur
-        )
-        val pick = gradient ?: return worn
-        return worn.copy(
-            gradientIndex = pick.index, gradientLight = pick.light, gradientFlip = pick.flip, gradientAngle = pick.angle
-        )
-    }
+    fun wear(look: BlurPanelConfig): BlurPanelConfig = look.copy(
+        color = HexColor.format(surface), contentColor = HexColor.format(text), contentGradient = null,
+        cornerDp = if (look.cornerFollows) cornersDp.min().roundToInt() else look.cornerDp,
+        blur = if (look.blurFollows) blur else look.blur
+    ).withGradient(gradient)
 
     // Each corner's radius, for a look that follows them where they differ;
     // null for one radius all round, the look's.

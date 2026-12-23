@@ -104,8 +104,7 @@ internal class WidgetLookRows(
             look = SettingItem.RowLook(swatch = { outline().color })
         ).hiddenWhen {
             // A fade has no colour.
-            needsBorder() ?: SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER)
-                .takeIf { outline().fades }
+            needsBorder() ?: dependsOn(R.string.border_type, outline().fades)
         }.nested()
     )
 
@@ -116,7 +115,7 @@ internal class WidgetLookRows(
         WidgetBorder.outline(held.worn().copy(borderColor = null), held.followedOutline()).color
 
     private fun needsBorder(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON).takeIf { outline().widthDp == 0 }
+        needsOn(R.string.surface_border, outline().widthDp == 0)
 
     private fun name(source: LookSource): String =
         context.getString((SOURCES + FOLDER).first { it.first == source }.second)
@@ -147,5 +146,4 @@ private fun fadeNeedsBlur(
     worn: com.supernova.launcher.widget.BlurPanelConfig,
     outline: SurfaceBorder.Outline
 ): SettingItem.HiddenBy? =
-    SettingItem.HiddenBy(R.string.surface_colors, SettingItem.HiddenBy.Needs.OTHER)
-        .takeIf { worn.blur == 0 && !outline.fades }
+    dependsOn(R.string.surface_colors, worn.blur == 0 && !outline.fades)
