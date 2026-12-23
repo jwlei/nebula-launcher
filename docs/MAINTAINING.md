@@ -399,7 +399,7 @@ A security problem comes in through GitHub's private reports instead
 
 ## Releasing
 
-Nebula's version is upstream's: Nebula 0.3.5 is built on Supernova 0.3.5.
+Nebula's version is upstream's: Nebula 0.3.5 carries Supernova 0.3.5's changes.
 `nebula/release.properties` holds its two lines written out whole, because
 F-Droid reads them with a regex and can't run Gradle; the build fails if they
 don't follow upstream's version in `app/build.gradle.kts`:
