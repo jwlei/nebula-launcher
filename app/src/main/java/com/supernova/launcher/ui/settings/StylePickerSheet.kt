@@ -216,11 +216,10 @@ object StylePickerSheet {
         onBlurLive = { blur -> showLive(style.copy(blur = blur)) }
 
         // A drag saves once it settles, not on every step.
-        val persistLater = Runnable { persist() }
-        fun persistSoon() {
-            binding.root.removeCallbacks(persistLater)
-            binding.root.postDelayed(persistLater, CUSTOM_SAVE_DELAY_MS)
-        }
+        val saving = PendingSave({ save ->
+            binding.root.removeCallbacks(save)
+            binding.root.postDelayed(save, CUSTOM_SAVE_DELAY_MS)
+        }) { persist() }
 
         fun activeSpec(): ColorSpec = when (slot) {
             Slot.SURFACE -> style.surface
@@ -345,10 +344,9 @@ object StylePickerSheet {
                 // The strip resolves the copy, so it can run ahead of the save.
                 config = stored(config)
                 showLive()
-                persistSoon()
+                saving.later()
             } else {
-                binding.root.removeCallbacks(persistLater)
-                persist()
+                saving.now()
             }
             followColourOpacity()
             renderStrip()
@@ -536,12 +534,11 @@ object StylePickerSheet {
             showPanel()
         }
         binding.styleRevert.setOnClickListener {
-            binding.root.removeCallbacks(persistLater)
             style = openedStyle
             if (ownPref && opacity != openedOpacity) SurfaceOpacity.setPref(viewModel, surfaceId, openedOpacity)
             opacity = openedOpacity
             backdrop.revertBlur()
-            persist()
+            saving.now()
             renderContrast()
             renderStrip()
             showPanel()
@@ -553,13 +550,12 @@ object StylePickerSheet {
         copyFrom.setOnClickListener {
             val sheet = StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group, keepSelf = own != null)
             sheet.show { look ->
-                binding.root.removeCallbacks(persistLater)
                 opacity = if (hasOpacity()) look.opacity else opacity
                 val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity() && !ownPref }
                 val copied = if (surfaceId == SurfaceId.HOME) look.ontoFill(style) else look.onto(style)
                 style = copied.copy(alpha = alpha)
                 if (ownPref) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
-                persist()
+                saving.now()
                 backdrop.takeBlur(look.blur)
                 renderContrast()
                 renderStrip()
@@ -567,7 +563,9 @@ object StylePickerSheet {
             }
         }
         dialog.setOnDismissListener {
-            if (binding.root.removeCallbacks(persistLater)) persist()
+            // Nebula: only a pick's save still to come. One on every close
+            // gave a folder that was only looked at a style of its own.
+            saving.close()
             panel.remember()
             onDismiss()
         }
