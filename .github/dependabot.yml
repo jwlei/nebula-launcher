@@ -1,0 +1,14 @@
+# Only the actions the workflows use, which are pinned to a commit. Gradle's
+# dependencies are Super Launcher's: they come in with its releases, and a
+# bump made here would conflict with the next one. Dependabot's alerts still
+# watch them.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

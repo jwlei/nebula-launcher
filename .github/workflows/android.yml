@@ -9,16 +9,22 @@ on:
 permissions:
   contents: read
 
+# Actions are pinned to a commit, with the version it is beside it: a tag can
+# be moved to other code, a commit can't. Dependabot keeps them current
+# (.github/dependabot.yml).
 jobs:
   checks:
     runs-on: ubuntu-latest
     # Emulator restarts can add about ten minutes: see the script.
     timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      # Supernova's merges can bring a new gradle-wrapper.jar, which runs
+      # before anything else here: only one Gradle published is let through.
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -36,7 +42,7 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest :app:lintDebug :app:detekt
       # Tried twice, with an emulator restart between: see the script.
       - name: Run launcher tests on a disposable emulator
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           target: google_apis
@@ -63,7 +69,7 @@ jobs:
       # emulator restarted, for what it showed before.
       - name: Upload test results
         if: failure() || hashFiles('app/build/reports/emulator/**') != ''
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
           path: |
