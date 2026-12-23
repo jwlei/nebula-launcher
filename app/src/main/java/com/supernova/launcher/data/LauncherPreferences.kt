@@ -296,6 +296,13 @@ class LauncherPreferences(private val context: Context) {
 
     suspend fun requestIconCacheClear() = put(StoreKeys.iconCacheCleared, System.currentTimeMillis())
 
+    // Nebula: the labels' own font file changed: every screen draws again.
+    val labelFontChangesFlow: Flow<Long> = context.supernovaStore.data
+        .map { it[StoreKeys.labelFontChanged] ?: 0L }
+        .distinctUntilChanged()
+
+    suspend fun noteLabelFontChange() = put(StoreKeys.labelFontChanged, System.currentTimeMillis())
+
     // Launch-count bookkeeping for most-used sort. Encoded "key=count"; one
     // set rewrite per launch, in the usage store's own small file.
     val launchCountsFlow: Flow<Map<String, Int>> = context.supernovaUsageStore.data.map { values ->

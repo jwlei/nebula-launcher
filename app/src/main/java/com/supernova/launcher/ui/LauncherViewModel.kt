@@ -390,6 +390,11 @@ class LauncherViewModel(
             }
         }
         viewModelScope.launch {
+            // Nebula: the labels' own font file (OwnFontPicker): what shows is
+            // drawn again, from the icons there are.
+            preferences.labelFontChangesFlow.drop(1).collect { iconGeneration.value += 1 }
+        }
+        viewModelScope.launch {
             preferences.recentLaunchesFlow.distinctUntilChanged().collect {
                 recentLaunches = it
                 launches.value += 1
@@ -1318,6 +1323,8 @@ class LauncherViewModel(
     fun setPopupActionIcons(value: Boolean) = persist { preferences.setPopupActionIcons(value) }
 
     fun clearIconCache() = persist { preferences.requestIconCacheClear() }
+
+    fun labelFontChanged() = persist { preferences.noteLabelFontChange() }
 
     // Labs' Export PNG: the drawn item, held across a recreate while the
     // file picker is open (LauncherActivity.exportPngLauncher).
