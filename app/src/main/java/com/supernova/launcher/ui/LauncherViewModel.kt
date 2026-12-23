@@ -403,7 +403,7 @@ class LauncherViewModel(
         // Smart folders are on by default, so the category folders are made
         // automatically; the toggle and the install hook regenerate them, so
         // this first pass only covers a store that has none yet.
-        viewModelScope.launch {
+        persist {
             val ready = state.first { it.loaded && it.apps.isNotEmpty() }
             if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
             translateSmartFolders()
@@ -428,7 +428,7 @@ class LauncherViewModel(
             when (change) {
                 is AppChange.Removed -> {
                     viewModelScope.launch(Dispatchers.Default) { catalog.invalidatePackages(listOf(change.packageName)) }
-                    viewModelScope.launch { repository.removeItemsForPackage(change.packageName, change.userSerial) }
+                    persist { repository.removeItemsForPackage(change.packageName, change.userSerial) }
                     // Nebula: and out of the drawer dock, whose cell would stay blank.
                     dropFromDrawerDock(change.packageName, change.userSerial)
                 }
@@ -436,7 +436,7 @@ class LauncherViewModel(
                     maybeAutoAddToHome(change.packageName, change.userSerial)
                     // New installs slot into their smart folder while enabled.
                     if (state.value.prefs.smartFolders) {
-                        viewModelScope.launch { regenerateSmartFolders() }
+                        persist { regenerateSmartFolders() }
                     }
                     // It may be the icon pack set, or one an icon was picked
                     // from, which a restored backup names before it is there.
@@ -542,13 +542,29 @@ class LauncherViewModel(
         // Behind the drawn frame: the list the drawer needs, and every other
         // icon. The first-frame icons are cache hits here.
         val apps = catalog.listLaunchableApps()
-        repository.followApps(appsFlow.value, apps, ::mainActivityOf)
+        val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
         appsFlow.value = apps
-        appListCache.save(apps)
-        pruneUninstalled(apps)
+        if (followed) appListCache.save(apps)
+        runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
         catalog.warmIcons(apps)
+    }
+
+    // Nebula: the list a failed followApps started from.
+    @Volatile private var unfollowed: List<LaunchableApp>? = null
+
+    // Nebula: the layout following apps that changed since the last scan. A
+    // write that fails (a full disk) is noted, not a crash at every start. The
+    // list it started from is kept, and stays the saved one, so the next scan
+    // or start follows the same changes.
+    private suspend fun followApps(apps: List<LaunchableApp>): Boolean {
+        val before = unfollowed ?: appsFlow.value
+        val followed = runLogged("follow changed apps") {
+            repository.followApps(before, apps, ::mainActivityOf)
+        }.isSuccess
+        unfollowed = if (followed) null else before
+        return followed
     }
 
     // An app's own launcher activity, the first the system lists for it.
@@ -676,12 +692,12 @@ class LauncherViewModel(
         val stale = iconsStale
         iconsStale = false
         val apps = catalog.listLaunchableApps()
-        repository.followApps(appsFlow.value, apps, ::mainActivityOf)
+        val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
         appsFlow.value = apps
-        appListCache.save(apps)
-        pruneUninstalled(apps)
+        if (followed) appListCache.save(apps)
+        runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
         // Pre-warm off the main thread so binds become cache hits; the
         // render lock keeps this safe alongside main-thread misses. The home
         // screen's icons first, after a redraw (#288); all hits otherwise.
@@ -762,7 +778,7 @@ class LauncherViewModel(
         language = tags
         if (!changed) return
         requestRefresh(immediate = true)
-        viewModelScope.launch { translateSmartFolders() }
+        persist { translateSmartFolders() }
     }
 
     // Signature over everything themed-icon colors depend on, so a palette or
@@ -1633,7 +1649,7 @@ class LauncherViewModel(
         val folders = arrangedFolders(tab)
         editDrawerExtras { withOrder(tab, null) }
         if (folders.isEmpty()) return
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { DrawerGroupOrder.unarranged(it, folders) }
         }
     }
@@ -1861,7 +1877,7 @@ class LauncherViewModel(
     // One group changed against what is stored, not against the caller's
     // copy of it; see LauncherPreferences.updateDrawerGroups.
     private fun editGroup(id: String, change: (DrawerGroup) -> DrawerGroup) {
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { groups -> groups.map { if (it.id == id) change(it) else it } }
         }
     }
@@ -1879,7 +1895,7 @@ class LauncherViewModel(
         val keptNow = !leavesMainList(group)
         val keep = keepInMain?.takeIf { it != keptNow }
         if (name != group.name || keep != null) {
-            viewModelScope.launch {
+            persist {
                 // One edit, so the group is never briefly missing (the
                 // drawer's tabs would rebuild without it).
                 preferences.updateDrawerGroups { groups -> DrawerGroupEdit.apply(groups, group.id, name, keep) }
@@ -1893,7 +1909,7 @@ class LauncherViewModel(
     // (the tab bar, the drawer's folders, the Drawer groups page), and a move
     // across one of the other type changed nothing anyone could see.
     fun moveGroup(id: String, delta: Int) {
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { stored ->
                 val groups = stored.sortedWith(compareBy<DrawerGroup> { it.order }.then(LabelOrder.by { it.name }))
                     .toMutableList()
@@ -1915,7 +1931,7 @@ class LauncherViewModel(
     }
 
     private fun placeTabs(order: List<String>, groups: (List<DrawerGroup>) -> List<DrawerGroup>) {
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerTabs(groups) { it.copy(allTab = it.allTab.withOrder(order)) }
         }
     }
@@ -1933,7 +1949,7 @@ class LauncherViewModel(
     // Undo of a delete on the Drawer groups page: the group back out of
     // before, the list as it stood when it was deleted.
     fun restoreGroup(before: List<DrawerGroup>, id: String) {
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { DrawerGroupOrder.restored(it, before, id) }
         }
     }
@@ -2001,7 +2017,7 @@ class LauncherViewModel(
         if (type == DrawerGroupType.FOLDER) {
             addDrawerFolder(group, tab = null)
         } else {
-            viewModelScope.launch { preferences.saveDrawerGroup(group) }
+            persist { preferences.saveDrawerGroup(group) }
         }
         return group
     }
@@ -2013,7 +2029,7 @@ class LauncherViewModel(
 
     fun removeGroup(group: DrawerGroup) {
         val id = group.id
-        viewModelScope.launch {
+        persist {
             // One edit: the group goes, and so does its place in any tab.
             preferences.updateDrawerGroups { groups -> TabFolders.forgotten(groups.filterNot { it.id == id }, id) }
             // A smart folder the user deleted stays deleted as apps install
@@ -2027,7 +2043,7 @@ class LauncherViewModel(
     // carrying the smart marker. Turning them on again brings back the ones
     // the user deleted, too.
     fun setSmartFolders(value: Boolean) {
-        viewModelScope.launch {
+        persist {
             preferences.set(Pref.smartFolders, value)
             if (value) {
                 preferences.clearDismissedSmartGroups()
