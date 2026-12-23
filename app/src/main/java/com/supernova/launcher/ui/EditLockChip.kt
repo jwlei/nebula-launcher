@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 import com.supernova.launcher.R
-import com.supernova.launcher.data.Pref
 
 // Nebula: edit mode's Lock layout action, with no trip to Settings > Home
 // screen > Advanced. Locked, it shows a closed padlock in the accent and a tap
@@ -13,8 +12,7 @@ object EditLockChip {
     fun lock(chip: TextView, viewModel: LauncherViewModel) {
         // Locked by hand, as the Settings switch does: nothing pending
         // unlocks or relocks it behind the person's back.
-        DesktopLock.forgetPendingRelock()
-        viewModel.set(Pref.desktopLocked, true)
+        DesktopLock.setByHand(viewModel, locked = true)
         chip.announceForAccessibility(chip.context.getString(R.string.desktop_locked_toast))
     }
 

@@ -8,6 +8,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ItemSettingLockButtonsBinding
+import com.supernova.launcher.ui.DesktopLock
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: the two buttons at the top of Settings' main list: the home
@@ -22,7 +23,7 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
     // Each answers with the text that says what is now locked or unlocked.
     fun toggleHome(): Int {
         val lock = !viewModel.state.value.prefs.desktopLocked
-        viewModel.set(Pref.desktopLocked, lock)
+        DesktopLock.setByHand(viewModel, lock)
         return if (lock) R.string.lock_home_done else R.string.unlock_home_done
     }
 

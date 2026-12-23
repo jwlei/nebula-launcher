@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.DesktopLock
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 
@@ -16,7 +17,7 @@ internal object LockRows {
     fun home(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.lock_home_layout,
         get = { it.desktopLocked },
-        set = { viewModel.set(Pref.desktopLocked, it) },
+        set = { DesktopLock.setByHand(viewModel, it) },
         subtitle = R.string.lock_home_layout_summary
     )
 
