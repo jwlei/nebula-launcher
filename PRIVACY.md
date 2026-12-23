@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 22 December 2026. Applies to the Nebula launcher app
+Effective 22 December 2026. Applies to the Nebula Launcher app
 (`com.jwlei.nebula`), as released at
 https://github.com/jwlei/nebula-launcher. Nebula is an independent fork of
 [Supernova](https://github.com/tanujnotes/Supernova); this policy covers

@@ -5,9 +5,9 @@
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jwlei/nebula-launcher"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 </p>
 
-Nebula is a private, open-source home screen for Android that can work and
-look exactly the way you want, so you find and launch your apps quickly, with
-a workflow that fits you best. It is an independent fork of
+Nebula Launcher is a private, open-source home screen for Android that can
+work and look exactly the way you want, so you find and launch your apps
+quickly, with a workflow that fits you best. It is an independent fork of
 [Super Launcher](https://github.com/tanujnotes/Supernova) (formerly Supernova)
 by [tanujnotes](https://github.com/tanujnotes). Free, for Android 9 and newer.
 

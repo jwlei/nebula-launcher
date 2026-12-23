@@ -1,6 +1,6 @@
 Make it yours. Keep it yours. Keep it fast.
 
-Nebula is a home screen you can shape down to the last border and blur, with a live preview of every change. It has no internet permission, so nothing you do on it leaves your phone. And it is built light, so it starts fast and stays quick.
+Nebula Launcher is a home screen you can shape down to the last border and blur, with a live preview of every change. It has no internet permission, so nothing you do on it leaves your phone. And it is built light, so it starts fast and stays quick.
 
 <b>Make it yours</b>
 • Live previews: every settings page shows its change on your own wallpaper, with undo and reset

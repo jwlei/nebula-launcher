@@ -1,4 +1,4 @@
-# Contributing to Nebula
+# Contributing to Nebula Launcher
 
 Nebula is an independent fork of
 [Super Launcher](https://github.com/tanujnotes/Supernova). Bug reports, ideas,
