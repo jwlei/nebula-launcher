@@ -6491,7 +6491,9 @@ class LauncherActivity :
                     it.id == folderId && it.itemType == ItemType.FOLDER
                 } ?: return@post
                 if (viewModel.folderMembers(folderId).isEmpty()) return@post
-                val target = anchor.takeIf { it.isAttachedToWindow } ?: binding.workspacePager
+                // Nebula: an app added draws the folder's icon anew, so the card
+                // comes out of the new one, as Back's does.
+                val target = FolderBack.anchor(anchor, outer.firstOrNull()?.id ?: folderId, binding.workspacePager)
                 showFolderPopup(target, current, outer)
             }
         }
