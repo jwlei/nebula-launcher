@@ -50,13 +50,14 @@ class BackdropCapture(
     private val restore = Runnable { show() }
     private val run = Runnable { capture() }
     // What the wallpaper last reported: a live one reports the colours it
-    // has over and over, and only others are a change (ColorReports).
+    // has over and over, or others as it plays, and neither is another
+    // wallpaper (ColorReports).
     private var reported = ColorReports<WallpaperColors>()
     // Every report has the picture's age asked again, as a wallpaper set
     // anew is told by its id whatever its colours.
     private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and WallpaperManager.FLAG_SYSTEM != 0) {
-            if (reported.changed(colors)) changed = true
+            if (auto && reported.changed(colors, LiveWallpaper.name(activity))) changed = true
             soon()
         }
     }
@@ -69,9 +70,10 @@ class BackdropCapture(
     }
 
     override fun onCreate(owner: LifecycleOwner) {
-        // The colours the wallpaper has now, to tell a report of others by.
-        // Only the home screen acts on one (auto), so Settings reads none.
-        if (auto) reported = ColorReports(HomeWallpaperColors.read(activity))
+        // The colours the wallpaper has now, and what plays it if it is a
+        // live one, to tell a report of another wallpaper by. Only the home
+        // screen acts on one (auto), so Settings reads neither.
+        if (auto) reported = ColorReports(HomeWallpaperColors.read(activity), LiveWallpaper.name(activity))
         WallpaperManager.getInstance(activity)
             .addOnColorsChangedListener(wallpaperChanged, Handler(Looper.getMainLooper()))
     }

@@ -50,9 +50,57 @@ class ColorReportsTest {
         assertTrue(reports.changed(night))
     }
 
+    @Test
+    fun aLiveWallpaperChangingItsColoursAsItPlaysIsNoChange() {
+        val reports = ColorReports(dusk, live = SKY)
+        assertFalse(reports.changed(night, SKY))
+        assertFalse(reports.changed(dusk, SKY))
+    }
+
+    // Its first report can come in the colours the still one had.
+    @Test
+    fun aLiveWallpaperSetAfterAStillOneIsAChangeOnce() {
+        val reports = ColorReports(dusk)
+        assertTrue(reports.changed(dusk, SKY))
+        assertFalse(reports.changed(night, SKY))
+    }
+
+    @Test
+    fun aStillWallpaperSetAfterALiveOneIsAChangeOnce() {
+        val reports = ColorReports(dusk, live = SKY)
+        assertTrue(reports.changed(dusk))
+        assertFalse(reports.changed(dusk))
+    }
+
+    @Test
+    fun anotherLiveWallpaperIsAChange() {
+        val reports = ColorReports(dusk, live = SKY)
+        assertTrue(reports.changed(dusk, RAIN))
+    }
+
+    // The still wallpaper's own colours are compared with the last the live
+    // one had, not with those from before it.
+    @Test
+    fun afterALiveWallpaperAStillOnesColoursCountAgain() {
+        val reports = ColorReports(dusk, live = SKY)
+        assertFalse(reports.changed(night, SKY))
+        assertTrue(reports.changed(night))
+        assertFalse(reports.changed(night))
+        assertTrue(reports.changed(dusk))
+    }
+
+    @Test
+    fun aLiveWallpaperThatGivesNoColoursIsNoChange() {
+        val reports = ColorReports<Colors>(live = SKY)
+        assertFalse(reports.changed(null, SKY))
+        assertFalse(reports.changed(dusk, SKY))
+    }
+
     private companion object {
         const val DUSK = 0x7A5C8E
         const val NIGHT = 0x10142A
         const val REPORTS = 3
+        const val SKY = "com.example.sky/.Sky"
+        const val RAIN = "com.example.rain/.Rain"
     }
 }
