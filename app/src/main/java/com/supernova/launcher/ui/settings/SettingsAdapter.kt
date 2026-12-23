@@ -461,7 +461,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             Nest(brings > 0, isOpen(item), turnMs, brings)
         }
 
-    // As long as the rows take to slide (FoldAnimator).
     private val turnMs: Long get() = com.supernova.launcher.ui.Animations.duration(prefs, TURN_MS)
 
     private fun flashIfLanding(holder: RecyclerView.ViewHolder, item: SettingItem) {
@@ -648,10 +647,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.root.isEnabled = !blocked
         }
 
-        // As the Label group: a chevron before the switch
-        // while there is something to open. A switch that can open rows but
-        // has none yet (Border off) keeps their room, unseen, so turning it
-        // on doesn't slide the switch from under the finger.
+        // As the Label group: a chevron before the switch while there is something
+        // to open. A switch that can open rows but has none yet (Border off) keeps
+        // their room, so turning it on doesn't slide it from under the finger.
         private fun bindNest(item: SettingItem, nest: Nest?) {
             val context = binding.root.context
             val shown = when {
@@ -1038,8 +1036,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
             com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.labelSwitch)
-            // Nebula: the size steppers take a touch a little around them
-            // too, short of the bar, as a slider row's do.
+            // Nebula: the size steppers' room to touch, as a slider row's.
             com.supernova.launcher.ui.TouchRoom.attach(binding.root, others = { listOf(binding.labelSizeSeek) }) {
                 listOf(binding.labelSizeDown, binding.labelSizeUp)
             }
@@ -1184,7 +1181,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val FLASH_HOLD_MS = 250L
         const val FLASH_FADE_MS = 750L
         const val TAG = "SettingsAdapter"
-        // The default mark on a bar: the row's text colour at about half.
         // Values longer than this, or too wide for their view, go under the
         // title, not on the right.
         const val TRAILING_VALUE_MAX = 24

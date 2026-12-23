@@ -7,13 +7,12 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.isShown
 
 // Nebula: the home search bar placed freely is two things kept in step: its
-// setting (the bar's placement WIDGET, in the settings) and its piece (an
-// item of the home screen, HomePiece.BAR). The setting leads: a placement
-// picked in Settings puts the piece on the page or takes it off, and a
-// layout that came in whole without the piece (an import, a screen started
-// over) gets it. The piece leads only where it was taken off the page, or
-// put back, by hand: that turns the bar off, or on. A step lands a state or
-// two later, and asked for twice does nothing the second time.
+// setting (placement WIDGET) and its piece, an item of the home screen
+// (HomePiece.BAR). The setting leads: a placement picked in Settings puts the
+// piece on the page or takes it off, and a layout that came in without it (an
+// import, a screen started over) gets it. The piece leads only where it was
+// taken off or put back by hand: that turns the bar off or on. A step lands a
+// state or two later, and asked for twice does nothing the second time.
 object BarPieceSync {
 
     // wants: the setting has a shown bar free on the home screen.

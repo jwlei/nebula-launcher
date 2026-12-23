@@ -4,7 +4,7 @@ import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.WallpaperFamilies
 
-// Nebula (C2): a colour's everyday name, by its place round the colour
+// Nebula: a colour's everyday name, by its place round the colour
 // wheel, for what a screen reader says of a wallpaper swatch ("Gradient:
 // blue to teal") and for the Wallpaper section's groups.
 internal object ColorNames {

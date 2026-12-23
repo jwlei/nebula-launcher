@@ -20,7 +20,6 @@ object SurfaceAlpha {
     // The opacity to store for `percent`: none at full.
     fun of(percent: Int): Float? = (percent / PERCENT).takeIf { percent < PERCENT.toInt() }
 
-    // The percent a stored opacity shows as.
     fun percent(alpha: Float?): Int = ((alpha ?: 1f) * PERCENT).roundToInt()
 
     private const val PERCENT = 100f

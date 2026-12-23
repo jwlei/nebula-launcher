@@ -125,10 +125,9 @@ sealed class SettingItem {
 
     fun describedBy(@StringRes text: Int): SettingItem = apply { description = text }
 
-    // Nebula: how the row goes back to a value (RowReset): a page resets
-    // all of its rows. Toggles and
-    // sliders have it from their get and set; a choice or colour row is
-    // given it where it is built; null for a row with nothing to reset.
+    // Nebula: how the row goes back to a value (RowReset): a page resets all of
+    // its rows. Toggles and sliders have it from their get and set; a choice or
+    // colour row is given it where it is built; null with nothing to reset.
     var reset: RowReset? = null
         private set
 
@@ -224,7 +223,6 @@ sealed class SettingItem {
     // action that runs on the tap; a warning (a card that needs access),
     // which tints the tile; and a status that reads as good news (a granted
     // permission), which colours the value under the title when it holds.
-    // A notice (role NOTICE) only explains; it takes no taps.
     class RowLook(
         @DrawableRes val icon: Int = 0,
         val swatch: ((LauncherPrefs) -> Int?)? = null,

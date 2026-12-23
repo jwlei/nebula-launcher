@@ -13,10 +13,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 // Nebula: the two buttons at the top of Settings' main list: the home
 // screen's layout locked (desktopLocked, as its long-press has it) and the
 // drawer's order locked (DrawerExtras.locked), each saying what a tap will
-// do, and once tapped, in a few words, what it did. The list's first row,
-// so they scroll away with it rather than stay pinned under the search.
-// Like AboutBanner it stands outside the cards, with no title of its own,
-// so search and group labels pass it by.
+// do. The list's first row, so they scroll away with it. Like AboutBanner it
+// stands outside the cards, untitled, so search and group labels pass it by.
 class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
     override val title: Int = 0
     override val visibleIf: (LauncherPrefs) -> Boolean = { true }

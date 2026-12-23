@@ -47,8 +47,8 @@ object HomePageActions {
         Gesture.TWO_FINGER_ROTATE_CCW to R.id.a11y_home_two_finger_rotate_ccw,
     )
 
-    // A page is bound again on every change to it; it takes the actions once.
-    // bindings: the gestures as set now.
+    // A page is bound again on every change to it; it takes the actions once,
+    // so bindings gives the gestures as set now.
     fun attach(page: WorkspaceCanvas, actions: ActionRunner, bindings: () -> Map<Gesture, GestureBinding>) {
         if (page.getTag(R.id.tag_home_page_actions) != null) return
         page.setTag(R.id.tag_home_page_actions, true)

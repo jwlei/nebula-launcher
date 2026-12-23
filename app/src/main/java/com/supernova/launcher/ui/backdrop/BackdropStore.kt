@@ -75,8 +75,7 @@ object BackdropStore {
     fun blurAll(source: Bitmap, sizes: Set<BlurSize>): Map<BlurSize, Bitmap> =
         sizes.associateWith { blurred(source, it) }
 
-    // source (the capture) blurred to size. Off the main thread: Backdrop
-    // runs it on worker.
+    // source is the capture. Off the main thread: Backdrop runs it on worker.
     fun blurred(source: Bitmap, size: BlurSize): Bitmap {
         val width = (source.width / size.shrink).coerceAtLeast(1)
         val height = (source.height / size.shrink).coerceAtLeast(1)

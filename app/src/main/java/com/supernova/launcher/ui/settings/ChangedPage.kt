@@ -10,7 +10,6 @@ import com.supernova.launcher.databinding.ActivitySettingsBinding
 // person using it: it has its own title, and another tab ends it (R-006).
 internal object ChangedPage {
 
-    // Whether the main list shows the Changed list now.
     fun shows(searchActive: Boolean, query: CharSequence?): Boolean = searchActive && query.isNullOrBlank()
 
     // The main list's title: the tab's, or Changed settings over that list.
@@ -38,10 +37,9 @@ internal object ChangedPage {
     }
 
     // Whether a page's More menu, Reset this page, has anything it could
-    // reset: Backup, About, Permissions and Drawer tabs and folders have
-    // not, and it only ever said they were at their defaults. item is the
-    // page of one folder or widget, which resets what it keeps outside the
-    // prefs.
+    // reset: Backup, About, Permissions and Drawer tabs and folders have not,
+    // and it would only say they are at their defaults. item is the page of
+    // one folder or widget, which resets what it keeps outside the prefs.
     fun canReset(section: SettingsSection?, item: ItemPage?): Boolean =
         section != null && (section.title == item?.section?.title || section.items.any { it.reset != null })
 

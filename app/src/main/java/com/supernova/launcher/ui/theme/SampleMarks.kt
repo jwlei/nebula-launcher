@@ -11,7 +11,6 @@ import android.view.View
 // the font scale.
 internal class SampleMarks(private val view: View) {
 
-    // A word's colour and its height in dp.
     class Ink(val color: Int, val sizeDp: Float)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)

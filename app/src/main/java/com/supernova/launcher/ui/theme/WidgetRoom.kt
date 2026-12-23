@@ -25,8 +25,7 @@ data class WidgetRoom(val side: Int, val top: Int, val bottom: Int) {
         }
 
         // The margin round a widget in its cells: each side its own
-        // (LauncherItem.ownMargins) where set, else the surface's, each side
-        // from the Widget padding setting until it is set.
+        // (LauncherItem.ownMargins) where set, else the surface's.
         fun margin(prefs: LauncherPrefs, own: OwnRoom? = null): WidgetRoom {
             val room = surface(prefs)
             fun dp(mine: Int?, shared: Int) = (mine ?: shared).coerceIn(0, SurfaceSpacing.MARGIN_MAX)

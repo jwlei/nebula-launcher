@@ -219,14 +219,14 @@ class DesktopPreviewsOverlay(
         }
     }
 
-    // A control's tap, while it is on an overlay that is still open. ofPage:
-    // a page's own control, which stands for that page only while the row is
-    // up to date. None acts while a page is in the hand.
     // How many pages there were when "+" was tapped: the build that has more
     // shows the last one. Builds before the new page is stored have no more,
     // and nor has any after an add that was refused.
     private var addedAt = Int.MAX_VALUE
 
+    // A control's tap, while it is on an overlay that is still open. ofPage:
+    // a page's own control, which stands for that page only while the row is
+    // up to date. None acts while a page is in the hand.
     private fun act(ofPage: Boolean = true, action: () -> Unit) {
         val free = board != null && drag?.active != true
         if (free && !(ofPage && behind)) action()

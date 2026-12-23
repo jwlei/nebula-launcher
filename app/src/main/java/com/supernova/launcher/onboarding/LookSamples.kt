@@ -13,8 +13,8 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.ui.theme.SampleAppColors
 import kotlin.math.roundToInt
 
-// Nebula: the pictures on the look step's tiles, out of OnboardingActivity:
-// four small icons, two by two, on a plate that stands in for the wallpaper.
+// Nebula: the pictures on the look step's tiles: four small icons, two by two,
+// on a plate that stands in for the wallpaper.
 internal object LookSamples {
 
     private const val SIDE = 2

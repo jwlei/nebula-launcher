@@ -3,18 +3,15 @@ package com.supernova.launcher.ui.settings
 // Nebula: how the settings search reads a query and orders what it finds
 // (SettingsSearchIndex). Each typed word is matched on its own, as itself,
 // without a plural s, or as one of its everyday synonyms (SearchSynonyms),
-// so "transparent dock" and "bigger icons" find their rows (U25). The hits
-// then go by their title: one that starts with the query's first word, then
-// one that starts with its letters, then one that holds every word, then
-// one that holds some, then the rest; within those,
-// a hit found by its description after one found without it, and a row on
-// a page named by the query first (C2: "dock" lists the dock's rows before
-// the drawer dock's, "automatic" Automatic backups first): a page called
-// just that, then one that starts with it, then one that holds it. Before
-// all of these, a link to a page (or its Theme style page) whose own title
-// starts with the query (#37: "dock" lists the Dock page first; the Drawer
-// dock link, which only holds the word, keeps its place after the Dock
-// page's rows).
+// so "transparent dock" and "bigger icons" find their rows (U25). The order:
+// - a link to a page (or its Theme style page) whose title starts with the
+//   query (#37: "dock" lists the Dock page first; the Drawer dock link, which
+//   only holds the word, keeps its place after the Dock page's rows);
+// - by title: starts with the query's first word, starts with its letters,
+//   holds every word, holds some, the rest;
+// - within those, found without the description before found by it;
+// - then by the page's name: is one of the words, starts with the first,
+//   holds one (C2: "dock" lists the dock's rows before the drawer dock's).
 internal object SearchMatch {
 
     // The query's words, each as the forms it is looked for in.
@@ -57,8 +54,6 @@ internal object SearchMatch {
         return LINKS + titleRank * TITLE_STEP + (if (byDescription) DESCRIPTION else 0) + pageRank(page, words)
     }
 
-    // A page called by one of the words, one that starts with the first,
-    // one that holds one, none.
     private fun pageRank(page: String, words: List<List<String>>): Int = when {
         words.any { forms -> page in forms } -> PAGE_IS
         words.first().any(page::startsWith) -> PAGE_STARTS

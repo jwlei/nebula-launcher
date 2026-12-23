@@ -54,7 +54,6 @@ enum class OwnWidget(
         OwnWidgets.run { ids(app).forEach { drawNow(app, AppWidgetManager.getInstance(app), it) } }
     }
 
-    // One widget again, as its settings were just changed.
     fun redraw(context: Context, widgetId: Int) {
         val app = context.applicationContext
         OwnWidgets.run { drawNow(app, AppWidgetManager.getInstance(app), widgetId) }

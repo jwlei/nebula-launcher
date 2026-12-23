@@ -441,8 +441,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun navigateBack() {
         val from = shownPage
         leaveFor()
-        // Nebula: as the page was left; where that isn't known, on the row
-        // that led away from it, as each way back above has it.
+        // Nebula: as the page was left; where unknown, on the row that led away.
         if (searchActive) places.back(resultsPlace()) else if (shownPage != from) places.back(shownPage.toString())
     }
 
@@ -593,10 +592,9 @@ class SettingsActivity : AppCompatActivity() {
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed
                 )
-                // Nebula: under the preview of the page its row is on. The
-                // Theme tab is a page without being the current section,
-                // and its colours (a kind's border) got a bare sample
-                // filled with the colour instead of the page's samples.
+                // Nebula: under the preview of the page its row is on. The Theme
+                // tab is a page without being the current section, and its
+                // colours (a kind's border) got a bare sample instead.
                 val page = if (currentTab == Tab.STYLE) styleSection else currentSection
                 // One folder's or widget's page shows that one, as its own
                 // preview does.
@@ -1038,8 +1036,7 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)
     }
 
-    // Nebula: once Android no longer shows its dialog, askRuntime opens App
-    // info instead, where the permission can still be allowed.
+    // Nebula: askRuntime opens App info once Android no longer asks.
     private fun requestFeedCalendarIfNeeded() {
         val permission = android.Manifest.permission.READ_CALENDAR
         if (checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -1745,10 +1742,9 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // Nebula: the Changed settings list (the main list's row, or a search
-    // with nothing typed): each row off its default, as a search hit, under
-    // its page's name, and over them a line that says what the list is. All
-    // of a page's rows show: the list is there to be gone through.
+    // Nebula: the Changed settings list (the main list's row, or a search with
+    // nothing typed): each row off its default, as a search hit, under its
+    // page's name. All of a page's rows show, as the list is to be gone through.
     private fun changedItems(): List<SettingItem> {
         val hits = changedHits()
         listedChanged = hits.map { it.entry.row }

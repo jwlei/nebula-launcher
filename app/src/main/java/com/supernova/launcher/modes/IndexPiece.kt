@@ -55,7 +55,6 @@ class IndexPiece(
     // aloud: for a screen reader, not as the launcher is left for an app.
     fun back(aloud: Boolean = true): Boolean = panel.back(aloud) || panel.menu.putAway()
 
-    // Whether back() has something to do.
     val canGoBack: Boolean get() = panel.isShowing && !panel.isOnTiles || panel.menu.reveal.any
 
     override fun onWindowVisibilityChanged(visibility: Int) {

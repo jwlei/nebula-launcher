@@ -164,9 +164,8 @@ class BackupTransfer(
     private fun restore(picked: PickedBackup, pick: ImportPick?) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
-            // Nebula: the message is shown inside the NonCancellable part: a
-            // restore that changes the accent recreates Settings, which
-            // cancels this coroutine before anything after it runs.
+            // Nebula: the message inside the NonCancellable part here too: a
+            // restore that changes the accent recreates Settings.
             val outcome = withContext(NonCancellable) {
                 runCatching {
                     viewModel().importPicked(picked, pick).also { onRestored() }

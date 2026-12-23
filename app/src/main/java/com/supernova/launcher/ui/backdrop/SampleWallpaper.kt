@@ -17,7 +17,6 @@ internal object SampleWallpaper {
     private var saved: BackdropStore.Saved? = null
     private var levels: BlurLevels? = null
 
-    // The sample as a capture, read once.
     fun saved(context: Context): BackdropStore.Saved = saved ?: read(context).also { saved = it }
 
     // The sample blurred at strength, as a capture is: as it is until its

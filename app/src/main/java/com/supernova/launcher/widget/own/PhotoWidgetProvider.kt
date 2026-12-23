@@ -14,9 +14,8 @@ import java.io.File
 import java.time.ZoneId
 
 // Nebula: the Photo frame widget: one picture, or a few that take turns
-// (PhotoTurns). The pictures are picked in the system's photo picker, which
-// needs no access to the gallery, and copies of them are kept by the widget
-// (PhotoStore).
+// (PhotoTurns), picked in the system's photo picker, which needs no access to
+// the gallery, and kept as copies (PhotoStore).
 class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
 
     override fun received(context: Context, intent: Intent) {

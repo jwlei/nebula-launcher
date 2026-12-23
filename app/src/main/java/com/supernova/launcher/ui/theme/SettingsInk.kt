@@ -12,13 +12,12 @@ import com.supernova.launcher.ui.settings.preview.SettingsPreviewView
 
 // Nebula: before Android 11 the settings colour resources can't be rewritten
 // (CustomAccent.override), while the page and its cards are painted in the
-// scheme's colours by hand. A page dark in light mode (Graphite glass, Black
-// and graphite) kept the light theme's dark text on it: titles and row names
-// dark grey on dark grey. There, each text and icon tint still in a base text
-// colour takes the colour the scheme wanted for it, whenever the page is laid
-// out. The colour sheets, pages of their own in the Settings background,
-// keep the theme's text, which no version rewrites: where that doesn't read
-// on their page, it takes the scheme's ink too.
+// scheme's colours by hand: a page dark in light mode (Graphite glass, Black
+// and graphite) would keep the light theme's dark text. There, each text and
+// icon tint still in a base text colour takes the scheme's colour for it,
+// whenever the page is laid out. The colour sheets, pages of their own in the
+// Settings background, keep the theme's text, which no version rewrites: where
+// that doesn't read on their page, it takes the scheme's ink too.
 object SettingsInk {
 
     // The text colours swapped, in the order that wins when two share a base

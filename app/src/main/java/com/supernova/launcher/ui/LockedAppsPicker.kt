@@ -7,14 +7,13 @@ import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.PrivateKeys
 
-// Nebula: which apps are private (AppLock), ticked in a list: from their
-// card's Edit and from Settings > App drawer. Past the phone's lock either
+// Nebula: which apps are private (AppLock), ticked in a list, from their
+// card's Edit and from Settings > App drawer; past the phone's lock either
 // way, as the list names them. A tick applies at once, with Undo in a bar
-// (AppChecklist.showLive), as Choose hidden apps does (HiddenAppsPicker).
-// Left with the list open, it closes: coming back asks for the lock again.
-// Android can take Settings' picture for Recents before that, with the list
-// still up, so its window is a secure one: the picture then shows nothing of
-// it (nor does a screenshot), on every Android version, while it is open.
+// (AppChecklist.showLive), as in HiddenAppsPicker. Left with the list open,
+// it closes: coming back asks for the lock again. Android can take Settings'
+// picture for Recents before that, so while it is open its window is a secure
+// one, which on every Android version shows in no picture or screenshot.
 object LockedAppsPicker {
 
     // From Settings. The unlock was for this list alone: back on the home

@@ -5,11 +5,10 @@ import android.content.Context
 import androidx.core.view.isVisible
 import com.supernova.launcher.ui.dp
 
-// Nebula: the List launcher as it stands on a home screen. One piece, moved
-// and resized as a whole like a widget: the shelf (the favorites and every
-// app) fills it, the letters run down one side, the search button sits
-// under them. The whole list's background is drawn by the shelf
-// (ListBackgrounds), so the shelf goes in first, under the other two.
+// Nebula: the List launcher on a home screen, moved and resized as one piece
+// like a widget: the shelf (the favorites and every app) fills it, the letters
+// run down one side, the search button under them. The shelf draws the whole
+// list's background (ListBackgrounds), so it goes in first, under the others.
 @SuppressLint("ViewConstructor") // Only ever made in code.
 class ListFrame(
     context: Context,

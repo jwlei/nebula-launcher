@@ -24,17 +24,15 @@ fun DrawerDock.withMoved(tab: String?, key: String, index: Int): DrawerDock {
     return with(tab, rest.toMutableList().apply { add(index.coerceIn(0, rest.size), key) })
 }
 
-// A shortcut, with the name it shows under.
 fun DrawerDock.withShortcut(tab: String?, key: String, name: String): DrawerDock =
     withAdded(tab, key).copy(names = names + (key to name))
 
-// One dock per tab on or off, with nothing gone from the dock on the way.
-// tabs: the drawer's tabs in the bar's order (DrawerDockTabs). On, each tab
-// with no dock of its own starts with the shared one's entries, which stay
-// stored as they were; a widget is one view, so only the first tab that gets
-// them takes it. Off, the shared dock is back as it was left, or, never
-// filled, starts with the first dock a tab has; the tabs keep theirs for the
-// next time.
+// One dock per tab on or off. tabs: the drawer's in the bar's order
+// (DrawerDockTabs). On, each tab with no dock of its own starts with the
+// shared one's entries, which stay stored; a widget is one view, so only the
+// first such tab takes it. Off, the shared dock is back as it was left, or,
+// never filled, starts with the first dock a tab has; the tabs keep theirs for
+// the next time.
 fun DrawerDock.withPerTab(on: Boolean, tabs: List<String?>): DrawerDock {
     if (on == perTab) return this
     val scopes = tabs.map { it ?: DrawerDock.MAIN }

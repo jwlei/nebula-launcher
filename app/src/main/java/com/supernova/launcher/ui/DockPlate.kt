@@ -12,11 +12,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // Nebula: a dock's panel on its own, away from the screen's foot (an item's
-// Edit sheet): the home dock's background as LauncherActivity paints it, or
-// the drawer dock's as DrawerDockRow does: its colour or wallpaper
-// gradient, its corners, border, shadow and blur, and none at all where
-// that dock draws no background. Its corners are all the dock's top ones:
-// alone, it meets no screen edge.
+// Edit sheet), painted as LauncherActivity paints the home dock's background
+// or DrawerDockRow the drawer dock's, and none where that dock draws none.
+// Its corners are all the dock's top ones: alone, it meets no screen edge.
 internal object DockPlate {
 
     // The dock's corner radius in px, null for a dock with no background.
@@ -32,7 +30,7 @@ internal object DockPlate {
         }
     }
 
-    // The home dock's Background radius in px (DockPill), 0 unless rounded;
+    // The home dock's corner radius in px (DockPill), 0 unless rounded;
     // the screen's foot may square or reshape its bottom corners (DockShape).
     fun homeRadiusPx(prefs: LauncherPrefs, density: Float): Float =
         if (prefs.dockBgStyle == DockBgStyle.ROUNDED) (DockPill.radiusDp(prefs) * density).toInt().toFloat() else 0f

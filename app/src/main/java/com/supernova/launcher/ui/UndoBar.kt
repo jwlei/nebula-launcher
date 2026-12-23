@@ -76,8 +76,7 @@ class UndoBar {
         const val OVER_OVERLAYS_DP = 18f
 
         // Whether a removal (a home item, a widget, a feed card) says so with
-        // Undo: the "Undo bar after removing" setting. Without the bar it is
-        // simply gone.
+        // Undo: the "Undo bar after removing" setting.
         fun afterRemove(prefs: LauncherPrefs): Boolean = prefs.undoRemove
 
         // A bar of its own, for a change that is done once made: nothing waits

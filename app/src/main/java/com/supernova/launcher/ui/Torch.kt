@@ -69,8 +69,7 @@ object Torch {
         val id = cameraId ?: return
         val next = on != true
         // A toggle that fails (the camera is in use) leaves the torch as it
-        // was, so the next one tries the same way again, and says so rather
-        // than doing nothing.
+        // was, so the next one tries the same way again.
         if (runLogged("toggle the flashlight") { manager?.setTorchMode(id, next) }.isSuccess) {
             on = next
         } else {

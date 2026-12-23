@@ -85,9 +85,8 @@ class IconPackRepository(private val context: Context) {
         load(pack)
     }
 
-    // Nebula: a pack that is not the applied one was updated: Edit's picker
-    // and the icons picked from it opened it once, and kept its old icons,
-    // and its old names on the new ones, until a restart.
+    // Nebula: for an updated pack that is not the applied one: Edit's picker and
+    // the icons picked from it kept its old icons and names until a restart.
     fun forgetBrowsed(packageName: String) {
         synchronized(browsed) { browsed.remove(packageName) }
         synchronized(artBoxes) { artBoxes.remove(packageName) }

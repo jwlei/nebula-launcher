@@ -282,7 +282,7 @@ object CustomCardEditorSheet {
                 setImageResource(R.drawable.ic_tray_take_out)
                 imageTintList = android.content.res.ColorStateList.valueOf(context.getColor(R.color.textSecondary))
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                // An 18dp cross, the size the text one had.
+                // An 18dp cross.
                 val pad = context.dp(TAKE_OUT_PAD_DP)
                 setPadding(pad, pad, pad, pad)
                 background = AppCompatResources.getDrawable(context, R.drawable.ripple_icon)

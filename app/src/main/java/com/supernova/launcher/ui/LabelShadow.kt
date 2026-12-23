@@ -5,15 +5,14 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.ui.theme.ContrastRatio
 
-// Nebula: the icon label's drop shadow. Sized in dp, so it reads the same on
-// every screen density (3px was about 1dp on a modern phone, invisible).
+// Nebula: the icon label's drop shadow, in dp: 3px was about 1dp on a modern
+// phone, invisible.
 //
-// Label shadow is a plain on/off pref, off out of the box, with no "unset"
-// state to tell a user who never touched it from one who turned it off. So
-// "off" means "not forced": light labels drawn straight on a light wallpaper
-// still get the shadow, since without it they cannot be read at all. "On"
-// always draws it, and a per-surface override (Labels page) is the user's
-// explicit choice either way, so it wins over the automatic one.
+// Label shadow is a plain on/off pref, off out of the box, which can't tell a
+// user who never touched it from one who turned it off. So "off" means "not
+// forced": light labels straight on a light wallpaper still get the shadow,
+// since without it they cannot be read at all. A per-surface override (Labels
+// page) is the user's explicit choice either way, so it wins over that.
 object LabelShadow {
 
     private const val RADIUS_DP = 3f
@@ -23,16 +22,14 @@ object LabelShadow {
     const val MAX_STRENGTH = 100
 
     // The wallpaper's lightness, read once per wallpaper: every label bind
-    // asks, and the system read is a binder call. A new announcement
-    // (WallpaperStatusIcons.announced) makes it read again.
+    // asks, and the system read is a binder call.
     @Volatile
     private var lightFor: Any? = null
     @Volatile
     private var light: Boolean? = null
 
-    // The colour and strength picked for every text shadow (Labels page):
-    // followed from the settings as they change, for the places that draw
-    // one without the prefs at hand.
+    // The colour and strength picked for every text shadow (Labels page), for
+    // the places that draw one without the prefs at hand.
     class Look(val color: Int?, val strength: Int)
 
     @Volatile
@@ -51,9 +48,9 @@ object LabelShadow {
         Look(com.supernova.launcher.ui.theme.HexColor.parse(color), strength.coerceIn(0, MAX_STRENGTH))
 
     // A shadow under a text: the place's own size and colour, as strong as
-    // picked and in the colour picked, if one is. None at strength 0. fade:
-    // how much of it shows, for a text drawn see-through (a Clock's opacity),
-    // since a shadow's own alpha does not follow the text's.
+    // picked and in the colour picked, if one is. fade: how much of it shows,
+    // for a text drawn see-through (a Clock's opacity), whose shadow does not
+    // follow its alpha.
     fun layer(view: TextView, radius: Float, drop: Float, color: Int, fade: Float = 1f) {
         val now = look
         val size = radius(radius, now.strength)
@@ -90,12 +87,10 @@ object LabelShadow {
         }
     }
 
-    // Nebula: light under labels dark for their wallpaper, else the usual dark one.
     internal fun shadowColor(darkOnWallpaper: Boolean): Int =
         if (darkOnWallpaper) WallpaperLabels.DARK_SHADOW else COLOR
 
-    // The per-surface override, else the pref, else automatic: light text
-    // on a light wallpaper. The wallpaper is read only when it can matter.
+    // The wallpaper is read only when it can matter.
     internal fun shows(
         override: Boolean?,
         pref: Boolean,

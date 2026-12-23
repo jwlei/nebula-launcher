@@ -27,9 +27,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.inMode
 
-// The pieces Search by index (IndexSearchPanel) is built from: rows of
-// letter tiles (their style, shape and size from the settings), and the header's text and buttons, in the drawer's
-// text colour and label font. gap: between two tiles of a row, in px.
+// The pieces Search by index (IndexSearchPanel) is built from: rows of letter
+// tiles, and the header's text and buttons, in the drawer's text colour and
+// label font. gap: between two tiles of a row, in px.
 internal class IndexSearchViews(
     private val context: Context,
     private val textColor: Int,
@@ -57,7 +57,6 @@ internal class IndexSearchViews(
             }
         }
 
-    // Square cells: width, less the gaps, shared by the columns.
     fun cellSize(width: Int, columns: Int): Int = (width - gap * (columns - 1)) / columns
 
     // The grid for so many letters in width, and the side of a tile in it.
@@ -215,8 +214,7 @@ internal class IndexSearchViews(
         // system font too.
         const val TITLE_SP = 22f
 
-        // At the default size (five columns, about 60dp), 14dp corners and
-        // a 20sp letter, as the tiles had before they could be resized.
+        // Five columns (about 60dp) give 14dp corners and a 20sp letter.
         const val ROUNDED_SHARE = 0.23f
         const val TEXT_SHARE = 0.38f
         const val OUTLINE_DP = 1.5f

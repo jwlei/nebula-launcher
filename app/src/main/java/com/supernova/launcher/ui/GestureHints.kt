@@ -41,7 +41,6 @@ object GestureHints {
             offered.firstOrNull { it.name !in seen }
         }
 
-    // The tip a gesture makes needless.
     fun madeNeedless(gesture: Gesture): GestureHint? = GestureHint.entries.firstOrNull { it.gesture == gesture }
 }
 

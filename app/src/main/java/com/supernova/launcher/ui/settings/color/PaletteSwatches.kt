@@ -101,9 +101,8 @@ internal class PaletteSwatches(
     private fun fixed(color: Int): Swatch {
         val hex = HexColor.format(color or OPAQUE)
         val spec = ColorSpec(fixed = hex)
-        // Nebula: named for a screen reader, which read the hex out a letter
-        // at a time: the name the fixed colours go by, or else the colour
-        // family it is in ("Blue"), as a gradient's ends are named.
+        // Nebula: a screen reader reads a hex out a letter at a time, so a
+        // name: the fixed colour's own, or else its colour family's ("Blue").
         val name = SettingsCatalogue.colorLabel(context, hex, 0).takeUnless { it.startsWith("#") }
             ?: ColorNames.name(context, color or OPAQUE)
         return Swatch(color or OPAQUE, name, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
@@ -133,9 +132,6 @@ internal class PaletteSwatches(
         androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
     }
 
-    // Nebula: the Wallpaper section: the wallpaper's colours, and under them
-    // its gradients where offered. With a gradient picked, its settings open
-    // under the gradients in a drawer of their own (GradientRow.drawer).
     private fun addWallpaperSection() {
         // Picking a gradient opens its settings.
         val pickGradient = { spec: ColorSpec, color: Int ->
@@ -193,7 +189,6 @@ internal class PaletteSwatches(
         }
         return ImageView(context).apply {
             contentDescription = swatch.name
-            // C2: a gradient wears a mark at its corner.
             if (swatch.ends != null) {
                 setImageResource(R.drawable.ic_swatch_gradient_mark)
                 scaleType = ImageView.ScaleType.FIT_XY

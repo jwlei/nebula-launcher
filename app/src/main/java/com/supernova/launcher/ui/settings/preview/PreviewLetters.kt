@@ -78,7 +78,6 @@ internal class PreviewLetters private constructor(
     }
 
     companion object {
-        // Null while the drawer's list has no headings.
         fun of(context: Context, prefs: LauncherPrefs, ink: Int): PreviewLetters? =
             if (DrawerLetters.headed(prefs)) PreviewLetters(context, prefs, ink) else null
 

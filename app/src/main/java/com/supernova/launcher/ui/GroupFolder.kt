@@ -11,12 +11,11 @@ import com.supernova.launcher.ui.FolderEditSheet.IconChoice
 import com.supernova.launcher.ui.settings.FolderTarget
 
 // Nebula: a drawer folder for the Edit sheet (EditableFolder). Its name and
-// icon are its group's, shared by every place the group shows. Opened from
-// its icon in the drawer's dock (docked) it also has what that icon has
-// there: the preview with the dock round it, Hide label, Swipe to open
-// folder and the icon's swipes and double tap, kept with the dock
-// (DrawerDock). Without, from the drawer's list or the group's own page,
-// it is its name and icon, the Icon row showing the icon.
+// icon are its group's, shared by every place the group shows. Opened from the
+// drawer's dock (docked) it also has what its icon has there, kept with the
+// dock (DrawerDock): the preview with the dock round it, Hide label, Swipe to
+// open folder, swipes and double tap. Without, it is its name and icon, the
+// Icon row showing the icon.
 internal class GroupFolder(
     private val context: Context,
     private val viewModel: LauncherViewModel,

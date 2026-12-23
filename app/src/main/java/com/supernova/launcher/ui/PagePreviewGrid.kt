@@ -126,7 +126,6 @@ internal class PreviewBoard(context: Context, val grid: Boolean) {
 
     val room = FrameLayout(context)
     val scroll: FrameLayout = if (grid) ScrollView(context) else HorizontalScrollView(context)
-    // A column for each page.
     val pages: ViewGroup = if (grid) GridLayout(context) else LinearLayout(context)
 
     init {

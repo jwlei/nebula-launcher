@@ -8,7 +8,6 @@ import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula's rows for search.
 object SearchRows {
 
     // Search the web, on the Search page: for every search, whichever bar

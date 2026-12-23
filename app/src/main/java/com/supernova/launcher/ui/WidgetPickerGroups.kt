@@ -167,7 +167,7 @@ object WidgetPickerGroups {
             .filter { filterPackage == null || it.provider.packageName == filterPackage }
             .filter { filter == null || filter(it) }
 
-        // Nebula's own (the Blur panel) are in the launcher's row instead.
+        // Nebula's own are in the launcher's row instead.
         val widgetsByPackage = providers.filter { it.provider.packageName != context.packageName }
             .groupBy { it.provider.packageName }
 
@@ -312,7 +312,7 @@ object WidgetPickerGroups {
     }.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
 
     // The launcher's own row, listed first: every launcher action plus the Activities picker, as shortcuts.
-    // With the grid, Nebula's own widgets (the Blur panel) head it.
+    // With the grid, Nebula's own widgets head it.
     fun launcherGroup(
         context: Context,
         icons: WidgetPickerIcons,

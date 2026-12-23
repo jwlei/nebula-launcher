@@ -85,8 +85,7 @@ object SettingsCatalogue {
     // Dialogs and system flows live in SettingsActivity; the catalogue only
     // needs to trigger them. Every hook defaults to a no-op so the settings
     // search index can instantiate the catalogue purely for its titles.
-    // A parameter object: every action a row can take, each defaulting to
-    // nothing so a caller names only what it handles.
+    // Every action a row can take; a caller names only what it handles.
     @Suppress("LongParameterList")
     class Actions(
         // Every plain single-choice setting: the catalogue builds the Choice
@@ -165,9 +164,7 @@ object SettingsCatalogue {
         val restartScreen: (com.supernova.launcher.modes.ScreenKind) -> Unit = {},
         val quickStart: () -> Unit = {},
         val restartLauncher: () -> Unit = {},
-        // Nebula: Language and app's rows (LauncherSettingsPage): the app's
-        // language, the default launcher, and the permission explanations
-        // shown again.
+        // Nebula: Language and app's rows (LauncherSettingsPage).
         val pickLanguage: () -> Unit = {},
         val openDefaultLauncher: () -> Unit = {},
         val resetPermissionAsks: () -> Unit = {},
@@ -371,8 +368,6 @@ object SettingsCatalogue {
                     SolidColorPick(
                         R.string.accent_color, AccentTheme.color(context, prefs), presets,
                         onPreset = { pickAccent(viewModel, AccentColor.fromName(it)) },
-                        // Following the system's Material You colour, where
-                        // the system has one (AccentColor.offered).
                         follow = FollowOption(
                             R.string.accent_follow_system,
                             context.getColor(AccentColor.SYSTEM.colorRes),
@@ -787,7 +782,6 @@ object SettingsCatalogue {
             R.string.settings_section_dock,
             listOf(
                 SettingItem.Preview(PreviewKind.DOCK, visibleIf = dockOn),
-                // The page's own switch first, then whose style it has.
                 SettingItem.Toggle(
                     R.string.dock_enabled,
                     get = dockOn,
@@ -826,8 +820,7 @@ object SettingsCatalogue {
                 // other pages: the outline goes round whatever shape it has.
                 BorderSettings.toggle(context, viewModel, SurfaceId.DOCK)
                     .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Hidden with the background too, as the switch and colour are:
-                // with no background there is no border to have a thickness or sides.
+                // With no background there is no border to have a thickness or sides.
                 BorderTypeRow.row(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
                     .hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(2),
@@ -914,8 +907,7 @@ object SettingsCatalogue {
                     SurfaceId.DRAWER, borderColor, SurfaceTemplate.Own(parts = emptySet()),
                     SurfaceRows.colors(context, actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur)
                 ) + listOf(
-                // Nebula: how dark the wallpaper is behind the open drawer; it
-                // was always half.
+                // Nebula: how dark the wallpaper is behind the open drawer.
                 SettingItem.Slider(
                     R.string.drawer_bg_dim,
                     min = 0, max = DrawerOpenCurve.DIM_MAX,
@@ -930,9 +922,8 @@ object SettingsCatalogue {
                     }
                 ).searchableBy(R.string.drawer_bg_dim_keywords),
                 DrawerCornersRow.row(viewModel),
-                // Nebula: the old Layout group, 33 rows, is five (P1): what the
-                // drawer is, its order, how it opens, its icons and labels, and
-                // scrolling.
+                // Nebula: the layout in five groups (P1): what the drawer is, its
+                // order, how it opens, its icons and labels, and scrolling.
                 SettingItem.Header(R.string.group_layout),
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
@@ -1001,7 +992,6 @@ object SettingsCatalogue {
             ) + letterRows.order() + listOf(
                 // Nebula (K1): as the main list's Lock app order.
                 LockRows.drawer(viewModel),
-                // How the drawer opens, and searching from it.
                 SettingItem.Header(R.string.group_drawer_opening),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).
                 SettingItem.Toggle(
@@ -1079,7 +1069,6 @@ object SettingsCatalogue {
                             context.getString(R.string.separator) + context.getString(R.string.drawer_pull_how)
                     }
                 ) { viewModel.set(Pref.drawerPullSearch, it) }.describedBy(R.string.drawer_pull_how),
-                // The icons, their room, and their labels.
                 SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
@@ -1275,9 +1264,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerHideAllTab, it) },
                     subtitle = R.string.drawer_hide_all_tab_summary
                 ).hiddenWhen(tabRows.noOwnTabs).waitsOn(R.string.drawer_tab_bar_shown, tabsOff)
-                // Swipe between tabs, and past the last. Whether a tab's apps
-                // also stay in All is the tab's own choice now (Keep apps in
-                // main app tab).
+                // Swipe between tabs, and past the last. Whether a tab's apps also
+                // stay in All is the tab's own choice (Keep apps in main app tab).
             ) + tabRows.swiping() + listOf(
                 SettingItem.Toggle(
                     R.string.smart_folders,
@@ -1614,7 +1602,6 @@ object SettingsCatalogue {
             buildList {
                 // Nebula: the feed in miniature: its shade, bar and cards.
                 add(SettingItem.Preview(PreviewKind.FEED))
-                // The page's own switch first.
                 add(
                     SettingItem.Toggle(
                         R.string.feed_show,
@@ -2010,8 +1997,7 @@ object SettingsCatalogue {
                     // Nebula: it runs on the tap (after a question), so no chevron.
                     look = SettingItem.RowLook(end = 0)
                 ),
-                // Nebula: the icon cache cleared, which was in Labs: what to
-                // try when an icon looks wrong. It runs on the tap too.
+                // Nebula: what to try when an icon looks wrong. It runs on the tap too.
                 SettingItem.Row(
                     R.string.redraw_icons,
                     subtitle = { context.getString(R.string.redraw_icons_summary) },
@@ -2280,8 +2266,7 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_backup,
             listOf(
-                // Nebula: what each row is for, in three groups (P5). Restart
-                // is the main list's row alone now; it was here twice.
+                // Nebula: three groups, by what a row is for (P5). Restart is the main list's alone.
                 SettingItem.Header(R.string.group_backup_save),
                 SettingItem.Row(
                     R.string.export_backup,
@@ -2342,9 +2327,8 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.about,
             listOf(
-                // Nebula: the logo, name and version (AboutBanner), whose
-                // chip copies the version and the phone's details for a
-                // report started on GitHub (#279), as the Version row did.
+                // Nebula: the logo, name and version (AboutBanner), whose chip copies
+                // the version and the phone's details for a GitHub report (#279).
                 AboutBanner(),
                 SettingItem.Row(
                     R.string.about_whats_new,
@@ -2436,9 +2420,8 @@ object SettingsCatalogue {
                     listOf(row)
                 }
             } +
-                // Nebula: the explanations Nebula gives before Android asks,
-                // which was on Language and app. A card of its own: it is no
-                // permission.
+                // Nebula: the explanations Nebula gives before Android asks. A card
+                // of its own: it is no permission.
                 SettingItem.Row(
                     R.string.permission_asks_reset,
                     subtitle = { context.getString(R.string.permission_asks_reset_summary) },
@@ -2658,11 +2641,8 @@ private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch, Int> = 
     com.supernova.launcher.ui.DrawerPullSearch.INDEX to R.string.action_index_search
 )
 
-// Nebula: the Search by index button's sides of the tab bar.
-
-// Nebula: the letter column's own rows, there only with that style.
-// A bar's own rows grey out while it is off, and a tap on one leads to its
-// switch (#323).
+// Nebula: a bar's own rows grey out while it is off, and a tap on one leads
+// to its switch (#323).
 private val drawerFieldOff: (LauncherPrefs) -> Boolean = { !DrawerSearchRow.hasField(it) }
 // Nebula: a launcher style without the home bar has no switch for it either.
 private val desktopBarOff: (LauncherPrefs) -> Boolean = {

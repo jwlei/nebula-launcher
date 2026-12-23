@@ -2,10 +2,9 @@ package com.supernova.launcher.data
 
 import com.supernova.launcher.modes.HomePlace
 
-// Nebula: what one change did to the home screen's items, for its Undo: the
-// ones it took away or changed, as they were, the ids of the ones it
-// brought, and the home screen it was made on. Select apps does all three
-// at once.
+// Nebula: what one change did to the home screen's items, for its Undo: those
+// it took away or changed, as they were, the ids of those it brought, and the
+// home screen it was made on. Select apps does all three at once.
 class ItemChange(val items: List<LauncherItem>, val addedIds: Set<String>, val home: HomePlace) {
 
     // The new ones go, and the others come back as ItemRemoval.replaced()

@@ -13,11 +13,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
 
 // Nebula: what the open folder's window has of its own on the template
-// (SurfaceTemplate): its corner, kept in its style whether it has its own
-// or not, as before; its padding in from the card's edge, each side the old
-// margin pref's until set (FolderSpacing.unset); and the gap between its
-// icons, in the same fold. It has no margins: it opens by its icon or
-// centred, not at a set distance from the screen's edges.
+// (SurfaceTemplate): its corner, kept in its style whether it has its own or
+// not; its padding in from the card's edge, each side the old margin pref's
+// until set (FolderSpacing.unset); and the gap between its icons, in the same
+// fold. It has no margins, as it opens by its icon or centred.
 internal class FolderWindowRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
     // Nebula: named as every surface page's corner; its old name still finds it.

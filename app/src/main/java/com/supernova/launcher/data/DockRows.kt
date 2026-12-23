@@ -2,23 +2,20 @@ package com.supernova.launcher.data
 
 import com.supernova.launcher.modes.LauncherModes
 
-// Nebula: a dock of up to three rows (pref dockRows). A dock page holds
-// dockCount x dockRows slots, stored as ranks page * perPage + row * dockCount
-// + column, so with one row a rank means what it always has. Row 0 is the
-// bottom row, the one a single-row dock has; the rows added go above it
-// (ui/DockGridLayout).
+// Nebula: a dock of up to three rows (pref dockRows). A slot is stored as
+// rank page * perPage + row * dockCount + column, so with one row a rank
+// means what it always has. Row 0 is the bottom row, the one a single-row
+// dock has; the rows added go above it (ui/DockGridLayout).
 object DockRows {
 
     const val MAX = 3
 
     fun rows(prefs: LauncherPrefs): Int = prefs.dockRows.coerceIn(1, MAX)
 
-    // Slots on one dock page.
     fun perPage(prefs: LauncherPrefs): Int = perPage(prefs.dockCount, rows(prefs))
 
     fun perPage(count: Int, rows: Int): Int = count.coerceAtLeast(1) * rows.coerceIn(1, MAX)
 
-    // Slots over every dock page.
     fun slots(prefs: LauncherPrefs): Int = perPage(prefs) * prefs.dockPages.coerceAtLeast(1)
 
     // The dock's items past its last slot: stored, not drawn, until the dock
@@ -28,17 +25,15 @@ object DockRows {
         return model.items.count { it.container == ContainerType.DOCK && it.rank >= slots }
     }
 
-    // Every home screen's dock regridded: the shown one, its other styles'
-    // (the list's dock), and the screens that wait, each with its own
-    // columns (countOf a screen's key, ScreenLayouts.onScreen). The rows are
-    // one pref for all of them, so all of them change.
+    // Every home screen's dock regridded, other styles' and waiting screens'
+    // too, as the rows are one pref for all of them. Each keeps its own
+    // columns (countOf a screen's key, ScreenLayouts.onScreen).
     fun regridEvery(model: LauncherModel, countOf: (String) -> Int, from: Int, to: Int, pages: Int): LauncherModel =
         LauncherModes.onEvery(model) { regrid(it, countOf(it.screen), from, to, pages) }
 
-    // The dock's icons once its rows go from `from` to `to`: each keeps its
-    // page, row and column. One on a row that is gone takes the first free
-    // slot on any page, else waits past the last one, as an icon does when
-    // the dock loses columns or pages.
+    // Each icon keeps its page, row and column. One on a row that is gone
+    // takes the first free slot on any page, else waits past the last one, as
+    // an icon does when the dock loses columns or pages.
     fun regrid(model: LauncherModel, count: Int, from: Int, to: Int, pages: Int): LauncherModel {
         val columns = count.coerceAtLeast(1)
         val before = perPage(columns, from)

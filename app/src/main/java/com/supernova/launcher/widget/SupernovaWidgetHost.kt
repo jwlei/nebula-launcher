@@ -241,9 +241,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         }
 
     // And its shadow under the background: the look's outline lifted, its
-    // shadow in the shadow's colour. One that falls another way than down
-    // is painted round the outline instead (BackShadow), as a surface's
-    // is: a lift only falls down.
+    // shadow in the shadow's colour. A lift only falls down, so one that falls
+    // another way is painted round the outline instead (BackShadow).
     var backShadow: WidgetShadow? = null
         set(value) {
             if (field == value) return

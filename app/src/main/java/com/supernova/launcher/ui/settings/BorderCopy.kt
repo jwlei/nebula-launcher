@@ -30,7 +30,6 @@ object BorderCopy {
     internal fun merged(named: List<Pair<String, Int>>): List<Offer> =
         named.groupBy({ it.second }, { it.first }).map { (color, names) -> Offer(names, color) }
 
-    // The choice to pick one from, its colour as each one's dot.
     fun choice(context: Context, offers: List<Offer>, put: (String) -> Unit): Choice = Choice(
         R.string.style_copy,
         offers.map { offer ->

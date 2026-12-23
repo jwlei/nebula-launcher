@@ -55,9 +55,8 @@ object FolderToDrawer {
         private val unnamed: String,
         private val newId: () -> String
     ) {
-        // Nebula: the folders' own looks (FolderLook) by their groups' ids,
-        // which is where the drawer keeps them. A tab doesn't open, so it
-        // has none.
+        // Nebula: the folders' own looks (FolderLook) by their groups' ids, as
+        // the drawer keeps them. A tab doesn't open, so it has none.
         val looks = LinkedHashMap<String, FolderLook>()
 
         // The folder as a group, then the folders inside it as drawer

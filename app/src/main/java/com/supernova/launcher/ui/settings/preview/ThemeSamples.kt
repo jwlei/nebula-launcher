@@ -34,15 +34,13 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.generalOn
 
-// Nebula: the Theme page's preview. One rounded box, as wide as the cards
-// under it, filled with the wallpaper (WallpaperBox), and each kind's
-// general style on a sample standing on it, drawn as if its sample surface
-// followed it, lying as they do on the home screen: the panels' sample is
-// the dock, at the foot, the search bar over it and a window or menu above,
-// each on the wallpaper, so a see-through one shows what it is really read
-// on. Each is named by its kind, its text in the style's text colour and a
-// dot in its accent, and a tap on one opens its kind's style (onSample). A
-// pill in its corner shows the styles by day or by night (ChoicePill).
+// Nebula: the Theme page's preview: a rounded box as wide as the cards under
+// it, filled with the wallpaper (WallpaperBox), with a sample of each kind's
+// general style, drawn as if its sample surface followed it. They lie as on
+// the home screen, each on the wallpaper, so a see-through one shows what it
+// is really read on. Each has its kind's name in the style's text colour and
+// a dot in its accent; a tap opens its kind's style (onSample). A pill in the
+// corner shows the styles by day or by night (ChoicePill).
 internal class ThemeSamples(
     private val context: Context,
     private val stage: View,
@@ -74,11 +72,9 @@ internal class ThemeSamples(
         }
     }
 
-    // Shown in the other mode than Settings' own, by its pill.
     private fun night(): Boolean = ThemedColors.isNight(context) != flipped
 
-    // The box and its samples, to add to the preview. It reaches out
-    // through the preview's side padding to the cards' gutter.
+    // It reaches out through the preview's side padding to the cards' gutter.
     fun build(): View = WallpaperBox(context, context.dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
@@ -115,7 +111,6 @@ internal class ThemeSamples(
             FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
                 .apply { topMargin = dp(MENU_TOP_DP) }
         )
-        // In the box's corner, over its padding.
         addView(
             mode,
             FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {

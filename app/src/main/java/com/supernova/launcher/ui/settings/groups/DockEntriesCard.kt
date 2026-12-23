@@ -28,11 +28,10 @@ import com.supernova.launcher.ui.editDrawerDock
 import kotlin.math.roundToInt
 
 // Nebula: a drawer dock's entries, on a tab's own page (GroupEditPage) and in
-// the Drawer dock page's sheet (DockEntriesSheet): each in
-// order, dragged up or down by its handle to another place or taken off,
-// an empty cell among them ("x x o x") as a row of its own, and a row to
-// add an app or one of its shortcuts. A widget is added from the drawer, where its host
-// lives. Each change is written at once; the next bind draws it again.
+// the Drawer dock page's sheet (DockEntriesSheet): each dragged by its handle
+// or taken off, an empty cell ("x x o x") as a row of its own, and a row to
+// add an app or one of its shortcuts. A widget is added from the drawer, where
+// its host lives. Each change is written at once; the next bind draws it.
 internal class DockEntriesCard(
     private val card: LinearLayout,
     private val viewModel: LauncherViewModel,
@@ -85,8 +84,6 @@ internal class DockEntriesCard(
         }
     }
 
-    // An entry's name and icon: an app's, a folder's (its name), a shortcut's
-    // stored name, or "Widget".
     private fun describe(key: String): Pair<String, Drawable?> {
         val catalog = viewModel.appCatalog()
         val app = DrawerDock.appOf(key)?.let { appKey ->
@@ -172,7 +169,6 @@ private class DockCardViews(private val context: android.content.Context, privat
         layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP))
     }
 
-    // What a row is dragged by.
     fun handle() = ImageView(context).apply {
         setImageResource(R.drawable.ic_drag_handle)
         imageTintList = ColorStateList.valueOf(context.getColor(inks.muted))
@@ -201,9 +197,8 @@ private class DockCardViews(private val context: android.content.Context, privat
     }
 }
 
-// A row of the dock card moved up or down by its handle: it follows the
-// finger, the rows it passes step aside, and where it is let go is its
-// place (onMoved, with the new index).
+// A row of the dock card dragged by its handle: the rows it passes step
+// aside, and where it is let go is its place (onMoved, with the new index).
 private class RowDrag(
     private val row: View,
     private val rows: List<View>,

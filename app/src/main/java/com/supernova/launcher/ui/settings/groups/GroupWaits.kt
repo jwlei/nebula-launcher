@@ -22,14 +22,12 @@ internal object GroupWaits {
         keep(prefs, tab = true) ?: R.string.needs_tab_not_remembered.takeIf { DrawerMemory.of(prefs).keepsTab }
 }
 
-// The page's switches that do nothing now, greyed with the reason.
 internal fun PageGroupEditBinding.bindWaits(prefs: LauncherPrefs, tab: Boolean) {
     groupKeep.waitFor(GroupWaits.keep(prefs, tab), R.string.group_keep_in_list_summary)
     groupDefault.waitFor(GroupWaits.defaultTab(prefs), R.string.group_default_tab_summary)
 }
 
-// The switch greyed, its reason in place of its summary, as a list page greys
-// a row (SettingsAdapter); with no reason, as it always is.
+// As a list page greys a row (SettingsAdapter), the reason as its summary.
 private fun ItemSettingToggleBinding.waitFor(reason: Int?, summary: Int) {
     settingSubtitle.setText(reason ?: summary)
     settingSubtitle.isVisible = true

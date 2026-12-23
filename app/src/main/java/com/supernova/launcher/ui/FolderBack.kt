@@ -9,12 +9,11 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 
-// Nebula: Back from a folder opened inside another goes to the outer one. A
-// folder inside opens in the outer card's place, so the outer card is gone
-// by then: the inner one is handed the folders it was opened through
-// (OuterFolder), outermost first, and Back opens the last of them again as it is
-// now. FolderWindow tells Back from everything else that closes a card.
-// Pure, so it is tested (FolderBackTest).
+// Nebula: Back from a folder opened inside another goes to the outer one. The
+// inner one opens in the outer card's place, so that card is gone by then: the
+// inner is handed the folders it was opened through (OuterFolder), outermost
+// first, and Back opens the last of them again as it is now. FolderWindow tells
+// Back from everything else that closes a card. Pure, for FolderBackTest.
 object FolderBack {
 
     // The folder Back opens, and the ones outside it in turn.

@@ -3,10 +3,8 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.widget.FolderWidgetSettings
 import kotlin.math.min
 
-// Nebula: how a Folder widget lays its icons out in the size it was given:
-// its columns, how many rows show at once, each cell's size, and whether
-// there is more to scroll to, up and down. The cells always fill the widget.
-//
+// Nebula: how a Folder widget lays its icons out in the size it was given,
+// and whether there is more to scroll to. The cells always fill the widget.
 // Columns or rows set by hand are kept, whatever the size; left on Auto
 // (FolderWidgetSettings.AUTO) they are the ones that give each icon the most
 // room, and where not every icon fits, as many as do. Pure, in px, for a
@@ -59,7 +57,6 @@ data class FolderWidgetGrid(
         private fun room(box: Box, tile: Tile, columns: Int, rows: Int): Float =
             min(box.width / (columns * tile.width).toFloat(), box.height / (rows * tile.height).toFloat())
 
-        // How many lines of that many it takes to hold them all.
         private fun rowsFor(icons: Int, each: Int): Int = (icons + each - 1) / each
     }
 }

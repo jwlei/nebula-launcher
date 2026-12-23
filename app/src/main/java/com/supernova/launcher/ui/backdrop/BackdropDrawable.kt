@@ -22,16 +22,15 @@ import com.supernova.launcher.ui.theme.WallpaperGradient
 import kotlin.math.roundToInt
 
 // Nebula: a surface's shape and colour, as the GradientDrawable it replaces,
-// with its part of the blurred wallpaper (Backdrop) drawn under the colour,
-// clipped to the shape. It stays a GradientDrawable, so the code that
-// recolours a surface in place (background as? GradientDrawable) still does.
-// Drawn only while blur is on for the surface and its colour lets some
-// wallpaper through: an opaque colour hides it, and a clear one (a
-// wireframe bar, a card without its plate) has nothing to blur behind,
-// except the home screen's, whose clear colour is the blurred wallpaper
-// itself (clearToo). unblurred: the picture as taken, even at strength 0
-// (the Style sheet's stage, which shows the wallpaper a sample stands on).
-// Nebula: its setColor, which may lay the wallpaper gradient, is one more.
+// with its part of the blurred wallpaper (Backdrop) under the colour, clipped
+// to the shape. Still a GradientDrawable, for the code that recolours a
+// surface in place (background as? GradientDrawable). The blur is drawn only
+// while it is on for the surface and the colour lets some wallpaper through. A
+// clear colour (a wireframe bar, a card without its plate) has nothing to blur
+// behind, except the home screen's, which is the blurred wallpaper itself
+// (clearToo). unblurred: the picture as taken, even at strength 0 (the Style
+// sheet's stage, which shows the wallpaper a sample stands on).
+// TooManyFunctions: setColor, which may lay the wallpaper gradient, is one more.
 @Suppress("TooManyFunctions")
 open class BackdropDrawable(
     val surface: SurfaceId,
@@ -70,10 +69,9 @@ open class BackdropDrawable(
     // the widget Blur panel's, which its wrapper draws by hand.
     var host: View? = null
 
-    // The view this draws on: host, its callback, or, as a layer of another
-    // drawable (the Style sheet's stage, a colour sheet's preview), the view
-    // at the end of that chain, since a layer calls back to its
-    // LayerDrawable and not to the view.
+    // The view this draws on: host, else the end of its callbacks' chain: a
+    // layer (the Style sheet's stage, a colour sheet's preview) calls back to
+    // its LayerDrawable, not to the view.
     internal val view: View?
         get() {
             var at: Callback? = callback
@@ -298,8 +296,7 @@ open class BackdropDrawable(
         matrix.postTranslate(at[0] - corner[0], at[1] - corner[1])
     }
 
-    // Which part of the screen's height a stage shows: its foot (the
-    // dock), its middle, or its top.
+    // Which part of the screen's height a stage shows; the dock is at BOTTOM.
     enum class StageMap {
         TOP, CENTER, BOTTOM;
 

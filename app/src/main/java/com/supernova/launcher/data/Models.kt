@@ -348,10 +348,8 @@ data class LauncherPrefs(
     // field there are (DrawerSearchShow names).
     val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     val drawerSearchShow: com.supernova.launcher.ui.DrawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BAR,
-    // Nebula: Search by index's letter tiles (IndexSearchPanel): their style
-    // and shape, their size as a percent of a cell, the grid's columns and
-    // rows (0 = Auto, IndexGrid), whether its title shows, and whether the
-    // tiles cast a shadow.
+    // Nebula: Search by index's letter tiles (IndexSearchPanel): their size as
+    // a percent of a cell, the grid's columns and rows (0 = Auto, IndexGrid).
     val indexTileStyle: com.supernova.launcher.ui.IndexTileStyle = com.supernova.launcher.ui.IndexTileStyle.FILLED,
     val indexTileShape: com.supernova.launcher.ui.IndexTileShape = com.supernova.launcher.ui.IndexTileShape.ROUNDED,
     val indexTileSize: Int = IndexGrid.SIZE_MAX,
@@ -528,7 +526,7 @@ data class LauncherPrefs(
     val folderMarginH: Int = com.supernova.launcher.ui.FolderSpacing.MARGIN_DEFAULT,
     val folderMarginV: Int = com.supernova.launcher.ui.FolderSpacing.MARGIN_DEFAULT,
     // Nebula: how strongly each surface draws the wallpaper blurred behind
-    // it, 0-100, 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
+    // it, 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
     val homeBgBlur: Int = 0,
     val dockBgBlur: Int = 0,
     val folderBgBlur: Int = 0,

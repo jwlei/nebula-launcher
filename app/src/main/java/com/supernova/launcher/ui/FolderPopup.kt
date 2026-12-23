@@ -50,8 +50,7 @@ class FolderPopup(private val context: Context) {
     // in as mode. Taken by the next show().
     var look = com.supernova.launcher.data.FolderLook()
 
-    // Nebula: Folder settings' Show arrow (FolderArrow), set before show()
-    // and taken by the next one, as look is.
+    // Nebula: Folder settings' Show arrow (FolderArrow), set and taken as look is.
     var arrow = false
 
     // Nebula: Folder settings' Large title (DrawerExtras.folderLargeTitle),
@@ -203,8 +202,7 @@ class FolderPopup(private val context: Context) {
                     .from(it, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
             }
         }
-        // Nebula: Glass, when on, takes the place of the backdrop: Backdrop
-        // only wraps a plain shape, so it leaves the glass alone.
+        // Nebula: Backdrop only wraps a plain shape, so it leaves Glass alone.
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         // A folder's own blur (FolderOwnStyle); null puts the shared one back
@@ -468,9 +466,8 @@ class FolderPopup(private val context: Context) {
         if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
         fun close() = popup.dismiss(animate = true)
         binding.folderScrim.setOnClickListener { close() }
-        // An immersive card leaves no scrim to tap: its own empty space
-        // closes it, as the space round any other card does. The card is
-        // reused, so a card that is not immersive is given none back.
+        // An immersive card leaves no scrim to tap: its own empty space closes
+        // it. The card is reused, so any other is given none back.
         binding.folderCard.setOnClickListener(if (fill) View.OnClickListener { close() } else null)
         // Nebula: and the cells left empty beside the last icons, whose taps
         // the grid takes from the card.

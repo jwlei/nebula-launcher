@@ -11,9 +11,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.ui.dp
 
 // Nebula: the two chips over a preview that shows one of two states (Search
-// by index's Index list and App list, the search window empty and typing),
-// in the surface's own text colour as they stand on it. second: whether
-// the second state is picked.
+// by index's Letters and Apps, the search window empty and typing), in the
+// surface's own text colour. second: whether the second state is picked.
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class PreviewChips(
     context: Context,

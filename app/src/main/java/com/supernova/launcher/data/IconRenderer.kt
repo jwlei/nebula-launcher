@@ -147,12 +147,11 @@ class IconRenderer(context: Context) {
     }
 
     // Nebula: a themed icon (ThemedIconPainter) among the applied pack's art.
-    // With no plate it is its glyph alone (renderRaw). On its plate it is an
-    // adaptive icon, and drawn as one its plate filled the whole shape, a
-    // size over the pack's line glyphs or smaller tiles beside it. So the
-    // plate, glyph and all, is drawn down until it is as wide as the pack's
-    // middle icon comes out (PackArtBox.plateFraction). With no pack, or one
-    // that can't be measured, it is drawn as before.
+    // With no plate it is its glyph alone (renderRaw). Drawn as any adaptive
+    // icon, a plate filled the whole shape, a size over the pack's line glyphs
+    // or smaller tiles beside it. So the plate, glyph and all, is drawn down
+    // until it is as wide as the pack's middle icon (PackArtBox.plateFraction),
+    // unless there is no pack, or one that can't be measured.
     fun renderThemed(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?, glass: PaneGlass?): Drawable {
         val plated = (source as? AdaptiveIconDrawable)?.background is ThemedPlate
         val fraction = if (plated) themedPlateFraction(shape, customShape) else 1f
@@ -163,9 +162,8 @@ class IconRenderer(context: Context) {
         }
     }
 
-    // How far a themed plate is drawn down to stand as wide as the applied
-    // pack's middle icon: that icon's width on its canvas times the scale
-    // the pack is drawn at, against the shape's own width.
+    // How far renderThemed draws a plate down: the width the pack's middle
+    // icon comes out at (packScale), against the shape's own width.
     private fun themedPlateFraction(shape: IconShape, customShape: CustomShapeSpec?): Float {
         val measure = appliedPack?.let(packMeasure)
         val share = measure?.let { it.extent * packScale(it.box, shape, customShape) }
@@ -213,7 +211,7 @@ class IconRenderer(context: Context) {
     }
 
     // Nebula: an icon picked to be drawn as it is (a folder's with Reshape
-    // off): at the icon's full size, untouched, but with the icons' shadow,
+    // off): at the icon's full size, untouched but for the icons' shadow,
     // which it lacked beside the rest.
     fun renderRaw(source: Drawable): Drawable = drawnAsIs(source, 1f)
 

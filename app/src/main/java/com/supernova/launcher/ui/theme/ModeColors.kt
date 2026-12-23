@@ -38,7 +38,6 @@ fun SurfaceStyle.editedIn(night: Boolean, edited: SurfaceStyle): SurfaceStyle {
 fun SurfaceStyle.pickedIn(night: Boolean, edited: SurfaceStyle): SurfaceStyle =
     if (this.night == null) edited.copy(night = null) else editedIn(night, edited)
 
-// Whether a style has other colours by night than by day.
 val SurfaceStyle.splitByMode: Boolean get() = night != null
 
 internal fun SurfaceStyle.colors() = ModeColors(surface, text, accent, textAlpha, accentAlpha, borderColor)

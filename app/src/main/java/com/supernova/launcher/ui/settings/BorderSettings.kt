@@ -21,14 +21,13 @@ import com.supernova.launcher.ui.theme.borderSwitched
 import com.supernova.launcher.ui.theme.inMode
 import com.supernova.launcher.ui.theme.pickedIn
 
-// Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
-// switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
-// SurfaceBorder.SIDED) and its colour folded under it while it is on. All
-// are kept in the surface's style, as its corner radius is,
-// or with a group, in that kind's general style (Theme page). They show the
-// border drawn, and set one while the surface follows another style too:
-// its own border then (BorderLayer), over the colours it follows. Drawn as
-// another surface (Same look as) it has that one's border, and they wait.
+// Nebula: the rows for a surface's outline (SurfaceBorder): a switch, with its
+// type (BorderTypeRow), thickness, sides (where SurfaceBorder.SIDED) and
+// colour folded under it while it is on. Kept in the surface's style, as its
+// corner radius is, or with a group, in that kind's general style (Theme
+// page). They show the border drawn; while the surface follows another style
+// they set its own border (BorderLayer), over the colours it follows. Drawn
+// as another surface (Same look as) it has that one's border, and they wait.
 
 object BorderSettings {
 
@@ -75,7 +74,6 @@ object BorderSettings {
         )
     }.layered(viewModel, surface, group, BorderPart.WIDTH).unlessSameLook(surface, group)
 
-    // How thick the border is, while there is one.
     fun thickness(
         context: Context,
         viewModel: LauncherViewModel,
@@ -100,7 +98,6 @@ object BorderSettings {
         }
     ).hiddenWhen { needsBorder(it, surface, group) }.unlessSameLook(surface, group)
 
-    // Which sides the border runs along.
     fun sides(
         context: Context,
         viewModel: LauncherViewModel,

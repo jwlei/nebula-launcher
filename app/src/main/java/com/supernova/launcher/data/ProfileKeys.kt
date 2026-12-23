@@ -51,10 +51,9 @@ internal class ProfileKeys(private val profileOf: (Long) -> Long) {
     companion object {
         private val LAUNCHES = setOf(GestureAction.LAUNCH_APP, GestureAction.LAUNCH_SHORTCUT)
 
-        // A backup's work profile is the other phone's: it is the one work
-        // profile this phone has, so the work apps come over instead of all
-        // counting as missing, or as those of whoever has that number here.
-        // [named]: the work profiles the backup had (PhoneProfiles).
+        // A backup's work profile is taken as the one this phone has, or its
+        // apps would count as missing, or as those of whoever has that number
+        // here. [named]: the work profiles the backup had (PhoneProfiles).
         fun here(context: Context, named: Set<Long>? = null): ProfileKeys {
             val phone = PhoneProfiles.of(context)
             return ProfileKeys { serial -> phone?.serialFor(serial, named) ?: serial }

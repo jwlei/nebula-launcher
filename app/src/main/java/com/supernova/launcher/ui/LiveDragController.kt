@@ -741,9 +741,8 @@ class LiveDragController(
     // drawer's list rearranges under a held item (DrawerReorderDrag) until
     // it is held at the drawer's top, which carries it on to the home screen.
     fun armInPlaceDrag(drag: WindowDrag) {
-        // Nebula: under a locked desktop the press was left to its menu
-        // (arm). It may still move within its own window, so it is armed
-        // here after all, to stay there; no "locked" is said for that.
+        // Nebula: under a locked desktop arm left the press to its menu. Armed
+        // here after all, to stay in its window; no "locked" is said for that.
         lockedArm?.let { held ->
             lockedArm = null
             lockedProbeX = Float.NaN

@@ -1,11 +1,11 @@
 package com.supernova.launcher.ui.settings
 
-// Nebula: the sample a carousel's button takes (SampleSheet.showCarousel):
-// the one in the middle. Swiping to a sample picks it, as tapping one does:
-// the button stayed grey under a card that sat centred and ringed, and
-// nothing said a tap was wanted. The sample already in use is only picked
-// by a tap (resting on it changes nothing, so the page opens with the
-// button waiting), and what the button does asks before it puts a look on.
+// Nebula: the sample a carousel's button takes (SampleSheet.showCarousel): the
+// one in the middle. Swiping to a sample picks it, as tapping one does: when
+// only a tap did, the button stayed grey under a centred, ringed card and
+// nothing said why. The sample already in use is only picked by a tap (resting
+// on it changes nothing, so the page opens with the button waiting), and the
+// button asks before it puts a look on.
 class SamplePick {
     var index = NONE
         private set

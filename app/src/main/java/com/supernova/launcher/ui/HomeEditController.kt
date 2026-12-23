@@ -15,12 +15,11 @@ import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.ui.theme.AccentTheme
 
 // Long-press edit mode. Nebula: the home pages become small home screens in a
-// row (EditStage), with a title and Done over them, a row under them for the
-// home page, the page dots, "+" and remove, and a bar of actions
-// (EditControls); Widgets opens the sheet of widgets and shortcuts
-// (EditWidgetSheet). The pages stay live and can still be swiped, and past
-// the last one an add-page slot rides along: an empty page with a "+" that
-// opens a real page there and leaves edit mode on it.
+// row (EditStage), with a row under them for the page in view and a bar of
+// actions (EditControls); Widgets opens the sheet of widgets and shortcuts
+// (EditWidgetSheet). The pages stay live and can still be swiped, and past the
+// last one an add-page slot rides along: its "+" opens a real page there and
+// leaves edit mode on it.
 class HomeEditController(
     private val activity: AppCompatActivity,
     private val binding: ActivityLauncherBinding,
@@ -84,8 +83,7 @@ class HomeEditController(
     val takenPlaces: List<View>
         get() = controls?.all.orEmpty() + binding.editSheetScrim + binding.editWidgetSheet
 
-    // Where the Undo bar of a removed page stands: over the row it was
-    // removed from.
+    // A removed page's Undo bar stands over the row it was removed from.
     val undoAnchor: View get() = controls?.undoAnchor ?: binding.dockBar
 
     val scrollsPages: Boolean get() = Animations.scrollPages(viewModel.state.value.prefs)
@@ -100,8 +98,7 @@ class HomeEditController(
             host.setDefaultPage(page)
             button.announceForAccessibility(activity.getString(R.string.edit_home_page_set))
             // Saved in the background, so the stored home page is still the
-            // old one here: the row shows the page just set, where before it
-            // stayed as it was until a swipe away and back.
+            // old one here.
             showRow(home = page)
         }
 
@@ -236,8 +233,8 @@ class HomeEditController(
     }
 
     // The lock changed with edit mode open (the padlock, the Lock layout
-    // action, or Unlock on the "locked" message): it turns as if it had been
-    // that way when edit mode opened.
+    // action, or Unlock on the "locked" message): all ends as if edit mode
+    // had opened that way.
     fun onLockChanged(locked: Boolean) {
         if (!isOpen || this.locked == locked) return
         this.locked = locked

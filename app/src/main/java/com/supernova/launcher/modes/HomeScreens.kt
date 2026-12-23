@@ -10,21 +10,18 @@ import com.supernova.launcher.ui.LetterGroups
 import com.supernova.launcher.ui.LetterPlace
 import kotlinx.serialization.Serializable
 
-// Nebula: the launcher mode, the settings of the A-Z list and what else the
-// home screens keep, as one JSON
-// pref (Pref.homeScreens): LauncherPrefs has no room for a field each. Where
-// a mode's pieces lie is in the layout (LauncherModes).
+// Nebula: the launcher mode, the A-Z list's settings and what else the home
+// screens keep, as one JSON pref (Pref.homeScreens): LauncherPrefs has no room
+// for a field each. A mode's pieces lie in the layout (LauncherModes).
 @Serializable
 data class HomeScreens(
-    // Labs' switch for every mode but the grid: off, the grid shows,
-    // whatever mode was chosen.
+    // Labs' switch for every mode but the grid: off, the grid shows.
     val experimental: Boolean = false,
     val mode: LauncherMode = LauncherMode.GRID,
     val list: HomeList = HomeList(),
     // A mode's own, by its name (StyleGestures).
     val gestures: Map<String, ModeGestures> = emptyMap(),
-    // The screens with a home screen of their own, and their grids
-    // (ScreenLayouts).
+    // Screens with a home screen of their own, and their grids (ScreenLayouts).
     val screens: ScreenSettings = ScreenSettings(),
     // Desktop previews in a row rather than the grid, as last left, and
     // whether they open so again; if not, always as the grid.
@@ -49,7 +46,6 @@ data class HomeScreens(
 
         fun of(prefs: LauncherPrefs): HomeScreens = decode(prefs.homeScreens)
 
-        // prefs with these changed: what every setter of theirs is made of.
         fun edited(prefs: LauncherPrefs, change: HomeScreens.() -> HomeScreens): LauncherPrefs =
             prefs.copy(homeScreens = of(prefs).change().encode())
 
@@ -76,8 +72,7 @@ data class HomeScreens(
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 
-        // prefs with the list changed: what a settings row writes and, while
-        // its bar is dragged, previews.
+        // What a settings row writes and, while its bar is dragged, previews.
         fun withList(prefs: LauncherPrefs, change: HomeList.() -> HomeList): LauncherPrefs =
             edited(prefs) { copy(list = list.change()) }
     }
@@ -128,8 +123,7 @@ data class HomeList(
     val letterScroll: LetterScroll = LetterScroll.SNAP,
     // Where a picked letter comes to stand, in one long scroll (LetterStand).
     val letterPlace: LetterPlace = LetterPlace.TOP,
-    // The shelf stays put: no finger scrolls it, and the letters are the
-    // only way to the apps past what fits.
+    // No finger scrolls the shelf: only the letters reach what doesn't fit.
     val scrollLock: Boolean = false,
     val letters: LettersLook = LettersLook(),
     val search: SearchLook = SearchLook(),

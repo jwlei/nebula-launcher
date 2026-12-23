@@ -6,9 +6,8 @@ object DockWidgetRestore {
 
     // The dock a restore brings: a widget stays while it is bound here to
     // the provider the backup names. One without a name (an older backup, or
-    // the dock already here, under another launcher's import) can't be told
-    // so, and stays while this install's host holds its id. The names were
-    // for this check alone.
+    // the dock already here, under another launcher's import) stays while this
+    // install's host holds its id. The names were for this check alone.
     fun checked(
         dock: DrawerDock,
         hostIds: Set<Int>,

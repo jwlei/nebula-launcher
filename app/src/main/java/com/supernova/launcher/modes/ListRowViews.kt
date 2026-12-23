@@ -73,7 +73,6 @@ class AppRow(context: Context) : LinearLayout(context) {
         name.setPaddingRelative(if (rows.icons) dp(NAME_GAP_DP) else 0, 0, 0, 0)
     }
 
-    // A tile, in the middle of its column.
     fun wearTile(look: ListLook, tile: AppRowLook, label: String) {
         dress(look, tile, label)
         orientation = VERTICAL
@@ -103,9 +102,8 @@ class AppRow(context: Context) : LinearLayout(context) {
         private const val INDENT_DP = 24
         private const val NAME_GAP_DP = 16
 
-        // How tall an app of the list is, in a row or as a tile. Measured as a
-        // letter is (LetterRow.heightOf): added up anywhere else it came out a
-        // pixel off the row itself, and a letter's apps are many.
+        // Measured, as a letter is (LetterRow.heightOf): added up anywhere else it
+        // came out a pixel off the row itself, and a letter's apps are many.
         fun heightOf(context: Context, look: ListLook): Int = AppRow(context).run {
             val apps = look.list.appsLook
             if (look.list.grid) wearTile(look, apps, "A") else wear(look, apps, "A")

@@ -22,7 +22,6 @@ class ShownFolder(
     val look: FolderLook,
     val sharedBlur: Int
 ) {
-    // The card's blur: its own, else the Folders page's.
     val blur: Int get() = look.style?.blur ?: sharedBlur
 
     companion object {

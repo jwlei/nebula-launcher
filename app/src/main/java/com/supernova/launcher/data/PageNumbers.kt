@@ -1,8 +1,7 @@
 package com.supernova.launcher.data
 
-// Nebula: a home page's number once the pages around it have changed. The
-// stored layout gives its items the new number, and the pager goes to it to
-// stay on the page in view. Pure, for tests.
+// Nebula: a home page's number once the pages around it have changed, for its
+// stored items and for the pager to stay on it. Pure, for tests.
 object PageNumbers {
 
     // One page taken out at `from` and put in at `to`: those between close up.

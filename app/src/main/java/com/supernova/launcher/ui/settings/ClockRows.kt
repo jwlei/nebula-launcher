@@ -5,10 +5,7 @@ import com.supernova.launcher.widget.ClockStyle
 import com.supernova.launcher.widget.ClockStyles
 import com.supernova.launcher.widget.ClockWidgetProvider
 
-// Nebula: a Clock's own rows on its widget page (ClockStyles, by widget
-// id): where its date goes and how it reads, its alignment, font, size and
-// opacity, and what else it shows. Each change is stored and the Clock drawn
-// again at once.
+// Nebula: a Clock's own rows on its widget page (ClockStyles, by widget id).
 internal class ClockRows(private val held: HeldWidget, private val rows: HeldRows) {
 
     private fun style(): ClockStyle = ClockStyles.of(held.context, held.id)

@@ -176,8 +176,6 @@ class BackdropCapture(
         busy = false
     }
 
-    // The windows made untouchable, kept: a picture asked for meanwhile
-    // (now) may name other dialogs than the ones hidden.
     private val untouchable = TouchHold()
 
     // The screenshot leaves the graphics memory, loses its bars and shrinks

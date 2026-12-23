@@ -18,14 +18,12 @@ import com.supernova.launcher.data.LaunchableApp
 import kotlin.math.abs
 
 // Nebula: an app or folder held in the drawer's list and moved there
-// rearranges the list (LiveDragController.WindowDrag): the rows make room
-// under the finger. Held over the middle of an app, the two make a folder;
-// over a folder, the app goes in; let go over the drawer dock, the item
-// goes on it. Held at the top of the drawer, the drag leaves for the home
-// screen, as a drag out of the drawer always did (the controller's hand-off
-// after WINDOW_EXIT_DELAY_MS). Held as long over another tab, an app goes
-// to that tab, and the list there makes room for it; let go, it moves
-// there (TabMove). What a drop does is the drawer's (onDrop).
+// (LiveDragController.WindowDrag). The rows make room under the finger. Held
+// over the middle of an app, the two make a folder; over a folder, the app
+// goes in; let go over the drawer dock, the item goes on it. Held at the top
+// of the drawer (HomeDropMark), the drag leaves for the home screen; held as
+// long over another tab, an app goes to that tab's list (TabMove). What a drop
+// does is the drawer's (onDrop).
 // Under letters (AppDrawerAdapter.headed) every row has its place already:
 // none makes room, and the held one goes everywhere else it otherwise could.
 @Suppress("TooManyFunctions")
@@ -38,10 +36,8 @@ class DrawerReorderDrag(
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
 
-    // Where a held item goes besides along the list. dock: the drawer dock,
-    // to be dropped on. home: the way on to the home screen, at the list's
-    // top. tabs: the tab bar, to take an app to another tab; null where it
-    // can't.
+    // Where a held item goes besides along the list: the drawer dock, the home
+    // screen (at the list's top), or another tab; tabs is null where it can't.
     class Ways(val dock: Dock, val home: HomeDropMark, val tabs: Tabs?)
 
     // view: the dock while it shows. cellFor: the cell a drop on it takes,
@@ -100,8 +96,7 @@ class DrawerReorderDrag(
     private var lastX = 0f
     private var lastY = 0f
     // The app held, the tab it was held in (null when it can't change tabs),
-    // the tab it is held over, and whether its row was put into this tab's
-    // list by the drag, not by the tab.
+    // the tab it is held over, and whether the drag put its row in this list.
     private var heldApp: LaunchableApp? = null
     private var origin: TabSpot? = null
     private var hovering: TabSpot? = null
@@ -186,8 +181,7 @@ class DrawerReorderDrag(
         // hold counts.
         val overTab = overTab(rawX, rawY) || tabs?.covers(rawX, rawY) == true
         val listAt = IntArray(2).also(list::getLocationOnScreen)
-        // At the drawer's top: on its way out to the home screen, once held
-        // there (the controller's exit delay).
+        // At the drawer's top: once held there, it leaves for the home screen.
         val atTop = !overTab && home.holds(rawY)
         over = overNow(overTab, onDock = !atTop && dockHit(rawX, rawY))
         home.armed(atTop)
@@ -259,9 +253,8 @@ class DrawerReorderDrag(
     }
 
     // A tab shown mid-drag lists its own apps: one the held app is not in
-    // takes it where the finger is, so it can be placed there. Under letters
-    // it waits at the end, where its gap is out of the way: its letter
-    // places it once it is let go.
+    // takes it where the finger is. Under letters it waits at the end, where
+    // its gap is out of the way: its letter places it once it is let go.
     private fun restart() {
         val app = heldApp
         inserted = heldAt() == RecyclerView.NO_POSITION && app != null && changedTab()

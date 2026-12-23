@@ -55,8 +55,7 @@ class ColorPlaneView @JvmOverloads constructor(
     private var shaded = false
 
     init {
-        // Nebula: a screen reader moves the knob a step at a time (PlaneStep);
-        // before, the square was read but could not be set.
+        // Nebula: a screen reader moves the knob a step at a time (PlaneStep).
         PlaneStep.entries.forEach { step ->
             ViewCompat.addAccessibilityAction(this, context.getString(step.label)) { _, _ ->
                 show(step.saturation(saturation), step.brightness(brightness))

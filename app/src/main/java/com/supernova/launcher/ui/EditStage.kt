@@ -31,7 +31,6 @@ class EditStage(binding: ActivityLauncherBinding, internal val chrome: EditHomeC
     private val back = EditStageBack(root.context, this)
     private val front = EditStageFront(root.context, this)
 
-    // Where it is now, and where it came from and goes.
     internal var card = EditCard.FULL
         private set
     internal var open = 0f

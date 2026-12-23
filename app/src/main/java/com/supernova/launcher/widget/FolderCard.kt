@@ -118,7 +118,6 @@ object FolderCards {
     // Null until the widget's folder has been drawn once.
     fun of(id: Int): FolderCard? = cards[id]
 
-    // The widget is drawn again when its card changed.
     fun keep(id: Int, card: FolderCard) {
         if (cards.put(id, card) != card) BlurPanels.redraw(id)
     }

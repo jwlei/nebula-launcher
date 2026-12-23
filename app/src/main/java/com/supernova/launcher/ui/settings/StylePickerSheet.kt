@@ -43,8 +43,7 @@ import kotlin.math.roundToInt
 // the colour picker (ColorPickerPanel), plus the surface's opacity. Nebula:
 // with a group, it edits that kind's general style (StyleConfig.general)
 // instead, opacity and blur included, on its sample surface.
-// Every change persists through prefs.styleConfig immediately; the strip at
-// the top re-resolves from a prefs copy so it always shows the real result.
+// The strip at the top re-resolves from a prefs copy to preview edits.
 object StylePickerSheet {
 
     // Nebula: a style kept outside the config, edited here as the surface's

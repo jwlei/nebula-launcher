@@ -16,9 +16,8 @@ internal object FolderImportStyle {
 
     // paint puts the colour (and its opacity) on the folder's own style, on
     // as its Custom style switch turns it on: from what the folder is drawn
-    // with now, its blur too, so nothing else about it changes. A style with
-    // other colours by night takes this one by night as well: the backup
-    // brings one.
+    // with now, its blur too, so nothing else about it changes. The night
+    // style takes the colour as well: the backup brings one.
     fun painted(prefs: LauncherPrefs, paint: (SurfaceStyle) -> SurfaceStyle): LauncherPrefs {
         val own = StyleConfig.decode(prefs.styleConfig).startedFresh(SurfaceId.FOLDER)
         val style = paint(MaterialOverrides.edited(own, SurfaceId.FOLDER))

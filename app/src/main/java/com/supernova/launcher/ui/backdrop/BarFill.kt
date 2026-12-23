@@ -29,7 +29,6 @@ object BarFill {
         fun at(line: Int, into: Int): Int = start + line * along + into * inward
     }
 
-    // bars: the left, top, right and bottom bars' thickness, in pixels.
     fun fill(pixels: IntArray, width: Int, bars: Bars) {
         if (width <= 0) return
         val height = pixels.size / width

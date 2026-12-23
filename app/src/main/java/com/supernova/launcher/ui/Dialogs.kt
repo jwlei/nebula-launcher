@@ -121,9 +121,8 @@ object OpenDialogs {
 }
 
 // Nebula: the context a dialog over the launcher is built from: the settings
-// pages' colours (SettingsContext), as every sheet the launcher opens has
-// them, so a confirm reads like the sheet beside it. In Settings, and before
-// the settings are read, the context as it is.
+// pages' colours (SettingsContext), so a confirm reads like the sheet beside
+// it. In Settings, and before the settings are read, the context as it is.
 fun Context.dialogColors(): Context =
     appGraph.preferences.latest?.let { SettingsContext.of(this, it) } ?: this
 

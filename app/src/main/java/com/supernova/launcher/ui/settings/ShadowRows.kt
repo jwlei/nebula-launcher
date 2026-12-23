@@ -20,13 +20,12 @@ import com.supernova.launcher.ui.theme.shadowSwitched
 import com.supernova.launcher.ui.theme.withShadow
 import com.supernova.launcher.widget.WidgetShadow
 
-// Nebula: the rows for a surface's own shadow (SurfaceShadow) on its page,
-// a group of the template's (SurfaceTemplate.shadow): a switch, with the
-// shadow's colour (the colour sheet every surface's colour row opens, its
-// opacity how dark), its strength and the way it falls folded under it while it is on. Kept in
-// StyleConfig.shadows, so they work whether the surface has its own style or
-// follows one, as the border rows do; each row's reset takes its part back
-// to the surface's default.
+// Nebula: the rows for a surface's own shadow (SurfaceShadow) on its page, a
+// group of the template's (SurfaceTemplate.shadow): a switch, with the
+// shadow's colour (its opacity how dark), strength and direction folded under
+// it while it is on. Kept in StyleConfig.shadows, so they work whether the
+// surface has its own style or follows one, as the border rows do; each row's
+// reset takes its part back to the surface's default.
 internal class ShadowRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,

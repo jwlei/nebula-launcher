@@ -2,11 +2,10 @@ package com.supernova.launcher.data
 
 import com.supernova.launcher.data.imports.IntentText
 
-// Nebula: what an app that became private leaves on the home screen: its
-// icons and its shortcuts there, in the dock and in folders. `key` is the
-// private set's ("userSerial/package/class"), and one entry stands for the
-// whole app (PrivateKeys). A widget of it stays, as it was put there for
-// what it shows.
+// Nebula: what an app that became private leaves on the home screen: its icons
+// and shortcuts there, in the dock and in folders. `key` is the private set's
+// ("userSerial/package/class"), one entry for the whole app (PrivateKeys). Its
+// widgets stay, put there for what they show.
 internal object PrivateCopies {
 
     // ownSerial: the profile the launcher runs in.

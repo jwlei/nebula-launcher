@@ -16,11 +16,10 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.LetterGroups
 import com.supernova.launcher.ui.LetterPlace
 
-// Nebula: the App drawer page's rows about its list by letter
-// (DrawerLetters), where its folders go (DrawerFolderPlace), and what its
-// scrollbar does. Most are kept in Pref.drawerExtras, beside the drawer dock
-// and the tabs' orders, so each write, a reset's too, starts from the prefs
-// as they are and changes its own value alone.
+// Nebula: the App drawer page's rows about its list by letter (DrawerLetters),
+// where its folders go (DrawerFolderPlace), and what its scrollbar does. Most
+// are in Pref.drawerExtras, with the drawer dock and the tabs' orders, so each
+// write, a reset's too, starts from the current prefs and changes its value alone.
 internal class DrawerLetterSettings(
     private val prefs: () -> LauncherPrefs,
     private val write: (List<PrefWrite<*>>) -> Unit,
@@ -152,10 +151,9 @@ internal class DrawerLetterSettings(
 
     companion object {
 
-        // The places that differ in the list as it is now. With no letters
-        // to put a folder at, both places at a letter are after the apps:
-        // that is offered once, as the one already picked, so a list that
-        // gets its letters back has the folders where they were.
+        // With no letters to put a folder at, both places at a letter are after
+        // the apps: offered once, as the one already picked, so a list that gets
+        // its letters back has the folders where they were.
         fun placesOffered(prefs: LauncherPrefs): List<DrawerFolderPlace> {
             val atLetter = DrawerFolderPlace.of(prefs).takeIf { it != DrawerFolderPlace.TOP }
                 ?: DrawerFolderPlace.LETTER_SORTED

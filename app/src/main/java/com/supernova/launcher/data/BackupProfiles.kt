@@ -6,8 +6,7 @@ import com.supernova.launcher.modes.LauncherModes
 
 // Nebula: Nebula's own backup with every app of another phone's work profile
 // put in the profile here (ProfileKeys): the icons on every home screen, and
-// all that the settings keep by app. A setting that names none is left
-// exactly as it was stored.
+// all the settings keep by app. A setting that names none stays as stored.
 internal class BackupProfiles(private val here: ProfileKeys) {
 
     fun moved(payload: BackupPayload): BackupPayload =

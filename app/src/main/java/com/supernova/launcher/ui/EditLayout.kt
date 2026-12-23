@@ -11,7 +11,6 @@ import kotlin.math.roundToInt
 // between the last two. The controls keep their size: where height is short
 // the page is what gets smaller.
 
-// The window, its system bars and which way it reads.
 internal class EditRoom(
     val width: Int,
     val height: Int,
@@ -77,7 +76,6 @@ internal object EditArrange {
 
     private fun pageHeight(room: EditRoom, layout: EditLayout): Int = (room.height * layout.card.scale).roundToInt()
 
-    // One above the other.
     private fun stacked(room: EditRoom, heights: EditHeights, rowNeeds: Int, tight: Boolean): EditLayout {
         val gaps = if (tight) Gaps.TIGHT else Gaps.ROOMY
         val actions = actions(room, heights, gaps)

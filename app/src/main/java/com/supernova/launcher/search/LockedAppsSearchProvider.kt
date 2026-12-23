@@ -8,7 +8,6 @@ import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: the Private apps (ui/AppLock) as one search row, found by their name
 // as the private space is, so they can be reached wherever there is a search.
-// label is the row's name, null while there are none.
 class LockedAppsSearchProvider(
     private val label: () -> String?,
     private val icon: () -> Drawable?

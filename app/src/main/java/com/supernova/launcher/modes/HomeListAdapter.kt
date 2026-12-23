@@ -51,7 +51,6 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
     // The height the favorites fill (ListPiece).
     var room: () -> Int = { 0 }
 
-    // The list has another size.
     fun resized() = rows.indexOfFirst { it is ListRow.Favorites }.let { if (it >= 0) notifyItemChanged(it) }
 
     private val favorites = object : FavoritesSection.Host {

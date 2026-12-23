@@ -15,10 +15,9 @@ import kotlinx.serialization.json.Json
 // Nebula: WIDGET is the bar on a home screen page as a piece, moved and
 // resized as a widget is (BarPiece, BarPieceSync). There is one search bar:
 // placed freely it is on that page alone, never beside a fixed one or a
-// second piece. Settings offers Top, Above dock, Bottom (PERSISTENT) and
-// Placed freely (OFFERED):
-// DOCK_BELOW, which was Bottom but for leaving with the dock, is still read
-// and drawn as it was, and shows there as Bottom.
+// second piece. DOCK_BELOW, which was Bottom but for leaving with the dock,
+// is still read and drawn as it was; Settings no longer lists it (OFFERED)
+// and shows it as Bottom, PERSISTENT (offered).
 enum class SearchBarPlacement {
     NONE, DOCK_ABOVE, DOCK_BELOW, PERSISTENT, TOP, WIDGET;
 

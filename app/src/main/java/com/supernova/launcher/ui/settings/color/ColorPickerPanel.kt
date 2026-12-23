@@ -21,10 +21,9 @@ import kotlin.math.roundToInt
 
 // Nebula: any colour and its opacity, for the Style sheet and the colour
 // sheet. It opens on the swatches (PaletteSwatches); the palette in its
-// header opens the picker in their place: a square for saturation and
-// brightness, the Hue bar, and the colour's hex to type, copy or paste.
-// The Opacity bar is under both. It holds the colour being made and reports
-// each change to the sheet, which saves it and shows it on its sample.
+// header opens the picker in their place, the Opacity bar under both. It
+// holds the colour being made and reports each change to the sheet, which
+// saves it and shows it on its sample.
 class ColorPickerPanel(
     private val context: Context,
     container: ViewGroup,
@@ -43,7 +42,6 @@ class ColorPickerPanel(
         // The opacity, in percent, as the Opacity bar or a hex sets it.
         fun onOpacity(percent: Int, live: Boolean)
 
-        // One of the presets, by its key.
         fun onPreset(key: String) = Unit
     }
 
@@ -84,7 +82,7 @@ class ColorPickerPanel(
             swatches.gradientLight = value
         }
 
-    // And the way it runs (WallpaperGradient.DIRECTIONS).
+    // And the way it runs (GradientDirection.ALL).
     var gradientDirection: Int
         get() = swatches.gradientDirection
         set(value) {
@@ -176,9 +174,8 @@ class ColorPickerPanel(
         }
     }
 
-    // Shows a colour from elsewhere (the setting's own, Default, a slot):
-    // argb's colour, and opacity in percent. It opens on the swatches;
-    // the picker is the palette button away.
+    // Shows a colour from elsewhere (the setting's own, Default, a slot). It
+    // opens on the swatches.
     fun show(argb: Int, opacityPercent: Int) {
         Color.colorToHSV(argb, hsv)
         opacity = opacityPercent

@@ -13,15 +13,14 @@ import com.supernova.launcher.ui.backdrop.Pointed
 import com.supernova.launcher.ui.dp
 
 // Nebula: the Folders page's preview of a folder that opens as a card: its
-// icon on a strip of the home screen and the card where the settings open
-// it, placed by the launcher's own rules (FolderPlacement): over the icon
-// (on the folder's row), or on the row above it (one row away, the icon in
-// the lower half), centred on the icon or on the strip. With Show arrow
-// the card's plate carries the arrow at the icon (FolderArrow.still), drawn
-// by the card's own drawable as on the home screen; none over the icon.
-// The strip is wider than the card where the screen is, so a card centred on
-// the screen stands apart from one centred on its icon; one that fills the
-// screen looks the same either way, as it does there.
+// icon on a strip of the home screen and the card where the launcher's own
+// rules put it (FolderPlacement): over the icon, or on the row above it (the
+// icon in the lower half), centred on the icon or on the strip. With Show
+// arrow the card's own drawable draws the arrow at the icon
+// (FolderArrow.still); none over the icon. The strip is wider than the card
+// where the screen is, so a card centred on the screen stands apart from one
+// centred on its icon; one that fills the screen looks the same either way, as
+// it does there.
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class FolderStage(
     context: Context,
@@ -30,7 +29,6 @@ internal class FolderStage(
     private val look: Look
 ) : ViewGroup(context) {
 
-    // What the settings say: where it opens, centred, with an arrow.
     class Look(val direction: FolderDirection?, val centred: Boolean, val arrow: Boolean)
 
     // The card's corner radius in px, which the arrow keeps clear of.
@@ -98,9 +96,8 @@ internal class FolderStage(
     }
 
     companion object {
-        // The settings' look for a folder that opens as a card: opening is
-        // how it opens (its own way over the Folders page's, FolderLooks.opening);
-        // null for full screen or static, which open in one place whatever
+        // opening: its own way over the Folders page's (FolderLooks.opening).
+        // Null for full screen or static, which open in one place whatever
         // the icon.
         fun of(prefs: com.supernova.launcher.data.LauncherPrefs, opening: FolderLook): Look? {
             val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)

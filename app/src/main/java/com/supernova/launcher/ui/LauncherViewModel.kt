@@ -204,12 +204,11 @@ class LauncherViewModel(
         if (replant && !preferences.onboardingDone()) replantFor(writes) else preferences.setAll(writes)
     }
 
-    // Nebula: one grid change at a time, as the planting is (seedDefaultLayout):
-    // of two quick taps, the first's layout could land after the second's
-    // and stay under its grid. And only over the layout still as planted for
-    // the grid before, so a first run opened again keeps what was arranged
-    // since (PlantedLayout). That reads the stored layout, so one planted
-    // before the app was killed is built again too.
+    // Nebula: one grid change at a time, as the planting is
+    // (seedDefaultLayout): of two quick taps, the first's layout could land
+    // last, under the second's grid. And only over the layout still as planted
+    // (PlantedLayout, read from the store, so also after the app was killed):
+    // a first run opened again keeps what was arranged since.
     private val replanting = kotlinx.coroutines.sync.Mutex()
 
     private suspend fun replantFor(writes: List<com.supernova.launcher.data.PrefWrite<*>>) {
@@ -686,10 +685,9 @@ class LauncherViewModel(
     @Volatile private var iconsStale = false
 
     // The screens draw an updated app's new icon once the rescan has it:
-    // nothing else about the app changed, so no list or signature would have
-    // moved. In that order: the old icons (and, for the icon pack in use, the
-    // old pack) go first, then a rescan is asked for, whose redraw so always
-    // follows them.
+    // nothing else about the app changed, so no signature would have moved.
+    // The old icons (and the old pack, if it is the one in use) go first, so
+    // the rescan's redraw always follows them.
     private fun redrawIconsOf(packageNames: List<String>) {
         viewModelScope.launch(Dispatchers.Default) {
             catalog.invalidatePackages(packageNames)
@@ -880,7 +878,6 @@ class LauncherViewModel(
         return true
     }
 
-    // A widget's padding in dp: its own, or the Widgets surface's at its sides.
     // Nebula: a widget's own margins; null goes back to the Widgets surface's.
     fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =
         persist { repository.setWidgetMargins(itemId, room) }

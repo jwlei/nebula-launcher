@@ -17,11 +17,8 @@ import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 
-// Nebula: how a folder opens. On the Folders page (F3): as a card, full
-// screen or static (with the edge it grows from), a card's side of its
-// icon, and the rows it shows before scrolling. On one folder's page (F2)
-// the same, each its own or the Folders page's, with its columns and
-// scrolling.
+// Nebula: how a folder opens, on the Folders page (F3) and on one folder's
+// page (F2), where each is its own or the Folders page's.
 internal object FolderOpenRows {
 
     private val OPENS = listOf(FolderOpen.WINDOW, FolderOpen.FULL_SCREEN, FolderOpen.IMMERSIVE, FolderOpen.STATIC)
@@ -29,11 +26,11 @@ internal object FolderOpenRows {
     // The ways the Folders page keeps in its own look; the others are said
     // by the folder mode alone.
     private val PAGE_LOOK_OPENS = setOf(FolderOpen.STATIC, FolderOpen.IMMERSIVE)
-    // Nebula: where a card opens, two choices (decision of 18 December): on
-    // the folder's own row, over its icon, or one row away from the finger.
-    // A look stored with UP or DOWN still opens that way and is named so,
-    // but neither is offered. A folder's own says AWAY, as its null follows
-    // the Folders page; the page's one row away is null, the default.
+    // Where a card opens, two choices (decision of 18 December): on the
+    // folder's own row, over its icon, or one row away from the finger. A look
+    // stored with UP or DOWN still opens that way and is named so, but neither
+    // is offered. A folder's own says AWAY, as its null follows the Folders
+    // page; the page's AWAY is null, the default.
     internal val SIDES = listOf(FolderDirection.ON_ICON, FolderDirection.AWAY)
     internal val PAGE_SIDES = listOf(FolderDirection.ON_ICON, null)
 
@@ -102,7 +99,7 @@ internal object FolderOpenRows {
                 edit { look -> look.copy(direction = it) }
             }.windowOnly(),
             // Center the window on: its icon's middle, or the screen's
-            // (which was a switch, Centered).
+            // (once a switch, Centered: folderCentred).
             rows.choice(
                 R.string.folder_card_across, listOf(false, true), { DrawerExtras.of(it).folderCentred },
                 { if (it) R.string.folder_centred else R.string.folder_across_icon }
@@ -132,16 +129,14 @@ internal object FolderOpenRows {
         )
     }
 
-    // A row of the Window way of opening only.
     private fun SettingItem.windowOnly(): SettingItem =
         hiddenWhen { dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.WINDOW) }
             .nested()
 
     // Card and full screen are the old Window and Immersive; Static is the
-    // page's look, the folder mode left as it was. Immersive full screen is
-    // the page's look too, with the folder mode full screen, so whatever
-    // reads only the mode treats it as full screen. grow: the edge with it,
-    // kept as it is but for a reset (FolderOpenResets).
+    // page's look, the folder mode left as it was. Immersive full screen is the
+    // page's look with the folder mode full screen, for whatever reads only the
+    // mode. grow: the edge, kept as it is but for a reset (FolderOpenResets).
     fun opensWrites(
         prefs: LauncherPrefs,
         open: FolderOpen,
@@ -168,8 +163,8 @@ internal object FolderOpenRows {
     }
 
     // Nebula (F3): how many folders have settings of their own, and a way to
-    // put every one back to following the Folders page, with Undo. It is
-    // about those folders, not the page's groups, so it has a card alone.
+    // put them all back to the Folders page's, with Undo. A card alone, as it
+    // is about those folders, not the page's groups.
     fun ownStyles(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
         SettingItem.Row(
             R.string.folder_own_styles_reset,

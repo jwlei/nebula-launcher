@@ -65,10 +65,9 @@ class SwipeIndicatorDrawable(
     override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
 
     companion object {
-        // Nebula: the mark's colour, the home labels' Label color setting
-        // (its shadow keeps it on a pale wallpaper), else dark where the
-        // labels turn dark (WallpaperLabels), one rule for the home screen
-        // and the settings' preview.
+        // Nebula: the mark's colour, one rule for the home screen and the
+        // settings' preview: the home labels' Label color (its shadow keeps it
+        // on a pale wallpaper), else dark where they turn dark (WallpaperLabels).
         fun colorFor(context: android.content.Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int =
             WallpaperLabels.ink(context, prefs)
     }

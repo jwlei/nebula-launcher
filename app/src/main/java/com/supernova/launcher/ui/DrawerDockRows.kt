@@ -9,11 +9,9 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.Pref
 
-// Nebula: the drawer dock's rows in a drawer app's or folder's menu, while
-// the drawer is open and its dock on: add an app or take it off, move a
-// folder into the dock or back to the list. For the tab showing, when each
-// tab has its own. onRemoved hears the dock as it was before one came off
-// it, for an Undo.
+// Nebula: the drawer dock's rows in a drawer app's or folder's menu, while the
+// drawer is open and its dock on; for the tab showing, when each tab has its
+// own. onRemoved hears the dock as it was before one came off, for an Undo.
 class DrawerDockRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,

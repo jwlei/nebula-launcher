@@ -40,9 +40,8 @@ class PickSheet(
             val chosen = index == selected
             val row = row(index, if (chosen) look.tinted else look.card)
             row.isSelected = chosen
-            // Nebula: the one in force as a choice menu marks it
-            // (ChoiceMenu): its label in the accent and a tick at the end.
-            // Every row keeps the tick's room, so the labels wrap alike.
+            // Nebula: marked as ChoiceMenu marks it: label in the accent, a tick at
+            // the end. Every row keeps the tick's room, so the labels wrap alike.
             label(row).apply {
                 setCheckMarkDrawable(R.drawable.ic_check)
                 checkMarkTintList = ColorStateList.valueOf(if (chosen) look.accent else Color.TRANSPARENT)

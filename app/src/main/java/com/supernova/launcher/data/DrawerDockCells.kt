@@ -22,9 +22,8 @@ fun DrawerDock.landingColumn(tab: String?, key: String, columns: Int): Int? =
     if (!holds(tab, key) && isFull(tab, columns)) null
     else withAdded(tab, key).cells(tab, columns).indexOf(key).takeIf { it >= 0 }
 
-// How many of the tab's entries fit in columns, counted from the first. The
-// rest wait for a wider drawer (more columns, landscape, smaller icons): they
-// are not shown, but they are kept.
+// How many of the tab's entries fit in columns, from the first. The rest are
+// kept, unshown, for a wider drawer (more columns, landscape, smaller icons).
 fun DrawerDock.fitting(tab: String?, columns: Int): Int = fitting(entriesFor(tab), columns)
 
 // The same for a tab's keys already read (the row sliding in with a tab).
@@ -43,11 +42,10 @@ fun DrawerDock.fitting(keys: List<String>, columns: Int): Int {
 fun DrawerDock.overflow(keys: List<String>, columns: Int): List<String> =
     keys.drop(fitting(keys, columns)).filterNot(DrawerDock::isGap)
 
-// Put at column, from where it was or from outside the dock. One of its
-// size there, moved within the dock, trades places with it; else what is
-// there moves along to the right, into the empty cells, the rest staying
-// where they are. With no room for it, as it was. The entries that don't
-// fit in columns stay after the ones placed.
+// Put at column, from within the dock or outside it. Moved within the dock,
+// it trades places with one of its size there; else what is there moves right
+// into the empty cells, the rest staying put. With no room for it, as it was.
+// The entries that don't fit in columns stay after the ones placed.
 fun DrawerDock.withPlaced(tab: String?, key: String, column: Int, columns: Int): DrawerDock {
     val span = spanOf(key)
     val start = column.coerceIn(0, (columns - span).coerceAtLeast(0))

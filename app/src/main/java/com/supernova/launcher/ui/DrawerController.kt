@@ -321,9 +321,8 @@ class DrawerController(
     private var tabSwipe: TabSwipeDrag? = null
 
     // Nebula's Search by index, in place of the list as search results are
-    // (showSearchResults): the tab bar, the top row and the fast scroller go
-    // with the list. Typing leaves it for the results; Back goes from a
-    // letter to the tiles (clearQuery), and the drawer closing ends it.
+    // (showSearchResults). Typing leaves it for the results; Back goes from a
+    // letter to the tiles (back), and the drawer closing ends it.
     private var indexShowing = false
 
     // What the sheet is drawn as: Search by index may have a style of its
@@ -350,11 +349,10 @@ class DrawerController(
         })
     }
 
-    // A letter's apps in Search by index, in a list of the drawer's own: the
-    // drawer's tiles or rows, icon size, labels and font, its columns, and
-    // its tap and long press (the app menu, a drag to the home screen). Or
-    // set out on its own (IndexApps), and only those cells are the drawer's.
-    // widthPx: the room it has outside the drawer (Nebula's IndexPiece).
+    // A letter's apps in Search by index, in a list of the drawer's own: its
+    // look, columns, tap and long press. Set out on its own (IndexApps), only
+    // the cells are the drawer's. widthPx: the room it has outside the drawer
+    // (Nebula's IndexPiece).
     inner class IndexAppList(private val widthPx: (() -> Int)? = null) {
         private var list: RecyclerView? = null
         private val adapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
@@ -448,9 +446,8 @@ class DrawerController(
     private fun showIndex(show: Boolean) {
         if (show == indexShowing) return
         if (show) {
-            // The index wins over a typed query: the query goes, and the
-            // keyboard with it, which lay over the tiles. Left in, its
-            // results and the tiles were both there once a letter was picked.
+            // The index wins over a typed query: its results would show with
+            // the tiles once a letter is picked, the keyboard over them.
             binding.drawerSearch.text?.clear()
             hideKeyboardIfShowing()
         }
@@ -597,14 +594,12 @@ class DrawerController(
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
     }
 
-    // The neighbour's list stops at a dock it slides in with, as the list
-    // does (clipListAtDock); the dock may have only now measured, so each
-    // frame. A tab with no dock of its own runs to the foot. The list too,
-    // the moment its tab changes: it kept the last tab's cut and fade until
-    // the dock's room came round in a later layout, and they showed on a tab
-    // with no dock for a frame or more. The neighbour's end pads for its
-    // own tab's dock, not the list's: with the list's dock room, a tab with
-    // no dock had its last row past its end, faded, until the swipe landed.
+    // The neighbour's list stops at a dock it slides in with, as the list does
+    // (clipListAtDock): each frame, as the dock may have only now measured.
+    // The list too, the moment its tab changes, or the last tab's cut and fade
+    // show for a frame on a tab with no dock. The neighbour's end pads for its
+    // own tab's dock: with the list's dock room, a tab with no dock has its
+    // last row past its end, faded, until the swipe lands.
     private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
@@ -1173,13 +1168,13 @@ class DrawerController(
 
     private var appliedListOnTop = false
 
+    // The navigation bar's room at the list's foot, as last laid out.
+    private var listInsetPx = 0
+
     // The list draws nothing under a dock over its foot (DrawerDockRow
     // .cover): its rows fade out into the row above it. It keeps its
     // height, so a tab with no dock and one with a dock line up; only the
     // cut moves. Its bottom fade then has no navigation bar to take in.
-    // The navigation bar's room at the list's foot, as last laid out.
-    private var listInsetPx = 0
-
     private fun clipListAtDock(listInset: Int) {
         listInsetPx = listInset
         val list = binding.drawerRecycler
@@ -1373,8 +1368,7 @@ class DrawerController(
     // once they arrive.
     private var revealPrivateSection = false
 
-    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
-    // brings that up to date brings the dock too.
+    // Nebula: says how many apps the typed filter leaves (SearchSpeech).
     private val filterSpeech = SearchSpeech()
 
     // Nebula: the count an app's badge shows (ItemIcons), for its spoken name.
@@ -1383,6 +1377,8 @@ class DrawerController(
     // Nebula: the paged style's page indicator, under its pages.
     private val pageDots = DrawerPageDots(binding.drawerPageIndicator, binding.drawerPager)
 
+    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
+    // brings that up to date brings the dock too.
     private val dockRow = DrawerDockRow(context).apply {
         // The list pads its end for a dock over it, and stops when none: at
         // once, in the frame the dock comes or goes, unless a layout pass is
@@ -4612,7 +4608,6 @@ class DrawerController(
         const val SHEET_ELEVATION_DP = 12f
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
-        // The letter column's room beside the list, and a percent as a share.
         const val PERCENT = 100f
         // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3

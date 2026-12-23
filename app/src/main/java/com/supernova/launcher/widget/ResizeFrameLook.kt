@@ -36,7 +36,6 @@ class ResizeFrameLook(density: Float) {
         canvas.drawRoundRect(left, top, right, bottom, corner, corner, outlinePaint)
     }
 
-    // A handle's dark edge, then the handle over it.
     fun drawHandle(canvas: Canvas, x: Float, y: Float) {
         canvas.drawCircle(x, y, handleEdgeRadius, handleEdgePaint)
         canvas.drawCircle(x, y, handleRadius, handlePaint)

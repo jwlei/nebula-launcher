@@ -11,10 +11,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the settings bringing another launcher's home screen over changes
 // besides the home screen itself. To hold it, the launcher style becomes
-// Grid, and the grids and the dock are sized for it; and that launcher's look
-// comes with it: its folders, icon sizes, labels and icon pack, and where the
-// search bar is. The dialog that asks first names them (ui/ImportChangeText),
-// in this order.
+// Grid, and the grids and the dock are sized for it; the rest is that
+// launcher's look. The dialog that asks first names them
+// (ui/ImportChangeText), in this order.
 enum class ImportChange {
     STYLE, HOME_GRID, DOCK, DRAWER_GRID, FOLDERS, ICON_SIZES, LABELS, ICON_PACK, SEARCH_BAR
 }
@@ -72,7 +71,6 @@ internal object ImportChanges {
         return MaterialOverrides.worn(config, SurfaceId.FOLDER) to config.styleFor(SurfaceId.FOLDER).cornerRadii
     }
 
-    // Whether any of [fields] is not the same in [other].
     private fun LauncherPrefs.differs(other: LauncherPrefs, vararg fields: (LauncherPrefs) -> Any?): Boolean =
         fields.any { it(this) != it(other) }
 }

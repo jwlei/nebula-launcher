@@ -11,16 +11,14 @@ import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.screenRect
 
-// Nebula: whether that piece is on the page in view.
 internal fun LauncherUiState.pageHas(piece: HomePiece): Boolean =
     model.items.any { it.page == currentPage && it.homePiece == piece }
 
-// Nebula: the pieces of the launcher mode that shows (HomePiece), on the home
-// screen among the widgets. The workspace places and sizes them; this makes
-// their views, keeps them up to date and tells the home screen's gestures
-// which swipes are theirs. The List launcher can also stand on the grid's
-// home screen, or another mode's, put there from the widget picker
-// (ListLauncherProvider); with no piece showing it does nothing.
+// Nebula: makes the views of the shown launcher mode's pieces (HomePiece),
+// keeps them up to date and tells the home screen's gestures which swipes are
+// theirs; the workspace places and sizes them. The List launcher can also stand
+// on another mode's home screen, put there from the widget picker
+// (ListLauncherProvider). With no piece showing this does nothing.
 class HomePieces(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -65,8 +63,7 @@ class HomePieces(
     private var listOnHome = false
     val listShows: Boolean get() = mode == LauncherMode.LIST || listOnHome
 
-    // A piece's view: one each, moved to wherever its page is bound. Null for
-    // an item that is no piece.
+    // One view each, moved to wherever its page is bound.
     fun viewFor(item: LauncherItem): View? {
         val piece = item.homePiece ?: return null
         val view = when (piece) {

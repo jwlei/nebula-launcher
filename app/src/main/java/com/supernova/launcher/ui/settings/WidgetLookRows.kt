@@ -135,7 +135,6 @@ internal class WidgetLookRows(
             LookSource.WALLPAPER to R.string.palette_from_wallpaper
         )
 
-        // And a Folder widget's own.
         val FOLDER = LookSource.FOLDER to R.string.widget_look_folder
     }
 }

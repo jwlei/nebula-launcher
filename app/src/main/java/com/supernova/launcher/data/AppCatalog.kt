@@ -230,8 +230,7 @@ class AppCatalog(
     }
 
     // What `draw` renders, at the Large icons' resolution: an app's Large
-    // copy, and a Large folder's own icon, which was rendered at the normal
-    // size and stretched over its four cells (upstream #694).
+    // copy, and a Large folder's own icon, else stretched (upstream #694).
     fun <T> atLargeResolution(draw: () -> T): T =
         waiters.ahead { synchronized(renderLock) { iconRenderer.atResolution(largeResolution, draw) } }
 

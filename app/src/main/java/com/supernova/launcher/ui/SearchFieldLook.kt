@@ -62,8 +62,7 @@ internal object SearchFieldLook {
     }
 
     // The window's bar is the home bar opened up: the same glass or fill,
-    // radius, opacity, outline and shadow. The opacity is the style's where
-    // it sets one, as the home bar's is (SearchBarView), else the bar's own.
+    // radius, opacity (barAlpha), outline and shadow.
     fun background(view: View, prefs: LauncherPrefs, bar: ResolvedSurface): Drawable {
         val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val radius = view.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
@@ -81,7 +80,6 @@ internal object SearchFieldLook {
                 setStroke((WIRE_DP * density).toInt(), ColorUtils.setAlphaComponent(bar.text, alpha))
             } else {
                 SurfaceGradients.fill(this, SurfaceId.SEARCH_BAR, ColorUtils.setAlphaComponent(bar.surface, alpha))
-                // And its border, as the home bar's.
                 SurfaceBorder.apply(this, bar.outline, density)
             }
         }

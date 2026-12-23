@@ -82,10 +82,8 @@ class ListScreen(
     // beside it too, which the pager keeps ready.
     private val inView: Boolean get() = list.isShown && viewModel.state.value.pageHas(HomePiece.LIST)
 
-    // Whether one letter's apps show.
     val onLetter: Boolean get() = letter != null && inView
 
-    // What a press on the list does.
     val touches: ListTouches =
         ListTouches(list, viewModel, host)
 

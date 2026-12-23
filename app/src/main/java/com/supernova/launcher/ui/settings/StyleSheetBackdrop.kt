@@ -24,20 +24,17 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // and a Blur bar under Opacity for a surface that blurs, live on the sample.
 // A surface with a page preview (the home screen, the dock, folders, the
 // search bars) shows that preview in place of the sample, so the colours,
-// opacity and blur land where they will be: the home screen's blur over
-// the whole wallpaper, the folder's on its window.
+// opacity and blur land where they will be.
 class StyleSheetBackdrop(
     private val context: Context,
     private val binding: SheetStylePickerBinding,
     private val viewModel: LauncherViewModel,
     private val surface: SurfaceId,
-    // Nebula: a blur the sheet keeps with the rest of the style (a general
-    // style's, Search by index's): where it starts, and where a change
-    // goes. Null for one kept in the surface's pref.
+    // A blur the sheet keeps with the rest of the style (a general style's,
+    // Search by index's). Null for one kept in the surface's pref.
     private val styleBlur: StyleBlur? = null,
-    // Nebula: what the sheet edits besides the surface's own style
-    // (StylePickerSheet.Edited): a kind's general style, on its sample
-    // surface, or one folder's or widget's own colours, shown on that one.
+    // What the sheet edits besides the surface's own style: a kind's general
+    // style, on its sample surface, or one folder's or widget's own colours.
     edited: StylePickerSheet.Edited? = null
 ) {
     private val general = edited is StylePickerSheet.General
@@ -61,13 +58,11 @@ class StyleSheetBackdrop(
     private var preview: SheetPreview? = null
     private var window: SettingsWindowPreview? = null
     var livePrefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
-    // The part of the screen the stage stands for: the dock's foot, the
-    // middle for the rest.
+    // The part of the screen the stage stands for.
     private val stageMap =
         if (surface == SurfaceId.DOCK) BackdropDrawable.StageMap.BOTTOM else BackdropDrawable.StageMap.CENTER
-    // The sample on the wallpaper (StyleStage). Why a blur can't show the
-    // wallpaper is said once, on the Settings home page
-    // (BackdropSettings.warning), not here.
+    // Why a blur can't show the wallpaper is said once, on the Settings home
+    // page (BackdropSettings.warning), not here.
     private val stage = StyleStage(context, binding, stageMap)
     init {
         preview = SheetPreview.over(stage.view, surface, viewModel, general = general, item = item)
@@ -86,9 +81,8 @@ class StyleSheetBackdrop(
         Backdrop.warm(context)
     }
 
-    // Nebula: whether the Blur bar is off the value the sheet opened on,
-    // and what to tell when it moves, so the sheet's Revert shows for a
-    // blur kept in the surface's pref too, which no style change carries.
+    // So the sheet's Revert shows for a blur kept in the surface's pref too,
+    // which no style change carries.
     val blurMoved: Boolean get() = !drawerUnblurred && blur != openedBlur
     var onMoved: () -> Unit = {}
 
@@ -133,8 +127,7 @@ class StyleSheetBackdrop(
 
 
 
-    // Blur, under Opacity and in its look (PickerRows): its name and value
-    // over the bar between minus and plus.
+    // Blur, under Opacity and in its look (PickerRows).
     private fun addBlurRow(anchor: View) {
         val range = PickerRows.Range(
             R.string.backdrop_style, BackdropSettings.FULL_PERCENT, BackdropSettings.percent(blur)

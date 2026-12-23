@@ -11,11 +11,10 @@ import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.HexColor
 
 // Nebula: the rows under Themed icons that set how the themed icons look
-// (ThemedIconLook): where their colours come from, and whether the glyph
-// sits on a plate. Both edit the one JSON in Pref.themedIconLook, each
-// starting from the prefs as they are at the write, so neither puts back
-// what the other changed. Like the switch over them they exist on Android
-// 13+ only, and leave the page while Themed icons is off.
+// (ThemedIconLook): where their colours come from, and whether the glyph sits
+// on a plate. Both edit the one JSON in Pref.themedIconLook, each starting
+// from the prefs as they are at the write, so neither puts back what the other
+// changed.
 internal object ThemedIconRows {
 
     private val SOURCES = ThemedIconLook.Source.entries
@@ -28,7 +27,6 @@ internal object ThemedIconRows {
     private fun SettingItem.underThemedIcons(): SettingItem =
         hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested().searchableBy(R.string.themed_icons)
 
-    // The source's name, with the picked colour's dot while it is One color.
     fun colors(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
         SettingItem.Row(
             R.string.themed_icon_colors,
@@ -59,11 +57,10 @@ internal object ThemedIconRows {
         subtitle = R.string.themed_icon_plate_summary
     ).underThemedIcons()
 
-    // One color goes on with a colour of its own at once: the one picked
-    // before, else the launcher's accent, which the picker then opens on.
-    // Stored straight away, so the icons wear what the picker shows even if
-    // it is closed without a pick (an empty seed would be the palette's
-    // fallback blue).
+    // One color goes on with a colour at once, the one picked before, else the
+    // launcher's accent: the icons then wear what the picker shows even if it
+    // is closed without a pick (an empty seed would be the palette's fallback
+    // blue).
     private fun pickSource(
         context: Context,
         viewModel: LauncherViewModel,
@@ -95,13 +92,11 @@ internal object ThemedIconRows {
             SolidColorPick(R.string.themed_icon_color, current, onColor = { color ->
                 edit(viewModel) { it.copy(source = ThemedIconLook.Source.OWN, seed = hex(color)) }
             }).apply {
-                // Back to the colour the sheet opened on.
                 revert = { edit(viewModel) { it.copy(seed = openedOn) } }
             }
         )
     }
 
-    // The look as stored now, changed and written back whole.
     private fun edit(viewModel: LauncherViewModel, change: (ThemedIconLook) -> ThemedIconLook) {
         val look = change(ThemedIconLook.of(viewModel.state.value.prefs))
         viewModel.set(Pref.themedIconLook, look.encode())

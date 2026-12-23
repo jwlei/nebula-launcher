@@ -14,14 +14,14 @@ import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 
-// Nebula: the Theme page's Launcher palette, the one choice of what colours
-// the launcher: From the preset, no palette at all (null, Default in the
-// code), or the tones of the phone's palette (System), the wallpaper's or a
-// picked colour on every surface (MaterialSurfaces). Default is the same however it is reached: the
-// palette goes back to a fresh install's too, which themed icons and the
-// colour picker's tones are drawn from, rather than the one picked last,
-// and so does the accent, which a palette kept hidden under it (the first
-// run's, or one picked long ago) and would otherwise show again.
+// Nebula: the Theme page's Launcher palette, the one choice of what colours the
+// launcher: From the preset, no palette at all (null, Default in the code), or
+// the tones of the phone's palette (System), the wallpaper's or a picked colour
+// on every surface (MaterialSurfaces). Default is the same however it is
+// reached: the palette goes back to a fresh install's too, as themed icons and
+// the colour picker's tones are drawn from it, and so does the accent: one a
+// palette kept hidden under it (the first run's, or one picked long ago) would
+// otherwise show again.
 object PaletteRow {
 
     val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries

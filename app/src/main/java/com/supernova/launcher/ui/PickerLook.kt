@@ -76,9 +76,8 @@ class PickerLook private constructor(val context: Context, settings: SettingsWin
         field.setPaddingRelative(start, 0, end, 0)
     }
 
-    // After setContentView, which builds the sheet's frame. A tint, since
-    // Material gives the frame its plate only in the first layout: there is
-    // none to colour yet, and the tint is put on it when it comes.
+    // After setContentView, which builds the sheet's frame. A tint waits for
+    // the plate, which Material gives the frame only in the first layout.
     fun sheet(dialog: BottomSheetDialog) {
         dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             ?.backgroundTintList = ColorStateList.valueOf(page)

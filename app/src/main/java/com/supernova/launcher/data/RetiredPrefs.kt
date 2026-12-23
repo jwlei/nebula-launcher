@@ -141,8 +141,7 @@ object RetiredPrefs {
         }
     }
 
-    // The settings with what the retired ones held (by key, null for
-    // nothing stored) carried into the settings that replaced them.
+    // old: what the retired settings held by key, null for nothing stored.
     fun carried(prefs: LauncherPrefs, old: (String) -> Any?): LauncherPrefs =
         Old(old).let { held -> rules.fold(prefs) { out, rule -> rule(out, held) } }
 
@@ -158,9 +157,7 @@ object RetiredPrefs {
         }
     }
 
-    // The store's settings, carried into their new ones and the retired
-    // keys dropped. Only what changed is written, so the store still holds
-    // just what was set.
+    // Only what changed is written, so the store holds just what was set.
     fun migrated(values: Preferences): Preferences {
         val stored = values.asMap().mapKeys { it.key.name }
         val before = PrefStoreFormat.read(values)

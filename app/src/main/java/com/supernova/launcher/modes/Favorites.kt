@@ -87,8 +87,7 @@ object Favorites {
 
     fun without(favorites: List<Favorite>, index: Int): List<Favorite> = favorites.filterIndexed { i, _ -> i != index }
 
-    // A folder made or edited at index (null: a new one); left with no apps,
-    // it goes.
+    // index: the folder edited, null for a new one. Left with no apps, it goes.
     fun withFolder(favorites: List<Favorite>, index: Int?, name: String, apps: List<String>): List<Favorite> {
         val folder = Favorite(folder = name, apps = apps)
         return when {

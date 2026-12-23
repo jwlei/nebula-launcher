@@ -79,8 +79,7 @@ class ColorSheet(
     }
 
     fun show(onPick: (String) -> Unit) {
-        // Nebula (E3): every write goes through here, so Revert shows once
-        // the value is no longer the one the sheet opened on.
+        // Nebula (E3): every write goes through here, for showRevert.
         this.onPick = { value ->
             onPick(value)
             preview?.picked(value)

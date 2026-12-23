@@ -65,11 +65,10 @@ object SpokenRole {
         )
     }
 
-    // Has the screen reader read from this view on: what a tap put on screen
-    // in place of the view it was on. Does nothing with no screen reader.
-    // Lint forbids moving its focus; here it follows the user's own tap,
-    // which took away the view it was on or asked for this one to be shown.
-    // Only for that: never to pull focus to something that merely appeared.
+    // Has the screen reader, if there is one, read from this view on. Lint
+    // forbids moving its focus; here it follows the user's own tap, which took
+    // away the view it was on or asked for this one to be shown. Only for that:
+    // never to pull focus to something that merely appeared.
     @android.annotation.SuppressLint("AccessibilityFocus")
     fun readFrom(view: View) {
         view.post {

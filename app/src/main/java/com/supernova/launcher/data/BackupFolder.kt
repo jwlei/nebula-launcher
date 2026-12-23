@@ -24,8 +24,7 @@ object BackupFolder {
     private const val KEY = "copies"
     private const val ACCESS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
-    // Copying has a thread to itself: a slow or broken folder keeps nothing
-    // else waiting, the app's own backup least of all.
+    // Its own thread: a slow or broken folder keeps nothing else waiting.
     private val worker by lazy {
         Executors.newSingleThreadExecutor { task -> Thread(task, "backup-folder").apply { isDaemon = true } }
     }
@@ -33,9 +32,8 @@ object BackupFolder {
     // The folder in use, null for none.
     fun current(context: Context): BackupCopies? = store(context).getString(KEY, null)?.let(BackupCopies::decode)
 
-    // The folder the system's picker gave. Copies made in the one before
-    // stay there as the user's own files. Off the main thread: it asks the
-    // folder its name.
+    // The folder the system's picker gave. Copies in the one before stay
+    // there as the user's own. Off the main thread: it asks the folder its name.
     fun use(context: Context, tree: Uri) {
         context.contentResolver.takePersistableUriPermission(tree, ACCESS)
         if (current(context)?.folder == tree.toString()) return
@@ -58,9 +56,8 @@ object BackupFolder {
     }
 
     // Brings the folder up to date with [backups], the app's own, newest
-    // first, asked for when their turn comes. Returns at once; [then] is
-    // called on the copying thread. What couldn't be copied is tried again
-    // with the next backup.
+    // first, asked for when their turn comes. [then] is called on the copying
+    // thread. What couldn't be copied is tried again with the next backup.
     fun copy(context: Context, backups: () -> List<File>, then: () -> Unit = {}) {
         val app = context.applicationContext
         worker.execute {

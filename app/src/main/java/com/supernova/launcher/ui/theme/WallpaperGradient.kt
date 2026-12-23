@@ -5,11 +5,10 @@ import android.graphics.drawable.GradientDrawable
 import com.supernova.launcher.ui.HomeWallpaperColors
 
 // Nebula: the wallpaper gradients, fills any surface's colour can be (the
-// picker's Wallpaper drawer, ColorSpec.gradient): each pair of the
-// wallpaper's own colours, each colour from dark to light, and the main one
-// to its opposite on the colour wheel, made vivid enough to read as a
-// gradient (WallpaperGradients.vivid), laid in the direction picked. Read
-// once per wallpaper (Styles.onWallpaperChanged).
+// picker's Wallpaper drawer, ColorSpec.gradient), made of the wallpaper's own
+// colours (WallpaperGradients.pairs), vivid enough to read as a gradient, and
+// laid in the direction picked. Read once per wallpaper
+// (Styles.onWallpaperChanged).
 object WallpaperGradient {
 
 
@@ -82,8 +81,8 @@ object WallpaperGradient {
 
 // Nebula: which wallpaper gradient, how bright (its middle lightness in
 // percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX), and which way it runs
-// (angle, one of WallpaperGradient.DIRECTIONS). flip is from before the
-// direction could be picked: a flipped one runs the opposite way.
+// (angle, one of GradientDirection.ALL). flip is from before the direction
+// could be picked: a flipped one runs the opposite way.
 @kotlinx.serialization.Serializable
 data class GradientPick(
     val index: Int,
@@ -122,7 +121,7 @@ object WallpaperGradients {
     // then both as bright as the pick says.
     fun ends(pairs: List<Pair<Int, Int>>, pick: GradientPick): IntArray {
         val (start, end) = pairs.getOrElse(pick.index) { pairs.first() }
-        // Which way it runs is the drawing's (WallpaperGradient.orientation).
+        // Which way it runs is the drawing's (GradientDirection.orientation).
         return intArrayOf(vivid(start, lit(MIDDLE - SPREAD, pick.light)), vivid(end, lit(MIDDLE + SPREAD, pick.light)))
     }
 
@@ -253,6 +252,5 @@ object SurfaceGradients {
     }
 }
 
-// Nebula: a colour's gradient, if it is one.
 fun ColorSpec.gradientPick(): GradientPick? =
     if (gradient) GradientPick(gradientIndex, gradientLight, gradientFlip, gradientAngle) else null

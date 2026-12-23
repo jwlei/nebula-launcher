@@ -121,16 +121,12 @@ class LockedAppsCard(
         ).apply { decorateIcon = host::decorate }
     }
 
-    // Held: take it out of the locked apps, back into the drawer; or lock
-    // them all again now rather than when the unlock runs out. Nebula: also
-    // App info and Add to home. All but Lock now are past the lock again if
-    // the unlock ran out while the card stayed open (AppLock.authenticate
-    // opens at once while it holds). The drawer's own menu is not used: its
-    // Hide, Edit and Add to folder rows would put a private app where it
-    // shows unlocked.
+    // Held: its menu. All but Lock now are past the lock again if the unlock
+    // ran out while the card stayed open (AppLock.authenticate opens at once
+    // while it holds). Not the drawer's own menu: its Hide, Edit and Add to
+    // folder rows would put a private app where it shows unlocked.
     private fun hold(view: View, key: String, app: LaunchableApp) {
         host.showMenu(view) { menu ->
-            // Nebula: Lock now, the card closing with the unlock.
             menu.addRow(activity.getString(R.string.locked_apps_lock_now), R.drawable.ic_menu_lock) {
                 AppLock.relock()
                 card?.dismiss()

@@ -4,11 +4,10 @@ import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import androidx.core.animation.doOnEnd
 
-// The drawer list's settle after a tab swipe's lift (TabSwipeDrag), which a
-// press can hurry (DrawerController.holdTouch): the rest of the way in a few
-// frames, then the press goes on. Ending it outright jumped the list the
-// rest of the way, which jittered on quick swipes in a row; letting it run
-// its slow tail held the press off the list until it ended.
+// The drawer list's settle after a tab swipe's lift (TabSwipeDrag). A press can
+// hurry it to its end in a few frames (DrawerController.holdTouch): ended
+// outright, the list jumps, which jitters on quick swipes in a row; left to its
+// slow tail, it holds the press off the list.
 internal class TabSettle(private val move: (Float) -> Unit) {
 
     private var animator: ValueAnimator? = null
@@ -33,7 +32,6 @@ internal class TabSettle(private val move: (Float) -> Unit) {
         return true
     }
 
-    // Lands at once.
     fun end() {
         animator?.end()
     }

@@ -14,7 +14,6 @@ object LiveWidgets {
     private val views: MutableMap<SupernovaWidgetHostView, Boolean> = Collections.synchronizedMap(WeakHashMap())
     private val listeners = CopyOnWriteArrayList<Listener>()
 
-    // Whoever wants a widget's new content, by its id.
     class Listener(val id: Int, val onUpdate: (RemoteViews?) -> Unit)
 
     fun add(view: SupernovaWidgetHostView) {

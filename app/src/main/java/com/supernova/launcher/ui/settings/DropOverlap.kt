@@ -6,12 +6,10 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
-// Nebula: what an item may be dropped on top of, one choice over the two
-// switches it was: over widgets (widgetOverlap) and over anything
-// (overlapWhenPlacing). Both are stored as they were, so a layout or a
-// backup from before reads the same. Over anything holds for a drop
-// whatever the other says, so both on reads as that, and stays stored as
-// it is until something is picked.
+// Nebula: what an item may be dropped on top of: one choice over two stored
+// switches, over widgets (widgetOverlap) and over anything (overlapWhenPlacing),
+// so an older layout or backup reads the same. Over anything wins, so both on
+// reads as that, and stays stored as it is until something is picked.
 internal enum class DropOverlap(
     @StringRes val label: Int,
     private val widgets: Boolean,

@@ -7,16 +7,13 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the paged app drawer's page indicator, the home screen's own view
-// on the home screen's settings (on or off, dots or line, auto-hide), in the
+// Nebula: the paged app drawer's page indicator, the home screen's own view on
+// the home screen's settings (on or off, dots or line, auto-hide), in the
 // colour of the drawer's labels. DrawerController tells it the pages; it
-// follows the pager by itself.
-//
-// It stands in the room the pages keep clear under them anyway, so no row is
-// lost to it, and that room is above whatever is at the drawer's foot: the
-// navigation bar, the dock, the tab bar or the search bar. It takes no
-// touches: a tap target of a finger's size would reach over the names in the
-// last row and into the dock.
+// follows the pager by itself. It stands in the room the pages keep clear
+// under them anyway, over the bars at the drawer's foot, so no row is lost to
+// it. It takes no touches: a finger-sized target would reach over the last
+// row's names and into the dock.
 class DrawerPageDots(private val view: PageIndicatorView, private val pager: ViewPager2) {
 
     private var pages = 0

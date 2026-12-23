@@ -1,12 +1,11 @@
 package com.supernova.launcher.ui
 
 // Nebula: which side of what it was opened from an item's menu takes, and
-// how tall it may grow there, in pixels down the window. Below when it
-// fits, else above when it fits; too tall for both, the side with more
-// room, the menu scrolling inside it, so it doesn't cover its icon (a phone
-// in landscape). Only when neither side has a useful amount of room (a
-// widget that fills the page) does it lie over the anchor, from the top of
-// the screen down. Pure, for tests.
+// how tall it may grow there, in pixels down the window. Below when it fits,
+// else above; too tall for both, the side with more room, scrolling, so it
+// doesn't cover its icon (a phone in landscape). Only when neither side has a
+// useful amount of room (a widget that fills the page) does it lie over the
+// anchor, from the top of the screen down. Pure, for tests.
 object MenuSide {
 
     // above: the menu ends at the anchor and grows upward. room: the most

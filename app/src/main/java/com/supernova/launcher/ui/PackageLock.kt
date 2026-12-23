@@ -57,12 +57,11 @@ object PackageLock {
     }
 
     // A start the launcher makes on the user's behalf from an intent, not an
-    // icon: a search row (an alarm, a contact, "Open in" an app), a search
-    // bar's button (the date's calendar, the store, the assistant), a feed
-    // card, a device action. Android hands it to an app, maybe a private
-    // one, so the guard is the app's: asked first, `open` runs after it.
-    // Only the phone's own profile, as an intent names no other. True when
-    // it took over, so the caller stops there.
+    // icon: a search row, a search bar's button, a feed card, a device action.
+    // Android hands it to an app, maybe a private one, so the guard is the
+    // app's: asked first, `open` runs after it. Only the phone's own profile,
+    // as an intent names no other. True when it took over, so the caller
+    // stops there.
     fun guardStart(
         context: Context,
         intent: Intent,

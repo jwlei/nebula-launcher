@@ -100,15 +100,13 @@ object ScreenLayouts {
         return shown(model, next).copy(screen = to.key, screens = model.screens - to.key + (model.screen to left))
     }
 
-    // That screen's home screen as a new copy of the main one, whatever it
-    // held. Nothing changes for the main screen itself.
+    // That screen's home screen as a new copy of the main one, whatever it held.
     fun startedAgain(model: LauncherModel, kind: ScreenKind, newId: () -> String): LauncherModel = when {
         kind == ScreenKind.MAIN -> model
         screenOf(model) != kind -> model.copy(screens = model.screens - kind.key)
         else -> model.screens[ScreenKind.MAIN.key]?.let { shown(model, copyOf(it, newId)) } ?: model
     }
 
-    // Every item of the screens that wait.
     fun waitingItems(model: LauncherModel) =
         model.screens.values.flatMap { screen -> screen.home.items + screen.layouts.values.flatMap { it.items } }
 

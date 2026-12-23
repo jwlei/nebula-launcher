@@ -6,9 +6,8 @@ import android.view.View
 import com.supernova.launcher.R
 
 // Nebula: what stands on the plates SurfaceSampleContents leaves to it: a
-// feed card (its title over lines of text, its accent), a widget (a clock,
-// the time over its date), one of Search by index's letter buttons, the A-Z
-// list's letters, and the whole screen with apps on it (the home screen's
+// feed card, a widget (a clock), one of Search by index's letter buttons, the
+// A-Z list's letters, and the whole screen with apps on it (the home screen's
 // tint, Settings).
 internal class SampleCardContents(
     view: View,

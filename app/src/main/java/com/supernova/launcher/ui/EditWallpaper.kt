@@ -11,12 +11,11 @@ import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropAge
 import com.supernova.launcher.ui.backdrop.BackdropStore
 
-// Nebula: the wallpaper as edit mode draws it, small in every page and
-// blurred and dark round them, from the picture Nebula keeps for its blur
-// (Backdrop). With no picture of the wallpaper there is now, the pages are
-// left clear, so the real one shows in them at its own size, and what is
-// round them is only darkened. Nothing here takes a picture or blurs: the
-// blur is made once, on Backdrop's worker, and kept there.
+// Nebula: the wallpaper as edit mode draws it, small in every page and blurred
+// and dark round them, from the picture Nebula keeps for its blur (Backdrop).
+// With no picture of today's wallpaper the pages are left clear, so the real
+// one shows in them, and what is round them is only darkened. The blur is made
+// once, on Backdrop's worker, and kept there.
 internal class EditWallpaper(private val host: View) {
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)

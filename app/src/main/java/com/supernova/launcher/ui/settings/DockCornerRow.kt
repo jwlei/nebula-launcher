@@ -7,8 +7,8 @@ import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula (H1): the dock's one Corner radius, ending at Full, the pill
-// (DockPill.cornerDp), in place of Pill shape, Pill radius and
-// Background radius.
+// (DockPill.cornerDp). It replaced Pill shape, Pill radius and Background
+// radius, which still find it in search.
 internal object DockCornerRow {
 
     fun row(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Slider(

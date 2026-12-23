@@ -13,12 +13,11 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShadows
 
-// Nebula: the home search bar put on a home screen as a piece (the bar's
-// placement WIDGET), where it is moved, resized and nudged as a widget is.
-// It is the home bar itself (SearchBarView), as wide as the piece and at
-// the bar's own height in the middle of it, or the piece's where that is
-// less. Held, the piece's menu opens (HomePieceFrame); the bar's own long
-// press, which a screen reader makes, opens it too.
+// Nebula: the home search bar as a piece of a home screen (the bar's placement
+// WIDGET), moved, resized and nudged as a widget is. It is the home bar itself
+// (SearchBarView), as wide as the piece and at its own height in the middle, or
+// the piece's where that is less. Held, the piece's menu opens (HomePieceFrame);
+// the bar's own long press, which a screen reader makes, opens it too.
 @SuppressLint("ViewConstructor") // Only ever made in code.
 class BarPiece(context: Context, prefs: () -> LauncherPrefs, onTap: () -> Unit) : HomePieceFrame(context) {
 

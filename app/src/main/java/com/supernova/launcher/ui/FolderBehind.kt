@@ -13,15 +13,14 @@ import android.view.WindowManager
 import androidx.core.graphics.drawable.toDrawable
 import kotlin.math.roundToInt
 
-// Nebula: what lies behind an open folder, darkened and blurred (folderDim,
-// folderBehindBlur): the home screen or the drawer around the folder's
-// window, so the folder stands out from it.
+// Nebula: what lies behind an open folder, the home screen or the drawer,
+// darkened and blurred (folderDim, folderBehindBlur).
 //
 // A window of its own under the folder's, as the glass's blur is (FolderBlur)
 // and for the same reason: the folder's PopupWindow has no Window to ask a
 // blur of, and it stops at the system bars, where a shade drawn in it would
 // leave two bright bands. This one fills the screen, bars and cutout
-// included, takes no touches, and is shown first so the folder lies over it.
+// included, and takes no touches.
 //
 // The shade works on every Android; the blur from Android 12, on a phone
 // that blurs behind windows (WindowBlur.isSupported), One UI's own included.
@@ -76,7 +75,6 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
 
     fun fadeIn(durationMs: Long) = rampTo(1f, durationMs) {}
 
-    // Gone at 0, the window with it.
     fun fadeOut(durationMs: Long) = rampTo(0f, durationMs, ::dismiss)
 
     fun dismiss() {
@@ -135,12 +133,10 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
     }
 
     companion object {
-        // folderDim while it was never set: each way of opening keeps the
-        // shade it always had.
+        // folderDim while it was never set (dimFor).
         const val DIM_AUTO = -1
         const val DIM_MAX = 90
         const val BLUR_MAX = 100
-        // A full-screen folder's shade before there was a setting for it.
         const val FULL_SCREEN_DIM = 70
         private const val PERCENT = 100f
         private const val OPAQUE = 255
@@ -155,10 +151,9 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
             else -> 0
         }
 
-        // Nebula (decision of 18 December): one Darken for every folder, a
-        // window or full screen. This is the Folders page's, as its row
-        // reads it, by the page's way of opening; a folder that opens is
-        // shaded by its own way (the next one).
+        // Nebula: one Darken for every folder, a window or full screen.
+        // This is the Folders page's, as its row reads it, by the page's way
+        // of opening; a folder that opens is shaded by its own (the next one).
         fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
             val page = com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(FolderLooks.page(prefs), prefs)
             val fullScreen = page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN ||
@@ -167,9 +162,8 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
         }
 
         // The shade behind one folder, opening as mode (its own way, or the
-        // page's): a set Darken everywhere; unset, FULL_SCREEN_DIM behind a
-        // folder that opens full screen and none behind a window, whatever
-        // the Folders page says.
+        // page's). Unset, it goes by mode alone: a window has none, also where
+        // the Folders page opens full screen.
         fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode): Int =
             dimFor(prefs.folderDim, mode == FolderMode.IMMERSIVE)
 

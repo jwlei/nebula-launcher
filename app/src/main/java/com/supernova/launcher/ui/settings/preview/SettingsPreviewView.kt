@@ -1946,8 +1946,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // Nebula: the letters show here with Hide until used on too, as the plain
-    // bar does: hidden, the preview would look as if there were none, and
-    // nothing set about them could be seen.
+    // bar does: hidden, nothing set about them could be seen.
     private fun letterLook(prefs: LauncherPrefs) =
         com.supernova.launcher.ui.AlphabetLook.of(prefs).copy(hideAtRest = false)
 
@@ -2397,8 +2396,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private companion object {
-        // The search window's preview at most this much of the screen's
-        // height: the page's rows keep the rest.
+        // At most this much of the screen's height (FitWidthFrame.maxHeight).
         const val SEARCH_MAX_HEIGHT = 0.3f
 
         // The home bar's height and side inset, with room above and below.

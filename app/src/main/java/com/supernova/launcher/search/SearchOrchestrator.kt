@@ -126,11 +126,10 @@ class SearchOrchestrator(
         internal const val SLOW_SETTLE_MS = 120L
 
         // Nebula: Enter waits for the slow tier only while nothing it could
-        // open is in yet. What that tier adds (a page of settings, a
-        // shortcut, a contact) ranks below anything the fast tier opens
-        // (SearchResult.firstOpenable), so it can't change Enter's pick then.
-        // A shortcut in the list before then is one kept from the last query,
-        // which that tier may still put another over or take away.
+        // open is in yet: what that tier adds ranks below anything the fast
+        // tier opens (SearchResult.firstOpenable). A shortcut in the list
+        // before then is one kept from the last query, which that tier may
+        // still outrank or take away.
         fun enterWaits(results: List<SearchResult>, settled: Boolean): Boolean =
             !settled && SearchResult.firstOpenable(results).let { it == null || it is SearchResult.Shortcut }
     }

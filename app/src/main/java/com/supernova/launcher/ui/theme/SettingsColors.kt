@@ -119,9 +119,7 @@ enum class SettingsColors {
             divider = context.getColor(R.color.settingsBaseDivider)
         )
 
-        // Material 3's roles: a neutral page with near-white (or lifted dark)
-        // cards on it, neutral text and neutral-variant secondary text and
-        // hairlines.
+        // Material 3's roles.
         fun fromPalette(palette: TonalPalette, night: Boolean): Scheme {
             fun neutral(tone: Int) = palette.tone(PaletteRole.NEUTRAL, tone)
             fun variant(tone: Int) = palette.tone(PaletteRole.NEUTRAL_VARIANT, tone)

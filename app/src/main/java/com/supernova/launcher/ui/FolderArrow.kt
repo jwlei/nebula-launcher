@@ -14,11 +14,9 @@ import kotlin.math.roundToInt
 // the row above or below its icon (a card over its icon has nothing to point
 // at, FolderPlacement.arrow). It is part of the card's own plate, as the
 // long-press menu's is (PointedDrawable; GlassPillDrawable for a glass
-// card): one shape, so the card's colour, blur, border and shadow run
-// through it. This says where on the card it stands, each frame: the card
-// moves by translation as it opens and rests again when it resizes. While
-// the card is lifted over the keyboard it has none: it would point at the
-// keyboard.
+// card), so the card's colour, blur, border and shadow run through it. This
+// says where on the card it stands, each frame: the card moves by
+// translation as it opens and rests again when it resizes.
 internal class FolderArrow private constructor(
     private val card: View,
     private val plate: Pointed,
@@ -33,8 +31,8 @@ internal class FolderArrow private constructor(
     // The icon's box in the card's window, known once the card is placed.
     var icon: FolderPlacement.Box? = null
 
-    // Where the card rests (its translationY), known once it is placed: a
-    // card lifted off it, over the keyboard, has no arrow.
+    // Where the card rests (its translationY), known once it is placed. Lifted
+    // off it, over the keyboard, it has no arrow: that would point at the keys.
     var restingY: Float? = null
 
     private var shown = false

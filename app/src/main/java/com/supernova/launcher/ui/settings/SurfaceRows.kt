@@ -62,9 +62,9 @@ object SurfaceRows {
 
     // Nebula: first on a surface's page, and never greyed out, whatever else
     // is off (but for the List's backgrounds, and Search by index's buttons,
-    // which only wear it filled). On, the page sets the surface's own style;
-    // off, it is drawn with its kind's general one, set on the Theme page, or as the surface it follows (Search by
-    // index, the App drawer), set on that one's.
+    // which only wear it filled). Off, the surface is drawn with its kind's
+    // general style, set on the Theme page, or as the surface it follows
+    // (Search by index, the App drawer), set on that one's.
     fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
         val followed = requireNotNull(followedLabel(surface)) { "$surface follows nothing" }
         val off = if (surface.follows == null) {
@@ -126,9 +126,8 @@ object SurfaceRows {
         viewModel.setAll(OverrideStart.surface(viewModel.state.value.prefs, surface).writes)
     }
 
-    // Off, it is drawn with the style it follows again. Its own stays
-    // stored, the surface picked for it (Same look as) too, and it is
-    // marked kept: on again, it wears them again (OverrideStart).
+    // Its own style stays stored, the surface picked for it (Same look as)
+    // too, and it is marked kept: on again, it wears them (OverrideStart).
     private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) =
         viewModel.editStyle { withOwn(surface, false).copy(kept = kept + surface) }
 

@@ -15,11 +15,10 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the rows every surface's page has, in the Dock page's order: whose
 // style it wears (Custom style, Same look as), then Appearance: its colours,
-// opacity and blur (the Style sheet), its corners, its border and, where it
-// can cast one, its shadow (ShadowRows); then its room, out from it and in
-// from it, top, bottom and sides apart. A surface page adds what is its own
-// around them, and leaves out a part it can't draw (Own.parts), so no row
-// does nothing.
+// opacity and blur (the Style sheet), corners, border and, where it can cast
+// one, shadow (ShadowRows); then its margins and padding, top, bottom and sides
+// apart. A page adds its own around them and leaves out a part it can't draw
+// (Own.parts), so no row does nothing.
 internal class SurfaceTemplate(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -98,9 +97,8 @@ internal class SurfaceTemplate(
         SurfaceRows.sameAs(context, viewModel, surface, title)
     )
 
-    // The Appearance group's rows without its header, which is the page's:
-    // the colours (colors, where the page names its row), the corner, the
-    // border and the shadow.
+    // The Appearance group's rows without its header, which is the page's.
+    // colors: the colours' row, where the page names it.
     fun look(
         surface: SurfaceId,
         borderColor: BorderSettings.ColorRow,
@@ -149,9 +147,7 @@ internal class SurfaceTemplate(
     fun spacing(surface: SurfaceId, own: Own = Own()): List<SettingItem> =
         room(surface, own).let { if (it.isEmpty()) it else listOf(SettingItem.Header(R.string.group_layout)) + it }
 
-    // Padding and margins, folded, for a page with a Layout group of its
-    // own: the margin out from the surface's top, bottom and sides, then
-    // its padding in from them, each one the surface has.
+    // Padding and margins, folded, for a page with a Layout group of its own.
     fun room(surface: SurfaceId, own: Own = Own()): List<SettingItem> {
         val margins = Part.MARGINS.filter { it in own.parts }
         val paddings = Part.PADDINGS.filter { it in own.parts }

@@ -17,7 +17,7 @@ import com.supernova.launcher.ui.theme.withBorder
 // style: they set its own border (OwnBorder), drawn over the colours it
 // follows, without Custom style. A part not set is the followed border's, and
 // a row's reset takes its part back to that. With Custom style on they set its
-// style, as before, and on the Theme page (group) the kind's.
+// style, and on the Theme page (group) the kind's.
 internal object BorderLayer {
 
     fun following(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Boolean =

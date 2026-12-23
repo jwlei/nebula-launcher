@@ -157,7 +157,6 @@ internal object DrawerDockSpacing {
     private val SIDE = SIDE_MIN..0
     private val MARGIN = 0..DrawerDockSettings.ROOM_MAX
 
-    // Each row's bounds on the template.
     val LIMITS = mapOf(
         SurfaceTemplate.Part.PADDING_TOP to PADDING, SurfaceTemplate.Part.PADDING_BOTTOM to PADDING,
         SurfaceTemplate.Part.PADDING_SIDE to SIDE, SurfaceTemplate.Part.MARGIN_TOP to MARGIN,

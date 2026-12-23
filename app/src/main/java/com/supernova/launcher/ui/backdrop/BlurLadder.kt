@@ -3,11 +3,10 @@ package com.supernova.launcher.ui.backdrop
 import com.supernova.launcher.data.Pref
 
 // Nebula: the few blurs a picture is kept at, its rungs, and how a strength
-// is drawn from them: the two nearest, one over the other. Every strength
-// then looks a little different from the next, and moving between them
-// blurs nothing anew. Blurring at each strength itself could only move by
-// whole pixels of the small picture: 1% to 6% came out the same. Pure, for
-// tests.
+// is drawn from them: the two nearest, one over the other, so moving between
+// strengths blurs nothing anew. Blurring at each strength itself could only
+// move by whole pixels of the small picture: 1% to 6% came out the same.
+// Pure, for tests.
 object BlurLadder {
 
     // A rung: how far the picture is shrunk first (a wide blur needs no

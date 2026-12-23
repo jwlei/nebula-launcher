@@ -32,10 +32,9 @@ internal object TitleFit {
         }
     }
 
-    // Whether the title shows less than its text: ended in "...", or, on
-    // Android 9, broken off at a word with no "..." at all ("Home screen
-    // search" for "Home screen search bar": the rest on a line below the
-    // view's one).
+    // Whether the title shows less than its text: ended in "...", or, on Android
+    // 9, broken off at a word with no "..." at all ("Home screen search" for
+    // "Home screen search bar": the rest on a line below the view's one).
     fun cut(ellipsized: Int, shownEnd: Int, length: Int): Boolean = ellipsized > 0 || shownEnd < length
 
     // Android 9's autosize never shrinks a one-line text (it measures with

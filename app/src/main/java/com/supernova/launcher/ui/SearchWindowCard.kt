@@ -38,8 +38,6 @@ internal object SearchWindowCard {
                 floats -> bottomPx(ui.root)
                 else -> 0
             }
-            // The floating card wraps its list; the full-screen sheet fills
-            // the window.
             params.height = if (floats) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
             ui.root.layoutParams = params
             // The inset listener caps the card's list from these margins.

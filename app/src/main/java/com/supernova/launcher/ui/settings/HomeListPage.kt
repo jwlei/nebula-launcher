@@ -253,7 +253,6 @@ private fun of(prefs: LauncherPrefs): HomeList = HomeScreens.list(prefs)
 private fun underLock(prefs: LauncherPrefs): Int? =
     R.string.needs_list_scrolls.takeIf { of(prefs).scrollLock && !of(prefs).favorites.isNullOrEmpty() }
 
-// One of the pages: the list's preview over its rows.
 private fun page(@StringRes title: Int, rows: List<SettingItem>) =
     SettingsSection(title, listOf(SettingItem.Preview(PreviewKind.LIST)) + rows)
 

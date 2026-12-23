@@ -5,12 +5,11 @@ import android.view.View
 import android.view.ViewConfiguration
 import kotlin.math.hypot
 
-// Nebula: an icon with a double tap bound. Its tap can't run on the lift any
-// more, since a second tap may follow: the lift is taken here, and the tap
-// (the icon's click: open the app, the folder) runs once the double-tap
-// timeout has passed with no second one. A second tap within it runs
-// `onDoubleTap` instead. A press held into a long-press, or one that moved,
-// is not a tap and is left to the icon (its menu, its drag).
+// Nebula: an icon with a double tap bound. Its tap can't run on the lift,
+// since a second may follow: the lift is taken here, and the icon's click runs
+// once the double-tap timeout has passed; a second tap within it runs
+// `onDoubleTap` instead. A press held into a long-press, or one that moved, is
+// left to the icon (its menu, its drag).
 class IconDoubleTap(private val view: View, private val onDoubleTap: () -> Unit) {
     private val slop = ViewConfiguration.get(view.context).scaledTouchSlop
     private val timeoutMs = ViewConfiguration.getDoubleTapTimeout().toLong()

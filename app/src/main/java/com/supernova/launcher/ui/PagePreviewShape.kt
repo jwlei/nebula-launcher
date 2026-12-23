@@ -75,7 +75,6 @@ internal class PagePictureView(
         setStroke(context.dp(RING_DP), accent)
     }
 
-    // The page in view.
     var inView = false
         set(value) {
             field = value

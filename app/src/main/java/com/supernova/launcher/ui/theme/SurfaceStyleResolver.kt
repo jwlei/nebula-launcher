@@ -57,9 +57,6 @@ class ResolvedStyles(
     val searchWindow: ResolvedSurface get() = searchPlate ?: of(SurfaceId.DRAWER)
 }
 
-// The drawer's opacity as drawn: its style's, or its page's.
-// Nebula: a surface that follows another, as that one is drawn until it has
-// its own style.
 // Nebula: the surfaces drawn as a menu's plate, as Windows and menus are
 // coloured.
 private val MENU_PLATES = listOf(SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_APPS)

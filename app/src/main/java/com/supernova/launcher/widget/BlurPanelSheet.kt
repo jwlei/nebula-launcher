@@ -126,8 +126,6 @@ class BlurPanelSheet(
         renderSample()
     }
 
-    // The sample as the panel draws: tint, corners and blur, inset by the
-    // margins.
     private fun renderSample() {
         sample.setColor(HexColor.parse(config.color) ?: Color.TRANSPARENT)
         sample.cornerRadius = context.dp(config.cornerDp).toFloat()

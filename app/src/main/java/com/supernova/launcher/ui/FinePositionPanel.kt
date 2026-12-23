@@ -24,14 +24,11 @@ import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import java.math.BigDecimal
 
-// Nebula: Fine positioning's panel (FinePositioning). It is the long-press
-// menu's plate (the POPUP surface's colours, corners, border and blur,
-// through MenuPlate, at the menu style's corner radius and lift) and opens
-// where that menu opened, beside the widget: a back chevron and a title,
-// where the widget is in cells, and four arrows on plates in a cross. A tap
-// on an arrow moves the widget a hundredth of a cell (FinePlacement.TAP), a
-// hold a quarter, again and again while held (NudgeButton). Back and a tap
-// outside close it.
+// Nebula: Fine positioning's panel (FinePositioning): the long-press menu's
+// plate (MenuPlate), opened where that menu was, beside the widget. A back
+// chevron and a title, the widget's place in cells, and four arrows in a
+// cross: a tap moves it a hundredth of a cell (FinePlacement.TAP), a hold a
+// quarter, again and again while held (NudgeButton).
 class FinePositionPanel(
     private val activity: Activity,
     surface: ResolvedSurface,
@@ -47,7 +44,6 @@ class FinePositionPanel(
         setTextColor(ink)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, READOUT_SP)
         setPadding(dp(HEADER_START_DP), 0, dp(HEADER_START_DP), dp(GAP_DP))
-        // In the middle, over the cross.
         gravity = Gravity.CENTER_HORIZONTAL
         // A screen reader says where the widget is now after each step.
         ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
@@ -75,9 +71,8 @@ class FinePositionPanel(
         ViewCompat.setAccessibilityPaneTitle(this, activity.getString(R.string.fine_position))
     }
 
-    // Focusable, unlike the long-press menu, which opens under a held
-    // finger: this one opens from a tap on its row, so back closes it and a
-    // tap outside only closes it.
+    // Focusable, so back closes it and a tap outside does only that. The
+    // long-press menu isn't: it opens under a held finger.
     private val popup = PopupWindow(
         shadowRoom, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, true
     ).apply {
@@ -126,14 +121,12 @@ class FinePositionPanel(
         MenuMotion.show(popup, pad + placed.width() / 2f, pad + pivotY, speed) {
             popup.showAtLocation(activity.window.decorView, Gravity.NO_GRAVITY, placed.left - pad, placed.top - pad)
         }
-        // As the long-press menu (SupernovaPopupMenu.speakOpened): a screen
-        // reader goes on from the first arrow.
+        // A screen reader goes on from the first arrow.
         val reader = activity.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
         if (reader?.isTouchExplorationEnabled == true) cross.getChildAt(0)?.let(SpokenRole::readFrom)
     }
 
-    // The widget moved to `widget`: the panel moves to its other side when
-    // the widget would go under it, and stays put otherwise.
+    // To the widget's other side, if it would now go under the panel.
     fun keepClear(anchor: View, widget: Rect) {
         if (!popup.isShowing || !Rect.intersects(placed, widget)) return
         place(anchor, widget)
@@ -159,7 +152,6 @@ class FinePositionPanel(
         placed.set(left, top, left + width, top + height)
     }
 
-    // The back chevron and the title.
     private fun header(): View = LinearLayout(activity).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -178,9 +170,8 @@ class FinePositionPanel(
         })
     }
 
-    // One of the cross's arrows, at `gravity`, moving by `nudge`'s steps.
-    // Nebula: on a rounded plate, a tile of the menu's (MenuPlate.tile)
-    // that deepens while held, the ripple over it and clipped to it.
+    // One of the cross's arrows, on a tile of the menu's (MenuPlate.tile) that
+    // deepens while held.
     private fun arrow(label: Int, gravity: Int, turn: Float, nudge: (Int) -> Unit) {
         val button = glyph(turn).apply {
             contentDescription = activity.getString(label)
@@ -221,7 +212,6 @@ class FinePositionPanel(
         const val HEADER_START_DP = 12
         const val GAP_DP = 4
         const val BUTTON_DP = 48
-        // Nebula: the arrows' plates, their corners and the room between them.
         const val PLATE_CORNER_DP = 12
         const val PLATE_GAP_DP = 4
         const val CROSS_DP = BUTTON_DP * 3 + PLATE_GAP_DP * 2
@@ -272,8 +262,7 @@ internal class NudgeButton(private val view: View, jump: CharSequence, private v
         ViewCompat.replaceAccessibilityAction(view, AccessibilityActionCompat.ACTION_LONG_CLICK, jump, null)
     }
 
-    // The lift ends the repeat. Returns false: the view's own touch handling
-    // (the tap, the hold) runs as ever.
+    // False: the view's own touch handling (the tap, the hold) runs as ever.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun stopOnLift() = view.setOnTouchListener { touched, event ->
         val action = event.actionMasked

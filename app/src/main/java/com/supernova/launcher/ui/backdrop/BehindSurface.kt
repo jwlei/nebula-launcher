@@ -21,13 +21,12 @@ import kotlin.math.roundToInt
 // the wallpaper. The launcher can't read the wallpaper, but it can read its
 // own windows (PixelCopy): their last frame, see-through where the wallpaper
 // shows, is laid over the wallpaper's kept picture (Backdrop), and the
-// surface's plate blurs the two as one. A folder in the drawer so matches the
+// surface's plate blurs the two as one, so a folder in the drawer matches the
 // dimmed, tinted wallpaper round it.
 //
 // Taken once, as the surface opens: nothing behind it moves while it is up.
 // It lands a frame or two later, while the surface is still coming in; until
-// then, and wherever a window can't be read, the plate has the wallpaper
-// alone.
+// then, and wherever a window can't be read, the plate has the wallpaper alone.
 object BehindSurface {
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
@@ -52,8 +51,7 @@ object BehindSurface {
         }
     }
 
-    // A window's frame, shrunk as the wallpaper's picture is, and where on
-    // the screen it is.
+    // A window's frame, shrunk as the wallpaper's picture is.
     private class Frame(val image: Bitmap, val place: RectF)
 
     private fun frameFor(view: View): Frame {
@@ -103,8 +101,7 @@ object BehindSurface {
         }
         frames.forEach {
             canvas.drawBitmap(it.image, null, it.place, paint)
-            // Drawn into the scene, a window's copy is done with: given
-            // back now, as each menu and folder that opens makes new ones.
+            // Given back now, as each menu and folder that opens makes new ones.
             it.image.recycle()
         }
         val levels = BlurLevels(scene) { plates.forEach(BackdropDrawable::invalidateSelf) }

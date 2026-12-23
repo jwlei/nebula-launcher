@@ -12,10 +12,9 @@ import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: an on and off switch for a part Supernova turns off with a value
 // among its choices (None, Hidden). Off still stores that value, so all that
-// reads it works as before. The choice it had comes back when it is switched
-// on again: kept with what Settings remembers of itself (the open folds),
-// not as a setting, as LauncherPrefs has no room for more fields (a
-// constructor takes 255 arguments at most, and PrefRegistryTest fails past it).
+// reads it works as before. The choice to come back to is kept with what
+// Settings remembers of itself (the open folds): LauncherPrefs has no room for
+// more fields (255 constructor arguments at most; PrefRegistryTest fails past it).
 class OffSwitch<E : Enum<E>>(
     private val spec: PrefSpec<E>,
     private val off: E,

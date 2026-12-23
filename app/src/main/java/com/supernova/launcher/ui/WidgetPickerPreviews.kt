@@ -33,8 +33,7 @@ class WidgetPickerPreviews {
     private val cache = LruCache<String, Preview>(CACHED)
     // Providers whose own views failed to draw here: their picture instead.
     private val liveFailed = mutableSetOf<String>()
-    // What widgets' own views are made in: the system's look, day or night
-    // as the device is, as on the home screen; not the sheet's ink.
+    // What widgets' own views are made in (WIDGET_THEME), not the sheet's ink.
     private var widgetContext: Context? = null
 
     // The slot's picture box (the ImageView's max size) is set first: a

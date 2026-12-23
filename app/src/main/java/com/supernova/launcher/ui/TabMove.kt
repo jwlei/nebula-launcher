@@ -7,8 +7,7 @@ import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
 
 // Nebula: an app moved from one drawer tab to another, by a drag held over a
-// tab (DrawerReorderDrag) or by Add to > Tab. The group tab it leaves lets
-// it go and the one it goes to takes it; All is no group, so going there is
+// tab (DrawerReorderDrag) or by Add to > Tab. All is no group: going there is
 // only leaving, and coming from there only going. Said with Undo.
 class TabMove(
     private val context: Context,
@@ -30,8 +29,7 @@ class TabMove(
         }
     }
 
-    // The menu's Tab row: All and the group tabs, the one the menu was
-    // opened in marked; another one picked moves the app there.
+    // The menu's Tab row: All and the group tabs, the one it was opened in marked.
     fun pick(app: LaunchableApp, shown: DrawerGroup?) {
         val tabs = listOf<DrawerGroup?>(null) + viewModel.drawerTabGroups()
         val labels = tabs.map { it?.name ?: context.getString(R.string.drawer_all) }
@@ -44,8 +42,7 @@ class TabMove(
 
     companion object {
 
-        // Group id to whether the app is to be in it: out of the one left,
-        // into the one gone to; nothing for All, or for staying put.
+        // Group id to whether the app is to be in it; All has none.
         fun moves(from: String?, to: String?): Map<String, Boolean> =
             if (from == to) emptyMap()
             else listOfNotNull(from?.let { it to false }, to?.let { it to true }).toMap()

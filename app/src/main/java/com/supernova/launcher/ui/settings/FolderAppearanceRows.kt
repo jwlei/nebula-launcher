@@ -34,8 +34,7 @@ internal class FolderAppearanceRows(
     }
 
     // Nebula: in the order and with the rows of the Folders page's
-    // Appearance (SurfaceTemplate): the colour row with its strip, the
-    // corner, then the Border switch with its Thickness and colour under it.
+    // Appearance (SurfaceTemplate).
     fun rows(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_appearance),
         rows.owned(

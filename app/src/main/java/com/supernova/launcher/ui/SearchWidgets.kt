@@ -3,8 +3,7 @@ package com.supernova.launcher.ui
 import android.appwidget.AppWidgetProviderInfo
 
 // Nebula: which widgets the search bar's Replace offers. A widget can declare
-// itself a search box, but few do: Firefox's, DuckDuckGo's and Brave's search
-// widgets are plain home screen widgets, so they were missing from the list
+// itself a search box, but few do: Firefox's, DuckDuckGo's and Brave's don't
 // (Supernova #700). Those are told by their name: the provider's class
 // ("SearchWidgetProvider"), which no language changes, or the label.
 object SearchWidgets {

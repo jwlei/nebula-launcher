@@ -4,14 +4,13 @@ import com.supernova.launcher.data.LauncherPrefs
 import kotlinx.serialization.Serializable
 
 // Nebula: Material You on the launcher (StyleConfig.material), on with any
-// Color palette but Nebula's own (PaletteRow):
-// Material 3's tones of the Color palette for each kind of surface, light or
-// dark as the launcher is, for the accent, and for the Clock and Calendar
-// widgets. It takes over the colours picked before it: those stay stored,
-// unread, and are back once it is off. One picked while it is on wins over
-// it (MaterialOverrides). Opacity, blur and borders are no colours, and
-// stay. Settings has a switch of its own (SettingsColors.SYSTEM), which wins
-// over the Settings style the same way.
+// Color palette but Nebula's own (PaletteRow): Material 3's tones of it for
+// each kind of surface, light or dark as the launcher is, for the accent, and
+// for the Clock and Calendar widgets. Colours picked before it stay stored,
+// unread, and are back once it is off; one picked while it is on wins over it
+// (MaterialOverrides). Opacity, blur and borders are no colours, and stay.
+// Settings has a switch of its own (SettingsColors.SYSTEM), which wins over
+// the Settings style the same way.
 object MaterialSurfaces {
 
     // Each kind's plate by day and by night: the dock and drawer lowest,

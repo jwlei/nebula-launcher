@@ -15,17 +15,15 @@ data class ThemedIconLook(
     val plate: Boolean = true
 ) {
     // Where the plate and glyph colours come from. THEME is the launcher's
-    // palette, whatever that is made from; SYSTEM and WALLPAPER are Android's
-    // tones of those whatever the theme uses; OWN is a picked colour's tones.
-    // WHITE and BLACK are fixed pairs (a white glyph on black, a black one on
-    // white) that stay as they are in dark and light: no tone of a palette is
-    // pure white or black, and a glyph with no plate has to suit the
-    // wallpaper, which doesn't turn with the theme.
+    // palette; SYSTEM and WALLPAPER are Android's tones of those whatever the
+    // theme uses; OWN is a picked colour's tones. WHITE and BLACK are fixed
+    // pairs (a white glyph on black, a black one on white), the same in dark
+    // and light: no tone of a palette is pure white or black, and a glyph with
+    // no plate has to suit the wallpaper, which doesn't turn with the theme.
     @Serializable
     enum class Source { THEME, SYSTEM, WALLPAPER, OWN, WHITE, BLACK }
 
-    // The palette the colours are tones of, given the theme's own; null for
-    // the fixed pairs, which are tones of none.
+    // The palette the colours are tones of; null for the fixed pairs.
     fun palette(themeMode: PaletteSourceMode, themeSeed: String): Pair<PaletteSourceMode, String>? = when (source) {
         Source.THEME -> themeMode to themeSeed
         Source.SYSTEM -> PaletteSourceMode.SYSTEM to ""

@@ -11,11 +11,10 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
-// Nebula: an open folder card follows its folder while it is up. An app
-// uninstalled (or, in a drawer folder, hidden) leaves the card, one put in
-// comes in, and the card closes once its folder is gone or empty. The card
-// drew its members once, as it opened: an uninstalled app stayed on it, and
-// a folder that no longer existed stayed open. Pure, so it is tested
+// Nebula: an open folder card follows its folder while it is up; it would
+// otherwise keep the members it opened with. An app uninstalled (or, in a
+// drawer folder, hidden) leaves the card, one put in comes in, and the card
+// closes once its folder is gone or empty. Pure, so it is tested
 // (FolderCardFollowTest); FolderCardFollower runs it on a card.
 object FolderCardFollow {
 

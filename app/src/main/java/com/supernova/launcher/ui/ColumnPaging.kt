@@ -2,14 +2,11 @@ package com.supernova.launcher.ui
 
 import androidx.recyclerview.widget.RecyclerView
 
-// Nebula: out of FolderPopup, as a Folder widget pages the same way
-// (FolderWidgetScroll).
-//
+// Nebula: shared by FolderPopup and a Folder widget (FolderWidgetScroll).
 // Horizontal folders page by the viewport: a whole page of columns per
 // swipe, settling with its columns square to the edges. PagerSnapHelper
-// centred a single column instead, so with an even column count the
-// tiles at both edges were cut in half after every swipe, and a fling
-// moved one column.
+// centres a single column instead: an even column count cut the tiles at
+// both edges in half after every swipe, and a fling moved one column.
 // onPage: the page come to rest, and how many there are.
 internal fun attachColumnPaging(
     grid: RecyclerView,

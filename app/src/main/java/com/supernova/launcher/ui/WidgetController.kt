@@ -453,9 +453,9 @@ class WidgetController(
 
     // True while the widget under the finger is handling this gesture itself:
     // from the move on which its content claimed the stream.
-    // Nebula: content that could scroll up and down had the whole stream from
-    // the press, so a swipe left or right over a list was never seen. What it
-    // keeps from the press on is the swipes up and down (swipeClaims).
+    // Nebula: not from the press, or a swipe left or right over a list is
+    // never seen: from the press on, content that scrolls up and down keeps
+    // only those swipes (swipeClaims).
     fun trackWidgetScroll(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -759,7 +759,6 @@ class WidgetController(
         stack.speed = { Animations.factor(viewModel.state.value.prefs) }
     }
 
-    // The stack view showing this item, if it is one.
     fun stackView(item: LauncherItem): WidgetStackView? = stackViews[item.id]
 
     // Nebula: the view this item is on its page, a stack's or a widget's.

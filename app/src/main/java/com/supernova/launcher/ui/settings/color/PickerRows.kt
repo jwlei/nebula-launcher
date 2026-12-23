@@ -46,7 +46,6 @@ object PickerRows {
         addView(value, LinearLayout.LayoutParams(WRAP, WRAP))
     }
 
-    // A round minus or plus.
     fun stepper(context: Context, @DrawableRes icon: Int, @StringRes description: Int): ImageButton =
         ImageButton(context).apply {
             setBackgroundResource(R.drawable.bg_step_circle)
@@ -60,7 +59,6 @@ object PickerRows {
             contentDescription = context.getString(description)
         }
 
-    // bar between down and up, the bar taking the room left.
     fun bar(context: Context, down: View, bar: View, up: View): LinearLayout = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         val size = context.dp(STEPPER_DP)
@@ -69,7 +67,6 @@ object PickerRows {
         addView(up, LinearLayout.LayoutParams(size, size))
     }
 
-    // What a seek row sets: its name, and its bar's end and start.
     class Range(@StringRes val title: Int, val max: Int, val start: Int)
 
     // A whole row on a SeekBar: label shows a value, move hears each one

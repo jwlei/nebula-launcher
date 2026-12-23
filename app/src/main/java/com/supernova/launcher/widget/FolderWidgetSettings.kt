@@ -5,9 +5,8 @@ import kotlinx.serialization.Serializable
 
 // Nebula: what one Folder widget (FolderWidgetProvider) is set to, by widget
 // id in WidgetSettings, so a backup, Android's own restore and Undo carry it
-// as they do every widget's of Nebula's own: which folder it shows, how many
-// columns and rows, its icons' labels, the scroll hint and its header. The rest of its look is a widget's
-// (WidgetLooks), the folder card's until it is changed (FolderCard).
+// as they do every widget's of Nebula's own. The rest of its look is a
+// widget's (WidgetLooks), the folder card's until it is changed (FolderCard).
 @Serializable
 data class FolderWidgetSettings(
     // Null until one is picked.

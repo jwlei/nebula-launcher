@@ -8,11 +8,10 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlinx.serialization.Serializable
 import kotlin.math.roundToInt
 
-// Nebula: how a letter's apps are set out in Search by index, apart from the
-// app drawer: the drawer's own settings, for the index (Spacing.apps, as
-// LauncherPrefs has no room for them). Columns and rows at 0 are Auto, the
-// icon size is a percent, the padding in dp. Its labels' look is
-// LabelConfig.index.
+// Nebula: how a letter's apps are set out in Search by index: the drawer's
+// settings, kept for the index (Spacing.apps, as LauncherPrefs has no room).
+// Columns and rows at 0 are Auto, the icon size is a percent, the padding in
+// dp. Its labels' look is LabelConfig.index.
 @Serializable
 data class IndexApps(
     // Off: set out as the drawer is, and the rest kept for the next time.
@@ -26,10 +25,9 @@ data class IndexApps(
     val paddingV: Int = 0,
     val labels: Boolean = true,
     val evenRows: Boolean = false,
-    // The order of the apps under a letter, whether or not they are set out
-    // on their own; null until it is picked (letterOrder). first: how many
-    // rows go first where it is by use or date (LetterGroups); line: a thin
-    // line between those and the rest (RestLine).
+    // The order of the apps under a letter, own layout or not; null until it is
+    // picked (letterOrder). first: how many rows go first where it is by use or
+    // date (LetterGroups); line: a thin line after those (RestLine).
     val letterSort: DrawerSort? = null,
     val first: Int = LetterGroups.ALL,
     val line: Boolean = true
@@ -68,9 +66,8 @@ data class IndexApps(
         // Null while a letter's apps are set out as the drawer's.
         fun of(prefs: LauncherPrefs): IndexApps? = stored(prefs).takeIf { it.own }
 
-        // How a letter's apps are sorted: as picked, else as they came before
-        // there was a choice of it, in the drawer's order or their own
-        // layout's. An order dragged in the drawer is none of the index's.
+        // As picked, else as before there was a choice: their own layout's order
+        // or the drawer's. One dragged in the drawer is none of the index's.
         fun letterOrder(prefs: LauncherPrefs): DrawerSort {
             val set = stored(prefs)
             val order = set.letterSort ?: if (set.own) set.sort else prefs.drawerSort

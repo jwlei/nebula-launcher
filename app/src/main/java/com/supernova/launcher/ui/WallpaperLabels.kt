@@ -5,14 +5,12 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula (decision of 18 December): labels that sit straight on the
-// wallpaper (the home screen's, and the dock's while it draws no background)
-// turn dark when the wallpaper supports dark text, as the status bar's icons
-// do (WallpaperStatusIcons.darkText: the system's dark-text hint, else the
-// wallpaper's colours, else light or dark mode). A label colour the
-// person set still wins (LabelStyler), and a label on a panel keeps the
-// panel's text. Under a home screen tint dense enough to change what the
-// labels stand on, they stay light.
+// Nebula: labels that sit straight on the wallpaper (the home screen's, and
+// the dock's while it draws no background) turn dark when the wallpaper
+// supports dark text, as the status bar's icons do
+// (WallpaperStatusIcons.darkText). A label colour the person set still wins
+// (LabelStyler), and a label on a panel keeps the panel's text. Under a home
+// screen tint dense enough to change what the labels stand on, they stay light.
 object WallpaperLabels {
 
     // The light theme's dark text, as a light drawer's labels have it.
@@ -22,9 +20,8 @@ object WallpaperLabels {
     // only blurs dark letters.
     const val DARK_SHADOW = 0x80FFFFFF.toInt()
 
-    // Whether the labels are dark: dark text reads on the wallpaper
-    // (WallpaperStatusIcons), and the home screen's tint
-    // (an ARGB colour) lets it show through.
+    // Dark text reads on the wallpaper (WallpaperStatusIcons), and the home
+    // screen's tint (an ARGB colour) lets it show through.
     fun dark(wallpaperDarkText: Boolean?, homeTint: Int): Boolean =
         wallpaperDarkText == true && Styles.isSeeThrough((homeTint ushr ALPHA_SHIFT) / OPAQUE)
 
@@ -36,10 +33,10 @@ object WallpaperLabels {
     // The colour of such a label with none set: light, or DARK.
     fun color(light: Int, dark: Boolean): Int = if (dark) DARK else light
 
-    // What else is drawn bare on the wallpaper in the labels' colour - the
-    // page indicator, the swipe-up arrow, an icon's swipe mark, the home
-    // list's text: the colour picked for it (`own`, the Label color unless
-    // it has its own), else what a bare label is, dark on a pale wallpaper.
+    // What else is drawn bare on the wallpaper (the page indicator, the
+    // swipe-up arrow, an icon's swipe mark, the home list's text): the colour
+    // picked for it (`own`, the Label color unless it has its own), else a bare
+    // label's.
     fun ink(context: Context, prefs: LauncherPrefs, own: String = prefs.labelColor): Int =
         LabelStyler.parseColor(
             own, color(context.getColor(com.supernova.launcher.R.color.onWallpaper), on(context, prefs, bare = true))

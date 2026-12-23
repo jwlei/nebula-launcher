@@ -14,12 +14,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the bars for room in and around a surface (SurfaceSpacing): the
-// dock's padding over and under its icons and its margins, and Search by
-// index's gap. Always on their page; greyed where the
-// dock's background leaves no edge to keep clear of.
+// dock's padding and margins, and Search by index's gap. Always on their page;
+// greyed where the dock's background leaves no edge to keep clear of.
 class SpacingRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
-    // The icons' room.
     fun dockIcons(): List<SettingItem> = listOf(
         row(R.string.dock_padding_side, 0..SurfaceSpacing.MARGIN_MAX, DockSidePadding::of, DockSidePadding::with)
             .resettable(

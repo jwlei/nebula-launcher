@@ -6,10 +6,9 @@ import android.graphics.RectF
 import androidx.core.graphics.ColorUtils
 
 // Nebula: the hint that a widget moved on a fine grid is evenly placed
-// (EvenRoom): while the room either side of it is the same, a thin line in
-// the accent runs down (or across) the page's middle, and each of the two
-// gaps carries a short measure with two ticks across it, a draughtsman's
-// "these are equal". Drawn over the page's items, only while it holds.
+// (EvenRoom): while the room either side is the same, an accent line down (or
+// across) the page's middle, and in each gap a short measure with two ticks, a
+// draughtsman's "these are equal".
 internal class EvenMarks(private val density: Float) {
 
     private val guide = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = GUIDE_DP * density }

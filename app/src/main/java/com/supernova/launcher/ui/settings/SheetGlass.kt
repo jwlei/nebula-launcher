@@ -131,7 +131,6 @@ internal class SheetGlass private constructor(
         ViewCompat.setStateDescription(bar, value)
     }
 
-    // Frost: Clear at none, Frosted at full, a percent between.
     private fun frostLabel(frost: Int): String = when (frost) {
         0 -> context.getString(R.string.icon_glass_clear)
         PaneGlass.FROST_MAX -> context.getString(R.string.icon_glass_frosted)

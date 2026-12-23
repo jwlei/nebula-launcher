@@ -32,7 +32,6 @@ data class HomePlace(val screen: ScreenKind, val mode: LauncherMode) {
     }
 
     companion object {
-        // The home screen the model shows.
         fun of(model: LauncherModel): HomePlace =
             HomePlace(ScreenLayouts.screenOf(model), LauncherModes.modeOf(model))
     }

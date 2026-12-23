@@ -238,10 +238,9 @@ internal class TabSwipeDrag(
     }
 }
 
-// Nebula: the finger a swipe follows, as Android's own drag helpers keep
-// it: the first one down, and when that one lifts, one still down. A second
-// finger made the list jump to it, or switch tabs. The finger taking over is
-// read from where the first was, so the list doesn't jump either.
+// Nebula: the finger a swipe follows, as Android's own drag helpers keep it:
+// the first one down, and when that one lifts, one still down, read from where
+// the first was. Else a second finger makes the list jump or switch tabs.
 private class ActivePointer {
     var id = MotionEvent.INVALID_POINTER_ID
         private set

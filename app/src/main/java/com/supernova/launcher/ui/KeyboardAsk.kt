@@ -7,9 +7,9 @@ import android.view.inputmethod.InputMethodManager
 // Nebula: asks for the keyboard on the search window's field until the input
 // method takes the request. One ask, a frame after the focus, was dropped when
 // search was opened right as the launcher came back from an app: the window
-// had no focus yet, so the field was not the one being served, and the window
-// stood open and focused with no keyboard (Supernova #705). The drawer's field
-// has its own, older retry (DrawerController.showKeyboard).
+// had no focus yet, so the field was not the one being served, and it stood
+// open with no keyboard (Supernova #705). The drawer's field has its own, older
+// retry (DrawerController.showKeyboard).
 internal class KeyboardAsk(private val field: View, private val wanted: () -> Boolean) {
 
     enum class Step { STOP, WAIT, ASK }
@@ -58,9 +58,8 @@ internal class KeyboardAsk(private val field: View, private val wanted: () -> Bo
         const val RETRY_MS = 50L
         const val FOCUS_WAIT_MS = 1500L
 
-        // What one attempt does. Waiting for the window's focus spends no
-        // try, as how long that takes is the phone's business, but it ends
-        // at the deadline.
+        // Waiting for the window's focus spends no try, as how long it takes
+        // is the phone's business, but ends at the deadline.
         fun step(wanted: Boolean, windowFocused: Boolean, triesLeft: Int, pastDeadline: Boolean): Step = when {
             !wanted || triesLeft <= 0 -> Step.STOP
             windowFocused -> Step.ASK

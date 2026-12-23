@@ -79,8 +79,7 @@ data class ClockStyle(
         const val MEDIUM_WEIGHT = 500
         const val BLACK_WEIGHT = 900
 
-        // Nebula: the Clock line's style before it is changed: the date
-        // beside the time, short weekday and whole month, no alarm.
+        // Nebula: the Clock line's style before it is changed.
         val LINE = ClockStyle(
             date = DatePlace.BESIDE,
             dateStyle = DateStyle.SHORT_WEEKDAY,

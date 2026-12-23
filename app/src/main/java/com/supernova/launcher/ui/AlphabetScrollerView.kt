@@ -23,18 +23,15 @@ import java.util.EnumMap
 import kotlin.math.roundToInt
 
 // Nebula: the drawer's letter column, the fast scroller's other style
-// (DrawerScrollStyle.ALPHABET). The letters the list has apps under ("#"
-// and the device language's alphabet) run down one edge of the list, on a
-// share of the screen's height, centred. A touch anywhere on the column
-// takes the list to the letter under the finger, and sliding carries it on
-// letter by letter; the letters near the finger swell out over the list in
-// a wave that follows it. The letter the list is at stands out in the
-// highlight colour, while it scrolls too. As AlphabetLook sets: hidden
-// until touched, a tick per letter, and the letter in a circle beside the
-// finger, as the scrollbar's bubble. The parts of the list no letter stands
+// (DrawerScrollStyle.ALPHABET). The letters the list has apps under ("#" and
+// the device language's alphabet) run down one edge, on a share of the screen's
+// height, centred. A touch takes the list to the letter under the finger, and
+// sliding carries it on; the letters near the finger swell out over the list in
+// a wave. The letter the list is at stands out in the highlight colour.
+// AlphabetLook sets the rest: hidden until touched, a tick per letter, the
+// letter in a circle beside the finger. The parts of the list no letter stands
 // for (SectionMark) have an icon in the column, which acts as a letter does.
-// A view's touch, drawing and screen reader overrides make up most of its
-// functions.
+// Most of its functions are a view's touch, drawing and screen reader overrides.
 @Suppress("TooManyFunctions")
 class AlphabetScrollerView @JvmOverloads constructor(
     context: Context,
@@ -54,11 +51,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
     internal var onLetter: ((String, Float) -> Boolean)? = null
     private var saidByOwner = false
 
-    // A duration under the launcher's animation settings; 0 and nothing
-    // animates.
+    // A duration under the launcher's animation settings; 0 for no animation.
     internal var animationMs: (Long) -> Long = { it }
 
-    // The column runs down the left edge instead of the right.
     var onLeft = false
         set(value) {
             if (field == value) return
@@ -84,10 +79,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
                 if (value) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_YES
         }
 
-    // The letter last asked for, by a finger or a screen reader's step (-1:
-    // none since the list was last scrolled): the list's ends can stop short
-    // of a letter's place, and it is the letter asked for that stands out and
-    // that the next step goes on from, not the row the list came to rest on.
+    // The letter last asked for, by a finger or a screen reader's step (-1: none
+    // since the list was last scrolled). The list's ends can stop short of its
+    // place: it still stands out, and the next step goes on from it.
     private var stepped = -1
 
     init {
@@ -95,8 +89,6 @@ class AlphabetScrollerView @JvmOverloads constructor(
     }
 
     private val density = resources.displayMetrics.density
-    // The strip along the edge that takes a touch, and the letters' centre
-    // line in from the edge.
     private val stripWidth: Float get() = look.stripDp * density
     internal val strip: ClosedFloatingPointRange<Float>
         get() = if (onLeft) 0f..stripWidth else (width - stripWidth)..width.toFloat()
@@ -347,11 +339,10 @@ class AlphabetScrollerView @JvmOverloads constructor(
     private fun sectionAt(index: Int): FastScrollMath.Section? =
         sectionList.getOrNull(targets.getOrElse(index) { -1 })
 
-    // For a screen reader the column is one control, "Letters: M", that its
-    // scroll actions move a letter at a time (TalkBack: a swipe up or down,
-    // or the volume keys), since a finger sliding down it isn't to be had.
-    // It is its strip only: the rest of the view lies over the list, whose
-    // rows are the list's to read out.
+    // For a screen reader, which can't slide a finger down it, the column is one
+    // control, "Letters: M", that its scroll actions move a letter at a time
+    // (TalkBack: a swipe up or down, or the volume keys). It is its strip only:
+    // the rest of the view lies over the list, whose rows are the list's to read.
     override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
         super.onInitializeAccessibilityNodeInfo(info)
         if (letters.isEmpty()) return
@@ -487,8 +478,7 @@ data class AlphabetLook(
         private const val OVER_LIST_DP = 6
         private const val PERCENT = 100f
 
-        // Nebula: the drawer's letter column as its settings have it, for
-        // the drawer and its settings preview.
+        // Nebula: from the drawer's settings, for the drawer and its preview.
         fun of(prefs: com.supernova.launcher.data.LauncherPrefs) = AlphabetLook(
             heightFraction = prefs.drawerAlphabetHeight / PERCENT,
             hideAtRest = prefs.drawerAlphabetAutoHide,
@@ -507,10 +497,9 @@ data class AlphabetLook(
             return if (there && roomy) prefs.drawerAlphabetWidth - OVER_LIST_DP else 0
         }
 
-        // The letter column picked, over a list in name order (or dragged
-        // into its own from there). Sorted by date or use, the list has no
-        // letters to go by, and the scrollbar stands in.
-        // Nebula: grouped by letter it has them in any order.
+        // The letter column picked, over a list in name order (or dragged into
+        // its own from there) or grouped by letter. Else, sorted by date or use,
+        // the list has no letters to go by, and the scrollbar stands in.
         fun lettered(prefs: com.supernova.launcher.data.LauncherPrefs): Boolean =
             prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET && DrawerLetters.lettered(prefs)
     }

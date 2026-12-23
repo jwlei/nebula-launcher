@@ -17,9 +17,8 @@ import com.supernova.launcher.ui.theme.WidgetRoom
 // widget id): a background of tint and blurred wallpaper behind it, padding
 // between that and the widget, a tint, a blur and a shadow on the widget's
 // content, and a shadow under the background. A widget with none stored has
-// none of it, and is drawn as it always was; a Folder widget is then drawn as
-// its folder's card (FolderCard). Set on the widget's own page in Settings
-// (ui/settings/WidgetStylePage).
+// none of it; a Folder widget is then drawn as its folder's card (FolderCard).
+// Set on the widget's own page in Settings (ui/settings/WidgetStylePage).
 object WidgetLooks {
 
     // The colours a look wears that doesn't pick its own (LookSource): the
@@ -82,7 +81,6 @@ object WidgetLooks {
             ?.let { Followed(it.getInt(key(KEY_SURFACE, source), 0), it.getInt(key(KEY_TEXT, source), Color.WHITE)) }
     }
 
-    // Material's widget plate and ink of the system's or the wallpaper's palette.
     private fun tones(context: Context, source: LookSource): Followed {
         val mode = if (source == LookSource.SYSTEM) PaletteSourceMode.SYSTEM else PaletteSourceMode.WALLPAPER
         val colors = widgetColorsOf(context, mode)

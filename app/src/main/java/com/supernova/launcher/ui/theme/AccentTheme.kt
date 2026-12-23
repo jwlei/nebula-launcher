@@ -10,8 +10,7 @@ import com.supernova.launcher.data.LauncherPrefs
 // screens' own. ThemeEngine keeps the fixed accents' overlays.
 object AccentTheme {
 
-    // The accent the prefs ask for, a Custom one included. Call before
-    // setContentView.
+    // Call before setContentView.
     fun apply(activity: Activity, prefs: LauncherPrefs) {
         val worn = worn(activity, prefs)
         val custom = worn.color
@@ -64,10 +63,9 @@ object AccentTheme {
 
     fun settingsColor(context: Context, prefs: LauncherPrefs): Int = colorOf(context, inSettings(context, prefs))
 
-    // The settings screens' accent: the Settings style's own Accent when one
-    // is picked (any colour, #233), else the curated Accent color. Returns the
-    // colour applied, which the activity compares to know when to recreate.
-    // Call before setContentView.
+    // The settings screens' accent (inSettings), which may be any colour
+    // (#233). Returns the colour applied, which the activity compares to know
+    // when to recreate. Call before setContentView.
     fun applySettingsAccent(activity: Activity, prefs: LauncherPrefs): Int {
         val worn = inSettings(activity, prefs)
         val custom = worn.color
@@ -84,11 +82,10 @@ object AccentTheme {
             return ThemeEngine.accentColor(activity, worn.accent)
         }
         applyCustom(activity, custom, text)
-        // Nebula: what was laid on, not what was asked for: where a colour
-        // can't be laid over the theme (before Android 11) that is the
-        // nearest curated accent, which is also what settingsColor answers.
-        // Returning the colour as picked never matched it there, and
-        // Settings recreated itself without end.
+        // Nebula: what was laid on, not what was asked for: before Android 11
+        // that is the nearest curated accent, as settingsColor answers. The
+        // colour as picked never matched it there, and Settings recreated
+        // itself without end.
         return colorOf(activity, worn)
     }
 

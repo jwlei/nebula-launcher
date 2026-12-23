@@ -14,10 +14,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 // Nebula: how one settings row goes back to a value. differs says whether
 // the row reads differently in two snapshots; apply writes the row's value
-// as it reads in the given snapshot. With the defaults as that snapshot it
-// resets the row; with the prefs from before a reset it undoes one.
-// default is that first snapshot for this row: a fresh install's, but for a
-// row of a surface's own style, whose default is the theme's (ThemeDefaults).
+// from one: the defaults reset the row, the prefs from before a reset undo it.
+// default is the first of these for this row: a fresh install's, but for a
+// row of a surface's own style the theme's (ThemeDefaults).
 class RowReset(
     val differs: (LauncherPrefs, LauncherPrefs) -> Boolean,
     val default: (now: LauncherPrefs, fresh: LauncherPrefs) -> LauncherPrefs = { _, fresh -> fresh },
@@ -81,9 +80,8 @@ class RowReset(
 
         // Writes the rows back to target one at a time, each after the
         // last one's write has come back. Many rows edit one stored value
-        // (a search bar's JSON) from the prefs as they are, so two writes
-        // in a row would each start from the same old value and the second
-        // would undo the first.
+        // (a search bar's JSON), so of two writes in a row the second would
+        // start from the old value and undo the first.
         suspend fun run(
             rows: List<SettingItem>,
             target: LauncherPrefs,

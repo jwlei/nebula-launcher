@@ -5,11 +5,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 // Nebula: fits a sheet's list to the window. The widget list and the icon
-// grid ask for a fixed height (their layouts), which on a phone turned
-// sideways or in split screen is taller than the window: the sheet ran off
-// the top and the list's end could not be reached. They keep that height
-// where it fits and give up the rest where it doesn't, and the icon grid
-// takes more columns where the sheet is wider than a phone.
+// grid ask for a fixed height (their layouts), on a phone turned sideways or
+// in split screen taller than the window: the sheet ran off the top and the
+// list's end could not be reached. They give up what doesn't fit, and the icon
+// grid takes more columns where the sheet is wider than a phone.
 object SheetFit {
 
     // What a sheet keeps over its list: the status bar, grab handle, title

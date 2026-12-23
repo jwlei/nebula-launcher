@@ -1,11 +1,10 @@
 package com.supernova.launcher.data
 
 // Nebula: how Search by index lays out its letter tiles, from the Columns
-// and Rows settings (0 = Auto). Columns set the grid's width in tiles. Rows
-// set how many rows it always takes, whatever the number of letters, so the
-// panel keeps one height as apps come and go: with Columns on Auto, the
-// letters spread over that many rows; with both set, rows the letters don't
-// fill stay empty, and letters past them add rows.
+// and Rows settings (0 = Auto). It always takes the rows set, so the panel
+// keeps one height as apps come and go: with Columns on Auto the letters
+// spread over them; with both set, rows the letters don't fill stay empty,
+// and letters past them add rows.
 object IndexGrid {
 
     const val AUTO_COLUMNS = 5
@@ -26,7 +25,6 @@ object IndexGrid {
         return Shape(cols, maxOf(rows, ceilDiv(letters, cols)))
     }
 
-    // What the rows take, gap apart.
     fun height(rows: Int, side: Int, gap: Int): Int = (rows * (side + gap) - gap).coerceAtLeast(0)
 
     private fun ceilDiv(a: Int, b: Int) = (a + b - 1) / b

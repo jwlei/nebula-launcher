@@ -232,11 +232,10 @@ class OnboardingActivity : AppCompatActivity() {
             rerunChanged = savedInstanceState?.getBoolean(KEY_CHANGED) == true
         } else {
             // The first run starts on Nebula's own preset, the wallpaper's
-            // colours and Roomy, so those are the theme, colour and density
-            // steps' picks until another is tapped. Nebula: once per install,
-            // before the layout's one planting: a run opened again (Home
-            // pressed part way, then the screen recreated) keeps whatever was
-            // picked and arranged since, as a rotation does.
+            // colours and Roomy. Nebula: once per install, before the layout's
+            // one planting: a run opened again (Home pressed part way, then
+            // the screen recreated) keeps whatever was picked and arranged
+            // since, as a rotation does.
             seedJob = lifecycleScope.launch {
                 if (!viewModel.defaultLayoutSeeded()) chooseStart()
                 withContext(NonCancellable) { viewModel.seedDefaultLayout() }
@@ -802,8 +801,7 @@ class OnboardingActivity : AppCompatActivity() {
         setOnClickListener { finishOnboarding() }
     }
 
-    // What the steps came to: preset, shape, finish, colour, grid and
-    // lettering.
+    // What the steps came to.
     private fun summary(prefs: LauncherPrefs): CharSequence = listOfNotNull(
         PresetStep.pickedName(prefs, shuffle.on, isRerun)?.let(::getString),
         getString(EnumLabels.of(prefs.iconShape)),

@@ -7,9 +7,8 @@ import com.supernova.launcher.modes.ScreenLayouts
 import com.supernova.launcher.modes.ScreenSettings
 
 // Nebula: another launcher's home screen lands on the screen that shows (a
-// foldable's inner one, say), so it is sized for that screen's grid: it is
-// converted over that screen's settings, and the grid and dock it needs are
-// written as that screen's own, leaving the main screen's as they were.
+// foldable's inner one, say): converted over that screen's settings, the grid
+// and dock it needs written as its own, the main screen's left alone.
 object ScreenImport {
 
     // The settings to convert over: the shown screen's grid and dock.

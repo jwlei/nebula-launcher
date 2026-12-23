@@ -120,7 +120,6 @@ internal class FolderStylePage(
         ) { it.folderLabels }
     )
 
-    // The labels' size, font, shadow and lines, each over the page's.
     private fun labels(): List<SettingItem> {
         fun page(prefs: LauncherPrefs): LabelOverride = LabelConfig.decode(prefs.labelConfig).of(LabelContext.FOLDER)
         val labelsOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {

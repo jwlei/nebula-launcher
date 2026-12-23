@@ -8,9 +8,8 @@ import com.supernova.launcher.data.PrefWrite
 
 // Nebula: what Shuffle draws beyond its preset (a shape, a finish, a grid and
 // a lettering), as they stood before the first Shuffle. A named preset picked
-// after one puts them back first: a preset sets colours and materials alone,
-// and the person who went back to "Nebula" got Shuffle's hexagons, its packed
-// grid and its hidden names under it.
+// after one puts them back first: a preset sets colours and materials alone, so
+// "Nebula" came with Shuffle's hexagons, packed grid and hidden names.
 internal data class BeforeShuffle(
     val shape: IconShape,
     val finish: OnboardingChoices.Finish?,
@@ -33,8 +32,7 @@ internal data class BeforeShuffle(
         names = if (now.names != was.names) now.names else names
     )
 
-    // For the saved instance state: a rotation between Shuffle and the
-    // preset keeps it.
+    // For the saved instance state, so a rotation keeps it.
     fun encode(): Array<String> =
         arrayOf(shape.name, finish?.name.orEmpty(), density?.name.orEmpty(), names?.name.orEmpty())
 
@@ -86,8 +84,7 @@ internal class ShufflePick {
         before = before?.changed(BeforeShuffle.of(was, profile), BeforeShuffle.of(now, profile))
     }
 
-    // A named preset was picked: the writes that go under its own, which are
-    // none unless a Shuffle came before it.
+    // For a named preset: the writes under its own, none without a Shuffle first.
     fun left(prefs: LauncherPrefs, profile: DeviceProfile, night: Boolean): List<PrefWrite<*>> {
         val back = before?.takeIf { on }?.writes(prefs, profile, night).orEmpty()
         on = false

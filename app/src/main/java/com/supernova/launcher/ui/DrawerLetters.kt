@@ -41,8 +41,7 @@ data class DrawerLetters(
         fun headed(prefs: LauncherPrefs): Boolean =
             of(prefs).grouped && prefs.drawerStyle != DrawerStyle.PAGED_GRID && prefs.drawerSort != DrawerSort.CUSTOM
 
-        // Whether folders have their icon in the letter column: at the top
-        // of the list only, as elsewhere they are under a letter.
+        // Only at the top of the list: elsewhere folders are under a letter.
         fun marksFolders(prefs: LauncherPrefs): Boolean =
             of(prefs).marks && DrawerFolderPlace.of(prefs) == DrawerFolderPlace.TOP
 

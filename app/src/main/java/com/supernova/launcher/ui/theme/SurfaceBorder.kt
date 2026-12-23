@@ -7,15 +7,13 @@ import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.EdgeFade
 
-// Nebula: an outline round a surface, set on its page or on its kind's
-// general style (Theme page): the dock, folders, the popup menu, the app
-// drawer, the feed's cards, Search by index's letters and the A-Z list's.
-// A filled search bar takes it too; an outlined one keeps its own line, and
-// the home screen is the wallpaper.
+// Nebula: an outline round a surface (SURFACES), set on its page or on its
+// kind's general style (Theme page). A filled search bar takes it too; an
+// outlined one keeps its own line, and the home screen is the wallpaper.
 // The style holds it (SurfaceStyle.borderWidth/borderColor), the resolver
-// reads it (ResolvedSurface.outline), and each
-// surface strokes its background with it once the background is final: a
-// blur takes the shape and colour into a new drawable, not the stroke.
+// reads it (ResolvedSurface.outline), and each surface strokes its background
+// with it once that is final: a blur takes the shape and colour into a new
+// drawable, not the stroke.
 object SurfaceBorder {
 
     // A resolved outline: its width in dp (0 = none), colour, sides and type.
@@ -33,9 +31,8 @@ object SurfaceBorder {
         }
     }
 
-    // The surfaces that offer one.
-    // Nebula: and the bars and Search by index's letters, so their kind's
-    // border (Bars, Windows and menus) is drawn on them too.
+    // Nebula: the bars and Search by index's letters offer one too, so their
+    // kind's border (Bars, Windows and menus) is drawn on them.
     private val SMALL =
         setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.LETTERS, SurfaceId.INDEX_TILE)
     val SURFACES = setOf(
@@ -82,17 +79,16 @@ object SurfaceBorder {
     fun color(style: SurfaceStyle, text: Int): Int =
         style.borderColor?.let(HexColor::parse) ?: ColorUtils.setAlphaComponent(text, DEFAULT_ALPHA)
 
-    // Strokes a background made by SurfaceShapes (or the blur that took its
-    // place) with the surface's border; a zero width takes one away.
-    // Mutated first: a stock background (the folder card's) shares its state
-    // with others (the drawer's sheet), which would take the stroke too.
-    // The outline a style draws round the surface, its text given.
     fun outline(id: SurfaceId, style: SurfaceStyle, text: Int): Outline =
         Outline(widthDp(id, style), color(style, text), sides(id, style), BorderType.of(style.borderType))
             .let { if (it.fades && id !in FADING) Outline.NONE else it }
 
     fun fades(id: SurfaceId, style: SurfaceStyle): Boolean = outline(id, style, 0).fades
 
+    // Strokes a background made by SurfaceShapes (or the blur that took its
+    // place); a zero width takes the border away. Mutated first: a stock
+    // background (the folder card's) shares its state with others (the
+    // drawer's sheet), which would take the stroke too.
     fun apply(background: Drawable?, resolved: ResolvedSurface, density: Float) =
         apply(background, resolved.outline, density)
 

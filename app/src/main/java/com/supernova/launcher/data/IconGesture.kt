@@ -1,10 +1,9 @@
 package com.supernova.launcher.data
 
-// Nebula: the gestures an icon on home, in the dock or in a folder can have
-// an action bound to. Each is a target ("pkg/cls@user", an action uri, an
-// intent uri; see launchSwipeAction) and the label the Edit sheet shows,
-// kept on the item. Up and down are upstream's fields; left, right and the
-// double tap are Nebula's.
+// Nebula: the gestures an icon on home, in the dock or in a folder can have an
+// action bound to: a target ("pkg/cls@user", an action uri, an intent uri; see
+// launchSwipeAction) and the label the Edit sheet shows, kept on the item. Up
+// and down are upstream's fields, the others Nebula's.
 enum class IconGesture {
     UP,
     DOWN,
@@ -32,8 +31,7 @@ enum class IconGesture {
     }
 }
 
-// What a gesture is picked to run and the name shown for it; both null for
-// nothing.
+// Both null for nothing.
 data class GesturePick(val target: String?, val label: String?) {
     companion object {
         val NONE = GesturePick(null, null)

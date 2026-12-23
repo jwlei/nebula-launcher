@@ -6,15 +6,13 @@ import com.supernova.launcher.ui.theme.BorderType
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.switchedBorderWidth
 
-// Nebula: the line round a widget look's background, as a surface's own
-// border over the one it follows (ui/theme/OwnBorder): a look wearing the
-// Widgets look has that surface's border, and one wearing its folder's card
-// that card's (WidgetLooks.followedOutline), each part it sets its own over
-// it; any other look has only its own. A width of 0 is none, whatever the
-// followed one has. Without a colour, the followed border's, else its
-// text's (the content colour, or white), faint, as a surface's is. Its type
-// (a line, or the background fading into the wallpaper) is its own, else
-// the followed border's, else a line.
+// Nebula: the line round a widget look's background. Each part of it is the
+// look's own, else that of the border it follows (as ui/theme/OwnBorder): the
+// Widgets surface's for a look wearing that, its folder's card's for one
+// wearing that (WidgetLooks.followedOutline), none for any other. A width of
+// 0 is none, whatever the followed one has. With no colour from either, its
+// text's (the content colour, or white), faint, as a surface's is; with no
+// type (a line, or the background fading into the wallpaper), a line.
 object WidgetBorder {
 
     fun outline(look: BlurPanelConfig, shared: SurfaceBorder.Outline): SurfaceBorder.Outline {

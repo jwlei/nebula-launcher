@@ -20,7 +20,6 @@ internal object ActionNeeds {
         else -> false
     }
 
-    // What is missing for it, or null where nothing is.
     @StringRes
     fun missing(action: GestureAction, prefs: LauncherPrefs, serviceOn: Boolean): Int? = when {
         !serviceOn && service(action, prefs) -> R.string.gestures_need_accessibility

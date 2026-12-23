@@ -66,7 +66,6 @@ class CardViewBinder(
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
 
-    // The cards' border (SurfaceBorder), none by default.
     private var outline = com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE
 
     fun setAppearance(
@@ -344,10 +343,9 @@ class CardViewBinder(
         // A card's colour until the feed's style is resolved (FeedAdapter's too).
         const val DEFAULT_CARD_COLOR = 0xF0202124.toInt()
 
-        // The gap above and below a card, as @style/FeedCard sets it on
-        // every feed card (space_sm). A full-page card has none of its own;
-        // the feed gives it this much above instead, so it stands off the
-        // card before it like any other (FeedFillPages).
+        // The gap @style/FeedCard sets above and below a card (space_sm). A
+        // full-page card has none; the feed gives it this much above instead,
+        // so it stands off the card before it (FeedFillPages).
         const val CARD_GAP_DP = 8
 
         // An icon + label pill; also the feed's suggested-shortcut chip, so

@@ -29,8 +29,7 @@ object ExportNames {
     }
 
     // Nebula_0.3.5.37_2026-12-14_19-05-42.json: the version that wrote it
-    // and a readable local time, where it ended in a raw millisecond count
-    // (#296). No colons: some file providers refuse them.
+    // and a readable local time (#296). No colons: some providers refuse them.
     internal fun backup(version: String, at: Date): String {
         return listOf("Nebula", version, stamp(at)).filter { it.isNotEmpty() }.joinToString("_") + ".json"
     }

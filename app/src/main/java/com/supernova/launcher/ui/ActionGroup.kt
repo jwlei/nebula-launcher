@@ -4,10 +4,9 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.gesture.GestureAction
 
-// Nebula: the action picker's groups, each with its actions in the order they
-// are listed. Every picker has them so, a gesture's, the Home button's and an
-// icon's, whatever order its own list has: what is offered differs, where it
-// stands doesn't.
+// Nebula: the action picker's groups, each with its actions in the order every
+// picker lists them (a gesture's, the Home button's, an icon's), whatever
+// order its own list has.
 internal enum class ActionGroup(@StringRes val title: Int, val actions: List<GestureAction>) {
     HOME(
         R.string.settings_section_home,

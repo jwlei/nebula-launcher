@@ -37,7 +37,6 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
 
     override val redrawOn = setOf(ACTION_LOOK)
 
-    // Nebula: the media watch ends with the last widget that reads it.
     override fun onDisabled(context: Context) = MediaWatch.release(context)
 
     companion object {

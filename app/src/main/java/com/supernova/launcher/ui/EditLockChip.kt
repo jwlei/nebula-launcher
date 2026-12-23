@@ -5,10 +5,9 @@ import androidx.core.widget.TextViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 
-// Nebula: edit mode's Lock layout action, so the home screen locks from a
-// long-press on it with no trip to Settings > Home screen > Advanced. Locked,
-// it says so with a closed padlock in the accent, and a tap gives the
-// "locked" message; unlocking stays the panel's long-press (#539).
+// Nebula: edit mode's Lock layout action, with no trip to Settings > Home
+// screen > Advanced. Locked, it shows a closed padlock in the accent and a tap
+// gives the "locked" message; unlocking stays the panel's long-press (#539).
 object EditLockChip {
 
     fun lock(chip: TextView, viewModel: LauncherViewModel) {

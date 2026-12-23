@@ -12,15 +12,14 @@ import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
 
-// Nebula (decision of 18 December): the pinned preview at the top of a
-// Settings page stands on the bundled sample wallpaper (SampleWallpaper)
-// while Nebula keeps no picture of the person's own; it then says so, in a
-// small label in its top left corner. A tap on the label says what makes
+// Nebula: the pinned preview at the top of a Settings page stands on the
+// bundled sample wallpaper (SampleWallpaper) while Nebula keeps no picture of
+// the person's own, and says so in a small label. A tap on it says what makes
 // the preview show the real wallpaper: the picture blur takes, which needs
-// the accessibility service; its button goes there (captureWallpaper: the
-// service's explanation, or the picture itself once it is on). No new
-// permission. A picture of an earlier wallpaper is the person's own, and is
-// not labelled (BackdropAge.outdated tells it apart, where the phone says).
+// the accessibility service and no new permission; its button goes there
+// (captureWallpaper: the service's explanation, or the picture itself once it
+// is on). A picture of an earlier wallpaper is the person's own, and is not
+// labelled (BackdropAge.outdated tells it apart, where the phone says).
 object SampleLabel {
 
     // The previews that stand on the wallpaper's picture, or the sample in
@@ -33,13 +32,11 @@ object SampleLabel {
         PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME, PreviewKind.FEED, PreviewKind.ICONS
     )
 
-    // Whether a preview of kind shows the sample: it stands on the picture,
-    // the phone can take one (pictured), and none is kept.
+    // pictured: the phone can take a picture. kept: one is kept.
     fun shows(kind: PreviewKind?, pictured: Boolean, kept: Boolean): Boolean =
         kind in onPicture && pictured && !kept
 
-    // The label over frame's preview, shown or hidden for kind. useMine: what
-    // the explanation's button does.
+    // useMine: what the explanation's button does.
     fun bind(frame: FrameLayout, kind: PreviewKind?, useMine: () -> Unit) {
         val context = frame.context
         val shown = shows(kind, Backdrop.supported(), Backdrop.saved(context) != null)

@@ -7,13 +7,11 @@ import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
-// Nebula (decision of 18 December): the Search by index button placed at the
-// drawer's search bar's right end sits inside the bar, as its last button,
-// after the bar's own (SearchBarButtons), drawn and spaced as they are. Placed
-// at its left, or beside the tabs, it stays where it was (DrawerSearchRow).
+// Nebula: at the drawer's search bar's right end the Search by index button is
+// the bar's last, drawn and spaced as its own (SearchBarButtons). At its left,
+// or beside the tabs, it stands outside (DrawerSearchRow).
 object IndexInBar {
 
-    // Whether the button is inside the search bar.
     fun inside(prefs: LauncherPrefs): Boolean = DrawerSearchRow.besideField(prefs) == DrawerIndexButton.END
 
     // The side of the search bar it stands beside, outside it; OFF when it
@@ -38,7 +36,6 @@ object IndexInBar {
         }
     }
 
-    // A 20dp glyph in the 36dp button, as the bar's icons and as the button
-    // beside the bar had it.
+    // A 20dp glyph in the 36dp button, as the bar's icons are.
     private const val PAD_DP = 8
 }

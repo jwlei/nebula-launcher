@@ -14,8 +14,7 @@ object HiddenMark {
 
     fun of(context: Context, icon: Drawable?): Drawable? = LockBadge.of(context, icon, R.drawable.ic_menu_hide)
 
-    // What a screen reader says for the app: its name, and "hidden" after
-    // it when it carries the mark, as the mark is only seen.
+    // For a screen reader, as the mark is only seen.
     fun spoken(context: Context, label: CharSequence, marked: Boolean): CharSequence =
         if (marked) context.getString(R.string.hidden_app_spoken, label) else label
 }

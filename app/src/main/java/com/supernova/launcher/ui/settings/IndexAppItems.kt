@@ -16,7 +16,6 @@ internal class IndexAppItems(
     private val rows: SettingsCatalogue.Rows
 ) {
 
-    // A slider's range, and the note under it.
     class Bar(val range: IntRange, @StringRes val note: Int? = null)
 
     fun edit(change: IndexApps.() -> IndexApps) = save(IndexApps.with(viewModel.state.value.prefs, change))

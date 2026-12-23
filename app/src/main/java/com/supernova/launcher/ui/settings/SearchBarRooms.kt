@@ -8,9 +8,8 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: what the search bars have of their own on the template
 // (SurfaceTemplate): each bar's corner, kept in its bar's settings
-// (searchBarConfig) as before, and the home bar's side margin, the one side
-// of its room it had. Its top and bottom are the dock's and the screen's
-// (BottomChrome), so it has no rows for them.
+// (searchBarConfig), and the home bar's side margin. Its top and bottom are the
+// dock's and the screen's (BottomChrome), so it has no rows for them.
 internal class SearchBarRooms(context: Context, rows: SettingsCatalogue.Rows) {
 
     val home: SettingItem = SettingItem.Slider(

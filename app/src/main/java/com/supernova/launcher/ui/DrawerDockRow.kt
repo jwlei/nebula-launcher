@@ -21,10 +21,9 @@ import com.supernova.launcher.ui.theme.SurfaceRoom
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
-// the top row's are (FrequentAppsRowView.bindLabeled). It lies over the
-// list's lowest row rather than below the list, so the list keeps one
-// height on every tab, dock or none, and scrolls under it; the list pads
-// its end by space while a dock shows, so its last row comes to rest clear.
+// the top row's are (FrequentAppsRowView.bindLabeled). It lies over the list
+// rather than below it, so the list keeps one height on every tab; the list
+// pads its end by space while a dock shows, so its last row comes to rest clear.
 // Coloured as the DRAWER_DOCK surface, the drawer's until it has its own;
 // shaped and spaced by the dock's own options.
 //
@@ -88,8 +87,7 @@ class DrawerDockRow(private val context: Context) {
         get() = space.let { if (it == 0) 0 else it + footInset }
 
     // The same for the panel as it last measured, the tab's own dock or not:
-    // how far up a neighbouring tab's list, sliding in with a dock of its
-    // own, stops its rows.
+    // where a neighbouring tab's list, sliding in with a dock, stops its rows.
     val reach: Int
         get() = room.let { if (it == 0) 0 else it + footInset }
 
@@ -335,10 +333,9 @@ class DrawerDockRow(private val context: Context) {
         view.layoutParams = lp
     }
 
-    // A panel that takes no room in the sheet's column: measured, it pulls
-    // its top up by its own height and foot margin, so the sheet lays it
-    // over the end of the list above it (drawn after it, so on top) and
-    // the list keeps its height.
+    // Takes no room in the sheet's column: measured, it pulls its top up by
+    // its own height and foot margin, so the sheet lays it over the end of
+    // the list above it (drawn after it, so on top).
     private class Overlay(context: Context) : FrameLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)

@@ -52,10 +52,8 @@ class SearchResultsAdapter(
     private val pausedApps: () -> PausedApps = { PausedApps() }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    // Nebula: what the drawer draws over an app's icon - its badge, a
-    // private app's padlock, the paused grey (ItemIcons.withBadge) - so an
-    // app looks the same here as there. Unset (the settings' preview), the
-    // paused grey alone.
+    // Nebula: set, an app looks the same here as in the drawer. Unset (the
+    // settings' preview), the paused grey alone.
     var decorateIcon: IconDecoration? = null
 
     private fun decorated(icon: Drawable?, app: LaunchableApp): Drawable? =
@@ -260,12 +258,10 @@ class SearchResultsAdapter(
     // color as a drawer tile's is (labelColorOn).
     private fun tileLabelColor(): Int = labelColorOn(textColor, textPicked, prefs?.labelColor.orEmpty())
 
-    // Nebula: the recents row's cells as the grid under it draws its tiles:
-    // its icon box and fit, the drawer's label style and the tiles' label
-    // colour, as the drawer's own recents row has them
-    // (DrawerController.frequentRowSizes). Without the drawer's rows, the
-    // tiles' own icon box. Labels stay shown with the drawer's off, as the
-    // tiles' do here.
+    // Nebula: the recents row's cells as the grid under it draws its tiles, as
+    // the drawer's own recents row does (DrawerController.frequentRowSizes).
+    // Without the drawer's rows, the tiles' own icon box. Labels stay shown
+    // with the drawer's off, as the tiles' do here.
     private fun frequentLook(density: Float): FrequentAppsRowView.CellLook? {
         val prefs = prefs ?: return null
         val look = tileLook

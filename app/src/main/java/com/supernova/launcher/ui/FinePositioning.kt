@@ -15,11 +15,9 @@ import com.supernova.launcher.data.WorkspaceGeometry
 
 // Nebula: Fine positioning, from a widget's long-press menu. The panel
 // (FinePositionPanel) nudges the widget in hundredths of a cell, past the
-// grid's edge if asked, as far as FinePlacement allows. The widget moves
-// live, by its layout params, as a resize frame moves it; the place is saved once,
-// as the panel closes: a write per step would rebuild the page at every
-// tap, and many times a second while an arrow is held. The placement grid
-// shows round it meanwhile, as in a drag.
+// grid's edge if asked, as far as FinePlacement allows. It moves live, by its
+// layout params, and is saved once, as the panel closes: a write per step
+// would rebuild the page many times a second while an arrow is held.
 class FinePositioning(
     private val activity: Activity,
     private val viewModel: LauncherViewModel,
@@ -151,9 +149,8 @@ class FinePositioning(
     }
 }
 
-// Nebula: how far over the first row the screen's top is, in cells, for a
-// widget on its page: from where the page starts on the screen, and the
-// widget's own top margin, so what is seen of it can touch the top.
+// Nebula: how far over the first row the screen's top is, in cells. The
+// widget's own top margin counts, so what is seen of it can touch the top.
 private fun screenAbove(widget: View, rows: Int): Float {
     val canvas = widget.parent as? ViewGroup
     val cell = (canvas?.height ?: 0) / rows.coerceAtLeast(1).toFloat()

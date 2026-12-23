@@ -108,7 +108,6 @@ internal class GradientRow(private val context: Context) {
                 ends, way
             )
         }
-        // On a card set off from the swatches.
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val pad = context.dp(CARD_PAD_DP)

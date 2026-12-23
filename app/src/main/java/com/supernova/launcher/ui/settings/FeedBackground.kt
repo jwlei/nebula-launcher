@@ -43,7 +43,6 @@ internal object FeedBackground {
             }
         ).searchableBy(R.string.feed_background_keywords)
 
-    // Its colour, and its blur where there is one.
     private fun label(context: Context, prefs: LauncherPrefs): String {
         val color = SettingsCatalogue.colorLabel(context, prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
         if (prefs.feedBgBlur == 0 || !WindowBlur.isSupported(context)) return color

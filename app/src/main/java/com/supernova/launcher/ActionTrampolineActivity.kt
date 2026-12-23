@@ -8,11 +8,9 @@ import com.supernova.launcher.ui.OutsideIntent
 
 // Nebula: where Nebula's app shortcuts point (shortcuts.xml, the Nebula
 // actions picker). Android starts a shortcut with FLAG_ACTIVITY_CLEAR_TASK;
-// aimed at LauncherActivity, that cleared the home screen's own task, so
-// the whole home screen was torn down and built again, and showed before
-// the drawer came up over it. Here the flag clears only this activity's
-// task: it hands the action on to the running home screen (onNewIntent),
-// which opens it in place, and goes, unseen.
+// aimed at LauncherActivity, that tore the whole home screen down and built it
+// again before the drawer came up. Here it clears only this activity's task:
+// the running home screen gets the action (onNewIntent) and opens it in place.
 class ActionTrampolineActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

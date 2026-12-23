@@ -16,10 +16,8 @@ class GestureDraft(opened: (IconGesture) -> GesturePick) {
         held[gesture] = pick
     }
 
-    // Every gesture back to doing nothing.
     fun clear() = IconGesture.entries.forEach { held[it] = GesturePick.NONE }
 
-    // The gestures that differ from how the sheet opened; one picked back to
-    // what it was is not among them.
+    // The gestures that differ from how the sheet opened.
     fun changes(): Map<IconGesture, GesturePick> = held.filter { (gesture, pick) -> pick != saved[gesture] }
 }

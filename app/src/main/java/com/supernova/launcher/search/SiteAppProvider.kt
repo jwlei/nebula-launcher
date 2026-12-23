@@ -19,9 +19,8 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
 
     private val pm: PackageManager get() = context.packageManager
 
-    // The apps that open any web page are asked each time, with the site's:
-    // kept from the first search, a browser installed since was taken for
-    // the site's own app ("Open in" the new browser).
+    // The apps that open any web page are asked each time too: with a kept
+    // list, a browser installed since would pass for the site's own app.
     override fun search(query: String): List<SearchResult> {
         val url = QuickActions.site(query.trim())?.takeIf { it.startsWith("https://") }
         val app = url?.let { pick(handlers(it), handlers(ANY_PAGE), context.packageName) }

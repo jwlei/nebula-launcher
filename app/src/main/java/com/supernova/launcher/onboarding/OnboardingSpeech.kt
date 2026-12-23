@@ -11,7 +11,6 @@ import com.supernova.launcher.ui.SpokenRole
 // controls lie under the welcome page, where they were read out first.
 internal object OnboardingSpeech {
 
-    // Read out as the buttons they are drawn as.
     fun buttons(binding: ActivityOnboardingBinding) {
         val welcome = binding.onboardingWelcome
         listOf(

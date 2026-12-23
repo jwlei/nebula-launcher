@@ -68,8 +68,7 @@ object DeviceActionRunner {
         if (!started) toast(activity, R.string.action_app_unavailable)
     }
 
-    // A press and release of a media key, to whatever is playing (or last
-    // played).
+    // To whatever is playing, or last played.
     private fun mediaKey(activity: Activity, code: Int) {
         val audio = activity.getSystemService(AudioManager::class.java) ?: return
         val now = SystemClock.uptimeMillis()

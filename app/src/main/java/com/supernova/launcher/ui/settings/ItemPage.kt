@@ -18,7 +18,6 @@ internal interface ItemPage {
     // What the preview draws, from the committed prefs.
     fun shown(prefs: LauncherPrefs): LauncherPrefs
 
-    // The page menu's Reset.
     fun offerReset(anchor: View)
 
     // For the intent that opens it and the state a recreate keeps.
@@ -28,8 +27,7 @@ internal interface ItemPage {
     // but on a widget's page.
     val widget: com.supernova.launcher.ui.settings.preview.ShownWidget? get() = null
 
-    // Nebula: the folder its preview shows in place of the sample, as it is
-    // now; none but on a folder's page.
+    // Nebula: the same for a folder's page, the folder as it is now.
     fun folder(): com.supernova.launcher.ui.settings.preview.ShownFolder? = null
 
     // Nebula: Settings is in front again, maybe back from a system screen

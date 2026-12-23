@@ -71,15 +71,14 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     class Found(val hits: List<Hit>, val corrected: String?)
 
     // Nebula: search, forgiving one typo a word, and only when the query as
-    // typed finds nothing: a word that finds nothing on its own becomes the
+    // typed finds nothing: looser matching on every query would lengthen lists
+    // that are long already. A word that finds nothing on its own becomes the
     // index's word it is one typo off (SearchMatch.oneTypoOff), a whole word
-    // before one still being typed, then the shorter, then the commoner one. Looser matching
-    // on every query would only lengthen lists that are long already.
+    // before one still being typed, then the shorter, then the commoner one.
     // beside: the names of rows the results list that are on no page here
-    // (Changed settings, Launcher style). One of them found is something
-    // found, and their words are put right too.
-    // A word of theirs can still be a typo for one of a page's rows, where
-    // it finds nothing with the rest ("changed dock").
+    // (Changed settings, Launcher style). One found is something found, and
+    // their words are put right too, though one can still be a typo for a
+    // page's row, where it finds nothing with the rest ("changed dock").
     fun find(query: String, prefs: LauncherPrefs, beside: List<String> = emptyList()): Found {
         val exact = search(query, prefs)
         if (exact.isNotEmpty() || named(query, beside)) return Found(exact, null)

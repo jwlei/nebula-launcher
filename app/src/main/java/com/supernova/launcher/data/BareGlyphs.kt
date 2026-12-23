@@ -1,26 +1,22 @@
 package com.supernova.launcher.data
 
 // Nebula: the pixel work of a themed icon with no plate (BareGlyph), on
-// ARGB ints or alphas (0-255), row by row. A bare glyph has no plate or icon
-// shape to size it, so it is sized by its own drawn pixels; a picture with no
-// glyph to take has no plate colour to blend toward, so its lightness becomes
-// the glyph colour's opacity instead.
+// ARGB ints or alphas (0-255), row by row. With no plate or icon shape to
+// size it, it is sized by its own drawn pixels; a picture with no glyph to
+// take has no plate colour to blend toward, so its lightness becomes opacity.
 object BareGlyphs {
 
-    // How much of the icon a bare glyph's longer side spans, whatever room
-    // its app left around it, with no icon pack to go by: beside a pack it
-    // is as wide as the pack's own art (IconRenderer.packArtShare). Tuned on
-    // a device to a pack of bare glyphs (Whicons).
+    // How much of the icon a bare glyph's longer side spans. Beside an icon
+    // pack it is as wide as the pack's own art (IconRenderer.packArtShare).
+    // Tuned on a device to a pack of bare glyphs (Whicons).
     const val FITTED_SIZE = 0.88f
 
-    // Where a glyph's whole canvas is drawn, in shares (0-1) of the icon's
-    // width and height from its top left corner. It reaches past the icon
-    // when the glyph is small on its canvas.
+    // Where a glyph's whole canvas is drawn, in shares (0-1) of the icon from
+    // its top left corner; past the icon when the glyph is small on its canvas.
     data class Fit(val left: Float, val top: Float, val width: Float, val height: Float)
 
-    // The canvas placed so the box around its drawn pixels sits in the
-    // middle of the icon, its longer side `size` of the icon's; null when
-    // nothing is drawn.
+    // The canvas placed so its drawn pixels sit in the middle of the icon,
+    // their longer side `size` of the icon's; null when nothing is drawn.
     fun fit(alpha: IntArray, width: Int, height: Int, size: Float = FITTED_SIZE): Fit? {
         var left = width
         var top = height
@@ -45,12 +41,10 @@ object BareGlyphs {
     }
 
     // A picture with no glyph to take, in the glyph colour alone: each
-    // pixel's lightness, stretched over the picture's own range as
-    // ThemedGlyph.tinted stretches it, sets how opaque it is. For a light
-    // glyph colour the lighter pixels are the more opaque, for a dark one
-    // the darker, and none goes under MIN_OPACITY, so the whole shape stays
-    // visible. A picture of one flat shade is drawn solid. Clear pixels stay
-    // clear.
+    // pixel's lightness, stretched as ThemedGlyph.tinted stretches it, sets
+    // how opaque it is. For a light glyph colour the lighter pixels are the
+    // more opaque, for a dark one the darker, and none goes under
+    // MIN_OPACITY, so the whole shape stays visible.
     fun tinted(pixels: IntArray, glyph: Int): IntArray {
         val light = ThemedGlyph.lightness(glyph) >= HALF
         // Drawn from black to white, the picture's grey is its stretched
@@ -74,7 +68,6 @@ object BareGlyphs {
     private const val BLACK = 0xFF000000.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
 
-    // The middle of the icon, as a share of its side.
     private const val CENTRE = 0.5f
 
     // Fainter than this (0-255), a pixel is a glyph's anti-aliased rim or a

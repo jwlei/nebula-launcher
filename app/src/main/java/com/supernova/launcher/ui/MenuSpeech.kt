@@ -14,10 +14,9 @@ import com.supernova.launcher.R
 // What a screen reader is told of a long-press menu (SupernovaPopupMenu).
 internal object MenuSpeech {
 
-    // A menu opening takes the screen reader into it, and one closed with
-    // back puts it back on the item, as any menu does: the reader would
-    // otherwise stay on the item behind the menu, and after back on
-    // nothing (#604).
+    // As any menu does: opening takes the screen reader into it, and back puts
+    // it on the item again. It would otherwise stay on the item behind the
+    // menu, and after back on nothing (#604).
     @android.annotation.SuppressLint("AccessibilityFocus")
     fun focus(view: View) {
         view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
@@ -33,8 +32,7 @@ internal object MenuSpeech {
         else -> (view as? ViewGroup)?.children?.firstNotNullOfOrNull(::rowIn)
     }
 
-    // What a screen reader calls the menu as it opens: the item's own name
-    // with "options", as in "Chrome options".
+    // What a screen reader calls the menu: the item's name, as "Chrome options".
     fun title(anchor: View): CharSequence {
         val name = nameOf(anchor)?.toString()?.trim()
         return if (name.isNullOrEmpty()) {

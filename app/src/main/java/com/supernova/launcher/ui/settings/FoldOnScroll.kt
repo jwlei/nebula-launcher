@@ -1,12 +1,11 @@
 package com.supernova.launcher.ui.settings
 
 // Nebula: what a page's scrolling asks of its preview (PreviewFold): fold on
-// a scroll down, once, and open again when a later scroll comes to rest at
-// the top. Folding moves the list under a finger that is still down, which
-// the list reads as a drag the other way; answering that opened the preview,
-// which moved the list back and folded it again, the page shaking for as
-// long as the finger stayed. So a fold is asked for once and the rest of
-// that touch is left alone, and it opens only with the list at rest.
+// a scroll down, and open again when a later scroll comes to rest at the top.
+// Folding moves the list under a finger that is still down, which the list
+// reads as a drag the other way; answering that opened and folded the preview
+// in turn, the page shaking for as long as the finger stayed. So a fold is
+// asked for once and the rest of that touch is left alone.
 internal class FoldOnScroll {
     enum class Ask { NONE, FOLD, OPEN }
 

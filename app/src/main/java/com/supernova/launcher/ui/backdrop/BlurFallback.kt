@@ -5,16 +5,14 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: a window or menu set to blur (a folder's card, the long-press
-// menu, a feed card, Search by index's buttons, the A-Z list's apps) is
-// light enough to read only with the blur under it: it opens over icons and
-// text. Where the blur can't be drawn - before Android 11, or with no
-// picture of the wallpaper taken (the accessibility service never on) - its
-// opacity is raised to FLOOR, so what is behind it doesn't show through its
-// rows. Its text is then worked out on that opacity too (Styles.resolve).
+// menu, a feed card, Search by index's buttons, the A-Z list's apps) opens
+// over icons and text, and can be read only with the blur under it. Where
+// that can't be drawn - before Android 11, or with no picture of the
+// wallpaper taken (the accessibility service never on) - its opacity is
+// raised to FLOOR, and its text worked out on that (Styles.resolve).
 // Panels, bars and the home screen lie on the wallpaper alone and keep theirs.
 object BlurFallback {
 
-    // The least opacity such a surface is drawn at without its blur.
     const val FLOOR = 0.9f
 
     // Whether surfaces can draw the wallpaper's blur now: Android 11 and up,
@@ -30,10 +28,9 @@ object BlurFallback {
             SurfaceGroup.WINDOWS.surfaces.filter { BackdropStrength.of(prefs, it) > 0 }.toSet()
         }
 
-    // Nebula (decision of 18 December): the search window. It wears the
-    // drawer's colour (SearchController), a panel's, but opens over the home
-    // screen's icons as a window does: floored too when the drawer's blur,
-    // which it draws, can't be. The drawer itself keeps its opacity.
+    // Nebula: the search window wears the drawer's colour and blur
+    // (SearchController), but opens over the home screen's icons as a window
+    // does: floored too without that blur. The drawer keeps its opacity.
     fun searchFloored(prefs: LauncherPrefs, canBlur: Boolean): Boolean =
         !canBlur && BackdropStrength.of(prefs, SurfaceId.DRAWER) > 0
 

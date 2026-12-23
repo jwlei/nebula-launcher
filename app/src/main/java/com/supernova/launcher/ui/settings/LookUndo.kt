@@ -32,8 +32,7 @@ class LookUndo(
 ) {
 
     // writes: what the look writes, worked out from the prefs as they are
-    // now; apply puts it on and says whether it could. A failure says
-    // `failed` and offers nothing.
+    // now; apply puts it on and says whether it could.
     fun putOn(done: CharSequence, failed: CharSequence, writes: List<PrefWrite<*>>, apply: suspend () -> Boolean) {
         val back = PrefRevert.of(writes, prefs())
         hold(true)

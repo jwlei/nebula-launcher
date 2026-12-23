@@ -59,7 +59,6 @@ object OverrideStart {
 
     // Search by index's own layout: the one it had, else from the drawer's.
     fun index(prefs: LauncherPrefs): Switch {
-        // withOwn starts it from the drawer's only where it has none kept.
         val on = IndexApps.withOwn(prefs, on = true)
         return Switch(listOf(PrefWrite(Pref.styleConfig, on.styleConfig), PrefWrite(Pref.labelConfig, on.labelConfig)))
     }
@@ -75,8 +74,7 @@ object OverrideStart {
         FOLDER(Pref.folderMatchDesktop, Pref.folderIconScale, { it.folderIconScale })
     }
 
-    // A Match icon size switch: off, the page has the size it had, else its
-    // own starts at the home screen's.
+    // A Match icon size switch; off, the page's own size starts as scale says.
     fun matchScale(
         viewModel: com.supernova.launcher.ui.LauncherViewModel,
         page: Scale,

@@ -34,9 +34,8 @@ open class ClockWidgetProvider : AppWidgetProvider() {
         options: Bundle
     ) = update(context, manager, appWidgetId)
 
-    // The next alarm changed, or the clock, its zone or the language: every
-    // Clock widget of this receiver again (each kind hears these itself).
-    // (These broadcasts may reach a manifest receiver.)
+    // On a REFRESH_ON broadcast: every Clock widget of this receiver again
+    // (each kind hears them itself). They may reach a manifest receiver.
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action in REFRESH_ON) updateKind(context, javaClass)
@@ -116,7 +115,6 @@ open class ClockWidgetProvider : AppWidgetProvider() {
         // widget page's examples.
         fun datePattern(dateStyle: ClockStyle.DateStyle): String = WidgetDates.pattern(dateStyle.skeleton)
 
-        // The next alarm the system knows of; null with none set.
         private fun nextAlarm(context: Context): String? =
             context.getSystemService(AlarmManager::class.java)?.nextAlarmClock
                 ?.let { WidgetDates.alarm(context, it.triggerTime) }

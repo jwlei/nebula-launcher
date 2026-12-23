@@ -7,10 +7,9 @@ import com.supernova.launcher.ui.SearchBarConfig
 
 // Nebula: the text of a menu, a search bar or a dock on a Background picked
 // for it with no text color picked: dark on a light one and light on a dark
-// one, as the drawer's and the cards' is. These kept the theme's text, or the
-// wallpaper's, so a pale menu by night had white text. With no Background
-// picked they keep it still: Material You's tones and the Themed icons' come
-// with a text of their own (MaterialSurfaces.dress, ThemedColors.barStyle).
+// one, as the drawer's and the cards' is. With no Background picked they keep
+// the theme's text, or the wallpaper's: Material You's tones and the Themed
+// icons' come with their own (MaterialSurfaces.dress, ThemedColors.barStyle).
 object PickedPlate {
 
     // The rest read their text off their color already (Styles.resolve).

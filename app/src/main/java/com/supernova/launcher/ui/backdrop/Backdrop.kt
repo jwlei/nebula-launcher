@@ -71,11 +71,10 @@ object Backdrop {
         if (changed) views.forEach(View::invalidate)
     }
 
-    // A surface's plain shape becomes one that can draw the backdrop, once
-    // blur is on for it. Its colour and corners stay as they were; turned
-    // off later, the BackdropDrawable draws only them. A border that fades
-    // needs one too (EdgeFade), blur or not. The home screen's
-    // plain colour too, which draws the blur even while it is clear.
+    // Once blur is on for a surface, its plain shape becomes one that can draw
+    // the backdrop, colour and corners kept; turned off later, only they are
+    // drawn. A border that fades needs one too (EdgeFade), blur or not, and the
+    // home screen's plain colour, which draws the blur even while it is clear.
     fun apply(view: View, surface: SurfaceId) {
         val fades = SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
         if (!supported() || BackdropStrength.of(prefs, surface) == 0 && !fades) return
@@ -172,9 +171,8 @@ object Backdrop {
         return raw
     }
 
-    // Nebula: whether the store is known to hold no capture: read, and
-    // nothing there. Not while it is still being read, so a preview doesn't
-    // flash the sample before the real picture lands.
+    // Nebula: read, and no capture there. False while it is still being read, so
+    // a preview doesn't flash the sample before the real picture lands.
     val knownMissing: Boolean get() = loaded && raw == null
 
     // Redraws its view whenever the view's place on screen changes: a view

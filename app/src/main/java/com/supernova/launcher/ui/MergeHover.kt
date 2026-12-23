@@ -10,7 +10,6 @@ class MergeHover {
 
     private var marked: View? = null
 
-    // icon: null for none. prefs: as MergeMark takes them.
     fun show(icon: View?, prefs: LauncherPrefs?) {
         if (icon === marked) return
         marked?.let { MergeMark.show(it, on = false, prefs) }

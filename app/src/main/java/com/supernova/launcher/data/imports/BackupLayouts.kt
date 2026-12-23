@@ -256,11 +256,10 @@ private class SplitLayout(contents: BackupContents) {
 
     fun read(): ForeignLayout {
         val layouts = placed.groupBy { it.long("configId") }
-        // The home pages are the layout holding the most, of those that
-        // could not be a dock where there are any: a dock of more icons
-        // than the home screen was taken for it, and the two came in
-        // swapped. The dock is the biggest other one that fits the dock's
-        // grid on one screen.
+        // The home pages are the layout holding the most, of those that could
+        // not be a dock where there are any: a dock of more icons than the
+        // home screen would be taken for it, and the two come in swapped. The
+        // dock is the biggest other one that fits its grid on one screen.
         val home = layouts.entries.maxWithOrNull(
             compareBy<Map.Entry<Long?, List<Row>>>({ !fitsDock(it.value) }, { it.value.size })
         )

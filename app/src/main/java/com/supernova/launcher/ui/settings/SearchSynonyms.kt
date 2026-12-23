@@ -4,10 +4,10 @@ package com.supernova.launcher.ui.settings
 // the words the settings themselves use (U25). A typed word is looked for
 // as itself and as each word listed for it, in a row's title, page and
 // description (SearchMatch). Lowercase, without accents (å stays:
-// SettingsSearchIndex.fold). Keep it short: a
-// word listed here should lead to the setting it names, not to half the list.
-// Every language's words are in the one map: one that isn't the app's finds
-// nothing. English words Norwegians type too have the Norwegian beside.
+// SettingsSearchIndex.fold). Keep it short: a word listed here should lead to
+// the setting it names, not to half the list. Every language's words are in
+// the one map: one that isn't the app's finds nothing. English words
+// Norwegians type too have the Norwegian beside.
 internal object SearchSynonyms {
 
     val WORDS: Map<String, List<String>> = mapOf(

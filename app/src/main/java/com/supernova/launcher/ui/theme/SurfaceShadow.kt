@@ -8,14 +8,13 @@ import kotlinx.serialization.Serializable
 import kotlin.math.abs
 import kotlin.math.hypot
 
-// Nebula: a surface's own shadow (StyleConfig.shadows), set on its page
-// whether it has a style of its own or follows one, as its own border is
-// (OwnBorder). Each part left null is the surface's default: off, but for the
-// long-press menu and the home search bar (its old Shadow switch), which
-// keep the lift they had; the colour "#AARRGGBB", its alpha how dark; the
-// strength 1 to 100; the direction a ShadowDirection's name, the way it
-// falls. Its on/off, strength and direction are the surface's, as its room
-// is; its colour is a colour, which Reset all colors and a preset take back.
+// Nebula: a surface's own shadow (StyleConfig.shadows), set on its page whether
+// it has a style of its own or follows one, as its border is (OwnBorder). A part
+// left null is the surface's default: off, but for the long-press menu and the
+// home search bar (its old Shadow switch), which keep the lift they had. color:
+// "#AARRGGBB", its alpha how dark; strength: 1 to 100; direction: a
+// ShadowDirection's name. Reset all colors and a preset take back the colour
+// alone: the rest is the surface's, as its room is.
 @Serializable
 data class SurfaceShadow(
     val on: Boolean? = null,
@@ -51,10 +50,9 @@ enum class ShadowPart {
     }
 }
 
-// Nebula: the way a surface's shadow falls from it, as if lit from the
-// other side: down by default, as a lift's does, to any side or corner, or
-// none of them, the same all round. x and y: the way on the screen, each
-// -1, 0 or 1. Its row shows them as they point, three by three (COMPASS).
+// Nebula: the way a surface's shadow falls, as if lit from the other side: down
+// by default, as a lift's does; AROUND is the same all round. x and y: the way on
+// the screen, each -1, 0 or 1. Its row shows them three by three (COMPASS).
 enum class ShadowDirection(val x: Int, val y: Int) {
     DOWN(0, 1),
     DOWN_RIGHT(1, 1),
@@ -77,8 +75,7 @@ enum class ShadowDirection(val x: Int, val y: Int) {
     companion object {
         private const val SIDE = 3
 
-        // As they point, in reading order: up and left first, all around
-        // in the middle, down and right last.
+        // As they point, in reading order, AROUND in the middle.
         val COMPASS: List<ShadowDirection> = entries.sortedBy { (it.y + 1) * SIDE + it.x + 1 }
 
         // A name stored by a later build, or none: down.
@@ -97,7 +94,6 @@ data class ShadowCast(
     val direction: ShadowDirection = ShadowDirection.DOWN
 )
 
-// The surface's own shadow, as set; null for none set.
 fun StyleConfig.shadowOf(id: SurfaceId): SurfaceShadow? = shadows[id]
 
 fun StyleConfig.withShadow(id: SurfaceId, shadow: SurfaceShadow): StyleConfig =
