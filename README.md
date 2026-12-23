@@ -90,7 +90,8 @@ additions.
 
 **App drawer**
 - A grid, a list or pages with page dots, sorted by name, grouped by letter
-  with an order for each letter, or in an order you drag into place.
+  with each letter sorted by most opened, recently used, newest or name, or
+  in an order you drag into place.
 - Tabs and folders, and a dock of its own over the tab bar. Hold an app
   over a tab to move it there, and drag the apps inside a drawer folder into
   your own order.
@@ -236,8 +237,9 @@ additions.
   edge of the grid.
 - **Immersive full screen folders.** A folder can fill the whole screen,
   edge to edge, in its own color or blacked out.
-- **App drawer grouped by letter.** Each letter is a group with its own sort
-  order, with folders at the top or at their letter.
+- **App drawer grouped by letter.** Under each letter the apps follow the
+  sort order you pick: most opened, recently used, newest installed or by
+  name. Folders sit at the top or at their letter.
 - **Page previews and edit mode.** Every home page at once as a small home
   screen on your wallpaper, in a grid or a row, with pages moved by
   dragging. Edit mode shows whole pages over one bar of actions.
