@@ -46,7 +46,7 @@ class UndoBar {
             current.bar.show()
             return
         }
-        val bar = Snackbar.make(host, text, duration)
+        val bar = PillBar.make(host, text, duration)
         val next = Showing(bar, host, bar.view.elevation, entry)
         bar.setAction(R.string.undo) {
             next.undone = true
@@ -90,7 +90,7 @@ class UndoBar {
             anchor: View? = null,
             elevationPx: Float? = null,
             onUndo: () -> Unit
-        ): Snackbar = Snackbar.make(host, text, DURATION_MS)
+        ): Snackbar = PillBar.make(host, text, DURATION_MS)
             .setAction(R.string.undo) { onUndo() }
             .apply {
                 if (anchor != null && anchor.isShown) anchorView = anchor

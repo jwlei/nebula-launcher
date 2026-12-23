@@ -5,6 +5,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PillBar
 import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.dp
 
@@ -21,7 +22,7 @@ internal object FavoriteToggle {
         FavoriteStore.toggle(viewModel, app)
         if (place < 0) {
             val said = host.context.getString(R.string.list_favorite_added, app.label)
-            if (sayAdded) Snackbar.make(host, said, Snackbar.LENGTH_SHORT).show()
+            if (sayAdded) PillBar.make(host, said, Snackbar.LENGTH_SHORT).show()
         } else if (UndoBar.afterRemove(prefs)) {
             val said = host.context.getString(R.string.list_favorite_dropped, app.label)
             UndoBar.make(host, said, elevationPx = host.dp(UndoBar.OVER_OVERLAYS_DP)) {

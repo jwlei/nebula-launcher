@@ -33,6 +33,14 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `snackbars are made by PillBar`() {
+        // Its width and place are layout params the theme's style can't set:
+        // a bar made directly is Material's full-width one.
+        val makers = filesMatching(Regex("""\bSnackbar\s*\.make\("""))
+        assertEquals("make a snackbar with PillBar.make (ui/PillBar.kt)", listOf("ui/PillBar.kt"), makers)
+    }
+
+    @Test
     fun `editor sheets open through Sheets`() {
         // Sheets.open starts a sheet expanded; the widget picker tints its own plate.
         val allowed = listOf("ui/Dialogs.kt", "ui/WidgetPickerSheet.kt")

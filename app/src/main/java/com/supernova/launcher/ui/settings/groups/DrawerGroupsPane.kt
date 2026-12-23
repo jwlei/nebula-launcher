@@ -7,7 +7,6 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
@@ -15,6 +14,7 @@ import com.supernova.launcher.databinding.PaneDrawerGroupsBinding
 import com.supernova.launcher.ui.GroupChecklist
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PillBar
 import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.followLauncherAnimations
 
@@ -206,7 +206,7 @@ class DrawerGroupsPane(
         title = null
         awaiting = null
         refresh()
-        Snackbar.make(container, activity.getString(R.string.group_deleted, group.name), UndoBar.DURATION_MS)
+        PillBar.make(container, activity.getString(R.string.group_deleted, group.name), UndoBar.DURATION_MS)
             .setAction(R.string.undo) { viewModel.restoreGroup(before, group.id) }
             .show()
     }

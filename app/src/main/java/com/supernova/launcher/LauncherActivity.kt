@@ -5538,7 +5538,7 @@ class LauncherActivity :
         refresh?.invoke(model)
         // Already A-Z: nothing to take back.
         if (com.supernova.launcher.data.FolderSort.byName(members).map { it.id } == manual) return
-        val bar = Snackbar
+        val bar = com.supernova.launcher.ui.PillBar
             .make(host, R.string.folder_sorted, UNDO_DURATION_MS)
             .setAction(R.string.undo) {
                 val sorted = viewModel.state.value.model

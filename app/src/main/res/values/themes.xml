@@ -20,6 +20,9 @@
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
         <item name="switchStyle">@style/Widget.Supernova.Switch</item>
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
+        <item name="snackbarStyle">@style/Widget.Supernova.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Supernova.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/Widget.Supernova.Snackbar.Action</item>
         <item name="android:textColorPrimary">@color/textPrimary</item>
         <item name="android:textColorSecondary">@color/textSecondary</item>
         <item name="colorOnSurface">@color/textPrimary</item>
@@ -61,6 +64,9 @@
         <item name="radioButtonStyle">@style/Widget.Supernova.RadioButton</item>
         <item name="switchStyle">@style/Widget.Supernova.Switch</item>
         <item name="textInputStyle">@style/Widget.Supernova.TextInput</item>
+        <item name="snackbarStyle">@style/Widget.Supernova.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Supernova.Snackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/Widget.Supernova.Snackbar.Action</item>
         <item name="android:textColorPrimary">@color/textPrimary</item>
         <item name="android:textColorSecondary">@color/textSecondary</item>
         <item name="colorOnSurface">@color/textPrimary</item>
@@ -469,6 +475,36 @@
         <item name="android:letterSpacing">0</item>
         <item name="android:minHeight">44dp</item>
         <item name="cornerRadius">22dp</item>
+    </style>
+
+    <!-- Nebula: the bar that says what was just done, with its one action
+         (Undo, Unlock): the system launcher's pill in the app's own surface
+         language (above): the plate, text and accent of a menu or dialog,
+         not Material's reverse of the theme, which was the one light thing
+         on a dark Settings page. The plate and the line around it are
+         bg_snackbar; its width and place are PillBar's. -->
+    <style name="Widget.Supernova.Snackbar" parent="Widget.MaterialComponents.Snackbar">
+        <item name="android:background">@drawable/bg_snackbar</item>
+        <!-- 1: the action keeps its accent, which Material otherwise mixes
+             with the surface for its reversed bar. -->
+        <item name="actionTextColorAlpha">1</item>
+        <item name="android:maxWidth">@dimen/snackbar_max_width</item>
+    </style>
+
+    <!-- Both texts at the app's own spacing, not Material's wider one. -->
+    <style name="Widget.Supernova.Snackbar.Text" parent="Widget.MaterialComponents.Snackbar.TextView">
+        <item name="android:textColor">@color/dialogText</item>
+        <item name="android:alpha">1</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="Widget.Supernova.Snackbar.Action" parent="Widget.MaterialComponents.Button.TextButton.Snackbar">
+        <item name="android:textColor">?attr/colorAccentOnRaised</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="cornerRadius">18dp</item>
     </style>
 
     <!-- Selection controls tinted to the accent with a quiet unchecked

@@ -46,7 +46,7 @@ object DesktopLock {
             shown.show()
             return
         }
-        val bar = Snackbar.make(host, R.string.desktop_locked_toast, Snackbar.LENGTH_LONG)
+        val bar = PillBar.make(host, R.string.desktop_locked_toast, Snackbar.LENGTH_LONG)
             .setAction(R.string.desktop_unlock) {
                 val relocks = unlock(viewModel)
                 Toast.makeText(
