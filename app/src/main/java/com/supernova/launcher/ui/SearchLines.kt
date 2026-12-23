@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import kotlin.math.abs
 
 // Nebula: the empty search window's folders and apps as lines of icons, each
@@ -40,7 +41,7 @@ internal object SearchLines {
     // for any other direction. x: the middle of the tile left.
     fun entered(grid: ViewGroup, direction: Int, x: Int): View? {
         if (direction != View.FOCUS_DOWN && direction != View.FOCUS_UP) return null
-        val tiles = grid.children.filter { it.visibility == View.VISIBLE }.toList()
+        val tiles = grid.children.filter { it.isVisible }.toList()
         val at = nearest(tiles.map { it.top to (it.left + it.right) / 2 }, direction == View.FOCUS_DOWN, x)
         return tiles.getOrNull(at)
     }

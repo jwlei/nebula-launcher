@@ -69,15 +69,17 @@ enum class BlurSupport(@StringRes val note: Int? = null) {
             )
         )
 
-        // Fixed for the phone, so read once. False where it can't be read:
-        // blur is then offered only while it is on.
-        @get:SuppressLint("PrivateApi")
-        private val hasProperty: Boolean by lazy {
-            runCatching {
-                Class.forName("android.os.SystemProperties")
-                    .getMethod("getBoolean", String::class.java, Boolean::class.javaPrimitiveType)
-                    .invoke(null, BLUR_PROPERTY, false) as Boolean
-            }.onFailure { Log.i(TAG, "Can't read $BLUR_PROPERTY: $it") }.getOrDefault(false)
-        }
+        // Fixed for the phone, so read once.
+        private val hasProperty: Boolean by lazy(::readProperty)
+
+        // Android has no public way to ask this apart from whether blur is
+        // on now, so the property is read as Android reads it. False where
+        // that fails: blur is then offered only while it is on, as before.
+        @SuppressLint("PrivateApi")
+        private fun readProperty(): Boolean = runCatching {
+            Class.forName("android.os.SystemProperties")
+                .getMethod("getBoolean", String::class.java, Boolean::class.javaPrimitiveType)
+                .invoke(null, BLUR_PROPERTY, false) as Boolean
+        }.onFailure { Log.i(TAG, "Can't read $BLUR_PROPERTY: $it") }.getOrDefault(false)
     }
 }
