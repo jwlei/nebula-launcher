@@ -1,30 +1,41 @@
 package com.supernova.launcher.ui.settings
 
+import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.DrawerPageTabs
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editDrawerExtras
 
 // Nebula: what the App drawer page's rows about its tabs wait for, as most do
 // nothing until the drawer has a tab, and the rows about swiping from one to
-// the next. has: what there is to put on tabs now.
+// the next. has: what there is to put on tabs now; paged: whether the drawer
+// is in horizontal pages now.
 internal class DrawerTabRows(
     private val has: () -> DrawerTabSet.Has,
+    private val paged: () -> Boolean,
+    private val text: (Int) -> CharSequence,
+    private val edit: (DrawerExtras.() -> DrawerExtras) -> Unit,
     private val write: (PrefWrite<*>) -> Unit
 ) {
 
-    constructor(viewModel: LauncherViewModel) : this(
+    constructor(context: Context, viewModel: LauncherViewModel) : this(
         has = {
             DrawerTabSet.Has(
                 groups = viewModel.drawerTabGroups().isNotEmpty(), work = viewModel.hasWorkApps(),
                 private = DrawerTabSet.shows(viewModel.privateSpace())
             )
         },
+        paged = { inPages(viewModel.state.value.prefs) },
+        text = context::getText,
+        edit = { viewModel.editDrawerExtras(it) },
         write = { viewModel.setAll(listOf(it)) }
     )
 
@@ -43,31 +54,69 @@ internal class DrawerTabRows(
     // tabs' row, and of the private tab that horizontal pages keep.
     val noBar: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
         val button = DrawerSearchRow.besideTabs(prefs) != DrawerIndexButton.OFF
-        val privateTab = has().private && prefs.drawerStyle == DrawerStyle.PAGED_GRID
-        noTabs(prefs).takeUnless { button || privateTab }
+        noTabs(prefs).takeUnless { button || privateTab(prefs) }
+    }
+
+    // Why Loop drawer pages does nothing: pages that go on to the next tab
+    // have no end of their own to loop from. As the drawer decides it
+    // (DrawerPageTabs.pagesLoop), from the tabs it would have.
+    val noPageLoop: (LauncherPrefs) -> Int? = { prefs ->
+        val now = has().let { it.copy(work = it.work && prefs.drawerWorkTab) }
+        val tabs = DrawerTabSet.of(prefs, now, paged = true) != null
+        R.string.needs_tab_swipe_off.takeIf { tabs && DrawerPageTabs.on(prefs) }
     }
 
     // Swipe between tabs is Supernova's Isolate tabs the other way round: it
     // shows and writes the opposite of what is stored, so a setup from before
     // reads as it did. Swiping past the last tab lands on the first (#234).
-    // Neither is for the paged style, where a sideways swipe turns a page.
+    // In horizontal pages a sideways swipe turns the page first, and only one
+    // past a tab's last page changes tab (Supernova #712): the same row, over
+    // a value of its own that is off until turned on.
     fun swiping(): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.drawer_tabs_swipe,
-            get = { !it.drawerTabsNoSwipe },
-            set = { on -> write(PrefWrite(Pref.drawerTabsNoSwipe, !on)) },
-            subtitle = R.string.drawer_tabs_swipe_summary
-        ).hiddenWhen(::inPages),
+            get = ::swipes,
+            set = { on -> if (paged()) swipePages(on) else swipeLists(on) },
+            subtitleText = {
+                text(if (inPages(it)) R.string.drawer_tabs_swipe_pages_summary else R.string.drawer_tabs_swipe_summary)
+            }
+        ).describedBy(R.string.drawer_tabs_swipe_summary).resettable(swipeReset()),
         SettingItem.Toggle(
             R.string.drawer_tabs_loop,
             get = { it.drawerTabsLoop },
             set = { on -> write(PrefWrite(Pref.drawerTabsLoop, on)) },
             subtitle = R.string.drawer_tabs_loop_summary
-        ).hiddenWhen { inPages(it) ?: needsOn(R.string.drawer_tabs_swipe, it.drawerTabsNoSwipe) }.nested()
+        ).hiddenWhen { needsOn(R.string.drawer_tabs_swipe, !swipes(it)) }.nested()
     ).map { row ->
-        row.hiddenWhen(noTabs).waitsOn(R.string.drawer_tab_bar_shown) { !OffSwitch.TAB_BAR.isOn(it) }
+        row.hiddenWhen { prefs -> noTabs(prefs).takeUnless { privateTab(prefs) } }
+            .waitsOn(R.string.drawer_tab_bar_shown) { !OffSwitch.TAB_BAR.isOn(it) && !privateTab(it) }
     }
 
-    private fun inPages(prefs: LauncherPrefs) =
-        dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
+    private fun swipes(prefs: LauncherPrefs): Boolean =
+        if (inPages(prefs)) DrawerPageTabs.on(prefs) else !prefs.drawerTabsNoSwipe
+
+    private fun swipeLists(on: Boolean) = write(PrefWrite(Pref.drawerTabsNoSwipe, !on))
+
+    private fun swipePages(on: Boolean) = edit { copy(drawerPagesSwipeTabs = on) }
+
+    // Both values go back, whichever style shows; the default the row names is
+    // the one of the style in use. The extras first: RowReset.run goes on to
+    // the next row, which may write them too, at the first write it sees.
+    private fun swipeReset() = RowReset(
+        differs = { a, b -> stored(a) != stored(b) },
+        default = { now, fresh -> fresh.copy(drawerStyle = now.drawerStyle) }
+    ) { target ->
+        swipePages(DrawerPageTabs.on(target))
+        swipeLists(!target.drawerTabsNoSwipe)
+    }
+
+    private fun stored(prefs: LauncherPrefs) = DrawerPageTabs.on(prefs) to prefs.drawerTabsNoSwipe
+
+    // Horizontal pages keep the private space's tab, with All beside it, when
+    // there is no other and when the bar is off (DrawerTabSet).
+    private fun privateTab(prefs: LauncherPrefs) = has().private && inPages(prefs)
+
+    private companion object {
+        fun inPages(prefs: LauncherPrefs) = prefs.drawerStyle == DrawerStyle.PAGED_GRID
+    }
 }

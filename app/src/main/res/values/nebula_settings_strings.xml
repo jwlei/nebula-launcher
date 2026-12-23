@@ -595,6 +595,9 @@
     <string name="drawer_first_tab">First tab</string>
     <string name="drawer_tabs_swipe">Swipe between tabs</string>
     <string name="drawer_tabs_swipe_summary">Swipe sideways in the list to change tab</string>
+    <!-- The same row in the Horizontal pages style, and why Loop drawer pages is greyed while it is on. -->
+    <string name="drawer_tabs_swipe_pages_summary">Swipe past a tab\'s last page to the next tab, or back from its first page</string>
+    <string name="needs_tab_swipe_off">Not used while Swipe between tabs is on</string>
     <string name="drawer_dock_shared_state">same in every tab</string>
     <string name="feed_search_bar">Feed search bar</string>
     <string name="group_size_labels">Size and labels</string>

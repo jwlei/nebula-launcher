@@ -58,6 +58,8 @@ class DrawerStyleKeyTest {
         assertNewStyle("letter headings' size") { DrawerLetters.with(it) { copy(headingSp = headingSp + 1) } }
         val follows = DrawerExtras(drawerScreenCorners = true).encode()
         assertNewStyle("corners") { it.copy(drawerExtras = follows) }
+        val pageTabs = DrawerExtras(drawerPagesSwipeTabs = true).encode()
+        assertNewStyle("swipe between tabs in pages") { it.copy(drawerExtras = pageTabs) }
         assertNewStyle("home effect") { it.copy(scrollEffect = other(it.scrollEffect)) }
     }
 

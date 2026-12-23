@@ -30,6 +30,10 @@ data class DrawerExtras(
     val drawerRememberScroll: Boolean = true,
     // Under it, For every tab: off, a picked tab starts at the top.
     val drawerRememberEveryTab: Boolean = false,
+    // Swipe between tabs in the Horizontal pages style (ui/DrawerPageTabs):
+    // a swipe past a tab's last page goes on to the next tab. The other
+    // styles' switch is LauncherPrefs.drawerTabsNoSwipe.
+    val drawerPagesSwipeTabs: Boolean = false,
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
     val drawerScreenCorners: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what

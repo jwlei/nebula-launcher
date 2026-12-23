@@ -209,18 +209,22 @@ class DrawerController(
     var windowTitle: String? = null
         private set
 
-    private fun updatePageTitle(entering: Boolean) {
+    // Nebula: tab: the one a page swipe came to, said with its page.
+    private fun updatePageTitle(entering: Boolean, tab: CharSequence? = null) {
         val pages = pagerAdapter.pages.size
         val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.visibility == View.VISIBLE
         val page = if (paged && pages > 1) binding.drawerPager.currentItem % pages else null
         val change = drawerPages.select(page, pages, entering)
-        if (change == PageAnnouncements.Change.SAME) return
+        if (change == PageAnnouncements.Change.SAME && tab == null) return
         windowTitle = if (page == null) context.getString(R.string.settings_section_drawer) else {
             context.getString(R.string.drawer_pane_title_page, page + 1, pages)
         }
-        binding.drawerSheet.accessibilityPaneTitle = if (page != null && change == PageAnnouncements.Change.TURN) {
-            context.getString(R.string.page_desc, page + 1, pages)
-        } else windowTitle
+        val pageText = page?.let { context.getString(R.string.page_desc, it + 1, pages) }
+        binding.drawerSheet.accessibilityPaneTitle = when {
+            tab != null -> listOfNotNull(tab, pageText).joinToString(", ")
+            pageText != null && change == PageAnnouncements.Change.TURN -> pageText
+            else -> windowTitle
+        }
     }
 
     // A folder of this many was touched, or let go of.
@@ -915,10 +919,37 @@ class DrawerController(
         binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
     }
 
+    // Nebula: the paged style's Swipe between tabs (DrawerPageTabs).
+    private val pageTabs = PageTabSwipe(::pageSpot, { viewModel.state.value.prefs.drawerTabsLoop }, ::swipeToTab)
+
+    // The tab a page swipe is going to, while it is being picked.
+    private var pageSwipe: PageMove.ToTab? = null
+
+    private fun pageSpot(): PageSpot? {
+        if (currentStyle != DrawerStyle.PAGED_GRID || !DrawerPageTabs.on(viewModel.state.value.prefs)) return null
+        val pages = pagerAdapter.pages.size
+        val page = if (pages == 0) 0 else binding.drawerPager.currentItem % pages
+        return PageSpot(page, pages, binding.drawerTabs.selectedTabPosition, binding.drawerTabs.tabCount)
+    }
+
+    // As a tap on the tab does it, but for the page it lands on.
+    private fun swipeToTab(to: PageMove.ToTab, side: Int) {
+        // Picked again, a tab opens its menu.
+        val tab = binding.drawerTabs.getTabAt(to.index)?.takeUnless { it.isSelected }
+        if (tab == null || !isVisible || isClosing) return
+        swipeDirection = side
+        pageSwipe = to
+        tab.select()
+        pageSwipe = null
+        if (binding.drawerSheet.accessibilityPaneTitle != null) {
+            updatePageTitle(entering = false, tab = tab.contentDescription ?: tab.text)
+        }
+    }
+
     // Observe before the parent pager can intercept a diagonal move and
     // cancel the page's close listener. Always deliver the lift to release it.
     private val pageGuard = PageSwipeGuard(binding.drawerPager, drawer = true) {
-        windowTitle != null && binding.drawerPager.isShown && !isClosing
+        windowTitle != null && binding.drawerPager.isShown && !isClosing && !pageTabs.leaving
     }
 
     fun onPageTouch(event: MotionEvent) = pageGuard.onTouch(event)
@@ -1462,7 +1493,8 @@ class DrawerController(
                 // Open, a screen reader says the new page (#613).
                 override fun onPageSelected(position: Int) {
                     val sheet = binding.drawerSheet
-                    if (sheet.accessibilityPaneTitle != null) {
+                    // Nebula: a page swipe to another tab says both at once.
+                    if (sheet.accessibilityPaneTitle != null && pageSwipe == null) {
                         updatePageTitle(entering = false)
                     }
                 }
@@ -1481,6 +1513,9 @@ class DrawerController(
             }
         )
         attachTabSwipe()
+        // Nebula: the pager's pages, and the list an empty tab shows instead.
+        (binding.drawerPager.getChildAt(0) as? RecyclerView)?.addOnItemTouchListener(pageTabs)
+        binding.drawerRecycler.addOnItemTouchListener(pageTabs)
         attachPullToSearch()
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSearchRow) { row, insets ->
             val raw = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
@@ -1850,10 +1885,12 @@ class DrawerController(
     }
 
     // The tab just picked at its kept place, else at the top. A search's
-    // results start at the top: the place was in the whole list.
+    // results start at the top: the place was in the whole list. A page
+    // swipe's tab doesn't use its place: the tabs' pages are one row then,
+    // and the page next to the one left is its first or its last.
     private fun showTabPlace(unfiltered: Boolean) {
         val place = tabPlaces.of(dockKey(selectedTab))
-            .takeIf { unfiltered && DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab }
+            .takeIf { pageSwipe == null && unfiltered && DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab }
         if (place == null) {
             scrollToStart()
             return
@@ -1871,7 +1908,9 @@ class DrawerController(
         binding.drawerRecycler.scrollToPosition(0)
         binding.drawerAlphabetScroller.forget()
         if (currentStyle != DrawerStyle.PAGED_GRID) return
-        val first = pagerAdapter.firstPosition()
+        // Nebula: or its last, for a page swipe back from the tab after it.
+        val page = if (pageSwipe?.lastPage == true) pagerAdapter.pages.lastIndex.coerceAtLeast(0) else 0
+        val first = pagerAdapter.firstPosition() + page
         if (binding.drawerPager.currentItem != first) binding.drawerPager.setCurrentItem(first, false)
     }
 
@@ -4421,7 +4460,8 @@ class DrawerController(
         val pages = adapter.items().chunked(perPage)
         val wasEmpty = pagerAdapter.pages.isEmpty()
         pagerAdapter.columns = columns
-        pagerAdapter.infinite = prefs.drawerInfiniteScroll
+        // Nebula: not while a swipe past the last page goes on to a tab.
+        pagerAdapter.infinite = DrawerPageTabs.pagesLoop(prefs, hasTabs = binding.drawerTabs.tabCount > 0)
         pagerAdapter.pages = pages
         if (pager.adapter !== pagerAdapter) {
             pager.adapter = pagerAdapter

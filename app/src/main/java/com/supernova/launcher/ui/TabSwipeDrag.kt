@@ -273,7 +273,7 @@ private class ActivePointer {
 
 // Screen coordinates throughout: the list's own move with the list, which
 // follows the finger, so they saw only part of each drag and its speed.
-private fun VelocityTracker.addOnScreen(e: MotionEvent) {
+internal fun VelocityTracker.addOnScreen(e: MotionEvent) {
     val onScreen = MotionEvent.obtain(e)
     onScreen.setLocation(e.rawX, e.rawY)
     addMovement(onScreen)

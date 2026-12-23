@@ -550,7 +550,7 @@ object SettingsCatalogue {
         // border's colour is picked on.
         val template = SurfaceTemplate(context, viewModel, actions)
         val letterRows = DrawerLetterSettings(context, viewModel, actions)
-        val tabRows = DrawerTabRows(viewModel)
+        val tabRows = DrawerTabRows(context, viewModel)
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template)
         val searchBars = SearchBarRooms(context, rows)
@@ -1132,7 +1132,9 @@ object SettingsCatalogue {
                     R.string.drawer_infinite,
                     get = { it.drawerInfiniteScroll },
                     set = { viewModel.set(Pref.drawerInfiniteScroll, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) },
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) }
+                    // Nebula: a page swipe that goes on to the next tab wins.
+                    .blockedWhen(tabRows.noPageLoop),
                 SettingItem.Toggle(
                     R.string.drawer_scrollbar,
                     get = { it.drawerFastScroller },
