@@ -115,6 +115,7 @@ import com.supernova.launcher.databinding.ItemIconBinding
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.GestureTick
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.gesture.HomeGestureDetector
 import com.google.android.material.snackbar.Snackbar
@@ -7365,8 +7366,14 @@ class LauncherActivity :
         cancel.action = MotionEvent.ACTION_CANCEL
         v.onTouchEvent(cancel)
         cancel.recycle()
-        // The swipe fired: the tick a home gesture gives (Haptics.gesture).
-        com.supernova.launcher.ui.Haptics.gesture(v)
+        // The swipe fired.
+        iconGestureTick(v)
+    }
+
+    // An icon's swipe or double tap ticks as a home screen gesture does
+    // (Haptics.gesture), by the same switch: Vibrate on gestures.
+    private fun iconGestureTick(v: View) {
+        if (GestureTick.onGestures(viewModel.state.value.prefs)) com.supernova.launcher.ui.Haptics.gesture(v)
     }
 
     // `openFolder`: a swipe-to-open folder's swipe up in an open folder,
@@ -7383,7 +7390,7 @@ class LauncherActivity :
             nudgeIcon(v, gesture, atRest = true) { openFolder(item) }
             return
         }
-        if (gesture == IconGesture.DOUBLE_TAP) com.supernova.launcher.ui.Haptics.gesture(v)
+        if (gesture == IconGesture.DOUBLE_TAP) iconGestureTick(v)
         val target = item.gestureTarget(gesture)
         // A folder's own position action is resolved against the swiped icon,
         // its item opening out of it unless the icon sat in a folder card that

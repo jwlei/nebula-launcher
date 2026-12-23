@@ -39,6 +39,10 @@ data class DrawerExtras(
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
+    // Gestures' Vibrate on gestures (gesture/GestureTick): a tick as a home
+    // screen gesture, or an icon's own, runs its action. On as they ticked
+    // before it had a switch.
+    val gestureHaptic: Boolean = true,
     // Nebula (F3): Static opening with its grow edge, a card's side and the
     // rows shown before scrolling, for every folder that doesn't say.
     val folderPage: FolderLook = FolderLook(),

@@ -760,8 +760,9 @@
     <string name="redraw_icons_summary">If icons look wrong, or after the icon pack was updated</string>
     <string name="redraw_icons_done">Drawing all icons again</string>
     <string name="drawer_swipe_vibrate">Vibrate as the drawer opens</string>
-    <!-- Under Vibrate as the drawer opens: the same switch is the other home screen gestures'. -->
-    <string name="gestures_vibrate_too">Also when a home screen gesture opens an app or does something else</string>
+    <!-- First on the Gestures page: the tick as a gesture runs what it is set to. The swipe up to the drawer and the swipe down to the notifications have switches of their own. -->
+    <string name="gestures_vibrate">Vibrate on gestures</string>
+    <string name="gestures_vibrate_summary">A tick as a home screen or icon gesture opens an app or does something else</string>
     <string name="swipe_down_vibrate">Vibrate on swipe down</string>
     <!-- On the Gestures page: what turns the screen off for Lock screen; a note under each of its two choices, and what is said before device admin is turned on. -->
     <string name="lock_how">How Nebula locks the screen</string>
@@ -1537,6 +1538,7 @@
     <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>
     <string name="swipe_down_keywords">notification shade, quick settings</string>
     <string name="pinch_keywords">zoom, fingers</string>
+    <string name="gestures_vibrate_keywords">haptic feedback, haptics</string>
     <string name="export_backup_keywords">save, file, transfer, new phone</string>
     <string name="auto_backups_keywords">restore, undo, go back, history</string>
     <string name="backup_folder_keywords">backup folder, sync, cloud</string>

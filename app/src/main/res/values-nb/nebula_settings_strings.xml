@@ -606,6 +606,8 @@
     <string name="redraw_icons_summary">Hvis ikoner ser feil ut, eller etter at ikonpakken er oppdatert</string>
     <string name="redraw_icons_done">Tegner alle ikoner på nytt</string>
     <string name="drawer_swipe_vibrate">Vibrer når skuffen åpnes</string>
+    <string name="gestures_vibrate">Vibrer ved bevegelser</string>
+    <string name="gestures_vibrate_summary">Et lite tikk når en bevegelse på startskjermen eller et ikon åpner en app eller gjør noe annet</string>
     <string name="swipe_down_vibrate">Vibrer ved sveip ned</string>
     <!-- On the Gestures page: what turns the screen off for Lock screen; a note under each of its two choices, and what is said before device admin is turned on. -->
     <string name="lock_how">Slik låser Nebula skjermen</string>
@@ -1255,6 +1257,7 @@
     <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>
     <string name="swipe_down_keywords">varsler, varselpanel, hurtiginnstillinger</string>
     <string name="pinch_keywords">zoom, fingre, knip inn, knip ut</string>
+    <string name="gestures_vibrate_keywords">haptisk tilbakemelding, haptikk</string>
     <string name="export_backup_keywords">lagre, fil, overfør, ny telefon</string>
     <string name="auto_backups_keywords">gjenoppretting, angre, gå tilbake, historikk</string>
     <string name="backup_folder_keywords">synkronisering, sky</string>

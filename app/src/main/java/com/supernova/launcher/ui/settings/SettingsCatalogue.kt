@@ -1056,10 +1056,12 @@ object SettingsCatalogue {
                     R.string.drawer_swipe_vibrate,
                     get = { it.drawerSwipeHaptic },
                     set = { viewModel.set(Pref.drawerSwipeHaptic, it) },
-                    // Nebula: every home gesture's tick (GestureTick), so
-                    // never greyed for what a swipe up does.
-                    subtitle = R.string.gestures_vibrate_too
-                ),
+                    subtitle = R.string.drawer_swipe_haptic_summary
+                ).blockedWhen {
+                    R.string.needs_swipe_up_drawer.takeUnless { _ ->
+                        GestureDefaults.swipeUpOpensDrawer(HomeScreens.onHome(it).gestureBindings)
+                    }
+                },
                 // Off, or what the pull opens: search to type in, or Search by index.
                 rows.choiceText(
                     R.string.drawer_pull_to_search, com.supernova.launcher.ui.DrawerPullSearch.entries,
@@ -2196,6 +2198,17 @@ object SettingsCatalogue {
                 // single "Gestures" row opening a list of
                 // "gesture - action" lines read as a menu, not settings.
                 GestureServiceRow.of(context, actions.explainAccessibility),
+                // Nebula: the tick of a gesture that runs its action, on the
+                // home screen or on an icon (GestureTick, #6). The swipe up
+                // to the drawer and the swipe down to the notifications keep
+                // the switches they had. Kept in DrawerExtras, as
+                // LauncherPrefs has no room.
+                SettingItem.Toggle(
+                    R.string.gestures_vibrate,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).gestureHaptic },
+                    set = { on -> viewModel.editDrawerExtras { copy(gestureHaptic = on) } },
+                    subtitle = R.string.gestures_vibrate_summary
+                ),
                 SettingItem.Header(R.string.group_one_finger),
                 rows.gestureRow(Gesture.SWIPE_UP),
                 rows.gestureRow(Gesture.SWIPE_DOWN),
