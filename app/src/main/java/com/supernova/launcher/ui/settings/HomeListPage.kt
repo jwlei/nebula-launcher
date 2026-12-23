@@ -13,7 +13,6 @@ import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.SearchLook
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
-import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -50,31 +49,13 @@ class HomeListPage(
         section.items.filterNot { it is SettingItem.Preview }.forEach { it.shownWithList(viewModel) }
     }
 
-    // C3: the labels' font, or any font, Custom always among them.
-    private fun font(): SettingItem {
-        val fonts = listOf<LabelFont?>(null) + CustomFont.offered
-        val current = { prefs: com.supernova.launcher.data.LauncherPrefs ->
-            of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName)
-        }
-        val name = { font: LabelFont? ->
-            font?.let { CustomFont.label(context, it) } ?: context.getString(R.string.list_font_labels)
-        }
-        return SettingItem.Row(
-            R.string.label_font,
-            subtitle = { name(current(it)) },
-            onClick = {
-                val now = current(viewModel.state.value.prefs)
-                actions.pickChoice(
-                    Choice(R.string.label_font, fonts.map(name), fonts.indexOf(now), onPick = { index ->
-                        val font = fonts[index]
-                        CustomFont.pick(context, actions, font, now) {
-                            items.edit { copy(font = font?.name.orEmpty()) }
-                        }
-                    })
-                )
-            }
-        )
-    }
+    private fun font(): SettingItem = ListFontRow(
+        prefs = { viewModel.state.value.prefs },
+        pickChoice = actions.pickChoice,
+        label = { font -> font?.let { CustomFont.label(context, it) } ?: context.getString(R.string.list_font_labels) },
+        pick = { chosen, current, set -> CustomFont.pick(context, actions, chosen, current, set) },
+        edit = items::edit
+    ).row()
 
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
