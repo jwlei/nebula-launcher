@@ -344,6 +344,14 @@ open class BackdropDrawable(
 internal object RoundCorners {
     // GradientDrawable's radii: x and y for each of the four corners.
     const val COUNT = 8
+    const val TL_X = 0
+    const val TL_Y = 1
+    const val TR_X = 2
+    const val TR_Y = 3
+    const val BR_X = 4
+    const val BR_Y = 5
+    const val BL_X = 6
+    const val BL_Y = 7
 
     // radii as set, or radius for every corner when they aren't; a square
     // corner stays square.
@@ -353,4 +361,22 @@ internal object RoundCorners {
             into[i] = if (corner > 0f) (corner + out).coerceAtLeast(0f) else 0f
         }
     }
+
+    // radii as Android draws them on a round rect so wide and high, in
+    // place: where the two on a side are more than the side, all eight
+    // shrink alike (DockShape.fitted, for a dock's four).
+    fun fit(radii: FloatArray, width: Float, height: Float) {
+        val across = maxOf(radii[TL_X] + radii[TR_X], radii[BR_X] + radii[BL_X])
+        val down = maxOf(radii[TR_Y] + radii[BR_Y], radii[BL_Y] + radii[TL_Y])
+        val scale = minOf(share(width, across), share(height, down))
+        if (scale < 1f) for (i in 0 until COUNT) radii[i] *= scale
+    }
+
+    // How much of a side's two radii it has room for.
+    private fun share(side: Float, both: Float): Float = if (both > side) side / both else 1f
+
+    // The corners of a line `inset` inside an edge with these: about the
+    // same centres, so the line is as far from the edge round a corner as
+    // along a side. At the edge's own radii it comes away from the corner.
+    fun inside(edge: FloatArray, inset: Float, into: FloatArray) = grow(edge, 0f, -inset, into)
 }
