@@ -145,6 +145,7 @@ open class BackdropDrawable(
             drawShadow(canvas, clip)
             drawPicture(canvas, view, blur)
             super.draw(canvas)
+            line.draw(canvas, this, radii)
         } else {
             drawFading(canvas, view, blur, edges)
         }
@@ -212,10 +213,27 @@ open class BackdropDrawable(
         radii = null
     }
 
-    // A faded edge casts no shadow: it would draw the edge again.
+    // Its border (SurfaceBorder), or an outlined bar's line: drawn here, on the
+    // edge the blur and the shadow keep to, not as GradientDrawable's stroke
+    // (EdgeLine).
+    private val line = EdgeLine()
+    protected val strokePx: Int get() = line.widthPx
+    protected val strokeColor: Int get() = line.color
+
+    override fun setStroke(width: Int, color: Int) {
+        super.setStroke(0, color)
+        line.widthPx = width
+        line.color = color
+        invalidateSelf()
+    }
+
+    // A faded edge casts no shadow: it would draw the edge again. Nor does one
+    // with a line fainter than the colour in it get the system's lift, as
+    // with GradientDrawable's own stroke.
     override fun getOutline(outline: Outline) {
         super.getOutline(outline)
-        if (fade != null) outline.alpha = 0f
+        val fainter = strokePx > 0 && strokeColor ushr ALPHA_SHIFT != fill ushr ALPHA_SHIFT
+        if (fade != null || fainter) outline.alpha = 0f
     }
 
     // The wallpaper's picture inside clip, blurred this much.

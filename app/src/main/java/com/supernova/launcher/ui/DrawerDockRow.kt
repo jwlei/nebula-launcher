@@ -171,14 +171,15 @@ class DrawerDockRow(private val context: Context) {
         casts = shadow != null
         val config = StyleConfig.decode(prefs.styleConfig)
         val own = config.isOwn(SurfaceId.DRAWER_DOCK)
+        // Its own blur, the wallpaper's picture behind it; the drawer's
+        // shows through it until it has a style of its own. Before its
+        // border, which only fades on a background that blurs.
+        if (dock.background && own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         if (dock.background || outlined) {
             SurfaceBorder.apply(view, resolved.outline, context.resources.displayMetrics.density)
         } else {
             view.foreground = null
         }
-        // Its own blur, the wallpaper's picture behind it; the drawer's
-        // shows through it until it has a style of its own.
-        if (dock.background && own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         val fullKey = "$key|${resolved.surface}|${resolved.text}|$own"
         if (fullKey == shownKey) {
             ownShown = shownHadEntries
