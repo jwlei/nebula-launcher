@@ -179,7 +179,7 @@ internal class FolderStylePage(
         // Nebula: the Folders page's bars, a step of 1 as theirs.
         private val PADDING = Pref.PADDING_MIN..48
         private val MARGIN = 0..FolderSpacing.MARGIN_MAX
-        private val ICON_SCALE = 70..200
+        private val ICON_SCALE = Pref.ICON_PERCENT_MIN..200
         private val LABEL_SIZES = 9..18
     }
 }
