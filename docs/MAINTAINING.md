@@ -305,7 +305,18 @@ keeps Nebula's README in every merge. The third makes git remember how each
 conflict was settled and settle it the same way when it comes up again, as it
 does when a sync branch is made a second time.
 
+Two rules on GitHub (Settings > Rules) guard what others build from: `main`
+can't be force-pushed or deleted, and a pushed `nebula-v*` tag can't be moved
+to another commit. A tag can still be deleted, which withdrawing a release
+does. `nebula-dev`, the test build's tag, is outside the rule: it moves with
+every build.
+
 ## Taking in a Supernova release
+
+The "Supernova release watch" run on GitHub looks once a week. When
+Supernova's latest release is newer than the version `dev` is built on, it
+opens an issue labelled `sync`, and it closes that issue once `dev` has
+caught up (`.github/scripts/upstream-release.sh`).
 
 ```
 git fetch upstream
@@ -355,6 +366,35 @@ far as both sides ask. Then make each thing left out or adjusted a commit of
 its own on the sync branch, saying which upstream commit it answers. Done
 inside the merge commit, such a change is in no diff a review shows, and the
 next sync can't tell it from a mistake.
+
+## Issues
+
+Only Nebula's own: nothing is commented on or opened in Supernova's repo.
+
+A commit that answers an issue ends its subject with the number, `(#3)`,
+with no "Fixes" or "Closes": GitHub would close the issue the moment `main`
+gets the commit, before the release is out and without a word to the
+reporter. What tells the reporter is a comment, twice:
+
+- When the first test build with the fix is out. The test build's page
+  (`nebula-dev`) is replaced with every build, so the comment names the build
+  that first had the fix and links the page, which always holds the newest.
+  The issue stays open and gets the label `fixed on dev`, which is also what
+  keeps the next test build from saying it again.
+- When a public release brings it. The comment links that release, the issue
+  is closed, and the label comes off.
+
+So the open issues without `fixed on dev` are what is still wrong.
+
+| Label | Means |
+|---|---|
+| `fixed on dev` | A test build has the fix, or the feature asked for. Closed when a public release brings it |
+| `needs info` | A question to the reporter waits for its answer |
+| `upstream` | The fault is in code that came from Supernova. It is fixed here all the same |
+| `sync` | A Supernova release to take in, opened and closed by the weekly watch ("Taking in a Supernova release") |
+
+A security problem comes in through GitHub's private reports instead
+(`SECURITY.md`), and is fixed and released before it is written about.
 
 ## Releasing
 
@@ -419,10 +459,25 @@ F-Droid builds each public tag itself, on Linux, and publishes the APK from the
 GitHub release only if the two are the same apart from the signature. So a
 public APK is built from the tagged commit in a normal clone, and
 `.gitattributes` checks every text file out with LF: the notes files go into
-the APK as they are on disk. The "Reproducible build" run on GitHub makes
-F-Droid's comparison for each public release as it is published;
-`gh workflow run reproducible.yml -f tag=nebula-v<version>` starts it by hand.
-If it fails, withdraw the release and put out a fix release.
+the APK as they are on disk. The "Reproducible build" run on GitHub builds
+that unsigned APK at both ends of a release:
+
+- When `main` is pushed for a release, it builds the commit about to be
+  tagged and keeps the APK as the run's artifact, `unsigned-apk`. Before the
+  tag is pushed, the signed APK is compared with it: the two must be the same
+  byte for byte once the signing block is set aside (which is what
+  `apksigcopier compare <signed> --unsigned <artifact>` tests). One that
+  differs is not tagged or published, so no version number is spent on it.
+  `gh workflow run reproducible.yml --ref main -f ref=<commit>` starts that
+  build by hand.
+- When the release is published, it makes F-Droid's own comparison of the
+  tag; `gh workflow run reproducible.yml -f tag=nebula-v<version>` starts it
+  by hand. If that one fails all the same, withdraw the release and put out a
+  fix release.
+
+The APK carries its commit (`META-INF/version-control-info.textproto`), so
+only a build of the very commit that is tagged can match: the comparison is
+with `main`'s build, not with the one the checks made of `dev`.
 
 A public release goes out only from a commit the checks passed on: the
 "Android checks" run on GitHub for the `dev` commit that is merged. They run
@@ -483,7 +538,8 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    and it is the only thing that turns the short names in that build's crash
    log back into the code's (`retrace mapping.txt crash.txt`, in the SDK's
    `cmdline-tools`).
-3. Tag `nebula-v<version>`, push the tag, and attach
+3. For a public release, compare the APK with GitHub's unsigned build of the
+   same commit first (above). Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
    "Nebula <version>" as `nebula-<version>.apk`, and nothing else: the
    mapping stays in `local/mappings/`. A dev release replaces the `nebula-dev`

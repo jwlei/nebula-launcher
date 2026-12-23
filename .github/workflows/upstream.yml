@@ -1,0 +1,29 @@
+name: Supernova release watch
+
+# Nebula's version is Supernova's, so a new Supernova release is the cue to
+# take it in (docs/MAINTAINING.md). Once a week this opens an issue when
+# Supernova's latest release is newer than the version dev is built on, and
+# closes it once dev has caught up. A schedule only runs from the default
+# branch, so the check itself is read from dev, where the work is.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          persist-credentials: false
+      - name: Compare Supernova's latest release with dev's version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/upstream-release.sh

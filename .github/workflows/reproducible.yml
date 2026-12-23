@@ -2,34 +2,59 @@ name: Reproducible build
 
 # F-Droid builds each public tag on Linux and publishes the APK from the GitHub
 # release only if the two are the same once the signature is set aside. This
-# makes the same comparison, so a release that would fail there fails here first.
+# builds that unsigned APK at both ends of a release:
+# - when main moves, which it does for a public release. The APK is kept as
+#   the run's artifact, and the release is compared with it before its tag is
+#   pushed, so one F-Droid would refuse is never published.
+# - when the release is published, from its tag, compared here the way F-Droid
+#   compares it.
 on:
+  push:
+    branches: [main]
+    # main also moves for an edit made on GitHub. One that touches nothing a
+    # build reads needs no build.
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/FUNDING.yml'
+      - '.github/dependabot.yml'
+      - '.github/pull_request_template.md'
   release:
     types: [published]
   workflow_dispatch:
     inputs:
       tag:
-        description: Public release tag to check, such as nebula-v0.3.5.4
-        required: true
+        description: A public release's tag, to compare its APK, such as nebula-v0.3.5.4
+        required: false
+      ref:
+        description: Or a commit to build and keep the unsigned APK of, with nothing to compare
+        required: false
 
 permissions:
   contents: read
 
+# Actions are pinned to a commit, with the version it is beside it
+# (.github/dependabot.yml keeps them current).
 jobs:
   compare:
     # The rotating dev pre-release is not what F-Droid builds.
-    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    if: github.event_name != 'release' || !github.event.release.prerelease
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
+      REF: ${{ inputs.tag || inputs.ref || github.event.release.tag_name || github.sha }}
+      # The release to compare with. Empty for a commit that has none yet.
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
       UNSIGNED: app/build/outputs/apk/release/app-release-unsigned.apk
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag || github.event.release.tag_name }}
+          ref: ${{ env.REF }}
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '17'
@@ -41,19 +66,28 @@ jobs:
       # No keystore here, so the APK comes out unsigned, as F-Droid's does.
       - name: Build the release APK
         run: ./gradlew :app:assembleRelease
+      - name: Keep the unsigned APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned-apk
+          path: ${{ env.UNSIGNED }}
+          if-no-files-found: error
+          retention-days: 14
       - name: Download the released APK
+        if: env.TAG != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'nebula-*.apk' --dir released
       # Copies the release's signature onto this build: it only verifies if
       # everything the signature covers is identical.
       - name: Compare with the released APK
+        if: env.TAG != ''
         run: |
           pipx install apksigcopier
           export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1):$PATH"
           apksigcopier compare released/nebula-*.apk --unsigned "$UNSIGNED"
       - name: Show which files differ
-        if: failure()
+        if: failure() && env.TAG != ''
         run: |
           mkdir -p diff/released diff/built
           unzip -q -o released/nebula-*.apk -d diff/released || true
