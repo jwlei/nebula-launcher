@@ -222,6 +222,12 @@ class LauncherActivity :
     // phone while inside the launched app must not close the drawer the user
     // is coming back to. Cleared once the launcher is resumed.
     private var drawerKeptBehindLaunch = false
+    // Nebula: with drawerAutoClose on, it stays until the app covers it.
+    private val drawerAfterLaunch = com.supernova.launcher.ui.DrawerAfterLaunch(
+        later = { ms, check -> binding.root.postDelayed(check, ms) },
+        inFront = { lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
+        close = ::hideDrawer
+    )
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.supernova.launcher.ui.LaunchPrelude(binding.root) }
     private var appReturn: AppReturn? = null
@@ -1680,6 +1686,8 @@ class LauncherActivity :
         // The launched app covers the launcher now: its circle can go, and
         // the lifted icon comes back.
         launchPrelude.clear()
+        // Nebula: and the drawer it was opened from closes, unseen.
+        drawerAfterLaunch.covered()
         // Nebula: leaving the home screen ends a private apps unlock, whatever
         // it opened (AppLock). Here, not in the card or panel that may never
         // have been made, so a missing one leaves the apps locked.
@@ -1707,6 +1715,8 @@ class LauncherActivity :
         // The launcher is what the user is looking at again, so a drawer still
         // open is one they came back to, not one parked behind an app.
         drawerKeptBehindLaunch = false
+        // Nebula: back with no stop between (a dialog, a quick Back).
+        drawerAfterLaunch.resumed()
         reopenDockIfAutoClosed()
         refreshHomePaneTitle()
         // The bars' tints again, set or not: the wallpaper may have changed
@@ -2390,6 +2400,8 @@ class LauncherActivity :
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
+            // Nebula: closed some other way since the launch.
+            if (!open) drawerAfterLaunch.forget()
             refreshWindowTitle()
             animateWallpaperZoom(if (open) 1f else 0f)
             drawerOverBars = open
@@ -2744,7 +2756,8 @@ class LauncherActivity :
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.launchGeneration.collect {
-                    if (drawer.isVisible) drawer.refreshFrequentRow()
+                    // Nebula: not while the app opens over it; the next open does.
+                    if (drawerAfterLaunch.staysOpen(drawer.isVisible)) drawer.refreshFrequentRow()
                 }
             }
         }
@@ -3809,6 +3822,8 @@ class LauncherActivity :
         // Nebula: the A-Z list has every app itself.
         if (!forSearch && homePieces.showAllApps()) return
         animateWallpaperZoom(1f)
+        // Nebula: asked for again, so a launch before this no longer closes it.
+        drawerAfterLaunch.forget()
         drawer.open(forSearch, instant = drawerOpensInstantly)
     }
 
@@ -4178,7 +4193,9 @@ class LauncherActivity :
     private fun maybeAutoCloseDrawer() {
         if (!::drawer.isInitialized || !drawer.isExpanded) return
         if (viewModel.state.value.prefs.drawerAutoClose) {
-            hideDrawer()
+            // Nebula: once the app covers it (DrawerAfterLaunch); the keyboard goes now.
+            drawer.hideKeyboardIfShowing()
+            drawerAfterLaunch.launched()
         } else {
             drawerKeptBehindLaunch = true
         }
