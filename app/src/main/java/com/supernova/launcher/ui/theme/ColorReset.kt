@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.theme
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -38,6 +39,8 @@ object ColorReset {
         PrefWrite(Pref.folderPlateColor, plain.folderPlateColor),
         PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
+        // The themed icons' colours; whether they sit on a plate stays.
+        PrefWrite(Pref.themedIconLook, IconColors().on(ThemedIconLook.of(prefs)).encode()),
         PrefWrite(Pref.labelColor, plain.labelColor),
         PrefWrite(Pref.labelShadowColor, plain.labelShadowColor),
         PrefWrite(Pref.labelShadowStrength, plain.labelShadowStrength),

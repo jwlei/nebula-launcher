@@ -13,6 +13,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.StoredPref
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DesktopSearchBarConfig
@@ -45,6 +46,7 @@ data class ThemeFile(
     val homeBarAlpha: Float = 1f,
     val drawerBar: BarGlass = BarGlass(),
     val list: ListColors = ListColors(),
+    val themedIcons: IconColors = IconColors(),
     // The plain settings, by LauncherPrefs field (ThemeFiles.specs).
     val prefs: Map<String, JsonPrimitive> = emptyMap(),
     // The corners kept outside the style; null in a file from before they
@@ -174,6 +176,24 @@ data class ListColors(
     }
 }
 
+// Where the themed icons' colours come from, and One color's own while that is
+// it (ThemedIconLook). Whether the icons sit on a plate stays the phone's.
+@Serializable
+data class IconColors(val source: String = ThemedIconLook.Source.THEME.name, val seed: String = "") {
+
+    // Those icons in these colours. A source this build doesn't have is the
+    // theme's, and a text too long to be a colour is none.
+    fun on(look: ThemedIconLook): ThemedIconLook = look.copy(
+        source = ThemedIconLook.Source.entries.firstOrNull { it.name == source } ?: ThemedIconLook.Source.THEME,
+        seed = seed.takeIf { it.length <= ThemeFiles.TEXT_MAX }.orEmpty()
+    )
+
+    companion object {
+        fun of(look: ThemedIconLook) =
+            IconColors(look.source.name, look.seed.takeIf { look.source == ThemedIconLook.Source.OWN }.orEmpty())
+    }
+}
+
 object ThemeFiles {
 
     const val FORMAT = 1
@@ -197,7 +217,8 @@ object ThemeFiles {
 
     // The settings held in a document of their own, which a theme takes
     // only its part of.
-    private val documents = setOf<PrefSpec<*>>(Pref.styleConfig, Pref.searchBarConfig, Pref.homeScreens)
+    private val documents =
+        setOf<PrefSpec<*>>(Pref.styleConfig, Pref.searchBarConfig, Pref.homeScreens, Pref.themedIconLook)
 
     // The plain settings a theme carries: the ones Reset all colors resets
     // and a preset writes. A new one of those kinds is then in a theme too.
@@ -224,6 +245,7 @@ object ThemeFiles {
             homeBarAlpha = bars.desktop.alpha,
             drawerBar = BarGlass.of(bars.drawer.glassStored),
             list = ListColors.of(HomeScreens.list(prefs)),
+            themedIcons = IconColors.of(ThemedIconLook.of(prefs)),
             prefs = specs.mapNotNull { spec -> primitive(spec.stored(stored))?.let { spec.field to it } }.toMap(),
             corners = Corners.of(prefs)
         )
@@ -251,7 +273,8 @@ object ThemeFiles {
         return listOf(
             PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing, shadows = shadows).encode()),
             PrefWrite(Pref.searchBarConfig, worn.encode()),
-            PrefWrite(Pref.homeScreens, listed.homeScreens)
+            PrefWrite(Pref.homeScreens, listed.homeScreens),
+            PrefWrite(Pref.themedIconLook, theme.themedIcons.on(ThemedIconLook.of(prefs)).encode())
         ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } } +
             corners?.writes(prefs).orEmpty()
     }

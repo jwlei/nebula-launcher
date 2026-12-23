@@ -5,6 +5,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DockBgStyle
@@ -216,6 +217,21 @@ class ThemeFilesTest {
         val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(look, "Marked")))!!
         assertEquals(colours, theme.list)
         assertEquals(colours, ListColors.of(HomeScreens.list(worn(LauncherPrefs(), theme))))
+    }
+
+    // The themed icons' colours are the look's, the plate under them the
+    // phone's; a file from before they were a theme's has the theme's own.
+    @Test
+    fun aThemeCarriesTheThemedIconsColours() {
+        val red = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#800000")
+        val look = LauncherPrefs(themedIconLook = red.encode())
+        val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(look, "Red")))!!
+        val bare = LauncherPrefs(themedIconLook = ThemedIconLook(plate = false).encode())
+        assertEquals(red.copy(plate = false), ThemedIconLook.of(worn(bare, theme)))
+
+        val old = ThemeFiles.decode("""{"nebulaTheme":1,"name":"Old"}""")!!
+        assertEquals(ThemedIconLook(), ThemedIconLook.of(worn(look, old)))
+        assertEquals(old, ThemeFiles.of(LauncherPrefs(), "Old").copy(prefs = emptyMap(), corners = null))
     }
 
     // What a colour reset clears is what a theme carries: one list of them.
