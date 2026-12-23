@@ -30,8 +30,9 @@ class ColorPick(
     @StringRes val defaultLabel: Int = R.string.option_default
 ) {
     // Nebula (G4): a blur that goes with the colour (the Feed's background),
-    // under the opacity: where it starts, in tenths, and its write.
-    class Blur(val start: Int, val save: (Int) -> Unit)
+    // under the opacity: where it starts, in tenths, why it doesn't show for
+    // now (BlurSupport.note), and its write.
+    class Blur(val start: Int, @StringRes val note: Int? = null, val save: (Int) -> Unit)
 
     var blur: Blur? = null
 
@@ -224,6 +225,7 @@ private fun addBlurRow(
     val row = com.supernova.launcher.ui.settings.color.PickerRows.seek(
         context, range, label = { BackdropSettings.label(context, BackdropSettings.strength(it)) }
     ) { percent, live -> if (!live) saved(BackdropSettings.strength(percent)) }
+    row.note(blur.note)
     val parent = anchor.parent as android.view.ViewGroup
     parent.addView(row.view, parent.indexOfChild(anchor) + 1)
     return row

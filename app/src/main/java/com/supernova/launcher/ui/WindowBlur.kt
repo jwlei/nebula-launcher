@@ -134,6 +134,7 @@ class WindowBlur(private val window: Window) {
         // window blur off: a device that doesn't offer it (the Galaxy A32),
         // battery saver, or the developer option. True on a One UI model
         // that blurs behind views instead (SamsungBlur).
+        // Nebula: for drawing; what a setting offers goes by BlurSupport.
         fun isSupported(context: Context): Boolean =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
                 context.getSystemService(WindowManager::class.java)?.isCrossWindowBlurEnabled == true ||

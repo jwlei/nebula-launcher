@@ -54,7 +54,7 @@ import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
-import com.supernova.launcher.ui.WindowBlur
+import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.settings.AboutLinks
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.preview.MiniGridView
@@ -853,8 +853,9 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    // Nebula: whether the Blurred finish has anything to blur with here.
-    private val blurs by lazy { WindowBlur.isSupported(this) }
+    // Nebula: whether the Blurred finish has anything to blur with here, in
+    // battery saver too, which only turns blur off for now.
+    private val blurs by lazy { BlurSupport.of(this).canBlur }
 
     private fun night(): Boolean = ThemeEngine.isNight(this, prefs)
 

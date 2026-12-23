@@ -1723,10 +1723,11 @@ object SettingsCatalogue {
                     get = { it.folderBehindBlur },
                     set = { viewModel.set(Pref.folderBehindBlur, it) },
                     display = { offOrPercent(context, it) },
-                    preview = { p, v -> p.copy(folderBehindBlur = v) }
+                    preview = { p, v -> p.copy(folderBehindBlur = v) },
+                    note = { com.supernova.launcher.ui.BlurSupport.of(context).note?.let(context::getString) }
                 ).blockedWhen {
                     R.string.folder_behind_blur_unsupported
-                        .takeUnless { _ -> com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                        .takeUnless { _ -> com.supernova.launcher.ui.BlurSupport.of(context).canBlur }
                 }.searchableBy(R.string.folder_behind_keywords),
                 SettingItem.Header(R.string.group_size_labels),
                 SettingItem.Toggle(

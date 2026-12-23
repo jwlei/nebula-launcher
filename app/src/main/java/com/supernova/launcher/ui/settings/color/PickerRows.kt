@@ -131,11 +131,27 @@ object PickerRows {
     }
 
     // A seek row, and what moves it from outside.
-    class Seek(val view: View, val bar: SeekBar, private val value: TextView, private val label: (Int) -> String) {
+    class Seek(
+        val view: LinearLayout,
+        val bar: SeekBar,
+        private val value: TextView,
+        private val label: (Int) -> String
+    ) {
         fun show(progress: Int) {
             bar.progress = progress
             value.text = label(progress)
         }
+
+        // A line under the bar, null for none.
+        fun note(@StringRes text: Int?) {
+            if (text != null) view.addView(noteLine(view.context, text))
+        }
+    }
+
+    fun noteLine(context: Context, @StringRes text: Int): TextView = TextView(context).apply {
+        setText(text)
+        setTextColor(context.getColor(R.color.textSecondary))
+        textSizeOf(R.dimen.text_secondary)
     }
 
     private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT

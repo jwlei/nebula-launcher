@@ -6,13 +6,13 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.WindowBlur
 
 // Nebula (G4): the Feed page's background, set as a surface's is: one row
 // opening the colour sheet, whose colour and opacity are the shade over the
 // wallpaper (feedShadeColor, in fives as the drawer's opacity) and, where
-// the phone blurs behind a window, whose Blur is the page's (feedBgBlur).
+// the phone can blur behind a window (BlurSupport), whose Blur is the page's (feedBgBlur).
 internal object FeedBackground {
 
     fun row(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
@@ -24,8 +24,9 @@ internal object FeedBackground {
                 val pick = ColorPick(
                     R.string.feed_background, prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT, Pref.FEED_SHADE_STEP
                 ).apply {
-                    if (WindowBlur.isSupported(context)) {
-                        blur = ColorPick.Blur(prefs.feedBgBlur) { viewModel.set(Pref.feedBgBlur, it) }
+                    val support = BlurSupport.of(context)
+                    if (support.canBlur) {
+                        blur = ColorPick.Blur(prefs.feedBgBlur, support.note) { viewModel.set(Pref.feedBgBlur, it) }
                     }
                 }
                 actions.pickColor(pick) { viewModel.set(Pref.feedShadeColor, it) }
@@ -45,7 +46,7 @@ internal object FeedBackground {
 
     private fun label(context: Context, prefs: LauncherPrefs): String {
         val color = SettingsCatalogue.colorLabel(context, prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
-        if (prefs.feedBgBlur == 0 || !WindowBlur.isSupported(context)) return color
+        if (prefs.feedBgBlur == 0 || !BlurSupport.of(context).canBlur) return color
         return context.getString(R.string.style_glass_value, color, BackdropSettings.label(context, prefs.feedBgBlur))
     }
 
