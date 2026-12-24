@@ -127,14 +127,18 @@ object OwnWidgets {
             private var drawnAt = 0L
             // Nebula: a new day is drawn at once, however soon after the last.
             private var drawnOn: LocalDate? = null
+            // Nebula: and so is usage access given or taken away since.
+            private var drawnGranted: Boolean? = null
             override fun onActivityResumed(activity: Activity) {
-                if (activity is LauncherActivity) MediaTicker.homeShown(app)
+                if (activity !is LauncherActivity) return
+                MediaTicker.homeShown(app)
                 val now = SystemClock.elapsedRealtime()
                 val today = LocalDate.now()
-                val recent = now - drawnAt < HOME_REDRAW_MS && today == drawnOn
-                if (activity !is LauncherActivity || recent) return
+                val granted = ScreenTime.granted(app)
+                if (now - drawnAt < HOME_REDRAW_MS && today == drawnOn && granted == drawnGranted) return
                 drawnAt = now
                 drawnOn = today
+                drawnGranted = granted
                 OwnWidget.SCREEN_TIME.redraw(app)
                 MediaWatch.ensure(app)
             }
