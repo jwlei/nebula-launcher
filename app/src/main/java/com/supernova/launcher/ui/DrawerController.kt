@@ -3993,17 +3993,18 @@ class DrawerController(
             ?.setColor((0x33 shl 24) or (resolvedDrawer.text and 0xFFFFFF))
         sortBars.applyColors(resolvedDrawer.text)
         restLines.refresh(resolvedDrawer.text)
+        val scrubber = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent)
         binding.drawerFastScroller.setColors(
-            thumb = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
+            thumb = scrubber,
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
-            bubbleText = context.getColor(R.color.onAccent)
+            bubbleText = FastScrollMath.bubbleInk(scrubber)
         )
         // The letters in the drawer's text colour (or their own), the one
         // the list is at in the scroller's.
         binding.drawerAlphabetScroller.setColors(
             letter = LabelStyler.parseColor(prefs.drawerAlphabetColor, resolvedDrawer.text),
-            highlight = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
-            bubbleText = context.getColor(R.color.onAccent)
+            highlight = scrubber,
+            bubbleText = FastScrollMath.bubbleInk(scrubber)
         )
         binding.drawerAlphabetScroller.look = AlphabetLook.of(prefs)
         // Nebula: hides until used, as the letters do.

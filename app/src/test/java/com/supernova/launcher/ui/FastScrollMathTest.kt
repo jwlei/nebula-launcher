@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.ui.FastScrollMath.Section
+import com.supernova.launcher.ui.theme.Styles
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -33,6 +34,15 @@ class FastScrollMathTest {
             listOf(Section("Z", 0), Section("M", 1), Section("#", 2)),
             FastScrollMath.sections(initials("zoom", "maps", "1password"))
         )
+    }
+
+    // The System accent in dark mode, and a pale colour picked for the thumb.
+    @Test
+    fun theLettersInkReadsOnTheBubble() {
+        val white = -1
+        assertEquals(white, FastScrollMath.bubbleInk(0xFF2E89FF.toInt()))
+        assertEquals(Styles.DARK_TEXT, FastScrollMath.bubbleInk(0xFFA8C7FA.toInt()))
+        assertEquals(Styles.DARK_TEXT, FastScrollMath.bubbleInk(0xFFFFF59D.toInt()))
     }
 
     // A list of 11 items (0..10): the frequent row and a divider, then

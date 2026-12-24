@@ -1933,7 +1933,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 sections = { listOfNotNull(icon) + all }
                 setColors(
                     LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent,
-                    context.getColor(R.color.onAccent)
+                    com.supernova.launcher.ui.FastScrollMath.bubbleInk(accent)
                 )
                 look = letterLook(prefs)
                 refresh()

@@ -69,10 +69,11 @@ class ActivitiesPickerSheet private constructor(
         binding.activitiesFastScroller.attach(binding.activitiesRecycler, binding.activitiesFastScrollBubble)
         binding.activitiesFastScroller.sections = { ActivityRows.sections(adapter.rows, LabelSections::of) }
         val text = sheet.context.getColor(R.color.textPrimary)
+        val accent = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent)
         binding.activitiesFastScroller.setColors(
-            thumb = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorAccent),
+            thumb = accent,
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (text and 0xFFFFFF),
-            bubbleText = sheet.context.getColor(R.color.onAccent)
+            bubbleText = FastScrollMath.bubbleInk(accent)
         )
         sheet.setContentView(binding.root)
         sheet.show()
