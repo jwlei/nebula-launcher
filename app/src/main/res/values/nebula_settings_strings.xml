@@ -584,7 +584,11 @@
     <string name="section_drawer_summary">Layout, search bar, tabs, folders and dock</string>
     <string name="section_search_summary">What search finds, web engine and search bars</string>
     <string name="launcher_settings">Language and app</string>
-    <string name="section_launcher_subtitle">Language, default launcher, restart and Settings look</string>
+    <string name="section_launcher_subtitle">Language, default launcher, restart, behavior and Settings look</string>
+    <!-- Language and app: its group with Show Undo after removing and Fold previews on scroll. The seconds are UndoBar.DURATION_MS. -->
+    <string name="group_app_behavior">App behavior</string>
+    <string name="undo_offer">Show Undo after removing</string>
+    <string name="undo_offer_summary">An Undo button shows for 4 seconds when you remove something from the home screen, feed, favorites or drawer dock. When off, these removals have no Undo.</string>
     <string name="needs_animations_off">Animations are off, on the Animations page</string>
     <!-- Nebula: Animations as a page of its own on the main list. -->
     <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>
@@ -930,8 +934,6 @@
     <string name="home_room_sides">Space at the sides</string>
     <string name="home_room_ends">Space at the top and bottom</string>
     <string name="drag_actions">Show actions while dragging</string>
-    <!-- Under Undo bar after removing: it is a row of the Home screen page, but every removal follows it, in the app drawer, the feed and the favorites too. -->
-    <string name="undo_remove_summary">Wherever you remove something, not only on the home screen. When off, a removal has no Undo.</string>
     <!-- What an item may be dropped on top of, and the three choices. -->
     <string name="drop_overlap">Dropping onto other items</string>
     <string name="drop_overlap_none">Not allowed</string>

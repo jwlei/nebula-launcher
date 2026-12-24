@@ -753,7 +753,6 @@
     <string name="home_room_sides">Avstand til venstre og høyre</string>
     <string name="home_room_ends">Avstand oppe og nede</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
-    <string name="undo_remove_summary">Overalt der du fjerner noe, ikke bare på startskjermen. Når den er av, kan du ikke angre en fjerning.</string>
     <string name="drop_overlap">Slippe oppå andre elementer</string>
     <string name="drop_overlap_none">Ikke tillatt</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
@@ -803,7 +802,10 @@
     <string name="hint_swipe_up_drawer">Tips: Sveip opp på startskjermen for alle appene dine</string>
     <string name="hint_swipe_down_notifications">Tips: Sveip ned på startskjermen for varslene dine</string>
     <string name="hint_feed">Tips: Feeden din er ett sveip forbi den første siden</string>
-    <string name="section_launcher_subtitle">Språk, standard startskjermapp, omstart og utseende på Innstillinger</string>
+    <string name="section_launcher_subtitle">Språk, standard startskjermapp, omstart, oppførsel og utseende på Innstillinger</string>
+    <string name="group_app_behavior">Appens oppførsel</string>
+    <string name="undo_offer">Vis Angre etter fjerning</string>
+    <string name="undo_offer_summary">En Angre-knapp vises i 4 sekunder når du fjerner noe fra startskjermen, feeden, favorittene eller skuffedokken. Når valget er av, kan du ikke angre dette.</string>
     <string name="needs_animations_off">Animasjoner er av, på Animasjoner-siden</string>
     <string name="section_animations_subtitle">Hastighet, åpning av apper, side- og skuffeoverganger</string>
     <string name="themes">Mine temaer</string>

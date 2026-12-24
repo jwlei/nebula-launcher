@@ -13,9 +13,9 @@ import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: what belongs to the launcher as a whole rather than to one of its
-// surfaces: the language, the default launcher, a restart and how Settings
-// looks, in the main list's Nebula card; and every animation, on a page of
-// its own under Customize.
+// surfaces: the language, the default launcher, a restart, how the app
+// behaves and how Settings looks, in the main list's Nebula card; and every
+// animation, on a page of its own under Customize.
 object LauncherSettingsPage {
 
     // Rows elsewhere that do nothing while the launcher's animations are off
@@ -42,7 +42,7 @@ object LauncherSettingsPage {
             // The page's old name finds its rows, as the one it has does: it
             // has no row of its own that OldNames could give it to.
             listOf(SettingItem.Preview(PreviewKind.SETTINGS)) +
-                (app(context, actions) + look(context, viewModel, actions))
+                (app(context, actions) + behavior(context, viewModel) + look(context, viewModel, actions))
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 
@@ -50,13 +50,16 @@ object LauncherSettingsPage {
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(R.string.group_animations, animations(context, viewModel, actions))
 
-    private fun look(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
+    private fun behavior(context: Context, viewModel: LauncherViewModel) =
         listOf(
-            SettingItem.Header(R.string.settings_look),
-            SettingsColorsRow.row(viewModel, SettingsCatalogue.Rows(context, viewModel, actions)),
-            SettingItem.StyleTarget(
-                R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
-            ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings),
+            SettingItem.Header(R.string.group_app_behavior),
+            // Every surface's removals follow it (UndoBar.afterRemove).
+            SettingItem.Toggle(
+                R.string.undo_offer,
+                get = { it.undoRemove },
+                set = { viewModel.set(Pref.undoRemove, it) },
+                subtitle = R.string.undo_offer_summary
+            ),
             // Kept with Settings' own state, not the launcher's (PreviewFold).
             SettingItem.Toggle(
                 R.string.preview_auto_collapse,
@@ -64,6 +67,15 @@ object LauncherSettingsPage {
                 set = { PreviewFold.setAutoCollapse(context, it) },
                 subtitle = R.string.preview_auto_collapse_summary
             )
+        )
+
+    private fun look(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
+        listOf(
+            SettingItem.Header(R.string.settings_look),
+            SettingsColorsRow.row(viewModel, SettingsCatalogue.Rows(context, viewModel, actions)),
+            SettingItem.StyleTarget(
+                R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
+            ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings)
         )
 
     private fun animations(

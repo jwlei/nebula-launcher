@@ -97,6 +97,7 @@ class SearchWordsTest {
         ),
         R.string.widgets_page to listOf(R.string.widget_precision),
         R.string.group_animations to listOf(R.string.disable_animations, R.string.drawer_opening),
+        R.string.launcher_settings to listOf(R.string.undo_offer, R.string.preview_auto_collapse),
         R.string.settings_section_backup to listOf(
             R.string.export_backup, R.string.auto_backups, R.string.backup_folder, R.string.import_backup,
             R.string.quick_start, R.string.reset_to_default
@@ -335,7 +336,8 @@ class SearchWordsTest {
         R.string.dock_hide_on_launch to listOf("automatically close"),
         R.string.redraw_icons to listOf("clear icon cache"),
         R.string.backup_folder to listOf("copy to a folder"),
-        R.string.screen_landscape_restart to listOf("landscape: start again")
+        R.string.screen_landscape_restart to listOf("landscape: start again"),
+        R.string.undo_offer to listOf("undo bar", "undo bar after removing")
     )
 
     private val oldNorwegianNames = mapOf(
@@ -396,8 +398,18 @@ class SearchWordsTest {
         R.string.dock_hide_on_launch to listOf("lukk automatisk"),
         R.string.redraw_icons to listOf("tøm ikonbufferen"),
         R.string.backup_folder to listOf("kopier til en mappe"),
-        R.string.screen_landscape_restart to listOf("liggende: start på nytt")
+        R.string.screen_landscape_restart to listOf("liggende: start på nytt"),
+        R.string.undo_offer to listOf("angre-felt", "angre-felt etter fjerning")
     )
+
+    // The undo switch moved from the Home screen page.
+    @Test
+    fun theUndoBarIsFoundOnLanguageAndApp() {
+        val hit = index(english).search("undo bar", LauncherPrefs()).single()
+
+        assertEquals(R.string.undo_offer, hit.entry.itemTitleRes)
+        assertEquals("Language and app", hit.entry.sectionLabel)
+    }
 
     // A word finds the few rows about it: the rest of a page stays out.
     @Test

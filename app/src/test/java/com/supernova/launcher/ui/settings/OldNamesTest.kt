@@ -60,6 +60,12 @@ class OldNamesTest {
         assertEquals(R.string.was_widget_precision, OldNames.of(R.string.widget_precision))
     }
 
+    // By Supernova's own name for it, which every language has.
+    @Test
+    fun theUndoSwitchKeepsItsOldName() {
+        assertEquals(R.string.undo_remove, OldNames.of(R.string.undo_offer))
+    }
+
     // The letters' width has one name on both of its pages, and each keeps
     // the one it had there. By their texts: SearchWordsTest.
     @Test

@@ -766,13 +766,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.dropTargets, it) },
                     subtitle = R.string.drop_targets_summary
                 ),
-                SettingItem.Toggle(
-                    R.string.undo_remove,
-                    get = { it.undoRemove },
-                    set = { viewModel.set(Pref.undoRemove, it) },
-                    // Nebula: the switch reaches past this page (UndoBar.afterRemove).
-                    subtitle = R.string.undo_remove_summary
-                ),
                 // Nebula: with the Widgets page's switch, which was the narrower
                 // of the two, as one choice (DropOverlap).
                 rows.choice(

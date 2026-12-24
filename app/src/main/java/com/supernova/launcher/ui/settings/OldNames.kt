@@ -140,7 +140,8 @@ internal object OldNames {
         R.string.home_press_action to R.string.home_button_action,
         R.string.home_press_page_first to R.string.home_button_main_page_only,
         R.string.lock_how to R.string.lock_method,
-        R.string.redraw_icons to R.string.labs_clear_icon_cache
+        R.string.redraw_icons to R.string.labs_clear_icon_cache,
+        R.string.undo_offer to R.string.undo_remove
     )
 
     @StringRes
