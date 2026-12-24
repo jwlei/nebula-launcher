@@ -1298,4 +1298,11 @@
     <string name="blur_off_battery_saver">Vises ikke mens batterisparing er på</string>
     <string name="blur_off_developer_option">Vises ikke mens uskarphet i vinduer er av i Utvikleralternativer</string>
     <string name="blur_off_for_now">Vises ikke mens telefonen har slått av uskarphet</string>
+    <plurals name="about_egg_taps_left">
+        <item quantity="one">%d trykk til…</item>
+        <item quantity="other">%d trykk til…</item>
+    </plurals>
+    <string name="about_egg_title">Se, der var noen nysgjerrig</string>
+    <string name="about_egg_message">Fem trykk på et ikon som ikke gjør noe. Du håpet på en hemmelig meny, ikke sant? Dette er alt som er her.\n\nSiden du kom helt hit: takk for at du bruker Nebula. Oppriktig.</string>
+    <string name="about_egg_close">Lukk</string>
 </resources>

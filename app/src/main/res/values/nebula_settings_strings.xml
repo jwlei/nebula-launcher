@@ -1589,4 +1589,12 @@
          text is the short form: it has a fifth of the screen and two lines. -->
     <string name="edit_widgets_shortcuts">Widgets and shortcuts</string>
     <string name="edit_widgets_shortcuts_short">Widgets &amp; shortcuts</string>
+    <!-- Nebula: Settings > About, the icon tapped five times (AboutTaps). -->
+    <plurals name="about_egg_taps_left">
+        <item quantity="one">%d more tap…</item>
+        <item quantity="other">%d more taps…</item>
+    </plurals>
+    <string name="about_egg_title">Well, look who is curious</string>
+    <string name="about_egg_message">Five taps on an icon that does nothing. You were hoping for a secret menu, weren\'t you? This is all there is.\n\nSince you made it here: thank you for using Nebula. Sincerely.</string>
+    <string name="about_egg_close">Close</string>
 </resources>
