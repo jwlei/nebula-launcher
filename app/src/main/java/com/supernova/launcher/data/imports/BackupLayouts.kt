@@ -94,21 +94,25 @@ private object FavoritesLayout {
     private const val INFO_GRID = 7
     private const val GRID_SIZE = 1
     private const val GRID_DOCK = 2
-    private const val VALUE_INT = 3
 
     fun read(rows: List<Row>, contents: BackupContents): ForeignLayout {
         val paged = rows.any { it.has(STACKING) }
         // Rows on the home screen; a drawer folder's are no part of it.
         val placed = rows.filter { place(it) != null }
-        // Nebula: home pages by their place, whatever ids they go by.
-        val places = FavoritesPages.places(
-            placed.filter { place(it) == ForeignPlace.DESKTOP }.map(::screen),
-            contents.tables[FavoritesPages.TABLE].orEmpty()
-        )
+        // Nebula: home pages by their place, whatever ids they go by: where
+        // pages go by number, and where a table ranks them. Else their order
+        // is in the settings (PlainLayout), which goes by the ids.
+        val ranked = contents.tables[FavoritesPages.TABLE].orEmpty()
+        val onPages = placed.filter { place(it) == ForeignPlace.DESKTOP }.map(::screen)
+        val places = if (paged || ranked.isNotEmpty()) FavoritesPages.places(onPages, ranked) else null
         val items = placed.mapNotNull { item(it, paged) }.map { item ->
-            if (item.place == ForeignPlace.DESKTOP) item.copy(page = places.getValue(item.page)) else item
+            if (places != null && item.place == ForeignPlace.DESKTOP) {
+                item.copy(page = places.getValue(item.page))
+            } else {
+                item
+            }
         }
-        return ForeignLayout(
+        val layout = ForeignLayout(
             items,
             grid(contents),
             literalPages = paged,
@@ -122,6 +126,10 @@ private object FavoritesLayout {
             overlapWidgets = StoredFields.bool(contents.prefs[OVERLAP_WIDGETS]) == true,
             overlapAnything = StoredFields.bool(contents.prefs[OVERLAP_ANYTHING]) == true
         )
+        if (paged) return layout
+        // Nebula: the rest is in the settings (PlainLayout).
+        val screens = onPages.mapTo(HashSet()) { places?.getValue(it) ?: it }
+        return PlainLayout.finished(layout, screens, contents)
     }
 
     // A widget sits in the grid and has no fixed bar. The persistent bar
@@ -218,17 +226,17 @@ private object FavoritesLayout {
         val state = contents.info?.let(ProtoFields::parse)?.message(INFO_GRID)
         val stated = BackupLayouts.size(state?.text(GRID_SIZE), ',')
             ?: BackupLayouts.size(prefs["migration_src_workspace_size"], ',')
-        val settings = typedSettings(contents.settings)
+        val settings = TypedSettings(contents.settings)
         return ForeignGrid(
             cols = desktop?.second ?: stated?.first ?: prefs["pref_workspaceColumns"]?.toIntOrNull(),
             rows = desktop?.first ?: stated?.second ?: prefs["pref_workspaceRows"]?.toIntOrNull(),
             dockSlots = dockSlots(prefs, state),
             pageCount = prefs["workspace_screen_count"]?.toIntOrNull(),
-            drawerCols = drawer?.second ?: settings["drawer_columns"],
+            drawerCols = drawer?.second ?: settings.int("drawer_columns"),
             drawerRows = drawer?.first,
             drawerColsLand = drawerLand?.second,
             drawerRowsLand = drawerLand?.first,
-            folderCols = settings["folder_columns"],
+            folderCols = settings.int("folder_columns"),
             subgrid = prefs["desktop_grid"]?.contains("subgrid") == true
         )
     }
@@ -238,17 +246,6 @@ private object FavoritesLayout {
             ?: state?.int(GRID_DOCK)?.takeIf { it > 0 }
             ?: prefs["migration_src_hotseat_count"]?.toIntOrNull()
             ?: prefs["pref_hotseatColumns"]?.toIntOrNull()
-
-    // A typed preferences store's whole numbers: entries of a name and a
-    // value, the value's own field telling its type.
-    private fun typedSettings(bytes: ByteArray?): Map<String, Int> {
-        val entries = bytes?.let(ProtoFields::parse)?.messages(1).orEmpty()
-        return entries.mapNotNull { entry ->
-            val name = entry.text(1)
-            val number = entry.message(2)?.int(VALUE_INT)
-            if (name != null && number != null) name to number else null
-        }.toMap()
-    }
 }
 
 // Placed items split from what they launch: a row per spot, naming a
