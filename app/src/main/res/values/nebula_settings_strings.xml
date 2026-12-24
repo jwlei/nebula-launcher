@@ -920,6 +920,8 @@
     <string name="home_room_sides">Space at the sides</string>
     <string name="home_room_ends">Space at the top and bottom</string>
     <string name="drag_actions">Show actions while dragging</string>
+    <!-- Under Undo bar after removing: it is a row of the Home screen page, but every removal follows it, in the app drawer, the feed and the favorites too. -->
+    <string name="undo_remove_summary">Wherever you remove something, not only on the home screen. When off, a removal has no Undo.</string>
     <!-- What an item may be dropped on top of, and the three choices. -->
     <string name="drop_overlap">Dropping onto other items</string>
     <string name="drop_overlap_none">Not allowed</string>

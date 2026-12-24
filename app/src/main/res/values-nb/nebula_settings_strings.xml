@@ -745,6 +745,7 @@
     <string name="home_room_sides">Avstand til venstre og høyre</string>
     <string name="home_room_ends">Avstand oppe og nede</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
+    <string name="undo_remove_summary">Overalt der du fjerner noe, ikke bare på startskjermen. Når den er av, kan du ikke angre en fjerning.</string>
     <string name="drop_overlap">Slippe oppå andre elementer</string>
     <string name="drop_overlap_none">Ikke tillatt</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
