@@ -3985,15 +3985,24 @@ class LauncherActivity :
             search.hide()
             closed = true
         }
-        if (!keepPage) binding.workspacePager.turnTo(defaultPagePosition(), animate)
+        if (!keepPage) returnToDefaultPage(animate)
         return closed
     }
 
-    // Where the model's default page sits in the pager (centred when looping).
-    private fun defaultPagePosition(): Int {
-        val model = viewModel.state.value.model
-        return workspaceAdapter.centerPosition(model.defaultPage.coerceIn(0, model.pageCount - 1))
+    // Nebula: scrolled there, the pager tells the indicator and the wallpaper
+    // as it goes. At once it may tell them nothing: with two pages both are
+    // always laid out, and the large dot stayed on the page left behind.
+    private fun returnToDefaultPage(animate: Boolean) {
+        if (animate) binding.workspacePager.turnTo(defaultPagePosition(), true) else landOnPage(defaultPage())
     }
+
+    private fun defaultPage(): Int {
+        val model = viewModel.state.value.model
+        return model.defaultPage.coerceIn(0, model.pageCount - 1)
+    }
+
+    // Where the model's default page sits in the pager (centred when looping).
+    private fun defaultPagePosition(): Int = workspaceAdapter.centerPosition(defaultPage())
 
     // An action another app asked for (a gesture app, Tasker, a Supernova
     // action shortcut): not a Home press, so none of the home-press logic
