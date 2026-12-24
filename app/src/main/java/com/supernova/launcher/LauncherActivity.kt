@@ -1730,10 +1730,25 @@ class LauncherActivity :
         // may not have kept what was set before it was shown (#502). Edit
         // mode's sheet sets the navigation bar's own.
         val editing = ::editMode.isInitialized && editMode.isOpen
+        // Nebula: and what stands on the wallpaper by the same rule.
+        val turned = com.supernova.launcher.ui.LabelShadow.readAgain(this)
         if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
         val surfacesMade = ::search.isInitialized && ::feed.isInitialized
+        if (turned && surfacesMade) redrawOnWallpaper()
         if (surfacesMade && ::drag.isInitialized && ::drawer.isInitialized) showGestureHintIfDue()
         if (returning != null) animateAppReturn(returning)
+    }
+
+    // Nebula: the dock's labels, the page dots, the list and the pages' labels
+    // in the wallpaper's new ink, which no state need follow.
+    private fun redrawOnWallpaper() {
+        val state = viewModel.state.value
+        if (!state.iconsReady) return
+        renderDock(state, force = true)
+        configurePageIndicator(state.prefs)
+        homePieces.invalidateStyle()
+        folderWidgets.onWallpaperColours()
+        workspaceAdapter.invalidateAll()
     }
 
     // Nebula: now and then a one-time tip for a swipe (GestureHints): on the

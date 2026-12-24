@@ -116,4 +116,12 @@ object LabelShadow {
         lightFor = key
         return read
     }
+
+    // Nebula: the wallpaper read again though nothing says it is another: some
+    // phones announce none. True when labels on it have to turn, dark or light.
+    internal fun readAgain(context: Context): Boolean {
+        val before = light
+        light = null
+        return lightWallpaper(context) != before && before != null
+    }
 }
