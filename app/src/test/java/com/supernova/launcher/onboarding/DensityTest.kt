@@ -1,6 +1,10 @@
 package com.supernova.launcher.onboarding
 
+import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DeviceProfile
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import kotlin.test.Test
@@ -30,6 +34,22 @@ class DensityTest {
         assertEquals(4, prefs.drawerColumns)
         assertEquals(1.25f, prefs.iconScale, 0.001f)
         assertEquals(1.25f, prefs.dockIconScale, 0.001f)
+    }
+
+    // Quick start again, over a dock of five: the fifth went at a tap on Roomy.
+    @Test
+    fun aSecondRunsDensityHidesNoIconOfTheDock() {
+        val model = LauncherModel(
+            items = List(5) {
+                LauncherItem(id = "$it", itemType = ItemType.APP, container = ContainerType.DOCK, rank = it)
+            }
+        )
+        val roomy = OnboardingChoices.Density.ROOMY.writes(DeviceProfile.PHONE)
+        val prefs = LauncherPrefs(dockCount = 5, dockPages = 1)
+        val after = LauncherPreferences.applied(prefs, OnboardingChoices.keepingDock(roomy, model, prefs))
+
+        assertEquals(5, after.dockCount)
+        assertEquals(LauncherPreferences.applied(prefs, roomy), after.copy(dockCount = 4))
     }
 
     @Test

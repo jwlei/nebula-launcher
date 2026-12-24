@@ -38,6 +38,33 @@ class DockRowsTest {
         assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
     }
 
+    // Roomy asks for four columns, whatever the dock holds.
+    @Test
+    fun `fewer columns asked for stop at the last one with an icon`() {
+        val seven = LauncherPrefs(dockCount = 7, dockPages = 1)
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 1, 2, 3, 4), LauncherPrefs(dockCount = 5, dockPages = 1), 4))
+        assertEquals(6, DockRows.columnsKeeping(dock(0, 5), seven, asked = 4))
+        assertEquals(4, DockRows.columnsKeeping(dock(0, 1, 2), seven, asked = 4))
+        assertEquals(4, DockRows.columnsKeeping(dock(), seven, asked = 4))
+    }
+
+    // A rank past the first page, or the first row, is another place with
+    // other columns: those docks keep theirs.
+    @Test
+    fun `a dock with icons on its second page or row keeps its columns`() {
+        val pages = LauncherPrefs(dockCount = 5, dockPages = 2)
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 5), pages, asked = 4))
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 5), pages, asked = 6))
+        assertEquals(4, DockRows.columnsKeeping(dock(0, 3), pages, asked = 4))
+        val rows = LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 6), rows, asked = 4))
+    }
+
+    @Test
+    fun `more columns asked for on one page are given`() {
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 3), LauncherPrefs(dockCount = 4, dockPages = 1), asked = 5))
+    }
+
     @Test
     fun `a row added keeps every icon on its page and column`() {
         // Page 0 slot 2, page 1 slot 4, with five columns.

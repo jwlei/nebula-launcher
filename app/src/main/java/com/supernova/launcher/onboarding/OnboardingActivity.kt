@@ -561,8 +561,11 @@ class OnboardingActivity : AppCompatActivity() {
     // Writes a choice. A new grid on the first run plants the home screen
     // again for it, so its apps keep their places. byHand: the person's own
     // pick, not Shuffle's (ShufflePick.picked).
-    private fun choose(writes: List<PrefWrite<*>>, byHand: Boolean = true) {
+    private fun choose(chosen: List<PrefWrite<*>>, byHand: Boolean = true) {
         val current = prefs
+        // Nebula: a second run plants nothing, so its dock keeps its icons.
+        val writes =
+            if (isRerun) OnboardingChoices.keepingDock(chosen, viewModel.state.value.model, current) else chosen
         val gridMoves = writes.any {
             it.spec == Pref.gridCols && it.value != current.gridCols ||
                 it.spec == Pref.gridRows && it.value != current.gridRows ||

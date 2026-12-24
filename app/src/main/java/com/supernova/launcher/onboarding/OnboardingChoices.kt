@@ -3,8 +3,10 @@ package com.supernova.launcher.onboarding
 import android.graphics.Color
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DeviceProfile
+import com.supernova.launcher.data.DockRows
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
@@ -226,6 +228,18 @@ internal object OnboardingChoices {
             fun offered(blurs: Boolean, tints: Boolean = Finish.TINTS): List<Look> =
                 entries.filter { it.finish in Finish.offered(blurs, tints) }
         }
+    }
+
+    // Nebula: a choice made in a second run, over a home screen in use: a
+    // density's dock columns only as far as every icon of the dock stays where
+    // it is. Fewer hid the last ones, and no step here would say so.
+    fun keepingDock(
+        writes: List<PrefWrite<*>>,
+        model: LauncherModel,
+        prefs: LauncherPrefs
+    ): List<PrefWrite<*>> = writes.map { write ->
+        val columns = (write.value as? Int)?.takeIf { write.spec == Pref.dockCount }
+        if (columns == null) write else PrefWrite(Pref.dockCount, DockRows.columnsKeeping(model, prefs, columns))
     }
 
     // A look nobody picked: any shape but the system's, and any of each

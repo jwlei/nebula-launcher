@@ -25,6 +25,19 @@ object DockRows {
         return model.items.count { it.container == ContainerType.DOCK && it.rank >= slots }
     }
 
+    // The dock's columns as near to asked as leave every icon it draws now in
+    // its page, row and column, for a change of columns made elsewhere than at
+    // the dock (Quick start). The ones it has always do.
+    fun columnsKeeping(model: LauncherModel, prefs: LauncherPrefs, asked: Int): Int {
+        val now = prefs.dockCount
+        val rows = rows(prefs)
+        fun place(rank: Int, count: Int) =
+            Triple(rank / perPage(count, rows), rank % perPage(count, rows) / count, rank % count)
+        val drawn = model.items.filter { it.container == ContainerType.DOCK && it.rank < slots(prefs) }
+        val nearest = if (asked < now) asked..now else asked downTo now
+        return nearest.first { count -> drawn.all { place(it.rank, count) == place(it.rank, now) } }
+    }
+
     // Every home screen's dock regridded, other styles' and waiting screens'
     // too, as the rows are one pref for all of them. Each keeps its own
     // columns (countOf a screen's key, ScreenLayouts.onScreen).
