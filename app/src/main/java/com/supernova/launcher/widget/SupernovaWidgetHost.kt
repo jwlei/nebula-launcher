@@ -166,6 +166,14 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         })
     }
 
+    // 10. Nebula: lists that answer a tap on a row once the widget is back in
+    //     the window: its page left and come back to, or with infinite scroll
+    //     another copy of the page in view (WidgetLists).
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        WidgetLists.layOutAgain(this)
+    }
+
     // Marquee TextViews that took focus in this widget: the ones a widget
     // marks with <requestFocus/>, which hold focus (and scroll) in a stock
     // host. A request made during inflation reaches here when the focused
