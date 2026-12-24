@@ -306,10 +306,13 @@ class AppCatalog(
         userForSerial(app.userSerial)?.let { resolveActivity(app.packageName, app.className, it) }
 
     // Every setting the icons share; a change starts a new disk folder.
+    // Nebula: with Themed icons on, their colours too, which turn with dark and
+    // light: the disk keeps the last two folders, so each mode reads its own
+    // back. With it off they reach a few icons only, by their stamps.
     private fun diskSignature(): String =
         "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
-            "${iconRenderer.glass}|$themedIcons|" +
+            "${iconRenderer.glass}|${if (themedIcons) themedTint else false}|" +
             "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}|${SystemIconMask.key()}"
 
     // The loaded pack's own install time: an updated pack draws afresh.
