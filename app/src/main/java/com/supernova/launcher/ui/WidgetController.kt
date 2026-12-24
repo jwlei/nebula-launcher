@@ -551,9 +551,7 @@ class WidgetController(
         slot.removeAllViews()
         // Guarded like every other widget view: a binder failure shows the
         // built-in bar this time rather than crashing.
-        val view = runLogged("create search bar widget view") {
-            appWidgetHost.createView(activity.applicationContext, id, info)
-        }.getOrNull()
+        val view = newHostView("search bar widget view", id, info)
         if (view == null) {
             hostedSearchWidgetId = 0
             return null
@@ -707,8 +705,13 @@ class WidgetController(
     // The one AppWidgetHostView factory: workspace items and feed cards both
     // host through it so the activity.applicationContext inflation constraint and the
     // corner clip apply everywhere.
-    private fun createWidgetHostView(widgetId: Int, info: AppWidgetProviderInfo): AppWidgetHostView? {
-        val hostView: AppWidgetHostView = runLogged("create widget view") {
+    private fun createWidgetHostView(widgetId: Int, info: AppWidgetProviderInfo): AppWidgetHostView? =
+        newHostView("widget view", widgetId, info)?.also(::applyWidgetCornerRadius)
+
+    // Nebula: the view alone, for the search bar's and the drawer dock's
+    // widgets too, which have no corners of the launcher's.
+    private fun newHostView(what: String, widgetId: Int, info: AppWidgetProviderInfo): AppWidgetHostView? {
+        val hostView: AppWidgetHostView = runLogged("create $what") {
             // Never the activity context: AppCompat installs an inflater
             // factory that rewrites ImageView into AppCompatImageView, and
             // RemoteViews then refuses reflected calls on the substituted
@@ -721,7 +724,6 @@ class WidgetController(
         // update inflated on the main thread, and the updates queued while
         // away all landed in onStart, on the Home press.
         hostView.setExecutor(WIDGET_INFLATION)
-        applyWidgetCornerRadius(hostView)
         return hostView
     }
 
@@ -1142,9 +1144,7 @@ class WidgetController(
 
     fun drawerDockWidget(appWidgetId: Int): View? = dockWidgetViews[appWidgetId] ?: run {
         val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return null
-        runLogged("create drawer dock widget view") {
-            appWidgetHost.createView(activity.applicationContext, appWidgetId, info)
-        }.getOrNull()?.also {
+        newHostView("drawer dock widget view", appWidgetId, info)?.also {
             dockWidgetViews[appWidgetId] = it
             reportSizeOnLayout(appWidgetId, it)
         }
