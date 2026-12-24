@@ -3,6 +3,48 @@
 What each Nebula release brings, newest first: what it added, what it fixed
 and what it adjusted. A line that answers a reported issue links to it.
 
+### 0.3.6.1 (2026-12-24)
+
+Happy holidays, and thank you for using Nebula!
+
+Added:
+- App drawer: the All tab can be moved, renamed and given its own icon
+- App drawer: apps at the top or the bottom while they don't fill the drawer ([#7](https://github.com/jwlei/nebula-launcher/issues/7))
+- App drawer: Undo after dropping an app on a folder or on another app
+- Open folders: the name at the top or bottom, on the left, middle or right
+- Open folders with more apps than fit show page dots
+- Dock: round bottom corners as a switch of their own, at any corner radius
+- Widgets and shortcuts: swipe sideways to change tab ([#9](https://github.com/jwlei/nebula-launcher/issues/9))
+
+Fixed:
+- Border corners showed a sliver of background, a gap or blur outside the line ([#5](https://github.com/jwlei/nebula-launcher/issues/5))
+- The full-screen search window froze as it opened on a phone with many apps
+- A live wallpaper kept setting off the New wallpaper notice or a screen blink
+- Blur showed the wallpaper out of place after turning or unfolding the phone
+- Jump to page opened the wrong page after pages were moved or removed
+- Rows of a list widget ignored taps after you left its page and came back
+- Icons kept their old look after Themed icons or dark mode was switched
+- Uninstalled apps, deleted folders and removed work profiles left icons behind
+- Folders on a phone held sideways cut off their last row or showed too few apps
+- Nebula could crash at every start while the phone's storage was full
+- An app's menu could close as a notification came in or another app updated
+- The page dots and the plus in edit mode stood left of the middle ([#10](https://github.com/jwlei/nebula-launcher/issues/10))
+- Color resets, presets and saved themes left some colors as they were
+- The blur settings disappeared while battery saver was on
+- Many smaller fixes for screen readers, settings, widgets and the feed
+
+Adjusted:
+- The app drawer stays behind an app while it opens, and closes once it is open ([#4](https://github.com/jwlei/nebula-launcher/issues/4))
+- Gestures that open an app or do something else vibrate, with a switch for it ([#6](https://github.com/jwlei/nebula-launcher/issues/6))
+- Imports bring hidden apps, folders inside folders, dock widgets and page order
+- Eleven languages now cover all of Nebula, translated with AI
+- App drawer: Swipe between tabs now works in Horizontal pages too
+- Search by index shows more letters to a row on wide screens
+- Folder badges now show in the List style too
+- Settings that fold away say how many options they hold
+- The Undo bar is a smaller, centered pill
+- The Permissions page lists the phone permission and usage access too
+
 ### 0.3.6 (2026-12-23)
 
 Added:
