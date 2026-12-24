@@ -14,6 +14,14 @@ import com.supernova.launcher.ui.screenRect
 internal fun LauncherUiState.pageHas(piece: HomePiece): Boolean =
     model.items.any { it.page == currentPage && it.homePiece == piece }
 
+// A piece sent back by its own goBack, given whether that is to be seen. One
+// on another page goes back too, at once and unsaid, but that is not what the
+// press was for: false, and it goes on to do its own.
+internal fun LauncherUiState.wentBack(piece: HomePiece, animate: Boolean, goBack: (seen: Boolean) -> Boolean): Boolean {
+    val inView = pageHas(piece)
+    return goBack(animate && inView) && inView
+}
+
 // Nebula: makes the views of the shown launcher mode's pieces (HomePiece),
 // keeps them up to date and tells the home screen's gestures which swipes are
 // theirs; the workspace places and sizes them. The List launcher can also stand
@@ -101,9 +109,13 @@ class HomePieces(
     }
 
     // Back, and a press of Home: whatever is open or scrolled goes first.
-    // False when nothing was.
-    fun back(animate: Boolean = true): Boolean =
-        mode == LauncherMode.INDEX && index.value.back(aloud = animate) || listShows && listScreen.value.back(animate)
+    // False when nothing on the page in view was.
+    fun back(animate: Boolean = true): Boolean {
+        val state = viewModel.state.value
+        val indexBack = mode == LauncherMode.INDEX &&
+            state.wentBack(HomePiece.INDEX, animate) { index.value.back(aloud = it) }
+        return indexBack || listShows && state.wentBack(HomePiece.LIST, animate) { listScreen.value.back(it) }
+    }
 
     // Whether something is open that Back closes: a letter, a folder, or the
     // Index's hidden apps. Not a scrolled list, so the side edges still flip

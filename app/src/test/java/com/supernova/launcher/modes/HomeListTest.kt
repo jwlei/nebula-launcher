@@ -194,6 +194,24 @@ class HomeListTest {
         assertFalse(state.copy(currentPage = 1).pageHas(HomePiece.INDEX))
     }
 
+    // Home pressed on the first page, with a list left scrolled on the
+    // second: the list goes back up unseen, and the press still does its own.
+    @Test
+    fun aPieceOnAnotherPageGoesBackWithoutTakingThePress() {
+        val piece = LauncherItem(
+            "list", ItemType.WIDGET, ContainerType.WORKSPACE, page = 1, widgetProvider = HomePiece.LIST.provider
+        )
+        val state = LauncherUiState(LauncherModel(items = listOf(piece), pageCount = 2))
+        val seen = mutableListOf<Boolean>()
+        fun press(page: Int, wasScrolled: Boolean) =
+            state.copy(currentPage = page).wentBack(HomePiece.LIST, animate = true) { seen += it; wasScrolled }
+
+        assertFalse(press(page = 0, wasScrolled = true))
+        assertTrue(press(page = 1, wasScrolled = true))
+        assertFalse(press(page = 1, wasScrolled = false))
+        assertEquals(listOf(false, true, true), seen)
+    }
+
     // The letters in name order, the apps under each as they are sorted, and
     // the favorites as they were put.
     @Test
