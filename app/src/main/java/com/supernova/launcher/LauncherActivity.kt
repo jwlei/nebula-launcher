@@ -343,7 +343,7 @@ class LauncherActivity :
     // an app to its drop's landing. One dragged out of the drawer closes it, and
     // the home screen would be hidden with the finger down.
     private fun clearForPicture(): Boolean =
-        homeIsClear() && !drag.isArmed && !drag.isActive && drag.settlingItemId == null
+        homeIsClear() && !drag.isArmed && !drag.isActive && drag.settlingItemId == null && !moveMode.isActive
 
     // Nebula: the new-wallpaper notification's tap: whatever is open closes,
     // and the picture is taken once the home screen is clear. Only its own,

@@ -199,9 +199,12 @@ class BackdropCapture(
     private fun inFront(): Boolean = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 
     // In front with nothing over it. Settings has its focus in a dialog while
-    // the Style sheet asks.
+    // the Style sheet asks. Never beside another app (split screen, a window of
+    // its own): the screenshot is of the whole screen, that app included, and
+    // the marks are in this window alone.
     private fun clear(): Boolean =
-        inFront() && (activity.hasWindowFocus() || over.isNotEmpty()) && homeIsClear()
+        inFront() && !activity.isInMultiWindowMode &&
+            (activity.hasWindowFocus() || over.isNotEmpty()) && homeIsClear()
 
     // Whether a screenshot asked for by this take, or one just come back, can
     // be of the wallpaper alone: the window is hidden for it still, nothing
