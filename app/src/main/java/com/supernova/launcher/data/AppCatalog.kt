@@ -7,6 +7,7 @@ import android.content.IntentSender
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherUserInfo
+import android.content.pm.ShortcutInfo
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -660,12 +661,14 @@ class AppCatalog(
 
     // An app shortcut's icon as menus, search and cards list it, in its app's
     // icon shape (ListedShortcuts). `appEdit`: the edit of the placed
-    // icon it is listed for, which may have a shape of its own.
-    fun shortcutIcon(shortcut: android.content.pm.ShortcutInfo, appEdit: AppOverride? = null): Drawable? {
+    // icon it is listed for, which may have a shape of its own. standIn: for
+    // one published without an icon, and nothing is then asked for on the
+    // main thread (ListedShortcuts.icon).
+    fun shortcutIcon(shortcut: ShortcutInfo, appEdit: AppOverride? = null, standIn: StandIn? = null): Drawable? {
         val edit = ownIcon(appEdit) ?: shortcut.activity?.let {
             overrideFor(serialFor(shortcut.userHandle), it.packageName, it.className)
         }
-        return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec)
+        return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec, standIn)
     }
 
     // Packages that can be the home app: Super Launcher, One UI Home and

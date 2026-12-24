@@ -4743,8 +4743,9 @@ class LauncherActivity :
     ): android.graphics.drawable.Drawable? {
         val serial = getSystemService(android.os.UserManager::class.java)
             ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-        return viewModel.appCatalog().shortcutIcon(shortcut, appEdit)
-            ?: installedApp(shortcut.`package`, serial)?.let { viewModel.appCatalog().iconFor(it, appEdit) }
+        val catalog = viewModel.appCatalog()
+        val app = installedApp(shortcut.`package`, serial)
+        return catalog.shortcutIcon(shortcut, appEdit, standIn = app?.let { { catalog.iconFor(it, appEdit) } })
     }
 
     // What a new item's menu closes as it sends the item home, and what its
