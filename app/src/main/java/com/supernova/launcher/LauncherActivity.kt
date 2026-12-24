@@ -5578,7 +5578,6 @@ class LauncherActivity :
         window: View? = null,
         refresh: ((com.supernova.launcher.data.LauncherModel) -> Unit)? = null
     ) {
-        val host = window ?: binding.root
         val members = viewModel.folderMembers(folderId)
         val manual = members.map { it.id }
         val model = viewModel.state.value.model
@@ -5586,15 +5585,12 @@ class LauncherActivity :
         refresh?.invoke(model)
         // Already A-Z: nothing to take back.
         if (com.supernova.launcher.data.FolderSort.byName(members).map { it.id } == manual) return
-        val bar = com.supernova.launcher.ui.PillBar
-            .make(host, R.string.folder_sorted, UNDO_DURATION_MS)
-            .setAction(R.string.undo) {
-                val sorted = viewModel.state.value.model
-                viewModel.undoFolderSort(folderId, manual, HomePlace.of(model))
-                refresh?.invoke(sorted)
-            }
-        if (host === binding.root && binding.dockBar.isVisible) bar.anchorView = binding.dockBar
-        bar.show()
+        val home = HomePlace.of(model)
+        showHomeUndo(getString(R.string.folder_sorted), emptyList(), home, window) {
+            val sorted = viewModel.state.value.model
+            viewModel.undoFolderSort(folderId, manual, home)
+            refresh?.invoke(sorted)
+        }
     }
 
     // Move to drawer, in a home or dock folder's menus: offered on an
@@ -5746,6 +5742,13 @@ class LauncherActivity :
         undoBar.show(window ?: binding.root, text, UNDO_DURATION_MS, undo) { bar ->
             if (window == null && binding.dockBar.isShown) bar.anchorView = binding.dockBar
         }
+    }
+
+    // Nebula: an Undo made in an open folder outlives its window: closed by
+    // Back, Home, a rotation or the app opened from it, its bar waits on over
+    // the home screen.
+    private fun keepFolderUndo() = undoBar.moveTo(binding.root) { bar ->
+        if (binding.dockBar.isShown) bar.anchorView = binding.dockBar
     }
 
     // Posted: a drag can end inside the pickup of the next one (its settle cut
@@ -6429,6 +6432,7 @@ class LauncherActivity :
                 // rotation): the rest of that gesture would only ever have
                 // come through this card, so it ends here.
                 drag.onWindowDismissed(popup)
+                keepFolderUndo()
                 activeFolderPopup = null
                 activeFolderAdapter = null
                 animateWallpaperZoom(0f)
@@ -6460,7 +6464,17 @@ class LauncherActivity :
                 .follow(lifecycleScope, viewModel.state) {
                     com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id)
                 }
+            takeInWaitingUndo(window)
         }
+    }
+
+    // Nebula: an Undo still waiting on the home screen (from the folder this
+    // card was opened out of, or from this one before Back brought it up
+    // again) would lie under the card's window, out of reach: it comes in,
+    // once the card is in its window.
+    private fun takeInWaitingUndo(card: android.widget.PopupWindow) {
+        val content = card.contentView ?: return
+        content.post { if (activeFolderPopup === card) undoBar.moveTo(content) }
     }
 
     // Nebula: a folder's apps a place at a time, for a screen reader, as a

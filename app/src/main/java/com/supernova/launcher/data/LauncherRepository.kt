@@ -1959,7 +1959,9 @@ class LauncherRepository(private val context: Context) {
             // Nebula: one search bar a home screen: not a second, where the
             // bar was set free again before the Undo (BarPieceSync).
             val hasBar = current.items.any { it.homePiece == HomePiece.BAR }
-            val toRestore = items.filter { it.id !in existing && !(hasBar && it.homePiece == HomePiece.BAR) }
+            val toRestore = ItemRemoval.outOfLostFolders(
+                current, items.filter { it.id !in existing && !(hasBar && it.homePiece == HomePiece.BAR) }
+            )
             if (toRestore.isEmpty()) return current
             val takenRanks = current.items.filter { it.container == ContainerType.DOCK }.map { it.rank }.toMutableSet()
             val placed = toRestore.map { item ->

@@ -22,7 +22,16 @@ class UndoBar {
         // Undo was pressed: the bar is on its way out, not one to take over.
         var undone = false
 
-        fun canTakeOver(host: View): Boolean = host === this.host && !undone && bar.isShownOrQueued
+        // Nebula: its entry went on to a bar in another window (moveTo): the
+        // end of this one ends nothing.
+        var moved = false
+
+        // Nebula: what it says and for how long, for the bar it moves to.
+        var said: Pair<CharSequence, Int> = "" to 0
+
+        val waits: Boolean get() = !undone && bar.isShownOrQueued
+
+        fun canTakeOver(host: View): Boolean = host === this.host && waits
     }
 
     private var showing: Showing? = null
@@ -39,6 +48,7 @@ class UndoBar {
             current.entry = entry
             previous.onEnd(BaseTransientBottomBar.BaseCallback.DISMISS_EVENT_CONSECUTIVE, false)
             current.bar.setText(text).setDuration(duration)
+            current.said = text to duration
             current.bar.anchorView = null
             current.bar.view.elevation = current.elevation
             setup(current.bar)
@@ -48,6 +58,7 @@ class UndoBar {
         }
         val bar = PillBar.make(host, text, duration)
         val next = Showing(bar, host, bar.view.elevation, entry)
+        next.said = text to duration
         bar.setAction(R.string.undo) {
             next.undone = true
             next.entry.onUndo()
@@ -56,12 +67,23 @@ class UndoBar {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 val last = showing === next
                 if (last) showing = null
-                next.entry.onEnd(event, last)
+                if (!next.moved) next.entry.onEnd(event, last)
             }
         })
         setup(bar)
         showing = next
         bar.show()
+    }
+
+    // Nebula: the window the bar shows in closes (an open folder's), and the
+    // bar with it: what it would undo waits on in a bar in `host`, for the
+    // whole of its time, as that bar is new there. Not a bar that is in
+    // `host` already, one whose Undo was pressed, or with `host` gone too.
+    fun moveTo(host: View, setup: (Snackbar) -> Unit = {}) {
+        val current = showing?.takeIf { it.waits && it.host !== host && host.isAttachedToWindow } ?: return
+        current.moved = true
+        val (text, duration) = current.said
+        show(host, text, duration, current.entry, setup)
     }
 
     // Nebula: the bar that says what was just done, with an Undo: after a

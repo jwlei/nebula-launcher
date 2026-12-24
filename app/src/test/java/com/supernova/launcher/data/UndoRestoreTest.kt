@@ -47,6 +47,29 @@ class UndoRestoreTest {
         assertEquals(3, ranks.toSet().size)
     }
 
+    private fun member(id: String, folder: String) =
+        dock(id, 1).copy(container = ContainerType.FOLDER, folderId = folder)
+
+    // The Undo outlives the open folder, which can be gone by the tap.
+    @Test
+    fun anAppWhoseFolderIsGoneComesBackToTheHomePage() {
+        val model = LauncherModel(items = listOf(dock("a", 0)), pageCount = 2, defaultPage = 1)
+        val app = LauncherRepository.restored(model, listOf(member("b", "gone")), 4, 5, dockSlots = 5).item("b")
+        assertEquals(ContainerType.WORKSPACE, app.container)
+        assertEquals(1, app.page)
+        assertEquals(null, app.folderId)
+    }
+
+    @Test
+    fun anAppGoesBackIntoItsFolderThereOrRestoredWithIt() {
+        val folder = dock("f", 0).copy(itemType = ItemType.FOLDER)
+        val there = LauncherModel(items = listOf(folder))
+        val app = member("b", "f")
+        assertEquals(app, LauncherRepository.restored(there, listOf(app), 4, 5, dockSlots = 5).item("b"))
+        val both = LauncherRepository.restored(LauncherModel(), listOf(folder, app), 4, 5, dockSlots = 5)
+        assertEquals(app, both.item("b"))
+    }
+
     @Test
     fun itemsStillThereAreLeftAlone() {
         val model = LauncherModel(items = listOf(dock("a", 0)))

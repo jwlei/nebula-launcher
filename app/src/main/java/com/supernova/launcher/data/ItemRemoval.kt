@@ -43,4 +43,21 @@ object ItemRemoval {
         val without = current.copy(items = current.items.filterNot { it.id in ids })
         return LauncherRepository.restored(without, items, cols, rows, dockSlots)
     }
+
+    // Nebula: an app whose folder has gone since it was removed (the last
+    // apps dragged out of it) comes back to the home page: held by no folder,
+    // it would show nowhere.
+    fun outOfLostFolders(current: LauncherModel, items: List<LauncherItem>): List<LauncherItem> {
+        val folders = (current.items + items).filter { it.itemType == ItemType.FOLDER }.mapTo(HashSet()) { it.id }
+        return items.map { item ->
+            if (item.container != ContainerType.FOLDER || item.folderId in folders) {
+                item
+            } else {
+                item.copy(
+                    container = ContainerType.WORKSPACE, folderId = null, page = current.defaultPage,
+                    cellX = 0, cellY = 0, workspaceX = null, workspaceY = null, rank = 0
+                )
+            }
+        }
+    }
 }
