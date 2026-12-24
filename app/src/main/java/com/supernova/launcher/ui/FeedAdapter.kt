@@ -57,13 +57,14 @@ class FeedAdapter(
     // key and group place a card in the user's order (FeedOrder); the
     // footer and the empty page have neither and never move.
     sealed class Row(val key: String?) {
-        class Media(val state: MediaCardSource.MediaState) : Row(FeedOrder.MEDIA)
+        class Media(val state: MediaCardSource.MediaState.Playing) : Row(FeedOrder.MEDIA)
         class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR)
         class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS)
         class Custom(val card: FeedCard) : Row(card.id)
         // No card at all: the page explains itself. readyMade holds the
         // order keys of the built-in cards that are turned off.
-        // Nebula: quiet, those turned on with nothing to show.
+        // Nebula: and media's while it has no access. quiet, those turned on
+        // with nothing to show.
         class Empty(val readyMade: List<String>, val quiet: List<String> = emptyList()) : Row(null)
     }
 
@@ -167,7 +168,7 @@ class FeedAdapter(
             TouchRoom.attach(binding.root) { listOf(binding.mediaPrev, binding.mediaPlayPause, binding.mediaNext) }
         }
 
-        fun bind(state: MediaCardSource.MediaState) {
+        fun bind(state: MediaCardSource.MediaState.Playing) {
             tintCard(binding.root)
             binding.mediaTitle.setTextColor(textColor)
             binding.mediaArtist.setTextColor(textColor)

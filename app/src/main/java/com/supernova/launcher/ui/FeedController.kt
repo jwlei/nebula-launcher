@@ -555,7 +555,8 @@ class FeedController(
         // The built-in cards with something to show, by their order key.
         val builtIns = HashMap<String, FeedAdapter.Row>()
         if (prefs.feedShowMedia) {
-            mediaSource.state.value?.let { builtIns[FeedOrder.MEDIA] = FeedAdapter.Row.Media(it) }
+            (mediaSource.state.value as? MediaCardSource.MediaState.Playing)
+                ?.let { builtIns[FeedOrder.MEDIA] = FeedAdapter.Row.Media(it) }
         }
         if (prefs.feedShowCalendar) {
             when (val state = calendarSource.state.value) {
@@ -586,7 +587,10 @@ class FeedController(
         // ready-made cards that are off. With cards, the list is the cards
         // alone - Add card and Feed settings live on the Feed page, which
         // the search pill's own button opens.
-        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs), readyMadeQuiet(prefs, builtIns.keys)))
+        if (rows.isEmpty()) {
+            val offered = readyMadeOffered(prefs, mediaSource.state.value)
+            rows.add(FeedAdapter.Row.Empty(offered, readyMadeQuiet(prefs, builtIns.keys) - offered.toSet()))
+        }
         adapter.submit(rows)
         // The last full-page card may have gone with this rebuild.
         if (!hasFullPageCard()) pageCovered = false
@@ -599,12 +603,6 @@ class FeedController(
         }
         fullscreenCard = fullscreen
     }
-
-    private fun readyMadeOff(prefs: LauncherPrefs): List<String> = listOfNotNull(
-        FeedOrder.MEDIA.takeUnless { prefs.feedShowMedia },
-        FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
-        FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
-    )
 
     // Nebula: the ready-made cards that are on but have nothing to show, so
     // the empty page can say so. Calendar and contacts not yet read are left
@@ -917,3 +915,13 @@ class FeedController(
 // preview's (FeedPreview).
 internal fun feedShade(prefs: LauncherPrefs): Int =
     LabelStyler.parseColor(prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
+
+// The ready-made cards the empty page has a button for: those that are off.
+// Nebula: and media, on from the start, while Nebula has no notification
+// access: calendar and contacts ask for theirs on their cards, but media has
+// no card without it, and the page said it had nothing to show.
+internal fun readyMadeOffered(prefs: LauncherPrefs, media: MediaCardSource.MediaState?): List<String> = listOfNotNull(
+    FeedOrder.MEDIA.takeIf { !prefs.feedShowMedia || media == MediaCardSource.MediaState.NeedsAccess },
+    FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
+    FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
+)
