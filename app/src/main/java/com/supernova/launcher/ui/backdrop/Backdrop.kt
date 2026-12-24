@@ -51,6 +51,12 @@ object Backdrop {
     // The capture blurred, for every strength (BlurLadder). A new capture
     // brings new ones, so a blur of the one before that ends late is lost.
     private var levels: BlurLevels? = null
+
+    // The picture of the screen turned the other way, or of a foldable's
+    // other side, with its blurs: turned back, it is used again (turned), and
+    // the home screen needn't blink for one it had.
+    private class Kept(val saved: BackdropStore.Saved, val levels: BlurLevels)
+    private var aside: Kept? = null
     // The screen's density once a blur slider has been open, 0 before: a
     // capture landing meanwhile gets all its blurs made too.
     private var warmDensity = 0f
@@ -104,6 +110,8 @@ object Backdrop {
         ready: Map<BlurLadder.BlurSize, Bitmap> = emptyMap(),
         fresh: Boolean = true
     ) {
+        val before = raw?.let { saved -> levels?.let { Kept(saved, it) } }
+        aside = listOfNotNull(before, aside).firstOrNull { BackdropAge.otherTurn(it.saved, capture) }
         raw = capture
         loaded = true
         levels = BlurLevels(capture.image, redraw).also {
@@ -120,6 +128,24 @@ object Backdrop {
     // It may have been turned, or a foldable opened or closed: asked again.
     internal fun forgetScreen() {
         turned = null
+    }
+
+    // It was: the picture put aside for the screen as it is now comes back,
+    // while it is of today's wallpaper.
+    @RequiresApi(Build.VERSION_CODES.R)
+    internal fun turnedTo(context: Context) {
+        forgetScreen()
+        val now = raw?.let { saved -> levels?.let { Kept(saved, it) } }
+        val back = aside?.takeIf {
+            BackdropAge.covers(it.saved, screen(context)) &&
+                it.saved.wallpaperId == BackdropStore.wallpaperId(context)
+        }
+        if (back != null && now != null) {
+            raw = back.saved
+            levels = back.levels
+            aside = now
+        }
+        redraw()
     }
 
     // The capture blurred at strength, as taken at 0; null without a

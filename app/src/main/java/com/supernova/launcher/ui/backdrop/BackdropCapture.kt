@@ -103,10 +103,11 @@ class BackdropCapture(
     // The screen was turned, or a foldable opened or closed, with the home
     // screen in front: no resume follows, and the picture is of the screen as
     // it was. It stands in, filling the screen (PictureFit), until the turn
-    // has settled and a new one is taken.
+    // has settled and a new one is taken. Turned back, the one from before is
+    // there still.
     fun onTurned() {
-        Backdrop.forgetScreen()
-        Backdrop.redraw()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        Backdrop.turnedTo(activity)
         soon(TURN_MS)
     }
 

@@ -35,6 +35,11 @@ object BackdropAge {
     fun covers(saved: BackdropStore.Saved, screen: Size): Boolean =
         saved.screenWidth == screen.width && saved.screenHeight == screen.height
 
+    // Two pictures of one wallpaper, known by its id, on screens of two sizes.
+    fun otherTurn(one: BackdropStore.Saved, two: BackdropStore.Saved): Boolean =
+        one.wallpaperId != BackdropStore.NO_ID && one.wallpaperId == two.wallpaperId &&
+            (one.screenWidth != two.screenWidth || one.screenHeight != two.screenHeight)
+
     // By the wallpapers' ids. Where the phone won't say, it is taken to be.
     fun sameWallpaper(taken: Int, now: Int): Boolean =
         taken == BackdropStore.NO_ID || now == BackdropStore.NO_ID || taken == now
