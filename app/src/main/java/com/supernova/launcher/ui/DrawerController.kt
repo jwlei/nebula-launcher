@@ -4365,6 +4365,8 @@ class DrawerController(
         // repeated list, so the first page has somewhere to scroll back to.
         fun firstPosition(): Int = if (infinite && pages.size > 1) pages.size * (INFINITE_LOOPS / 2) else 0
 
+        fun cut() = DrawerPageCut(pages.size, firstPosition())
+
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder {
             val recycler = RecyclerView(parent.context).apply {
                 layoutParams = ViewGroup.LayoutParams(
@@ -4540,7 +4542,9 @@ class DrawerController(
         fitPageRows(rows, columns)
         val perPage = (rows * columns).coerceAtLeast(1)
         val pages = adapter.items().chunked(perPage)
-        val wasEmpty = pagerAdapter.pages.isEmpty()
+        // Nebula: read before the new pages, which make it another page.
+        val was = pagerAdapter.cut()
+        val position = pager.currentItem
         pagerAdapter.columns = columns
         // Nebula: not while a swipe past the last page goes on to a tab.
         pagerAdapter.infinite = DrawerPageTabs.pagesLoop(prefs, hasTabs = binding.drawerTabs.tabCount > 0)
@@ -4550,9 +4554,8 @@ class DrawerController(
         } else {
             pagerAdapter.notifyDataSetChanged()
         }
-        if (pagerAdapter.infinite && pages.size > 1 && (wasEmpty || pager.currentItem == 0)) {
-            pager.setCurrentItem(pagerAdapter.firstPosition(), false)
-        }
+        val target = pagerAdapter.cut().positionAfter(was, position)
+        if (pages.isNotEmpty() && target != pager.currentItem) pager.setCurrentItem(target, false)
         pageDots.show(prefs, pages.size)
         // Nebula: the row over them, by the new pages.
         headerRide.place()
