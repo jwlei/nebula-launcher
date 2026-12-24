@@ -12,6 +12,7 @@ import android.os.Build
 import android.util.LruCache
 import androidx.core.graphics.createBitmap
 import com.supernova.launcher.data.BadgeLimits
+import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.notification.BadgeFace
 import com.supernova.launcher.runLogged
@@ -22,7 +23,7 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
 
     // iconColor is the app icon's dominant color: what Dots badges are
     // colored with, and what a Dynamic badge without a picture falls back to.
-    fun wrap(icon: Drawable, count: Int, iconColor: Int? = null, face: Bitmap? = null): Drawable {
+    fun wrap(icon: Drawable, count: Int, iconColor: Int? = null, face: Bitmap? = null): BadgeDrawable {
         val style = BadgeStyle.effective(prefs)
         val spec = BadgeSpec(
             style = style,
@@ -77,16 +78,30 @@ class BadgeFaces(private val context: Context) {
     private val cache = LruCache<String, Bitmap>(CACHE_ENTRIES)
     // Faces with nothing to show, so every bind doesn't try them again.
     private val failed = LruCache<String, Boolean>(CACHE_ENTRIES)
+    // Nebula: each notification's last picture, by its id alone.
+    private val latest = LruCache<String, Bitmap>(CACHE_ENTRIES)
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
 
-    fun bitmapFor(face: BadgeFace, fallbackColor: Int): Bitmap? {
+    // Nebula: one not in the cache is drawn on the icon thread (IconThread),
+    // and onLate has it on the main thread, null for none: with several chats
+    // waiting, the first bind drew each sender's picture on the main thread.
+    // Until then, the one that notification showed before its last update, so
+    // a chat's next message doesn't turn its picture into a dot on the way.
+    fun bitmapFor(face: BadgeFace, fallbackColor: Int, onLate: (Bitmap?) -> Unit): Bitmap? {
         val key = "${face.id}@${face.postTime}#$fallbackColor"
         val cached = cache.get(key)
         if (cached != null || failed.get(key) == true) return cached
-        val bitmap = runLogged("render badge picture") { render(face, fallbackColor) }.getOrNull()
-        if (bitmap == null) failed.put(key, true) else cache.put(key, bitmap)
-        return bitmap
+        // The same picture can be asked for twice before it is in, for the
+        // home screen and the dock: the second finds the first's.
+        IconThread.render({ cache.get(key) ?: drawn(face, fallbackColor)?.also { cache.put(key, it) } }) { bitmap ->
+            if (bitmap == null) failed.put(key, true) else latest.put(face.id, bitmap)
+            onLate(bitmap)
+        }
+        return latest.get(face.id)
     }
+
+    private fun drawn(face: BadgeFace, fallbackColor: Int): Bitmap? =
+        runLogged("render badge picture") { render(face, fallbackColor) }.getOrNull()
 
     private fun render(face: BadgeFace, fallbackColor: Int): Bitmap? {
         // Each source on its own: a picture behind a uri the launcher may not

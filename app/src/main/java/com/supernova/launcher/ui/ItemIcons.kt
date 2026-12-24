@@ -63,14 +63,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // A private app's badge is a plain dot until the unlock: its picture
         // can be a sender's face.
         val locked = PackageLock.hides(prefs, userSerial, packageName)
-        val face = if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
+        val badge = BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor)
+        if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
             target?.let(badges::face)?.let {
-                badgeFaces.bitmapFor(it, iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR)
+                val color = iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR
+                badge.face = badgeFaces.bitmapFor(it, color) { late -> badge.face = late }
             }
-        } else {
-            null
         }
-        return BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor, face)
+        return badge
     }
 
     // Nebula: a private app's padlock (LockBadge) while the lock is open, so
