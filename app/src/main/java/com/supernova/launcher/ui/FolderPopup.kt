@@ -298,10 +298,11 @@ class FolderPopup(private val context: Context) {
         // Nebula: the room measured: with 72% of the screen alone, a card that
         // fills one on its side cut off its last labels and the dots.
         val room = gridRoom(binding, anchor, immersive, fill, dockClearance)
+        val upright = metrics.widthPixels <= metrics.heightPixels
         // Nebula: strip: what stands between the apps and the name (dots).
         fun maxGridHeight(strip: Int = 0) = gridHeight(
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
-            room - strip, roomAboveDock?.minus(strip)
+            room - strip, roomAboveDock?.minus(strip), upright
         ).coerceAtLeast(context.dp(MIN_GRID_DP)).coerceAtMost(ownRows ?: Int.MAX_VALUE)
 
         var closing = false
@@ -901,10 +902,11 @@ class FolderPopup(private val context: Context) {
 
         // Nebula: how tall the apps may stand: share of the screen, and no more
         // than the room there is (gridRoom). estimate: the room above the dock
-        // by a guess on the low side (roomAboveDock), null without a dock. It
-        // holds as well, so a long folder keeps the rows it always had.
-        fun gridHeight(share: Int, room: Int, estimate: Int?): Int =
-            minOf(share, room, estimate ?: Int.MAX_VALUE)
+        // by a guess on the low side (roomAboveDock), null without a dock.
+        // Upright it holds as well, so a long folder keeps the rows it always
+        // had; on its side it would leave out a row that fits.
+        fun gridHeight(share: Int, room: Int, estimate: Int?, upright: Boolean): Int =
+            minOf(share, room, estimate?.takeIf { upright } ?: Int.MAX_VALUE)
 
         // Nebula: the rows a folder that turns pages shows: as many as its apps
         // fill, up to the most there is room for, the rest on further pages.

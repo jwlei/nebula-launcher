@@ -35,8 +35,8 @@ class FolderPagedRowsTest {
     }
 
     // A Pixel 9's screen, whose rows are 202 px and whose dots 42.
-    private fun rowsIn(count: Int, share: Int, room: Int, estimate: Int? = null): Int {
-        fun most(strip: Int) = FolderPopup.gridHeight(share, room - strip, estimate?.minus(strip)) / 202
+    private fun rowsIn(count: Int, share: Int, room: Int, estimate: Int? = null, upright: Boolean = false): Int {
+        fun most(strip: Int) = FolderPopup.gridHeight(share, room - strip, estimate?.minus(strip), upright) / 202
         return FolderPopup.pagedRows(count, columns = 6, most = most(0), mostOverDots = most(42))
     }
 
@@ -48,15 +48,16 @@ class FolderPagedRowsTest {
     }
 
     @Test
-    fun `over the dock a long folder keeps the rows the guess gave it`() {
-        assertEquals(7, rowsIn(53, share = 1745, room = 1676, estimate = 1649))
+    fun `over the dock the guess holds upright alone`() {
+        assertEquals(7, rowsIn(53, share = 1745, room = 1676, estimate = 1649, upright = true))
+        assertEquals(2, rowsIn(53, share = 648, room = 460, estimate = 354))
     }
 
     @Test
     fun `never more than the room, whatever the guess says`() {
-        assertEquals(400, FolderPopup.gridHeight(share = 700, room = 400, estimate = 500))
-        assertEquals(400, FolderPopup.gridHeight(share = 700, room = 400, estimate = null))
-        assertEquals(700, FolderPopup.gridHeight(share = 700, room = 900, estimate = null))
+        assertEquals(400, FolderPopup.gridHeight(share = 700, room = 400, estimate = 500, upright = true))
+        assertEquals(400, FolderPopup.gridHeight(share = 700, room = 400, estimate = null, upright = true))
+        assertEquals(700, FolderPopup.gridHeight(share = 700, room = 900, estimate = 500, upright = false))
     }
 
     @Test
