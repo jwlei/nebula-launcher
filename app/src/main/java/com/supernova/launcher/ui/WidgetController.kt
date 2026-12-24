@@ -1135,7 +1135,7 @@ class WidgetController(
         val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
         viewModel.set(
             com.supernova.launcher.data.Pref.drawerExtras,
-            extras.copy(dock = extras.dock.withWidget(target.tab, key, span)).encode()
+            extras.copy(dock = extras.dock.withWidget(target.tab, key, span, target.columns)).encode()
         )
     }
 

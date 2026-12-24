@@ -106,8 +106,8 @@ class DrawerDockTest {
     // backup names no providers: neither is a reason to empty the dock.
     @Test
     fun `a dock widget without a provider stays while this install holds its id`() {
-        val dock = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
-            .withWidget(null, DrawerDock.widgetKey(8), 1)
+        val dock = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2, 4)
+            .withWidget(null, DrawerDock.widgetKey(8), 1, 4)
         val bound = { _: Int, provider: String? -> provider == "p/W" }
         assertEquals(dock, DockWidgetRestore.checked(dock, setOf(7, 8), bound))
         assertEquals(setOf(7), DockWidgetRestore.checked(dock, setOf(7), bound).widgetIds())
@@ -123,12 +123,48 @@ class DrawerDockTest {
     @Test
     fun `a widget takes its width in cells`() {
         val widget = DrawerDock.widgetKey(7)
-        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2)
+        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2, 4)
         assertEquals(3, dock.used(null))
         assertTrue(dock.isFull(null, 3))
         assertFalse(dock.fits(null, 4, 2))
         assertEquals(7, DrawerDock.widgetOf(widget))
         assertTrue(dock.withRemoved(null, widget).spans.isEmpty())
+    }
+
+    private val wide = DrawerDock.widgetKey(9)
+
+    @Test
+    fun `a widget goes in the empty cells side by side, the rest staying put`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, b).withAdded(null, c)
+            .withRemoved(null, folder).withRemoved(null, b)
+        assertTrue(dock.fits(null, 4, 2))
+        assertFalse(dock.fits(null, 4, 3))
+        assertEquals(listOf(app, wide, wide, c), dock.withWidget(null, wide, 2, 4).cells(null, 4))
+        // One empty cell comes too early for it; the two at the end do.
+        val end = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, b).withRemoved(null, folder)
+        assertEquals(listOf(app, null, b, wide, wide), end.withWidget(null, wide, 2, 5).cells(null, 5))
+    }
+
+    @Test
+    fun `with its empty cells apart, a widget takes as many as it needs`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, b)
+            .withAdded(null, DrawerDock.widgetKey(8)).withAdded(null, c)
+            .withRemoved(null, folder).withRemoved(null, DrawerDock.widgetKey(8))
+        assertTrue(dock.fits(null, 5, 2))
+        assertEquals(listOf(app, wide, wide, b, c), dock.withWidget(null, wide, 2, 5).cells(null, 5))
+    }
+
+    // Filled in a wide drawer, now narrower: what waits past the columns
+    // still takes room, and the widget is never among it.
+    @Test
+    fun `a widget that fits shows, whatever waits past the columns`() {
+        val far = DrawerDock().withAdded(null, app).withPlaced(null, app, 4, 5)
+        assertTrue(far.fits(null, 3, 2))
+        val placed = far.withWidget(null, wide, 2, 3)
+        assertEquals(listOf(wide, wide, null), placed.cells(null, 3))
+        assertTrue(placed.holds(null, app))
+        val full = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c).withRemoved(null, b)
+        assertFalse(full.fits(null, 3, 2))
     }
 
     @Test
@@ -194,7 +230,7 @@ class DrawerDockTest {
         assertEquals(2, dock.landingColumn(null, folder, 4))
         assertEquals(1, dock.withAdded(null, c).withRemoved(null, b).landingColumn(null, folder, 3))
         // A widget takes its width.
-        val wide = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
+        val wide = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2, 4)
         assertEquals(2, wide.landingColumn(null, app, 3))
         assertNull(wide.landingColumn(null, app, 2))
     }
@@ -222,7 +258,7 @@ class DrawerDockTest {
     @Test
     fun `the entries past a wide widget wait, and gaps stay apart`() {
         val widget = DrawerDock.widgetKey(7)
-        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2).withAdded(null, b)
+        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2, 4).withAdded(null, b)
             .withPlaced(null, c, 5, 6)
         // Three columns: the app and the widget; b, the gap and c wait.
         assertEquals(2, dock.fitting(null, 3))
@@ -243,8 +279,8 @@ class DrawerDockTest {
 
     @Test
     fun `the widgets of every scope are known, shown or not`() {
-        val dock = DrawerDock(perTab = true).withWidget("a", DrawerDock.widgetKey(7), 2)
-            .withAdded("a", app).withWidget("b", DrawerDock.widgetKey(9), 1)
+        val dock = DrawerDock(perTab = true).withWidget("a", DrawerDock.widgetKey(7), 2, 4)
+            .withAdded("a", app).withWidget("b", DrawerDock.widgetKey(9), 1, 4)
         assertEquals(setOf(7, 9), dock.widgetIds())
         assertEquals(setOf(7, 9), dock.copy(perTab = false).widgetIds())
     }
