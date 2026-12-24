@@ -143,6 +143,8 @@ class ListScreen(
         }
         val last = drawn
         drawn = state
+        // A favorite removed, put back or moved shifts the open folder's place.
+        openFolder = openFolder?.let { ListRows.followed(last.favorites, state.favorites, it) }
         order.follow(viewModel.visibleApps(), HomeScreens.list(state.prefs))
         val restyled = last == null || last.prefs != state.prefs || last.iconGeneration != state.iconGeneration ||
             last.pausedApps != state.pausedApps
@@ -263,6 +265,9 @@ class ListScreen(
         const val FADE_MS = 160L
     }
 }
+
+private val LauncherUiState?.favorites: List<Favorite>
+    get() = this?.let { HomeScreens.list(it.prefs).favorites }.orEmpty()
 
 // Another letter's apps. from: 1 up from below, -1 down from above.
 private fun ListPiece.comeIn(from: Int, ms: Long) {

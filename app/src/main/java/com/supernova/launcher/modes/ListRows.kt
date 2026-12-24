@@ -93,6 +93,20 @@ class ListRows(
     }
 
     companion object {
+        // Where the favorite folder at index in before is now: itself, else
+        // the one with its name or, renamed, its apps. Null once it is gone.
+        fun followed(before: List<Favorite>, now: List<Favorite>, index: Int): Int? {
+            val folder = before.getOrNull(index) ?: return null
+            val same = listOf<(Favorite) -> Boolean>(
+                { it == folder }, { it.isFolder && it.folder == folder.folder },
+                { it.isFolder && it.apps == folder.apps }
+            )
+            return same.firstNotNullOfOrNull { matches ->
+                // Where it was, if two are alike.
+                index.takeIf { now.getOrNull(it)?.let(matches) == true } ?: now.indexOfFirst(matches).takeIf { it >= 0 }
+            }
+        }
+
         // The letter the row at position is under, null over the first.
         fun letterAt(rows: List<ListRow>, position: Int): String? =
             rows.take(position + 1).lastOrNull { it is ListRow.Letter }?.let { (it as ListRow.Letter).label }

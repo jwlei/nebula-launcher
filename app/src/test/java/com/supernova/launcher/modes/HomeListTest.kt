@@ -86,6 +86,26 @@ class HomeListTest {
         assertEquals(HomeList(marginSide = 40), read.list)
     }
 
+    // Work is open, and Maps before it is removed: the place Work had is the
+    // next folder's now.
+    @Test
+    fun theOpenFolderIsFollowedAsTheFavoritesChange() {
+        val maps = Favorite(app = key("Maps"))
+        val work = Favorite(folder = "Work", apps = listOf(key("Mail")))
+        val games = Favorite(folder = "Games", apps = listOf(key("Clock")))
+        val all = listOf(maps, work, games)
+        assertEquals(0, ListRows.followed(all, listOf(work, games), 1))
+        assertEquals(1, ListRows.followed(listOf(work, games), all, 0))
+        assertEquals(1, ListRows.followed(all, listOf(games, work), 1))
+        // Edited or renamed it is the same folder; removed, it is none.
+        val more = work.copy(apps = work.apps + key("Camera"))
+        assertEquals(0, ListRows.followed(all, listOf(more, games), 1))
+        assertEquals(1, ListRows.followed(all, listOf(maps, work.copy(folder = "Office"), games), 1))
+        assertEquals(null, ListRows.followed(all, listOf(maps, games), 1))
+        // Two alike: the one where it was.
+        assertEquals(1, ListRows.followed(listOf(work, work), listOf(work, work), 1))
+    }
+
     // Labs' switch off brings the grid back and forgets no choice.
     @Test
     fun aModeShowsOnlyWhileTheExperimentIsOn() {
