@@ -104,6 +104,20 @@ class AppIconSourceTest {
         assertEquals(emptySet<String>(), AppIconSource.wearers(edits, "com.b"))
     }
 
+    // They draw again as the launcher turns dark or light, which the applied
+    // pack's do by themselves and another app's icon does not.
+    @Test
+    fun iconsPickedFromAPackThatIsNotAppliedAreTold() {
+        val edits = mapOf(
+            "0/com.b/com.b.Main" to chromePick,
+            "0/com.c/com.c.Main" to packPick,
+            "0/com.d/com.d.Main" to AppOverride(iconVariant = "THEMED")
+        )
+        assertEquals(setOf("0/com.c/com.c.Main"), AppIconSource.pickedBeside(edits, applied = ""))
+        assertEquals(setOf("0/com.c/com.c.Main"), AppIconSource.pickedBeside(edits, applied = "com.other"))
+        assertEquals(emptySet<String>(), AppIconSource.pickedBeside(edits, applied = "com.pack"))
+    }
+
     @Test
     fun resetCustomIconsClearsAppIconPicks() {
         val pick = AppOverride(iconPackPackage = AppIconSource.PACK, iconDrawableName = AppIconSource.nameFor(chrome))

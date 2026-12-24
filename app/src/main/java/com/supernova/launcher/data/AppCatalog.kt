@@ -473,8 +473,12 @@ class AppCatalog(
     // draws again from its other half. Or Android's palette changed, which
     // any pack may draw in (SystemColors). Before the pack is loaded this
     // only sets what the load reads it in.
+    // Nebula: with the applied pack the same in both, or none, the icons
+    // picked from another pack are dropped: that one may have night icons.
     fun applyNight(night: Boolean, systemColors: String): Boolean = synchronized(renderLock) {
-        if (!(iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors))) return false
+        val picks = iconPacks.turnedPicks(night, overrides)
+        val changed = iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors)
+        if (!changed) return picks?.let(::evictEdited) == true
         iconCache.evictAll()
         dominantColors.clear()
         true
