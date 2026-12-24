@@ -149,6 +149,18 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit { prefs -> editDrawerGroups(prefs, transform) }
     }
 
+    // Nebula: the groups and what DrawerExtras holds in one edit, for a
+    // change to both: in two, the drawer would draw its tabs half changed.
+    suspend fun updateDrawerTabs(
+        groups: (List<DrawerGroup>) -> List<DrawerGroup>,
+        extras: (DrawerExtras) -> DrawerExtras
+    ) {
+        context.supernovaStore.edit { prefs ->
+            editDrawerGroups(prefs, groups)
+            editDrawerExtras(prefs, extras)
+        }
+    }
+
     suspend fun setGestureBinding(gesture: String, encoded: String) {
         context.supernovaStore.edit { prefs ->
             val current = prefs[Pref.gestureBindings.key].orEmpty()

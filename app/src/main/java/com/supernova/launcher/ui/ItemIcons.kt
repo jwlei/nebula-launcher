@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import android.os.Process
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
+import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
@@ -374,6 +375,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             else -> catalog.renderPackDrawable(pack, name)
         }
     }
+
+    // Nebula: the All tab's icon as its tab shows it, a picked one drawn as a
+    // group tab's is, else its glyph (tinted by the view showing it).
+    fun allTabIcon(tab: AllTab): Drawable =
+        customFolderIcon(tab.iconBase64, tab.iconPack, tab.iconName, tab.iconRaw)?.let { TabIcons.Untinted(it) }
+            ?: TabIcons.glyph(context, TabIcons.ALL)
 
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs

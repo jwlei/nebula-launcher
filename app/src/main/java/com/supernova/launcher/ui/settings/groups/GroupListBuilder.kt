@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.groups
 
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LabelOrder
@@ -12,11 +13,13 @@ import com.supernova.launcher.ui.DrawerFolderPlace
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.settings.DefaultTabPick
 
 // The Drawer groups page's list from what is stored: the tab bar preview,
-// the Tabs card, the Folders card, each with its New row; or, with no group
-// yet, what tabs and folders are.
+// the Tabs card (All among them), the Folders card, each with its New row;
+// or, with no group yet, what tabs and folders are.
 class GroupListBuilder(private val context: Context, private val viewModel: LauncherViewModel) {
 
     fun rows(): List<GroupListRow> {
@@ -31,17 +34,18 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val apps = LabelOrder.sorted(viewModel.visibleApps()) { it.label }
         val tabs = groups.filter { it.type == DrawerGroupType.TAB }
         val folders = groups.filter { it.type == DrawerGroupType.FOLDER }
-        val defaultTab = viewModel.state.value.prefs.drawerDefaultTab
+        val prefs = viewModel.state.value.prefs
+        val tabRows = tabs.map { row(it, apps, TabFolders.inTab(it, folders).size, it.id == prefs.drawerDefaultTab) }
         return buildList {
             if (tabs.isNotEmpty()) add(preview(tabs, apps))
             add(GroupListRow.Header(R.string.group_tabs_header))
-            tabs.forEach { add(row(it, apps, TabFolders.inTab(it, folders).size, it.id == defaultTab)) }
-            add(GroupListRow.Add(DrawerGroupType.TAB))
-            if (tabs.size > 1) add(GroupListRow.Caption(R.string.group_tab_hint))
+            addAll(tabsCard(prefs, tabRows, context::getString))
+            // Nebula: with one tab there is All to put it before or after.
+            if (tabs.isNotEmpty()) add(GroupListRow.Caption(R.string.group_tab_hint))
             add(GroupListRow.Header(R.string.group_folders_header))
             folders.forEach { add(row(it, apps, 0, false)) }
             add(GroupListRow.Add(DrawerGroupType.FOLDER))
-            if (folders.isNotEmpty()) add(GroupListRow.Caption(folderHint(viewModel.state.value.prefs)))
+            if (folders.isNotEmpty()) add(GroupListRow.Caption(folderHint(prefs)))
             // Nebula: what Smart on a folder means, and what stops them.
             if (folders.any { it.smart }) add(GroupListRow.Caption(R.string.group_smart_hint))
         }
@@ -70,8 +74,8 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         )
 
     // The bar's tabs as the drawer builds them (DrawerController.rebuildTabs):
-    // All unless it is hidden, then the groups, then Work while the work tab
-    // is on.
+    // the groups with All in its place among them unless it is hidden, then
+    // Work while the work tab is on.
     private fun preview(tabs: List<DrawerGroup>, apps: List<LaunchableApp>): GroupListRow.Preview {
         val prefs = viewModel.state.value.prefs
         val work = viewModel.workTabActive()
@@ -81,7 +85,8 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val shown = opensOn?.let { tab -> apps.filter { viewModel.hiddenKey(it) in tab.members } }
             ?: mainList(apps, work)
         return GroupListRow.Preview(
-            all = context.getString(R.string.drawer_all).takeUnless { prefs.drawerHideAllTab },
+            all = DrawerTabSet.allName(context, prefs).takeUnless { prefs.drawerHideAllTab },
+            allAt = DrawerExtras.of(prefs).allTab.placeAmong(tabs.map { it.id }),
             work = context.getString(R.string.drawer_work).takeIf { work },
             tabs = tabs.map { it.name },
             tabIds = tabs.map { it.id },
@@ -100,6 +105,30 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
 
     internal companion object {
         private const val PREVIEW_APPS = 5
+
+        // Nebula: the Tabs card: the tabs with All in its place among them,
+        // New tab, and, once there is a tab to pick, Default tab.
+        fun tabsCard(
+            prefs: LauncherPrefs,
+            tabs: List<GroupListRow.Group>,
+            text: (Int) -> String
+        ): List<GroupListRow> {
+            val pick = DefaultTabPick(prefs, tabs.map { it.group }, text)
+            val allTab = DrawerExtras.of(prefs).allTab
+            val all = GroupListRow.All(
+                tab = allTab,
+                name = DrawerTabSet.allName(prefs, text),
+                hidden = DrawerTabSet.hidesAll(prefs, groups = tabs.isNotEmpty()),
+                isDefault = tabs.isNotEmpty() && pick.onAll
+            )
+            return buildList {
+                addAll(tabs)
+                add(allTab.placeAmong(tabs.map { it.id }), all)
+                add(GroupListRow.Add(DrawerGroupType.TAB))
+                val picked = GroupListRow.DefaultTab(pick.label(pick.current), GroupWaits.defaultTab(prefs))
+                if (tabs.isNotEmpty()) add(picked)
+            }
+        }
 
         // Nebula: the folders keep this page's order in the drawer's list
         // unless Folder placement puts each at its letter there.

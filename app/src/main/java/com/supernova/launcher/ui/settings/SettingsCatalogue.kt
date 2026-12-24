@@ -34,7 +34,6 @@ import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
-import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderScroll
@@ -1246,19 +1245,11 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.drawer_default_tab,
                     // Stored by the tab's group id; shown by its name.
-                    subtitle = { prefs ->
-                        viewModel.drawerTabGroups().firstOrNull { it.id == prefs.drawerDefaultTab }?.name
-                            ?: context.getString(DrawerTabSet.startLabel(prefs))
-                    },
+                    subtitle = { prefs -> DefaultTabPick.of(context, viewModel, prefs).run { label(current) } },
                     onClick = {
-                        // FOLDER-type groups have no tab to default to.
-                        val tabs = viewModel.drawerTabGroups()
-                        val ids = listOf("") + tabs.map { it.id }
-                        val names = tabs.associate { it.id to it.name }
+                        val pick = DefaultTabPick.of(context, viewModel)
                         rows.pick(
-                            R.string.drawer_default_tab, ids,
-                            ids.indexOf(viewModel.state.value.prefs.drawerDefaultTab).coerceAtLeast(0),
-                            { names[it] ?: context.getString(DrawerTabSet.startLabel(viewModel.state.value.prefs)) }
+                            R.string.drawer_default_tab, pick.options, pick.options.indexOf(pick.current), pick::label
                         ) { viewModel.set(Pref.drawerDefaultTab, it) }
                     }
                     // As on a tab's own page (GroupWaits).

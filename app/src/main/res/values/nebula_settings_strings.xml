@@ -593,6 +593,8 @@
     <string name="drawer_hide_all_tab_summary">Apps and folders that are in no other tab are then not listed in the drawer, newly installed apps included</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">First tab</string>
+    <!-- In a drawer tab's long-press menu: the drawer then opens on that tab. -->
+    <string name="drawer_tab_set_default">Set as default tab</string>
     <string name="drawer_tabs_swipe">Swipe between tabs</string>
     <string name="drawer_tabs_swipe_summary">Swipe sideways in the list to change tab</string>
     <!-- The same row in the Horizontal pages style, and why Loop drawer pages is greyed while it is on. -->
@@ -1309,6 +1311,8 @@
     <string name="a11y_zoom_in">Zoom in</string>
     <string name="a11y_zoom_out">Zoom out</string>
     <string name="drawer_all_hidden_shown">All, showing hidden apps</string>
+    <!-- The same for an All tab the user gave another name (%1$s). -->
+    <string name="drawer_tab_hidden_shown">%1$s, showing hidden apps</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Show %d more in the drawer dock</item>
         <item quantity="other">Show %d more in the drawer dock</item>
@@ -1434,8 +1438,12 @@
     <string name="group_in_list_too">also in main list</string>
     <string name="group_shown_in">Shown in</string>
     <string name="group_shown_in_list">The main list</string>
+    <!-- After "The main list" on the All tab's row in the list of tabs and folders, while Hide the All tab is on. -->
+    <string name="group_all_hidden">hidden</string>
     <string name="needs_drawer_tab_bar">Needs Tab bar, on the App drawer page</string>
     <string name="needs_tab_not_remembered">Not used while Remember position is on</string>
+    <!-- Why Default tab is greyed on the All tab's own page. -->
+    <string name="needs_all_tab_shown">Not used while Hide the All tab is on</string>
     <!-- Under the folders: where they go by letter, and what Smart on one means. -->
     <string name="group_folder_letter_hint">Folders sit at their letter in the app list. To use the order here, set Folder placement to At the top of the list on the App drawer page. Drag one up into Tabs to make it a tab.</string>
     <string name="group_smart_hint">Folders marked Smart were made for you, by app category. Turn off Smart folders on the App drawer page to remove them.</string>

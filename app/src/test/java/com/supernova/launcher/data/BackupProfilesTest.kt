@@ -123,6 +123,13 @@ class BackupProfilesTest {
         )
     }
 
+    @Test
+    fun `an icon the All tab took from a work app follows`() {
+        val icon = AllTab().withIcon(AppIconSource.PACK, "10/com.mail/Main", null)
+        val after = moved(prefs = LauncherPrefs(drawerExtras = DrawerExtras(allTab = icon).encode())).prefs
+        assertEquals("12/com.mail/Main", DrawerExtras.of(after).allTab.iconName)
+    }
+
     // The same phone's backup: a setting that can't be read, or that an
     // older build wrote shorter, isn't written again either.
     @Test

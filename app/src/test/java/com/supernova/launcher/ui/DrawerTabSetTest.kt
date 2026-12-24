@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.R
+import com.supernova.launcher.data.AllTab
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,8 +63,80 @@ class DrawerTabSetTest {
     @Test
     fun theDefaultTabIsNotCalledAllWhileAllIsHidden() {
         val hiding = prefs.copy(drawerHideAllTab = true)
-        assertEquals(R.string.drawer_all, DrawerTabSet.startLabel(prefs))
-        assertEquals(R.string.drawer_first_tab, DrawerTabSet.startLabel(hiding))
-        assertEquals(R.string.drawer_all, DrawerTabSet.startLabel(hiding.copy(drawerTabBar = DrawerTabBar.NONE)))
+        assertEquals("All", DrawerTabSet.startLabel(prefs, text))
+        assertEquals("First tab", DrawerTabSet.startLabel(hiding, text))
+        assertEquals("All", DrawerTabSet.startLabel(hiding.copy(drawerTabBar = DrawerTabBar.NONE), text))
+    }
+
+    private val text = { id: Int ->
+        when (id) {
+            R.string.drawer_all -> "All"
+            R.string.drawer_first_tab -> "First tab"
+            else -> error("no text for $id")
+        }
+    }
+
+    @Test
+    fun allGoesByTheNameItWasGivenWhereverItIsNamed() {
+        val named = DrawerExtras.with(prefs) { copy(allTab = AllTab(name = "Everything")) }
+        assertEquals("Everything", DrawerTabSet.allName(named, text))
+        assertEquals("Everything", DrawerTabSet.startLabel(named, text))
+        assertEquals("First tab", DrawerTabSet.startLabel(named.copy(drawerHideAllTab = true), text))
+        assertEquals("All", DrawerTabSet.allName(prefs, text))
+    }
+
+    private fun opensOn(picked: String, all: Boolean = true, allAt: Int = 0) = DrawerTabSet.opensOn(
+        DrawerTabSlot.order(all, listOf("games", "social"), work = true, private = false, allAt = allAt), picked
+    ) { it }
+
+    @Test
+    fun withNoTabPickedTheDrawerOpensOnAllWhereverItStands() {
+        assertEquals(0, opensOn(""))
+        assertEquals(1, opensOn("", allAt = 1))
+        assertEquals(2, opensOn("", allAt = 2))
+        // A picked tab since deleted, or turned into a folder.
+        assertEquals(2, opensOn("gone", allAt = 2))
+    }
+
+    @Test
+    fun withAllHiddenTheDrawerOpensOnTheFirstTab() {
+        assertEquals(0, opensOn("", all = false))
+        assertEquals(0, opensOn("gone", all = false, allAt = 2))
+    }
+
+    @Test
+    fun thePickedTabIsFoundOnEitherSideOfAll() {
+        assertEquals(0, opensOn("games", allAt = 1))
+        assertEquals(2, opensOn("social", allAt = 1))
+        assertEquals(1, opensOn("social", all = false))
+    }
+
+    private fun offersDefault(tab: String?, picked: String, prefs: LauncherPrefs = this.prefs) =
+        DrawerTabSet.offersDefault(prefs.copy(drawerDefaultTab = picked), tab, listOf("games", "social"))
+
+    // null is All, as in the drawer.
+    @Test
+    fun aTabsMenuOffersTheDefaultOnlyWhereItIsNotTheDefaultAlready() {
+        assertFalse(offersDefault(null, picked = ""))
+        assertTrue(offersDefault("games", picked = ""))
+        assertTrue(offersDefault(null, picked = "games"))
+        assertFalse(offersDefault("games", picked = "games"))
+        assertTrue(offersDefault("social", picked = "games"))
+    }
+
+    // A picked tab since deleted, or turned into a folder: the drawer opens on All.
+    @Test
+    fun allIsTheDefaultWhileThePickedTabIsGone() {
+        assertFalse(offersDefault(null, picked = "gone"))
+        assertTrue(offersDefault("games", picked = "gone"))
+    }
+
+    @Test
+    fun noTabsMenuOffersTheDefaultWhileThatSettingHasNoSay() {
+        val remembers = prefs.copy(drawerRememberPosition = true)
+        val off = prefs.copy(drawerTabBar = DrawerTabBar.NONE)
+        assertFalse(offersDefault("games", picked = "", prefs = remembers))
+        assertFalse(offersDefault(null, picked = "games", prefs = remembers))
+        assertFalse(offersDefault(null, picked = "games", prefs = off))
     }
 }

@@ -2,15 +2,16 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PrivateSpace
+import com.supernova.launcher.ui.settings.groups.GroupWaits
 
-// Nebula: which tabs the drawer's bar holds, in the order it shows them
-// (All, the group tabs, Work, Private), and a group tab's icon. Shared by
-// the drawer (DrawerController.rebuildTabs) and the App drawer's settings
+// Nebula: which tabs the drawer's bar holds (DrawerTabSlot has their order),
+// the one it opens on, All's name and a group tab's icon. Shared by the
+// drawer (DrawerController.rebuildTabs) and the App drawer's settings
 // preview, so the preview's bar is the one the drawer will have.
 object DrawerTabSet {
 
@@ -47,12 +48,31 @@ object DrawerTabSet {
     fun hidesAll(prefs: LauncherPrefs, groups: Boolean): Boolean =
         prefs.drawerHideAllTab && groups && prefs.drawerTabBar != DrawerTabBar.NONE
 
+    // The place in the bar of the tab the drawer opens on: the one picked
+    // (Pref.drawerDefaultTab: the group's id, or its name for one from before
+    // ids), else All wherever it stands, else, with All hidden, the first.
+    fun <T> opensOn(slots: List<DrawerTabSlot<T>>, picked: String, idOf: (T) -> String): Int {
+        val group = slots.indexOfFirst { it is DrawerTabSlot.Group && idOf(it.group) == picked }
+        return if (group >= 0) group else slots.indexOf(DrawerTabSlot.All).coerceAtLeast(0)
+    }
+
+    // Whether a tab's menu has Set as default tab. tab is a group tab's id,
+    // null for All; tabs are the ids of the group tabs there are. Not for the
+    // default tab itself, which is All while none of those is picked, nor
+    // while the Default tab setting has no say (GroupWaits).
+    fun offersDefault(prefs: LauncherPrefs, tab: String?, tabs: List<String>): Boolean =
+        GroupWaits.defaultTab(prefs) == null && prefs.drawerDefaultTab.takeIf { it in tabs } != tab
+
+    // All's name: the user's own, else the phone language's.
+    fun allName(context: Context, prefs: LauncherPrefs): String = allName(prefs, context::getString)
+
+    fun allName(prefs: LauncherPrefs, text: (Int) -> String): String =
+        DrawerExtras.of(prefs).allTab.name.ifEmpty { text(R.string.drawer_all) }
+
     // Default tab's value with no group picked, where there are group tabs to
-    // pick from: the drawer opens on the bar's first tab, which is All unless
-    // that one is hidden.
-    @StringRes
-    fun startLabel(prefs: LauncherPrefs): Int =
-        if (hidesAll(prefs, groups = true)) R.string.drawer_first_tab else R.string.drawer_all
+    // pick from (opensOn): All, or the first tab while All is hidden.
+    fun startLabel(prefs: LauncherPrefs, text: (Int) -> String): String =
+        if (hidesAll(prefs, groups = true)) text(R.string.drawer_first_tab) else allName(prefs, text)
 
     // A group tab's icon: the picture picked for it (custom), drawn as it
     // is, else the glyph its name calls for.

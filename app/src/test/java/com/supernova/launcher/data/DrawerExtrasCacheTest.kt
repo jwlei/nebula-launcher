@@ -27,6 +27,22 @@ class DrawerExtrasCacheTest {
     }
 
     @Test
+    fun theAllTabComesBackAsStored() {
+        val tab = AllTab("Everything", setOf("#1", "Games"), "pack.id", "ic_all", "cGhvdG8=", iconRaw = true)
+        val stored = DrawerExtras(locked = true, allTab = tab)
+        assertEquals(stored, DrawerExtras.decode(stored.encode()))
+    }
+
+    // What an install from before All could be changed has stored, and a
+    // newer one's with something this build doesn't know.
+    @Test
+    fun settingsStoredWithoutTheAllTabOrWithMoreInItAreStillRead() {
+        assertEquals(DrawerExtras(locked = true), DrawerExtras.decode("""{"locked":true}"""))
+        val newer = """{"locked":true,"allTab":{"name":"Everything","color":3}}"""
+        assertEquals(DrawerExtras(locked = true, allTab = AllTab(name = "Everything")), DrawerExtras.decode(newer))
+    }
+
+    @Test
     fun theNamesPlaceOnAFolderComesBackAsStored() {
         for (at in HeaderAt.entries) {
             val stored = DrawerExtras(folderNameAt = at, folderLooks = mapOf("g1" to FolderLook(nameAt = at)))

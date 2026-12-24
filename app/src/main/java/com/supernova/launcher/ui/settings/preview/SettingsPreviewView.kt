@@ -2034,32 +2034,32 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
         styleTabs(tabs, prefs, resolved)
-        // All, the group tabs with their picked icons, Work and Private, in
-        // the drawer's order (DrawerTabSlot), each with the group id it
-        // stands for.
+        // All and the group tabs with their picked icons, Work and Private,
+        // in the drawer's order (DrawerTabSlot).
         val glyph = com.supernova.launcher.ui.TabIcons
         val icons = com.supernova.launcher.ui.ItemIcons(context, viewModel)
         val tabGroups = if (set.groups) groups else emptyList()
-        val entries = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private).map { slot ->
+        val allTab = com.supernova.launcher.data.DrawerExtras.of(prefs).allTab
+        val allAt = allTab.placeAmong(tabGroups.map { it.id })
+        val slots = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private, allAt)
+        val entries = slots.map { slot ->
             when (slot) {
-                DrawerTabSlot.All ->
-                    Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) }
-                is DrawerTabSlot.Group -> Triple(slot.group.id, slot.group.name) { groupTabIcon(icons, slot.group) }
+                DrawerTabSlot.All -> Pair(sets.allName(context, prefs)) { icons.allTabIcon(allTab) }
+                is DrawerTabSlot.Group -> Pair(slot.group.name) { groupTabIcon(icons, slot.group) }
                 DrawerTabSlot.Work ->
-                    Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
+                    Pair(context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
                 DrawerTabSlot.Private ->
-                    Triple(null, context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) }
+                    Pair(context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) }
             }
         }
         val content = prefs.drawerTabContent
-        entries.forEach { (_, label, icon) ->
+        entries.forEach { (label, icon) ->
             val tab = tabs.newTab()
             tab.text = if (content.showsLabel) label else null
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
-        val selected = entries.indexOfFirst { it.first != null && it.first == prefs.drawerDefaultTab }.coerceAtLeast(0)
-        tabs.getTabAt(selected)?.select()
+        tabs.getTabAt(sets.opensOn(slots, prefs.drawerDefaultTab) { it.id })?.select()
         return tabs
     }
 

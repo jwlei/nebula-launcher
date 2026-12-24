@@ -73,7 +73,8 @@ internal class BackupProfiles(private val here: ProfileKeys) {
         val gestures = keyed.dock.gestures.mapValues { (_, own) ->
             own.mapValues { (_, gesture) -> gesture.copy(target = here.target(gesture.target)) }
         }
-        val moved = keyed.copy(dock = keyed.dock.copy(gestures = gestures))
+        val allTab = keyed.allTab.copy(iconName = here.icon(keyed.allTab.iconPack, keyed.allTab.iconName))
+        val moved = keyed.copy(dock = keyed.dock.copy(gestures = gestures), allTab = allTab)
         return if (moved == extras) stored else moved.encode()
     }
 

@@ -476,6 +476,7 @@
     <string name="drawer_hide_all_tab_summary">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Det gjelder også nye apper du installerer.</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">Første fane</string>
+    <string name="drawer_tab_set_default">Bruk som standardfane</string>
     <string name="drawer_tabs_swipe">Sveip mellom faner</string>
     <string name="drawer_tabs_swipe_summary">Sveip til siden i listen for å bytte fane</string>
     <string name="drawer_dock_shared_state">lik i alle faner</string>
@@ -1037,6 +1038,7 @@
     <string name="a11y_zoom_in">Zoom inn</string>
     <string name="a11y_zoom_out">Zoom ut</string>
     <string name="drawer_all_hidden_shown">Alle, viser skjulte apper</string>
+    <string name="drawer_tab_hidden_shown">%1$s, viser skjulte apper</string>
     <plurals name="drawer_dock_more_count">
         <item quantity="one">Vis %d til i skuffedokken</item>
         <item quantity="other">Vis %d til i skuffedokken</item>
@@ -1129,8 +1131,10 @@
     <string name="group_in_list_too">også i hovedlisten</string>
     <string name="group_shown_in">Vises i</string>
     <string name="group_shown_in_list">Hovedlisten</string>
+    <string name="group_all_hidden">skjult</string>
     <string name="needs_drawer_tab_bar">Trenger Fanelinje, under Appskuff</string>
     <string name="needs_tab_not_remembered">Brukes ikke mens Husk hvor du var er på</string>
+    <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
     <string name="group_smart_hint">Mapper merket Smart er laget for deg etter appkategori. Slå av Smarte mapper på Appskuff-siden for å fjerne dem.</string>
     <string name="smart_folders_about">Lager mapper etter appkategori. Slår du den av, fjernes de du ikke har endret.</string>

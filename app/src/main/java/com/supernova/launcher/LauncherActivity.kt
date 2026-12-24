@@ -2397,6 +2397,7 @@ class LauncherActivity :
         drawer.dockItems = drawerDockItems()
         drawer.badgeCount = { itemIcons.badgeCount(it.packageName, it.className, it.userSerial) }
         drawer.appActions = { drawerAppActions(it) }
+        drawer.allTabIcon = itemIcons::allTabIcon
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
@@ -5608,10 +5609,11 @@ class LauncherActivity :
         val targets = listOf(DrawerTarget.MainList) +
             viewModel.drawerTabGroups().map { DrawerTarget.InTab(it.id, it.name) }
         val byId = targets.associateBy { View.generateViewId() }
+        val all = com.supernova.launcher.ui.DrawerTabSet.allName(this, viewModel.state.value.prefs)
         byId.forEach { (id, target) ->
             val chip = LayoutInflater.from(group.context).inflate(R.layout.chip_move_tab, group, false) as Chip
             chip.id = id
-            chip.text = if (target is DrawerTarget.InTab) target.label else getString(R.string.drawer_all)
+            chip.text = if (target is DrawerTarget.InTab) target.label else all
             group.addView(chip)
         }
         group.check(byId.keys.first())
@@ -6698,8 +6700,8 @@ class LauncherActivity :
     // copy as a home folder), Select apps, Edit (its page in Settings > Drawer
     // groups), and Group settings (the Drawer groups list). The All tab: its
     // hidden apps, shown in its list for a moment (Show hidden apps) or
-    // picked (Hide apps), and Group settings. Handed back so a drag of the
-    // tab can close it.
+    // picked (Hide apps), Edit and Group settings. Either: Set as default tab,
+    // unless it is. Handed back so a drag of the tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): SupernovaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
@@ -6717,6 +6719,9 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
+            menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+                openDrawerGroupSettings(com.supernova.launcher.data.AllTab.ID)
+            }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
@@ -6726,6 +6731,13 @@ class LauncherActivity :
                 showDrawerGroupChecklist(group)
             }
             menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { openDrawerGroupSettings(group.id) }
+        }
+        // Nebula: the tab the drawer opens on, stored empty for All.
+        val tabIds = viewModel.drawerTabGroups().map { it.id }
+        if (com.supernova.launcher.ui.DrawerTabSet.offersDefault(viewModel.state.value.prefs, group?.id, tabIds)) {
+            menu.addRow(getString(R.string.drawer_tab_set_default), R.drawable.ic_pin) {
+                viewModel.set(com.supernova.launcher.data.Pref.drawerDefaultTab, group?.id.orEmpty())
+            }
         }
         menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
         if (com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock.enabled) {

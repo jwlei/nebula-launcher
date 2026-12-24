@@ -11,7 +11,8 @@ sealed interface PendingPick {
 
     data object HomeButton : PendingPick
 
-    // A drawer tab's photo, saved at once as its picker saves it.
+    // A drawer tab's photo, saved at once as its picker saves it; groupId is
+    // AllTab.ID for All's.
     data class TabIcon(val groupId: String) : PendingPick
 
     fun key(): String = when (this) {

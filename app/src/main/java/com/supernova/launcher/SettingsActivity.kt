@@ -71,6 +71,7 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.openForExport
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.setTabIcon
 import com.supernova.launcher.ui.settings.ChangedPage
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
@@ -1086,15 +1087,14 @@ class SettingsActivity : AppCompatActivity() {
             this, binding.groupsPane, viewModel, itemIcons,
             onTitleChanged = ::applyGroupsTitle,
             editFolderIcon = { group ->
-                if (group.type == com.supernova.launcher.data.DrawerGroupType.TAB) {
-                    val target = com.supernova.launcher.ui.settings.PendingPick.TabIcon(group.id)
-                    com.supernova.launcher.ui.TabIconPicker.show(
-                        this, lifecycleScope, viewModel, group
-                    ) { files, then -> pickPhoto(files, then, target) }
-                } else {
-                    com.supernova.launcher.ui.FolderEditSheet
-                        .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
-                }
+                com.supernova.launcher.ui.FolderEditSheet
+                    .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
+            },
+            editTabIcon = { tab ->
+                val target = com.supernova.launcher.ui.settings.PendingPick.TabIcon(tab)
+                com.supernova.launcher.ui.TabIconPicker.show(
+                    this, lifecycleScope, viewModel, tab
+                ) { files, then -> pickPhoto(files, then, target) }
             },
             // Up to the page above, on the row, flashed as a search landing is.
             openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar_shown) }
@@ -1172,8 +1172,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // As TabIconPicker saves a photo: encoded off the main thread, at once.
-    private fun saveTabPhoto(groupId: String, uri: android.net.Uri) {
-        val group = viewModel.drawerGroups().firstOrNull { it.id == groupId } ?: return
+    private fun saveTabPhoto(tab: String, uri: android.net.Uri) {
         lifecycleScope.launch {
             val encoded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 com.supernova.launcher.data.GalleryIconCodec.encode(applicationContext, uri)
@@ -1181,10 +1180,7 @@ class SettingsActivity : AppCompatActivity() {
             if (encoded == null) {
                 Toast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
             } else {
-                viewModel.setGroupIcon(
-                    group.id,
-                    group.copy(iconPack = null, iconName = null, iconBase64 = encoded, iconRaw = false)
-                )
+                viewModel.setTabIcon(tab, photo = encoded)
             }
         }
     }
@@ -1932,7 +1928,8 @@ class SettingsActivity : AppCompatActivity() {
     // the matched row.
     private fun handleDeepLink(intent: Intent) {
         // A drawer tab's or folder's menu: the Drawer groups page, on that
-        // group's own page when it gives one's id ("" is the list).
+        // group's own page when it gives one's id (AllTab.ID is All's, "" the
+        // list).
         val group = intent.getStringExtra(EXTRA_DRAWER_GROUP)
         val item = itemPageFor(intent.getStringExtra(EXTRA_FOLDER) ?: intent.getStringExtra(EXTRA_WIDGET))
         if (item != null) {

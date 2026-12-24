@@ -17,6 +17,7 @@ import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.placeKeeper
 import com.supernova.launcher.data.imports.withPacks
 import com.supernova.launcher.data.AutoBackupName
+import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.AppItemEdits
 import com.supernova.launcher.data.AppChange
@@ -1585,19 +1586,24 @@ class LauncherViewModel(
 
     fun customIcons(): CustomIcons.Count {
         val count = CustomIcons.count(state.value.model)
-        return count.copy(folders = count.folders + drawerGroups().count { it.hasCustomIcon })
+        val all = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).allTab
+        val drawer = drawerGroups().count { it.hasCustomIcon } + if (all.hasCustomIcon) 1 else 0
+        return count.copy(folders = count.folders + drawer)
     }
 
     // Drawer folders and tabs go with the placed folders (FOLDERS).
     fun resetCustomIcons(kinds: Set<CustomIcons.Kind>) = persist {
         repository.resetCustomIcons(kinds)
         if (CustomIcons.Kind.FOLDERS !in kinds) return@persist
-        preferences.updateDrawerGroups { groups ->
-            groups.map {
-                if (!it.hasCustomIcon) return@map it
-                it.copy(iconPack = null, iconName = null, iconBase64 = null, iconRaw = false)
-            }
-        }
+        preferences.updateDrawerTabs(
+            groups = { groups ->
+                groups.map {
+                    if (!it.hasCustomIcon) return@map it
+                    it.copy(iconPack = null, iconName = null, iconBase64 = null, iconRaw = false)
+                }
+            },
+            extras = { it.copy(allTab = it.allTab.withIcon(null, null, null)) }
+        )
     }
 
     fun setFolderHideLabel(folderId: String, hide: Boolean) =
@@ -1855,7 +1861,7 @@ class LauncherViewModel(
 
     // Storage separates a group's fields with '|'; a name holding one would
     // lose the group's apps.
-    private fun groupName(raw: String): String = raw.trim().replace('|', '/')
+    internal fun groupName(raw: String): String = raw.trim().replace('|', '/')
 
     // The name the group goes by afterwards (unchanged for an empty or same
     // name). Another group may have it too: groups are found by id.
@@ -1895,22 +1901,25 @@ class LauncherViewModel(
         }
     }
 
-    // A drag on the Drawer groups page: one type's groups (their ids) in a
-    // new order.
-    fun setGroupOrder(type: DrawerGroupType, ids: List<String>) {
+    // Nebula: the tab bar in a new order: every group tab's id with All's
+    // (AllTab.ID) among them. An order without All's leaves it in its place.
+    fun arrangeTabs(order: List<String>) = placeTabs(order) {
+        DrawerGroupOrder.reordered(it, DrawerGroupType.TAB, AllTab.groupsIn(order))
+    }
+
+    private fun placeTabs(order: List<String>, groups: (List<DrawerGroup>) -> List<DrawerGroup>) {
         viewModelScope.launch {
-            preferences.updateDrawerGroups { DrawerGroupOrder.reordered(it, type, ids) }
+            preferences.updateDrawerTabs(groups) { it.copy(allTab = it.allTab.withOrder(order)) }
         }
     }
 
     // A drag on the Drawer groups page that may carry a group from one card
     // to the other (#267): both kinds' order, any group in the other list
     // retyped as the group page's Show as does. A tab turned folder is no
-    // tab to open the drawer on.
+    // tab to open the drawer on. Nebula: tabs takes All's id too, as
+    // arrangeTabs does.
     fun arrangeGroups(tabs: List<String>, folders: List<String>) {
-        viewModelScope.launch {
-            preferences.updateDrawerGroups { DrawerGroupOrder.arranged(it, tabs, folders, ::retyped) }
-        }
+        placeTabs(tabs) { DrawerGroupOrder.arranged(it, AllTab.groupsIn(tabs), folders, ::retyped) }
         if (state.value.prefs.drawerDefaultTab in folders) set(Pref.drawerDefaultTab, "")
     }
 

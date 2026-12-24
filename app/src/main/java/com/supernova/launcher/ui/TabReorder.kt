@@ -6,14 +6,14 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import com.google.android.material.tabs.TabLayout
-import com.supernova.launcher.data.DrawerGroup
 import kotlin.math.abs
 
-// A group tab held and then moved along the drawer's tab bar: its menu goes,
-// the tab follows the finger, the group tabs it passes step aside, and the
-// lift stores the new order. All, Work and Private keep their places; a
-// group tab moves among the group tabs only. Near either end of a bar wider
-// than the screen, the bar scrolls under the held tab.
+// All or a group tab held and then moved along the drawer's tab bar: its menu
+// goes, the tab follows the finger, the tabs it passes step aside, and the
+// lift stores the new order. Work and Private keep their places at the end; All
+// and the group tabs stand together before them and move among each other only
+// (TabReorderMath.idOf). Near either end of a bar wider than the screen, the
+// bar scrolls under the held tab.
 //
 // The bar is rebuilt from the stored order (the tab views are pooled and
 // reused), so the moved views keep their offsets until then: reset() clears
@@ -25,7 +25,8 @@ class TabReorder(
     private val indicatorColor: () -> Int,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
-    // The group tabs' ids in their new order.
+    // The group tabs' ids in their new order, All's (AllTab.ID) among them
+    // unless it is hidden.
     private val onMoved: (List<String>) -> Unit
 ) {
     private val slop = ViewConfiguration.get(tabs.context).scaledTouchSlop
@@ -37,7 +38,7 @@ class TabReorder(
 
     // The drag, once the held tab has moved.
     private var dragging: View? = null
-    private var groupViews: List<View> = emptyList()
+    private var movableViews: List<View> = emptyList()
     private var ids: List<String> = emptyList()
     private var from = 0
     private var target = 0
@@ -57,16 +58,17 @@ class TabReorder(
 
     // Every tab view of the bar, after each rebuild: the press is watched on
     // all of them (pooled views change tabs), and acted on only once arm()
-    // says the press became a group tab's menu.
+    // says the press became the menu of a tab that can be moved.
     @SuppressLint("ClickableViewAccessibility")
     fun watch(view: View) {
         view.setOnTouchListener { v, ev -> onTouch(v, ev) }
     }
 
     // The tab's long-press opened its menu: a move from here is a drag. Only
-    // a group tab among two or more has anywhere to go.
+    // a tab that can be moved, among two or more, has anywhere to go.
     fun arm(view: View, closeMenu: () -> Unit) {
-        if (groupTabs().size < 2 || groupTabs().none { it.view === view }) return
+        val movable = movableTabs()
+        if (movable.size < 2 || movable.none { it.view === view }) return
         armedView = view
         this.closeMenu = closeMenu
         // The bar would scroll, and the drawer close, on the move to come.
@@ -89,8 +91,8 @@ class TabReorder(
         dragging = null
     }
 
-    private fun groupTabs(): List<TabLayout.Tab> =
-        (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it) }.filter { it.tag is DrawerGroup }
+    private fun movableTabs(): List<TabLayout.Tab> =
+        (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it) }.filter { TabReorderMath.idOf(it.tag) != null }
 
     // True once the press is a drag: the tab's own click and long-press
     // see none of it.
@@ -128,10 +130,10 @@ class TabReorder(
     private fun start(view: View) {
         closeMenu?.invoke()
         closeMenu = null
-        val group = groupTabs()
-        groupViews = group.map { it.view }
-        ids = group.map { (it.tag as DrawerGroup).id }
-        from = groupViews.indexOf(view)
+        val movable = movableTabs()
+        movableViews = movable.map { it.view }
+        ids = movable.mapNotNull { TabReorderMath.idOf(it.tag) }
+        from = movableViews.indexOf(view)
         target = from
         startScrollX = tabs.scrollX
         dragging = view
@@ -148,16 +150,16 @@ class TabReorder(
         view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
 
-    // The held tab under the finger, kept within the group tabs' span, and
+    // The held tab under the finger, kept within the movable tabs' span, and
     // the tabs between its old and new place moved over by its width.
     private fun follow(rawX: Float) {
-        val view = dragging?.takeIf { from in groupViews.indices } ?: return
+        val view = dragging?.takeIf { from in movableViews.indices } ?: return
         // Nebula: worked out from the bar's start, so a mirrored
         // (right-to-left) bar moves the right way and its span never turns
         // inside out, which crashed the drag.
         val rtl = tabs.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val step = TabReorderMath.step(
-            groupViews.map { it.left }, groupViews.map { it.right }, from,
+            movableViews.map { it.left }, movableViews.map { it.right }, from,
             rawX - downRawX + (tabs.scrollX - startScrollX), rtl
         )
         view.translationX = step.offset
@@ -165,7 +167,7 @@ class TabReorder(
         // The tabs passed step aside by the held tab's width, mirrored on a
         // right-to-left bar.
         val width = if (rtl) -view.width.toFloat() else view.width.toFloat()
-        groupViews.forEachIndexed { i, other ->
+        movableViews.forEachIndexed { i, other ->
             if (other === view) return@forEachIndexed
             val shift = when {
                 i in (from + 1)..target -> -width
@@ -202,8 +204,7 @@ class TabReorder(
             reset()
             return
         }
-        val order = ids.toMutableList().apply { add(target, removeAt(from)) }
-        onMoved(order)
+        onMoved(TabReorderMath.moved(ids, from, target))
         // Fallback for a store that never answers with the new order.
         tabs.postDelayed({ if (dragging == null && tabs.isAttachedToWindow) reset() }, RESET_FALLBACK_MS)
         dragging = null

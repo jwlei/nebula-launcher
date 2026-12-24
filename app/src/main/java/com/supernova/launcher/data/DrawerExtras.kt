@@ -55,7 +55,9 @@ data class DrawerExtras(
     val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters(),
     // Where the apps stand while they don't fill the drawer, in the grid and
     // on each page (ui/DrawerGrow).
-    val grow: com.supernova.launcher.ui.DrawerGrow = com.supernova.launcher.ui.DrawerGrow.TOP
+    val grow: com.supernova.launcher.ui.DrawerGrow = com.supernova.launcher.ui.DrawerGrow.TOP,
+    // The All tab's own name and icon, and where it stands in the bar.
+    val allTab: AllTab = AllTab()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

@@ -23,7 +23,7 @@ class TabMove(
         val groups = viewModel.drawerGroups().associateBy { it.id }
         val before = changes.keys.associateWith { id -> groups[id]?.let { viewModel.isPicked(pick, it) } ?: false }
         changes.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
-        val name = to?.name ?: context.getString(R.string.drawer_all)
+        val name = to?.name ?: DrawerTabSet.allName(context, viewModel.state.value.prefs)
         undo.offer(context.getString(R.string.moved_to_tab, name)) {
             before.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
         }
@@ -32,9 +32,10 @@ class TabMove(
     // The menu's Tab row: All and the group tabs, the one it was opened in marked.
     fun pick(app: LaunchableApp, shown: DrawerGroup?) {
         val tabs = listOf<DrawerGroup?>(null) + viewModel.drawerTabGroups()
-        val labels = tabs.map { it?.name ?: context.getString(R.string.drawer_all) }
+        val prefs = viewModel.state.value.prefs
+        val labels = tabs.map { it?.name ?: DrawerTabSet.allName(context, prefs) }
         val at = tabs.indexOfFirst { it?.id == shown?.id }
-        val look = PickerLook.of(context, viewModel.state.value.prefs)
+        val look = PickerLook.of(context, prefs)
         PickSheet(look, context.getString(R.string.move_to_tab), labels).one(at) { index ->
             move(app, shown, tabs[index])
         }

@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.groups
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -13,6 +14,8 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
+import androidx.core.view.setPadding
+import androidx.core.view.updatePaddingRelative
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroupType
@@ -23,6 +26,8 @@ import com.supernova.launcher.databinding.ItemGroupEmptyBinding
 import com.supernova.launcher.databinding.ItemGroupPreviewBinding
 import com.supernova.launcher.databinding.ItemGroupRowBinding
 import com.supernova.launcher.databinding.ItemSettingGroupLabelBinding
+import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
+import com.supernova.launcher.ui.dp
 
 // The Drawer groups list's rows.
 
@@ -104,8 +109,9 @@ internal class GroupHeaderHolder(private val binding: ItemSettingGroupLabelBindi
     }
 }
 
-// A tab or folder: a tap opens its page, its handle (or a hold on the row)
-// drags it, and a screen reader gets Move up and Move down instead.
+// A tab or folder, or All among the tabs: a tap opens its page, its handle
+// (or a hold on the row) drags it, and a screen reader gets Move up and Move
+// down instead.
 internal class GroupRowHolder(
     private val binding: ItemGroupRowBinding,
     private val icons: GroupIcons,
@@ -114,24 +120,50 @@ internal class GroupRowHolder(
 
     private var moveActions = emptyList<Int>()
 
-    @SuppressLint("ClickableViewAccessibility")
     fun bind(row: GroupListRow.Group) {
         val group = row.group
-        binding.groupName.text = group.name
         val tag = when {
             row.isDefault -> R.string.group_default_tag
             group.smart -> R.string.group_smart_tag
             else -> 0
         }
+        bindText(group.name, tag, summary(row))
+        bindPicture(if (group.type == DrawerGroupType.FOLDER) icons.folder(group) else icons.tab(row.members))
+        bindMoves(row)
+    }
+
+    // Nebula: All's picture is its tab's icon: its apps are most of the
+    // phone's, and the first three of them would say nothing.
+    fun bind(row: GroupListRow.All) {
+        val resources = binding.root.resources
+        val about = listOfNotNull(R.string.group_shown_in_list, R.string.group_all_hidden.takeIf { row.hidden })
+            .joinToString(resources.getString(R.string.separator)) { resources.getString(it) }
+        bindText(row.name, if (row.isDefault) R.string.group_default_tag else 0, about)
+        bindPicture(icons.allTab(row.tab), glyph = !row.tab.hasCustomIcon)
+        bindMoves(row)
+    }
+
+    private fun bindText(name: String, tag: Int, summary: String) {
+        binding.groupName.text = name
         binding.groupTag.isVisible = tag != 0
         if (tag != 0) binding.groupTag.setText(tag)
         // Default wears the accent; Smart is a quiet note.
-        binding.groupTag.isSelected = row.isDefault
-        binding.groupSummary.text = summary(row)
-        binding.groupIcon.setImageDrawable(
-            if (group.type == DrawerGroupType.FOLDER) icons.folder(group) else icons.tab(row.members)
-        )
-        binding.root.setOnClickListener { listener.open(group) }
+        binding.groupTag.isSelected = tag == R.string.group_default_tag
+        binding.groupSummary.text = summary
+    }
+
+    // glyph: one drawn in the text's colour, set in from the edges to stand
+    // at a glyph's size where the others' app icons fill the space.
+    private fun bindPicture(picture: Drawable?, glyph: Boolean = false) {
+        binding.groupIcon.setPadding(if (glyph) binding.root.dp(GLYPH_INSET_DP) else 0)
+        binding.groupIcon.imageTintList =
+            if (glyph) ColorStateList.valueOf(binding.groupName.currentTextColor) else null
+        binding.groupIcon.setImageDrawable(picture)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun bindMoves(row: GroupListRow.Movable) {
+        binding.root.setOnClickListener { listener.open(row.id) }
         binding.groupHandle.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_DOWN) listener.startDrag(this)
             false
@@ -140,7 +172,7 @@ internal class GroupRowHolder(
         val resources = binding.root.resources
         moveActions = listOf(R.string.move_up to -1, R.string.move_down to 1).map { (label, delta) ->
             ViewCompat.addAccessibilityAction(binding.root, resources.getString(label)) { _, _ ->
-                listener.step(group, delta)
+                listener.step(row.id, delta)
                 true
             }
         }
@@ -160,6 +192,10 @@ internal class GroupRowHolder(
         val kept = if (row.kept) listOf(resources.getString(R.string.group_in_list_too)) else emptyList()
         return (held + kept).joinToString(resources.getString(R.string.separator))
     }
+
+    private companion object {
+        const val GLYPH_INSET_DP = 8
+    }
 }
 
 internal class GroupAddHolder(
@@ -171,6 +207,37 @@ internal class GroupAddHolder(
             if (row.type == DrawerGroupType.TAB) R.string.new_tab else R.string.new_folder_group
         )
         binding.groupAdd.setOnClickListener { listener.add(row.type) }
+    }
+}
+
+// Nebula: Default tab, a settings row under the tabs' New row: the tab's name
+// at its end, or, greyed, why it has no say now.
+internal class DefaultTabHolder(
+    private val binding: ItemSettingGroupRowBinding,
+    listener: GroupListAdapter.Listener
+) : RecyclerView.ViewHolder(binding.root) {
+
+    init {
+        binding.groupRowIcon.isVisible = false
+        // Text only, starting where the rows' names start, as New tab's does.
+        binding.root.updatePaddingRelative(start = binding.root.dp(TEXT_START_DP))
+        binding.settingTitle.setText(R.string.drawer_default_tab)
+        binding.root.setOnClickListener { listener.pickDefaultTab() }
+    }
+
+    fun bind(row: GroupListRow.DefaultTab) {
+        binding.groupRowValue.text = row.value
+        binding.groupRowValue.isVisible = row.waits == null
+        row.waits?.let(binding.settingSubtitle::setText)
+        binding.settingSubtitle.isVisible = row.waits != null
+        val alpha = if (row.waits == null) 1f else WAITING_ALPHA
+        binding.settingTitle.alpha = alpha
+        binding.groupRowChevron.alpha = alpha
+        binding.root.isEnabled = row.waits == null
+    }
+
+    private companion object {
+        const val TEXT_START_DP = 72
     }
 }
 
