@@ -3255,11 +3255,16 @@ class DrawerController(
         }
         placeDock(prefs)
         val cells = dockCells(prefs, dock)
+        // Nebula: icons not rendered yet come in off the main thread, and the
+        // row is built again once they are, any still missing then drawn at
+        // once, so it can't ask again: as the top row's (updateFrequentRow).
+        val late = ItemIcons.LateIcons().takeUnless { dockLate }
+        dockLate = false
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}" +
             "|${dock.gestures.hashCode()}|${dock.swipeOpen.hashCode()}" +
-            "|${DrawerDockKey.of(viewModel.state.value, AppLock.unlocked())}"
-        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
+            "|${DrawerDockKey.of(viewModel.state.value, AppLock.unlocked())}|$dockLateRounds"
+        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns, late).also { startDockLate(late) } }, cells, key)
         clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
         val waiting = dock.overflow(keys, cells.columns)
@@ -3267,6 +3272,18 @@ class DrawerController(
         dockRow.showOverflow(waiting.size) { anchor ->
             // All of them: no columns to cut them to here.
             DrawerDockOverflow.show(anchor, viewModel.state.value.prefs, dockEntries(waiting, Int.MAX_VALUE))
+        }
+    }
+
+    private var dockLate = false
+    // Part of the row's key: icons that came in are nothing else in it.
+    private var dockLateRounds = 0
+
+    private fun startDockLate(late: ItemIcons.LateIcons?) {
+        late?.start(viewModel.appCatalog()) {
+            dockLate = true
+            dockLateRounds++
+            updateDock()
         }
     }
 
@@ -3288,11 +3305,15 @@ class DrawerController(
     }
 
     // Its cells for the keys given: apps and the drawer's folders, each
-    // acting as it does in the list.
-    private fun dockEntries(keys: List<String>, columns: Int): List<FrequentAppsRowView.Entry> {
+    // acting as it does in the list. late: takes the icons not rendered yet,
+    // their places left empty; without it they are drawn at once.
+    private fun dockEntries(
+        keys: List<String>,
+        columns: Int,
+        late: ItemIcons.LateIcons? = null
+    ): List<FrequentAppsRowView.Entry> {
         val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
         val folders = viewModel.drawerFolderGroups().associateBy { it.id }
-        val catalog = viewModel.appCatalog()
         // As many as the cells hold (cells), a wide widget taking its width.
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val shown = keys.take(dock.fitting(keys, columns))
@@ -3300,7 +3321,7 @@ class DrawerController(
             com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
                 FrequentAppsRowView.Entry(
                     app.label,
-                    decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app), app),
+                    decorateIcon(dockIcon(app, late), app),
                     onLongPress = { view -> onAppLongPress(view, app) }
                 ) { view -> onAppClick(view, app) }.apply {
                     hideLabel = app.hideLabel
@@ -3312,15 +3333,9 @@ class DrawerController(
                 // opens its first app, whose icon it wears until it has its
                 // own, and a swipe up the folder.
                 val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) }
-                // Its badge is the folder's, every app's in it, in either icon.
-                val icon = decorateFolderIcon(
-                    first?.takeIf { !group.hasCustomIcon }?.let { catalog.cachedIcon(it) ?: catalog.iconFor(it) }
-                        ?: buildFolderIcon(group, members, null),
-                    viewModel.drawerFolderBadgeApps(group, members)
-                )
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
-                    icon,
+                    dockFolderIcon(group, members, cover = first?.takeIf { !group.hasCustomIcon }, late),
                     onLongPress = { view -> onFolderLongPress(view, group, members) }
                 ) { view ->
                     if (first != null) onAppClick(view, first) else onFolderClick(view, group, members)
@@ -3332,6 +3347,38 @@ class DrawerController(
                 }
             } ?: otherDockEntry(key) ?: emptyDockCell()
         }
+    }
+
+    // An app's icon from the cache; one not there yet goes to late, or is
+    // drawn at once without it.
+    private fun dockIcon(app: LaunchableApp, late: ItemIcons.LateIcons?): Drawable? {
+        val catalog = viewModel.appCatalog()
+        val cached = catalog.cachedIcon(app)
+        if (cached == null) late?.add(app, null)
+        return cached ?: if (late == null) catalog.iconFor(app) else null
+    }
+
+    // A folder's: the app it opens on a tap (cover), or its preview, with gaps
+    // for the apps not rendered yet. They go to late too, so the row is built
+    // again once, when all of them are in: the apps the preview draws, not
+    // every app in the folder, which the whole row then waited for. Its badge
+    // is the folder's, every app's in it, in either icon.
+    private fun dockFolderIcon(
+        group: DrawerGroup,
+        members: List<LaunchableApp>,
+        cover: LaunchableApp?,
+        late: ItemIcons.LateIcons?
+    ): Drawable? {
+        val inside = viewModel.drawerFolderBadgeApps(group, members)
+        val icon = if (cover != null) {
+            dockIcon(cover, late)
+        } else {
+            if (late != null && !group.hasCustomIcon) {
+                ItemIcons.drawerPreviewApps(context, viewModel, group, members).forEach { dockIcon(it, late) }
+            }
+            buildFolderIcon(group, members, late?.let { {} })
+        }
+        return icon?.let { decorateFolderIcon(it, inside) }
     }
 
     // A cell left empty ("x x o x"), or one whose app is gone: it keeps the

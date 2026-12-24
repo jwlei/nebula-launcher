@@ -6659,13 +6659,12 @@ class LauncherActivity :
         adapter.decorateIcon = { icon, member ->
             itemIcons.withBadge(icon, member)
         }
-        val heldIcons = HashMap<String, android.graphics.drawable.Drawable>()
-        adapter.shortcutIcon = { member ->
-            held[member.id]?.let { child ->
-                heldIcons.getOrPut(member.id) {
-                    itemIcons.drawerFolderIcon(child, viewModel.drawerFolderApps(child), nested = false)
+        adapter.shortcutIcon = { member, onLate ->
+            com.supernova.launcher.ui.ItemIcons.ShortcutLook(
+                held[member.id]?.let { child ->
+                    itemIcons.drawerFolderIcon(child, viewModel.drawerFolderApps(child), nested = false, onLate)
                 }
-            }
+            )
         }
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = com.supernova.launcher.ui.FolderLooks.opening(prefs, viewModel.groupFolderLook(group.id))

@@ -8,10 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 import com.supernova.launcher.data.AppCatalog
+import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.boundGestures
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ItemIconBinding
@@ -36,8 +37,11 @@ class FolderMemberAdapter(
     var decorateIcon: (Drawable?, LauncherItem) -> Drawable? = { icon, _ -> icon }
 
     // A member shortcut's own stored picture, as the home screen draws it;
-    // null falls back to its app's icon. Set before the first bind.
-    var shortcutIcon: (LauncherItem) -> Drawable? = { null }
+    // one with none falls back to its app's icon. Set before the first bind.
+    // Nebula: null while it is drawn on the icon thread, when onLate runs;
+    // with no onLate it is drawn at once.
+    var shortcutIcon: (LauncherItem, onLate: (() -> Unit)?) -> ItemIcons.ShortcutLook? =
+        { _, _ -> ItemIcons.ShortcutLook(null) }
 
     // Tile width in px, set by FolderPopup from the grid width and column
     // count. A fixed width (not match_parent) keeps horizontal paging at
@@ -137,7 +141,7 @@ class FolderMemberAdapter(
         binding.root.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
         // Set outright, not added: tiles come from a pool and may still hold
         // another folder's padding.
-        val base = parent.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_xs)
+        val base = parent.resources.getDimensionPixelSize(R.dimen.space_xs)
         val h = FolderPopup.tilePadPx(base, cellPaddingPx.first)
         val v = FolderPopup.tilePadPx(base, cellPaddingPx.second)
         binding.root.setPadding(h, v + (cell?.topPx ?: 0), h, v)
@@ -170,16 +174,12 @@ class FolderMemberAdapter(
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             val box = iconBox()
             binding.icon.updateLayoutParams { width = box; height = box }
-            val app = item.packageName?.let { pkg ->
-                item.className?.let { cls -> LaunchableApp(pkg, cls, item.label, item.userSerial) }
-            }
-            binding.icon.setImageDrawable(
-                (shortcutIcon(item) ?: app?.let { appCatalog.iconFor(it, item.appEdit) })
-                    ?.let { decorateIcon(it, item) }
-                    ?: binding.root.context.getDrawable(com.supernova.launcher.R.drawable.ic_folder)
-            )
-            // The shown badge's count, said with the name bindName set.
-            binding.root.redescribeIcon(binding.icon.drawable)
+            // Nebula: a tile that showed another member doesn't keep its icon
+            // while this one's is on its way.
+            val before = binding.icon.getTag(R.id.tag_icon_app) as? LauncherItem
+            if (before?.id != item.id) binding.icon.setImageDrawable(null)
+            binding.icon.setTag(R.id.tag_icon_app, item)
+            bindIcon(item)
             binding.icon.foreground = swipeMark(item)
             binding.root.onTouched = if (opensOnTap(item)) {
                 { down -> onFolderTouched?.invoke(item, down) }
@@ -197,6 +197,35 @@ class FolderMemberAdapter(
             binding.root.setOnTouchListener(null)
             attachSwipe?.invoke(binding.root, item)
             IconActions.attach(binding.root) { actions(binding.root, item) }
+        }
+
+        // Nebula: from the cache: a folder opened soon after a cold start, or
+        // a change of icons, drew every missing one on the tap. One that isn't
+        // there yet is drawn on the icon thread, as in the drawer's list
+        // (AppDrawerAdapter.bindIcon). A shortcut or a folder inside is asked
+        // for again once some of it is in, and drawn at once after a few
+        // rounds, so one the cache can't hold doesn't ask for ever.
+        private fun bindIcon(item: LauncherItem, rounds: Int = LATE_ROUNDS) {
+            val onLate = { if (shows(item)) bindIcon(item, rounds - 1) }.takeIf { rounds > 0 }
+            val look = shortcutIcon(item, onLate) ?: return
+            val app = item.toLaunchableApp().takeIf { look.icon == null }
+            val icon = look.icon ?: app?.let { appCatalog.cachedIcon(it, item.appEdit) }
+            if (icon != null || app == null) return showIcon(item, icon)
+            IconThread.render({ appCatalog.iconFor(app, item.appEdit) }) { drawn ->
+                if (shows(item)) showIcon(item, appCatalog.cachedIcon(app, item.appEdit) ?: drawn)
+            }
+        }
+
+        // Asked of the view, not of this holder: tiles go back to a pool as
+        // a folder closes, and on to another folder's card.
+        private fun shows(item: LauncherItem): Boolean = binding.icon.getTag(R.id.tag_icon_app) === item
+
+        private fun showIcon(item: LauncherItem, icon: Drawable?) {
+            binding.icon.setImageDrawable(
+                icon?.let { decorateIcon(it, item) } ?: binding.root.context.getDrawable(R.drawable.ic_folder)
+            )
+            // The shown badge's count, said with the name bindName set.
+            binding.root.redescribeIcon(binding.icon.drawable)
         }
 
         // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
@@ -234,5 +263,10 @@ class FolderMemberAdapter(
             if (!swipes || attachSwipe == null || labelPrefs?.iconSwipeIndicator == false) return null
             return SwipeIndicatorDrawable(binding.root.resources.displayMetrics.density, binding.label.currentTextColor)
         }
+    }
+
+    private companion object {
+        // How often a member's picture is asked for again as it comes in.
+        const val LATE_ROUNDS = 3
     }
 }

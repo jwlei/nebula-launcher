@@ -23,11 +23,12 @@ internal fun ItemIcons.drawFolderTiles(adapter: FolderMemberAdapter) {
             withBadge(icon, member)
         }
     }
-    adapter.shortcutIcon = { member ->
+    adapter.shortcutIcon = { member, onLate ->
         when (member.itemType) {
-            ItemType.SHORTCUT -> intentItemIcon(member)
-            ItemType.FOLDER -> folderPreviewDrawable(member)
-            else -> null
+            ItemType.SHORTCUT ->
+                if (onLate == null) ItemIcons.ShortcutLook(intentItemIcon(member)) else shortcutLook(member, onLate)
+            ItemType.FOLDER -> ItemIcons.ShortcutLook(folderPreviewDrawable(member, onLate))
+            else -> ItemIcons.ShortcutLook(null)
         }
     }
 }

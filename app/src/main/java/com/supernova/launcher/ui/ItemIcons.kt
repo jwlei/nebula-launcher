@@ -317,10 +317,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     ): Drawable =
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
-                previewMembers(
-                    viewModel.drawerFolderContents(group, members, nested),
-                    viewModel.groupFolderLook(group.id)
-                ).mapNotNull { pick ->
+                drawerPreviewPicks(context, viewModel, group, members, nested).mapNotNull { pick ->
                     when (pick) {
                         is GroupPick.App -> PausedIcon.of(
                             if (late == null) {
@@ -471,6 +468,40 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             return FolderPreviewPick.shown(
                 members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
             )
+        }
+
+        // Nebula: what a drawer folder's icon draws, as its window shows them
+        // first (iconMembers). Shared with the drawer dock, which waits for
+        // these apps and no others before it builds its row again.
+        fun drawerPreviewPicks(
+            context: Context,
+            viewModel: LauncherViewModel,
+            group: DrawerGroup,
+            members: List<LaunchableApp>,
+            nested: Boolean
+        ): List<GroupPick> {
+            val own = viewModel.groupFolderLook(group.id)
+            val prefs = FolderLooks.prefs(viewModel.state.value.prefs, own)
+            return iconMembers(
+                context, prefs, FolderLooks.opening(prefs, own), viewModel.drawerFolderContents(group, members, nested)
+            )
+        }
+
+        // The apps among them, with those a folder inside draws on its own
+        // small icon; one with a picked icon draws none.
+        fun drawerPreviewApps(
+            context: Context,
+            viewModel: LauncherViewModel,
+            group: DrawerGroup,
+            members: List<LaunchableApp>,
+            nested: Boolean = true
+        ): List<LaunchableApp> = drawerPreviewPicks(context, viewModel, group, members, nested).flatMap { pick ->
+            when (pick) {
+                is GroupPick.App -> listOf(pick.app)
+                is GroupPick.Folder -> pick.group.takeUnless { it.hasCustomIcon }?.let {
+                    drawerPreviewApps(context, viewModel, it, viewModel.drawerFolderApps(it), nested = false)
+                }.orEmpty()
+            }
         }
 
         // A folder preview's box, the base icon size.

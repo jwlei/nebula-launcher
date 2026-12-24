@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.BadgeSpec
 import com.supernova.launcher.ui.BadgeStyle
 import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderParts
+import com.supernova.launcher.ui.ItemIcons
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,7 +36,7 @@ class FolderBadgeTest {
         val spec = BadgeSpec(BadgeStyle.NUMERIC, color = Color.RED, onCorner = true)
         val adapter = FolderMemberAdapter(context.appGraph.catalog, false, onClick = {}, onLongPress = { _, _ -> })
         adapter.cellWidthPx = width
-        adapter.shortcutIcon = { ColorDrawable(Color.TRANSPARENT) }
+        adapter.shortcutIcon = { _, _ -> ItemIcons.ShortcutLook(ColorDrawable(Color.TRANSPARENT)) }
         adapter.decorateIcon = { icon, _ -> BadgeDrawable(requireNotNull(icon), 1, spec, density) }
         adapter.submit(List(2) { LauncherItem(it.toString(), ItemType.SHORTCUT) })
         grid.layoutManager = GridLayoutManager(context, 1)
