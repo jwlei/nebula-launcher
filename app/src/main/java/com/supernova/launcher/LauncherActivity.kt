@@ -302,9 +302,8 @@ class LauncherActivity :
                 override val root: View get() = binding.root
                 override fun openDrawer() = this@LauncherActivity.openDrawer()
                 override fun expandNotificationShade() = this@LauncherActivity.expandNotificationShade()
-                override fun showPage(page: Int) = binding.workspacePager.turnTo(
-                    workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
-                )
+                override fun showPage(page: Int) =
+                    turnToPage(page, Animations.scrollPages(viewModel.state.value.prefs))
                 override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
                 // Nebula: in the drawer, in place of its list.
                 override fun showIndexSearch() {
@@ -681,8 +680,7 @@ class LauncherActivity :
 
             override fun model(): com.supernova.launcher.data.LauncherModel = viewModel.state.value.model
 
-            override fun showPage(page: Int) =
-                binding.workspacePager.turnTo(workspaceAdapter.centerPosition(page), false)
+            override fun showPage(page: Int) = landOnPage(page)
 
             override fun addPage() = viewModel.addPage()
 
@@ -3985,15 +3983,16 @@ class LauncherActivity :
             search.hide()
             closed = true
         }
-        if (!keepPage) returnToDefaultPage(animate)
+        if (!keepPage) turnToPage(defaultPage(), animate)
         return closed
     }
 
-    // Nebula: scrolled there, the pager tells the indicator and the wallpaper
-    // as it goes. At once it may tell them nothing: with two pages both are
-    // always laid out, and the large dot stayed on the page left behind.
-    private fun returnToDefaultPage(animate: Boolean) {
-        if (animate) binding.workspacePager.turnTo(defaultPagePosition(), true) else landOnPage(defaultPage())
+    // Nebula: a turn to a page by its number. Scrolled there, the pager tells
+    // the indicator and the wallpaper as it goes. At once it may tell them
+    // nothing: with two pages both are always laid out, and the large dot
+    // stayed on the page left behind.
+    private fun turnToPage(page: Int, animate: Boolean) {
+        if (animate) binding.workspacePager.turnTo(workspaceAdapter.centerPosition(page), true) else landOnPage(page)
     }
 
     private fun defaultPage(): Int {
@@ -5798,7 +5797,7 @@ class LauncherActivity :
         val pager = binding.workspacePager
         if (workspaceAdapter.realPage(pager.currentItem) == page) return
         pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-        pager.turnTo(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+        turnToPage(page, Animations.scrollPages(viewModel.state.value.prefs))
     }
 
     // Puts the pager on a page at once, with the indicator and the wallpaper.
