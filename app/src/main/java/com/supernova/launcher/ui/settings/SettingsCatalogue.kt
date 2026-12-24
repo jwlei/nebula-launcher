@@ -1243,7 +1243,7 @@ object SettingsCatalogue {
                     // Only the work profile decides: a pref clause here showed the switch
                     // on phones without one, where turning it off hid it for good.
                     visibleIf = { viewModel.hasWorkApps() }
-                ),
+                ).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
                 SettingItem.Row(
                     R.string.drawer_default_tab,
                     // Stored by the tab's group id; shown by its name.

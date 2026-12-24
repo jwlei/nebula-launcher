@@ -2058,8 +2058,9 @@ class LauncherViewModel(
                     com.supernova.launcher.data.PrivateKeys.covers(locked, hiddenKey(it))
             }
                 // With the Work tab on, work apps live there and stay out of
-                // the folders on the personal list.
-                .filter { !prefs.drawerWorkTab || !it.work }
+                // the folders on the personal list. Nebula: there is none
+                // while the tab bar is hidden (workTabActive).
+                .filter { !prefs.drawerWorkTab || prefs.drawerTabBar == DrawerTabBar.NONE || !it.work }
             // Apps the user already placed in a folder group stay theirs.
             val claimed = groups
                 .filter { it.type == DrawerGroupType.FOLDER && !it.smart }
