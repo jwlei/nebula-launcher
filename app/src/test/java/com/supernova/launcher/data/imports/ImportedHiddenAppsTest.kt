@@ -83,6 +83,45 @@ class ImportedHiddenAppsTest {
         assertEquals(setOf(app("com.bloat"), app("com.work", 10)), BackupLayouts.layout(contents)!!.hidden)
     }
 
+    // --- A mark on the app's own row
+
+    private fun drawerRow(pkg: String?, hidden: Long, vararg more: Pair<String, Any?>) = Row(
+        mapOf(
+            "packageName" to pkg, "activityName" to pkg?.let { "$it.Main" }, "categoryId" to "media",
+            "userId" to 0L, "active" to 1L, "hidden" to hidden, "position" to 0L
+        ) + more
+    )
+
+    @Test
+    fun `an app marked hidden is read, and keeps its category`() {
+        val tables = mapOf(
+            "homeitem" to emptyList(),
+            "action" to emptyList(),
+            "category" to listOf(row("id" to "media", "enabled" to 1L, "position" to 0L)),
+            "draweritem" to listOf(
+                drawerRow("com.shown", 0),
+                drawerRow("com.bloat", 1),
+                drawerRow("com.work", 1, "userId" to 10L),
+                // A shortcut, a folder, and an app that was gone.
+                drawerRow("com.shown", 1, "deepShortcutId" to "new"),
+                drawerRow(null, 1, "id" to 5L, "label" to "Folder"),
+                drawerRow("com.old", 1, "active" to 0L),
+                // Hidden in one row and shown in another.
+                drawerRow("com.twice", 1),
+                drawerRow("com.twice", 0)
+            )
+        )
+        val layout = BackupLayouts.layout(BackupContents(tables = tables))!!
+        assertEquals(setOf(app("com.bloat"), app("com.work", 10)), layout.hidden)
+        assertTrue(app("com.bloat") in layout.groups!!.single { !it.folder }.apps)
+    }
+
+    @Test
+    fun `rows without the mark hide nothing`() {
+        val rows = listOf(row("packageName" to "com.shown", "activityName" to "com.shown.Main"))
+        assertTrue(ImportedHiddenApps.read(BackupContents(tables = mapOf("draweritem" to rows)), null).isEmpty())
+    }
+
     // --- Here
 
     @Test
