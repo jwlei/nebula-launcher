@@ -1503,13 +1503,44 @@ class LauncherActivity :
     // background too (#500); all that follows reads only these colors.
     private var handledWallpaperColors: android.app.WallpaperColors? = null
 
+    // Nebula: a live wallpaper's own changes of colour, which wait until the
+    // home screen is out of sight (LiveColors).
+    private val liveColors by lazy { com.supernova.launcher.ui.backdrop.LiveColors(backdropCapture.playing) }
+    private var liveColorsWait = false
+
+    // Nebula: true when these colours wait. What stands on the wallpaper has
+    // to be read on it meanwhile: the labels and the bars' icons turn dark or
+    // light with it at once.
+    private fun waitsUnseen(colors: android.app.WallpaperColors?, turned: Boolean): Boolean {
+        val live = com.supernova.launcher.ui.backdrop.LiveWallpaper.name(this)
+        val playsOn = liveColors.playsOn(colors != null, live)
+        liveColorsWait = playsOn && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        if (liveColorsWait && turned) {
+            applyBarIcons(viewModel.state.value.prefs)
+            redrawOnWallpaper()
+        }
+        return liveColorsWait
+    }
+
+    // Nebula: the home screen went out of sight. With something still open on
+    // it (a drawer kept behind the app it launched), it is come back to first.
+    // Being made anew anyway, it only has to read them as it is.
+    private fun wearLiveColors() {
+        if (liveColorsWait && isChangingConfigurations) com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
+        if (!liveColorsWait || isChangingConfigurations || !homeIsClear()) return
+        val colors = handledWallpaperColors
+        handledWallpaperColors = null
+        wallpaperColorsListener.onColorsChanged(colors, WallpaperManager.FLAG_SYSTEM)
+    }
+
     private val wallpaperColorsListener =
         WallpaperManager.OnColorsChangedListener { colors, which ->
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
                 if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
-                com.supernova.launcher.ui.LabelShadow.readAgain(this)
+                val turned = com.supernova.launcher.ui.LabelShadow.readAgain(this)
+                if (waitsUnseen(colors, turned)) return@OnColorsChangedListener
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's accent moved with it: the theme's
                 // accent is laid on at creation, so only a recreate wears it.
@@ -1701,6 +1732,7 @@ class LauncherActivity :
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
         super.onStop()
+        wearLiveColors()
     }
 
     override fun onResume() {

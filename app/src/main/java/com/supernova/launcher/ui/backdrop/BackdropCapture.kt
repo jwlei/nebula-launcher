@@ -55,6 +55,10 @@ class BackdropCapture(
     // has over and over, or others as it plays, and neither is another
     // wallpaper (ColorReports).
     private var reported = ColorReports<WallpaperColors>()
+    // The live wallpaper there was as the home screen came up, if its colours
+    // could be read then: the ones the home screen wears (LiveColors).
+    internal var playing: String? = null
+        private set
     // Every report has the picture's age asked again, as a wallpaper set
     // anew is told by its id whatever its colours.
     private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { colors, which ->
@@ -75,7 +79,12 @@ class BackdropCapture(
         // The colours the wallpaper has now, and what plays it if it is a
         // live one, to tell a report of another wallpaper by. Only the home
         // screen acts on one (auto), so Settings reads neither.
-        if (auto) reported = ColorReports(HomeWallpaperColors.read(activity), LiveWallpaper.name(activity))
+        if (auto) {
+            val colors = HomeWallpaperColors.read(activity)
+            val live = LiveWallpaper.name(activity)
+            reported = ColorReports(colors, live)
+            playing = live.takeIf { colors != null }
+        }
         WallpaperManager.getInstance(activity)
             .addOnColorsChangedListener(wallpaperChanged, Handler(Looper.getMainLooper()))
     }
