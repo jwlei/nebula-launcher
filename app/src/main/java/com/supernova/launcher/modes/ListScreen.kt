@@ -56,6 +56,7 @@ class ListScreen(
             val count = icons.badgeCount(app.packageName, app.className, app.userSerial)
             return context.iconDescription(context.resources.withPaused(app.label, paused), folder = false, count)
         }
+        override fun badgeCount(folder: ListRow.Folder): Int = icons.folderBadgeCount(folder.apps)
         override fun bound(view: AppRow, row: ListRow) = touches.speak(view)
     })
 

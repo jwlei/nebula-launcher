@@ -123,8 +123,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         icon: Drawable,
         members: List<LaunchableApp>
     ): Drawable {
+        val count = folderBadgeCount(members)
+        return if (count > 0) badgeDrawable(icon, count) else icon
+    }
+
+    // Nebula: that count alone, for a screen reader to say.
+    fun folderBadgeCount(members: List<LaunchableApp>): Int {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return icon
+        if (!prefs.badges || !prefs.folderBadges) return 0
         val targets = members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
                 badgeTarget(app.packageName, app.userSerial, null)
@@ -132,8 +138,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 null
             }
         }
-        val count = SupernovaNotificationListener.badgeState.value.sum(targets)
-        return if (count > 0) badgeDrawable(icon, count) else icon
+        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
     // An app's icon for a bind on the main thread: from the cache, or null

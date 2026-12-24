@@ -12,17 +12,22 @@ class ListRowShowsTest {
     private val maps = LaunchableApp("com.maps", "com.maps.Main", "Maps")
     private val folder = ListRow.Folder(0, "Both", listOf(maps, mail), open = false)
 
-    private fun mailChanged(icons: Boolean) =
-        ChangedApps(icons = icons, onFolders = true) { packageName, _, _ -> packageName == "com.mail" }
+    private fun mailChanged(icons: Boolean, onFolders: Boolean = true) =
+        ChangedApps(icons, onFolders) { packageName, _, _ -> packageName == "com.mail" }
 
     @Test
-    fun `a badge is drawn on the app's own rows alone`() {
+    fun `a badge is drawn on the app's rows and on the folders that hold it`() {
         val badge = mailChanged(icons = false)
         assertTrue(ListRow.App(mail).shows(badge))
         assertTrue(ListRow.Member(mail).shows(badge))
         assertFalse(ListRow.App(maps).shows(badge))
         assertFalse(ListRow.Letter("M").shows(badge))
-        assertFalse(folder.shows(badge))
+        assertTrue(folder.shows(badge))
+    }
+
+    @Test
+    fun `with folder badges off a badge draws no folder`() {
+        assertFalse(folder.shows(mailChanged(icons = false, onFolders = false)))
     }
 
     @Test
@@ -34,6 +39,7 @@ class ListRowShowsTest {
     fun `the favorites are one row, drawn again for any of them`() {
         val badge = mailChanged(icons = false)
         assertTrue(ListRow.Favorites(listOf(ListRow.Fav(maps), ListRow.Fav(mail))).shows(badge))
-        assertFalse(ListRow.Favorites(listOf(ListRow.Fav(maps), folder)).shows(badge))
+        assertTrue(ListRow.Favorites(listOf(ListRow.Fav(maps), folder)).shows(badge))
+        assertFalse(ListRow.Favorites(listOf(ListRow.Fav(maps))).shows(badge))
     }
 }

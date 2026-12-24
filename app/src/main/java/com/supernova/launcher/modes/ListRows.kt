@@ -34,10 +34,10 @@ val ListRow.app: LaunchableApp?
         else -> null
     }
 
-// Whether the row shows one of these. A folder's icon here carries no badge.
+// Whether the row shows one of these.
 fun ListRow.shows(changed: ChangedApps): Boolean = when (this) {
     is ListRow.Favorites -> items.any { it.shows(changed) }
-    is ListRow.Folder -> changed.icons && changed.onFolderOf(apps)
+    is ListRow.Folder -> changed.onFolderOf(apps)
     else -> app?.let(changed::has) == true
 }
 
