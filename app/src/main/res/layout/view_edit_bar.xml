@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: edit mode's bar of actions, on its own plate: in edit mode
+     (view_edit_mode) and in the preview on its settings page
+     (EditModePreview). Five alike, each an equal share; a label too long for
+     its share wraps (EditAction in styles). Their order, and whether they
+     show their names, are the person's (EditBarView). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_edit_chips"
+    android:baselineAligned="false"
+    android:layoutDirection="locale"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/space_xs">
+
+    <TextView
+        android:id="@+id/editChipWidgets"
+        style="@style/EditAction"
+        android:text="@string/edit_widgets_shortcuts_short"
+        app:drawableTopCompat="@drawable/ic_menu_widgets" />
+
+    <TextView
+        android:id="@+id/editChipWallpapers"
+        style="@style/EditAction"
+        android:text="@string/home_action_wallpaper"
+        app:drawableTopCompat="@drawable/ic_wallpaper" />
+
+    <TextView
+        android:id="@+id/editChipSettings"
+        style="@style/EditAction"
+        android:text="@string/home_action_settings"
+        app:drawableTopCompat="@drawable/ic_tab_settings" />
+
+    <!-- Its words and padlock follow the lock (EditLockChip). -->
+    <TextView
+        android:id="@+id/editChipLock"
+        style="@style/EditAction"
+        android:text="@string/desktop_locked"
+        app:drawableTopCompat="@drawable/ic_lock_open" />
+
+    <TextView
+        android:id="@+id/editChipPages"
+        style="@style/EditAction"
+        android:text="@string/edit_all_pages"
+        app:drawableTopCompat="@drawable/ic_edit_pages" />
+</LinearLayout>

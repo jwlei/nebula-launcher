@@ -1006,7 +1006,6 @@
     <string name="remove_again">Tocca di nuovo per rimuovere</string>
     <string name="page_overview">Panoramica delle pagine</string>
     <string name="previews_remember">Riapri la panoramica delle pagine come griglia o riga</string>
-    <string name="previews_remember_summary">Come l’hai lasciata. Se è disattivata, si apre sempre come griglia.</string>
     <string name="previews_as_grid">Mostra le pagine in una griglia</string>
     <string name="previews_as_row">Mostra le pagine in una riga</string>
     <string name="a11y_paused_app">%1$s, in pausa</string>

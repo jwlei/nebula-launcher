@@ -5,8 +5,6 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.text.TextPaint
-import android.util.TypedValue
 import android.view.View
 import android.view.View.MeasureSpec
 import android.view.ViewStub
@@ -19,6 +17,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewEditModeBinding
+import com.supernova.launcher.modes.EditAction
+import com.supernova.launcher.modes.EditBar
 import kotlin.math.min
 
 // Nebula: edit mode's controls as they show now, and where they stand round
@@ -40,11 +40,12 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
     private val root get() = overlay.root
     private var accent = Color.WHITE
     private val remover = EditRemoveButton(overlay)
+    private val bar = EditBarView(overlay.editBar)
 
     // On the screen's own chrome, not on the pages: no tap there leaves edit
     // mode, and no press there is a drag of what is under it.
     val all: List<View>
-        get() = listOf(overlay.editTopBar, overlay.editPageRow, overlay.editLockedPanel, overlay.editBar)
+        get() = listOf(overlay.editTopBar, overlay.editPageRow, overlay.editLockedPanel, bar.root)
 
     // Over the row, clear of the bar of actions.
     val undoAnchor: View get() = overlay.editPageRow
@@ -56,20 +57,11 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         root.visibility = View.GONE
         PaneTitles.name(root, root.context.getString(R.string.pane_edit_home))
         SpokenRole.button(overlay.editDone)
-        actions.forEach(SpokenRole::button)
-        (actions + listOf(overlay.editDone, overlay.editHomeMarker, overlay.editAddPage, overlay.editRemovePage))
+        bar.all.forEach(SpokenRole::button)
+        (bar.all + listOf(overlay.editDone, overlay.editHomeMarker, overlay.editAddPage, overlay.editRemovePage))
             .forEach(PressScale::attach)
         TestBuild.label(overlay.editVersion)
-        overlay.editBar.addOnLayoutChangeListener { bar, left, _, right, _, oldLeft, _, oldRight, _ ->
-            if (right - left != oldRight - oldLeft) bar.post { fitLabels(actions) }
-        }
     }
-
-    private val actions
-        get() = listOf(
-            overlay.editChipWidgets, overlay.editChipWallpapers, overlay.editChipSettings,
-            overlay.editChipLock, overlay.editChipPages
-        )
 
     // Still there to tap as they fade out with edit mode closed, and do
     // nothing then.
@@ -79,15 +71,17 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         overlay.editHomeMarker.onTap(taps::home)
         overlay.editRemovePage.onTap { remover.tap(taps::removePage) }
         overlay.editAddPage.onTap { taps.addPage() }
-        overlay.editChipWidgets.onTap { taps.widgets() }
-        overlay.editChipWallpapers.onTap { taps.wallpapers() }
-        overlay.editChipPages.onTap { taps.allPages() }
-        overlay.editChipLock.onTap { taps.lock(overlay.editChipLock) }
-        overlay.editChipSettings.onTap { taps.settings() }
+        bar.chip(EditAction.WIDGETS).onTap { taps.widgets() }
+        bar.chip(EditAction.WALLPAPERS).onTap { taps.wallpapers() }
+        bar.chip(EditAction.PAGES).onTap { taps.allPages() }
+        bar.chip(EditAction.LOCK).onTap { taps.lock(it as TextView) }
+        bar.chip(EditAction.SETTINGS).onTap { taps.settings() }
     }
 
-    fun show(accent: Int, fadeMs: Long) {
+    // look: the bar of actions as set on Settings' Edit mode page.
+    fun show(accent: Int, look: EditBar, fadeMs: Long) {
         this.accent = accent
+        bar.show(look)
         overlay.editDone.background = overlay.editDone.disc(accent)
         overlay.editDone.setTextColor(PressScale.contrast(accent))
         // It fades in from where it is: clear, or part way through fading out.
@@ -111,9 +105,8 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
 
     internal fun showLock(locked: Boolean) {
         panel.show(locked, accent)
-        EditLockChip.show(overlay.editChipLock, locked, if (locked) onStage(accent) else Color.WHITE)
-        overlay.editBar.post { fitLabels(actions) }
-        overlay.editChipWidgets.enable(!locked)
+        bar.showLock(locked, if (locked) onStage(accent) else Color.WHITE)
+        bar.chip(EditAction.WIDGETS).enable(!locked)
     }
 
     internal fun showRow(state: EditRowState) {
@@ -138,7 +131,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
             right = room.bars.right + room.dp(if (room.rtl) START_DP else END_DP)
         )
         val side = room.dp(if (room.low) LOW_PADDING_DP else ROOMY_PADDING_DP)
-        actions.forEach { it.updatePadding(top = side, bottom = side) }
+        bar.all.forEach { it.updatePadding(top = side, bottom = side) }
         val dots = overlay.editPageDots.wantedWidth
         val buttons = room.dp(BUTTONS_DP)
         var panelWidth = room.controlWidth(EditArrange.PANEL_DP)
@@ -151,7 +144,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         }
         place(overlay.editTopBar, EditBox(0, room.bars.top + room.dp(EditArrange.TOP_DP), room.width, topHeight(room)))
         place(overlay.editPageRow, layout.row)
-        place(overlay.editBar, layout.actions)
+        place(bar.root, layout.actions)
         layout.panel?.let { place(overlay.editLockedPanel, it) }
         overlay.editPageDots.updateLayoutParams { width = min(dots, (layout.row.width - buttons).coerceAtLeast(0)) }
         return layout.card
@@ -162,7 +155,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
     private fun heights(room: EditRoom, panelWidth: Int) = EditHeights(
         top = topHeight(room),
         row = room.dp(ROW_DP),
-        actions = overlay.editBar.heightAt(room.controlWidth(EditArrange.ACTIONS_DP)),
+        actions = bar.root.heightAt(room.controlWidth(EditArrange.ACTIONS_DP)),
         panel = if (overlay.editLockedPanel.isVisible) overlay.editLockedPanel.heightAt(panelWidth) else 0
     )
 
@@ -253,24 +246,8 @@ private fun onStage(accent: Int): Int {
     return shade
 }
 
-// One size for the bar's labels: the largest, up to their own, at which no
-// word of any of them is broken in two ("Innstillinge-r" on a narrow phone,
-// or with a large font). The words may still stand on two lines.
-private fun fitLabels(labels: List<TextView>) {
-    val room = labels.minOf { it.width - it.paddingLeft - it.paddingRight }
-    if (room <= 0) return
-    val full = labels.first().resources.getDimension(R.dimen.text_caption)
-    val widest = labels.maxOf { label ->
-        val paint = TextPaint(label.paint).apply { textSize = full }
-        label.text.split(' ', '\n').maxOf { paint.measureText(it) }
-    }
-    val size = (full * min(1f, room / widest)).coerceAtLeast(full * SMALLEST_LABEL)
-    labels.filter { it.textSize != size }.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size) }
-}
-
 // The shade the stage lays over the wallpaper, near enough.
 private const val STAGE = 0xFF1B1B1F.toInt()
 private const val MARK_CONTRAST = 4.5
 private const val LIGHTEN_SHARE = 0.2f
 private const val LIGHTEN_STEPS = 8
-private const val SMALLEST_LABEL = 0.6f

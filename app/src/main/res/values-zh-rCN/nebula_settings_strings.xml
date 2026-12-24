@@ -986,7 +986,6 @@
     <string name="remove_again">再次点按即可移除</string>
     <string name="page_overview">页面总览</string>
     <string name="previews_remember">重新打开页面总览时保留网格或横排视图</string>
-    <string name="previews_remember_summary">与你离开时相同。关闭后，始终以网格打开。</string>
     <string name="previews_as_grid">以网格显示页面</string>
     <string name="previews_as_row">以横排显示页面</string>
     <string name="a11y_paused_app">%1$s，已暂停</string>

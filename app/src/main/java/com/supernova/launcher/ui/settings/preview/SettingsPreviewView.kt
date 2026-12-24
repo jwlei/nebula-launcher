@@ -89,7 +89,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // the card's (SettingsActivity sizes the card around them).
     val fillsPane: Boolean
         get() = kind == PreviewKind.DRAWER || kind == PreviewKind.INDEX || kind == PreviewKind.DOCK ||
-            (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims
+            (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims || kind == PreviewKind.EDIT
 
     // Nebula: the Home strip's shades lie along the card's edges.
     private var homeScrims = false
@@ -207,6 +207,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var settingsWindow: SettingsWindowPreview? = null
     // Nebula: the Feed page's miniature.
     private var feedPreview: FeedPreview? = null
+    // Nebula: the Edit mode page's bar of buttons.
+    private var editPreview: EditModePreview? = null
 
     // Nebula: the Theme preview's tap on a sample, set by its row.
     var onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
@@ -232,6 +234,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
             }
             PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> buildTheme(kind, viewModel)
+            PreviewKind.EDIT -> buildEdit(viewModel)
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -248,7 +251,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
             PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.FOLDER, PreviewKind.THEME,
-            PreviewKind.ICON_ROW, PreviewKind.ICONS, PreviewKind.LIST, PreviewKind.FEED -> StageMap.CENTER
+            PreviewKind.ICON_ROW, PreviewKind.ICONS, PreviewKind.LIST, PreviewKind.FEED,
+            PreviewKind.EDIT -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -327,6 +331,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(feed, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
+    // Nebula: the foot of edit mode, with as many pages as the home screen has.
+    private fun buildEdit(viewModel: LauncherViewModel) {
+        val home = viewModel.state.value.model
+        val pages = home.pageCount.coerceAtLeast(1)
+        val edit = EditModePreview(context, pages, home.defaultPage.coerceIn(0, pages - 1)).also { editPreview = it }
+        addView(edit, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+
     // The pinned card reuses this view across pages: everything the last
     // page's preview held goes.
     private fun forget() {
@@ -379,6 +391,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         swipeIcon = null
         popupMenu = null
         feedPreview = null
+        editPreview = null
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -423,11 +436,12 @@ class SettingsPreviewView @JvmOverloads constructor(
                 indexChips?.show(indexPage.showsApps)
                 indexPreview?.show(prefs)
             }
-            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> {
+            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED, PreviewKind.EDIT -> {
                 listPreview?.show(prefs)
                 themeSamples?.tick(prefs)
                 settingsWindow?.refresh()
                 feedPreview?.show(prefs)
+                editPreview?.show(prefs)
             }
             null -> Unit
         }

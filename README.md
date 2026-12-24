@@ -255,7 +255,8 @@ additions.
   name. Folders sit at the top or at their letter.
 - **Page previews and edit mode.** Every home page at once as a small home
   screen on your wallpaper, in a grid or a row, with pages moved by
-  dragging. Edit mode shows whole pages over one bar of actions.
+  dragging. Edit mode shows whole pages over one bar of actions, in the
+  order you drag them into, with or without their names.
 - **Search bar anywhere.** Place the search bar freely on a page, then move
   and resize it like a widget. The search window can sit on the keyboard and
   grow upwards.

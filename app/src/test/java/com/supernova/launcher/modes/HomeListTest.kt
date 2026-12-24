@@ -56,14 +56,31 @@ class HomeListTest {
 
     // What was stored before the setting came opens as it was left.
     @Test
-    fun thePreviewsOpenAsLeftUnlessThatIsOff() {
+    fun thePreviewsOpenAsLeftUnlessOneIsPicked() {
         assertEquals(false, HomeScreens().previewsOpenInRow)
         assertEquals(true, HomeScreens.decode("""{"previewsInRow":true}""").previewsOpenInRow)
         val row = HomeScreens.withPreviewsInRow(LauncherPrefs(), true)
-        val off = HomeScreens.withPreviewsRemembered(row, false)
-        assertEquals(false, HomeScreens.of(off).previewsOpenInRow)
-        assertEquals(false, HomeScreens.of(HomeScreens.withPreviewsInRow(off, true)).previewsOpenInRow)
-        assertEquals(true, HomeScreens.of(HomeScreens.withPreviewsRemembered(off, true)).previewsOpenInRow)
+        val grid = HomeScreens.withPreviewsOpen(row, PreviewsOpen.GRID)
+        assertEquals(false, HomeScreens.of(grid).previewsOpenInRow)
+        assertEquals(false, HomeScreens.of(HomeScreens.withPreviewsInRow(grid, true)).previewsOpenInRow)
+        assertEquals(true, HomeScreens.of(HomeScreens.withPreviewsOpen(grid, PreviewsOpen.LAST)).previewsOpenInRow)
+    }
+
+    // A pick stands whatever the overview's own buttons were last left on.
+    @Test
+    fun thePreviewsAlwaysOpenAsTheRowOncePicked() {
+        val picked = HomeScreens.withPreviewsOpen(LauncherPrefs(), PreviewsOpen.ROW)
+        assertEquals(PreviewsOpen.ROW, HomeScreens.of(picked).previewsOpen)
+        assertEquals(true, HomeScreens.of(HomeScreens.withPreviewsInRow(picked, false)).previewsOpenInRow)
+        assertEquals("", HomeScreens.withPreviewsOpen(picked, PreviewsOpen.LAST).homeScreens)
+    }
+
+    // The switch this was, turned off, opened them as the grid.
+    @Test
+    fun theOldSwitchTurnedOffIsTheGrid() {
+        val stored = HomeScreens.decode("""{"previewsInRow":true,"previewsRemembered":false}""")
+        assertEquals(PreviewsOpen.GRID, stored.previewsOpen)
+        assertEquals(false, stored.previewsOpenInRow)
     }
 
     @Test

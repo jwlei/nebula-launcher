@@ -29,7 +29,8 @@ object SampleLabel {
     // no blur to turn on there.
     private val onPicture = setOf(
         PreviewKind.ICON_ROW, PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.DOCK, PreviewKind.FOLDER,
-        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME, PreviewKind.FEED, PreviewKind.ICONS
+        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME, PreviewKind.FEED, PreviewKind.ICONS,
+        PreviewKind.EDIT
     )
 
     // pictured: the phone can take a picture. kept: one is kept.

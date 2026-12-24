@@ -986,7 +986,6 @@
     <string name="remove_again">もう一度タップして削除</string>
     <string name="page_overview">ページ一覧</string>
     <string name="previews_remember">ページ一覧の表示形式を記憶</string>
-    <string name="previews_remember_summary">前回のグリッドまたは横一列の表示で開きます。オフにすると、常にグリッドで開きます。</string>
     <string name="previews_as_grid">ページをグリッドで表示</string>
     <string name="previews_as_row">ページを横一列で表示</string>
     <string name="a11y_paused_app">%1$s、一時停止中</string>

@@ -1016,7 +1016,6 @@
     <string name="remove_again">Dotknij ponownie, aby usunąć</string>
     <string name="page_overview">Przegląd stron</string>
     <string name="previews_remember">Zapamiętaj widok przeglądu stron (siatka lub rząd)</string>
-    <string name="previews_remember_summary">Otwiera się w ostatnio używanym widoku. Po wyłączeniu zawsze otwiera się jako siatka.</string>
     <string name="previews_as_grid">Pokaż strony w siatce</string>
     <string name="previews_as_row">Pokaż strony w rzędzie</string>
     <string name="a11y_paused_app">%1$s, wstrzymano</string>

@@ -553,6 +553,7 @@ object SettingsCatalogue {
         val tabRows = DrawerTabRows(context, viewModel)
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template)
+        val editMode = EditModePage(context, viewModel, rows)
         val searchBars = SearchBarRooms(context, rows)
         val folderWindow = FolderWindowRows(context, viewModel)
         // Nebula: the long-press menu has no corner or margins of its own on
@@ -581,6 +582,8 @@ object SettingsCatalogue {
         LauncherSettingsPage.animationsSection(context, viewModel, actions),
         hiddenApps.section(),
         widgetsPage.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
+        // Nebula: edit mode's page, opened from Home screen's.
+        editMode.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.
         drawerDock.section(borderColor),
         SettingsSection(
@@ -590,6 +593,7 @@ object SettingsCatalogue {
                 // Nebula: its pages, first (A3).
                 subPages.desktopBar(),
                 subPages.widgets(widgetsPage::summary),
+                editMode.link(actions),
                 // Home screen has no icon or label rows of its own: they are
                 // every screen's, on their page.
                 SettingItem.SectionLink(
@@ -714,7 +718,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
                     subtitle = R.string.remove_empty_pages_one_summary
                 ),
-                PreviewViewRow.row(viewModel),
                 SettingItem.Header(R.string.group_system),
                 // Notification bar / system chrome group (Part E), one fold (I2).
                 SettingsFold.head(R.string.system_bars_fold) {

@@ -149,8 +149,9 @@ internal enum class DockCardInks(@ColorRes val text: Int, @ColorRes val muted: I
     SHEET(R.color.textPrimary, R.color.textSecondary, R.color.raised)
 }
 
-// Its rows' views: an icon and label with buttons at the end.
-private class DockCardViews(private val context: android.content.Context, private val inks: DockCardInks) {
+// Its rows' views: an icon and label with buttons at the end. The order of
+// edit mode's buttons is set on the same rows (EditOrderSheet).
+internal class DockCardViews(private val context: android.content.Context, private val inks: DockCardInks) {
     fun row(label: String, icon: Drawable?) = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -214,7 +215,7 @@ private class DockCardViews(private val context: android.content.Context, privat
 
 // A row of the dock card dragged by its handle: the rows it passes step
 // aside, and where it is let go is its place (onMoved, with the new index).
-private class RowDrag(
+internal class RowDrag(
     private val row: View,
     private val rows: List<View>,
     private val index: Int,

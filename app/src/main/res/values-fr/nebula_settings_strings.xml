@@ -1006,7 +1006,6 @@
     <string name="remove_again">Appuyez à nouveau pour supprimer</string>
     <string name="page_overview">Vue d’ensemble des pages</string>
     <string name="previews_remember">Rouvrir la vue d’ensemble des pages en grille ou en rangée</string>
-    <string name="previews_remember_summary">Telle que vous l’avez laissée. Si désactivé, elle s’ouvre toujours en grille.</string>
     <string name="previews_as_grid">Afficher les pages en grille</string>
     <string name="previews_as_row">Afficher les pages en rangée</string>
     <string name="a11y_paused_app">%1$s, en pause</string>

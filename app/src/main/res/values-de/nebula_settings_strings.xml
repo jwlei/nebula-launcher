@@ -996,7 +996,6 @@
     <string name="remove_again">Zum Entfernen noch einmal tippen</string>
     <string name="page_overview">Seitenübersicht</string>
     <string name="previews_remember">Seitenübersicht wieder als Raster oder Reihe öffnen</string>
-    <string name="previews_remember_summary">So, wie du sie verlassen hast. Wenn aus, öffnet sie sich immer als Raster.</string>
     <string name="previews_as_grid">Seiten in einem Raster anzeigen</string>
     <string name="previews_as_row">Seiten in einer Reihe anzeigen</string>
     <string name="a11y_paused_app">%1$s, pausiert</string>

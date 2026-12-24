@@ -1016,7 +1016,6 @@
     <string name="remove_again">Нажмите ещё раз, чтобы удалить</string>
     <string name="page_overview">Обзор страниц</string>
     <string name="previews_remember">Запоминать вид обзора страниц: сетка или ряд</string>
-    <string name="previews_remember_summary">Каким вы его оставили. Если отключить, всегда открывается сеткой.</string>
     <string name="previews_as_grid">Показать страницы сеткой</string>
     <string name="previews_as_row">Показать страницы в ряд</string>
     <string name="a11y_paused_app">%1$s, приостановлено</string>

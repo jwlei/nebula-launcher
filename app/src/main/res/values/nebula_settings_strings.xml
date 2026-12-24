@@ -1275,6 +1275,18 @@
     <!-- Edit mode: its title, the action that shows every home page, and Lock layout once locked. -->
     <string name="edit_home_title">Edit home screen</string>
     <string name="edit_all_pages">All pages</string>
+    <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
+    <string name="edit_mode">Edit mode</string>
+    <string name="edit_buttons">Buttons</string>
+    <!-- Under Edit mode on the Home screen page: how its buttons are now. -->
+    <string name="edit_buttons_labelled">Buttons with labels</string>
+    <string name="edit_buttons_plain">Buttons without labels</string>
+    <string name="edit_labels">Button labels</string>
+    <string name="edit_labels_summary">When off, only the icons show. Hold one to see its name.</string>
+    <string name="edit_order">Button order</string>
+    <!-- Said by a screen reader on a button's drag handle; %1$s is the button. -->
+    <string name="edit_order_drag">Move %1$s</string>
+    <string name="edit_mode_keywords">edit home screen, icon names, text, toolbar, rearrange, reorder, move</string>
     <string name="edit_layout_locked">Locked</string>
     <plurals name="a11y_badge_count">
         <item quantity="one">%1$s, %2$d notification</item>
@@ -1326,8 +1338,12 @@
     <string name="remove_again">Tap again to remove</string>
     <!-- The overlay with all the home pages, as an action and by name. -->
     <string name="page_overview">Page overview</string>
+    <!-- What the page overview opens as; its first choice is Grid (mode_grid). -->
+    <string name="previews_open">Open the page overview as</string>
+    <string name="previews_open_carousel">Carousel</string>
+    <string name="previews_open_last">As you left it</string>
+    <!-- That setting's name while it was a switch: words the settings search finds it by, never shown. -->
     <string name="previews_remember">Reopen the page overview as grid or row</string>
-    <string name="previews_remember_summary">As you left it. When off, it always opens as a grid.</string>
     <!-- The buttons in the page overview that switch between its two views. -->
     <string name="previews_as_grid">Show the pages in a grid</string>
     <string name="previews_as_row">Show the pages in a row</string>

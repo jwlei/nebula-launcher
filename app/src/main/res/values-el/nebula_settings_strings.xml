@@ -996,7 +996,6 @@
     <string name="remove_again">Πατήστε ξανά για αφαίρεση</string>
     <string name="page_overview">Επισκόπηση σελίδων</string>
     <string name="previews_remember">Άνοιγμα της επισκόπησης σελίδων ξανά ως πλέγμα ή σειρά</string>
-    <string name="previews_remember_summary">Όπως την αφήσατε. Όταν είναι ανενεργό, ανοίγει πάντα ως πλέγμα.</string>
     <string name="previews_as_grid">Εμφάνιση των σελίδων σε πλέγμα</string>
     <string name="previews_as_row">Εμφάνιση των σελίδων σε σειρά</string>
     <string name="a11y_paused_app">%1$s, σε παύση</string>

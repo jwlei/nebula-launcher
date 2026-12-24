@@ -16,7 +16,10 @@ enum class PreviewKind {
     FEED,
 
     // Nebula: the Icons and labels page's icons, with no menu beside them (IconSamples).
-    ICONS
+    ICONS,
+
+    // Nebula: the foot of edit mode, with its bar of buttons (EditModePreview).
+    EDIT
 }
 
 // One user-facing setting row. The catalogue declares these; the adapter

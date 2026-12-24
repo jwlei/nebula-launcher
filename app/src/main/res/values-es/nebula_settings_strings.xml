@@ -1006,7 +1006,6 @@
     <string name="remove_again">Toca otra vez para eliminar</string>
     <string name="page_overview">Vista general de las páginas</string>
     <string name="previews_remember">Reabrir la vista general como cuadrícula o fila</string>
-    <string name="previews_remember_summary">Tal como la dejaste. Si se desactiva, siempre se abre como cuadrícula.</string>
     <string name="previews_as_grid">Mostrar las páginas en cuadrícula</string>
     <string name="previews_as_row">Mostrar las páginas en fila</string>
     <string name="a11y_paused_app">%1$s, en pausa</string>

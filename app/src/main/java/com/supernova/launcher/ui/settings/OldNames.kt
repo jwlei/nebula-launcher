@@ -96,7 +96,7 @@ internal object OldNames {
         R.string.home_room_ends to R.string.was_home_room_ends,
         R.string.drag_actions to R.string.was_drag_actions,
         R.string.drop_overlap to R.string.was_drop_overlap,
-        R.string.previews_remember to R.string.was_previews_remember,
+        R.string.previews_open to R.string.was_previews_remember,
         R.string.lock_drawer_order to R.string.was_lock_drawer_order,
         R.string.drawer_tabs_folders to R.string.was_drawer_tabs_folders,
         R.string.folder_card_side to R.string.was_folder_card_side,

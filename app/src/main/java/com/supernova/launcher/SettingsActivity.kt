@@ -1080,7 +1080,8 @@ class SettingsActivity : AppCompatActivity() {
         R.string.drawer_dock to R.string.settings_section_drawer,
         // Nebula: the home screen's widgets, and one widget's own page.
         R.string.widgets_page to R.string.settings_section_home,
-        com.supernova.launcher.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page
+        com.supernova.launcher.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page,
+        com.supernova.launcher.ui.settings.EditModePage.TITLE to R.string.settings_section_home
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from

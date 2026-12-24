@@ -24,14 +24,25 @@ data class HomeScreens(
     // Screens with a home screen of their own, and their grids (ScreenLayouts).
     val screens: ScreenSettings = ScreenSettings(),
     // Desktop previews in a row rather than the grid, as last left, and
-    // whether they open so again; if not, always as the grid.
+    // whether they open so again; if not, always as the row or the grid
+    // (PreviewsOpen).
     val previewsInRow: Boolean = false,
     val previewsRemembered: Boolean = true,
+    val previewsAlwaysRow: Boolean = false,
     // An app opens out of the icon tapped, which settles as it returns
     // (ui/OpenFromIcon).
-    val openFromIcon: Boolean = true
+    val openFromIcon: Boolean = true,
+    // Edit mode's buttons: their names and their order.
+    val editBar: EditBar = EditBar()
 ) {
-    val previewsOpenInRow: Boolean get() = previewsRemembered && previewsInRow
+    val previewsOpen: PreviewsOpen
+        get() = when {
+            previewsRemembered -> PreviewsOpen.LAST
+            previewsAlwaysRow -> PreviewsOpen.ROW
+            else -> PreviewsOpen.GRID
+        }
+
+    val previewsOpenInRow: Boolean get() = if (previewsRemembered) previewsInRow else previewsAlwaysRow
 
     fun encode(): String = json.encode(this)
 
@@ -67,8 +78,9 @@ data class HomeScreens(
         fun withPreviewsInRow(prefs: LauncherPrefs, inRow: Boolean): LauncherPrefs =
             edited(prefs) { copy(previewsInRow = inRow) }
 
-        fun withPreviewsRemembered(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
-            edited(prefs) { copy(previewsRemembered = on) }
+        fun withPreviewsOpen(prefs: LauncherPrefs, open: PreviewsOpen): LauncherPrefs = edited(prefs) {
+            copy(previewsRemembered = open == PreviewsOpen.LAST, previewsAlwaysRow = open == PreviewsOpen.ROW)
+        }
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 
@@ -76,6 +88,14 @@ data class HomeScreens(
         fun withList(prefs: LauncherPrefs, change: HomeList.() -> HomeList): LauncherPrefs =
             edited(prefs) { copy(list = list.change()) }
     }
+}
+
+// What the page overview (Desktop previews) opens as. Its own buttons still
+// switch between the two while it is open.
+enum class PreviewsOpen(@androidx.annotation.StringRes val label: Int) {
+    GRID(com.supernova.launcher.R.string.mode_grid),
+    ROW(com.supernova.launcher.R.string.previews_open_carousel),
+    LAST(com.supernova.launcher.R.string.previews_open_last)
 }
 
 // The A-Z list. Sizes are in dp, text in sp, a

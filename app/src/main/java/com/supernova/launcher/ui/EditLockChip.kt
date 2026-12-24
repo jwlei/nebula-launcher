@@ -16,9 +16,9 @@ object EditLockChip {
         chip.announceForAccessibility(chip.context.getString(R.string.desktop_locked_toast))
     }
 
-    // color: the accent where locked, else as the bar's other actions.
+    // color: the accent where locked, else as the bar's other actions. Its
+    // name is the bar's to show (EditBarView).
     fun show(chip: TextView, locked: Boolean, color: Int) {
-        chip.setText(if (locked) R.string.edit_layout_locked else R.string.desktop_locked)
         chip.setTextColor(color)
         chip.setCompoundDrawablesRelativeWithIntrinsicBounds(
             0, if (locked) R.drawable.ic_padlock else R.drawable.ic_lock_open, 0, 0

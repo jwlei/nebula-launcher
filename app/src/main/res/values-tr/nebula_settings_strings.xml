@@ -996,7 +996,6 @@
     <string name="remove_again">Kaldırmak için yeniden dokunun</string>
     <string name="page_overview">Sayfalara genel bakış</string>
     <string name="previews_remember">Sayfalara genel bakışı ızgara veya sıra olarak yeniden aç</string>
-    <string name="previews_remember_summary">Bıraktığınız gibi. Kapalıyken her zaman ızgara olarak açılır.</string>
     <string name="previews_as_grid">Sayfaları ızgarada göster</string>
     <string name="previews_as_row">Sayfaları sırada göster</string>
     <string name="a11y_paused_app">%1$s, duraklatıldı</string>

@@ -47,8 +47,9 @@ class SearchWordsTest {
             R.string.desktop_grid, R.string.wallpaper_scroll, R.string.hide_status_bar, R.string.nav_bar_buttons,
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
-            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.previews_remember
+            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions
         ),
+        R.string.edit_mode to listOf(R.string.previews_open),
         R.string.settings_section_dock to listOf(
             R.string.dock_enabled, R.string.dock_columns, R.string.surface_colors, R.string.dock_rows,
             R.string.dock_infinite, R.string.dock_remember_page, R.string.dock_padding_side, R.string.dock_overlay,
@@ -294,7 +295,7 @@ class SearchWordsTest {
         R.string.home_room_sides to listOf("horizontal page padding"),
         R.string.home_room_ends to listOf("vertical page padding"),
         R.string.drag_actions to listOf("drag drop targets"),
-        R.string.previews_remember to listOf("remember previews layout"),
+        R.string.previews_open to listOf("remember previews layout"),
         R.string.drawer_tabs_folders to listOf("drawer groups", "also show its apps in all", "put it in"),
         R.string.folder_card_side to listOf("window opens", "one row offset"),
         R.string.folder_card_across to listOf("across the screen"),
@@ -358,7 +359,7 @@ class SearchWordsTest {
         R.string.home_room_sides to listOf("vannrett sideavstand"),
         R.string.home_room_ends to listOf("loddrett sideavstand"),
         R.string.drag_actions to listOf("slippmål ved dra"),
-        R.string.previews_remember to listOf("husk visningen av sideoversikten"),
+        R.string.previews_open to listOf("husk visningen av sideoversikten"),
         R.string.drawer_tabs_folders to listOf("grupper i skuffen", "vis appene også i alle"),
         R.string.index_in_drawer to listOf("registerknapp i appskuffen"),
         R.string.search_with_sites to listOf("søkeknapper"),

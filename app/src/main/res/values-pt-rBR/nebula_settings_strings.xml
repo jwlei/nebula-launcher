@@ -1006,7 +1006,6 @@
     <string name="remove_again">Toque de novo para remover</string>
     <string name="page_overview">Visão geral das páginas</string>
     <string name="previews_remember">Reabrir a visão geral das páginas como grade ou fileira</string>
-    <string name="previews_remember_summary">Como você a deixou. Quando desativado, sempre abre como grade.</string>
     <string name="previews_as_grid">Mostrar as páginas em grade</string>
     <string name="previews_as_row">Mostrar as páginas em fileira</string>
     <string name="a11y_paused_app">%1$s, pausado</string>

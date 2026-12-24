@@ -231,47 +231,9 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Five alike, each an equal share; a label too long for its share wraps
-         (EditAction in styles). -->
-    <LinearLayout
+    <include
         android:id="@+id/editBar"
+        layout="@layout/view_edit_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_edit_chips"
-        android:baselineAligned="false"
-        android:layoutDirection="locale"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/space_xs">
-
-        <TextView
-            android:id="@+id/editChipWidgets"
-            style="@style/EditAction"
-            android:text="@string/edit_widgets_shortcuts_short"
-            app:drawableTopCompat="@drawable/ic_menu_widgets" />
-
-        <TextView
-            android:id="@+id/editChipWallpapers"
-            style="@style/EditAction"
-            android:text="@string/home_action_wallpaper"
-            app:drawableTopCompat="@drawable/ic_wallpaper" />
-
-        <TextView
-            android:id="@+id/editChipSettings"
-            style="@style/EditAction"
-            android:text="@string/home_action_settings"
-            app:drawableTopCompat="@drawable/ic_tab_settings" />
-
-        <!-- Its words and padlock follow the lock (EditLockChip). -->
-        <TextView
-            android:id="@+id/editChipLock"
-            style="@style/EditAction"
-            android:text="@string/desktop_locked"
-            app:drawableTopCompat="@drawable/ic_lock_open" />
-
-        <TextView
-            android:id="@+id/editChipPages"
-            style="@style/EditAction"
-            android:text="@string/edit_all_pages"
-            app:drawableTopCompat="@drawable/ic_edit_pages" />
-    </LinearLayout>
+        android:layout_height="wrap_content" />
 </FrameLayout>

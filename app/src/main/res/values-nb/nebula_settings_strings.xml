@@ -1001,6 +1001,16 @@
     <string name="pane_edit_home">Redigerer startskjermen</string>
     <string name="edit_home_title">Rediger startskjermen</string>
     <string name="edit_all_pages">Alle sider</string>
+    <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
+    <string name="edit_mode">Redigeringsmodus</string>
+    <string name="edit_buttons">Knapper</string>
+    <string name="edit_buttons_labelled">Knapper med navn</string>
+    <string name="edit_buttons_plain">Knapper uten navn</string>
+    <string name="edit_labels">Navn på knappene</string>
+    <string name="edit_labels_summary">Når dette er av, vises bare ikonene. Hold på et ikon for å se navnet.</string>
+    <string name="edit_order">Rekkefølge på knappene</string>
+    <string name="edit_order_drag">Flytt %1$s</string>
+    <string name="edit_mode_keywords">redigere startskjermen, etiketter, tekst, verktøylinje, omorganisere, sortere, flytte</string>
     <string name="edit_layout_locked">Låst</string>
     <plurals name="a11y_badge_count">
         <item quantity="one">%1$s, %2$d varsel</item>
@@ -1046,8 +1056,10 @@
     <string name="previews_remove_page">Fjern siden</string>
     <string name="remove_again">Trykk igjen for å fjerne</string>
     <string name="page_overview">Oversikt over sidene</string>
+    <string name="previews_open">Åpne sideoversikten som</string>
+    <string name="previews_open_carousel">Karusell</string>
+    <string name="previews_open_last">Slik du forlot den</string>
     <string name="previews_remember">Åpne sideoversikten som sist, rutenett eller rad</string>
-    <string name="previews_remember_summary">Slik du forlot den. Når dette er av, åpnes den alltid som rutenett.</string>
     <!-- The buttons in the page overview that switch between its two views. -->
     <string name="previews_as_grid">Vis sidene i et rutenett</string>
     <string name="previews_as_row">Vis sidene på rad</string>
