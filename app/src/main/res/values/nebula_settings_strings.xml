@@ -1150,6 +1150,28 @@
         <item quantity="one">%1$d on the home screen and dock, a folder as one</item>
         <item quantity="other">%1$d on the home screen and dock, a folder as one</item>
     </plurals>
+    <!-- Nebula: the page of automatic backups, a card each (AutoBackupCard).
+         The parts end the sentence in auto_backup_differs. -->
+    <string name="auto_backups_about">Nebula takes these on its own. Restore shows what comes back and asks first.</string>
+    <string name="auto_backup_reading">Reading…</string>
+    <string name="auto_backup_unreadable">This backup can\'t be read, so there is nothing to show or restore.</string>
+    <string name="auto_backup_restore_from">Restore the backup from %1$s</string>
+    <string name="auto_backup_same">The same as your setup now</string>
+    <string name="auto_backup_differs">Different from your setup now: %1$s</string>
+    <string name="auto_backup_part_home">home screen</string>
+    <string name="auto_backup_part_dock">dock</string>
+    <string name="auto_backup_part_drawer">app drawer</string>
+    <string name="auto_backup_part_look">colors and icons</string>
+    <string name="auto_backup_part_other">other settings</string>
+    <string name="auto_backup_drawer_plain">No tabs or folders</string>
+    <plurals name="auto_backup_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="auto_backup_tabs">
+        <item quantity="one">%1$d tab</item>
+        <item quantity="other">%1$d tabs</item>
+    </plurals>
     <!-- Nebula: Settings > Backup, the last row of Back up. The folder's
          name stands alone while its copies are up to date. -->
     <string name="backup_folder">Copy automatic backups to a folder</string>

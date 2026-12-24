@@ -241,7 +241,11 @@ class SettingsActivity : AppCompatActivity() {
         render()
     }
 
-    private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
+    private val backup: com.supernova.launcher.ui.BackupTransfer =
+        com.supernova.launcher.ui.BackupTransfer(this, { viewModel }, onImported = { autoBackups.close() })
+    private val autoBackups: com.supernova.launcher.ui.settings.AutoBackupsSheet by lazy {
+        com.supernova.launcher.ui.settings.AutoBackupsSheet(this, viewModel, backup::pickAutomaticBackup)
+    }
     private val backupFolder =
         com.supernova.launcher.ui.BackupFolderPicker(this, { viewModel }, onChanged = { render() })
     private val wallpapers = com.supernova.launcher.ui.WallpaperSources(this) { viewModel }
@@ -2671,12 +2675,8 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.no_auto_backups, Toast.LENGTH_SHORT).show()
             return
         }
-        // Nebula: each with why it was taken and what it holds.
-        val labels = backups.map { com.supernova.launcher.ui.settings.AutoBackupLabels.of(this, it.name) }
-
-        showChoice(R.string.auto_backups, labels, -1) { which ->
-            backup.pickAutomaticBackup(backups[which], labels[which].toString())
-        }
+        // Nebula: a card for each, with what it holds.
+        autoBackups.show(backups)
     }
 
     // Share a fresh export through a chooser. The payload is staged in

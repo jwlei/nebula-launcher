@@ -1301,7 +1301,17 @@ class LauncherRepository(private val context: Context) {
         // its empty snapshot would push a real backup out.
         snapshotFirst: Boolean = true,
         preview: Boolean = false
-    ): ImportResult {
+    ): ImportResult = restore(readBackup(raw), isInstalled, widgetBound, snapshotFirst, preview)
+
+    // Nebula: what a restore of an automatic backup would bring, for its card
+    // under Automatic backups (AutoBackupsSheet). Only reads.
+    suspend fun backupSetup(file: File): BackupPayload = withContext(Dispatchers.IO) {
+        readBackup(file.readText()).let { it.copy(model = ModelMigrations.migrate(it.model)) }
+    }
+
+    // One of Super Launcher's own backups, brought up to this build and this
+    // phone's profiles. Throws for a file that is none.
+    private suspend fun readBackup(raw: String): BackupPayload {
         val payload = runCatching { backupJson.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
@@ -1332,8 +1342,7 @@ class LauncherRepository(private val context: Context) {
         // Nebula: before anything is looked up here by its profile.
         val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
         val now = LauncherPreferences.decode(context.supernovaStore.data.first())
-        val here = moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
-        return restore(here, isInstalled, widgetBound, snapshotFirst, preview)
+        return moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
     }
 
     // Nebula: what a backup held in settings since retired, in the ones

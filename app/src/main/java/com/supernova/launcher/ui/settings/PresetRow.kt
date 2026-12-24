@@ -34,7 +34,8 @@ object PresetRow {
     internal fun namesPreset(shown: PresetName.Shown, theme: String?): Boolean =
         theme == null || shown.preset != null && !shown.changed
 
-    private fun subtitle(context: Context, shown: PresetName.Shown): String {
+    // An automatic backup's card names its look so too (AutoBackupFacts).
+    internal fun subtitle(context: Context, shown: PresetName.Shown): String {
         val preset = shown.preset ?: return context.getString(R.string.preset_custom)
         val name = context.getString(preset.label)
         return if (shown.changed) context.getString(R.string.preset_changed, name) else name

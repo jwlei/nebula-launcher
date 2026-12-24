@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: one automatic backup (ui/settings/AutoBackupCard): when and why it
+     was taken, a picture of its home page beside what it holds (over it where
+     the window is narrow), how it compares to the setup now, and Restore. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_ms"
+    android:orientation="vertical"
+    android:padding="@dimen/space_md">
+
+    <TextView
+        android:id="@+id/autoBackupTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:fontFamily="sans-serif-medium"
+        android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/autoBackupWhy"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textSize="@dimen/text_secondary" />
+
+    <LinearLayout
+        android:id="@+id/autoBackupBody"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_ms"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/autoBackupHome"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/space_md"
+            android:layout_marginBottom="@dimen/space_sm" />
+
+        <LinearLayout
+            android:id="@+id/autoBackupFacts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/autoBackupNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textSize="@dimen/text_secondary" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/autoBackupRestore"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:minHeight="48dp"
+        android:text="@string/restore" />
+</LinearLayout>

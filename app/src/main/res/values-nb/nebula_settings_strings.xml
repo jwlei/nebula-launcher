@@ -902,6 +902,26 @@
         <item quantity="one">%1$d på startskjermen og i dokken, en mappe som én</item>
         <item quantity="other">%1$d på startskjermen og i dokken, en mappe som én</item>
     </plurals>
+    <string name="auto_backups_about">Nebula tar disse på egen hånd. Gjenopprett viser hva som kommer tilbake, og spør først.</string>
+    <string name="auto_backup_reading">Leser …</string>
+    <string name="auto_backup_unreadable">Denne sikkerhetskopien kan ikke leses, så det er ingenting å vise eller gjenopprette.</string>
+    <string name="auto_backup_restore_from">Gjenopprett sikkerhetskopien fra %1$s</string>
+    <string name="auto_backup_same">Lik oppsettet ditt nå</string>
+    <string name="auto_backup_differs">Ulikt oppsettet ditt nå: %1$s</string>
+    <string name="auto_backup_part_home">startskjerm</string>
+    <string name="auto_backup_part_dock">dokk</string>
+    <string name="auto_backup_part_drawer">appskuff</string>
+    <string name="auto_backup_part_look">farger og ikoner</string>
+    <string name="auto_backup_part_other">andre innstillinger</string>
+    <string name="auto_backup_drawer_plain">Ingen faner eller mapper</string>
+    <plurals name="auto_backup_pages">
+        <item quantity="one">%1$d side</item>
+        <item quantity="other">%1$d sider</item>
+    </plurals>
+    <plurals name="auto_backup_tabs">
+        <item quantity="one">%1$d fane</item>
+        <item quantity="other">%1$d faner</item>
+    </plurals>
     <string name="backup_folder">Kopier automatiske sikkerhetskopier til en mappe</string>
     <string name="backup_folder_off">Automatiske sikkerhetskopier slettes sammen med Nebula. Kopier i en mappe på telefonen blir igjen.</string>
     <string name="backup_folder_failed">%1$s. Den siste kopieringen mislyktes.</string>

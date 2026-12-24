@@ -3,6 +3,7 @@ package com.supernova.launcher
 import java.io.File
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -74,5 +75,16 @@ class AppFormatTest {
                     .map { (i, line) -> "${file.name}:${i + 1}: ${line.trim()}" }
             }.toList()
         assertTrue(found.joinToString("\n"), found.isEmpty())
+    }
+
+    @Test
+    fun `how long ago counts in the largest whole unit`() {
+        val minute = 60_000L
+        assertEquals(0L to TimeUnit.MINUTES, AppFormat.agoIn(minute - 1))
+        assertEquals(59L to TimeUnit.MINUTES, AppFormat.agoIn(59 * minute))
+        assertEquals(1L to TimeUnit.HOURS, AppFormat.agoIn(119 * minute))
+        assertEquals(2L to TimeUnit.DAYS, AppFormat.agoIn(2 * 24 * 60 * minute))
+        // The clock was set back since.
+        assertEquals(null, AppFormat.agoIn(-1))
     }
 }

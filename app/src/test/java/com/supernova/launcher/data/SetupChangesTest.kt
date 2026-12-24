@@ -1,0 +1,77 @@
+package com.supernova.launcher.data
+
+import com.supernova.launcher.data.SetupChanges.Part
+import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.ColorPreset
+import com.supernova.launcher.ui.theme.ColorPresets
+import com.supernova.launcher.ui.theme.ThemeMode
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+// Which parts of a setup a card says differ from the one in use.
+class SetupChangesTest {
+
+    private val home = LauncherItem(id = "maps", itemType = ItemType.APP, label = "Maps", packageName = "com.maps")
+    private val docked = LauncherItem(id = "box", itemType = ItemType.FOLDER, container = ContainerType.DOCK)
+    private val inDock =
+        LauncherItem(id = "mail", itemType = ItemType.APP, container = ContainerType.FOLDER, folderId = "box")
+    private val model = LauncherModel(items = listOf(home, docked, inDock))
+    private val prefs = LauncherPrefs()
+
+    private fun changes(model: LauncherModel = this.model, prefs: LauncherPrefs = this.prefs) =
+        SetupChanges.between(Setup(model, prefs), Setup(this.model, this.prefs))
+
+    @Test
+    fun theSameSetupHasNone() {
+        assertEquals(emptyList<Part>(), changes())
+        assertEquals(emptyList<Part>(), changes(model.copy(items = model.items.reversed())))
+    }
+
+    @Test
+    fun anItemMovedOrAnotherGridIsTheHomeScreen() {
+        assertEquals(listOf(Part.HOME), changes(model.copy(items = listOf(home.copy(cellX = 2), docked, inDock))))
+        assertEquals(listOf(Part.HOME), changes(prefs = prefs.copy(gridCols = 4)))
+    }
+
+    @Test
+    fun whatADockFolderHoldsIsTheDock() {
+        assertEquals(listOf(Part.DOCK), changes(model.copy(items = listOf(home, docked))))
+        assertEquals(listOf(Part.DOCK), changes(prefs = prefs.copy(dockEnabled = false)))
+    }
+
+    @Test
+    fun drawerTabsAreTheDrawer() {
+        val groups = setOf(DrawerGroup("Work", emptySet()).encode())
+        assertEquals(listOf(Part.DRAWER), changes(prefs = prefs.copy(drawerGroups = groups)))
+    }
+
+    // Only a backup says whose the drawer dock's widgets are.
+    @Test
+    fun theDrawerDocksProvidersAreNoChange() {
+        val extras = DrawerExtras(dock = DrawerDock(providers = mapOf(DrawerDock.widgetKey(7) to "com.clock/.Big")))
+        assertEquals(emptyList<Part>(), changes(prefs = prefs.copy(drawerExtras = extras.encode())))
+    }
+
+    @Test
+    fun coloursIconsAndAPresetAreTheLookAlone() {
+        val preset = ColorPreset.entries.first { it != ColorPresets.of(prefs) }
+        val worn = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
+        listOf(
+            prefs.copy(iconPack = "com.pack"), prefs.copy(themeMode = ThemeMode.DARK),
+            prefs.copy(accentColor = AccentColor.RED), worn
+        ).forEach { assertEquals(listOf(Part.LOOK), changes(prefs = it)) }
+    }
+
+    @Test
+    fun anythingElseIsOtherSettings() {
+        assertEquals(listOf(Part.OTHER), changes(prefs = prefs.copy(infiniteScroll = !prefs.infiniteScroll)))
+        val named = model.copy(appOverrides = mapOf("0/com.maps/x" to AppOverride(customLabel = "Way")))
+        assertEquals(listOf(Part.OTHER), changes(named))
+    }
+
+    @Test
+    fun severalPartsAreToldInOrder() {
+        val other = prefs.copy(iconPack = "com.pack", gridRows = 4, infiniteScroll = !prefs.infiniteScroll)
+        assertEquals(listOf(Part.HOME, Part.LOOK, Part.OTHER), changes(prefs = other))
+    }
+}

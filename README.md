@@ -185,7 +185,8 @@ additions.
   what is only drawn is read out.
 - Backups to a file, automatic backups before big changes, which can also be
   copied to a folder you pick, and import from Super Launcher, Nova
-  Launcher, Lawnchair and Smart Launcher.
+  Launcher, Lawnchair and Smart Launcher. Each automatic backup has a card
+  with a picture of its home page, what it holds and what differs from now.
 - Check for updates in Settings, which opens the latest release.
 
 **Privacy**
@@ -288,7 +289,8 @@ additions.
 - Search ignores accents and finds Chinese and Japanese app names by their
   sound.
 - Automatic backups before every big change, copied to a folder you pick
-  if you want them to outlive an uninstall.
+  if you want them to outlive an uninstall, each with a card that shows what
+  is in it.
 - Check for updates from Settings.
 - Copy the look of one surface to another.
 - Open search, the drawer and more from apps such as Tasker, through intent
