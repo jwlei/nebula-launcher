@@ -64,6 +64,13 @@ every preset, layout and icon pack.
   </tr>
 </table>
 
+## Guide
+
+The [Nebula guide](https://www.jleiros.com/nebula/guide/) explains every
+feature and where to find it, from the first run to backups and privacy,
+with screenshots, troubleshooting and answers to common questions. Type a
+setting's name in its search box to find it.
+
 ## Features
 
 Everything in Nebula today: what it shares with Super Launcher and what it
@@ -308,6 +315,10 @@ Backup > Import backup. Nebula imports backups from:
 - Lawnchair
 - Smart Launcher
 
+The guide walks through all of it:
+[getting started](https://www.jleiros.com/nebula/guide/#start) and
+[backup, restore and moving in](https://www.jleiros.com/nebula/guide/#backup).
+
 ## Super Launcher
 
 If you want the original app, get Super Launcher from
@@ -317,7 +328,9 @@ report bugs in Nebula here, not to Super Launcher.
 
 ## Contribute
 
-Found a bug or have an idea? Open an
+Something not working? The guide's
+[troubleshooting](https://www.jleiros.com/nebula/guide/#trouble) may already
+have the fix. Found a bug or have an idea? Open an
 [issue](https://github.com/jwlei/nebula-launcher/issues/new/choose). To
 change the code, see [CONTRIBUTING.md](CONTRIBUTING.md); a security problem
 is reported in private, see [SECURITY.md](SECURITY.md).
