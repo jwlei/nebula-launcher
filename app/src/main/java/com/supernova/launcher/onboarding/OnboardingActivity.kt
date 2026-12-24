@@ -153,8 +153,11 @@ class OnboardingActivity : AppCompatActivity() {
     private var rerunChanged = false
     private var leftWithDone = false
 
-    // The settings as the screen shows them.
-    private val prefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
+    // The settings as the screen shows them. Nebula: with the grid and dock of
+    // the home screen the run sets up (RunHome).
+    private val prefs: LauncherPrefs get() = home.shown(storedPrefs)
+    private val storedPrefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
+    private val home by lazy { RunHome(isRerun, wide = DeviceProfile.isWide(this)) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -203,7 +206,7 @@ class OnboardingActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state
                     .filter { it.loaded }
-                    .map { Triple(it.prefs, it.model, it.iconGeneration) }
+                    .map { Triple(it.prefs, home.layout(it.prefs, it.model), it.iconGeneration) }
                     .distinctUntilChanged()
                     .collectLatest { (stored, model, _) ->
                         // The tapped choice has landed.
@@ -563,9 +566,7 @@ class OnboardingActivity : AppCompatActivity() {
     // pick, not Shuffle's (ShufflePick.picked).
     private fun choose(chosen: List<PrefWrite<*>>, byHand: Boolean = true) {
         val current = prefs
-        // Nebula: a second run plants nothing, so its dock keeps its icons.
-        val writes =
-            if (isRerun) OnboardingChoices.keepingDock(chosen, viewModel.state.value.model, current) else chosen
+        val writes = home.writes(chosen, storedPrefs, viewModel.state.value.model)
         val gridMoves = writes.any {
             it.spec == Pref.gridCols && it.value != current.gridCols ||
                 it.spec == Pref.gridRows && it.value != current.gridRows ||
@@ -576,9 +577,9 @@ class OnboardingActivity : AppCompatActivity() {
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
-        val expected = com.supernova.launcher.data.LauncherPreferences.applied(current, writes)
+        pendingPrefs = com.supernova.launcher.data.LauncherPreferences.applied(storedPrefs, writes)
+        val expected = prefs
         if (byHand) shuffle.picked(current, expected, profile)
-        pendingPrefs = expected
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
