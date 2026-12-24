@@ -47,8 +47,9 @@
                 android:clipChildren="false" />
         </FrameLayout>
 
-        <!-- The title sits under the grid, at the foot of the card. -->
-        <LinearLayout
+        <!-- The title sits under the grid, at the foot of the card, unless it
+             is set to be over it (FolderPopup.placeName). -->
+        <com.supernova.launcher.ui.FolderTitleRow
             android:id="@+id/folderTitleRow"
             android:layout_marginHorizontal="@dimen/space_ms"
             android:layout_width="match_parent"
@@ -105,6 +106,6 @@
                 android:src="@drawable/ic_more_vert"
                 app:tint="@color/textPrimary"
                 android:visibility="gone" />
-        </LinearLayout>
+        </com.supernova.launcher.ui.FolderTitleRow>
     </LinearLayout>
 </FrameLayout>

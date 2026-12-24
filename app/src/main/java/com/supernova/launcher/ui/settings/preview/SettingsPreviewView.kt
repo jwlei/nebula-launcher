@@ -184,8 +184,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
     private var folderColumnCount = 0
-    // Whether the card was built with its name at the top.
-    private var folderLargeTitleShown = false
+    // Where the card was built with its name.
+    private var folderNamePlace: com.supernova.launcher.ui.FolderNamePlace? = null
     private var folderNameRow: View? = null
     private var folderCountView: View? = null
     // Icons & labels: the badged icon, re-badged as the badge bars move,
@@ -721,18 +721,19 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // Whether the folder's card must be built again: its columns changed,
-    // or its name moved to the top or back.
+    // or its name moved.
     private fun folderLaidOutAnew(prefs: LauncherPrefs, apps: Int, scale: Float): Boolean {
         val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
         val columns = com.supernova.launcher.ui.FolderPopup
             .columnsFor(context, apps, prefs.folderColumns, immersive, scale)
         val columnsChanged = folderColumnCount > 0 && columns != folderColumnCount
-        return columnsChanged || folderLargeTitleShown != folderLargeTitle(prefs)
+        return columnsChanged || folderNamePlace != namePlaceOf(prefs)
     }
 
-    // Large title, for an immersive card only, as the window has it.
-    private fun folderLargeTitle(prefs: LauncherPrefs): Boolean =
-        folderOpening.fillsScreen && com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
+    // The name's place, as the window has it (FolderPopup.show).
+    private fun namePlaceOf(prefs: LauncherPrefs) = com.supernova.launcher.ui.FolderNamePlace.of(
+        folderOpening, com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle, prefs.folderShowName
+    )
 
     // The card's corners: the style's, or none for an immersive card, which
     // is the screen, square to its edges.
@@ -1620,30 +1621,31 @@ class SettingsPreviewView @JvmOverloads constructor(
         return card
     }
 
-    // At the foot, or with Large title at the head, large (FolderPopup.placeName).
+    // At the foot or the head, large with Large title (FolderPopup.placeName).
     private fun addFolderName(
         card: LinearLayout,
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
         apps: Int
     ) {
-        folderLargeTitleShown = folderLargeTitle(prefs)
-        val nameRow = folderNameRow(resolved, folder?.name, apps)
-        if (folderLargeTitleShown) {
-            folderTitleView?.textSizeOf(R.dimen.text_display)
-            card.addView(nameRow, 0, matchWidth())
+        val place = namePlaceOf(prefs).also { folderNamePlace = it }
+        val nameRow = folderNameRow(resolved, folder?.name, apps).apply { side = place.side }
+        if (place.large) folderTitleView?.textSizeOf(R.dimen.text_display)
+        if (place.top) {
+            val gap = resources.getDimensionPixelSize(R.dimen.space_sm)
+            card.addView(nameRow, 0, matchWidth().apply { bottomMargin = gap })
         } else {
             card.addView(nameRow, matchWidth())
         }
     }
 
-    // The name under the grid, as the window has it (popup_folder.xml),
-    // with the app count beside it when asked for.
+    // The name's row, as the window has it (popup_folder.xml), with the app
+    // count beside it when asked for.
     private fun folderNameRow(
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
         name: String?,
         apps: Int
-    ): View {
+    ): com.supernova.launcher.ui.FolderTitleRow {
         val title = TextView(context).apply {
             text = name ?: context.getString(R.string.folder)
             maxLines = 1
@@ -1662,7 +1664,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             setPadding(dp(FOLDER_COUNT_PAD_DP), dp(FOLDER_TITLE_PAD_DP), dp(FOLDER_COUNT_PAD_DP), 0)
         }
         folderCountView = count
-        val nameRow = LinearLayout(context).apply {
+        val nameRow = com.supernova.launcher.ui.FolderTitleRow(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))

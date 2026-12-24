@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
@@ -23,5 +24,23 @@ class DrawerExtrasCacheTest {
         assertNotEquals(locked, open)
         assertEquals(DrawerExtras(), DrawerExtras.decode(""))
         assertEquals(DrawerExtras(), DrawerExtras.decode("not json"))
+    }
+
+    @Test
+    fun theNamesPlaceOnAFolderComesBackAsStored() {
+        for (at in HeaderAt.entries) {
+            val stored = DrawerExtras(folderNameAt = at, folderLooks = mapOf("g1" to FolderLook(nameAt = at)))
+            assertEquals(stored, DrawerExtras.decode(stored.encode()))
+        }
+    }
+
+    // At the foot, where it was before it could be set, and for a place
+    // this build doesn't know.
+    @Test
+    fun aStoreThatSaysNoPlaceForTheNameHasItAtTheFoot() {
+        val before = DrawerExtras.decode("""{"locked":true,"folderLooks":{"g1":{"showName":true}}}""")
+        assertEquals(HeaderAt.BOTTOM_START, before.folderNameAt)
+        assertEquals(FolderLook(showName = true), before.lookOf("g1"))
+        assertEquals(DrawerExtras(locked = true), DrawerExtras.decode("""{"locked":true,"folderNameAt":"MIDDLE"}"""))
     }
 }

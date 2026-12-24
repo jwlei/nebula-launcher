@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import android.widget.Toast
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
@@ -17,6 +18,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.settings.FolderStyleLenses.label
 import com.supernova.launcher.ui.settings.FolderStyleLenses.own
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlin.math.roundToInt
 
 // Nebula (F2): the Folders page for one folder, opened from its Edit
@@ -144,19 +146,28 @@ internal class FolderStylePage(
         ).onEach { it.hiddenWhen(labelsOff).nested() }
     }
 
-    private fun behavior(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.group_folder_behavior),
-        rows.toggle(
-            R.string.folder_close_on_launch, own({ it.closeOnLaunch }) { l, v -> l.copy(closeOnLaunch = v) }
-        ) { it.folderCloseOnLaunch },
-        rows.toggle(
-            R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) },
-            R.string.folder_show_name_summary
-        ) { it.folderShowName },
-        rows.toggle(R.string.folder_show_count, own({ it.showCount }) { l, v -> l.copy(showCount = v) }) {
-            it.folderShowCount
-        }.hiddenWhen { needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folderShowName)) }.nested()
-    )
+    private fun behavior(): List<SettingItem> {
+        val nameOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
+            needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folderShowName))
+        }
+        val placeName: (HeaderAt) -> String = { context.getString(EnumLabels.of(it)) }
+        return listOf(
+            SettingItem.Header(R.string.group_folder_behavior),
+            rows.toggle(
+                R.string.folder_close_on_launch, own({ it.closeOnLaunch }) { l, v -> l.copy(closeOnLaunch = v) }
+            ) { it.folderCloseOnLaunch },
+            rows.toggle(
+                R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) },
+                R.string.folder_show_name_summary
+            ) { it.folderShowName },
+            rows.choice(
+                R.string.folder_name_at, HeaderAt.entries, placeName, own({ it.nameAt }) { l, v -> l.copy(nameAt = v) }
+            ) { placeName(DrawerExtras.of(it).folderNameAt) }.hiddenWhen(nameOff).nested(),
+            rows.toggle(R.string.folder_show_count, own({ it.showCount }) { l, v -> l.copy(showCount = v) }) {
+                it.folderShowCount
+            }.hiddenWhen(nameOff).nested()
+        )
+    }
 
     companion object {
         // The page's name in the catalogue's terms: kept apart from the

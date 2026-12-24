@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
 
 // Nebula: one folder's own way of opening, set in its Edit sheet, over the
@@ -40,7 +41,10 @@ data class FolderLook(
     val closeOnLaunch: Boolean? = null,
     val showName: Boolean? = null,
     val showCount: Boolean? = null,
-    val scroll: com.supernova.launcher.ui.FolderScroll? = null
+    val scroll: com.supernova.launcher.ui.FolderScroll? = null,
+    // Where the name goes on the card (ui/FolderNamePlace); null follows the
+    // Folders page's (DrawerExtras.folderNameAt).
+    val nameAt: HeaderAt? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 

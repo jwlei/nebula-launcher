@@ -535,6 +535,7 @@
     <string name="folder_large_title">Stor tittel</string>
     <string name="folder_large_title_summary">Mappens navn i stor skrift over appene</string>
     <string name="folder_show_name_summary">I den åpne mappen, med menyknappen ved siden av</string>
+    <string name="folder_name_at">Plassering av navnet</string>
     <string name="folder_labels_summary">Under appene i en åpen mappe</string>
     <string name="folder_corner_square">Mapper som åpnes helt ut til kantene, har rette hjørner</string>
     <string name="folder_icon_apps">Appene i mappeikonet</string>

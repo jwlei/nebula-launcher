@@ -87,13 +87,6 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
 
     private companion object {
         val COUNTS = (FolderWidgetSettings.AUTO..FolderWidgetSettings.MAX).toList()
-        val PLACES = listOf(
-            HeaderAt.TOP_START to R.string.widget_folder_top_start,
-            HeaderAt.TOP_CENTER to R.string.widget_folder_top_center,
-            HeaderAt.TOP_END to R.string.widget_folder_top_end,
-            HeaderAt.BOTTOM_START to R.string.widget_folder_bottom_start,
-            HeaderAt.BOTTOM_CENTER to R.string.widget_folder_bottom_center,
-            HeaderAt.BOTTOM_END to R.string.widget_folder_bottom_end
-        )
+        val PLACES = HeaderAt.entries.map { it to EnumLabels.of(it) }
     }
 }

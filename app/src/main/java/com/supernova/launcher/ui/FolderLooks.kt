@@ -22,8 +22,12 @@ object FolderLooks {
     // The Folders page's own way of opening (F3).
     fun page(prefs: LauncherPrefs): FolderLook = DrawerExtras.of(prefs).folderPage
 
-    // How the folder opens: its own way, else the page's.
-    fun opening(prefs: LauncherPrefs, own: FolderLook?): FolderLook = FolderLook.of(own).over(page(prefs))
+    // How the folder opens, and where on its card the name goes: its own way,
+    // else the page's.
+    fun opening(prefs: LauncherPrefs, own: FolderLook?): FolderLook {
+        val look = FolderLook.of(own).over(page(prefs))
+        return look.copy(nameAt = look.nameAt ?: DrawerExtras.of(prefs).folderNameAt)
+    }
 
     fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
         own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs

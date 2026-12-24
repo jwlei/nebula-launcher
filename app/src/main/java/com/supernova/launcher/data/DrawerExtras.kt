@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
 
 // Nebula: the drawer's settings that came after LauncherPrefs filled up, as
@@ -25,6 +26,9 @@ data class DrawerExtras(
     // Folder settings' Large title, for Immersive full screen: the name
     // above the apps, large, as a settings page's title is (FolderPopup).
     val folderLargeTitle: Boolean = false,
+    // Folder settings' Name position, under Show folder name: where on the
+    // card the name is (ui/FolderNamePlace), the foot as it always was.
+    val folderNameAt: HeaderAt = HeaderAt.BOTTOM_START,
     // App drawer's Remember scroll position (ui/DrawerMemory), under
     // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,

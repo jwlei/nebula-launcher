@@ -1770,6 +1770,12 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderShowName, it) },
                     subtitle = R.string.folder_show_name_summary
                 ),
+                // Nebula: in the places a Folder widget's header has.
+                rows.choice(
+                    R.string.folder_name_at, com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt.entries,
+                    { com.supernova.launcher.data.DrawerExtras.of(it).folderNameAt }, { EnumLabels.of(it) }
+                ) { at -> viewModel.editDrawerExtras { copy(folderNameAt = at) } }
+                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
                 // It sits in the name's row, which goes with the name.
                 SettingItem.Toggle(
                     R.string.folder_show_count,

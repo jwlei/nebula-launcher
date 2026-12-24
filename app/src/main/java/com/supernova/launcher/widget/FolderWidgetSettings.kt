@@ -47,6 +47,8 @@ data class FolderWidgetSettings(
 
     enum class Kind { HOME, DRAWER, OWN }
 
+    // An open folder's name has these places too (ui/FolderNamePlace), and
+    // both are stored by them.
     enum class HeaderAt(val top: Boolean, val side: Side) {
         TOP_START(true, Side.START),
         TOP_CENTER(true, Side.CENTER),
