@@ -18,7 +18,8 @@ internal object RootLockRow {
             R.string.lock_with_root,
             get = { it.lockMethod == LockMethod.ROOT },
             set = { on ->
-                if (on) askForRoot() else viewModel.set(Pref.lockMethod, without(SupernovaDeviceAdmin.isActive(context)))
+                val deviceAdmin = SupernovaDeviceAdmin.isActive(context)
+                if (on) askForRoot() else viewModel.set(Pref.lockMethod, without(deviceAdmin))
             },
             subtitle = R.string.lock_with_root_summary
         ).searchableBy(R.string.lock_with_root_keywords)

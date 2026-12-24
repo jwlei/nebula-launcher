@@ -775,6 +775,8 @@ object SettingsCatalogue {
                 rows.choice(
                     R.string.drop_overlap, DropOverlap.entries, { DropOverlap.of(it) }, { it.label }
                 ) { viewModel.setAll(it.writes()) }
+                    // Nothing is dropped on a locked layout.
+                    .waitsOn(R.string.lock_home_layout) { it.desktopLocked }
             )
         ),
         SettingsSection(
