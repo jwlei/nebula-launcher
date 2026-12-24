@@ -27,7 +27,7 @@ internal object BackupLayouts {
 
     // Tables that mark an archive as a layout this can read, and those of
     // the app drawer's tabs and folders.
-    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES +
+    val TABLES = setOf(FavoritesLayout.TABLE, FavoritesPages.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES +
         ImportedAppNames.TABLES
 
     // Null when the archive holds no layout table this knows.
@@ -62,7 +62,7 @@ internal object BackupLayouts {
 // One table of placed items: a row each, saying what it is, where it sits
 // and, as an intent, what it launches.
 private object FavoritesLayout {
-    const val TABLE = "favorites"
+    const val TABLE = FavoritesPages.PLACED
 
     private const val ON_DESKTOP = -100L
     private const val IN_DOCK = -101L
@@ -77,9 +77,9 @@ private object FavoritesLayout {
         TYPE_APP_SHORTCUT to ForeignKind.APP_SHORTCUT
     )
 
-    // A stacking order column comes with a dock that has pages and with
-    // page numbers that are real ones; without it the dock is one row whose
-    // "screen" is the slot, and pages are ids.
+    // A stacking order column comes with a dock that has pages; without it
+    // the dock is one row whose "screen" is the slot. Nebula: only its
+    // presence is read; what its numbers say of overlapping items isn't known.
     private const val STACKING = "zOrder"
     private const val HOME_PAGE = "desktop_default_page"
     private const val OVERLAP_WIDGETS = "widget_overlap"
@@ -100,12 +100,19 @@ private object FavoritesLayout {
         val paged = rows.any { it.has(STACKING) }
         // Rows on the home screen; a drawer folder's are no part of it.
         val placed = rows.filter { place(it) != null }
-        val items = placed.mapNotNull { item(it, paged) }
+        // Nebula: home pages by their place, whatever ids they go by.
+        val places = FavoritesPages.places(
+            placed.filter { place(it) == ForeignPlace.DESKTOP }.map(::screen),
+            contents.tables[FavoritesPages.TABLE].orEmpty()
+        )
+        val items = placed.mapNotNull { item(it, paged) }.map { item ->
+            if (item.place == ForeignPlace.DESKTOP) item.copy(page = places.getValue(item.page)) else item
+        }
         return ForeignLayout(
             items,
             grid(contents),
             literalPages = paged,
-            // Nebula: the page Home lands on, where pages go by their number.
+            // Nebula: the page Home lands on, by its place among them.
             homePage = contents.prefs[HOME_PAGE]?.toIntOrNull()?.takeIf { paged && it >= 0 } ?: 0,
             unread = placed.size - items.size,
             folderLook = FolderLookPrefs.read(contents.prefs),
@@ -159,6 +166,8 @@ private object FavoritesLayout {
         }
     }
 
+    private fun screen(row: Row): Int = row.int("screen") ?: 0
+
     private fun Long.hasFlag(flag: Long) = (this and flag) != 0L
 
     private fun item(row: Row, paged: Boolean): ForeignItem? {
@@ -167,7 +176,7 @@ private object FavoritesLayout {
         val flags = row.long(FLAGS)
         val place = place(row)
         val intent = IntentText.parse(row.text("intent"))
-        val screen = row.int("screen") ?: 0
+        val screen = screen(row)
         val slotOnly = place == ForeignPlace.DOCK && !paged
         return if (id == null || kind == null || place == null) {
             null

@@ -485,6 +485,29 @@ class LayoutConverterTest {
         assertEquals(1, result.skipped)
     }
 
+    @Test
+    fun drawerFoldersInsideFoldersComeWithTheirAppsEachOnce() {
+        fun folder(id: Long, title: String, app: String, vararg held: Long) = ForeignGroup(
+            id = id, title = title, folder = true, order = 0,
+            apps = listOf(ForeignApp(app, "$app.Main")), folders = held.toList()
+        )
+        // Work holds Tools, which a damaged backup has hold Work again.
+        val groups = listOf(folder(5, "Work", "com.a", 6), folder(6, "Tools", "com.b", 5))
+        val inFolder = IntentText.parse("#Intent;component=com.launcher/FOLDER%3A-205;end")
+        val home = ForeignItem(1, ForeignKind.FOLDER, ForeignPlace.DESKTOP, title = "Home")
+        val placed = ForeignItem(2, ForeignKind.APP, ForeignPlace.FOLDER, parentId = 1, intent = inFolder)
+        val layout = ForeignLayout(listOf(home, placed), ForeignGrid(cols = 5, rows = 5), groups = groups)
+        val result = LayoutConverter.convert(layout, LauncherPrefs(), phone)
+        fun held(name: String): List<String> {
+            val id = result.items.single { it.itemType == ItemType.FOLDER && it.label == name }.id
+            return result.items.filter { it.folderId == id }.sortedBy { it.rank }.map { it.packageName ?: it.label }
+        }
+        assertEquals(listOf("Work"), held("Home"))
+        assertEquals(listOf("com.a", "Tools"), held("Work"))
+        assertEquals(listOf("com.b"), held("Tools"))
+        assertEquals(0, result.skipped)
+    }
+
     private fun LayoutConverter.Phone.copyWith(activityFor: (String, String?) -> String?) = LayoutConverter.Phone(
         activityFor = { pkg, cls, _ -> activityFor(pkg, cls) },
         encodeIcon = encodeIcon,

@@ -58,9 +58,10 @@ internal object BackupFiles {
                     if (!entry.isDirectory) parts.take(entry.name.substringAfterLast('/').lowercase(), zip)
                 }
             }
-            val tables = LinkedHashMap<String, List<Row>>()
-            parts.databases.forEach { file -> tables(file).forEach { (name, rows) -> tables.putIfAbsent(name, rows) } }
-            return BackupContents(tables, parts.prefs, parts.info, parts.settings)
+            // Nebula: files a launcher no longer uses don't override those it
+            // does (BackupLeftovers).
+            val tables = BackupLeftovers.tables(parts.databases.map(::tables))
+            return BackupContents(tables, BackupLeftovers.prefs(parts.prefs, tables), parts.info, parts.settings)
         } finally {
             dir.listFiles()?.forEach { it.delete() }
             dir.delete()
@@ -70,7 +71,7 @@ internal object BackupFiles {
     // What is kept of an archive as its entries go by.
     private class Parts(private val dir: File) {
         val databases = ArrayList<File>()
-        val prefs = LinkedHashMap<String, String>()
+        val prefs = ArrayList<Pair<String, Map<String, String>>>()
         var info: ByteArray? = null
         var settings: ByteArray? = null
 
@@ -87,7 +88,7 @@ internal object BackupFiles {
                     file.outputStream().use { copy(stream, it, DATABASE_LIMIT) }
                     databases += file
                 }
-                name.endsWith(".xml") -> prefs += PrefsXml.parse(small(stream).toString(Charsets.UTF_8))
+                name.endsWith(".xml") -> prefs += name to PrefsXml.parse(small(stream).toString(Charsets.UTF_8))
                 name == "info.pb" -> info = small(stream)
                 name.endsWith(".preferences_pb") -> settings = small(stream)
             }

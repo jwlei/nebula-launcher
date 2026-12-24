@@ -6,7 +6,10 @@ package com.supernova.launcher.data.imports
 // in them; and categories every app of the drawer is sorted into.
 internal object DrawerGroupTables {
 
-    val TABLES = GroupsAndApps.TABLES + DrawerFolders.TABLES + Categories.TABLES
+    // Nebula: those of the first shape, which tell its launcher's backup.
+    val GROUP_TABLES = GroupsAndApps.TABLES
+
+    val TABLES = GROUP_TABLES + DrawerFolders.TABLES + Categories.TABLES
 
     // Null where the backup holds none of these tables.
     fun read(contents: BackupContents): List<ForeignGroup>? {
