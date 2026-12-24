@@ -1876,7 +1876,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun setSearchActive(active: Boolean, keyboard: Boolean = true) {
         if (searchActive == active) return
         searchActive = active
-        // Nebula: the toolbar's button ends the search it began, and says so.
+        // Nebula: the toolbar's button ends the search it began, and shows and says so.
+        binding.settingsSearchButton.setImageResource(if (active) R.drawable.ic_menu_remove else R.drawable.ic_search)
         binding.settingsSearchButton.contentDescription =
             getString(if (active) R.string.a11y_close_search else R.string.settings_search_hint)
         val imm = getSystemService(InputMethodManager::class.java)
