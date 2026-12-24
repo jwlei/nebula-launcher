@@ -44,6 +44,7 @@ object Sheets {
             // the keyboard: the sheet's frame takes the keyboard's height off.
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             OpenDialogs.track(this)
+            SheetStatusBar.follow(this)
         }
 
     // Nebula: a sheet that holds its edits until Save. A stray drag or a tap
@@ -104,10 +105,13 @@ object OpenDialogs {
 
     // Dismisses every one opened from this activity; whether any was up.
     fun dismissAll(owner: Activity): Boolean {
-        val open = tracked.filter { it.isShowing && ownerOf(it.context) === owner }
+        val open = showingOver(owner)
         open.forEach { it.dismiss() }
         return open.isNotEmpty()
     }
+
+    fun showingOver(owner: Activity): List<Dialog> =
+        tracked.filter { it.isShowing && ownerOf(it.context) === owner }
 
     // Nebula: not private, for a sheet opened with a SettingsContext.
     fun ownerOf(from: Context): Activity? {
