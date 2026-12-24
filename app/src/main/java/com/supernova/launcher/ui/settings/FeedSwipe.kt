@@ -25,6 +25,10 @@ internal object FeedSwipe {
     fun looping(prefs: LauncherPrefs, pages: Int): Int? =
         R.string.gesture_left_right_looping.takeIf { prefs.infiniteScroll && pages > 1 }
 
+    // Whether a swipe past the first page opens the feed, as its tip says
+    // (GestureHints).
+    fun opensFeed(prefs: LauncherPrefs, pages: Int): Boolean = prefs.feedEnabled && looping(prefs, pages) == null
+
     fun taken(rtl: Boolean): Gesture = if (rtl) Gesture.SWIPE_LEFT else Gesture.SWIPE_RIGHT
 
     // Why [gesture]'s row does nothing, or null while it can fire.

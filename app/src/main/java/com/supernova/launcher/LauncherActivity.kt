@@ -1757,8 +1757,9 @@ class LauncherActivity :
         if (HomeScreens.mode(prefs) != LauncherMode.GRID) return
         lifecycleScope.launch {
             if (!viewModel.onboardingDone() || !homeIsClear()) return@launch
+            val feedOn = com.supernova.launcher.ui.settings.FeedSwipe.opensFeed(prefs, workspaceAdapter.realPageCount)
             gestureHints.onHomeShown(
-                com.supernova.launcher.ui.GestureHints.offered(viewModel.gestureBindings(), prefs.feedEnabled)
+                com.supernova.launcher.ui.GestureHints.offered(viewModel.gestureBindings(), feedOn)
             )
         }
     }

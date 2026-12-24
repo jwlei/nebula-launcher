@@ -24,7 +24,8 @@ object GestureHints {
     const val FIRST_AT = 3
     const val EVERY = 4
 
-    // The tips that fit how the home screen is set up now.
+    // The tips that fit how the home screen is set up now. feedOn: a swipe
+    // past the first page opens the feed (FeedSwipe.opensFeed).
     fun offered(bindings: Map<Gesture, GestureBinding>, feedOn: Boolean): List<GestureHint> = listOfNotNull(
         GestureHint.DRAWER.takeIf { bindings[Gesture.SWIPE_UP]?.action == GestureAction.OPEN_DRAWER },
         GestureHint.NOTIFICATIONS.takeIf {
