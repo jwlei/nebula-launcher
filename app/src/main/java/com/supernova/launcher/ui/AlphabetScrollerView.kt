@@ -145,12 +145,20 @@ class AlphabetScrollerView @JvmOverloads constructor(
             }
         })
         // The list's letters change as it fills and refilters; every layout
-        // pass catches that, as the scrollbar's thumb does.
-        val everyLayout = ViewTreeObserver.OnGlobalLayoutListener { refresh() }
+        // pass catches that, as the scrollbar's thumb does. Only while the
+        // column shows: the window is the home screen's too, and each of its
+        // layouts went through every app in the drawer.
+        val everyLayout = ViewTreeObserver.OnGlobalLayoutListener { if (isShown) refresh() }
         watchTreeWhileInWindow(
             add = { addOnGlobalLayoutListener(everyLayout) },
             remove = { removeOnGlobalLayoutListener(everyLayout) }
         )
+    }
+
+    // Come into sight, it takes in what it passed over meanwhile.
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (isVisible && list != null) refresh()
     }
 
     fun setColors(letter: Int, highlight: Int, bubbleText: Int) {
