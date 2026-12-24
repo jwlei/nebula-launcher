@@ -36,9 +36,8 @@ object BehindSurface {
     fun blurInto(plates: List<BackdropDrawable>, anchor: View, activity: Activity?) {
         val wallpaper = Backdrop.raw
         if (activity == null || wallpaper == null || plates.none { it.showsBlur }) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val home = activity.window.decorView
-        // Turned since the wallpaper was taken, the two don't fit.
-        if ((home.width > home.height) != (wallpaper.screenWidth > wallpaper.screenHeight)) return
         val over = anchor.rootView.takeIf { it !== home }
         if (over == null) {
             copyHome(activity) { show(plates, activity, wallpaper, listOf(it)) }
@@ -82,21 +81,30 @@ object BehindSurface {
         }
     }
 
+    // The screen as it is now, small, with the wallpaper on it as the other
+    // surfaces have it, and the frames where they are.
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun show(
         plates: List<BackdropDrawable>, activity: Activity, wallpaper: BackdropStore.Saved, frames: List<Frame>
     ) {
-        val scene = createBitmap(wallpaper.image.width, wallpaper.image.height)
-        val canvas = Canvas(scene)
-        canvas.scale(
-            scene.width / wallpaper.screenWidth.toFloat(), scene.height / wallpaper.screenHeight.toFloat()
+        val screen = Backdrop.screen(activity)
+        val scene = createBitmap(
+            (screen.width / Backdrop.CAPTURE_SCALE).coerceAtLeast(1),
+            (screen.height / Backdrop.CAPTURE_SCALE).coerceAtLeast(1)
         )
-        val screen = RectF(0f, 0f, wallpaper.screenWidth.toFloat(), wallpaper.screenHeight.toFloat())
+        val canvas = Canvas(scene)
+        canvas.scale(scene.width / screen.width.toFloat(), scene.height / screen.height.toFloat())
+        val lies = FloatArray(PictureFit.EDGES)
+        PictureFit.fill(wallpaper.screenWidth, wallpaper.screenHeight, screen.width, screen.height, lies)
+        val place = RectF(
+            lies[PictureFit.LEFT], lies[PictureFit.TOP], lies[PictureFit.RIGHT], lies[PictureFit.BOTTOM]
+        )
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         val behind = Backdrop.picture(activity, windowBlur(activity))
-        canvas.drawBitmap(behind?.under ?: wallpaper.image, null, screen, paint)
+        canvas.drawBitmap(behind?.under ?: wallpaper.image, null, place, paint)
         behind?.over?.let {
             paint.alpha = (behind.share * OPAQUE).roundToInt()
-            canvas.drawBitmap(it, null, screen, paint)
+            canvas.drawBitmap(it, null, place, paint)
             paint.alpha = OPAQUE
         }
         frames.forEach {

@@ -7,8 +7,10 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Size
 import android.view.View
 import android.view.ViewTreeObserver
+import androidx.annotation.RequiresApi
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -40,6 +42,10 @@ object Backdrop {
     val screenWidth: Int get() = raw?.screenWidth ?: 0
     val screenHeight: Int get() = raw?.screenHeight ?: 0
     val hasImage: Boolean get() = raw != null
+
+    // The screen as it is turned now, asked once for each turn: every draw
+    // of the blur needs it, and the answer is a system call.
+    private var turned: Size? = null
     private var loaded = false
 
     // The capture blurred, for every strength (BlurLadder). A new capture
@@ -106,6 +112,14 @@ object Backdrop {
         }
         redraw()
         if (fresh) BackdropStore.write(context, capture)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    internal fun screen(context: Context): Size = turned ?: BackdropAge.screen(context).also { turned = it }
+
+    // It may have been turned, or a foldable opened or closed: asked again.
+    internal fun forgetScreen() {
+        turned = null
     }
 
     // The capture blurred at strength, as taken at 0; null without a

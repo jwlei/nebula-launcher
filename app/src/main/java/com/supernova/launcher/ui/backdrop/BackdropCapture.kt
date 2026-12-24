@@ -31,6 +31,8 @@ import com.supernova.launcher.ui.HomeWallpaperColors
 // notification: WallpaperNotice asks, and its tap brings the home screen
 // back with now(). Settings passes auto = false and takes it only when
 // asked (now()), over its own window, which shows the wallpaper.
+// One function per step of taking it, and per event that may call for one.
+@Suppress("TooManyFunctions")
 class BackdropCapture(
     private val activity: ComponentActivity,
     private val homeIsClear: () -> Boolean,
@@ -84,7 +86,20 @@ class BackdropCapture(
 
     // After the way back in has settled: an app's closing animation would
     // be in the picture.
-    override fun onResume(owner: LifecycleOwner) = soon()
+    override fun onResume(owner: LifecycleOwner) {
+        if (auto) Backdrop.forgetScreen()
+        soon()
+    }
+
+    // The screen was turned, or a foldable opened or closed, with the home
+    // screen in front: no resume follows, and the picture is of the screen as
+    // it was. It stands in, filling the screen (PictureFit), until the turn
+    // has settled and a new one is taken.
+    fun onTurned() {
+        Backdrop.forgetScreen()
+        Backdrop.redraw()
+        soon(TURN_MS)
+    }
 
     // Take the picture as soon as the window is clear, whatever there is,
     // with over (dialogs on this window) hidden as well.
@@ -215,6 +230,8 @@ class BackdropCapture(
     private companion object {
         const val TAG = "NebulaBackdrop"
         const val SETTLE_MS = 600L
+        // The turn's own animation, and the window's focus back after it.
+        const val TURN_MS = 1000L
         // A tap (a notification, a settings row): its ripple and the
         // shade's closing are past by then.
         const val NOW_MS = 300L

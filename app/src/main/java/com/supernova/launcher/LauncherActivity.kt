@@ -1332,6 +1332,7 @@ class LauncherActivity :
         // The wallpaper's scroll step is per-page across the new width.
         lastWallpaperPages = -1
         binding.workspacePager.post { syncWallpaperToPage() }
+        backdropCapture.onTurned()
     }
 
     private fun observeBadges() {

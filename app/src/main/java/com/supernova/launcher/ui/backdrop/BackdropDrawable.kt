@@ -127,6 +127,7 @@ open class BackdropDrawable(
     private val tint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val whole = RectF()
     private val screen = RectF()
+    private val lies = FloatArray(PictureFit.EDGES)
     private val at = IntArray(2)
     private val corner = FloatArray(2)
     private val toScreen = Matrix()
@@ -240,9 +241,14 @@ open class BackdropDrawable(
     private fun drawPicture(canvas: Canvas, view: View?, blur: Int) {
         if (view != null && drawsPicture(blur) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val context = view.context
-            val picture = scene?.picture(blur, context.resources.displayMetrics.density)
-                ?: Backdrop.picture(context, blur)
+            val behind = scene?.picture(blur, context.resources.displayMetrics.density)
+            val picture = behind ?: Backdrop.picture(context, blur)
             when {
+                // Laid out for this screen as it was made (BehindSurface).
+                behind != null -> {
+                    val now = Backdrop.screen(context)
+                    drawBackdrop(canvas, view, behind, now.width, now.height)
+                }
                 picture != null -> drawBackdrop(canvas, view, picture, Backdrop.screenWidth, Backdrop.screenHeight)
                 // A preview without a capture: the sample wallpaper.
                 stage != null && Backdrop.knownMissing -> {
@@ -262,14 +268,16 @@ open class BackdropDrawable(
 
     // The whole screen's image, drawn where the screen is from this view:
     // through the view's own transform to the screen (its place, and any
-    // scale on the way, as a preview shrunk to fit has), turned round.
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun drawBackdrop(
-        canvas: Canvas, view: View, picture: BlurLevels.Picture, screenWidth: Int, screenHeight: Int
-    ) {
-        place(view, screenWidth, screenHeight)
+    // scale on the way, as a preview shrunk to fit has), turned round. One of
+    // another screen fills this one (PictureFit); a stage stands for the
+    // image's own.
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun drawBackdrop(canvas: Canvas, view: View, picture: BlurLevels.Picture, width: Int, height: Int) {
+        place(view, width, height)
         if (!toScreen.invert(fromScreen)) return
-        screen.set(0f, 0f, screenWidth.toFloat(), screenHeight.toFloat())
+        val now = if (stage == null) Backdrop.screen(view.context) else null
+        PictureFit.fill(width, height, now?.width ?: width, now?.height ?: height, lies)
+        screen.set(lies[PictureFit.LEFT], lies[PictureFit.TOP], lies[PictureFit.RIGHT], lies[PictureFit.BOTTOM])
         paint.alpha = alpha
         canvas.withClip(clip) {
             concat(fromScreen)
