@@ -74,6 +74,11 @@ class BackdropCapture(
         }
     }
 
+    // Due, with the drawer open say: taken once the home screen is clear.
+    private val clearAgain by lazy {
+        ClearWatch(activity.window.decorView, { activity.hasWindowFocus() && homeIsClear() }) { soon() }
+    }
+
     // The window hidden for a picture: the screen as it stood then, its bars,
     // and the mark that tells the picture by.
     private class Take(val way: ScreenWay, val edges: BarFill.Bars, val mark: ScreenMark)
@@ -117,6 +122,7 @@ class BackdropCapture(
     // among them: a picture on its way isn't this one's any more.
     override fun onPause(owner: LifecycleOwner) {
         if (taking != null) show()
+        clearAgain.stop()
     }
 
     // The screen was turned, or a foldable opened or closed, with the home
@@ -182,6 +188,7 @@ class BackdropCapture(
             turn.turnedSince(ScreenWay.of(activity)) -> settle()
             taking == null && clear() -> start(service)
             forced && tries++ < RETRIES -> soon()
+            auto && inFront() -> clearAgain.start()
         }
     }
 
