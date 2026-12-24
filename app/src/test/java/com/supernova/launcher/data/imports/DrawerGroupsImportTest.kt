@@ -228,6 +228,28 @@ class DrawerGroupsImportTest {
     }
 
     @Test
+    fun aDrawerFolderInsideAnotherIsHeldByIt() {
+        fun folder(id: Long, name: String, parent: Long?) =
+            row("id" to id, "parentId" to parent, "categoryId" to "social", "label" to name, "position" to id)
+        val read = groups(
+            mapOf(
+                "category" to listOf(row("id" to "social", "enabled" to 1L, "position" to 0L)),
+                "draweritem" to listOf(
+                    folder(1, "Outer", null), folder(2, "Inner", 1),
+                    // Inside each other, in a damaged backup: both stay in the tab.
+                    folder(3, "X", 4), folder(4, "Y", 3),
+                    row("id" to 9L, "parentId" to 2L, "categoryId" to "social", "packageName" to "com.a",
+                        "activityName" to "com.a.A", "userId" to 0L, "position" to 0L)
+                )
+            )
+        )
+        fun named(title: String) = read.single { it.title == title }
+        assertEquals(listOf(named("Inner").id), named("Outer").folders)
+        assertEquals(listOf("com.a"), named("Inner").apps.map { it.packageName })
+        assertEquals(listOf("Outer", "X", "Y").map { named(it).id }, read.single { !it.folder }.folders)
+    }
+
+    @Test
     fun layoutCarriesItsDrawerGroups() {
         val layout = BackupLayouts.layout(
             BackupContents(

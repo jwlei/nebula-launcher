@@ -370,6 +370,153 @@ class BackupLayoutsTest {
         assertNull(byTitle["Other"])
     }
 
+    private fun launchable(id: Long, position: Long, folder: Long? = null, group: Long? = null) = Row(
+        mapOf("id" to id, "iconGroupId" to group, "idParentFolderLaunchable" to folder, "position" to position)
+    )
+
+    private fun app(launchable: Long, name: String) =
+        action(launchable, 7, appIntent("com.${name.lowercase()}/.Main"), name)
+
+    private fun folder(launchable: Long, name: String) = action(launchable, 9, "#Intent;action=open.folder;end", name)
+
+    // A widget's spot: its cell, then its spans.
+    private fun spot(at: List<Long>, area: List<Double>, widget: Long) = Row(
+        mapOf(
+            "id" to at[0], "idWidget" to widget, "screen" to at[2], "configId" to at[1],
+            "cellX" to area[0], "cellY" to area[1], "spanX" to area[2], "spanY" to area[3]
+        )
+    )
+
+    // The shape of a real backup: the icons of the bottom row are a group of
+    // the launcher's own, a widget they name, a hair off its cells.
+    @Test
+    fun splitFamilyReadsTheIconsOfAGroupInItsCells() {
+        val layout = BackupLayouts.layout(
+            BackupContents(
+                tables = mapOf(
+                    "homeitem" to listOf(spot(listOf(1, 0, 0), listOf(0.0, 13.08, 3.0, 0.9999998), widget = 46)),
+                    "launchable" to listOf(
+                        launchable(5, 1, group = 46), launchable(1, 0, group = 46), launchable(8, 2, group = 46),
+                        launchable(14, 0, folder = 8), launchable(9, 3, group = 46)
+                    ),
+                    "action" to listOf(
+                        app(1, "Phone"), app(5, "Chat"), folder(8, "Tools"), app(14, "Files"), app(9, "Extra")
+                    ),
+                    "widget" to listOf(widget(46, "com.launcher/com.launcher.Group", appWidgetId = null))
+                )
+            )
+        )!!
+        val onPage = layout.items.filter { it.place == ForeignPlace.DESKTOP }
+        assertEquals(listOf("Phone", "Chat", "Tools"), onPage.map { it.title })
+        assertEquals(listOf(0f, 1f, 2f), onPage.map { it.x })
+        assertTrue(onPage.all { it.y == 13.08f && it.spanX == 1f && it.spanY == 1f })
+        assertEquals(8L, layout.items.single { it.title == "Files" }.parentId)
+        // The group is three cells wide: the fourth has none.
+        assertEquals(1, layout.unread)
+    }
+
+    @Test
+    fun splitFamilyFillsAGroupOfSeveralRowsRowByRow() {
+        val layout = BackupLayouts.layout(
+            BackupContents(
+                tables = mapOf(
+                    "homeitem" to listOf(spot(listOf(1, 0, 0), listOf(1.0, 2.0, 2.0, 2.0), widget = 3)),
+                    "launchable" to (0L..2L).map { launchable(it + 1, it, group = 3) },
+                    "action" to listOf(app(1, "A"), app(2, "B"), app(3, "C")),
+                    "widget" to listOf(widget(3, "com.launcher/com.launcher.Group", appWidgetId = null))
+                )
+            )
+        )!!
+        assertEquals(listOf(1f to 2f, 2f to 2f, 1f to 3f), layout.items.map { it.x to it.y })
+        assertEquals(0, layout.unread)
+    }
+
+    @Test
+    fun splitFamilyReadsFoldersInsideFolders() {
+        val layout = BackupLayouts.layout(
+            BackupContents(
+                tables = mapOf(
+                    "homeitem" to listOf(placed(listOf(1, 0, 0), 0.0, 0.0, launchable = 1)),
+                    "launchable" to listOf(
+                        launchable(1, 0), launchable(2, 0, folder = 1), launchable(3, 0, folder = 2),
+                        // Folders a damaged backup puts inside each other.
+                        launchable(4, 1, folder = 5), launchable(5, 1, folder = 4)
+                    ),
+                    "action" to listOf(
+                        folder(1, "Outer"), folder(2, "Inner"), app(3, "Deep"), folder(4, "X"), folder(5, "Y")
+                    )
+                )
+            )
+        )!!
+        assertEquals(listOf("Outer", "Inner", "Deep"), layout.items.map { it.title })
+        assertEquals(listOf(null, 1L, 2L), layout.items.map { it.parentId })
+    }
+
+    @Test
+    fun splitFamilyEndsAFolderPlacedInsideItself() {
+        val layout = BackupLayouts.layout(
+            BackupContents(
+                tables = mapOf(
+                    "homeitem" to listOf(placed(listOf(1, 0, 0), 0.0, 0.0, launchable = 1)),
+                    "launchable" to listOf(launchable(1, 0, folder = 2), launchable(2, 0, folder = 1)),
+                    "action" to listOf(folder(1, "Outer"), folder(2, "Inner"))
+                )
+            )
+        )!!
+        assertEquals(2, layout.items.count { it.title == "Outer" })
+        assertEquals(1, layout.items.count { it.title == "Inner" })
+    }
+
+    // A dock with a widget under its icons.
+    @Test
+    fun splitFamilyReadsADocksWidgetAtItsSize() {
+        val layout = BackupLayouts.layout(
+            BackupContents(
+                tables = mapOf(
+                    "homeitem" to listOf(
+                        placed(listOf(1, 1, 0), 0.0, 5.0, launchable = 10),
+                        placed(listOf(2, 2, 0), 1.0, 0.0, launchable = 11),
+                        spot(listOf(3, 2, 0), listOf(0.0, 1.0, 4.0, 1.0), widget = 7)
+                    ),
+                    "action" to listOf(app(10, "Mail"), app(11, "Phone")),
+                    "widget" to listOf(widget(7, "com.clock/com.clock.Provider", appWidgetId = 12))
+                ),
+                prefs = mapOf("launcher_profile_#0" to "{\"dockSettings\":{\"columns\":4,\"rows\":2}}")
+            )
+        )!!
+        val dock = layout.items.filter { it.place == ForeignPlace.DOCK }
+        val clock = dock.single { it.kind == ForeignKind.WIDGET }
+        assertEquals(listOf(4f, 1f), listOf(clock.spanX, clock.spanY))
+        // The icons' row is the first dock page, not the widget's.
+        assertEquals(0, dock.single { it.title == "Phone" }.page)
+    }
+
+    // The home page of [screen], where the pages at [own] hold only the
+    // launcher's own widget and those at [icons] an app.
+    private fun homePage(screen: Long, own: List<Long>, icons: List<Long>): Int {
+        val rows = own.map { placed(listOf(it + 20, 0, it), 0.0, 0.0, widget = 1) } +
+            icons.map { placed(listOf(it + 40, 0, it), 0.0, 0.0, launchable = 1) }
+        return BackupLayouts.layout(
+            BackupContents(
+                tables = mapOf(
+                    "homeitem" to rows, "action" to listOf(app(1, "Mail")),
+                    "widget" to listOf(widget(1, "com.launcher/com.launcher.Clock", appWidgetId = null))
+                ),
+                prefs = mapOf("launcher_profile_#0" to "{\"defaultHomePage\":$screen}")
+            )
+        )!!.homePage
+    }
+
+    @Test
+    fun splitFamilyKeepsThePageHomeLandsOn() {
+        assertEquals(1, homePage(1, own = emptyList(), icons = listOf(-1, 0, 1)))
+        // It brings nothing over: the page after it, else the last.
+        assertEquals(1, homePage(0, own = listOf(0), icons = listOf(-1, 1, 2)))
+        assertEquals(-1, homePage(0, own = listOf(0), icons = listOf(-2, -1)))
+        // No page of the backup's.
+        assertEquals(9, homePage(9, own = listOf(0), icons = listOf(1)))
+    }
+
     @Test
     fun noKnownTableIsNoLayout() {
         assertNull(BackupLayouts.layout(BackupContents(tables = mapOf("launchable" to emptyList()))))

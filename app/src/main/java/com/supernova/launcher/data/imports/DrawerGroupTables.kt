@@ -144,7 +144,9 @@ private object Categories {
         // an app's shortcut or anything inside an app is no member.
         val loose = rows.filter { it.long("parentId") == null && app(it) != null }.groupBy { it.text("categoryId") }
         val inFolders = rows.filter { it.long("parentId") in folderIds }.groupBy { it.long("parentId") }
-        val held = folders.groupBy { it.text("categoryId") }
+        // Nebula: a folder inside another is that one's, not the tab's.
+        val nested = folders.filter { isNested(it, folders) }
+        val held = (folders - nested.toSet()).groupBy { it.text("categoryId") }
         // A category the launcher made that no app is sorted into would be
         // an empty tab.
         val tabs = tables[TABLE].orEmpty()
@@ -176,10 +178,21 @@ private object Categories {
                     title = row.text("label").orEmpty(),
                     folder = true,
                     order = row.int("position") ?: 0,
-                    apps = inFolders[id].orEmpty().sortedBy { it.int("position") ?: 0 }.mapNotNull(::app)
+                    apps = inFolders[id].orEmpty().sortedBy { it.int("position") ?: 0 }.mapNotNull(::app),
+                    folders = nested.filter { it.long("parentId") == id }.mapNotNull { it.long("id")?.let(::folderId) }
                 )
             }
         }
+    }
+
+    // Nebula: whether a drawer folder sits in another. Folders a damaged
+    // backup puts inside each other are in none: they would show nowhere.
+    private fun isNested(row: Row, folders: List<Row>): Boolean {
+        val parents = folders.associate { it.long("id") to it.long("parentId") }
+        val above = generateSequence(row.long("parentId")?.takeIf { it in parents }) { id ->
+            parents[id]?.takeIf { it in parents }
+        }.take(parents.size + 1).toList()
+        return above.isNotEmpty() && above.size <= parents.size
     }
 
     // Folder ids kept apart from the tabs', which count up from 0.
