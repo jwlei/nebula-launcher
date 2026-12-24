@@ -4,6 +4,7 @@ import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -67,5 +68,44 @@ class FolderCardFollowTest {
     @Test
     fun aFolderThatIsGoneHasNoMembers() {
         assertNull(FolderCardFollow.homeMembers(listOf(a, b), "f"))
+    }
+
+    private val folderInside = app("in").copy(itemType = ItemType.FOLDER)
+
+    private fun inside(id: String, folderId: String = "in", rank: Int = 0) =
+        app(id, rank).copy(folderId = folderId)
+
+    // Undo in the card of the folder a removal was made in a folder of: the
+    // members are the same, and that folder's tile is a picture of one more.
+    @Test
+    fun anAppPutBackIntoAFolderInsideIsAChangeInside() {
+        val without = listOf(folder, a, folderInside, inside("x"))
+        val with = without + inside("y", rank = 1)
+        assertEquals(
+            FolderCardFollow.homeMembers(without, "f"), FolderCardFollow.homeMembers(with, "f")
+        )
+        assertNotEquals(FolderCardFollow.homeInside(without, "f"), FolderCardFollow.homeInside(with, "f"))
+    }
+
+    @Test
+    fun theCardsOwnAppsAreNotInside() {
+        assertEquals(
+            FolderCardFollow.homeInside(listOf(folder, a, folderInside, inside("x")), "f"),
+            FolderCardFollow.homeInside(listOf(folder, a, b, c, folderInside, inside("x")), "f")
+        )
+        assertTrue(FolderCardFollow.homeInside(listOf(folder, a, b), "f").isEmpty())
+    }
+
+    @Test
+    fun aFolderInsideIsFollowedToItsOwnFoldersAndByItsOrder() {
+        val deeper = inside("deep").copy(itemType = ItemType.FOLDER)
+        val items = listOf(folder, folderInside, deeper, inside("x", rank = 1), inside("z", folderId = "deep"))
+        assertEquals(
+            listOf("deep" to "z", "in" to "deep", "in" to "x"), FolderCardFollow.homeInside(items, "f")
+        )
+        val moved = items.map { if (it.id == "x") it.copy(rank = -1) else it }
+        assertEquals(
+            listOf("deep" to "z", "in" to "x", "in" to "deep"), FolderCardFollow.homeInside(moved, "f")
+        )
     }
 }

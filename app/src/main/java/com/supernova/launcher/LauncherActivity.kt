@@ -6514,10 +6514,11 @@ class LauncherActivity :
         activeFolderAdapter = adapter
         // Nebula: the card follows its folder while it is up (FolderCardFollow).
         popup?.let { window ->
-            com.supernova.launcher.ui.FolderCardFollower(window, adapter) { drag.ownsGestureIn(window) }
-                .follow(lifecycleScope, viewModel.state) {
-                    com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id)
-                }
+            com.supernova.launcher.ui.FolderCardFollower(window, adapter) { drag.ownsGestureIn(window) }.follow(
+                lifecycleScope,
+                viewModel.state,
+                inside = { com.supernova.launcher.ui.FolderCardFollow.homeInside(it.model.items, folder.id) }
+            ) { com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id) }
             takeInWaitingUndo(window)
         }
     }
