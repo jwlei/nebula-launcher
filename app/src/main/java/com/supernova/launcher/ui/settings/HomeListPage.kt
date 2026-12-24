@@ -164,7 +164,12 @@ class HomeListPage(
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } }
                 .hiddenWhen { needsOff(R.string.letters_hide, of(it).letters.autoHide) }
             // The rest draw the search button as well as the letters.
-        ) + items.surface(SurfaceId.LETTERS, R.string.list_letters_colors)
+        ) + items.surface(SurfaceId.LETTERS, R.string.list_letters_colors).also { rows ->
+            // The border's rows, last of them. The colours are the marked
+            // letter's and the bubble's too, so those stay.
+            rows.dropWhile { it.title != borderTitle(SurfaceId.LETTERS) }
+                .forEach { row -> row.waitsOn(R.string.list_search_show) { !lettersOutlined(of(it)) } }
+        }
     }
 
     // The button under the letters: the LETTERS surface's colours unless it
@@ -233,6 +238,11 @@ private fun of(prefs: LauncherPrefs): HomeList = HomeScreens.list(prefs)
 // first of them still show.
 private fun underLock(prefs: LauncherPrefs): Int? =
     R.string.needs_list_scrolls.takeIf { of(prefs).scrollLock && !of(prefs).favorites.isNullOrEmpty() }
+
+// Whether the letters' border has anything to go round: their own background,
+// which letters that hide have none of, or the search button.
+internal fun lettersOutlined(list: HomeList): Boolean =
+    list.search.shown || (list.letters.plate && !list.letters.autoHide)
 
 private fun page(@StringRes title: Int, rows: List<SettingItem>) =
     SettingsSection(title, listOf(SettingItem.Preview(PreviewKind.LIST)) + rows)
