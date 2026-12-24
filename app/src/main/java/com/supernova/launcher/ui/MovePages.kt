@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui
 
-import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherRepository
 
@@ -55,8 +54,7 @@ class MovePages(private val host: Host) {
     // something on it.
     private fun canAdd(page: Int): Boolean {
         val count = host.pageCount
-        return page == count && count < LauncherRepository.MAX_PAGES &&
-            host.model().items.any { it.container == ContainerType.WORKSPACE && it.page == count - 1 }
+        return page == count && count < LauncherRepository.MAX_PAGES && host.model().holdsOn(count - 1)
     }
 
     // A new model is shown: the page asked for, once it is there, is turned

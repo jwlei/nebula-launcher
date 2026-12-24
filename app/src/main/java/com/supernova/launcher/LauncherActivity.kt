@@ -684,14 +684,7 @@ class LauncherActivity :
 
             override fun addPage() = viewModel.addPage()
 
-            // The pager steps back off it, as off a page edit mode removes.
-            override fun removePage(page: Int) {
-                val count = workspaceAdapter.realPageCount
-                val inView = shownPage
-                viewModel.removePage(page) {
-                    if (inView >= page) followRemovedPages(count - 1, (inView - 1).coerceAtLeast(0))
-                }
-            }
+            override fun removePage(page: Int) = removeAddedPage(page, count = pageCount)
         }
     )
     private lateinit var pageDrag: com.supernova.launcher.ui.PageDragController
@@ -5757,8 +5750,31 @@ class LauncherActivity :
 
     // Posted: a drag can end inside the pickup of the next one (its settle cut
     // short), and that drag is under way by the time this runs.
-    override fun onDragFinished(sourcePage: Int?) {
-        binding.root.post { removeEmptyPages(emptied = sourcePage) }
+    // Nebula: a page the drag added for nothing goes, and no other: it left
+    // none empty. A drag under way by then may be on it, and keeps it.
+    override fun onDragFinished(sourcePage: Int?, addedPage: com.supernova.launcher.ui.DragPages.Added?) {
+        binding.root.post {
+            when {
+                addedPage == null -> removeEmptyPages(emptied = sourcePage)
+                // On another home screen by now (the phone turned), the
+                // page is left to that one's empty-page rule.
+                !drag.isArmed && !drag.isActive && addedPage.home.shows(viewModel.state.value.model) ->
+                    removeAddedPage(addedPage.page, addedPage.count)
+            }
+        }
+    }
+
+    // Nebula: a page added for a drag or for Move item goes again if it is
+    // still empty, and the pager steps back off it, as off a page edit mode
+    // removes. count: how many pages there are with it.
+    private fun removeAddedPage(page: Int, count: Int) {
+        val inView = workspaceAdapter.realPage(binding.workspacePager.currentItem)
+        viewModel.removePage(page) {
+            // Not laid out anew yet, the pager may have been turned since, by a press of Home.
+            val turned = workspaceAdapter.realPageCount == count
+            val from = if (turned) workspaceAdapter.realPage(binding.workspacePager.currentItem) else inView
+            if (from >= page) followRemovedPages(count - 1, (from - 1).coerceAtLeast(0))
+        }
     }
 
     private fun LauncherItem.desktopPage(): Int? = page.takeIf { container == ContainerType.WORKSPACE }
