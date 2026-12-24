@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.widget.EditText
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
 
@@ -12,9 +13,12 @@ import com.supernova.launcher.R
 class WidgetPickerTabs(
     private val tabs: TabLayout,
     private val search: EditText,
-    private val adapter: WidgetPickerAdapter
+    private val adapter: WidgetPickerAdapter,
+    // Nebula: the sheet's list, where a swipe sideways turns the tab (TabSwipe).
+    list: RecyclerView
 ) {
     init {
+        TabSwipe.attach(list, tabs)
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 adapter.tab = WidgetPickerTab.entries[tab.position]

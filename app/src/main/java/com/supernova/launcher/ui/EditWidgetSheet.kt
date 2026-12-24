@@ -78,7 +78,9 @@ class EditWidgetSheet(
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
 
-    private val tabs = WidgetPickerTabs(binding.editWidgetTabs, binding.editWidgetSearch, adapter)
+    private val tabs = WidgetPickerTabs(
+        binding.editWidgetTabs, binding.editWidgetSearch, adapter, binding.editWidgetRecycler
+    )
 
     init {
         binding.editWidgetRecycler.layoutManager = LinearLayoutManager(activity)
