@@ -99,9 +99,21 @@ internal class DockEntriesCard(
             app != null -> app.label to (catalog.cachedIcon(app) ?: catalog.iconFor(app))
             folder != null -> folder.shownLabel to sign(R.drawable.ic_menu_new_folder)
             shortcut != null -> shortcut to sign(R.drawable.ic_menu_add)
-            else -> context.getString(R.string.widget) to sign(R.drawable.ic_menu_widgets)
+            DrawerDock.widgetOf(key) != null ->
+                context.getString(R.string.widget) to sign(R.drawable.ic_menu_widgets)
+            else -> unshown(key)
         }
     }
+
+    // One the drawer shows nothing for now, so its name isn't told here
+    // either: a private app, or one that is paused or not back yet; a smart
+    // folder whose apps are all gone.
+    private fun unshown(key: String): Pair<String, Drawable?> =
+        if (DrawerDock.folderOf(key) != null) {
+            context.getString(R.string.drawer_dock_folder_unshown) to sign(R.drawable.ic_menu_new_folder)
+        } else {
+            context.getString(R.string.drawer_dock_app_unshown) to sign(R.drawable.ic_menu_hide)
+        }
 
     private fun move(tab: String?, key: String, to: Int) = viewModel.editDrawerDock { withMoved(tab, key, to) }
 

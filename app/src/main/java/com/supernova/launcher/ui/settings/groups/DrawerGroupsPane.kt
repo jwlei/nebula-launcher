@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AllTab
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.databinding.PageGroupEditBinding
@@ -261,13 +262,14 @@ class DrawerGroupsPane(
     // snackbar, to bring the group and its place in its tabs back.
     private fun delete(group: DrawerGroup) {
         val before = viewModel.drawerGroups()
+        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
         viewModel.removeGroup(group)
         editing = null
         title = null
         awaiting = null
         refresh()
         PillBar.make(container, activity.getString(R.string.group_deleted, group.name), UndoBar.DURATION_MS)
-            .setAction(R.string.undo) { viewModel.restoreGroup(before, group.id) }
+            .setAction(R.string.undo) { viewModel.restoreGroup(before, dock, group.id) }
             .show()
     }
 }

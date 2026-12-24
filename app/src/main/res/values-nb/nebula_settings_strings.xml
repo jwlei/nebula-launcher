@@ -448,6 +448,8 @@
     <string name="drawer_dock_per_tab_summary">Hver fane har sin egen dokk, som starter med appene som er i dokken nå. Når den er av, deler alle fanene én dokk.</string>
     <string name="drawer_dock_entries">Apper i dokken</string>
     <string name="drawer_dock_entries_none">Ingen ennå. Dokken vises i skuffen når den har en app.</string>
+    <string name="drawer_dock_app_unshown">App som ikke vises nå</string>
+    <string name="drawer_dock_folder_unshown">Mappe som ikke vises nå</string>
     <plurals name="drawer_dock_entries_count">
         <item quantity="one">%d element</item>
         <item quantity="other">%d elementer</item>

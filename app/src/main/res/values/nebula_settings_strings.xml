@@ -547,6 +547,9 @@
     <!-- The Drawer dock page: its row that opens the dock's entries, the value until there is one, how many there are, and why the row is greyed. -->
     <string name="drawer_dock_entries">Apps in the dock</string>
     <string name="drawer_dock_entries_none">None yet. The dock shows in the drawer once it has an app.</string>
+    <!-- In Apps in the dock, in place of the name: an entry the drawer shows nothing for now, as a private app. -->
+    <string name="drawer_dock_app_unshown">App not shown right now</string>
+    <string name="drawer_dock_folder_unshown">Folder not shown right now</string>
     <plurals name="drawer_dock_entries_count">
         <item quantity="one">%d item</item>
         <item quantity="other">%d items</item>

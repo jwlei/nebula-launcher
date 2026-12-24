@@ -56,6 +56,7 @@ import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
 import com.supernova.launcher.data.packages
+import com.supernova.launcher.data.withFolderBack
 import com.supernova.launcher.data.withoutPackages
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
@@ -1984,10 +1985,13 @@ class LauncherViewModel(
     }
 
     // Undo of a delete on the Drawer groups page: the group back out of
-    // before, the list as it stood when it was deleted.
-    fun restoreGroup(before: List<DrawerGroup>, id: String) {
+    // before, the list as it stood when it was deleted. Nebula: and a folder
+    // into its cells of the drawer dock, out of dock, as that stood then.
+    fun restoreGroup(before: List<DrawerGroup>, dock: com.supernova.launcher.data.DrawerDock, id: String) {
         persist {
-            preferences.updateDrawerGroups { DrawerGroupOrder.restored(it, before, id) }
+            preferences.updateDrawerTabs({ DrawerGroupOrder.restored(it, before, id) }) {
+                it.copy(dock = it.dock.withFolderBack(dock, id))
+            }
         }
     }
 

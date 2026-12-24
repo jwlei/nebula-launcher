@@ -66,12 +66,5 @@ fun DrawerDock.withoutPackage(userSerial: Long, packageName: String): DrawerDock
         DrawerDock.appOf(key)?.startsWith(owner) == true ||
             DrawerDock.shortcutOf(key)?.let { (serial, name) -> serial == userSerial && name == packageName } == true
     }
-    if (gone.isEmpty()) return this
-    val kept = entries
-        .mapValues { (_, keys) -> gapsNumbered(keys.map { if (it in gone) DrawerDock.gapKey(0) else it }) }
-        .filterValues { it.isNotEmpty() }
-    return copy(
-        entries = kept, names = names - gone, spans = spans - gone, gestures = gestures - gone,
-        swipeOpen = swipeOpen - gone, providers = providers - gone
-    )
+    return without(gone)
 }

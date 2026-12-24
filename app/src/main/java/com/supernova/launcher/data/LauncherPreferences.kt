@@ -51,7 +51,12 @@ class LauncherPreferences(private val context: Context) {
             val stored = prefs[Pref.drawerGroups.key].orEmpty()
             val undecodable = stored.filter { DrawerGroup.decode(it) == null }
             val groups = stored.mapNotNull { DrawerGroup.decode(it) }
-            prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
+            val changed = transform(groups)
+            prefs[Pref.drawerGroups.key] = (undecodable + changed.map { it.encode() }).toSet()
+            // Nebula: a folder that goes leaves the drawer dock with it, or
+            // its cell stayed there, blank and in use.
+            val gone = foldersGone(groups, changed)
+            if (gone.isNotEmpty()) editDrawerExtras(prefs) { it.copy(dock = it.dock.withoutFolders(gone)) }
         }
 
         // Nebula: the same for what DrawerExtras holds.
@@ -242,13 +247,7 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit { it.remove(Pref.smartFoldersDismissed.key) }
     }
 
-    suspend fun removeSmartGroups() {
-        context.supernovaStore.edit { prefs ->
-            prefs[Pref.drawerGroups.key] = prefs[Pref.drawerGroups.key].orEmpty()
-                .filterNot { DrawerGroup.decode(it)?.smart == true }
-                .toSet()
-        }
-    }
+    suspend fun removeSmartGroups() = updateDrawerGroups { groups -> groups.filterNot { it.smart } }
 
     suspend fun setFolderShowCount(value: Boolean) = put(Pref.folderShowCount.key, value)
 
