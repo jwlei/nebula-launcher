@@ -93,6 +93,15 @@ object OwnWidgets {
         OwnWidget.SCREEN_TIME.redraw(context)
     }
 
+    // As the notification listener connects or disconnects: access was given or
+    // taken away. The widgets that ask for it are drawn again here, as with
+    // nothing playing before or after the watch has nothing new to draw.
+    fun accessChanged(context: Context) {
+        MediaWatch.ensure(context)
+        OwnWidget.MEDIA.redraw(context)
+        OwnWidget.GLANCE.redraw(context)
+    }
+
     // From the app's start: what only a running app can be told. The battery's
     // level is sent to no one who isn't listening, and Screen time moves on
     // with every return to the home screen. Without it the widgets still

@@ -250,11 +250,14 @@ object MediaWatch {
     }
 
     // Starts the watch if a widget needs it and it isn't running. From any
-    // thread, any number of times.
+    // thread, any number of times. One that lost its access hears no more,
+    // not even with the access given back, so it ends first.
     fun ensure(context: Context) {
         val app = context.applicationContext
         main.post {
-            if (manager != null || !wanted(app) || !SupernovaNotificationListener.isEnabled(app)) return@post
+            val allowed = SupernovaNotificationListener.isEnabled(app)
+            if (manager != null && !allowed) stop()
+            if (manager != null || !allowed || !wanted(app)) return@post
             this.app = app as? Application
             val listener = ComponentName(app, SupernovaNotificationListener::class.java)
             val found = app.getSystemService(MediaSessionManager::class.java) ?: return@post

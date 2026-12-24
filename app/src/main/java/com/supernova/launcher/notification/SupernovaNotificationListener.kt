@@ -87,8 +87,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
         // Nebula: the access was just given, or the app started: the widgets
-        // that show what is playing follow it from here.
-        com.supernova.launcher.widget.own.MediaWatch.ensure(this)
+        // that show what is playing follow it from here, and stop asking.
+        com.supernova.launcher.widget.own.OwnWidgets.accessChanged(this)
     }
 
     override fun onListenerDisconnected() {
@@ -98,6 +98,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         state.value = BadgeState()
         seen = emptyList()
         previews = emptyMap()
+        com.supernova.launcher.widget.own.OwnWidgets.accessChanged(this)
         super.onListenerDisconnected()
     }
 
