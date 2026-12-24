@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.supernova.launcher.modes.LauncherMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -57,6 +58,20 @@ class LauncherPreferences(private val context: Context) {
         internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
             val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
             prefs[Pref.drawerExtras.key] = transform(stored).encode()
+        }
+
+        // Nebula: what Jump to page opens from the settings, as the pages of
+        // the home screen in mode get other numbers (PageTargets).
+        internal fun editPageTargets(prefs: MutablePreferences, mode: LauncherMode, targets: PageTargets) {
+            val before = decode(prefs)
+            val after = targets.settings(before, mode)
+            fun <T : Any> write(pref: PrefSpec<T>, value: (LauncherPrefs) -> T) {
+                if (value(after) != value(before)) PrefWrite(pref, value(after)).into(prefs)
+            }
+            write(Pref.gestureBindings) { it.gestureBindings }
+            write(Pref.homeButtonAction) { it.homeButtonAction }
+            write(Pref.homeScreens) { it.homeScreens }
+            write(Pref.drawerExtras) { it.drawerExtras }
         }
 
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.

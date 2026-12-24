@@ -389,6 +389,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
                     "${it.gestureKey},${it.widgetPadding},${it.widgetMargins}," +
+                    // Nebula: what a tap opens. A Jump to page named by hand
+                    // keeps its name as its page gets another number
+                    // (PageTargets), and the icon went on opening the old one.
+                    "${it.intentUri}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId},${it.stacked},${it.stackStyle},${it.widgetScale}" +
                     // Pausing an app greys its icon.

@@ -3372,6 +3372,8 @@ class LauncherActivity :
             "${item.id}:${item.rank}:${item.label}:${item.hideLabel}:${item.packageName}/${item.className}" +
                 // The swipes decide the icon's touch handling and its mark.
                 ":${item.gestureKey}" +
+                // Nebula: what a tap opens, as on a page (pageSignature).
+                ":${item.intentUri}" +
                 PausedIcon.mark(state, item) +
                 FolderIconDrawable.customIconKey(item) +
                 // A folder's icon is drawn from its members, which are not

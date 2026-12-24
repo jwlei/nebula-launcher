@@ -12,6 +12,21 @@ class RemovedPage(
     val home: HomePlace
 ) {
     val widgets: List<LauncherItem> get() = items.filter { it.itemType == ItemType.WIDGET }
+
+    // Nebula: what jumped to this page (PageTargets' holders), to open it
+    // again once it is back. Until then it has the number of the page that
+    // came in its place, as what jumps to that one has.
+    private val jumpedHere = HashSet<String>()
+
+    // A page's number for Jump to page, once this one is gone.
+    fun gone(holder: String, target: Int): Int {
+        if (target == page) jumpedHere += holder
+        return PageNumbers.without(target, listOf(page))
+    }
+
+    // And once Undo has put it back.
+    fun back(holder: String, target: Int): Int =
+        if (target > page || target == page && holder !in jumpedHere) target + 1 else target
 }
 
 // Removing a page with its content, and putting it back. Pure, for tests.
@@ -41,8 +56,11 @@ object PageRemoval {
     }
 
     // Undo, on the home screen the page was taken from.
-    fun restored(model: LauncherModel, removed: RemovedPage): LauncherModel =
-        removed.home.edited(model) { putBack(it, removed) }
+    // Nebula: before, what else that home screen needs first, as it is
+    // without the page: what comes back with it is as it was.
+    fun restored(
+        model: LauncherModel, removed: RemovedPage, before: (LauncherModel) -> LauncherModel = { it }
+    ): LauncherModel = removed.home.edited(model) { putBack(before(it), removed) }
 
     // An empty page goes back in where it was, the pages from there on
     // move up, and the items return to it as they were. Items back already

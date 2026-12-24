@@ -3,15 +3,18 @@ package com.supernova.launcher.data
 import android.content.Context
 import android.content.res.Resources
 import android.util.AtomicFile
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.supernova.launcher.data.imports.ScreenImport
 import com.supernova.launcher.modes.HomePiece
+import com.supernova.launcher.modes.HomePlace
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 import com.supernova.launcher.modes.PieceRoom
+import com.supernova.launcher.modes.ScreenKind
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
@@ -769,12 +772,12 @@ class LauncherRepository(private val context: Context) {
     // A new empty page before the first (#376): every page and the home page
     // move one along. Nothing at the page limit.
     suspend fun addPageFirst() {
-        mutate { current ->
+        renumberPages({ _, page -> page + 1 }) { current ->
             val shown = maxOf(
                 current.pageCount,
                 (current.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page } ?: -1) + 1
             )
-            if (shown >= MAX_PAGES) return@mutate current
+            if (shown >= MAX_PAGES) return@renumberPages current
             current.copy(
                 pageCount = shown + 1,
                 defaultPage = current.defaultPage + 1,
@@ -788,9 +791,9 @@ class LauncherRepository(private val context: Context) {
     // False when the page wasn't removed: it holds something, or is the last.
     suspend fun removePage(page: Int): Boolean {
         var removed = false
-        mutate { current ->
+        renumberPages({ _, target -> PageNumbers.without(target, listOf(page)) }) { current ->
             val occupied = current.items.any { it.container == ContainerType.WORKSPACE && it.page == page }
-            if (current.pageCount <= 1 || occupied || page !in 0 until current.pageCount) return@mutate current
+            if (current.pageCount <= 1 || occupied || page !in 0 until current.pageCount) return@renumberPages current
             removed = true
             current.copy(
                 pageCount = current.pageCount - 1,
@@ -808,8 +811,8 @@ class LauncherRepository(private val context: Context) {
     // page). Widget host ids are the caller's to release.
     suspend fun removePageWithItems(page: Int): RemovedPage? {
         var removed: RemovedPage? = null
-        mutate { current ->
-            val result = PageRemoval.removed(current, page) ?: return@mutate current
+        renumberPages({ holder, target -> removed?.gone(holder, target) ?: target }) { current ->
+            val result = PageRemoval.removed(current, page) ?: return@renumberPages current
             removed = result.second
             result.first
         }
@@ -817,7 +820,15 @@ class LauncherRepository(private val context: Context) {
     }
 
     suspend fun restorePage(removed: RemovedPage) {
-        mutate { current -> PageRemoval.restored(current, removed) }
+        var targets: PageTargets? = null
+        mutate(settings = { prefs, _ -> followInSettings(prefs, removed.home, targets) }) { current ->
+            PageRemoval.restored(current, removed) { layout ->
+                // The page coming back is one to jump to as well.
+                val follow = PageTargets(PageRemoval.shownPages(layout) + 1, ::pageName, removed::back)
+                targets = follow
+                follow.on(layout)
+            }
+        }
     }
 
     // Empty pages past the one allowed go (emptyPagesToRemove). The pages
@@ -825,7 +836,7 @@ class LauncherRepository(private val context: Context) {
     // numbers, in order.
     suspend fun removeEmptyPages(keep: Set<Int>): List<Int> {
         var removed = emptyList<Int>()
-        mutate { current ->
+        renumberPages({ _, page -> PageNumbers.without(page, removed) }) { current ->
             removed = emptyPagesToRemove(current, keep)
             withoutPages(current, removed)
         }
@@ -833,9 +844,9 @@ class LauncherRepository(private val context: Context) {
     }
 
     suspend fun movePage(from: Int, to: Int) {
-        mutate { current ->
+        renumberPages({ _, page -> PageNumbers.afterMove(page, from, to) }) { current ->
             if (from == to || from !in 0 until current.pageCount || to !in 0 until current.pageCount) {
-                return@mutate current
+                return@renumberPages current
             }
             current.copy(
                 defaultPage = PageNumbers.afterMove(current.defaultPage, from, to),
@@ -849,6 +860,32 @@ class LauncherRepository(private val context: Context) {
             )
         }
     }
+
+    // Nebula: an edit that gives the pages of the home screen that shows other
+    // numbers. Jump to page follows its page (PageTargets), on that home
+    // screen's icons and in the settings, with the one write. moved: a page's
+    // new number, asked for once the edit is made.
+    private suspend fun renumberPages(
+        moved: (holder: String, page: Int) -> Int,
+        edit: (LauncherModel) -> LauncherModel
+    ) {
+        var targets: PageTargets? = null
+        mutate(settings = { prefs, model -> followInSettings(prefs, HomePlace.of(model), targets) }) { current ->
+            val next = edit(current)
+            if (next == current) return@mutate current
+            PageTargets(PageRemoval.shownPages(current), ::pageName, moved).also { targets = it }.on(next)
+        }
+    }
+
+    // The gestures, the Home button and the drawer dock are every home
+    // screen's, and each has pages of its own: they go by the main screen's,
+    // not by those of the phone held sideways or unfolded.
+    private fun followInSettings(prefs: MutablePreferences, home: HomePlace, targets: PageTargets?) {
+        if (targets == null || home.screen != ScreenKind.MAIN) return
+        LauncherPreferences.editPageTargets(prefs, home.mode, targets)
+    }
+
+    private fun pageName(page: Int): String = context.getString(R.string.page_number, page + 1)
 
     // Nebula: the home screen of another launcher mode (LauncherModes).
     suspend fun showMode(mode: LauncherMode, room: PieceRoom) {
@@ -1662,9 +1699,11 @@ class LauncherRepository(private val context: Context) {
     // groups: the drawer groups' side of an edit that changes both, saved
     // with the layout or, when the layout doesn't change, not at all.
     // extras: the same for the drawer's other settings (DrawerExtras).
+    // settings: the same for any other, told the layout saved.
     private suspend fun mutate(
         groups: ((List<DrawerGroup>) -> List<DrawerGroup>)? = null,
         extras: ((DrawerExtras) -> DrawerExtras)? = null,
+        settings: ((MutablePreferences, LauncherModel) -> Unit)? = null,
         block: (LauncherModel) -> LauncherModel
     ) {
         withContext(Dispatchers.Default) {
@@ -1678,6 +1717,7 @@ class LauncherRepository(private val context: Context) {
                     prefs[StoreKeys.model] = json.encodeToString(next)
                     if (groups != null) LauncherPreferences.editDrawerGroups(prefs, groups)
                     if (extras != null) LauncherPreferences.editDrawerExtras(prefs, extras)
+                    settings?.invoke(prefs, next)
                 }
             }
         }
@@ -1729,7 +1769,7 @@ class LauncherRepository(private val context: Context) {
                 model.pageCount,
                 (model.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page } ?: -1) + 1
             )
-            fun shifted(page: Int) = page - pages.count { it < page }
+            fun shifted(page: Int) = PageNumbers.without(page, pages)
             return model.copy(
                 pageCount = (count - pages.size).coerceAtLeast(1),
                 defaultPage = shifted(model.defaultPage).coerceIn(0, (count - pages.size - 1).coerceAtLeast(0)),

@@ -19,6 +19,11 @@ class PageNumbersTest {
     }
 
     @Test
+    fun pagesTakenAwayMoveThoseAfterThemDown() {
+        assertEquals(listOf(0, 1, 1, 2, 2, 3), (0..5).map { PageNumbers.without(it, gone = listOf(1, 3)) })
+    }
+
+    @Test
     fun aPageRemovedBeforeTheOneInViewMovesItDown() {
         assertEquals(1, without(removed = 0)[2])
         assertEquals(2, without(removed = 1)[3])

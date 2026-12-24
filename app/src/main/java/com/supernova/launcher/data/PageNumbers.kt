@@ -12,6 +12,10 @@ object PageNumbers {
         else -> page
     }
 
+    // Pages `gone` taken away: those after each move down. One of them has the
+    // number of the page that comes after it now.
+    fun without(page: Int, gone: List<Int>): Int = page - gone.count { it < page }
+
     // Page `removed` gone. The page before it stands in for itself, for the
     // first page the one after, as edit mode's Remove page lands.
     fun afterRemoval(page: Int, removed: Int): Int =
