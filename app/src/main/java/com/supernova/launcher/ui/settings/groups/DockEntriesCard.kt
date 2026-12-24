@@ -40,7 +40,10 @@ internal class DockEntriesCard(
     private val context get() = card.context
     private val views get() = DockCardViews(context, inks)
 
-    private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
+    // One of the app's own signs (the plus, a folder), which are drawn white:
+    // in the ink of the handles and buttons beside it.
+    private fun sign(id: Int) = AppCompatResources.getDrawable(context, id)?.mutate()
+        ?.apply { setTint(context.getColor(inks.muted)) }
 
     // tab: whose dock (DrawerDock.scopeOf), null for All's; hints: what is
     // said over its entries.
@@ -78,7 +81,7 @@ internal class DockEntriesCard(
 
     private fun addRow(tab: String?): View {
         val title = context.getString(R.string.drawer_dock_add_app)
-        return views.row(title, drawable(R.drawable.ic_menu_add)).apply {
+        return views.row(title, sign(R.drawable.ic_menu_add)).apply {
             setOnClickListener { ActionPickerSheet.showApps(context, viewModel, title) { add(tab, it) } }
             background = context.boundedRipple()
         }
@@ -94,9 +97,9 @@ internal class DockEntriesCard(
         return when {
             DrawerDock.isGap(key) -> context.getString(R.string.drawer_dock_empty_cell) to null
             app != null -> app.label to (catalog.cachedIcon(app) ?: catalog.iconFor(app))
-            folder != null -> folder.shownLabel to drawable(R.drawable.ic_menu_new_folder)
-            shortcut != null -> shortcut to drawable(R.drawable.ic_menu_add)
-            else -> context.getString(R.string.widget) to drawable(R.drawable.ic_menu_widgets)
+            folder != null -> folder.shownLabel to sign(R.drawable.ic_menu_new_folder)
+            shortcut != null -> shortcut to sign(R.drawable.ic_menu_add)
+            else -> context.getString(R.string.widget) to sign(R.drawable.ic_menu_widgets)
         }
     }
 
