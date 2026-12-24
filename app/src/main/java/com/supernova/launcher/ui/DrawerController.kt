@@ -3074,6 +3074,8 @@ class DrawerController(
 
         override fun shown(): DrawerReorderDrag.TabSpot? = spot(selectedTab)
 
+        override fun listsFolders(): Boolean = selectedTab == null || selectedTab is DrawerGroup
+
         override fun select(spot: DrawerReorderDrag.TabSpot) {
             binding.drawerTabs.getTabAt(spot.index)?.select()
         }

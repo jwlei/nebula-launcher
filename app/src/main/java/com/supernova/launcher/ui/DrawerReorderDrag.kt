@@ -59,6 +59,8 @@ class DrawerReorderDrag(
         fun covers(rawX: Float, rawY: Float): Boolean
         // The tab showing, if it is one an app moves from.
         fun shown(): TabSpot?
+        // Whether the tab showing lists folders: Work and Private don't.
+        fun listsFolders(): Boolean
         fun select(spot: TabSpot)
     }
 
@@ -238,13 +240,19 @@ class DrawerReorderDrag(
             adapter.isLetterAt(position) -> clearMerge()
             under == null || at == RecyclerView.NO_POSITION || adapter.itemKeyAt(position) == null -> Unit
             position == at -> clearMerge()
-            isMiddle(under, x, y) && adapter.appAt(at) != null && !changedTab() -> aimMerge(position)
+            isMiddle(under, x, y) && joins(at, position) && !changedTab() -> aimMerge(position)
             else -> {
                 clearMerge()
-                if (!adapter.headed) moveHeld(at, position)
+                // The private space's apps stay in their section, and the others out of it.
+                if (!adapter.headed && isPrivate(at) == isPrivate(position)) moveHeld(at, position)
             }
         }
     }
+
+    private fun joins(at: Int, position: Int): Boolean =
+        DrawerDragLanding.joins(tabs?.listsFolders() != false, adapter.appAt(at), adapter.appAt(position))
+
+    private fun isPrivate(position: Int): Boolean = adapter.appAt(position)?.privateSpace == true
 
     private fun moveHeld(from: Int, to: Int) {
         ownMove = true
