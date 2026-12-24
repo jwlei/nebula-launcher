@@ -904,7 +904,7 @@ class LauncherViewModel(
             com.supernova.launcher.data.ThemedTint(look.plate, look.glyph, look.bare),
             prefs.themedIconsAutogen
         )
-        val outdated = look.outdates(drawnLook, prefs.themedIcons, prefs.iconPack.isNotBlank())
+        val outdated = look.outdates(drawnLook, iconPack = prefs.iconPack.isNotBlank())
         drawnLook = look
         return packEvicted || themedEvicted || outdated
     }
@@ -913,7 +913,8 @@ class LauncherViewModel(
         val worn = com.supernova.launcher.data.ThemedIconLook.of(prefs)
         val (plate, glyph) = themedIconColors(prefs, worn)
         return com.supernova.launcher.ui.theme.IconLook(
-            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate
+            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate,
+            themed = prefs.themedIcons, autogen = prefs.themedIconsAutogen
         )
     }
 
