@@ -1517,6 +1517,7 @@ class LauncherActivity :
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
                 if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                com.supernova.launcher.ui.LabelShadow.readAgain(this)
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's accent moved with it: the theme's
                 // accent is laid on at creation, so only a recreate wears it.
