@@ -55,7 +55,7 @@ class BackdropCapture(
     // again: a screenshot that comes back to any other is dropped.
     private var taking: Take? = null
     private var tries = 0
-    private val restore = Runnable { show() }
+    private val restore = Runnable { drop() }
     private val run = Runnable { capture() }
     // What the wallpaper last reported: a live one reports the colours it
     // has over and over, or others as it plays, and neither is another
@@ -113,7 +113,6 @@ class BackdropCapture(
     // be in the picture.
     override fun onResume(owner: LifecycleOwner) {
         if (auto) Backdrop.forgetScreen()
-        turn.renew()
         // Left before the turned home screen was drawn: awaited anew.
         if (turn.awaited) settle() else soon()
     }
@@ -134,7 +133,7 @@ class BackdropCapture(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         Backdrop.turnedTo(activity)
         if (taking != null) show()
-        turn.renew()
+        drops.renew()
         settle()
     }
 
@@ -165,7 +164,7 @@ class BackdropCapture(
         this.over = over
         forced = true
         tries = 0
-        turn.renew()
+        drops.renew()
         soon(NOW_MS)
     }
 
@@ -185,7 +184,12 @@ class BackdropCapture(
         when {
             // Turned with no word of it yet, or while this one wasn't there:
             // made anew as a foldable opened, say.
-            turn.turnedSince(ScreenWay.of(activity)) -> settle()
+            turn.turnedSince(ScreenWay.of(activity)) -> {
+                drops.renew()
+                settle()
+            }
+            // The surfaces keep their colour, or the picture of before.
+            drops.reached(BackdropStore.wallpaperId(activity)) -> Unit
             taking == null && clear() -> start(service)
             forced && tries++ < RETRIES -> soon()
             auto && inFront() -> clearAgain.start()
@@ -205,11 +209,19 @@ class BackdropCapture(
     @RequiresApi(Build.VERSION_CODES.R)
     private fun stands(take: Take): Boolean = taking === take && clear() && ScreenWay.of(activity) == take.way
 
-    // A picture not to be trusted: the window is shown, and another asked for,
-    // once, with more time for the screen to settle.
+    // A picture not to be trusted, or that never came: the window is shown, and
+    // another asked for, with more time for the screen to settle, unless too
+    // many have gone that way (DropLimit). One asked for by hand is off then.
     private fun drop() {
         show()
-        if (turn.again()) settle(AGAIN_MS)
+        val wallpaper = BackdropStore.wallpaperId(activity)
+        drops.drop(wallpaper)
+        if (drops.reached(wallpaper)) {
+            forced = false
+            over = emptyList()
+        } else {
+            settle(AGAIN_MS)
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -264,7 +276,7 @@ class BackdropCapture(
                 }
 
                 override fun onFailure(errorCode: Int) {
-                    if (taking === take) show()
+                    if (taking === take) drop()
                     Log.w(TAG, "No screenshot for the backdrop: error $errorCode")
                 }
             }
@@ -300,6 +312,7 @@ class BackdropCapture(
             activity.runOnUiThread {
                 // Of a turn, or turned since: of the screen as it was.
                 if (saved == null || ScreenWay.of(activity) != take.way) return@runOnUiThread drop()
+                drops.renew()
                 changed = false
                 forced = false
                 over = emptyList()
@@ -317,6 +330,8 @@ class BackdropCapture(
         const val AGAIN_MS = 3000L
         // One for the app: the home screen may be made anew in a turn.
         val turn = TurnWait()
+        // And one for the app: Settings may be asked for the same picture.
+        val drops = DropLimit()
         // A tap (a notification, a settings row): its ripple and the
         // shade's closing are past by then.
         const val NOW_MS = 300L

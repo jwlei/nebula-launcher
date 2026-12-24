@@ -22,7 +22,6 @@ internal class TurnWait {
         private set
     private var rest = 0L
     private var until = 0L
-    private var spare = true
 
     // As the first window comes up, the screen stands as it is.
     fun begin(now: ScreenWay) {
@@ -51,14 +50,6 @@ internal class TurnWait {
     // How long a picture asked for in `delay` waits; null while the turned
     // home screen is awaited: it is asked for once that is there.
     fun delay(delay: Long, now: Long): Long? = if (awaited) null else maxOf(delay, until - now)
-
-    // A picture that had to be dropped is asked for once more, and not again
-    // before the next turn or return to the home screen (renew).
-    fun again(): Boolean = spare.also { spare = false }
-
-    fun renew() {
-        spare = true
-    }
 
     companion object {
         const val TURN_MS = 1500L

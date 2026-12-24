@@ -84,12 +84,4 @@ class TurnWaitTest {
         wait.begin(unfolded)
         assertTrue(wait.turnedSince(unfolded))
     }
-
-    @Test
-    fun aDroppedPictureIsAskedForOnceMoreUntilTheNextTurnOrReturn() {
-        assertTrue(wait.again())
-        assertFalse(wait.again())
-        wait.renew()
-        assertTrue(wait.again())
-    }
 }
