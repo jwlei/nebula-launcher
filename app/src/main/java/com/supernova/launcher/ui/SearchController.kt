@@ -636,7 +636,8 @@ class SearchController(
         // Nebula: accents aside, as the search itself matches (SearchTopHit).
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
             ?.takeIf { SearchTopHit.takes(it.label, query) }
-        val shortcuts = surface.topHitShortcuts.forApp(app) {
+        // Nebula: none while Search app shortcuts is off, as in the rest of the list.
+        val shortcuts = surface.topHitShortcuts.forApp(app?.takeIf { viewModel.state.value.prefs.searchShortcuts }) {
             // An earlier card can finish loading while a new query is pending.
             if (surface.pendingDrawerSwap == null) submitResults(surface, surface.input.text.toString().trim())
         }
