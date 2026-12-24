@@ -86,6 +86,26 @@ class HomeListTest {
         assertEquals(HomeList(marginSide = 40), read.list)
     }
 
+    // Work is open, and Maps before it is removed: the place Work had is the
+    // next folder's now.
+    @Test
+    fun theOpenFolderIsFollowedAsTheFavoritesChange() {
+        val maps = Favorite(app = key("Maps"))
+        val work = Favorite(folder = "Work", apps = listOf(key("Mail")))
+        val games = Favorite(folder = "Games", apps = listOf(key("Clock")))
+        val all = listOf(maps, work, games)
+        assertEquals(0, ListRows.followed(all, listOf(work, games), 1))
+        assertEquals(1, ListRows.followed(listOf(work, games), all, 0))
+        assertEquals(1, ListRows.followed(all, listOf(games, work), 1))
+        // Edited or renamed it is the same folder; removed, it is none.
+        val more = work.copy(apps = work.apps + key("Camera"))
+        assertEquals(0, ListRows.followed(all, listOf(more, games), 1))
+        assertEquals(1, ListRows.followed(all, listOf(maps, work.copy(folder = "Office"), games), 1))
+        assertEquals(null, ListRows.followed(all, listOf(maps, games), 1))
+        // Two alike: the one where it was.
+        assertEquals(1, ListRows.followed(listOf(work, work), listOf(work, work), 1))
+    }
+
     // Labs' switch off brings the grid back and forgets no choice.
     @Test
     fun aModeShowsOnlyWhileTheExperimentIsOn() {
@@ -172,6 +192,24 @@ class HomeListTest {
         val state = LauncherUiState(LauncherModel(items = listOf(piece), pageCount = 3))
         assertEquals(listOf(false, true, false), (0..2).map { state.copy(currentPage = it).pageHas(HomePiece.LIST) })
         assertFalse(state.copy(currentPage = 1).pageHas(HomePiece.INDEX))
+    }
+
+    // Home pressed on the first page, with a list left scrolled on the
+    // second: the list goes back up unseen, and the press still does its own.
+    @Test
+    fun aPieceOnAnotherPageGoesBackWithoutTakingThePress() {
+        val piece = LauncherItem(
+            "list", ItemType.WIDGET, ContainerType.WORKSPACE, page = 1, widgetProvider = HomePiece.LIST.provider
+        )
+        val state = LauncherUiState(LauncherModel(items = listOf(piece), pageCount = 2))
+        val seen = mutableListOf<Boolean>()
+        fun press(page: Int, wasScrolled: Boolean) =
+            state.copy(currentPage = page).wentBack(HomePiece.LIST, animate = true) { seen += it; wasScrolled }
+
+        assertFalse(press(page = 0, wasScrolled = true))
+        assertTrue(press(page = 1, wasScrolled = true))
+        assertFalse(press(page = 1, wasScrolled = false))
+        assertEquals(listOf(false, true, true), seen)
     }
 
     // The letters in name order, the apps under each as they are sorted, and

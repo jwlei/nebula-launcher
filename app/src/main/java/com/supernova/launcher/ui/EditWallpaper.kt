@@ -6,18 +6,16 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.Build
 import android.view.View
-import android.view.WindowManager
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropAge
 import com.supernova.launcher.ui.backdrop.BackdropStore
 
-// Nebula: the wallpaper as edit mode draws it, small in every page and
-// blurred and dark round them, from the picture Nebula keeps for its blur
-// (Backdrop). With no picture of the wallpaper there is now, the pages are
-// left clear, so the real one shows in them at its own size, and what is
-// round them is only darkened. Nothing here takes a picture or blurs: the
-// blur is made once, on Backdrop's worker, and kept there.
+// Nebula: the wallpaper as edit mode draws it, small in every page and blurred
+// and dark round them, from the picture Nebula keeps for its blur (Backdrop).
+// With no picture of today's wallpaper the pages are left clear, so the real
+// one shows in them, and what is round them is only darkened. The blur is made
+// once, on Backdrop's worker, and kept there.
 internal class EditWallpaper(private val host: View) {
 
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -81,13 +79,13 @@ internal class EditWallpaper(private val host: View) {
     // from its middle, as a wallpaper does.
     private fun place(saved: BackdropStore.Saved) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        val screen = host.context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        val screen = BackdropAge.screen(host.context)
         host.getLocationOnScreen(at)
         val wide = saved.screenWidth.coerceAtLeast(1)
         val tall = saved.screenHeight.coerceAtLeast(1)
-        val scale = maxOf(screen.width() / wide.toFloat(), screen.height() / tall.toFloat())
-        val left = (screen.width() - wide * scale) / 2 - at[0]
-        val top = (screen.height() - tall * scale) / 2 - at[1]
+        val scale = maxOf(screen.width / wide.toFloat(), screen.height / tall.toFloat())
+        val left = (screen.width - wide * scale) / 2 - at[0]
+        val top = (screen.height - tall * scale) / 2 - at[1]
         whole.set(left, top, left + wide * scale, top + tall * scale)
     }
 

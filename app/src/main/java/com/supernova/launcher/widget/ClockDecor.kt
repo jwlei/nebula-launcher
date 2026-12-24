@@ -1,6 +1,5 @@
 package com.supernova.launcher.widget
 
-import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -10,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.HomeWallpaperColors
 import com.supernova.launcher.ui.LabelShadow
 import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.HexColor
@@ -48,9 +48,8 @@ object ClockDecor {
     fun textColor(context: Context, widgetId: Int, own: Int, opacity: Int): Int =
         textColorOf(lookOf(context, widgetId), own, opacity)
 
-    // The Clock style's Opacity is the text's only one: the look's colour
-    // gives the colour alone, or the two opacities multiplied (50 % and
-    // 50 % drew 25 %, which neither bar said).
+    // The Clock style's Opacity is the text's only one: the look's colour gives
+    // the colour alone, or the two opacities multiply (50 % and 50 % drew 25 %).
     internal fun textColorOf(look: BlurPanelConfig?, own: Int, opacity: Int): Int =
         withOpacity(chosenColor(look) ?: own, opacity)
 
@@ -59,8 +58,7 @@ object ClockDecor {
         BlurPanels.takeIf { it.has(context, widgetId) }?.of(context, widgetId)
             ?.let { WidgetLooks.worn(context, widgetId, it) }
 
-    // The look's text colour, solid (its opacity is the Clock style's); null
-    // for none, which leaves the widget's own.
+    // The look's text colour, solid; null leaves the widget's own.
     internal fun chosenColor(look: BlurPanelConfig?): Int? = look?.contentColor?.let(HexColor::parse)?.or(OPAQUE)
 
     // Nebula: the Clock line too.
@@ -85,8 +83,7 @@ object ClockDecor {
         time.letterSpacing = if (style.tight) TIGHT_SPACING else 0f
         dates.forEach { it.typeface = face }
         val lines = listOf(time) + dates + listOfNotNull(content.findViewById<TextView>(R.id.widgetClockAlarm))
-        // The look's content colour is the text's (WidgetLooks), at the
-        // style's opacity; else the widget's own colour stays.
+        // The look's content colour (WidgetLooks); else the widget's own stays.
         val look = lookOf(content.context, widgetId)
         if (chosenColor(look) != null) {
             // Its own colour doesn't matter here: there is one picked.
@@ -124,9 +121,7 @@ object ClockDecor {
     // The far end of the gradient: the wallpaper's own colour, made light
     // and coloured enough to read as the time over that same wallpaper.
     private fun gradientEnd(context: Context): Int {
-        val wallpaper = runCatching {
-            WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        }.getOrNull()
+        val wallpaper = HomeWallpaperColors.read(context)
         val base = (wallpaper?.secondaryColor ?: wallpaper?.primaryColor)?.toArgb() ?: FALLBACK_TINT
         val hsl = FloatArray(HSL_SIZE).also { ColorUtils.colorToHSL(base, it) }
         hsl[SATURATION] = hsl[SATURATION].coerceAtLeast(GRADIENT_MIN_SATURATION)
@@ -134,9 +129,9 @@ object ClockDecor {
         return ColorUtils.HSLToColor(hsl)
     }
 
-    // The text painted from the lower left to the upper right: between ends,
-    // or from its own colour to end; laid again whenever the text's box
-    // changes. The paint's alpha (the text colour's) keeps the opacity.
+    // The text painted between ends, or from its own colour to end; laid again
+    // whenever the text's box changes. The paint's alpha (the text colour's)
+    // keeps the opacity.
     private object Gradient {
         fun on(view: TextView, ends: IntArray?, end: Int?, direction: Int) {
             // Its two ends, then the way it runs.

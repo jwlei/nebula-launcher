@@ -1,9 +1,8 @@
 package com.supernova.launcher.ui
 
-// Nebula: a search bar on and off. A bar is off while it is placed nowhere
-// (NONE, HIDDEN), as it always was, so everything that draws one reads only
-// its placement; where it stood is kept beside that (lastPlacement), for the
-// switch to put it back.
+// Nebula: a search bar on and off. Off is placed nowhere (NONE, HIDDEN), so
+// everything that draws a bar reads only its placement; where it stood is
+// kept beside that (lastPlacement), for the switch to put it back.
 
 val DesktopSearchBarConfig.isShown: Boolean
     get() = SearchBarPlacement.fromName(placement) != SearchBarPlacement.NONE

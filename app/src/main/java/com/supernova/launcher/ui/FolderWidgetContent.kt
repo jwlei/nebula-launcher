@@ -10,9 +10,8 @@ import com.supernova.launcher.widget.FolderWidgetSettings
 import com.supernova.launcher.widget.FolderWidgetSettings.Kind
 import com.supernova.launcher.widget.FolderWidgetSettings.Source
 
-// Nebula: what a Folder widget shows right now: its folder's name, the tiles
-// in it and the folder's own look. folders: the drawer folders among the
-// tiles, by tile id, which open as cards of their own.
+// Nebula: what a Folder widget shows right now. folders: the drawer folders
+// among the tiles, by tile id, which open as cards of their own.
 data class FolderWidgetContent(
     val state: State,
     val title: String = "",
@@ -24,9 +23,8 @@ data class FolderWidgetContent(
     enum class State { SHOWN, UNSET, GONE }
 }
 
-// Nebula: reads it from the layout, the drawer's groups and the installed
-// apps as they stand at each call, for the home screen and for the widget's
-// page in Settings.
+// Nebula: reads it from the layout, the drawer's groups and the installed apps
+// as they stand at each call.
 class FolderWidgetContents(private val context: Context, private val viewModel: LauncherViewModel) {
 
     fun of(widgetId: Int): FolderWidgetContent = of(FolderWidgetSettings.store.of(context, widgetId))

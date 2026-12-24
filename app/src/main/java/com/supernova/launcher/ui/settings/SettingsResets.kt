@@ -10,6 +10,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PillBar
 import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.destructive
 import kotlinx.coroutines.flow.map
@@ -26,10 +27,9 @@ class SettingsResets(
     private val menu: (View, List<CharSequence>, (Int) -> Unit) -> Unit,
     // Where the Undo bar shows.
     private val host: () -> View,
-    // Nebula: true while a reset and its Undo bar are under way, false
-    // after. A reset of the Settings colours recreates the page, which
-    // would stop the reset partway and take its Undo with it, so the
-    // activity holds that until the bar is gone.
+    // Nebula: true while a reset and its Undo bar are under way. Resetting the
+    // Settings colours recreates the page, which would stop the reset partway
+    // and take its Undo along, so the activity holds that until the bar is gone.
     val hold: (Boolean) -> Unit = {},
     // Nebula: what the bar sits above (the Settings/Theme tabs, when shown),
     // so it doesn't cover them.
@@ -66,7 +66,7 @@ class SettingsResets(
                 hold(false)
                 return@launch
             }
-            Snackbar.make(host(), done, UndoBar.DURATION_MS)
+            PillBar.make(host(), done, UndoBar.DURATION_MS)
                 .apply { anchorView = anchor() }
                 .setAction(R.string.undo) {
                     activity.lifecycleScope.launch {
@@ -90,7 +90,7 @@ class SettingsResets(
     // Nebula (F2): a change kept outside the prefs (one folder's own look),
     // and what puts it back.
     fun offerUndoOf(done: CharSequence, undo: () -> Unit) {
-        Snackbar.make(host(), done, UndoBar.DURATION_MS)
+        PillBar.make(host(), done, UndoBar.DURATION_MS)
             .apply { anchorView = anchor() }
             .setAction(R.string.undo) { undo() }
             .show()

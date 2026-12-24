@@ -35,7 +35,8 @@ object IconThread {
     fun render(catalog: AppCatalog, app: LaunchableApp, onReady: (Drawable?) -> Unit) =
         render({ catalog.iconFor(app) }, onReady)
 
-    fun render(draw: () -> Drawable?, onReady: (Drawable?) -> Unit) {
+    // Any picture: an icon, or a badge's (BadgeFaces).
+    fun <T : Any> render(draw: () -> T?, onReady: (T?) -> Unit) {
         executor.execute {
             val icon = runLogged("render icon") { draw() }.getOrNull()
             mainHandler.post { onReady(icon) }

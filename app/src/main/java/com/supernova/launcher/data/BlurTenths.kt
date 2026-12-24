@@ -10,7 +10,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 // converted once, and a backup written before is converted as it is read.
 object BlurTenths {
 
-    // Per percent.
     const val PER_PERCENT = 10
 
     // The first backup version that holds blur in tenths.
@@ -22,7 +21,6 @@ object BlurTenths {
         "search_bar_bg_blur", "cards_bg_blur", "drawer_search_bar_bg_blur", "feed_bg_blur"
     ).map(::intPreferencesKey)
 
-    // Set once the store holds tenths.
     private val CONVERTED = booleanPreferencesKey("blur_in_tenths")
 
     fun fromPercent(percent: Int): Int = (percent * PER_PERCENT).coerceIn(0, Pref.BG_BLUR_MAX)
@@ -40,7 +38,6 @@ object BlurTenths {
         feedBgBlur = fromPercent(prefs.feedBgBlur)
     )
 
-    // A store's blur values, from before tenths, as the store is opened.
     // A new install has none to convert and is only marked.
     fun convert(values: Preferences): Preferences = values.toMutablePreferences().apply {
         KEYS.forEach { key -> values[key]?.let { this[key] = fromPercent(it) } }

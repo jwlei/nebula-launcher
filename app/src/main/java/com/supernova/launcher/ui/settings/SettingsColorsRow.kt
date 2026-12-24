@@ -1,9 +1,7 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
-import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.AccentColor
@@ -21,24 +19,10 @@ object SettingsColorsRow {
             it != SettingsColors.SYSTEM || AccentColor.SYSTEM in AccentColor.offered()
         }
 
-    fun row(context: Context, viewModel: LauncherViewModel, pick: (Choice) -> Unit): SettingItem = SettingItem.Row(
-        R.string.settings_palette,
-        subtitle = { context.getString(label(it.settingsColors)) },
-        onClick = {
-            val offered = options
-            pick(
-                Choice(
-                    R.string.settings_palette, offered.map { context.getString(label(it)) },
-                    offered.indexOf(viewModel.state.value.prefs.settingsColors),
-                    { viewModel.set(Pref.settingsColors, offered[it]) }
-                )
-            )
-        }
-    ).resettable(
-        RowReset({ a: LauncherPrefs, b: LauncherPrefs -> a.settingsColors != b.settingsColors }) {
-            viewModel.set(Pref.settingsColors, it.settingsColors)
-        }
-    ).searchableBy(R.string.material_surfaces)
+    internal fun row(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem =
+        rows.choice(R.string.settings_palette, options, { it.settingsColors }, ::label) {
+            viewModel.set(Pref.settingsColors, it)
+        }.searchableBy(R.string.material_surfaces)
 
     @StringRes
     fun label(colors: SettingsColors): Int = when (colors) {

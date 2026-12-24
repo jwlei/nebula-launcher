@@ -33,7 +33,8 @@ internal class ShortcutIcons(
 
     // A photo or pack icon picked in the Edit, as one picked for an app.
     private fun picked(edit: AppOverride, shape: IconShape, glass: PaneGlass?): Drawable? {
-        val photo = edit.iconBase64?.let(GalleryIconCodec::decode)
+        // Nebula: at the size it is drawn at (PickedPicture).
+        val photo = edit.iconBase64?.let { PickedPicture.decode(it, renderer.iconSizePx) }
         val pack = edit.iconPackPackage
         val icon = if (photo == null && pack != null) edit.iconDrawableName?.let { packDrawable(pack, it) } else null
         return when {

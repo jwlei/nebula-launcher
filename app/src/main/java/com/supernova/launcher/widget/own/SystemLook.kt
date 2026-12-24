@@ -3,16 +3,14 @@ package com.supernova.launcher.widget.own
 import android.appwidget.AppWidgetHost
 import android.content.Context
 import android.content.res.ColorStateList
-import android.content.res.Configuration
 import android.os.Build
 import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import com.supernova.launcher.R
-import com.supernova.launcher.ui.theme.MaterialSurfaces
-import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.widget.WidgetTheme
+import com.supernova.launcher.widget.widgetColorsOf
 
 // Nebula: Nebula's own widgets in another launcher, coloured from the
 // phone's Material You palette. The rule:
@@ -41,10 +39,7 @@ internal object SystemLook {
 
     @RequiresApi(Build.VERSION_CODES.S)
     private fun paint(context: Context, views: RemoteViews, rootId: Int, panel: Boolean): WidgetTheme.Text {
-        val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
-        val palette = PaletteFactory.resolve(context, PaletteSourceMode.SYSTEM, "")
-        val colors = MaterialSurfaces.widget(palette, night)
+        val colors = widgetColorsOf(context, PaletteSourceMode.SYSTEM)
         views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel_solid else 0)
         views.setColorStateList(
             rootId, "setBackgroundTintList", if (panel) ColorStateList.valueOf(colors.panel) else null

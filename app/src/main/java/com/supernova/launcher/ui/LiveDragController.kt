@@ -145,7 +145,8 @@ class LiveDragController(
         fun removeItemWithUndo(item: LauncherItem)
         // A drag is over, its picture landed or gone. sourcePage: the
         // desktop page the dragged item came from, if it came from one.
-        fun onDragFinished(sourcePage: Int?)
+        // Nebula: addedPage, the page it had added, which goes as nothing was dropped.
+        fun onDragFinished(sourcePage: Int?, addedPage: DragPages.Added?)
 
         // False when the drop can't be taken: the picture then flies back.
         // merge: the drop was on the middle of the slot's icon, so it joins
@@ -359,6 +360,7 @@ class LiveDragController(
 
     // The page count that shows a page asked for before the first, or -1.
     private var pendingFrontPageCount = -1
+    private val dragPages = DragPages()
     private val dropZoneActions = linkedMapOf<View, (DragPayload) -> Unit>()
     private val hitLocation = IntArray(2)
 
@@ -741,9 +743,8 @@ class LiveDragController(
     // drawer's list rearranges under a held item (DrawerReorderDrag) until
     // it is held at the drawer's top, which carries it on to the home screen.
     fun armInPlaceDrag(drag: WindowDrag) {
-        // Nebula: under a locked desktop the press was left to its menu
-        // (arm). It may still move within its own window, so it is armed
-        // here after all, to stay there; no "locked" is said for that.
+        // Nebula: under a locked desktop arm left the press to its menu. Armed
+        // here after all, to stay in its window; no "locked" is said for that.
         lockedArm?.let { held ->
             lockedArm = null
             lockedProbeX = Float.NaN
@@ -1336,13 +1337,15 @@ class LiveDragController(
         // carries the drag over (observeState) and the hover then stops.
         // At the page limit addPage adds nothing, and the request, never
         // answered, used to block every later one until a restart.
-        val canAdd = pendingDragPageFlip < 0 && pendingFrontPageCount < 0 && activeDragPayload != null &&
-            adapter.realPageCount < LauncherRepository.MAX_PAGES
-        if (canAdd && direction > 0) {
-            pendingDragPageFlip = adapter.realPageCount
+        val forward = direction > 0
+        val opens = forward || (page == 0 && viewModel.state.value.prefs.infiniteScroll)
+        if (!opens || activeDragPayload == null) return false
+        val added = dragPages.ask(viewModel.state.value.model, page, adapter.realPageCount, forward) ?: return false
+        if (forward) {
+            pendingDragPageFlip = added.page
             viewModel.addPage()
-        } else if (canAdd && page == 0 && viewModel.state.value.prefs.infiniteScroll) {
-            pendingFrontPageCount = adapter.realPageCount + 1
+        } else {
+            pendingFrontPageCount = added.count
             viewModel.addPageFirst()
         }
         return false
@@ -1375,7 +1378,12 @@ class LiveDragController(
                 dropZoneActions[target.view]?.invoke(payload)
                 dropHaptic(landed = true)
                 val rect = target.view.screenRect()
-                dragLayer.consume(rect.exactCenterX(), rect.exactCenterY(), settleMs) { finishDrag(accepted = true) }
+                // Nebula: only Remove took the item off its page. The others,
+                // Cancel for a new one among them, put it on none.
+                val removed = target.view === binding.dropRemove && payload is DragPayload.ExistingItem
+                dragLayer.consume(rect.exactCenterX(), rect.exactCenterY(), settleMs) {
+                    finishDrag(accepted = true, dropped = removed)
+                }
                 return
             }
             // Widgets never dock; findDragTarget already keeps them off it.
@@ -1652,14 +1660,15 @@ class LiveDragController(
         finishDrag(accepted = false)
     }
 
-    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false) {
+    private fun finishDrag(accepted: Boolean, flewBack: Boolean = false, dropped: Boolean = accepted) {
         val dragged = activeDragPayload != null
         val sourcePage = dragSourcePage
         dragSourcePage = null
+        val addedPage = dragPages.ended(dropped)
         val source = currentDragSource(activeDragPayload)
         onDragEnded(accepted, flewBack)
         revealSettled(source)
-        if (dragged) host.onDragFinished(sourcePage)
+        if (dragged) host.onDragFinished(sourcePage, addedPage)
     }
 
     // The settled item's rebound view (workspace child or dock slot child)

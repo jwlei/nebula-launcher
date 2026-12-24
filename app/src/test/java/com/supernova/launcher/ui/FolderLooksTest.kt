@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -220,6 +221,20 @@ class FolderLooksTest {
         val own = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
         assertEquals(FolderGrow.BOTTOM, FolderLook.of(own).grow)
         assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
+    }
+
+    // Name position: the foot until set, then the page's for every folder
+    // but one with a place of its own.
+    @Test
+    fun aFoldersNameGoesWhereItSaysElseWhereThePageDoes() {
+        assertEquals(HeaderAt.BOTTOM_START, FolderLooks.opening(page, null).nameAt)
+        val prefs = DrawerExtras.with(page) { copy(folderNameAt = HeaderAt.TOP_CENTER) }
+        assertEquals(HeaderAt.TOP_CENTER, FolderLooks.opening(prefs, null).nameAt)
+        assertEquals(HeaderAt.TOP_CENTER, FolderLooks.opening(prefs, FolderLook(columns = 3)).nameAt)
+        // The default is a place of its own too, over a page set to another.
+        val own = FolderLook(nameAt = HeaderAt.BOTTOM_START)
+        assertTrue(!own.isDefault)
+        assertEquals(HeaderAt.BOTTOM_START, FolderLooks.opening(prefs, own).nameAt)
     }
 
     // Large title is off until set, and kept once it is.

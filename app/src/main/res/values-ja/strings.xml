@@ -585,7 +585,6 @@
     <string name="search_window_immersive">全画面</string>
     <string name="search_window_window">ウィンドウ</string>
     <string name="search_apps_one_row">アプリを1行に制限</string>
-    <string name="search_apps_one_row_summary">アプリの検索結果を、横にスクロールする1行で表示します</string>
     <!-- Buttons: call or message a contact. -->
     <string name="contact_call">電話</string>
     <string name="contact_message">メッセージ</string>

@@ -16,7 +16,6 @@ import com.supernova.launcher.ui.SpokenRole
 // label leads in either direction.
 internal class ChoicePill(context: Context) : View(context) {
 
-    // Its two labels, read from the start.
     private var first = ""
     private var second = ""
 
@@ -38,7 +37,6 @@ internal class ChoicePill(context: Context) : View(context) {
             invalidate()
         }
 
-    // Whether the second label is the one shown.
     var showsSecond = false
         set(value) {
             field = value

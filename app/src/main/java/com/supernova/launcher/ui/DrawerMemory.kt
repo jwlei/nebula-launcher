@@ -9,14 +9,11 @@ import com.supernova.launcher.data.LauncherPrefs
 // tab's list was; and For every tab under that (drawerRememberEveryTab)
 // each tab's place when another tab is picked.
 internal data class DrawerMemory(val tab: Boolean, val scroll: Boolean, val everyTab: Boolean = false) {
-    // The drawer reopens on the tab it was left on, else on the default tab.
     val keepsTab: Boolean get() = tab
 
-    // A list keeps its place, else starts at the top. Only with the tab kept:
-    // the default tab at the place another tab was left means nothing.
+    // Only with the tab kept: another tab's place means nothing on the default.
     val keepsScroll: Boolean get() = tab && scroll
 
-    // A tab picked again comes back at its own place, else at the top.
     val keepsEveryTab: Boolean get() = keepsScroll && everyTab
 
     companion object {

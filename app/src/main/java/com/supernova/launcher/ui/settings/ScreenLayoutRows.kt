@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
@@ -40,7 +41,7 @@ class ScreenLayoutRows(
                 R.string.screen_wide_use, R.string.screen_wide_summary, R.string.screen_wide_columns,
                 R.string.screen_wide_rows, R.string.screen_wide_dock, R.string.screen_wide_restart
             )
-        ) +
+        ).also(::whereWide) +
         screen(
             ScreenKind.LANDSCAPE,
             Titles(
@@ -48,6 +49,21 @@ class ScreenLayoutRows(
                 R.string.screen_landscape_rows, R.string.screen_landscape_dock, R.string.screen_landscape_restart
             )
         ).also(::whileTurning)
+
+    // The unfolded screen's switch on a phone that has no such screen: greyed,
+    // and says so. A foldable is told by its hinge; one that reports none has
+    // the switch once it is unfolded.
+    private fun whereWide(rows: List<SettingItem>) {
+        rows.first().blockedWhen { prefs ->
+            val on = ScreenSettings.of(prefs).has(ScreenKind.WIDE)
+            R.string.needs_wide_screen.takeIf { neverWide(DeviceProfile.isWide(context), hinged, on) }
+        }
+    }
+
+    private val hinged: Boolean by lazy {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_HINGE_ANGLE)
+    }
 
     // The landscape rows while the home screen never turns, as on a phone by
     // default: the switch is greyed and says why, and the rows under it are
@@ -73,9 +89,7 @@ class ScreenLayoutRows(
         fun grid(prefs: LauncherPrefs): ScreenGrid = ScreenSettings.of(prefs).gridOf(kind)
         // Hidden by the screen's switch rather than ruled out, so the
         // settings search still finds the row and leads to that switch.
-        fun SettingItem.whileOn() = hiddenWhen { prefs ->
-            SettingItem.HiddenBy(titles.use, SettingItem.HiddenBy.Needs.ON).takeUnless { on(prefs) }
-        }
+        fun SettingItem.whileOn() = hiddenWhen { needsOn(titles.use, !on(it)) }
         fun bar(
             title: Int, most: Int, mostBig: Int, least: Int,
             get: (LauncherPrefs) -> Int, with: ScreenGrid.(Int) -> ScreenGrid
@@ -131,6 +145,10 @@ class ScreenLayoutRows(
                 HomeOrientation.PORTRAIT -> !(wide && systemTurns)
                 HomeOrientation.AUTO_ROTATE, HomeOrientation.LANDSCAPE -> false
             }
+
+        // Whether a home screen for the unfolded screen would never show. One
+        // that is on can always be turned off (a backup from a foldable).
+        internal fun neverWide(wide: Boolean, hinged: Boolean, on: Boolean): Boolean = !wide && !hinged && !on
 
         private const val ANDROID_16 = 36
 

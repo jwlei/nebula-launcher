@@ -6,13 +6,13 @@ import android.view.LayoutInflater
 import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetThemeScheduleBinding
+import com.supernova.launcher.timeOfDay
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Sheets
 
-// Nebula: the dark mode schedule as one sheet (D1), in place of two clocks
-// one after the other, which never showed both times together. Each time
-// opens its own clock, on the phone's 12- or 24-hour format, and is saved
-// when it is set.
+// Nebula: the dark mode schedule as one sheet (D1), so both times show
+// together. Each opens its own clock, on the phone's 12- or 24-hour format,
+// and is saved when it is set.
 object ThemeScheduleSheet {
 
     fun show(context: Context, viewModel: LauncherViewModel) {
@@ -50,13 +50,8 @@ object ThemeScheduleSheet {
         dialog.show()
     }
 
-    private fun label(context: Context, minute: Int): String {
-        val time = java.util.Calendar.getInstance().apply {
-            set(java.util.Calendar.HOUR_OF_DAY, minute / MINUTES_PER_HOUR)
-            set(java.util.Calendar.MINUTE, minute % MINUTES_PER_HOUR)
-        }
-        return AppFormat.time(context, time.timeInMillis)
-    }
+    private fun label(context: Context, minute: Int): String =
+        AppFormat.timeOfDay(context, minute / MINUTES_PER_HOUR, minute % MINUTES_PER_HOUR)
 
     private const val MINUTES_PER_HOUR = 60
 }

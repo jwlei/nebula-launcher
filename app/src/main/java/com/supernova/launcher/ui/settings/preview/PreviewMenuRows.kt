@@ -9,8 +9,7 @@ import com.supernova.launcher.ui.PopupRows
 // Nebula: the rows the long-press menu's preview shows: those a home app's
 // menu has (LauncherActivity's item menu), in its order. Remove always;
 // Uninstall, the extra rows and the app's shortcut only as Menu rows sets
-// them. A sample notification on top while notifications
-// are set to show.
+// them. A sample notification on top while notifications are set to show.
 internal object PreviewMenuRows {
 
     enum class Row(val label: Int, val icon: Int, val place: MenuPlace = MenuPlace.ACTION) {

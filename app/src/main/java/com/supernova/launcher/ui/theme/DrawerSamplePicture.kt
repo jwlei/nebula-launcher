@@ -8,8 +8,7 @@ import com.supernova.launcher.R
 
 // Nebula: the open drawer on its small picture (SurfaceSampleView), as its
 // own preview has it: the search field, a row of apps with their names, and
-// the tabs, the first one chosen. Words and tabs in the look's text colour,
-// the chosen tab on its accent.
+// the tabs, the first one chosen.
 internal class DrawerSamplePicture(
     private val view: View,
     private val marks: SampleMarks,

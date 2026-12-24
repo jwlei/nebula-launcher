@@ -18,7 +18,7 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
 
     // The phone's battery now, asked of the system: no broadcast to wait for
     // (the battery's last one is kept by Android, for anyone to read).
-    class Level(val percent: Int, val charging: Boolean, val minutesLeft: Int?) {
+    class Level(val percent: Int, val charging: Boolean, val leftMs: Long?) {
         val low: Boolean get() = !charging && percent in 0..Glance.LOW_LEVEL
         val full: Boolean get() = charging && percent >= Glance.FULL_LEVEL
 
@@ -26,7 +26,7 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
             fun now(context: Context): Level {
                 val manager = context.getSystemService(BatteryManager::class.java)
                 val percent = manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: UNKNOWN
-                val left = manager?.computeChargeTimeRemaining()?.takeIf { it > 0 }?.let { (it / MINUTE_MS).toInt() }
+                val left = manager?.computeChargeTimeRemaining()?.takeIf { it > 0 }
                 val last = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
                 return Level(percent.coerceIn(UNKNOWN, Glance.FULL_LEVEL), last != null && charging(last), left)
             }
@@ -49,7 +49,6 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
             }
 
             private const val UNKNOWN = -1
-            private const val MINUTE_MS = 60_000L
         }
     }
 
@@ -112,21 +111,13 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
         // "Charging, 40 min left", "Charging", "Full", "Low battery" or nothing.
         fun status(context: Context, level: Level): String = when {
             level.full -> context.getString(R.string.widget_battery_full)
-            level.charging && level.minutesLeft != null -> {
-                val (hours, minutes) = level.minutesLeft / MINUTES_PER_HOUR to level.minutesLeft % MINUTES_PER_HOUR
-                val left = if (hours > 0) {
-                    context.getString(R.string.widget_duration_h_min, hours, minutes)
-                } else {
-                    context.getString(R.string.widget_duration_min, minutes)
-                }
-                context.getString(R.string.widget_battery_charging_left, left)
-            }
+            level.charging && level.leftMs != null ->
+                context.getString(R.string.widget_battery_charging_left, OwnViews.duration(context, level.leftMs))
             level.charging -> context.getString(R.string.widget_battery_charging)
             level.low -> context.getString(R.string.widget_battery_low)
             else -> ""
         }
 
-        private const val MINUTES_PER_HOUR = 60
         private const val TRACK_ALPHA = 0.22f
         private const val RING_INSET_DP = 24
         private const val RING_MIN_PX = 48

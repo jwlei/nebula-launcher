@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LaunchableApp
+
 // Nebula: what letting go of an item held in the drawer's list does
 // (DrawerReorderDrag): back where it was, onto the dock, into the tab the
 // drag brought up, together with the item under it, or the rows' new order.
@@ -24,5 +26,12 @@ enum class DrawerDragLanding {
             moved -> ORDER
             else -> BACK
         }
+
+        // Whether the app held can join what it is over: another app, for a
+        // folder of the two, or a folder (onto null). Not in a list that shows
+        // no folders, nor with an app of the private space, which none holds:
+        // the folder was made, and never seen.
+        fun joins(listsFolders: Boolean, held: LaunchableApp?, onto: LaunchableApp?): Boolean =
+            listsFolders && held != null && !held.privateSpace && onto?.privateSpace != true
     }
 }

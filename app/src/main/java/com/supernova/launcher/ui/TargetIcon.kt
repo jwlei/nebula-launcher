@@ -20,7 +20,7 @@ object TargetIcon {
     // Settings row's), where a compound drawable can't go.
     fun prefixed(icon: Drawable?, text: CharSequence, sizePx: Int): CharSequence {
         if (icon == null) return text
-        val drawn = (icon.constantState?.newDrawable()?.mutate() ?: icon).apply { setBounds(0, 0, sizePx, sizePx) }
+        val drawn = icon.ownCopy().apply { setBounds(0, 0, sizePx, sizePx) }
         return SpannableStringBuilder("  ").append(text).apply {
             setSpan(ImageSpan(drawn, ALIGN), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }

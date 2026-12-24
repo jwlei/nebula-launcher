@@ -8,7 +8,8 @@ import com.supernova.launcher.ui.dp
 
 // Dragging a group to a new place, by its handle or by a hold on its row:
 // among its own kind, or onto the other card to become a tab or a folder
-// (#267). The row lifts off its card while it is held. onDragging brackets
+// (#267). All moves among the tabs as they do (GroupCards.canDrop). The row
+// lifts off its card while it is held. onDragging brackets
 // the drag; onDropped says whether any row moved.
 class GroupReorder(
     private val adapter: GroupListAdapter,
@@ -18,26 +19,17 @@ class GroupReorder(
 
     private var moved = false
 
-    private fun group(holder: RecyclerView.ViewHolder) =
-        (adapter.row(holder.bindingAdapterPosition) as? GroupListRow.Group)?.group
+    private fun moves(holder: RecyclerView.ViewHolder) =
+        adapter.row(holder.bindingAdapterPosition) is GroupListRow.Movable
 
     override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int =
-        if (group(viewHolder) == null) 0 else makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0)
+        if (moves(viewHolder)) makeMovementFlags(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) else 0
 
-    // Any other group, or the other card's New row: the way onto that card
-    // when it is empty, and its foot coming up from below.
     override fun canDropOver(
         recyclerView: RecyclerView,
         current: RecyclerView.ViewHolder,
         target: RecyclerView.ViewHolder
-    ): Boolean {
-        if (group(current) == null) return false
-        return when (val row = adapter.row(target.bindingAdapterPosition)) {
-            is GroupListRow.Group -> true
-            is GroupListRow.Add -> row.type != adapter.cardType(current.bindingAdapterPosition)
-            else -> false
-        }
-    }
+    ): Boolean = GroupCards.canDrop(adapter.rows, current.bindingAdapterPosition, target.bindingAdapterPosition)
 
     override fun onMove(
         recyclerView: RecyclerView,
@@ -46,8 +38,8 @@ class GroupReorder(
     ): Boolean {
         val from = viewHolder.bindingAdapterPosition
         val to = target.bindingAdapterPosition
-        if (group(viewHolder) == null || from < 0 || to < 0) return false
-        val crossing = adapter.cardType(from) != adapter.cardType(to)
+        if (!moves(viewHolder) || from < 0 || to < 0) return false
+        val crossing = GroupCards.typeAt(adapter.rows, from) != GroupCards.typeAt(adapter.rows, to)
         adapter.move(from, to)
         // The cards' ends moved: their insets follow.
         if (crossing) recyclerView.invalidateItemDecorations()

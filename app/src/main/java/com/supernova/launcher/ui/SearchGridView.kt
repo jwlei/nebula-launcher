@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
@@ -22,6 +23,8 @@ internal fun View.searchIconBox(cell: Int, requested: Int): Int {
 // query yields a handful of tiles and the zero state a few dozen, so there
 // is nothing to recycle and everything to gain from a layout that knows its
 // width at measure time.
+// Nebula: the zero state, every app on the phone, is a grid for each line of
+// icons instead, which the list recycles (SearchLines).
 class SearchGridView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -75,6 +78,13 @@ class SearchGridView @JvmOverloads constructor(
             field = value
             requestLayout()
         }
+
+    // Nebula: an arrow key into a line just scrolled in keeps its column.
+    override fun onRequestFocusInDescendants(direction: Int, previouslyFocusedRect: Rect?): Boolean {
+        val tile = previouslyFocusedRect?.let { SearchLines.entered(this, direction, it.centerX()) }
+        return tile?.requestFocus(direction) == true ||
+            super.onRequestFocusInDescendants(direction, previouslyFocusedRect)
+    }
 
     // Each row's height and top, kept from one layout to the next.
     private var heights = IntArray(0)

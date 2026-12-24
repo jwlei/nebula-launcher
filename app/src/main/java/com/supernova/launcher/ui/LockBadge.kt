@@ -26,7 +26,21 @@ object LockBadge {
     }
 }
 
-private class LockBadgeDrawable(private val icon: Drawable, private val glyph: Drawable) : Drawable() {
+private class LockBadgeDrawable(private val icon: Drawable, private val glyph: Drawable) :
+    Drawable(), Drawable.Callback {
+
+    // A badge under the mark is this icon's own, and its picture can come in
+    // late (BadgeDrawable.face): it redraws this. The catalog's shared
+    // instance is left to the views it is in.
+    init {
+        if (icon is BadgeDrawable) icon.callback = this
+    }
+
+    override fun invalidateDrawable(who: Drawable) = invalidateSelf()
+
+    override fun scheduleDrawable(who: Drawable, what: Runnable, `when`: Long) = scheduleSelf(what, `when`)
+
+    override fun unscheduleDrawable(who: Drawable, what: Runnable) = unscheduleSelf(what)
 
     private val plate = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PLATE_COLOR }
 

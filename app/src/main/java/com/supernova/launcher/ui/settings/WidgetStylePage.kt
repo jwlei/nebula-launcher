@@ -7,16 +7,13 @@ import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 
 // Nebula: one widget's page, opened from its long-press menu's Style: first
-// what its kind has, which is what it is about (a Folder widget's folder, a
-// Clock's date and font, the settings of Nebula's other widgets), then the
-// rows every surface page has, in their order, for this widget alone (where
-// its colours come from, its colours through the Style sheet, its corners
-// and border, its margins and padding), then what only a widget has (its
-// scale and precision, its content's blur, its shadows), and last what is
-// not its alone, the stack it is in. Each change
-// is the widget's at once; Reset to default takes them all back but that
-// folder, with Undo.
-// Its preview is this widget as the home screen draws it (WidgetPagePreview).
+// what its kind has (a Folder widget's folder, a Clock's date and font, the
+// settings of Nebula's other widgets), then the rows every surface page has,
+// in their order, for this widget alone, then what only a widget has (scale
+// and precision, its content's blur, its shadows), and last the stack it is
+// in. Each change is the widget's at once; Reset to default takes them all
+// back but the folder, with Undo. Its preview is this widget as the home
+// screen draws it (WidgetPagePreview).
 internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTarget) : ItemPage {
 
     private val held = HeldWidget(host, target)

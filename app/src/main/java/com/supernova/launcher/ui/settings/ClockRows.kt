@@ -5,10 +5,7 @@ import com.supernova.launcher.widget.ClockStyle
 import com.supernova.launcher.widget.ClockStyles
 import com.supernova.launcher.widget.ClockWidgetProvider
 
-// Nebula: a Clock's own rows on its widget page (ClockStyles, by widget
-// id): where its date goes and how it reads, its alignment, font, size and
-// opacity, and what else it shows. Each change is stored and the Clock drawn
-// again at once.
+// Nebula: a Clock's own rows on its widget page (ClockStyles, by widget id).
 internal class ClockRows(private val held: HeldWidget, private val rows: HeldRows) {
 
     private fun style(): ClockStyle = ClockStyles.of(held.context, held.id)
@@ -46,14 +43,12 @@ internal class ClockRows(private val held: HeldWidget, private val rows: HeldRow
     }
 
     private fun noDate(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.clock_date, SettingItem.HiddenBy.Needs.OTHER)
-            .takeIf { style().date == ClockStyle.DatePlace.HIDDEN }
+        dependsOn(R.string.clock_date, style().date == ClockStyle.DatePlace.HIDDEN)
 
     // The look's Content shadow is drawn in place of the Clock's own
     // (ClockDecor).
     private fun shadowed(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.widget_look_content_shadow, SettingItem.HiddenBy.Needs.OFF)
-            .takeIf { held.look().contentShadow.shown }
+        needsOff(R.string.widget_look_content_shadow, held.look().contentShadow.shown)
 
     private fun switches(): List<SettingItem> = listOf(
         rows.toggle(R.string.clock_tight, { style().tight }) { set(style().copy(tight = it)) },

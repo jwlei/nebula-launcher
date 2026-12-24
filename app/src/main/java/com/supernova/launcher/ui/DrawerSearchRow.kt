@@ -29,8 +29,7 @@ object DrawerSearchRow {
         return own?.side ?: prefs.drawerIndexButton.side
     }
 
-    // Where the search bar is drawn: HIDDEN while it is off, whether or not
-    // the button is on.
+    // HIDDEN while the search bar is off, whether or not the button is on.
     fun fieldPlacement(prefs: LauncherPrefs): DrawerBarPlacement =
         if (hasField(prefs)) {
             DrawerBarPlacement.fromConfig(SearchBarConfig.decode(prefs.searchBarConfig).drawer)

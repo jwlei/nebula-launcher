@@ -5,12 +5,11 @@
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jwlei/nebula-launcher"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 </p>
 
-Nebula is a private, open-source home screen for Android that can work and
-look exactly the way you want, so you find and launch your apps quickly, with
-a workflow that fits you best. It is a fork of
+Nebula Launcher is a private, open-source home screen for Android that can
+work and look exactly the way you want, so you find and launch your apps
+quickly, with a workflow that fits you best. It is an independent fork of
 [Super Launcher](https://github.com/tanujnotes/Supernova) (formerly Supernova)
-by [tanujnotes](https://github.com/tanujnotes): it follows Super Launcher's
-updates and adds its own work on top. Free, for Android 9 and newer.
+by [tanujnotes](https://github.com/tanujnotes). Free, for Android 9 and newer.
 
 ## Why Nebula
 
@@ -65,6 +64,13 @@ every preset, layout and icon pack.
   </tr>
 </table>
 
+## Guide
+
+The [Nebula guide](https://www.jleiros.com/nebula/guide/) explains every
+feature and where to find it, from the first run to backups and privacy,
+with screenshots, troubleshooting and answers to common questions. Type a
+setting's name in its search box to find it.
+
 ## Features
 
 Everything in Nebula today: what it shares with Super Launcher and what it
@@ -76,7 +82,7 @@ additions.
   above the dock, at the bottom, off, or placed freely on a page and moved
   and resized like a widget.
 - A dock of up to three rows, as a pill, rounded or square, with its own
-  margins and padding.
+  margins and padding, and round or square bottom corners.
 - A feed page beside the first home page, with cards for your calendar,
   contacts and playing media.
 - Page previews: every home page at once as a small home screen on your
@@ -95,7 +101,9 @@ additions.
 - Tabs and folders, and a dock of its own over the tab bar. Hold an app
   over a tab to move it there, and drag the apps inside a drawer folder into
   your own order.
+- The All tab can be moved, renamed and given an icon of its own.
 - Each tab can remember scroll position.
+- Apps at the top or the bottom of the drawer while they don't fill it.
 - An alphabet bar that follows your finger, on the left or the right, as
   wide as you set it.
 - Hidden apps, and private apps behind your fingerprint, face or PIN.
@@ -149,6 +157,8 @@ additions.
 - Open as a window by the icon, as a full screen, or immersive, where the
   folder fills the whole screen edge to edge, with their own columns,
   preview, colors and icon. They can darken and blur what is behind them.
+- The folder's name at the top or the bottom, on the left, in the middle or on
+  the right, and page dots when there are more apps than fit.
 - Create a folder from an app's menu, or add the app to one you have.
 - Swipe to open: a tap opens the folder's first app, a swipe up opens the
   folder.
@@ -160,6 +170,7 @@ additions.
   quick settings, recent apps, lock screen, flashlight, screenshot, camera,
   media controls, volume and more. On a rooted phone the screen can be
   locked with root.
+- A short vibration as a gesture runs, with a switch of its own.
 - Search, the drawer, the feed, notifications, quick settings, recent apps,
   settings and more for other apps such as Tasker, through intents
   (`com.jwlei.nebula.action.*`).
@@ -265,6 +276,11 @@ additions.
   have.
 - Hold an app over a drawer tab to move it there.
 - Each drawer tab can remember scroll position.
+- Move and rename the drawer's All tab, and give it an icon of its own.
+- Keep the drawer's apps at the bottom, in reach of your thumb, while they
+  don't fill it.
+- Put an open folder's name at its top or bottom, on the left, in the middle
+  or on the right.
 - Set how dark the wallpaper gets behind the app drawer, down to none.
 - Call or message a phone number you type in search.
 - Folders can darken and blur what is behind them.
@@ -309,6 +325,10 @@ Backup > Import backup. Nebula imports backups from:
 - Lawnchair
 - Smart Launcher
 
+The guide walks through all of it:
+[getting started](https://www.jleiros.com/nebula/guide/#start) and
+[backup, restore and moving in](https://www.jleiros.com/nebula/guide/#backup).
+
 ## Super Launcher
 
 If you want the original app, get Super Launcher from
@@ -318,7 +338,9 @@ report bugs in Nebula here, not to Super Launcher.
 
 ## Contribute
 
-Found a bug or have an idea? Open an
+Something not working? The guide's
+[troubleshooting](https://www.jleiros.com/nebula/guide/#trouble) may already
+have the fix. Found a bug or have an idea? Open an
 [issue](https://github.com/jwlei/nebula-launcher/issues/new/choose). To
 change the code, see [CONTRIBUTING.md](CONTRIBUTING.md); a security problem
 is reported in private, see [SECURITY.md](SECURITY.md).

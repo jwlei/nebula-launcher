@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.supernova.launcher.modes.LauncherMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -50,13 +51,32 @@ class LauncherPreferences(private val context: Context) {
             val stored = prefs[Pref.drawerGroups.key].orEmpty()
             val undecodable = stored.filter { DrawerGroup.decode(it) == null }
             val groups = stored.mapNotNull { DrawerGroup.decode(it) }
-            prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
+            val changed = transform(groups)
+            prefs[Pref.drawerGroups.key] = (undecodable + changed.map { it.encode() }).toSet()
+            // Nebula: a folder that goes leaves the drawer dock with it, or
+            // its cell stayed there, blank and in use.
+            val gone = foldersGone(groups, changed)
+            if (gone.isNotEmpty()) editDrawerExtras(prefs) { it.copy(dock = it.dock.withoutFolders(gone)) }
         }
 
         // Nebula: the same for what DrawerExtras holds.
         internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
             val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
             prefs[Pref.drawerExtras.key] = transform(stored).encode()
+        }
+
+        // Nebula: what Jump to page opens from the settings, as the pages of
+        // the home screen in mode get other numbers (PageTargets).
+        internal fun editPageTargets(prefs: MutablePreferences, mode: LauncherMode, targets: PageTargets) {
+            val before = decode(prefs)
+            val after = targets.settings(before, mode)
+            fun <T : Any> write(pref: PrefSpec<T>, value: (LauncherPrefs) -> T) {
+                if (value(after) != value(before)) PrefWrite(pref, value(after)).into(prefs)
+            }
+            write(Pref.gestureBindings) { it.gestureBindings }
+            write(Pref.homeButtonAction) { it.homeButtonAction }
+            write(Pref.homeScreens) { it.homeScreens }
+            write(Pref.drawerExtras) { it.drawerExtras }
         }
 
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.
@@ -149,6 +169,23 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit { prefs -> editDrawerGroups(prefs, transform) }
     }
 
+    // Nebula: the groups and what DrawerExtras holds in one edit, for a
+    // change to both: in two, the drawer would draw its tabs half changed.
+    suspend fun updateDrawerTabs(
+        groups: (List<DrawerGroup>) -> List<DrawerGroup>,
+        extras: (DrawerExtras) -> DrawerExtras
+    ) {
+        context.supernovaStore.edit { prefs ->
+            editDrawerGroups(prefs, groups)
+            editDrawerExtras(prefs, extras)
+        }
+    }
+
+    // Nebula: what DrawerExtras holds alone, read and written in one edit.
+    suspend fun updateDrawerExtras(transform: (DrawerExtras) -> DrawerExtras) {
+        context.supernovaStore.edit { prefs -> editDrawerExtras(prefs, transform) }
+    }
+
     suspend fun setGestureBinding(gesture: String, encoded: String) {
         context.supernovaStore.edit { prefs ->
             val current = prefs[Pref.gestureBindings.key].orEmpty()
@@ -210,13 +247,7 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit { it.remove(Pref.smartFoldersDismissed.key) }
     }
 
-    suspend fun removeSmartGroups() {
-        context.supernovaStore.edit { prefs ->
-            prefs[Pref.drawerGroups.key] = prefs[Pref.drawerGroups.key].orEmpty()
-                .filterNot { DrawerGroup.decode(it)?.smart == true }
-                .toSet()
-        }
-    }
+    suspend fun removeSmartGroups() = updateDrawerGroups { groups -> groups.filterNot { it.smart } }
 
     suspend fun setFolderShowCount(value: Boolean) = put(Pref.folderShowCount.key, value)
 
@@ -283,6 +314,13 @@ class LauncherPreferences(private val context: Context) {
         .distinctUntilChanged()
 
     suspend fun requestIconCacheClear() = put(StoreKeys.iconCacheCleared, System.currentTimeMillis())
+
+    // Nebula: the labels' own font file changed: every screen draws again.
+    val labelFontChangesFlow: Flow<Long> = context.supernovaStore.data
+        .map { it[StoreKeys.labelFontChanged] ?: 0L }
+        .distinctUntilChanged()
+
+    suspend fun noteLabelFontChange() = put(StoreKeys.labelFontChanged, System.currentTimeMillis())
 
     // Launch-count bookkeeping for most-used sort. Encoded "key=count"; one
     // set rewrite per launch, in the usage store's own small file.

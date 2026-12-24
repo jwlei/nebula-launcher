@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android asks of a live wallpaper: nothing to say here, it has no
+     settings and no thumbnail (TestLiveWallpaper). -->
+<wallpaper xmlns:android="http://schemas.android.com/apk/res/android" />

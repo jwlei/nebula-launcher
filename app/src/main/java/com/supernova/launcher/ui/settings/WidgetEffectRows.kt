@@ -28,7 +28,7 @@ internal class WidgetEffectRows(
         val contentShadow = held.clockDefault != null || effects
         val blur = rows.lookSlider(
             R.string.widget_look_content_blur, 0..BlurPanelConfig.BLUR_MAX, { held.look().contentBlur },
-            { if (it == 0) context.getString(R.string.mode_off) else blurLabel(it) }
+            ::blurLabel
         ) { blur -> held.edit { it.copy(contentBlur = blur) } }.takeIf { effects }
         // No background casts none, and a faded border leaves no edge to
         // cast one from (WidgetLooks.apply).
@@ -48,7 +48,7 @@ internal class WidgetEffectRows(
     ): List<SettingItem> = listOf(
         rows.lookSlider(
             title, 0..WidgetShadow.MAX, { get(held.look()).strength },
-            { if (it == 0) context.getString(R.string.mode_off) else rows.percent(it) }
+            { offOrPercent(context, it) }
         ) { strength -> held.edit { put(it, get(it).copy(strength = strength)) } },
         SettingItem.Row(
             R.string.widget_look_shadow_color,
@@ -65,18 +65,15 @@ internal class WidgetEffectRows(
     )
 
     private fun bare(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.surface_colors, SettingItem.HiddenBy.Needs.OTHER)
-            .takeUnless { held.look().hasBackground }
+        dependsOn(R.string.surface_colors, !held.look().hasBackground)
 
     private fun faded(): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER)
-            .takeIf { WidgetBorder.outline(held.worn(), held.followedOutline()).fades }
+        dependsOn(R.string.border_type, WidgetBorder.outline(held.worn(), held.followedOutline()).fades)
 
     private fun off(@StringRes title: Int, get: (BlurPanelConfig) -> WidgetShadow): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(title, SettingItem.HiddenBy.Needs.ON).takeIf { !get(held.look()).shown }
+        needsOn(title, !get(held.look()).shown)
 
-    // The way it falls, picked on the grid a surface's shadow has
-    // (CompassSheet); down is stored as none set.
+    // The way it falls; down is stored as none set.
     private fun direction(
         get: (BlurPanelConfig) -> WidgetShadow,
         put: (BlurPanelConfig, WidgetShadow) -> BlurPanelConfig
@@ -84,17 +81,11 @@ internal class WidgetEffectRows(
         R.string.shadow_direction,
         subtitle = { context.getString(directionLabel(get(held.look()).way)) },
         onClick = {
-            val ways = ShadowDirection.COMPASS
             actions.pickChoice(
-                Choice(
-                    R.string.shadow_direction,
-                    ways.map { context.getString(directionLabel(it)) },
-                    ways.indexOf(get(held.look()).way),
-                    onPick = { index ->
-                        val way = ways[index].name.takeIf { ways[index] != ShadowDirection.DOWN }
-                        held.edit { put(it, get(it).copy(direction = way)) }
-                    }
-                ).apply { compass = true }
+                directionChoice(context, get(held.look()).way) { way ->
+                    val stored = way.name.takeIf { way != ShadowDirection.DOWN }
+                    held.edit { put(it, get(it).copy(direction = stored)) }
+                }
             )
         }
     )

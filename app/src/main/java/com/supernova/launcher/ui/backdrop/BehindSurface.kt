@@ -21,13 +21,12 @@ import kotlin.math.roundToInt
 // the wallpaper. The launcher can't read the wallpaper, but it can read its
 // own windows (PixelCopy): their last frame, see-through where the wallpaper
 // shows, is laid over the wallpaper's kept picture (Backdrop), and the
-// surface's plate blurs the two as one. A folder in the drawer so matches the
+// surface's plate blurs the two as one, so a folder in the drawer matches the
 // dimmed, tinted wallpaper round it.
 //
 // Taken once, as the surface opens: nothing behind it moves while it is up.
 // It lands a frame or two later, while the surface is still coming in; until
-// then, and wherever a window can't be read, the plate has the wallpaper
-// alone.
+// then, and wherever a window can't be read, the plate has the wallpaper alone.
 object BehindSurface {
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
@@ -37,9 +36,8 @@ object BehindSurface {
     fun blurInto(plates: List<BackdropDrawable>, anchor: View, activity: Activity?) {
         val wallpaper = Backdrop.raw
         if (activity == null || wallpaper == null || plates.none { it.showsBlur }) return
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val home = activity.window.decorView
-        // Turned since the wallpaper was taken, the two don't fit.
-        if ((home.width > home.height) != (wallpaper.screenWidth > wallpaper.screenHeight)) return
         val over = anchor.rootView.takeIf { it !== home }
         if (over == null) {
             copyHome(activity) { show(plates, activity, wallpaper, listOf(it)) }
@@ -52,8 +50,7 @@ object BehindSurface {
         }
     }
 
-    // A window's frame, shrunk as the wallpaper's picture is, and where on
-    // the screen it is.
+    // A window's frame, shrunk as the wallpaper's picture is.
     private class Frame(val image: Bitmap, val place: RectF)
 
     private fun frameFor(view: View): Frame {
@@ -84,27 +81,35 @@ object BehindSurface {
         }
     }
 
+    // The screen as it is now, small, with the wallpaper on it as the other
+    // surfaces have it, and the frames where they are.
+    @RequiresApi(Build.VERSION_CODES.R)
     private fun show(
         plates: List<BackdropDrawable>, activity: Activity, wallpaper: BackdropStore.Saved, frames: List<Frame>
     ) {
-        val scene = createBitmap(wallpaper.image.width, wallpaper.image.height)
-        val canvas = Canvas(scene)
-        canvas.scale(
-            scene.width / wallpaper.screenWidth.toFloat(), scene.height / wallpaper.screenHeight.toFloat()
+        val screen = Backdrop.screen(activity)
+        val scene = createBitmap(
+            (screen.width / Backdrop.CAPTURE_SCALE).coerceAtLeast(1),
+            (screen.height / Backdrop.CAPTURE_SCALE).coerceAtLeast(1)
         )
-        val screen = RectF(0f, 0f, wallpaper.screenWidth.toFloat(), wallpaper.screenHeight.toFloat())
+        val canvas = Canvas(scene)
+        canvas.scale(scene.width / screen.width.toFloat(), scene.height / screen.height.toFloat())
+        val lies = FloatArray(PictureFit.EDGES)
+        PictureFit.fill(wallpaper.screenWidth, wallpaper.screenHeight, screen.width, screen.height, lies)
+        val place = RectF(
+            lies[PictureFit.LEFT], lies[PictureFit.TOP], lies[PictureFit.RIGHT], lies[PictureFit.BOTTOM]
+        )
         val paint = Paint(Paint.FILTER_BITMAP_FLAG)
         val behind = Backdrop.picture(activity, windowBlur(activity))
-        canvas.drawBitmap(behind?.under ?: wallpaper.image, null, screen, paint)
+        canvas.drawBitmap(behind?.under ?: wallpaper.image, null, place, paint)
         behind?.over?.let {
             paint.alpha = (behind.share * OPAQUE).roundToInt()
-            canvas.drawBitmap(it, null, screen, paint)
+            canvas.drawBitmap(it, null, place, paint)
             paint.alpha = OPAQUE
         }
         frames.forEach {
             canvas.drawBitmap(it.image, null, it.place, paint)
-            // Drawn into the scene, a window's copy is done with: given
-            // back now, as each menu and folder that opens makes new ones.
+            // Given back now, as each menu and folder that opens makes new ones.
             it.image.recycle()
         }
         val levels = BlurLevels(scene) { plates.forEach(BackdropDrawable::invalidateSelf) }

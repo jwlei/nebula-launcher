@@ -115,6 +115,7 @@ import com.supernova.launcher.databinding.ItemIconBinding
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.GestureTick
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.gesture.HomeGestureDetector
 import com.google.android.material.snackbar.Snackbar
@@ -137,6 +138,7 @@ import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.snapToHalfCell
 import com.supernova.launcher.ui.BadgeDiff
 import com.supernova.launcher.ui.BadgeStyle
+import com.supernova.launcher.ui.ChangedApps
 import com.supernova.launcher.ui.FolderEditSheet
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SwipeArrowDrawable
@@ -145,6 +147,8 @@ import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderTileSwipeHold
 import com.supernova.launcher.ui.drawFolderTiles
 import com.supernova.launcher.ui.drawerFolderTiles
+import com.supernova.launcher.ui.editDrawerDock
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.IconDoubleTap
 import com.supernova.launcher.ui.FolderBack
 import com.supernova.launcher.ui.OuterFolder
@@ -220,6 +224,12 @@ class LauncherActivity :
     // phone while inside the launched app must not close the drawer the user
     // is coming back to. Cleared once the launcher is resumed.
     private var drawerKeptBehindLaunch = false
+    // Nebula: with drawerAutoClose on, it stays until the app covers it.
+    private val drawerAfterLaunch = com.supernova.launcher.ui.DrawerAfterLaunch(
+        later = { ms, check -> binding.root.postDelayed(check, ms) },
+        inFront = { lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
+        close = ::hideDrawer
+    )
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.supernova.launcher.ui.LaunchPrelude(binding.root) }
     private var appReturn: AppReturn? = null
@@ -260,7 +270,8 @@ class LauncherActivity :
         com.supernova.launcher.ui.IndicatorTaps(
             binding.pageIndicator,
             replay = { dispatchTouchEvent(it) },
-            goTo = ::showPageFromIndicator
+            goTo = ::showPageFromIndicator,
+            onItem = ::pressOnItem
         )
     }
 
@@ -292,13 +303,16 @@ class LauncherActivity :
                 override val root: View get() = binding.root
                 override fun openDrawer() = this@LauncherActivity.openDrawer()
                 override fun expandNotificationShade() = this@LauncherActivity.expandNotificationShade()
-                override fun showPage(page: Int) = binding.workspacePager.turnTo(
-                    workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
-                )
+                // Nebula: a swipe on the drawer's dock turned the page behind
+                // the open drawer.
+                override fun showPage(page: Int) {
+                    if (drawer.isVisible && !drawer.isClosing) hideDrawer()
+                    turnToPage(page, Animations.scrollPages(viewModel.state.value.prefs))
+                }
                 override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
                 // Nebula: in the drawer, in place of its list.
                 override fun showIndexSearch() {
-                    this@LauncherActivity.openDrawer()
+                    this@LauncherActivity.openDrawer(forIndex = true)
                     if (drawer.isVisible) drawer.showIndexSearch()
                 }
                 override fun launchApp(app: LaunchableApp) = this@LauncherActivity.launchApp(app)
@@ -323,12 +337,17 @@ class LauncherActivity :
     // Nebula: the wallpaper's picture for blur (ui/backdrop), taken when it
     // is missing and the home screen is clear, or when the new-wallpaper
     // notification is tapped. It follows this activity's lifecycle.
-    private val backdropCapture = com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::homeIsClear)
+    private val backdropCapture = com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::clearForPicture)
 
-    // The new-wallpaper notification's tap: whatever is open closes, and the
-    // picture is taken once the home screen is clear.
-    // Nebula: only the notification's own, signed (OwnIntents); one sent by
-    // another app is a plain return home.
+    // Nebula: with nothing carried over it either, from the press that may lift
+    // an app to its drop's landing. One dragged out of the drawer closes it, and
+    // the home screen would be hidden with the finger down.
+    private fun clearForPicture(): Boolean =
+        homeIsClear() && !drag.isArmed && !drag.isActive && drag.settlingItemId == null && !moveMode.isActive
+
+    // Nebula: the new-wallpaper notification's tap: whatever is open closes,
+    // and the picture is taken once the home screen is clear. Only its own,
+    // signed (OwnIntents): one sent by another app is a plain return home.
     private fun takeWallpaperAction(intent: Intent?): Boolean {
         if (intent?.action != com.supernova.launcher.ui.backdrop.WallpaperNotice.ACTION_CAPTURE) return false
         intent.action = null
@@ -672,19 +691,12 @@ class LauncherActivity :
 
             override fun model(): com.supernova.launcher.data.LauncherModel = viewModel.state.value.model
 
-            override fun showPage(page: Int) =
-                binding.workspacePager.turnTo(workspaceAdapter.centerPosition(page), false)
+            override fun showPage(page: Int) = landOnPage(page)
 
             override fun addPage() = viewModel.addPage()
 
-            // The pager steps back off it, as off a page edit mode removes.
-            override fun removePage(page: Int) {
-                val count = workspaceAdapter.realPageCount
-                val inView = shownPage
-                viewModel.removePage(page) {
-                    if (inView >= page) followRemovedPages(count - 1, (inView - 1).coerceAtLeast(0))
-                }
-            }
+            override fun removePage(page: Int, home: com.supernova.launcher.modes.HomePlace) =
+                removeAddedPage(page, count = pageCount, home)
         }
     )
     private lateinit var pageDrag: com.supernova.launcher.ui.PageDragController
@@ -747,12 +759,11 @@ class LauncherActivity :
         }
     }
 
-    // Coming back from another app, onStart makes the window visible and its
-    // first frame is drawn before onNewIntent and onResume run: their message
-    // waits behind that frame's sync barrier. That frame was the home screen
-    // as it was left, on show before an action from another app (Search by
-    // index) opened the drawer over it. No frame is drawn between restart
-    // and resume now, so the first one already has what onNewIntent did.
+    // Coming back from another app, the first frame is drawn before
+    // onNewIntent and onResume run (their message waits behind its sync
+    // barrier): the home screen as it was left showed before another app's
+    // action (Search by index) opened the drawer over it. So no frame is drawn
+    // between restart and resume.
     private var restartHoldUntil = 0L
     private val restartHold = object : ViewTreeObserver.OnPreDrawListener {
         private var held = 0
@@ -920,11 +931,15 @@ class LauncherActivity :
     }
 
     override fun startVoiceSearch() {
+        val listens = runCatching {
+            voiceSearchLauncher.launch(com.supernova.launcher.ui.VoiceSearch.listenIntent())
+        }.isSuccess
+        if (listens) return
         // No recognizer to answer: the phone's own voice search instead.
-        if (runCatching { voiceSearchLauncher.launch(com.supernova.launcher.ui.VoiceSearch.listenIntent()) }.isFailure &&
-            viewModel.state.value.prefs.searchWeb
-        ) {
+        if (viewModel.state.value.prefs.searchWeb) {
             com.supernova.launcher.ui.VoiceSearch.webSearch(this)
+        } else {
+            com.supernova.launcher.ui.VoiceSearch.unavailable(this)
         }
     }
 
@@ -1071,10 +1086,7 @@ class LauncherActivity :
                 AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
             override var previewsInRow: Boolean
                 get() = HomeScreens.of(viewModel.state.value.prefs).previewsOpenInRow
-                set(inRow) = viewModel.set(
-                    com.supernova.launcher.data.Pref.homeScreens,
-                    HomeScreens.withPreviewsInRow(viewModel.state.value.prefs, inRow).homeScreens
-                )
+                set(inRow) = viewModel.editHomeScreens { HomeScreens.withPreviewsInRow(it, inRow) }
             override fun jumpToPage(page: Int) {
                 binding.workspacePager.turnTo(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -1095,7 +1107,7 @@ class LauncherActivity :
                 val inView = currentPage()
                 val follow = { followRemovedPages(count - 1, PageNumbers.afterRemoval(inView, page)) }
                 if (viewModel.workspaceItems(page).isEmpty()) {
-                    viewModel.removePage(page, follow)
+                    viewModel.removePage(page, onRemoved = follow)
                 } else {
                     removePageWithUndo(page, backTo = inView, onUndo = ::refreshPreviewsSoon, onRemoved = follow)
                 }
@@ -1332,6 +1344,7 @@ class LauncherActivity :
         // The wallpaper's scroll step is per-page across the new width.
         lastWallpaperPages = -1
         binding.workspacePager.post { syncWallpaperToPage() }
+        backdropCapture.onTurned()
     }
 
     private fun observeBadges() {
@@ -1374,32 +1387,49 @@ class LauncherActivity :
     // listener's "$userHash/$packageName" keys, which is also how withBadge
     // looks a count up.
     private fun applyBadgeChanges(changed: Set<String>) {
-        homePieces.refreshIcons()
-        folderWidgets.refreshIcons()
         val prefs = viewModel.state.value.prefs
-
-        fun carries(item: LauncherItem): Boolean {
-            val pkg = item.packageName ?: return false
-            // Per-app badge filter: an item excluded there never shows one,
-            // so its count moving changes nothing on screen.
-            if (prefs.badgeApps.isNotEmpty() &&
-                "${item.userSerial}/$pkg/${item.className.orEmpty()}" !in prefs.badgeApps
-            ) {
-                return false
-            }
-            val user = viewModel.appCatalog().userForSerial(item.userSerial) ?: Process.myUserHandle()
-            return "${user.hashCode()}/$pkg" in changed
-        }
-
         // A folder sums its members' counts, so a member changing is the
         // folder changing - but only while folder badges are on.
+        redrawApps(ChangedApps(icons = false, onFolders = prefs.folderBadges) { pkg, className, userSerial ->
+            // Per-app badge filter: an item excluded there never shows one,
+            // so its count moving changes nothing on screen.
+            val mayShow = prefs.badgeApps.isEmpty() || "$userSerial/$pkg/${className.orEmpty()}" in prefs.badgeApps
+            val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
+            mayShow && "${user.hashCode()}/$pkg" in changed
+        })
+    }
+
+    // Nebula: the icon changes drawn so far.
+    private var drawnIcons = com.supernova.launcher.ui.IconChanges()
+
+    // Nebula: an app updated, or edited: its icon alone, wherever it is. What
+    // changes them all goes by the state's iconGeneration.
+    private fun redrawChangedIcons(state: LauncherUiState) {
+        val packages = state.iconChanges.since(drawnIcons)
+        drawnIcons = state.iconChanges
+        if (packages.isEmpty()) return
+        redrawApps(ChangedApps(icons = true, onFolders = true) { pkg, _, _ -> pkg in packages })
+        // Its widgets as before: one that couldn't be shown while the app was
+        // being replaced is tried again.
+        workspaceAdapter.invalidatePagesWith { item ->
+            com.supernova.launcher.data.WidgetStacks.of(item).any { it.provider?.substringBefore('/') in packages }
+        }
+    }
+
+    // Nebula: all that shows one of these apps, and nothing else.
+    private fun redrawApps(changed: ChangedApps) {
         fun affected(item: LauncherItem): Boolean =
             if (item.itemType == ItemType.FOLDER) {
-                prefs.folderBadges && viewModel.folderLeaves(item.id).any(::carries)
+                changed.onFolderWith(viewModel.folderLeaves(item.id))
             } else {
-                carries(item)
+                changed.has(item)
             }
 
+        // A folder in a folder's card or a widget may be one of the drawer's.
+        fun affectedInside(item: LauncherItem): Boolean = item.itemType == ItemType.FOLDER || affected(item)
+
+        homePieces.refreshIcons(changed)
+        folderWidgets.refreshIcons(::affectedInside)
         // Redrawn in place: the icon's view stays, with a press on it.
         val pages = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
         if (pages != null) {
@@ -1407,12 +1437,12 @@ class LauncherActivity :
         } else {
             workspaceAdapter.invalidatePagesWith(::affected)
         }
-        val dockHits = viewModel.dockItems().filter(::affected)
+        val dockHits = viewModel.dockItems().filter { onShownDockPage(it) && affected(it) }
         if (dockHits.isNotEmpty() && !redrawDockItems(dockHits)) {
             renderDock(viewModel.state.value, force = true)
         }
-        drawer.onBadgeChanged()
-        activeFolderAdapter?.refreshIcons()
+        drawer.redrawApps(changed)
+        activeFolderAdapter?.refreshIcons(::affectedInside)
     }
 
     // Phase 8 first-run gate. GRANDFATHERING: existing users must never see
@@ -1502,12 +1532,44 @@ class LauncherActivity :
     // background too (#500); all that follows reads only these colors.
     private var handledWallpaperColors: android.app.WallpaperColors? = null
 
+    // Nebula: a live wallpaper's own changes of colour, which wait until the
+    // home screen is out of sight (LiveColors).
+    private val liveColors by lazy { com.supernova.launcher.ui.backdrop.LiveColors(backdropCapture.playing) }
+    private var liveColorsWait = false
+
+    // Nebula: true when these colours wait. What stands on the wallpaper has
+    // to be read on it meanwhile: the labels and the bars' icons turn dark or
+    // light with it at once.
+    private fun waitsUnseen(colors: android.app.WallpaperColors?, turned: Boolean): Boolean {
+        val live = com.supernova.launcher.ui.backdrop.LiveWallpaper.name(this)
+        val playsOn = liveColors.playsOn(colors != null, live)
+        liveColorsWait = playsOn && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        if (liveColorsWait && turned) {
+            applyBarIcons(viewModel.state.value.prefs)
+            redrawOnWallpaper()
+        }
+        return liveColorsWait
+    }
+
+    // Nebula: the home screen went out of sight. With something still open on
+    // it (a drawer kept behind the app it launched), it is come back to first.
+    // Being made anew anyway, it only has to read them as it is.
+    private fun wearLiveColors() {
+        if (liveColorsWait && isChangingConfigurations) com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
+        if (!liveColorsWait || isChangingConfigurations || !homeIsClear()) return
+        val colors = handledWallpaperColors
+        handledWallpaperColors = null
+        wallpaperColorsListener.onColorsChanged(colors, WallpaperManager.FLAG_SYSTEM)
+    }
+
     private val wallpaperColorsListener =
         WallpaperManager.OnColorsChangedListener { colors, which ->
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
                 if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                val turned = com.supernova.launcher.ui.LabelShadow.readAgain(this)
+                if (waitsUnseen(colors, turned)) return@OnColorsChangedListener
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's accent moved with it: the theme's
                 // accent is laid on at creation, so only a recreate wears it.
@@ -1683,6 +1745,8 @@ class LauncherActivity :
         // The launched app covers the launcher now: its circle can go, and
         // the lifted icon comes back.
         launchPrelude.clear()
+        // Nebula: and the drawer it was opened from closes, unseen.
+        drawerAfterLaunch.covered()
         // Nebula: leaving the home screen ends a private apps unlock, whatever
         // it opened (AppLock). Here, not in the card or panel that may never
         // have been made, so a missing one leaves the apps locked.
@@ -1697,6 +1761,7 @@ class LauncherActivity :
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
         super.onStop()
+        wearLiveColors()
     }
 
     override fun onResume() {
@@ -1710,6 +1775,8 @@ class LauncherActivity :
         // The launcher is what the user is looking at again, so a drawer still
         // open is one they came back to, not one parked behind an app.
         drawerKeptBehindLaunch = false
+        // Nebula: back with no stop between (a dialog, a quick Back).
+        drawerAfterLaunch.resumed()
         reopenDockIfAutoClosed()
         refreshHomePaneTitle()
         // The bars' tints again, set or not: the wallpaper may have changed
@@ -1717,10 +1784,25 @@ class LauncherActivity :
         // may not have kept what was set before it was shown (#502). Edit
         // mode's sheet sets the navigation bar's own.
         val editing = ::editMode.isInitialized && editMode.isOpen
+        // Nebula: and what stands on the wallpaper by the same rule.
+        val turned = com.supernova.launcher.ui.LabelShadow.readAgain(this)
         if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
         val surfacesMade = ::search.isInitialized && ::feed.isInitialized
+        if (turned && surfacesMade) redrawOnWallpaper()
         if (surfacesMade && ::drag.isInitialized && ::drawer.isInitialized) showGestureHintIfDue()
         if (returning != null) animateAppReturn(returning)
+    }
+
+    // Nebula: the dock's labels, the page dots, the list and the pages' labels
+    // in the wallpaper's new ink, which no state need follow.
+    private fun redrawOnWallpaper() {
+        val state = viewModel.state.value
+        if (!state.iconsReady) return
+        renderDock(state, force = true)
+        configurePageIndicator(state.prefs)
+        homePieces.invalidateStyle()
+        folderWidgets.onWallpaperColours()
+        workspaceAdapter.invalidateAll()
     }
 
     // Nebula: now and then a one-time tip for a swipe (GestureHints): on the
@@ -1730,8 +1812,9 @@ class LauncherActivity :
         if (HomeScreens.mode(prefs) != LauncherMode.GRID) return
         lifecycleScope.launch {
             if (!viewModel.onboardingDone() || !homeIsClear()) return@launch
+            val feedOn = com.supernova.launcher.ui.settings.FeedSwipe.opensFeed(prefs, workspaceAdapter.realPageCount)
             gestureHints.onHomeShown(
-                com.supernova.launcher.ui.GestureHints.offered(viewModel.gestureBindings(), prefs.feedEnabled)
+                com.supernova.launcher.ui.GestureHints.offered(viewModel.gestureBindings(), feedOn)
             )
         }
     }
@@ -1881,10 +1964,9 @@ class LauncherActivity :
         cancel.recycle()
     }
 
-    // Nebula: a press on a launcher mode's piece keeps the swipes it has a
-    // use for from the home gestures: a list its scrolling, as far as it goes;
-    // a widget stack the swipes along its axis, and a widget that scrolls the
-    // ones up and down.
+    // Nebula: a press on a launcher mode's piece keeps the swipes it uses from
+    // the home gestures: a list its scrolling, as far as it goes; a widget
+    // stack those along its axis; a widget that scrolls those up and down.
     private fun claimForPieces(ev: MotionEvent) {
         val piece = homePieces.claims(ev.rawX, ev.rawY)
         val widget = widgets.swipeClaims(ev.rawX, ev.rawY)
@@ -2390,10 +2472,13 @@ class LauncherActivity :
         drawer.dockItems = drawerDockItems()
         drawer.badgeCount = { itemIcons.badgeCount(it.packageName, it.className, it.userSerial) }
         drawer.appActions = { drawerAppActions(it) }
+        drawer.allTabIcon = itemIcons::allTabIcon
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
         drawer.onOpenStateChanged = { open ->
+            // Nebula: closed some other way since the launch.
+            if (!open) drawerAfterLaunch.forget()
             refreshWindowTitle()
             animateWallpaperZoom(if (open) 1f else 0f)
             drawerOverBars = open
@@ -2748,7 +2833,8 @@ class LauncherActivity :
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.launchGeneration.collect {
-                    if (drawer.isVisible) drawer.refreshFrequentRow()
+                    // Nebula: not while the app opens over it; the next open does.
+                    if (drawerAfterLaunch.staysOpen(drawer.isVisible)) drawer.refreshFrequentRow()
                 }
             }
         }
@@ -2942,6 +3028,7 @@ class LauncherActivity :
                         reportedFullyDrawn = true
                         runCatching { reportFullyDrawn() }
                     }
+                    if (state.iconChanges != drawnIcons) itemIcons.forgetKept()
                     drawer.onState(state)
                     homePieces.onState(state)
                     folderWidgets.onState()
@@ -3006,6 +3093,7 @@ class LauncherActivity :
                         }
                     }
                     renderDock(state)
+                    redrawChangedIcons(state)
                     runExternalAction()
                 }
             }
@@ -3133,11 +3221,10 @@ class LauncherActivity :
         }
     }
 
-    // Nebula: the views get their window token as this attach finishes, so
-    // the wallpaper can be placed then (posted: the decor view attaches
-    // before its children). With the scrolling off no swipe ever sends an
-    // offset, and the ones sent while the pages were set up had no window
-    // to go to.
+    // Nebula: the views get their window token as this attach finishes, so the
+    // wallpaper can be placed then (posted: the decor view attaches before its
+    // children). With the scrolling off no swipe sends an offset, and those
+    // sent while the pages were set up had no window.
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (::binding.isInitialized) binding.root.post { syncWallpaperToPage() }
@@ -3342,6 +3429,8 @@ class LauncherActivity :
             "${item.id}:${item.rank}:${item.label}:${item.hideLabel}:${item.packageName}/${item.className}" +
                 // The swipes decide the icon's touch handling and its mark.
                 ":${item.gestureKey}" +
+                // Nebula: what a tap opens, as on a page (pageSignature).
+                ":${item.intentUri}" +
                 PausedIcon.mark(state, item) +
                 FolderIconDrawable.customIconKey(item) +
                 // A folder's icon is drawn from its members, which are not
@@ -3622,11 +3711,12 @@ class LauncherActivity :
         val dockPadLeft = frame.padSide + if (dockBehindNav) systemInsets.left else 0
         val dockPadRight = frame.padSide + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's bottom corners are the
-        // screen's own, unless it is Nebula's pill (DockPill), which stays
-        // round. Its top corners keep the Background radius, square at 0.
+        // screen's own, unless they are set round (Nebula: DockPill), as
+        // the top ones are. Its top corners keep the Corner radius, square
+        // at 0.
         val screenCornered = com.supernova.launcher.ui.DockShape.screenCornered(prefs, edges, screenCorners)
         val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
-            dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
+            dp(com.supernova.launcher.ui.DockShape.radiusDp(prefs, edges)).toFloat()
         } else {
             0f
         }
@@ -3809,10 +3899,12 @@ class LauncherActivity :
         )
     }
 
-    private fun openDrawer(forSearch: Boolean = false) {
-        // Nebula: the A-Z list has every app itself.
-        if (!forSearch && homePieces.showAllApps()) return
+    private fun openDrawer(forSearch: Boolean = false, forIndex: Boolean = false) {
+        // Nebula: the A-Z list has every app itself, but not the index.
+        if (!forSearch && !forIndex && homePieces.showAllApps()) return
         animateWallpaperZoom(1f)
+        // Nebula: asked for again, so a launch before this no longer closes it.
+        drawerAfterLaunch.forget()
         drawer.open(forSearch, instant = drawerOpensInstantly)
     }
 
@@ -3951,15 +4043,25 @@ class LauncherActivity :
             search.hide()
             closed = true
         }
-        if (!keepPage) binding.workspacePager.turnTo(defaultPagePosition(), animate)
+        if (!keepPage) turnToPage(defaultPage(), animate)
         return closed
     }
 
-    // Where the model's default page sits in the pager (centred when looping).
-    private fun defaultPagePosition(): Int {
-        val model = viewModel.state.value.model
-        return workspaceAdapter.centerPosition(model.defaultPage.coerceIn(0, model.pageCount - 1))
+    // Nebula: a turn to a page by its number. Scrolled there, the pager tells
+    // the indicator and the wallpaper as it goes. At once it may tell them
+    // nothing: with two pages both are always laid out, and the large dot
+    // stayed on the page left behind.
+    private fun turnToPage(page: Int, animate: Boolean) {
+        if (animate) binding.workspacePager.turnTo(workspaceAdapter.centerPosition(page), true) else landOnPage(page)
     }
+
+    private fun defaultPage(): Int {
+        val model = viewModel.state.value.model
+        return model.defaultPage.coerceIn(0, model.pageCount - 1)
+    }
+
+    // Where the model's default page sits in the pager (centred when looping).
+    private fun defaultPagePosition(): Int = workspaceAdapter.centerPosition(defaultPage())
 
     // An action another app asked for (a gesture app, Tasker, a Supernova
     // action shortcut): not a Home press, so none of the home-press logic
@@ -3974,9 +4076,8 @@ class LauncherActivity :
             bound == null -> Unit
             hasWindowFocus() && viewModel.state.value.loaded -> runExternalAction(bound)
             // From another app, an action that opens in the drawer (Search by
-            // index, Open drawer) runs now, the drawer up before the first
-            // frame: waiting for focus, the window came in on the home screen
-            // and the drawer slid up over it after.
+            // index, Open drawer) runs now, before the first frame: waiting
+            // for focus, the home screen showed and the drawer slid over it.
             com.supernova.launcher.gesture.ExternalActions.opensInDrawer(bound) &&
                 ::drawer.isInitialized && viewModel.state.value.loaded -> runExternalAction(bound, instant = true)
             // Not ready yet (the home screen is starting): it runs as the
@@ -3993,10 +4094,9 @@ class LauncherActivity :
     }
 
     // Whatever was open over the home screen closes first, on the page it is
-    // on, so the action opens over the home screen as from a gesture there.
-    // An open drawer stays for an action that opens in it (Search by index,
-    // Open drawer), started over as from a fresh open: closed and opened
-    // again, the home screen showed in between.
+    // on, so the action opens as from a gesture there. An open drawer stays
+    // for an action that opens in it (Search by index, Open drawer), started
+    // over: closed and opened again, the home screen showed in between.
     private fun runLaunchDrawerAction() {
         val bound = launchDrawerAction ?: return
         launchDrawerAction = null
@@ -4184,7 +4284,9 @@ class LauncherActivity :
     private fun maybeAutoCloseDrawer() {
         if (!::drawer.isInitialized || !drawer.isExpanded) return
         if (viewModel.state.value.prefs.drawerAutoClose) {
-            hideDrawer()
+            // Nebula: once the app covers it (DrawerAfterLaunch); the keyboard goes now.
+            drawer.hideKeyboardIfShowing()
+            drawerAfterLaunch.launched()
         } else {
             drawerKeptBehindLaunch = true
         }
@@ -4365,10 +4467,9 @@ class LauncherActivity :
                 widgets.restoreBuiltInSearchBar()
             }
         }
-        // Nebula: onto this page as a piece, where it is moved, resized and
-        // nudged as a widget is (BarPiece); its fixed place is kept for the
-        // way back.
-        // Not a widget standing in for the bar: the piece is the bar itself.
+        // Nebula: onto this page as a piece, moved, resized and nudged as a
+        // widget is (BarPiece); its fixed place is kept for the way back. Not
+        // for a widget standing in for the bar: the piece is the bar itself.
         // Nor on a locked home screen, which takes no new item.
         if (viewModel.state.value.prefs.searchBarWidgetId == 0 && !desktopLocked) {
             menu.addRow(getString(R.string.search_bar_place_free), R.drawable.ic_menu_fine_position) {
@@ -4555,7 +4656,13 @@ class LauncherActivity :
     // by notification access (previews are empty without the listener). A
     // swiped line's place goes to the app's next notification, read fresh so
     // one cleared or posted meanwhile is skipped or shown.
-    private fun addNotificationRows(menu: SupernovaPopupMenu, packageName: String?, userSerial: Long) {
+    // Nebula: shortcutId, for an app shortcut's icon: only what is about it, as
+    // its badge counts (#388). opened: closes what the menu was opened on, as a
+    // shortcut's row does; the dock and the drawer go here, as after a launch.
+    private fun addNotificationRows(
+        menu: SupernovaPopupMenu, packageName: String?, userSerial: Long, shortcutId: String? = null,
+        opened: () -> Unit = {}
+    ) {
         packageName ?: return
         // Nebula: nor a private app's before the unlock, which say what it holds.
         val prefs = viewModel.state.value.prefs
@@ -4570,15 +4677,27 @@ class LauncherActivity :
             val clear: (() -> Unit)? = preview.clearKey?.let { key -> { SupernovaNotificationListener.clear(key) } }
             return SupernovaPopupMenu.NotificationLine(preview.title, preview.text, clear) {
                 // The app's own tap intent; a stale one just no-ops.
-                runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
+                val sent = runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
+                if (sent.getOrNull() == null) return@NotificationLine
+                // Nebula: the shade clears one itself as it is tapped; sent from
+                // here it stayed, and its badge with it.
+                preview.tapClearKey?.let(SupernovaNotificationListener::clear)
+                // One that opens no screen (it only tells its app something)
+                // would leave the dock hidden with nothing over the home
+                // screen. Before Android 12 there is no asking.
+                val opensScreen = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
+                    preview.contentIntent?.isActivity == true
+                if (opensScreen) maybeAutoCloseDock()
+                maybeAutoCloseDrawer()
+                opened()
             }
         }
-        SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+        SupernovaNotificationListener.previewsFor(packageName, user.hashCode(), shortcutId)
             .take(SupernovaNotificationListener.PREVIEWS_SHOWN)
             .map(::lineOf)
             .forEach { menu.addNotification(it.title, it.text, it.onSwipeAway, it.onClick) }
         menu.nextNotification = {
-            SupernovaNotificationListener.previewsFor(packageName, user.hashCode())
+            SupernovaNotificationListener.previewsFor(packageName, user.hashCode(), shortcutId)
                 .firstOrNull { it.key !in shown }
                 ?.let(::lineOf)
         }
@@ -4688,8 +4807,9 @@ class LauncherActivity :
     ): android.graphics.drawable.Drawable? {
         val serial = getSystemService(android.os.UserManager::class.java)
             ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-        return viewModel.appCatalog().shortcutIcon(shortcut, appEdit)
-            ?: installedApp(shortcut.`package`, serial)?.let { viewModel.appCatalog().iconFor(it, appEdit) }
+        val catalog = viewModel.appCatalog()
+        val app = installedApp(shortcut.`package`, serial)
+        return catalog.shortcutIcon(shortcut, appEdit, standIn = app?.let { { catalog.iconFor(it, appEdit) } })
     }
 
     // What a new item's menu closes as it sends the item home, and what its
@@ -4958,7 +5078,12 @@ class LauncherActivity :
         more: (SupernovaPopupMenu) -> Unit = {}
     ): SupernovaPopupMenu {
         val menu = newItemPopup(forItem = true)
-        addNotificationRows(menu, app.packageName, app.userSerial)
+        // Nebula: the card or search window a launch from this menu closes.
+        val closeSource = {
+            if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismissForAction()
+            if (::search.isInitialized && search.isOpen) search.hide()
+        }
+        addNotificationRows(menu, app.packageName, app.userSerial, opened = closeSource)
         val extras = PopupRows.decode(
             viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults
         )
@@ -5015,8 +5140,7 @@ class LauncherActivity :
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
                 launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismissForAction()
-                if (::search.isInitialized && search.isOpen) search.hide()
+                closeSource()
             }
         }
         more(menu)
@@ -5095,9 +5219,8 @@ class LauncherActivity :
         return menu
     }
 
-    // Nebula: a folder's own page of the Folders settings (how it opens and
-    // looks), which its Edit sheet's Style row also leads to. The same row
-    // for a home folder and a drawer's.
+    // Nebula: a folder's own page of the Folders settings, a home folder's or
+    // a drawer's, which its Edit sheet's Style row also leads to.
     private fun addFolderStyleRow(menu: SupernovaPopupMenu, target: com.supernova.launcher.ui.settings.FolderTarget) {
         menu.addRow(getString(R.string.folder_style_menu), R.drawable.ic_menu_folder_settings) {
             startActivity(
@@ -5205,7 +5328,7 @@ class LauncherActivity :
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
         if (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) {
-            addNotificationRows(menu, item.packageName, item.userSerial)
+            addNotificationRows(menu, item.packageName, item.userSerial, item.shortcutId)
         }
 
         when (item.itemType) {
@@ -5520,7 +5643,6 @@ class LauncherActivity :
         window: View? = null,
         refresh: ((com.supernova.launcher.data.LauncherModel) -> Unit)? = null
     ) {
-        val host = window ?: binding.root
         val members = viewModel.folderMembers(folderId)
         val manual = members.map { it.id }
         val model = viewModel.state.value.model
@@ -5528,15 +5650,12 @@ class LauncherActivity :
         refresh?.invoke(model)
         // Already A-Z: nothing to take back.
         if (com.supernova.launcher.data.FolderSort.byName(members).map { it.id } == manual) return
-        val bar = Snackbar
-            .make(host, R.string.folder_sorted, UNDO_DURATION_MS)
-            .setAction(R.string.undo) {
-                val sorted = viewModel.state.value.model
-                viewModel.undoFolderSort(folderId, manual, HomePlace.of(model))
-                refresh?.invoke(sorted)
-            }
-        if (host === binding.root && binding.dockBar.isVisible) bar.anchorView = binding.dockBar
-        bar.show()
+        val home = HomePlace.of(model)
+        showHomeUndo(getString(R.string.folder_sorted), emptyList(), home, window) {
+            val sorted = viewModel.state.value.model
+            viewModel.undoFolderSort(folderId, manual, home)
+            refresh?.invoke(sorted)
+        }
     }
 
     // Move to drawer, in a home or dock folder's menus: offered on an
@@ -5598,10 +5717,11 @@ class LauncherActivity :
         val targets = listOf(DrawerTarget.MainList) +
             viewModel.drawerTabGroups().map { DrawerTarget.InTab(it.id, it.name) }
         val byId = targets.associateBy { View.generateViewId() }
+        val all = com.supernova.launcher.ui.DrawerTabSet.allName(this, viewModel.state.value.prefs)
         byId.forEach { (id, target) ->
             val chip = LayoutInflater.from(group.context).inflate(R.layout.chip_move_tab, group, false) as Chip
             chip.id = id
-            chip.text = if (target is DrawerTarget.InTab) target.label else getString(R.string.drawer_all)
+            chip.text = if (target is DrawerTarget.InTab) target.label else all
             group.addView(chip)
         }
         group.check(byId.keys.first())
@@ -5689,10 +5809,39 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: an Undo made in an open folder outlives its window: closed by
+    // Back, Home, a rotation or the app opened from it, its bar waits on over
+    // the home screen.
+    private fun keepFolderUndo() = undoBar.moveTo(binding.root) { bar ->
+        if (binding.dockBar.isShown) bar.anchorView = binding.dockBar
+    }
+
     // Posted: a drag can end inside the pickup of the next one (its settle cut
     // short), and that drag is under way by the time this runs.
-    override fun onDragFinished(sourcePage: Int?) {
-        binding.root.post { removeEmptyPages(emptied = sourcePage) }
+    // Nebula: a page the drag added for nothing goes, and no other: it left
+    // none empty. A drag under way by then may be on it, and keeps it.
+    override fun onDragFinished(sourcePage: Int?, addedPage: com.supernova.launcher.ui.DragPages.Added?) {
+        binding.root.post {
+            when {
+                addedPage == null -> removeEmptyPages(emptied = sourcePage)
+                !drag.isArmed && !drag.isActive -> removeAddedPage(addedPage.page, addedPage.count, addedPage.home)
+            }
+        }
+    }
+
+    // Nebula: a page added for a drag or for Move item goes again if it is
+    // still empty, and the pager steps back off it, as off a page edit mode
+    // removes. count: how many pages there are with it. home: the home screen
+    // it is a page of. With another one showing by then (the phone turned with
+    // the finger down), it is left to that one's empty-page rule.
+    private fun removeAddedPage(page: Int, count: Int, home: com.supernova.launcher.modes.HomePlace) {
+        val inView = workspaceAdapter.realPage(binding.workspacePager.currentItem)
+        viewModel.removePage(page, home) {
+            // Not laid out anew yet, the pager may have been turned since, by a press of Home.
+            val turned = workspaceAdapter.realPageCount == count
+            val from = if (turned) workspaceAdapter.realPage(binding.workspacePager.currentItem) else inView
+            if (from >= page) followRemovedPages(count - 1, (from - 1).coerceAtLeast(0))
+        }
     }
 
     private fun LauncherItem.desktopPage(): Int? = page.takeIf { container == ContainerType.WORKSPACE }
@@ -5749,7 +5898,7 @@ class LauncherActivity :
         val pager = binding.workspacePager
         if (workspaceAdapter.realPage(pager.currentItem) == page) return
         pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-        pager.turnTo(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+        turnToPage(page, Animations.scrollPages(viewModel.state.value.prefs))
     }
 
     // Puts the pager on a page at once, with the indicator and the wallpaper.
@@ -5819,9 +5968,7 @@ class LauncherActivity :
             picks.forEach { (gesture, pick) -> viewModel.setSwipeAction(itemId, gesture, pick.target, pick.label) }
             return
         }
-        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-        val dock = extras.dock.withGestures(key, picks)
-        viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
+        viewModel.editDrawerDock { withGestures(key, picks) }
     }
 
     // Nebula: a drawer dock entry's gestures for an Edit sheet's rows, read
@@ -6053,7 +6200,7 @@ class LauncherActivity :
         val barHost = {
             com.supernova.launcher.ui.barHost(memberView, root).takeUnless { root === binding.root.rootView }
         }
-        addNotificationRows(menu, member.packageName, member.userSerial)
+        addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId, opened = closeFolder)
         if (!locked) {
             menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                 removeFolderMember(folder, member, barHost, applied)
@@ -6272,6 +6419,7 @@ class LauncherActivity :
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
         folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
+        folderPopup.pageDots = com.supernova.launcher.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
@@ -6348,6 +6496,7 @@ class LauncherActivity :
                 // rotation): the rest of that gesture would only ever have
                 // come through this card, so it ends here.
                 drag.onWindowDismissed(popup)
+                keepFolderUndo()
                 activeFolderPopup = null
                 activeFolderAdapter = null
                 animateWallpaperZoom(0f)
@@ -6375,21 +6524,33 @@ class LauncherActivity :
         activeFolderAdapter = adapter
         // Nebula: the card follows its folder while it is up (FolderCardFollow).
         popup?.let { window ->
-            com.supernova.launcher.ui.FolderCardFollower(window, adapter) { drag.ownsGestureIn(window) }
-                .follow(lifecycleScope, viewModel.state) {
-                    com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id)
-                }
+            com.supernova.launcher.ui.FolderCardFollower(window, adapter) { drag.ownsGestureIn(window) }.follow(
+                lifecycleScope,
+                viewModel.state,
+                inside = { com.supernova.launcher.ui.FolderCardFollow.homeInside(it.model.items, folder.id) }
+            ) { com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id) }
+            takeInWaitingUndo(window)
         }
     }
 
+    // Nebula: an Undo still waiting on the home screen (from the folder this
+    // card was opened out of, or from this one before Back brought it up
+    // again) would lie under the card's window, out of reach: it comes in,
+    // once the card is in its window.
+    private fun takeInWaitingUndo(card: android.widget.PopupWindow) {
+        val content = card.contentView ?: return
+        content.post { if (activeFolderPopup === card) undoBar.moveTo(content) }
+    }
+
     // Nebula: a folder's apps a place at a time, for a screen reader, as a
-    // drag in the card moves them (FolderReorderDrag).
+    // drag in the card moves them (FolderReorderDrag): not on a locked desktop.
     private fun speakFolderMoves(content: ViewGroup, adapter: FolderMemberAdapter, folderId: String) {
         val grid = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.folderGrid) ?: return
         com.supernova.launcher.ui.ListMoveActions.attach(
-            grid, { adapter.members.getOrNull(it.bindingAdapterPosition)?.id }
+            grid, { row -> adapter.members.getOrNull(row.bindingAdapterPosition)?.id.takeUnless { desktopLocked } }
         ) { id, delta ->
             val order = com.supernova.launcher.ui.ListMoveActions.moved(adapter.members.map { it.id }, id, delta)
+                .takeUnless { desktopLocked }
             order?.let {
                 adapter.move(adapter.positionOf(id), it.indexOf(id))
                 viewModel.reorderFolder(folderId, it)
@@ -6400,10 +6561,9 @@ class LauncherActivity :
 
     // The folder-popup Edit checklist: every visible app, checked = member.
     // Newly checked apps become fresh items inside the folder; unchecked
-    // members are removed, with an Undo that brings each back as it was, its
-    // own name, icon and gestures too, and the folder if it gave way.
-    // Only a checklist opened inside the folder returns to the card, with
-    // the folders it was opened through (outer).
+    // members are removed, with an Undo that brings each back as it was, and
+    // the folder if it gave way. Only a checklist opened inside the folder
+    // returns to the card, with the folders it was opened through (outer).
     private fun showFolderChecklist(
         folder: LauncherItem, reopenAt: View? = null, outer: List<OuterFolder> = emptyList()
     ) {
@@ -6471,7 +6631,9 @@ class LauncherActivity :
                     it.id == folderId && it.itemType == ItemType.FOLDER
                 } ?: return@post
                 if (viewModel.folderMembers(folderId).isEmpty()) return@post
-                val target = anchor.takeIf { it.isAttachedToWindow } ?: binding.workspacePager
+                // Nebula: an app added draws the folder's icon anew, so the card
+                // comes out of the new one, as Back's does.
+                val target = FolderBack.anchor(anchor, outer.firstOrNull()?.id ?: folderId, binding.workspacePager)
                 showFolderPopup(target, current, outer)
             }
         }
@@ -6503,8 +6665,7 @@ class LauncherActivity :
     private fun showDrawerFolderPopup(
         anchor: View, group: DrawerGroup, members: List<LaunchableApp>, outer: List<OuterFolder> = emptyList()
     ) {
-        // Nebula: the Folders page's settings with this folder's own in
-        // their place (FolderLooks).
+        // Nebula: the Folders settings with this folder's own over them (FolderLooks).
         val prefs = com.supernova.launcher.ui.FolderLooks.prefs(
             viewModel.state.value.prefs, viewModel.groupFolderLook(group.id)
         )
@@ -6563,13 +6724,12 @@ class LauncherActivity :
         adapter.decorateIcon = { icon, member ->
             itemIcons.withBadge(icon, member)
         }
-        val heldIcons = HashMap<String, android.graphics.drawable.Drawable>()
-        adapter.shortcutIcon = { member ->
-            held[member.id]?.let { child ->
-                heldIcons.getOrPut(member.id) {
-                    itemIcons.drawerFolderIcon(child, viewModel.drawerFolderApps(child), nested = false)
+        adapter.shortcutIcon = { member, onLate ->
+            com.supernova.launcher.ui.ItemIcons.ShortcutLook(
+                held[member.id]?.let { child ->
+                    itemIcons.drawerFolderIcon(child, viewModel.drawerFolderApps(child), nested = false, onLate)
                 }
-            }
+            )
         }
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = com.supernova.launcher.ui.FolderLooks.opening(prefs, viewModel.groupFolderLook(group.id))
@@ -6578,6 +6738,7 @@ class LauncherActivity :
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
         folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
+        folderPopup.pageDots = com.supernova.launcher.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
@@ -6692,8 +6853,8 @@ class LauncherActivity :
     // copy as a home folder), Select apps, Edit (its page in Settings > Drawer
     // groups), and Group settings (the Drawer groups list). The All tab: its
     // hidden apps, shown in its list for a moment (Show hidden apps) or
-    // picked (Hide apps), and Group settings. Handed back so a drag of the
-    // tab can close it.
+    // picked (Hide apps), Edit and Group settings. Either: Set as default tab,
+    // unless it is. Handed back so a drag of the tab can close it.
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): SupernovaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
@@ -6711,6 +6872,9 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
+            menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+                openDrawerGroupSettings(com.supernova.launcher.data.AllTab.ID)
+            }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
@@ -6720,6 +6884,13 @@ class LauncherActivity :
                 showDrawerGroupChecklist(group)
             }
             menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { openDrawerGroupSettings(group.id) }
+        }
+        // Nebula: the tab the drawer opens on, stored empty for All.
+        val tabIds = viewModel.drawerTabGroups().map { it.id }
+        if (com.supernova.launcher.ui.DrawerTabSet.offersDefault(viewModel.state.value.prefs, group?.id, tabIds)) {
+            menu.addRow(getString(R.string.drawer_tab_set_default), R.drawable.ic_pin) {
+                viewModel.set(com.supernova.launcher.data.Pref.drawerDefaultTab, group?.id.orEmpty())
+            }
         }
         menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
         if (com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock.enabled) {
@@ -6792,17 +6963,15 @@ class LauncherActivity :
         }
     }
 
-    // Nebula: an entry taken off the drawer dock (an app, a folder, a
-    // shortcut or a widget), with the Undo bar a home item has
-    // (removeItemWithUndo): Undo puts the dock back as it was, before. A
-    // widget's id goes back to the system only once the bar is gone without
-    // it, or at once with Undo turned off.
+    // Nebula: an entry taken off the drawer dock, with the Undo bar a home
+    // item has (removeItemWithUndo): Undo puts the dock back as it was,
+    // before. A widget's id goes back to the system only once the bar is gone
+    // without it, or at once with Undo turned off.
     private fun offerDrawerDockUndo(before: com.supernova.launcher.data.DrawerDock, appWidgetId: Int? = null) {
         val forget = { appWidgetId?.let { widgets.removeDrawerDockWidget(it) } ?: Unit }
         if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) return forget()
         drawer.undo.offer(getString(R.string.item_removed), onGone = forget) {
-            val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-            viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, now.copy(dock = before).encode())
+            viewModel.editDrawerDock { before }
         }
     }
 
@@ -7064,6 +7233,13 @@ class LauncherActivity :
         runCatching { ItemIconBinding.bind(view) }.getOrNull()?.let { redrawItemIcon(it, item) }
     }
 
+    // Nebula: the dock has views for the page it shows alone (renderDock); an
+    // item on another page is drawn as that page is turned to.
+    private fun onShownDockPage(item: LauncherItem): Boolean {
+        val perPage = com.supernova.launcher.data.DockRows.perPage(viewModel.state.value.prefs)
+        return item.rank / perPage.coerceAtLeast(1) == dockPage
+    }
+
     // The dock's views for these items redrawn in place; false when one of
     // them isn't found, for the caller to build the dock again.
     private fun redrawDockItems(items: List<LauncherItem>): Boolean {
@@ -7099,11 +7275,10 @@ class LauncherActivity :
     }
 
     // A late icon is in: drawn on the view, if it still shows this item.
-    // Nebula: the icon may be gone from the cache again by now (a setting
-    // changed meanwhile empties it, from either activity's view model): it
-    // is then asked for again, a few times at most, and the view keeps what
-    // it shows. Asked once and given up on, an icon on a page not shown
-    // before stayed an empty cell until something rebuilt the page.
+    // Nebula: a setting changed meanwhile empties the icon cache (from either
+    // activity's view model), so a missing icon is asked for again, a few
+    // times at most, the view keeping what it shows. Given up on, an icon on a
+    // page not shown before stayed an empty cell until the page was rebuilt.
     private fun redrawItemIcon(binding: ItemIconBinding, item: LauncherItem, retries: Int = LATE_ICON_RETRIES) {
         if (binding.root.getTag(R.id.tag_item_id) != item.id) return
         itemIcon(item) { if (retries > 0) redrawItemIcon(binding, item, retries - 1) }
@@ -7363,8 +7538,14 @@ class LauncherActivity :
         cancel.action = MotionEvent.ACTION_CANCEL
         v.onTouchEvent(cancel)
         cancel.recycle()
-        // The swipe fired: the tick a home gesture gives (Haptics.gesture).
-        com.supernova.launcher.ui.Haptics.gesture(v)
+        // The swipe fired.
+        iconGestureTick(v)
+    }
+
+    // An icon's swipe or double tap ticks as a home screen gesture does
+    // (Haptics.gesture), by the same switch: Vibrate on gestures.
+    private fun iconGestureTick(v: View) {
+        if (GestureTick.onGestures(viewModel.state.value.prefs)) com.supernova.launcher.ui.Haptics.gesture(v)
     }
 
     // `openFolder`: a swipe-to-open folder's swipe up in an open folder,
@@ -7381,7 +7562,7 @@ class LauncherActivity :
             nudgeIcon(v, gesture, atRest = true) { openFolder(item) }
             return
         }
-        if (gesture == IconGesture.DOUBLE_TAP) com.supernova.launcher.ui.Haptics.gesture(v)
+        if (gesture == IconGesture.DOUBLE_TAP) iconGestureTick(v)
         val target = item.gestureTarget(gesture)
         // A folder's own position action is resolved against the swiped icon,
         // its item opening out of it unless the icon sat in a folder card that
@@ -7606,7 +7787,7 @@ class LauncherActivity :
                     if (!pageRemoval.tryStart(count)) return
                     val follow = { followRemovedPages(count - 1, (page - 1).coerceAtLeast(0)) }
                     if (viewModel.workspaceItems(page).isEmpty()) {
-                        viewModel.removePage(page, follow)
+                        viewModel.removePage(page, onRemoved = follow)
                     } else {
                         removePageWithUndo(page) { follow() }
                     }

@@ -11,7 +11,15 @@ import androidx.recyclerview.widget.RecyclerView
 // width over `columns` and its height over `rows`; a tile centres across
 // its cell and sits at its top, so icons line up whatever their labels.
 // Only the pages in view are laid out.
-class PagedGridLayoutManager(private val columns: Int, private val rows: Int) : RecyclerView.LayoutManager() {
+class PagedGridLayoutManager(private val columns: Int, rows: Int) : RecyclerView.LayoutManager() {
+
+    // Nebula: an open folder's change as its apps come and go (FolderPopup).
+    var rows: Int = rows
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
 
     // How far the grid is scrolled; a reorder or a removal leaves it be, so
     // the page in view stays in view.

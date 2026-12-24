@@ -3,23 +3,21 @@ package com.supernova.launcher.ui
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.Configuration
 import android.os.Build
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropStore
 import com.supernova.launcher.ui.theme.ContrastRatio
+import com.supernova.launcher.ui.theme.ThemedColors
 
 // Nebula: whether dark text and dark icons read on the home wallpaper. One
 // rule for the status and navigation bar icons ("Match wallpaper",
 // SystemBarIcons) and the labels straight on the wallpaper (WallpaperLabels,
 // LabelShadow): the system's dark-text hint when it gives one
-// (WallpaperColors.HINT_SUPPORTS_DARK_TEXT, the hint the system's own
-// launchers theme by; hidden API before Android 12, read by reflection);
-// else the lightness of the wallpaper itself: Nebula's own copy of the
-// picture (the blur's backdrop) when it has one, else the system's main
-// colours; else, when nothing is known, light or dark mode. A pale
-// wallpaper the system gives no hint for (seen on Android 17: hints 4, "from
-// a bitmap" alone) used to get white icons and labels.
+// (WallpaperColors.HINT_SUPPORTS_DARK_TEXT, which the system's own launchers
+// theme by; hidden API before Android 12, read by reflection); else the
+// lightness of Nebula's own copy of the wallpaper (the blur's backdrop), or of
+// the system's main colours; else light or dark mode. The system gives some
+// pale wallpapers no hint (seen on Android 17: hints 4, "from a bitmap" alone).
 object WallpaperStatusIcons {
     // Android's WallpaperColors.HINT_SUPPORTS_DARK_TEXT and
     // HINT_SUPPORTS_DARK_THEME, public from API 31.
@@ -39,15 +37,14 @@ object WallpaperStatusIcons {
         }.getOrNull() ?: announced
         val main = colors?.let { listOfNotNull(it.primaryColor, it.secondaryColor, it.tertiaryColor) }
             ?.map { it.toArgb() }.orEmpty()
-        return darkText(colors?.let(::hints), main, picture(context), isNight(context))
+        return darkText(colors?.let(::hints), main, picture(context), ThemedColors.isNight(context))
     }
 
-    // The rule. hints: the system's colour hints (null when it gave no
-    // colours); main: its main colours, in its order; picture: the mean
-    // colour of Nebula's copy of the wallpaper; night: dark mode. Hints that
-    // say neither dark text nor dark theme are no hint. The main colours go
-    // by their mean lightness, not the first alone: the system puts the most
-    // striking first, the orange sun on a pale peach wallpaper.
+    // hints: the system's colour hints, null when it gave no colours; ones that
+    // say neither dark text nor dark theme are no hint. picture: the mean colour
+    // of Nebula's copy of the wallpaper. The main colours go by their mean
+    // lightness, not the first alone: the system puts the most striking first,
+    // the orange sun on a pale peach wallpaper.
     fun darkText(hints: Int?, main: List<Int>, picture: Int?, night: Boolean): Boolean {
         val known = hints?.takeIf { it and HINTS != 0 }?.let(::darkIconsForHints)
         val lightness = picture?.let(ContrastRatio::luminance)
@@ -75,10 +72,6 @@ object WallpaperStatusIcons {
         val now = BackdropStore.wallpaperId(context)
         return if (now != BackdropStore.NO_ID && now == saved.wallpaperId) PictureColor.mean(saved.image) else null
     }
-
-    private fun isNight(context: Context): Boolean =
-        context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 
     fun darkIconsForHints(hints: Int): Boolean = hints and HINT_SUPPORTS_DARK_TEXT != 0
 

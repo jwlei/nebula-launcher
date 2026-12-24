@@ -537,7 +537,6 @@
     <string name="search_window_immersive">Tela cheia</string>
     <string name="search_window_window">Janela</string>
     <string name="search_apps_one_row">Limitar apps a uma linha</string>
-    <string name="search_apps_one_row_summary">Os apps encontrados aparecem em uma linha que rola para os lados</string>
     <string name="contact_call">Ligar</string>
     <string name="contact_message">Mensagem</string>
     <string name="search_contact_cards">Mostrar contatos em cartões</string>

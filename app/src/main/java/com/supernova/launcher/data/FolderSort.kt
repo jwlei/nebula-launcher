@@ -10,7 +10,6 @@ object FolderSort {
     fun sorted(current: LauncherModel, folderId: String): LauncherModel =
         ranked(current, byName(members(current, folderId)))
 
-    // The order Sort gives them.
     fun byName(members: List<LauncherItem>): List<LauncherItem> = LabelOrder.sorted(members) { it.givenName }
 
     // Every folder sorted, once: what the retired "Sort apps A-Z" folder

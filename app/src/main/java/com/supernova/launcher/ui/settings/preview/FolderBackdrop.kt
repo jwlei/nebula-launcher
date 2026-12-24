@@ -40,7 +40,6 @@ internal object FolderBackdrop {
     fun cornerDp(folder: ResolvedSurface): Float =
         folder.cornerRadiiDp?.firstOrNull() ?: FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
 
-    // The shade behind a folder opening as mode.
     fun shade(prefs: LauncherPrefs, mode: FolderMode): Int = FolderBehind.shade(FolderBehind.dimOf(prefs, mode))
 
     // The blur behind it, as a backdrop strength: the window blur's radius

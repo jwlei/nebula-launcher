@@ -31,7 +31,7 @@ object AppIconSource {
     }
 
     // Nebula: the app whose icon an edit picked; null for a pack's or none.
-    private fun sourceOf(edit: AppOverride?): LaunchableApp? =
+    fun sourceOf(edit: AppOverride?): LaunchableApp? =
         edit?.iconDrawableName?.takeIf { isAppIcon(edit.iconPackPackage) }?.let(::appOf)
 
     // Nebula: what a picked icon was drawn from, for its copy on disk: the
@@ -42,10 +42,29 @@ object AppIconSource {
         return "|" + if (isAppIcon(picked)) sourceOf(edit)?.let(app) else pack(picked)
     }
 
+    // Nebula: whether a pick is from an icon pack that is not the applied one.
+    // Such a pack is read in the launcher's dark or light as well, and nothing
+    // tells whether it has icons for both.
+    fun isBeside(pack: String?, applied: String?): Boolean = pack != null && !isAppIcon(pack) && pack != applied
+
+    // Nebula: the apps wearing an icon of such a pack.
+    fun pickedBeside(edits: Map<String, AppOverride>, applied: String?): Set<String> =
+        edits.filterValues { isBeside(it.iconPackPackage, applied) }.keys
+
     // Nebula: the apps wearing an icon of this package, another app's own or
     // one of a pack's, whichever pack is applied: its update is theirs too.
     fun wearers(edits: Map<String, AppOverride>, packageName: String): Set<String> =
-        edits.filterValues { edit ->
-            packageName == if (isAppIcon(edit.iconPackPackage)) sourceOf(edit)?.packageName else edit.iconPackPackage
-        }.keys
+        edits.filterValues { isOf(packageName, it.iconPackPackage, it.iconDrawableName) }.keys
+
+    // Nebula: whether an icon picked as pack and name is one of this package's.
+    private fun isOf(packageName: String, pack: String?, name: String?): Boolean =
+        packageName == if (isAppIcon(pack)) name?.let(::appOf)?.packageName else pack
+
+    // Nebula: whether anything but an app of the drawer wears one: a placed
+    // copy, a shortcut or a folder with an icon of its own, or a drawer tab.
+    fun isWornIn(items: List<LauncherItem>, groups: List<DrawerGroup>, all: AllTab, packageName: String): Boolean =
+        items.any {
+            isOf(packageName, it.customIconPack, it.customIconName) ||
+                isOf(packageName, it.ownEdit?.iconPackPackage, it.ownEdit?.iconDrawableName)
+        } || groups.any { isOf(packageName, it.iconPack, it.iconName) } || isOf(packageName, all.iconPack, all.iconName)
 }

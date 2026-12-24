@@ -83,6 +83,15 @@ class AppIconSourceTest {
         assertNotEquals(pack, stamp(packPick))
     }
 
+    // Whose date icons the wearing app then has.
+    @Test
+    fun onlyAnotherAppsIconHasASourceApp() {
+        val source = AppIconSource.sourceOf(chromePick)!!
+        assertEquals(chrome.packageName to 10L, source.packageName to source.userSerial)
+        assertNull(AppIconSource.sourceOf(packPick))
+        assertNull(AppIconSource.sourceOf(null))
+    }
+
     @Test
     fun wearersAreFoundByTheirAppsAndTheirPacksPackage() {
         val edits = mapOf(
@@ -93,6 +102,38 @@ class AppIconSourceTest {
         assertEquals(setOf("0/com.b/com.b.Main"), AppIconSource.wearers(edits, "com.android.chrome"))
         assertEquals(setOf("0/com.c/com.c.Main"), AppIconSource.wearers(edits, "com.pack"))
         assertEquals(emptySet<String>(), AppIconSource.wearers(edits, "com.b"))
+    }
+
+    // An update of such a package has everything drawn again, not the app alone.
+    @Test
+    fun anIconPickedForAnythingButADrawerAppIsFound() {
+        fun worn(item: LauncherItem? = null, group: DrawerGroup? = null, all: AllTab = AllTab(), by: String): Boolean =
+            AppIconSource.isWornIn(listOfNotNull(item), listOfNotNull(group), all, by)
+
+        val name = AppIconSource.nameFor(chrome)
+        val folder = LauncherItem("f", ItemType.FOLDER, customIconPack = "com.pack", customIconName = "ic_web")
+        val copy = LauncherItem("a", ItemType.APP, packageName = "com.b", appEdit = chromePick)
+        assertTrue(worn(folder, by = "com.pack"))
+        assertTrue(worn(copy, by = "com.android.chrome"))
+        assertFalse(worn(copy, by = "com.b"))
+        val tab = DrawerGroup("Web", emptySet(), iconPack = AppIconSource.PACK, iconName = name)
+        assertTrue(worn(group = tab, by = "com.android.chrome"))
+        assertTrue(worn(all = AllTab(iconPack = "com.pack", iconName = "ic_all"), by = "com.pack"))
+        assertFalse(worn(by = "com.pack"))
+    }
+
+    // They draw again as the launcher turns dark or light, which the applied
+    // pack's do by themselves and another app's icon does not.
+    @Test
+    fun iconsPickedFromAPackThatIsNotAppliedAreTold() {
+        val edits = mapOf(
+            "0/com.b/com.b.Main" to chromePick,
+            "0/com.c/com.c.Main" to packPick,
+            "0/com.d/com.d.Main" to AppOverride(iconVariant = "THEMED")
+        )
+        assertEquals(setOf("0/com.c/com.c.Main"), AppIconSource.pickedBeside(edits, applied = ""))
+        assertEquals(setOf("0/com.c/com.c.Main"), AppIconSource.pickedBeside(edits, applied = "com.other"))
+        assertEquals(emptySet<String>(), AppIconSource.pickedBeside(edits, applied = "com.pack"))
     }
 
     @Test

@@ -34,7 +34,6 @@ internal object BuiltInPanel {
     fun shown(context: Context, kind: OwnWidget?, widgetId: Int): Boolean =
         kept[kind]?.of(context, widgetId) == true
 
-    // Stored and drawn again, if that changes anything.
     fun show(context: Context, kind: OwnWidget?, widgetId: Int, on: Boolean) {
         val panel = kept[kind] ?: return
         if (panel.of(context, widgetId) == on) return

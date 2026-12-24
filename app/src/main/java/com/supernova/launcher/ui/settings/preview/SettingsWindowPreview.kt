@@ -23,11 +23,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 
 // Nebula: a small Settings window, drawn as the pages would be with the
-// prefs it is given: the page, a card of rows with their text, hairlines,
-// a swatch and switches in the accent. The pill in its corner says whether
-// it shows Settings light or dark, and a tap shows the other, so both can
-// be judged before anything is kept. Stands in for the plain sample in the
-// Settings style sheet and the Settings colors sheet.
+// prefs it is given. The pill in its corner says whether it shows Settings
+// light or dark, and a tap shows the other, so both can be judged before
+// anything is kept. Stands in for the plain sample in the Settings style
+// sheet and the Settings colors sheet.
 class SettingsWindowPreview(context: Context) : View(context) {
 
     // What Settings would look like, in one mode.

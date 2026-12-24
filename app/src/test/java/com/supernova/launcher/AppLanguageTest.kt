@@ -53,6 +53,17 @@ class AppLanguageTest {
         assertEquals(partial.toSet(), AppLanguage.PARTIAL)
     }
 
+    // Nebula: the files tool-made from AI translations say so in their first
+    // comment; a language with one is marked in the picker and in Settings.
+    @Test
+    fun `the languages marked AI-assisted are the ones with AI-translated files`() {
+        val marked = AppLanguage.LANGUAGES.map { it.tag }.filter { tag ->
+            File(res, "values-${tag.replace("-", "-r")}").listFiles().orEmpty()
+                .any { it.name.startsWith("nebula_") && "translated with AI" in it.readText().take(HEADER) }
+        }
+        assertEquals(marked.toSet(), AppLanguage.AI_ASSISTED)
+    }
+
     @Test
     fun `a tag finds its own language first, then one of the same language`() {
         assertEquals(1, AppLanguage.indexOf("en-US"))
@@ -99,5 +110,8 @@ class AppLanguageTest {
     private companion object {
         // TRANSLATING.md: a language ships whole once about 90% is done.
         const val FULL_SHARE = 0.9
+
+        // The start of a file, where its note on how it was made stands.
+        const val HEADER = 600
     }
 }

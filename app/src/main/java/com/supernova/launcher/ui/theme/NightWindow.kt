@@ -40,12 +40,11 @@ object NightWindow {
         return tonight
     }
 
-    // Nebula: the zone's own city where it is one of ZONE_PLACES: latitude
-    // moves sunset by hours in the north (Oslo in December: 15:15, not the
-    // 17:00 that 30 degrees gives). Else the zone's standard offset gives the
-    // longitude, 15 degrees an hour, and the latitude is 30 degrees in the
-    // zone's hemisphere, near where most people live: it gets the seasons the
-    // right way round.
+    // Nebula: the zone's own city where ZONE_PLACES has it: latitude moves
+    // sunset by hours in the north (Oslo in December: 15:15, not the 17:00
+    // that 30 degrees gives). Else the standard offset gives the longitude,
+    // 15 degrees an hour, and the latitude is 30 degrees in the zone's
+    // hemisphere, near where most people live: the seasons come out right.
     fun estimate(zone: ZoneId): Pair<Double, Double> {
         ZONE_PLACES[zone.id]?.let { return it }
         val offsetHours = zone.rules.getStandardOffset(Instant.now()).totalSeconds / 3600.0

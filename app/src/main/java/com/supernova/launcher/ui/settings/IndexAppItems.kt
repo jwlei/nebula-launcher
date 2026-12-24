@@ -13,10 +13,9 @@ import com.supernova.launcher.ui.LauncherViewModel
 internal class IndexAppItems(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    private val pickChoice: (Choice) -> Unit
+    private val rows: SettingsCatalogue.Rows
 ) {
 
-    // A slider's range, and the note under it.
     class Bar(val range: IntRange, @StringRes val note: Int? = null)
 
     fun edit(change: IndexApps.() -> IndexApps) = save(IndexApps.with(viewModel.state.value.prefs, change))
@@ -31,18 +30,7 @@ internal class IndexAppItems(
         current: (LauncherPrefs) -> T,
         label: (T) -> Int,
         put: IndexApps.(T) -> IndexApps
-    ): SettingItem {
-        fun pick(value: T) = edit { put(value) }
-        return SettingItem.Row(
-            title,
-            subtitle = { context.getString(label(current(it))) },
-            onClick = {
-                val names = values.map { context.getString(label(it)) }
-                val now = values.indexOf(current(viewModel.state.value.prefs))
-                pickChoice(Choice(title, names, now, { pick(values[it]) }))
-            }
-        ).apply { resettable(RowReset({ a, b -> current(a) != current(b) }) { pick(current(it)) }) }
-    }
+    ): SettingItem = rows.choice(title, values, current, label) { value -> edit { put(value) } }
 
     fun count(
         @StringRes title: Int,

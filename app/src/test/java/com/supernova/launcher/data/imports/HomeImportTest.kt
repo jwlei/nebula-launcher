@@ -49,6 +49,45 @@ class HomeImportTest {
     }
 
     @Test
+    fun homeIsThePageAtThePlaceTheBackupNames() {
+        fun app(id: Int, page: Int, vararg more: Pair<String, Any?>) = row(
+            id, 0, "screen" to page,
+            "intent" to "#Intent;action=android.intent.action.MAIN;component=app$id/.Main;end", *more
+        )
+        val named = mapOf("desktop_default_page" to "1")
+        // Page ids 0, 4 and 30: a place among them, not an id.
+        val paged = arrayOf(app(0, 30, "zOrder" to 0), app(1, 0, "zOrder" to 0), app(2, 4, "zOrder" to 0))
+        val result = convert(*paged, prefs = named)
+        assertEquals(1, result.defaultPage)
+        assertEquals(mapOf("app0" to 2, "app1" to 0, "app2" to 1), result.items.associate { it.packageName to it.page })
+        assertEquals(3, result.pageCount)
+        assertEquals(0, result.skipped)
+        assertEquals(0, convert(*paged).defaultPage)
+        assertEquals(0, convert(*paged, prefs = mapOf("desktop_default_page" to "9")).defaultPage)
+        // Without the paged dock, the launcher is another.
+        assertEquals(0, convert(app(0, 0), app(1, 2), prefs = named).defaultPage)
+    }
+
+    @Test
+    fun aTableOfThePagesRanksThemEmptyOnesToo() {
+        fun page(id: Long, rank: Long) = Row(mapOf("_id" to id, "screenRank" to rank))
+        val places = FavoritesPages.places(listOf(7, 2, 2, 9), listOf(page(7, 0), page(5, 1), page(2, 2)))
+        // One the table lacks comes last.
+        assertEquals(mapOf(7 to 0, 5 to 1, 2 to 2, 9 to 3), places)
+    }
+
+    @Test
+    fun droppingOntoOtherItemsIsTurnedOnWhereItWasAndNeverOff() {
+        val over = convert(prefs = mapOf("widget_overlap" to "true", "widget_overlap_when_placing" to "false")).prefs
+        assertTrue(over.widgetOverlap)
+        assertFalse(over.overlapWhenPlacing)
+        assertTrue(convert(prefs = mapOf("widget_overlap_when_placing" to "true")).prefs.overlapWhenPlacing)
+        val on = base.copy(widgetOverlap = true)
+        val off = BackupContents(mapOf("favorites" to emptyList()), mapOf("widget_overlap" to "false"))
+        assertTrue(LayoutConverter.convert(BackupLayouts.layout(off)!!, on, phone).prefs.widgetOverlap)
+    }
+
+    @Test
     fun widgetPaddingUsesTheProvidersDefaultUnlessDisabled() {
         val provider = "appWidgetProvider" to "widgets/.Clock"
         val result = convert(

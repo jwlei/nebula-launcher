@@ -115,6 +115,12 @@ android {
     // language of res/values is named in res/resources.properties.
     androidResources {
         generateLocaleConfig = true
+        // Nebula: libraries ship text in some 85 languages. Keep only those
+        // the app is translated to (its values-<language> folders).
+        val translated = file("src/main/res").list().orEmpty().mapNotNull {
+            Regex("values-([a-z]{2,3}(-r[A-Z]{2})?)").matchEntire(it)?.groupValues?.get(1)
+        }
+        localeFilters += translated.sorted()
     }
 
     // Settings > Language (AppLanguage) can switch to any language the app
@@ -140,6 +146,15 @@ android {
     packaging {
         jniLibs {
             keepDebugSymbols += "**/libdatastore_shared_counter.so"
+        }
+    }
+
+    // Nebula: that library only serves DataStore shared between processes,
+    // which the app does not use, and R8 removes every class that loads it.
+    // Left out, the APK has no native code (70 KB less).
+    packaging {
+        jniLibs {
+            excludes += "**/libdatastore_shared_counter.so"
         }
     }
 
@@ -181,6 +196,24 @@ androidComponents {
             rootProject.file("fastlane/metadata/android/en-US/changelogs").path
         )
     }
+}
+
+// Nebula: files only tools read (Kotlin's reflection tables, the libraries'
+// version stamps for Android Studio's inspectors, the coroutine debugger's
+// probe) stay out of the release APK. Debug builds keep them.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.packaging.resources.excludes.addAll(
+            "**/*.kotlin_builtins", "META-INF/*.version", "DebugProbesKt.bin"
+        )
+    }
+}
+
+// Nebula: one dex file. The start-up layout splits the code in two files,
+// which repeats their string and id tables (350 KB) for a profile that names
+// none of Nebula's own classes. The baseline profile itself still ships.
+baselineProfile {
+    dexLayoutOptimization = false
 }
 
 // Gradle uninstalls the app after connected tests, which wipes a launcher's

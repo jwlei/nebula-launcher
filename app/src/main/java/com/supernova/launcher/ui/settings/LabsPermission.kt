@@ -9,6 +9,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaAccessibilityService
 import com.supernova.launcher.SupernovaDeviceAdmin
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.widget.own.ScreenTime
 
 // The Labs Permissions page, for Super Launcher's own: each permission and
 // special access it can use, what for, and whether it has it now. Every one
@@ -23,6 +24,8 @@ enum class LabsPermission(
 ) {
     CONTACTS(R.string.permission_contacts, R.string.permission_contacts_use, arrayOf(Manifest.permission.READ_CONTACTS)),
     CALENDAR(R.string.permission_calendar, R.string.permission_calendar_use, arrayOf(Manifest.permission.READ_CALENDAR)),
+    // Nebula: asked for as a Direct dial shortcut is first tapped.
+    PHONE(R.string.permission_phone, R.string.permission_phone_use, arrayOf(Manifest.permission.CALL_PHONE)),
     NOTIFICATIONS(R.string.permission_notifications, R.string.permission_notifications_use),
     // Posting one is a permission only from Android 13.
     POST_NOTIFICATIONS(
@@ -33,6 +36,8 @@ enum class LabsPermission(
             emptyArray()
         }
     ),
+    // Nebula: the Screen time widget sends people to grant it.
+    USAGE_ACCESS(R.string.permission_usage_access, R.string.permission_usage_access_use),
     ACCESSIBILITY(R.string.permission_accessibility, R.string.permission_accessibility_used_for),
     DEVICE_ADMIN(R.string.permission_device_admin, R.string.permission_device_admin_use);
 
@@ -42,6 +47,7 @@ enum class LabsPermission(
 
     fun granted(context: Context): Boolean = when (this) {
         NOTIFICATIONS -> SupernovaNotificationListener.isEnabled(context)
+        USAGE_ACCESS -> ScreenTime.granted(context)
         ACCESSIBILITY -> SupernovaAccessibilityService.isEnabled(context)
         DEVICE_ADMIN -> SupernovaDeviceAdmin.isActive(context)
         else -> runtime.all { has(context, it) }

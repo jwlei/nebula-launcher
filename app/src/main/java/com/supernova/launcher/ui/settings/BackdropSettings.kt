@@ -11,15 +11,12 @@ import kotlin.math.roundToInt
 
 // Nebula: what a surface's blur (ui/backdrop) shows with it, set in its
 // colour sheet (StyleSheetBackdrop): its value, as a share of the widest
-// with Off at 0, and while some surface blurs, the Settings home page's
-// warning when it can't show the wallpaper as it is: the accessibility
-// service is off, or the wallpaper's picture is missing or of an earlier
-// wallpaper.
+// with Off at 0, and the Settings home page's warning.
 object BackdropSettings {
 
-    // Nebula: why a blur set somewhere can't show the wallpaper as it is,
-    // for the warning on the Settings home page; null while it can, or
-    // while nothing blurs.
+    // Nebula: why a blur set somewhere can't show the wallpaper as it is: the
+    // accessibility service is off, or the wallpaper's picture is missing or
+    // of an earlier wallpaper. Null while it can, or while nothing blurs.
     @StringRes
     fun warning(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int? {
         val blurs = com.supernova.launcher.ui.backdrop.BackdropStrength.surfaces

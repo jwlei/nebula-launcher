@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.widget.Toast
+import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 
 // A search bar's mic. The speech recognizer only answers a caller waiting
@@ -33,9 +35,15 @@ object VoiceSearch {
     }
 
     // The voice web search of whichever app offers one.
-    fun webSearch(context: Context) = runLogged("start voice search") {
-        context.startActivity(Intent(RecognizerIntent.ACTION_WEB_SEARCH))
+    fun webSearch(context: Context) {
+        runLogged("start voice search") {
+            context.startActivity(Intent(RecognizerIntent.ACTION_WEB_SEARCH))
+        }.onFailure { unavailable(context) }
     }
+
+    // Nebula: nothing here listens, said as the Voice search gesture says it.
+    fun unavailable(context: Context) =
+        Toast.makeText(context, R.string.voice_search_unavailable, Toast.LENGTH_SHORT).show()
 
     // What the launcher asks the recognizer for: free speech.
     fun listenIntent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)

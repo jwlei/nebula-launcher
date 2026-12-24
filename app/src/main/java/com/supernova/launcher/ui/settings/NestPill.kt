@@ -1,13 +1,13 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
-import com.supernova.launcher.databinding.ItemSettingToggleBinding
+import com.supernova.launcher.databinding.ViewSettingNestPillBinding
+import com.supernova.launcher.ui.theme.ContrastRatio
 
 // Nebula: how many rows a tap on a switch brings: those shown under it, but
 // for the ones a closed switch among them keeps away in its turn, and counts
@@ -26,11 +26,14 @@ internal fun rowsOpened(
     }
 }
 
-// Nebula: what says a switch row has rows under it. The row is split by a
-// hairline: before it a pill with how many rows its tap brings and the
-// chevron, which the row's own tap opens; after it the switch, which only switches.
-// Closed, the pill is a tint of the accent; open, the accent whole with the
-// chevron alone, turned (ChevronTurn).
+// Nebula: what says rows are folded away under a row, wherever Settings folds
+// some: a switch, a row or a kind's row with rows nested under it, a group
+// that opens (Accordion), the Label card, the colour picker's gradient
+// settings. A pill with how many rows its tap brings and the chevron
+// (view_setting_nest_pill.xml). Closed, the pill is a tint of the accent;
+// open, the accent whole with the chevron alone, turned (ChevronTurn).
+// On a switch row a hairline splits the row: the pill before it, which the
+// row's own tap opens, and after it the switch, which only switches.
 internal object NestPill {
 
     // The closed pill's share of the accent, of 255.
@@ -42,28 +45,27 @@ internal object NestPill {
 
     // The chevron on the open pill: black or white, whichever stands
     // further from the accent (the theme's on-accent was white on a pale one).
-    fun inkOn(accent: Int): Int {
-        val solid = ColorUtils.setAlphaComponent(accent, OPAQUE)
-        val onBlack = ColorUtils.calculateContrast(Color.BLACK, solid)
-        val onWhite = ColorUtils.calculateContrast(Color.WHITE, solid)
-        return if (onBlack >= onWhite) Color.BLACK else Color.WHITE
-    }
+    fun inkOn(accent: Int): Int = ContrastRatio.stronger(accent)
 
-    private const val OPAQUE = 255
-
-    // visibility: the pill's and the hairline's, as the chevron's was (GONE
-    // with no rows under the switch, INVISIBLE while none of them shows).
-    fun bind(binding: ItemSettingToggleBinding, visibility: Int, count: Int, open: Boolean) {
-        binding.settingNest.visibility = visibility
-        binding.settingNestDivider.visibility = visibility
+    // visibility: the pill's, as the chevron's was (GONE with no rows under
+    // the row, INVISIBLE while none of them shows). closedInk: the colour of
+    // the text it stands among, for what the closed pill reads.
+    fun bind(
+        pill: ViewSettingNestPillBinding,
+        visibility: Int,
+        count: Int,
+        open: Boolean,
+        closedInk: Int = pill.root.context.getColor(R.color.settingsText)
+    ) {
+        pill.root.visibility = visibility
         if (visibility != View.VISIBLE) return
-        val accent = MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorControlActivated)
-        val ink = if (open) inkOn(accent) else binding.root.context.getColor(R.color.settingsText)
-        (binding.settingNest.background.mutate() as? GradientDrawable)
+        val accent = MaterialColors.getColor(pill.root, androidx.appcompat.R.attr.colorControlActivated)
+        val ink = if (open) inkOn(accent) else closedInk
+        (pill.root.background.mutate() as? GradientDrawable)
             ?.setColor(if (open) accent else ColorUtils.setAlphaComponent(accent, CLOSED_ALPHA))
-        binding.settingChevron.imageTintList = ColorStateList.valueOf(ink)
-        binding.settingNestCount.setTextColor(ink)
-        binding.settingNestCount.text = label(binding.root, count)
-        binding.settingNestCount.visibility = if (open) View.GONE else View.VISIBLE
+        pill.nestChevron.imageTintList = ColorStateList.valueOf(ink)
+        pill.nestCount.setTextColor(ink)
+        pill.nestCount.text = label(pill.root, count)
+        pill.nestCount.visibility = if (open) View.GONE else View.VISIBLE
     }
 }

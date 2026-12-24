@@ -1,8 +1,10 @@
 package com.supernova.launcher.widget
 
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.SurfaceStyle
+import com.supernova.launcher.ui.theme.gradientPick
 import kotlin.math.roundToInt
 
 // Nebula: a widget look's colours as the Style sheet edits every surface's
@@ -71,7 +73,10 @@ object LookColors {
         val background = picked.surface != opened.surface || picked.alpha != opened.alpha
         val content = picked.text != opened.text || picked.textAlpha != opened.textAlpha
         var next = if ((background || content) && look.source != LookSource.OWN) edited.from(LookSource.OWN) else look
-        if (background) next = withBackground(next, picked, drawn.surface)
+        if (background) {
+            next = next.copy(color = HexColor.format(argb(picked.alpha, drawn.surface)))
+                .withGradient(picked.surface.gradientPick())
+        }
         if (content) {
             val color = drawn.text?.let { HexColor.format(argb(picked.textAlpha, it)) }
             next = next.copy(contentColor = color, contentGradient = null)
@@ -82,23 +87,13 @@ object LookColors {
         return next
     }
 
-    private fun withBackground(look: BlurPanelConfig, picked: SurfaceStyle, rgb: Int): BlurPanelConfig {
-        val spec = picked.surface
-        val color = HexColor.format(argb(picked.alpha, rgb))
-        if (!spec.gradient) return look.copy(color = color, gradient = false)
-        return look.copy(
-            color = color, gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
-            gradientFlip = spec.gradientFlip, gradientAngle = spec.gradientAngle
-        )
-    }
-
     // A surface's blur (tenths of a dp) as a look's (percent of the widest).
     internal fun percentOf(strength: Int): Int = (
         strength.toFloat() * BlurPanelConfig.BLUR_MAX / com.supernova.launcher.data.Pref.BG_BLUR_MAX
         ).roundToInt().coerceIn(0, BlurPanelConfig.BLUR_MAX)
 
     private fun argb(alpha: Float?, rgb: Int): Int =
-        (((alpha ?: 1f) * OPAQUE).roundToInt().coerceIn(0, OPAQUE) shl ALPHA_SHIFT) or (rgb and RGB)
+        ColorUtils.setAlphaComponent(rgb, ((alpha ?: 1f) * OPAQUE).roundToInt().coerceIn(0, OPAQUE))
 
     private fun alphaOf(argb: Int): Float = (argb ushr ALPHA_SHIFT) / OPAQUE.toFloat()
 
@@ -106,5 +101,4 @@ object LookColors {
 
     private const val OPAQUE = 0xFF
     private const val ALPHA_SHIFT = 24
-    private const val RGB = 0x00FFFFFF
 }

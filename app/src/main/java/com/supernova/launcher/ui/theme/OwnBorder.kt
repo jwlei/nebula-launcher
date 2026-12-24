@@ -73,10 +73,13 @@ fun StyleConfig.ownBorderColor(id: SurfaceId): String? =
 fun StyleConfig.borderSwitched(id: SurfaceId, on: Boolean): OwnBorder {
     val border = borderOf(id) ?: OwnBorder.NONE
     val followed = (withBorder(id, border.copy(width = null)).effective(id).borderWidth ?: 0) > 0
-    val width = when {
-        on == followed -> null
-        on -> SurfaceBorder.THIN_DP
-        else -> 0
-    }
-    return border.copy(width = width)
+    return border.copy(width = switchedBorderWidth(on, followed))
+}
+
+// The width a border switch stores, a surface's or a widget look's: none of
+// its own where the followed border is on or off that way already.
+internal fun switchedBorderWidth(on: Boolean, followed: Boolean): Int? = when {
+    on == followed -> null
+    on -> SurfaceBorder.THIN_DP
+    else -> 0
 }

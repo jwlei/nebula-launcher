@@ -41,7 +41,6 @@ internal class HeldRows(
         }
     )
 
-    // subtitle: what the switch does, under its title; 0 for none.
     fun toggle(
         @StringRes title: Int,
         get: () -> Boolean,
@@ -55,7 +54,6 @@ internal class HeldRows(
     // live: the value is in the widget's look (HeldWidget.edit), which each
     // step of a drag shows on the widget and in the preview before the
     // drag's end writes it.
-    // note: a line under the bar, null for none.
     class Shown(
         val display: (Int) -> String,
         val live: Boolean = false,
@@ -72,7 +70,6 @@ internal class HeldRows(
         set: (Int) -> Unit
     ): SettingItem.Slider = slider(title, range, get, Shown(display, live = true), set)
 
-    // A bar over range, in its steps, showing each value as display has it.
     fun slider(
         @StringRes title: Int,
         range: IntProgression,

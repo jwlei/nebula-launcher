@@ -74,7 +74,8 @@ internal object SearchPreviewSamples {
             addAll(asked(context, prefs))
             if (prefs.searchWeb) add(SearchResult.Web(query, WebEngine.of(prefs)))
         }
-        val topHit = SearchResultsAdapter.TopHit(hit, TopHitShortcuts.read(viewModel.appCatalog(), hit))
+        val own = if (prefs.searchShortcuts) TopHitShortcuts.read(viewModel.appCatalog(), hit) else emptyList()
+        val topHit = SearchResultsAdapter.TopHit(hit, own)
         return Typed(query, results, topHit.takeIf { SearchTopHit.takes(hit.label, query) })
     }
 

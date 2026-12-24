@@ -11,16 +11,22 @@ import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.screenRect
 
-// Nebula: whether that piece is on the page in view.
 internal fun LauncherUiState.pageHas(piece: HomePiece): Boolean =
     model.items.any { it.page == currentPage && it.homePiece == piece }
 
-// Nebula: the pieces of the launcher mode that shows (HomePiece), on the home
-// screen among the widgets. The workspace places and sizes them; this makes
-// their views, keeps them up to date and tells the home screen's gestures
-// which swipes are theirs. The List launcher can also stand on the grid's
-// home screen, or another mode's, put there from the widget picker
-// (ListLauncherProvider); with no piece showing it does nothing.
+// A piece sent back by its own goBack, given whether that is to be seen. One
+// on another page goes back too, at once and unsaid, but that is not what the
+// press was for: false, and it goes on to do its own.
+internal fun LauncherUiState.wentBack(piece: HomePiece, animate: Boolean, goBack: (seen: Boolean) -> Boolean): Boolean {
+    val inView = pageHas(piece)
+    return goBack(animate && inView) && inView
+}
+
+// Nebula: makes the views of the shown launcher mode's pieces (HomePiece),
+// keeps them up to date and tells the home screen's gestures which swipes are
+// theirs; the workspace places and sizes them. The List launcher can also stand
+// on another mode's home screen, put there from the widget picker
+// (ListLauncherProvider). With no piece showing this does nothing.
 class HomePieces(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -65,8 +71,7 @@ class HomePieces(
     private var listOnHome = false
     val listShows: Boolean get() = mode == LauncherMode.LIST || listOnHome
 
-    // A piece's view: one each, moved to wherever its page is bound. Null for
-    // an item that is no piece.
+    // One view each, moved to wherever its page is bound.
     fun viewFor(item: LauncherItem): View? {
         val piece = item.homePiece ?: return null
         val view = when (piece) {
@@ -86,23 +91,31 @@ class HomePieces(
         if (bar.isInitialized()) bar.value.wear(state.prefs)
     }
 
-    // The wallpaper's colours changed: the bar wears them at the next state.
+    // The wallpaper's colours changed, which no state need follow: what is
+    // drawn on them wears the new ones here.
     fun invalidateStyle() {
+        val state = viewModel.state.value
         if (bar.isInitialized()) {
             bar.value.forget()
-            bar.value.wear(viewModel.state.value.prefs)
+            bar.value.wear(state.prefs)
         }
+        if (listShows && listScreen.isInitialized()) listScreen.value.onState(state, recoloured = true)
+        if (mode == LauncherMode.INDEX && index.isInitialized()) index.value.wear(state.prefs)
     }
 
-    fun refreshIcons() {
-        if (listShows) listScreen.value.refreshIcons()
-        if (mode == LauncherMode.INDEX) index.value.redrawIcons()
+    fun refreshIcons(changed: com.supernova.launcher.ui.ChangedApps) {
+        if (listShows) listScreen.value.refreshIcons(changed)
+        if (mode == LauncherMode.INDEX) index.value.redrawIcons(changed)
     }
 
     // Back, and a press of Home: whatever is open or scrolled goes first.
-    // False when nothing was.
-    fun back(animate: Boolean = true): Boolean =
-        mode == LauncherMode.INDEX && index.value.back(aloud = animate) || listShows && listScreen.value.back(animate)
+    // False when nothing on the page in view was.
+    fun back(animate: Boolean = true): Boolean {
+        val state = viewModel.state.value
+        val indexBack = mode == LauncherMode.INDEX &&
+            state.wentBack(HomePiece.INDEX, animate) { index.value.back(aloud = it) }
+        return indexBack || listShows && state.wentBack(HomePiece.LIST, animate) { listScreen.value.back(it) }
+    }
 
     // Whether something is open that Back closes: a letter, a folder, or the
     // Index's hidden apps. Not a scrolled list, so the side edges still flip

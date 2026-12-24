@@ -29,7 +29,8 @@ import com.supernova.launcher.widget.CalendarEvents
 
 // Renders the feed pane's card list. One view type per card kind; the list is
 // tiny (a handful of cards), so submits rebuild wholesale and the pane's
-// itemAnimator is null - no diffing, no cross-fades, no churn.
+// itemAnimator is null - no diffing, no cross-fades, no churn. Nebula: but for
+// a ready-made card's news, which binds that card alone (submit).
 class FeedAdapter(
     private val callbacks: Callbacks,
     // Custom cards render through the shared binder (feed, drawer and search
@@ -57,14 +58,15 @@ class FeedAdapter(
     // key and group place a card in the user's order (FeedOrder); the
     // footer and the empty page have neither and never move.
     sealed class Row(val key: String?) {
-        class Media(val state: MediaCardSource.MediaState) : Row(FeedOrder.MEDIA)
-        class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR)
-        class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS)
-        class Custom(val card: FeedCard) : Row(card.id)
+        data class Media(val state: MediaCardSource.MediaState.Playing) : Row(FeedOrder.MEDIA)
+        data class CalendarRow(val state: CalendarCardSource.CalendarState) : Row(FeedOrder.CALENDAR)
+        data class Contacts(val state: ContactsCardSource.ContactsState) : Row(FeedOrder.CONTACTS)
+        data class Custom(val card: FeedCard) : Row(card.id)
         // No card at all: the page explains itself. readyMade holds the
         // order keys of the built-in cards that are turned off.
-        // Nebula: quiet, those turned on with nothing to show.
-        class Empty(val readyMade: List<String>, val quiet: List<String> = emptyList()) : Row(null)
+        // Nebula: and media's while it has no access. quiet, those turned on
+        // with nothing to show.
+        data class Empty(val readyMade: List<String>, val quiet: List<String> = emptyList()) : Row(null)
     }
 
     private val rows = ArrayList<Row>()
@@ -112,11 +114,16 @@ class FeedAdapter(
         if (changed && rows.isNotEmpty()) notifyDataSetChanged()
     }
 
+    // Nebula: a play, a pause or another track bound every card again: icons
+    // asked for anew, and a hosted widget taken out and put back, which ended
+    // a scroll in it. Without all, only the rows that say something new are
+    // bound, or every one where a card came or went.
     @Suppress("NotifyDataSetChanged")
-    fun submit(newRows: List<Row>) {
+    fun submit(newRows: List<Row>, all: Boolean = true) {
+        val changed = if (all) null else changedRows(rows, newRows)
         rows.clear()
         rows.addAll(newRows)
-        notifyDataSetChanged()
+        if (changed == null) notifyDataSetChanged() else changed.forEach(::notifyItemChanged)
     }
 
     override fun getItemCount(): Int = rows.size
@@ -167,7 +174,7 @@ class FeedAdapter(
             TouchRoom.attach(binding.root) { listOf(binding.mediaPrev, binding.mediaPlayPause, binding.mediaNext) }
         }
 
-        fun bind(state: MediaCardSource.MediaState) {
+        fun bind(state: MediaCardSource.MediaState.Playing) {
             tintCard(binding.root)
             binding.mediaTitle.setTextColor(textColor)
             binding.mediaArtist.setTextColor(textColor)
@@ -393,6 +400,11 @@ class FeedAdapter(
         private const val TYPE_EMPTY = 5
         private const val EVENT_CORNER_DP = 8
         private const val CONTACT_GAP_DP = 10
+
+        // The places of the rows that differ, or null where the cards
+        // themselves do, or their order.
+        fun changedRows(old: List<Row>, new: List<Row>): List<Int>? =
+            if (old.map { it.key } != new.map { it.key }) null else new.indices.filter { old[it] != new[it] }
 
         // The ready-made cards as the empty page names them.
         val BUILT_IN_LABELS = mapOf(

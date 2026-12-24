@@ -17,16 +17,15 @@ import com.supernova.launcher.ui.PendingStarts
 
 // Nebula: where the Clock and Calendar widgets' taps on a date or an event
 // land, to open the calendar app from there. A widget's tap is a
-// PendingIntent made when the widget was last drawn, and that is too early
-// twice over: "today" written into it then is another day by the time it is
-// tapped (a Clock is drawn once and ticks by itself), and the one every event
-// row fills in must name a component of Nebula's own, as Android 14 refuses to
-// make one that any app could answer. So both name this, which works the
-// calendar's intent out at the tap. Nebula: every other tap of Nebula's own
-// widgets that opens another app lands here too (open, send), so a private
-// app asks for the phone's lock first, as from its icon (PackageLock). Seen
-// through, so the prompt has a screen to stand on; closed once it is
-// answered, or at once when nothing is private.
+// PendingIntent made when the widget was last drawn, too early twice over:
+// "today" written into it is another day by the tap (a Clock is drawn once
+// and ticks by itself), and the one every event row fills in must name a
+// component of Nebula's own, as Android 14 refuses one that any app could
+// answer. So both name this, which works the calendar's intent out at the
+// tap. Every other tap of Nebula's own widgets that opens another app lands
+// here too (open, send), so a private app asks for the phone's lock first, as
+// from its icon (PackageLock). Seen through, so the prompt has a screen to
+// stand on; closed once it is answered, or at once when nothing is private.
 class WidgetTapActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -43,11 +43,10 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     var onFrame: (() -> Unit)? = null
 
     // Nebula: once, as an opening card is all but its whole shape
-    // (SHAPED_AT). That is little over a third through its time: the rest
-    // is the last of the way, the spring's small step past the end and
-    // back. From then it is clipped by nothing (the few pixels its edges
-    // gain at once are lost in the move), so what its plate draws outside
-    // it (its arrow) can show, and comes with the card, not after it.
+    // (SHAPED_AT), little over a third through its time. From then it is
+    // clipped by nothing (the few pixels its edges gain at once are lost in
+    // the move), so what its plate draws outside it (its arrow) comes with
+    // the card, not after it.
     var onShaped: (() -> Unit)? = null
     private var shaping = false
 

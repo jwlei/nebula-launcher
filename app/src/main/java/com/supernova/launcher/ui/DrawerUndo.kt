@@ -3,11 +3,9 @@ package com.supernova.launcher.ui
 import android.view.View
 import com.google.android.material.snackbar.BaseTransientBottomBar
 
-// Nebula: the drawer's Undo, on Supernova's UndoBar: a drag that starts a
-// custom order, an app moved to another tab, an icon or widget off the
-// drawer's dock. One bar for all of them, which the next change takes over.
-// Apart from the home screen's own bar, whose end clears the pages a removal
-// left empty.
+// Nebula: the drawer's Undo, on Supernova's UndoBar: one bar for all its
+// changes, which the next change takes over. Apart from the home screen's own
+// bar, whose end clears the pages a removal left empty.
 class DrawerUndo(private val root: View) {
 
     private val bar = UndoBar()

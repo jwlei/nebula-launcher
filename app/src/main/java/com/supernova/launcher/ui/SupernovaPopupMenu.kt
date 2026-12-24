@@ -86,11 +86,10 @@ object PopupRows {
     // Drawer groups is in Add to, the menu's first row.
     val drawerChoices = listOf(PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK) + homeChoices
 
-    // Nebula: the rows that can do what they say on this Android. From 14 on
-    // it ends no other app's processes, so Close app would do nothing and
-    // Relaunch be a plain tap: neither is shown, though a list that names
-    // them keeps them (a backup may go to an older phone). App info leads to
-    // Force stop there.
+    // Nebula: the rows that work on this Android. From 14 on it ends no other
+    // app's processes, so Close app would do nothing and Relaunch be a plain
+    // tap: neither is shown, though a list that names them keeps them (a backup
+    // may go to an older phone). App info leads to Force stop there.
     fun offered(rows: Collection<PopupExtraRow>, sdk: Int = Build.VERSION.SDK_INT): List<PopupExtraRow> =
         if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rows.filterNot { it in endOtherApps } else rows.toList()
 
@@ -236,8 +235,7 @@ class SupernovaPopupMenu(
     }
 
     // Nebula: the menu's shadow (SurfaceShadows.of), set before any row is
-    // added: its old lift while it is the one built in, as it is until set,
-    // else painted round the slab or each pill (CastShadow), which a pill's
+    // added: painted round the slab or each pill (CastShadow), which a pill's
     // parent then doesn't clip.
     var shadow: ShadowCast? = ShadowCast(WidgetShadow(), builtIn = true)
         set(value) {
@@ -654,10 +652,9 @@ class SupernovaPopupMenu(
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(view.background, outline, density)
     }
 
-    // Nebula: a slab's or a pill's shadow: the built-in lift, or one painted
-    // round it, made a background that paints it before its border is laid.
-    // The slab's. Called while the menu is still being built (the slab's
-    // own initialiser), so it reads nothing declared after the slab.
+    // Nebula: the slab's shadow, painted round it. Called while the menu is
+    // still being built (the slab's own initialiser), so it reads nothing
+    // declared after the slab.
     private fun lift(slab: View) {
         slab.elevation = 0f
         CastShadow.on(slab, com.supernova.launcher.ui.theme.SurfaceId.POPUP, painted, Backdrop.prefs)
@@ -849,7 +846,7 @@ class SupernovaPopupMenu(
         // The window runs under the system bars, whose buttons draw over
         // anything there: a menu reaching into the navigation bar (one off
         // the drawer's bottom tab bar) had its last row under them. Nebula:
-        // clear of a side navigation bar and a cutout at the side (landscape) too.
+        // clear of a side navigation bar and cutout (landscape) too.
         val bars = barsRound(anchor)
         val bounds = PopupMenuBounds(window.height, bars.top, bars.bottom, edge, pad)
         val root = popup.contentView
@@ -1062,7 +1059,6 @@ class SupernovaPopupMenu(
         // Overshooting is free - the gutter is transparent and may hang off
         // the screen.
         private const val SHADOW_PAD_DP = 22
-        // A Pills row's corners.
         private const val PILL_CORNER_DP = 24
         // The action icons: a 48dp touch target round a 20dp glyph, five a row.
         private const val ACTION_ICON_DP = 48

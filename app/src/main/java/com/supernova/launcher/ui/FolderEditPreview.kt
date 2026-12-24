@@ -12,10 +12,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // Nebula: a folder's Edit sheet answers as an app's does (AppEditDraft):
-// the icon as it will look on the wallpaper, its name under it, chips for
-// what differs from when the sheet opened, and Save counting the changes.
-// render() after every change; the icon is drawn off the main thread, into
-// the preview and the Icon row both.
+// the icon as it will look on the wallpaper, its name under it, and Save
+// counting the changes. render() after every change; the icon is drawn off
+// the main thread, into the preview and the Icon row both.
 internal class FolderEditPreview(
     private val binding: SheetAppEditBinding,
     scope: CoroutineScope,

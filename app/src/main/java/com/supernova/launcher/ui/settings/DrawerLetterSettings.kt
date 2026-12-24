@@ -16,11 +16,10 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.LetterGroups
 import com.supernova.launcher.ui.LetterPlace
 
-// Nebula: the App drawer page's rows about its list by letter
-// (DrawerLetters), where its folders go (DrawerFolderPlace), and what its
-// scrollbar does. Most are kept in Pref.drawerExtras, beside the drawer dock
-// and the tabs' orders, so each write, a reset's too, starts from the prefs
-// as they are and changes its own value alone.
+// Nebula: the App drawer page's rows about its list by letter (DrawerLetters),
+// where its folders go (DrawerFolderPlace), and what its scrollbar does. Most
+// are in Pref.drawerExtras, with the drawer dock and the tabs' orders, so each
+// write, a reset's too, starts from the current prefs and changes its value alone.
 internal class DrawerLetterSettings(
     private val prefs: () -> LauncherPrefs,
     private val write: (List<PrefWrite<*>>) -> Unit,
@@ -103,9 +102,7 @@ internal class DrawerLetterSettings(
             set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
             subtitle = R.string.scroller_hide_summary
             // What it was called before its last name.
-        ).searchableBy(R.string.was_letters_hide).hiddenWhen {
-            paged(it) ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-        }.nested(),
+        ).searchableBy(R.string.was_letters_hide).hiddenWhen(::noScrollbar).nested(),
         SettingItem.Toggle(
             R.string.letters_room,
             get = { DrawerLetters.of(it).keepRoom },
@@ -154,10 +151,9 @@ internal class DrawerLetterSettings(
 
     companion object {
 
-        // The places that differ in the list as it is now. With no letters
-        // to put a folder at, both places at a letter are after the apps:
-        // that is offered once, as the one already picked, so a list that
-        // gets its letters back has the folders where they were.
+        // With no letters to put a folder at, both places at a letter are after
+        // the apps: offered once, as the one already picked, so a list that gets
+        // its letters back has the folders where they were.
         fun placesOffered(prefs: LauncherPrefs): List<DrawerFolderPlace> {
             val atLetter = DrawerFolderPlace.of(prefs).takeIf { it != DrawerFolderPlace.TOP }
                 ?: DrawerFolderPlace.LETTER_SORTED
@@ -180,11 +176,14 @@ internal class DrawerLetterSettings(
 
 private fun paged(prefs: LauncherPrefs) = dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
 
+// What keeps the rows about the scrollbar away, whichever its style.
+internal fun noScrollbar(prefs: LauncherPrefs) = paged(prefs)
+    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
+
 // What keeps the letter column's own rows away. Last, a list that is by use
 // or date has no letters to go by until it is grouped by them, and the plain
 // bar stands in (AlphabetLook.lettered).
-internal fun noLetterColumn(prefs: LauncherPrefs) = paged(prefs)
-    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
+internal fun noLetterColumn(prefs: LauncherPrefs) = noScrollbar(prefs)
     ?: dependsOn(R.string.scroller_style, prefs.drawerScrollStyle != DrawerScrollStyle.ALPHABET)
     ?: needsOn(R.string.drawer_group_letters, !DrawerLetters.lettered(prefs))
 

@@ -49,7 +49,7 @@ class AppDrawerAdapter(
         val icon: Drawable,
         val members: List<LaunchableApp>
     ) {
-        val key: String = "folder/${group.id}"
+        val key: String = "${com.supernova.launcher.data.NewFolders.ROW}${group.id}"
         val lowerLabel: String = group.name.lowercase()
         val section: String by lazy { LabelSections.of(group.name) }
     }
@@ -426,6 +426,11 @@ class AppDrawerAdapter(
     // Nebula: nor has a page room for a letter, which the list still has as
     // the style changes.
     fun items(): List<Any> = displayItems.filter { it !== HeaderItem && it !is LetterHeading }
+
+    // Nebula: some rows drawn again where they are: a press on one holds.
+    // wanted: by its item, as items() has them.
+    fun redraw(wanted: (Any) -> Boolean) =
+        displayItems.forEachIndexed { index, item -> if (wanted(item)) notifyItemChanged(index, REDRAW) }
 
     // Paged mode: a page is an exact slice of items(), already ordered and
     // filtered, so it bypasses submit()/applyFilter() entirely.
@@ -973,6 +978,31 @@ class AppDrawerAdapter(
         // and the apps' own alphabet (LabelOrder). The folders come in the
         // groups' own order (the one Move up/down sets), so they are sorted
         // here; a single sweep then interleaves them.
+        // Nebula: what a row redrawn in place is told with, which keeps its view.
+        private val REDRAW = Any()
+
+        // Nebula: whether a row of items() shows one of these. inFolder: the
+        // apps a folder's icon and badge are drawn from.
+        fun shows(item: Any, changed: ChangedApps, inFolder: (FolderEntry) -> List<LaunchableApp>): Boolean =
+            when (item) {
+                is Entry -> changed.has(item.app)
+                is FolderEntry -> changed.onFolderOf(inFolder(item))
+                else -> false
+            }
+
+        // Nebula: whether two slices of items() look the same, row for row, as
+        // the list's own diff has it (applyFilter), but that a folder whose
+        // icon is the one it had is the same.
+        fun lookAlike(some: List<Any>, others: List<Any>): Boolean =
+            some.size == others.size && some.indices.all { alike(some[it], others[it]) }
+
+        private fun alike(one: Any, other: Any): Boolean = when {
+            one is Entry && other is Entry -> one.app == other.app
+            one is FolderEntry && other is FolderEntry ->
+                one.group == other.group && one.icon === other.icon && one.members == other.members
+            else -> one === other
+        }
+
         fun <T> mergeByLabel(apps: List<T>, folders: List<T>, descending: Boolean, label: (T) -> String): List<T> {
             val byName = com.supernova.launcher.data.LabelOrder.by(label = label)
             val order = if (descending) byName.reversed() else byName

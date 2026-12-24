@@ -44,7 +44,8 @@ class ReleaseNotesTest {
         assertEquals("Supernova's own notes.", ReleaseNotes.latest(own, 33L, "0.3.3"))
     }
 
-    // Each part a few short lines; the details are for the commits.
+    // Each part a few short lines; the details are for the commits. A file may
+    // close with one line of its own, a greeting say, after a blank one.
     @Test
     fun everyNoteIsShortLinesUnderAddedFixedAndAdjusted() {
         val files = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
@@ -52,7 +53,10 @@ class ReleaseNotesTest {
 
         assertTrue(files.isNotEmpty())
         files.forEach { file ->
-            val lines = file.readLines().filter(String::isNotBlank)
+            val all = file.readLines().dropLastWhile(String::isBlank)
+            val closing = all.last().takeIf { all.size > 1 && all[all.size - 2].isBlank() && !it.startsWith("- ") }
+            assertTrue("${file.name} closes with a short line", closing.orEmpty().length <= LONGEST)
+            val lines = (if (closing == null) all else all.dropLast(1)).filter(String::isNotBlank)
             assertTrue("${file.name} starts with a part", lines.first() in ReleaseNotes.SECTIONS)
             val headings = lines.filter { it in ReleaseNotes.SECTIONS }
             val inOrder = ReleaseNotes.SECTIONS.filter { it in headings }

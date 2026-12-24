@@ -105,7 +105,8 @@ class ImportChangesTest {
                 desktop = ForeignCells(scale = before.iconScale + 0.1f, labels = !before.showLabels),
                 iconPack = "com.pack"
             ),
-            searchPlacement = SearchBarPlacement.DOCK_ABOVE
+            searchPlacement = SearchBarPlacement.DOCK_ABOVE,
+            overlapAnything = !before.overlapWhenPlacing
         )
         assertEquals(
             ImportChange.entries.toSet() - ImportChange.STYLE,

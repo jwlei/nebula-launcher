@@ -70,14 +70,23 @@
         android:layout_marginStart="@dimen/space_sm"
         android:background="@color/settingsDivider"
         android:visibility="gone" />
-    <ImageView
+    <!-- Nebula: the fold is the pill a switch row has (NestPill), in a
+         button as tall as a finger. -->
+    <FrameLayout
         android:id="@+id/styleTargetFold"
-        android:layout_width="48dp"
+        android:layout_width="wrap_content"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/a11y_expand"
-        android:padding="13dp"
-        android:src="@drawable/ic_chevron_down"
-        android:visibility="gone"
-        app:tint="@color/settingsTextSecondary" />
+        android:paddingStart="@dimen/space_sm"
+        android:paddingEnd="@dimen/space_ms"
+        android:visibility="gone">
+
+        <include
+            android:id="@+id/styleTargetNest"
+            layout="@layout/view_setting_nest_pill"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_gravity="center_vertical" />
+    </FrameLayout>
 </LinearLayout>

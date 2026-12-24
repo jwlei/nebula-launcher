@@ -47,8 +47,21 @@
                 android:clipChildren="false" />
         </FrameLayout>
 
-        <!-- The title sits under the grid, at the foot of the card. -->
-        <LinearLayout
+        <!-- Which page shows, for a folder of more than one (FolderPageDots).
+             Left to right in every language, as the pages are; it takes no
+             touches and is no stop for a screen reader, which the grid tells
+             the page as it turns. -->
+        <com.supernova.launcher.ui.PageIndicatorView
+            android:id="@+id/folderPageDots"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/space_md"
+            android:importantForAccessibility="no"
+            android:layoutDirection="ltr"
+            android:visibility="gone" />
+
+        <!-- The title sits under the grid, at the foot of the card, unless it
+             is set to be over it (FolderPopup.placeName). -->
+        <com.supernova.launcher.ui.FolderTitleRow
             android:id="@+id/folderTitleRow"
             android:layout_marginHorizontal="@dimen/space_ms"
             android:layout_width="match_parent"
@@ -105,6 +118,6 @@
                 android:src="@drawable/ic_more_vert"
                 app:tint="@color/textPrimary"
                 android:visibility="gone" />
-        </LinearLayout>
+        </com.supernova.launcher.ui.FolderTitleRow>
     </LinearLayout>
 </FrameLayout>

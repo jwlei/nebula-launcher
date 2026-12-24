@@ -7,7 +7,8 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 // Nebula: Separate home screen in landscape is greyed while the home screen
-// never turns (ScreenLayoutRows.staysUpright).
+// never turns (ScreenLayoutRows.staysUpright), and the one for the unfolded
+// screen on a phone without one (neverWide).
 class ScreenLayoutRowsTest {
 
     private fun upright(orientation: HomeOrientation, wide: Boolean = false, systemTurns: Boolean = false) =
@@ -35,5 +36,14 @@ class ScreenLayoutRowsTest {
             listOf(false, true),
             listOf(true, false).map { upright(HomeOrientation.PORTRAIT, wide = it, systemTurns = true) }
         )
+    }
+
+    // Folded or not, a foldable has it, and so does whatever is wide now.
+    @Test
+    fun onlyAPhoneThatNeverUnfoldsHasNoUnfoldedScreen() {
+        assertTrue(ScreenLayoutRows.neverWide(wide = false, hinged = false, on = false))
+        assertFalse(ScreenLayoutRows.neverWide(wide = false, hinged = true, on = false))
+        assertFalse(ScreenLayoutRows.neverWide(wide = true, hinged = false, on = false))
+        assertFalse(ScreenLayoutRows.neverWide(wide = false, hinged = false, on = true))
     }
 }

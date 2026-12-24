@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LastRead
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.modes.HomeScreens
@@ -14,10 +15,9 @@ import kotlinx.serialization.json.Json
 // Nebula: WIDGET is the bar on a home screen page as a piece, moved and
 // resized as a widget is (BarPiece, BarPieceSync). There is one search bar:
 // placed freely it is on that page alone, never beside a fixed one or a
-// second piece. Settings offers Top, Above dock, Bottom (PERSISTENT) and
-// Placed freely (OFFERED):
-// DOCK_BELOW, which was Bottom but for leaving with the dock, is still read
-// and drawn as it was, and shows there as Bottom.
+// second piece. DOCK_BELOW, which was Bottom but for leaving with the dock,
+// is still read and drawn as it was; Settings no longer lists it (OFFERED)
+// and shows it as Bottom, PERSISTENT (offered).
 enum class SearchBarPlacement {
     NONE, DOCK_ABOVE, DOCK_BELOW, PERSISTENT, TOP, WIDGET;
 
@@ -210,18 +210,10 @@ data class SearchBarConfig(
 
         // Nebula: the last one read, as StyleConfig keeps its own: the style
         // resolver, the search switches and the previews each ask per draw.
-        @Volatile
-        private var last: Pair<String, SearchBarConfig> = "" to DEFAULT
-
-        fun decode(raw: String): SearchBarConfig {
-            last.let { (key, config) -> if (key == raw) return config }
-            val config = if (raw.isBlank()) {
-                DEFAULT
-            } else {
-                runLogged("read search bar settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(DEFAULT)
-            }
-            last = raw to config
-            return config
+        private val last = LastRead(DEFAULT) { raw ->
+            runLogged("read search bar settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(DEFAULT)
         }
+
+        fun decode(raw: String): SearchBarConfig = last.of(raw)
     }
 }

@@ -5,11 +5,10 @@ import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
 
-// Nebula: where an open folder's card rests, in its window. A card opens on
-// the row above its icon or the row below it, whichever side is away from
-// the finger: above for an icon in the lower half, below for one in the
-// upper half, and the other side when that one has no room. A folder in the
-// dock opens above the dock. A folder can be set to open up or down
+// Nebula: where an open folder's card rests, in its window: on the row above
+// its icon for one in the lower half, below for one in the upper half, away
+// from the finger, and the other side when that has no room. A folder in the
+// dock opens above it. A folder can be set to open up or down
 // (FolderLook.direction), the other side still taken when that has no room,
 // or over its icon (ON_ICON).
 // Pure, so the rules are tested (FolderPlacementTest).
@@ -27,7 +26,6 @@ object FolderPlacement {
     // card's foot may come (above the dock, when there is one).
     class Room(val width: Int, val height: Int, val margin: Int, val gap: Int, val floor: Int)
 
-    // The card's size.
     class Card(val width: Int, val height: Int)
 
     // The card's left and top.
@@ -58,10 +56,10 @@ object FolderPlacement {
     // For a card at left and top. Over the icon's middle, but inset from the
     // card's sides, clear of its round corners; kept off the middle by a
     // corner (an icon in the screen's first or last column, under a wide
-    // card), it leans to point at it all the same. Null for a card that
-    // lies over its icon (On the icon, or no room on either row): there is
-    // nothing to point at. Null too for one whose span across the screen
-    // leaves the icon's middle out (Centered, an icon by the screen's edge).
+    // card), it leans to point at it all the same. Null with nothing to point
+    // at: the card lies over its icon (On the icon, or no room on either row),
+    // or the icon's middle is outside its span (Centered, an icon by the
+    // screen's edge).
     fun arrow(left: Int, top: Int, card: Card, icon: Box, inset: Int): Arrow? {
         val first = left + inset
         val x = icon.centerX.coerceIn(first, (left + card.width - inset).coerceAtLeast(first))
@@ -102,7 +100,6 @@ object FolderPlacement {
         FolderGrow.BOTTOM -> floor - cardH
     }
 
-    // Above the icon or below it.
     private fun rowTop(room: Room, floor: Int, cardH: Int, icon: Box, direction: FolderDirection?): Int {
         val above = icon.top - room.gap - cardH
         val below = icon.bottom + room.gap

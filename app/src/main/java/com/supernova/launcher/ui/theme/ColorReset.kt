@@ -3,7 +3,7 @@ package com.supernova.launcher.ui.theme
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
-import com.supernova.launcher.modes.HomeList
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -30,7 +30,7 @@ object ColorReset {
     fun toPlain(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withoutColors().encode()),
         PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig)).encode()),
-        PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { withoutColors() }.homeScreens),
+        PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { ListColors().on(this) }.homeScreens),
         PrefWrite(Pref.paletteSource, plain.paletteSource),
         PrefWrite(Pref.paletteSeed, plain.paletteSeed),
         PrefWrite(Pref.accentColor, plain.accentColor),
@@ -39,6 +39,8 @@ object ColorReset {
         PrefWrite(Pref.folderPlateColor, plain.folderPlateColor),
         PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
+        // The themed icons' colours; whether they sit on a plate stays.
+        PrefWrite(Pref.themedIconLook, IconColors().on(ThemedIconLook.of(prefs)).encode()),
         PrefWrite(Pref.labelColor, plain.labelColor),
         PrefWrite(Pref.labelShadowColor, plain.labelShadowColor),
         PrefWrite(Pref.labelShadowStrength, plain.labelShadowStrength),
@@ -57,14 +59,6 @@ object ColorReset {
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
     }
-
-    // The A-Z list's names and letters in the labels' colour again, and its
-    // marked letter and search button in their surface's.
-    private fun HomeList.withoutColors(): HomeList = copy(
-        favoriteTiles = favoriteTiles.copy(color = ""), favoriteRows = favoriteRows.copy(color = ""),
-        appRows = appRows.copy(color = ""), tiles = tiles.copy(color = ""),
-        letters = letters.copy(color = "", markColor = ""), search = search.copy(color = "", iconColor = "")
-    )
 
     internal fun withoutTheme(bars: SearchBarConfig) = bars.copy(
         desktop = bars.desktop.copy(glassTint = "", alpha = SearchBarConfig.DEFAULT.desktop.alpha),

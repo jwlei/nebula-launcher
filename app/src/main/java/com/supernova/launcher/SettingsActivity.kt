@@ -71,6 +71,7 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.openForExport
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.setTabIcon
 import com.supernova.launcher.ui.settings.ChangedPage
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
@@ -96,6 +97,7 @@ import com.supernova.launcher.ui.settings.SettingsTabSwipe
 import com.supernova.launcher.ui.settings.StylePickerSheet
 import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.settings.UpdateCheck
+import com.supernova.launcher.ui.settings.noticeRow
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.Styles
@@ -273,6 +275,10 @@ class SettingsActivity : AppCompatActivity() {
         when (permission) {
             com.supernova.launcher.ui.settings.LabsPermission.NOTIFICATIONS ->
                 com.supernova.launcher.ui.PermissionPrompts.openNotificationAccessWithHelp(this)
+            // Nebula: on or off, the system's list of the apps that have it.
+            com.supernova.launcher.ui.settings.LabsPermission.USAGE_ACCESS -> runLogged("open usage access settings") {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            }
             // On: straight to the system screen to turn it off. Off: the
             // disclosure first.
             com.supernova.launcher.ui.settings.LabsPermission.ACCESSIBILITY -> if (granted) {
@@ -307,8 +313,13 @@ class SettingsActivity : AppCompatActivity() {
             else -> if (granted) {
                 openOwnAppInfo()
             } else {
-                labsRequestedAt = android.os.SystemClock.elapsedRealtime()
-                labsPermissionLauncher.launch(permission.runtime)
+                // Nebula: a phone can take longer than NO_DIALOG_MS to refuse
+                // without a dialog, and the tap did nothing: once refused for
+                // good, App info opens without asking (askRuntime).
+                com.supernova.launcher.ui.PermissionPrompts.askRuntime(this, permission.runtime.first()) {
+                    labsRequestedAt = android.os.SystemClock.elapsedRealtime()
+                    labsPermissionLauncher.launch(permission.runtime)
+                }
             }
         }
     }
@@ -440,8 +451,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun navigateBack() {
         val from = shownPage
         leaveFor()
-        // Nebula: as the page was left; where that isn't known, on the row
-        // that led away from it, as each way back above has it.
+        // Nebula: as the page was left; where unknown, on the row that led away.
         if (searchActive) places.back(resultsPlace()) else if (shownPage != from) places.back(shownPage.toString())
     }
 
@@ -592,10 +602,9 @@ class SettingsActivity : AppCompatActivity() {
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed
                 )
-                // Nebula: under the preview of the page its row is on. The
-                // Theme tab is a page without being the current section,
-                // and its colours (a kind's border) got a bare sample
-                // filled with the colour instead of the page's samples.
+                // Nebula: under the preview of the page its row is on. The Theme
+                // tab is a page without being the current section, and its
+                // colours (a kind's border) got a bare sample instead.
                 val page = if (currentTab == Tab.STYLE) styleSection else currentSection
                 // One folder's or widget's page shows that one, as its own
                 // preview does.
@@ -1037,8 +1046,7 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)
     }
 
-    // Nebula: once Android no longer shows its dialog, askRuntime opens App
-    // info instead, where the permission can still be allowed.
+    // Nebula: askRuntime opens App info once Android no longer asks.
     private fun requestFeedCalendarIfNeeded() {
         val permission = android.Manifest.permission.READ_CALENDAR
         if (checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -1088,15 +1096,14 @@ class SettingsActivity : AppCompatActivity() {
             this, binding.groupsPane, viewModel, itemIcons,
             onTitleChanged = ::applyGroupsTitle,
             editFolderIcon = { group ->
-                if (group.type == com.supernova.launcher.data.DrawerGroupType.TAB) {
-                    val target = com.supernova.launcher.ui.settings.PendingPick.TabIcon(group.id)
-                    com.supernova.launcher.ui.TabIconPicker.show(
-                        this, lifecycleScope, viewModel, group
-                    ) { files, then -> pickPhoto(files, then, target) }
-                } else {
-                    com.supernova.launcher.ui.FolderEditSheet
-                        .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
-                }
+                com.supernova.launcher.ui.FolderEditSheet
+                    .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
+            },
+            editTabIcon = { tab ->
+                val target = com.supernova.launcher.ui.settings.PendingPick.TabIcon(tab)
+                com.supernova.launcher.ui.TabIconPicker.show(
+                    this, lifecycleScope, viewModel, tab
+                ) { files, then -> pickPhoto(files, then, target) }
             },
             // Up to the page above, on the row, flashed as a search landing is.
             openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar_shown) }
@@ -1125,12 +1132,8 @@ class SettingsActivity : AppCompatActivity() {
         )
 
     private fun showTitle(@androidx.annotation.StringRes section: Int) {
-        val page = com.supernova.launcher.ui.settings.PageTitle.of(section)
-        binding.settingsTitle.setText(page.title)
+        binding.settingsTitle.setText(section)
         itemPage?.takeIf { section == it.section.title }?.let { binding.settingsTitle.text = it.title() }
-        binding.settingsTitlePlace.isVisible = page.place != null
-        page.place?.let(binding.settingsTitlePlace::setText)
-        binding.settingsTitle.updatePadding(bottom = if (page.place != null) dp(TITLE_PLACE_DP) else 0)
         sayPage(binding.settingsTitle.text)
     }
 
@@ -1178,8 +1181,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // As TabIconPicker saves a photo: encoded off the main thread, at once.
-    private fun saveTabPhoto(groupId: String, uri: android.net.Uri) {
-        val group = viewModel.drawerGroups().firstOrNull { it.id == groupId } ?: return
+    private fun saveTabPhoto(tab: String, uri: android.net.Uri) {
         lifecycleScope.launch {
             val encoded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 com.supernova.launcher.data.GalleryIconCodec.encode(applicationContext, uri)
@@ -1187,10 +1189,7 @@ class SettingsActivity : AppCompatActivity() {
             if (encoded == null) {
                 Toast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
             } else {
-                viewModel.setGroupIcon(
-                    group.id,
-                    group.copy(iconPack = null, iconName = null, iconBase64 = encoded, iconRaw = false)
-                )
+                viewModel.setTabIcon(tab, photo = encoded)
             }
         }
     }
@@ -1464,9 +1463,14 @@ class SettingsActivity : AppCompatActivity() {
     private fun pickLanguage() {
         val languages = AppLanguage.LANGUAGES
         val current = AppLanguage.current()
-        // Nebula: a language with much of the text still in English says so.
+        // Nebula: a language with much of the text still in English says so,
+        // and so does one translated in part with AI.
         val labels = listOf(getString(R.string.app_language_system)) + languages.map {
-            if (it.tag in AppLanguage.PARTIAL) getString(R.string.app_language_partial, it.name) else it.name
+            when (it.tag) {
+                in AppLanguage.PARTIAL -> getString(R.string.app_language_partial, it.name)
+                in AppLanguage.AI_ASSISTED -> getString(R.string.app_language_ai, it.name)
+                else -> it.name
+            }
         }
         // A language set from outside (adb) that Super Launcher doesn't ship
         // ticks nothing.
@@ -1688,9 +1692,9 @@ class SettingsActivity : AppCompatActivity() {
             UpdateCheck.link(this).takeIf { SearchMatch.finds(by, updateName) }
         )
         // A query that finds nothing says so, rather than leave a blank list.
-        val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
+        val nothing = noticeRow(getString(R.string.settings_search_no_matches, query.trim()))
         resultCount = found.hits.size + onMainList.size
-        val showing = found.corrected?.let { searchNotice(getString(R.string.settings_search_showing, it)) }
+        val showing = found.corrected?.let { noticeRow(getString(R.string.settings_search_showing, it)) }
         val words = SearchMatch.words(by)
         return if (resultCount == 0) {
             listOf(nothing)
@@ -1748,16 +1752,15 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // Nebula: the Changed settings list (the main list's row, or a search
-    // with nothing typed): each row off its default, as a search hit, under
-    // its page's name, and over them a line that says what the list is. All
-    // of a page's rows show: the list is there to be gone through.
+    // Nebula: the Changed settings list (the main list's row, or a search with
+    // nothing typed): each row off its default, as a search hit, under its
+    // page's name. All of a page's rows show, as the list is to be gone through.
     private fun changedItems(): List<SettingItem> {
         val hits = changedHits()
         listedChanged = hits.map { it.entry.row }
         val about = if (hits.isEmpty()) R.string.changed_settings_none else R.string.changed_settings_about
         return buildList {
-            add(searchNotice(getString(about)))
+            add(noticeRow(getString(about)))
             for (page in SearchGroups.of(hits).pages) {
                 add(SettingItem.Header(page.titleRes))
                 page.hits.forEach { add(hitRow(it, underPage = true)) }
@@ -1774,13 +1777,6 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun changedListIsOld(): Boolean =
         ChangedPage.shows(searchActive, typedQuery) && changedHits().any { it.entry.row !in listedChanged }
-
-    private fun searchNotice(text: CharSequence): SettingItem = SettingItem.Row(
-        0,
-        onClick = {},
-        titleText = text,
-        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE)
-    )
 
     // One hit as a row of the results. The entry's own name: a control found
     // inside a row (the Label card's size) is listed as itself and leads to
@@ -1889,7 +1885,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun setSearchActive(active: Boolean, keyboard: Boolean = true) {
         if (searchActive == active) return
         searchActive = active
-        // Nebula: the toolbar's button ends the search it began, and says so.
+        // Nebula: the toolbar's button ends the search it began, and shows and says so.
+        binding.settingsSearchButton.setImageResource(if (active) R.drawable.ic_menu_remove else R.drawable.ic_search)
         binding.settingsSearchButton.contentDescription =
             getString(if (active) R.string.a11y_close_search else R.string.settings_search_hint)
         val imm = getSystemService(InputMethodManager::class.java)
@@ -1941,7 +1938,8 @@ class SettingsActivity : AppCompatActivity() {
     // the matched row.
     private fun handleDeepLink(intent: Intent) {
         // A drawer tab's or folder's menu: the Drawer groups page, on that
-        // group's own page when it gives one's id ("" is the list).
+        // group's own page when it gives one's id (AllTab.ID is All's, "" the
+        // list).
         val group = intent.getStringExtra(EXTRA_DRAWER_GROUP)
         val item = itemPageFor(intent.getStringExtra(EXTRA_FOLDER) ?: intent.getStringExtra(EXTRA_WIDGET))
         if (item != null) {
@@ -3373,8 +3371,6 @@ class SettingsActivity : AppCompatActivity() {
         // was for (recreateForAccent), kept across it; null once a page
         // wears what its prefs ask for.
         private var recreatedFor: Triple<Int, Int?, String>? = null
-        // Nebula: the room under a page's title for where it belongs.
-        private const val TITLE_PLACE_DP = 24
 
         private const val DISABLED_ALPHA = 0.38f
         // The drawer grid preview at Auto: portrait rows and columns, and the

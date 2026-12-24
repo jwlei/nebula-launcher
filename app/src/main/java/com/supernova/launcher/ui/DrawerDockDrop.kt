@@ -12,10 +12,9 @@ import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.withPlaced
 
 // Nebula: what letting go of a drawer dock icon does (DrawerDockDrag.Drop):
-// it takes another cell, comes off the dock, or goes into a group's tab.
-// Off the dock, it says so with Undo, as Remove in its menu does; into a
-// tab, as any move to one does (TabMove), and Undo takes it out of the tab
-// again too.
+// it takes another cell, comes off the dock, or goes into a group's tab. The
+// last two are said with Undo, as Remove in its menu and TabMove do; undoing
+// a move to a tab takes it out of the tab again too.
 class DrawerDockDrop(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -62,10 +61,7 @@ class DrawerDockDrop(
         undo.offer(context.getString(R.string.item_removed)) { putBack(before) }
     }
 
-    private fun putBack(before: DrawerDock) {
-        val now = DrawerExtras.of(viewModel.state.value.prefs)
-        viewModel.set(Pref.drawerExtras, now.copy(dock = before).encode())
-    }
+    private fun putBack(before: DrawerDock) = viewModel.editDrawerDock { before }
 
     companion object {
 

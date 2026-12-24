@@ -52,10 +52,9 @@ object ColorPresets {
         }
     }
 
-    // A preset to the letter, its accent too: nothing to lose by another.
-    // The whole look is compared, as a saved theme holds it, so a label,
-    // badge or glass colour set by hand counts too: picking the preset
-    // again would change nothing.
+    // A preset to the letter, its accent too: nothing to lose by another. The
+    // whole look is compared, as a saved theme holds it, so a label, badge or
+    // glass colour set by hand counts too.
     fun isUntouched(prefs: LauncherPrefs): Boolean {
         val worn = of(prefs) ?: return false
         val again = LauncherPreferences.applied(prefs, writes(prefs, worn))
@@ -76,10 +75,9 @@ object ColorPresets {
     // preset: the preset stays, and gives up the accent it brought.
     fun recolored(config: StyleConfig): StyleConfig = config.withoutAccents()
 
-    // Nebula: what picking the launcher's accent does to the styles: over a
-    // preset, the preset gives up its accents (recolored), so the one picked
-    // shows on its surfaces too and not in the dialogs alone. Nothing to
-    // write when no preset is worn or it gave them up already.
+    // Nebula: what picking the launcher's accent does to the styles: recolored
+    // over a preset, so the accent shows on its surfaces too and not in the
+    // dialogs alone. Nothing with no preset worn, or its accents already gone.
     fun accentPicked(prefs: LauncherPrefs): List<PrefWrite<*>> {
         val config = StyleConfig.decode(prefs.styleConfig)
         if (ActingPreset.of(config)?.theme == null) return emptyList()

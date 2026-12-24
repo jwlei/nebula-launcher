@@ -8,9 +8,8 @@ import androidx.core.graphics.withClip
 import com.supernova.launcher.data.StackStyle
 import com.supernova.launcher.ui.StackDots
 
-// Nebula: the Widget stack the widget on a widget's page is in: its style,
-// how many it holds and which of them this one is, and what its background
-// is drawn with.
+// Nebula: the Widget stack the widget on a widget's page is in: count is how
+// many it holds, index which of them this one is.
 class ShownStack(val style: StackStyle, val count: Int, val index: Int, val panelColor: Int, val cornerDp: Int)
 
 // Nebula: the stack round the widget in its page's preview

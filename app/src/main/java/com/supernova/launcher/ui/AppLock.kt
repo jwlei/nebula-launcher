@@ -16,13 +16,12 @@ import androidx.lifecycle.LifecycleOwner
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
-// Nebula: locked apps (pref lockedApps), which the user knows as Private
-// apps: a section of their own apart from the hidden ones. They stay out of the drawer, search, folders and the
-// pickers like hidden apps, and only show in the Private apps card
-// (LockedAppsCard) once the phone's own lock (a fingerprint, face, PIN,
-// pattern or password) is passed. An unlock holds for a short while, so the
-// card's app opens without a second prompt, and ends when the home screen
-// goes away (relock).
+// Nebula: locked apps (pref lockedApps), which the user knows as Private apps.
+// They stay out of the drawer, search, folders and the pickers like hidden
+// apps, and only show in the Private apps card (LockedAppsCard) once the
+// phone's own lock is passed. An unlock holds for a short while, so the card's
+// app opens without a second prompt, and ends when the home screen goes away
+// (relock).
 object AppLock {
 
     private var unlockedAt = 0L
@@ -56,7 +55,6 @@ object AppLock {
         if (lasts == com.supernova.launcher.data.UnlockLasts.EVERY_TIME) relock()
     }
 
-    // Whether the phone has a lock to keep the private apps behind.
     fun hasScreenLock(context: android.content.Context): Boolean =
         context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
@@ -89,11 +87,9 @@ object AppLock {
         return true
     }
 
-    // The phone's lock, then onSuccess. A phone with no screen lock has
-    // nothing to lock with: it says so and opens nothing. Nebula:
-    // `asked.refused` runs when nothing will open (no lock, the prompt closed
-    // or failed), for a screen that only waits for the answer and must close
-    // either way.
+    // The phone's lock, then onSuccess. With no screen lock it says so and
+    // opens nothing. `asked.refused` runs when nothing will open (no lock, the
+    // prompt closed or failed), for a screen that must close either way.
     fun authenticate(activity: Activity, asked: LockPrompt = LockPrompt(), onSuccess: () -> Unit) {
         if (unlocked()) {
             onSuccess()

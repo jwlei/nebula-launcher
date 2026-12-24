@@ -18,8 +18,7 @@ class PreviewController(private val viewModel: LauncherViewModel) {
         }
 
     // Nebula: a bar let go, so a folded preview opens to show it (U3,
-    // PreviewFold). Not while it is held: the list would move under the
-    // finger.
+    // PreviewFold). Not while held: the list would move under the finger.
     var onTouched: (() -> Unit)? = null
 
     // Kept in sync by the adapter; ticks are computed against the last

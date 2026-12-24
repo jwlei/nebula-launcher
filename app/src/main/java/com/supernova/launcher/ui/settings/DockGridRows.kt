@@ -8,10 +8,9 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula: how many icons the dock holds, first in its page's Layout: icons
-// per row, rows, then pages and what the pages do. Fewer places than the
-// dock has items hides the rest, still stored (DockRows), so the bars that
-// can do it say how many wait.
+// Nebula: how many icons the dock holds, first in its page's Layout. Fewer
+// places than the dock has items hides the rest, still stored (DockRows), so
+// the bars that can do it say how many wait.
 internal object DockGridRows {
 
     fun rows(context: Context, viewModel: LauncherViewModel): List<SettingItem> {

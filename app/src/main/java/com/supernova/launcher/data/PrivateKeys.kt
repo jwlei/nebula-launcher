@@ -20,9 +20,8 @@ object PrivateKeys {
         appOf(key).let { app -> locked.filterTo(HashSet()) { appOf(it) == app } }
 
     // Whether a change of the private set turns on Show Private apps in
-    // search: at the first private app (none before, some after), while it
-    // is off. Whether it was the person who turned it off is not stored, so
-    // the bar that says so is the way to know and to turn it off again.
+    // search: at the first private app, while it is off. Who turned it off is
+    // not stored, so the bar that says so is how to know and turn it off again.
     fun turnsOnSearch(before: Set<String>, after: Set<String>, inSearch: Boolean): Boolean =
         before.isEmpty() && after.isNotEmpty() && !inSearch
 

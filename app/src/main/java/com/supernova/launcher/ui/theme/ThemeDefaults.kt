@@ -11,8 +11,7 @@ object ThemeDefaults {
 
     private val plain = LauncherPrefs()
 
-    // A surface's colours, opacity and border; none for one no theme colours
-    // (the home screen's tint, Settings).
+    // A surface's colours, opacity and border; none where it isn't themed.
     fun style(config: StyleConfig, id: SurfaceId): SurfaceStyle =
         if (isThemed(id)) MaterialOverrides.worn(styles(config), id) else SurfaceStyle()
 

@@ -8,11 +8,10 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.supernova.launcher.R
 
-// Nebula: a paged dock for a screen reader. Its pages turn with a sideways
-// drag, which TalkBack's own swipes take first, and a turn went unsaid. With
-// more than one page the dock scrolls as a list does, so TalkBack's scroll
-// actions turn it a page at a time in the order on screen, and the page a
-// turn lands on is read out.
+// Nebula: a paged dock for a screen reader. TalkBack takes the sideways drag
+// that turns its pages, so with more than one page the dock scrolls as a list
+// does: TalkBack's scroll actions turn it a page at a time in the order on
+// screen, and the page a turn lands on is read out.
 object DockPageSpeech {
 
     fun attach(bar: View, host: DockPageDrag.Host) {

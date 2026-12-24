@@ -18,14 +18,12 @@ internal object AlphabetMath {
     private const val END_MARGIN = 0.001f
 
     // "#", then the alphabet, then any letter the list has that the alphabet
-    // hasn't (a name in another script): only those the list has apps
-    // under, in the alphabet's order. Upside down
-    // for a list sorted Z to A, so the column runs the way the list does.
+    // hasn't (a name in another script): only those the list has apps under.
+    // Upside down for a list sorted Z to A, so the column runs as the list does.
     fun letters(alphabet: List<String>, sections: List<String>): List<String> {
         val letters = mutableListOf(NUMBERS)
         alphabet.filterTo(letters) { it != NUMBERS }
         sections.filterTo(letters) { it !in letters }
-        // Only the letters the list has apps under.
         letters.retainAll(sections.toSet())
         val first = letters.indexOf(sections.firstOrNull())
         val last = letters.indexOf(sections.lastOrNull())

@@ -7,7 +7,6 @@ import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LabelSections
@@ -17,6 +16,7 @@ import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.PlaceSpeech
 import com.supernova.launcher.ui.SpokenRole
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.iconDescription
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.withPaused
@@ -56,6 +56,7 @@ class ListScreen(
             val count = icons.badgeCount(app.packageName, app.className, app.userSerial)
             return context.iconDescription(context.resources.withPaused(app.label, paused), folder = false, count)
         }
+        override fun badgeCount(folder: ListRow.Folder): Int = icons.folderBadgeCount(folder.apps)
         override fun bound(view: AppRow, row: ListRow) = touches.speak(view)
     })
 
@@ -82,10 +83,8 @@ class ListScreen(
     // beside it too, which the pager keeps ready.
     private val inView: Boolean get() = list.isShown && viewModel.state.value.pageHas(HomePiece.LIST)
 
-    // Whether one letter's apps show.
     val onLetter: Boolean get() = letter != null && inView
 
-    // What a press on the list does.
     val touches: ListTouches =
         ListTouches(list, viewModel, host)
 
@@ -99,7 +98,8 @@ class ListScreen(
         frame.onShown = { if (order.refresh()) redraw() }
         list.backgrounds.spreadBehind(listOf(letters, search))
         val speed = { Animations.factor(viewModel.state.value.prefs) }
-        list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed))
+        val ticks = { com.supernova.launcher.gesture.GestureTick.onGestures(viewModel.state.value.prefs) }
+        list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed, ticks))
         val reach = { label: String ->
             if (label != letter) {
                 letter = label
@@ -136,7 +136,8 @@ class ListScreen(
         search.button.setOnClickListener { host.openSearch() }
     }
 
-    fun onState(state: LauncherUiState) {
+    // recoloured: the wallpaper's colours changed under what is drawn.
+    fun onState(state: LauncherUiState, recoloured: Boolean = false) {
         if (HomeScreens.list(state.prefs).favorites == null) {
             // Shown on the state this write brings.
             FavoriteStore.edit(viewModel) { Favorites.seed(LauncherModes.grid(state.model)) }
@@ -144,9 +145,11 @@ class ListScreen(
         }
         val last = drawn
         drawn = state
+        // A favorite removed, put back or moved shifts the open folder's place.
+        openFolder = openFolder?.let { ListRows.followed(last.favorites, state.favorites, it) }
         order.follow(viewModel.visibleApps(), HomeScreens.list(state.prefs))
-        val restyled = last == null || last.prefs != state.prefs || last.iconGeneration != state.iconGeneration ||
-            last.pausedApps != state.pausedApps
+        val restyled = recoloured || last == null || last.prefs != state.prefs ||
+            last.iconGeneration != state.iconGeneration || last.pausedApps != state.pausedApps
         val before = look?.list
         val now = look?.takeUnless { restyled } ?: ListLook(list.context, state.prefs).also { look = it }
         frame.arrange(now.list)
@@ -163,8 +166,10 @@ class ListScreen(
         if (restyled && !now.list.standsAs(before)) letter?.let(::show)
     }
 
-    // A badge moved: only the icons change.
-    fun refreshIcons() = adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    // Badges moved, or icons changed: only the rows that show one are drawn
+    // again, where they are.
+    fun refreshIcons(changed: com.supernova.launcher.ui.ChangedApps) =
+        adapter.rows.forEachIndexed { index, row -> if (row.shows(changed)) adapter.notifyItemChanged(index, changed) }
 
     private fun redraw(restyled: Boolean = false) {
         val look = look ?: return
@@ -265,6 +270,9 @@ class ListScreen(
     }
 }
 
+private val LauncherUiState?.favorites: List<Favorite>
+    get() = this?.let { HomeScreens.list(it.prefs).favorites }.orEmpty()
+
 // Another letter's apps. from: 1 up from below, -1 down from above.
 private fun ListPiece.comeIn(from: Int, ms: Long) {
     recycler.alpha = 0f
@@ -282,8 +290,8 @@ object FavoriteStore {
     fun toggle(viewModel: LauncherViewModel, app: LaunchableApp) =
         edit(viewModel) { Favorites.toggled(it, AppKeys.of(app)) }
 
-    fun edit(viewModel: LauncherViewModel, change: (List<Favorite>) -> List<Favorite>) {
-        val prefs = HomeScreens.withList(viewModel.state.value.prefs) { copy(favorites = change(favorites.orEmpty())) }
-        viewModel.set(Pref.homeScreens, prefs.homeScreens)
-    }
+    fun edit(viewModel: LauncherViewModel, change: (List<Favorite>) -> List<Favorite>) =
+        viewModel.editHomeScreens { prefs ->
+            HomeScreens.withList(prefs) { copy(favorites = change(favorites.orEmpty())) }
+        }
 }

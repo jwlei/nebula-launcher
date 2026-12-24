@@ -49,13 +49,12 @@ class IndexPiece(
         if (panel.isShowing) panel.refresh() else panel.show()
     }
 
-    fun redrawIcons() = apps.redraw()
+    fun redrawIcons(changed: com.supernova.launcher.ui.ChangedApps) = apps.redraw(changed)
 
     // From a letter to the tiles, then the hidden and private apps away.
     // aloud: for a screen reader, not as the launcher is left for an app.
     fun back(aloud: Boolean = true): Boolean = panel.back(aloud) || panel.menu.putAway()
 
-    // Whether back() has something to do.
     val canGoBack: Boolean get() = panel.isShowing && !panel.isOnTiles || panel.menu.reveal.any
 
     override fun onWindowVisibilityChanged(visibility: Int) {

@@ -54,29 +54,6 @@ class DrawerDockTest {
     }
 
     @Test
-    fun `a deleted folder leaves every tab, its cell kept empty`() {
-        val dock = DrawerDock(perTab = true).withAdded("a", folder).withAdded("b", folder).withAdded("b", app)
-        val after = dock.withoutEverywhere(folder)
-        assertEquals(mapOf("b" to listOf(DrawerDock.gapKey(0), app)), after.entries)
-    }
-
-    @Test
-    fun `an uninstalled app leaves a gap in every scope, and its name and width go`() {
-        val widget = DrawerDock.widgetKey(7)
-        val shortcut = DrawerDock.shortcutKey(0, "com.a", "s1")
-        val dock = DrawerDock(perTab = true)
-            .withAdded("a", app).withAdded("a", b).withWidget("a", widget, 2)
-            .withShortcut("b", shortcut, "Call").withAdded("b", c)
-        val noWidget = dock.withoutEverywhere(widget)
-        assertEquals(listOf(app, b), noWidget.entriesFor("a"))
-        assertTrue(noWidget.spans.isEmpty())
-        val noShortcut = dock.withoutEverywhere(shortcut)
-        assertEquals(listOf(DrawerDock.gapKey(0), c), noShortcut.entriesFor("b"))
-        assertTrue(noShortcut.names.isEmpty())
-        assertEquals(listOf(DrawerDock.gapKey(0), b, widget), dock.withoutEverywhere(app).entriesFor("a"))
-    }
-
-    @Test
     fun `keys say what they hold`() {
         assertEquals("g1", DrawerDock.folderOf(folder))
         assertNull(DrawerDock.folderOf(app))
@@ -129,8 +106,8 @@ class DrawerDockTest {
     // backup names no providers: neither is a reason to empty the dock.
     @Test
     fun `a dock widget without a provider stays while this install holds its id`() {
-        val dock = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
-            .withWidget(null, DrawerDock.widgetKey(8), 1)
+        val dock = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2, 4)
+            .withWidget(null, DrawerDock.widgetKey(8), 1, 4)
         val bound = { _: Int, provider: String? -> provider == "p/W" }
         assertEquals(dock, DockWidgetRestore.checked(dock, setOf(7, 8), bound))
         assertEquals(setOf(7), DockWidgetRestore.checked(dock, setOf(7), bound).widgetIds())
@@ -146,12 +123,48 @@ class DrawerDockTest {
     @Test
     fun `a widget takes its width in cells`() {
         val widget = DrawerDock.widgetKey(7)
-        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2)
+        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2, 4)
         assertEquals(3, dock.used(null))
         assertTrue(dock.isFull(null, 3))
         assertFalse(dock.fits(null, 4, 2))
         assertEquals(7, DrawerDock.widgetOf(widget))
         assertTrue(dock.withRemoved(null, widget).spans.isEmpty())
+    }
+
+    private val wide = DrawerDock.widgetKey(9)
+
+    @Test
+    fun `a widget goes in the empty cells side by side, the rest staying put`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, b).withAdded(null, c)
+            .withRemoved(null, folder).withRemoved(null, b)
+        assertTrue(dock.fits(null, 4, 2))
+        assertFalse(dock.fits(null, 4, 3))
+        assertEquals(listOf(app, wide, wide, c), dock.withWidget(null, wide, 2, 4).cells(null, 4))
+        // One empty cell comes too early for it; the two at the end do.
+        val end = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, b).withRemoved(null, folder)
+        assertEquals(listOf(app, null, b, wide, wide), end.withWidget(null, wide, 2, 5).cells(null, 5))
+    }
+
+    @Test
+    fun `with its empty cells apart, a widget takes as many as it needs`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, b)
+            .withAdded(null, DrawerDock.widgetKey(8)).withAdded(null, c)
+            .withRemoved(null, folder).withRemoved(null, DrawerDock.widgetKey(8))
+        assertTrue(dock.fits(null, 5, 2))
+        assertEquals(listOf(app, wide, wide, b, c), dock.withWidget(null, wide, 2, 5).cells(null, 5))
+    }
+
+    // Filled in a wide drawer, now narrower: what waits past the columns
+    // still takes room, and the widget is never among it.
+    @Test
+    fun `a widget that fits shows, whatever waits past the columns`() {
+        val far = DrawerDock().withAdded(null, app).withPlaced(null, app, 4, 5)
+        assertTrue(far.fits(null, 3, 2))
+        val placed = far.withWidget(null, wide, 2, 3)
+        assertEquals(listOf(wide, wide, null), placed.cells(null, 3))
+        assertTrue(placed.holds(null, app))
+        val full = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c).withRemoved(null, b)
+        assertFalse(full.fits(null, 3, 2))
     }
 
     @Test
@@ -217,7 +230,7 @@ class DrawerDockTest {
         assertEquals(2, dock.landingColumn(null, folder, 4))
         assertEquals(1, dock.withAdded(null, c).withRemoved(null, b).landingColumn(null, folder, 3))
         // A widget takes its width.
-        val wide = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
+        val wide = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2, 4)
         assertEquals(2, wide.landingColumn(null, app, 3))
         assertNull(wide.landingColumn(null, app, 2))
     }
@@ -245,7 +258,7 @@ class DrawerDockTest {
     @Test
     fun `the entries past a wide widget wait, and gaps stay apart`() {
         val widget = DrawerDock.widgetKey(7)
-        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2).withAdded(null, b)
+        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2, 4).withAdded(null, b)
             .withPlaced(null, c, 5, 6)
         // Three columns: the app and the widget; b, the gap and c wait.
         assertEquals(2, dock.fitting(null, 3))
@@ -266,8 +279,8 @@ class DrawerDockTest {
 
     @Test
     fun `the widgets of every scope are known, shown or not`() {
-        val dock = DrawerDock(perTab = true).withWidget("a", DrawerDock.widgetKey(7), 2)
-            .withAdded("a", app).withWidget("b", DrawerDock.widgetKey(9), 1)
+        val dock = DrawerDock(perTab = true).withWidget("a", DrawerDock.widgetKey(7), 2, 4)
+            .withAdded("a", app).withWidget("b", DrawerDock.widgetKey(9), 1, 4)
         assertEquals(setOf(7, 9), dock.widgetIds())
         assertEquals(setOf(7, 9), dock.copy(perTab = false).widgetIds())
     }
@@ -301,7 +314,6 @@ class DrawerDockTest {
         val bound = DrawerDock().withAdded(null, app).withGesture(app, IconGesture.UP, "t", "T")
         assertTrue(bound.withGesture(app, IconGesture.UP, null, null).gestures.isEmpty())
         assertTrue(bound.withRemoved(null, app).gestures.isEmpty())
-        assertTrue(bound.withoutEverywhere(app).gestures.isEmpty())
         // Stored and read back with the rest.
         val extras = DrawerExtras(dock = bound)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
@@ -341,7 +353,6 @@ class DrawerDockTest {
         // Off again, or its entry gone, leaves nothing behind.
         assertTrue(dock.withSwipeOpen(folder, false).swipeOpen.isEmpty())
         assertTrue(dock.withRemoved(null, folder).swipeOpen.isEmpty())
-        assertTrue(dock.withoutEverywhere(folder).swipeOpen.isEmpty())
         // Stored and read back with the rest, and off for a dock stored before it.
         val extras = DrawerExtras(dock = dock)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
@@ -368,5 +379,63 @@ class DrawerDockTest {
         val one = dock.withRemoved(null, folder)
         assertTrue(one.opensOnSwipe(folder))
         assertFalse(one.withRemoved("work", folder).opensOnSwipe(folder))
+    }
+
+    // PackageRemoval's twin: the home screen loses an uninstalled app's
+    // icons, and so does the drawer dock, in every tab's dock at once.
+    @Test
+    fun `an uninstalled app leaves every dock, its cell empty and its extras gone`() {
+        val other = DrawerDock.appKey(0, "com.b", "com.b.Main")
+        val second = DrawerDock.appKey(0, "com.a", "com.a.Second")
+        val shortcut = DrawerDock.shortcutKey(0, "com.a", "chat/42")
+        val dock = DrawerDock(perTab = true)
+            .withAdded(null, app).withAdded(null, other).withShortcut(null, shortcut, "Chat")
+            .withAdded("work", second).withAdded("work", folder)
+            .let { dock ->
+                val swipe = { target: String -> mapOf("UP" to DockGesture(target)) }
+                dock.copy(gestures = mapOf(app to swipe("x"), other to swipe("y")))
+            }
+
+        val left = dock.withoutPackage(0, "com.a")
+
+        assertEquals(listOf(null, other), left.cells(null, 3).take(2))
+        assertEquals(listOf(DrawerDock.gapKey(0), other), left.entriesFor(null))
+        assertEquals(listOf(DrawerDock.gapKey(0), folder), left.entriesFor("work"))
+        assertTrue(left.names.isEmpty())
+        assertEquals(setOf(other), left.gestures.keys)
+        assertFalse(left.isFull(null, 2))
+    }
+
+    @Test
+    fun `only that app of that profile leaves, and a dock of nothing else is gone`() {
+        val work = DrawerDock.appKey(10, "com.a", "com.a.Main")
+        val longer = DrawerDock.appKey(0, "com.a.beta", "com.a.beta.Main")
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, work).withAdded(null, longer)
+
+        assertEquals(listOf(DrawerDock.gapKey(0), work, longer), dock.withoutPackage(0, "com.a").entriesFor(null))
+        assertEquals(dock, dock.withoutPackage(0, "com.c"))
+        assertTrue(DrawerDock().withAdded(null, app).withoutPackage(0, "com.a").entries.isEmpty())
+    }
+
+    // What a missed uninstall is looked for among, and cleared by.
+    @Test
+    fun `the apps a dock holds are known by package, and several leave at once`() {
+        val chat = DrawerDock.shortcutKey(10, "com.b", "chat/1")
+        val dock = DrawerDock(perTab = true).withAdded(null, app).withAdded(null, folder)
+            .withAdded("work", chat).withAdded("work", DrawerDock.widgetKey(7))
+
+        assertEquals(setOf("com.a" to 0L, "com.b" to 10L), dock.packages())
+
+        val left = dock.withoutPackages(listOf("com.a" to 0L, "com.b" to 10L, "com.c" to 0L))
+        assertEquals(listOf(DrawerDock.gapKey(0), folder), left.entriesFor(null))
+        assertEquals(listOf(DrawerDock.gapKey(0), DrawerDock.widgetKey(7)), left.entriesFor("work"))
+        assertTrue(left.packages().isEmpty())
+    }
+
+    // One such key threw, and the search for apps that are gone then failed at every scan.
+    @Test
+    fun `a dock key that is no app's names no package`() {
+        val dock = DrawerDock().with(null, listOf("app:broken", app))
+        assertEquals(setOf("com.a" to 0L), dock.packages())
     }
 }

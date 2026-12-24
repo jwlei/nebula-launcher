@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.ownCopy
 
 // Nebula: what a preview draws for the person's own items (the dock, the
 // home page's first row, a folder's apps): each one's label and icon as
@@ -28,18 +29,16 @@ internal class ItemSamples(private val context: Context, private val viewModel: 
             ItemType.SHORTCUT -> icons.intentItemIcon(item) ?: app?.let { catalog.iconFor(it) }
             else -> app?.let { catalog.iconFor(it, viewModel.overrideFor(item)) }
         }
-        return label(item, app) to icon?.copied()
+        return label(item, app) to icon?.ownCopy(context.resources)
     }
 
     // An app of the drawer's (a drawer folder's member), as its grid has it.
     fun of(app: LaunchableApp): Pair<String, Drawable?> =
-        (if (app.hideLabel) "" else app.label) to catalog.iconFor(app)?.copied()
+        (if (app.hideLabel) "" else app.label) to catalog.iconFor(app)?.ownCopy(context.resources)
 
     private fun label(item: LauncherItem, app: LaunchableApp?): String {
         val edit = viewModel.overrideFor(item)
         if (edit?.hideLabel == true) return ""
         return edit?.customLabel ?: item.shownLabel.ifEmpty { app?.label.orEmpty() }
     }
-
-    private fun Drawable.copied(): Drawable = constantState?.newDrawable(context.resources)?.mutate() ?: this
 }

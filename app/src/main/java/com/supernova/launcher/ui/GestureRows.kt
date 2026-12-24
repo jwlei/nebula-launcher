@@ -8,12 +8,11 @@ import com.supernova.launcher.data.GesturePick
 import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.databinding.SheetAppEditBinding
 
-// Nebula: an Edit sheet's gesture rows (swipe up, down, left, right and
-// double tap), each showing what the gesture does and opening the host's
-// action picker on a tap. The picks are kept here (GestureDraft): an app's
-// sheet writes changes() with its Save, and a folder's, whose host stores
-// each pick at once, can't read it back right after, as the model is written
-// asynchronously.
+// Nebula: an Edit sheet's gesture rows, each showing what the gesture does and
+// opening the host's action picker on a tap. The picks are kept here
+// (GestureDraft): an app's sheet writes changes() with its Save, and a
+// folder's, whose host stores each pick at once, can't read it back right
+// after, as the model is written asynchronously.
 class GestureRows(
     private val binding: SheetAppEditBinding,
     labelOf: (IconGesture) -> String?,

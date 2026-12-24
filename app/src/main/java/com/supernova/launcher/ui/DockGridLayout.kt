@@ -6,13 +6,12 @@ import android.view.View
 import androidx.core.view.isNotEmpty
 import com.supernova.launcher.data.DockRows
 
-// Nebula: the dock bar, which lays its slots out in rows once the dock has
-// more than one (DockRows). With one row it is the plain horizontal
-// LinearLayout it always was. The slots stay its direct children in rank
-// order, so everything that walks them (the drop lookup, the drag's reveal,
-// the settle) keeps working; the first `columns` are the bottom row, the
-// next ones the row above it. A settings preview keeps every slot the dock
-// can have and hides those past its size, so hidden slots take no place.
+// Nebula: the dock bar, its slots in rows once the dock has more than one
+// (DockRows); with one it is a plain horizontal LinearLayout. The slots stay
+// direct children in rank order, so everything that walks them (the drop
+// lookup, the drag's reveal, the settle) keeps working; the first `columns`
+// are the bottom row, the next ones the row above it. A settings preview has
+// every slot the dock can have, hidden past its size: those take no place.
 class DockGridLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null

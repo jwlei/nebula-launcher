@@ -537,7 +537,6 @@
     <string name="search_window_immersive">Pantalla completa</string>
     <string name="search_window_window">Ventana</string>
     <string name="search_apps_one_row">Limitar las apps a una fila</string>
-    <string name="search_apps_one_row_summary">Las apps encontradas, en una fila que se desplaza hacia los lados</string>
     <string name="contact_call">Llamar</string>
     <string name="contact_message">Enviar mensaje</string>
     <string name="search_contact_cards">Mostrar contactos como tarjetas</string>

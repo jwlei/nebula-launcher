@@ -23,8 +23,7 @@ class BareGlyph(private val glyph: Drawable, private val fit: BareGlyphs.Fit) : 
             bounds.left + (width * (fit.left + fit.width)).roundToInt(),
             bounds.top + (height * (fit.top + fit.height)).roundToInt()
         )
-        // A small glyph's canvas reaches past the icon; only the icon's part
-        // is drawn.
+        // A small glyph's canvas reaches past the icon.
         canvas.withClip(bounds) { glyph.draw(this) }
     }
 

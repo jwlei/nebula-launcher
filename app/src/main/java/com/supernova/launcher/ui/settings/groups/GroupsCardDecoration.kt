@@ -12,10 +12,11 @@ import com.supernova.launcher.R
 import com.supernova.launcher.ui.dp
 
 // The Drawer groups list's cards, to the settings pages' measures
-// (SettingsGroupDecoration): each run of group rows with its New row sits on
-// one rounded card the settings gutter in from the sides, 4dp clear of its first and last
-// row, with no line between rows; a label stands 24dp
-// under what is above it, and a card's help line 8dp under the card.
+// (SettingsGroupDecoration): each run of group rows with its New row (and
+// Default tab under the tabs') sits on one rounded card the settings gutter
+// in from the sides, 4dp clear of its first and last row, with no line
+// between rows; a label stands 24dp under what is above it, and a card's
+// help line 8dp under the card.
 //
 // The card is drawn where the rows are laid out, not where they are moving:
 // a dragged row leaves a band in its place and floats over a card that
@@ -44,9 +45,11 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
 
     private class Gaps(val first: Int, val firstLabel: Int, val label: Int, val caption: Int, val entry: Int)
 
-    private fun startsCard(position: Int) = adapter.isCardRow(position) && !adapter.isCardRow(position - 1)
+    private fun onCard(position: Int) = GroupCards.isCardRow(adapter.row(position))
 
-    private fun endsCard(position: Int) = adapter.isCardRow(position) && !adapter.isCardRow(position + 1)
+    private fun startsCard(position: Int) = onCard(position) && !onCard(position - 1)
+
+    private fun endsCard(position: Int) = onCard(position) && !onCard(position + 1)
 
     override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
         val position = parent.getChildAdapterPosition(view)
@@ -68,7 +71,7 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
         for (i in 0 until parent.childCount) {
             val child = parent.getChildAt(i)
             val position = parent.getChildAdapterPosition(child)
-            if (!adapter.isCardRow(position)) continue
+            if (!onCard(position)) continue
             val first = startsCard(position)
             val last = endsCard(position)
             val top = child.top.toFloat()

@@ -164,10 +164,9 @@ internal object BakedBacking {
 
     // Whether the cleared pixels fill at least share of a box's area.
     // Nebula: with the picture as it was (solidIn), only its solid pixels
-    // count. A tile is solid; the faint white disc and long shadow that
-    // Android 9's own icons lay round a white glyph (Phone, Messages, Files,
-    // Camera) are not, and the flood that took the glyph took the disc with
-    // it, which read as a tile: the glyph was cleared away.
+    // count. Android 9's own icons lay a faint white disc and long shadow round
+    // a white glyph (Phone, Messages, Files, Camera); the flood took those with
+    // the glyph, which read as a tile: the glyph was cleared away.
     fun covers(cleared: Cleared, box: IntArray, share: Float, solidIn: IntArray? = null): Boolean {
         var inside = 0
         for (y in box[TOP]..box[BOTTOM]) {

@@ -12,15 +12,13 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 // Nebula: Android 11 and newer lay the Settings colours on its dialogs and
-// sheets too (SettingsColors.resources: their plate, raised, and their text,
-// dialogText), so a page dark in light mode (Graphite glass, Black and
-// graphite) has dark dialogs with light text. Before Android 11 nothing can
-// rewrite those resources, and the dialogs stayed white with dark text over
-// the dark page. There, each dialog or sheet that opens over Settings takes
-// the colours by hand, its plate and its text, whenever it is laid out
-// (SettingsInk.follow says which). A dialog is a window of its own, which
-// the page's own pass never reaches: it is found through its buttons, which
-// every dialog has and PressViewInflater reports as they are made.
+// sheets too (SettingsColors.resources), so a page dark in light mode
+// (Graphite glass, Black and graphite) has dark dialogs with light text.
+// Before Android 11 nothing can rewrite those resources, so each dialog or
+// sheet over Settings takes its plate's and text's colours by hand, whenever
+// it is laid out (SettingsInk.follow says which). The page's own pass never
+// reaches a dialog, a window of its own: it is found through its buttons,
+// which every dialog has and PressViewInflater reports as they are made.
 object DialogInk {
 
     // What a Settings activity's dialogs take: text colours swapped, and the

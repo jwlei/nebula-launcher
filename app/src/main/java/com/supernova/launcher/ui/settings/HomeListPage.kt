@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.modes.AppRowLook
 import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeScreens
@@ -14,10 +13,10 @@ import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.SearchLook
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
-import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the List style's pages, one to a card on the main list
@@ -50,31 +49,13 @@ class HomeListPage(
         section.items.filterNot { it is SettingItem.Preview }.forEach { it.shownWithList(viewModel) }
     }
 
-    // C3: the labels' font, or any font, Custom always among them.
-    private fun font(): SettingItem {
-        val fonts = listOf<LabelFont?>(null) + CustomFont.offered
-        val current = { prefs: com.supernova.launcher.data.LauncherPrefs ->
-            of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName)
-        }
-        val name = { font: LabelFont? ->
-            font?.let { CustomFont.label(context, it) } ?: context.getString(R.string.list_font_labels)
-        }
-        return SettingItem.Row(
-            R.string.label_font,
-            subtitle = { name(current(it)) },
-            onClick = {
-                val now = current(viewModel.state.value.prefs)
-                actions.pickChoice(
-                    Choice(R.string.label_font, fonts.map(name), fonts.indexOf(now), onPick = { index ->
-                        val font = fonts[index]
-                        CustomFont.pick(context, actions, font, now) {
-                            items.edit { copy(font = font?.name.orEmpty()) }
-                        }
-                    })
-                )
-            }
-        )
-    }
+    private fun font(): SettingItem = ListFontRow(
+        prefs = { viewModel.state.value.prefs },
+        pickChoice = actions.pickChoice,
+        label = { font -> font?.let { CustomFont.label(context, it) } ?: context.getString(R.string.list_font_labels) },
+        pick = { chosen, current, set -> CustomFont.pick(context, actions, chosen, current, set) },
+        edit = items::edit
+    ).row()
 
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
@@ -183,7 +164,12 @@ class HomeListPage(
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } }
                 .hiddenWhen { needsOff(R.string.letters_hide, of(it).letters.autoHide) }
             // The rest draw the search button as well as the letters.
-        ) + items.surface(SurfaceId.LETTERS, R.string.list_letters_colors)
+        ) + items.surface(SurfaceId.LETTERS, R.string.list_letters_colors).also { rows ->
+            // The border's rows, last of them. The colours are the marked
+            // letter's and the bubble's too, so those stay.
+            rows.dropWhile { it.title != borderTitle(SurfaceId.LETTERS) }
+                .forEach { row -> row.waitsOn(R.string.list_search_show) { !lettersOutlined(of(it)) } }
+        }
     }
 
     // The button under the letters: the LETTERS surface's colours unless it
@@ -253,20 +239,20 @@ private fun of(prefs: LauncherPrefs): HomeList = HomeScreens.list(prefs)
 private fun underLock(prefs: LauncherPrefs): Int? =
     R.string.needs_list_scrolls.takeIf { of(prefs).scrollLock && !of(prefs).favorites.isNullOrEmpty() }
 
-// One of the pages: the list's preview over its rows.
+// Whether the letters' border has anything to go round: their own background,
+// which letters that hide have none of, or the search button.
+internal fun lettersOutlined(list: HomeList): Boolean =
+    list.search.shown || (list.letters.plate && !list.letters.autoHide)
+
 private fun page(@StringRes title: Int, rows: List<SettingItem>) =
     SettingsSection(title, listOf(SettingItem.Preview(PreviewKind.LIST)) + rows)
 
 // Rows and tiles each keep a look of their own: only the one in use shows.
-private fun SettingItem.shownAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
-    SettingItem.HiddenBy(R.string.list_apps_layout, SettingItem.HiddenBy.Needs.OTHER)
-        .takeIf { of(prefs).grid != grid }
-}
+private fun SettingItem.shownAs(grid: Boolean): SettingItem =
+    hiddenWhen { dependsOn(R.string.list_apps_layout, of(it).grid != grid) }
 
-private fun SettingItem.favoritesAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
-    SettingItem.HiddenBy(R.string.list_favorites_layout, SettingItem.HiddenBy.Needs.OTHER)
-        .takeIf { of(prefs).favoriteGrid != grid }
-}
+private fun SettingItem.favoritesAs(grid: Boolean): SettingItem =
+    hiddenWhen { dependsOn(R.string.list_favorites_layout, of(it).favoriteGrid != grid) }
 
 private fun layoutLabel(grid: Boolean): Int = if (grid) R.string.preview_grid else R.string.style_vertical_list
 
@@ -291,9 +277,10 @@ private class HomeListItems(
     private val colorRow: BorderSettings.ColorRow
 ) {
     private val template = SurfaceTemplate(context, viewModel, actions)
+    private val rows = SettingsCatalogue.Rows(context, viewModel, actions)
 
     fun edit(change: HomeList.() -> HomeList) =
-        viewModel.set(Pref.homeScreens, HomeScreens.withList(viewModel.state.value.prefs, change).homeScreens)
+        viewModel.editHomeScreens { HomeScreens.withList(it, change) }
 
     fun toggle(
         @StringRes title: Int,
@@ -370,13 +357,5 @@ private class HomeListItems(
         current: (LauncherPrefs) -> T,
         label: (T) -> Int,
         onPick: (T) -> Unit
-    ): SettingItem = SettingItem.Row(
-        title,
-        subtitle = { context.getString(label(current(it))) },
-        onClick = {
-            val labels = values.map { context.getString(label(it)) }
-            val selected = values.indexOf(current(viewModel.state.value.prefs))
-            actions.pickChoice(Choice(title, labels, selected, { onPick(values[it]) }))
-        }
-    ).resettable(RowReset({ a, b -> current(a) != current(b) }) { onPick(current(it)) })
+    ): SettingItem = rows.choice(title, values, current, label, onPick = onPick)
 }

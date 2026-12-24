@@ -2,15 +2,11 @@ package com.supernova.launcher.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
 import android.graphics.Rect
-import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
-import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderWidgetGrid.Box
@@ -44,9 +40,6 @@ internal class FolderWidgetTiles(
     private var fitted: Box? = null
     private var fromStart = true
     private var smooth = true
-    // Whether every icon is in the cache: until then one that isn't leaves
-    // its place empty rather than being rendered on the main thread.
-    private var rendered = false
     private var press = Press.NONE
     private var holds = false
 
@@ -91,12 +84,13 @@ internal class FolderWidgetTiles(
         )
         icons.drawFolderTiles(next)
         val own = next.shortcutIcon
-        next.shortcutIcon = { item ->
+        next.shortcutIcon = { item, onLate ->
             val inside = content.folders[item.id]
             if (inside != null) {
-                icons.drawerFolderIcon(inside, viewModel.drawerFolderApps(inside), nested = false)
+                val apps = viewModel.drawerFolderApps(inside)
+                ItemIcons.ShortcutLook(icons.drawerFolderIcon(inside, apps, nested = false, onLate))
             } else {
-                own(item) ?: placeOf(item)
+                own(item, onLate)
             }
         }
         val spacing = FolderSpacing.of(prefs)
@@ -105,7 +99,6 @@ internal class FolderWidgetTiles(
         next.labelColor = textColor
         next.submit(content.items)
         tiles = next
-        render(next)
         fitted = null
         requestLayout()
     }
@@ -116,34 +109,12 @@ internal class FolderWidgetTiles(
         refreshIcons()
     }
 
-    fun refreshIcons() {
-        tiles?.refreshIcons()
+    fun refreshIcons(shows: (LauncherItem) -> Boolean = { true }) {
+        tiles?.refreshIcons(shows)
     }
 
     private fun tileOf(item: LauncherItem): View? =
         tiles?.positionOf(item.id)?.let(::findViewHolderForAdapterPosition)?.itemView
-
-    // Nothing in the place of an icon still to be rendered.
-    private fun placeOf(item: LauncherItem): Drawable? {
-        val app = item.takeUnless { rendered }?.toLaunchableApp() ?: return null
-        val missing = viewModel.appCatalog().cachedIcon(app, item.appEdit) == null
-        return if (missing) Color.TRANSPARENT.toDrawable() else null
-    }
-
-    private fun render(shown: FolderMemberAdapter) {
-        val late = ItemIcons.LateIcons()
-        shown.members.filter { it.itemType != ItemType.FOLDER }.forEach { item ->
-            item.toLaunchableApp()?.let { icons.cachedOrLater(it, item.appEdit, late) }
-        }
-        rendered = false
-        val pending = late.start(viewModel.appCatalog()) {
-            if (tiles === shown) {
-                rendered = true
-                refreshIcons()
-            }
-        }
-        if (!pending) rendered = true
-    }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val width = MeasureSpec.getSize(widthSpec)

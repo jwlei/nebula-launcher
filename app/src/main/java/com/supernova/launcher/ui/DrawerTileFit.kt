@@ -106,8 +106,7 @@ data class DrawerTileFit(
             val root = tile.root
             val height = if (rowPx > 0) rowPx else ViewGroup.LayoutParams.WRAP_CONTENT
             if (root.layoutParams.height != height) root.layoutParams = root.layoutParams.apply { this.height = height }
-            // A row with room starts every tile at the same height (topPx);
-            // a tight one has one-line tiles alone, which centre alike.
+            // A tight row (no topPx) has one-line tiles alone: they centre alike.
             val top = fit.topPx?.takeIf { rowPx > 0 }
             val gravity = when {
                 rowPx <= 0 -> Gravity.CENTER_HORIZONTAL

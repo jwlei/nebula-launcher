@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the line around the snackbar pill (bg_snackbar): the theme's text
+     colour thinned, so it is light in the dark theme and dark in the light. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.3" android:color="@color/textPrimary" />
+</selector>

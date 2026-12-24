@@ -1,8 +1,8 @@
-# Contributing to Nebula
+# Contributing to Nebula Launcher
 
-Nebula is a fork of [Super Launcher](https://github.com/tanujnotes/Supernova)
-that keeps taking in its updates. Bug reports, ideas, translations and code
-are all welcome.
+Nebula is an independent fork of
+[Super Launcher](https://github.com/tanujnotes/Supernova). Bug reports, ideas,
+translations and code are all welcome.
 
 ## Report a bug or ask for a feature
 

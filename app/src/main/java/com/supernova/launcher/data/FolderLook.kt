@@ -1,12 +1,12 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
 
 // Nebula: one folder's own way of opening, set in its Edit sheet, over the
-// Folder settings every folder follows. A home folder keeps it on its item
-// (LauncherItem.folderLook), a drawer folder's is kept by its group's id
-// (DrawerExtras.folderLooks), and one moved or copied from one to the other
-// takes it along. Null in a field follows the setting.
+// Folder settings. A home folder keeps it on its item (LauncherItem.folderLook),
+// a drawer folder by its group's id (DrawerExtras.folderLooks); one moved or
+// copied to the other takes it along. Null in a field follows the setting.
 @Serializable
 data class FolderLook(
     val open: FolderOpen? = null,
@@ -36,19 +36,20 @@ data class FolderLook(
     val iconScale: Float? = null,
     val matchIcons: Boolean? = null,
     val labels: Boolean? = null,
-    // Its own label size, font, shadow and single line, each null to follow
-    // the Folders page's.
+    // Each of its parts null to follow the Folders page's.
     val labelStyle: com.supernova.launcher.ui.LabelOverride? = null,
     val closeOnLaunch: Boolean? = null,
     val showName: Boolean? = null,
     val showCount: Boolean? = null,
-    val scroll: com.supernova.launcher.ui.FolderScroll? = null
+    val scroll: com.supernova.launcher.ui.FolderScroll? = null,
+    // Where the name goes on the card (ui/FolderNamePlace); null follows the
+    // Folders page's (DrawerExtras.folderNameAt).
+    val nameAt: HeaderAt? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 
-    // The edge a static card grows from, or an immersive one's contents:
-    // unset, a static card's foot, an immersive card's middle (as each
-    // always opened).
+    // The edge a static card grows from, or an immersive one's contents;
+    // unset, the one each always opened with.
     val growEdge: FolderGrow get() = grow ?: if (open == FolderOpen.IMMERSIVE) FolderGrow.CENTER else FolderGrow.BOTTOM
 
     // Whether it opens a way that has an edge to grow from.
@@ -71,7 +72,6 @@ data class FolderLook(
         else -> com.supernova.launcher.ui.FolderMode.WINDOW
     }
 
-    // Immersive full screen: the card's background is the whole screen.
     val fillsScreen: Boolean get() = open == FolderOpen.IMMERSIVE
 
     // Folder settings' Centered, for a folder that opens as their card: in
@@ -83,7 +83,6 @@ data class FolderLook(
     }
 
     companion object {
-        // What a folder with none stored follows: the settings.
         // A look stored before its grow edge could follow wrote the bottom
         // edge whatever it opened as: that is following, unless it is static.
         fun of(look: FolderLook?): FolderLook = when {
@@ -126,8 +125,7 @@ enum class FolderDirection {
     UP,
     DOWN,
 
-    // Over its icon, centred on it, as every card opened before they went
-    // to the next row. The icon is under the card, and under the finger.
+    // Over its icon, centred on it: the icon is under the card and the finger.
     ON_ICON,
 
     // Nebula: one row away from the finger, as null, said by a folder of its

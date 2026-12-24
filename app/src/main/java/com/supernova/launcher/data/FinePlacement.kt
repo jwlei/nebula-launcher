@@ -6,14 +6,13 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// Nebula: Fine positioning (ui/FinePositioning). A widget nudged in small
-// steps may hang over the grid's edge, as far as the screen's, so a clock
-// can sit above the first row; at least half its width and half its height
-// stay on the grid, so it is never pushed off the page, but upwards, where
-// it may go on to the top of the screen, behind the status bar, however
-// little of it that leaves on the grid. One placed so is
-// marked (LauncherItem.overhangs): fitting keeps it where it is, and the
-// checks that place it ask about its part on the grid. All in cells.
+// Nebula: Fine positioning (ui/FinePositioning), all in cells. A widget nudged
+// in small steps may hang over the grid's edge, so a clock can sit above the
+// first row. At least half its width and height stay on the grid, so it is
+// never pushed off the page, except upwards, where it may go on to the top of
+// the screen, behind the status bar.
+// One placed so is marked (LauncherItem.overhangs): fitting keeps it where it
+// is, and the checks that place it ask about its part on the grid.
 object FinePlacement {
 
     // A nudge's steps per cell (WidgetUnits.FINE): a tap moves a hundredth
@@ -33,16 +32,14 @@ object FinePlacement {
     // Float slack in cells, far below a step (a 600th of a cell).
     private const val SLACK = 0.0001f
 
-    // Wholly on the grid.
     fun inGrid(rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean =
         holds(rect.left, 0f..(cols - (rect.right - rect.left))) &&
             holds(rect.top, 0f..(rows - (rect.bottom - rect.top)))
 
-    // Where a widget `size` cells across (or down) may start on `count`
-    // cells, hanging over by up to half of it either side. above, down the
-    // grid: it may also start as far over the first row as the screen
-    // reaches, in cells; TOP_REACH where the screen isn't known, the most
-    // any does, so what was placed stays valid on any of them.
+    // Where a widget `size` cells across (or down) may start on `count` cells,
+    // up to half of it hanging over either side. above: how far over the first
+    // row the screen reaches, in cells; TOP_REACH where the screen isn't
+    // known, the most any does, so what was placed stays valid on any.
     fun range(size: Float, count: Int, above: Float = 0f): ClosedFloatingPointRange<Float> {
         val over = size * KEEP
         return -max(over, above.coerceIn(0f, TOP_REACH))..max(-over, count - over)
@@ -67,10 +64,9 @@ object FinePlacement {
         min(rect.right, cols.toFloat()), max(min(rect.bottom, rows.toFloat()), 0f)
     )
 
-    // WorkspaceGeometry.isAreaFree for `item` on `rect` of a `grid` of
-    // (cols, rows). A widget that hangs over the edge keeps to the bounds
-    // above, and the items in the way are looked for on its part on the
-    // grid, where any can be.
+    // WorkspaceGeometry.isAreaFree on a `grid` of (cols, rows). A widget that
+    // hangs over the edge keeps to the bounds above, and items in the way are
+    // looked for on its part on the grid, where any can be.
     fun isFree(
         model: LauncherModel,
         item: LauncherItem,
@@ -120,10 +116,9 @@ object FinePlacement {
         return WorkspaceGeometry.CellRect(left, top, right, bottom)
     }
 
-    // As far as `dx` and `dy` steps take the widget, one way at a time:
-    // the farthest place up to them that keeps to the bounds and clear of
-    // other items, those already under it aside (as a resize). `rect` when
-    // there is none.
+    // As far as `dx` and `dy` steps take the widget, one way at a time, inside
+    // the bounds and clear of other items, those already under it aside (as a
+    // resize). `rect` when there is no such place.
     fun nudge(
         model: LauncherModel,
         item: LauncherItem,

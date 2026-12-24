@@ -1,8 +1,8 @@
 package com.supernova.launcher.ui
 
-import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.modes.HomePlace
 
 // The page turns of a screen reader's Move item (MoveItemMode), as a drag's
 // (#616): a scroll turns to the page before or after, and past the last one
@@ -20,15 +20,17 @@ class MovePages(private val host: Host) {
         // A page after the last; it arrives with a later model (pagesChanged).
         fun addPage()
         // Takes the page away if it is still empty.
-        fun removePage(page: Int)
+        // Nebula: home, the home screen it was added to; with another one
+        // showing by now, nothing goes.
+        fun removePage(page: Int, home: HomePlace)
     }
 
     // A page asked for, and what runs once it is shown. wanted: false once
     // the move ended before it came, so it goes as it arrives.
-    private class Asked(val page: Int, val shown: (Int) -> Unit, var wanted: Boolean = true)
+    private class Asked(val page: Int, val home: HomePlace, val shown: (Int) -> Unit, var wanted: Boolean = true)
 
     private var asked: Asked? = null
-    private var added: Int? = null
+    private var added: Asked? = null
 
     // shown hears the page turned to, once it is in view. False when there
     // is none: before the first, or past the last when the last is already
@@ -43,7 +45,7 @@ class MovePages(private val host: Host) {
                 shown(page)
             }
             canAdd(page) -> {
-                asked = Asked(page, shown)
+                asked = Asked(page, HomePlace.of(host.model()), shown)
                 host.addPage()
             }
             else -> return false
@@ -55,8 +57,7 @@ class MovePages(private val host: Host) {
     // something on it.
     private fun canAdd(page: Int): Boolean {
         val count = host.pageCount
-        return page == count && count < LauncherRepository.MAX_PAGES &&
-            host.model().items.any { it.container == ContainerType.WORKSPACE && it.page == count - 1 }
+        return page == count && count < LauncherRepository.MAX_PAGES && host.model().holdsOn(count - 1)
     }
 
     // A new model is shown: the page asked for, once it is there, is turned
@@ -65,11 +66,11 @@ class MovePages(private val host: Host) {
         val pending = asked?.takeIf { it.page < host.pageCount } ?: return
         asked = null
         if (pending.wanted) {
-            added = pending.page
+            added = pending
             host.showPage(pending.page)
             pending.shown(pending.page)
         } else {
-            host.removePage(pending.page)
+            host.removePage(pending.page, pending.home)
         }
     }
 
@@ -79,6 +80,6 @@ class MovePages(private val host: Host) {
         asked?.wanted = false
         val page = added ?: return
         added = null
-        if (!dropped) host.removePage(page)
+        if (!dropped) host.removePage(page.page, page.home)
     }
 }

@@ -54,7 +54,6 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         val sheet = Sheets.open(context)
         binding.samplesTitle.text = title
         binding.samplesAbout.text = about
-        // Why a blur may show as a plain tint here.
         blurNote(binding.samplesBlurNote)
         binding.samplesTitle.setTextColor(look.ink)
         listOf(binding.samplesAbout, binding.samplesBlurNote).forEach { it.setTextColor(look.muted) }
@@ -81,10 +80,9 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         sheet.show()
     }
 
-    // Nebula: the same samples a whole page tall, each as large as the page
-    // allows, swiped through one at a time and opened on the one chosen. With
-    // apply, a tap picks a sample and brings it to the middle, and the button,
-    // grey until then, takes it.
+    // Nebula: the same samples a whole page tall, swiped through one at a time
+    // and opened on the one chosen. With apply, a tap picks a sample and
+    // brings it to the middle, and the button, grey until then, takes it.
     fun showCarousel(title: String, about: String, samples: List<Sample>, apply: Apply? = null) {
         val binding = SheetSampleCarouselBinding.inflate(LayoutInflater.from(context))
         val sheet = Sheets.open(context)
@@ -143,17 +141,15 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         note.isVisible = !can || !SupernovaAccessibilityService.isEnabled(context)
     }
 
-    // The button dim and dead until a sample is picked, and that sample ringed.
     private fun showPick(button: View, tiles: List<Pair<Sample, View>>, pick: SamplePick) {
         button.isEnabled = pick.made
         button.alpha = if (pick.made) 1f else APPLY_WAITING_ALPHA
         tiles.forEachIndexed { index, (sample, tile) -> tile.background = plate(sample, ring = index == pick.index) }
     }
 
-    // A tile's plate: tinted for the look in use, ringed for the one a tap
-    // takes. In the grid those are one, a tap there picking and closing; in
-    // the carousel the ring is the pick's alone, and the look in use says so
-    // under its name (tile's inUse), so the two are told apart.
+    // Tinted for the look in use, ringed for the one a tap takes. In the grid
+    // those are one; in the carousel the ring is the pick's alone, and the
+    // look in use says so under its name (tile's inUse).
     private fun plate(sample: Sample, ring: Boolean) =
         look.plate(if (sample.chosen) look.tinted else Color.TRANSPARENT, RADIUS_DP).also { plate ->
             if (ring) plate.setStroke(context.dp(RING_DP), look.accent)
@@ -187,8 +183,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         sample.onHold?.let { hold ->
             tile.setOnLongClickListener {
                 // Here, while the tile is on screen: the framework's own buzz
-                // comes after this returns, when onHeld has closed the sheet
-                // and taken the tile off the window, and a detached view
+                // comes after onHeld has closed the sheet, and a detached view
                 // gives none.
                 tile.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 onHeld()

@@ -6,7 +6,10 @@ package com.supernova.launcher.data.imports
 // in them; and categories every app of the drawer is sorted into.
 internal object DrawerGroupTables {
 
-    val TABLES = GroupsAndApps.TABLES + DrawerFolders.TABLES + Categories.TABLES
+    // Nebula: those of the first shape, which tell its launcher's backup.
+    val GROUP_TABLES = GroupsAndApps.TABLES
+
+    val TABLES = GROUP_TABLES + DrawerFolders.TABLES + Categories.TABLES
 
     // Null where the backup holds none of these tables.
     fun read(contents: BackupContents): List<ForeignGroup>? {
@@ -25,6 +28,20 @@ internal object DrawerGroupTables {
         val user = key?.takeIf { '#' in it }?.substringAfterLast('#')?.toLongOrNull()
         return IntentText.component(flat)?.let { (pkg, cls) -> ForeignApp(pkg, cls, BackupLayouts.userSerial(user)) }
     }
+
+    // Nebula: the drawer folder a key names in place of an activity, by its
+    // id: "package/FOLDER:id", or "package/FOLDER:-2nn", the place folder nn
+    // keeps its apps in. Null for an app's key.
+    fun heldFolder(key: String?): Long? = folderId(key?.substringAfter('/', "")?.substringBefore('#'))
+
+    // The same of a class name alone.
+    fun folderId(className: String?): Long? {
+        val number = className?.takeIf { it.startsWith(HELD_FOLDER) }?.removePrefix(HELD_FOLDER)?.toLongOrNull()
+        return if (number != null && number <= -PLACE_BASE) -number - PLACE_BASE else number
+    }
+
+    private const val HELD_FOLDER = "FOLDER:"
+    private const val PLACE_BASE = 200L
 }
 
 // Groups that are each a tab or a drawer folder, and a row per app a group
@@ -39,7 +56,6 @@ private object GroupsAndApps {
 
     private const val TAB = "TAB_APP_GROUP"
     private const val FOLDER = "FOLDER_APP_GROUP"
-    private const val HELD_FOLDER = "FOLDER:"
     private const val SWITCHED_OFF = 128L
     private const val PLACED = "favorites"
     private const val PLACE_BASE = 200L
@@ -60,9 +76,12 @@ private object GroupsAndApps {
                 // Its apps leave the main list, or stay there too.
                 keepInMain = row.long("hideApps")?.let { it == 0L },
                 apps = ordered(
-                    keys.filterNot(::isFolder).mapNotNull(DrawerGroupTables::app), placed[-PLACE_BASE - id]
+                    keys.filter { DrawerGroupTables.heldFolder(it) == null }.mapNotNull(DrawerGroupTables::app),
+                    placed[-PLACE_BASE - id]
                 ),
-                folders = keys.mapNotNull(::heldFolder),
+                // Nebula: a folder in a folder too, named by where its apps
+                // are kept (heldFolder).
+                folders = keys.mapNotNull(DrawerGroupTables::heldFolder),
                 icon = row.blob("icon")
             )
         }
@@ -80,13 +99,6 @@ private object GroupsAndApps {
     }
 
     private fun switchedOff(row: Row): Boolean = ((row.long("flags") ?: 0L) and SWITCHED_OFF) != 0L
-
-    private fun isFolder(key: String): Boolean = heldFolder(key) != null
-
-    // The folder id in "package/FOLDER:id".
-    private fun heldFolder(key: String): Long? =
-        key.substringAfter('/', "").takeIf { it.startsWith(HELD_FOLDER) }
-            ?.removePrefix(HELD_FOLDER)?.substringBefore('#')?.toLongOrNull()
 }
 
 // Drawer folders, and a row per app in one, each in its place.
@@ -132,7 +144,9 @@ private object Categories {
         // an app's shortcut or anything inside an app is no member.
         val loose = rows.filter { it.long("parentId") == null && app(it) != null }.groupBy { it.text("categoryId") }
         val inFolders = rows.filter { it.long("parentId") in folderIds }.groupBy { it.long("parentId") }
-        val held = folders.groupBy { it.text("categoryId") }
+        // Nebula: a folder inside another is that one's, not the tab's.
+        val nested = folders.filter { isNested(it, folders) }
+        val held = (folders - nested.toSet()).groupBy { it.text("categoryId") }
         // A category the launcher made that no app is sorted into would be
         // an empty tab.
         val tabs = tables[TABLE].orEmpty()
@@ -164,10 +178,21 @@ private object Categories {
                     title = row.text("label").orEmpty(),
                     folder = true,
                     order = row.int("position") ?: 0,
-                    apps = inFolders[id].orEmpty().sortedBy { it.int("position") ?: 0 }.mapNotNull(::app)
+                    apps = inFolders[id].orEmpty().sortedBy { it.int("position") ?: 0 }.mapNotNull(::app),
+                    folders = nested.filter { it.long("parentId") == id }.mapNotNull { it.long("id")?.let(::folderId) }
                 )
             }
         }
+    }
+
+    // Nebula: whether a drawer folder sits in another. Folders a damaged
+    // backup puts inside each other are in none: they would show nowhere.
+    private fun isNested(row: Row, folders: List<Row>): Boolean {
+        val parents = folders.associate { it.long("id") to it.long("parentId") }
+        val above = generateSequence(row.long("parentId")?.takeIf { it in parents }) { id ->
+            parents[id]?.takeIf { it in parents }
+        }.take(parents.size + 1).toList()
+        return above.isNotEmpty() && above.size <= parents.size
     }
 
     // Folder ids kept apart from the tabs', which count up from 0.

@@ -53,9 +53,8 @@ open class EdgeFadeRecyclerView @JvmOverloads constructor(
         }
 
     // Nebula: how far above its bottom the list stops showing rows, for
-    // something laid over its foot (the drawer dock, DrawerDockRow.cover):
-    // nothing is drawn below, and the bottom fade ends there instead of at
-    // the view's edge, so rows fade out into it rather than being cut.
+    // something laid over its foot (the drawer dock, DrawerDockRow.cover). The
+    // bottom fade ends there too, so rows fade out into it and aren't cut.
     var bottomCut: Int = 0
         set(value) {
             if (field != value) {

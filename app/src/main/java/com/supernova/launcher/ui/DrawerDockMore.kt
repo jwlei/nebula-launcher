@@ -33,12 +33,10 @@ object DrawerDockMore {
         SpokenRole.button(this)
     }
 
-    // In the panel's top end corner.
     fun params() = FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END
     )
 
-    // Shown for count above 0, in the dock's text colour on a plate of it.
     fun paint(chip: TextView, count: Int, textColor: Int) {
         chip.visibility = if (count > 0) View.VISIBLE else View.GONE
         if (count <= 0) return

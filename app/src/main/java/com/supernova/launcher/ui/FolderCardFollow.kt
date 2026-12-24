@@ -4,18 +4,17 @@ import android.widget.PopupWindow
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.NestedFolders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 
-// Nebula: an open folder card follows its folder while it is up. An app
-// uninstalled (or, in a drawer folder, hidden) leaves the card, one put in
-// comes in, and the card closes once its folder is gone or empty. The card
-// drew its members once, as it opened: an uninstalled app stayed on it, and
-// a folder that no longer existed stayed open. Pure, so it is tested
+// Nebula: an open folder card follows its folder while it is up; it would
+// otherwise keep the members it opened with. An app uninstalled (or, in a
+// drawer folder, hidden) leaves the card, one put in comes in, and the card
+// closes once its folder is gone or empty. Pure, so it is tested
 // (FolderCardFollowTest); FolderCardFollower runs it on a card.
 object FolderCardFollow {
 
@@ -48,6 +47,16 @@ object FolderCardFollow {
             items.filter { it.container == ContainerType.FOLDER && it.folderId == folderId }.sortedBy { it.rank }
         }
 
+    // What the folders among a home folder's members hold, to any depth, each
+    // under its folder in that folder's order. Their tiles on the card are
+    // pictures of it, and `step` (the card's own members) says nothing of it:
+    // an app put back into one by Undo left its tile as it was.
+    fun homeInside(items: List<LauncherItem>, folderId: String): List<Pair<String?, String>> =
+        NestedFolders.contents(items, folderId)
+            .filter { it.folderId != folderId }
+            .sortedWith(compareBy({ it.folderId }, { it.rank }))
+            .map { it.folderId to it.id }
+
     private fun folderNames(items: List<LauncherItem>): Map<String, String> =
         items.filter { it.itemType == ItemType.FOLDER }.associate { it.id to it.label }
 
@@ -69,15 +78,32 @@ class FolderCardFollower(
     // Each new state's members (members: null once the folder is gone),
     // until the card closes. Not the state it opened with, which a
     // StateFlow hands over first: the card shows that already.
-    fun <S> follow(scope: CoroutineScope, states: Flow<S>, members: (S) -> List<LauncherItem>?): Job =
-        scope.launch {
-            states.drop(1).takeWhile { window.isShowing }.collect { state ->
-                if (held()) return@collect
-                when (val step = FolderCardFollow.step(adapter.members, members(state))) {
-                    FolderCardFollow.Keep -> Unit
-                    FolderCardFollow.Close -> window.dismiss(animate = true)
-                    is FolderCardFollow.Show -> adapter.submit(step.members)
-                }
-            }
+    // inside: what the folders among the members hold, in a form that
+    // compares (FolderCardFollow.homeInside): the state it opened with says
+    // what their tiles were drawn from, and as it changes with the members
+    // the same, those tiles are drawn again where they are.
+    fun <S> follow(
+        scope: CoroutineScope,
+        states: Flow<S>,
+        inside: (S) -> Any? = { null },
+        members: (S) -> List<LauncherItem>?
+    ): Job = scope.launch {
+        var opened = false
+        var drawnInside: Any? = null
+        states.takeWhile { !opened || window.isShowing }.collect { state ->
+            if (opened && held()) return@collect
+            val insideNow = inside(state)
+            if (opened) show(FolderCardFollow.step(adapter.members, members(state)), insideNow != drawnInside)
+            opened = true
+            drawnInside = insideNow
         }
+    }
+
+    private fun show(step: FolderCardFollow.Step, foldersChanged: Boolean) {
+        when (step) {
+            FolderCardFollow.Keep -> if (foldersChanged) adapter.refreshIcons { it.itemType == ItemType.FOLDER }
+            FolderCardFollow.Close -> window.dismiss(animate = true)
+            is FolderCardFollow.Show -> adapter.submit(step.members)
+        }
+    }
 }

@@ -5,10 +5,10 @@ import android.graphics.Color
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.databinding.SheetAppTrayBinding
+import com.supernova.launcher.ui.theme.ContrastRatio
 
 // Nebula: how an AppChecklist's page looks and sits; what is listed and
 // picked is the checklist's own.
@@ -41,7 +41,7 @@ object AppTraySheet {
         dialog.findViewById<View>(com.google.android.material.R.id.container)?.setBackgroundColor(look.page)
         val window = dialog.window ?: return
         window.statusBarColor = look.page
-        val light = ColorUtils.calculateLuminance(look.page) > LIGHT_PAGE
+        val light = ContrastRatio.isLight(look.page)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = light
             isAppearanceLightNavigationBars = light
@@ -70,6 +70,5 @@ object AppTraySheet {
         views.appTray.look = look
     }
 
-    private const val LIGHT_PAGE = 0.5
     private const val CHOICE_RADIUS_DP = 24
 }

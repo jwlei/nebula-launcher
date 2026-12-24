@@ -24,7 +24,6 @@ internal class DrawerLetterList(prefs: LauncherPrefs, ranking: () -> List<Launch
         ranking().withIndex().associate { (index, app) -> app to index }
     }
 
-    // Whether the list has its headings.
     val headed: Boolean = DrawerLetters.headed(prefs)
 
     // What is read off an item of the list. apps: the app itself, or a folder's own.

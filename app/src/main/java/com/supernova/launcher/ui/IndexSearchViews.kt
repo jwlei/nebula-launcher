@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LauncherPrefs
@@ -26,9 +27,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.inMode
 
-// The pieces Search by index (IndexSearchPanel) is built from: rows of
-// letter tiles (their style, shape and size from the settings), and the header's text and buttons, in the drawer's
-// text colour and label font. gap: between two tiles of a row, in px.
+// The pieces Search by index (IndexSearchPanel) is built from: rows of letter
+// tiles, and the header's text and buttons, in the drawer's text colour and
+// label font. gap: between two tiles of a row, in px.
 internal class IndexSearchViews(
     private val context: Context,
     private val textColor: Int,
@@ -56,12 +57,12 @@ internal class IndexSearchViews(
             }
         }
 
-    // Square cells: width, less the gaps, shared by the columns.
     fun cellSize(width: Int, columns: Int): Int = (width - gap * (columns - 1)) / columns
 
     // The grid for so many letters in width, and the side of a tile in it.
     fun tileGrid(letters: Int, width: Int, prefs: LauncherPrefs): Pair<IndexGrid.Shape, Int> {
-        val grid = IndexGrid.shape(letters, prefs.indexColumns, prefs.indexRows)
+        val auto = IndexGrid.autoColumns((width / context.resources.displayMetrics.density).toInt())
+        val grid = IndexGrid.shape(letters, prefs.indexColumns, prefs.indexRows, auto)
         val size = prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
         return grid to cellSize(width, grid.columns) * size / IndexGrid.SIZE_MAX
     }
@@ -119,7 +120,7 @@ internal class IndexSearchViews(
             } else {
                 setColor(android.graphics.Color.TRANSPARENT)
                 val width = context.dp(OUTLINE_DP).toInt().coerceAtLeast(1)
-                setStroke(width, (OUTLINE_ALPHA shl ALPHA_SHIFT) or (textColor and RGB))
+                setStroke(width, ColorUtils.setAlphaComponent(textColor, OUTLINE_ALPHA))
             }
         }
     }
@@ -214,8 +215,7 @@ internal class IndexSearchViews(
         // system font too.
         const val TITLE_SP = 22f
 
-        // At the default size (five columns, about 60dp), 14dp corners and
-        // a 20sp letter, as the tiles had before they could be resized.
+        // Five columns (about 60dp) give 14dp corners and a 20sp letter.
         const val ROUNDED_SHARE = 0.23f
         const val TEXT_SHARE = 0.38f
         const val OUTLINE_DP = 1.5f
@@ -223,7 +223,5 @@ internal class IndexSearchViews(
         const val ELEVATION_DP = 4f
         const val TEXT_SHADOW_DP = 3f
         const val SHADOW_COLOR = 0x66000000
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0xFFFFFF
     }
 }

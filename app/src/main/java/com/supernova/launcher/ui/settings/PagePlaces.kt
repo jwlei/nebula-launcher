@@ -14,8 +14,6 @@ class PagePlaces(
     private val header: AppBarLayout
 ) {
 
-    // The row at the top, how far it stood from the list's top, the header
-    // scrolled away.
     private class Place(val row: Int, val offset: Int, val away: Boolean)
 
     private val left = mutableMapOf<String, Place>()

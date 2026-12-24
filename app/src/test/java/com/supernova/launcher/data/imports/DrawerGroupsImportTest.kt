@@ -87,6 +87,29 @@ class DrawerGroupsImportTest {
     }
 
     @Test
+    fun aDrawerFolderInAFolderIsNamedByWhereItsAppsAreKept() {
+        val read = groups(
+            mapOf(
+                "drawer_groups" to listOf(
+                    row("_id" to 2L, "title" to "Games", "groupType" to "FOLDER_APP_GROUP"),
+                    row("_id" to 13L, "title" to "Racing", "groupType" to "FOLDER_APP_GROUP")
+                ),
+                "appgroups" to listOf(
+                    row("groupId" to 2L, "component" to "com.chess/.Main#-1"),
+                    row("groupId" to 2L, "component" to "com.launcher/FOLDER:-213"),
+                    row("groupId" to 13L, "component" to "com.cars/.Main#-1")
+                )
+            )
+        )
+        val games = read.single { it.title == "Games" }
+        assertEquals(listOf(13L), games.folders)
+        assertEquals(listOf("com.chess"), games.apps.map { it.packageName })
+        val made = DrawerGroupConverter.convert(read, LayoutConverter.Phone())
+        val racing = made.single { it.name == "Racing" }
+        assertTrue(TabFolders.keyOf(racing.id) in made.single { it.name == "Games" }.members)
+    }
+
+    @Test
     fun groupsSwitchedOffAreLeftOut() {
         val read = groups(
             mapOf(
@@ -202,6 +225,28 @@ class DrawerGroupsImportTest {
         val friends = made.single { it.name == "Friends" }
         assertEquals(2, friends.members.size)
         assertTrue(made.single { it.members.any { key -> key.contains("com.chat") } }.members.size == 2)
+    }
+
+    @Test
+    fun aDrawerFolderInsideAnotherIsHeldByIt() {
+        fun folder(id: Long, name: String, parent: Long?) =
+            row("id" to id, "parentId" to parent, "categoryId" to "social", "label" to name, "position" to id)
+        val read = groups(
+            mapOf(
+                "category" to listOf(row("id" to "social", "enabled" to 1L, "position" to 0L)),
+                "draweritem" to listOf(
+                    folder(1, "Outer", null), folder(2, "Inner", 1),
+                    // Inside each other, in a damaged backup: both stay in the tab.
+                    folder(3, "X", 4), folder(4, "Y", 3),
+                    row("id" to 9L, "parentId" to 2L, "categoryId" to "social", "packageName" to "com.a",
+                        "activityName" to "com.a.A", "userId" to 0L, "position" to 0L)
+                )
+            )
+        )
+        fun named(title: String) = read.single { it.title == title }
+        assertEquals(listOf(named("Inner").id), named("Outer").folders)
+        assertEquals(listOf("com.a"), named("Inner").apps.map { it.packageName })
+        assertEquals(listOf("Outer", "X", "Y").map { named(it).id }, read.single { !it.folder }.folders)
     }
 
     @Test

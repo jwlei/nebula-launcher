@@ -43,8 +43,7 @@ import kotlin.math.roundToInt
 // the colour picker (ColorPickerPanel), plus the surface's opacity. Nebula:
 // with a group, it edits that kind's general style (StyleConfig.general)
 // instead, opacity and blur included, on its sample surface.
-// Every change persists through prefs.styleConfig immediately; the strip at
-// the top re-resolves from a prefs copy so it always shows the real result.
+// The strip at the top re-resolves from a prefs copy to preview edits.
 object StylePickerSheet {
 
     // Nebula: a style kept outside the config, edited here as the surface's
@@ -194,7 +193,12 @@ object StylePickerSheet {
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         binding.stripAccent.background = stripDot
 
+        // Nebula: an opacity kept in its pref still to be written: a hex
+        // typed with one is saved as it rests, its colour and opacity both.
+        var opacityUnsaved = false
         fun persist() {
+            if (opacityUnsaved) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
+            opacityUnsaved = false
             config = stored(config)
             val whole = openedWhole.pickedIn(night, style)
             if (own != null) own.save(whole) else viewModel.set(Pref.styleConfig, config.encode())
@@ -217,11 +221,10 @@ object StylePickerSheet {
         onBlurLive = { blur -> showLive(style.copy(blur = blur)) }
 
         // A drag saves once it settles, not on every step.
-        val persistLater = Runnable { persist() }
-        fun persistSoon() {
-            binding.root.removeCallbacks(persistLater)
-            binding.root.postDelayed(persistLater, CUSTOM_SAVE_DELAY_MS)
-        }
+        val saving = PendingSave({ save ->
+            binding.root.removeCallbacks(save)
+            binding.root.postDelayed(save, CUSTOM_SAVE_DELAY_MS)
+        }) { persist() }
 
         fun activeSpec(): ColorSpec = when (slot) {
             Slot.SURFACE -> style.surface
@@ -346,10 +349,9 @@ object StylePickerSheet {
                 // The strip resolves the copy, so it can run ahead of the save.
                 config = stored(config)
                 showLive()
-                persistSoon()
+                saving.later()
             } else {
-                binding.root.removeCallbacks(persistLater)
-                persist()
+                saving.now()
             }
             followColourOpacity()
             renderStrip()
@@ -375,7 +377,7 @@ object StylePickerSheet {
                 // goes, or it would override that for good. From the first
                 // step of a drag: it would hold the preview still too.
                 style = style.copy(alpha = null)
-                if (!live) SurfaceOpacity.setPref(viewModel, surfaceId, percent)
+                opacityUnsaved = true
             } else {
                 style = style.copy(alpha = percent / FULL_OPACITY.toFloat())
             }
@@ -437,17 +439,29 @@ object StylePickerSheet {
         // Nebula: from the constant, not the layout: a bar's length written there
         // stayed at 12 when the step went from 5 tones to 1.
         binding.contrastSeek.max = Contrast.MAX_TONES / CONTRAST_STEP
+        // Nebula: a drag is shown as it goes and saved as it ends, if it moved;
+        // a change with no finger on the bar has no end, so once it rests.
         binding.contrastSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            private var tracking = false
+            private var grabbed: Int? = null
+
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
                 style = style.copy(minContrast = (progress * CONTRAST_STEP).takeIf { it > 0 })
-                persist()
                 renderContrast()
                 renderStrip()
+                if (!tracking) SliderCommit.later(seekBar) { persist() }
             }
 
-            override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
+            override fun onStartTrackingTouch(seekBar: SeekBar) {
+                tracking = true
+                grabbed = style.minContrast
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar) {
+                tracking = false
+                if (style.minContrast != grabbed) persist()
+            }
         })
 
         // The bar's minus and plus: a tone at a time, held to run on, and
@@ -537,12 +551,11 @@ object StylePickerSheet {
             showPanel()
         }
         binding.styleRevert.setOnClickListener {
-            binding.root.removeCallbacks(persistLater)
             style = openedStyle
             if (ownPref && opacity != openedOpacity) SurfaceOpacity.setPref(viewModel, surfaceId, openedOpacity)
             opacity = openedOpacity
             backdrop.revertBlur()
-            persist()
+            saving.now()
             renderContrast()
             renderStrip()
             showPanel()
@@ -554,13 +567,12 @@ object StylePickerSheet {
         copyFrom.setOnClickListener {
             val sheet = StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group, keepSelf = own != null)
             sheet.show { look ->
-                binding.root.removeCallbacks(persistLater)
                 opacity = if (hasOpacity()) look.opacity else opacity
                 val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity() && !ownPref }
                 val copied = if (surfaceId == SurfaceId.HOME) look.ontoFill(style) else look.onto(style)
                 style = copied.copy(alpha = alpha)
                 if (ownPref) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
-                persist()
+                saving.now()
                 backdrop.takeBlur(look.blur)
                 renderContrast()
                 renderStrip()
@@ -568,7 +580,9 @@ object StylePickerSheet {
             }
         }
         dialog.setOnDismissListener {
-            if (binding.root.removeCallbacks(persistLater)) persist()
+            // Nebula: only a pick's save still to come. One on every close
+            // gave a folder that was only looked at a style of its own.
+            saving.close()
             panel.remember()
             onDismiss()
         }

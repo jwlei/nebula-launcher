@@ -11,8 +11,7 @@ import com.supernova.launcher.data.PrefWrite
 // presets' are): the kinds' general styles, opacities, glass and corners.
 // It stays the one preset without a theme of its own (ColorPreset.theme),
 // which is how the rest of the code tells it from a preset that brings its
-// own colours: here is what it writes over the reset (ColorPresets.writes),
-// and its styles.
+// own colours: here is what it writes over the reset (ColorPresets.writes).
 internal object PlainLook {
 
     const val FILE = "nebula"
@@ -25,12 +24,19 @@ internal object PlainLook {
     val specs: List<PrefSpec<*>> = listOf(Pref.folderGlass, Pref.dockBgStyle)
 
     // under: the settings once reset (ColorReset.toPlain). Its file's look,
-    // but the surfaces' styles: those are the plain ones (styles), so a
-    // folder's corners stay, with the file's general styles over them.
+    // but the surfaces' styles: those are the reset's, so a folder's corners
+    // stay, with the file's general styles over them. Its name is kept as a
+    // preset's is (StyleConfig.preset): isPicked.
     // corners: whether the file's corners come too (ColorPresets.writes).
     fun writes(under: LauncherPrefs, corners: Boolean): List<PrefWrite<*>> {
-        val own = styles(StyleConfig.decode(under.styleConfig).withoutColors())
-        val worn = theme.copy(style = own.copy(general = theme.style.general))
+        val style = StyleConfig.decode(under.styleConfig).copy(
+            general = theme.style.general,
+            // Null would make one of each surface stored, the folder whose
+            // corners were set too, and Windows would stop reaching it.
+            own = emptySet(),
+            preset = ColorPreset.DEFAULT.name
+        )
+        val worn = theme.copy(style = style)
         return ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
     }
 
@@ -39,29 +45,6 @@ internal object PlainLook {
     // (ThemedColors.barStyle); never picked, they match the icons as upstream
     // has them.
     fun isPicked(config: StyleConfig): Boolean = config.preset == ColorPreset.DEFAULT.name
-
-    // No surface with a style of its own, but for the folder's corners and
-    // the first run's tinted bars, which are no theme, and no general style:
-    // writes puts its file's over these.
-    // Its name is kept as a preset's is (StyleConfig.preset): isPicked.
-    fun styles(config: StyleConfig): StyleConfig {
-        val kept = config.surfaces.mapNotNull { (id, style) ->
-            when {
-                !ThemeDefaults.isThemed(id) || style in ThemedColors.TINTED_BARS -> id to style
-                style.cornerRadii != null -> id to SurfaceStyle(cornerRadii = style.cornerRadii)
-                else -> null
-            }
-        }
-        // Only the tinted bars draw with a style of their own: null here
-        // would make one of each surface stored, the folder whose corners
-        // were set too, and Windows would stop reaching it.
-        val own = kept.filter { (_, style) -> style in ThemedColors.TINTED_BARS }.map { it.first }.toSet()
-        return config.copy(
-            surfaces = kept.toMap(), general = emptyMap(), own = own,
-            material = false, over = emptyMap(), folderIconOver = null, generalOver = emptyMap(),
-            sameAs = emptyMap(), kept = emptySet(), preset = ColorPreset.DEFAULT.name
-        )
-    }
 
     // Whether the surfaces wear it: with its file's general styles, as a
     // pick and the first run write them. The launcher with no style at all

@@ -17,20 +17,21 @@ import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.ActionPick
 import com.supernova.launcher.ui.ActionPickerSheet
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MoveActions
+import com.supernova.launcher.ui.PressScale
+import com.supernova.launcher.ui.boundedRipple
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.editDrawerDock
 import kotlin.math.roundToInt
 
 // Nebula: a drawer dock's entries, on a tab's own page (GroupEditPage) and in
-// the Drawer dock page's sheet (DockEntriesSheet): each in
-// order, dragged up or down by its handle to another place or taken off,
-// an empty cell among them ("x x o x") as a row of its own, and a row to
-// add an app or one of its shortcuts. A widget is added from the drawer, where its host
-// lives. Each change is written at once; the next bind draws it again.
+// the Drawer dock page's sheet (DockEntriesSheet): each dragged by its handle
+// or taken off, an empty cell ("x x o x") as a row of its own, and a row to
+// add an app or one of its shortcuts. A widget is added from the drawer, where
+// its host lives. Each change is written at once; the next bind draws it.
 internal class DockEntriesCard(
     private val card: LinearLayout,
     private val viewModel: LauncherViewModel,
@@ -39,7 +40,10 @@ internal class DockEntriesCard(
     private val context get() = card.context
     private val views get() = DockCardViews(context, inks)
 
-    private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
+    // One of the app's own signs (the plus, a folder), which are drawn white:
+    // in the ink of the handles and buttons beside it.
+    private fun sign(id: Int) = AppCompatResources.getDrawable(context, id)?.mutate()
+        ?.apply { setTint(context.getColor(inks.muted)) }
 
     // tab: whose dock (DrawerDock.scopeOf), null for All's; hints: what is
     // said over its entries.
@@ -77,14 +81,12 @@ internal class DockEntriesCard(
 
     private fun addRow(tab: String?): View {
         val title = context.getString(R.string.drawer_dock_add_app)
-        return views.row(title, drawable(R.drawable.ic_menu_add)).apply {
+        return views.row(title, sign(R.drawable.ic_menu_add)).apply {
             setOnClickListener { ActionPickerSheet.showApps(context, viewModel, title) { add(tab, it) } }
-            background = views.ripple(android.R.attr.selectableItemBackground)
+            background = context.boundedRipple()
         }
     }
 
-    // An entry's name and icon: an app's, a folder's (its name), a shortcut's
-    // stored name, or "Widget".
     private fun describe(key: String): Pair<String, Drawable?> {
         val catalog = viewModel.appCatalog()
         val app = DrawerDock.appOf(key)?.let { appKey ->
@@ -95,15 +97,27 @@ internal class DockEntriesCard(
         return when {
             DrawerDock.isGap(key) -> context.getString(R.string.drawer_dock_empty_cell) to null
             app != null -> app.label to (catalog.cachedIcon(app) ?: catalog.iconFor(app))
-            folder != null -> folder.shownLabel to drawable(R.drawable.ic_menu_new_folder)
-            shortcut != null -> shortcut to drawable(R.drawable.ic_menu_add)
-            else -> context.getString(R.string.widget) to drawable(R.drawable.ic_menu_widgets)
+            folder != null -> folder.shownLabel to sign(R.drawable.ic_menu_new_folder)
+            shortcut != null -> shortcut to sign(R.drawable.ic_menu_add)
+            DrawerDock.widgetOf(key) != null ->
+                context.getString(R.string.widget) to sign(R.drawable.ic_menu_widgets)
+            else -> unshown(key)
         }
     }
 
-    private fun move(tab: String?, key: String, to: Int) = write { it.withMoved(tab, key, to) }
+    // One the drawer shows nothing for now, so its name isn't told here
+    // either: a private app, or one that is paused or not back yet; a smart
+    // folder whose apps are all gone.
+    private fun unshown(key: String): Pair<String, Drawable?> =
+        if (DrawerDock.folderOf(key) != null) {
+            context.getString(R.string.drawer_dock_folder_unshown) to sign(R.drawable.ic_menu_new_folder)
+        } else {
+            context.getString(R.string.drawer_dock_app_unshown) to sign(R.drawable.ic_menu_hide)
+        }
 
-    private fun remove(tab: String?, key: String) = write { it.withRemoved(tab, key) }
+    private fun move(tab: String?, key: String, to: Int) = viewModel.editDrawerDock { withMoved(tab, key, to) }
+
+    private fun remove(tab: String?, key: String) = viewModel.editDrawerDock { withRemoved(tab, key) }
 
     private fun add(tab: String?, pick: ActionPick) {
         val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
@@ -115,21 +129,16 @@ internal class DockEntriesCard(
             return
         }
         when (pick) {
-            is ActionPick.App -> write {
-                it.withAdded(tab, DrawerDock.appKey(pick.app.userSerial, pick.app.packageName, pick.app.className))
+            is ActionPick.App -> viewModel.editDrawerDock {
+                withAdded(tab, DrawerDock.appKey(pick.app.userSerial, pick.app.packageName, pick.app.className))
             }
-            is ActionPick.Shortcut -> write {
-                it.withShortcut(
+            is ActionPick.Shortcut -> viewModel.editDrawerDock {
+                withShortcut(
                     tab, DrawerDock.shortcutKey(pick.app.userSerial, pick.app.packageName, pick.shortcutId), pick.label
                 )
             }
             else -> Unit
         }
-    }
-
-    private fun write(change: (DrawerDock) -> DrawerDock) {
-        val extras = DrawerExtras.of(viewModel.state.value.prefs)
-        viewModel.set(Pref.drawerExtras, extras.copy(dock = change(extras.dock)).encode())
     }
 }
 
@@ -142,8 +151,6 @@ internal enum class DockCardInks(@ColorRes val text: Int, @ColorRes val muted: I
 
 // Its rows' views: an icon and label with buttons at the end.
 private class DockCardViews(private val context: android.content.Context, private val inks: DockCardInks) {
-    private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
-
     fun row(label: String, icon: Drawable?) = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
@@ -169,7 +176,7 @@ private class DockCardViews(private val context: android.content.Context, privat
     fun button(icon: Int, label: Int, enabled: Boolean, onClick: () -> Unit) = ImageButton(context).apply {
         setImageResource(icon)
         imageTintList = ColorStateList.valueOf(context.getColor(inks.muted))
-        background = ripple(android.R.attr.selectableItemBackgroundBorderless)
+        background = PressScale.borderlessRipple(context)
         contentDescription = context.getString(label)
         isEnabled = enabled
         alpha = if (enabled) 1f else DISABLED_ALPHA
@@ -177,7 +184,6 @@ private class DockCardViews(private val context: android.content.Context, privat
         layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP))
     }
 
-    // What a row is dragged by.
     fun handle() = ImageView(context).apply {
         setImageResource(R.drawable.ic_drag_handle)
         imageTintList = ColorStateList.valueOf(context.getColor(inks.muted))
@@ -186,12 +192,6 @@ private class DockCardViews(private val context: android.content.Context, privat
         layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP)).apply {
             marginStart = -context.dp(SIDE_DP)
         }
-    }
-
-    fun ripple(attr: Int): Drawable? {
-        val value = android.util.TypedValue()
-        context.theme.resolveAttribute(attr, value, true)
-        return drawable(value.resourceId)
     }
 
     fun hint(text: Int) = TextView(context).apply {
@@ -212,9 +212,8 @@ private class DockCardViews(private val context: android.content.Context, privat
     }
 }
 
-// A row of the dock card moved up or down by its handle: it follows the
-// finger, the rows it passes step aside, and where it is let go is its
-// place (onMoved, with the new index).
+// A row of the dock card dragged by its handle: the rows it passes step
+// aside, and where it is let go is its place (onMoved, with the new index).
 private class RowDrag(
     private val row: View,
     private val rows: List<View>,

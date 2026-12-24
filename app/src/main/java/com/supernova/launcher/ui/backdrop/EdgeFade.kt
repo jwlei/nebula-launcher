@@ -11,10 +11,9 @@ import android.graphics.Shader
 import com.supernova.launcher.ui.theme.BorderSides
 import kotlin.math.roundToInt
 
-// Nebula: the Faded blur border (BorderType.FADE). It rubs out what a
-// surface has drawn, blur and colour alike, more and more towards its
-// edges, so the blurred wallpaper turns into the sharp one behind it with
-// no line between them. Drawn in a layer of the surface's own
+// Nebula: the Faded blur border (BorderType.FADE). It rubs out what a surface
+// has drawn, blur and colour alike, more and more towards its edges, so no
+// line shows where the blur ends. Drawn in a layer of the surface's own
 // (BackdropDrawable), or it would rub out what is behind it too. share: how
 // much of the way in it runs, 1 for all of it.
 data class EdgeFade(
@@ -23,9 +22,8 @@ data class EdgeFade(
     private val share: Float = 1f
 ) {
 
-    // The same fade run shorter, for a lighter blur under the surface's own:
-    // the wallpaper blurs a little before it blurs in full, so neither the
-    // blur nor the colour has a visible start.
+    // The same fade run shorter, for a lighter blur under the surface's own,
+    // so neither the blur nor the colour has a visible start.
     val light: EdgeFade by lazy(LazyThreadSafetyMode.NONE) { copy(share = LIGHT_SHARE) }
 
     // How far past the surface's edge it starts, where there is room.

@@ -11,6 +11,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withClip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -20,6 +21,7 @@ import com.supernova.launcher.ui.WallpaperLabels
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
+import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.theme.AccentTheme
@@ -32,15 +34,13 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.generalOn
 
-// Nebula: the Theme page's preview. One rounded box, as wide as the cards
-// under it, filled with the wallpaper (WallpaperBox), and each kind's
-// general style on a sample standing on it, drawn as if its sample surface
-// followed it, lying as they do on the home screen: the panels' sample is
-// the dock, at the foot, the search bar over it and a window or menu above,
-// each on the wallpaper, so a see-through one shows what it is really read
-// on. Each is named by its kind, its text in the style's text colour and a
-// dot in its accent, and a tap on one opens its kind's style (onSample). A
-// pill in its corner shows the styles by day or by night (ChoicePill).
+// Nebula: the Theme page's preview: a rounded box as wide as the cards under
+// it, filled with the wallpaper (WallpaperBox), with a sample of each kind's
+// general style, drawn as if its sample surface followed it. They lie as on
+// the home screen, each on the wallpaper, so a see-through one shows what it
+// is really read on. Each has its kind's name in the style's text colour and
+// a dot in its accent; a tap opens its kind's style (onSample). A pill in the
+// corner shows the styles by day or by night (ChoicePill).
 internal class ThemeSamples(
     private val context: Context,
     private val stage: View,
@@ -72,12 +72,10 @@ internal class ThemeSamples(
         }
     }
 
-    // Shown in the other mode than Settings' own, by its pill.
     private fun night(): Boolean = ThemedColors.isNight(context) != flipped
 
-    // The box and its samples, to add to the preview. It reaches out
-    // through the preview's side padding to the cards' gutter.
-    fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
+    // It reaches out through the preview's side padding to the cards' gutter.
+    fun build(): View = WallpaperBox(context, context.dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
         // The pill lies over the padding, which a view group otherwise
@@ -113,7 +111,6 @@ internal class ThemeSamples(
             FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
                 .apply { topMargin = dp(MENU_TOP_DP) }
         )
-        // In the box's corner, over its padding.
         addView(
             mode,
             FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
@@ -198,7 +195,7 @@ internal class ThemeSamples(
     ): Int {
         if (group != SurfaceGroup.BARS || resolved.styledAlpha != null) return resolved.surface
         val alpha = (SearchBarConfig.decode(prefs.searchBarConfig).desktop.alpha.coerceIn(0f, 1f) * ALPHA_MAX).toInt()
-        return (alpha shl ALPHA_SHIFT) or (resolved.surface and RGB)
+        return ColorUtils.setAlphaComponent(resolved.surface, alpha)
     }
 
     // vertical: where in the plate its name and dot sit.
@@ -223,15 +220,13 @@ internal class ThemeSamples(
             }
         }
         val sample = Sample(group, plate, label, dot)
-        sample.shape.cornerRadius = dp(radiusDp).toFloat()
+        sample.shape.cornerRadius = context.dp(radiusDp).toFloat()
         sample.shape.stage = stage
         sample.shape.stageMap = BackdropDrawable.StageMap.CENTER
         plate.background = sample.shape
         samples += sample
         return plate
     }
-
-    private fun dp(value: Int): Int = (value * density).toInt()
 
     private companion object {
         // Whether the samples show in the other mode than Settings': the
@@ -255,8 +250,6 @@ internal class ThemeSamples(
         const val MENU_RADIUS_DP = 16
         const val LABEL_SP = 14f
         const val ALPHA_MAX = 255
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0x00FFFFFF
         const val MATCH = FrameLayout.LayoutParams.MATCH_PARENT
         const val WRAP = FrameLayout.LayoutParams.WRAP_CONTENT
     }

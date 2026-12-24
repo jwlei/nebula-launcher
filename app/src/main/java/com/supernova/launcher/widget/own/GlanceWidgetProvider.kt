@@ -3,10 +3,8 @@ package com.supernova.launcher.widget.own
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.text.format.DateFormat
 import android.view.Gravity
 import android.widget.RemoteViews
 import androidx.core.net.toUri
@@ -14,10 +12,10 @@ import com.supernova.launcher.R
 import com.supernova.launcher.widget.CalendarEvents
 import com.supernova.launcher.widget.CalendarWidgetJob
 import com.supernova.launcher.widget.CalendarWidgetProvider
+import com.supernova.launcher.widget.WidgetDates
 import com.supernova.launcher.widget.WidgetIntents
 import com.supernova.launcher.widget.WidgetTapActivity
 import java.time.ZoneId
-import java.util.Locale
 
 // Nebula: the At a glance widget: the date, and under it the one thing worth
 // knowing now (Glance.pick): a low battery, what is playing, the next event
@@ -42,9 +40,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
     }
 
     override fun onDisabled(context: Context) {
-        val calendars = ComponentName(context, CalendarWidgetProvider::class.java)
-        val none = AppWidgetManager.getInstance(context).getAppWidgetIds(calendars).isEmpty()
-        if (none) CalendarWidgetJob.cancel(context)
+        if (!CalendarWidgetProvider.any(context)) CalendarWidgetJob.cancel(context)
         // Nebula: what is playing is no longer asked for, if no Media widget is left.
         MediaWatch.release(context)
     }
@@ -81,9 +77,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                 GlanceSettings.Align.END -> Gravity.END or Gravity.CENTER_VERTICAL
             }
             views.setInt(R.id.widgetGlanceRoot, "setGravity", gravity)
-            val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEMMMMd")
-            views.setCharSequence(R.id.widgetGlanceDate, "setFormat12Hour", pattern)
-            views.setCharSequence(R.id.widgetGlanceDate, "setFormat24Hour", pattern)
+            WidgetDates.show(views, R.id.widgetGlanceDate, "EEEEMMMMd")
             views.setTextColor(R.id.widgetGlanceDate, text.main)
             views.setOnClickPendingIntent(R.id.widgetGlanceDate, WidgetIntents.calendarToday(context, REQUEST_DATE))
 
@@ -108,11 +102,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                 Glance.Kind.CHARGING -> context.getString(R.string.widget_glance_charging, inputs.batteryLevel)
                 Glance.Kind.MEDIA -> listOfNotNull(playing?.title, playing?.artist).filter { it.isNotBlank() }
                     .joinToString(context.getString(R.string.separator))
-                Glance.Kind.ALARM -> {
-                    val skeleton = if (DateFormat.is24HourFormat(context)) "EEEHHmm" else "EEEhmma"
-                    val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
-                    DateFormat.format(pattern, line.untilMs ?: inputs.nowMs).toString()
-                }
+                Glance.Kind.ALARM -> WidgetDates.alarm(context, line.untilMs ?: inputs.nowMs)
                 Glance.Kind.EVENT -> line.event?.let { eventText(context, it, inputs.nowMs) }.orEmpty()
             }
 
@@ -151,7 +141,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                 Glance.Kind.EVENT -> line.event?.let { event ->
                     val tap = WidgetTapActivity.event(context).putExtras(WidgetTapActivity.eventRow(event))
                     tap.data = "nebula-glance://$widgetId".toUri()
-                    OwnViews.activity(context, widgetId, tap)
+                    WidgetIntents.activity(context, widgetId, tap)
                 } ?: WidgetIntents.calendarToday(context, REQUEST_DATE)
             }
     }

@@ -30,8 +30,7 @@ internal object CustomFont {
             context.getString(EnumLabels.of(font))
         }
 
-    // A font picked where current was in force: set runs now, or once a
-    // file is picked for Custom; Custom picked again offers its file.
+    // current: the font in force. set runs now, or once Custom has its file.
     fun pick(
         context: Context,
         actions: SettingsCatalogue.Actions,

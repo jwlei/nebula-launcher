@@ -7,10 +7,9 @@ import com.supernova.launcher.data.LauncherPrefs
 // Nebula (I1): a fold, such as "Padding & margins": one row with a short
 // summary of what it holds, whose rows sit nested under it and open and
 // close with a tap on it, as a switch's nested rows do (SettingsAdapter's
-// nests). So it ends where its rows end and swallows nothing after them,
-// a search for one of its rows opens it on the way, its open state is
-// remembered with the page's other folds (OpenFolds), and the page's
-// reset still covers its rows, which stay the page's own.
+// nests). So it ends where its rows end, a search for one of them opens it
+// on the way, its open state is remembered with the page's other folds
+// (OpenFolds), and the page's reset still covers its rows.
 internal object SettingsFold {
 
     fun of(

@@ -1,8 +1,7 @@
 package com.supernova.launcher.data
 
-// Nebula: a home page's number once the pages around it have changed. The
-// stored layout gives its items the new number, and the pager goes to it to
-// stay on the page in view. Pure, for tests.
+// Nebula: a home page's number once the pages around it have changed, for its
+// stored items and for the pager to stay on it. Pure, for tests.
 object PageNumbers {
 
     // One page taken out at `from` and put in at `to`: those between close up.
@@ -12,6 +11,10 @@ object PageNumbers {
         to < from && page in to until from -> page + 1
         else -> page
     }
+
+    // Pages `gone` taken away: those after each move down. One of them has the
+    // number of the page that comes after it now.
+    fun without(page: Int, gone: List<Int>): Int = page - gone.count { it < page }
 
     // Page `removed` gone. The page before it stands in for itself, for the
     // first page the one after, as edit mode's Remove page lands.

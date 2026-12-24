@@ -4,10 +4,8 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
@@ -25,16 +23,14 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.supernova.launcher.R
 
-// Nebula: while an icon is held in the drawer, a plate lies across the top
-// of the list with a house and "Home screen" on it: holding the icon there
-// takes it on to the home screen. The plate marks the whole of the place
-// that counts (holds), so what shows is what works. It drops in when the
-// drag starts, and while the finger is on it a light fill spreads from its
-// middle for as long as the hold takes (the controller's exit delay), so the
-// wait reads as a wait. Drawn in the host's overlay, over everything and
-// touching nothing. motion: whether the launcher animates now. open: false
-// while nothing may go on to the home screen (a locked desktop): no plate
-// then, and nowhere that counts.
+// Nebula: while an icon is held in the drawer, a plate with a house and "Home
+// screen" on it lies across the top of the list: holding the icon there takes
+// it on to the home screen. The plate marks the whole of the place that counts
+// (holds), so what shows is what works. While the finger is on it a light fill
+// spreads from its middle for as long as the hold takes (the controller's exit
+// delay), so the wait reads as a wait. Drawn in the host's overlay, touching
+// nothing. motion: whether the launcher animates now. open: false while nothing
+// may go on to the home screen (a locked desktop): no plate, nowhere counts.
 class HomeDropMark(
     private val host: ViewGroup,
     private val list: View,
@@ -126,7 +122,7 @@ class HomeDropMark(
     // A dark plate with a light edge, and on it a house beside the words.
     // entered: how far it has dropped into place. filled: how far the light
     // fill has spread from the middle, the house and words dark on it.
-    private class Plate(context: Context) : Drawable() {
+    private class Plate(context: Context) : PlainDrawable() {
         private val iconSize = context.dp(ICON_DP)
         private val between = context.dp(BETWEEN_DP)
         private val radius = context.dp(RADIUS_DP).toFloat()
@@ -173,8 +169,6 @@ class HomeDropMark(
             }
         }
 
-        // The white that spreads from the middle while armed, with the
-        // house and the words dark over it.
         private fun spread(canvas: Canvas) {
             val reach = box.width() / 2 * filled
             canvas.withClip(shape) {
@@ -184,7 +178,6 @@ class HomeDropMark(
             }
         }
 
-        // The house and the words side by side, in the middle of the plate.
         private fun content(canvas: Canvas, house: Drawable?, color: Int, shade: Float) {
             val wide = iconSize + between + text.measureText(words, 0, words.length)
             val left = (box.centerX() - wide / 2).toInt()
@@ -202,20 +195,12 @@ class HomeDropMark(
             val baseline = box.centerY() - (text.descent() + text.ascent()) / 2
             canvas.drawText(words, 0, words.length, (left + iconSize + between).toFloat(), baseline, text)
         }
-
-        override fun setAlpha(alpha: Int) = Unit
-
-        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
-
-        @Deprecated("Deprecated in Drawable")
-        override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
     companion object {
-        // How long a finger holds on the plate before the icon goes to the
-        // home screen: long enough that passing over it, or dropping on the
-        // top row just under it, takes nothing away. The drags that show the
-        // plate wait this long (exitDelayMs) and let go early stays put.
+        // The hold that takes the icon home: long enough that passing over it,
+        // or dropping on the top row just under it, takes nothing away. The
+        // drags that show the plate wait this long (exitDelayMs).
         const val HOLD_MS = 600L
 
         // How far down from the list's top a hold counts; the plate fills
@@ -232,8 +217,7 @@ class HomeDropMark(
         private const val SHADOW_DP = 4
         private const val SHADOW = 0xCC000000.toInt()
         private const val ENTER_MS = 180L
-        // Half see-through: the plate lies over the list's top row, which
-        // shows through it rather than being hidden.
+        // Half see-through, for the list's top row to show through it.
         private const val PLATE = 0x80101014.toInt()
         private const val LIGHT = 0xFFFFFFFF.toInt()
         private const val DARK = 0xFF101014.toInt()

@@ -4,12 +4,11 @@ import androidx.core.graphics.ColorUtils
 
 // Nebula: how a settings page says "these rows belong to this one", in one
 // place for every way a row opens others: a switch, a row or a kind on Theme
-// over its nested rows (SettingItem.nested), an Advanced accordion over its
-// own, and the Icon labels card. Folded, the row is as plain as the rest of
-// its card; open, it and its rows are one block, tinted from edge to edge of
-// the card, the rows indented under its name. A group inside an open group
-// shows by its indent alone, so colour only ever means "this is open".
-// SettingsGroupDecoration draws the blocks. All sizes are in dp.
+// over its nested rows (SettingItem.nested), an Advanced accordion, and the
+// Icon labels card. Open, the row and its rows are one block, tinted from edge
+// to edge of the card, the rows indented under its name. A group inside an
+// open group shows by its indent alone, so colour only ever means "this is
+// open". SettingsGroupDecoration draws the blocks. All sizes are in dp.
 object SettingsBlocks {
 
     private const val TINT = 0.17f

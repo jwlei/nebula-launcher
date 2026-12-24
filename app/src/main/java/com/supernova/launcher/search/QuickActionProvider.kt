@@ -8,8 +8,9 @@ import android.icu.util.MeasureUnit
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import androidx.core.net.toUri
+import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
-import java.util.Calendar
+import com.supernova.launcher.timeOfDay
 
 // Nebula: the row for what a query asks to have done (QuickActions), while an
 // app on the phone can do it.
@@ -50,7 +51,8 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
             Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, action.seconds)
         )
         is QuickAction.Alarm -> row(
-            action, R.drawable.ic_search_alarm, context.getString(R.string.quick_alarm, time(action)),
+            action, R.drawable.ic_search_alarm,
+            context.getString(R.string.quick_alarm, AppFormat.timeOfDay(context, action.hour, action.minute)),
             Intent(AlarmClock.ACTION_SET_ALARM)
                 .putExtra(AlarmClock.EXTRA_HOUR, action.hour)
                 .putExtra(AlarmClock.EXTRA_MINUTES, action.minute)
@@ -73,14 +75,6 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
 
     private fun row(action: QuickAction, icon: Int, label: String, intent: Intent) =
         SearchResult.Action(ID, label, icon, intent, quick = true, onEnter = action.onEnter, overApps = action.overApps)
-
-    private fun time(alarm: QuickAction.Alarm): String {
-        val at = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, alarm.hour)
-            set(Calendar.MINUTE, alarm.minute)
-        }
-        return com.supernova.launcher.AppFormat.time(context, at.timeInMillis)
-    }
 
     // "1 hr 30 min", in the app's language.
     private fun duration(seconds: Int): String {

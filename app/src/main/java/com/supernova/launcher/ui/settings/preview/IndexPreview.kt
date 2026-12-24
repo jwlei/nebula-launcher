@@ -65,7 +65,6 @@ class IndexPreview(
         list.addItemDecoration(RestLine(context) { it == restAt }.also { it.color = textColor })
     }
 
-    // Nebula: the tiles' room, which gives way to the panel's Bottom margin.
     private val tilesRoom = FrameLayout(context).apply {
         addView(tiles, FrameLayout.LayoutParams(MATCH, WRAP))
         addView(list, FrameLayout.LayoutParams(MATCH, WRAP))

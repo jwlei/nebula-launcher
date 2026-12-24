@@ -7,8 +7,7 @@ import kotlin.math.roundToInt
 // Nebula: widget precision (B3). A widget's cells and spans are counted in
 // steps of a cell, its own per axis (LauncherItem.unitsX/unitsY): 1 for whole
 // cells, up to an eighth. Widget precision (the setting, or the widget's own)
-// says which steps a move or a resize snaps to: across as picked, and down
-// the step that is about as long, given the cells' shape. Icons don't take
+// says which steps a move or a resize snaps to (steps). Icons don't take
 // these: Icons between cells (subgrid) still puts them on half cells.
 object WidgetUnits {
 
@@ -26,7 +25,7 @@ object WidgetUnits {
     val LEVELS: List<Int> = FRACTIONS.keys.toList()
 
     // The setting's "Same as icons": whole cells, or halves with Icons
-    // between cells on, as widgets went before there was a setting.
+    // between cells on, as before there was a setting.
     const val SAME_AS_ICONS = 0
 
     // The smallest span a widget can be sized to: one step of the finest.
@@ -101,7 +100,6 @@ object WidgetUnits {
     fun withSteps(item: LauncherItem, steps: Steps): LauncherItem =
         item.copy(unitsX = steps.x, unitsY = steps.y, halfCells = steps == HALVES)
 
-    // Halves both ways: the only steps there were before.
     val HALVES = Steps(HALF, HALF)
 
     // A widget from before the steps (model version 6 and older, or written

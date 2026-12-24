@@ -17,6 +17,7 @@ import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.placeKeeper
 import com.supernova.launcher.data.imports.withPacks
 import com.supernova.launcher.data.AutoBackupName
+import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.AppItemEdits
 import com.supernova.launcher.data.AppChange
@@ -54,6 +55,9 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
+import com.supernova.launcher.data.packages
+import com.supernova.launcher.data.withFolderBack
+import com.supernova.launcher.data.withoutPackages
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
@@ -111,6 +115,8 @@ class LauncherViewModel(
     // Above init: the startup scan reads it from a background thread that can
     // get there before the constructor reaches a later line.
     private val appListCache by lazy { com.supernova.launcher.data.AppListCache(getApplication()) }
+    // Nebula: and so does a rescan: the packages updated since the last one.
+    private val updatedPackages = java.util.concurrent.atomic.AtomicReference(emptySet<String>())
     // Launch counts for most-used sort; device-local, collected eagerly.
     private var launchCounts: Map<String, Int> = emptyMap()
     private var recentLaunches: List<String> = emptyList()
@@ -122,6 +128,10 @@ class LauncherViewModel(
 
     // Bumped when the icon pack changes so the workspace redraws cached icons.
     private val iconGeneration = MutableStateFlow(0)
+
+    // Nebula: and the apps whose icons alone changed: an update or an Edit had
+    // every home page, the dock and the drawer built again.
+    private val iconChanges = MutableStateFlow(IconChanges())
 
     // Rescan requests. The Boolean is "run it now": an icon-config change is
     // one the user is waiting to see, while package callbacks can wait for
@@ -155,8 +165,8 @@ class LauncherViewModel(
         preferences.flow,
         combine(appsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
-        iconGeneration
-    ) { model, prefs, (apps, privateSpace, pausedApps), page, generation ->
+        combine(iconGeneration, iconChanges, ::Pair)
+    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes) ->
         LauncherUiState(
             model = model,
             prefs = onScreen(prefs, model.screen),
@@ -165,6 +175,7 @@ class LauncherViewModel(
             pausedApps = pausedApps,
             currentPage = page,
             iconGeneration = generation,
+            iconChanges = changes,
             loaded = true,
             // 0 means the icon configuration has not been applied yet, so
             // nothing has been warmed; see the startup scan in init.
@@ -204,12 +215,11 @@ class LauncherViewModel(
         if (replant && !preferences.onboardingDone()) replantFor(writes) else preferences.setAll(writes)
     }
 
-    // Nebula: one grid change at a time, as the planting is (seedDefaultLayout):
-    // of two quick taps, the first's layout could land after the second's
-    // and stay under its grid. And only over the layout still as planted for
-    // the grid before, so a first run opened again keeps what was arranged
-    // since (PlantedLayout). That reads the stored layout, so one planted
-    // before the app was killed is built again too.
+    // Nebula: one grid change at a time, as the planting is
+    // (seedDefaultLayout): of two quick taps, the first's layout could land
+    // last, under the second's grid. And only over the layout still as planted
+    // (PlantedLayout, read from the store, so also after the app was killed):
+    // a first run opened again keeps what was arranged since.
     private val replanting = kotlinx.coroutines.sync.Mutex()
 
     private suspend fun replantFor(writes: List<com.supernova.launcher.data.PrefWrite<*>>) {
@@ -390,6 +400,11 @@ class LauncherViewModel(
             }
         }
         viewModelScope.launch {
+            // Nebula: the labels' own font file (OwnFontPicker): what shows is
+            // drawn again, from the icons there are.
+            preferences.labelFontChangesFlow.drop(1).collect { iconGeneration.value += 1 }
+        }
+        viewModelScope.launch {
             preferences.recentLaunchesFlow.distinctUntilChanged().collect {
                 recentLaunches = it
                 launches.value += 1
@@ -398,19 +413,25 @@ class LauncherViewModel(
         // Smart folders are on by default, so the category folders are made
         // automatically; the toggle and the install hook regenerate them, so
         // this first pass only covers a store that has none yet.
-        viewModelScope.launch {
+        persist {
             val ready = state.first { it.loaded && it.apps.isNotEmpty() }
             if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
             translateSmartFolders()
         }
         viewModelScope.launch(Dispatchers.Default) {
+            var edits = emptyMap<String, AppOverride>()
             repository.modelFlow.map { it.appOverrides }.distinctUntilChanged().collect { overrides ->
                 catalog.applyOverrides(overrides)
+                val edited = BadgeDiff.changedValues(edits, overrides)
+                edits = overrides
                 // As above: the first emission only settles the overrides.
                 val firstConfig = !overridesApplied
                 overridesApplied = true
                 signalConfigAppliedIfReady()
-                if (!firstConfig) iconGeneration.update { it + 1 }
+                if (!firstConfig) {
+                    catalog.warmIcons(edited.mapNotNull(com.supernova.launcher.data.AppIconSource::appOf))
+                    iconChanges.update { it + packagesOf(edited) }
+                }
             }
         }
         appChangeListener = { change ->
@@ -423,17 +444,19 @@ class LauncherViewModel(
             when (change) {
                 is AppChange.Removed -> {
                     viewModelScope.launch(Dispatchers.Default) { catalog.invalidatePackages(listOf(change.packageName)) }
-                    viewModelScope.launch { repository.removeItemsForPackage(change.packageName, change.userSerial) }
+                    persist { repository.removeItemsForPackage(change.packageName, change.userSerial) }
+                    // Nebula: and out of the drawer dock, whose cell would stay blank.
+                    dropFromDrawerDock(change.packageName, change.userSerial)
                 }
                 is AppChange.Added -> {
                     maybeAutoAddToHome(change.packageName, change.userSerial)
                     // New installs slot into their smart folder while enabled.
                     if (state.value.prefs.smartFolders) {
-                        viewModelScope.launch { regenerateSmartFolders() }
+                        persist { regenerateSmartFolders() }
                     }
                     // It may be the icon pack set, or one an icon was picked
                     // from, which a restored backup names before it is there.
-                    redrawIconsOf(listOf(change.packageName))
+                    redrawIconsOf(listOf(change.packageName), added = true)
                     // Nebula: a restored shortcut of it had nothing to pin yet.
                     shortcutsRepinned = false
                 }
@@ -535,13 +558,29 @@ class LauncherViewModel(
         // Behind the drawn frame: the list the drawer needs, and every other
         // icon. The first-frame icons are cache hits here.
         val apps = catalog.listLaunchableApps()
-        repository.followApps(appsFlow.value, apps, ::mainActivityOf)
+        val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
         appsFlow.value = apps
-        appListCache.save(apps)
-        pruneUninstalled(apps)
+        if (followed) appListCache.save(apps)
+        runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
         catalog.warmIcons(apps)
+    }
+
+    // Nebula: the list a failed followApps started from.
+    @Volatile private var unfollowed: List<LaunchableApp>? = null
+
+    // Nebula: the layout following apps that changed since the last scan. A
+    // write that fails (a full disk) is noted, not a crash at every start. The
+    // list it started from is kept, and stays the saved one, so the next scan
+    // or start follows the same changes.
+    private suspend fun followApps(apps: List<LaunchableApp>): Boolean {
+        val before = unfollowed ?: appsFlow.value
+        val followed = runLogged("follow changed apps") {
+            repository.followApps(before, apps, ::mainActivityOf)
+        }.isSuccess
+        unfollowed = if (followed) null else before
+        return followed
     }
 
     // An app's own launcher activity, the first the system lists for it.
@@ -552,22 +591,32 @@ class LauncherViewModel(
     // when the app went): an item whose app is no longer installed goes, as
     // it does on onPackageRemoved. Only apps the scan didn't list are asked
     // about, and isUninstalled keeps anything that may come back. Nebula: so
-    // does an install under way, asked for before what is installed.
+    // does an install under way, asked for before what is installed. An app of
+    // a work profile that was removed goes too, while Nebula ran
+    // (removedProfiles) or before it started (keepsPlace, as for a restore): a
+    // paused or locked profile is still the phone's, and keeps its apps.
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
         // Nebula: every home screen's items, not only the shown one's: the
         // removal below reaches the waiting screens and styles too.
-        val unlisted = com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
+        val placed = com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
             .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
+        // Nebula: and the drawer dock's, whose cell would stay blank.
+        val docked = com.supernova.launcher.data.DrawerExtras.of(preferences.snapshot()).dock.packages()
+        val unlisted = (placed + docked)
             .distinct()
             .filter { (pkg, serial) -> "$serial/$pkg" !in listed }
             .toList()
         if (unlisted.isEmpty()) return
         val pending = com.supernova.launcher.data.PendingInstalls.now(getApplication())
-        unlisted
-            .filterNot { (pkg, serial) -> pending.keeps(pkg, serial) { p, s -> !catalog.isUninstalled(p, s) } }
-            .forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
+        val gone = unlisted.filterNot { (pkg, serial) ->
+            pending.keeps(pkg, serial) { p, s -> s !in removedProfiles && catalog.keepsPlace(p, s) }
+        }
+        gone.forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
+        if (gone.any { it in docked }) {
+            preferences.updateDrawerExtras { extras -> extras.copy(dock = extras.dock.withoutPackages(gone)) }
+        }
     }
 
     // Auto-add: an app newly installed in the launcher's own profile lands
@@ -594,7 +643,29 @@ class LauncherViewModel(
     // back on, or either profile coming or going: their apps show or vanish
     // with it.
     private val profileReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = requestRefresh(immediate = true)
+        override fun onReceive(context: Context, intent: Intent) {
+            noteRemovedProfile(intent)
+            requestRefresh(immediate = true)
+        }
+    }
+
+    // Nebula: the profiles the phone said it removed, by serial number, which
+    // no later one gets again. As it says so it still knows them for a moment,
+    // and the rescan that follows took their apps for paused ones.
+    private val removedProfiles = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
+
+    private fun noteRemovedProfile(intent: Intent) {
+        // A private space's own word for it, which only Android 15 sends.
+        val removed = intent.action == Intent.ACTION_MANAGED_PROFILE_REMOVED ||
+            (
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+                    intent.action == Intent.ACTION_PROFILE_REMOVED
+                )
+        if (!removed) return
+        val user = androidx.core.content.IntentCompat.getParcelableExtra(
+            intent, Intent.EXTRA_USER, android.os.UserHandle::class.java
+        ) ?: return
+        removedProfiles += catalog.serialFor(user)
     }
 
     init {
@@ -668,36 +739,60 @@ class LauncherViewModel(
     private suspend fun doRefresh() {
         val stale = iconsStale
         iconsStale = false
+        val updated = updatedPackages.getAndSet(emptySet())
         val apps = catalog.listLaunchableApps()
-        repository.followApps(appsFlow.value, apps, ::mainActivityOf)
+        val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
         appsFlow.value = apps
-        appListCache.save(apps)
-        pruneUninstalled(apps)
+        if (followed) appListCache.save(apps)
+        runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
         // Pre-warm off the main thread so binds become cache hits; the
         // render lock keeps this safe alongside main-thread misses. The home
         // screen's icons first, after a redraw (#288); all hits otherwise.
         catalog.warmIcons(homeApps(repository.modelFlow.first()) + apps)
-        if (stale) iconGeneration.value += 1
+        if (stale) iconGeneration.value += 1 else if (updated.isNotEmpty()) iconChanges.update { it + updated }
     }
 
     // An app was updated since the last scan: its icon may have changed.
+    // Nebula: iconsStale for one that others wear (its pack is in use), else
+    // the packages whose icons are to be drawn again (updatedPackages).
     @Volatile private var iconsStale = false
 
     // The screens draw an updated app's new icon once the rescan has it:
-    // nothing else about the app changed, so no list or signature would have
-    // moved. In that order: the old icons (and, for the icon pack in use, the
-    // old pack) go first, then a rescan is asked for, whose redraw so always
-    // follows them.
-    private fun redrawIconsOf(packageNames: List<String>) {
+    // nothing else about the app changed, so no signature would have moved.
+    // The old icons (and the old pack, if it is the one in use) go first, so
+    // the rescan's redraw always follows them.
+    // Nebula: added: just installed, or come back: a restored backup may have
+    // named it before, as a pack, an icon's source or a widget's app.
+    private fun redrawIconsOf(packageNames: List<String>, added: Boolean = false) {
         viewModelScope.launch(Dispatchers.Default) {
             catalog.invalidatePackages(packageNames)
-            catalog.onPackagesUpdated(packageNames)
-            iconsStale = true
+            val packRead = catalog.onPackagesUpdated(packageNames)
+            if (added || packRead || wornElsewhere(packageNames)) {
+                iconsStale = true
+            } else {
+                val edits = repository.modelFlow.first().appOverrides
+                val wearers = packageNames.flatMap { com.supernova.launcher.data.AppIconSource.wearers(edits, it) }
+                updatedPackages.updateAndGet { it + packageNames + packagesOf(wearers) }
+            }
             requestRefresh(immediate = false)
         }
     }
+
+    // Nebula: whether more than the apps themselves shows their icons; taken to
+    // be so where the phone names none.
+    private suspend fun wornElsewhere(packageNames: List<String>): Boolean {
+        val items = repository.modelFlow.first().items
+        val groups = drawerGroups()
+        val all = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).allTab
+        return packageNames.isEmpty() ||
+            packageNames.any { com.supernova.launcher.data.AppIconSource.isWornIn(items, groups, all, it) }
+    }
+
+    // Of apps' "userSerial/pkg/cls" keys.
+    private fun packagesOf(keys: Collection<String>): Set<String> =
+        keys.mapNotNullTo(HashSet()) { com.supernova.launcher.data.AppIconSource.appOf(it)?.packageName }
 
     fun workspaceItems(page: Int): List<LauncherItem> {
         return state.value.model.items.filter { it.container == ContainerType.WORKSPACE && it.page == page }
@@ -756,7 +851,7 @@ class LauncherViewModel(
         language = tags
         if (!changed) return
         requestRefresh(immediate = true)
-        viewModelScope.launch { translateSmartFolders() }
+        persist { translateSmartFolders() }
     }
 
     // Signature over everything themed-icon colors depend on, so a palette or
@@ -809,7 +904,7 @@ class LauncherViewModel(
             com.supernova.launcher.data.ThemedTint(look.plate, look.glyph, look.bare),
             prefs.themedIconsAutogen
         )
-        val outdated = look.outdates(drawnLook, prefs.themedIcons, prefs.iconPack.isNotBlank())
+        val outdated = look.outdates(drawnLook, iconPack = prefs.iconPack.isNotBlank())
         drawnLook = look
         return packEvicted || themedEvicted || outdated
     }
@@ -818,7 +913,8 @@ class LauncherViewModel(
         val worn = com.supernova.launcher.data.ThemedIconLook.of(prefs)
         val (plate, glyph) = themedIconColors(prefs, worn)
         return com.supernova.launcher.ui.theme.IconLook(
-            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate
+            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate,
+            themed = prefs.themedIcons, autogen = prefs.themedIconsAutogen
         )
     }
 
@@ -880,7 +976,6 @@ class LauncherViewModel(
         return true
     }
 
-    // A widget's padding in dp: its own, or the Widgets surface's at its sides.
     // Nebula: a widget's own margins; null goes back to the Widgets surface's.
     fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =
         persist { repository.setWidgetMargins(itemId, room) }
@@ -1056,7 +1151,10 @@ class LauncherViewModel(
         onApplied: (ItemChange) -> Unit
     ) = persist { repository.applyFolderChecklist(folderId, added, removedIds)?.let(onApplied) }
 
-    fun undoChange(change: ItemChange) = persist { repository.undoChange(change, undoHome(change.home)) }
+    fun undoChange(change: ItemChange) = undoChanges(listOf(change))
+
+    fun undoChanges(changes: List<ItemChange>) =
+        persist { repository.undoChanges(changes.map { it to undoHome(it.home) }) }
 
     // Nebula: the home screen an Undo puts things back on, which need not be
     // the one that shows by then, with that one's own grid.
@@ -1064,9 +1162,9 @@ class LauncherViewModel(
 
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
-    // Nebula: onRemoved hears what went once it is saved, for its Undo
-    // (undoChange); null when nothing could be.
-    fun removePrivateCopies(key: String, onRemoved: (ItemChange?) -> Unit) =
+    // Nebula: onRemoved hears what went, by home screen, once it is saved,
+    // for its Undo (undoChanges); nothing when nothing could be.
+    fun removePrivateCopies(key: String, onRemoved: (List<ItemChange>) -> Unit) =
         persist { onRemoved(repository.removePrivateCopies(key)) }
 
     fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
@@ -1318,6 +1416,8 @@ class LauncherViewModel(
     fun setPopupActionIcons(value: Boolean) = persist { preferences.setPopupActionIcons(value) }
 
     fun clearIconCache() = persist { preferences.requestIconCacheClear() }
+
+    fun labelFontChanged() = persist { preferences.noteLabelFontChange() }
 
     // Labs' Export PNG: the drawn item, held across a recreate while the
     // file picker is open (LauncherActivity.exportPngLauncher).
@@ -1586,19 +1686,24 @@ class LauncherViewModel(
 
     fun customIcons(): CustomIcons.Count {
         val count = CustomIcons.count(state.value.model)
-        return count.copy(folders = count.folders + drawerGroups().count { it.hasCustomIcon })
+        val all = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).allTab
+        val drawer = drawerGroups().count { it.hasCustomIcon } + if (all.hasCustomIcon) 1 else 0
+        return count.copy(folders = count.folders + drawer)
     }
 
     // Drawer folders and tabs go with the placed folders (FOLDERS).
     fun resetCustomIcons(kinds: Set<CustomIcons.Kind>) = persist {
         repository.resetCustomIcons(kinds)
         if (CustomIcons.Kind.FOLDERS !in kinds) return@persist
-        preferences.updateDrawerGroups { groups ->
-            groups.map {
-                if (!it.hasCustomIcon) return@map it
-                it.copy(iconPack = null, iconName = null, iconBase64 = null, iconRaw = false)
-            }
-        }
+        preferences.updateDrawerTabs(
+            groups = { groups ->
+                groups.map {
+                    if (!it.hasCustomIcon) return@map it
+                    it.copy(iconPack = null, iconName = null, iconBase64 = null, iconRaw = false)
+                }
+            },
+            extras = { it.copy(allTab = it.allTab.withIcon(null, null, null)) }
+        )
     }
 
     fun setFolderHideLabel(folderId: String, hide: Boolean) =
@@ -1608,10 +1713,8 @@ class LauncherViewModel(
     fun setFolderLook(folderId: String, look: com.supernova.launcher.data.FolderLook) =
         persist { repository.setFolderLook(folderId, com.supernova.launcher.data.FolderLook.orNull(look)) }
 
-    fun setGroupFolderLook(id: String, look: com.supernova.launcher.data.FolderLook) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
-        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withLook(id, look).encode())
-    }
+    fun setGroupFolderLook(id: String, look: com.supernova.launcher.data.FolderLook) =
+        editDrawerExtras { withLook(id, look) }
 
     // Nebula: a tab arranged by drag, its list (DrawerExtras.orders) or a
     // folder on it (DrawerGroup.memberOrder); tab null is the main list.
@@ -1620,11 +1723,10 @@ class LauncherViewModel(
             arrangedFolders(tab).isNotEmpty()
 
     fun resetDrawerOrder(tab: String?) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
         val folders = arrangedFolders(tab)
-        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withOrder(tab, null).encode())
+        editDrawerExtras { withOrder(tab, null) }
         if (folders.isEmpty()) return
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { DrawerGroupOrder.unarranged(it, folders) }
         }
     }
@@ -1648,8 +1750,7 @@ class LauncherViewModel(
     }
 
     fun setOwnFolderLooks(owned: com.supernova.launcher.ui.FolderLooks.Owned) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
-        set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(folderLooks = owned.drawer).encode())
+        editDrawerExtras { copy(folderLooks = owned.drawer) }
         persist { repository.setFolderLooks(owned.home) }
     }
 
@@ -1853,14 +1954,14 @@ class LauncherViewModel(
     // One group changed against what is stored, not against the caller's
     // copy of it; see LauncherPreferences.updateDrawerGroups.
     private fun editGroup(id: String, change: (DrawerGroup) -> DrawerGroup) {
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { groups -> groups.map { if (it.id == id) change(it) else it } }
         }
     }
 
     // Storage separates a group's fields with '|'; a name holding one would
     // lose the group's apps.
-    private fun groupName(raw: String): String = raw.trim().replace('|', '/')
+    internal fun groupName(raw: String): String = raw.trim().replace('|', '/')
 
     // The name the group goes by afterwards (unchanged for an empty or same
     // name). Another group may have it too: groups are found by id.
@@ -1871,7 +1972,7 @@ class LauncherViewModel(
         val keptNow = !leavesMainList(group)
         val keep = keepInMain?.takeIf { it != keptNow }
         if (name != group.name || keep != null) {
-            viewModelScope.launch {
+            persist {
                 // One edit, so the group is never briefly missing (the
                 // drawer's tabs would rebuild without it).
                 preferences.updateDrawerGroups { groups -> DrawerGroupEdit.apply(groups, group.id, name, keep) }
@@ -1885,7 +1986,7 @@ class LauncherViewModel(
     // (the tab bar, the drawer's folders, the Drawer groups page), and a move
     // across one of the other type changed nothing anyone could see.
     fun moveGroup(id: String, delta: Int) {
-        viewModelScope.launch {
+        persist {
             preferences.updateDrawerGroups { stored ->
                 val groups = stored.sortedWith(compareBy<DrawerGroup> { it.order }.then(LabelOrder.by { it.name }))
                     .toMutableList()
@@ -1900,30 +2001,36 @@ class LauncherViewModel(
         }
     }
 
-    // A drag on the Drawer groups page: one type's groups (their ids) in a
-    // new order.
-    fun setGroupOrder(type: DrawerGroupType, ids: List<String>) {
-        viewModelScope.launch {
-            preferences.updateDrawerGroups { DrawerGroupOrder.reordered(it, type, ids) }
+    // Nebula: the tab bar in a new order: every group tab's id with All's
+    // (AllTab.ID) among them. An order without All's leaves it in its place.
+    fun arrangeTabs(order: List<String>) = placeTabs(order) {
+        DrawerGroupOrder.reordered(it, DrawerGroupType.TAB, AllTab.groupsIn(order))
+    }
+
+    private fun placeTabs(order: List<String>, groups: (List<DrawerGroup>) -> List<DrawerGroup>) {
+        persist {
+            preferences.updateDrawerTabs(groups) { it.copy(allTab = it.allTab.withOrder(order)) }
         }
     }
 
     // A drag on the Drawer groups page that may carry a group from one card
     // to the other (#267): both kinds' order, any group in the other list
     // retyped as the group page's Show as does. A tab turned folder is no
-    // tab to open the drawer on.
+    // tab to open the drawer on. Nebula: tabs takes All's id too, as
+    // arrangeTabs does.
     fun arrangeGroups(tabs: List<String>, folders: List<String>) {
-        viewModelScope.launch {
-            preferences.updateDrawerGroups { DrawerGroupOrder.arranged(it, tabs, folders, ::retyped) }
-        }
+        placeTabs(tabs) { DrawerGroupOrder.arranged(it, AllTab.groupsIn(tabs), folders, ::retyped) }
         if (state.value.prefs.drawerDefaultTab in folders) set(Pref.drawerDefaultTab, "")
     }
 
     // Undo of a delete on the Drawer groups page: the group back out of
-    // before, the list as it stood when it was deleted.
-    fun restoreGroup(before: List<DrawerGroup>, id: String) {
-        viewModelScope.launch {
-            preferences.updateDrawerGroups { DrawerGroupOrder.restored(it, before, id) }
+    // before, the list as it stood when it was deleted. Nebula: and a folder
+    // into its cells of the drawer dock, out of dock, as that stood then.
+    fun restoreGroup(before: List<DrawerGroup>, dock: com.supernova.launcher.data.DrawerDock, id: String) {
+        persist {
+            preferences.updateDrawerTabs({ DrawerGroupOrder.restored(it, before, id) }) {
+                it.copy(dock = it.dock.withFolderBack(dock, id))
+            }
         }
     }
 
@@ -1977,6 +2084,10 @@ class LauncherViewModel(
         editGroup(groupId) { it.copy(members = it.members - remove + add, smart = false) }
     }
 
+    // Nebula: Undo of an app dropped into a folder: the group as it was, smart
+    // again if it was, its own order too.
+    fun putGroupBack(before: DrawerGroup) = editGroup(before.id) { before }
+
     // The new group ('|' can't be in its name), or null, and nothing
     // created, when the name is empty. Another group may have the name.
     fun createGroup(
@@ -1990,19 +2101,34 @@ class LauncherViewModel(
         if (type == DrawerGroupType.FOLDER) {
             addDrawerFolder(group, tab = null)
         } else {
-            viewModelScope.launch { preferences.saveDrawerGroup(group) }
+            persist { preferences.saveDrawerGroup(group) }
         }
         return group
     }
 
     // Nebula: first among the folders, in the tab with that id (NewFolders).
-    fun addDrawerFolder(folder: DrawerGroup, tab: String?) = persist {
+    // onto: the key of the app it was made on by a drag, whose place it takes
+    // where the tab has an order of its own.
+    fun addDrawerFolder(folder: DrawerGroup, tab: String?, onto: String? = null) = persist {
+        preferences.updateDrawerExtras { extras ->
+            val order = extras.orderOf(tab) ?: return@updateDrawerExtras extras
+            extras.withOrder(tab, com.supernova.launcher.data.NewFolders.placed(order, folder.id, onto))
+        }
         preferences.updateDrawerGroups { com.supernova.launcher.data.NewFolders.added(it, folder, tab) }
+    }
+
+    // Nebula: Undo of that: the folder goes again, and its place in the tab.
+    fun takeBackDrawerFolder(id: String, tab: String?) = persist {
+        preferences.updateDrawerTabs({ groups -> TabFolders.forgotten(groups.filterNot { it.id == id }, id) }) {
+            val order = it.orderOf(tab)
+            if (order == null) it
+            else it.withOrder(tab, com.supernova.launcher.data.NewFolders.unplaced(order, id))
+        }
     }
 
     fun removeGroup(group: DrawerGroup) {
         val id = group.id
-        viewModelScope.launch {
+        persist {
             // One edit: the group goes, and so does its place in any tab.
             preferences.updateDrawerGroups { groups -> TabFolders.forgotten(groups.filterNot { it.id == id }, id) }
             // A smart folder the user deleted stays deleted as apps install
@@ -2016,7 +2142,7 @@ class LauncherViewModel(
     // carrying the smart marker. Turning them on again brings back the ones
     // the user deleted, too.
     fun setSmartFolders(value: Boolean) {
-        viewModelScope.launch {
+        persist {
             preferences.set(Pref.smartFolders, value)
             if (value) {
                 preferences.clearDismissedSmartGroups()
@@ -2047,8 +2173,9 @@ class LauncherViewModel(
                     com.supernova.launcher.data.PrivateKeys.covers(locked, hiddenKey(it))
             }
                 // With the Work tab on, work apps live there and stay out of
-                // the folders on the personal list.
-                .filter { !prefs.drawerWorkTab || !it.work }
+                // the folders on the personal list. Nebula: there is none
+                // while the tab bar is hidden (workTabActive).
+                .filter { !prefs.drawerWorkTab || prefs.drawerTabBar == DrawerTabBar.NONE || !it.work }
             // Apps the user already placed in a folder group stay theirs.
             val claimed = groups
                 .filter { it.type == DrawerGroupType.FOLDER && !it.smart }
@@ -2110,8 +2237,14 @@ class LauncherViewModel(
 
     fun addPageFirst() = persist { repository.addPageFirst() }
 
-    fun removePage(page: Int, onRemoved: (() -> Unit)? = null) {
-        viewModelScope.launch { if (repository.removePage(page)) onRemoved?.invoke() }
+    // Nebula: home, the home screen the page is one of; the one that shows
+    // unless said otherwise.
+    fun removePage(
+        page: Int,
+        home: com.supernova.launcher.modes.HomePlace = com.supernova.launcher.modes.HomePlace.of(state.value.model),
+        onRemoved: (() -> Unit)? = null
+    ) {
+        viewModelScope.launch { if (repository.removePage(page, home)) onRemoved?.invoke() }
     }
 
     // A page with its content (#215); onRemoved hears what went, for Undo.

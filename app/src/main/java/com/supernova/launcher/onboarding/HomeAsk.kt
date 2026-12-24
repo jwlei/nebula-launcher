@@ -10,13 +10,12 @@ import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
 
 // Nebula: the last step's ask to be the home app, and what the step says
-// about it. A no used to end the first run without a word, on a home screen
-// that Home then left for the old launcher. Now the run stays on its last
-// step and says so; the button asks again, and "Try it without" under it is
-// the way on. Android stops showing its question after two noes, so the
-// second ask opens its list of home apps, which always opens. Android 9 has
-// no question at all, only its Default apps page, so the step says which row
-// to tap there before the first ask.
+// about it. After a no the run stays on its last step and says so: ended
+// there, Home would leave for the old launcher. The button asks again, and
+// "Try it without" under it is the way on. Android stops showing its question
+// after two noes, so the second ask opens its list of home apps, which always
+// opens. Android 9 has no question at all, only its Default apps page, so the
+// step says which row to tap there before the first ask.
 internal class HomeAsk {
 
     var declined = false
@@ -35,7 +34,6 @@ internal class HomeAsk {
         return declined
     }
 
-    // The step's line, made with the step.
     fun bind(view: TextView) {
         note = view
         // A no changes the line and where the button leads: said as it changes.

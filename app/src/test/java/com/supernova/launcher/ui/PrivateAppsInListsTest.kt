@@ -4,6 +4,8 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 // Private apps show only in their own card: the Hidden apps and Badged apps
 // pickers, in Settings and the drawer's menu, list the others (AppLock).
@@ -27,5 +29,12 @@ class PrivateAppsInListsTest {
         val every = setOf("0/a/a.A", "0/b/b.B")
         assertEquals(setOf("0/b/b.B"), BadgedApps.stored(every - "0/a/a.A", every))
         assertEquals(emptySet(), BadgedApps.stored(every, every))
+    }
+
+    @Test
+    fun anAppBadgesWhilePickedOrWhileNothingIsStored() {
+        assertTrue(BadgedApps.shows(emptySet(), "0/a/a.A"))
+        assertTrue(BadgedApps.shows(setOf("0/a/a.A"), "0/a/a.A"))
+        assertFalse(BadgedApps.shows(setOf("0/b/b.B"), "0/a/a.A"))
     }
 }

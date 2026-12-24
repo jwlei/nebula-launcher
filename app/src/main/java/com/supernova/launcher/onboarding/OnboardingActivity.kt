@@ -54,7 +54,7 @@ import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
-import com.supernova.launcher.ui.WindowBlur
+import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.settings.AboutLinks
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.preview.MiniGridView
@@ -153,8 +153,12 @@ class OnboardingActivity : AppCompatActivity() {
     private var rerunChanged = false
     private var leftWithDone = false
 
-    // The settings as the screen shows them.
-    private val prefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
+    // The settings as the screen shows them. Nebula: with the grid and dock of
+    // the home screen the run sets up (RunHome).
+    private val prefs: LauncherPrefs get() = home.shown(storedPrefs)
+    private val storedPrefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
+    private val home by lazy { RunHome(isRerun, wide = DeviceProfile.isWide(this)) }
+    private val sizedHome: SizedHome get() = SizedHome(home.screen(storedPrefs), profile)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -203,7 +207,7 @@ class OnboardingActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state
                     .filter { it.loaded }
-                    .map { Triple(it.prefs, it.model, it.iconGeneration) }
+                    .map { Triple(it.prefs, home.layout(it.prefs, it.model), it.iconGeneration) }
                     .distinctUntilChanged()
                     .collectLatest { (stored, model, _) ->
                         // The tapped choice has landed.
@@ -232,11 +236,10 @@ class OnboardingActivity : AppCompatActivity() {
             rerunChanged = savedInstanceState?.getBoolean(KEY_CHANGED) == true
         } else {
             // The first run starts on Nebula's own preset, the wallpaper's
-            // colours and Roomy, so those are the theme, colour and density
-            // steps' picks until another is tapped. Nebula: once per install,
-            // before the layout's one planting: a run opened again (Home
-            // pressed part way, then the screen recreated) keeps whatever was
-            // picked and arranged since, as a rotation does.
+            // colours and Roomy. Nebula: once per install, before the layout's
+            // one planting: a run opened again (Home pressed part way, then
+            // the screen recreated) keeps whatever was picked and arranged
+            // since, as a rotation does.
             seedJob = lifecycleScope.launch {
                 if (!viewModel.defaultLayoutSeeded()) chooseStart()
                 withContext(NonCancellable) { viewModel.seedDefaultLayout() }
@@ -481,7 +484,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun showStep(animate: Boolean) {
         val welcome = binding.onboardingWelcome.root
-        OnboardingSpeech.step(binding, step, STEP_DONE)
+        OnboardingSpeech.step(binding, step, CHOICE_STEPS)
         if (step == STEP_WELCOME) {
             welcome.animate().cancel()
             welcome.visibility = View.VISIBLE
@@ -562,8 +565,9 @@ class OnboardingActivity : AppCompatActivity() {
     // Writes a choice. A new grid on the first run plants the home screen
     // again for it, so its apps keep their places. byHand: the person's own
     // pick, not Shuffle's (ShufflePick.picked).
-    private fun choose(writes: List<PrefWrite<*>>, byHand: Boolean = true) {
+    private fun choose(chosen: List<PrefWrite<*>>, byHand: Boolean = true) {
         val current = prefs
+        val writes = home.writes(chosen, storedPrefs, viewModel.state.value.model)
         val gridMoves = writes.any {
             it.spec == Pref.gridCols && it.value != current.gridCols ||
                 it.spec == Pref.gridRows && it.value != current.gridRows ||
@@ -574,9 +578,9 @@ class OnboardingActivity : AppCompatActivity() {
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
-        val expected = com.supernova.launcher.data.LauncherPreferences.applied(current, writes)
-        if (byHand) shuffle.picked(current, expected, profile)
-        pendingPrefs = expected
+        pendingPrefs = com.supernova.launcher.data.LauncherPreferences.applied(storedPrefs, writes)
+        val expected = prefs
+        if (byHand) shuffle.picked(current, expected, sizedHome)
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
@@ -596,7 +600,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildPresets(): View {
         setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
         val tile = PresetStep.Shuffle(getString(R.string.onboarding_shuffle), { shuffle.on }) {
-            shuffle.shuffled(prefs, profile)
+            shuffle.shuffled(prefs, sizedHome)
             val now = night()
             val look = PresetStep.shuffleWrites(prefs, blurs, Random.Default) { worn, finishes ->
                 OnboardingChoices.shuffleWrites(worn, profile, now, accents, Random.Default, finishes)
@@ -606,7 +610,7 @@ class OnboardingActivity : AppCompatActivity() {
         return PresetStep.build(this, tiles, prefs, tile) {
             // Nebula: a preset after a Shuffle is that preset, not the
             // preset under Shuffle's shape, grid and lettering.
-            val back = shuffle.left(prefs, profile, night())
+            val back = shuffle.left(prefs, sizedHome, night())
             choose(back + PresetPick.writes(com.supernova.launcher.data.LauncherPreferences.applied(prefs, back), it))
         }
     }
@@ -802,8 +806,7 @@ class OnboardingActivity : AppCompatActivity() {
         setOnClickListener { finishOnboarding() }
     }
 
-    // What the steps came to: preset, shape, finish, colour, grid and
-    // lettering.
+    // What the steps came to.
     private fun summary(prefs: LauncherPrefs): CharSequence = listOfNotNull(
         PresetStep.pickedName(prefs, shuffle.on, isRerun)?.let(::getString),
         getString(EnumLabels.of(prefs.iconShape)),
@@ -855,8 +858,9 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    // Nebula: whether the Blurred finish has anything to blur with here.
-    private val blurs by lazy { WindowBlur.isSupported(this) }
+    // Nebula: whether the Blurred finish has anything to blur with here, in
+    // battery saver too, which only turns blur off for now.
+    private val blurs by lazy { BlurSupport.of(this).canBlur }
 
     private fun night(): Boolean = ThemeEngine.isNight(this, prefs)
 

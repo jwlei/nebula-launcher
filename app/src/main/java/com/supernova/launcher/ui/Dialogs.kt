@@ -44,6 +44,7 @@ object Sheets {
             // the keyboard: the sheet's frame takes the keyboard's height off.
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             OpenDialogs.track(this)
+            SheetStatusBar.follow(this)
         }
 
     // Nebula: a sheet that holds its edits until Save. A stray drag or a tap
@@ -104,10 +105,13 @@ object OpenDialogs {
 
     // Dismisses every one opened from this activity; whether any was up.
     fun dismissAll(owner: Activity): Boolean {
-        val open = tracked.filter { it.isShowing && ownerOf(it.context) === owner }
+        val open = showingOver(owner)
         open.forEach { it.dismiss() }
         return open.isNotEmpty()
     }
+
+    fun showingOver(owner: Activity): List<Dialog> =
+        tracked.filter { it.isShowing && ownerOf(it.context) === owner }
 
     // Nebula: not private, for a sheet opened with a SettingsContext.
     fun ownerOf(from: Context): Activity? {
@@ -121,9 +125,8 @@ object OpenDialogs {
 }
 
 // Nebula: the context a dialog over the launcher is built from: the settings
-// pages' colours (SettingsContext), as every sheet the launcher opens has
-// them, so a confirm reads like the sheet beside it. In Settings, and before
-// the settings are read, the context as it is.
+// pages' colours (SettingsContext), so a confirm reads like the sheet beside
+// it. In Settings, and before the settings are read, the context as it is.
 fun Context.dialogColors(): Context =
     appGraph.preferences.latest?.let { SettingsContext.of(this, it) } ?: this
 

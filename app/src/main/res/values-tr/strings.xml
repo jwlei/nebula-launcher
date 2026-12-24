@@ -602,7 +602,6 @@
     <string name="search_window_immersive">Tam ekran</string>
     <string name="search_window_window">Pencere</string>
     <string name="search_apps_one_row">Uygulamaları tek satırla sınırla</string>
-    <string name="search_apps_one_row_summary">Uygulama sonuçları yana kayan tek satırda</string>
     <!-- Buttons: call or message a contact. -->
     <string name="contact_call">Ara</string>
     <string name="contact_message">Mesaj</string>

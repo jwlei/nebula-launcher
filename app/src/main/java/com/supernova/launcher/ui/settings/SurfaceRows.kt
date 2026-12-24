@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
-import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -64,9 +62,9 @@ object SurfaceRows {
 
     // Nebula: first on a surface's page, and never greyed out, whatever else
     // is off (but for the List's backgrounds, and Search by index's buttons,
-    // which only wear it filled). On, the page sets the surface's own style;
-    // off, it is drawn with its kind's general one, set on the Theme page, or as the surface it follows (Search by
-    // index, the App drawer), set on that one's.
+    // which only wear it filled). Off, the surface is drawn with its kind's
+    // general style, set on the Theme page, or as the surface it follows
+    // (Search by index, the App drawer), set on that one's.
     fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
         val followed = requireNotNull(followedLabel(surface)) { "$surface follows nothing" }
         val off = if (surface.follows == null) {
@@ -117,8 +115,7 @@ object SurfaceRows {
         },
         onClick = {
             SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->
-                val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-                viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, config.withSameAs(surface, target).encode())))
+                viewModel.editStyle { withSameAs(surface, target) }
             }
         }
     ).ownOnly(surface)
@@ -129,14 +126,10 @@ object SurfaceRows {
         viewModel.setAll(OverrideStart.surface(viewModel.state.value.prefs, surface).writes)
     }
 
-    // Off, it is drawn with the style it follows again. Its own stays
-    // stored, the surface picked for it (Same look as) too, and it is
-    // marked kept: on again, it wears them again (OverrideStart).
-    private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) {
-        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val off = config.withOwn(surface, false).copy(kept = config.kept + surface)
-        viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, off.encode())))
-    }
+    // Its own style stays stored, the surface picked for it (Same look as)
+    // too, and it is marked kept: on again, it wears them (OverrideStart).
+    private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) =
+        viewModel.editStyle { withOwn(surface, false).copy(kept = kept + surface) }
 
     // The switch, as the rows waiting on it name it.
     @StringRes

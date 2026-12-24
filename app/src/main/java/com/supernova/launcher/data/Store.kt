@@ -34,6 +34,10 @@ object StoreKeys {
     // A signal, not a setting: not a backup item.
     val iconCacheCleared: Preferences.Key<Long> = longPreferencesKey("icon_cache_cleared")
 
+    // Nebula: when the labels' own font file last changed (OwnFont), told the
+    // same way: the labels are drawn again, the icons stay as they are.
+    val labelFontChanged: Preferences.Key<Long> = longPreferencesKey("label_font_changed")
+
     // Onboarding gate: set once the wizard finishes or is skipped, or written
     // silently for pre-onboarding installs (grandfathering). Device-local
     // state like homePromptShown, not a LauncherPrefs field: it stays out of

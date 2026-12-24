@@ -12,10 +12,9 @@ import kotlin.math.abs
 
 // Nebula: a touch around the page edit mode holds shrunk, which the pager
 // doesn't get: a tap on a page beside it turns to that page, a sideways swipe
-// turns the pages as one on the page itself does, and a tap anywhere else
-// leaves edit mode, as one on the page's own empty space. The root only hears
-// a press nothing in it took, so never one on the page, a button or an Undo
-// bar, nor the end of a swipe or a drag that began on one.
+// turns the pages, and a tap anywhere else leaves edit mode, both as on the
+// page itself. The root only hears a press nothing in it took, so never one on
+// the page, a button or an Undo bar, nor the end of a swipe or drag from one.
 class AroundPageTaps(
     private val root: ViewGroup,
     private val pager: ViewPager2,

@@ -12,6 +12,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
+import com.supernova.launcher.ui.theme.startedFresh
 
 // Nebula: a switch that gives a page settings of its own (Custom style,
 // Customize labels, Same layout as the app drawer off, Match icon size off).
@@ -28,7 +29,7 @@ object OverrideStart {
     // it follows, and its blur too where that is a pref of its own.
     fun surface(prefs: LauncherPrefs, surface: SurfaceId): Switch {
         val config = StyleConfig.decode(prefs.styleConfig)
-        val fresh = freshSurface(config, surface)
+        val fresh = config.startedFresh(surface)
         val blur = BackdropStrength.pref(surface)
         val writes = freshWrites(prefs, surface)
         val kept = config.withOwn(surface, true)
@@ -41,15 +42,8 @@ object OverrideStart {
         return Switch(listOf(PrefWrite(Pref.styleConfig, kept.copy(kept = config.kept - surface).encode())))
     }
 
-    // From the style it follows, as prefs draw it: no surface picked for
-    // it, and nothing kept any more.
-    private fun freshSurface(config: StyleConfig, surface: SurfaceId): StyleConfig =
-        config.withOwn(surface, true, fresh = true).let {
-            it.copy(sameAs = it.sameAs - surface, kept = it.kept - surface)
-        }
-
     private fun freshWrites(prefs: LauncherPrefs, surface: SurfaceId): List<PrefWrite<*>> = listOfNotNull(
-        PrefWrite(Pref.styleConfig, freshSurface(StyleConfig.decode(prefs.styleConfig), surface).encode()),
+        PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).startedFresh(surface).encode()),
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.of(prefs, surface)) }
     )
 
@@ -65,7 +59,6 @@ object OverrideStart {
 
     // Search by index's own layout: the one it had, else from the drawer's.
     fun index(prefs: LauncherPrefs): Switch {
-        // withOwn starts it from the drawer's only where it has none kept.
         val on = IndexApps.withOwn(prefs, on = true)
         return Switch(listOf(PrefWrite(Pref.styleConfig, on.styleConfig), PrefWrite(Pref.labelConfig, on.labelConfig)))
     }
@@ -81,8 +74,7 @@ object OverrideStart {
         FOLDER(Pref.folderMatchDesktop, Pref.folderIconScale, { it.folderIconScale })
     }
 
-    // A Match icon size switch: off, the page has the size it had, else its
-    // own starts at the home screen's.
+    // A Match icon size switch; off, the page's own size starts as scale says.
     fun matchScale(
         viewModel: com.supernova.launcher.ui.LauncherViewModel,
         page: Scale,

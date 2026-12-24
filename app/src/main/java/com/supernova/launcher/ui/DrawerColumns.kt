@@ -7,13 +7,10 @@ import kotlin.math.roundToInt
 
 // Nebula: the drawer's column count, worked out in one place for the drawer
 // (DrawerController), its search window's app tiles and their settings
-// previews, so a preview shows the columns the drawer will have.
-// Landscape has a grid of its own, as the reference does (#472): a
-// landscape count set there is used as it is. Left at Auto, the portrait
-// count stands in for it, scaled: taken literally in landscape it stretches
-// four columns over a window twice as wide, so it keeps the cell the size it
-// has in portrait. With no count set at all, both orientations derive from
-// the available width.
+// previews. Landscape has a count of its own (#472), used as it is. Left at
+// Auto, the portrait count stands in for it, scaled so a cell keeps its
+// portrait size: taken literally, four columns stretch over a window twice as
+// wide. With no count set at all, both derive from the available width.
 object DrawerColumns {
 
     // Narrowest a drawer cell is allowed to get when the column count is
@@ -49,8 +46,7 @@ object DrawerColumns {
         }
     }
 
-    // The drawer's own icon size, or the desktop's when it follows that.
-    // This is the size asked for: the grid is laid out against it.
+    // The icon size asked for: the grid is laid out against it.
     fun iconScale(prefs: LauncherPrefs): Float =
         if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
 

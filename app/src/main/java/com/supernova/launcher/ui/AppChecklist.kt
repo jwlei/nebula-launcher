@@ -70,9 +70,8 @@ class AppChecklist<T>(
         open { onSave(checked, views.appTrayName.text.toString().trim()) }
     }
 
-    // Nebula: the private and hidden apps' lists. Each tick applies at once
-    // and says so in a bar with Undo; no Save, as there is nothing to keep
-    // back, and Back or Done only closes the list. Returns the list's
+    // Nebula: the private and hidden apps' lists. No Save, as each tick applies
+    // at once (Live); Back or Done only closes the list. Returns the list's
     // dialog, for one that must also close by itself; null with no apps.
     fun showLive(title: CharSequence, live: Live<T>): BottomSheetDialog? {
         this.live = live

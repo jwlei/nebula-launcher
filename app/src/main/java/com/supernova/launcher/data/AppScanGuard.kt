@@ -3,14 +3,13 @@ package com.supernova.launcher.data
 import android.content.pm.PackageManager
 import android.util.LruCache
 
-// Nebula: an app updated while the app list is being read (AppCatalog
-// .listLaunchableApps). The update's invalidation ran first, then the scan
-// wrote the app back as it had read it, and an icon drawn from that stayed
-// until a restart: likeliest while the store updates a batch of apps. What
-// the scan read of such an app is left out, and the scan the update itself
+// Nebula: an app updated while the app list is being read
+// (AppCatalog.listLaunchableApps): the scan wrote it back as it had read it,
+// after the update's invalidation, and its old icon stayed until a restart,
+// likeliest while the store updates a batch of apps.
+// What the scan read of such an app is left out; the scan the update itself
 // starts brings the new one. The home screen and Settings each scan the one
-// catalog, and may at once: each scan has its own record of what was updated,
-// so one that starts or ends takes nothing from the other's.
+// catalog, maybe at once, so each scan has its own record of what was updated.
 internal class AppScanGuard {
 
     // One scan under way: what it has read, and the apps updated since it began.

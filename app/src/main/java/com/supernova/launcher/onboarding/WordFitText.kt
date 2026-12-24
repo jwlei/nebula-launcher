@@ -7,10 +7,9 @@ import android.util.TypedValue
 import android.widget.TextView
 
 // Nebula: a tile's text that never breaks inside a word. At a large font
-// size a tile is narrower than its longest word, and Android then cut the
-// word where the line ended ("Origina / l", "A / a"). The text is drawn
-// smaller instead, down to half its size, which at the largest font setting
-// is the size it has at the usual one.
+// size Android cuts a word wider than its tile ("Origina / l", "A / a"). The
+// text is drawn smaller instead, down to half its size, which at the largest
+// font setting is the size it has at the usual one.
 @SuppressLint("AppCompatCustomView")
 internal class WordFitText(context: Context) : TextView(context) {
 
@@ -46,9 +45,8 @@ internal class WordFitText(context: Context) : TextView(context) {
 
         // The largest size, from `full` down to half of it, at which the
         // widest word (`widthAt` a size) fits in `room`. Measured again at
-        // each size tried: letters sit on whole pixels, so a word is not
-        // exactly as much narrower as its size is smaller, and one sum from
-        // the full size left the last letter on a line of its own.
+        // each size tried: letters sit on whole pixels, so one sum from the
+        // full size left the last letter on a line of its own.
         fun fitted(full: Float, room: Int, widthAt: (Float) -> Float): Float {
             val least = full * LEAST
             var size = full

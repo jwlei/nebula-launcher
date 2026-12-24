@@ -61,7 +61,6 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private val panelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val panelRect = RectF()
     private var panelRadius = 0f
-    // Turned by swipes up and down, not sideways.
     val vertical: Boolean get() = style.vertical
 
     // Turned on by itself while in view, never under a finger.
@@ -72,9 +71,8 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 
     init {
         setWillNotDraw(false)
-        // For a screen reader, which has no swipe to give the stack: the
-        // other widgets are a "Next widget" or "Previous widget" away, in
-        // the actions of the stack ("Widget stack, 2 of 3").
+        // A screen reader has no swipe to give the stack: the other widgets are
+        // among the stack's actions ("Widget stack, 2 of 3").
         ViewCompat.addAccessibilityAction(this, context.getString(R.string.stack_next)) { _, _ -> turnBy(NEXT) }
         ViewCompat.addAccessibilityAction(this, context.getString(R.string.stack_previous)) { _, _ -> turnBy(-NEXT) }
         // A stop of its own: with no tap to take it was read as part of
@@ -101,7 +99,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     // the style's alpha; cornerPx: the widgets' corner radius.
     fun apply(next: StackStyle, panelColor: Int, cornerPx: Float) {
         style = next
-        val inset = (next.paddingDp * resources.displayMetrics.density).toInt()
+        val inset = dp(next.paddingDp)
         setPadding(inset, inset, inset, inset)
         panelPaint.color = panelColor
         panelPaint.alpha = next.backgroundAlpha * ALPHA_MAX / StackStyle.MAX_ALPHA
@@ -180,7 +178,6 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         if (turns) parent?.requestDisallowInterceptTouchEvent(true)
     }
 
-    // Whether a swipe has another widget to bring.
     val turns: Boolean get() = pages.size > 1
 
     private fun decide(ev: MotionEvent) {
@@ -252,12 +249,13 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         }
     }
 
-    // As a swipe that brings the next one, if nobody is touching it and it
-    // is on screen; then the next turn is planned.
     private val idle: Boolean get() = !swiping && settling == null
 
+    // Nebula: nor behind an open menu or another window: "Take this one out"
+    // is about the widget that can be seen.
     private fun turnByItself() {
-        if (idle && isShown && pages.size > 1) {
+        val seen = isShown && hasWindowFocus()
+        if (idle && seen && pages.size > 1) {
             offset = NEXT
             finish(turn = true)
         }
@@ -311,8 +309,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         super.onDetachedFromWindow()
     }
 
-    // Nebula: auto-turn rests while the home screen is hidden (an app in
-    // front, the screen off) and takes up again when it shows.
+    // Nebula: auto-turn stops while the home screen is hidden (scheduleAutoTurn).
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
         scheduleAutoTurn()
@@ -324,10 +321,9 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         canvas.drawRoundRect(panelRect, panelRadius, panelRadius, panelPaint)
     }
 
-    // Confined to its own box: the page sliding out and the one sliding in
-    // are cut at the edges of the room inside its padding, since the page it
-    // sits on lets its children draw past theirs (a widget's shadow, an
-    // icon's lift). The dots are drawn over that, in the stack's own box.
+    // The pages are cut at the edges of the room inside the padding, since the
+    // page the stack sits on lets its children draw past theirs (a widget's
+    // shadow, an icon's lift). The dots are drawn over that, in the stack's box.
     override fun dispatchDraw(canvas: Canvas) {
         canvas.withClip(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom) {
             super.dispatchDraw(canvas)

@@ -3,34 +3,28 @@ package com.supernova.launcher.ui.settings.groups
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.GridLayout
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
-import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.TabFolders
 import com.supernova.launcher.databinding.ItemGroupAppBinding
-import com.supernova.launcher.databinding.ItemSettingToggleBinding
 import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
 
 // One drawer group's page: its name, tab or folder, a folder's icon, its
 // apps, and two choices: Keep its apps in the main list, and a tab's Default tab
-// or a folder's Hide label. Every control commits as it changes and the page
-// is bound again from what was stored, so nothing here holds a value of its
-// own; the name commits when its field is left (Done, a tap elsewhere, Back).
+// or a folder's Hide label. What All's page has too is in EditPage.
 class GroupEditPage(
-    private val binding: PageGroupEditBinding,
-    private val viewModel: LauncherViewModel,
+    binding: PageGroupEditBinding,
+    viewModel: LauncherViewModel,
     private val icons: GroupIcons,
     private val actions: Actions
-) {
+) : EditPage(binding, viewModel) {
     // What the page hands back to the pane that shows it.
     class Actions(
         // The group goes by a new name from here on.
@@ -43,10 +37,6 @@ class GroupEditPage(
     private var group: DrawerGroup? = null
 
     private val places = GroupPlacePick(binding, viewModel)
-    private val dockCard = DockEntriesCard(binding.groupDockCard, viewModel)
-
-    // True while a bind sets the controls, so that is not taken for a tap.
-    private var syncing = false
 
     // What the Apps grid shows, to leave it alone when nothing changed.
     private var shownCells: List<Cell>? = null
@@ -56,38 +46,8 @@ class GroupEditPage(
         override fun hashCode(): Int = label.hashCode()
     }
 
-    var cardColor: Int = 0
-        set(value) {
-            field = value
-            val tint = ColorStateList.valueOf(value)
-            listOf(
-                binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupResetOrder,
-                binding.groupDockCard, binding.groupDelete
-            ).forEach { it.backgroundTintList = tint }
-        }
-
     init {
-        // Press ripples keep to the cards' rounded corners.
-        listOf(
-            binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupResetOrder,
-            binding.groupDockCard, binding.groupDelete
-        ).forEach { it.clipToOutline = true }
-        wireName()
         wireControls()
-    }
-
-    private fun wireName() {
-        val field = binding.groupNameField
-        field.setOnEditorActionListener { view, actionId, _ ->
-            val done = actionId == EditorInfo.IME_ACTION_DONE
-            if (done) {
-                view.clearFocus()
-                view.context.getSystemService(InputMethodManager::class.java)
-                    ?.hideSoftInputFromWindow(view.windowToken, 0)
-            }
-            done
-        }
-        field.setOnFocusChangeListener { _, focused -> if (!focused) commitName() }
     }
 
     private fun wireControls() {
@@ -102,13 +62,7 @@ class GroupEditPage(
         binding.groupApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupSelectApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupDelete.setOnClickListener { named()?.let(actions.delete) }
-        binding.groupResetOrder.setOnClickListener {
-            val group = named() ?: return@setOnClickListener
-            com.supernova.launcher.ui.ResetOrderConfirm.show(binding.root.context) {
-                viewModel.resetDrawerOrder(group.id)
-                binding.groupResetOrder.isVisible = false
-            }
-        }
+        binding.groupResetOrder.setOnClickListener { named()?.let { askResetOrder(it.id) } }
         wireToggle(binding.groupKeep, R.string.group_keep_in_list, R.string.group_keep_in_list_summary) { on ->
             named()?.let { viewModel.setGroupKeepInMain(it, on) }
         }
@@ -127,15 +81,6 @@ class GroupEditPage(
         return group
     }
 
-    // A settings switch row, as the list pages bind theirs.
-    private fun wireToggle(row: ItemSettingToggleBinding, title: Int, summary: Int? = null, set: (Boolean) -> Unit) {
-        row.settingTitle.setText(title)
-        summary?.let(row.settingSubtitle::setText)
-        row.settingSubtitle.isVisible = summary != null
-        row.settingSwitch.setOnCheckedChangeListener { _, checked -> if (!syncing) set(checked) }
-        row.root.setOnClickListener { row.settingSwitch.toggle() }
-    }
-
     // A tab turned into a folder is no tab to open the drawer on.
     private fun setType(current: DrawerGroup, type: DrawerGroupType) {
         viewModel.setGroupType(current, type)
@@ -143,13 +88,11 @@ class GroupEditPage(
         if (type == DrawerGroupType.FOLDER && opensOnIt) viewModel.set(Pref.drawerDefaultTab, "")
     }
 
-    fun bind(next: DrawerGroup) {
-        syncing = true
-        val field = binding.groupNameField
+    fun bind(next: DrawerGroup) = sync {
         // A name being typed is left alone; another group's, or one saved
         // elsewhere, replaces what the field shows.
         val another = group?.id != next.id
-        if ((another || !field.hasFocus()) && field.text?.toString() != next.name) field.setText(next.name)
+        if (another || !typing()) typedName = next.name
         group = next
         val tab = next.type == DrawerGroupType.TAB
         binding.groupType.check(if (tab) R.id.groupTypeTab else R.id.groupTypeFolder)
@@ -173,18 +116,7 @@ class GroupEditPage(
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
         binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
         binding.bindWaits(viewModel.state.value.prefs, tab)
-        bindDock(next)
-        syncing = false
-    }
-
-    // Nebula: a tab's drawer dock, while there is one. With one dock for
-    // every tab, the card edits that one and says so.
-    private fun bindDock(next: DrawerGroup) {
-        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
-        val shown = next.type == DrawerGroupType.TAB && dock.enabled
-        binding.groupDockLabel.isVisible = shown
-        binding.groupDockCard.isVisible = shown
-        if (shown) dockCard.bind(next.id, listOfNotNull(R.string.drawer_dock_shared_hint.takeUnless { dock.perTab }))
+        bindDock(next.id, tab)
     }
 
     // The group's apps in a grid, after the drawer folders a tab holds; past
@@ -236,15 +168,12 @@ class GroupEditPage(
         }
     }
 
-    // Whether the name field has focus: what is typed there is not saved yet.
-    fun typing(): Boolean = binding.groupNameField.hasFocus()
-
-    // The typed name stored. An empty one puts the old name back in the field.
-    fun commitName() {
+    // An empty name puts the old one back in the field.
+    override fun commitName() {
         val current = group ?: return
-        val typed = binding.groupNameField.text?.toString().orEmpty().trim()
+        val typed = typedName.trim()
         val name = if (typed.isEmpty()) current.name else viewModel.renameGroup(current, typed)
-        if (binding.groupNameField.text?.toString() != name) binding.groupNameField.setText(name)
+        typedName = name
         if (name != current.name) {
             group = current.copy(name = name)
             actions.renamed(name)

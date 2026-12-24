@@ -84,12 +84,23 @@ class BadgeDrawable(
         textAlign = Paint.Align.CENTER
         isFakeBoldText = true
     }
-    private val face: Bitmap? = face.takeIf { spec.style == BadgeStyle.DYNAMIC }
     private val faceMatrix = Matrix()
-    private val faceShader: BitmapShader? = this.face?.let {
-        BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    private var faceShader: BitmapShader? = null
+    private val facePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+
+    // Nebula: it can come in after the badge is shown (BadgeFaces), and shows
+    // then wherever this badge does, as a LateIcon.
+    var face: Bitmap? = null
+        set(value) {
+            field = value.takeIf { spec.style == BadgeStyle.DYNAMIC }
+            faceShader = field?.let { BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+            facePaint.shader = faceShader
+            invalidateSelf()
+        }
+
+    init {
+        this.face = face
     }
-    private val facePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply { shader = faceShader }
 
     // draw() runs per frame; the label and metrics holder never change.
     private val label = if (count > MAX_COUNT) "$MAX_COUNT+" else count.toString()
@@ -137,14 +148,15 @@ class BadgeDrawable(
         }
         if (ring > 0f) canvas.drawCircle(cx, cy, radius + ring, outlinePaint)
         val picture = face
-        if (picture == null || faceShader == null) {
+        val shader = faceShader
+        if (picture == null || shader == null) {
             canvas.drawCircle(cx, cy, radius, badgePaint)
             return
         }
         val side = radius * 2f
         faceMatrix.setScale(side / picture.width, side / picture.height)
         faceMatrix.postTranslate(cx - radius, cy - radius)
-        faceShader.setLocalMatrix(faceMatrix)
+        shader.setLocalMatrix(faceMatrix)
         canvas.drawCircle(cx, cy, radius, facePaint)
     }
 

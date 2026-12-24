@@ -62,11 +62,10 @@ object PackArtBox {
         return boxes.sorted()[boxes.size / 2]
     }
 
-    // Nebula: the middle width of all of them as they are drawn, round or
-    // square: what the pack's icons look like beside each other. Its circles
-    // are counted at their own width here, where typical counts them as the
-    // square they match, so a plate drawn to this stands as wide as a pack
-    // of circles, of tiles or of line glyphs.
+    // Nebula: the middle width of all of them as they are drawn. Circles
+    // count at their own width here, where typical counts them as the square
+    // they match, so a plate drawn to this stands as wide as a pack of
+    // circles, of tiles or of line glyphs.
     fun extent(footprints: List<IconNormalizer.Footprint>): Float? =
         footprints.map { it.box }.sorted().takeIf { it.isNotEmpty() }?.let { it[it.size / 2] }
 

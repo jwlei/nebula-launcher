@@ -23,42 +23,41 @@ object PiecePlaces {
     fun first(mode: LauncherMode, room: PieceRoom): List<LauncherItem> {
         val cols = room.cols
         val rows = room.rows
-        fun piece(piece: HomePiece, x: Int, y: Int, spanX: Int, spanY: Int) = LauncherItem(
-            id = "piece-${piece.name}", itemType = ItemType.WIDGET, cellX = x, cellY = y,
-            spanX = spanX.coerceAtLeast(1), spanY = spanY.coerceAtLeast(1),
-            widgetProvider = piece.provider, label = room.label(piece)
-        )
+        fun piece(piece: HomePiece, cell: Pair<Int, Int>, spans: Pair<Int, Int>) =
+            item(piece, cell, spans, room.label(piece))
         val top = rows / LIST_TOP
         return when (mode) {
             LauncherMode.GRID -> emptyList()
-            LauncherMode.LIST -> listOf(piece(HomePiece.LIST, 0, top, cols, rows - top))
+            LauncherMode.LIST -> listOf(piece(HomePiece.LIST, 0 to top, cols to rows - top))
             // Counted in half cells when the rows don't halve.
             LauncherMode.INDEX -> listOf(
                 if (rows % 2 == 0) {
-                    piece(HomePiece.INDEX, 0, rows / 2, cols, rows / 2)
+                    piece(HomePiece.INDEX, 0 to rows / 2, cols to rows / 2)
                 } else {
-                    WidgetUnits.withSteps(piece(HomePiece.INDEX, 0, rows, cols * 2, rows), WidgetUnits.Steps(2, 2))
+                    WidgetUnits.withSteps(piece(HomePiece.INDEX, 0 to rows, cols * 2 to rows), WidgetUnits.Steps(2, 2))
                 }
             )
         }
     }
 
-    // The List launcher put on a home screen from the widget picker: cell
-    // and spans as x to y.
-    fun listLauncher(page: Int, cell: Pair<Int, Int>, spans: Pair<Int, Int>, label: String) = LauncherItem(
-        id = java.util.UUID.randomUUID().toString(), itemType = ItemType.WIDGET, page = page,
-        cellX = cell.first, cellY = cell.second,
-        spanX = spans.first.coerceAtLeast(1), spanY = spans.second.coerceAtLeast(1),
-        widgetProvider = HomePiece.LIST.provider, label = label
-    )
+    // The List launcher put on a home screen from the widget picker,
+    // under a new id each time.
+    fun listLauncher(page: Int, cell: Pair<Int, Int>, spans: Pair<Int, Int>, label: String): LauncherItem =
+        item(HomePiece.LIST, cell, spans, label, page).copy(id = java.util.UUID.randomUUID().toString())
 
     // The home search bar placed freely: a row of the page, edge to edge.
     // One a home screen, so it goes by the piece's own id.
-    fun bar(page: Int, row: Int, cols: Int, label: String) = LauncherItem(
-        id = "piece-${HomePiece.BAR.name}", itemType = ItemType.WIDGET, page = page,
-        cellX = 0, cellY = row.coerceAtLeast(0), spanX = cols.coerceAtLeast(1), spanY = 1,
-        widgetProvider = HomePiece.BAR.provider, label = label
-    )
+    fun bar(page: Int, row: Int, cols: Int, label: String): LauncherItem =
+        item(HomePiece.BAR, 0 to row.coerceAtLeast(0), cols to 1, label, page)
+
+    // cell and spans as x to y.
+    private fun item(piece: HomePiece, cell: Pair<Int, Int>, spans: Pair<Int, Int>, label: String, page: Int = 0) =
+        LauncherItem(
+            id = piece.itemId, itemType = ItemType.WIDGET, page = page,
+            cellX = cell.first, cellY = cell.second,
+            spanX = spans.first.coerceAtLeast(1), spanY = spans.second.coerceAtLeast(1),
+            widgetProvider = piece.provider, label = label
+        )
 
     private const val LIST_TOP = 3
 }

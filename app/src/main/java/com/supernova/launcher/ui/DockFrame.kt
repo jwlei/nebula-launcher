@@ -13,11 +13,10 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 object DockFrame {
 
     const val PADDING_MAX = 48
-    // Below 0 the background's edge comes in over its icons' own room, so it
-    // wraps the icons alone and the dock is no taller than they are: the
-    // view's padding goes below 0 and the icons, which it doesn't clip,
-    // stay where they were (the bottom by lift, the top as the dock grows
-    // up from its bottom).
+    // Below 0 the background's edge comes in over its icons' own room, so the
+    // dock is no taller than they are: the view's padding goes below 0 and the
+    // icons, which it doesn't clip, stay where they were (the bottom by lift,
+    // the top as the dock grows up from its bottom).
     const val BG_PADDING_MIN = -16
     // The background's own room above and below its icons, which the stored
     // icon padding is counted from (of, below).

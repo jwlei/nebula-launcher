@@ -1,11 +1,13 @@
 package com.supernova.launcher.ui.backdrop
 
 import android.accessibilityservice.AccessibilityService
+import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.Display
 import android.view.Window
@@ -16,12 +18,16 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.supernova.launcher.SupernovaAccessibilityService
+import com.supernova.launcher.ui.HomeWallpaperColors
 
 // Nebula: takes the picture of the wallpaper that Backdrop blurs. A launcher
 // can't read the wallpaper, so the accessibility service screenshots the
 // screen with this activity's window hidden for those frames: the screen
 // blinks once. The status and navigation bars are in the screenshot; what
-// they draw is taken off the wallpaper again (BarFill).
+// they draw is taken off the wallpaper again (BarFill). Nothing else may be:
+// a screenshot is kept only if the window stayed hidden and the screen stood
+// still from the hiding to the keeping (stands), and if it shows the hidden
+// window's marks (ScreenMark). Else it is dropped unseen.
 //
 // auto (the home screen): taken by itself when the picture is missing or
 // taken at another screen size, on a home screen with nothing open over it.
@@ -29,6 +35,8 @@ import com.supernova.launcher.SupernovaAccessibilityService
 // notification: WallpaperNotice asks, and its tap brings the home screen
 // back with now(). Settings passes auto = false and takes it only when
 // asked (now()), over its own window, which shows the wallpaper.
+// One function per step of taking it, and per event that may call for one.
+@Suppress("TooManyFunctions")
 class BackdropCapture(
     private val activity: ComponentActivity,
     private val homeIsClear: () -> Boolean,
@@ -43,16 +51,37 @@ class BackdropCapture(
     private var dims = FloatArray(0)
     // The wallpaper changed while this activity was up.
     private var changed = false
-    private var busy = false
+    // The picture being taken, from the window's hiding until it is shown
+    // again: a screenshot that comes back to any other is dropped.
+    private var taking: Take? = null
     private var tries = 0
-    private val restore = Runnable { show() }
+    private val restore = Runnable { drop() }
     private val run = Runnable { capture() }
-    private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { _, which ->
+    // What the wallpaper last reported: a live one reports the colours it
+    // has over and over, or others as it plays, and neither is another
+    // wallpaper (ColorReports).
+    private var reported = ColorReports<WallpaperColors>()
+    // The live wallpaper there was as the home screen came up, if its colours
+    // could be read then: the ones the home screen wears (LiveColors).
+    internal var playing: String? = null
+        private set
+    // Every report has the picture's age asked again, as a wallpaper set
+    // anew is told by its id whatever its colours.
+    private val wallpaperChanged = WallpaperManager.OnColorsChangedListener { colors, which ->
         if (which and WallpaperManager.FLAG_SYSTEM != 0) {
-            changed = true
+            if (auto && reported.changed(colors, LiveWallpaper.name(activity))) changed = true
             soon()
         }
     }
+
+    // Due, with the drawer open say: taken once the home screen is clear.
+    private val clearAgain by lazy {
+        ClearWatch(activity.window.decorView, { activity.hasWindowFocus() && homeIsClear() }) { soon() }
+    }
+
+    // The window hidden for a picture: the screen as it stood then, its bars,
+    // and the marks that tell the picture by.
+    private class Take(val way: ScreenWay, val edges: BarFill.Bars, val mark: ScreenMark)
 
     // After each picture this one takes: Settings redraws its rows.
     var onTaken: () -> Unit = {}
@@ -62,6 +91,16 @@ class BackdropCapture(
     }
 
     override fun onCreate(owner: LifecycleOwner) {
+        // The colours the wallpaper has now, and what plays it if it is a
+        // live one, to tell a report of another wallpaper by. Only the home
+        // screen acts on one (auto), so Settings reads neither.
+        if (auto) {
+            val colors = HomeWallpaperColors.read(activity)
+            val live = LiveWallpaper.name(activity)
+            reported = ColorReports(colors, live)
+            playing = live.takeIf { colors != null }
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) turn.begin(ScreenWay.of(activity))
         WallpaperManager.getInstance(activity)
             .addOnColorsChangedListener(wallpaperChanged, Handler(Looper.getMainLooper()))
     }
@@ -72,7 +111,52 @@ class BackdropCapture(
 
     // After the way back in has settled: an app's closing animation would
     // be in the picture.
-    override fun onResume(owner: LifecycleOwner) = soon()
+    override fun onResume(owner: LifecycleOwner) {
+        if (auto) Backdrop.forgetScreen()
+        // Left before the turned home screen was drawn: awaited anew.
+        if (turn.awaited) settle() else soon()
+    }
+
+    // Another window may come up in this one's place, a home screen made anew
+    // among them: a picture on its way isn't this one's any more.
+    override fun onPause(owner: LifecycleOwner) {
+        if (taking != null) show()
+        clearAgain.stop()
+    }
+
+    // The screen was turned, or a foldable opened or closed, with the home
+    // screen in front: no resume follows, and the picture is of the screen as
+    // it was. It stands in, filling the screen (PictureFit), until the turn
+    // has settled and a new one is taken. Turned back, the one from before is
+    // there still. One being taken is off: the window is shown at once.
+    fun onTurned() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        Backdrop.turnedTo(activity)
+        if (taking != null) show()
+        drops.renew()
+        settle()
+    }
+
+    // The picture asked for once the turn is over (TurnWait). Out of sight, no
+    // frame comes: the turn is found on the way back in (capture).
+    private fun settle(least: Long = TurnWait.TURN_MS) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !inFront()) return
+        val decor = activity.window.decorView
+        decor.removeCallbacks(run)
+        turn.turned(ScreenWay.of(activity), SystemClock.uptimeMillis(), least)
+        onNextFrame(activity.window) {
+            turn.drawn(SystemClock.uptimeMillis())
+            soon()
+        }
+    }
+
+    // Once the window's next frame is handed to the compositor.
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun onNextFrame(window: Window, then: () -> Unit) {
+        val decor = window.decorView
+        decor.viewTreeObserver.registerFrameCommitCallback { decor.post(then) }
+        decor.invalidate()
+    }
 
     // Take the picture as soon as the window is clear, whatever there is,
     // with over (dialogs on this window) hidden as well.
@@ -80,13 +164,14 @@ class BackdropCapture(
         this.over = over
         forced = true
         tries = 0
+        drops.renew()
         soon(NOW_MS)
     }
 
     private fun soon(delay: Long = SETTLE_MS) {
         val decor = activity.window.decorView
         decor.removeCallbacks(run)
-        decor.postDelayed(run, delay)
+        turn.delay(delay, SystemClock.uptimeMillis())?.let { decor.postDelayed(run, it) }
     }
 
     private fun capture() {
@@ -96,19 +181,54 @@ class BackdropCapture(
         val needed = forced ||
             (auto && Backdrop.pictureRead(activity) { soon(0) } && BackdropAge.due(activity, changed))
         val service = SupernovaAccessibilityService.service()?.takeIf { needed } ?: return
-        // Settings has its focus in a dialog while the Style sheet asks.
-        val ready = !busy && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
+        when {
+            // Turned with no word of it yet, or while this one wasn't there:
+            // made anew as a foldable opened, say.
+            turn.turnedSince(ScreenWay.of(activity)) -> {
+                drops.renew()
+                settle()
+            }
+            // The surfaces keep their colour, or the picture of before.
+            drops.reached(BackdropStore.wallpaperId(activity)) -> Unit
+            taking == null && clear() -> start(service)
+            forced && tries++ < RETRIES -> soon()
+            auto && inFront() -> clearAgain.start()
+        }
+    }
+
+    private fun inFront(): Boolean = activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+
+    // In front with nothing over it. Settings has its focus in a dialog while
+    // the Style sheet asks. Never beside another app (split screen, a window of
+    // its own): the screenshot is of the whole screen, that app included, and
+    // the marks are in this window alone.
+    private fun clear(): Boolean =
+        inFront() && !activity.isInMultiWindowMode &&
             (activity.hasWindowFocus() || over.isNotEmpty()) && homeIsClear()
-        if (ready) {
-            start(service)
-        } else if (forced && tries++ < RETRIES) {
-            soon()
+
+    // Whether a screenshot asked for by this take, or one just come back, can
+    // be of the wallpaper alone: the window is hidden for it still, nothing
+    // came over it, and the screen stands as it did.
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun stands(take: Take): Boolean = taking === take && clear() && ScreenWay.of(activity) == take.way
+
+    // A picture not to be trusted, or that never came: the window is shown, and
+    // another asked for, with more time for the screen to settle, unless too
+    // many have gone that way (DropLimit). One asked for by hand is off then.
+    private fun drop() {
+        show()
+        val wallpaper = BackdropStore.wallpaperId(activity)
+        drops.drop(wallpaper)
+        if (drops.reached(wallpaper)) {
+            forced = false
+            over = emptyList()
+        } else {
+            settle(AGAIN_MS)
         }
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
     private fun start(service: AccessibilityService) {
-        busy = true
         val decor = activity.window.decorView
         val bars = decor.rootWindowInsets
             ?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
@@ -117,16 +237,17 @@ class BackdropCapture(
         val edges = BarFill.Bars(
             bars?.left ?: 0, bars?.top ?: 0, bars?.right ?: 0, bars?.bottom ?: 0, handle = buttons == 0
         )
+        val mark = ScreenMark.random()
+        val take = Take(ScreenWay.of(activity), edges, mark).also { taking = it }
         decor.postDelayed(restore, GIVE_UP_MS)
         // The hidden frame has to reach the screen before the screenshot:
         // once it is handed to the compositor, give it time to show. Taken
         // a frame or two sooner, the picture still held the launcher (the
         // dock's icons, the clock).
-        decor.viewTreeObserver.registerFrameCommitCallback {
-            decor.postDelayed({ shoot(service, edges) }, PRESENT_MS)
+        onNextFrame(activity.window) {
+            decor.postDelayed({ shoot(service, take) }, PRESENT_MS)
         }
-        decor.alpha = 0f
-        decor.invalidate()
+        mark.hide(decor)
         dims = FloatArray(over.size) { over[it].attributes.dimAmount }
         over.forEach {
             it.decorView.alpha = 0f
@@ -137,27 +258,28 @@ class BackdropCapture(
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun shoot(service: AccessibilityService, edges: BarFill.Bars) {
-        if (!busy) return
-        // The focus is asked again: a window that came over in the frames
-        // since start() (the shade, a dialog) would be in the kept picture.
-        // Shown again, and taken later once the screen is clear.
-        if (!activity.hasWindowFocus() && over.isEmpty()) {
-            show()
-            if (!forced || tries++ < RETRIES) soon()
-            return
-        }
+    private fun shoot(service: AccessibilityService, take: Take) {
+        if (taking !== take) return
+        // A window that came over in the frames since start() (the shade, a
+        // dialog) would be in the kept picture. Shown again, and taken later
+        // once the screen is clear.
+        if (!stands(take)) return drop()
         val display = activity.display?.displayId ?: Display.DEFAULT_DISPLAY
         service.takeScreenshot(
             display, activity.mainExecutor,
             object : AccessibilityService.TakeScreenshotCallback {
                 override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
-                    show()
-                    keep(result, edges)
+                    if (stands(take)) {
+                        show()
+                        keep(result, take)
+                    } else {
+                        result.hardwareBuffer.close()
+                        if (taking === take) drop()
+                    }
                 }
 
                 override fun onFailure(errorCode: Int) {
-                    show()
+                    if (taking === take) drop()
                     Log.w(TAG, "No screenshot for the backdrop: error $errorCode")
                 }
             }
@@ -167,31 +289,33 @@ class BackdropCapture(
     private fun show() {
         val decor = activity.window.decorView
         decor.removeCallbacks(restore)
-        decor.alpha = 1f
+        taking?.mark?.show(decor)
         over.forEachIndexed { i, window ->
             window.decorView.alpha = 1f
             dims.getOrNull(i)?.let(window::setDimAmount)
         }
         untouchable.release()
-        busy = false
+        taking = null
     }
 
-    // The windows made untouchable, kept: a picture asked for meanwhile
-    // (now) may name other dialogs than the ones hidden.
     private val untouchable = TouchHold()
 
     // The screenshot leaves the graphics memory, loses its bars and shrinks
     // off the main thread; Backdrop takes it back on it.
     @RequiresApi(Build.VERSION_CODES.R)
-    private fun keep(result: AccessibilityService.ScreenshotResult, edges: BarFill.Bars) {
+    private fun keep(result: AccessibilityService.ScreenshotResult, take: Take) {
         val wallpaper = BackdropStore.wallpaperId(activity)
         val sizes = BackdropStore.sizes(Backdrop.prefs, activity.resources.displayMetrics.density)
         BackdropStore.worker.execute {
             val saved = result.hardwareBuffer.use { buffer ->
-                Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)?.let { BackdropStore.shrink(it, edges, wallpaper) }
-            } ?: return@execute
-            val ready = BackdropStore.blurAll(saved.image, sizes)
+                Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
+                    ?.let { BackdropStore.shrink(it, take.edges, wallpaper, take.mark) }
+            }
+            val ready = saved?.let { BackdropStore.blurAll(it.image, sizes) }.orEmpty()
             activity.runOnUiThread {
+                // Of a turn, or turned since: of the screen as it was.
+                if (saved == null || ScreenWay.of(activity) != take.way) return@runOnUiThread drop()
+                drops.renew()
                 changed = false
                 forced = false
                 over = emptyList()
@@ -205,6 +329,12 @@ class BackdropCapture(
     private companion object {
         const val TAG = "NebulaBackdrop"
         const val SETTLE_MS = 600L
+        // After a picture that had to be dropped.
+        const val AGAIN_MS = 3000L
+        // One for the app: the home screen may be made anew in a turn.
+        val turn = TurnWait()
+        // And one for the app: Settings may be asked for the same picture.
+        val drops = DropLimit()
         // A tap (a notification, a settings row): its ripple and the
         // shade's closing are past by then.
         const val NOW_MS = 300L

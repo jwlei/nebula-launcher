@@ -19,6 +19,10 @@ class GestureServiceRowTest {
         homeButtonAction = GestureDefaults.encodeBinding(GestureBinding(GestureAction.RECENTS)),
         lockMethod = LockMethod.ACCESSIBILITY
     )
+    private val swipeLocks = LauncherPrefs(
+        gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, lock)),
+        lockMethod = LockMethod.ACCESSIBILITY
+    )
 
     @Test
     fun itNamesTheGesturesAndTheHomeButtonLast() =
@@ -30,6 +34,16 @@ class GestureServiceRowTest {
 
         assertEquals(listOf(R.string.group_home_button), GestureServiceRow.waiting(byAdmin))
     }
+
+    // The home screen's sideways swipes are named by the page they work on.
+    @Test
+    fun aGestureIsNamedAsItsRowIs() =
+        assertEquals(listOf(R.string.gesture_swipe_right_first_page), GestureServiceRow.waiting(swipeLocks))
+
+    // One the feed or Loop home pages takes never locks the screen.
+    @Test
+    fun aSwipeThatNeverRunsIsNotNamed() =
+        assertEquals(emptyList<Int>(), GestureServiceRow.waiting(swipeLocks) { it == Gesture.SWIPE_RIGHT })
 
     @Test
     fun noneIsNamedWhereNoneNeedsIt() =

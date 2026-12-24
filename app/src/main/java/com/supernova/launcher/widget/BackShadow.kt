@@ -11,11 +11,10 @@ import com.supernova.launcher.ui.backdrop.ShadowPainter
 import com.supernova.launcher.ui.theme.SurfaceShadows
 
 // Nebula: a widget's background shadow that falls another way than down
-// (WidgetShadow.direction), painted round the widget's outline as a
-// surface's own shadow is (ShadowPainter), where a lift's can only fall
-// down. The view is then not cut at its outline, which would cut the shadow
-// off too: its content is cut at the outline's shape here instead. It
-// reaches past the view, so the view's parent stops clipping its children.
+// (WidgetShadow.direction), painted round the widget's outline as a surface's
+// own shadow is (ShadowPainter): a lift's can only fall down. Cutting the view
+// at its outline would cut the shadow off, so its content is cut at that shape
+// here instead. It reaches past the view, so its parent stops clipping it.
 internal class BackShadow {
     var shadow: SurfaceShadows.Painted? = null
 

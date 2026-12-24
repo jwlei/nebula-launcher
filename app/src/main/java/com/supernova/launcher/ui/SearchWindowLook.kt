@@ -24,10 +24,9 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 // Nebula: the search window painted from the styles, shared by the window
 // (SearchController) and its settings preview (SearchPreview), so the two
 // never drift apart. The plate wears the drawer's surface (or the denser
-// search plate where blur can't draw, BlurFallback.searchFloored) and the
-// pill on it the home search bar's, so the two read as bar-on-drawer the
-// way the drawer's own field does. WINDOW mode floats the plate as a
-// rounded inset card instead of the full-screen sheet.
+// search plate where blur can't draw, BlurFallback.searchFloored) and the pill
+// on it the home search bar's, so the two read as the drawer's own field does.
+// WINDOW mode floats the plate as an inset card, not the full-screen sheet.
 object SearchWindowLook {
 
     // The floating card's side margin and corners.
@@ -103,10 +102,9 @@ object SearchWindowLook {
         cards?.setAppearance(card.surface, card.text, card.accent, card.outline)
     }
 
-    // Inline completion: when the best match starts with what was typed,
-    // its remaining letters appear after the caret, dimmed. The ghost keeps
-    // the typed letters as transparent text so the remainder lands exactly
-    // where the field's own text ends; it stays hidden when the line would
+    // Inline completion: the rest of the best match's letters after the caret,
+    // dimmed. The ghost keeps the typed letters as transparent text so the rest
+    // lands where the field's own text ends; it stays hidden when the line would
     // not fit, since the field would scroll and the ghost would not.
     fun complete(ghost: TextView, query: String, results: List<SearchResult>) {
         val label = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app?.label

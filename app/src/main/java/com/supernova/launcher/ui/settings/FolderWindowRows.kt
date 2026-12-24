@@ -13,21 +13,17 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
 
 // Nebula: what the open folder's window has of its own on the template
-// (SurfaceTemplate): its corner, kept in its style whether it has its own
-// or not, as before; its padding in from the card's edge, each side the old
-// margin pref's until set (FolderSpacing.unset); and the gap between its
-// icons, in the same fold. It has no margins: it opens by its icon or
-// centred, not at a set distance from the screen's edges.
+// (SurfaceTemplate): its corner, kept in its style whether it has its own or
+// not; its padding in from the card's edge, each side the old margin pref's
+// until set (FolderSpacing.unset); and the gap between its icons, in the same
+// fold. It has no margins, as it opens by its icon or centred.
 internal class FolderWindowRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
     // Nebula: named as every surface page's corner; its old name still finds it.
     val corner: SettingItem = SettingItem.Slider(
         R.string.style_corner_radius,
         min = 0, max = RADIUS_MAX,
-        get = {
-            StyleConfig.decode(it.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
-                ?: RADIUS_DEFAULT
-        },
+        get = { cornerOf(it) },
         set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, v).styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = ::withCorner,
@@ -55,11 +51,8 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         )
     )
 
-    private fun withCorner(prefs: LauncherPrefs, dp: Int): LauncherPrefs {
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val style = config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = List(CORNERS) { dp.toFloat() })
-        return prefs.copy(styleConfig = config.with(SurfaceId.FOLDER, style).encode())
-    }
+    private fun withCorner(prefs: LauncherPrefs, dp: Int): LauncherPrefs =
+        SurfaceTemplate.withCorner(prefs, SurfaceId.FOLDER, dp)
 
     private fun gap(
         title: Int,
@@ -75,11 +68,13 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         preview = with
     )
 
-    private companion object {
+    companion object {
         const val RADIUS_MAX = 32
+        private const val GAP_MAX = 48
+
         // Unset, the stock card's corner (bg_folder), which the window draws.
-        const val RADIUS_DEFAULT = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
-        const val GAP_MAX = 48
-        const val CORNERS = 4
+        fun cornerOf(prefs: LauncherPrefs): Int =
+            StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
+                ?: com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
     }
 }

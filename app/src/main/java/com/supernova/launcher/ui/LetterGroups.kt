@@ -11,9 +11,8 @@ object LetterGroups {
     const val ALL = 0
     const val MOST = 5
 
-    // So many rows of `columns` apps. Counted in rows and not in apps, so a
-    // grid's last one is a full one; in a list with one app to a row the two
-    // are the same.
+    // Counted in rows of `columns` apps and not in apps, so a grid's last one
+    // is a full one.
     data class First(val rows: Int = ALL, val columns: Int = 1) {
 
         // The places in those rows. The first of them is the row the leading

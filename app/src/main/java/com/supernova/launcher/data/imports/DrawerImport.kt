@@ -33,11 +33,10 @@ internal object DrawerImport {
 
     // [groups] with the smart folders the import leaves: one named as a
     // group it brought goes, as a smart folder never shadows the user's
-    // group (LauncherPreferences.withSmartGroups), and a folder it brought
-    // takes its apps out of them, as the next pass would leave them out
-    // (LauncherViewModel.regenerateSmartFolders); one left with no app goes.
-    // Those that go are dismissed, as one the user deletes is, so no later
-    // pass brings them back.
+    // (LauncherPreferences.withSmartGroups), and a folder it brought takes
+    // its apps out of them, as the next pass would
+    // (LauncherViewModel.regenerateSmartFolders); one left empty goes. Those
+    // that go are dismissed, so no later pass brings them back.
     private fun withSmartKept(base: LauncherPrefs, groups: Set<String>): LauncherPrefs {
         val brought = (groups - base.drawerGroups).mapNotNull(DrawerGroup::decode).filterNot { it.smart }
         val claimed = brought.filter { it.type == DrawerGroupType.FOLDER }.flatMap { it.members }.toSet()

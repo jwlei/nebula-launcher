@@ -7,9 +7,10 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
+import com.supernova.launcher.AppFormat
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.timeOfDay
 import com.supernova.launcher.ui.SystemBarIcons
-import java.util.Calendar
 
 // Nebula: the status bar across the top of the Home strip, as the home
 // screen's System bars settings leave it: gone when hidden, on the
@@ -28,13 +29,7 @@ internal class StatusBand(context: Context) : View(context) {
     private val signal = Path()
     private val battery = RectF()
     // In the app's own language, as its other times are (AppFormat).
-    private val time = com.supernova.launcher.AppFormat.time(
-        context,
-        Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, SAMPLE_HOUR)
-            set(Calendar.MINUTE, SAMPLE_MINUTE)
-        }.timeInMillis
-    )
+    private val time = AppFormat.timeOfDay(context, SAMPLE_HOUR, SAMPLE_MINUTE)
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO

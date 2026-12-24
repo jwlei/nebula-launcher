@@ -8,9 +8,8 @@ import com.supernova.launcher.data.LaunchableApp
 // went, and the way back.
 internal object HideApp {
 
-    // host: a view of the window the bar shows in. Raised over the drawer and
-    // the search window the app was hidden from: at its own elevation the bar
-    // drew under them, and a tap on Undo opened the app beneath (#137).
+    // host: a view of the window the bar shows in. Raised over the drawer and the
+    // search window: under them, a tap on Undo opened the app beneath (#137).
     fun run(host: View, viewModel: LauncherViewModel, app: LaunchableApp) {
         viewModel.setAppHidden(app, true)
         val said = host.context.getString(R.string.app_hidden, app.label)

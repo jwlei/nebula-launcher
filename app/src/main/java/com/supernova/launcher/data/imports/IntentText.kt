@@ -46,10 +46,9 @@ internal class IntentText(
         fun parse(raw: String?): IntentText? {
             val text = raw?.trim().orEmpty()
             val start = text.indexOf(MARKER)
-            // Intent.toUri leaves the fields out when there are none to
-            // write: a link that opens with the default action is then the
-            // link alone. It was read as no intent and the shortcut dropped
-            // from the import (upstream #696).
+            // Intent.toUri writes a link that opens with the default action as
+            // the link alone, with no fields. Read as no intent, its shortcut
+            // was dropped from the import (upstream #696).
             if (start < 0) {
                 return text.takeIf(LINK::matches)?.let { IntentText(it, null, emptyList(), null, null, emptyMap()) }
             }

@@ -1,15 +1,16 @@
 package com.supernova.launcher.ui.settings.color
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.view.Gravity
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.supernova.launcher.R
+import com.supernova.launcher.databinding.ViewSettingNestPillBinding
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.NestPill
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.ColorSpec
@@ -50,28 +51,35 @@ internal class GradientRow(private val context: Context) {
         }
     }
 
+    // What the swatches and the drawer are drawn from: which gradient is
+    // picked, if any, and its brightness and direction. They are made again
+    // once it is another.
+    fun look(isSelected: (ColorSpec) -> Boolean): List<Any?> = listOf(picked(isSelected), light, direction)
+
+    private fun picked(isSelected: (ColorSpec) -> Boolean): Int? =
+        (0 until count).firstOrNull { isSelected(spec(it)) }
+
     // The picked one's settings in a drawer, its header folding them to a
-    // line and opening them again, a chevron saying which; null with none
-    // of them picked. Picking a gradient opens it (open).
+    // line and opening them again, the pill every fold in Settings has
+    // saying which and how many (NestPill); null with none of them picked.
+    // Picking a gradient opens it (open).
     fun drawer(
         isSelected: (ColorSpec) -> Boolean,
         rowOf: (List<PaletteSwatches.Swatch>) -> View,
         label: (Int) -> View
     ): View? {
         val settings = settings(isSelected, rowOf) ?: return null
-        val chevron = ImageView(context).apply {
-            setImageResource(R.drawable.ic_chevron_down)
-            imageTintList = ColorStateList.valueOf(context.getColor(R.color.textSecondary))
-        }
+        val pill = ViewSettingNestPillBinding.inflate(LayoutInflater.from(context))
         fun show() {
             settings.visibility = if (open) View.VISIBLE else View.GONE
-            chevron.rotation = if (open) HALF_TURN else 0f
+            NestPill.bind(pill, View.VISIBLE, SETTINGS, open, context.getColor(R.color.textPrimary))
+            pill.nestChevron.rotation = if (open) HALF_TURN else 0f
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             addView(label(R.string.color_gradient_settings), LinearLayout.LayoutParams(0, WRAP, 1f))
-            addView(chevron, LinearLayout.LayoutParams(context.dp(CHEVRON_DP), context.dp(CHEVRON_DP)))
+            addView(pill.root, LinearLayout.LayoutParams(WRAP, context.dp(PILL_DP)))
             isClickable = true
             background = PressScale.ripple(context.getColor(R.color.textSecondary), 0f)
             setOnClickListener {
@@ -88,7 +96,7 @@ internal class GradientRow(private val context: Context) {
     }
 
     private fun settings(isSelected: (ColorSpec) -> Boolean, rowOf: (List<PaletteSwatches.Swatch>) -> View): View? {
-        val picked = (0 until count).firstOrNull { isSelected(spec(it)) } ?: return null
+        val picked = picked(isSelected) ?: return null
         val min = WallpaperGradient.LIGHT_MIN
         val range = PickerRows.Range(R.string.color_gradient_brightness, WallpaperGradient.LIGHT_MAX - min, light - min)
         val label = { value: Int -> context.getString(R.string.opacity_percent, value + min) }
@@ -108,7 +116,6 @@ internal class GradientRow(private val context: Context) {
                 ends, way
             )
         }
-        // On a card set off from the swatches.
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val pad = context.dp(CARD_PAD_DP)
@@ -135,7 +142,10 @@ internal class GradientRow(private val context: Context) {
         // The drawer open or folded, for every picker while the app runs.
         var open = true
         private const val HALF_TURN = 180f
-        private const val CHEVRON_DP = 24
+        private const val PILL_DP = 28
+
+        // What the drawer holds: Brightness and Direction.
+        private const val SETTINGS = 2
         private const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
         private const val GAP_DP = 12
         private const val CARD_PAD_DP = 12

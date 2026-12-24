@@ -35,6 +35,7 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 
 // User-facing labels for data-layer enums. The whens are exhaustive on
 // purpose: a new enum constant fails compilation here until it gets a
@@ -512,5 +513,16 @@ object EnumLabels {
         LetterPlace.TOP -> R.string.folder_place_top
         LetterPlace.CENTER -> R.string.letter_place_middle
         LetterPlace.BOTTOM -> R.string.letter_place_bottom
+    }
+
+    // Nebula: a Folder widget's header, and the name on an open folder's card.
+    @StringRes
+    fun of(at: HeaderAt): Int = when (at) {
+        HeaderAt.TOP_START -> R.string.widget_folder_top_start
+        HeaderAt.TOP_CENTER -> R.string.widget_folder_top_center
+        HeaderAt.TOP_END -> R.string.widget_folder_top_end
+        HeaderAt.BOTTOM_START -> R.string.widget_folder_bottom_start
+        HeaderAt.BOTTOM_CENTER -> R.string.widget_folder_bottom_center
+        HeaderAt.BOTTOM_END -> R.string.widget_folder_bottom_end
     }
 }

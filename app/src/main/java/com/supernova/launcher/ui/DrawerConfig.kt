@@ -110,7 +110,6 @@ enum class DrawerIndexButton {
     // The side it takes beside the tabs.
     val side: DrawerIndexButton get() = if (this == START) START else END
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerIndexButton>("DrawerIndexButton", entries, OFF)
 }
 
@@ -125,7 +124,6 @@ enum class IndexButtonPlace(val bar: Boolean, val side: DrawerIndexButton) {
     BAR_START(bar = true, side = DrawerIndexButton.START),
     BAR_END(bar = true, side = DrawerIndexButton.END);
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<IndexButtonPlace>("IndexButtonPlace", entries, TABS_END)
 
     companion object {
@@ -158,7 +156,6 @@ enum class DrawerSearchShow(val field: Boolean, val index: Boolean) {
     INDEX(field = false, index = true),
     BOTH(field = true, index = true);
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerSearchShow>("DrawerSearchShow", entries, BAR)
 }
 
@@ -170,7 +167,6 @@ enum class IndexTileStyle {
     OUTLINED,
     PLAIN;
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<IndexTileStyle>("IndexTileStyle", entries, FILLED)
 }
 
@@ -182,7 +178,6 @@ enum class IndexFill {
     CENTER,
     BOTTOM;
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<IndexFill>("IndexFill", entries, TOP)
 }
 
@@ -193,7 +188,6 @@ enum class IndexTileShape {
     CIRCLE,
     SQUARE;
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<IndexTileShape>("IndexTileShape", entries, ROUNDED)
 }
 
@@ -205,7 +199,6 @@ enum class DrawerPullSearch {
     TYPE,
     INDEX;
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerPullSearch>("DrawerPullSearch", entries, OFF)
 }
 
@@ -216,7 +209,6 @@ enum class DrawerScrollStyle {
     SCROLLBAR,
     ALPHABET;
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerScrollStyle>("DrawerScrollStyle", entries, SCROLLBAR)
 }
 
@@ -230,6 +222,5 @@ enum class DrawerScrollSide {
     // layout's start (left to right) or its end (right to left) for LEFT.
     fun atStart(rtl: Boolean): Boolean = (this == LEFT) != rtl
 
-    // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerScrollSide>("DrawerScrollSide", entries, RIGHT)
 }

@@ -2,20 +2,17 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.gesture.Gesture
 
-// Nebula: what a pick waiting on another app's screen is for (a shortcut
-// from an app's shortcut screen, a photo), as a line of text Settings keeps
-// over a recreate. A rotation or a dark mode switch while the other screen
-// is up drops the callback the pick was made with; this still says where
-// the answer goes.
+// Nebula: what a pick waiting on another app's screen is for (a shortcut, a
+// photo), as a line of text Settings keeps over a recreate: a rotation or a
+// dark mode switch meanwhile drops the callback the pick was made with.
 sealed interface PendingPick {
 
-    // The action a gesture runs.
     data class OnGesture(val gesture: Gesture) : PendingPick
 
-    // The Home button's action.
     data object HomeButton : PendingPick
 
-    // A drawer tab's photo, saved at once as its picker saves it.
+    // A drawer tab's photo, saved at once as its picker saves it; groupId is
+    // AllTab.ID for All's.
     data class TabIcon(val groupId: String) : PendingPick
 
     fun key(): String = when (this) {

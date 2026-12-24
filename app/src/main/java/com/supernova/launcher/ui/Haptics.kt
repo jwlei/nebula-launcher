@@ -10,10 +10,8 @@ import android.view.View
 // are the caller's to ask.
 object Haptics {
 
-    // A drop that landed confirms; one that didn't rejects (Android 11 on
-    // has both; before it only a landing ticks). Every drag's drop: an item
-    // on the home screen or dock, and every reorder (drawer list, folder,
-    // tabs, feed cards, home pages).
+    // Every drag's drop, reorders too. One that landed confirms; one that
+    // didn't rejects (Android 11 on has both; before it only a landing ticks).
     fun drop(view: View, landed: Boolean) {
         val constant = dropConstant(landed, Build.VERSION.SDK_INT) ?: return
         view.performHapticFeedback(constant)

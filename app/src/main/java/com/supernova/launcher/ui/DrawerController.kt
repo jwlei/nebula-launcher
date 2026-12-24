@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
@@ -89,6 +90,9 @@ class DrawerController(
     // An app's menu rows a screen reader also gets as actions on it.
     var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
 
+    // Nebula: the All tab's icon (ItemIcons.allTabIcon).
+    var allTabIcon: (AllTab) -> Drawable = { TabIcons.glyph(context, TabIcons.ALL) }
+
     // Tab identity: null = All (or Personal when the work tab is on).
     private object WorkTab
 
@@ -98,18 +102,17 @@ class DrawerController(
 
     val adapter = newCellAdapter()
 
-    // A group tab held and moved along the bar: the group tabs in a new order.
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
     private var tabIndicatorColor = 0
     // The bar's label colour, which a tab's focus highlight takes (tabFocus).
     private var tabFocusColor = android.graphics.Color.WHITE
+    // All or a group tab held and moved along the bar: its tabs in a new order.
     private val tabReorder = TabReorder(
         binding.drawerTabs,
         indicatorColor = { tabIndicatorColor },
-        animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
-    ) { names ->
-        viewModel.setGroupOrder(com.supernova.launcher.data.DrawerGroupType.TAB, names)
-    }
+        animationMs = { Animations.duration(viewModel.state.value.prefs, it) },
+        onMoved = viewModel::arrangeTabs
+    )
 
     private fun newCellAdapter(): AppDrawerAdapter = AppDrawerAdapter(
         appCatalog = viewModel.appCatalog(),
@@ -209,18 +212,22 @@ class DrawerController(
     var windowTitle: String? = null
         private set
 
-    private fun updatePageTitle(entering: Boolean) {
+    // Nebula: tab: the one a page swipe came to, said with its page.
+    private fun updatePageTitle(entering: Boolean, tab: CharSequence? = null) {
         val pages = pagerAdapter.pages.size
         val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.visibility == View.VISIBLE
         val page = if (paged && pages > 1) binding.drawerPager.currentItem % pages else null
         val change = drawerPages.select(page, pages, entering)
-        if (change == PageAnnouncements.Change.SAME) return
+        if (change == PageAnnouncements.Change.SAME && tab == null) return
         windowTitle = if (page == null) context.getString(R.string.settings_section_drawer) else {
             context.getString(R.string.drawer_pane_title_page, page + 1, pages)
         }
-        binding.drawerSheet.accessibilityPaneTitle = if (page != null && change == PageAnnouncements.Change.TURN) {
-            context.getString(R.string.page_desc, page + 1, pages)
-        } else windowTitle
+        val pageText = page?.let { context.getString(R.string.page_desc, it + 1, pages) }
+        binding.drawerSheet.accessibilityPaneTitle = when {
+            tab != null -> listOfNotNull(tab, pageText).joinToString(", ")
+            pageText != null && change == PageAnnouncements.Change.TURN -> pageText
+            else -> windowTitle
+        }
     }
 
     // A folder of this many was touched, or let go of.
@@ -321,9 +328,8 @@ class DrawerController(
     private var tabSwipe: TabSwipeDrag? = null
 
     // Nebula's Search by index, in place of the list as search results are
-    // (showSearchResults): the tab bar, the top row and the fast scroller go
-    // with the list. Typing leaves it for the results; Back goes from a
-    // letter to the tiles (clearQuery), and the drawer closing ends it.
+    // (showSearchResults). Typing leaves it for the results; Back goes from a
+    // letter to the tiles (back), and the drawer closing ends it.
     private var indexShowing = false
 
     // What the sheet is drawn as: Search by index may have a style of its
@@ -350,11 +356,10 @@ class DrawerController(
         })
     }
 
-    // A letter's apps in Search by index, in a list of the drawer's own: the
-    // drawer's tiles or rows, icon size, labels and font, its columns, and
-    // its tap and long press (the app menu, a drag to the home screen). Or
-    // set out on its own (IndexApps), and only those cells are the drawer's.
-    // widthPx: the room it has outside the drawer (Nebula's IndexPiece).
+    // A letter's apps in Search by index, in a list of the drawer's own: its
+    // look, columns, tap and long press. Set out on its own (IndexApps), only
+    // the cells are the drawer's. widthPx: the room it has outside the drawer
+    // (Nebula's IndexPiece).
     inner class IndexAppList(private val widthPx: (() -> Int)? = null) {
         private var list: RecyclerView? = null
         private val adapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
@@ -428,6 +433,9 @@ class DrawerController(
 
         @android.annotation.SuppressLint("NotifyDataSetChanged")
         fun redraw() = adapter.notifyDataSetChanged()
+
+        // Nebula: only the rows of these apps.
+        fun redraw(changed: ChangedApps) = adapter.redraw { shows(it, changed) }
     }
 
     private val indexList = IndexAppList()
@@ -448,9 +456,8 @@ class DrawerController(
     private fun showIndex(show: Boolean) {
         if (show == indexShowing) return
         if (show) {
-            // The index wins over a typed query: the query goes, and the
-            // keyboard with it, which lay over the tiles. Left in, its
-            // results and the tiles were both there once a letter was picked.
+            // The index wins over a typed query: its results would show with
+            // the tiles once a letter is picked, the keyboard over them.
             binding.drawerSearch.text?.clear()
             hideKeyboardIfShowing()
         }
@@ -597,14 +604,12 @@ class DrawerController(
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
     }
 
-    // The neighbour's list stops at a dock it slides in with, as the list
-    // does (clipListAtDock); the dock may have only now measured, so each
-    // frame. A tab with no dock of its own runs to the foot. The list too,
-    // the moment its tab changes: it kept the last tab's cut and fade until
-    // the dock's room came round in a later layout, and they showed on a tab
-    // with no dock for a frame or more. The neighbour's end pads for its
-    // own tab's dock, not the list's: with the list's dock room, a tab with
-    // no dock had its last row past its end, faded, until the swipe landed.
+    // The neighbour's list stops at a dock it slides in with, as the list does
+    // (clipListAtDock): each frame, as the dock may have only now measured.
+    // The list too, the moment its tab changes, or the last tab's cut and fade
+    // show for a frame on a tab with no dock. The neighbour's end pads for its
+    // own tab's dock: with the list's dock room, a tab with no dock has its
+    // last row past its end, faded, until the swipe lands.
     private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
@@ -773,6 +778,7 @@ class DrawerController(
                 }
             }
         }
+        (peek.layoutManager as? DrawerLayoutManager)?.stand(prefs)
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.customOrder = customOrder(tab, prefs)
@@ -920,10 +926,37 @@ class DrawerController(
         binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
     }
 
+    // Nebula: the paged style's Swipe between tabs (DrawerPageTabs).
+    private val pageTabs = PageTabSwipe(::pageSpot, { viewModel.state.value.prefs.drawerTabsLoop }, ::swipeToTab)
+
+    // The tab a page swipe is going to, while it is being picked.
+    private var pageSwipe: PageMove.ToTab? = null
+
+    private fun pageSpot(): PageSpot? {
+        if (currentStyle != DrawerStyle.PAGED_GRID || !DrawerPageTabs.on(viewModel.state.value.prefs)) return null
+        val pages = pagerAdapter.pages.size
+        val page = if (pages == 0) 0 else binding.drawerPager.currentItem % pages
+        return PageSpot(page, pages, binding.drawerTabs.selectedTabPosition, binding.drawerTabs.tabCount)
+    }
+
+    // As a tap on the tab does it, but for the page it lands on.
+    private fun swipeToTab(to: PageMove.ToTab, side: Int) {
+        // Picked again, a tab opens its menu.
+        val tab = binding.drawerTabs.getTabAt(to.index)?.takeUnless { it.isSelected }
+        if (tab == null || !isVisible || isClosing) return
+        swipeDirection = side
+        pageSwipe = to
+        tab.select()
+        pageSwipe = null
+        if (binding.drawerSheet.accessibilityPaneTitle != null) {
+            updatePageTitle(entering = false, tab = tab.contentDescription ?: tab.text)
+        }
+    }
+
     // Observe before the parent pager can intercept a diagonal move and
     // cancel the page's close listener. Always deliver the lift to release it.
     private val pageGuard = PageSwipeGuard(binding.drawerPager, drawer = true) {
-        windowTitle != null && binding.drawerPager.isShown && !isClosing
+        windowTitle != null && binding.drawerPager.isShown && !isClosing && !pageTabs.leaving
     }
 
     fun onPageTouch(event: MotionEvent) = pageGuard.onTouch(event)
@@ -1173,13 +1206,13 @@ class DrawerController(
 
     private var appliedListOnTop = false
 
+    // The navigation bar's room at the list's foot, as last laid out.
+    private var listInsetPx = 0
+
     // The list draws nothing under a dock over its foot (DrawerDockRow
     // .cover): its rows fade out into the row above it. It keeps its
     // height, so a tab with no dock and one with a dock line up; only the
     // cut moves. Its bottom fade then has no navigation bar to take in.
-    // The navigation bar's room at the list's foot, as last laid out.
-    private var listInsetPx = 0
-
     private fun clipListAtDock(listInset: Int) {
         listInsetPx = listInset
         val list = binding.drawerRecycler
@@ -1251,6 +1284,27 @@ class DrawerController(
         padFoot(rowOnNavBar, footOverKeyboard)
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
+        coverFoot(keyboardHeight - keyboardInset - listInset)
+    }
+
+    // Nebula: how much of the list's foot an open keyboard is over, past the
+    // navigation bar's room: apps at the bottom (DrawerGrow) stand above it,
+    // or a drawer that opens with the keyboard would hide the few it has.
+    private var footCovered = 0
+
+    private fun coverFoot(px: Int) {
+        val now = px.coerceAtLeast(0)
+        if (now == footCovered) return
+        footCovered = now
+        binding.drawerRecycler.requestLayout()
+        val pages = binding.drawerPager.getChildAt(0) as? ViewGroup ?: return
+        for (index in 0 until pages.childCount) pages.getChildAt(index).requestLayout()
+    }
+
+    // Nebula: where a list's apps, or a page's, stand while they leave room.
+    private fun DrawerLayoutManager.stand(prefs: LauncherPrefs) {
+        grow = DrawerGrow.shown(prefs)
+        covered = { footCovered }
     }
 
     // Nebula: the scrollbar and the letters stop above a dock, as the list's
@@ -1345,7 +1399,10 @@ class DrawerController(
     // list.
     private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel)
 
-    private val listHeader: LinearLayout = LinearLayout(context).apply {
+    // Nebula: closes the drawer by a pull down on it over the pages too.
+    private val listHeader: LinearLayout = DrawerHeaderRow(
+        context, binding.drawerPager.getChildAt(0) as RecyclerView, newPageSwipeClose()
+    ) { !isVisible || isClosing }.apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1353,6 +1410,24 @@ class DrawerController(
         binding.drawerSheet.removeView(binding.drawerFrequentRow)
         addView(binding.drawerFrequentRow)
         addView(sortBars.listBar)
+    }
+
+    // Nebula: over pages with their apps at the bottom, the row stands on them.
+    private val headerRide = DrawerHeaderRide(listHeader, binding.drawerPager, ::pageStand)
+
+    // Nebula: null with no top row over pages: nothing to move.
+    private fun pageStand(): PageStand? {
+        val pager = binding.drawerPager
+        val shown = pager.visibility == View.VISIBLE && binding.drawerFrequentRow.visibility == View.VISIBLE
+        if (currentStyle != DrawerStyle.PAGED_GRID || !shown) return null
+        return PageStand(
+            DrawerGrow.shown(viewModel.state.value.prefs),
+            room = pager.height - pager.paddingTop - pager.paddingBottom,
+            covered = footCovered,
+            rowHeight = pageTileHeightPx,
+            columns = pagerAdapter.columns,
+            items = pagerAdapter.pages.map { it.size }
+        )
     }
 
     // The private space's header at the end of the list while the tab bar
@@ -1373,8 +1448,7 @@ class DrawerController(
     // once they arrive.
     private var revealPrivateSection = false
 
-    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
-    // brings that up to date brings the dock too.
+    // Nebula: says how many apps the typed filter leaves (SearchSpeech).
     private val filterSpeech = SearchSpeech()
 
     // Nebula: the count an app's badge shows (ItemIcons), for its spoken name.
@@ -1383,6 +1457,8 @@ class DrawerController(
     // Nebula: the paged style's page indicator, under its pages.
     private val pageDots = DrawerPageDots(binding.drawerPageIndicator, binding.drawerPager)
 
+    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
+    // brings that up to date brings the dock too.
     private val dockRow = DrawerDockRow(context).apply {
         // The list pads its end for a dock over it, and stops when none: at
         // once, in the frame the dock comes or goes, unless a layout pass is
@@ -1435,9 +1511,13 @@ class DrawerController(
             if (currentStyle != DrawerStyle.PAGED_GRID || inner <= 0 || inner == cutHeight) {
                 return@addOnLayoutChangeListener
             }
-            pager.post {
+            // Nebula: before the frame, not posted: rows of the old height
+            // showed for a frame or two, and the top row placed by them.
+            pager.beforeDraw {
                 val now = pager.height - pager.paddingTop - pager.paddingBottom
-                if (currentStyle == DrawerStyle.PAGED_GRID && now != cutHeight) syncPages()
+                val recut = currentStyle == DrawerStyle.PAGED_GRID && now > 0 && now != cutHeight
+                if (recut) syncPages()
+                recut
             }
         }
         // The top row takes one app per grid column, counted from the sheet's
@@ -1466,7 +1546,8 @@ class DrawerController(
                 // Open, a screen reader says the new page (#613).
                 override fun onPageSelected(position: Int) {
                     val sheet = binding.drawerSheet
-                    if (sheet.accessibilityPaneTitle != null) {
+                    // Nebula: a page swipe to another tab says both at once.
+                    if (sheet.accessibilityPaneTitle != null && pageSwipe == null) {
                         updatePageTitle(entering = false)
                     }
                 }
@@ -1485,6 +1566,9 @@ class DrawerController(
             }
         )
         attachTabSwipe()
+        // Nebula: the pager's pages, and the list an empty tab shows instead.
+        (binding.drawerPager.getChildAt(0) as? RecyclerView)?.addOnItemTouchListener(pageTabs)
+        binding.drawerRecycler.addOnItemTouchListener(pageTabs)
         attachPullToSearch()
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSearchRow) { row, insets ->
             val raw = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
@@ -1854,10 +1938,12 @@ class DrawerController(
     }
 
     // The tab just picked at its kept place, else at the top. A search's
-    // results start at the top: the place was in the whole list.
+    // results start at the top: the place was in the whole list. A page
+    // swipe's tab doesn't use its place: the tabs' pages are one row then,
+    // and the page next to the one left is its first or its last.
     private fun showTabPlace(unfiltered: Boolean) {
         val place = tabPlaces.of(dockKey(selectedTab))
-            .takeIf { unfiltered && DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab }
+            .takeIf { pageSwipe == null && unfiltered && DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab }
         if (place == null) {
             scrollToStart()
             return
@@ -1875,19 +1961,18 @@ class DrawerController(
         binding.drawerRecycler.scrollToPosition(0)
         binding.drawerAlphabetScroller.forget()
         if (currentStyle != DrawerStyle.PAGED_GRID) return
-        val first = pagerAdapter.firstPosition()
+        // Nebula: or its last, for a page swipe back from the tab after it.
+        val page = if (pageSwipe?.lastPage == true) pagerAdapter.pages.lastIndex.coerceAtLeast(0) else 0
+        val first = pagerAdapter.firstPosition() + page
         if (binding.drawerPager.currentItem != first) binding.drawerPager.setCurrentItem(first, false)
     }
 
-    // Selects the default tab (else the first) with no slide; a no-op when
-    // the bar is hidden or that tab already shows.
+    // Selects the tab the drawer opens on (startTab) with no slide; a no-op
+    // when the bar is hidden or that tab already shows.
     private fun showDefaultTab(prefs: LauncherPrefs) {
         val tabs = binding.drawerTabs
         if (binding.drawerTabsRow.visibility != View.VISIBLE || tabs.tabCount == 0) return
-        val defaultId = prefs.drawerDefaultTab.takeIf { it.isNotEmpty() }
-        val target = defaultId?.let { id ->
-            (0 until tabs.tabCount).firstOrNull { (tabs.getTabAt(it)?.tag as? DrawerGroup)?.id == id }
-        } ?: 0
+        val target = startTab(prefs)
         if (target == tabs.selectedTabPosition) return
         rebuildingTabs = true
         try {
@@ -1895,6 +1980,20 @@ class DrawerController(
         } finally {
             rebuildingTabs = false
         }
+    }
+
+    // Nebula: the place of that tab in the bar as it stands (DrawerTabSet).
+    private fun startTab(prefs: LauncherPrefs): Int {
+        val tabs = binding.drawerTabs
+        val slots = (0 until tabs.tabCount).map { slotOf(tabs.getTabAt(it)?.tag) }
+        return DrawerTabSet.opensOn(slots, prefs.drawerDefaultTab) { it.id }
+    }
+
+    private fun slotOf(tag: Any?): DrawerTabSlot<DrawerGroup> = when (tag) {
+        null -> DrawerTabSlot.All
+        is DrawerGroup -> DrawerTabSlot.Group(tag)
+        WorkTab -> DrawerTabSlot.Work
+        else -> DrawerTabSlot.Private
     }
 
     // The field takes focus only along with the keyboard: focused without it,
@@ -2602,7 +2701,8 @@ class DrawerController(
             // The app list is unchanged when only an override moved, so DiffUtil
             // won't rebind; force it so the re-rendered icons show immediately.
             if (iconsChanged) rebindRows()
-            syncPages()
+            // Nebula: submit() has cut the pages anew where they differ.
+            if (iconsChanged) syncPages()
         } else {
             needsRefresh = true
             if (state.apps.isNotEmpty()) populateWhenIdle()
@@ -2707,13 +2807,57 @@ class DrawerController(
     // it instead, and prepareContent rebuilds on the next open. That is the
     // case that mattered - the counts flow replays on every return to the home
     // screen, and this used to rebuild the whole list each time, while hidden.
-    fun onBadgeChanged() {
+    // Nebula: or some apps' icons changed. On an open sheet only what shows
+    // one of these apps is drawn again, where it is: a press on an app was
+    // lost with its page to any notification.
+    fun redrawApps(changed: ChangedApps) {
+        // A closed sheet's badges are for the next open, which draws all.
+        val topRows = (isVisible || changed.icons) && topRowsShow(changed)
+        if (topRows) {
+            frequentRowKey = null
+            dockRow.invalidate()
+        }
         if (isVisible) {
-            notifyContentChanged()
+            val wanted = { item: Any -> shows(item, changed) }
+            adapter.redraw(wanted)
+            if (indexShowing) indexList.redraw(changed)
+            if (currentStyle == DrawerStyle.PAGED_GRID) {
+                pagerAdapter.redraw({ page -> page.any(wanted) }) { holder, _ -> holder.redraw(wanted) }
+            }
+            if (topRows) updateFrequentRow()
+        } else if (changed.icons) {
+            // The rebuild waiting for an idle moment takes them (refreshWhenIdle).
+            iconsStale = true
         } else {
             // Only the rows' badges: the list itself is unchanged.
             badgesStale = true
         }
+    }
+
+    // Nebula: a folder by every app its badge counts, those of the folders
+    // inside it too, which its icon shows.
+    private fun shows(item: Any, changed: ChangedApps): Boolean =
+        AppDrawerAdapter.shows(item, changed) { viewModel.drawerFolderBadgeApps(it.group, it.members) }
+
+    // Nebula: whether the recents row or the drawer dock shows one of these.
+    private fun topRowsShow(changed: ChangedApps): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        return prefs.drawerFrequentRow && viewModel.recentApps(columnCount(prefs)).any(changed::has) ||
+            dock.enabled && dock.entriesFor(dockTab).any { dockEntryShows(it, changed) }
+    }
+
+    private fun dockEntryShows(key: String, changed: ChangedApps): Boolean {
+        val app = com.supernova.launcher.data.DrawerDock.appOf(key)
+            ?.let(com.supernova.launcher.data.AppIconSource::appOf)
+        val folder = com.supernova.launcher.data.DrawerDock.folderOf(key)
+            ?.let { id -> viewModel.drawerFolderGroups().firstOrNull { it.id == id } }
+            ?.let { viewModel.drawerFolderBadgeApps(it, viewModel.drawerFolderApps(it)) }
+        // A shortcut's cell carries no badge.
+        val shortcut = com.supernova.launcher.data.DrawerDock.shortcutOf(key)?.takeIf { changed.icons }
+        return app?.let(changed::has) == true ||
+            shortcut?.let { (serial, pkg) -> changed.hasPackage(pkg, serial) } == true ||
+            folder?.let(changed::onFolderOf) == true
     }
 
     private fun workTabActive(): Boolean = viewModel.workTabActive()
@@ -2850,7 +2994,8 @@ class DrawerController(
         if (adapter.tileHeightPx == 0 || relabelled) refreshGridRows(prefs)
         updatePrivateBar()
         updateWorkViews()
-        syncPages()
+        // Nebula: as the list's own diff has it, but for another tab's.
+        syncPages(changedOnly = !replace)
         updateFrequentRow()
         if (indexShowing) indexPanel.refresh()
     }
@@ -2978,6 +3123,8 @@ class DrawerController(
 
         override fun shown(): DrawerReorderDrag.TabSpot? = spot(selectedTab)
 
+        override fun listsFolders(): Boolean = selectedTab == null || selectedTab is DrawerGroup
+
         override fun select(spot: DrawerReorderDrag.TabSpot) {
             binding.drawerTabs.getTabAt(spot.index)?.select()
         }
@@ -2998,6 +3145,8 @@ class DrawerController(
     val tabMove = TabMove(context, viewModel, undo)
 
     private val dockDrop = DrawerDockDrop(context, viewModel, undo)
+
+    private val folderDrop = DrawerFolderDrop(context, viewModel, undo)
 
     private fun onDockDrop(drop: DrawerDockDrag.Drop) = dockDrop.made(drop, dockTab, dockColumns())
 
@@ -3050,19 +3199,8 @@ class DrawerController(
                     offerUndoCustom(tab, prefs.drawerSort, before)
                 }
             }
-            is DrawerReorderDrag.Drop.NewFolder -> viewModel.addDrawerFolder(
-                DrawerGroup(
-                    context.getString(R.string.folder),
-                    setOf(viewModel.hiddenKey(drop.onto), viewModel.hiddenKey(drop.held)),
-                    type = com.supernova.launcher.data.DrawerGroupType.FOLDER,
-                    keepInMain = false,
-                    id = DrawerGroup.newId()
-                ),
-                groupShown?.id
-            )
-            is DrawerReorderDrag.Drop.IntoFolder -> viewModel.setGroupMembership(
-                drop.folder.id, mapOf(com.supernova.launcher.data.GroupPick.App(drop.held) to true)
-            )
+            is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)
+            is DrawerReorderDrag.Drop.IntoFolder -> folderDrop.into(drop.held, drop.folder)
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras, tab, drop)
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the
@@ -3081,8 +3219,7 @@ class DrawerController(
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
         undo.offer(context.getString(R.string.custom_order_set)) {
             draggedOrder = null
-            val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-            viewModel.set(Prefs.drawerExtras, now.withOrder(tab, before).encode())
+            viewModel.editDrawerExtras { withOrder(tab, before) }
             viewModel.set(Prefs.drawerSort, sort)
         }
     }
@@ -3167,11 +3304,16 @@ class DrawerController(
         }
         placeDock(prefs)
         val cells = dockCells(prefs, dock)
+        // Nebula: icons not rendered yet come in off the main thread, and the
+        // row is built again once they are, any still missing then drawn at
+        // once, so it can't ask again: as the top row's (updateFrequentRow).
+        val late = ItemIcons.LateIcons().takeUnless { dockLate }
+        dockLate = false
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}" +
             "|${dock.gestures.hashCode()}|${dock.swipeOpen.hashCode()}" +
-            "|${DrawerDockKey.of(viewModel.state.value, AppLock.unlocked())}"
-        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
+            "|${DrawerDockKey.of(viewModel.state.value, AppLock.unlocked())}|$dockLateRounds"
+        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns, late).also { startDockLate(late) } }, cells, key)
         clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
         val waiting = dock.overflow(keys, cells.columns)
@@ -3179,6 +3321,18 @@ class DrawerController(
         dockRow.showOverflow(waiting.size) { anchor ->
             // All of them: no columns to cut them to here.
             DrawerDockOverflow.show(anchor, viewModel.state.value.prefs, dockEntries(waiting, Int.MAX_VALUE))
+        }
+    }
+
+    private var dockLate = false
+    // Part of the row's key: icons that came in are nothing else in it.
+    private var dockLateRounds = 0
+
+    private fun startDockLate(late: ItemIcons.LateIcons?) {
+        late?.start(viewModel.appCatalog()) {
+            dockLate = true
+            dockLateRounds++
+            updateDock()
         }
     }
 
@@ -3200,11 +3354,15 @@ class DrawerController(
     }
 
     // Its cells for the keys given: apps and the drawer's folders, each
-    // acting as it does in the list.
-    private fun dockEntries(keys: List<String>, columns: Int): List<FrequentAppsRowView.Entry> {
+    // acting as it does in the list. late: takes the icons not rendered yet,
+    // their places left empty; without it they are drawn at once.
+    private fun dockEntries(
+        keys: List<String>,
+        columns: Int,
+        late: ItemIcons.LateIcons? = null
+    ): List<FrequentAppsRowView.Entry> {
         val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
         val folders = viewModel.drawerFolderGroups().associateBy { it.id }
-        val catalog = viewModel.appCatalog()
         // As many as the cells hold (cells), a wide widget taking its width.
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val shown = keys.take(dock.fitting(keys, columns))
@@ -3212,7 +3370,7 @@ class DrawerController(
             com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
                 FrequentAppsRowView.Entry(
                     app.label,
-                    decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app), app),
+                    decorateIcon(dockIcon(app, late), app),
                     onLongPress = { view -> onAppLongPress(view, app) }
                 ) { view -> onAppClick(view, app) }.apply {
                     hideLabel = app.hideLabel
@@ -3224,15 +3382,9 @@ class DrawerController(
                 // opens its first app, whose icon it wears until it has its
                 // own, and a swipe up the folder.
                 val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) }
-                // Its badge is the folder's, every app's in it, in either icon.
-                val icon = decorateFolderIcon(
-                    first?.takeIf { !group.hasCustomIcon }?.let { catalog.cachedIcon(it) ?: catalog.iconFor(it) }
-                        ?: buildFolderIcon(group, members, null),
-                    viewModel.drawerFolderBadgeApps(group, members)
-                )
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
-                    icon,
+                    dockFolderIcon(group, members, cover = first?.takeIf { !group.hasCustomIcon }, late),
                     onLongPress = { view -> onFolderLongPress(view, group, members) }
                 ) { view ->
                     if (first != null) onAppClick(view, first) else onFolderClick(view, group, members)
@@ -3244,6 +3396,38 @@ class DrawerController(
                 }
             } ?: otherDockEntry(key) ?: emptyDockCell()
         }
+    }
+
+    // An app's icon from the cache; one not there yet goes to late, or is
+    // drawn at once without it.
+    private fun dockIcon(app: LaunchableApp, late: ItemIcons.LateIcons?): Drawable? {
+        val catalog = viewModel.appCatalog()
+        val cached = catalog.cachedIcon(app)
+        if (cached == null) late?.add(app, null)
+        return cached ?: if (late == null) catalog.iconFor(app) else null
+    }
+
+    // A folder's: the app it opens on a tap (cover), or its preview, with gaps
+    // for the apps not rendered yet. They go to late too, so the row is built
+    // again once, when all of them are in: the apps the preview draws, not
+    // every app in the folder, which the whole row then waited for. Its badge
+    // is the folder's, every app's in it, in either icon.
+    private fun dockFolderIcon(
+        group: DrawerGroup,
+        members: List<LaunchableApp>,
+        cover: LaunchableApp?,
+        late: ItemIcons.LateIcons?
+    ): Drawable? {
+        val inside = viewModel.drawerFolderBadgeApps(group, members)
+        val icon = if (cover != null) {
+            dockIcon(cover, late)
+        } else {
+            if (late != null && !group.hasCustomIcon) {
+                ItemIcons.drawerPreviewApps(context, viewModel, group, members).forEach { dockIcon(it, late) }
+            }
+            buildFolderIcon(group, members, late?.let { {} })
+        }
+        return icon?.let { decorateFolderIcon(it, inside) }
     }
 
     // A cell left empty ("x x o x"), or one whose app is gone: it keeps the
@@ -3514,6 +3698,8 @@ class DrawerController(
             adapter.setHeader(if (headerVisible) header else null)
             if (!headerVisible) recordHeaderHeight(0)
         }
+        // Nebula: down on the apps, or back where it is laid out.
+        headerRide.place()
     }
 
     // The All tab and the group tabs have a menu; the work and private tabs
@@ -3528,8 +3714,8 @@ class DrawerController(
             viewModel.drawerTabGroups().firstOrNull { it.id == held.id } ?: held
         }
         val menu = onTabMenu(tab.view, group)
-        // Moved while still held, a group tab leaves its menu to be dragged.
-        if (menu != null && group != null) tabReorder.arm(tab.view) { menu.dismiss() }
+        // Moved while still held, the tab leaves its menu to be dragged.
+        if (menu != null) tabReorder.arm(tab.view) { menu.dismiss() }
         return true
     }
 
@@ -3551,8 +3737,9 @@ class DrawerController(
         if (show == hiddenAppsShown) return
         hiddenAppsShown = show
         val tabs = binding.drawerTabs
+        val prefs = viewModel.state.value.prefs
         (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it) }.firstOrNull { it.tag == null }
-            ?.let { labelTab(it, allTabLabel(), viewModel.state.value.prefs.drawerTabContent, allTabSpoken()) }
+            ?.let { labelTab(it, allTabLabel(prefs), prefs.drawerTabContent, allTabSpoken(prefs)) }
         if (populated) submit() else needsRefresh = true
     }
 
@@ -3567,37 +3754,52 @@ class DrawerController(
     private fun iconKey(group: DrawerGroup): String =
         if (group.hasCustomIcon) "${group.iconPack}/${group.iconName}/${group.iconBase64?.hashCode()}" else ""
 
-    private fun allTabLabel(): String =
-        binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
+    // The same for All, with its name and place, which the groups' part of the
+    // key doesn't have.
+    private fun allKey(prefs: LauncherPrefs, groups: List<DrawerGroup>): String {
+        val all = DrawerExtras.of(prefs).allTab
+        val icon = "${all.iconPack}/${all.iconName}/${all.iconBase64?.hashCode()}/${all.iconRaw}"
+        return "${all.placeAmong(groups.map { it.id })}:${all.name}:$icon"
+    }
+
+    private fun allTabLabel(prefs: LauncherPrefs): String =
+        DrawerTabSet.allName(context, prefs) + if (hiddenAppsShown) "*" else ""
 
     // The star in words: read out it is "All star", or just "All".
-    private fun allTabSpoken(): String = binding.root.context.getString(
-        if (hiddenAppsShown) R.string.drawer_all_hidden_shown else R.string.drawer_all
-    )
+    private fun allTabSpoken(prefs: LauncherPrefs): String {
+        val name = DrawerTabSet.allName(context, prefs)
+        return when {
+            !hiddenAppsShown -> name
+            DrawerExtras.of(prefs).allTab.name.isEmpty() -> context.getString(R.string.drawer_all_hidden_shown)
+            else -> context.getString(R.string.drawer_tab_hidden_shown, name)
+        }
+    }
 
-    // The bar's tabs in order (DrawerTabSlot): All, the group tabs (none
-    // while the bar is off), Work, Private. Added unselected; see rebuildTabs.
+    // The bar's tabs in order (DrawerTabSlot): the group tabs (none while the
+    // bar is off) with All in its place among them, Work, Private. Added
+    // unselected; see rebuildTabs.
     // The tab the user is on is kept by its tag, not its place, so a tab
     // moving along the bar stays the one shown.
     private fun addTabs(
         groups: List<DrawerGroup>,
-        content: DrawerTabContent,
+        prefs: LauncherPrefs,
         all: Boolean,
         work: Boolean,
         private: Boolean
     ) {
         val tabs = binding.drawerTabs
         val context = binding.root.context
+        val content = prefs.drawerTabContent
+        val allTab = DrawerExtras.of(prefs).allTab
         fun add(tag: Any?, label: String, spoken: String = label, icon: () -> Drawable) {
             val tab = tabs.newTab().also { it.tag = tag }
             labelTab(tab, label, content, spoken)
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
-        DrawerTabSlot.order(all, groups, work, private).forEach { slot ->
+        DrawerTabSlot.order(all, groups, work, private, allTab.placeAmong(groups.map { it.id })).forEach { slot ->
             when (slot) {
-                DrawerTabSlot.All ->
-                    add(null, allTabLabel(), allTabSpoken()) { TabIcons.glyph(context, TabIcons.ALL) }
+                DrawerTabSlot.All -> add(null, allTabLabel(prefs), allTabSpoken(prefs)) { allTabIcon(allTab) }
                 is DrawerTabSlot.Group -> add(slot.group, slot.group.name) {
                     DrawerTabSet.groupIcon(context, slot.group, customTabIcon(slot.group))
                 }
@@ -3609,7 +3811,7 @@ class DrawerController(
                     }
             }
         }
-        pressTabs(viewModel.state.value.prefs)
+        pressTabs(prefs)
     }
 
     private fun rebuildTabs(prefs: LauncherPrefs) {
@@ -3624,7 +3826,8 @@ class DrawerController(
         val privateTab = tabSet?.private == true
         val hideAll = tabSet?.all == false
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
-            "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
+            "$workTab|$privateTab|$hideAll|${allKey(prefs, groups)}|" +
+            "${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
         if (key == renderedTabsKey) return
         renderedTabsKey = key
         // A dragged tab and the ones it moved stay offset until here, where
@@ -3657,14 +3860,14 @@ class DrawerController(
         // it adds, and the listener then overwrote selectedTab mid-rebuild,
         // so every rebuild landed on the default tab.
         addTabs(
-            if (tabSet.groups) groups else emptyList(), prefs.drawerTabContent,
+            if (tabSet.groups) groups else emptyList(), prefs,
             all = tabSet.all, work = tabSet.work, private = tabSet.private
         )
         showTabsRow(prefs)
         applyInsetPadding()
         wireTabViews()
 
-        // The tab the user was on, else the default tab pref, else the first.
+        // The tab the user was on, else the one the drawer opens on.
         fun indexOf(match: (Any?) -> Boolean): Int? =
             (0 until tabs.tabCount).firstOrNull { match(tabs.getTabAt(it)?.tag) }
         val kept = if (defaultChanged) null else when (previous) {
@@ -3673,12 +3876,7 @@ class DrawerController(
             PrivateTab -> indexOf { it === PrivateTab }
             else -> indexOf { it == null }
         }
-        // The default tab is stored by the group's id (its name, for one
-        // from before ids).
-        val defaultId = prefs.drawerDefaultTab.takeIf { it.isNotEmpty() }
-        val target = kept
-            ?: defaultId?.let { id -> indexOf { it is DrawerGroup && it.id == id } }
-            ?: 0
+        val target = kept ?: startTab(prefs)
         rebuildingTabs = true
         try {
             tabs.getTabAt(target)?.select()
@@ -3861,6 +4059,7 @@ class DrawerController(
                 setListLayout(recycler, DrawerLayoutManager(context, 1))
             }
         }
+        (recycler.layoutManager as? DrawerLayoutManager)?.stand(prefs)
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         applyListVisibility()
         placeListHeader()
@@ -3880,17 +4079,18 @@ class DrawerController(
             ?.setColor((0x33 shl 24) or (resolvedDrawer.text and 0xFFFFFF))
         sortBars.applyColors(resolvedDrawer.text)
         restLines.refresh(resolvedDrawer.text)
+        val scrubber = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent)
         binding.drawerFastScroller.setColors(
-            thumb = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
+            thumb = scrubber,
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
-            bubbleText = context.getColor(R.color.onAccent)
+            bubbleText = FastScrollMath.bubbleInk(scrubber)
         )
         // The letters in the drawer's text colour (or their own), the one
         // the list is at in the scroller's.
         binding.drawerAlphabetScroller.setColors(
             letter = LabelStyler.parseColor(prefs.drawerAlphabetColor, resolvedDrawer.text),
-            highlight = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
-            bubbleText = context.getColor(R.color.onAccent)
+            highlight = scrubber,
+            bubbleText = FastScrollMath.bubbleInk(scrubber)
         )
         binding.drawerAlphabetScroller.look = AlphabetLook.of(prefs)
         // Nebula: hides until used, as the letters do.
@@ -4247,9 +4447,32 @@ class DrawerController(
             else -> pages.size
         }
 
+        // Nebula: some of the pages drawn again: one attached where it is, by
+        // redraw, so a press on an app there holds; the others as they come back.
+        fun redraw(wanted: (List<Any>) -> Boolean, redraw: (PageHolder, List<Any>) -> Unit) {
+            val hits = pages.indices.filterTo(HashSet()) { wanted(pages[it]) }
+            val outer = binding.drawerPager.getChildAt(0) as? RecyclerView
+            if (hits.isEmpty() || outer == null) return
+            val attached = (0 until outer.childCount).mapNotNull { index ->
+                val holder = outer.getChildViewHolder(outer.getChildAt(index)) as? PageHolder
+                holder?.takeIf { it.bindingAdapterPosition != RecyclerView.NO_POSITION }
+            }
+            attached.forEach { holder ->
+                val page = holder.bindingAdapterPosition % pages.size
+                if (page in hits) redraw(holder, pages[page])
+            }
+            // A range, not each: wrapping round, there are thousands.
+            val first = attached.minOfOrNull { it.bindingAdapterPosition } ?: itemCount
+            val last = attached.maxOfOrNull { it.bindingAdapterPosition } ?: itemCount
+            if (first > 0) notifyItemRangeChanged(0, first)
+            if (last + 1 < itemCount) notifyItemRangeChanged(last + 1, itemCount - last - 1)
+        }
+
         // Where the first page is. Wrapping works by starting deep inside a
         // repeated list, so the first page has somewhere to scroll back to.
         fun firstPosition(): Int = if (infinite && pages.size > 1) pages.size * (INFINITE_LOOPS / 2) else 0
+
+        fun cut() = DrawerPageCut(pages.size, firstPosition())
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PageHolder {
             val recycler = RecyclerView(parent.context).apply {
@@ -4257,7 +4480,8 @@ class DrawerController(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
-                layoutManager = GridLayoutManager(parent.context, columns)
+                // Nebula: the list's own, for where a page's apps stand (stand).
+                layoutManager = DrawerLayoutManager(parent.context, columns)
                 itemAnimator = null
                 isNestedScrollingEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
@@ -4294,7 +4518,8 @@ class DrawerController(
         }
 
         fun bind(items: List<Any>, columns: Int) {
-            (recycler.layoutManager as GridLayoutManager).spanCount = columns
+            (recycler.layoutManager as DrawerLayoutManager).apply { stand(viewModel.state.value.prefs) }
+                .spanCount = columns
             val side = sidePaddingPx()
             if (recycler.paddingLeft != side || recycler.paddingRight != side) recycler.setPadding(side, 0, side, 0)
             pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
@@ -4305,6 +4530,8 @@ class DrawerController(
             lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
             pageAdapter.submitPage(items)
         }
+
+        fun redraw(wanted: (Any) -> Boolean) = pageAdapter.redraw(wanted)
 
         fun releaseTiles() {
             if (recycler.childCount > 0) recycler.swapAdapter(pageAdapter, true)
@@ -4404,9 +4631,14 @@ class DrawerController(
     // page adapter as it binds.
     private var lastDisplay: Triple<Float, Boolean, LauncherPrefs>? = null
 
+    // Nebula: what the pages were last cut and drawn by, beside their apps.
+    private var pagesLook: List<Any?>? = null
+
     // Re-cuts the pages from the flat list. Cheap enough to call after every
     // change to that list; a no-op unless the paged style is showing.
-    private fun syncPages() {
+    // Nebula: changedOnly: cut as they were, only the pages whose apps differ
+    // are drawn again, each where it is.
+    private fun syncPages(changedOnly: Boolean = false) {
         if (currentStyle != DrawerStyle.PAGED_GRID) return
         val pager = binding.drawerPager
         // No matches means no pages: the flat list shows instead, so the
@@ -4414,7 +4646,7 @@ class DrawerController(
         // first: a pager hidden since the start has no height to wait for.
         applyListVisibility()
         if (pager.height == 0 && adapter.items().isNotEmpty()) {
-            pager.doOnLayout { syncPages() }
+            pager.doOnLayout { syncPages(changedOnly) }
             return
         }
         val prefs = viewModel.state.value.prefs
@@ -4424,19 +4656,33 @@ class DrawerController(
         fitPageRows(rows, columns)
         val perPage = (rows * columns).coerceAtLeast(1)
         val pages = adapter.items().chunked(perPage)
-        val wasEmpty = pagerAdapter.pages.isEmpty()
+        // Nebula: read before the new pages, which make it another page.
+        val was = pagerAdapter.cut()
+        val position = pager.currentItem
         pagerAdapter.columns = columns
-        pagerAdapter.infinite = prefs.drawerInfiniteScroll
+        // Nebula: not while a swipe past the last page goes on to a tab.
+        pagerAdapter.infinite = DrawerPageTabs.pagesLoop(prefs, hasTabs = binding.drawerTabs.tabCount > 0)
+        val before = pagerAdapter.pages
+        val look = listOf(
+            columns, pages.size, pagerAdapter.infinite, sidePaddingPx(), lastDisplay,
+            pageTileHeightPx, pageTileContentPx, pageTileCompactPx
+        )
+        val sameCut = look == pagesLook
+        pagesLook = look
         pagerAdapter.pages = pages
         if (pager.adapter !== pagerAdapter) {
             pager.adapter = pagerAdapter
+        } else if (changedOnly && sameCut) {
+            val differ = pages.filterIndexed { page, apps -> !AppDrawerAdapter.lookAlike(before[page], apps) }.toSet()
+            pagerAdapter.redraw({ it in differ }) { holder, apps -> holder.bind(apps, columns) }
         } else {
             pagerAdapter.notifyDataSetChanged()
         }
-        if (pagerAdapter.infinite && pages.size > 1 && (wasEmpty || pager.currentItem == 0)) {
-            pager.setCurrentItem(pagerAdapter.firstPosition(), false)
-        }
+        val target = pagerAdapter.cut().positionAfter(was, position)
+        if (pages.isNotEmpty() && target != pager.currentItem) pager.setCurrentItem(target, false)
         pageDots.show(prefs, pages.size)
+        // Nebula: the row over them, by the new pages.
+        headerRide.place()
         if (pages.size > 1) stockSparePages(perPage)
     }
 
@@ -4613,7 +4859,6 @@ class DrawerController(
         const val SHEET_ELEVATION_DP = 12f
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
-        // The letter column's room beside the list, and a percent as a share.
         const val PERCENT = 100f
         // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3

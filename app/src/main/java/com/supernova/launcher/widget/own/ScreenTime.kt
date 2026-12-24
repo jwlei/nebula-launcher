@@ -110,7 +110,6 @@ object ScreenTime {
         }
     }
 
-    // Hours and minutes of a time, whole minutes.
     fun hoursAndMinutes(ms: Long): Pair<Int, Int> {
         val minutes = (ms / MINUTE_MS).toInt()
         return minutes / MINUTES_PER_HOUR to minutes % MINUTES_PER_HOUR

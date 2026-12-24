@@ -7,7 +7,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
-import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.ui.theme.Styles
@@ -58,6 +57,7 @@ class LockedAppsCard(
         var self: PopupWindow? = null
         var watch: Job? = null
         folderPopup.spacing = FolderSpacing.of(prefs)
+        folderPopup.pageDots = FolderPageDots.Look.of(activity, prefs)
         val shown = folderPopup.show(
             anchor = anchor,
             title = activity.getString(R.string.locked_apps),
@@ -111,7 +111,7 @@ class LockedAppsCard(
             appCatalog = viewModel.appCatalog(),
             showLabels = prefs.folderLabels,
             labelPrefs = prefs,
-            iconScale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale,
+            iconScale = FolderLooks.iconScale(prefs),
             onClick = { item ->
                 appsById[item.id]?.let { app ->
                     if (viewModel.state.value.prefs.folderCloseOnLaunch) card?.dismiss()
@@ -122,16 +122,12 @@ class LockedAppsCard(
         ).apply { decorateIcon = host::decorate }
     }
 
-    // Held: take it out of the locked apps, back into the drawer; or lock
-    // them all again now rather than when the unlock runs out. Nebula: also
-    // App info and Add to home. All but Lock now are past the lock again if
-    // the unlock ran out while the card stayed open (AppLock.authenticate
-    // opens at once while it holds). The drawer's own menu is not used: its
-    // Hide, Edit and Add to folder rows would put a private app where it
-    // shows unlocked.
+    // Held: its menu. All but Lock now are past the lock again if the unlock
+    // ran out while the card stayed open (AppLock.authenticate opens at once
+    // while it holds). Not the drawer's own menu: its Hide, Edit and Add to
+    // folder rows would put a private app where it shows unlocked.
     private fun hold(view: View, key: String, app: LaunchableApp) {
         host.showMenu(view) { menu ->
-            // Nebula: Lock now, the card closing with the unlock.
             menu.addRow(activity.getString(R.string.locked_apps_lock_now), R.drawable.ic_menu_lock) {
                 AppLock.relock()
                 card?.dismiss()
@@ -183,14 +179,7 @@ class LockedAppsCard(
         return viewModel.lockedAppsForCard().associateBy(viewModel::hiddenKey)
     }
 
-    private fun items(apps: Map<String, LaunchableApp>): List<LauncherItem> = apps.map { (id, app) ->
-        LauncherItem(
-            id = id,
-            itemType = ItemType.APP,
-            label = app.label,
-            packageName = app.packageName,
-            className = app.className,
-            userSerial = app.userSerial
-        )
-    }
+    // Named here even with Hide label on in the drawer.
+    private fun items(apps: Map<String, LaunchableApp>): List<LauncherItem> =
+        apps.map { (id, app) -> appTile(app, id).copy(appEdit = null) }
 }

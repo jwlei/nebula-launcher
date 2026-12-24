@@ -8,10 +8,9 @@ import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula (J1): "Old-style icons", once Reshape legacy icons: how an app's
 // own icon from before adaptive icons is drawn, As they are, Same size or
-// On a background. It sits after Themed icons because those come first: an icon
-// is a pack's, else a themed glyph, else the app's own (AppCatalog), and
-// only that last is reshaped. So with every icon themed there is nothing
-// left for it to do, and it says so.
+// On a background. An icon is a pack's, else a themed glyph, else the app's
+// own (AppCatalog), and only that last is reshaped: so it sits after Themed
+// icons, and says so when every icon is themed and none is left for it.
 //
 // "Shrink large icons" (once Normalize icon size) stays its own switch: it
 // sizes an icon pack's art too, which Same size never touched, so folding

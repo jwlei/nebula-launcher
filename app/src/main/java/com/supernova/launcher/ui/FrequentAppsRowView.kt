@@ -166,8 +166,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
         if (gridAligned) repeat(columns - shown.sumOf { it.span }) { addView(View(context), LayoutParams(0, 1, 1f)) }
     }
 
-    // One labelled cell: the icon over its label, the cell taking the
-    // entry's tap and hold.
+    // The icon over its label, the cell taking the entry's tap and hold.
     private fun labeledCell(entry: Entry, textColor: Int, iconSize: Int, look: CellLook?): LinearLayout {
         val cell = LinearLayout(context).apply {
             orientation = VERTICAL

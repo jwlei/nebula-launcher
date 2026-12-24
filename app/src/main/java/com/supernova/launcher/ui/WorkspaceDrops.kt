@@ -87,12 +87,11 @@ class WorkspaceDrops(
         rawCellX: Float,
         rawCellY: Float
     ): Boolean {
-        // Nebula: neighbours the preview moved aside for this spot stay there.
-        // An accepted drop's rebind puts them on those cells for good;
-        // reverted here first, they snapped back and then jumped. A refused
-        // drop is reverted by the controller (cancelReorderPreview). Reverted
-        // as before: a preview not yet shown for this spot, and a new widget
-        // or shortcut, whose flow may still be cancelled.
+        // Nebula: neighbours the preview moved aside for this spot stay there:
+        // reverted before an accepted drop's rebind, they snapped back and then
+        // jumped. The controller reverts a refused drop (cancelReorderPreview).
+        // Still reverted here: a preview not yet shown for this spot, and a new
+        // widget or shortcut, whose flow may still be cancelled.
         val keepPreview = pendingReorder == null &&
             payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         mergeHover.show(null, viewModel.state.value.prefs)
@@ -242,11 +241,10 @@ class WorkspaceDrops(
     // its top-left on the hovered cell, or with a widget precision finer
     // than whole cells on the nearest step of it (WidgetUnits). rawCellX is
     // the drop point, half a cell in from the picture's top-left.
-    // Nebula: the steps count from where the widget is, which is the same
-    // for one on them and keeps a finely placed one's offset (Fine
-    // positioning). It lands on the grid, or no further past its edge than
-    // it already hung, and on a fine grid is pulled onto the page's middle
-    // when it is let go right by it (WidgetDrag).
+    // Nebula: the steps count from where the widget is, so a finely placed
+    // one keeps its offset (Fine positioning). It lands on the grid, or no
+    // further past its edge than it already hung, and on a fine grid is
+    // pulled onto the page's middle when let go right by it (WidgetDrag).
     private fun widgetDropRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
         val rect = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
@@ -473,13 +471,12 @@ class WorkspaceDrops(
             return
         }
         val run = Runnable {
-            // It has run: nothing is waiting any more. Left set, the drop
-            // took the preview for one still to come and put the neighbours
-            // back before moving them (keepPreview).
+            // Left set, the drop took the preview for one still to come and put
+            // the neighbours back before moving them (keepPreview).
             pendingReorder = null
             val prefs = viewModel.state.value.prefs
-            // Nebula: a widget hanging over the grid's edge makes room on
-            // its part on the grid (FinePlacement).
+            // Nebula: a widget hanging over the grid's edge makes room on its
+            // part on the grid, as the drop does (FinePlacement).
             val moves = WorkspaceGeometry.solveReorder(
                 viewModel.state.value.model, page, FinePlacement.onGrid(target, prefs.gridCols, prefs.gridRows),
                 prefs.gridCols, prefs.gridRows, exclude

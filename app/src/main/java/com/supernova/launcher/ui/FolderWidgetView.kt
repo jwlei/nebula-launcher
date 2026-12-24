@@ -29,10 +29,9 @@ import java.util.WeakHashMap
 // labels are the folder's own, as on its card (FolderLooks).
 //
 // A hold on an icon is the icon's (its menu, and its drag: among the others,
-// FolderWidgetArrange, or out of the widget), as on its folder's card.
-// Anywhere else it is the widget's, as on any other widget:
-// SupernovaWidgetHostView times it. taps: null where the widget is only
-// shown, on its page in Settings.
+// FolderWidgetArrange, or out of the widget). Anywhere else it is the
+// widget's: SupernovaWidgetHostView times it. taps: null where the widget is
+// only shown, on its page in Settings.
 @SuppressLint("ViewConstructor")
 class FolderWidgetView(
     context: Context,
@@ -115,8 +114,8 @@ class FolderWidgetView(
         show(next)
     }
 
-    // The badges on its icons moved.
-    fun refreshIcons() = tiles.refreshIcons()
+    // The badges on its icons moved, or some icons changed.
+    fun refreshIcons(shows: (LauncherItem) -> Boolean) = tiles.refreshIcons(shows)
 
     // The wallpaper's colours moved, which nothing it is drawn from says.
     fun recolour() {
@@ -198,7 +197,7 @@ object FolderWidgetViews {
     fun redraw(id: Int? = null) =
         views.toList().filter { id == null || it.widgetId == id }.forEach(FolderWidgetView::refresh)
 
-    fun refreshIcons() = views.toList().forEach(FolderWidgetView::refreshIcons)
+    fun refreshIcons(shows: (LauncherItem) -> Boolean) = views.toList().forEach { it.refreshIcons(shows) }
 
     fun recolour() = views.toList().forEach(FolderWidgetView::recolour)
 }

@@ -66,7 +66,6 @@ class CardViewBinder(
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
 
-    // The cards' border (SurfaceBorder), none by default.
     private var outline = com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE
 
     fun setAppearance(
@@ -240,9 +239,12 @@ class CardViewBinder(
         featuredLabel: String?
     ): Boolean {
         val container = binding.customFeatured
-        container.removeAllViews()
         val context = container.context
         val type = FeaturedType.fromName(card.featuredType)
+        val hosted = card.appWidgetId?.takeIf { type == FeaturedType.WIDGET }?.let(callbacks.widgetView)
+        // Nebula: a widget already in its place stays there: taken out and put
+        // back, it lost a scroll in it.
+        if (hosted?.parent !== container) container.removeAllViews()
         val shown: Boolean = when (type) {
             FeaturedType.APP, FeaturedType.SHORTCUT -> {
                 val target = card.featuredTarget?.takeUnless(hidesTarget)
@@ -288,7 +290,6 @@ class CardViewBinder(
                 }
             }
             FeaturedType.WIDGET -> {
-                val hosted = card.appWidgetId?.let(callbacks.widgetView)
                 if (hosted == null) {
                     // Nebula: a tap opens the card's menu, which sets the
                     // widget up again or removes the card.
@@ -302,13 +303,10 @@ class CardViewBinder(
                     )
                     true
                 } else {
-                    (hosted.parent as? ViewGroup)?.removeView(hosted)
-                    container.addView(
-                        hosted,
-                        FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, context.dp(card.widgetHeight)
-                        )
+                    val room = FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, context.dp(card.widgetHeight)
                     )
+                    hosted.placeIn(container, room)
                     true
                 }
             }
@@ -344,10 +342,9 @@ class CardViewBinder(
         // A card's colour until the feed's style is resolved (FeedAdapter's too).
         const val DEFAULT_CARD_COLOR = 0xF0202124.toInt()
 
-        // The gap above and below a card, as @style/FeedCard sets it on
-        // every feed card (space_sm). A full-page card has none of its own;
-        // the feed gives it this much above instead, so it stands off the
-        // card before it like any other (FeedFillPages).
+        // The gap @style/FeedCard sets above and below a card (space_sm). A
+        // full-page card has none; the feed gives it this much above instead,
+        // so it stands off the card before it (FeedFillPages).
         const val CARD_GAP_DP = 8
 
         // An icon + label pill; also the feed's suggested-shortcut chip, so
@@ -411,5 +408,14 @@ class CardViewBinder(
         private fun copied(icon: Drawable?): Drawable? =
             icon?.constantState?.newDrawable()?.mutate() ?: icon
 
+    }
+}
+
+private fun View.placeIn(container: ViewGroup, room: ViewGroup.LayoutParams) {
+    if (parent === container) {
+        layoutParams = room
+    } else {
+        (parent as? ViewGroup)?.removeView(this)
+        container.addView(this, room)
     }
 }

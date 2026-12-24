@@ -5,8 +5,8 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula (F2): the one folder a Folders page is for: a folder on Home or in
-// the dock (its item's id), or a drawer folder (its group's id). It reads
-// and writes that folder's own look, wherever it is kept.
+// the dock (its item's id), or a drawer folder (its group's id). It reads and
+// writes that folder's own look, wherever it is kept.
 sealed class FolderTarget(val id: String) {
 
     abstract fun look(viewModel: LauncherViewModel): FolderLook

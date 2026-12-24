@@ -18,6 +18,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.GridLayoutManager
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
@@ -46,17 +48,20 @@ class FolderPopup(private val context: Context) {
     var spacing = FolderSpacing()
 
     // Nebula: the folder's own way of opening (FolderLook), its Edit's over
-    // the settings. Set before show(), as spacing is; open FULL_SCREEN comes
-    // in as mode. Taken by the next show().
+    // the settings, and where its name goes (nameAt). Set before show(), as
+    // spacing is; open FULL_SCREEN comes in as mode. Taken by the next show().
     var look = com.supernova.launcher.data.FolderLook()
 
-    // Nebula: Folder settings' Show arrow (FolderArrow), set before show()
-    // and taken by the next one, as look is.
+    // Nebula: Folder settings' Show arrow (FolderArrow), set and taken as look is.
     var arrow = false
 
     // Nebula: Folder settings' Large title (DrawerExtras.folderLargeTitle),
     // for an immersive card only; set before show() and taken by the next one.
     var largeTitle = false
+
+    // Nebula: how a card of several pages shows which one is on
+    // (FolderPageDots), set and taken as look is; null shows nothing.
+    var pageDots: FolderPageDots.Look? = null
 
     // Nebula: what follows once Back has closed the card (FolderBack), for a
     // folder opened inside another; set before show() and taken by the next.
@@ -143,10 +148,11 @@ class FolderPopup(private val context: Context) {
         // edges, so its colour and opacity are the folder's background.
         val fill = look.fillsScreen
         val corners = if (fill) FloatArray(CORNERS) else cornerRadiiDp
-        val bigTitle = this.largeTitle.also { this.largeTitle = false } && fill
+        val namePlace = FolderNamePlace.of(look, this.largeTitle.also { this.largeTitle = false }, showTitle)
 
         parts.stop()
         val binding = parts.takeCard()
+        val dots = FolderPageDots(binding.folderPageDots, binding.folderGrid, pageDots.also { pageDots = null })
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
         val cardH = context.dp(spacing.cardPadH)
@@ -203,8 +209,7 @@ class FolderPopup(private val context: Context) {
                     .from(it, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
             }
         }
-        // Nebula: Glass, when on, takes the place of the backdrop: Backdrop
-        // only wraps a plain shape, so it leaves the glass alone.
+        // Nebula: Backdrop only wraps a plain shape, so it leaves Glass alone.
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         // A folder's own blur (FolderOwnStyle); null puts the shared one back
@@ -244,6 +249,20 @@ class FolderPopup(private val context: Context) {
             }
         }
 
+        // Nebula: the name row as it will be, before the grid is sized: it
+        // takes its room from the apps (gridRoom).
+        if (actionLabel != null && onAction != null && showTitle) {
+            binding.folderAction.text = actionLabel
+            binding.folderAction.visibility = View.VISIBLE
+            binding.folderAction.setOnClickListener { onAction(it) }
+        }
+
+        if (onMenu != null && showTitle) {
+            binding.folderEditButton.visibility = View.VISIBLE
+            binding.folderEditButton.setOnClickListener { onMenu(it) }
+        }
+        placeName(binding, namePlace)
+
         val immersive = mode == FolderMode.IMMERSIVE
         val metrics = context.resources.displayMetrics
         // A folder's own columns over the setting's.
@@ -257,7 +276,6 @@ class FolderPopup(private val context: Context) {
         // measured at another folder's width (or none) a row came out taller
         // than the card's, so a folder's own Rows showed a sliver of one more.
         adapter.cellWidthPx = gridWidth / columns
-        val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
         // the room above it (less the title row and the card's padding,
@@ -270,37 +288,55 @@ class FolderPopup(private val context: Context) {
                 context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP)
         }
         // A folder's own rows: no more shown than that, the rest scrolled to.
+        // One row is less than the least grid, which is for want of room.
         val ownRows = look.rows?.let { it * measureCellHeight(adapter, members, gridWidth / columns) }
-        val maxGridHeight = minOf(
-            (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
-            roomAboveDock ?: Int.MAX_VALUE,
-            ownRows ?: Int.MAX_VALUE
-        ).coerceAtLeast(context.dp(MIN_GRID_DP))
         // A full-screen card centres between the bars and, over the dock,
         // above it.
         val dockClearance = dockTop?.let { y ->
             screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
         } ?: 0
+        // Nebula: the room measured: with 72% of the screen alone, a card that
+        // fills one on its side cut off its last labels and the dots.
+        val room = gridRoom(binding, anchor, immersive, fill, dockClearance)
+        val upright = metrics.widthPixels <= metrics.heightPixels
+        // Nebula: strip: what stands between the apps and the name (dots).
+        fun maxGridHeight(strip: Int = 0) = gridHeight(
+            (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
+            room - strip, roomAboveDock?.minus(strip), upright
+        ).coerceAtLeast(context.dp(MIN_GRID_DP)).coerceAtMost(ownRows ?: Int.MAX_VALUE)
 
         var closing = false
+        // Nebula: what of the card follows how many apps it holds.
+        var onCountChanged: (Int) -> Unit = {}
         when (scroll) {
             FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
                 // Content-sized up to the cap, scrolling beyond it.
-                binding.folderGrid.maxHeight = maxGridHeight
+                binding.folderGrid.maxHeight = maxGridHeight()
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
                     width = gridWidth
                 }
             }
             FolderScroll.HORIZONTAL -> {
                 val cellHeight = measureCellHeight(adapter, members, gridWidth / columns)
-                val visibleRows = rowsNeeded.coerceAtMost((maxGridHeight / cellHeight).coerceAtLeast(1))
+                val most = maxGridHeight() / cellHeight
+                val mostOverDots = maxGridHeight(dots.heightPx) / cellHeight
                 // Pages filled row by row, the order the preview reads.
-                binding.folderGrid.layoutManager = PagedGridLayoutManager(columns, visibleRows)
+                val grid = PagedGridLayoutManager(columns, pagedRows(members.size, columns, most, mostOverDots))
+                binding.folderGrid.layoutManager = grid
                 // Fixed viewport so paging has a page to snap to.
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
                     width = gridWidth
-                    height = visibleRows * cellHeight
+                    height = grid.rows * cellHeight
+                }
+                dots.show(pagesOf(members.size, grid.perPage))
+                // Nebula: a height as fixed kept an empty row under the apps
+                // once some were taken out; a grid that scrolls up and down
+                // sizes itself.
+                onCountChanged = { count ->
+                    grid.rows = pagedRows(count, columns, most, mostOverDots)
+                    binding.folderGrid.updateLayoutParams { height = grid.rows * cellHeight }
+                    dots.show(pagesOf(count, grid.perPage))
                 }
                 attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
                     if (!closing && binding.root.hasWindowFocus()) {
@@ -320,7 +356,7 @@ class FolderPopup(private val context: Context) {
         // screen reader (below). One that Back opens again (place) can be on
         // another page than its first, so it says none.
         val perPage = (binding.folderGrid.layoutManager as? PagedGridLayoutManager)?.perPage ?: members.size
-        val pages = if (place == null) ceil(members.size / perPage.coerceAtLeast(1).toFloat()).toInt() else 1
+        val pages = if (place == null) pagesOf(members.size, perPage) else 1
         binding.root.accessibilityPaneTitle = null
         val nameOnFocus = object : ViewTreeObserver.OnWindowFocusChangeListener {
             override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -336,6 +372,11 @@ class FolderPopup(private val context: Context) {
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
         place.also { place = null }?.putBack(binding.folderGrid.layoutManager)
+        adapter.registerAdapterDataObserver(
+            object : androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
+                override fun onChanged() = onCountChanged(adapter.itemCount)
+            }
+        )
         if (showTitle && showCount) {
             // Kept to the folder's contents as apps leave or are added.
             fun showCount() {
@@ -348,17 +389,6 @@ class FolderPopup(private val context: Context) {
                     override fun onChanged() = showCount()
                 }
             )
-        }
-
-        if (actionLabel != null && onAction != null && showTitle) {
-            binding.folderAction.text = actionLabel
-            binding.folderAction.visibility = View.VISIBLE
-            binding.folderAction.setOnClickListener { onAction(it) }
-        }
-
-        if (onMenu != null && showTitle) {
-            binding.folderEditButton.visibility = View.VISIBLE
-            binding.folderEditButton.setOnClickListener { onMenu(it) }
         }
 
         val popup = FolderWindow(
@@ -408,7 +438,7 @@ class FolderPopup(private val context: Context) {
             if (fill) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
             if (immersive) Gravity.CENTER else Gravity.TOP or Gravity.START
         ).apply {
-            if (immersive && !fill) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24))
+            if (immersive && !fill) context.dp(FULL_MARGIN_DP).let { setMargins(it, it, it, it) }
         }
         // A card as tall as the screen holds its grid and name together from
         // the edge it grows from (its middle unless set); the grid's weight
@@ -416,7 +446,6 @@ class FolderPopup(private val context: Context) {
         // are reused, so both are set every time.
         binding.folderCard.gravity = if (fill) gravityOf(look.growEdge) else Gravity.NO_GRAVITY
         (binding.folderGridFrame.layoutParams as android.widget.LinearLayout.LayoutParams).weight = if (fill) 0f else 1f
-        placeName(binding, bigTitle)
         // The card swallows taps; only true outside taps reach the scrim.
         // Nebula: neither is a stop for a screen reader, which read both as
         // buttons with no name.
@@ -468,9 +497,8 @@ class FolderPopup(private val context: Context) {
         if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
         fun close() = popup.dismiss(animate = true)
         binding.folderScrim.setOnClickListener { close() }
-        // An immersive card leaves no scrim to tap: its own empty space
-        // closes it, as the space round any other card does. The card is
-        // reused, so a card that is not immersive is given none back.
+        // An immersive card leaves no scrim to tap: its own empty space closes
+        // it. The card is reused, so any other is given none back.
         binding.folderCard.setOnClickListener(if (fill) View.OnClickListener { close() } else null)
         // Nebula: and the cells left empty beside the last icons, whose taps
         // the grid takes from the card.
@@ -486,7 +514,9 @@ class FolderPopup(private val context: Context) {
             if (!card.isLaidOut || closing || reveal?.isRunning == true) return
             val keyboardTop = binding.root.height - imeBottom
             // An immersive card is the screen: its name row is what must clear.
-            val contentBottom = if (fill) binding.folderTitleRow.bottom else card.height
+            // Nebula: so is one with the name at its head, which a rise by the
+            // whole card could take off the screen's top.
+            val contentBottom = if (fill || namePlace.top) binding.folderTitleRow.bottom else card.height
             val cardBottom = card.top + restingY + contentBottom + context.dp(KEYBOARD_GAP_DP)
             val target = restingY - (cardBottom - keyboardTop).coerceAtLeast(0f)
             if (card.translationY == target) return
@@ -689,24 +719,63 @@ class FolderPopup(private val context: Context) {
         com.supernova.launcher.data.FolderGrow.BOTTOM -> Gravity.BOTTOM
     }
 
-    // The name row at the card's foot, or with Large title at its head,
-    // large and bold as a settings page's title is (activity_settings.xml),
-    // with room above it as that title has. The card is reused, so the row
-    // goes back to the foot, at the body size, whenever it is not on top.
-    private fun placeName(binding: com.supernova.launcher.databinding.PopupFolderBinding, onTop: Boolean) {
+    // The name row at the card's foot or its head, the name on the side
+    // picked (FolderNamePlace). At the head the card's top margin is over the
+    // name, and the grid keeps a gap under it that a corner badge can draw
+    // into. Large title is large and bold as a settings page's title is
+    // (activity_settings.xml), with room above it as that title has. The card
+    // is reused, so all of it is set every time.
+    private fun placeName(binding: com.supernova.launcher.databinding.PopupFolderBinding, place: FolderNamePlace) {
         val card = binding.folderCard
         val row = binding.folderTitleRow
-        val at = if (onTop) 0 else card.childCount - 1
+        val at = if (place.top) 0 else card.childCount - 1
         if (card.indexOfChild(row) != at) {
             card.removeView(row)
             card.addView(row, at)
         }
+        row.side = place.side
         val res = context.resources
-        binding.folderTitle.textSizeOf(if (onTop) R.dimen.text_display else R.dimen.text_body)
+        val edge = context.dp(spacing.cardPadV)
+        val gap = res.getDimensionPixelSize(R.dimen.space_sm)
+        binding.folderTitle.textSizeOf(if (place.large) R.dimen.text_display else R.dimen.text_body)
         (row.layoutParams as ViewGroup.MarginLayoutParams).apply {
-            topMargin = if (onTop) res.getDimensionPixelSize(R.dimen.space_xl) else 0
-            bottomMargin = if (onTop) res.getDimensionPixelSize(R.dimen.space_sm) else 0
+            topMargin = when {
+                place.large -> res.getDimensionPixelSize(R.dimen.space_xl)
+                place.top -> edge
+                else -> 0
+            }
+            bottomMargin = if (place.large) gap else 0
         }
+        binding.folderGridFrame.updatePadding(top = if (place.top && !place.large) gap else edge)
+    }
+
+    // Nebula: the room for the apps on the card: the window between its bars
+    // and above the dock (dockClearance), less the margin the card keeps there
+    // (the insets listener's, or FolderPlacement's), and less what else stands
+    // on the card, its own margins and the name row. The bars are the anchor's
+    // window's: the card's has the same, and has not been told of them yet.
+    private fun gridRoom(
+        binding: com.supernova.launcher.databinding.PopupFolderBinding,
+        anchor: View,
+        immersive: Boolean,
+        fill: Boolean,
+        dockClearance: Int
+    ): Int {
+        val bars = ViewCompat.getRootWindowInsets(anchor)?.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        ) ?: androidx.core.graphics.Insets.NONE
+        val margin = context.dp(if (immersive) FULL_MARGIN_DP else CARD_MARGIN_DP)
+        val outside = when {
+            fill -> bars.top + bars.bottom
+            immersive -> bars.top + maxOf(bars.bottom, dockClearance) + 2 * margin
+            else -> bars.top + margin + maxOf(bars.bottom + margin, dockClearance)
+        }
+        val row = binding.folderTitleRow
+        row.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val rowMargins = row.layoutParams as ViewGroup.MarginLayoutParams
+        val onCard = binding.folderCard.paddingBottom + binding.folderGridFrame.paddingTop +
+            row.measuredHeight + rowMargins.topMargin + rowMargins.bottomMargin
+        return anchor.rootView.height - outside - onCard
     }
 
     // A popup window fits inside the system bars by default, so the
@@ -831,6 +900,25 @@ class FolderPopup(private val context: Context) {
         fun autoColumns(count: Int, fits: Int): Int =
             ceil(sqrt(count.toDouble())).toInt().coerceAtLeast(2).coerceAtMost(fits.coerceAtLeast(MIN_AUTO_COLUMNS))
 
+        // Nebula: how tall the apps may stand: share of the screen, and no more
+        // than the room there is (gridRoom). estimate: the room above the dock
+        // by a guess on the low side (roomAboveDock), null without a dock.
+        // Upright it holds as well, so a long folder keeps the rows it always
+        // had; on its side it would leave out a row that fits.
+        fun gridHeight(share: Int, room: Int, estimate: Int?, upright: Boolean): Int =
+            minOf(share, room, estimate?.takeIf { upright } ?: Int.MAX_VALUE)
+
+        // Nebula: the rows a folder that turns pages shows: as many as its apps
+        // fill, up to the most there is room for, the rest on further pages.
+        // Those have the page dots under them, which leave room for
+        // mostOverDots.
+        fun pagedRows(count: Int, columns: Int, most: Int, mostOverDots: Int): Int {
+            val filled = ceil(count / columns.toFloat()).toInt().coerceAtLeast(1)
+            return if (filled <= most.coerceAtLeast(1)) filled else mostOverDots.coerceAtLeast(1)
+        }
+
+        fun pagesOf(count: Int, perPage: Int): Int = ceil(count / perPage.coerceAtLeast(1).toFloat()).toInt()
+
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.
         private const val CELL_WIDTH_DP = 76
@@ -867,6 +955,8 @@ class FolderPopup(private val context: Context) {
         // A window card's distance from the screen's edges, wide enough for
         // its shadow to fade out inside the window.
         private const val CARD_MARGIN_DP = 20
+        // A full-screen card's.
+        private const val FULL_MARGIN_DP = 24
         // Between a card and the dock it stays above.
         private const val DOCK_GAP_DP = 8
         // Estimates for sizing the grid above the dock before the card is

@@ -6,12 +6,11 @@ import com.supernova.launcher.R
 // Nebula: the ready-made looks, offered on the Theme page and in the first
 // run. Each is a theme file bundled in the app (PresetFiles:
 // resources/presets/<file>.json), so a look is curated by saving it on a
-// phone through My themes and replacing its file. Nebula's own is
-// nebula.json, laid over the launcher as installed (PlainLook). How a preset is worn,
-// taken off and told from the user's own choices is ColorPresets'. An
-// entry's name is kept in the settings (StyleConfig.preset), so it stays
-// as it is; its label and its file may change. One taken out reads as
-// Custom (ActingPreset).
+// phone through My themes and replacing its file. Nebula's own is nebula.json,
+// laid over the launcher as installed (PlainLook). ColorPresets has how one is
+// worn, taken off and told from the user's own choices. An entry's name is
+// stored (StyleConfig.preset), so it stays as it is; its label and its file
+// may change. One taken out reads as Custom (ActingPreset).
 enum class ColorPreset(@StringRes val label: Int, internal val file: String?) {
     // Nebula's own: no theme here, which tells it from the rest; its file
     // is PlainLook's.

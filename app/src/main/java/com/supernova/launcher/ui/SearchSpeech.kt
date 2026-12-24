@@ -3,9 +3,8 @@ package com.supernova.launcher.ui
 import android.view.View
 import com.supernova.launcher.R
 
-// Nebula: how many results a search found, said once they are in. The list
-// under the field changed with every letter and a screen reader said only
-// the letter, so whether anything matched, or nothing did, went unheard.
+// Nebula: how many results a search found, said once they are in: a screen
+// reader says only the letter typed, so whether anything matched went unheard.
 internal class SearchSpeech {
 
     private var said: String? = null

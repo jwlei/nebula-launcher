@@ -11,6 +11,7 @@ import com.supernova.launcher.databinding.ViewColorPickerBinding
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.TouchRoom
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.WallpaperGradient
@@ -20,10 +21,9 @@ import kotlin.math.roundToInt
 
 // Nebula: any colour and its opacity, for the Style sheet and the colour
 // sheet. It opens on the swatches (PaletteSwatches); the palette in its
-// header opens the picker in their place: a square for saturation and
-// brightness, the Hue bar, and the colour's hex to type, copy or paste.
-// The Opacity bar is under both. It holds the colour being made and reports
-// each change to the sheet, which saves it and shows it on its sample.
+// header opens the picker in their place, the Opacity bar under both. It
+// holds the colour being made and reports each change to the sheet, which
+// saves it and shows it on its sample.
 class ColorPickerPanel(
     private val context: Context,
     container: ViewGroup,
@@ -42,7 +42,6 @@ class ColorPickerPanel(
         // The opacity, in percent, as the Opacity bar or a hex sets it.
         fun onOpacity(percent: Int, live: Boolean)
 
-        // One of the presets, by its key.
         fun onPreset(key: String) = Unit
     }
 
@@ -83,7 +82,7 @@ class ColorPickerPanel(
             swatches.gradientLight = value
         }
 
-    // And the way it runs (WallpaperGradient.DIRECTIONS).
+    // And the way it runs (GradientDirection.ALL).
     var gradientDirection: Int
         get() = swatches.gradientDirection
         set(value) {
@@ -175,9 +174,8 @@ class ColorPickerPanel(
         }
     }
 
-    // Shows a colour from elsewhere (the setting's own, Default, a slot):
-    // argb's colour, and opacity in percent. It opens on the swatches;
-    // the picker is the palette button away.
+    // Shows a colour from elsewhere (the setting's own, Default, a slot). It
+    // opens on the swatches.
     fun show(argb: Int, opacityPercent: Int) {
         Color.colorToHSV(argb, hsv)
         opacity = opacityPercent
@@ -219,7 +217,7 @@ class ColorPickerPanel(
         Color.colorToHSV(color, hsv)
         report()
         render()
-        swatches.render(RecentColors.read(context))
+        swatches.picked()
     }
 
     private fun made(done: Boolean) {
@@ -237,7 +235,7 @@ class ColorPickerPanel(
     }
 
     private fun render() {
-        val argb = (alphaOf(opacity) shl ALPHA_SHIFT) or (rgb and RGB)
+        val argb = (ColorSheet.alpha(opacity) shl ALPHA_SHIFT) or (rgb and RGB)
         binding.colorPlane.hue = hsv[0]
         binding.colorPlane.show(hsv[1], hsv[2])
         ViewCompat.setStateDescription(
@@ -255,7 +253,7 @@ class ColorPickerPanel(
     }
 
     private fun hex(): String =
-        if (opacityShown) HexColor.format((alphaOf(opacity) shl ALPHA_SHIFT) or (rgb and RGB))
+        if (opacityShown) HexColor.format((ColorSheet.alpha(opacity) shl ALPHA_SHIFT) or (rgb and RGB))
         else HexColor.format(rgb, withAlpha = false)
 
     // A whole colour, typed or pasted: its opacity too, when it has one.
@@ -264,7 +262,7 @@ class ColorPickerPanel(
         Color.colorToHSV(color, hsv)
         made = rgb
         if (opacityShown && HexColor.hasAlpha(text)) {
-            opacity = ((color ushr ALPHA_SHIFT) * FULL / ALPHA_MAX.toFloat()).roundToInt()
+            opacity = ColorSheet.percent(color)
             listener.onOpacity(opacity, live)
         }
         render()
@@ -277,7 +275,6 @@ class ColorPickerPanel(
         const val FULL = 100
         const val FULL_HUE = 360f
         const val HUE_STEP = 10f
-        const val ALPHA_MAX = 255
         const val ALPHA_SHIFT = 24
         const val RGB = 0x00FFFFFF
         const val GREY = 0.08f
@@ -289,8 +286,5 @@ class ColorPickerPanel(
 }
 
 private const val PERCENT = 100
-private const val MAX_ALPHA = 255
-
-private fun alphaOf(percent: Int): Int = (percent * MAX_ALPHA / PERCENT.toFloat()).roundToInt()
 
 private fun percentOf(fraction: Float): Int = (fraction * PERCENT).roundToInt()

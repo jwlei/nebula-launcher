@@ -12,10 +12,9 @@ import com.supernova.launcher.widget.ClockWidgetProvider
 import com.supernova.launcher.widget.own.OwnWidgets
 import com.supernova.launcher.widget.own.WidgetSettings
 
-// Nebula: all a widget's page can change, as it was before a Reset to
-// default, for its Undo: the look (none for none), a Clock's style, the
-// settings of one of Nebula's own widgets as stored (a Folder widget's
-// too), and its item's margins, scale, precision and stack style.
+// Nebula: all a widget's page can change, as it was before a Reset to default,
+// for its Undo. settings: those of one of Nebula's own widgets (a Folder
+// widget's too), as stored.
 internal class WidgetSnapshot private constructor(
     private val look: BlurPanelConfig?,
     private val clock: ClockStyle?,

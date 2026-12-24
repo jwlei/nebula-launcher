@@ -8,17 +8,16 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.modes.HomeScreens
 
 // Nebula: the "Open from icon" switch under App animation. On, Adaptive icon
-// ties the app to the icon tapped: the app grows out of it at once, and the
-// icon settles in its place on the way back (AppReturn). Off, Adaptive icon
-// plays as it did before that: the icon lifts to the middle of the screen,
-// the app grows from where it got to, and nothing plays on the return. Kept
-// in HomeScreens, as LauncherPrefs has no room.
+// grows the app out of the icon tapped at once, and the icon settles in its
+// place on the way back (AppReturn). Off, the icon lifts to the middle of the
+// screen, the app grows from where it got to, and nothing plays on the
+// return. Kept in HomeScreens, as LauncherPrefs has no room.
 internal object OpenFromIcon {
 
     fun isOn(prefs: LauncherPrefs): Boolean = HomeScreens.of(prefs).openFromIcon
 
     fun with(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
-        prefs.copy(homeScreens = HomeScreens.of(prefs).copy(openFromIcon = on).encode())
+        HomeScreens.edited(prefs) { copy(openFromIcon = on) }
 
     // Whether the switch does anything: the other styles have no icon of
     // their own to open from or settle.

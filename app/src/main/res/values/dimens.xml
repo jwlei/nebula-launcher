@@ -13,6 +13,12 @@
     <dimen name="text_headline">24sp</dimen>
     <dimen name="text_display">32sp</dimen>
 
+    <!-- Nebula: the snackbar pill (PillBar), in the system launcher's sizes:
+         at its narrowest it leaves this room at each side, and it is never
+         wider than the second. -->
+    <dimen name="snackbar_side_room">72dp</dimen>
+    <dimen name="snackbar_max_width">504dp</dimen>
+
     <!-- Spacing: a 4dp grid. -->
     <dimen name="space_xxs">2dp</dimen>
     <dimen name="space_xs">4dp</dimen>

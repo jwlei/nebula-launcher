@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
@@ -92,6 +93,16 @@ internal fun workspacePlacement(canvas: View, prefs: LauncherPrefs, rawX: Float,
     val width = canvas.width.takeIf { it > 0 } ?: canvas.resources.displayMetrics.widthPixels
     val height = canvas.height.takeIf { it > 0 } ?: canvas.resources.displayMetrics.heightPixels
     return workspacePlacement(width, height, prefs.gridCols, prefs.gridRows, prefs.subgrid, rawX, rawY)
+}
+
+// Nebula: where the items missing from a page's canvas go back in, lowest
+// first, so its order, which is its stacking, is whole again. order: the
+// page's items; drawn: what is on the canvas, by id. Null where that isn't the
+// page's own in its order (a resize frame among it): then it is built anew.
+internal fun missingPlaces(order: List<String>, drawn: List<String?>): Map<String, Int>? {
+    val there = drawn.toSet()
+    if (order.filter { it in there } != drawn) return null
+    return order.withIndex().filter { it.value !in there }.associate { it.value to it.index }
 }
 
 class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -220,11 +231,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         pager.turnTo(centerPosition(realPage), false)
     }
 
-    // refresh() with the pager kept on the page it shows. With infinite
-    // scroll a page added or taken away changes the length of every copy,
-    // and the position the pager held then stood for another page: an app
-    // installed onto a new last page moved the home screen a page along.
-    // Whoever wants another page (a drag, a removal) sets it after this.
+    // refresh() with the pager kept on the page it shows. With infinite scroll
+    // a page added or taken away changes the length of every copy, so the
+    // position the pager held stands for another page. Whoever wants another
+    // page (a drag, a removal) sets it after this.
     fun refresh(pager: ViewPager2) {
         val wasLooping = looping
         val count = pageCount
@@ -305,7 +315,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val position = holder?.bindingAdapterPosition ?: RecyclerView.NO_POSITION
             val onScreen = child.right > 0 && child.left < list.width
             if (onScreen && position != RecyclerView.NO_POSITION && holder?.lostWidgets() == true) {
-                holder.bind(realPage(position))
+                // Nebula: the widgets alone, as it is a frame of a swipe:
+                // building every icon anew held the finger up.
+                val page = realPage(position)
+                if (!holder.claimWidgets(page)) holder.bind(page)
             }
         }
     }
@@ -390,6 +403,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
                     "${it.gestureKey},${it.widgetPadding},${it.widgetMargins}," +
+                    // Nebula: what a tap opens. A Jump to page named by hand
+                    // keeps its name as its page gets another number
+                    // (PageTargets), and the icon went on opening the old one.
+                    "${it.intentUri}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId},${it.stacked},${it.stackStyle},${it.widgetScale}" +
                     // Pausing an app greys its icon.
@@ -497,6 +514,9 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         // The widgets the last bind put on the canvas.
         private var widgets: List<Pair<LauncherItem, View>> = emptyList()
 
+        // Nebula: the page as that bind drew it (pageSignature).
+        private var drawn: String? = null
+
         init {
             // The canvas resizes its widgets along with itself, and it can
             // change size after the page binds - on a cold start the dock's
@@ -515,9 +535,43 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
         fun lostWidgets(): Boolean = widgets.any { (_, view) -> view.parent !== binding.workspaceCanvas }
 
+        // Nebula: the page's widgets taken back from the copy that has them,
+        // with its icons left as they stand. It comes to what a bind does,
+        // the icons' places and looks included. False, and nothing done,
+        // where the page isn't as this copy was bound.
+        fun claimWidgets(page: Int): Boolean {
+            val state = host.state()
+            val items = pageItems(state, page)
+            val places = widgetPlaces(state, page, items) ?: return false
+            val canvas = binding.workspaceCanvas
+            val views = canvas.children.associateByTo(HashMap()) { it.itemId }
+            items.forEach { item ->
+                val place = places[item.id]
+                val child = if (place == null) views.getValue(item.id) else host.viewForItem(item)
+                settleOnPage(child, item)
+                if (place != null) addWidget(child, item, state, place)
+                views[item.id] = child
+            }
+            widgets = items.filter { it.itemType == ItemType.WIDGET }.map { it to views.getValue(it.id) }
+            host.onPageBound(canvas)
+            return true
+        }
+
+        // Where the widgets this copy has lost go, by id, or null where it
+        // can't be made whole by them alone.
+        private fun widgetPlaces(state: LauncherUiState, page: Int, items: List<LauncherItem>): Map<String, Int>? {
+            val canvas = binding.workspaceCanvas
+            val asBound = canvas.getTag(R.id.tag_page) == page && drawn == pageSignature(state, page)
+            if (!asBound) return null
+            return missingPlaces(items.map { it.id }, canvas.children.map { it.itemId }.toList())
+                ?.takeIf { places -> items.none { it.id in places && it.itemType != ItemType.WIDGET } }
+        }
+
+        private val View.itemId: String? get() = getTag(R.id.tag_item_id) as? String
+
         fun bind(page: Int) {
             val state = host.state()
-            renderedPages[page] = pageSignature(state, page)
+            renderedPages[page] = pageSignature(state, page).also { drawn = it }
             val canvas = binding.workspaceCanvas
             val rows = state.prefs.gridRows
             val cols = state.prefs.gridCols
@@ -550,70 +604,13 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
             val boundWidgets = mutableListOf<Pair<LauncherItem, View>>()
 
-            // As fitted to the grid in use: after a grid change, an item that
-            // no longer lines up shows on a free cell (WorkspaceGeometry.fitted).
-            // Blur panels first, so they lie under whatever is set over them,
-            // then the A-Z list, whose background goes behind its other pieces.
-            val pageItems = WorkspaceGeometry.fitted(state.model, cols, rows).items
-                .filter { it.container == ContainerType.WORKSPACE && it.page == page }
-                .sortedWith(compareBy({ !it.isBlurPanel }, { it.homePiece != HomePiece.LIST }))
-            pageItems.forEach { item ->
+            pageItems(state, page).forEach { item ->
                 val child = host.viewForItem(item)
-                if (child.parent != null) {
-                    (child.parent as? ViewGroup)?.removeView(child)
-                }
-                // A reused view (cached widget host) may still carry the
-                // drag-source hiding or a reorder-preview offset; the rebind
-                // is authoritative that the item lives here, so it always
-                // lands visible and unshifted - unless its drop is still in flight, in which
-                // case the drag layer reveals it.
-                // Nebula: a preview still sliding stops first. An accepted
-                // drop leaves it running, and it would go on to its offset
-                // over the reset below, a cell or more off the widget's own.
-                if (child.getTag(R.id.tag_preview_base) != null) child.animate().cancel()
-                child.alpha = if (host.isSettling(item.id)) 0f else 1f
-                child.translationX = 0f
-                child.translationY = 0f
-                child.rotation = 0f
-                child.scaleX = 1f
-                child.scaleY = 1f
-                child.setTag(R.id.tag_item_id, item.id)
-                child.setTag(R.id.tag_preview_base, null)
+                settleOnPage(child, item)
 
                 when (item.itemType) {
                     ItemType.WIDGET -> {
-                        // The canvas sizes and places the widget from these
-                        // cells at every measure, against the size it has
-                        // then - not its size now, which on a cold start is
-                        // no size at all. The provider hears the first size
-                        // here, and any later one through the canvas (see
-                        // init).
-                        // In cells, parts of one included (widget precision).
-                        val rect = WorkspaceGeometry.itemRect(item, cols, rows)
-                        val spanX = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
-                        val spanY = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
-                        canvas.addView(
-                            child,
-                            WorkspaceCanvas.WidgetParams(
-                                0, 0, 1, 1, cols, rows,
-                                0
-                            ).apply {
-                                val room = WidgetRoom.margin(state.prefs, item.ownMargins)
-                                room(
-                                    (room.side * density).toInt(), (room.top * density).toInt(),
-                                    (room.bottom * density).toInt()
-                                )
-                                // Nebula: as far over the grid's edge as Fine
-                                // positioning lets it hang (FinePlacement); the
-                                // fitted model keeps every other widget on it.
-                                this.cellX = rect.left.coerceIn(FinePlacement.range(spanX, cols))
-                                val down = FinePlacement.range(spanY, rows, FinePlacement.TOP_REACH)
-                                this.cellY = rect.top.coerceIn(down)
-                                this.spanX = spanX
-                                this.spanY = spanY
-                            }
-                        )
-                        child.doOnLayout { host.reportWidgetSize(item, child) }
+                        addWidget(child, item, state)
                         boundWidgets += item to child
                     }
                     else -> {
@@ -677,6 +674,78 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // page under the finger itself; the page tags itself so it can.
             canvas.setTag(R.id.tag_page, page)
             host.onPageBound(canvas)
+        }
+
+        // As fitted to the grid in use: after a grid change, an item that
+        // no longer lines up shows on a free cell (WorkspaceGeometry.fitted).
+        // Blur panels first, so they lie under whatever is set over them,
+        // then the A-Z list, whose background goes behind its other pieces.
+        private fun pageItems(state: LauncherUiState, page: Int): List<LauncherItem> =
+            WorkspaceGeometry.fitted(state.model, state.prefs.gridCols, state.prefs.gridRows).items
+                .filter { it.container == ContainerType.WORKSPACE && it.page == page }
+                .sortedWith(compareBy({ !it.isBlurPanel }, { it.homePiece != HomePiece.LIST }))
+
+        private fun settleOnPage(child: View, item: LauncherItem) {
+            // A reused view (cached widget host) may still carry the
+            // drag-source hiding or a reorder-preview offset; the rebind
+            // is authoritative that the item lives here, so it always
+            // lands visible and unshifted - unless its drop is still in flight, in which
+            // case the drag layer reveals it.
+            // Nebula: a preview still sliding stops first. An accepted
+            // drop leaves it running, and it would go on to its offset
+            // over the reset below, a cell or more off the widget's own.
+            if (child.getTag(R.id.tag_preview_base) != null) child.animate().cancel()
+            child.alpha = if (host.isSettling(item.id)) 0f else 1f
+            child.translationX = 0f
+            child.translationY = 0f
+            child.rotation = 0f
+            child.scaleX = 1f
+            child.scaleY = 1f
+            child.setTag(R.id.tag_item_id, item.id)
+            child.setTag(R.id.tag_preview_base, null)
+        }
+
+        // Out of the copy that has it, onto this one. index: its place in the
+        // stacking, on top by default.
+        private fun addWidget(child: View, item: LauncherItem, state: LauncherUiState, index: Int = -1) {
+            (child.parent as? ViewGroup)?.removeView(child)
+            val canvas = binding.workspaceCanvas
+            val rows = state.prefs.gridRows
+            val cols = state.prefs.gridCols
+            val density = itemView.resources.displayMetrics.density
+            // The canvas sizes and places the widget from these
+            // cells at every measure, against the size it has
+            // then - not its size now, which on a cold start is
+            // no size at all. The provider hears the first size
+            // here, and any later one through the canvas (see
+            // init).
+            // In cells, parts of one included (widget precision).
+            val rect = WorkspaceGeometry.itemRect(item, cols, rows)
+            val spanX = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
+            val spanY = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
+            canvas.addView(
+                child,
+                index.coerceAtMost(canvas.childCount),
+                WorkspaceCanvas.WidgetParams(
+                    0, 0, 1, 1, cols, rows,
+                    0
+                ).apply {
+                    val room = WidgetRoom.margin(state.prefs, item.ownMargins)
+                    room(
+                        (room.side * density).toInt(), (room.top * density).toInt(),
+                        (room.bottom * density).toInt()
+                    )
+                    // Nebula: as far over the grid's edge as Fine
+                    // positioning lets it hang (FinePlacement); the
+                    // fitted model keeps every other widget on it.
+                    this.cellX = rect.left.coerceIn(FinePlacement.range(spanX, cols))
+                    val down = FinePlacement.range(spanY, rows, FinePlacement.TOP_REACH)
+                    this.cellY = rect.top.coerceIn(down)
+                    this.spanX = spanX
+                    this.spanY = spanY
+                }
+            )
+            child.doOnLayout { host.reportWidgetSize(item, child) }
         }
     }
 

@@ -1,15 +1,13 @@
 package com.supernova.launcher.ui.backdrop
 
 // Nebula: takes the gesture handle off the wallpaper's picture and leaves the
-// rest of the strip behind the navigation bar as it is. BarFill's filter,
-// made for a clock and icons anywhere along a bar, also took the wallpaper's
-// own detail with it, the whole way across: streaks at the foot of every
-// preview that shows it without a blur. The handle is one pill in the middle,
-// so it is looked for there, and where none stands out nothing is painted.
-// Pure, on ARGB ints, for a plain unit test.
+// rest of the strip behind the navigation bar. BarFill's filter also took the
+// wallpaper's own detail, the whole way across: streaks at the foot of every
+// preview without a blur. The handle is one pill in the middle, so it is
+// looked for there, and where none stands out nothing is painted. Pure, on
+// ARGB ints, for a plain unit test.
 internal object GestureHandle {
 
-    // Where the handle is: rows and columns of the picture.
     data class Box(val rows: IntRange, val columns: IntRange)
 
     // bar: the navigation bar's height, at the foot of the picture.

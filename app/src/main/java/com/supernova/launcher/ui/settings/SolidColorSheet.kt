@@ -25,12 +25,11 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.TonalPalette
 
 // Nebula: one solid colour for a setting that has no opacity (the accent,
-// the palette's own colour), in the colour picker (ColorPickerPanel) under
-// a sample: the colour as text and as a dot on a raised surface. A colour
-// is saved once it settles (a drag let go, a swatch, the sheet closing on a
-// typed hex); presets, when given, go to onPreset by key. A follow
-// option (the accent's system colour) is a switch over the sample: on, it
-// follows; a colour picked turns it off.
+// the palette's own colour), in the colour picker (ColorPickerPanel) under a
+// sample: the colour as text and as a dot on a raised surface. A colour is
+// saved once it settles (a drag let go, a swatch, the sheet closing on a
+// typed hex); presets go to onPreset by key. A follow option (the accent's
+// system colour) is a switch over the sample; a colour picked turns it off.
 class SolidColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
@@ -128,7 +127,6 @@ class SolidColorSheet(
         if (pick.revert != null) binding.styleRevert.visibility = View.VISIBLE
     }
 
-    // The follow switch under the title, over the sample.
     private fun addFollowRow() {
         val follow = pick.follow ?: return
         val switch = followSwitch ?: return
@@ -201,8 +199,7 @@ class SolidColorSheet(
     }
 }
 
-// What SettingsCatalogue.Actions.pickSolidColor shows: the title, the
-// colour now, named presets (by key) and the writes.
+// What SettingsCatalogue.Actions.pickSolidColor shows, and its writes.
 class SolidColorPick(
     @StringRes val title: Int,
     val current: Int,
@@ -223,9 +220,7 @@ class SolidColorPick(
     class Shown(val preset: String? = null, val following: Boolean = false, val color: Int = 0)
 }
 
-// A colour that can follow something else (the accent, the system's):
-// the switch's label, the colour it follows now, whether it follows, and
-// the write that makes it.
+// A colour that can follow something else (the accent, the system's).
 class FollowOption(
     @StringRes val label: Int,
     val color: Int,

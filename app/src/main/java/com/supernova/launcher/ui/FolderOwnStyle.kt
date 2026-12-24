@@ -10,15 +10,13 @@ import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
 
 // Nebula: a folder with a style of its own (FolderLook.style) is drawn as if
-// it were the Folder style: the prefs it resolves with carry it in its
-// place, so everything that reads the Folder style (the card, its text, its
-// border, the colour sheet's preview) needs nothing else.
+// it were the Folder style: the prefs it resolves with carry it in its place,
+// so everything that reads the Folder style needs nothing else.
 //
-// The style holds four parts a folder can have its own of apart (F2): its
-// colours (with opacity and blur), its corner radius, its border, and its
-// border's colour. A part it doesn't have follows the Folders page's. A
-// style stored whole before the parts came apart (the colour sheet's) has
-// the first three.
+// A folder can have four parts of its own (F2): its colours (with opacity and
+// blur), corner radius, border, and border's colour. One it doesn't have
+// follows the Folders page's. A style stored whole before the parts came apart
+// (the colour sheet's) has the first three.
 //
 // The border's colour is set apart from the other colours: the Folders page
 // keeps one by day and one by night (ModeColors), and one picked over

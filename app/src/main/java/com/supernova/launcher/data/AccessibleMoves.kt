@@ -5,10 +5,9 @@ import kotlin.math.roundToInt
 
 // Where a home screen icon or widget goes when it is moved without a drag: a
 // screen reader's or a switch's actions on it (ui/ItemMoveActions). A move
-// lands on a free spot or doesn't happen, so none of them can merge two icons
-// into a folder or push another aside the way a drop can. The exception is a
-// move along the dock: there an icon trades places with the one in the next
-// slot, as a drop on it does, or a full dock could never be put in order.
+// needs a free spot, so it can't merge two icons into a folder or push one
+// aside as a drop can. Only along the dock do two icons trade places, as on a
+// drop there, or a full dock could never be put in order.
 object AccessibleMoves {
 
     enum class Move { LEFT, RIGHT, UP, DOWN, PREVIOUS_PAGE, NEXT_PAGE, TO_DOCK, EARLIER, LATER, TO_HOME }
@@ -28,10 +27,9 @@ object AccessibleMoves {
         val dockRows: Int = 1,
         val dockPages: Int = 1
     ) {
-        // The dock slot `by` places on from a rank, in the order the dock is
-        // read: its pages from left to right (DockPages), and on each the
-        // top row first, though row 0 of the ranks is the bottom one
-        // (DockRows). Null past either end.
+        // The dock slot `by` places on from a rank, in reading order: pages
+        // from left to right (DockPages), on each the top row first, though
+        // the ranks' row 0 is the bottom one (DockRows). Null past either end.
         fun dockSlotBeside(rank: Int, by: Int): Target.Dock? {
             if (rank !in 0 until dockSlots) return null
             val perPage = dockSlots / dockPages
@@ -45,9 +43,8 @@ object AccessibleMoves {
         }
     }
 
-    // The moves worth offering for an item, by where it sits: the ones that
-    // run off the grid's edge or past the last page are left out. Whether
-    // the spot is free is only known when one is asked for (target).
+    // The moves worth offering for an item where it sits: none off the grid's
+    // edge or past the last page. Only target knows whether the spot is free.
     fun offered(model: LauncherModel, item: LauncherItem, grid: Grid): List<Move> {
         val cell = cellOf(model, item, grid)
         return when {
@@ -94,11 +91,8 @@ object AccessibleMoves {
             }
         }
 
-    // A page exists once an item sits on it, whatever the stored count says.
-    private fun pages(model: LauncherModel): Int = maxOf(
-        model.pageCount,
-        model.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page + 1 } ?: 1
-    )
+    // The pages the pager shows, the first one even while none is stored.
+    private fun pages(model: LauncherModel): Int = maxOf(1, PageRemoval.shownPages(model))
 
     // The cells a side an icon takes on the desktop: a large one keeps its
     // 2x2 when it moves there.

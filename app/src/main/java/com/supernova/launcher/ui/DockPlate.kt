@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.view.View
+import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
@@ -11,11 +12,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // Nebula: a dock's panel on its own, away from the screen's foot (an item's
-// Edit sheet): the home dock's background as LauncherActivity paints it, or
-// the drawer dock's as DrawerDockRow does: its colour or wallpaper
-// gradient, its corners, border, shadow and blur, and none at all where
-// that dock draws no background. Its corners are all the dock's top ones:
-// alone, it meets no screen edge.
+// Edit sheet), painted as LauncherActivity paints the home dock's background
+// or DrawerDockRow the drawer dock's, and none where that dock draws none.
+// Its corners are all the dock's top ones: alone, it meets no screen edge.
 internal object DockPlate {
 
     // The dock's corner radius in px, null for a dock with no background.
@@ -23,7 +22,7 @@ internal object DockPlate {
     fun radiusPx(prefs: LauncherPrefs, surface: SurfaceId, density: Float): Float? = when (surface) {
         SurfaceId.DRAWER_DOCK -> DrawerExtras.of(prefs).dock
             .takeIf { it.background }
-            ?.let { dock -> (if (dock.pill) PILL_DP else dock.radiusDp) * density }
+            ?.let { drawerRadiusDp(it) * density }
         else -> when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED -> homeRadiusPx(prefs, density)
@@ -31,10 +30,19 @@ internal object DockPlate {
         }
     }
 
-    // The home dock's Background radius in px (DockPill), 0 unless rounded;
-    // the screen's foot may square or reshape its bottom corners (DockShape).
-    fun homeRadiusPx(prefs: LauncherPrefs, density: Float): Float =
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) (DockPill.radiusDp(prefs) * density).toInt().toFloat() else 0f
+    // The home dock's corner radius in px (DockPill), 0 unless rounded;
+    // the screen's foot may square or reshape its bottom corners
+    // (DockShape), which squareBottom says of the dock it is asked for.
+    fun homeRadiusPx(prefs: LauncherPrefs, density: Float, squareBottom: Boolean = false): Float =
+        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+            (DockPill.radiusDp(prefs, squareBottom) * density).toInt().toFloat()
+        } else {
+            0f
+        }
+
+    // The drawer dock's corner radius, with a background or none: a border
+    // goes round it either way.
+    fun drawerRadiusDp(dock: DrawerDock): Int = if (dock.pill) PILL_DP else dock.radiusDp
 
     // Puts the dock's panel behind view; false, and none, where that dock
     // draws no background.
@@ -54,6 +62,6 @@ internal object DockPlate {
         return true
     }
 
-    // As DrawerDockRow's pill: round at any height.
+    // Round at any height.
     private const val PILL_DP = 999
 }

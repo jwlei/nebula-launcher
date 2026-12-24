@@ -11,9 +11,8 @@ object PrivateApps {
 
     // Before the list is emptied by something other than its own picker
     // (Reset to default, a restored backup): the phone's lock first, as
-    // taking an app off the list asks. With no private apps, or no lock to
-    // ask for, straight on. The unlock was for this alone: back on the home
-    // screen, the apps ask for their own (a restore can bring some in).
+    // taking an app off the list asks. The unlock was for this alone: back on
+    // the home screen, the apps ask for their own (a restore can bring some in).
     fun beforeClearing(activity: Activity, prefs: LauncherPrefs, go: () -> Unit) {
         if (prefs.lockedApps.isEmpty() || !AppLock.hasScreenLock(activity)) {
             go()

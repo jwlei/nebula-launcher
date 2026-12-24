@@ -3,10 +3,9 @@ package com.supernova.launcher.search
 import java.util.concurrent.ConcurrentHashMap
 
 // Nebula: how an app's name reads in Latin letters, so "weixin" or "wx" finds
-// 微信 and "rain" finds ライン. Each label is read once and kept; reading
-// is slow the first time, so it happens on a background thread and the
-// search after it has the readings. transliterate is ICU on the phone
-// (system) and a plain function in the JVM tests.
+// 微信 and "rain" finds ライン. Reading is slow, so each label is read once,
+// on a background thread, for the searches after it. transliterate is ICU on
+// the phone (system) and a plain function in the JVM tests.
 class LabelReadings(
     private val transliterate: ((String) -> String)?,
     private val background: (Runnable) -> Unit = { Thread(it, "label-readings").start() }

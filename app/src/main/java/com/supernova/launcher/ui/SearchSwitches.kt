@@ -12,7 +12,7 @@ import com.supernova.launcher.search.SiteAppProvider
 import com.supernova.launcher.search.WebSearchProvider
 
 // Nebula: which search providers run, by the Search page's settings, the
-// same for every search; out of SearchController, which is big enough.
+// same for every search.
 internal object SearchSwitches {
 
     fun on(id: String, prefs: LauncherPrefs, hasCards: Boolean): Boolean = when (id) {

@@ -26,7 +26,6 @@ object StepperSpeech {
         value.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
     }
 
-    // The grid dialog's two counts, its rows and its columns.
     fun grid(binding: DialogDesktopGridBinding) {
         name(binding.rowsDown, binding.rowsUp, R.string.grid_rows)
         name(binding.colsDown, binding.colsUp, R.string.grid_cols)
@@ -41,10 +40,9 @@ object StepperSpeech {
         if (value.text.toString() != text.toString()) value.text = text
     }
 
-    // A pair beside a bar. The bar reads out its own value when it is the
-    // one moved, so a live value would be spoken twice; the value rides on
-    // the buttons instead, as their state, which a screen reader reads out
-    // when it changes on the button it is on.
+    // A pair beside a bar. The bar reads out its own value when moved, so a
+    // live value would be spoken twice; it is the buttons' state instead, read
+    // out when it changes on the button the screen reader is on.
     fun state(down: View, up: View, value: CharSequence) {
         ViewCompat.setStateDescription(down, value)
         ViewCompat.setStateDescription(up, value)

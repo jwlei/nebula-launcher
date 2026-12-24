@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.DrawerDockTabs
 import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.editDrawerDock
 import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceRoom
@@ -27,14 +28,14 @@ internal class DrawerDockSettings(
 ) {
     private val off: (LauncherPrefs) -> Boolean = { !dock(it).enabled }
     private val noBackground: (LauncherPrefs) -> SettingItem.HiddenBy? = {
-        SettingItem.HiddenBy(R.string.dock_bg_style, SettingItem.HiddenBy.Needs.ON).takeIf { _ -> !dock(it).background }
+        needsOn(R.string.dock_bg_style, !dock(it).background)
     }
 
     fun section(borderColor: BorderSettings.ColorRow) = SettingsSection(
         R.string.drawer_dock,
         listOf(
             SettingItem.Preview(PreviewKind.DRAWER),
-            toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_summary) { copy(enabled = it) },
+            toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_note) { copy(enabled = it) },
             entries().waitsOn(R.string.drawer_dock_show, off),
             toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
                 withPerTab(it, DrawerDockTabs.of(viewModel))
@@ -79,7 +80,7 @@ internal class DrawerDockSettings(
             R.string.drawer_dock_icon_scale,
             min = SCALE_MIN, max = SCALE_MAX,
             get = { dock(it).iconScale },
-            set = { v -> write { copy(iconScale = v) } },
+            set = { v -> viewModel.editDrawerDock { copy(iconScale = v) } },
             display = { context.getString(R.string.opacity_percent, it) },
             preview = { prefs, v -> prefs.withDock { copy(iconScale = v) } }
         ),
@@ -97,11 +98,8 @@ internal class DrawerDockSettings(
         corner = SettingItem.Slider(
             R.string.style_corner_radius, min = 0, max = RADIUS_FULL,
             get = { corner(dock(it)) },
-            set = { v -> write { withCorner(v) } },
-            display = { v ->
-                if (v >= RADIUS_FULL) context.getString(R.string.dock_corner_full)
-                else context.getString(R.string.padding_dp_value, v)
-            },
+            set = { v -> viewModel.editDrawerDock { withCorner(v) } },
+            display = { fullOrDp(context, it, RADIUS_FULL) },
             preview = { prefs, v -> prefs.withDock { withCorner(v) } }
         ).searchableBy(R.string.dock_corner_keywords),
         room = { DrawerDockSpacing.unset(dock(it)) },
@@ -118,7 +116,7 @@ internal class DrawerDockSettings(
     ): SettingItem = SettingItem.Toggle(
         title,
         get = { get(dock(it)) },
-        set = { on -> write { change(on) } },
+        set = { on -> viewModel.editDrawerDock { change(on) } },
         subtitle = subtitle
     )
 
@@ -130,15 +128,8 @@ internal class DrawerDockSettings(
     private fun DrawerDock.withCorner(dp: Int): DrawerDock = DrawerDockCorner.with(this, dp)
 
     // The prefs with the dock changed, for the preview while a bar moves.
-    private fun LauncherPrefs.withDock(change: DrawerDock.() -> DrawerDock): LauncherPrefs {
-        val extras = DrawerExtras.of(this)
-        return copy(drawerExtras = extras.copy(dock = extras.dock.change()).encode())
-    }
-
-    private fun write(change: DrawerDock.() -> DrawerDock) {
-        val extras = DrawerExtras.of(viewModel.state.value.prefs)
-        viewModel.set(Pref.drawerExtras, extras.copy(dock = extras.dock.change()).encode())
-    }
+    private fun LauncherPrefs.withDock(change: DrawerDock.() -> DrawerDock): LauncherPrefs =
+        DrawerExtras.with(this) { copy(dock = dock.change()) }
 
     internal companion object {
         // The padding rows, greyed with no background to pad.
@@ -166,7 +157,6 @@ internal object DrawerDockSpacing {
     private val SIDE = SIDE_MIN..0
     private val MARGIN = 0..DrawerDockSettings.ROOM_MAX
 
-    // Each row's bounds on the template.
     val LIMITS = mapOf(
         SurfaceTemplate.Part.PADDING_TOP to PADDING, SurfaceTemplate.Part.PADDING_BOTTOM to PADDING,
         SurfaceTemplate.Part.PADDING_SIDE to SIDE, SurfaceTemplate.Part.MARGIN_TOP to MARGIN,

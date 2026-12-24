@@ -8,19 +8,18 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup).
-// Each leads with the kind's general style (its colours, opacity and blur
-// in the colour sheet), which starts the card without a label over it and
-// opens onto the surfaces it covers (SettingsBlocks), each saying whether it follows that style or has its own, with a
-// tap to its page. The kind's border stands beside it with an icon of its
-// own, in view while the surfaces are folded: it is part of the general style,
-// drawn on every surface that follows it (and on those following one of them)
-// until that surface's page sets a border of its own, with or without its own
-// style (BorderLayer). Only the kind's row shows the colour
-// icon: the surfaces under it take its colours unless they have their own.
-// They follow the launcher's colours; the home screen's tint belongs to no
-// kind, and closes the page on a card of its own, without a label as the
-// kinds' (others). Settings' own look is in Language and app.
+// Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup). Each
+// starts, with no label over it, with the kind's general style (its colours,
+// opacity and blur in the colour sheet), which opens onto the surfaces it
+// covers (SettingsBlocks): whether each follows that style or has its own,
+// with a tap to its page. The kind's border, in view while the surfaces are
+// folded, is part of the general style: drawn on every surface that follows it
+// (and on those following one of them) until that surface's page sets a border
+// of its own, with or without its own style (BorderLayer). Only the kind's row
+// shows the colour icon: the surfaces under it take its colours unless they
+// have their own. They follow the launcher's colours; the home screen's tint
+// belongs to no kind, and closes the page on a card of its own (others).
+// Settings' own look is in Language and app.
 class ThemeCards(
     private val context: Context,
     private val viewModel: LauncherViewModel,

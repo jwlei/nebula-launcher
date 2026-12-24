@@ -13,13 +13,12 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.generalOn
 
-// Nebula: a colour sheet's view of the surface on its page's preview, in
-// place of the sample on the wallpaper (StyleStage): the real thing, the
-// home screen's tint and blur over the whole wallpaper, the folder's on its
-// window, the dock's at the screen's foot, a menu over its icons. A general
-// style shows on its sample surface. show() redraws it from the sheet's
-// edit: a new style rebuilds it, once a frame however fast a drag sends
-// them; the rest (opacity, blur) only re-tints it.
+// Nebula: a colour sheet's view of the surface on its page's preview, in place
+// of the sample on the wallpaper (StyleStage): the home screen's tint over the
+// whole wallpaper, the folder's on its window, a menu over its icons. A
+// general style shows on its sample surface. A new style rebuilds it, once a
+// frame however fast a drag sends them; the rest (opacity, blur) only re-tints
+// it.
 class SheetPreview private constructor(
     private val frame: PreviewFrame,
     private val surface: SurfaceId,
@@ -87,7 +86,7 @@ class SheetPreview private constructor(
             val now = viewModel.state.value.prefs.let {
                 if (item != null) return@let item.shown(it, null)
                 if (!general) return@let it
-                it.copy(styleConfig = StyleConfig.decode(it.styleConfig).generalOn(surface).encode())
+                it.withStyle { generalOn(surface) }
             }
             val prefs = shownFor(now, surface, general)
             val frame = PreviewFrame(stage, kind, prefs, viewModel, showsInks = general) { view ->
@@ -102,13 +101,10 @@ class SheetPreview private constructor(
         private fun styleOf(prefs: LauncherPrefs): StyleConfig =
             StyleConfig.decode(prefs.styleConfig).withoutBlurs()
 
-        // The prefs the preview is drawn with: a surface that draws nothing
-        // as it is set up gets a plain look, or the colours and the opacity
-        // picked for it would have nothing to show on. The dock without its
-        // background, for either style; the home search bar hidden, glass or
-        // only an outline, for the general one, which other bars follow too; the
-        // drawer's bar off, or Search by index alone in its row; its buttons
-        // without a fill.
+        // The prefs the preview is drawn with: a surface that draws nothing as
+        // it is set up gets a plain look, or the colours and the opacity
+        // picked for it would have nothing to show on. The home search bar
+        // only for the general style, which other bars follow too.
         internal fun shownFor(prefs: LauncherPrefs, surface: SurfaceId, general: Boolean): LauncherPrefs = when {
             surface == SurfaceId.DOCK && prefs.dockBgStyle == DockBgStyle.NONE ->
                 prefs.copy(dockBgStyle = DockBgStyle.ROUNDED)

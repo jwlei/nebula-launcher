@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.content.ContextWrapper
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.SettingsActivity
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -45,11 +46,9 @@ object MenuPlate {
     // Fine positioning's arrows: a faint wash of the menu's ink over its
     // colour, so it shows on any theme. Stronger while pressed.
     fun tile(ink: Int, pressed: Boolean = false): Int =
-        ((if (pressed) TILE_PRESSED_ALPHA else TILE_ALPHA) shl ALPHA_SHIFT) or (ink and RGB)
+        ColorUtils.setAlphaComponent(ink, if (pressed) TILE_PRESSED_ALPHA else TILE_ALPHA)
 
     private const val OPAQUE = 0xFF000000.toInt()
-    private const val RGB = 0xFFFFFF
-    private const val ALPHA_SHIFT = 24
     private const val TILE_ALPHA = 0x1F
     private const val TILE_PRESSED_ALPHA = 0x3D
 }

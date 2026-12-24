@@ -20,16 +20,14 @@ import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.own.OwnWidget
 import kotlin.math.roundToInt
 
-// Nebula: a widget's page's preview: that widget as the home screen draws
-// it, on the wallpaper, with no grid. Its content is the system's latest
-// for it, in a view of its own made by a host under the launcher's id that
-// never listens (so the launcher's host keeps every update); a Folder
-// widget's is a view that host is given to make (ShownWidget.folder). Its
-// look is put on by WidgetLooks, as on the home screen, and drawn by this
-// window, effects and all. Its cell is the home screen view's size and margins
-// (LiveWidgets), else the size last told to the widget, else its smallest,
-// in its margins as kept, and in a stack its background, padding and dots
-// are round it (StackFrame). Shrunk to fit, never enlarged; touches are the
+// Nebula: a widget's page's preview: that widget as the home screen draws it,
+// on the wallpaper, with no grid. Its content is the system's latest, in a
+// view made by a host under the launcher's id that never listens, so the
+// launcher's host keeps every update; a Folder widget's is ShownWidget.folder.
+// Its look is put on by WidgetLooks. Its cell is the home screen view's size
+// and margins (LiveWidgets), else the size last told to the widget, else its
+// smallest, in its margins as kept; a stack's background, padding and dots are
+// round it (StackFrame). Shrunk to fit, never enlarged; touches are the
 // page's.
 @android.annotation.SuppressLint("ViewConstructor") // Only ever made in code.
 internal class WidgetPagePreview private constructor(

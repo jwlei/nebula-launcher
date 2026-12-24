@@ -27,5 +27,6 @@ internal object ImportChangeText {
         ImportChange.LABELS -> R.string.import_change_labels
         ImportChange.ICON_PACK -> R.string.import_change_icon_pack
         ImportChange.SEARCH_BAR -> R.string.import_change_search_bar
+        ImportChange.OVERLAP -> R.string.import_change_overlap
     }
 }

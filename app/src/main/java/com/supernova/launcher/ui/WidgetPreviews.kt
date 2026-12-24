@@ -105,9 +105,8 @@ class ScaledWidgetPreview @JvmOverloads constructor(
     }
 
     // A preview takes no touches: the cell around it is what is tapped and
-    // long-pressed, and a widget's own buttons would swallow them.
-    // Not clickable itself, so the touch it keeps from them goes on to the
-    // cell.
+    // long-pressed, and a widget's own buttons would swallow them. Not
+    // clickable itself, so the touch goes on to the cell.
     override fun onInterceptTouchEvent(ev: android.view.MotionEvent?): Boolean = true
 
     init {

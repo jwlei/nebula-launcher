@@ -47,7 +47,6 @@ internal object SystemColour {
         setColors(intArrayOf(one, one, two, two, three, three), THIRDS)
     }
 
-    // Where each of the three starts and ends round the circle.
     private const val THIRD = 1 / 3f
     private val THIRDS = floatArrayOf(0f, THIRD, THIRD, 2 * THIRD, 2 * THIRD, 1f)
 

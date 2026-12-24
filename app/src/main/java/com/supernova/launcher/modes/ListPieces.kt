@@ -34,7 +34,6 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
 
     val recycler: RecyclerView = FadingList(context)
 
-    // A tap on no app.
     var onEmptyTap: () -> Unit = {}
 
     // How much of the list the favorites have to themselves until it is
@@ -46,12 +45,10 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     private var lower = 0
     private var under = 0
 
-    // The list's height changed, and is laid out: the screen was turned or
-    // unfolded, or the piece resized.
+    // The list is laid out at a new height: turned, unfolded or resized.
     var onResized: () -> Unit = {}
 
-    // A letter over its apps, and one line of them, as tall as this look
-    // draws them.
+    // A letter over its apps, and one line of them, as this look draws them.
     private var letterHeight = 0
     private var appHeight = 0
 
@@ -115,10 +112,9 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     val roomTop: Int get() = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
     val roomBottom: Int get() = recycler.height - dp(LAST_ROW_DP)
 
-    // The rows' room. lower: how far down it they start: a letter's few apps
-    // near the finger, all the letters where the first is to stand
-    // (LetterStand). under: what the last letter needs under it to reach its
-    // place.
+    // lower: how far down their room the rows start: a letter's few apps near
+    // the finger, all the letters where the first is to stand (LetterStand).
+    // under: what the last letter needs under it to reach its place.
     fun rest(lower: Int, under: Int = 0) {
         this.lower = lower
         this.under = under

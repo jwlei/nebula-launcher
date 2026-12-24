@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.BorderLayer.layered
 import com.supernova.launcher.ui.theme.BorderPart
@@ -22,14 +21,13 @@ import com.supernova.launcher.ui.theme.borderSwitched
 import com.supernova.launcher.ui.theme.inMode
 import com.supernova.launcher.ui.theme.pickedIn
 
-// Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
-// switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
-// SurfaceBorder.SIDED) and its colour folded under it while it is on. All
-// are kept in the surface's style, as its corner radius is,
-// or with a group, in that kind's general style (Theme page). They show the
-// border drawn, and set one while the surface follows another style too:
-// its own border then (BorderLayer), over the colours it follows. Drawn as
-// another surface (Same look as) it has that one's border, and they wait.
+// Nebula: the rows for a surface's outline (SurfaceBorder): a switch, with its
+// type (BorderTypeRow), thickness, sides (where SurfaceBorder.SIDED) and
+// colour folded under it while it is on. Kept in the surface's style, as its
+// corner radius is, or with a group, in that kind's general style (Theme
+// page). They show the border drawn; while the surface follows another style
+// they set its own border (BorderLayer), over the colours it follows. Drawn
+// as another surface (Same look as) it has that one's border, and they wait.
 
 object BorderSettings {
 
@@ -76,7 +74,6 @@ object BorderSettings {
         )
     }.layered(viewModel, surface, group, BorderPart.WIDTH).unlessSameLook(surface, group)
 
-    // How thick the border is, while there is one.
     fun thickness(
         context: Context,
         viewModel: LauncherViewModel,
@@ -101,7 +98,6 @@ object BorderSettings {
         }
     ).hiddenWhen { needsBorder(it, surface, group) }.unlessSameLook(surface, group)
 
-    // Which sides the border runs along.
     fun sides(
         context: Context,
         viewModel: LauncherViewModel,
@@ -141,8 +137,7 @@ object BorderSettings {
         WIDTHS.indexOf((styleOf(prefs, surface, group).borderWidth ?: 0).coerceIn(WIDTHS.first(), WIDTHS.last()))
 
     internal fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(borderTitle(surface), SettingItem.HiddenBy.Needs.ON)
-            .takeIf { (styleOf(prefs, surface, group).borderWidth ?: 0) == 0 }
+        needsOn(borderTitle(surface), (styleOf(prefs, surface, group).borderWidth ?: 0) == 0)
 
     // Default: the surface's text, faint, as drawn without a colour.
     // hidden: why the surface's background isn't there to outline.
@@ -202,12 +197,13 @@ object BorderSettings {
         if (BorderLayer.following(viewModel.state.value.prefs, surface, group)) {
             return BorderLayer.edit(viewModel, surface, layered)
         }
-        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val changed = group?.let { kind ->
-            MaterialOverrides.withEditedGeneral(config, kind, change(MaterialOverrides.editedGeneral(config, kind)))
+        viewModel.editStyle {
+            if (group != null) {
+                MaterialOverrides.withEditedGeneral(this, group, change(MaterialOverrides.editedGeneral(this, group)))
+            } else {
+                MaterialOverrides.withEdited(this, surface, change(MaterialOverrides.edited(this, surface)))
+            }
         }
-            ?: MaterialOverrides.withEdited(config, surface, change(MaterialOverrides.edited(config, surface)))
-        viewModel.set(Pref.styleConfig, changed.encode())
     }
 }
 

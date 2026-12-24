@@ -21,12 +21,12 @@ import androidx.core.graphics.withTranslation
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.onboarding.OnboardingChoices.Finish
+import com.supernova.launcher.ui.dp
 import kotlin.math.roundToInt
 
-// Nebula: what a finish does, drawn rather than named: a corner of a home
-// screen, two icons and the search bar over a sharp-edged wallpaper, so
-// clear glass shows its edges and the blurred one melts them. The icons
-// alone, each in its finish, didn't say what was being picked.
+// Nebula: what a finish does: a corner of a home screen, two icons and the
+// search bar over a sharp-edged wallpaper, whose edges clear glass shows and
+// the blurred one melts. Icons alone didn't say what was being picked.
 @SuppressLint("ViewConstructor") // Only ever made here, never from a layout.
 internal class FinishSampleView(
     context: Context,
@@ -143,8 +143,6 @@ internal class FinishSampleView(
         return small
     }
 
-    private fun dp(value: Float): Float = value * resources.displayMetrics.density
-
     companion object {
         private const val WIDTH_DP = 58
         private const val HEIGHT_DP = 66
@@ -179,8 +177,7 @@ internal class FinishSampleView(
         private const val NAME_SP = 14f
         private const val ABOUT_SP = 12f
 
-        // A finish tile's inside: the sample, and beside it the finish's
-        // name and what it does.
+        // The sample, and beside it the finish's name and what it does.
         fun tileContent(sample: FinishSampleView): View {
             val context = sample.context
             val density = context.resources.displayMetrics.density

@@ -27,7 +27,12 @@ data class NotificationPreview(
     val postTime: Long,
     // For a swipe in the popup to clear it (#424); null when the app
     // marked it ongoing or not clearable, as the shade won't clear it.
-    val clearKey: String? = null
+    val clearKey: String? = null,
+    // Nebula: the shortcut it names, a chat's: that icon's menu shows its own.
+    val shortcutId: String? = null,
+    // Nebula: for a tap to clear it, as one in the shade does; null when the
+    // app keeps it there after a tap.
+    val tapClearKey: String? = null
 )
 
 // What a Dynamic badge shows for an app: its newest badged notification's
@@ -87,8 +92,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
         // Nebula: the access was just given, or the app started: the widgets
-        // that show what is playing follow it from here.
-        com.supernova.launcher.widget.own.MediaWatch.ensure(this)
+        // that show what is playing follow it from here, and stop asking.
+        com.supernova.launcher.widget.own.OwnWidgets.accessChanged(this)
     }
 
     override fun onListenerDisconnected() {
@@ -98,6 +103,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         state.value = BadgeState()
         seen = emptyList()
         previews = emptyMap()
+        com.supernova.launcher.widget.own.OwnWidgets.accessChanged(this)
         super.onListenerDisconnected()
     }
 
@@ -226,7 +232,11 @@ class SupernovaNotificationListener : NotificationListenerService() {
             text = text,
             contentIntent = sbn.notification.contentIntent,
             postTime = sbn.postTime,
-            clearKey = sbn.key.takeIf { sbn.isClearable }
+            clearKey = sbn.key.takeIf { sbn.isClearable },
+            shortcutId = sbn.notification.shortcutId,
+            tapClearKey = sbn.key.takeIf {
+                sbn.isClearable && sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0
+            }
         )
     }
 
@@ -293,21 +303,21 @@ class SupernovaNotificationListener : NotificationListenerService() {
         @Volatile
         private var previews: Map<String, List<NotificationPreview>> = emptyMap()
 
-        fun isEnabled(context: Context): Boolean {
-            val flat = Settings.Secure.getString(
-                context.contentResolver,
-                "enabled_notification_listeners"
-            ).orEmpty()
-            val expected = ComponentName(context, SupernovaNotificationListener::class.java)
-            return flat.split(':').any {
-                ComponentName.unflattenFromString(it)?.packageName == expected.packageName
-            }
-        }
+        // Nebula: asked of the notification service itself. The setting
+        // enabled_notification_listeners is a copy it writes for older apps,
+        // and only after it has connected or let go of the listener: read as
+        // that happens (accessChanged), it still says what was true before.
+        fun isEnabled(context: Context): Boolean =
+            context.getSystemService(NotificationManager::class.java)
+                ?.isNotificationListenerAccessGranted(
+                    ComponentName(context, SupernovaNotificationListener::class.java)
+                ) == true
 
         fun countFor(packageName: String, userHash: Int): Int =
             state.value.counts["$userHash/$packageName"] ?: 0
 
-        fun previewsFor(packageName: String, userHash: Int): List<NotificationPreview> =
-            previews["$userHash/$packageName"].orEmpty()
+        // Nebula: a shortcut's are those its badge counts (BadgeState.count).
+        fun previewsFor(packageName: String, userHash: Int, shortcutId: String?): List<NotificationPreview> =
+            previews["$userHash/$packageName"].orEmpty().filter { shortcutId == null || it.shortcutId == shortcutId }
     }
 }

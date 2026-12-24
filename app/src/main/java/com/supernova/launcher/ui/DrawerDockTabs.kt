@@ -15,8 +15,8 @@ internal object DrawerDockTabs {
         work = viewModel.hasWorkApps(), private = viewModel.privateSpace() != null
     )
 
-    // In the bar's order, with All last while it is hidden: the first is a
-    // tab that shows. The group tabs count with the bar off too, so their
+    // All first, wherever it stands in the bar, or last while it is hidden:
+    // the first is a tab that shows. The group tabs count with the bar off too, so their
     // docks are there once it is back.
     fun keys(prefs: LauncherPrefs, groups: List<String>, work: Boolean, private: Boolean): List<String?> {
         val others = groups + listOfNotNull(WORK.takeIf { work }, PRIVATE.takeIf { private })

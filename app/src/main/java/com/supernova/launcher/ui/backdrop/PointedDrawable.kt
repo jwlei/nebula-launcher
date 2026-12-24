@@ -60,15 +60,6 @@ open class PointedDrawable(
     private val body = RectF()
     private val corners = FloatArray(RoundCorners.COUNT)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var strokePx = 0
-    private var strokeColor = 0
-
-    // Kept, as a GradientDrawable doesn't tell its stroke.
-    override fun setStroke(width: Int, color: Int) {
-        super.setStroke(width, color)
-        strokePx = width
-        strokeColor = color
-    }
 
     // The plate and its arrow as one outline, [inset] inside their edge, for
     // a border drawn over it (SideOutlineDrawable); null without an arrow.

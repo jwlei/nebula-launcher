@@ -9,10 +9,7 @@ import com.supernova.launcher.R
 
 // Nebula: what stands on a surface's plate in its small picture
 // (SurfaceSampleView), with real words, so each tile reads as the part it
-// shows: a search bar's hint, the dock's and a folder's apps with their
-// names, the open drawer (DrawerSamplePicture), a list's rows, Search by
-// index's letters, a menu's rows. Text in the look's text colour, and its
-// accent where the part has one.
+// shows. Text in the look's text colour, and its accent where the part has one.
 internal class SurfaceSampleContents(
     private val view: View,
     private val painter: SamplePainter,
@@ -59,7 +56,6 @@ internal class SurfaceSampleContents(
         else -> list(canvas)
     }
 
-    // The magnifier, the hint, and its button in the accent.
     private fun bar(canvas: Canvas) {
         val area = plate.area
         marks.lens(canvas, area.left + area.height() / 2, area.centerY(), text)
@@ -67,7 +63,6 @@ internal class SurfaceSampleContents(
         painter.dot(canvas, area.right - area.height() / 2, area.centerY(), BUTTON_DP, accent)
     }
 
-    // The apps and their names, together in the middle of the dock.
     private fun dock(canvas: Canvas) {
         val block = painter.dp(ICON_DP + NAME_GAP_DP + NAME_DP)
         apps(canvas, plate.area.centerY() - block / 2, apps.size)
@@ -87,14 +82,12 @@ internal class SurfaceSampleContents(
         }
     }
 
-    // Its name over a row of its apps.
     private fun folder(canvas: Canvas) {
         val area = plate.area
         marks.centred(canvas, folder, area.centerX(), area.top + painter.dp(TITLE_Y_DP), words)
         apps(canvas, area.top + painter.dp(FOLDER_APPS_DP), FOLDER_APPS)
     }
 
-    // A menu's rows, the first led by the accent.
     private fun menu(canvas: Canvas) {
         val area = plate.area
         val step = area.height() / (menu.size + 1)
@@ -106,7 +99,6 @@ internal class SurfaceSampleContents(
         }
     }
 
-    // The A-Z list's rows: an app and its name.
     private fun list(canvas: Canvas) {
         val area = plate.area
         val size = painter.dp(LIST_ICON_DP)

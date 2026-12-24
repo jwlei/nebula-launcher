@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.SeekBar
+import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.ui.dp
 
 // Nebula: one of the picker's bars, a pill with a knob: Hue runs round the
@@ -96,7 +97,7 @@ class ColorBarView @JvmOverloads constructor(
 
     private fun knobColor(): Int = when (kind) {
         Kind.HUE -> Color.HSVToColor(floatArrayOf(fraction * FULL_HUE, 1f, 1f))
-        Kind.OPACITY -> (Math.round(fraction * ALPHA_MAX) shl ALPHA_SHIFT) or (color and RGB)
+        Kind.OPACITY -> ColorUtils.setAlphaComponent(color, Math.round(fraction * ALPHA_MAX))
     }
 
     private fun shade() {
@@ -183,7 +184,6 @@ class ColorBarView @JvmOverloads constructor(
         const val DEFAULT_STEP = 0.01f
         const val PERCENT = 100
         const val ALPHA_MAX = 255
-        const val ALPHA_SHIFT = 24
         const val RGB = 0x00FFFFFF
         const val OPAQUE = 0xFF000000.toInt()
     }

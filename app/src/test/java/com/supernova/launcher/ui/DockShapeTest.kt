@@ -61,6 +61,31 @@ class DockShapeTest {
         assertArrayEquals(floatArrayOf(10f, 10f, 10f, 10f), DockShape.radii(pill, behind, corners, 10f), 0f)
     }
 
+    // At Full a dock is a pill where its bottom corners are as round: off
+    // the bottom edge, or at it with them set round. Over square ones, or
+    // the screen's own, Full is a corner.
+    @Test
+    fun fullIsAPillWhereTheBottomIsRoundToo() {
+        val full = rounded.copy(dockBgRadius = DockPill.FULL_DP)
+        val atEdge = DockShape.Edges(behindNav = false, fullBleed = true)
+        val floating = DockShape.Edges(false, false)
+        assertTrue(DockShape.radiusDp(full, floating) > DockPill.FULL_DP)
+        assertEquals(DockPill.FULL_DP, DockShape.radiusDp(full, atEdge))
+        assertEquals(DockPill.FULL_DP, DockShape.radiusDp(full, DockShape.Edges(behindNav = true, fullBleed = false)))
+        assertTrue(DockShape.radiusDp(full.copy(dockBgPill = true), atEdge) > DockPill.FULL_DP)
+        assertEquals(12, DockShape.radiusDp(full.copy(dockBgRadius = 12), atEdge))
+    }
+
+    // What the Dock page's rows go by: a dock that is on, by itself.
+    @Test
+    fun aDockWithoutASideMarginRunsToTheBottomEdge() {
+        assertTrue(DockShape.edgesWhenOn(rounded).toBottom)
+        assertTrue(DockShape.edgesWhenOn(inset.copy(dockBgBehindNav = true)).toBottom)
+        assertFalse(DockShape.edgesWhenOn(inset).toBottom)
+        assertFalse(DockShape.edgesWhenOn(rounded.copy(dockBgStyle = DockBgStyle.NONE)).toBottom)
+        assertTrue(DockShape.edgesWhenOn(rounded.copy(dockEnabled = false)).toBottom)
+    }
+
     // The pill's radii are past any dock's: half its height is left of them,
     // over one row of icons or three.
     @Test

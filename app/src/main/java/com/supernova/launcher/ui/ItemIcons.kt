@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import android.os.Process
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
+import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
@@ -62,14 +63,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // A private app's badge is a plain dot until the unlock: its picture
         // can be a sender's face.
         val locked = PackageLock.hides(prefs, userSerial, packageName)
-        val face = if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
+        val badge = BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor)
+        if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
             target?.let(badges::face)?.let {
-                badgeFaces.bitmapFor(it, iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR)
+                val color = iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR
+                badge.face = badgeFaces.bitmapFor(it, color) { late -> badge.face = late }
             }
-        } else {
-            null
         }
-        return BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor, face)
+        return badge
     }
 
     // Nebula: a private app's padlock (LockBadge) while the lock is open, so
@@ -83,7 +84,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         packageName: String,
         className: String?,
         userSerial: Long
-    ): Boolean = prefs.badgeApps.isEmpty() || "$userSerial/$packageName/${className.orEmpty()}" in prefs.badgeApps
+    ): Boolean = BadgedApps.shows(prefs.badgeApps, "$userSerial/$packageName/${className.orEmpty()}")
 
     private fun badgeTarget(packageName: String, userSerial: Long, shortcutId: String?): BadgeTarget {
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
@@ -122,8 +123,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         icon: Drawable,
         members: List<LaunchableApp>
     ): Drawable {
+        val count = folderBadgeCount(members)
+        return if (count > 0) badgeDrawable(icon, count) else icon
+    }
+
+    // Nebula: that count alone, for a screen reader to say.
+    fun folderBadgeCount(members: List<LaunchableApp>): Int {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return icon
+        if (!prefs.badges || !prefs.folderBadges) return 0
         val targets = members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
                 badgeTarget(app.packageName, app.userSerial, null)
@@ -131,8 +138,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 null
             }
         }
-        val count = SupernovaNotificationListener.badgeState.value.sum(targets)
-        return if (count > 0) badgeDrawable(icon, count) else icon
+        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
     // An app's icon for a bind on the main thread: from the cache, or null
@@ -308,6 +314,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // A new day: a preview holding a date icon was kept with yesterday's.
     fun forgetDrawerFolderIcons() = drawerFolderIcons.evictAll()
 
+    // Nebula: an app's icon changed: whatever is kept drawn from one is drawn
+    // again as it is next shown. Its key can't see one app's icon change.
+    fun forgetKept() {
+        forgetDrawerFolderIcons()
+        shortcutLooks.evictAll()
+    }
+
     private fun drawerFolderIcon(
         group: DrawerGroup,
         members: List<LaunchableApp>,
@@ -316,10 +329,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     ): Drawable =
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
-                previewMembers(
-                    viewModel.drawerFolderContents(group, members, nested),
-                    viewModel.groupFolderLook(group.id)
-                ).mapNotNull { pick ->
+                drawerPreviewPicks(context, viewModel, group, members, nested).mapNotNull { pick ->
                     when (pick) {
                         is GroupPick.App -> PausedIcon.of(
                             if (late == null) {
@@ -357,7 +367,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     ): Drawable? {
         val catalog = viewModel.appCatalog()
         val picture = photo?.takeIf { it.isNotEmpty() }
-            ?.let { GalleryIconCodec.decode(it) }
+            ?.let(catalog::storedPicture) // Nebula: as large as it is drawn
         // Reshape off draws it as it is, with the icons' shadow all the same.
         return when {
             picture != null -> (
@@ -374,6 +384,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             else -> catalog.renderPackDrawable(pack, name)
         }
     }
+
+    // Nebula: the All tab's icon as its tab shows it, a picked one drawn as a
+    // group tab's is, else its glyph (tinted by the view showing it).
+    fun allTabIcon(tab: AllTab): Drawable =
+        customFolderIcon(tab.iconBase64, tab.iconPack, tab.iconName, tab.iconRaw)?.let { TabIcons.Untinted(it) }
+            ?: TabIcons.glyph(context, TabIcons.ALL)
 
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
@@ -464,6 +480,40 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             return FolderPreviewPick.shown(
                 members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
             )
+        }
+
+        // Nebula: what a drawer folder's icon draws, as its window shows them
+        // first (iconMembers). Shared with the drawer dock, which waits for
+        // these apps and no others before it builds its row again.
+        fun drawerPreviewPicks(
+            context: Context,
+            viewModel: LauncherViewModel,
+            group: DrawerGroup,
+            members: List<LaunchableApp>,
+            nested: Boolean
+        ): List<GroupPick> {
+            val own = viewModel.groupFolderLook(group.id)
+            val prefs = FolderLooks.prefs(viewModel.state.value.prefs, own)
+            return iconMembers(
+                context, prefs, FolderLooks.opening(prefs, own), viewModel.drawerFolderContents(group, members, nested)
+            )
+        }
+
+        // The apps among them, with those a folder inside draws on its own
+        // small icon; one with a picked icon draws none.
+        fun drawerPreviewApps(
+            context: Context,
+            viewModel: LauncherViewModel,
+            group: DrawerGroup,
+            members: List<LaunchableApp>,
+            nested: Boolean = true
+        ): List<LaunchableApp> = drawerPreviewPicks(context, viewModel, group, members, nested).flatMap { pick ->
+            when (pick) {
+                is GroupPick.App -> listOf(pick.app)
+                is GroupPick.Folder -> pick.group.takeUnless { it.hasCustomIcon }?.let {
+                    drawerPreviewApps(context, viewModel, it, viewModel.drawerFolderApps(it), nested = false)
+                }.orEmpty()
+            }
         }
 
         // A folder preview's box, the base icon size.

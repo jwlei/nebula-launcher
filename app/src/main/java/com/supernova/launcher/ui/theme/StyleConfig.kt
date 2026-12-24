@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.theme
 
+import com.supernova.launcher.data.LastRead
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -79,8 +80,7 @@ data class SurfaceStyle(
     // null = the surface's text, faint.
     val borderWidth: Int? = null,
     val borderColor: String? = null,
-    // Nebula: which sides the dock's border runs along (BorderSides), null
-    // for all of them.
+    // Nebula: which sides the border runs along (BorderSides), null for all.
     val borderSides: String? = null,
     // Nebula: a line or a fade (BorderType), null for a line.
     val borderType: String? = null,
@@ -117,8 +117,8 @@ data class StyleConfig(
     // before the general styles: every surface with a style stored has one.
     val own: Set<SurfaceId>? = null,
     // Nebula: Material You in place of the colours picked, here and in the
-    // surfaces' own styles (MaterialSurfaces), but for those in over. Kept here, not as a pref of its own, so all that
-    // redraws on a changed style config redraws on this too.
+    // surfaces' own styles (MaterialSurfaces), but for those in over. Not a
+    // pref of its own, so all that redraws on a changed config does on this.
     val material: Boolean = false,
     // Nebula: the colours picked while that is on, which win over it
     // (MaterialOverrides): a surface's, and a folder icon's ("#AARRGGBB").
@@ -127,9 +127,8 @@ data class StyleConfig(
     // Nebula: and a kind's, worn by each of its surfaces that has no style
     // of its own: the search bars' together, one bar overriding them.
     val generalOver: Map<SurfaceGroup, SurfaceStyle> = emptyMap(),
-    // Nebula: a surface with a style of its own drawn as another instead,
-    // following that one (the Same look as row): the drawer dock as the
-    // home dock.
+    // Nebula: a surface with a style of its own drawn as another instead
+    // (the Same look as row): the drawer dock as the home dock.
     val sameAs: Map<SurfaceId, SurfaceId> = emptyMap(),
     // Nebula: surfaces whose Custom style was switched off by hand, with
     // the style they had still in surfaces (and sameAs): switched on again
@@ -151,8 +150,7 @@ data class StyleConfig(
     // Nebula: a surface's own border while it follows another style
     // (OwnBorder), drawn over the colours it follows.
     val borders: Map<SurfaceId, OwnBorder> = emptyMap(),
-    // Nebula: a surface's own shadow (SurfaceShadow), whichever style it
-    // has; absent from older configs, which draw as before.
+    // Nebula: a surface's own shadow (SurfaceShadow), whichever style it has.
     val shadows: Map<SurfaceId, SurfaceShadow> = emptyMap()
 ) {
 
@@ -226,19 +224,11 @@ data class StyleConfig(
         private val EMPTY_SURFACE = SurfaceStyle()
 
         // The last one read: drawing reads it per surface, per bind.
-        @Volatile
-        private var last: Pair<String, StyleConfig> = "" to EMPTY
-
-        fun decode(raw: String): StyleConfig {
-            last.let { (key, config) -> if (key == raw) return config }
-            val config = if (raw.isBlank()) {
-                EMPTY
-            } else {
-                runLogged("read style settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
-            }
-            last = raw to config
-            return config
+        private val last = LastRead(EMPTY) { raw ->
+            runLogged("read style settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
         }
+
+        fun decode(raw: String): StyleConfig = last.of(raw)
     }
 }
 

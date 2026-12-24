@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.RemoteViews
 import com.supernova.launcher.R
+import com.supernova.launcher.data.appLabel
 import com.supernova.launcher.widget.WidgetIntents
 import java.time.ZoneId
 
@@ -56,7 +57,7 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             OwnViews.show(views, R.id.widgetScreenTimeTotal, granted)
             OwnViews.show(views, R.id.widgetScreenTimeAsk, !granted)
             val apps = if (granted) ScreenTime.today(context) else emptyList()
-            views.setTextViewText(R.id.widgetScreenTimeTotal, duration(context, apps.sumOf { it.second }))
+            views.setTextViewText(R.id.widgetScreenTimeTotal, OwnViews.duration(context, apps.sumOf { it.second }))
             val fit = ((size.heightDp - HEAD_DP) / ROW_DP).coerceAtLeast(0)
             // The total counts a private app's time; no row names it.
             val private = com.supernova.launcher.ui.PrivateApps.packages(context)
@@ -65,9 +66,9 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
                 val app = listed.getOrNull(index)
                 OwnViews.show(views, row, app != null)
                 if (app != null) {
-                    views.setTextViewText(NAMES[index], label(context, app.first))
+                    views.setTextViewText(NAMES[index], context.packageManager.appLabel(app.first) ?: app.first)
                     views.setTextColor(NAMES[index], text.main)
-                    views.setTextViewText(TIMES[index], duration(context, app.second))
+                    views.setTextViewText(TIMES[index], OwnViews.duration(context, app.second))
                     views.setTextColor(TIMES[index], text.secondary)
                 }
             }
@@ -80,20 +81,6 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             manager.updateAppWidget(widgetId, views)
             val midnight = WidgetTimes.nextMidnight(System.currentTimeMillis(), ZoneId.systemDefault())
             OwnViews.wake(context, ScreenTimeWidgetProvider::class.java, ACTION_MIDNIGHT, widgetId, midnight)
-        }
-
-        private fun label(context: Context, packageName: String): CharSequence = runCatching {
-            val manager = context.packageManager
-            manager.getApplicationLabel(manager.getApplicationInfo(packageName, 0))
-        }.getOrDefault(packageName)
-
-        fun duration(context: Context, ms: Long): String {
-            val (hours, minutes) = ScreenTime.hoursAndMinutes(ms)
-            return if (hours > 0) {
-                context.getString(R.string.widget_duration_h_min, hours, minutes)
-            } else {
-                context.getString(R.string.widget_duration_min, minutes)
-            }
         }
     }
 }

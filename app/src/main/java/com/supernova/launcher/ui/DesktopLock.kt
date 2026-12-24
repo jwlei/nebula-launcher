@@ -46,7 +46,7 @@ object DesktopLock {
             shown.show()
             return
         }
-        val bar = Snackbar.make(host, R.string.desktop_locked_toast, Snackbar.LENGTH_LONG)
+        val bar = PillBar.make(host, R.string.desktop_locked_toast, Snackbar.LENGTH_LONG)
             .setAction(R.string.desktop_unlock) {
                 val relocks = unlock(viewModel)
                 Toast.makeText(
@@ -77,10 +77,11 @@ object DesktopLock {
         if (!viewModel.state.value.prefs.desktopLocked) viewModel.set(Pref.desktopLocked, true)
     }
 
-    // Lock layout set by hand in Settings: that is the layout's state from
-    // now on, with nothing pending to undo it.
-    fun forgetPendingRelock() {
+    // Lock layout set by hand, in Settings or in edit mode: that is the
+    // layout's state from now on, with nothing pending to undo it.
+    fun setByHand(viewModel: LauncherViewModel, locked: Boolean) {
         relockPending = false
+        viewModel.set(Pref.desktopLocked, locked)
     }
 
     private fun Snackbar.overOverlays(host: View): Snackbar = apply {

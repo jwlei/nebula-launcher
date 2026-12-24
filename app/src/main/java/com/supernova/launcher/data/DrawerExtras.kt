@@ -1,7 +1,7 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 
 // Nebula: the drawer's settings that came after LauncherPrefs filled up, as
 // one JSON (Pref.drawerExtras). New drawer settings go here.
@@ -11,15 +11,14 @@ data class DrawerExtras(
     // A drawer folder's own way of opening (FolderLook), by its group id:
     // DrawerGroup's stored form has no room for more.
     val folderLooks: Map<String, FolderLook> = emptyMap(),
-    // A tab's own order (DrawerOrders), by the tab's key; none sorts.
+    // A tab's own order, by the tab's key; none sorts.
     val orders: Map<String, List<String>> = emptyMap(),
     // Locked from Settings' top: nothing in the drawer, its folders or its
     // dock is moved by a drag (DrawerController.canReorder,
     // LauncherActivity.drawerFolderDrag).
     val locked: Boolean = false,
-    // Folder settings' Centered, under the Window style: every card opens
-    // on the row above or below its icon, centred on the screen
-    // (FolderLook.centred). Kept here as LauncherPrefs has no room.
+    // Folder settings' Centered (FolderLook.centred): a Window card opens on
+    // the row above or below its icon, centred on the screen.
     val folderCentred: Boolean = false,
     // Folder settings' Show arrow: a card on the row above or below its
     // icon wears a small arrow pointing at it (ui/FolderArrow).
@@ -27,26 +26,38 @@ data class DrawerExtras(
     // Folder settings' Large title, for Immersive full screen: the name
     // above the apps, large, as a settings page's title is (FolderPopup).
     val folderLargeTitle: Boolean = false,
-    // App drawer's Remember scroll position, under Remember position
-    // (drawerRememberPosition): the drawer reopens where its list was left
-    // (ui/DrawerMemory). On, as the drawer always kept its scroll.
+    // Folder settings' Name position, under Show folder name: where on the
+    // card the name is (ui/FolderNamePlace), the foot as it always was.
+    val folderNameAt: HeaderAt = HeaderAt.BOTTOM_START,
+    // App drawer's Remember scroll position (ui/DrawerMemory), under
+    // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,
-    // Under it, For every tab: each tab keeps its own place when another is
-    // picked. Off, a picked tab starts at the top, as it always did.
+    // Under it, For every tab: off, a picked tab starts at the top.
     val drawerRememberEveryTab: Boolean = false,
+    // Swipe between tabs in the Horizontal pages style (ui/DrawerPageTabs):
+    // a swipe past a tab's last page goes on to the next tab. The other
+    // styles' switch is LauncherPrefs.drawerTabsNoSwipe.
+    val drawerPagesSwipeTabs: Boolean = false,
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
-    // Off, the drawer keeps corners of its own, as it always did.
     val drawerScreenCorners: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
-    // Nebula (F3): the Folders page's Static opening with its grow edge, a
-    // card's side and the rows shown before scrolling, which were a
-    // folder's own only: every folder that doesn't say follows these.
+    // Gestures' Vibrate on gestures (gesture/GestureTick): a tick as a home
+    // screen gesture, or an icon's own, runs its action. On as they ticked
+    // before it had a switch.
+    val gestureHaptic: Boolean = true,
+    // Nebula (F3): Static opening with its grow edge, a card's side and the
+    // rows shown before scrolling, for every folder that doesn't say.
     val folderPage: FolderLook = FolderLook(),
     // Nebula: the list by its letters: headings, how many go first in each,
     // where folders go and the letter column's icons (ui/DrawerLetters).
-    val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters()
+    val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters(),
+    // Where the apps stand while they don't fill the drawer, in the grid and
+    // on each page (ui/DrawerGrow).
+    val grow: com.supernova.launcher.ui.DrawerGrow = com.supernova.launcher.ui.DrawerGrow.TOP,
+    // The All tab's own name and icon, and where it stands in the bar.
+    val allTab: AllTab = AllTab()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
@@ -64,52 +75,42 @@ data class DrawerExtras(
     fun withLook(groupId: String, look: FolderLook): DrawerExtras =
         copy(folderLooks = if (look.isDefault) folderLooks - groupId else folderLooks + (groupId to look))
 
-    fun encode(): String = if (this == DrawerExtras()) "" else json.encodeToString(serializer(), this)
+    fun encode(): String = json.encode(this)
 
     companion object {
-        private val json = Json {
-            ignoreUnknownKeys = true
-            coerceInputValues = true
-        }
+        private val DEFAULT = DrawerExtras()
+        private val json = JsonPref(serializer(), DEFAULT)
 
         // The last one read: a tab swipe reads it each frame, the list once
         // for every folder, and a tab's custom order makes it long.
-        @Volatile
-        private var last: Pair<String, DrawerExtras> = "" to DrawerExtras()
+        private val last = LastRead(DEFAULT, json::decode)
 
-        fun decode(stored: String): DrawerExtras {
-            last.let { (key, extras) -> if (key == stored) return extras }
-            val extras = if (stored.isBlank()) {
-                DrawerExtras()
-            } else {
-                runCatching { json.decodeFromString(serializer(), stored) }.getOrDefault(DrawerExtras())
-            }
-            last = stored to extras
-            return extras
-        }
+        fun decode(stored: String): DrawerExtras = last.of(stored)
 
         fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
+
+        // prefs with these changed: what a row writes, and what its preview draws.
+        fun with(prefs: LauncherPrefs, change: DrawerExtras.() -> DrawerExtras): LauncherPrefs =
+            prefs.copy(drawerExtras = of(prefs).change().encode())
     }
 }
 
 // The drawer's dock: a row over the tab bar, one cell per drawer column,
 // holding apps and the drawer's folders. One row for every tab (shared), or
-// one per tab (perTab), each tab's its own, started from the shared one
-// (withPerTab). Entries
-// are keyed by what they hold (appKey, folderKey); a folder in the dock
-// leaves the drawer's list it would show in.
+// one per tab (perTab), started from the shared one (withPerTab). Entries are
+// keyed by what they hold (appKey, folderKey); a folder in the dock leaves the
+// drawer's list it would show in.
 @Serializable
 data class DrawerDock(
     val enabled: Boolean = false,
     val perTab: Boolean = false,
     // By scope (scopeOf): the entries in order.
     val entries: Map<String, List<String>> = emptyMap(),
-    // The dock's own options, as the home dock has them (DrawerDockRow):
-    // a background panel, its ends round (pill) or at radiusDp, room inside
-    // it (paddingDp, above and below the icons; paddingSideDp, 0 or less, at
-    // its ends) and round it (marginHDp, marginVDp), the icons' size against
-    // the drawer's in percent, labels. Padding below 0 brings the panel in
-    // over its icons, which stay where they are.
+    // The dock's own options, as the home dock has them (DrawerDockRow): a
+    // panel, its ends round (pill) or at radiusDp, room inside it (paddingDp
+    // above and below, paddingSideDp, 0 or less, at its ends) and round it,
+    // the icons' size in percent of the drawer's. Padding below 0 brings the
+    // panel in over its icons, which stay where they are.
     val background: Boolean = true,
     val pill: Boolean = false,
     val radiusDp: Int = RADIUS_DEFAULT,
@@ -138,8 +139,7 @@ data class DrawerDock(
 ) {
 
 
-    // Where a tab's entries are kept: tab is the tab's key (DrawerController
-    // .dockTab), null the main list.
+    // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun scopeOf(tab: String?): String = if (perTab) tab ?: MAIN else SHARED
 
     fun entriesFor(tab: String?): List<String> = entries[scopeOf(tab)].orEmpty()
@@ -175,17 +175,6 @@ data class DrawerDock(
                 )
             }
         }
-
-    // Every scope's: an app uninstalled or a folder deleted. Nebula: as
-    // withRemoved does it, so the others keep their cells.
-    fun withoutEverywhere(key: String): DrawerDock = copy(
-        entries = entries.mapValues { (_, keys) -> emptied(keys, key) }.filterValues { it.isNotEmpty() },
-        names = names - key,
-        spans = spans - key,
-        gestures = gestures - key,
-        swipeOpen = swipeOpen - key,
-        providers = providers - key
-    )
 
     private fun emptied(keys: List<String>, key: String): List<String> =
         gapsNumbered(keys.map { if (it == key) gapKey(0) else it })

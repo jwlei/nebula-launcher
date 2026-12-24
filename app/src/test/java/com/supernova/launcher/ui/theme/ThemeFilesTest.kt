@@ -5,6 +5,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DockBgStyle
@@ -99,6 +100,40 @@ class ThemeFilesTest {
         assertEquals(mine.dock.entries, DrawerExtras.of(kept).dock.entries)
     }
 
+    // Round bottom corners are the dock's shape, so a theme's: at any
+    // radius, and square ones under a dock at Full.
+    @Test
+    fun aThemeCarriesTheDocksBottomCorners() {
+        val round = DockPill.withRadius(styled().copy(dockBgPill = true), 18)
+        val square = styled().copy(dockBgPill = false, dockBgRadius = DockPill.FULL_DP)
+        for (shaped in listOf(round, square)) {
+            val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Shape")))!!
+            // Over a phone with the other kind's radius set.
+            val mine = DockPill.withRadius(LauncherPrefs(dockBgPill = !shaped.dockBgPill, dockBgRadius = 5), 7)
+            val after = worn(mine, theme)
+            assertEquals(shaped.dockBgPill, after.dockBgPill)
+            assertEquals(DockPill.cornerDp(shaped), DockPill.cornerDp(after))
+        }
+    }
+
+    // A file from before they were a setting says only the radius: Full was
+    // the pill, round all the way, and anything less square at the bottom
+    // edge. It reads as it did, and a look that keeps to that writes none.
+    @Test
+    fun aFileWithoutBottomCornersReadsAsItDid() {
+        fun file(dock: Int) = """{"nebulaTheme":1,"name":"Old","corners":{"dock":$dock}}"""
+        val pill = worn(LauncherPrefs(dockBgRadius = 9), ThemeFiles.decode(file(DockPill.FULL_DP))!!)
+        assertTrue(pill.dockBgPill)
+        assertEquals(DockPill.FULL_DP, DockPill.cornerDp(pill))
+        val less = worn(LauncherPrefs(dockBgPill = true), ThemeFiles.decode(file(12))!!)
+        assertFalse(less.dockBgPill)
+        assertEquals(12, DockPill.cornerDp(less))
+
+        for (kept in listOf(styled().copy(dockBgPill = false, dockBgRadius = 12), styled().copy(dockBgPill = true))) {
+            assertFalse(ThemeFiles.encode(ThemeFiles.of(kept, "Kept")).contains("dockRoundBottom"))
+        }
+    }
+
     // A file from before corners were a theme's leaves the phone's.
     @Test
     fun aFileWithoutCornersLeavesThem() {
@@ -167,5 +202,53 @@ class ThemeFilesTest {
         assertEquals(ThemeFiles.RESTORE_MAX, kept.size)
         assertEquals("n".repeat(ThemeFiles.NAME_MAX), kept.first().name)
         assertTrue(kept.none { it.name == "Huge" || it.name == "Newer" })
+    }
+
+    // The marked letter and the search button are the list's colours too: a
+    // theme that left them out could not be told from one that changed them.
+    @Test
+    fun aThemeCarriesEveryColourTheListHas() {
+        val colours = ListColors(
+            "#FF000001", "#FF000002", "#FF000003", "#FF000004", "#FF000005", "#FF000006", "#FF000007", "#FF000008"
+        )
+        val look = HomeScreens.withList(LauncherPrefs()) { colours.on(this) }
+        assertEquals(colours, ListColors.of(HomeScreens.list(look)))
+
+        val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(look, "Marked")))!!
+        assertEquals(colours, theme.list)
+        assertEquals(colours, ListColors.of(HomeScreens.list(worn(LauncherPrefs(), theme))))
+    }
+
+    // The themed icons' colours are the look's, the plate under them the
+    // phone's; a file from before they were a theme's has the theme's own.
+    @Test
+    fun aThemeCarriesTheThemedIconsColours() {
+        val red = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#800000")
+        val look = LauncherPrefs(themedIconLook = red.encode())
+        val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(look, "Red")))!!
+        val bare = LauncherPrefs(themedIconLook = ThemedIconLook(plate = false).encode())
+        assertEquals(red.copy(plate = false), ThemedIconLook.of(worn(bare, theme)))
+
+        val old = ThemeFiles.decode("""{"nebulaTheme":1,"name":"Old"}""")!!
+        assertEquals(ThemedIconLook(), ThemedIconLook.of(worn(look, old)))
+        assertEquals(old, ThemeFiles.of(LauncherPrefs(), "Old").copy(prefs = emptyMap(), corners = null))
+    }
+
+    // What a colour reset clears is what a theme carries: one list of them.
+    @Test
+    fun aColourResetClearsEveryColourAThemeCarriesForTheList() {
+        val all = ListColors("#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8")
+        val look = HomeScreens.withList(LauncherPrefs()) { all.on(this).copy(marginSide = 30) }
+        val reset = HomeScreens.list(LauncherPreferences.applied(look, ColorReset.writes(look)))
+
+        assertEquals(ListColors(), ListColors.of(reset))
+        assertEquals(30, reset.marginSide)
+    }
+
+    // A file saved before the list's three later colours reads as it did.
+    @Test
+    fun anOlderThemeWithoutTheLaterListColoursStillReads() {
+        val raw = """{"nebulaTheme":1,"name":"Old","list":{"letters":"#FF112233"}}"""
+        assertEquals(ListColors(letters = "#FF112233"), ThemeFiles.decode(raw)!!.list)
     }
 }

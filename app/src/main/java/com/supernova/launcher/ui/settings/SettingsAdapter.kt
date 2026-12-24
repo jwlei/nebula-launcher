@@ -356,10 +356,19 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // Whether the Header or Accordion at index has a row its prefs show,
     // collapsed or not: its rows run to the next Header, Accordion or
     // Preview.
-    private fun groupHasRows(index: Int): Boolean =
+    private fun groupHasRows(index: Int): Boolean = groupRows(index).any { it.shownIn(prefs) }
+
+    private fun groupRows(index: Int): List<SettingItem> =
         items.drop(index + 1)
             .takeWhile { it !is SettingItem.Header && it !is SettingItem.Accordion && it !is SettingItem.Preview }
-            .any { it.shownIn(prefs) }
+
+    // Nebula: how many rows an accordion's tap brings, for its pill: counted
+    // as a switch's are (rowsOpened), a closed switch among them keeping its
+    // own away.
+    private fun rowsUnder(accordion: SettingItem.Accordion): Int =
+        rowsOpened(groupRows(items.indexOfFirst { it === accordion }), { it.shownIn(prefs) }) {
+            it in nests && !isOpen(it)
+        }
 
     override fun getItemCount(): Int = visible.size
 
@@ -423,7 +432,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is SettingItem.Preview -> (holder as PreviewHolder).bind(item)
             is SettingItem.Header -> (holder as GroupLabelHolder).bind(item)
             is SettingItem.Accordion ->
-                (holder as AccordionHolder).bind(item, isOpen(item), turnMs)
+                (holder as AccordionHolder).bind(item, isOpen(item), turnMs, rowsUnder(item))
             is SettingItem.StyleTarget -> (holder as StyleTargetHolder).bind(item, prefs, nestOf(item))
             is SettingItem.LabelGroup ->
                 (holder as LabelGroupHolder).bind(item, prefs, isOpen(item), turnMs)
@@ -461,7 +470,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             Nest(brings > 0, isOpen(item), turnMs, brings)
         }
 
-    // As long as the rows take to slide (FoldAnimator).
     private val turnMs: Long get() = com.supernova.launcher.ui.Animations.duration(prefs, TURN_MS)
 
     private fun flashIfLanding(holder: RecyclerView.ViewHolder, item: SettingItem) {
@@ -544,14 +552,20 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     // A switch's nested rows: whether any shows (something to open), and
     // whether they are open.
-    // count: how many a tap brings, for a switch row's pill (NestPill).
+    // count: how many a tap brings, for the row's pill (NestPill).
     private class Nest(val opens: Boolean, val expanded: Boolean, val turnMs: Long, val count: Int = 0)
 
-    // The chevron that opens or closes the rows nested under a row whose own
-    // tap does something else, in place of the row's own chevron.
+    // The button that opens or closes the rows nested under a row whose own
+    // tap does something else, in place of the row's own chevron: the pill a
+    // switch row has (NestPill), with how many rows it brings.
     // divider: the hairline before it, which says the fold is a button of
     // its own beside the row's.
-    private class FoldEnd(private val chevron: View, private val fold: View, private val divider: View) {
+    private class FoldEnd(
+        private val chevron: View,
+        private val fold: View,
+        private val divider: View,
+        private val pill: com.supernova.launcher.databinding.ViewSettingNestPillBinding
+    ) {
         fun bind(item: SettingItem, nest: Nest?, row: CharSequence, toggle: () -> Unit) {
             val shown = when {
                 nest == null -> View.GONE
@@ -566,7 +580,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 fold.setOnClickListener(null)
                 return
             }
-            ChevronTurn.set(fold, item, nest.expanded, nest.turnMs)
+            NestPill.bind(pill, View.VISIBLE, nest.count, nest.expanded)
+            ChevronTurn.set(pill.nestChevron, item, nest.expanded, nest.turnMs)
             // Named from its row: on its own it is only "Expand".
             val verb = fold.context.getString(if (nest.expanded) R.string.a11y_collapse else R.string.a11y_expand)
             fold.contentDescription = fold.context.getString(R.string.a11y_named, row, verb)
@@ -648,10 +663,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.root.isEnabled = !blocked
         }
 
-        // As the Label group: a chevron before the switch
-        // while there is something to open. A switch that can open rows but
-        // has none yet (Border off) keeps their room, unseen, so turning it
-        // on doesn't slide the switch from under the finger.
+        // As the Label group: a chevron before the switch while there is something
+        // to open. A switch that can open rows but has none yet (Border off) keeps
+        // their room, so turning it on doesn't slide it from under the finger.
         private fun bindNest(item: SettingItem, nest: Nest?) {
             val context = binding.root.context
             val shown = when {
@@ -659,8 +673,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 nest.opens -> View.VISIBLE
                 else -> View.INVISIBLE
             }
-            NestPill.bind(binding, shown, nest?.count ?: 0, nest?.expanded == true)
-            ChevronTurn.set(binding.settingChevron, item, nest?.expanded == true, nest?.turnMs ?: 0L)
+            NestPill.bind(binding.settingNest, shown, nest?.count ?: 0, nest?.expanded == true)
+            binding.settingNestDivider.visibility = shown
+            ChevronTurn.set(binding.settingNest.nestChevron, item, nest?.expanded == true, nest?.turnMs ?: 0L)
             val params = binding.settingSwitch.layoutParams as ViewGroup.MarginLayoutParams
             params.marginStart = context.resources.getDimensionPixelSize(
                 if (nest == null) R.dimen.space_md else R.dimen.space_sm
@@ -877,7 +892,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.root.setOnLongClickListener(null)
                 binding.root.isLongClickable = false
             }
-            FoldEnd(binding.groupRowChevron, binding.groupRowFold, binding.groupRowFoldDivider)
+            FoldEnd(binding.groupRowChevron, binding.groupRowFold, binding.groupRowFoldDivider, binding.groupRowNest)
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             bindSpoken(item, nest, waitsFor)
         }
@@ -1007,7 +1022,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         fun bind(item: SettingItem.StyleTarget, prefs: LauncherPrefs, nest: Nest?) {
             binding.styleTargetChevron.visibility = View.VISIBLE
             binding.settingTitle.setText(item.title)
-            FoldEnd(binding.styleTargetChevron, binding.styleTargetFold, binding.styleTargetFoldDivider)
+            FoldEnd(
+                binding.styleTargetChevron, binding.styleTargetFold, binding.styleTargetFoldDivider,
+                binding.styleTargetNest
+            )
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             val subtitle = item.subtitle?.invoke(prefs)
             binding.settingSubtitle.text = subtitle
@@ -1038,8 +1056,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
             com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.labelSwitch)
-            // Nebula: the size steppers take a touch a little around them
-            // too, short of the bar, as a slider row's do.
+            // Nebula: the size steppers' room to touch, as a slider row's.
             com.supernova.launcher.ui.TouchRoom.attach(binding.root, others = { listOf(binding.labelSizeSeek) }) {
                 listOf(binding.labelSizeDown, binding.labelSizeUp)
             }
@@ -1050,18 +1067,22 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         fun bind(item: SettingItem.LabelGroup, prefs: LauncherPrefs, expanded: Boolean, turnMs: Long) {
             binding.labelTitle.setText(item.title)
             binding.labelSummary.text = binding.root.context.getString(
-                R.string.label_group_summary, item.sizeDisplay(item.size(prefs)), item.font(prefs)
+                R.string.label_group_summary, item.sizeDisplay(item.size(prefs)), item.fontInSummary(prefs)
             )
             // With labels off there is nothing to set: no summary, no band,
             // and the row's tap is the switch's.
             val shown = item.shown(prefs)
             binding.labelSummary.visibility = if (shown) View.VISIBLE else View.GONE
-            binding.labelChevron.visibility = if (shown) View.VISIBLE else View.INVISIBLE
-            ChevronTurn.set(binding.labelChevron, item, expanded, turnMs)
+            // Nebula: the pill every fold has, counting the card's own
+            // controls (size, font, shadow, one line).
+            NestPill.bind(binding.labelNest, if (shown) View.VISIBLE else View.INVISIBLE, LABEL_CONTROLS, expanded)
+            binding.labelNestDivider.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+            ChevronTurn.set(binding.labelNest.nestChevron, item, expanded, turnMs)
             binding.labelBody.visibility = if (expanded && shown) View.VISIBLE else View.GONE
             binding.labelHeader.setOnClickListener {
                 if (shown) onToggle(item) else binding.labelSwitch.toggle()
             }
+            speakFold(shown, expanded)
             bindCheck(binding.labelSwitch, shown, item.setShown)
 
             // Same contract as a Slider row: ticks preview, release commits,
@@ -1114,6 +1135,19 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.labelSingleLineCell.setOnClickListener { binding.labelSingleLineCheck.toggle() }
         }
 
+        // Nebula: open or closed, said as well as drawn by the pill; with
+        // labels off nothing opens, and the tap is named as the switch's.
+        private fun speakFold(shown: Boolean, expanded: Boolean) {
+            val header = binding.labelHeader
+            if (shown) return com.supernova.launcher.ui.SpokenRole.folds(header, expanded)
+            com.supernova.launcher.ui.SpokenRole.plain(header)
+            androidx.core.view.ViewCompat.replaceAccessibilityAction(
+                header,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                header.context.getString(R.string.show_labels), null
+            )
+        }
+
         // The size read out as the row shows it, on the bar and on its
         // steppers, rather than as a percent of the bar.
         private fun speakSize(shown: String) {
@@ -1145,9 +1179,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val binding: ItemSettingAccordionBinding,
         private val onToggle: (SettingItem) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: SettingItem.Accordion, expanded: Boolean, turnMs: Long) {
+        // count: how many rows its tap brings, for the pill (NestPill).
+        fun bind(item: SettingItem.Accordion, expanded: Boolean, turnMs: Long, count: Int) {
             binding.settingTitle.setText(item.title)
-            ChevronTurn.set(binding.accordionChevron, item, expanded, turnMs)
+            NestPill.bind(binding.accordionNest, View.VISIBLE, count, expanded)
+            ChevronTurn.set(binding.accordionNest.nestChevron, item, expanded, turnMs)
             binding.root.setOnClickListener { onToggle(item) }
             // Open or closed, said as well as drawn by the chevron.
             val context = binding.root.context
@@ -1184,7 +1220,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val FLASH_HOLD_MS = 250L
         const val FLASH_FADE_MS = 750L
         const val TAG = "SettingsAdapter"
-        // The default mark on a bar: the row's text colour at about half.
         // Values longer than this, or too wide for their view, go under the
         // title, not on the right.
         const val TRAILING_VALUE_MAX = 24
@@ -1193,5 +1228,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val TWO_LINE_PADDING_DP = 12
         // A greyed row's title and control: Material's disabled emphasis.
         const val BLOCKED_ALPHA = 0.38f
+
+        // Nebula: what the Label card's body holds, for its pill: the size
+        // bar, the font, Shadow and Single line.
+        const val LABEL_CONTROLS = 4
     }
 }

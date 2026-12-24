@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.SearchBarConfig
@@ -25,7 +26,9 @@ class ColorResetTest {
     @Test
     fun everyColourOpacityAndBlurSettingIsReset() {
         val named = Regex("color|tint|accent|palette|opacity|blur")
-        val colours = Pref.all.filter { named.containsMatchIn(it.key.name) && it != Pref.folderMatchWindowColor }
+        // One holds a colour and doesn't say so in its name.
+        val colours = Pref.all.filter { named.containsMatchIn(it.key.name) && it != Pref.folderMatchWindowColor } +
+            Pref.themedIconLook
         val reset = ColorReset.writes(LauncherPrefs()).map { it.spec }
 
         assertEquals(emptyList(), colours.filterNot(reset::contains).map { it.key.name })
@@ -95,6 +98,16 @@ class ColorResetTest {
 
         val plain = HomeScreens.withList(LauncherPrefs()) { copy(columns = 5, appRows = appRows.copy(gap = 20)) }
         assertEquals(plain.homeScreens, after)
+    }
+
+    // Only their colours: with or without a plate is no colour.
+    @Test
+    fun theThemedIconsTakeTheThemesColoursAndKeepTheirPlate() {
+        val picked = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#800000", plate = false)
+        val writes = ColorReset.writes(LauncherPrefs(themedIconLook = picked.encode()))
+
+        val after = writes.single { it.spec == Pref.themedIconLook }.value as String
+        assertEquals(ThemedIconLook(plate = false), ThemedIconLook.decode(after))
     }
 
     @Test

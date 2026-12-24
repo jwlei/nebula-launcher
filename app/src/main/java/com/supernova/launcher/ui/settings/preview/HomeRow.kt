@@ -10,7 +10,6 @@ import kotlin.random.Random
 // reshuffle as settings change.
 internal object HomeRow {
 
-    // The apps shown when the home page has no icons.
     const val RANDOM_APPS = 4
 
     // The page's top row that holds icons (widgets left out), by column:

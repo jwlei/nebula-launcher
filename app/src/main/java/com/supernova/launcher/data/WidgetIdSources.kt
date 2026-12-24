@@ -38,4 +38,21 @@ object WidgetIdSources {
 
     fun referenced(model: LauncherModel, prefs: LauncherPrefs): Set<Int> =
         all.flatMapTo(HashSet()) { it.ids(model, prefs) }
+
+    // A new id from Android that nothing in `held` has. A widget waiting on
+    // its placeholder to be set up again keeps the id it was stored with (a
+    // reinstall brings the layout back, not the widgets), and Android, which
+    // no longer knows that id, can give it out anew: the two then shared one
+    // view, and the waiting one was gone from its page. Those passed over are
+    // given back only once there is another, so none comes twice.
+    fun newId(held: Set<Int>, allocate: () -> Int, release: (Int) -> Unit): Int {
+        val passedOver = mutableListOf<Int>()
+        var id = allocate()
+        while (id in held) {
+            passedOver += id
+            id = allocate()
+        }
+        passedOver.forEach(release)
+        return id
+    }
 }

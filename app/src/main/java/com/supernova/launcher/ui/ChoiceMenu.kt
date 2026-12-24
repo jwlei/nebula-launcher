@@ -28,7 +28,6 @@ import com.supernova.launcher.ui.theme.ResolvedSurface
 object ChoiceMenu {
 
     // The menu on screen, if any, for whoever has to take it away again.
-    // (A feed card's menu is the launcher's item menu now: FeedCardRoutes.)
     private var current: android.widget.PopupWindow? = null
 
     fun dismissCurrent() {

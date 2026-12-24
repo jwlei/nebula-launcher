@@ -67,15 +67,11 @@ internal object PresetStep {
         return scroll
     }
 
-    // Shuffle's pick: any preset, and over it what look draws for the
-    // finishes that preset leaves (a shape, a finish, a grid, a lettering
-    // and a colour: OnboardingChoices.shuffleWrites).
-    // Nebula: the name the last page gives the look, as a string to show:
-    // Shuffle after a Shuffle, else the preset. A colour or a finish picked
-    // after the preset moves the look off the preset as it comes
-    // (ColorPresets.of), which left the line with no name; the first run then
-    // names the preset the look was set from. A Quick start over a look of
-    // the user's own names one only while it is worn.
+    // Nebula: the name the last page gives the look: Shuffle after a Shuffle,
+    // else the preset. A colour or a finish picked after it moves the look off
+    // the preset (ColorPresets.of), which left the line with no name, so the
+    // first run names the preset the look was set from. A Quick start over a
+    // look of the user's own names one only while it is worn.
     fun pickedName(prefs: LauncherPrefs, shuffled: Boolean, rerun: Boolean): Int? {
         if (shuffled) return com.supernova.launcher.R.string.onboarding_shuffle_short
         val preset = ColorPresets.of(prefs)
@@ -83,6 +79,8 @@ internal object PresetStep {
         return preset?.label
     }
 
+    // Any preset, and over it what look draws for the finishes that preset
+    // leaves (OnboardingChoices.shuffleWrites).
     fun shuffleWrites(
         prefs: LauncherPrefs,
         blurs: Boolean,

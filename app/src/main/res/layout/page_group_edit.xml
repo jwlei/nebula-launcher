@@ -3,6 +3,8 @@
      folder (and a folder's icon), its apps, where its apps stay, whether
      the drawer opens on it (a tab) or its label is hidden (a folder), and
      Delete. Everything commits as it changes.
+     Nebula: All's page (AllTabPage) is this layout too, without what a tab
+     that is no group can't have.
      The cards are the settings pages' cards, here as views: 16dp in, 24dp
      apart, their rows 16dp in with the control in the 48dp slot that ends
      4dp from the card. -->
@@ -34,6 +36,7 @@
             android:orientation="vertical">
 
             <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/groupNameLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_md"
@@ -52,6 +55,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <TextView
+                android:id="@+id/groupTypeLabel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_md"
@@ -93,7 +97,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/space_md"
                 android:layout_marginTop="@dimen/space_sm"
-                android:layout_marginBottom="@dimen/space_md"
                 android:textColor="@color/settingsTextSecondary"
                 android:textSize="@dimen/text_secondary" />
 
@@ -102,6 +105,7 @@
                 android:id="@+id/groupIconRow"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
                 android:orientation="vertical">
 
                 <View
@@ -231,6 +235,7 @@
         <!-- The Apps label, as a settings page's group label, with the
              count at the card's other edge. -->
         <LinearLayout
+            android:id="@+id/groupAppsHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
@@ -345,6 +350,7 @@
 
             <!-- Over the one of these two its type has. -->
             <View
+                android:id="@+id/groupKeepDivider"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="@dimen/space_md"
@@ -357,6 +363,25 @@
             <include
                 android:id="@+id/groupHideLabel"
                 layout="@layout/item_setting_toggle" />
+
+            <!-- Nebula: All's page only: whether the bar leaves it out. -->
+            <LinearLayout
+                android:id="@+id/groupHideAllRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="@dimen/space_md"
+                    android:background="@color/settingsPageDivider" />
+
+                <include
+                    android:id="@+id/groupHideAll"
+                    layout="@layout/item_setting_toggle" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView

@@ -92,7 +92,8 @@ class SearchWordsTest {
         ),
         R.string.group_popup to listOf(R.string.popup_menu_rows, R.string.popup_arrow),
         R.string.gestures to listOf(
-            R.string.gesture_double_tap, R.string.gesture_swipe_down, R.string.gesture_pinch_in, R.string.lock_how
+            R.string.gesture_double_tap, R.string.gesture_swipe_down, R.string.gesture_pinch_in, R.string.lock_how,
+            R.string.gestures_vibrate
         ),
         R.string.widgets_page to listOf(R.string.widget_precision),
         R.string.group_animations to listOf(R.string.disable_animations, R.string.drawer_opening),
@@ -189,6 +190,7 @@ class SearchWordsTest {
         ),
         R.string.gesture_swipe_down to listOf("notifications", "quick settings"),
         R.string.gesture_pinch_in to listOf("zoom"),
+        R.string.gestures_vibrate to listOf("haptic", "haptic feedback", "vibration"),
         R.string.widget_precision to listOf("resize", "align"),
         R.string.disable_animations to listOf("disable animations"),
         R.string.drawer_opening to listOf("drawer animation"),
@@ -252,6 +254,7 @@ class SearchWordsTest {
         R.string.popup_menu_rows to listOf("langt trykk", "avinstaller"),
         R.string.gesture_double_tap to listOf("slå av skjermen", "lommelykt", "skjermbilde"),
         R.string.gesture_swipe_down to listOf("hurtiginnstillinger"),
+        R.string.gestures_vibrate to listOf("vibrasjon", "vibrering"),
         R.string.widget_precision to listOf("widget", "widgets", "widgeter", "flytte", "størrelse"),
         R.string.disable_animations to listOf("deaktiver animasjoner"),
         R.string.export_backup to listOf("backup", "overfør"),

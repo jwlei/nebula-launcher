@@ -1,17 +1,16 @@
 package com.supernova.launcher.ui.settings
 
 import android.graphics.Color
-import android.graphics.Outline
 import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.RoundOutline
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
@@ -56,9 +55,7 @@ internal class PreviewFrame(
         // or the floating search window's backdrop (PreviewBehind), so the
         // sheet reads against the wallpaper as dark as it will.
         frame.background = behind?.let { LayerDrawable(arrayOf(it, scrim)) }
-        frame.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(v: View, outline: Outline) = outline.setRoundRect(0, 0, v.width, v.height, radius)
-        }
+        frame.outlineProvider = RoundOutline(radius)
         frame.clipToOutline = true
         val parent = stage.parent as ViewGroup
         parent.addView(

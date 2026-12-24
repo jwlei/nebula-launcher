@@ -3,8 +3,10 @@ package com.supernova.launcher.onboarding
 import android.graphics.Color
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DeviceProfile
+import com.supernova.launcher.data.DockRows
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
@@ -228,6 +230,18 @@ internal object OnboardingChoices {
         }
     }
 
+    // Nebula: a choice made in a second run, over a home screen in use: a
+    // density's dock columns only as far as every icon of the dock stays where
+    // it is. Fewer hid the last ones, and no step here would say so.
+    fun keepingDock(
+        writes: List<PrefWrite<*>>,
+        model: LauncherModel,
+        prefs: LauncherPrefs
+    ): List<PrefWrite<*>> = writes.map { write ->
+        val columns = (write.value as? Int)?.takeIf { write.spec == Pref.dockCount }
+        if (columns == null) write else PrefWrite(Pref.dockCount, DockRows.columnsKeeping(model, prefs, columns))
+    }
+
     // A look nobody picked: any shape but the system's, and any of each
     // other step's choices, colour included.
     @Suppress("LongParameterList")
@@ -277,9 +291,6 @@ internal object OnboardingChoices {
     // all colors goes back to it. The wallpaper's colours are worked out on
     // the preset worn: the style config is one stored value, and one from
     // before it would undo it (SystemColour.material).
-    // The accent follows the phone's own where it has one (Android 12 on,
-    // where it comes of the wallpaper too); before that, the accent
-    // closest to the wallpaper.
     fun start(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,
@@ -296,9 +307,9 @@ internal object OnboardingChoices {
     }
 
     // The wallpaper's colours for the palette, and the accent closest to
-    // them for the controls. Nebula: the phone's own accent where it has
-    // one, which comes of the wallpaper too: the start writes this, so the
-    // colour step's Wallpaper, shown as picked, is the same when tapped.
+    // them for the controls. Nebula: the phone's own accent where it has one
+    // (Android 12 on), which comes of the wallpaper too: start() writes this,
+    // so the colour step's Wallpaper, shown as picked, is the same when tapped.
     fun wallpaperWrites(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,

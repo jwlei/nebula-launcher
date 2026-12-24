@@ -8,15 +8,13 @@ import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.data.PaneGlass
 
 // Nebula: an app on a small picture of the launcher (PresetSampleView,
-// SurfaceSampleContents), in its own colour or on the glass the look gives
-// it.
+// SurfaceSampleContents), in its own colour or on the look's glass.
 internal class PresetSampleIcons(private val glass: PaneGlass?) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val box = RectF()
 
-    // One app filling at, the index-th of the sample's apps (their colours
-    // go round).
+    // The index-th of the sample's apps, filling at; their colours go round.
     fun icon(canvas: Canvas, at: RectF, index: Int) {
         box.set(at)
         paint.strokeWidth = box.width() * RIM_SHARE

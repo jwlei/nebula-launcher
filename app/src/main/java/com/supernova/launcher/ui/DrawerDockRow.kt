@@ -21,10 +21,9 @@ import com.supernova.launcher.ui.theme.SurfaceRoom
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
-// the top row's are (FrequentAppsRowView.bindLabeled). It lies over the
-// list's lowest row rather than below the list, so the list keeps one
-// height on every tab, dock or none, and scrolls under it; the list pads
-// its end by space while a dock shows, so its last row comes to rest clear.
+// the top row's are (FrequentAppsRowView.bindLabeled). It lies over the list
+// rather than below it, so the list keeps one height on every tab; the list
+// pads its end by space while a dock shows, so its last row comes to rest clear.
 // Coloured as the DRAWER_DOCK surface, the drawer's until it has its own;
 // shaped and spaced by the dock's own options.
 //
@@ -88,8 +87,7 @@ class DrawerDockRow(private val context: Context) {
         get() = space.let { if (it == 0) 0 else it + footInset }
 
     // The same for the panel as it last measured, the tab's own dock or not:
-    // how far up a neighbouring tab's list, sliding in with a dock of its
-    // own, stops its rows.
+    // where a neighbouring tab's list, sliding in with a dock, stops its rows.
     val reach: Int
         get() = room.let { if (it == 0) 0 else it + footInset }
 
@@ -158,7 +156,7 @@ class DrawerDockRow(private val context: Context) {
         place(shownRoom)
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         textColor = resolved.text
-        val radius = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
+        val radius = context.dp(DockPlate.drawerRadiusDp(dock)).toFloat()
         // With no background, a clear one of the same shape, for a border.
         val outlined = resolved.outline.widthDp > 0
         view.background = when {
@@ -173,14 +171,15 @@ class DrawerDockRow(private val context: Context) {
         casts = shadow != null
         val config = StyleConfig.decode(prefs.styleConfig)
         val own = config.isOwn(SurfaceId.DRAWER_DOCK)
+        // Its own blur, the wallpaper's picture behind it; the drawer's
+        // shows through it until it has a style of its own. Before its
+        // border, which only fades on a background that blurs.
+        if (dock.background && own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         if (dock.background || outlined) {
             SurfaceBorder.apply(view, resolved.outline, context.resources.displayMetrics.density)
         } else {
             view.foreground = null
         }
-        // Its own blur, the wallpaper's picture behind it; the drawer's
-        // shows through it until it has a style of its own.
-        if (dock.background && own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         val fullKey = "$key|${resolved.surface}|${resolved.text}|$own"
         if (fullKey == shownKey) {
             ownShown = shownHadEntries
@@ -335,10 +334,9 @@ class DrawerDockRow(private val context: Context) {
         view.layoutParams = lp
     }
 
-    // A panel that takes no room in the sheet's column: measured, it pulls
-    // its top up by its own height and foot margin, so the sheet lays it
-    // over the end of the list above it (drawn after it, so on top) and
-    // the list keeps its height.
+    // Takes no room in the sheet's column: measured, it pulls its top up by
+    // its own height and foot margin, so the sheet lays it over the end of
+    // the list above it (drawn after it, so on top).
     private class Overlay(context: Context) : FrameLayout(context) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -347,7 +345,6 @@ class DrawerDockRow(private val context: Context) {
     }
 
     private companion object {
-        const val PILL_DP = 999
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }

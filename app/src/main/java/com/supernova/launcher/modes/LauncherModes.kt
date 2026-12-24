@@ -16,17 +16,16 @@ enum class LauncherMode { GRID, LIST, INDEX }
 // removed as widgets are. They are stored as widgets with no widget id.
 // LIST is the List launcher's frame (ListFrame), on its style's home screen
 // or put on another's. LETTERS and SEARCH were pieces of their own before
-// it; kept only to be read, and merged into it (ListFrameMerge). BAR is the
-// grid home screen's search bar placed freely (BarPiece), there while the
-// bar's setting has it so (BarPieceSync).
-enum class HomePiece(val mode: LauncherMode) {
-    LIST(LauncherMode.LIST),
-    LETTERS(LauncherMode.LIST),
-    SEARCH(LauncherMode.LIST),
-    INDEX(LauncherMode.INDEX),
-    BAR(LauncherMode.GRID);
+// it; kept only to be read, and merged into it (ListFrameMerge). INDEX is
+// Search by index's. BAR is the grid home screen's search bar placed freely
+// (BarPiece), there while the bar's setting has it so (BarPieceSync).
+enum class HomePiece {
+    LIST, LETTERS, SEARCH, INDEX, BAR;
 
     val provider: String get() = PREFIX + name
+
+    // Its item's id. Stored in layouts, so it stays as it is.
+    val itemId: String get() = "piece-$name"
 
     companion object {
         private const val PREFIX = "nebula.piece/"

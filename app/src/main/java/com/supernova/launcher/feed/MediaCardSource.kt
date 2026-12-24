@@ -16,21 +16,26 @@ import kotlinx.coroutines.flow.StateFlow
 // Now-playing card. getActiveSessions works for us because the notification
 // listener component is ours; the same enabled check the badges flow uses
 // gates every call, and a SecurityException (access revoked mid-session)
-// simply hides the card. Dormant while hidden: the sessions listener and the
+// simply hides the card. Nebula: without the access the state says so, for the
+// empty page to ask for it; the feed shows no card for that. Dormant while hidden: the sessions listener and the
 // controller callback exist only between onShown and onHidden.
 class MediaCardSource(private val context: Context) : CardSource<MediaCardSource.MediaState> {
 
-    // Equal when nothing shown changed, so the state flow drops the repeat
-    // and the feed isn't rebuilt for it (publish reuses the artwork copy).
-    data class MediaState(
-        val title: String,
-        val artist: String,
-        // Bounded copy (<= ART_MAX_PX on the long edge), never the session's
-        // original bitmap.
-        val artwork: Bitmap?,
-        val isPlaying: Boolean,
-        val controller: MediaController
-    )
+    sealed class MediaState {
+        object NeedsAccess : MediaState()
+
+        // Equal when nothing shown changed, so the state flow drops the repeat
+        // and the feed isn't rebuilt for it (publish reuses the artwork copy).
+        data class Playing(
+            val title: String,
+            val artist: String,
+            // Bounded copy (<= ART_MAX_PX on the long edge), never the session's
+            // original bitmap.
+            val artwork: Bitmap?,
+            val isPlaying: Boolean,
+            val controller: MediaController
+        ) : MediaState()
+    }
 
     override val state = MutableStateFlow<MediaState?>(null)
 
@@ -65,7 +70,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
         if (shown) return
         shown = true
         if (!SupernovaNotificationListener.isEnabled(context)) {
-            state.value = null
+            state.value = MediaState.NeedsAccess
             return
         }
         val sessionManager = context.getSystemService(MediaSessionManager::class.java) ?: return
@@ -78,6 +83,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
         } catch (_: SecurityException) {
             // Access revoked since the isEnabled check; behave as if disabled.
             teardown()
+            state.value = MediaState.NeedsAccess
         }
     }
 
@@ -88,9 +94,8 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
     }
 
     // Nebula: notification access is granted (or taken back) in the system's
-    // settings, while the feed stays open behind them: on the way back the
-    // source starts again if access changed, so the card shows without
-    // reopening the feed.
+    // settings, with the feed still open behind them: on the way back the source
+    // restarts if access changed, so the card shows without reopening the feed.
     fun refresh() {
         if (!shown) return
         if (SupernovaNotificationListener.isEnabled(context) == (manager != null)) return
@@ -146,7 +151,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
         }
         val art = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        state.value = MediaState(
+        state.value = MediaState.Playing(
             title = title,
             artist = artist,
             artwork = art?.let(::artworkFor),

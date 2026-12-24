@@ -7,6 +7,7 @@ import android.content.IntentSender
 import android.content.pm.LauncherActivityInfo
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherUserInfo
+import android.content.pm.ShortcutInfo
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -217,7 +218,8 @@ class AppCatalog(
         // An app's own date icon (#266) is cached under the day too, so the
         // day rollover's sweep of "@cal" keys draws it afresh.
         val info = resolveActivity(app.packageName, app.className, user)
-        val dated = info?.let(dynamicIcons::has) == true
+        // Nebula: so is one picked from another app that has them.
+        val dated = dynamicIcons.dated(info, own ?: overrides[appKey], ::activityOf)
         val cacheKey = if (dated) "$baseKey@cal${today()}" else baseKey
         iconCache.get(cacheKey)?.let { return it }
 
@@ -230,8 +232,7 @@ class AppCatalog(
     }
 
     // What `draw` renders, at the Large icons' resolution: an app's Large
-    // copy, and a Large folder's own icon, which was rendered at the normal
-    // size and stretched over its four cells (upstream #694).
+    // copy, and a Large folder's own icon, else stretched (upstream #694).
     fun <T> atLargeResolution(draw: () -> T): T =
         waiters.ahead { synchronized(renderLock) { iconRenderer.atResolution(largeResolution, draw) } }
 
@@ -293,7 +294,7 @@ class AppCatalog(
         val themed = themedIcons || override?.iconVariant == "THEMED"
         val tint = with(themedTint) { "$plate/$glyph/$bare" }
         // A picked icon's own pack or app too: updated, its icon stayed.
-        val picked = AppIconSource.stamp(override, ::sourceStamp) { pm.updateStamp(it) }
+        val picked = AppIconSource.stamp(override, { apkStamp(activityOf(it)) }) { pm.updateStamp(it) }
         return "$own|${override?.hashCode()}|${iconRenderer.resolutionScale}|" + (if (themed) tint else "") +
             iconPacks.systemColorsFor(override?.iconPackPackage) + picked
     }
@@ -302,14 +303,17 @@ class AppCatalog(
         info?.applicationInfo?.sourceDir?.let { "$it|${java.io.File(it).lastModified()}" }
 
     // In its own profile: a work app is no package to ours.
-    private fun sourceStamp(app: LaunchableApp): String? =
-        userForSerial(app.userSerial)?.let { apkStamp(resolveActivity(app.packageName, app.className, it)) }
+    private fun activityOf(app: LaunchableApp): LauncherActivityInfo? =
+        userForSerial(app.userSerial)?.let { resolveActivity(app.packageName, app.className, it) }
 
     // Every setting the icons share; a change starts a new disk folder.
+    // Nebula: with Themed icons on, their colours too, which turn with dark and
+    // light: the disk keeps the last two folders, so each mode reads its own
+    // back. With it off they reach a few icons only, by their stamps.
     private fun diskSignature(): String =
         "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
-            "${iconRenderer.glass}|$themedIcons|" +
+            "${iconRenderer.glass}|${if (themedIcons) themedTint else false}|" +
             "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}|${SystemIconMask.key()}"
 
     // The loaded pack's own install time: an updated pack draws afresh.
@@ -365,7 +369,8 @@ class AppCatalog(
         // A gallery image outranks a pack icon (they are mutually exclusive
         // by construction); decoding happens only here, on a cache miss.
         val gallery = override?.iconBase64?.takeIf { it.isNotEmpty() }?.let { data ->
-            GalleryIconCodec.decode(data)?.let { BitmapDrawable(context.resources, it) }
+            // Nebula: at the size it is drawn at (PickedPicture).
+            PickedPicture.decode(data, iconRenderer.iconSizePx)?.let { BitmapDrawable(context.resources, it) }
         }
 
         // A per-app custom icon skips the pack pipeline entirely; if its
@@ -472,8 +477,12 @@ class AppCatalog(
     // draws again from its other half. Or Android's palette changed, which
     // any pack may draw in (SystemColors). Before the pack is loaded this
     // only sets what the load reads it in.
+    // Nebula: with the applied pack the same in both, or none, the icons
+    // picked from another pack are dropped: that one may have night icons.
     fun applyNight(night: Boolean, systemColors: String): Boolean = synchronized(renderLock) {
-        if (!(iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors))) return false
+        val picks = iconPacks.turnedPicks(night, overrides)
+        val changed = iconPacks.setNight(night) or iconPacks.setSystemColors(systemColors)
+        if (!changed) return picks?.let(::evictEdited) == true
         iconCache.evictAll()
         dominantColors.clear()
         true
@@ -652,12 +661,14 @@ class AppCatalog(
 
     // An app shortcut's icon as menus, search and cards list it, in its app's
     // icon shape (ListedShortcuts). `appEdit`: the edit of the placed
-    // icon it is listed for, which may have a shape of its own.
-    fun shortcutIcon(shortcut: android.content.pm.ShortcutInfo, appEdit: AppOverride? = null): Drawable? {
+    // icon it is listed for, which may have a shape of its own. standIn: for
+    // one published without an icon, and nothing is then asked for on the
+    // main thread (ListedShortcuts.icon).
+    fun shortcutIcon(shortcut: ShortcutInfo, appEdit: AppOverride? = null, standIn: StandIn? = null): Drawable? {
         val edit = ownIcon(appEdit) ?: shortcut.activity?.let {
             overrideFor(serialFor(shortcut.userHandle), it.packageName, it.className)
         }
-        return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec)
+        return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec, standIn)
     }
 
     // Packages that can be the home app: Super Launcher, One UI Home and
@@ -761,6 +772,10 @@ class AppCatalog(
                 profileBadge.on(renderThemedDrawable(raw) ?: raw, user)
             }
     }
+
+    // Nebula: a stored picture, read for the resolution icons render at now.
+    fun storedPicture(stored: String): android.graphics.Bitmap? =
+        PickedPicture.decode(stored, synchronized(renderLock) { iconRenderer.iconSizePx })
 
     // Art picked for a folder, under the icons' glass when that is on.
     fun renderFolderPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
@@ -942,7 +957,7 @@ class AppCatalog(
     // a binder call (Android 14 and below), once per icon resolve before.
     private val serialsByUser = java.util.concurrent.ConcurrentHashMap<UserHandle, Long>()
 
-    private fun serialFor(user: UserHandle): Long =
+    fun serialFor(user: UserHandle): Long =
         serialsByUser.getOrPut(user) { userManager.getSerialNumberForUser(user) }
 
     // The profile the launcher runs in: 0 for the phone's owner, but not

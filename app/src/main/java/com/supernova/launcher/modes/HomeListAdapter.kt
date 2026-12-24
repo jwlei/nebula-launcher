@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.SpokenRole
-import com.supernova.launcher.ui.folderDescription
+import com.supernova.launcher.ui.iconDescription
 
 // The A-Z list's rows (ListRow) as views.
 class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAdapter.Holder>() {
@@ -26,6 +26,7 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         // Nebula: what a screen reader says for an app's row, and its swipes
         // as actions.
         fun spokenName(app: LaunchableApp): String = app.label
+        fun badgeCount(folder: ListRow.Folder): Int = 0
         fun bound(view: AppRow, row: ListRow) = Unit
     }
 
@@ -51,7 +52,6 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
     // The height the favorites fill (ListPiece).
     var room: () -> Int = { 0 }
 
-    // The list has another size.
     fun resized() = rows.indexOfFirst { it is ListRow.Favorites }.let { if (it >= 0) notifyItemChanged(it) }
 
     private val favorites = object : FavoritesSection.Host {
@@ -106,8 +106,9 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         view.shown = row
         // A folder's row opens and closes its apps under it: said, as well as seen.
         if (row is ListRow.Folder) SpokenRole.folds(view, row.open) else SpokenRole.plain(view)
-        // Named as a folder is on the grid; its icon here carries no badge to count.
-        if (row is ListRow.Folder) view.contentDescription = view.context.folderDescription(label)
+        if (row is ListRow.Folder) {
+            view.contentDescription = view.context.iconDescription(label, folder = true, host.badgeCount(row))
+        }
         row.app?.let { view.contentDescription = host.spokenName(it) }
         host.bound(view, row)
         if (view.icon.isVisible) {

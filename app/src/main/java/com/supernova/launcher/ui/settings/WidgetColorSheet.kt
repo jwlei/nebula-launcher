@@ -73,8 +73,7 @@ internal class WidgetColorSheet(private val held: HeldWidget) {
         else -> Slots.SURFACE_TEXT
     }
 
-    // The picks as the sheet's strip draws them: the Widgets surface with
-    // them for its own style, through Material You as the sheet's are.
+    // The picks as the sheet's strip draws them, on the Widgets surface.
     private fun drawn(picked: SurfaceStyle): LookColors.Drawn {
         val resolved = Styles.resolve(held.context, styled(held.prefs(), picked)).of(SurfaceId.WIDGETS)
         val none = held.words != LookText.WORN && LookColors.textUnset(picked)

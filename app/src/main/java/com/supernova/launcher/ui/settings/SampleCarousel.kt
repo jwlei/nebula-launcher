@@ -11,18 +11,17 @@ import com.supernova.launcher.ui.dp
 import kotlin.math.abs
 
 // Nebula: looks to pick from, one large tile at a time in a row that settles
-// with a tile in the middle, its neighbours' edges showing at the sides:
-// My themes (SampleSheet.showCarousel) and the first run's Pick a theme
-// (onboarding/PresetStep). The tiles are the caller's.
+// with a tile in the middle, its neighbours' edges showing at the sides
+// (SampleSheet.showCarousel). The tiles are the caller's.
 object SampleCarousel {
 
     // Of the row's width, a tile.
-    const val PAGE_SHARE = 0.72f
+    private const val PAGE_SHARE = 0.72f
     private const val GAP_DP = 8
 
     // start: the tile it opens on, the one chosen.
-    fun attach(list: RecyclerView, tiles: List<View>, start: Int, pageShare: Float = PAGE_SHARE) {
-        val pageWidth = { (list.width * pageShare).toInt() }
+    fun attach(list: RecyclerView, tiles: List<View>, start: Int) {
+        val pageWidth = { (list.width * PAGE_SHARE).toInt() }
         list.clipToPadding = false
         list.overScrollMode = View.OVER_SCROLL_NEVER
         val manager = LinearLayoutManager(list.context, LinearLayoutManager.HORIZONTAL, false)

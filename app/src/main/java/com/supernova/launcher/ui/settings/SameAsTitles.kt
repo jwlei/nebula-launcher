@@ -5,9 +5,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: each surface's Same look as row named after what it sets, so the
-// settings search lists ten of them apart rather than as one name ten
-// times, each over its page's name (U12). The rows that wait on it find it
-// by this name too (unlessSameLook).
+// settings search doesn't list one name over and over (U12). The rows that
+// wait on it find it by this name too (unlessSameLook).
 internal object SameAsTitles {
 
     @StringRes

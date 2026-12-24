@@ -4,12 +4,11 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import java.io.File
 
-// Nebula: the letterings a label can be in. Some phones draw every one of
-// the system's fonts as their own (OxygenOS puts OPPO's sans in place of
-// them as a Paint is given one, and keeps only the weight), so Narrow, Serif
-// and Mono all came out the same there. A font read from its file is left
-// alone. The file is only used where the swap is seen: elsewhere the
-// system's family is the better one, with its other weights and scripts.
+// Nebula: the letterings a label can be in. Some phones draw every system
+// font as their own (OxygenOS puts OPPO's sans in as a Paint is given one,
+// and keeps only the weight), so Narrow, Serif and Mono all came out the same.
+// A font read from its file is left alone, but is only used where the swap is
+// seen: the system's family has its other weights and scripts.
 object LabelTypefaces {
 
     private const val SAMPLE = "Hamburgefonstiv 0123"

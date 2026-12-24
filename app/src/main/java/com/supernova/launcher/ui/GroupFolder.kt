@@ -5,19 +5,17 @@ import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.withSwipeOpen
 import com.supernova.launcher.ui.FolderEditSheet.IconChoice
 import com.supernova.launcher.ui.settings.FolderTarget
 
 // Nebula: a drawer folder for the Edit sheet (EditableFolder). Its name and
-// icon are its group's, shared by every place the group shows. Opened from
-// its icon in the drawer's dock (docked) it also has what that icon has
-// there: the preview with the dock round it, Hide label, Swipe to open
-// folder and the icon's swipes and double tap, kept with the dock
-// (DrawerDock). Without, from the drawer's list or the group's own page,
-// it is its name and icon, the Icon row showing the icon.
+// icon are its group's, shared by every place the group shows. Opened from the
+// drawer's dock (docked) it also has what its icon has there, kept with the
+// dock (DrawerDock): the preview with the dock round it, Hide label, Swipe to
+// open folder, swipes and double tap. Without, it is its name and icon, the
+// Icon row showing the icon.
 internal class GroupFolder(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -49,8 +47,7 @@ internal class GroupFolder(
                 at.label, at.target, at.onEdit,
                 // Only a folder with an app to tap opens on a swipe.
                 EditableFolder.ToOpen(opens = { it && !shownApps.isNullOrEmpty() }) { on ->
-                    val extras = DrawerExtras.of(viewModel.state.value.prefs)
-                    viewModel.set(Pref.drawerExtras, extras.copy(dock = extras.dock.withSwipeOpen(at.key, on)).encode())
+                    viewModel.editDrawerDock { withSwipeOpen(at.key, on) }
                 }
             )
         }
@@ -63,9 +60,7 @@ internal class GroupFolder(
     // and none picked, its first app's, as its dock icon is then drawn.
     override fun drawn(icon: IconChoice, swipeToOpen: Boolean): Drawable? {
         val first = shownApps?.firstOrNull()?.takeIf { swipeToOpen && !icon.isCustom }
-        // A copy: the catalog's is shared, and each view sizes its own.
-        return first?.let(viewModel.appCatalog()::iconFor)
-            ?.let { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
+        return first?.let(viewModel.appCatalog()::iconFor)?.ownCopy(context.resources)
             ?: icons.drawerFolderIcon(
                 group.copy(
                     iconPack = icon.pack, iconName = icon.name, iconBase64 = icon.photo, iconRaw = icon.savedRaw

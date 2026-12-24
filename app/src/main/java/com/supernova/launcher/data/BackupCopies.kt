@@ -38,7 +38,6 @@ data class BackupCopies(
     // round just begun doesn't count, or every backup would flash it.
     fun isBehind(now: Long): Boolean = failed || (started != 0L && now - started !in 0..HANGS_MILLIS)
 
-    // The backups still to copy, in the order given.
     fun missing(backups: List<String>): List<String> = backups.filter { it !in made }
 
     // The copies to delete, by their backup's name. No backups at all is a

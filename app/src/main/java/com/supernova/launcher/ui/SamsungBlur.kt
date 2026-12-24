@@ -91,6 +91,11 @@ object SamsungBlur {
         blurs
     }
 
+    // Nebula: whether this is a One UI with a blur of its own, and whether the
+    // model blurs with it, Reduce transparency and blur aside (BlurSupport).
+    val isOneUi: Boolean get() = api != null
+    val modelCanBlur: Boolean get() = !broken && isOneUi && modelBlurs
+
     fun isSupported(context: Context): Boolean =
         !broken && api != null && modelBlurs &&
             runCatching { Settings.System.getInt(context.contentResolver, REDUCE_TRANSPARENCY, 0) }

@@ -14,6 +14,7 @@ import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -82,6 +83,7 @@ class BackupRoundTripTest {
         // F3: the Folders page opens static, three rows; a drawer folder its own card.
         drawerExtras = DrawerExtras(
             folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3),
+            folderNameAt = HeaderAt.TOP_CENTER,
             folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
         ).encode(),
         widgetCornerRadius = 8,
@@ -184,7 +186,7 @@ class BackupRoundTripTest {
     private val ownFolderLook = FolderLook(
         open = FolderOpen.STATIC, grow = FolderGrow.TOP, paddingH = 6, iconScale = 1.2f,
         labelStyle = com.supernova.launcher.ui.LabelOverride(size = 14),
-        scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL,
+        scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL, nameAt = HeaderAt.TOP_END,
         style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f })
     )
 

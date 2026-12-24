@@ -155,7 +155,6 @@ internal class PagePreviewTiles(
     }
 
     companion object {
-        // Between one page and the next in the row.
         private const val ROW_GAP_DP = 18
         private const val UNDER_DP = 4
         private const val MORE_DP = 48

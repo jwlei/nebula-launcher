@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the pill on anything in Settings that folds rows away: how many
+     its tap brings ("4 options") and the chevron. NestPill paints it: a tint
+     of the accent closed, the accent whole with the chevron alone, turned,
+     open. Said by its row, never by itself. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="28dp"
+    android:background="@drawable/bg_setting_nest_pill"
+    android:gravity="center_vertical"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/space_ms"
+    android:paddingEnd="@dimen/space_sm">
+
+    <TextView
+        android:id="@+id/nestCount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/space_xxs"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:textSize="@dimen/text_caption" />
+
+    <ImageView
+        android:id="@+id/nestChevron"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_chevron_down" />
+</LinearLayout>

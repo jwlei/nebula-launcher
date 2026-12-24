@@ -4,7 +4,9 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.gesture.Gesture
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // The swipe row the feed opens with says why it does nothing while the feed
@@ -40,6 +42,15 @@ class FeedSwipeTest {
         assertEquals(R.string.gesture_left_right_looping, FeedSwipe.looping(looping, pages = 2))
         assertNull(FeedSwipe.looping(looping, pages = 1))
         assertNull(FeedSwipe.looping(LauncherPrefs(infiniteScroll = false), pages = 2))
+    }
+
+    // Else the feed's tip tells of a swipe that lands on the last page.
+    @Test
+    fun aSwipePastTheFirstPageOpensTheFeedOnlyWhereThePagesEnd() {
+        assertTrue(FeedSwipe.opensFeed(on, pages = 2))
+        assertFalse(FeedSwipe.opensFeed(off, pages = 2))
+        assertFalse(FeedSwipe.opensFeed(on.copy(infiniteScroll = true), pages = 2))
+        assertTrue(FeedSwipe.opensFeed(on.copy(infiniteScroll = true), pages = 1))
     }
 
     // The Gestures page's names say where the swipe works; an icon's don't.

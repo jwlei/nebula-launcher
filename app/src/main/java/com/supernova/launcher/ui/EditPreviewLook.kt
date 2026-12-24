@@ -23,17 +23,13 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the Edit sheet's icon preview (AppEditSheet, FolderEditSheet)
-// standing as the item does where it is: its icon and name in the middle
-// of the wallpaper for the home screen; in a dock, that dock whole on its
-// own panel (DockPlate) with the item in its cell among the others, the
-// home dock on the wallpaper and the drawer's dock on the drawer's colour.
-// Names are in the labels' look there (LabelStyler), or none where that
-// place shows no names. The sheet's hidden-label switch then only hides a
-// name shown.
+// standing as the item does where it is: alone on the wallpaper for the home
+// screen; in a dock, among the others on that dock's panel (DockPlate), the
+// home dock on the wallpaper and the drawer's on the drawer's colour. Names
+// are in the labels' look there (LabelStyler), or none where that place shows
+// none: the sheet's hidden-label switch then only hides a name shown.
 object EditPreviewLook {
 
-    // Where the item sits: its names' context and, in a dock, which dock
-    // and which of its cells.
     class Place private constructor(
         val labels: LabelContext,
         val dock: SurfaceId? = null,
@@ -50,9 +46,8 @@ object EditPreviewLook {
         companion object {
             val HOME = Place(LabelContext.DESKTOP)
 
-            // A placed item's: in the dock, or on the home screen (a folder's
-            // member too, its card not drawn here). None, a drawer app's:
-            // as the home screen draws it.
+            // A folder's member, its card not drawn here, and a drawer app
+            // (null) stand as on the home screen.
             fun of(item: LauncherItem?): Place = when {
                 item?.container == ContainerType.DOCK -> Place(LabelContext.DOCK, SurfaceId.DOCK, item.id)
                 item?.container == ContainerType.FOLDER -> Place(LabelContext.DESKTOP, folderId = item.folderId)
@@ -152,8 +147,7 @@ object EditPreviewLook {
             addView(
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    // A copy: the cache's own is shared, and this view sizes it.
-                    setImageDrawable(cell.icon?.let { it.constantState?.newDrawable(resources)?.mutate() ?: it })
+                    setImageDrawable(cell.icon?.ownCopy(resources))
                 },
                 LinearLayout.LayoutParams(own.width, own.height)
             )
@@ -211,7 +205,6 @@ object EditPreviewLook {
 
     private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
-    // Room between the dock's panel and its icons.
     private const val PLATE_PAD_DP = 10
 
     // Room an icon leaves in its cell, both sides together.

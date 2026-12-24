@@ -19,12 +19,11 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.WidgetRoom
 
-// Nebula: the Widgets page's preview. A few rows of the home grid, at the
+// Nebula: the Widgets page's preview: a few rows of the home grid at the
 // desktop cells' shape, with the cells' lines, the precision's steps between
 // them, and a clock widget snapped to those steps (WidgetGridSample), in the
-// page's margin and corner radius scaled to the drawing.
-// Nebula: the clock wears the Widgets look as a widget following it does
-// (WidgetLooks.follow): its colours, text, blur, border and padding.
+// page's margin and corner radius scaled to the drawing. The clock wears the
+// Widgets look as a widget following it does (WidgetLooks.follow).
 class WidgetGridPreview(context: Context) : View(context) {
 
     private var prefs: LauncherPrefs? = null

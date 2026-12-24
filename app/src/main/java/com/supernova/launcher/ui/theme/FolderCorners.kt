@@ -2,7 +2,7 @@ package com.supernova.launcher.ui.theme
 
 // Nebula: a folder's corners, set on the Folders page, are its shape and no
 // theme's: a preset written from its file keeps the phone's (ColorPresets),
-// as Nebula's own does (PlainLook.styles), and a preset is told from the
+// as Nebula's own does (PlainLook.writes), and a preset is told from the
 // user's own look without them.
 internal object FolderCorners {
 

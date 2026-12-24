@@ -85,9 +85,8 @@ class IconPackRepository(private val context: Context) {
         load(pack)
     }
 
-    // Nebula: a pack that is not the applied one was updated: Edit's picker
-    // and the icons picked from it opened it once, and kept its old icons,
-    // and its old names on the new ones, until a restart.
+    // Nebula: for an updated pack that is not the applied one: Edit's picker and
+    // the icons picked from it kept its old icons and names until a restart.
     fun forgetBrowsed(packageName: String) {
         synchronized(browsed) { browsed.remove(packageName) }
         synchronized(artBoxes) { artBoxes.remove(packageName) }
@@ -136,10 +135,18 @@ class IconPackRepository(private val context: Context) {
     }
 
     // The palette one icon's disk entry depends on: none without a pack's art.
+    // Nebula: and the mode one picked from a pack that isn't the loaded one was
+    // read in; the loaded one's is in themeKey.
     fun systemColorsFor(pickedPack: String?): String {
         if (pickedPack != null) packsUsed = true
-        return if (pickedPack == null && loadedPackage.isNullOrBlank()) "" else systemColors
+        val mode = if (AppIconSource.isBeside(pickedPack, loadedPackage)) modeKey() else ""
+        return if (pickedPack == null && loadedPackage.isNullOrBlank()) "" else systemColors + mode
     }
+
+    // Nebula: the apps wearing an icon of a pack that isn't the loaded one, whose
+    // icons may change as the launcher turns to `night`; null when it doesn't turn.
+    fun turnedPicks(night: Boolean, edits: Map<String, AppOverride>): Set<String>? =
+        if (night == this.night) null else AppIconSource.pickedBeside(edits, loadedPackage)
 
     // The pack's plates, drawn from its resources as they now are.
     // Names that aren't one of its drawables are left out, as the reference
@@ -155,7 +162,9 @@ class IconPackRepository(private val context: Context) {
 
     // What the loaded pack's icons were drawn under, for the disk cache's
     // signature: the mode for a day/night pack, else nothing.
-    fun themeKey(): String = if (followsNight) (if (night) "night" else "day") else ""
+    fun themeKey(): String = if (followsNight) modeKey() else ""
+
+    private fun modeKey(): String = if (night) "night" else "day"
 
     // What Edit's picker and per-app pack icons read a pack through, kept
     // for the last few packs: the resources, opened once per mode, and the

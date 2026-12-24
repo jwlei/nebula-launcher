@@ -12,7 +12,6 @@ import com.supernova.launcher.R
 data class FoldKey(val page: Int, val group: Int, val title: Int) {
 
     companion object {
-        // The key of every item that folds, in the page's order.
         fun of(page: Int, items: List<SettingItem>, folds: (SettingItem) -> Boolean): Map<SettingItem, FoldKey> {
             val repeated = items.filter(folds).groupingBy { it.title }.eachCount().filterValues { it > 1 }.keys
             val keys = java.util.IdentityHashMap<SettingItem, FoldKey>()

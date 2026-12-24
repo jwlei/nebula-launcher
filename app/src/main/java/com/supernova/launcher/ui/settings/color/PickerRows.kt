@@ -46,7 +46,6 @@ object PickerRows {
         addView(value, LinearLayout.LayoutParams(WRAP, WRAP))
     }
 
-    // A round minus or plus.
     fun stepper(context: Context, @DrawableRes icon: Int, @StringRes description: Int): ImageButton =
         ImageButton(context).apply {
             setBackgroundResource(R.drawable.bg_step_circle)
@@ -60,7 +59,6 @@ object PickerRows {
             contentDescription = context.getString(description)
         }
 
-    // bar between down and up, the bar taking the room left.
     fun bar(context: Context, down: View, bar: View, up: View): LinearLayout = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
         val size = context.dp(STEPPER_DP)
@@ -69,7 +67,6 @@ object PickerRows {
         addView(up, LinearLayout.LayoutParams(size, size))
     }
 
-    // What a seek row sets: its name, and its bar's end and start.
     class Range(@StringRes val title: Int, val max: Int, val start: Int)
 
     // A whole row on a SeekBar: label shows a value, move hears each one
@@ -134,11 +131,27 @@ object PickerRows {
     }
 
     // A seek row, and what moves it from outside.
-    class Seek(val view: View, val bar: SeekBar, private val value: TextView, private val label: (Int) -> String) {
+    class Seek(
+        val view: LinearLayout,
+        val bar: SeekBar,
+        private val value: TextView,
+        private val label: (Int) -> String
+    ) {
         fun show(progress: Int) {
             bar.progress = progress
             value.text = label(progress)
         }
+
+        // A line under the bar, null for none.
+        fun note(@StringRes text: Int?) {
+            if (text != null) view.addView(noteLine(view.context, text))
+        }
+    }
+
+    fun noteLine(context: Context, @StringRes text: Int): TextView = TextView(context).apply {
+        setText(text)
+        setTextColor(context.getColor(R.color.textSecondary))
+        textSizeOf(R.dimen.text_secondary)
     }
 
     private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT

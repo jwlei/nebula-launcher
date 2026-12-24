@@ -1,18 +1,18 @@
 package com.supernova.launcher.data
 
 import android.graphics.Canvas
+import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.get
 import com.supernova.launcher.data.Pixels.alpha
 import com.supernova.launcher.ui.theme.ContrastRatio
 
-// Nebula: glass takes an icon's backing away and lets whatever lies behind
-// the pane show in its place: the wallpaper, a light or a dark drawer. Art
-// in the shade of one of those is lost on it: Phone's and Messages' white
-// glyphs on a light wallpaper, Files' and Camera's dark parts on a dark
-// drawer. Such an icon keeps as little of its own backing under the pane as
+// Nebula: glass shows what lies behind the pane in place of an icon's backing:
+// the wallpaper, a light or a dark drawer. Art in the shade of one of those is
+// lost on it: Phone's white glyph on a light wallpaper, Camera's dark parts on a
+// dark drawer. Such an icon keeps as little of its backing under the pane as
 // lets its art stand out on black and on white alike. Art that reads on both
-// (most logos, being coloured) keeps none, and stays clear glass.
+// (most logos, being coloured) keeps none.
 //
 // Plain ARGB ints, unpremultiplied (Bitmap.getPixels order), so the rule runs
 // in a unit test.
@@ -30,7 +30,7 @@ internal object GlassReadable {
         val art = artLuminance(front, back) ?: return null
         val goal = minOf(MIN_CONTRAST, worstContrast(art, backing, pane, STEPS))
         val step = (0..STEPS).first { it == STEPS || worstContrast(art, backing, pane, it) >= goal }
-        return step.takeIf { it > 0 }?.let { (it * OPAQUE / STEPS shl ALPHA_SHIFT) or (backing and RGB) }
+        return step.takeIf { it > 0 }?.let { ColorUtils.setAlphaComponent(backing, it * OPAQUE / STEPS) }
     }
 
     // As plate, on the pane painter draws for glass; null with no backing.
@@ -70,13 +70,12 @@ internal object GlassReadable {
     // The lesser of the art's contrast on black and on white, with the
     // backing under the pane at step twentieths of its opacity.
     private fun worstContrast(art: Double, backing: Int, pane: Int, step: Int): Double {
-        val plate = (step * OPAQUE / STEPS shl ALPHA_SHIFT) or (backing and RGB)
+        val plate = ColorUtils.setAlphaComponent(backing, step * OPAQUE / STEPS)
         val onBlack = ContrastRatio.between(art, seen(BLACK, plate, pane))
         return minOf(onBlack, ContrastRatio.between(art, seen(WHITE, plate, pane)))
     }
 
-    // The luminance behind the art: what lies behind, the plate over it, the
-    // pane over both.
+    // The luminance behind the art, with the plate and the pane over it.
     private fun seen(behind: Int, plate: Int, pane: Int): Double =
         ContrastRatio.luminance(ContrastRatio.over(pane, ContrastRatio.over(plate, behind)))
 
@@ -84,8 +83,6 @@ internal object GlassReadable {
     private const val STEPS = 20
     private const val SOLID = 128
     private const val OPAQUE = 255
-    private const val ALPHA_SHIFT = 24
-    private const val RGB = 0xFFFFFF
     private const val BLACK = 0xFF000000.toInt()
     private const val WHITE = 0xFFFFFFFF.toInt()
 }

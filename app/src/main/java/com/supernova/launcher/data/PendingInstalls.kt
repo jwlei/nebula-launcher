@@ -24,8 +24,7 @@ internal class PendingInstalls(private val apps: Set<App>) {
     companion object {
         // One call to the system, so off the main thread. Take it before
         // asking what is installed: an install that ends in between is then
-        // found in one of the two. It needs no permission beyond seeing the
-        // packages (QUERY_ALL_PACKAGES), and not the home role either.
+        // found in one of the two. Needs QUERY_ALL_PACKAGES, not the home role.
         fun now(context: Context): PendingInstalls {
             val apps = runLogged("list installs under way") {
                 val users = context.getSystemService(UserManager::class.java)

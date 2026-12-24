@@ -8,8 +8,8 @@ import android.widget.LinearLayout
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetStylePickerBinding
+import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -24,20 +24,17 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // and a Blur bar under Opacity for a surface that blurs, live on the sample.
 // A surface with a page preview (the home screen, the dock, folders, the
 // search bars) shows that preview in place of the sample, so the colours,
-// opacity and blur land where they will be: the home screen's blur over
-// the whole wallpaper, the folder's on its window.
+// opacity and blur land where they will be.
 class StyleSheetBackdrop(
     private val context: Context,
     private val binding: SheetStylePickerBinding,
     private val viewModel: LauncherViewModel,
     private val surface: SurfaceId,
-    // Nebula: a blur the sheet keeps with the rest of the style (a general
-    // style's, Search by index's): where it starts, and where a change
-    // goes. Null for one kept in the surface's pref.
+    // A blur the sheet keeps with the rest of the style (a general style's,
+    // Search by index's). Null for one kept in the surface's pref.
     private val styleBlur: StyleBlur? = null,
-    // Nebula: what the sheet edits besides the surface's own style
-    // (StylePickerSheet.Edited): a kind's general style, on its sample
-    // surface, or one folder's or widget's own colours, shown on that one.
+    // What the sheet edits besides the surface's own style: a kind's general
+    // style, on its sample surface, or one folder's or widget's own colours.
     edited: StylePickerSheet.Edited? = null
 ) {
     private val general = edited is StylePickerSheet.General
@@ -47,10 +44,12 @@ class StyleSheetBackdrop(
     class StyleBlur(val start: Int, val shown: (Int) -> Unit = {}, val save: (Int) -> Unit)
 
     private val pref = BackdropStrength.pref(surface)
-    // The drawer's blur is the window's (WindowBlur): no Blur bar, and none
-    // shown on the sample, where the phone can't blur behind a window.
-    private val drawerUnblurred = surface == SurfaceId.DRAWER && !general && !WindowBlur.isSupported(context)
-    private val blurs = Backdrop.supported() && (styleBlur != null || pref != null) && !drawerUnblurred
+    // The drawer's blur is the window's (WindowBlur): no Blur bar where the
+    // phone can't blur behind a window, and none shown on the sample while it
+    // doesn't, which the bar then says. Null for the other surfaces.
+    private val drawerBlur = if (surface == SurfaceId.DRAWER && !general) BlurSupport.of(context) else null
+    private val neverBlurs = drawerBlur?.canBlur == false
+    private val blurs = Backdrop.supported() && (styleBlur != null || pref != null) && !neverBlurs
     private var blur = stored()
     private val openedBlur = blur
     // The Blur row, once placed under Opacity (placeBlur), and its bar.
@@ -61,13 +60,11 @@ class StyleSheetBackdrop(
     private var preview: SheetPreview? = null
     private var window: SettingsWindowPreview? = null
     var livePrefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
-    // The part of the screen the stage stands for: the dock's foot, the
-    // middle for the rest.
+    // The part of the screen the stage stands for.
     private val stageMap =
         if (surface == SurfaceId.DOCK) BackdropDrawable.StageMap.BOTTOM else BackdropDrawable.StageMap.CENTER
-    // The sample on the wallpaper (StyleStage). Why a blur can't show the
-    // wallpaper is said once, on the Settings home page
-    // (BackdropSettings.warning), not here.
+    // Why a blur can't show the wallpaper is said once, on the Settings home
+    // page (BackdropSettings.warning), not here.
     private val stage = StyleStage(context, binding, stageMap)
     init {
         preview = SheetPreview.over(stage.view, surface, viewModel, general = general, item = item)
@@ -86,16 +83,15 @@ class StyleSheetBackdrop(
         Backdrop.warm(context)
     }
 
-    // Nebula: whether the Blur bar is off the value the sheet opened on,
-    // and what to tell when it moves, so the sheet's Revert shows for a
-    // blur kept in the surface's pref too, which no style change carries.
-    val blurMoved: Boolean get() = !drawerUnblurred && blur != openedBlur
+    // So the sheet's Revert shows for a blur kept in the surface's pref too,
+    // which no style change carries.
+    val blurMoved: Boolean get() = !neverBlurs && blur != openedBlur
     var onMoved: () -> Unit = {}
 
     // Revert: the blur the sheet opened on. One kept in the style is
     // stored with the rest of it, by the sheet.
     fun revertBlur() {
-        if (drawerUnblurred) return
+        if (neverBlurs) return
         blurRow?.show(BackdropSettings.percent(openedBlur))
         show(openedBlur)
         if (styleBlur == null) save()
@@ -127,14 +123,13 @@ class StyleSheetBackdrop(
     fun decorate() {
         val plain = binding.stripSurface.background as? GradientDrawable
         if (plain != null) binding.stripSurface.background = stage.backdrop(BackdropDrawable.from(plain, surface))
-        show(if (drawerUnblurred) 0 else blur)
+        show(blur)
         window?.refresh()
     }
 
 
 
-    // Blur, under Opacity and in its look (PickerRows): its name and value
-    // over the bar between minus and plus.
+    // Blur, under Opacity and in its look (PickerRows).
     private fun addBlurRow(anchor: View) {
         val range = PickerRows.Range(
             R.string.backdrop_style, BackdropSettings.FULL_PERCENT, BackdropSettings.percent(blur)
@@ -153,6 +148,7 @@ class StyleSheetBackdrop(
             row.view, parent.indexOfChild(anchor) + 1,
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_MS_DP) }
         )
+        row.note(drawerBlur?.note)
         blurRow = row
         show(blur)
     }
@@ -160,15 +156,16 @@ class StyleSheetBackdrop(
     // Nebula: the page's preview built again from the sheet's edit: a
     // widget's colours were saved, which no prefs carry.
     fun redraw() {
-        val strength = if (drawerUnblurred) 0 else blur
+        val strength = drawerBlur?.drawn(blur) ?: blur
         livePrefs?.invoke()?.let { preview?.rebuild(BackdropStrength.shown(it, surface, strength)) }
     }
 
     private fun show(strength: Int) {
         blur = strength
-        (binding.stripSurface.background as? BackdropDrawable)?.strength = strength
+        val drawn = drawerBlur?.drawn(strength) ?: strength
+        (binding.stripSurface.background as? BackdropDrawable)?.strength = drawn
         // The page's preview, from the sheet's edit with this blur.
-        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.shown(it, surface, strength)) }
+        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.shown(it, surface, drawn)) }
     }
 
     // The style's, or the surface's own.

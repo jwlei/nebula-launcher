@@ -17,14 +17,13 @@ import android.os.Looper
 import android.util.Size
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.FrameLayout
-import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
 import androidx.core.view.children
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.backdrop.BackdropAge
 import com.supernova.launcher.ui.backdrop.BackdropStore
 import com.supernova.launcher.ui.backdrop.BlurLadder.BlurSize
 import kotlin.math.roundToInt
@@ -59,7 +58,7 @@ internal class PreviewWallpaper(private val window: View) {
         }
         val context = window.context.applicationContext
         val kept = Backdrop.raw
-        val screen = screenSize()
+        val screen = BackdropAge.screen(window.context)
         val soft = BlurSize(SOFT_SHRINK, softRadius(window.resources.displayMetrics.density))
         BackdropStore.worker.execute {
             val made = runLogged("read the wallpaper for the previews") {
@@ -97,11 +96,6 @@ internal class PreviewWallpaper(private val window: View) {
         canvas.translate(at[0].toFloat(), at[1].toFloat())
         runLogged("draw the home color on a preview") { window.background?.draw(canvas) }
     }
-
-    @RequiresApi(Build.VERSION_CODES.R)
-    private fun screenSize(): Size =
-        window.context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
-            .let { Size(it.width(), it.height()) }
 
     // Under a page, over all of place, whose shape is outline.
     fun drawPage(canvas: Canvas, place: RectF, outline: Path) {
@@ -142,14 +136,9 @@ internal class PreviewWallpaper(private val window: View) {
             (SOFT_DP * density / (Backdrop.CAPTURE_SCALE * SOFT_SHRINK)).roundToInt().coerceAtLeast(1)
 
         // Taken of this wallpaper, and of the screen as it is turned now.
-        private fun BackdropStore.Saved.shows(context: Context, screen: Size): Boolean {
-            val fits = screenWidth == screen.width && screenHeight == screen.height
-            return fits && isOf(wallpaperId, BackdropStore.wallpaperId(context))
-        }
-
-        // Where the phone won't say, it is taken to be.
-        fun isOf(taken: Int, now: Int): Boolean =
-            taken == BackdropStore.NO_ID || now == BackdropStore.NO_ID || taken == now
+        private fun BackdropStore.Saved.shows(context: Context, screen: Size): Boolean =
+            BackdropAge.covers(this, screen) &&
+                BackdropAge.sameWallpaper(wallpaperId, BackdropStore.wallpaperId(context))
     }
 }
 

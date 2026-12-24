@@ -6,15 +6,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
-import android.text.format.DateFormat
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.own.WidgetTimes
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
-import java.util.Locale
 
 // Nebula: the events of the Calendar widget, At a glance and the feed's
 // Calendar card: every calendar's instances from now to a week ahead, those
@@ -83,7 +80,7 @@ object CalendarEvents {
         val dayText = when (day) {
             today -> context.getString(R.string.today)
             today.plusDays(1) -> context.getString(R.string.tomorrow)
-            else -> dayLabel(day, zone)
+            else -> WidgetDates.text("EEEdMMM", day.atStartOfDay(zone).toInstant().toEpochMilli())
         }
         val timeText = if (event.allDay) {
             context.getString(R.string.widget_all_day)
@@ -91,11 +88,6 @@ object CalendarEvents {
             com.supernova.launcher.AppFormat.timeRange(context, event.beginMs, event.endMs)
         }
         return context.getString(R.string.widget_event_when, dayText, timeText)
-    }
-
-    private fun dayLabel(day: LocalDate, zone: ZoneId): String {
-        val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEdMMM")
-        return DateFormat.format(pattern, day.atStartOfDay(zone).toInstant().toEpochMilli()).toString()
     }
 
     // Nebula: the day the feed's card lists an event under. RUNNING began on

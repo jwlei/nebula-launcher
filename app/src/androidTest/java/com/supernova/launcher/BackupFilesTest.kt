@@ -162,7 +162,9 @@ class BackupFilesTest {
         assertEquals(6, layout.grid.rows)
         assertEquals(5, layout.grid.dockSlots)
         assertEquals(2f, layout.items[0].x)
-        assertEquals(7, layout.items[1].page)
+        // Pages are counted in order, whatever their ids: the first one,
+        // which is kept with nothing on it, and then this.
+        assertEquals(1, layout.items[1].page)
         assertEquals(0L, layout.items[1].userSerial)
     }
 
@@ -221,11 +223,12 @@ class BackupFilesTest {
         val prefs = "<map><string name=\"launcher_profile_#0\">" +
             "{&quot;gridUserSettings&quot;:{&quot;columns&quot;:5,&quot;rows&quot;:7}}</string></map>"
         val layout = other(archive("databases/home.db" to db, "shared_prefs/settings.xml" to prefs.toByteArray()))
-        assertEquals(listOf("Mail", "Work", "Docs", ""), layout.items.map { it.title })
-        assertEquals("com.w/com.w.P", layout.items[3].widgetProvider)
+        // What a folder holds comes after all that is on the home screen.
+        assertEquals(listOf("Mail", "Work", "", "Docs"), layout.items.map { it.title })
+        assertEquals("com.w/com.w.P", layout.items[2].widgetProvider)
         assertEquals(1, layout.unread)
         assertEquals(ForeignKind.FOLDER, layout.items[1].kind)
-        assertEquals(layout.items[1].id, layout.items[2].parentId)
+        assertEquals(layout.items[1].id, layout.items[3].parentId)
         assertEquals(5, layout.grid.cols)
         assertEquals(7, layout.grid.rows)
     }

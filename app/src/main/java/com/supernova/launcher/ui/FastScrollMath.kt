@@ -3,6 +3,8 @@ package com.supernova.launcher.ui
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.ContrastRatio
+import com.supernova.launcher.ui.theme.Styles
 import kotlin.math.roundToInt
 
 // Nebula: the parts of the drawer's list with an icon in the letter column
@@ -24,6 +26,12 @@ internal object FastScrollMath {
     data class Section(val label: String, val position: Int, val mark: SectionMark? = null) {
         constructor(mark: SectionMark, position: Int) : this(mark.name, position, mark)
     }
+
+    // Nebula: the letter in the bubble beside the finger, on the bubble's
+    // colour: white, or dark on one too pale for white to be read.
+    fun bubbleInk(bubble: Int): Int = ContrastRatio.readable(WHITE, bubble, dark = Styles.DARK_TEXT)
+
+    private const val WHITE = -1
 
     // `labels` is the list's name-sorted run as (position, the name's
     // letter: LabelSections), in list order. Each letter starts a section

@@ -4,10 +4,8 @@ import kotlin.math.abs
 import kotlin.math.min
 
 // Nebula: where each home page stands while edit mode is open, opens or
-// closes. Every page is a small home screen of its own: the one in view on
-// the card (EditCard), those beside it a little smaller, a gap apart. Pure
-// arithmetic, in px, for tests.
-//
+// closes: the one in view on the card (EditCard), those beside it a little
+// smaller, a gap apart. Pure arithmetic, in px, for tests.
 // open: how far edit mode is in, 0 to 1. Closed, the pages stand a window
 // apart at full size, as the pager has them.
 internal class EditCarousel(

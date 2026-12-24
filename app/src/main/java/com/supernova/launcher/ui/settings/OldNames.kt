@@ -4,8 +4,7 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 
 // Nebula (K2): every row renamed in the naming pass (J1) keeps its old name
-// as words the settings search finds it by (SettingsSearchIndex), so a
-// search for what a row used to be called still lands on it.
+// as words the settings search still finds it by (SettingsSearchIndex).
 internal object OldNames {
 
     private val byTitle: Map<Int, Int> = mapOf(

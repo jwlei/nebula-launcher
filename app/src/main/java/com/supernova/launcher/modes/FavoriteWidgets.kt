@@ -58,8 +58,7 @@ object FavoriteWidgets {
             }
         }
 
-    // The widget put in the favorites, in the place of the one it replaces
-    // (an id) and as large, or last and as large as it asks to be.
+    // In place of `replaces` (an id) and as large, or last at its own size.
     fun placed(favorites: List<Favorite>, widget: FavoriteWidget, replaces: Int): List<Favorite> {
         if (favorites.none { it.widget?.id == replaces }) return favorites + Favorite(widget = widget)
         return favorites.map {

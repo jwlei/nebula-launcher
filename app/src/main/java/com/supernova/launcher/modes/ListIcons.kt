@@ -20,6 +20,6 @@ class ListIcons(private val viewModel: LauncherViewModel, private val icons: Ite
 
     fun of(folder: ListRow.Folder, onLate: () -> Unit): Drawable {
         val group = DrawerGroup(folder.name, folder.apps.map(AppKeys::of).toSet())
-        return icons.drawerFolderIcon(group, folder.apps, onLate = onLate)
+        return icons.withFolderBadge(icons.drawerFolderIcon(group, folder.apps, onLate = onLate), folder.apps)
     }
 }

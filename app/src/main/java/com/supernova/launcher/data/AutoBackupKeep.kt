@@ -3,21 +3,19 @@ package com.supernova.launcher.data
 import java.time.Instant
 import java.time.ZoneId
 
-// Nebula: which automatic backups are kept. The five newest, so the last
-// few changes can be undone, plus the oldest of each of the last seven
-// days, so a burst of snapshots in one afternoon (a run of preset picks)
-// can't push out how the home screen looked that morning or the day
-// before. The rest are deleted as a new one is written.
+// Nebula: which automatic backups are kept: the five newest, so the last few
+// changes can be undone, plus the oldest of each of the last seven days, so a
+// burst of snapshots in one afternoon can't push out how the home screen
+// looked that morning or the day before.
 object AutoBackupKeep {
 
     const val NEWEST = 5
     const val DAYS = 7L
 
-    // The names to delete, of `names` (the backups there are, `written`
-    // among them). Newest by name, as the list shows them; the one just
-    // written always counts among the newest, whatever its time says (a
-    // clock set back names it older than the rest). A name with no time
-    // in it counts for the newest only, never for a day.
+    // The names to delete, of `names` (the backups there are, `written` among
+    // them). Newest by name, as the list shows them, but `written` always counts
+    // among them: a clock set back names it older than the rest. A name with no
+    // time in it counts for the newest only, never for a day.
     fun deleted(names: List<String>, written: String, now: Long, zone: ZoneId): Set<String> {
         val newest = (listOf(written) + names.filter { it != written }.sortedDescending()).take(NEWEST)
         val today = day(now, zone)

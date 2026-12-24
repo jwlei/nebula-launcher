@@ -14,8 +14,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // Nebula: Apps in the dock, from the Drawer dock page: the shared dock's
-// entries, or with one dock per tab the All tab's, which has no page of its
-// own to show them on. The card is a tab's page's (DockEntriesCard).
+// entries, or with one dock per tab the All tab's. The card is the one on a
+// tab's own page and All's (DockEntriesCard).
 internal object DockEntriesSheet {
 
     fun show(context: Context, viewModel: LauncherViewModel) {

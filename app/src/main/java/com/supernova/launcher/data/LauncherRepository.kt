@@ -3,15 +3,18 @@ package com.supernova.launcher.data
 import android.content.Context
 import android.content.res.Resources
 import android.util.AtomicFile
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.supernova.launcher.data.imports.ScreenImport
 import com.supernova.launcher.modes.HomePiece
+import com.supernova.launcher.modes.HomePlace
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 import com.supernova.launcher.modes.PieceRoom
+import com.supernova.launcher.modes.ScreenKind
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
@@ -453,7 +456,7 @@ class LauncherRepository(private val context: Context) {
 
     // Select apps' result, in one change: the ticked apps come in as new items
     // (drawer copies), the unticked ones go, and a folder left too small gives
-    // way. Returns what it did, for its Undo (undoChange).
+    // way. Returns what it did, for its Undo (undoChanges).
     suspend fun applyFolderChecklist(
         folderId: String,
         added: List<LaunchableApp>,
@@ -467,7 +470,10 @@ class LauncherRepository(private val context: Context) {
         return change
     }
 
-    suspend fun undoChange(change: ItemChange, home: UndoHome) = mutate { home.undone(it, change) }
+    // Nebula: each on its own home screen, and all of them in one write.
+    suspend fun undoChanges(changes: List<Pair<ItemChange, UndoHome>>) = mutate { current ->
+        changes.fold(current) { model, (change, home) -> home.undone(model, change) }
+    }
 
     // Nebula: a folder in an icon's place, with it and these apps (NewFolders).
     suspend fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
@@ -510,14 +516,16 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> ItemRemoval.removed(current, itemId) }
     }
 
-    // Nebula: a private app's icons off the home screen, in one change.
-    // Returns what it did, for its Undo (undoChange).
-    suspend fun removePrivateCopies(key: String): ItemChange? {
-        var change: ItemChange? = null
+    // Nebula: a private app's icons off every home screen, in one change.
+    // Returns what it did to each, for its Undo (undoChanges).
+    suspend fun removePrivateCopies(key: String): List<ItemChange> {
+        var changes = emptyList<ItemChange>()
         mutate { current ->
-            PrivateCopies.removed(current, key, ownUserSerial).also { change = ItemChange.between(current, it) }
+            val (left, lost) = PrivateCopies.removedEverywhere(current, key, ownUserSerial)
+            changes = lost
+            left
         }
-        return change
+        return changes
     }
 
     // Undo for a removal: re-adds the captured items verbatim. The first
@@ -769,12 +777,12 @@ class LauncherRepository(private val context: Context) {
     // A new empty page before the first (#376): every page and the home page
     // move one along. Nothing at the page limit.
     suspend fun addPageFirst() {
-        mutate { current ->
+        renumberPages({ _, page -> page + 1 }) { current ->
             val shown = maxOf(
                 current.pageCount,
                 (current.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page } ?: -1) + 1
             )
-            if (shown >= MAX_PAGES) return@mutate current
+            if (shown >= MAX_PAGES) return@renumberPages current
             current.copy(
                 pageCount = shown + 1,
                 defaultPage = current.defaultPage + 1,
@@ -786,20 +794,15 @@ class LauncherRepository(private val context: Context) {
     }
 
     // False when the page wasn't removed: it holds something, or is the last.
-    suspend fun removePage(page: Int): Boolean {
+    // Nebula: or home, the home screen it is a page of, no longer shows. Asked
+    // here, of the model the write is made on: one before it may turn to
+    // another home screen (PageRemoval.withoutEmpty).
+    suspend fun removePage(page: Int, home: HomePlace): Boolean {
         var removed = false
-        mutate { current ->
-            val occupied = current.items.any { it.container == ContainerType.WORKSPACE && it.page == page }
-            if (current.pageCount <= 1 || occupied || page !in 0 until current.pageCount) return@mutate current
-            removed = true
-            current.copy(
-                pageCount = current.pageCount - 1,
-                defaultPage = (if (current.defaultPage > page) current.defaultPage - 1 else current.defaultPage)
-                    .coerceIn(0, current.pageCount - 2),
-                items = current.items.map {
-                    if (it.container == ContainerType.WORKSPACE && it.page > page) it.copy(page = it.page - 1) else it
-                }
-            )
+        renumberPages({ _, target -> PageNumbers.without(target, listOf(page)) }) { current ->
+            val left = PageRemoval.withoutEmpty(current, page, home)
+            removed = left != null
+            left ?: current
         }
         return removed
     }
@@ -808,8 +811,8 @@ class LauncherRepository(private val context: Context) {
     // page). Widget host ids are the caller's to release.
     suspend fun removePageWithItems(page: Int): RemovedPage? {
         var removed: RemovedPage? = null
-        mutate { current ->
-            val result = PageRemoval.removed(current, page) ?: return@mutate current
+        renumberPages({ holder, target -> removed?.gone(holder, target) ?: target }) { current ->
+            val result = PageRemoval.removed(current, page) ?: return@renumberPages current
             removed = result.second
             result.first
         }
@@ -817,7 +820,15 @@ class LauncherRepository(private val context: Context) {
     }
 
     suspend fun restorePage(removed: RemovedPage) {
-        mutate { current -> PageRemoval.restored(current, removed) }
+        var targets: PageTargets? = null
+        mutate(settings = { prefs, _ -> followInSettings(prefs, removed.home, targets) }) { current ->
+            PageRemoval.restored(current, removed) { layout ->
+                // The page coming back is one to jump to as well.
+                val follow = PageTargets(PageRemoval.shownPages(layout) + 1, ::pageName, removed::back)
+                targets = follow
+                follow.on(layout)
+            }
+        }
     }
 
     // Empty pages past the one allowed go (emptyPagesToRemove). The pages
@@ -825,7 +836,7 @@ class LauncherRepository(private val context: Context) {
     // numbers, in order.
     suspend fun removeEmptyPages(keep: Set<Int>): List<Int> {
         var removed = emptyList<Int>()
-        mutate { current ->
+        renumberPages({ _, page -> PageNumbers.without(page, removed) }) { current ->
             removed = emptyPagesToRemove(current, keep)
             withoutPages(current, removed)
         }
@@ -833,9 +844,9 @@ class LauncherRepository(private val context: Context) {
     }
 
     suspend fun movePage(from: Int, to: Int) {
-        mutate { current ->
+        renumberPages({ _, page -> PageNumbers.afterMove(page, from, to) }) { current ->
             if (from == to || from !in 0 until current.pageCount || to !in 0 until current.pageCount) {
-                return@mutate current
+                return@renumberPages current
             }
             current.copy(
                 defaultPage = PageNumbers.afterMove(current.defaultPage, from, to),
@@ -849,6 +860,32 @@ class LauncherRepository(private val context: Context) {
             )
         }
     }
+
+    // Nebula: an edit that gives the pages of the home screen that shows other
+    // numbers. Jump to page follows its page (PageTargets), on that home
+    // screen's icons and in the settings, with the one write. moved: a page's
+    // new number, asked for once the edit is made.
+    private suspend fun renumberPages(
+        moved: (holder: String, page: Int) -> Int,
+        edit: (LauncherModel) -> LauncherModel
+    ) {
+        var targets: PageTargets? = null
+        mutate(settings = { prefs, model -> followInSettings(prefs, HomePlace.of(model), targets) }) { current ->
+            val next = edit(current)
+            if (next == current) return@mutate current
+            PageTargets(PageRemoval.shownPages(current), ::pageName, moved).also { targets = it }.on(next)
+        }
+    }
+
+    // The gestures, the Home button and the drawer dock are every home
+    // screen's, and each has pages of its own: they go by the main screen's,
+    // not by those of the phone held sideways or unfolded.
+    private fun followInSettings(prefs: MutablePreferences, home: HomePlace, targets: PageTargets?) {
+        if (targets == null || home.screen != ScreenKind.MAIN) return
+        LauncherPreferences.editPageTargets(prefs, home.mode, targets)
+    }
+
+    private fun pageName(page: Int): String = context.getString(R.string.page_number, page + 1)
 
     // Nebula: the home screen of another launcher mode (LauncherModes).
     suspend fun showMode(mode: LauncherMode, room: PieceRoom) {
@@ -1215,6 +1252,7 @@ class LauncherRepository(private val context: Context) {
         val tabs: Int = 0,
         val folders: Int = 0,
         val names: Int = 0,
+        val hidden: Int = 0,
         // Nebula: the settings another launcher's home screen changes to
         // fit, named before it is confirmed (ImportChanges).
         val changes: Set<com.supernova.launcher.data.imports.ImportChange> = emptySet()
@@ -1246,7 +1284,8 @@ class LauncherRepository(private val context: Context) {
             val parts = listOf(
                 R.string.import_count_tabs to tabs,
                 R.string.import_count_folders to folders,
-                R.string.import_count_names to names
+                R.string.import_count_names to names,
+                R.string.import_count_hidden to hidden
             ).filter { (_, count) -> count > 0 }.map { (text, count) -> res.getString(text, count) }
             return (counts + parts).joinToString(" ").replace("\n ", "\n").trim()
         }
@@ -1335,28 +1374,36 @@ class LauncherRepository(private val context: Context) {
         val named = current.copy(
             appOverrides = com.supernova.launcher.data.imports.ImportedAppNames.applied(current.appOverrides, names)
         )
+        // Nebula: the apps it hid, beside those hidden here.
+        val hidden = if (pick.hidden) {
+            com.supernova.launcher.data.imports.ImportedHiddenApps.keyed(layout.hidden, phone)
+        } else {
+            emptySet()
+        }
+        val hiding = currentPrefs.copy(hiddenApps = currentPrefs.hiddenApps + hidden)
         val brought = ImportResult(
             0, emptyList(), 0,
             home = pick.home,
             tabs = if (pick.tabs) layout.groups.orEmpty().count { !it.folder } else 0,
             folders = pick.folders.size,
-            names = names.keys.count { current.appOverrides[it]?.customLabel == null }
+            names = names.keys.count { current.appOverrides[it]?.customLabel == null },
+            hidden = (hidden - currentPrefs.hiddenApps).size
         )
         // Nebula: without its home screen, this one stays exactly as it is,
         // so none of restore's clearing out either.
         if (!pick.home) {
             val prefs = com.supernova.launcher.data.imports.DrawerImport
-                .applied(currentPrefs, layout.groups, pick, phone)
+                .applied(hiding, layout.groups, pick, phone)
             if (!preview) applyRestore(named, prefs, snapshotFirst = true)
             return brought
         }
         // Nebula: sized for the screen it lands on (ScreenImport).
-        val onScreen = ScreenImport.base(currentPrefs, current.screen)
+        val onScreen = ScreenImport.base(hiding, current.screen)
         val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, onScreen, phone, pick)
         if (converted.items.isEmpty()) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
-        val sized = ScreenImport.sized(converted.prefs, currentPrefs, current.screen)
+        val sized = ScreenImport.sized(converted.prefs, hiding, current.screen)
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
@@ -1662,9 +1709,11 @@ class LauncherRepository(private val context: Context) {
     // groups: the drawer groups' side of an edit that changes both, saved
     // with the layout or, when the layout doesn't change, not at all.
     // extras: the same for the drawer's other settings (DrawerExtras).
+    // settings: the same for any other, told the layout saved.
     private suspend fun mutate(
         groups: ((List<DrawerGroup>) -> List<DrawerGroup>)? = null,
         extras: ((DrawerExtras) -> DrawerExtras)? = null,
+        settings: ((MutablePreferences, LauncherModel) -> Unit)? = null,
         block: (LauncherModel) -> LauncherModel
     ) {
         withContext(Dispatchers.Default) {
@@ -1678,6 +1727,7 @@ class LauncherRepository(private val context: Context) {
                     prefs[StoreKeys.model] = json.encodeToString(next)
                     if (groups != null) LauncherPreferences.editDrawerGroups(prefs, groups)
                     if (extras != null) LauncherPreferences.editDrawerExtras(prefs, extras)
+                    settings?.invoke(prefs, next)
                 }
             }
         }
@@ -1729,7 +1779,7 @@ class LauncherRepository(private val context: Context) {
                 model.pageCount,
                 (model.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page } ?: -1) + 1
             )
-            fun shifted(page: Int) = page - pages.count { it < page }
+            fun shifted(page: Int) = PageNumbers.without(page, pages)
             return model.copy(
                 pageCount = (count - pages.size).coerceAtLeast(1),
                 defaultPage = shifted(model.defaultPage).coerceIn(0, (count - pages.size - 1).coerceAtLeast(0)),
@@ -1914,7 +1964,9 @@ class LauncherRepository(private val context: Context) {
             // Nebula: one search bar a home screen: not a second, where the
             // bar was set free again before the Undo (BarPieceSync).
             val hasBar = current.items.any { it.homePiece == HomePiece.BAR }
-            val toRestore = items.filter { it.id !in existing && !(hasBar && it.homePiece == HomePiece.BAR) }
+            val toRestore = ItemRemoval.outOfLostFolders(
+                current, items.filter { it.id !in existing && !(hasBar && it.homePiece == HomePiece.BAR) }
+            )
             if (toRestore.isEmpty()) return current
             val takenRanks = current.items.filter { it.container == ContainerType.DOCK }.map { it.rank }.toMutableSet()
             val placed = toRestore.map { item ->

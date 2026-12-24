@@ -16,6 +16,27 @@ class DrawerTabSlotTest {
         )
     }
 
+    private fun withAllAt(place: Int, all: Boolean = true) =
+        DrawerTabSlot.order(all, groups = listOf("Games", "Social"), work = true, private = false, allAt = place)
+
+    @Test
+    fun allMovedStandsAmongTheGroupTabsAndNeverPastWork() {
+        val games = DrawerTabSlot.Group("Games")
+        val social = DrawerTabSlot.Group("Social")
+        assertEquals(listOf(games, DrawerTabSlot.All, social, DrawerTabSlot.Work), withAllAt(1))
+        assertEquals(listOf(games, social, DrawerTabSlot.All, DrawerTabSlot.Work), withAllAt(2))
+        // A place from when there were more tabs.
+        assertEquals(withAllAt(2), withAllAt(5))
+    }
+
+    @Test
+    fun aPlaceForAllChangesNothingWhileItIsHidden() {
+        assertEquals(
+            listOf(DrawerTabSlot.Group("Games"), DrawerTabSlot.Group("Social"), DrawerTabSlot.Work),
+            withAllAt(1, all = false)
+        )
+    }
+
     @Test
     fun withAllHiddenTheFirstGroupTabLeads() {
         assertEquals(

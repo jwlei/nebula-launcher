@@ -41,7 +41,6 @@ internal class ScrollbarFade(
     var shade = 1f
         private set
 
-    // What the shade is on its way to.
     private var goal = 1f
     private var lastUse: Long? = null
     private var animator: ValueAnimator? = null

@@ -28,10 +28,9 @@ object Animations {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         }.coerceAtLeast(0f)
 
-    // The system's transition animation scale, which stretches what the
-    // system plays as an app opens (its window's reveal, zoom or slide): 0
-    // for none, 1 at normal speed. Developer options sets it apart from the
-    // animator scale.
+    // The system's transition animation scale, which stretches what it plays as
+    // an app opens (its window's reveal, zoom or slide), 0 for none. Developer
+    // options sets it apart from the animator scale.
     fun transitionScale(context: Context): Float =
         Settings.Global.getFloat(context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f)
             .coerceAtLeast(0f)
@@ -222,9 +221,8 @@ enum class WallpaperScrollMode {
     // Whether an offset goes to the wallpaper now. Off holds it still, so it
     // goes once: when the mode is picked, and when this window has been told
     // nothing yet (`sentPages`, the page count last sent with, -1 for a new
-    // or resized window). It was skipped altogether there, so a start with
-    // the scrolling off left the wallpaper where the system puts one nobody
-    // placed, at its left edge instead of the middle (upstream #708).
+    // or resized window). Never sent, the wallpaper stays at its left edge,
+    // where the system puts one nobody placed (upstream #708).
     fun sends(modeChanged: Boolean, pages: Int, sentPages: Int): Boolean =
         this != OFF || modeChanged || pages != sentPages
 }

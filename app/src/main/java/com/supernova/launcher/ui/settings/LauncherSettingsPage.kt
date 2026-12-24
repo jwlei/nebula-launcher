@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.OpenFromIcon
+import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -23,11 +24,10 @@ object LauncherSettingsPage {
         R.string.needs_animations_off.takeIf { _ -> it.disableAnimations }
     }
 
-    // The phone's own animations are off (#555): the launcher's are too,
-    // whatever its switch says, and a row that only times or styles them
-    // says why it does nothing. Read at each bind; the page binds again
-    // on every return to it. With the launcher's switch on as well, the
-    // row waits on that switch instead.
+    // The phone's own animations are off (#555), and so the launcher's,
+    // whatever its switch says: a row that only times or styles them says why
+    // it does nothing. Read at each bind; the page binds again on every return
+    // to it. With the launcher's switch on too, the row waits on that instead.
     val phoneAnimationsOff: (LauncherPrefs) -> Int? = {
         R.string.needs_phone_animations.takeIf { _ ->
             !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()
@@ -46,16 +46,14 @@ object LauncherSettingsPage {
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 
-    // Nebula: the animations' own page, which was a group of Language
-    // and app; a row of the main list's Customize card.
+    // Nebula: a row of the main list's Customize card.
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(R.string.group_animations, animations(context, viewModel, actions))
 
     private fun look(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         listOf(
-            // Settings' own look, which was a page of its own under Theme.
             SettingItem.Header(R.string.settings_look),
-            SettingsColorsRow.row(context, viewModel, actions.pickChoice),
+            SettingsColorsRow.row(viewModel, SettingsCatalogue.Rows(context, viewModel, actions)),
             SettingItem.StyleTarget(
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
             ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings),
@@ -76,10 +74,9 @@ object LauncherSettingsPage {
         val rows = SettingsCatalogue.Rows(context, viewModel, actions)
         val motionRows = MotionChoiceSheet.Rows(context, viewModel, actions.pickChoice)
         return listOf(
-            // The switch first, with what it turns off right under it.
-            // With the phone's animations off, the scroll effects still
-            // play under the finger (Animations.pageEffects); the rest
-            // do nothing, and say so. Settings' own follow these.
+            // With the phone's animations off, the scroll effects still play
+            // under the finger (Animations.pageEffects); the rest do nothing,
+            // and say so. Settings' own follow these.
             SettingItem.Header(R.string.group_animations),
             SettingItem.Toggle(
                 R.string.disable_animations,
@@ -122,18 +119,15 @@ object LauncherSettingsPage {
     private fun openFromIcon(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.open_from_icon,
         get = OpenFromIcon::isOn,
-        set = { on ->
-            viewModel.set(Pref.homeScreens, OpenFromIcon.with(viewModel.state.value.prefs, on).homeScreens)
-        },
+        set = { on -> viewModel.editHomeScreens { OpenFromIcon.with(it, on) } },
         subtitle = R.string.open_from_icon_summary
     ).searchableBy(R.string.open_from_icon_keywords)
         .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }
         .waitsOn(R.string.disable_animations, noAnimations)
         .blockedWhen(phoneAnimationsOff)
 
-    // The app as a whole, in a card of its own.
     private fun app(context: Context, actions: SettingsCatalogue.Actions) =
-        listOf(
+        listOfNotNull(
             SettingItem.Row(
                 R.string.app_language,
                 subtitle = {
@@ -143,6 +137,16 @@ object LauncherSettingsPage {
                 onClick = actions.pickLanguage,
                 look = SettingItem.RowLook(icon = R.drawable.ic_settings_language)
             ).searchableBy(R.string.app_language_keywords).leadingCard(),
+            // Nebula: only while the app is in a language translated in part
+            // with AI (AppLanguage.AI_ASSISTED): it says so, and its tap opens
+            // how to send a correction. A change of language makes the page
+            // anew, so it is there or not from the start.
+            SettingItem.Row(
+                R.string.translation_ai_title,
+                subtitle = { context.getString(R.string.translation_ai_summary) },
+                onClick = { AboutLinks.open(context, AboutLinks.translatingUrl(context)) },
+                look = SettingItem.RowLook(icon = R.drawable.ic_settings_about)
+            ).describedBy(R.string.translation_ai_summary).takeIf { AppLanguage.aiAssisted(context) },
             SettingItem.Row(
                 R.string.default_launcher,
                 subtitle = { HomeRole.defaultHomeLabel(context) },

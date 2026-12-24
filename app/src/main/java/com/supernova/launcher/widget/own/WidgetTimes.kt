@@ -12,7 +12,6 @@ object WidgetTimes {
     private const val MS_PER_SECOND = 1000L
     private const val DAY_MS = 86_400_000L
 
-    // The local midnight after nowMs.
     fun nextMidnight(nowMs: Long, zone: ZoneId): Long =
         date(nowMs, zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 

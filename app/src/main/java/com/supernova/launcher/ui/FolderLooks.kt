@@ -7,9 +7,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula (F2): one folder's settings as it is drawn: its own values where it
-// has them (FolderLook), else the Folders page's. Everything that draws a
-// folder reads the prefs this gives, so it needs nothing else to tell one
-// folder from another: the card and its spacing (FolderPopup,
+// has them (FolderLook), else the Folders page's. All that draws a folder
+// reads the prefs this gives: the card and its spacing (FolderPopup,
 // FolderSpacing), its icon size and labels (FolderMemberAdapter),
 // close-on-launch, the name and count, and scrolling.
 object FolderLooks {
@@ -23,8 +22,12 @@ object FolderLooks {
     // The Folders page's own way of opening (F3).
     fun page(prefs: LauncherPrefs): FolderLook = DrawerExtras.of(prefs).folderPage
 
-    // How the folder opens: its own way, else the page's.
-    fun opening(prefs: LauncherPrefs, own: FolderLook?): FolderLook = FolderLook.of(own).over(page(prefs))
+    // How the folder opens, and where on its card the name goes: its own way,
+    // else the page's.
+    fun opening(prefs: LauncherPrefs, own: FolderLook?): FolderLook {
+        val look = FolderLook.of(own).over(page(prefs))
+        return look.copy(nameAt = look.nameAt ?: DrawerExtras.of(prefs).folderNameAt)
+    }
 
     fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
         own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs

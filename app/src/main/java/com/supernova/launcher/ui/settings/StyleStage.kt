@@ -82,12 +82,10 @@ class StyleStage(
 
     companion object {
         private const val OPAQUE = 0xFF shl 24
-        private const val HALF = 0.5
         private const val STAGE_INSET_DP = 16
 
-        // A style sheet as the settings pages are: their colour, solid.
-        // Every colour picker goes through here: each opens as a full page
-        // (Sheets.fullPage) in the settings page's colour.
+        // A style sheet as a full page (Sheets.fullPage) in the settings
+        // pages' colour, solid. Every colour picker goes through here.
         fun paintSheet(context: Context, dialog: BottomSheetDialog, prefs: LauncherPrefs) {
             com.supernova.launcher.ui.Sheets.fullPage(dialog)
             val page = sheetPage(context, prefs)
@@ -108,7 +106,7 @@ class StyleStage(
 
         // Dark status icons on this page, as SettingsActivity has them on its own.
         fun darkIconsOn(page: Int): Boolean =
-            com.supernova.launcher.ui.theme.ContrastRatio.luminance(page or OPAQUE) > HALF
+            com.supernova.launcher.ui.theme.ContrastRatio.isLight(page)
 
         // The colour a style sheet's page is painted (paintSheet).
         fun sheetPage(context: Context, prefs: LauncherPrefs): Int = ColorUtils.compositeColors(

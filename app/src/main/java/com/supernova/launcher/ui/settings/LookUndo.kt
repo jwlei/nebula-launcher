@@ -11,6 +11,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PrefRevert
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PillBar
 import com.supernova.launcher.ui.UndoBar
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -32,8 +33,7 @@ class LookUndo(
 ) {
 
     // writes: what the look writes, worked out from the prefs as they are
-    // now; apply puts it on and says whether it could. A failure says
-    // `failed` and offers nothing.
+    // now; apply puts it on and says whether it could.
     fun putOn(done: CharSequence, failed: CharSequence, writes: List<PrefWrite<*>>, apply: suspend () -> Boolean) {
         val back = PrefRevert.of(writes, prefs())
         hold(true)
@@ -48,7 +48,7 @@ class LookUndo(
     }
 
     private fun offer(done: CharSequence, back: List<PrefWrite<*>>) {
-        Snackbar.make(host(), done, UndoBar.DURATION_MS)
+        PillBar.make(host(), done, UndoBar.DURATION_MS)
             .apply { anchorView = anchor() }
             .setAction(R.string.undo) {
                 activity.lifecycleScope.launch {

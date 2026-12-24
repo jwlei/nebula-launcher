@@ -7,10 +7,7 @@ import com.supernova.launcher.ui.BottomChrome.BarSlot
 import kotlin.math.ceil
 
 // Nebula: the dock's background as the home screen lays it out, worked out
-// here for LauncherActivity.applyDockChrome and the Dock page's preview
-// alike: where the search bar sits beside it, whether the background runs
-// behind the navigation bar or rests on it, its corners, and the room its
-// end icons keep from a rounded top corner.
+// here for LauncherActivity.applyDockChrome and the Dock page's preview alike.
 internal object DockShape {
 
     // The background behind the navigation bar to the screen's bottom, or
@@ -44,12 +41,25 @@ internal object DockShape {
         return Edges(behindNav, free && !behindNav && DockFrame.bgSide(prefs) == 0)
     }
 
+    // The edges of a dock that is on, in a row of its own: what the Dock
+    // page's preview shows, and what its rows go by.
+    fun edgesWhenOn(prefs: LauncherPrefs): Edges {
+        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        return edges(prefs, slot(barPlacement(prefs, bar), dockEnabled = true), sideBySide = false)
+    }
+
     // Behind the navigation bar the dock's bottom corners are the screen's
-    // own, unless it is the pill (DockPill), which stays round.
+    // own, unless they are set round (DockPill), as the top ones are.
     fun screenCornered(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners): Boolean =
         edges.behindNav && corners.hasBottomCorners && !prefs.dockBgPill
 
-    // [TL, TR, BR, BL] in px: the top ones the Background radius, the bottom
+    // The rounded dock's Corner radius in dp as a dock with these edges
+    // draws it (DockPill.radiusDp): at Full a pill's, unless its bottom
+    // corners are square or the screen's own.
+    fun radiusDp(prefs: LauncherPrefs, edges: Edges): Int =
+        DockPill.radiusDp(prefs, DockPill.squareBottom(prefs, edges.toBottom))
+
+    // [TL, TR, BR, BL] in px: the top ones the Corner radius, the bottom
     // ones the screen's where it meets them, square where the dock runs to
     // the bottom edge, else the same as the top.
     fun radii(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners, radiusPx: Float): FloatArray =
@@ -85,11 +95,9 @@ internal object DockShape {
     const val ICON_CORNER = 0.2f
 
     // Extra top padding that keeps the end icons clear of a behind-nav dock's
-    // top corners, rounded at topRadius (the Background radius): the icons at
-    // either end sit under the arc, and a big radius would have them touch
-    // it; at 0 there is no arc and no room is added. An icon's corner keeps
-    // as much room from the arc as the icon has from the dock's straight
-    // edges, the nearer of its top and its side.
+    // top corners, rounded at topRadius (the Background radius). An icon's
+    // corner keeps as much room from the arc as the icon has from the dock's
+    // straight edges, the nearer of its top and its side.
     fun cornerRoomPx(topRadius: Int, row: Row): Int {
         if (topRadius <= 0) return 0
         val slot = (row.width - row.padLeft - row.padRight) / row.slots.coerceAtLeast(1).toFloat()

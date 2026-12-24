@@ -6,23 +6,21 @@ import java.text.Collator
 import java.text.Normalizer
 import java.util.Locale
 
-// Search by index (Nebula): the apps under the first character of their
-// name. A digit is its own entry, or all of them go under #, as is each letter of the alphabet in
-// use; anything else (a symbol, an emoji) goes under #. A letter with an
-// accent joins its plain letter only where the language treats them as
-// one: É under E in English, but Å, Æ and Ø their own in Norwegian, after
-// Z, as its alphabet has them. A letter the drawer's letter column files
-// under one of its own goes there too: Chinese names under the Latin letter
-// of their reading, Japanese under their kana row, rather than one entry for
-// each character.
+// Search by index (Nebula): the apps under the first character of their name.
+// Each letter is its own entry, as is each digit unless they all go under #;
+// anything else (a symbol, an emoji) goes under #. An accented letter joins its
+// plain letter only where the language treats them as one: É under E in English,
+// but Å, Æ and Ø their own in Norwegian, after Z. A letter the drawer's letter
+// column files under one of its own goes there too, rather than one entry for
+// each character: Chinese names under the Latin letter of their reading,
+// Japanese under their kana row.
 object AppIndex {
 
     const val OTHER = "#"
 
-    // The entries in order: digits, then letters as the language sorts
-    // them, then #. numbersTogether: the digits under # too, which then
-    // comes first, where they were. Each entry's apps keep the order they
-    // came in.
+    // The entries in order: digits, letters as the language sorts them, #.
+    // numbersTogether: the digits under # too, which then comes first. Each
+    // entry's apps keep the order they came in.
     fun <T> group(
         items: List<T>,
         locale: Locale = Locale.getDefault(),
@@ -69,8 +67,7 @@ object AppIndex {
     private fun digitKey(codePoint: Int): String =
         Character.getNumericValue(codePoint).takeIf { it in DIGITS }?.toString() ?: OTHER
 
-    // The letter without its marks, when the language counts the two as
-    // one letter.
+    // The letter without its marks, when the language counts the two as one.
     private fun letterKey(letter: String, primary: Collator): String {
         val base = Normalizer.normalize(letter, Normalizer.Form.NFD)
             .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }

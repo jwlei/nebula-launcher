@@ -60,7 +60,7 @@ class HiddenAppsPage(
             subtitle = R.string.search_hidden_apps_summary
         ).searchableBy(R.string.search_hidden_apps),
         indexApps.alwaysHidden(),
-        note(R.string.hidden_apps_note)
+        noticeRow(context.getString(R.string.hidden_apps_note))
     )
 
     private fun private(): List<SettingItem> = listOf(
@@ -95,19 +95,13 @@ class HiddenAppsPage(
         SettingsCatalogue.Rows(context, viewModel, actions).choice(
             R.string.unlock_lasts, UnlockLasts.entries, { it.unlockLasts }, ::label
         ) { viewModel.set(Pref.unlockLasts, it) },
-        note(R.string.private_apps_note)
+        noticeRow(context.getString(R.string.private_apps_note))
     )
 
     // Android's own private space is another thing, with a lock of its own.
     private fun privateSpaceNote(): SettingItem? =
-        note(R.string.private_space_note).takeIf { viewModel.appCatalog().hasPrivateSpace() }?.leadingCard()
-
-    private fun note(text: Int): SettingItem = SettingItem.Row(
-        0,
-        onClick = {},
-        titleText = context.getString(text),
-        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE, end = 0)
-    )
+        noticeRow(context.getString(R.string.private_space_note))
+            .takeIf { viewModel.appCatalog().hasPrivateSpace() }?.leadingCard()
 
     private fun label(lasts: UnlockLasts): Int = when (lasts) {
         UnlockLasts.LEAVE_HOME -> R.string.unlock_lasts_leave_home

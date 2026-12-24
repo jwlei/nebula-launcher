@@ -24,7 +24,7 @@ object GlassPrefs {
 
     // A change to the window's glass from its settings. Switching it on
     // starts it blurred at half, or fully frosted on a phone that can't
-    // blur behind a window (blurs: WindowBlur.isSupported).
+    // blur behind a window (blurs: BlurSupport.canBlur).
     fun folderEditWrites(prefs: LauncherPrefs, stored: PaneGlass.Stored, blurs: Boolean): List<PrefWrite<*>> {
         val turnedOn = prefs.folderGlass == IconGlass.OFF && stored.style != IconGlass.OFF
         return when {

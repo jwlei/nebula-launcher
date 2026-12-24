@@ -7,8 +7,10 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Size
 import android.view.View
 import android.view.ViewTreeObserver
+import androidx.annotation.RequiresApi
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -40,11 +42,21 @@ object Backdrop {
     val screenWidth: Int get() = raw?.screenWidth ?: 0
     val screenHeight: Int get() = raw?.screenHeight ?: 0
     val hasImage: Boolean get() = raw != null
+
+    // The screen as it is turned now, asked once for each turn: every draw
+    // of the blur needs it, and the answer is a system call.
+    private var turned: Size? = null
     private var loaded = false
 
     // The capture blurred, for every strength (BlurLadder). A new capture
     // brings new ones, so a blur of the one before that ends late is lost.
     private var levels: BlurLevels? = null
+
+    // The picture of the screen turned the other way, or of a foldable's
+    // other side, with its blurs: turned back, it is used again (turned), and
+    // the home screen needn't blink for one it had.
+    private class Kept(val saved: BackdropStore.Saved, val levels: BlurLevels)
+    private var aside: Kept? = null
     // The screen's density once a blur slider has been open, 0 before: a
     // capture landing meanwhile gets all its blurs made too.
     private var warmDensity = 0f
@@ -71,11 +83,10 @@ object Backdrop {
         if (changed) views.forEach(View::invalidate)
     }
 
-    // A surface's plain shape becomes one that can draw the backdrop, once
-    // blur is on for it. Its colour and corners stay as they were; turned
-    // off later, the BackdropDrawable draws only them. A border that fades
-    // needs one too (EdgeFade), blur or not. The home screen's
-    // plain colour too, which draws the blur even while it is clear.
+    // Once blur is on for a surface, its plain shape becomes one that can draw
+    // the backdrop, colour and corners kept; turned off later, only they are
+    // drawn. A border that fades needs one too (EdgeFade), blur or not, and the
+    // home screen's plain colour, which draws the blur even while it is clear.
     fun apply(view: View, surface: SurfaceId) {
         val fades = SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
         if (!supported() || BackdropStrength.of(prefs, surface) == 0 && !fades) return
@@ -99,6 +110,8 @@ object Backdrop {
         ready: Map<BlurLadder.BlurSize, Bitmap> = emptyMap(),
         fresh: Boolean = true
     ) {
+        val before = raw?.let { saved -> levels?.let { Kept(saved, it) } }
+        aside = listOfNotNull(before, aside).firstOrNull { BackdropAge.otherTurn(it.saved, capture) }
         raw = capture
         loaded = true
         levels = BlurLevels(capture.image, redraw).also {
@@ -107,6 +120,32 @@ object Backdrop {
         }
         redraw()
         if (fresh) BackdropStore.write(context, capture)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.R)
+    internal fun screen(context: Context): Size = turned ?: BackdropAge.screen(context).also { turned = it }
+
+    // It may have been turned, or a foldable opened or closed: asked again.
+    internal fun forgetScreen() {
+        turned = null
+    }
+
+    // It was: the picture put aside for the screen as it is now comes back,
+    // while it is of today's wallpaper.
+    @RequiresApi(Build.VERSION_CODES.R)
+    internal fun turnedTo(context: Context) {
+        forgetScreen()
+        val now = raw?.let { saved -> levels?.let { Kept(saved, it) } }
+        val back = aside?.takeIf {
+            BackdropAge.covers(it.saved, screen(context)) &&
+                it.saved.wallpaperId == BackdropStore.wallpaperId(context)
+        }
+        if (back != null && now != null) {
+            raw = back.saved
+            levels = back.levels
+            aside = now
+        }
+        redraw()
     }
 
     // The capture blurred at strength, as taken at 0; null without a
@@ -172,9 +211,8 @@ object Backdrop {
         return raw
     }
 
-    // Nebula: whether the store is known to hold no capture: read, and
-    // nothing there. Not while it is still being read, so a preview doesn't
-    // flash the sample before the real picture lands.
+    // Nebula: read, and no capture there. False while it is still being read, so
+    // a preview doesn't flash the sample before the real picture lands.
     val knownMissing: Boolean get() = loaded && raw == null
 
     // Redraws its view whenever the view's place on screen changes: a view

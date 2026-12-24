@@ -52,10 +52,8 @@ class SearchResultsAdapter(
     private val pausedApps: () -> PausedApps = { PausedApps() }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    // Nebula: what the drawer draws over an app's icon - its badge, a
-    // private app's padlock, the paused grey (ItemIcons.withBadge) - so an
-    // app looks the same here as there. Unset (the settings' preview), the
-    // paused grey alone.
+    // Nebula: set, an app looks the same here as in the drawer. Unset (the
+    // settings' preview), the paused grey alone.
     var decorateIcon: IconDecoration? = null
 
     private fun decorated(icon: Drawable?, app: LaunchableApp): Drawable? =
@@ -190,6 +188,26 @@ class SearchResultsAdapter(
     // field's side too. The empty field's list of every app reads from the
     // top, as a list does.
     private var ranked = false
+        set(value) {
+            // Nebula: from the top as the lines of every app give way to a
+            // query's rows, or come back: the list keeps its place by a
+            // row's number, so scrolled to the fourth line it would show the
+            // results from the fourth down.
+            if (field != value) list?.scrollToPosition(0)
+            field = value
+        }
+
+    // Nebula: the list these rows are in, which keeps a screenful of lines.
+    private var list: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        list = recyclerView
+        recyclerView.recycledViewPool.setMaxRecycledViews(TYPE_GRID, SearchLines.SPARE)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        list = null
+    }
 
     private fun rowsSubmitted() {
         if (growsUp) {
@@ -260,12 +278,10 @@ class SearchResultsAdapter(
     // color as a drawer tile's is (labelColorOn).
     private fun tileLabelColor(): Int = labelColorOn(textColor, textPicked, prefs?.labelColor.orEmpty())
 
-    // Nebula: the recents row's cells as the grid under it draws its tiles:
-    // its icon box and fit, the drawer's label style and the tiles' label
-    // colour, as the drawer's own recents row has them
-    // (DrawerController.frequentRowSizes). Without the drawer's rows, the
-    // tiles' own icon box. Labels stay shown with the drawer's off, as the
-    // tiles' do here.
+    // Nebula: the recents row's cells as the grid under it draws its tiles, as
+    // the drawer's own recents row does (DrawerController.frequentRowSizes).
+    // Without the drawer's rows, the tiles' own icon box. Labels stay shown
+    // with the drawer's off, as the tiles' do here.
     private fun frequentLook(density: Float): FrequentAppsRowView.CellLook? {
         val prefs = prefs ?: return null
         val look = tileLook
@@ -330,11 +346,11 @@ class SearchResultsAdapter(
         }
         // Every query ends with the providers; the web engine leads them.
         // With every provider off it's the web engine alone, as a plain row.
-        // Only Google has a mark among them, so another engine keeps its row.
+        // Only Google has a mark among them, so another engine keeps its row,
+        // as Google does while its mark is left out (SearchMarks.marksEngine).
         val webRows = results.filterIsInstance<SearchResult.Web>().map { Row.Result(it) }
         if (SearchMarks.hasProviders(prefs)) {
-            val engine = prefs.searchWebProvider
-            if (engine != com.supernova.launcher.search.WebProvider.GOOGLE) rows.addAll(webRows)
+            if (!SearchMarks.marksEngine(prefs)) rows.addAll(webRows)
             rows.add(Row.Header(R.string.search_with))
             rows.add(Row.ProviderIcons(query))
         } else {
@@ -380,7 +396,11 @@ class SearchResultsAdapter(
         }
         if (allApps.isNotEmpty() || folders.isNotEmpty()) {
             if (part != ZeroPart.SCROLLED) rows.add(Row.Divider)
-            if (part != ZeroPart.PINNED) rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
+            // Nebula: a row for each line of icons (SearchLines).
+            if (part != ZeroPart.PINNED) {
+                SearchLines.cut(folders, allApps.map { SearchResult.App(it) }, columns)
+                    .mapTo(rows) { Row.AppGrid(it.apps, it.folders) }
+            }
         }
         rowsSubmitted()
     }
@@ -609,6 +629,8 @@ class SearchResultsAdapter(
                     callbacks.onFolderLongPress(it, folder)
                     true
                 }
+                // Nebula: the tile may have been an app's, further down.
+                IconActions.attach(tile.root) { emptyList() }
             }
             apps.forEachIndexed { index, result ->
                 val app = result.app

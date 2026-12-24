@@ -6,10 +6,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceRoom
 
 // Nebula: the room in an open folder, in dp. Padding is the gap between
-// neighbouring icons (FolderPopup.cellPadPx); margin is the card's edge to
-// its content, at its sides, top (marginV) and bottom. Padding below 0 still
-// draws the edge in closer, taking from the margin, as it did before the
-// margin could be set.
+// neighbouring icons (FolderPopup.cellPadPx); margin is the card's edge to its
+// content, at its sides, top (marginV) and bottom. Padding below 0 draws the
+// edge in closer, taking from the margin, as before the margin could be set.
 data class FolderSpacing(
     val paddingH: Int = 0,
     val paddingV: Int = 0,
@@ -19,7 +18,6 @@ data class FolderSpacing(
 ) {
     val cardPadH: Int get() = cardPad(marginH, paddingH)
 
-    // The card's padding at its top, and at its bottom.
     val cardPadV: Int get() = cardPad(marginV, paddingV)
     val cardPadBottom: Int get() = cardPad(marginBottom, paddingV)
 

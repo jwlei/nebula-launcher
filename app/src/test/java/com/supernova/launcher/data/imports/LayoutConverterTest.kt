@@ -4,6 +4,8 @@ import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.SkippedApp
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.gesture.ActionShortcut
@@ -107,6 +109,23 @@ class LayoutConverterTest {
     }
 
     @Test
+    fun itemsThatOverlapStayWhereTheyWere() {
+        fun widget(id: Long, x: Float, y: Float) = ForeignItem(
+            id, ForeignKind.WIDGET, ForeignPlace.DESKTOP, x = x, y = y, spanX = 3f, spanY = 2f,
+            widgetProvider = "com.w/com.w.P$id"
+        )
+        val result = convert(
+            listOf(widget(1, 0f, 0f), widget(2, 1f, 1f), app(3, "com.a/.A", x = 2f, y = 1f)),
+            ForeignGrid(cols = 5, rows = 5)
+        )
+        assertEquals(listOf(0 to 0, 1 to 1, 2 to 1), result.items.map { it.cellX to it.cellY })
+        assertEquals(0, result.skipped)
+        // On the grid in use, so nothing moves them apart.
+        val model = LauncherModel(items = result.items)
+        assertEquals(model, WorkspaceGeometry.fitted(model, 5, 5))
+    }
+
+    @Test
     fun gridGrowsToHoldWhatAnUnstatedOneHeld() {
         val base = LauncherPrefs(gridCols = 5, gridRows = 6)
         val result = convert(listOf(app(1, "com.a/.A", x = 6f, y = 7f)), base = base)
@@ -124,8 +143,8 @@ class LayoutConverterTest {
                 member(6, "com.b/.B", parent = 5, rank = 2),
                 folder,
                 member(7, "com.a/.A", parent = 5, rank = 1),
-                // A folder in a folder, and an app whose folder is nowhere.
-                ForeignItem(8, ForeignKind.FOLDER, ForeignPlace.FOLDER, parentId = 5),
+                // A widget in a folder, and an app whose folder is nowhere.
+                ForeignItem(8, ForeignKind.WIDGET, ForeignPlace.FOLDER, parentId = 5, widgetProvider = "com.w/com.w.P"),
                 member(9, "com.c/.C", parent = 99, rank = 0)
             )
         )
@@ -140,6 +159,49 @@ class LayoutConverterTest {
     }
 
     @Test
+    fun aFolderInsideAFolderComesWithItsOwnApps() {
+        val outer = ForeignItem(5, ForeignKind.FOLDER, ForeignPlace.DESKTOP, title = "Tools")
+        val inner = ForeignItem(8, ForeignKind.FOLDER, ForeignPlace.FOLDER, parentId = 5, rank = 1, title = "More")
+        val result = convert(
+            listOf(
+                outer,
+                member(6, "com.a/.A", parent = 5, rank = 0),
+                inner,
+                member(10, "com.c/.C", parent = 8, rank = 1),
+                member(11, "com.b/.B", parent = 8, rank = 0),
+                // On a page past the last: it and what it holds are left out.
+                outer.copy(id = 20, page = LauncherRepository.MAX_PAGES, title = "Far"),
+                member(21, "com.d/.D", parent = 20, rank = 0)
+            )
+        )
+        val tools = result.items.single { it.label == "Tools" }
+        val more = result.items.single { it.label == "More" }
+        assertEquals(ContainerType.FOLDER, more.container)
+        assertEquals(tools.id, more.folderId)
+        assertEquals(1, more.rank)
+        val inside = NestedFolders.members(result.items, more.id).sortedBy { it.rank }
+        assertEquals(listOf("com.b", "com.c"), inside.map { it.packageName })
+        val leaves = NestedFolders.leaves(result.items, tools.id).map { it.packageName }
+        assertEquals(setOf("com.a", "com.b", "com.c"), leaves.toSet())
+        assertEquals(2, result.skipped)
+    }
+
+    @Test
+    fun aFolderADamagedBackupPutsInsideItselfEndsThere() {
+        val outer = ForeignItem(5, ForeignKind.FOLDER, ForeignPlace.DESKTOP, title = "Tools")
+        val result = convert(
+            listOf(
+                outer,
+                outer.copy(place = ForeignPlace.FOLDER, parentId = 5, title = "Again"),
+                member(6, "com.a/.A", parent = 5, rank = 1)
+            )
+        )
+        val folders = result.items.filter { it.itemType == ItemType.FOLDER }
+        assertEquals(listOf("Tools", "Again"), folders.map { it.label })
+        assertEquals(listOf("com.a"), result.items.filter { it.itemType == ItemType.APP }.map { it.packageName })
+    }
+
+    @Test
     fun dockItemsTakeTheirSlotsAndPages() {
         val result = convert(
             listOf(
@@ -147,8 +209,7 @@ class LayoutConverterTest {
                 docked(2, "com.b/.B", x = 4f),
                 docked(3, "com.c/.C", x = 2f, page = 1),
                 // The same slot twice: the second takes the one beside it.
-                docked(4, "com.d/.D", x = 4f),
-                ForeignItem(5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 1f, widgetProvider = "com.w/com.w.P")
+                docked(4, "com.d/.D", x = 4f)
             ),
             ForeignGrid(dockSlots = 5),
             LauncherPrefs(dockEnabled = false)
@@ -158,7 +219,51 @@ class LayoutConverterTest {
         assertTrue(result.items.all { it.container == ContainerType.DOCK })
         assertEquals(2, result.prefs.dockPages)
         assertTrue(result.prefs.dockEnabled)
-        assertEquals(1, result.skipped)
+        assertEquals(0, result.skipped)
+    }
+
+    @Test
+    fun aWidgetInTheDockGoesOntoTheHomePageInTheLowestFreeRow() {
+        val widget = ForeignItem(
+            5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 1f, spanX = 3f, widgetProvider = "com.w/com.w.P"
+        )
+        val result = convert(
+            listOf(
+                docked(1, "com.a/.A", x = 0f),
+                widget,
+                docked(2, "com.b/.B", x = 4f),
+                // In the bottom row, under where the widget was.
+                app(3, "com.c/.C", x = 1f, y = 5f)
+            ),
+            ForeignGrid(cols = 5, rows = 6, dockSlots = 5)
+        )
+        val placed = result.items.single { it.itemType == ItemType.WIDGET }
+        assertEquals(ContainerType.WORKSPACE, placed.container)
+        assertEquals(listOf(0, 2, 5, 3, 1), listOf(placed.page, placed.cellX, placed.cellY, placed.spanX, placed.spanY))
+        val inDock = result.items.filter { it.container == ContainerType.DOCK }
+        assertEquals(mapOf("com.a" to 0, "com.b" to 4), inDock.associate { it.packageName to it.rank })
+        assertEquals(0, result.skipped)
+    }
+
+    @Test
+    fun aDockWidgetTakesTheNearestPageWithRoomOrOneOfItsOwn() {
+        fun filling(page: Int) = ForeignItem(
+            100L + page, ForeignKind.WIDGET, ForeignPlace.DESKTOP, page = page, spanX = 2f, spanY = 2f,
+            widgetProvider = "com.w/com.w.Big"
+        )
+        // Half the dock's width is half the page's.
+        val widget = ForeignItem(
+            5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 2f, spanX = 2f, widgetProvider = "com.w/com.w.P"
+        )
+        val grid = ForeignGrid(cols = 2, rows = 2, dockSlots = 4)
+        fun placed(result: LayoutConverter.Result) = result.items.single { it.widgetProvider == "com.w/com.w.P" }
+
+        val next = placed(convert(listOf(filling(0), app(1, "com.a/.A", page = 1, x = 1f, y = 1f), widget), grid))
+        assertEquals(listOf(1, 0, 1, 1, 1), listOf(next.page, next.cellX, next.cellY, next.spanX, next.spanY))
+
+        val own = convert(listOf(filling(0), filling(1), widget), grid)
+        assertEquals(listOf(2, 1, 1), placed(own).let { listOf(it.page, it.cellX, it.cellY) })
+        assertEquals(3, own.pageCount)
     }
 
     @Test
@@ -378,6 +483,29 @@ class LayoutConverterTest {
         assertEquals(listOf(2, 3), folders.first().let { listOf(it.cellX, it.cellY) })
         assertEquals(6, result.items.size)
         assertEquals(1, result.skipped)
+    }
+
+    @Test
+    fun drawerFoldersInsideFoldersComeWithTheirAppsEachOnce() {
+        fun folder(id: Long, title: String, app: String, vararg held: Long) = ForeignGroup(
+            id = id, title = title, folder = true, order = 0,
+            apps = listOf(ForeignApp(app, "$app.Main")), folders = held.toList()
+        )
+        // Work holds Tools, which a damaged backup has hold Work again.
+        val groups = listOf(folder(5, "Work", "com.a", 6), folder(6, "Tools", "com.b", 5))
+        val inFolder = IntentText.parse("#Intent;component=com.launcher/FOLDER%3A-205;end")
+        val home = ForeignItem(1, ForeignKind.FOLDER, ForeignPlace.DESKTOP, title = "Home")
+        val placed = ForeignItem(2, ForeignKind.APP, ForeignPlace.FOLDER, parentId = 1, intent = inFolder)
+        val layout = ForeignLayout(listOf(home, placed), ForeignGrid(cols = 5, rows = 5), groups = groups)
+        val result = LayoutConverter.convert(layout, LauncherPrefs(), phone)
+        fun held(name: String): List<String> {
+            val id = result.items.single { it.itemType == ItemType.FOLDER && it.label == name }.id
+            return result.items.filter { it.folderId == id }.sortedBy { it.rank }.map { it.packageName ?: it.label }
+        }
+        assertEquals(listOf("Work"), held("Home"))
+        assertEquals(listOf("com.a", "Tools"), held("Work"))
+        assertEquals(listOf("com.b"), held("Tools"))
+        assertEquals(0, result.skipped)
     }
 
     private fun LayoutConverter.Phone.copyWith(activityFor: (String, String?) -> String?) = LayoutConverter.Phone(

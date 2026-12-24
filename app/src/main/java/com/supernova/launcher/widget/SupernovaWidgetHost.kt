@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import com.supernova.launcher.data.WidgetIdSources
 import com.supernova.launcher.ui.PendingStarts
 import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.ui.theme.SurfaceShadows
@@ -52,8 +53,13 @@ class SupernovaWidgetHost(
     // whoever this host shows its widgets for.
     var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
 
+    // Nebula: the ids the layout has, which no new widget may get
+    // (WidgetIdSources.newId), from whoever adds widgets through this host.
+    var heldIds: () -> Set<Int> = { emptySet() }
+
     override fun allocateAppWidgetId(): Int =
-        super.allocateAppWidgetId().also { KeptLooks.forget(app, listOf(it)) }
+        WidgetIdSources.newId(heldIds(), { super.allocateAppWidgetId() }, ::deleteAppWidgetId)
+            .also { KeptLooks.forget(app, listOf(it)) }
 
     override fun onCreateView(
         context: Context,
@@ -160,6 +166,14 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         })
     }
 
+    // 10. Nebula: lists that answer a tap on a row once the widget is back in
+    //     the window: its page left and come back to, or with infinite scroll
+    //     another copy of the page in view (WidgetLists).
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        WidgetLists.layOutAgain(this)
+    }
+
     // Marquee TextViews that took focus in this widget: the ones a widget
     // marks with <requestFocus/>, which hold focus (and scroll) in a stock
     // host. A request made during inflation reaches here when the focused
@@ -241,9 +255,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         }
 
     // And its shadow under the background: the look's outline lifted, its
-    // shadow in the shadow's colour. One that falls another way than down
-    // is painted round the outline instead (BackShadow), as a surface's
-    // is: a lift only falls down.
+    // shadow in the shadow's colour. A lift only falls down, so one that falls
+    // another way is painted round the outline instead (BackShadow).
     var backShadow: WidgetShadow? = null
         set(value) {
             if (field == value) return

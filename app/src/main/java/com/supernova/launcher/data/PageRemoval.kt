@@ -12,6 +12,21 @@ class RemovedPage(
     val home: HomePlace
 ) {
     val widgets: List<LauncherItem> get() = items.filter { it.itemType == ItemType.WIDGET }
+
+    // Nebula: what jumped to this page (PageTargets' holders), to open it
+    // again once it is back. Until then it has the number of the page that
+    // came in its place, as what jumps to that one has.
+    private val jumpedHere = HashSet<String>()
+
+    // A page's number for Jump to page, once this one is gone.
+    fun gone(holder: String, target: Int): Int {
+        if (target == page) jumpedHere += holder
+        return PageNumbers.without(target, listOf(page))
+    }
+
+    // And once Undo has put it back.
+    fun back(holder: String, target: Int): Int =
+        if (target > page || target == page && holder !in jumpedHere) target + 1 else target
 }
 
 // Removing a page with its content, and putting it back. Pure, for tests.
@@ -40,9 +55,30 @@ object PageRemoval {
         return after to RemovedPage(page, onPage + members, wasDefault, HomePlace.of(model))
     }
 
+    // Nebula: an empty page taken away, the ones after it down one. home: the
+    // home screen it is a page of. Null when nothing goes: it holds something,
+    // is the last or no page at all, or another home screen shows by now (the
+    // phone turned, say), and the number is one of that one's pages.
+    fun withoutEmpty(model: LauncherModel, page: Int, home: HomePlace): LauncherModel? {
+        val occupied = model.items.any { it.container == ContainerType.WORKSPACE && it.page == page }
+        val gone = !home.shows(model) || page !in 0 until model.pageCount
+        if (gone || occupied || model.pageCount <= 1) return null
+        return model.copy(
+            pageCount = model.pageCount - 1,
+            defaultPage = (if (model.defaultPage > page) model.defaultPage - 1 else model.defaultPage)
+                .coerceIn(0, model.pageCount - 2),
+            items = model.items.map {
+                if (it.container == ContainerType.WORKSPACE && it.page > page) it.copy(page = it.page - 1) else it
+            }
+        )
+    }
+
     // Undo, on the home screen the page was taken from.
-    fun restored(model: LauncherModel, removed: RemovedPage): LauncherModel =
-        removed.home.edited(model) { putBack(it, removed) }
+    // Nebula: before, what else that home screen needs first, as it is
+    // without the page: what comes back with it is as it was.
+    fun restored(
+        model: LauncherModel, removed: RemovedPage, before: (LauncherModel) -> LauncherModel = { it }
+    ): LauncherModel = removed.home.edited(model) { putBack(before(it), removed) }
 
     // An empty page goes back in where it was, the pages from there on
     // move up, and the items return to it as they were. Items back already

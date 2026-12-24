@@ -50,6 +50,9 @@ object OwnSettings {
         }.getOrDefault(0L)
     )
 
+    // Nebula: the key Badged apps and the other sets of apps have it under.
+    fun key(context: Context, userSerial: Long): String = "$userSerial/${context.packageName}/$CLASS_NAME"
+
     // Its icon as the manifest gives it; null for any other app.
     fun icon(context: Context, packageName: String, className: String, user: UserHandle): Drawable? =
         if (isIt(context, packageName, className, user)) {

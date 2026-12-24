@@ -341,9 +341,8 @@ object WorkspaceGeometry {
         val stepX = 1f / steps.x
         val stepY = 1f / steps.y
         val exclude = setOf(itemId)
-        // Nebula: the strips beside a widget hanging over the grid's edge
-        // (FinePlacement) are looked at on the grid only; past an edge it
-        // has no room to grow, as before.
+        // Nebula: a widget hanging over the grid's edge (FinePlacement) grows
+        // by what is free on the grid only; past an edge it has no room.
         val across = CellRect(max(rect.left, 0f), rect.top, minOf(rect.right, cols.toFloat()), rect.bottom)
         val down = CellRect(rect.left, max(rect.top, 0f), rect.right, minOf(rect.bottom, rows.toFloat()))
         fun free(area: CellRect) = isAreaFree(model, page, area, cols, rows, exclude)

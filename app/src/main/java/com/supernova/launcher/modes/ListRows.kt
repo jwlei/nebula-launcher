@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.ChangedApps
 import com.supernova.launcher.ui.LetterGroups
 
 // One row of the A-Z list.
@@ -32,6 +33,13 @@ val ListRow.app: LaunchableApp?
         is ListRow.App -> app
         else -> null
     }
+
+// Whether the row shows one of these.
+fun ListRow.shows(changed: ChangedApps): Boolean = when (this) {
+    is ListRow.Favorites -> items.any { it.shows(changed) }
+    is ListRow.Folder -> changed.onFolderOf(apps)
+    else -> app?.let(changed::has) == true
+}
 
 // Which rows the list shows, apart from the views. letterOf: the letter a
 // name is under (LabelSections, which needs the phone's own alphabet data).
@@ -93,6 +101,20 @@ class ListRows(
     }
 
     companion object {
+        // Where the favorite folder at index in before is now: itself, else
+        // the one with its name or, renamed, its apps. Null once it is gone.
+        fun followed(before: List<Favorite>, now: List<Favorite>, index: Int): Int? {
+            val folder = before.getOrNull(index) ?: return null
+            val same = listOf<(Favorite) -> Boolean>(
+                { it == folder }, { it.isFolder && it.folder == folder.folder },
+                { it.isFolder && it.apps == folder.apps }
+            )
+            return same.firstNotNullOfOrNull { matches ->
+                // Where it was, if two are alike.
+                index.takeIf { now.getOrNull(it)?.let(matches) == true } ?: now.indexOfFirst(matches).takeIf { it >= 0 }
+            }
+        }
+
         // The letter the row at position is under, null over the first.
         fun letterAt(rows: List<ListRow>, position: Int): String? =
             rows.take(position + 1).lastOrNull { it is ListRow.Letter }?.let { (it as ListRow.Letter).label }

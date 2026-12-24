@@ -9,12 +9,11 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.drawToBitmap
 
 // Nebula: an app or folder held in the drawer dock and moved. Along the dock
-// it lands in the cell under the finger, which can leave cells empty
-// between ("x x o x"); over the list it comes off the dock, back into the
-// tab's list; over a tab in the tab bar it goes into that tab. Held at the
-// drawer's top it leaves for the home screen, as the list's drag does (the
-// controller's hand-off). What a drop does is the drawer's (onDrop); cells
-// are counted in columns, as DrawerDock.cells has them.
+// it lands in the cell under the finger, which can leave cells empty between;
+// over the list it comes off the dock; over a tab in the tab bar it goes into
+// that tab. Held at the drawer's top it leaves for the home screen, as the
+// list's drag does (the controller's hand-off). Cells are counted in columns,
+// as DrawerDock.cells has them.
 class DrawerDockDrag(
     private val parts: Parts,
     private val onDrop: (Drop) -> Unit

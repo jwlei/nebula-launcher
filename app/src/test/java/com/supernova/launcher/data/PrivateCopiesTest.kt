@@ -1,6 +1,13 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.HomePlace
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.PieceRoom
+import com.supernova.launcher.modes.ScreenKind
+import com.supernova.launcher.modes.ScreenLayouts
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -84,6 +91,56 @@ class PrivateCopiesTest {
         val left = PrivateCopies.removed(model, key, OWN)
         val back = ItemChange.between(model, left).undone(left, cols = 5, rows = 5, dockSlots = 5)
         assertEquals(model.items.toSet(), back.items.toSet())
+    }
+
+    private fun turned(model: LauncherModel, screen: ScreenKind): LauncherModel {
+        var made = 0
+        return ScreenLayouts.switched(model, screen) { "$screen${made++}" }
+    }
+
+    // The grid, the A-Z list's home screen and landscape's, each with one.
+    private val everywhere: LauncherModel = run {
+        val listed = LauncherModes.switched(model, LauncherMode.LIST, PieceRoom(cols = 5, rows = 5))
+        val both = listed.copy(items = listed.items + icon("besideList", "org.chat").copy(page = 1))
+        turned(turned(both, ScreenKind.LANDSCAPE), ScreenKind.MAIN)
+    }
+
+    private fun chats(model: LauncherModel) =
+        HomePlace.all(model).associateWith { home ->
+            var found = 0
+            home.edited(model) { layout -> layout.also { found = PrivateCopies.ids(it, key, OWN).size } }
+            found
+        }
+
+    @Test
+    fun theyGoFromEveryHomeScreen() {
+        val main = HomePlace(ScreenKind.MAIN, LauncherMode.LIST)
+        val counts = chats(everywhere)
+        assertEquals(1, counts[main])
+        assertEquals(4, counts.size)
+        assertTrue(counts.values.all { it > 0 })
+
+        val (left, changes) = PrivateCopies.removedEverywhere(everywhere, key, OWN)
+        assertTrue(chats(left).values.all { it == 0 })
+        assertEquals(counts.keys, changes.map { it.home }.toSet())
+        assertTrue(PrivateCopies.any(everywhere, key, OWN))
+        assertFalse(PrivateCopies.any(left, key, OWN))
+    }
+
+    @Test
+    fun oneThatWaitsIsFoundWhenTheOneThatShowsHasNone() {
+        val showing = PrivateCopies.removed(everywhere, key, OWN)
+        assertEquals(emptyList<String>(), PrivateCopies.ids(showing, key, OWN))
+        assertTrue(PrivateCopies.any(showing, key, OWN))
+    }
+
+    @Test
+    fun undoPutsThemBackOnEveryHomeScreen() {
+        val prefs = LauncherPrefs(gridCols = 5, gridRows = 5, dockCount = 5)
+        val (left, changes) = PrivateCopies.removedEverywhere(everywhere, key, OWN)
+        val back = changes.fold(left) { now, change -> UndoHome.of(prefs, change.home).undone(now, change) }
+        assertEquals(LauncherModes.itemsOf(everywhere).toSet(), LauncherModes.itemsOf(back).toSet())
+        assertEquals(everywhere.items.toSet(), back.items.toSet())
     }
 
     // Both of a folder's apps are the private one: the folder goes too, and

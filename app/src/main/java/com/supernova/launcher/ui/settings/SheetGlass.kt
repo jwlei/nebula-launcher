@@ -3,8 +3,10 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import android.graphics.Color
 import android.view.View
+import android.view.ViewGroup
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconGlass
@@ -12,9 +14,10 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
+import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SearchBarConfig
-import com.supernova.launcher.ui.WindowBlur
+import com.supernova.launcher.ui.settings.color.PickerRows
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -33,8 +36,10 @@ internal class SheetGlass private constructor(
 ) {
     private fun prefs(): LauncherPrefs = viewModel.state.value.prefs
 
+    private val support = BlurSupport.of(context)
+
     // Nebula: the glass being edited, which the page's preview draws.
-    val edit = SheetGlassEdit(surface, WindowBlur.isSupported(context))
+    val edit = SheetGlassEdit(surface, support.canBlur)
 
     private fun write(glass: PaneGlass.Stored) {
         edit.show(glass)
@@ -76,10 +81,11 @@ internal class SheetGlass private constructor(
             val glass = PaneGlass.edit(current(), frost = frost)
             if (done) write(glass) else edit.show(glass)
         })
-        val blurs = surface == SurfaceId.FOLDER && WindowBlur.isSupported(context)
+        val blurs = surface == SurfaceId.FOLDER && support.canBlur
         listOf(binding.glassBlurLabel, binding.glassBlur).forEach {
             it.visibility = if (blurs) View.VISIBLE else View.GONE
         }
+        if (blurs) support.note?.let(::noteUnderBlur)
         binding.glassBlur.max = BackdropSettings.FULL_PERCENT
         binding.glassBlur.contentDescription = context.getString(R.string.folder_glass_blur_title)
         binding.glassBlur.setOnSeekBarChangeListener(Seek { percent, done ->
@@ -93,6 +99,12 @@ internal class SheetGlass private constructor(
         })
         binding.glassTintRow.setOnClickListener { pickTint() }
         render(isOn)
+    }
+
+    // Why the blur doesn't show for now, under its bar.
+    private fun noteUnderBlur(@StringRes note: Int) {
+        val options = binding.glassBlur.parent as ViewGroup
+        options.addView(PickerRows.noteLine(context, note), options.indexOfChild(binding.glassBlur) + 1)
     }
 
     private fun render(on: Boolean) {
@@ -131,7 +143,6 @@ internal class SheetGlass private constructor(
         ViewCompat.setStateDescription(bar, value)
     }
 
-    // Frost: Clear at none, Frosted at full, a percent between.
     private fun frostLabel(frost: Int): String = when (frost) {
         0 -> context.getString(R.string.icon_glass_clear)
         PaneGlass.FROST_MAX -> context.getString(R.string.icon_glass_frosted)

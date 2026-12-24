@@ -11,12 +11,11 @@ import com.supernova.launcher.widget.FolderWidgetSettings
 import com.supernova.launcher.widget.FolderWidgetSettings.Kind
 import com.supernova.launcher.widget.FolderWidgetSettings.Source
 
-// Nebula: which folder a Folder widget shows (FolderWidgetSettings.source):
-// one of the home screen's, the dock's or the app drawer's, picked from a
-// list, or one of the widget's own, its name and apps ticked in the
-// checklist every folder's Select apps uses. From the widget itself while it
-// has none, and from its page. onChanged: after each pick is stored and the
-// widget drawn again.
+// Nebula: which folder a Folder widget shows (FolderWidgetSettings.source): one
+// of the home screen's, the dock's or the app drawer's, from a list, or one of
+// its own, its name and apps set in the checklist every Select apps uses. From
+// the widget itself while it has none, and from its page. onChanged: after each
+// pick is stored and the widget drawn again.
 class FolderWidgetPicker(
     private val context: Context,
     private val viewModel: LauncherViewModel,

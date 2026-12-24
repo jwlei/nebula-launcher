@@ -22,16 +22,15 @@ import com.supernova.launcher.ui.theme.WallpaperGradient
 import kotlin.math.roundToInt
 
 // Nebula: a surface's shape and colour, as the GradientDrawable it replaces,
-// with its part of the blurred wallpaper (Backdrop) drawn under the colour,
-// clipped to the shape. It stays a GradientDrawable, so the code that
-// recolours a surface in place (background as? GradientDrawable) still does.
-// Drawn only while blur is on for the surface and its colour lets some
-// wallpaper through: an opaque colour hides it, and a clear one (a
-// wireframe bar, a card without its plate) has nothing to blur behind,
-// except the home screen's, whose clear colour is the blurred wallpaper
-// itself (clearToo). unblurred: the picture as taken, even at strength 0
-// (the Style sheet's stage, which shows the wallpaper a sample stands on).
-// Nebula: its setColor, which may lay the wallpaper gradient, is one more.
+// with its part of the blurred wallpaper (Backdrop) under the colour, clipped
+// to the shape. Still a GradientDrawable, for the code that recolours a
+// surface in place (background as? GradientDrawable). The blur is drawn only
+// while it is on for the surface and the colour lets some wallpaper through. A
+// clear colour (a wireframe bar, a card without its plate) has nothing to blur
+// behind, except the home screen's, which is the blurred wallpaper itself
+// (clearToo). unblurred: the picture as taken, even at strength 0 (the Style
+// sheet's stage, which shows the wallpaper a sample stands on).
+// TooManyFunctions: setColor, which may lay the wallpaper gradient, is one more.
 @Suppress("TooManyFunctions")
 open class BackdropDrawable(
     val surface: SurfaceId,
@@ -70,10 +69,9 @@ open class BackdropDrawable(
     // the widget Blur panel's, which its wrapper draws by hand.
     var host: View? = null
 
-    // The view this draws on: host, its callback, or, as a layer of another
-    // drawable (the Style sheet's stage, a colour sheet's preview), the view
-    // at the end of that chain, since a layer calls back to its
-    // LayerDrawable and not to the view.
+    // The view this draws on: host, else the end of its callbacks' chain: a
+    // layer (the Style sheet's stage, a colour sheet's preview) calls back to
+    // its LayerDrawable, not to the view.
     internal val view: View?
         get() {
             var at: Callback? = callback
@@ -129,6 +127,7 @@ open class BackdropDrawable(
     private val tint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val whole = RectF()
     private val screen = RectF()
+    private val lies = FloatArray(PictureFit.EDGES)
     private val at = IntArray(2)
     private val corner = FloatArray(2)
     private val toScreen = Matrix()
@@ -147,6 +146,7 @@ open class BackdropDrawable(
             drawShadow(canvas, clip)
             drawPicture(canvas, view, blur)
             super.draw(canvas)
+            line.draw(canvas, this, radii)
         } else {
             drawFading(canvas, view, blur, edges)
         }
@@ -214,19 +214,41 @@ open class BackdropDrawable(
         radii = null
     }
 
-    // A faded edge casts no shadow: it would draw the edge again.
+    // Its border (SurfaceBorder), or an outlined bar's line: drawn here, on the
+    // edge the blur and the shadow keep to, not as GradientDrawable's stroke
+    // (EdgeLine).
+    private val line = EdgeLine()
+    protected val strokePx: Int get() = line.widthPx
+    protected val strokeColor: Int get() = line.color
+
+    override fun setStroke(width: Int, color: Int) {
+        super.setStroke(0, color)
+        line.widthPx = width
+        line.color = color
+        invalidateSelf()
+    }
+
+    // A faded edge casts no shadow: it would draw the edge again. Nor does one
+    // with a line fainter than the colour in it get the system's lift, as
+    // with GradientDrawable's own stroke.
     override fun getOutline(outline: Outline) {
         super.getOutline(outline)
-        if (fade != null) outline.alpha = 0f
+        val fainter = strokePx > 0 && strokeColor ushr ALPHA_SHIFT != fill ushr ALPHA_SHIFT
+        if (fade != null || fainter) outline.alpha = 0f
     }
 
     // The wallpaper's picture inside clip, blurred this much.
     private fun drawPicture(canvas: Canvas, view: View?, blur: Int) {
         if (view != null && drawsPicture(blur) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val context = view.context
-            val picture = scene?.picture(blur, context.resources.displayMetrics.density)
-                ?: Backdrop.picture(context, blur)
+            val behind = scene?.picture(blur, context.resources.displayMetrics.density)
+            val picture = behind ?: Backdrop.picture(context, blur)
             when {
+                // Laid out for this screen as it was made (BehindSurface).
+                behind != null -> {
+                    val now = Backdrop.screen(context)
+                    drawBackdrop(canvas, view, behind, now.width, now.height)
+                }
                 picture != null -> drawBackdrop(canvas, view, picture, Backdrop.screenWidth, Backdrop.screenHeight)
                 // A preview without a capture: the sample wallpaper.
                 stage != null && Backdrop.knownMissing -> {
@@ -246,14 +268,16 @@ open class BackdropDrawable(
 
     // The whole screen's image, drawn where the screen is from this view:
     // through the view's own transform to the screen (its place, and any
-    // scale on the way, as a preview shrunk to fit has), turned round.
-    @RequiresApi(Build.VERSION_CODES.Q)
-    private fun drawBackdrop(
-        canvas: Canvas, view: View, picture: BlurLevels.Picture, screenWidth: Int, screenHeight: Int
-    ) {
-        place(view, screenWidth, screenHeight)
+    // scale on the way, as a preview shrunk to fit has), turned round. One of
+    // another screen fills this one (PictureFit); a stage stands for the
+    // image's own.
+    @RequiresApi(Build.VERSION_CODES.R)
+    private fun drawBackdrop(canvas: Canvas, view: View, picture: BlurLevels.Picture, width: Int, height: Int) {
+        place(view, width, height)
         if (!toScreen.invert(fromScreen)) return
-        screen.set(0f, 0f, screenWidth.toFloat(), screenHeight.toFloat())
+        val now = if (stage == null) Backdrop.screen(view.context) else null
+        PictureFit.fill(width, height, now?.width ?: width, now?.height ?: height, lies)
+        screen.set(lies[PictureFit.LEFT], lies[PictureFit.TOP], lies[PictureFit.RIGHT], lies[PictureFit.BOTTOM])
         paint.alpha = alpha
         canvas.withClip(clip) {
             concat(fromScreen)
@@ -298,8 +322,7 @@ open class BackdropDrawable(
         matrix.postTranslate(at[0] - corner[0], at[1] - corner[1])
     }
 
-    // Which part of the screen's height a stage shows: its foot (the
-    // dock), its middle, or its top.
+    // Which part of the screen's height a stage shows; the dock is at BOTTOM.
     enum class StageMap {
         TOP, CENTER, BOTTOM;
 
@@ -347,6 +370,14 @@ open class BackdropDrawable(
 internal object RoundCorners {
     // GradientDrawable's radii: x and y for each of the four corners.
     const val COUNT = 8
+    const val TL_X = 0
+    const val TL_Y = 1
+    const val TR_X = 2
+    const val TR_Y = 3
+    const val BR_X = 4
+    const val BR_Y = 5
+    const val BL_X = 6
+    const val BL_Y = 7
 
     // radii as set, or radius for every corner when they aren't; a square
     // corner stays square.
@@ -356,4 +387,22 @@ internal object RoundCorners {
             into[i] = if (corner > 0f) (corner + out).coerceAtLeast(0f) else 0f
         }
     }
+
+    // radii as Android draws them on a round rect so wide and high, in
+    // place: where the two on a side are more than the side, all eight
+    // shrink alike (DockShape.fitted, for a dock's four).
+    fun fit(radii: FloatArray, width: Float, height: Float) {
+        val across = maxOf(radii[TL_X] + radii[TR_X], radii[BR_X] + radii[BL_X])
+        val down = maxOf(radii[TR_Y] + radii[BR_Y], radii[BL_Y] + radii[TL_Y])
+        val scale = minOf(share(width, across), share(height, down))
+        if (scale < 1f) for (i in 0 until COUNT) radii[i] *= scale
+    }
+
+    // How much of a side's two radii it has room for.
+    private fun share(side: Float, both: Float): Float = if (both > side) side / both else 1f
+
+    // The corners of a line `inset` inside an edge with these: about the
+    // same centres, so the line is as far from the edge round a corner as
+    // along a side. At the edge's own radii it comes away from the corner.
+    fun inside(edge: FloatArray, inset: Float, into: FloatArray) = grow(edge, 0f, -inset, into)
 }

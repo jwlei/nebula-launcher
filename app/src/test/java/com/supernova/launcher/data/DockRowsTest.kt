@@ -38,6 +38,33 @@ class DockRowsTest {
         assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
     }
 
+    // Roomy asks for four columns, whatever the dock holds.
+    @Test
+    fun `fewer columns asked for stop at the last one with an icon`() {
+        val seven = LauncherPrefs(dockCount = 7, dockPages = 1)
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 1, 2, 3, 4), LauncherPrefs(dockCount = 5, dockPages = 1), 4))
+        assertEquals(6, DockRows.columnsKeeping(dock(0, 5), seven, asked = 4))
+        assertEquals(4, DockRows.columnsKeeping(dock(0, 1, 2), seven, asked = 4))
+        assertEquals(4, DockRows.columnsKeeping(dock(), seven, asked = 4))
+    }
+
+    // A rank past the first page, or the first row, is another place with
+    // other columns: those docks keep theirs.
+    @Test
+    fun `a dock with icons on its second page or row keeps its columns`() {
+        val pages = LauncherPrefs(dockCount = 5, dockPages = 2)
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 5), pages, asked = 4))
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 5), pages, asked = 6))
+        assertEquals(4, DockRows.columnsKeeping(dock(0, 3), pages, asked = 4))
+        val rows = LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 6), rows, asked = 4))
+    }
+
+    @Test
+    fun `more columns asked for on one page are given`() {
+        assertEquals(5, DockRows.columnsKeeping(dock(0, 3), LauncherPrefs(dockCount = 4, dockPages = 1), asked = 5))
+    }
+
     @Test
     fun `a row added keeps every icon on its page and column`() {
         // Page 0 slot 2, page 1 slot 4, with five columns.
@@ -50,6 +77,25 @@ class DockRowsTest {
         // Two rows of 3 on one page: slot 4 is the upper row's middle.
         val moved = DockRows.regrid(dock(0, 4), count = 3, from = 2, to = 1, pages = 1)
         assertEquals(mapOf("r0" to 0, "r4" to 1), ranks(moved))
+    }
+
+    // The upper row's five waited at ranks 5 to 9; read as page 1 they went
+    // to 10 and on, and stayed hidden with their row back.
+    @Test
+    fun `a row taken away and put back brings its icons back`() {
+        val full = dock(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+        val one = DockRows.regrid(full, count = 5, from = 2, to = 1, pages = 1)
+        assertEquals(5, DockRows.leftOut(one, LauncherPrefs(dockCount = 5, dockRows = 1, dockPages = 1)))
+        val two = DockRows.regrid(one, count = 5, from = 1, to = 2, pages = 1)
+        assertEquals(ranks(full), ranks(two))
+        assertEquals(0, DockRows.leftOut(two, LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
+    }
+
+    // One on a page the dock no longer has is no icon of that page.
+    @Test
+    fun `an icon waiting past the last page takes a free slot when a row is added`() {
+        val moved = DockRows.regrid(dock(0, 7), count = 5, from = 1, to = 2, pages = 1)
+        assertEquals(mapOf("r0" to 0, "r7" to 1), ranks(moved))
     }
 
     @Test

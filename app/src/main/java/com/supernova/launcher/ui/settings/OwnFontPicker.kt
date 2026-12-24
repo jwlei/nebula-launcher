@@ -54,9 +54,9 @@ class OwnFontPicker(
     }
 
     // No setting changed for a label already in the old file's font, so every
-    // screen is told to draw again the way a cleared icon cache tells them.
+    // screen is told to draw its labels again.
     private fun changed() {
-        viewModel().clearIconCache()
+        viewModel().labelFontChanged()
         onChanged()
     }
 }

@@ -11,14 +11,13 @@ import kotlinx.serialization.json.Json
 import java.util.Collections
 import java.util.WeakHashMap
 
-// Nebula: one Blur panel's look, and since every widget can have a look of
-// its own (WidgetLooks), any widget's. color: the background's tint,
-// "#AARRGGBB" over the blur, or with gradient, its alpha on the wallpaper
-// gradient (WallpaperGradient); blur: 0-100 as the surfaces' Background blur;
-// the corners and the margins inside its cells, in dp. Resizing the widget
-// scales it. For any widget, also: padding between the background and the
-// widget's content, and a tint (its alpha the strength) and a blur on the
-// content itself.
+// Nebula: the look of a Blur panel, or of any widget (WidgetLooks). color:
+// the background's tint, "#AARRGGBB" over the blur, or with gradient, its
+// alpha on the wallpaper gradient (WallpaperGradient); blur: 0-100 as the
+// surfaces' Background blur; the corners and the margins inside its cells, in
+// dp. Resizing the widget scales it. For any widget, also: padding between the
+// background and the widget's content, and a tint (its alpha the strength) and
+// a blur on the content itself.
 @Serializable
 data class BlurPanelConfig(
     val color: String = DEFAULT_COLOR,
@@ -64,7 +63,6 @@ data class BlurPanelConfig(
     val cornerFollows: Boolean = false,
     val blurFollows: Boolean = false
 ) {
-    // Its padding of its own: the sides set, else the one amount from before.
     fun ownPadding(): OwnRoom? = padding ?: paddingDp.takeIf { it > 0 }?.let(OwnRoom::all)
 
     // With these sides its own; the amount from before goes with them.
@@ -81,7 +79,6 @@ data class BlurPanelConfig(
         cornerFollows = source == LookSource.FOLDER, blurFollows = source == LookSource.FOLDER
     )
 
-    // Whether there is a background for its shadow to fall from.
     fun castsShadow(): Boolean = backShadow.shown && hasBackground
 
     val hasBackground: Boolean get() = source != LookSource.OWN || showsBackground
@@ -91,12 +88,23 @@ data class BlurPanelConfig(
     val showsBackground: Boolean
         get() = blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0
 
-    // Its background's gradient, if it is one.
     fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =
         if (gradient) {
             com.supernova.launcher.ui.theme.GradientPick(gradientIndex, gradientLight, gradientFlip, gradientAngle)
         } else {
             null
+        }
+
+    // With that gradient for its background, at color's opacity; null for
+    // none, the last one's index, light and direction kept.
+    fun withGradient(pick: com.supernova.launcher.ui.theme.GradientPick?): BlurPanelConfig =
+        if (pick == null) {
+            copy(gradient = false)
+        } else {
+            copy(
+                gradient = true, gradientIndex = pick.index, gradientLight = pick.light,
+                gradientFlip = pick.flip, gradientAngle = pick.angle
+            )
         }
 
     companion object {

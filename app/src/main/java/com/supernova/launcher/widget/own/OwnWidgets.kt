@@ -31,13 +31,14 @@ import java.util.concurrent.Executors
 // the calendar, app usage or a picture file.
 enum class OwnWidget(
     val provider: Class<out AppWidgetProvider>,
+    val settings: SettingsOf<*>,
     private val draw: (Context, AppWidgetManager, Int) -> Unit
 ) {
-    MEDIA(MediaWidgetProvider::class.java, MediaWidgetProvider::draw),
-    BATTERY(BatteryWidgetProvider::class.java, BatteryWidgetProvider::draw),
-    GLANCE(GlanceWidgetProvider::class.java, GlanceWidgetProvider::draw),
-    PHOTO(PhotoWidgetProvider::class.java, PhotoWidgetProvider::draw),
-    SCREEN_TIME(ScreenTimeWidgetProvider::class.java, ScreenTimeWidgetProvider::draw);
+    MEDIA(MediaWidgetProvider::class.java, OwnSettings.media, MediaWidgetProvider::draw),
+    BATTERY(BatteryWidgetProvider::class.java, OwnSettings.battery, BatteryWidgetProvider::draw),
+    GLANCE(GlanceWidgetProvider::class.java, OwnSettings.glance, GlanceWidgetProvider::draw),
+    PHOTO(PhotoWidgetProvider::class.java, OwnSettings.photo, PhotoWidgetProvider::draw),
+    SCREEN_TIME(ScreenTimeWidgetProvider::class.java, OwnSettings.screenTime, ScreenTimeWidgetProvider::draw);
 
     // As LauncherItem.widgetProvider holds it.
     fun component(context: Context): String = ComponentName(context, provider).flattenToString()
@@ -53,7 +54,6 @@ enum class OwnWidget(
         OwnWidgets.run { ids(app).forEach { drawNow(app, AppWidgetManager.getInstance(app), it) } }
     }
 
-    // One widget again, as its settings were just changed.
     fun redraw(context: Context, widgetId: Int) {
         val app = context.applicationContext
         OwnWidgets.run { drawNow(app, AppWidgetManager.getInstance(app), widgetId) }
@@ -93,6 +93,15 @@ object OwnWidgets {
         OwnWidget.SCREEN_TIME.redraw(context)
     }
 
+    // As the notification listener connects or disconnects: access was given or
+    // taken away. The widgets that ask for it are drawn again here, as with
+    // nothing playing before or after the watch has nothing new to draw.
+    fun accessChanged(context: Context) {
+        MediaWatch.ensure(context)
+        OwnWidget.MEDIA.redraw(context)
+        OwnWidget.GLANCE.redraw(context)
+    }
+
     // From the app's start: what only a running app can be told. The battery's
     // level is sent to no one who isn't listening, and Screen time moves on
     // with every return to the home screen. Without it the widgets still
@@ -118,14 +127,18 @@ object OwnWidgets {
             private var drawnAt = 0L
             // Nebula: a new day is drawn at once, however soon after the last.
             private var drawnOn: LocalDate? = null
+            // Nebula: and so is usage access given or taken away since.
+            private var drawnGranted: Boolean? = null
             override fun onActivityResumed(activity: Activity) {
-                if (activity is LauncherActivity) MediaTicker.homeShown(app)
+                if (activity !is LauncherActivity) return
+                MediaTicker.homeShown(app)
                 val now = SystemClock.elapsedRealtime()
                 val today = LocalDate.now()
-                val recent = now - drawnAt < HOME_REDRAW_MS && today == drawnOn
-                if (activity !is LauncherActivity || recent) return
+                val granted = ScreenTime.granted(app)
+                if (now - drawnAt < HOME_REDRAW_MS && today == drawnOn && granted == drawnGranted) return
                 drawnAt = now
                 drawnOn = today
+                drawnGranted = granted
                 OwnWidget.SCREEN_TIME.redraw(app)
                 MediaWatch.ensure(app)
             }
@@ -234,11 +247,15 @@ internal object OwnViews {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    fun activity(context: Context, request: Int, intent: Intent): PendingIntent =
-        PendingIntent.getActivity(
-            context, request, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+    // "3 h 12 min", or "12 min" under an hour.
+    fun duration(context: Context, ms: Long): String {
+        val (hours, minutes) = ScreenTime.hoursAndMinutes(ms)
+        return if (hours > 0) {
+            context.getString(R.string.widget_duration_h_min, hours, minutes)
+        } else {
+            context.getString(R.string.widget_duration_min, minutes)
+        }
+    }
 
     // Nebula: the action broadcast to the widget's provider at atMs. Each
     // widget its own, so two widgets' wake-ups never replace each other.

@@ -52,6 +52,25 @@ class SameAsTest {
         assertEquals(throughDrawer.styleFor(SurfaceId.DRAWER), throughDrawer.effective(SurfaceId.DRAWER))
     }
 
+    // Started afresh, a surface wears what it was drawn with, not the style
+    // it kept, and neither a pick nor what was kept is left behind for it.
+    @Test
+    fun startedFreshItWearsWhatItFollowedWithNothingLeftFromBefore() {
+        val config = StyleConfig(
+            surfaces = mapOf(SurfaceId.DOCK to red),
+            general = mapOf(SurfaceGroup.PANELS to blue),
+            own = emptySet(),
+            sameAs = mapOf(SurfaceId.DOCK to SurfaceId.POPUP, SurfaceId.CARDS to SurfaceId.POPUP),
+            kept = setOf(SurfaceId.DOCK, SurfaceId.CARDS)
+        )
+        val fresh = config.startedFresh(SurfaceId.DOCK)
+
+        assertTrue(fresh.isOwn(SurfaceId.DOCK))
+        assertEquals(blue, fresh.effective(SurfaceId.DOCK))
+        assertEquals(mapOf(SurfaceId.CARDS to SurfaceId.POPUP), fresh.sameAs)
+        assertEquals(setOf(SurfaceId.CARDS), fresh.kept)
+    }
+
     @Test
     fun resetColorsTakesItAwayAndItIsStored() {
         val config = dockOwn.withSameAs(SurfaceId.DRAWER_DOCK, SurfaceId.DOCK)

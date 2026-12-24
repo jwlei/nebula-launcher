@@ -47,14 +47,17 @@ object SystemBarIcons {
     }
 
     // surface: the open drawer's colour while it covers the bars.
+    // Nebula: the wallpaper's answer is the one the labels have, read once per
+    // wallpaper: each read asks the system, and the drawer asked up to four
+    // times as its close began.
     fun lightStatusBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
         lightBar(prefs.darkStatusIcons, isNight(context), prefs.transparentStatus, surfaceDarkIcons(surface)) {
-            WallpaperStatusIcons.darkIcons(context)
+            LabelShadow.lightWallpaper(context)
         }
 
     fun lightNavBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
         lightBar(navChoice(prefs), isNight(context), prefs.transparentNav, surfaceDarkIcons(surface)) {
-            WallpaperStatusIcons.darkIcons(context)
+            LabelShadow.lightWallpaper(context)
         }
 
     private fun isNight(context: Context): Boolean =

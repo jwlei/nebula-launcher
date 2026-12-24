@@ -75,8 +75,7 @@ object BackdropStore {
     fun blurAll(source: Bitmap, sizes: Set<BlurSize>): Map<BlurSize, Bitmap> =
         sizes.associateWith { blurred(source, it) }
 
-    // source (the capture) blurred to size. Off the main thread: Backdrop
-    // runs it on worker.
+    // source is the capture. Off the main thread: Backdrop runs it on worker.
     fun blurred(source: Bitmap, size: BlurSize): Bitmap {
         val width = (source.width / size.shrink).coerceAtLeast(1)
         val height = (source.height / size.shrink).coerceAtLeast(1)
@@ -88,10 +87,15 @@ object BackdropStore {
 
     // A screenshot, out of graphics memory, halved down to 1/CAPTURE_SCALE
     // (halving step by step keeps it smooth) and what its bars draw on the
-    // wallpaper taken off.
-    fun shrink(shot: Bitmap, bars: BarFill.Bars, wallpaperId: Int): Saved {
+    // wallpaper taken off. Null for one that isn't of the wallpaper alone: the
+    // hidden home screen's marks are not all on it (ScreenMark).
+    internal fun shrink(shot: Bitmap, bars: BarFill.Bars, wallpaperId: Int, mark: ScreenMark): Saved? {
         val soft = shot.copy(Bitmap.Config.ARGB_8888, true)
         shot.recycle()
+        if (!mark.takeOff(soft)) {
+            soft.recycle()
+            return null
+        }
         val width = soft.width
         val height = soft.height
         var small = soft

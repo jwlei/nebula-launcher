@@ -39,6 +39,28 @@ class NewFoldersTest {
         assertEquals(games.members, held.members - TabFolders.keyOf("Racing"))
     }
 
+    // Unknown to a tab's own order, it would be the last row.
+    @Test
+    fun inATabsOwnOrderItStandsWhereTheAppItWasMadeOnDoes() {
+        val order = listOf("0/a/A", "folder/x", "0/b/B")
+        assertEquals(listOf("0/a/A", "folder/x", "folder/new", "0/b/B"), NewFolders.placed(order, "new", "0/b/B"))
+        assertEquals(listOf("folder/new") + order, NewFolders.placed(order, "new", onto = null))
+        // An app newer than the order is among the last ones, and so is it.
+        assertEquals(order, NewFolders.placed(order, "new", "0/c/C"))
+    }
+
+    // Undo of a folder made by a drag, as LauncherViewModel.takeBackDrawerFolder has it.
+    @Test
+    fun undoneTheTabAndItsOrderAreAsTheyWere() {
+        val stored = listOf(DrawerGroup("Games", setOf("0/a/A", "0/b/B")), folder("Tools", 3))
+        val made = folder("Racing")
+        val added = NewFolders.added(stored, made, tab = "Games")
+        assertEquals(stored, TabFolders.forgotten(added.filterNot { it.id == made.id }, made.id))
+        val order = listOf("0/a/A", "folder/Tools", "0/b/B")
+        assertEquals(order, NewFolders.unplaced(NewFolders.placed(order, made.id, "0/b/B"), made.id))
+        assertEquals(order, NewFolders.unplaced(NewFolders.placed(order, made.id, "0/c/C"), made.id))
+    }
+
     private val mail = LauncherItem(
         id = "mail", itemType = ItemType.APP, page = 1, cellX = 2, cellY = 3, packageName = "m", className = "m.M"
     )

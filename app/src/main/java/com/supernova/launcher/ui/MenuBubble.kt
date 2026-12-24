@@ -1,10 +1,8 @@
 package com.supernova.launcher.ui
 
 import android.annotation.SuppressLint
-import android.graphics.Outline
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import com.supernova.launcher.ui.backdrop.BubbleDrawable
 import com.supernova.launcher.ui.backdrop.PointedDrawable
@@ -19,7 +17,7 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 class MenuBubble(
     rows: View,
     surface: ResolvedSurface,
-    private val cornerPx: Float
+    cornerPx: Float
 ) : FrameLayout(rows.context) {
 
     private val density = resources.displayMetrics.density
@@ -35,10 +33,7 @@ class MenuBubble(
     init {
         background = plate
         SurfaceBorder.apply(plate, surface.outline, density)
-        rows.outlineProvider = object : ViewOutlineProvider() {
-            override fun getOutline(view: View, outline: Outline) =
-                outline.setRoundRect(0, 0, view.width, view.height, cornerPx)
-        }
+        rows.outlineProvider = RoundOutline(cornerPx)
         rows.clipToOutline = true
         addView(rows, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }

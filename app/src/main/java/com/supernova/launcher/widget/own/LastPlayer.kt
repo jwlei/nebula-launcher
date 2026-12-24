@@ -30,11 +30,6 @@ internal object LastPlayer {
         return launch?.let { pkg to it }
     }
 
-    fun label(context: Context, packageName: String): String? = runCatching {
-        val pm = context.packageManager
-        pm.getApplicationLabel(pm.getApplicationInfo(packageName, 0)).toString()
-    }.getOrNull()
-
     // A play key sent with no session active goes where Android sends a
     // headset's: the app that last played, which starts again (and is
     // allowed to, unlike a broadcast of our own to it).

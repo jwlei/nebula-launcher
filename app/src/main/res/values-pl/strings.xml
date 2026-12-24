@@ -552,7 +552,6 @@
     <string name="search_window_immersive">Pełnoekranowy</string>
     <string name="search_window_window">Okno</string>
     <string name="search_apps_one_row">Ogranicz aplikacje do jednego rzędu</string>
-    <string name="search_apps_one_row_summary">Znalezione aplikacje w jednym rzędzie przewijanym na boki</string>
     <string name="contact_call">Zadzwoń</string>
     <string name="contact_message">Wiadomość</string>
     <string name="search_contact_cards">Widok karty kontaktu</string>

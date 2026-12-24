@@ -13,7 +13,6 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.inMode
-import kotlin.math.roundToInt
 
 // Nebula (F2): one folder's colours, corner radius, border and border
 // colour, each its own or the Folders page's. Kept in its own style (FolderLook.style,
@@ -35,8 +34,7 @@ internal class FolderAppearanceRows(
     }
 
     // Nebula: in the order and with the rows of the Folders page's
-    // Appearance (SurfaceTemplate): the colour row with its strip, the
-    // corner, then the Border switch with its Thickness and colour under it.
+    // Appearance (SurfaceTemplate).
     fun rows(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_appearance),
         rows.owned(
@@ -49,7 +47,9 @@ internal class FolderAppearanceRows(
             ),
             FolderStyleLenses.colors
         ),
-        rows.slider(R.string.style_corner_radius, 0..RADIUS_MAX, radius, ::pageRadius, dp)
+        rows.slider(
+            R.string.style_corner_radius, 0..FolderWindowRows.RADIUS_MAX, radius, { FolderWindowRows.cornerOf(it) }, dp
+        )
     ) + border()
 
     // Its width is one value, 0 for none (FolderStyleLenses.border): the
@@ -67,8 +67,7 @@ internal class FolderAppearanceRows(
         }
         val thickness = FolderStyleRows.Own<Int>({ look -> width.get(look)?.takeIf { it > 0 } }, width.put)
         val noBorder: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-            SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
-                .takeIf { drawnOutline(prefs).widthDp == 0 }
+            needsOn(R.string.surface_border, drawnOutline(prefs).widthDp == 0)
         }
         return listOf(
             rows.toggle(R.string.surface_border, on) { pageWidth(it) > 0 },
@@ -102,14 +101,13 @@ internal class FolderAppearanceRows(
             look = SettingItem.RowLook(swatch = { drawnOutline(it).color })
         ).hiddenWhen { prefs ->
             val outline = drawnOutline(prefs)
-            SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
-                .takeIf { outline.widthDp == 0 || outline.fades }
+            needsOn(R.string.surface_border, outline.widthDp == 0 || outline.fades)
         },
         FolderStyleLenses.borderColor
     )
 
     // The colour sheet on this folder's border; Default follows the page.
-    // One Undo for the whole sheet: it writes on every move.
+    // One Undo for the whole sheet: it writes as a drag goes.
     private fun editBorderColor() {
         val pageColor = drawnOutline(prefs(), FolderStyleLenses.borderColor.put(rows.look(), null)).color
         val pick = ColorPick(
@@ -158,17 +156,6 @@ internal class FolderAppearanceRows(
 
     private fun pageStyle(prefs: LauncherPrefs) = StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.FOLDER)
 
-    // As the Folders page's own corner radius row reads it.
-    private fun pageRadius(prefs: LauncherPrefs): Int =
-        StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
-            ?: RADIUS_DEFAULT
-
     private fun borderName(width: Int): String = BorderSettings.WIDTHS.indexOf(width).takeIf { it >= 0 }
         ?.let { context.getString(BorderSettings.WIDTH_LABELS[it]) } ?: context.getString(R.string.mode_off)
-
-    private companion object {
-        const val RADIUS_MAX = 32
-        // Unset, the stock card's corner (bg_folder), which the window draws.
-        const val RADIUS_DEFAULT = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
-    }
 }

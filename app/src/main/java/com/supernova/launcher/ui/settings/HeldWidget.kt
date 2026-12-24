@@ -29,11 +29,10 @@ import com.supernova.launcher.widget.WidgetTheme
 import com.supernova.launcher.widget.own.BuiltInPanel
 import com.supernova.launcher.widget.own.OwnWidget
 
-// Nebula: the one widget a widget's page edits, as its rows read and write
-// it. Its look is kept by widget id outside the prefs (BlurPanels), so the
-// rows read it when they are bound, and a write redraws the widget on the
-// home screen (BlurPanels.redraw) and asks the page to show it again
-// (refresh). What the item holds (its margins, scale, precision, a stack's
+// Nebula: the one widget a widget's page edits, as its rows read and write it.
+// Its look is kept by widget id outside the prefs (BlurPanels): the rows read it
+// when bound, and a write redraws the widget at home (BlurPanels.redraw) and the
+// page (refresh). What the item holds (its margins, scale, precision, a stack's
 // style) goes through the view model, and the page follows its model.
 internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTarget) {
 

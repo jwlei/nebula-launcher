@@ -12,13 +12,12 @@ import com.supernova.launcher.ui.settings.preview.SettingsPreviewView
 
 // Nebula: before Android 11 the settings colour resources can't be rewritten
 // (CustomAccent.override), while the page and its cards are painted in the
-// scheme's colours by hand. A page dark in light mode (Graphite glass, Black
-// and graphite) kept the light theme's dark text on it: titles and row names
-// dark grey on dark grey. There, each text and icon tint still in a base text
-// colour takes the colour the scheme wanted for it, whenever the page is laid
-// out. The colour sheets, pages of their own in the Settings background,
-// keep the theme's text, which no version rewrites: where that doesn't read
-// on their page, it takes the scheme's ink too.
+// scheme's colours by hand: a page dark in light mode (Graphite glass, Black
+// and graphite) would keep the light theme's dark text. There, each text and
+// icon tint still in a base text colour takes the scheme's colour for it,
+// whenever the page is laid out. The colour sheets, pages of their own in the
+// Settings background, keep the theme's text, which no version rewrites: where
+// that doesn't read on their page, it takes the scheme's ink too.
 object SettingsInk {
 
     // The text colours swapped, in the order that wins when two share a base
@@ -70,9 +69,9 @@ object SettingsInk {
     // (each black or white where even that doesn't read there). colorOf
     // gives a resource's base colour.
     fun sheetSwaps(page: Int, primary: Int, ink: Int, muted: Int, colorOf: (Int) -> Int): Map<Int, Int> {
-        if (ContrastRatio.of(primary, page) >= MIN_CONTRAST) return emptyMap()
-        val strong = readable(ink, page)
-        val soft = readable(muted, page)
+        if (ContrastRatio.of(primary, page) >= ContrastRatio.TEXT_MIN) return emptyMap()
+        val strong = ContrastRatio.readable(ink, page)
+        val soft = ContrastRatio.readable(muted, page)
         return swapsFor(
             listOf(
                 primary to strong,
@@ -81,12 +80,6 @@ object SettingsInk {
                 colorOf(R.color.settingsTextSecondary) to soft
             )
         )
-    }
-
-    private fun readable(ink: Int, page: Int): Int = when {
-        ContrastRatio.of(ink, page) >= MIN_CONTRAST -> ink
-        ContrastRatio.of(BLACK, page) >= ContrastRatio.of(WHITE, page) -> BLACK
-        else -> WHITE
     }
 
     internal fun recolor(view: View, swaps: Map<Int, Int>) {
@@ -142,10 +135,6 @@ object SettingsInk {
         android.R.attr.state_focused
     )
 
-    // As much as text needs to be made out: the large-text line.
-    private const val MIN_CONTRAST = 3.0
-    private const val BLACK = 0xFF000000.toInt()
-    private const val WHITE = 0xFFFFFFFF.toInt()
     private const val RGB = 0xFFFFFF
     private const val ALPHA = 0xFF shl 24
 }

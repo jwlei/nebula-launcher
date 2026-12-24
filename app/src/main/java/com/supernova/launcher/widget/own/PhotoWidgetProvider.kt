@@ -9,13 +9,13 @@ import android.net.Uri
 import android.widget.RemoteViews
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.WidgetIntents
 import java.io.File
 import java.time.ZoneId
 
 // Nebula: the Photo frame widget: one picture, or a few that take turns
-// (PhotoTurns). The pictures are picked in the system's photo picker, which
-// needs no access to the gallery, and copies of them are kept by the widget
-// (PhotoStore).
+// (PhotoTurns), picked in the system's photo picker, which needs no access to
+// the gallery, and kept as copies (PhotoStore).
 class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
 
     override fun received(context: Context, intent: Intent) {
@@ -72,7 +72,7 @@ class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
 
             OwnViews.show(views, R.id.widgetPhotoImage, picture != null)
             OwnViews.show(views, R.id.widgetPhotoEmpty, picture == null)
-            val choose = OwnViews.activity(context, widgetId, PhotoPickActivity.intent(context, widgetId))
+            val choose = WidgetIntents.activity(context, widgetId, PhotoPickActivity.intent(context, widgetId))
             if (picture == null) {
                 views.setOnClickPendingIntent(R.id.widgetPhotoRoot, choose)
             } else {

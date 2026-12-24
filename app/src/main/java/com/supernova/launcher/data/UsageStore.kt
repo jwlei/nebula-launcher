@@ -15,12 +15,11 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.supernova.launcher.Diagnostics
 import kotlinx.coroutines.flow.first
 
-// Nebula: an unreadable file is replaced with an empty one, as the main store's
-// is (StoreRecovery). It used to throw to the view model's collectors, so the
-// launcher crashed on every start until its data, layout included, was cleared.
-// Nothing is kept or restored: only counts and recents go. The migration runs
-// on the empty store after this, and moves only what the main store still holds.
-// Above the store, which takes it as this file's fields are set in order.
+// Nebula: an unreadable file is replaced with an empty one, as the main
+// store's is (StoreRecovery): else the launcher crashes on every start until
+// its data, layout included, is cleared. Only counts and recents go. The
+// migration runs on the empty store after this, and moves only what the main
+// store still holds. Above the store, as this file's fields are set in order.
 internal val usageCorruptionHandler = ReplaceFileCorruptionHandler<Preferences> { failure ->
     Diagnostics.caught("read usage store", failure)
     emptyPreferences()

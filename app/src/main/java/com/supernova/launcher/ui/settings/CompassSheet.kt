@@ -23,10 +23,9 @@ import com.supernova.launcher.ui.dp
 
 // Nebula: a choice of ways, laid out as they point: three by three, the
 // middle one "all around" (Choice.compass; Shadow direction, ShadowRows).
-// Each cell draws a tile with its shadow falling that way, on a pale plate
-// so it shows in a dark theme too, and is named by its label for a screen
-// reader. A short sheet that stays up, the page's preview in view over it:
-// a tap picks, and another can be tried.
+// Each cell's tile has its shadow falling that way, on a pale plate so it
+// shows in a dark theme too. A short sheet that stays up, the page's preview
+// in view over it, so another can be tried.
 object CompassSheet {
     private const val SIDE = 3
     private const val CELL_DP = 72

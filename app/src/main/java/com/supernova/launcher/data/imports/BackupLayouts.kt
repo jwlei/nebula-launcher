@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import kotlin.math.roundToInt
 
 // What a backup archive held, read into plain values: every layout table by
 // its lowercase name, every preferences file's entries together, and the two
@@ -27,7 +28,8 @@ internal object BackupLayouts {
 
     // Tables that mark an archive as a layout this can read, and those of
     // the app drawer's tabs and folders.
-    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES
+    val TABLES = setOf(FavoritesLayout.TABLE, FavoritesPages.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES +
+        ImportedAppNames.TABLES
 
     // Null when the archive holds no layout table this knows.
     fun layout(contents: BackupContents): ForeignLayout? {
@@ -37,7 +39,12 @@ internal object BackupLayouts {
             SplitLayout.TABLES.take(2).all { it in contents.tables } -> SplitLayout(contents).read()
             else -> null
         }
-        return layout?.copy(groups = DrawerGroupTables.read(contents), names = ImportedAppNames.read(contents))
+        val groups = DrawerGroupTables.read(contents)
+        return layout?.copy(
+            groups = groups,
+            names = ImportedAppNames.read(contents),
+            hidden = ImportedHiddenApps.read(contents, groups)
+        )
     }
 
     // A work profile carries its serial number; anything below 1 is the
@@ -56,7 +63,7 @@ internal object BackupLayouts {
 // One table of placed items: a row each, saying what it is, where it sits
 // and, as an intent, what it launches.
 private object FavoritesLayout {
-    const val TABLE = "favorites"
+    const val TABLE = FavoritesPages.PLACED
 
     private const val ON_DESKTOP = -100L
     private const val IN_DOCK = -101L
@@ -71,10 +78,13 @@ private object FavoritesLayout {
         TYPE_APP_SHORTCUT to ForeignKind.APP_SHORTCUT
     )
 
-    // A stacking order column comes with a dock that has pages and with
-    // page numbers that are real ones; without it the dock is one row whose
-    // "screen" is the slot, and pages are ids.
+    // A stacking order column comes with a dock that has pages; without it
+    // the dock is one row whose "screen" is the slot. Nebula: only its
+    // presence is read; what its numbers say of overlapping items isn't known.
     private const val STACKING = "zOrder"
+    private const val HOME_PAGE = "desktop_default_page"
+    private const val OVERLAP_WIDGETS = "widget_overlap"
+    private const val OVERLAP_ANYTHING = "widget_overlap_when_placing"
 
     // The item's own flags: one of them marks a title the user gave it.
     private const val FLAGS = "novaFlags"
@@ -85,23 +95,42 @@ private object FavoritesLayout {
     private const val INFO_GRID = 7
     private const val GRID_SIZE = 1
     private const val GRID_DOCK = 2
-    private const val VALUE_INT = 3
 
     fun read(rows: List<Row>, contents: BackupContents): ForeignLayout {
         val paged = rows.any { it.has(STACKING) }
         // Rows on the home screen; a drawer folder's are no part of it.
         val placed = rows.filter { place(it) != null }
-        val items = placed.mapNotNull { item(it, paged) }
-        return ForeignLayout(
+        // Nebula: home pages by their place, whatever ids they go by: where
+        // pages go by number, and where a table ranks them. Else their order
+        // is in the settings (PlainLayout), which goes by the ids.
+        val ranked = contents.tables[FavoritesPages.TABLE].orEmpty()
+        val onPages = placed.filter { place(it) == ForeignPlace.DESKTOP }.map(::screen)
+        val places = if (paged || ranked.isNotEmpty()) FavoritesPages.places(onPages, ranked) else null
+        val items = placed.mapNotNull { item(it, paged) }.map { item ->
+            if (places != null && item.place == ForeignPlace.DESKTOP) {
+                item.copy(page = places.getValue(item.page))
+            } else {
+                item
+            }
+        }
+        val layout = ForeignLayout(
             items,
             grid(contents),
             literalPages = paged,
+            // Nebula: the page Home lands on, by its place among them.
+            homePage = contents.prefs[HOME_PAGE]?.toIntOrNull()?.takeIf { paged && it >= 0 } ?: 0,
             unread = placed.size - items.size,
             folderLook = FolderLookPrefs.read(contents.prefs),
             folderWindow = FolderWindowPrefs.read(contents.prefs),
             iconLook = IconLookPrefs.read(contents.prefs),
-            searchPlacement = searchPlacement(contents.prefs)
+            searchPlacement = searchPlacement(contents.prefs),
+            overlapWidgets = StoredFields.bool(contents.prefs[OVERLAP_WIDGETS]) == true,
+            overlapAnything = StoredFields.bool(contents.prefs[OVERLAP_ANYTHING]) == true
         )
+        if (paged) return layout
+        // Nebula: the rest is in the settings (PlainLayout).
+        val screens = onPages.mapTo(HashSet()) { places?.getValue(it) ?: it }
+        return PlainLayout.finished(layout, screens, contents)
     }
 
     // A widget sits in the grid and has no fixed bar. The persistent bar
@@ -146,6 +175,8 @@ private object FavoritesLayout {
         }
     }
 
+    private fun screen(row: Row): Int = row.int("screen") ?: 0
+
     private fun Long.hasFlag(flag: Long) = (this and flag) != 0L
 
     private fun item(row: Row, paged: Boolean): ForeignItem? {
@@ -154,7 +185,7 @@ private object FavoritesLayout {
         val flags = row.long(FLAGS)
         val place = place(row)
         val intent = IntentText.parse(row.text("intent"))
-        val screen = row.int("screen") ?: 0
+        val screen = screen(row)
         val slotOnly = place == ForeignPlace.DOCK && !paged
         return if (id == null || kind == null || place == null) {
             null
@@ -196,17 +227,17 @@ private object FavoritesLayout {
         val state = contents.info?.let(ProtoFields::parse)?.message(INFO_GRID)
         val stated = BackupLayouts.size(state?.text(GRID_SIZE), ',')
             ?: BackupLayouts.size(prefs["migration_src_workspace_size"], ',')
-        val settings = typedSettings(contents.settings)
+        val settings = TypedSettings(contents.settings)
         return ForeignGrid(
             cols = desktop?.second ?: stated?.first ?: prefs["pref_workspaceColumns"]?.toIntOrNull(),
             rows = desktop?.first ?: stated?.second ?: prefs["pref_workspaceRows"]?.toIntOrNull(),
             dockSlots = dockSlots(prefs, state),
             pageCount = prefs["workspace_screen_count"]?.toIntOrNull(),
-            drawerCols = drawer?.second ?: settings["drawer_columns"],
+            drawerCols = drawer?.second ?: settings.int("drawer_columns"),
             drawerRows = drawer?.first,
             drawerColsLand = drawerLand?.second,
             drawerRowsLand = drawerLand?.first,
-            folderCols = settings["folder_columns"],
+            folderCols = settings.int("folder_columns"),
             subgrid = prefs["desktop_grid"]?.contains("subgrid") == true
         )
     }
@@ -216,17 +247,6 @@ private object FavoritesLayout {
             ?: state?.int(GRID_DOCK)?.takeIf { it > 0 }
             ?: prefs["migration_src_hotseat_count"]?.toIntOrNull()
             ?: prefs["pref_hotseatColumns"]?.toIntOrNull()
-
-    // A typed preferences store's whole numbers: entries of a name and a
-    // value, the value's own field telling its type.
-    private fun typedSettings(bytes: ByteArray?): Map<String, Int> {
-        val entries = bytes?.let(ProtoFields::parse)?.messages(1).orEmpty()
-        return entries.mapNotNull { entry ->
-            val name = entry.text(1)
-            val number = entry.message(2)?.int(VALUE_INT)
-            if (name != null && number != null) name to number else null
-        }.toMap()
-    }
 }
 
 // Placed items split from what they launch: a row per spot, naming a
@@ -256,19 +276,22 @@ private class SplitLayout(contents: BackupContents) {
 
     fun read(): ForeignLayout {
         val layouts = placed.groupBy { it.long("configId") }
-        // The home pages are the layout holding the most, of those that
-        // could not be a dock where there are any: a dock of more icons
-        // than the home screen was taken for it, and the two came in
-        // swapped. The dock is the biggest other one that fits the dock's
-        // grid on one screen.
+        // The home pages are the layout holding the most, of those that could
+        // not be a dock where there are any: a dock of more icons than the
+        // home screen would be taken for it, and the two come in swapped. The
+        // dock is the biggest other one that fits its grid on one screen.
         val home = layouts.entries.maxWithOrNull(
             compareBy<Map.Entry<Long?, List<Row>>>({ !fitsDock(it.value) }, { it.value.size })
         )
         val dock = layouts.filter { it.key != home?.key }.values.filter(::fitsDock).maxByOrNull { it.size }.orEmpty()
-        val dockBottom = dock.maxOfOrNull { it.float("cellY") ?: 0f } ?: 0f
-        val spots = home?.value.orEmpty().map { it to desktopSpot(it) } + dock.map { it to dockSpot(it, dockBottom) }
-        val read = spots.map { (row, spot) -> item(row, spot) }
-        val items = read.filterNotNull().flatMap { listOf(it) + members(it) }
+        // Nebula: a widget's row is no dock page, as the widget goes onto a
+        // home page: under the icons, it would leave the first one empty.
+        val dockBottom = dock.filter { provider(widgets[it.long("idWidget")]) == null }
+            .maxOfOrNull { it.float("cellY") ?: 0f } ?: 0f
+        val pages = home?.value.orEmpty()
+        val spots = pages.map { it to desktopSpot(it) } + dock.map { it to dockSpot(it, dockBottom) }
+        val read = spots.flatMap { (row, spot) -> grouped(row, spot) ?: listOf(item(row, spot)) }
+        val items = read.filterNotNull().let { it + folderContents(it) }
         return ForeignLayout(
             items,
             ForeignGrid(
@@ -277,7 +300,7 @@ private class SplitLayout(contents: BackupContents) {
             // Pages may run to both sides of the home page, and one may hold
             // nothing that comes over.
             literalPages = false,
-            homePage = sizes.homePage,
+            homePage = homePage(sizes.homePage, pages, items),
             unread = read.count { it == null }
         )
     }
@@ -299,8 +322,31 @@ private class SplitLayout(contents: BackupContents) {
         kind = ForeignKind.APP,
         place = ForeignPlace.DOCK,
         page = (bottom - (row.float("cellY") ?: 0f)).toInt(),
-        x = row.float("cellX") ?: 0f
+        x = row.float("cellX") ?: 0f,
+        // Nebula: a widget is as wide on a home page as it was here.
+        spanX = row.float("spanX") ?: 1f,
+        spanY = row.float("spanY") ?: 1f
     )
+
+    // Nebula: the icons of a group placed as one, a widget of the launcher's
+    // own that its icons name; null for anything else. They fill the cells
+    // the group covers in their order, row by row. One it has no cell for is
+    // null, and counted with what can't come over.
+    private fun grouped(row: Row, spot: ForeignItem): List<ForeignItem?>? {
+        val group = row.long("idWidget") ?: return null
+        val icons = launchables.filter { it.long("iconGroupId") == group && it.long(PARENT) == null }
+        val cols = spot.spanX.roundToInt().coerceAtLeast(1)
+        val cells = cols * spot.spanY.roundToInt().coerceAtLeast(1)
+        return icons.takeIf { it.isNotEmpty() }?.sortedBy { it.int("position") ?: 0 }?.mapIndexed { index, icon ->
+            val down = index / cols
+            val cell = spot.copy(
+                // A row further down the dock is a dock page nearer the first.
+                page = if (spot.place == ForeignPlace.DOCK) spot.page - down else spot.page,
+                x = spot.x + index % cols, y = spot.y + down, spanX = 1f, spanY = 1f
+            )
+            icon.long("id")?.takeIf { index < cells }?.let { launchable(it, cell) }
+        }
+    }
 
     private fun item(row: Row, spot: ForeignItem): ForeignItem? {
         val launchable = row.long("idLaunchable")?.takeIf { it > 0 }
@@ -321,10 +367,24 @@ private class SplitLayout(contents: BackupContents) {
         }
     }
 
+    // Nebula: what the folders among [placed] hold, with what a folder inside
+    // one holds in turn. Each folder is opened once, so one a damaged backup
+    // puts inside itself ends there.
+    private fun folderContents(placed: List<ForeignItem>): List<ForeignItem> {
+        val opened = HashSet<Long>()
+        val found = ArrayList<ForeignItem>()
+        var level = placed
+        while (level.isNotEmpty()) {
+            level = level.filter { it.kind == ForeignKind.FOLDER && opened.add(it.id) }.flatMap(::members)
+            found += level
+        }
+        return found
+    }
+
     // What a folder holds; nothing for anything else.
     private fun members(folder: ForeignItem): List<ForeignItem> =
         launchables.takeIf { folder.kind == ForeignKind.FOLDER }.orEmpty()
-            .filter { it.long("idParentFolderLaunchable") == folder.id }
+            .filter { it.long(PARENT) == folder.id }
             .mapNotNull { member ->
                 val inside = ForeignItem(
                     id = 0, kind = ForeignKind.APP, place = ForeignPlace.FOLDER,
@@ -383,12 +443,24 @@ private class SplitLayout(contents: BackupContents) {
         // The two a layout can't be read without, then the rest.
         val TABLES = listOf(PLACED, ACTION, LAUNCHABLE, WIDGET)
 
+        // The folder a launchable is in.
+        private const val PARENT = "idParentFolderLaunchable"
         private const val TYPE_FOLDER = 9
         private const val TYPE_APP = 7
         // 0 to 5 are the kinds of app an icon can stand for.
         private val APP_TYPES = (0..5) + TYPE_APP
         private const val MAIN_ACTION = 1
         private const val EDGE = 0.05f
+
+        // Nebula: the page Home lands on. One that holds only the launcher's own
+        // widgets brings nothing over, and the page after it takes its place, or
+        // the last where none is after it.
+        private fun homePage(home: Int, rows: List<Row>, items: List<ForeignItem>): Int {
+            val left = items.filter { it.place == ForeignPlace.DESKTOP }.map { it.page }.distinct().sorted()
+            val closed = home !in left && rows.any { (it.int("screen") ?: 0) == home }
+            return if (closed) left.firstOrNull { it > home } ?: left.lastOrNull() ?: home else home
+        }
+
         // The first layout profile's grids, wherever in its document they
         // sit.
         private fun sizes(prefs: Map<String, String>): Sizes {

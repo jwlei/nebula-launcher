@@ -10,6 +10,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
+import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.ItemIcons
@@ -33,6 +34,9 @@ class GroupIcons(
         itemIcons.customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw)
             ?.let { com.supernova.launcher.ui.TabIcons.Untinted(it) }
             ?: com.supernova.launcher.ui.TabIcons.groupGlyph(context, group.name)
+
+    // All's, as its tab shows it (tinted by the view, as a group tab's glyph).
+    fun allTab(tab: AllTab): Drawable = itemIcons.allTabIcon(tab)
 
     // A tab's row picture: its first apps' icons, each over the one before
     // with a gap cut round it, so they read apart on any card. An empty

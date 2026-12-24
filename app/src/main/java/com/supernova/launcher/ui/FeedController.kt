@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -467,9 +468,7 @@ class FeedController(
         onPaneShown()
         applyStyle()
         configureHeader()
-        mediaSource.onShown()
-        calendarSource.onShown()
-        contactsSource.onShown()
+        runSources(viewModel.state.value.prefs)
         collectJob = scope.launch {
             launch {
                 combine(
@@ -482,18 +481,28 @@ class FeedController(
                 // opened, which the rebuild below shows. Nebula: and an app
                 // made private, which its cards leave out (PrivateCards).
                 viewModel.state.map { Triple(it.model.feedCards, it.model.feedOrder, it.prefs.lockedApps) }
-                    .distinctUntilChanged().drop(1).collect { rebuild() }
+                    .distinctUntilChanged().drop(1).collect { rebindCards() }
             }
         }
         // Opening is not a change of fullscreen card: the page goes
         // straight to it below rather than travelling there.
         fullscreenCard = FeedOrder.fullscreen(viewModel.feedCards())?.id
-        rebuild()
+        rebindCards()
         // The page opens on the full-page card, so it has the screen from
         // the first frame; the list says so again once it is laid out.
         pageCovered = hasFullPageCard()
         applyStatusBar()
         ui?.feedRecycler?.post { fillPages?.showFillPage() }
+    }
+
+    // Nebula: a source runs only while its card is on, or each opening read
+    // the calendar and the starred contacts for cards nobody has.
+    private fun runSources(prefs: LauncherPrefs) {
+        listOf(
+            mediaSource to prefs.feedShowMedia,
+            calendarSource to prefs.feedShowCalendar,
+            contactsSource to prefs.feedShowContacts
+        ).forEach { (source, on) -> if (on) source.onShown() else source.onHidden() }
     }
 
     // The activity is being destroyed with the pane open: let go of every
@@ -517,7 +526,12 @@ class FeedController(
     // A card's featured widget has one view, and a card shown elsewhere
     // meanwhile (search) takes it: the open pane binds its cards again to
     // get it back.
-    fun rebindCards() = rebuild()
+    // Nebula: every card is bound, where rebuild alone binds the ready-made
+    // ones that have news.
+    fun rebindCards() {
+        drawnFrom = null
+        rebuild()
+    }
 
     // Nebula: also as the launcher comes back to the front, so access granted
     // in the system's settings shows on the open feed (media's among it).
@@ -527,7 +541,7 @@ class FeedController(
     fun refreshSources() {
         if (!shown) return
         // Private apps drawn while unlocked: leaving the home screen locked them.
-        if (drawnUnlocked && !AppLock.unlocked()) rebuild()
+        if (drawnFrom?.unlocked == true && !AppLock.unlocked()) rebuild()
         mediaSource.refresh()
         if (calendarSource.state.value == CalendarCardSource.CalendarState.NeedsPermission) calendarSource.refresh()
         if (contactsSource.state.value == ContactsCardSource.ContactsState.NeedsPermission) contactsSource.refresh()
@@ -542,12 +556,13 @@ class FeedController(
             return
         }
         rebuildPending = false
-        drawnUnlocked = AppLock.unlocked()
+        val from = DrawnFrom(viewModel.state.value)
         val prefs = viewModel.state.value.prefs
         // The built-in cards with something to show, by their order key.
         val builtIns = HashMap<String, FeedAdapter.Row>()
         if (prefs.feedShowMedia) {
-            mediaSource.state.value?.let { builtIns[FeedOrder.MEDIA] = FeedAdapter.Row.Media(it) }
+            (mediaSource.state.value as? MediaCardSource.MediaState.Playing)
+                ?.let { builtIns[FeedOrder.MEDIA] = FeedAdapter.Row.Media(it) }
         }
         if (prefs.feedShowCalendar) {
             when (val state = calendarSource.state.value) {
@@ -578,8 +593,11 @@ class FeedController(
         // ready-made cards that are off. With cards, the list is the cards
         // alone - Add card and Feed settings live on the Feed page, which
         // the search pill's own button opens.
-        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs), readyMadeQuiet(prefs, builtIns.keys)))
-        adapter.submit(rows)
+        if (rows.isEmpty()) {
+            rows.add(emptyFeed(prefs, mediaSource.state.value, calendarSource.state.value, contactsSource.state.value))
+        }
+        adapter.submit(rows, all = from != drawnFrom)
+        drawnFrom = from
         // The last full-page card may have gone with this rebuild.
         if (!hasFullPageCard()) pageCovered = false
         applyStatusBar()
@@ -591,21 +609,6 @@ class FeedController(
         }
         fullscreenCard = fullscreen
     }
-
-    private fun readyMadeOff(prefs: LauncherPrefs): List<String> = listOfNotNull(
-        FeedOrder.MEDIA.takeUnless { prefs.feedShowMedia },
-        FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
-        FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
-    )
-
-    // Nebula: the ready-made cards that are on but have nothing to show, so
-    // the empty page can say so. Calendar and contacts not yet read are left
-    // out: they are about to show or to join these.
-    private fun readyMadeQuiet(prefs: LauncherPrefs, shown: Set<String>): List<String> = listOfNotNull(
-        FeedOrder.MEDIA.takeIf { prefs.feedShowMedia },
-        FeedOrder.CALENDAR.takeIf { prefs.feedShowCalendar && calendarSource.state.value != null },
-        FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts && contactsSource.state.value != null }
-    ).filterNot { it in shown }
 
     // A ready-made card turned on from the empty page; calendar and contacts
     // ask for their access as they would from settings.
@@ -628,12 +631,12 @@ class FeedController(
 
     private var rebuildPending = false
 
-    // Nebula: whether the rows were last built with the private apps unlocked.
-    private var drawnUnlocked = false
+    // Nebula: as the cards were last bound; null to bind them all.
+    private var drawnFrom: DrawnFrom? = null
 
     // Moving cards: a long-press picks one up and a drag moves it.
     private val cardOrder = FeedCardOrder(adapter, viewModel)
-    private val cardDrag = FeedCardDrag(adapter, viewModel, cardOrder) { if (rebuildPending) rebuild() }
+    private val cardDrag = FeedCardDrag(adapter, viewModel, cardOrder) { if (rebuildPending) rebindCards() }
 
     // ---- Chrome ----------------------------------------------------------
 
@@ -720,7 +723,8 @@ class FeedController(
         val rows = listOf(prefs.feedShowMedia, prefs.feedShowCalendar, prefs.feedShowContacts)
         if (rows != appliedRows) {
             appliedRows = rows
-            rebuild()
+            runSources(prefs)
+            rebindCards()
         }
     }
 
@@ -908,3 +912,37 @@ class FeedController(
 // preview's (FeedPreview).
 internal fun feedShade(prefs: LauncherPrefs): Int =
     LabelStyler.parseColor(prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
+
+// Nebula: what the feed's cards are drawn from besides their own settings: the
+// icons, the apps, whose names they have, and whether the private ones are
+// unlocked.
+private data class DrawnFrom(val icons: Int, val apps: List<LaunchableApp>, val unlocked: Boolean) {
+    constructor(state: LauncherUiState) : this(state.iconGeneration, state.apps, AppLock.unlocked())
+}
+
+// The page of a feed with no card in it. It has a button for each ready-made
+// card that is off. Nebula: and for media, on from the start, while Nebula has
+// no notification access: calendar and contacts ask for theirs on their cards,
+// but media has no card without it, and the page said it had nothing to show.
+// The others that are on have nothing to show, and it says so. Calendar and
+// contacts not yet read are left out: they are about to show or to join these.
+internal fun emptyFeed(
+    prefs: LauncherPrefs,
+    media: MediaCardSource.MediaState?,
+    calendar: CalendarCardSource.CalendarState?,
+    contacts: ContactsCardSource.ContactsState?
+): FeedAdapter.Row.Empty {
+    val asksForMedia = media == MediaCardSource.MediaState.NeedsAccess
+    return FeedAdapter.Row.Empty(
+        readyMade = listOfNotNull(
+            FeedOrder.MEDIA.takeIf { !prefs.feedShowMedia || asksForMedia },
+            FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
+            FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
+        ),
+        quiet = listOfNotNull(
+            FeedOrder.MEDIA.takeIf { prefs.feedShowMedia && !asksForMedia },
+            FeedOrder.CALENDAR.takeIf { prefs.feedShowCalendar && calendar != null },
+            FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts && contacts != null }
+        )
+    )
+}

@@ -31,6 +31,7 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.StackedWidget
+import com.supernova.launcher.data.WidgetIdSources
 import com.supernova.launcher.data.WidgetScale
 import com.supernova.launcher.data.WidgetStacks
 import com.supernova.launcher.data.WidgetUnits
@@ -91,6 +92,7 @@ class WidgetController(
     private val appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(activity)
     private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID).also {
         it.folderContent = host::folderContent
+        it.heldIds = { viewModel.state.value.run { WidgetIdSources.referenced(model, prefs) } }
     }
 
     fun startListening() {
@@ -453,9 +455,9 @@ class WidgetController(
 
     // True while the widget under the finger is handling this gesture itself:
     // from the move on which its content claimed the stream.
-    // Nebula: content that could scroll up and down had the whole stream from
-    // the press, so a swipe left or right over a list was never seen. What it
-    // keeps from the press on is the swipes up and down (swipeClaims).
+    // Nebula: not from the press, or a swipe left or right over a list is
+    // never seen: from the press on, content that scrolls up and down keeps
+    // only those swipes (swipeClaims).
     fun trackWidgetScroll(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -549,9 +551,7 @@ class WidgetController(
         slot.removeAllViews()
         // Guarded like every other widget view: a binder failure shows the
         // built-in bar this time rather than crashing.
-        val view = runLogged("create search bar widget view") {
-            appWidgetHost.createView(activity.applicationContext, id, info)
-        }.getOrNull()
+        val view = newHostView("search bar widget view", id, info)
         if (view == null) {
             hostedSearchWidgetId = 0
             return null
@@ -705,8 +705,13 @@ class WidgetController(
     // The one AppWidgetHostView factory: workspace items and feed cards both
     // host through it so the activity.applicationContext inflation constraint and the
     // corner clip apply everywhere.
-    private fun createWidgetHostView(widgetId: Int, info: AppWidgetProviderInfo): AppWidgetHostView? {
-        val hostView: AppWidgetHostView = runLogged("create widget view") {
+    private fun createWidgetHostView(widgetId: Int, info: AppWidgetProviderInfo): AppWidgetHostView? =
+        newHostView("widget view", widgetId, info)?.also(::applyWidgetCornerRadius)
+
+    // Nebula: the view alone, for the search bar's and the drawer dock's
+    // widgets too, which have no corners of the launcher's.
+    private fun newHostView(what: String, widgetId: Int, info: AppWidgetProviderInfo): AppWidgetHostView? {
+        val hostView: AppWidgetHostView = runLogged("create $what") {
             // Never the activity context: AppCompat installs an inflater
             // factory that rewrites ImageView into AppCompatImageView, and
             // RemoteViews then refuses reflected calls on the substituted
@@ -719,7 +724,6 @@ class WidgetController(
         // update inflated on the main thread, and the updates queued while
         // away all landed in onStart, on the Home press.
         hostView.setExecutor(WIDGET_INFLATION)
-        applyWidgetCornerRadius(hostView)
         return hostView
     }
 
@@ -759,7 +763,6 @@ class WidgetController(
         stack.speed = { Animations.factor(viewModel.state.value.prefs) }
     }
 
-    // The stack view showing this item, if it is one.
     fun stackView(item: LauncherItem): WidgetStackView? = stackViews[item.id]
 
     // Nebula: the view this item is on its page, a stack's or a widget's.
@@ -1132,7 +1135,7 @@ class WidgetController(
         val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
         viewModel.set(
             com.supernova.launcher.data.Pref.drawerExtras,
-            extras.copy(dock = extras.dock.withWidget(target.tab, key, span)).encode()
+            extras.copy(dock = extras.dock.withWidget(target.tab, key, span, target.columns)).encode()
         )
     }
 
@@ -1141,9 +1144,7 @@ class WidgetController(
 
     fun drawerDockWidget(appWidgetId: Int): View? = dockWidgetViews[appWidgetId] ?: run {
         val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return null
-        runLogged("create drawer dock widget view") {
-            appWidgetHost.createView(activity.applicationContext, appWidgetId, info)
-        }.getOrNull()?.also {
+        newHostView("drawer dock widget view", appWidgetId, info)?.also {
             dockWidgetViews[appWidgetId] = it
             reportSizeOnLayout(appWidgetId, it)
         }

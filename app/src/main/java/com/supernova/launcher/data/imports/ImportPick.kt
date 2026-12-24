@@ -10,7 +10,9 @@ internal data class ImportPick(
     // The names apps were given there.
     val names: Boolean,
     // The drawer folders, by their id in the backup (ForeignGroup.id).
-    val folders: Set<Long>
+    val folders: Set<Long>,
+    // The apps it hid, hidden here too.
+    val hidden: Boolean = false
 )
 
 // A backup's layout and what to take of it.
@@ -18,10 +20,15 @@ internal class PickedLayout(val layout: ForeignLayout, val pick: ImportPick)
 
 // What a backup has to offer, only what this phone can use: a folder counts
 // the apps installed here, and one left with none isn't offered.
-internal class ImportOffer(val home: Boolean, val tabs: Int, val names: Int, val folders: List<Folder>) {
+internal class ImportOffer(
+    val home: Boolean,
+    val tabs: Int,
+    val names: Int,
+    val folders: List<Folder>,
+    val hidden: Int = 0
+) {
 
-    // Nothing this phone can use: no checklist to tick.
-    val isEmpty: Boolean get() = !home && tabs == 0 && names == 0 && folders.isEmpty()
+    val isEmpty: Boolean get() = !home && tabs == 0 && names == 0 && hidden == 0 && folders.isEmpty()
 
     class Folder(val id: Long, val title: String, val apps: Int)
 
@@ -35,7 +42,8 @@ internal class ImportOffer(val home: Boolean, val tabs: Int, val names: Int, val
                 folders = groups.filter { it.folder }.map { folder ->
                     val apps = folder.apps.mapNotNull { DrawerGroupConverter.key(it, phone) }.distinct().size
                     Folder(folder.id, folder.title.ifBlank { phone.groupNames.folder }, apps + folder.folders.size)
-                }.filter { it.apps > 0 }
+                }.filter { it.apps > 0 },
+                hidden = ImportedHiddenApps.keyed(layout.hidden, phone).size
             )
         }
     }

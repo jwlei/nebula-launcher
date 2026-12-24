@@ -3,12 +3,11 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.core.content.edit
 
-// Nebula (decision of 18 December): Settings opens on its first page, but
-// opened again within five minutes of being left it is still on the page
-// that was open. Settings lives on in a task of its own, so without this it
-// came back on whatever page was left, however long ago (a Backup page days
-// later). The time it was left is kept on this device beside the open folds
-// (OffSwitch.UI_STATE_PREFS), so it also holds after Android ended the app.
+// Nebula: Settings opens on its first page, but opened again within five
+// minutes of being left it is still on the page that was open. It lives on in
+// a task of its own, so without this it came back on whatever page was left,
+// however long ago. The time it was left is kept on this device beside the open
+// folds (OffSwitch.UI_STATE_PREFS), so it also holds after Android ended the app.
 class SettingsReturn(private val context: Context, private val store: String) {
 
     // Left since it last showed: only then does an opening count as a new

@@ -11,15 +11,15 @@ import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
-// Search by index (Nebula, the INDEX_SEARCH action), in the app drawer in
-// place of its list (DrawerController.showIndexSearch): a tile for each first
-// letter the drawer's apps start with, at the foot where a thumb reaches; a
-// tile shows that letter's apps as the drawer shows its own (its tiles or
-// rows, icons, labels and font, tap and long press); its header has the
-// drawer's full list (at its end, on the tiles too) and the way back to the
-// letters. Back goes from a letter to the tiles (back()), and from the tiles
-// closes the drawer, as a tap off the panel does from either. The
-// drawer's button held has a menu, for the hidden and private apps (IndexMenu).
+// Search by index (Nebula, the INDEX_SEARCH action), in the app drawer in place
+// of its list (DrawerController.showIndexSearch): a tile for each first letter
+// the drawer's apps start with, at the foot where a thumb reaches. A tile shows
+// that letter's apps as the drawer shows its own (tiles or rows, icons, labels,
+// font, tap and long press). The header has the way back to the letters and, on
+// the tiles too, the drawer's full list; that button held has a menu for the
+// hidden and private apps (IndexMenu). Back goes from a letter to the tiles
+// (back()), and from the tiles closes the drawer, as a tap off the panel does
+// from either.
 class IndexSearchPanel(private val container: ViewGroup, private val host: Host) {
 
     interface Host {
@@ -58,9 +58,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private lateinit var header: LinearLayout
     private lateinit var body: LinearLayout
     private lateinit var scroll: IndexSearchViews.CappedScroll
-    // The drawer's full list, at the header's end on the tiles and a letter;
-    // one view, moved between them as the header is rebuilt, and made anew
-    // with the colours on each show.
+    // The drawer's full list, at the header's end: one view, moved over as the
+    // header is rebuilt, and made anew with the colours on each show.
     private lateinit var drawerButton: View
     // The drawer's button held: the hidden and private apps.
     val menu = IndexMenu(context, host, { isShowing }, ::refresh)
@@ -267,7 +266,6 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         // which keeps its place at the end.
         val title = views.title(LETTER_SP).apply {
             text = key
-            // The letter goes back to the tiles, as Back does.
             setOnClickListener { showTiles() }
         }
         setHeader(

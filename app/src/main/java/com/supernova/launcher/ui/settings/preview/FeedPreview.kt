@@ -24,11 +24,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
 
 // Nebula: the Feed page's preview, a miniature of the feed as FeedController
-// styles it: its shade over the wallpaper, the search bar it embeds (the
-// home bar's look with the feed's own buttons, while it is shown) and its
-// first cards (names, FeedPreviewCards) in the CARDS surface's colours,
-// border and blur on the card's own plate (bg_feed_card). show() restyles it
-// in place, so it follows a slider.
+// styles it: its shade, the search bar it embeds (the home bar's look with the
+// feed's own buttons) and its first cards (names, FeedPreviewCards) on the
+// card's own plate (bg_feed_card). show() restyles it in place, so it follows
+// a slider.
 // dims: whether it fades while the feed is off, as the page's rows do; not in
 // a colour sheet, which shows the colours as they are.
 @android.annotation.SuppressLint("ViewConstructor") // Only ever made in code.

@@ -18,6 +18,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.ui.theme.ContrastRatio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,14 +50,12 @@ class EditWidgetSheet(
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
-            // Nebula (decision of 18 December): a swipe down closes the sheet
-            // from any height; it no longer stops part way on the way.
+            // Nebula: a swipe down closes the sheet from any height.
             skipCollapsed = true
             peekHeight = 0
-            // Left to look after the gesture bar's inset, the behavior puts its
-            // own insets listener on the sheet at its first layout, in place of
-            // HomeEditController's: edit mode then kept the bars it started
-            // with through a rotation, and never heard of the keyboard.
+            // Else the behavior puts its own insets listener on the sheet at
+            // its first layout, in place of HomeEditController's, and edit
+            // mode hears of no rotation or keyboard.
             isGestureInsetBottomIgnored = true
             state = BottomSheetBehavior.STATE_HIDDEN
             keepOutWhileHidden()
@@ -79,7 +78,9 @@ class EditWidgetSheet(
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
 
-    private val tabs = WidgetPickerTabs(binding.editWidgetTabs, binding.editWidgetSearch, adapter)
+    private val tabs = WidgetPickerTabs(
+        binding.editWidgetTabs, binding.editWidgetSearch, adapter, binding.editWidgetRecycler
+    )
 
     init {
         binding.editWidgetRecycler.layoutManager = LinearLayoutManager(activity)
@@ -102,8 +103,7 @@ class EditWidgetSheet(
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
                 if (newState == BottomSheetBehavior.STATE_HIDDEN) closed()
-                // Part way up again, the field is out of sight under the
-                // keyboard: the keyboard goes.
+                // Part way up again, the keyboard would cover the field.
                 if (newState == BottomSheetBehavior.STATE_COLLAPSED) dropKeyboard()
             }
 
@@ -132,11 +132,10 @@ class EditWidgetSheet(
         fitHeight()
     }
 
-    // Expanded, the sheet stops under the status bar rather than running its
-    // handle up into it: a sheet opens to its own height, so it is the parent's
-    // height less the bar. Not a top margin: the behaviour adds a margin to
-    // the collapsed sheet when it lays it out but not when it settles after a
-    // drag, so the sheet came back a status bar higher (#161).
+    // Expanded, the sheet stops under the status bar: it opens to its own
+    // height, so that is the parent's less the bar. Not a top margin: the
+    // behaviour adds one when it lays out the collapsed sheet but not when it
+    // settles after a drag, so the sheet came back a status bar higher (#161).
     fun fitHeight() {
         val room = binding.root.height - topBar
         if (room <= 0) return
@@ -200,7 +199,7 @@ class EditWidgetSheet(
     private fun paint() {
         val look = PickerLook.of(activity, viewModel.state.value.prefs)
         adapter.look = look
-        isLight = ColorUtils.calculateLuminance(look.page) > LIGHT_SURFACE
+        isLight = ContrastRatio.isLight(look.page)
         (sheet.background?.mutate() as? GradientDrawable)?.apply {
             setColor(if (isLight) look.page else ColorUtils.setAlphaComponent(look.page, SEE_THROUGH))
             setStroke(sheet.dp(1), if (isLight) 0 else EDGE)
@@ -231,11 +230,10 @@ class EditWidgetSheet(
             val (cellWidth, cellHeight) = host.cellSizePx()
             val (cols, rows) = host.grid()
             val icons = WidgetPickerIcons.of(viewModel.appCatalog())
-            // The launcher's own row heads the list and is all that shows
-            // as the sheet rises, so the first time it goes in at once; the
-            // apps follow. Later the last list stays until the new one is
-            // ready: cut to one row, the sheet lost its place and came back
-            // at the top every time.
+            // The launcher's own row heads the list and is all that shows as
+            // the sheet rises, so the first time it goes in at once. Later the
+            // last list stays until the new one is ready: cut to one row, the
+            // sheet came back at the top every time.
             val own = withContext(Dispatchers.Default) {
                 WidgetPickerGroups.launcherGroup(
                     activity, icons, WidgetPickerGroups.CellGrid(cellWidth, cellHeight, cols, rows)
@@ -253,7 +251,6 @@ class EditWidgetSheet(
         const val OPEN_SHARE = 0.645f
         const val LOW_WINDOW_DP = 480
         const val LIST_END_DP = 24
-        const val LIGHT_SURFACE = 0.5
 
         // 96% of the color, and white at 14% round its top.
         const val SEE_THROUGH = 0xF5
@@ -269,12 +266,11 @@ private fun WidgetPickerAdapter.leaveOutLocked(context: Context) {
     if (left.size < groups.size) submit(left, expandAll = false)
 }
 
-// The sheet settles on a scroller, which the system's animation scale
-// doesn't reach. With animations off (instant) it is put where the state
-// rests first, so the settle has nowhere to go and the state lands at once.
-// A layout pending puts the sheet back where its old state rests and the
-// behaviour settles after it, from a post: so the sheet is put in place
-// again from a post queued just ahead of that one.
+// The sheet settles on a scroller, which the system's animation scale doesn't
+// reach: with animations off (instant) it is put where the state rests first,
+// so the state lands at once. A layout pending puts it back and the behaviour
+// settles after that, from a post: so it is put in place again from a post
+// queued just ahead of that one.
 private fun BottomSheetBehavior<*>.settle(sheet: View, target: Int, instant: Boolean) {
     if (instant && sheet.isLaidOut) {
         placeSheet(sheet, target)

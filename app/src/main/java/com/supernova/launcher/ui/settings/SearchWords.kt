@@ -83,6 +83,8 @@ internal object SearchWords {
         R.string.double_tap_keywords to listOf(R.string.gesture_double_tap),
         R.string.swipe_down_keywords to listOf(R.string.gesture_swipe_down),
         R.string.pinch_keywords to listOf(R.string.gesture_pinch_in, R.string.gesture_pinch_out),
+        // The system's name for what the row calls Vibrate.
+        R.string.gestures_vibrate_keywords to listOf(R.string.gestures_vibrate),
         // Backup, About and Labs.
         R.string.export_backup_keywords to listOf(R.string.export_backup, R.string.share_backup),
         R.string.auto_backups_keywords to listOf(R.string.auto_backups),

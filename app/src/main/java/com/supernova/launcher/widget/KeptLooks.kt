@@ -22,14 +22,13 @@ data class KeptLook(
     val settings: String? = null
 )
 
-// Nebula: a widget's look and a Clock's style are kept by widget id, and the
-// id is the phone's: a backup read on another phone, or after the widget went,
-// finds the widget under a new one. So a backup carries them by the widget's
-// place in the layout (its item, and where it is in a stack), and they go back
-// under whatever id the widget has there: at once while it is still bound,
-// else when it is bound again (adopt). Android's own restore brings the two
-// stores as they were and a map from the old ids to the new (moved). And a
-// widget that goes for good takes its look with it (forget).
+// Nebula: a widget's look and a Clock's style are kept by widget id, which is
+// the phone's: a backup read on another phone, or after the widget went, finds
+// the widget under a new one. So a backup carries them by the widget's place in
+// the layout (its item, and where it is in a stack), and they go back at once
+// while it is still bound, else when it is bound again (adopt). Android's own
+// restore brings the stores as they were and a map from the old ids to the new
+// (moved). A widget that goes for good takes its look with it (forget).
 object KeptLooks {
 
     private const val WAITING = "nebula_waiting_looks"
@@ -113,8 +112,7 @@ object KeptLooks {
         }
     }
 
-    // Android's own restore (a new phone, a cloud backup) brought the stores
-    // as the old phone had them, and gave every widget a new id.
+    // Android's own restore (a new phone, a cloud backup): every id is new.
     fun moved(context: Context, oldToNew: Map<Int, Int>) {
         if (oldToNew.isEmpty()) return
         val looks = BlurPanels.stored(context)
@@ -130,10 +128,9 @@ object KeptLooks {
         OwnWidgets.redrawAll(context)
     }
 
-    // What was kept under an old id is kept under its new one. All at once:
-    // a new id is often another widget's old one. An entry left under an id
-    // that is now some other widget's belongs to a widget that didn't come
-    // over, and goes.
+    // All at once: a new id is often another widget's old one. An entry left
+    // under an id that is now some other widget's belongs to a widget that
+    // didn't come over, and goes.
     internal fun <T> moved(entries: Map<Int, T>, oldToNew: Map<Int, Int>): Map<Int, T> {
         val taken = oldToNew.values.toSet()
         val stayed = entries.filterKeys { it !in oldToNew && it !in taken }
