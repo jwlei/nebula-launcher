@@ -9,4 +9,8 @@ object BadgedApps {
     // while nothing was stored.
     fun stored(selected: Set<String>, every: Set<String>): Set<String> =
         if (selected.containsAll(every)) emptySet() else selected
+
+    // Nebula: whether the app's icon shows a badge, by what is stored
+    // (ItemIcons goes by the same).
+    fun shows(stored: Set<String>, key: String): Boolean = stored.isEmpty() || key in stored
 }

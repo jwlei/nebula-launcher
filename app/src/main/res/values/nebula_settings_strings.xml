@@ -836,6 +836,8 @@
     <string name="badge_outline_named">Badge outline</string>
     <string name="was_badge_number_color">Number color</string>
     <string name="was_badge_outline">Outline</string>
+    <!-- Under Test notification badge while Badged apps leaves out Nebula Settings, whose icon the test badges. -->
+    <string name="badge_test_not_badged">Nebula Settings isn\'t among your Badged apps, so its icon won\'t show the badge</string>
     <string name="list_text_color">Text color</string>
     <string name="folder_columns_named">Folder columns</string>
     <string name="home_infinite_scroll">Loop home pages</string>

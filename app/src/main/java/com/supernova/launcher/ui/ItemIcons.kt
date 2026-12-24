@@ -84,7 +84,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         packageName: String,
         className: String?,
         userSerial: Long
-    ): Boolean = prefs.badgeApps.isEmpty() || "$userSerial/$packageName/${className.orEmpty()}" in prefs.badgeApps
+    ): Boolean = BadgedApps.shows(prefs.badgeApps, "$userSerial/$packageName/${className.orEmpty()}")
 
     private fun badgeTarget(packageName: String, userSerial: Long, shortcutId: String?): BadgeTarget {
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()

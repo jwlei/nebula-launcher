@@ -14,6 +14,7 @@ import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
+import com.supernova.launcher.data.OwnSettings
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.SearchWindowMode
@@ -2101,7 +2102,13 @@ object SettingsCatalogue {
                 // waiting for a message.
                 SettingItem.Row(
                     R.string.badge_test,
-                    subtitle = { context.getString(R.string.badge_test_summary) },
+                    // Nebula: the test badges one app's icon, which Badged apps
+                    // may leave out: it says so, or badges look broken.
+                    subtitle = { prefs ->
+                        val settings = OwnSettings.key(context, viewModel.appCatalog().ownSerial)
+                        val badged = com.supernova.launcher.ui.BadgedApps.shows(prefs.badgeApps, settings)
+                        context.getString(if (badged) R.string.badge_test_summary else R.string.badge_test_not_badged)
+                    },
                     onClick = actions.postTestBadge
                 ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
             )

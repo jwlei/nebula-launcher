@@ -669,6 +669,7 @@
     <string name="badge_outline_named">Kantlinje rundt merket</string>
     <string name="was_badge_number_color">Tallfarge</string>
     <string name="was_badge_outline">Kantlinje</string>
+    <string name="badge_test_not_badged">Nebula-innstillinger er ikke blant Apper med merker, så ikonet får ikke noe merke</string>
     <string name="list_text_color">Tekstfarge</string>
     <string name="folder_columns_named">Mappekolonner</string>
     <string name="home_infinite_scroll">Startskjermsidene går i ring</string>
