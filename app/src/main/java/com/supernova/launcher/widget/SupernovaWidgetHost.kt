@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
+import com.supernova.launcher.data.WidgetIdSources
 import com.supernova.launcher.ui.PendingStarts
 import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.ui.theme.SurfaceShadows
@@ -52,8 +53,13 @@ class SupernovaWidgetHost(
     // whoever this host shows its widgets for.
     var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
 
+    // Nebula: the ids the layout has, which no new widget may get
+    // (WidgetIdSources.newId), from whoever adds widgets through this host.
+    var heldIds: () -> Set<Int> = { emptySet() }
+
     override fun allocateAppWidgetId(): Int =
-        super.allocateAppWidgetId().also { KeptLooks.forget(app, listOf(it)) }
+        WidgetIdSources.newId(heldIds(), { super.allocateAppWidgetId() }, ::deleteAppWidgetId)
+            .also { KeptLooks.forget(app, listOf(it)) }
 
     override fun onCreateView(
         context: Context,

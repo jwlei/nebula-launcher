@@ -31,6 +31,7 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.StackedWidget
+import com.supernova.launcher.data.WidgetIdSources
 import com.supernova.launcher.data.WidgetScale
 import com.supernova.launcher.data.WidgetStacks
 import com.supernova.launcher.data.WidgetUnits
@@ -91,6 +92,7 @@ class WidgetController(
     private val appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(activity)
     private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID).also {
         it.folderContent = host::folderContent
+        it.heldIds = { viewModel.state.value.run { WidgetIdSources.referenced(model, prefs) } }
     }
 
     fun startListening() {

@@ -52,4 +52,21 @@ class WidgetIdSourcesTest {
         ) { copy(favorites = listOf(Favorite(widget = FavoriteWidget(4, "com.c/W")))) }
         assertEquals(setOf(1, 2, 3, 4, 5, 6), WidgetIdSources.referenced(model, prefs))
     }
+
+    // Two widgets waiting to be set up again still have 46 and 47, which
+    // Android gives out next: the new widget gets 48, and the two go back.
+    @Test
+    fun aNewIdIsNoneTheLayoutHas() {
+        val given = generateSequence(46) { it + 1 }.iterator()
+        val released = mutableListOf<Int>()
+        assertEquals(48, WidgetIdSources.newId(setOf(12, 46, 47), given::next, released::add))
+        assertEquals(listOf(46, 47), released)
+    }
+
+    @Test
+    fun aNewIdNothingHasIsKept() {
+        val released = mutableListOf<Int>()
+        assertEquals(46, WidgetIdSources.newId(setOf(12), { 46 }, released::add))
+        assertEquals(emptyList(), released)
+    }
 }
