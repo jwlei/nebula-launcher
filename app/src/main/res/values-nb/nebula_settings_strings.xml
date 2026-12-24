@@ -473,6 +473,10 @@
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>
+    <string name="permission_phone">Telefon</string>
+    <string name="permission_phone_use">anrop fra snarveier som ringer direkte</string>
+    <string name="permission_usage_access">Brukstilgang</string>
+    <string name="permission_usage_access_use">Skjermtid-modulen</string>
     <string name="permission_accessibility_used_for">bevegelser som låser skjermen, tar skjermbilde eller åpner Nylige apper, Hurtiginnstillinger eller Av/på-menyen, og bildet av bakgrunnen til uskarphet</string>
     <string name="state_on_with">På · %1$s</string>
     <string name="drawer_dock_per_tab_state">én per fane</string>

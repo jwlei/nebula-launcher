@@ -592,6 +592,11 @@
     <string name="permission_asks_reset">Show permission explanations again</string>
     <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>
     <string name="permission_asks_reset_done">Explanations will show again</string>
+    <!-- On the Permissions page, each with what it is for, after its state: "Not allowed · calls from direct dial shortcuts". -->
+    <string name="permission_phone">Phone</string>
+    <string name="permission_phone_use">calls from direct dial shortcuts</string>
+    <string name="permission_usage_access">Usage access</string>
+    <string name="permission_usage_access_use">the Screen time widget</string>
     <!-- On the Permissions page, after On or Off: what the accessibility service is for. -->
     <string name="permission_accessibility_used_for">gestures that lock the screen, take a screenshot or open Recent apps, Quick settings or the power menu, and the wallpaper\'s picture for blur</string>
     <string name="state_on_with">On · %1$s</string>

@@ -275,6 +275,10 @@ class SettingsActivity : AppCompatActivity() {
         when (permission) {
             com.supernova.launcher.ui.settings.LabsPermission.NOTIFICATIONS ->
                 com.supernova.launcher.ui.PermissionPrompts.openNotificationAccessWithHelp(this)
+            // Nebula: on or off, the system's list of the apps that have it.
+            com.supernova.launcher.ui.settings.LabsPermission.USAGE_ACCESS -> runLogged("open usage access settings") {
+                startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            }
             // On: straight to the system screen to turn it off. Off: the
             // disclosure first.
             com.supernova.launcher.ui.settings.LabsPermission.ACCESSIBILITY -> if (granted) {
