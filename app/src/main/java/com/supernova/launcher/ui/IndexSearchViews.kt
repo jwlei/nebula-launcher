@@ -61,7 +61,8 @@ internal class IndexSearchViews(
 
     // The grid for so many letters in width, and the side of a tile in it.
     fun tileGrid(letters: Int, width: Int, prefs: LauncherPrefs): Pair<IndexGrid.Shape, Int> {
-        val grid = IndexGrid.shape(letters, prefs.indexColumns, prefs.indexRows)
+        val auto = IndexGrid.autoColumns((width / context.resources.displayMetrics.density).toInt())
+        val grid = IndexGrid.shape(letters, prefs.indexColumns, prefs.indexRows, auto)
         val size = prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
         return grid to cellSize(width, grid.columns) * size / IndexGrid.SIZE_MAX
     }

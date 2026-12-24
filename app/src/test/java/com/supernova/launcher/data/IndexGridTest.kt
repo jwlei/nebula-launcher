@@ -13,6 +13,21 @@ class IndexGridTest {
     }
 
     @Test
+    fun `Auto has more columns only where five would be huge`() {
+        // Upright phones, less the panel's sides, up to the widest.
+        listOf(272, 364, 384, 432, 480).forEach { assertEquals(5, IndexGrid.autoColumns(it)) }
+        // An open foldable, a phone on its side, a tablet either way.
+        assertEquals(listOf(6, 9, 8, 14), listOf(600, 822, 752, 1232).map(IndexGrid::autoColumns))
+    }
+
+    @Test
+    fun `the width's columns hold only while neither is set`() {
+        assertEquals(Shape(9, 3), IndexGrid.shape(letters = 26, columns = 0, rows = 0, auto = 9))
+        assertEquals(Shape(4, 7), IndexGrid.shape(letters = 26, columns = 4, rows = 0, auto = 9))
+        assertEquals(Shape(7, 4), IndexGrid.shape(letters = 26, columns = 0, rows = 4, auto = 9))
+    }
+
+    @Test
     fun `set rows with Auto columns spread the letters over exactly those rows`() {
         assertEquals(Shape(7, 4), IndexGrid.shape(letters = 26, columns = 0, rows = 4))
         assertEquals(Shape(6, 4), IndexGrid.shape(letters = 21, columns = 0, rows = 4))
