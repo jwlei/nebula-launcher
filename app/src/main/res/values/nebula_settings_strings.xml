@@ -99,6 +99,8 @@
     <string name="group_search_finds">What search finds</string>
     <string name="search_with_sites">Apps and sites under “Search with”</string>
     <string name="search_contacts_note">Asks for access to your contacts</string>
+    <!-- Under Limit apps to one row, on the Search page. -->
+    <string name="search_apps_one_row_note">Only the best matches, as many as fit in one row</string>
     <string name="search_shortcuts_note">Actions inside apps, such as New message. Also suggested before you type.</string>
     <string name="search_cards_note">Cards in your Feed, by their name</string>
     <string name="search_bar_opens_drawer_note">With Full screen, the home screen search bar opens the app drawer. The search window opens from the Feed, voice search, gestures and Pull to search.</string>

@@ -586,7 +586,6 @@
     <string name="search_window_immersive">Fullskjerm</string>
     <string name="search_window_window">Vindu øverst</string>
     <string name="search_apps_one_row">Begrens apper til én rad</string>
-    <string name="search_apps_one_row_summary">Appresultater i én rad som ruller sidelengs</string>
     <string name="contact_call">Ring</string>
     <string name="contact_message">Melding</string>
     <string name="search_contact_cards">Kontakter som kort</string>

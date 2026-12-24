@@ -1384,7 +1384,7 @@ object SettingsCatalogue {
                     R.string.search_apps_one_row,
                     get = { it.searchAppsOneRow },
                     set = { viewModel.set(Pref.searchAppsOneRow, it) },
-                    subtitle = R.string.search_apps_one_row_summary
+                    subtitle = R.string.search_apps_one_row_note
                 ),
                 SettingItem.Toggle(
                     R.string.search_window_hint,

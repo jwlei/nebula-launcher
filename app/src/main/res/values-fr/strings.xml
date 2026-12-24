@@ -537,7 +537,6 @@
     <string name="search_window_immersive">Immersif</string>
     <string name="search_window_window">Fenêtre</string>
     <string name="search_apps_one_row">Limiter les applis à une ligne</string>
-    <string name="search_apps_one_row_summary">Résultats d’applis sur une ligne à défilement latéral</string>
     <string name="contact_call">Appeler</string>
     <string name="contact_message">Message</string>
     <string name="search_contact_cards">Affichage en fiche de contact</string>

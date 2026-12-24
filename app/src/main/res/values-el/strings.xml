@@ -574,7 +574,6 @@
     <string name="search_window_immersive">Πλήρης οθόνη</string>
     <string name="search_window_window">Παράθυρο</string>
     <string name="search_apps_one_row">Περιορισμός εφαρμογών σε μία σειρά</string>
-    <string name="search_apps_one_row_summary">Αποτελέσματα εφαρμογών σε μία σειρά με πλάγια κύλιση</string>
     <!-- Buttons: call or message a contact. -->
     <string name="contact_call">Κλήση</string>
     <string name="contact_message">Μήνυμα</string>
