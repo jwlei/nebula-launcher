@@ -35,6 +35,7 @@ internal data class EditDots(val first: Int, val count: Int, val spacing: Float)
             return EditDots(first, count, min(SPACING_DP * density, width / count.coerceAtLeast(1)))
         }
 
+        // The plus's margins in view_edit_mode.xml go by this too.
         const val SPACING_DP = 17
         private const val LEAST_DP = 10
     }

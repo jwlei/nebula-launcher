@@ -121,16 +121,18 @@
             <com.supernova.launcher.ui.EditPageDots
                 android:id="@+id/editPageDots"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="@dimen/space_xs" />
+                android:layout_height="match_parent" />
 
-            <!-- The room round the plus past its far side is not counted, or
-                 the dots and the plus stand left of the middle. -->
+            <!-- The plus stands where the next page's dot would, as far from
+                 the last dot as the dots are from each other, so the row is
+                 even round the middle for any number of pages. Its margins
+                 leave it a dot's room (EditDots.SPACING_DP) of its 48dp. -->
             <ImageView
                 android:id="@+id/editAddPage"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:layout_marginEnd="-14dp"
+                android:layout_marginStart="-15.5dp"
+                android:layout_marginEnd="-15.5dp"
                 android:contentDescription="@string/add_page"
                 android:padding="14dp"
                 android:src="@drawable/ic_menu_add"

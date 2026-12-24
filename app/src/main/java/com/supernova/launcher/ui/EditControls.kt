@@ -183,7 +183,8 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         private const val ROOMY_PADDING_DP = 14
         private const val LOW_PADDING_DP = 6
 
-        // The row's three buttons, and the gap before the dots.
+        // The row's three buttons, and a little room so that the plus, half
+        // over the last dot, never reaches the bin.
         private const val BUTTONS_DP = 148
 
         // A round button that is not lit: white at 14%.
