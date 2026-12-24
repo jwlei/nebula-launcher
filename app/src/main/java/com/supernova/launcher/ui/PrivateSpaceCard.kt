@@ -154,6 +154,7 @@ class PrivateSpaceCard(
         var self: PopupWindow? = null
         var watch: Job? = null
         folderPopup.spacing = FolderSpacing.of(prefs)
+        folderPopup.pageDots = FolderPageDots.Look.of(activity, prefs)
         val shown = folderPopup.show(
             anchor = anchor,
             title = activity.getString(R.string.action_private_space),

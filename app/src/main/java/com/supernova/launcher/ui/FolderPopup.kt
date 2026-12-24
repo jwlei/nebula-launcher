@@ -59,6 +59,10 @@ class FolderPopup(private val context: Context) {
     // for an immersive card only; set before show() and taken by the next one.
     var largeTitle = false
 
+    // Nebula: how a card of several pages shows which one is on
+    // (FolderPageDots), set and taken as look is; null shows nothing.
+    var pageDots: FolderPageDots.Look? = null
+
     // Nebula: what follows once Back has closed the card (FolderBack), for a
     // folder opened inside another; set before show() and taken by the next.
     var onBack: (() -> Unit)? = null
@@ -148,6 +152,7 @@ class FolderPopup(private val context: Context) {
 
         parts.stop()
         val binding = parts.takeCard()
+        val dots = FolderPageDots(binding.folderPageDots, binding.folderGrid, pageDots.also { pageDots = null })
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
         val cardH = context.dp(spacing.cardPadH)
@@ -271,9 +276,10 @@ class FolderPopup(private val context: Context) {
         // A folder's own rows: no more shown than that, the rest scrolled to.
         // One row is less than the least grid, which is for want of room.
         val ownRows = look.rows?.let { it * measureCellHeight(adapter, members, gridWidth / columns) }
-        val maxGridHeight = minOf(
+        // Nebula: strip: what stands between the apps and the name (dots).
+        fun maxGridHeight(strip: Int = 0) = minOf(
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
-            roomAboveDock ?: Int.MAX_VALUE
+            roomAboveDock?.minus(strip) ?: Int.MAX_VALUE
         ).coerceAtLeast(context.dp(MIN_GRID_DP)).coerceAtMost(ownRows ?: Int.MAX_VALUE)
         // A full-screen card centres between the bars and, over the dock,
         // above it.
@@ -288,28 +294,31 @@ class FolderPopup(private val context: Context) {
             FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
                 // Content-sized up to the cap, scrolling beyond it.
-                binding.folderGrid.maxHeight = maxGridHeight
+                binding.folderGrid.maxHeight = maxGridHeight()
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
                     width = gridWidth
                 }
             }
             FolderScroll.HORIZONTAL -> {
                 val cellHeight = measureCellHeight(adapter, members, gridWidth / columns)
-                val most = maxGridHeight / cellHeight
+                val most = maxGridHeight() / cellHeight
+                val mostOverDots = maxGridHeight(dots.heightPx) / cellHeight
                 // Pages filled row by row, the order the preview reads.
-                val grid = PagedGridLayoutManager(columns, pagedRows(members.size, columns, most))
+                val grid = PagedGridLayoutManager(columns, pagedRows(members.size, columns, most, mostOverDots))
                 binding.folderGrid.layoutManager = grid
                 // Fixed viewport so paging has a page to snap to.
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
                     width = gridWidth
                     height = grid.rows * cellHeight
                 }
+                dots.show(pagesOf(members.size, grid.perPage))
                 // Nebula: a height as fixed kept an empty row under the apps
                 // once some were taken out; a grid that scrolls up and down
                 // sizes itself.
                 onCountChanged = { count ->
-                    grid.rows = pagedRows(count, columns, most)
+                    grid.rows = pagedRows(count, columns, most, mostOverDots)
                     binding.folderGrid.updateLayoutParams { height = grid.rows * cellHeight }
+                    dots.show(pagesOf(count, grid.perPage))
                 }
                 attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
                     if (!closing && binding.root.hasWindowFocus()) {
@@ -329,7 +338,7 @@ class FolderPopup(private val context: Context) {
         // screen reader (below). One that Back opens again (place) can be on
         // another page than its first, so it says none.
         val perPage = (binding.folderGrid.layoutManager as? PagedGridLayoutManager)?.perPage ?: members.size
-        val pages = if (place == null) ceil(members.size / perPage.coerceAtLeast(1).toFloat()).toInt() else 1
+        val pages = if (place == null) pagesOf(members.size, perPage) else 1
         binding.root.accessibilityPaneTitle = null
         val nameOnFocus = object : ViewTreeObserver.OnWindowFocusChangeListener {
             override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -858,8 +867,14 @@ class FolderPopup(private val context: Context) {
 
         // Nebula: the rows a folder that turns pages shows: as many as its apps
         // fill, up to the most there is room for, the rest on further pages.
-        fun pagedRows(count: Int, columns: Int, most: Int): Int =
-            ceil(count / columns.toFloat()).toInt().coerceIn(1, most.coerceAtLeast(1))
+        // Those have the page dots under them, which leave room for
+        // mostOverDots.
+        fun pagedRows(count: Int, columns: Int, most: Int, mostOverDots: Int): Int {
+            val filled = ceil(count / columns.toFloat()).toInt().coerceAtLeast(1)
+            return if (filled <= most.coerceAtLeast(1)) filled else mostOverDots.coerceAtLeast(1)
+        }
+
+        fun pagesOf(count: Int, perPage: Int): Int = ceil(count / perPage.coerceAtLeast(1).toFloat()).toInt()
 
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.

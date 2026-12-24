@@ -6352,6 +6352,7 @@ class LauncherActivity :
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
         folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
+        folderPopup.pageDots = com.supernova.launcher.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
@@ -6659,6 +6660,7 @@ class LauncherActivity :
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
         folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
+        folderPopup.pageDots = com.supernova.launcher.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
