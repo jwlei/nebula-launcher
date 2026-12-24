@@ -51,6 +51,14 @@ internal class GradientRow(private val context: Context) {
         }
     }
 
+    // What the swatches and the drawer are drawn from: which gradient is
+    // picked, if any, and its brightness and direction. They are made again
+    // once it is another.
+    fun look(isSelected: (ColorSpec) -> Boolean): List<Any?> = listOf(picked(isSelected), light, direction)
+
+    private fun picked(isSelected: (ColorSpec) -> Boolean): Int? =
+        (0 until count).firstOrNull { isSelected(spec(it)) }
+
     // The picked one's settings in a drawer, its header folding them to a
     // line and opening them again, the pill every fold in Settings has
     // saying which and how many (NestPill); null with none of them picked.
@@ -88,7 +96,7 @@ internal class GradientRow(private val context: Context) {
     }
 
     private fun settings(isSelected: (ColorSpec) -> Boolean, rowOf: (List<PaletteSwatches.Swatch>) -> View): View? {
-        val picked = (0 until count).firstOrNull { isSelected(spec(it)) } ?: return null
+        val picked = picked(isSelected) ?: return null
         val min = WallpaperGradient.LIGHT_MIN
         val range = PickerRows.Range(R.string.color_gradient_brightness, WallpaperGradient.LIGHT_MAX - min, light - min)
         val label = { value: Int -> context.getString(R.string.opacity_percent, value + min) }

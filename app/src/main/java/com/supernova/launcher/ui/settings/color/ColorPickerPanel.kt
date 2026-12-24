@@ -217,7 +217,7 @@ class ColorPickerPanel(
         Color.colorToHSV(color, hsv)
         report()
         render()
-        swatches.render(RecentColors.read(context))
+        swatches.picked()
     }
 
     private fun made(done: Boolean) {
