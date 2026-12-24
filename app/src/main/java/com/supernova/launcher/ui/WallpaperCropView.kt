@@ -43,7 +43,9 @@ class WallpaperCropView @JvmOverloads constructor(
             moveBy(-distanceX, -distanceY)
             return true
         }
-    })
+        // Nebula: a finger that rests before it moves is no long press here:
+        // the detector hears no move after one, and the image stayed put.
+    }).apply { setIsLongpressEnabled(false) }
 
     // Nebula: a screen reader can neither drag nor pinch, and was left with
     // the centred crop alone. The same moves as its actions.
