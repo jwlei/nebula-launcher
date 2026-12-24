@@ -346,11 +346,11 @@ class SearchResultsAdapter(
         }
         // Every query ends with the providers; the web engine leads them.
         // With every provider off it's the web engine alone, as a plain row.
-        // Only Google has a mark among them, so another engine keeps its row.
+        // Only Google has a mark among them, so another engine keeps its row,
+        // as Google does while its mark is left out (SearchMarks.marksEngine).
         val webRows = results.filterIsInstance<SearchResult.Web>().map { Row.Result(it) }
         if (SearchMarks.hasProviders(prefs)) {
-            val engine = prefs.searchWebProvider
-            if (engine != com.supernova.launcher.search.WebProvider.GOOGLE) rows.addAll(webRows)
+            if (!SearchMarks.marksEngine(prefs)) rows.addAll(webRows)
             rows.add(Row.Header(R.string.search_with))
             rows.add(Row.ProviderIcons(query))
         } else {

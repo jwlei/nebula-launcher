@@ -43,6 +43,11 @@ object SearchMarks {
             .filterNot { PackageLock.hidesProvider(prefs, it.iconPackage) }
     }
 
+    // Nebula: whether the web engine is among the marks: Google alone has one,
+    // and not while its app is private. Without, a web search needs its row.
+    fun marksEngine(prefs: LauncherPrefs?): Boolean =
+        (prefs?.searchWebProvider ?: WebProvider.GOOGLE) == WebProvider.GOOGLE && SearchChip.GOOGLE in chipsFor(prefs)
+
     fun entries(
         context: Context,
         prefs: LauncherPrefs?,
