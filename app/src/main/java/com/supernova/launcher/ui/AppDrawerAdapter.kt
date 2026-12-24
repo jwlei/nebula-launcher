@@ -427,6 +427,11 @@ class AppDrawerAdapter(
     // the style changes.
     fun items(): List<Any> = displayItems.filter { it !== HeaderItem && it !is LetterHeading }
 
+    // Nebula: some rows drawn again where they are: a press on one holds.
+    // wanted: by its item, as items() has them.
+    fun redraw(wanted: (Any) -> Boolean) =
+        displayItems.forEachIndexed { index, item -> if (wanted(item)) notifyItemChanged(index, REDRAW) }
+
     // Paged mode: a page is an exact slice of items(), already ordered and
     // filtered, so it bypasses submit()/applyFilter() entirely.
     fun submitPage(items: List<Any>) {
@@ -973,6 +978,18 @@ class AppDrawerAdapter(
         // and the apps' own alphabet (LabelOrder). The folders come in the
         // groups' own order (the one Move up/down sets), so they are sorted
         // here; a single sweep then interleaves them.
+        // Nebula: what a row redrawn in place is told with, which keeps its view.
+        private val REDRAW = Any()
+
+        // Nebula: whether a row of items() shows one of these. inFolder: the
+        // apps a folder's icon and badge are drawn from.
+        fun shows(item: Any, changed: ChangedApps, inFolder: (FolderEntry) -> List<LaunchableApp>): Boolean =
+            when (item) {
+                is Entry -> changed.has(item.app)
+                is FolderEntry -> changed.onFolderOf(inFolder(item))
+                else -> false
+            }
+
         fun <T> mergeByLabel(apps: List<T>, folders: List<T>, descending: Boolean, label: (T) -> String): List<T> {
             val byName = com.supernova.launcher.data.LabelOrder.by(label = label)
             val order = if (descending) byName.reversed() else byName

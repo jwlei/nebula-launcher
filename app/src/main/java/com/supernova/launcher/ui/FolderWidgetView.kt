@@ -114,8 +114,8 @@ class FolderWidgetView(
         show(next)
     }
 
-    // The badges on its icons moved.
-    fun refreshIcons() = tiles.refreshIcons()
+    // The badges on its icons moved, or some icons changed.
+    fun refreshIcons(shows: (LauncherItem) -> Boolean) = tiles.refreshIcons(shows)
 
     // The wallpaper's colours moved, which nothing it is drawn from says.
     fun recolour() {
@@ -197,7 +197,7 @@ object FolderWidgetViews {
     fun redraw(id: Int? = null) =
         views.toList().filter { id == null || it.widgetId == id }.forEach(FolderWidgetView::refresh)
 
-    fun refreshIcons() = views.toList().forEach(FolderWidgetView::refreshIcons)
+    fun refreshIcons(shows: (LauncherItem) -> Boolean) = views.toList().forEach { it.refreshIcons(shows) }
 
     fun recolour() = views.toList().forEach(FolderWidgetView::recolour)
 }

@@ -165,8 +165,10 @@ class ListScreen(
         if (restyled && !now.list.standsAs(before)) letter?.let(::show)
     }
 
-    // A badge moved: only the icons change.
-    fun refreshIcons() = adapter.notifyItemRangeChanged(0, adapter.itemCount)
+    // Badges moved, or icons changed: only the rows that show one are drawn
+    // again, where they are.
+    fun refreshIcons(changed: com.supernova.launcher.ui.ChangedApps) =
+        adapter.rows.forEachIndexed { index, row -> if (row.shows(changed)) adapter.notifyItemChanged(index, changed) }
 
     private fun redraw(restyled: Boolean = false) {
         val look = look ?: return

@@ -109,8 +109,8 @@ internal class FolderWidgetTiles(
         refreshIcons()
     }
 
-    fun refreshIcons() {
-        tiles?.refreshIcons()
+    fun refreshIcons(shows: (LauncherItem) -> Boolean = { true }) {
+        tiles?.refreshIcons(shows)
     }
 
     private fun tileOf(item: LauncherItem): View? =

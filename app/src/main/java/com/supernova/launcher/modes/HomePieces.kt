@@ -103,9 +103,9 @@ class HomePieces(
         if (mode == LauncherMode.INDEX && index.isInitialized()) index.value.wear(state.prefs)
     }
 
-    fun refreshIcons() {
-        if (listShows) listScreen.value.refreshIcons()
-        if (mode == LauncherMode.INDEX) index.value.redrawIcons()
+    fun refreshIcons(changed: com.supernova.launcher.ui.ChangedApps) {
+        if (listShows) listScreen.value.refreshIcons(changed)
+        if (mode == LauncherMode.INDEX) index.value.redrawIcons(changed)
     }
 
     // Back, and a press of Home: whatever is open or scrolled goes first.

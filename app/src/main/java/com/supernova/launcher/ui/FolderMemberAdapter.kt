@@ -98,8 +98,10 @@ class FolderMemberAdapter(
     // A folder inside was touched or let go of (IconTileLayout.onTouched).
     var onFolderTouched: ((LauncherItem, Boolean) -> Unit)? = null
 
-    // Rebinds the members in place (a badge moved), keeping the list.
-    fun refreshIcons() = notifyItemRangeChanged(0, itemCount)
+    // Rebinds the members in place (a badge moved), keeping the list. Nebula:
+    // those that show it.
+    fun refreshIcons(shows: (LauncherItem) -> Boolean = { true }) =
+        items.forEachIndexed { index, item -> if (shows(item)) notifyItemChanged(index) }
 
     fun submit(list: List<LauncherItem>) {
         items.clear()

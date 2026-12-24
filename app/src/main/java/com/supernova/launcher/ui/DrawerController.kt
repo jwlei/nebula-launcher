@@ -433,6 +433,9 @@ class DrawerController(
 
         @android.annotation.SuppressLint("NotifyDataSetChanged")
         fun redraw() = adapter.notifyDataSetChanged()
+
+        // Nebula: only the rows of these apps.
+        fun redraw(changed: ChangedApps) = adapter.redraw { shows(it, changed) }
     }
 
     private val indexList = IndexAppList()
@@ -2803,13 +2806,57 @@ class DrawerController(
     // it instead, and prepareContent rebuilds on the next open. That is the
     // case that mattered - the counts flow replays on every return to the home
     // screen, and this used to rebuild the whole list each time, while hidden.
-    fun onBadgeChanged() {
+    // Nebula: or some apps' icons changed. On an open sheet only what shows
+    // one of these apps is drawn again, where it is: a press on an app was
+    // lost with its page to any notification.
+    fun redrawApps(changed: ChangedApps) {
+        // A closed sheet's badges are for the next open, which draws all.
+        val topRows = (isVisible || changed.icons) && topRowsShow(changed)
+        if (topRows) {
+            frequentRowKey = null
+            dockRow.invalidate()
+        }
         if (isVisible) {
-            notifyContentChanged()
+            val wanted = { item: Any -> shows(item, changed) }
+            adapter.redraw(wanted)
+            if (indexShowing) indexList.redraw(changed)
+            if (currentStyle == DrawerStyle.PAGED_GRID) {
+                pagerAdapter.redraw({ page -> page.any(wanted) }) { holder, _ -> holder.redraw(wanted) }
+            }
+            if (topRows) updateFrequentRow()
+        } else if (changed.icons) {
+            // The rebuild waiting for an idle moment takes them (refreshWhenIdle).
+            iconsStale = true
         } else {
             // Only the rows' badges: the list itself is unchanged.
             badgesStale = true
         }
+    }
+
+    // Nebula: a folder by every app its badge counts, those of the folders
+    // inside it too, which its icon shows.
+    private fun shows(item: Any, changed: ChangedApps): Boolean =
+        AppDrawerAdapter.shows(item, changed) { viewModel.drawerFolderBadgeApps(it.group, it.members) }
+
+    // Nebula: whether the recents row or the drawer dock shows one of these.
+    private fun topRowsShow(changed: ChangedApps): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        return prefs.drawerFrequentRow && viewModel.recentApps(columnCount(prefs)).any(changed::has) ||
+            dock.enabled && dock.entriesFor(dockTab).any { dockEntryShows(it, changed) }
+    }
+
+    private fun dockEntryShows(key: String, changed: ChangedApps): Boolean {
+        val app = com.supernova.launcher.data.DrawerDock.appOf(key)
+            ?.let(com.supernova.launcher.data.AppIconSource::appOf)
+        val folder = com.supernova.launcher.data.DrawerDock.folderOf(key)
+            ?.let { id -> viewModel.drawerFolderGroups().firstOrNull { it.id == id } }
+            ?.let { viewModel.drawerFolderBadgeApps(it, viewModel.drawerFolderApps(it)) }
+        // A shortcut's cell carries no badge.
+        val shortcut = com.supernova.launcher.data.DrawerDock.shortcutOf(key)?.takeIf { changed.icons }
+        return app?.let(changed::has) == true ||
+            shortcut?.let { (serial, pkg) -> changed.hasPackage(pkg, serial) } == true ||
+            folder?.let(changed::onFolderOf) == true
     }
 
     private fun workTabActive(): Boolean = viewModel.workTabActive()
@@ -4398,6 +4445,27 @@ class DrawerController(
             else -> pages.size
         }
 
+        // Nebula: some of the pages drawn again: one attached where it is, by
+        // redraw, so a press on an app there holds; the others as they come back.
+        fun redraw(wanted: (List<Any>) -> Boolean, redraw: (PageHolder, List<Any>) -> Unit) {
+            val hits = pages.indices.filterTo(HashSet()) { wanted(pages[it]) }
+            val outer = binding.drawerPager.getChildAt(0) as? RecyclerView
+            if (hits.isEmpty() || outer == null) return
+            val attached = (0 until outer.childCount).mapNotNull { index ->
+                val holder = outer.getChildViewHolder(outer.getChildAt(index)) as? PageHolder
+                holder?.takeIf { it.bindingAdapterPosition != RecyclerView.NO_POSITION }
+            }
+            attached.forEach { holder ->
+                val page = holder.bindingAdapterPosition % pages.size
+                if (page in hits) redraw(holder, pages[page])
+            }
+            // A range, not each: wrapping round, there are thousands.
+            val first = attached.minOfOrNull { it.bindingAdapterPosition } ?: itemCount
+            val last = attached.maxOfOrNull { it.bindingAdapterPosition } ?: itemCount
+            if (first > 0) notifyItemRangeChanged(0, first)
+            if (last + 1 < itemCount) notifyItemRangeChanged(last + 1, itemCount - last - 1)
+        }
+
         // Where the first page is. Wrapping works by starting deep inside a
         // repeated list, so the first page has somewhere to scroll back to.
         fun firstPosition(): Int = if (infinite && pages.size > 1) pages.size * (INFINITE_LOOPS / 2) else 0
@@ -4460,6 +4528,8 @@ class DrawerController(
             lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
             pageAdapter.submitPage(items)
         }
+
+        fun redraw(wanted: (Any) -> Boolean) = pageAdapter.redraw(wanted)
 
         fun releaseTiles() {
             if (recycler.childCount > 0) recycler.swapAdapter(pageAdapter, true)

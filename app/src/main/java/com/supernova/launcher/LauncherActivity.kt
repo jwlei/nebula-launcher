@@ -138,6 +138,7 @@ import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.snapToHalfCell
 import com.supernova.launcher.ui.BadgeDiff
 import com.supernova.launcher.ui.BadgeStyle
+import com.supernova.launcher.ui.ChangedApps
 import com.supernova.launcher.ui.FolderEditSheet
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SwipeArrowDrawable
@@ -1375,32 +1376,32 @@ class LauncherActivity :
     // listener's "$userHash/$packageName" keys, which is also how withBadge
     // looks a count up.
     private fun applyBadgeChanges(changed: Set<String>) {
-        homePieces.refreshIcons()
-        folderWidgets.refreshIcons()
         val prefs = viewModel.state.value.prefs
-
-        fun carries(item: LauncherItem): Boolean {
-            val pkg = item.packageName ?: return false
-            // Per-app badge filter: an item excluded there never shows one,
-            // so its count moving changes nothing on screen.
-            if (prefs.badgeApps.isNotEmpty() &&
-                "${item.userSerial}/$pkg/${item.className.orEmpty()}" !in prefs.badgeApps
-            ) {
-                return false
-            }
-            val user = viewModel.appCatalog().userForSerial(item.userSerial) ?: Process.myUserHandle()
-            return "${user.hashCode()}/$pkg" in changed
-        }
-
         // A folder sums its members' counts, so a member changing is the
         // folder changing - but only while folder badges are on.
+        redrawApps(ChangedApps(icons = false, onFolders = prefs.folderBadges) { pkg, className, userSerial ->
+            // Per-app badge filter: an item excluded there never shows one,
+            // so its count moving changes nothing on screen.
+            val mayShow = prefs.badgeApps.isEmpty() || "$userSerial/$pkg/${className.orEmpty()}" in prefs.badgeApps
+            val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
+            mayShow && "${user.hashCode()}/$pkg" in changed
+        })
+    }
+
+    // Nebula: all that shows one of these apps, and nothing else.
+    private fun redrawApps(changed: ChangedApps) {
         fun affected(item: LauncherItem): Boolean =
             if (item.itemType == ItemType.FOLDER) {
-                prefs.folderBadges && viewModel.folderLeaves(item.id).any(::carries)
+                changed.onFolderWith(viewModel.folderLeaves(item.id))
             } else {
-                carries(item)
+                changed.has(item)
             }
 
+        // A folder in a folder's card or a widget may be one of the drawer's.
+        fun affectedInside(item: LauncherItem): Boolean = item.itemType == ItemType.FOLDER || affected(item)
+
+        homePieces.refreshIcons(changed)
+        folderWidgets.refreshIcons(::affectedInside)
         // Redrawn in place: the icon's view stays, with a press on it.
         val pages = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
         if (pages != null) {
@@ -1412,8 +1413,8 @@ class LauncherActivity :
         if (dockHits.isNotEmpty() && !redrawDockItems(dockHits)) {
             renderDock(viewModel.state.value, force = true)
         }
-        drawer.onBadgeChanged()
-        activeFolderAdapter?.refreshIcons()
+        drawer.redrawApps(changed)
+        activeFolderAdapter?.refreshIcons(::affectedInside)
     }
 
     // Phase 8 first-run gate. GRANDFATHERING: existing users must never see

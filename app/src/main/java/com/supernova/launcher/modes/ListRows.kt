@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.ChangedApps
 import com.supernova.launcher.ui.LetterGroups
 
 // One row of the A-Z list.
@@ -32,6 +33,13 @@ val ListRow.app: LaunchableApp?
         is ListRow.App -> app
         else -> null
     }
+
+// Whether the row shows one of these. A folder's icon here carries no badge.
+fun ListRow.shows(changed: ChangedApps): Boolean = when (this) {
+    is ListRow.Favorites -> items.any { it.shows(changed) }
+    is ListRow.Folder -> changed.icons && changed.onFolderOf(apps)
+    else -> app?.let(changed::has) == true
+}
 
 // Which rows the list shows, apart from the views. letterOf: the letter a
 // name is under (LabelSections, which needs the phone's own alphabet data).

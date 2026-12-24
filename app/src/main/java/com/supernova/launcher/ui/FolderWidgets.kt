@@ -53,7 +53,7 @@ class FolderWidgets(
     // The layout, the settings, the apps or their icons changed.
     fun onState() = FolderWidgetViews.redraw()
 
-    fun refreshIcons() = FolderWidgetViews.refreshIcons()
+    fun refreshIcons(shows: (LauncherItem) -> Boolean) = FolderWidgetViews.refreshIcons(shows)
 
     fun onWallpaperColours() = FolderWidgetViews.recolour()
 
