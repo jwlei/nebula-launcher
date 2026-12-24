@@ -392,7 +392,7 @@ object IconPickerSheet {
         val apps = appChoices(viewModel)
         val lead = leaders.filterNot { it.privateSpace }.distinctBy { "${it.packageName}/${it.className}" }
         val featured = lead.takeIf { it.isNotEmpty() }?.let {
-            Featured(it.singleOrNull()?.label, it.map(AppIconSource::nameFor))
+            Featured(it.singleOrNull()?.label, it.map(AppIconSource::nameFor), it.map(LaunchableApp::label))
         }
         val grid = IconGrid(
             AppIconSource.PACK, apps.map(AppIconSource::nameFor), apps.map { it.label }, featured
@@ -430,13 +430,13 @@ object IconPickerSheet {
     // `appLabel` keeps the row through a search for the app's name: packs
     // rarely name a drawable after the app ("Gmail" is not "gmail" in many).
     // A folder's row (no one app's name) shows only with no search.
-    private class Featured(val appLabel: String?, val names: List<String>)
+    // labels: each icon's own, as IconGrid's.
+    private class Featured(val appLabel: String?, val names: List<String>, val labels: List<String>? = null)
 
-    // What the grid shows: one icon (its index into IconGrid.names, or -1
-    // for a featured icon outside that list's order), or an empty gap that
+    // What the grid shows: one icon and its label, or an empty gap that
     // fills the rest of a row.
     private sealed interface Cell {
-        data class Icon(val name: String, val index: Int) : Cell
+        data class Icon(val name: String, val label: String?) : Cell
         data class Gap(val span: Int) : Cell
     }
 
@@ -444,13 +444,13 @@ object IconPickerSheet {
     // featured, and no search or one for the app's name: the app's own
     // icons, then the rest from the start of the next row.
     private fun cells(grid: IconGrid, indices: List<Int>, query: String, columns: Int): List<Cell> {
-        val all = indices.map { Cell.Icon(grid.names[it], it) }
+        val all = indices.map { Cell.Icon(grid.names[it], grid.labels?.getOrNull(it)) }
         val featured = grid.featured?.takeIf {
             val label = it.appLabel
             query.isBlank() || (label != null && IconSearch.words(label).contains(IconSearch.words(query)))
         } ?: return all
         return buildList {
-            featured.names.forEach { add(Cell.Icon(it, -1)) }
+            featured.names.forEachIndexed { at, name -> add(Cell.Icon(name, featured.labels?.getOrNull(at))) }
             val rest = featured.names.size % columns
             if (rest != 0 && all.isNotEmpty()) add(Cell.Gap(columns - rest))
             addAll(all)
@@ -558,12 +558,11 @@ object IconPickerSheet {
             val ready = decoded.get(cell.name)
             view.setImageDrawable(ready?.constantState?.newDrawable() ?: ready)
             if (ready == null) decode(view, cell.name)
-            val label = grid.labels?.getOrNull(cell.index)
             // Nebula: a pack without labels still names each icon, by its
             // drawable's name in words, or thousands of cells all read "App icon".
-            view.contentDescription = label
+            view.contentDescription = cell.label
                 ?: IconSearch.words(cell.name).ifEmpty { view.context.getString(R.string.app_icon) }
-            view.tooltipText = label
+            view.tooltipText = cell.label
             view.setOnClickListener { onPick(cell.name) }
         }
 
