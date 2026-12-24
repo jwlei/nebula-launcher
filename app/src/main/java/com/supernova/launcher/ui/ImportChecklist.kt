@@ -11,7 +11,7 @@ import com.supernova.launcher.data.imports.ImportPick
 // import says what that changes. Everything starts ticked.
 internal class ImportChecklist(private val activity: Activity, private val offer: ImportOffer) {
 
-    private enum class Part { HOME, TABS, NAMES, FOLDER }
+    private enum class Part { HOME, TABS, NAMES, HIDDEN, FOLDER }
 
     private class Row(val part: Part, val label: String, val folder: Long? = null)
 
@@ -19,6 +19,7 @@ internal class ImportChecklist(private val activity: Activity, private val offer
         if (offer.home) add(Row(Part.HOME, activity.getString(R.string.import_pick_home)))
         if (offer.tabs > 0) add(Row(Part.TABS, activity.getString(R.string.import_pick_tabs, offer.tabs)))
         if (offer.names > 0) add(Row(Part.NAMES, activity.getString(R.string.import_pick_names, offer.names)))
+        if (offer.hidden > 0) add(Row(Part.HIDDEN, activity.getString(R.string.import_pick_hidden, offer.hidden)))
         offer.folders.forEach { folder ->
             val label = activity.getString(R.string.import_pick_folder, folder.title, folder.apps)
             add(Row(Part.FOLDER, label, folder.id))
@@ -38,6 +39,12 @@ internal class ImportChecklist(private val activity: Activity, private val offer
     private fun pick(ticked: BooleanArray): ImportPick {
         val chosen = rows.filterIndexed { index, _ -> ticked[index] }
         fun has(part: Part) = chosen.any { it.part == part }
-        return ImportPick(has(Part.HOME), has(Part.TABS), has(Part.NAMES), chosen.mapNotNull { it.folder }.toSet())
+        return ImportPick(
+            home = has(Part.HOME),
+            tabs = has(Part.TABS),
+            names = has(Part.NAMES),
+            folders = chosen.mapNotNull { it.folder }.toSet(),
+            hidden = has(Part.HIDDEN)
+        )
     }
 }

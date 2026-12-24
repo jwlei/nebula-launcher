@@ -87,6 +87,29 @@ class DrawerGroupsImportTest {
     }
 
     @Test
+    fun aDrawerFolderInAFolderIsNamedByWhereItsAppsAreKept() {
+        val read = groups(
+            mapOf(
+                "drawer_groups" to listOf(
+                    row("_id" to 2L, "title" to "Games", "groupType" to "FOLDER_APP_GROUP"),
+                    row("_id" to 13L, "title" to "Racing", "groupType" to "FOLDER_APP_GROUP")
+                ),
+                "appgroups" to listOf(
+                    row("groupId" to 2L, "component" to "com.chess/.Main#-1"),
+                    row("groupId" to 2L, "component" to "com.launcher/FOLDER:-213"),
+                    row("groupId" to 13L, "component" to "com.cars/.Main#-1")
+                )
+            )
+        )
+        val games = read.single { it.title == "Games" }
+        assertEquals(listOf(13L), games.folders)
+        assertEquals(listOf("com.chess"), games.apps.map { it.packageName })
+        val made = DrawerGroupConverter.convert(read, LayoutConverter.Phone())
+        val racing = made.single { it.name == "Racing" }
+        assertTrue(TabFolders.keyOf(racing.id) in made.single { it.name == "Games" }.members)
+    }
+
+    @Test
     fun groupsSwitchedOffAreLeftOut() {
         val read = groups(
             mapOf(

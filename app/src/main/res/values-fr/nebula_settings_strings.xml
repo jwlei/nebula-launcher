@@ -398,6 +398,7 @@
     <string name="import_pick_home">Écran d’accueil et dock</string>
     <string name="import_pick_tabs">Onglets du tiroir (%1$d)</string>
     <string name="import_pick_names">Noms d’applis (%1$d)</string>
+    <string name="import_pick_hidden">Applis masquées (%1$d)</string>
     <string name="import_pick_folder">Dossier : %1$s (%2$d)</string>
     <string name="import_parts_q">Importer ces éléments ?</string>
     <string name="import_parts">Importer</string>
@@ -415,6 +416,7 @@
     <string name="import_count_tabs">Onglets du tiroir : %1$d.</string>
     <string name="import_count_folders">Dossiers du tiroir : %1$d.</string>
     <string name="import_count_names">Noms d’applis : %1$d.</string>
+    <string name="import_count_hidden">Applis masquées : %1$d.</string>
     <string name="set_swipe_left_action">Définir l’action du balayage vers la gauche</string>
     <string name="set_swipe_right_action">Définir l’action du balayage vers la droite</string>
     <string name="set_double_tap_action">Définir l’action du double appui</string>

@@ -394,6 +394,7 @@
     <string name="import_pick_home">ホーム画面とドック</string>
     <string name="import_pick_tabs">ドロワーのタブ（%1$d）</string>
     <string name="import_pick_names">アプリ名（%1$d）</string>
+    <string name="import_pick_hidden">非表示のアプリ（%1$d）</string>
     <string name="import_pick_folder">フォルダ: %1$s（%2$d）</string>
     <string name="import_parts_q">これらをインポートしますか？</string>
     <string name="import_parts">インポート</string>
@@ -411,6 +412,7 @@
     <string name="import_count_tabs">ドロワーのタブ: %1$d個。</string>
     <string name="import_count_folders">ドロワーのフォルダ: %1$d個。</string>
     <string name="import_count_names">アプリ名: %1$d件。</string>
+    <string name="import_count_hidden">非表示のアプリ: %1$d件。</string>
     <string name="set_swipe_left_action">左スワイプの操作を設定</string>
     <string name="set_swipe_right_action">右スワイプの操作を設定</string>
     <string name="set_double_tap_action">ダブルタップの操作を設定</string>

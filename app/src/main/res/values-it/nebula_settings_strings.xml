@@ -398,6 +398,7 @@
     <string name="import_pick_home">Schermata Home e dock</string>
     <string name="import_pick_tabs">Schede del cassetto (%1$d)</string>
     <string name="import_pick_names">Nomi delle app (%1$d)</string>
+    <string name="import_pick_hidden">App nascoste (%1$d)</string>
     <string name="import_pick_folder">Cartella: %1$s (%2$d)</string>
     <string name="import_parts_q">Importare questi elementi?</string>
     <string name="import_parts">Importa</string>
@@ -415,6 +416,7 @@
     <string name="import_count_tabs">Schede del cassetto: %1$d.</string>
     <string name="import_count_folders">Cartelle del cassetto: %1$d.</string>
     <string name="import_count_names">Nomi delle app: %1$d.</string>
+    <string name="import_count_hidden">App nascoste: %1$d.</string>
     <string name="set_swipe_left_action">Imposta azione per “Scorri verso sinistra”</string>
     <string name="set_swipe_right_action">Imposta azione per “Scorri verso destra”</string>
     <string name="set_double_tap_action">Imposta azione per “Doppio tocco”</string>

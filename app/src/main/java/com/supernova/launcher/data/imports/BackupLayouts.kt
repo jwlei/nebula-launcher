@@ -27,7 +27,8 @@ internal object BackupLayouts {
 
     // Tables that mark an archive as a layout this can read, and those of
     // the app drawer's tabs and folders.
-    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES
+    val TABLES = setOf(FavoritesLayout.TABLE) + SplitLayout.TABLES + DrawerGroupTables.TABLES +
+        ImportedAppNames.TABLES
 
     // Null when the archive holds no layout table this knows.
     fun layout(contents: BackupContents): ForeignLayout? {
@@ -37,7 +38,12 @@ internal object BackupLayouts {
             SplitLayout.TABLES.take(2).all { it in contents.tables } -> SplitLayout(contents).read()
             else -> null
         }
-        return layout?.copy(groups = DrawerGroupTables.read(contents), names = ImportedAppNames.read(contents))
+        val groups = DrawerGroupTables.read(contents)
+        return layout?.copy(
+            groups = groups,
+            names = ImportedAppNames.read(contents),
+            hidden = ImportedHiddenApps.read(contents, groups)
+        )
     }
 
     // A work profile carries its serial number; anything below 1 is the
@@ -75,6 +81,9 @@ private object FavoritesLayout {
     // page numbers that are real ones; without it the dock is one row whose
     // "screen" is the slot, and pages are ids.
     private const val STACKING = "zOrder"
+    private const val HOME_PAGE = "desktop_default_page"
+    private const val OVERLAP_WIDGETS = "widget_overlap"
+    private const val OVERLAP_ANYTHING = "widget_overlap_when_placing"
 
     // The item's own flags: one of them marks a title the user gave it.
     private const val FLAGS = "novaFlags"
@@ -96,11 +105,15 @@ private object FavoritesLayout {
             items,
             grid(contents),
             literalPages = paged,
+            // Nebula: the page Home lands on, where pages go by their number.
+            homePage = contents.prefs[HOME_PAGE]?.toIntOrNull()?.takeIf { paged && it >= 0 } ?: 0,
             unread = placed.size - items.size,
             folderLook = FolderLookPrefs.read(contents.prefs),
             folderWindow = FolderWindowPrefs.read(contents.prefs),
             iconLook = IconLookPrefs.read(contents.prefs),
-            searchPlacement = searchPlacement(contents.prefs)
+            searchPlacement = searchPlacement(contents.prefs),
+            overlapWidgets = StoredFields.bool(contents.prefs[OVERLAP_WIDGETS]) == true,
+            overlapAnything = StoredFields.bool(contents.prefs[OVERLAP_ANYTHING]) == true
         )
     }
 

@@ -396,6 +396,7 @@
     <string name="import_pick_home">Startbildschirm und Dock</string>
     <string name="import_pick_tabs">Drawer-Tabs (%1$d)</string>
     <string name="import_pick_names">App-Namen (%1$d)</string>
+    <string name="import_pick_hidden">Ausgeblendete Apps (%1$d)</string>
     <string name="import_pick_folder">Ordner: %1$s (%2$d)</string>
     <string name="import_parts_q">Diese Teile importieren?</string>
     <string name="import_parts">Importieren</string>
@@ -413,6 +414,7 @@
     <string name="import_count_tabs">Drawer-Tabs: %1$d.</string>
     <string name="import_count_folders">Drawer-Ordner: %1$d.</string>
     <string name="import_count_names">App-Namen: %1$d.</string>
+    <string name="import_count_hidden">Ausgeblendete Apps: %1$d.</string>
     <string name="set_swipe_left_action">Aktion für Wischen nach links festlegen</string>
     <string name="set_swipe_right_action">Aktion für Wischen nach rechts festlegen</string>
     <string name="set_double_tap_action">Aktion für Doppeltippen festlegen</string>

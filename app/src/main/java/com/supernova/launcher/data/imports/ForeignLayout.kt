@@ -121,5 +121,11 @@ internal data class ForeignLayout(
     val iconLook: ForeignIconLook? = null,
     val searchPlacement: SearchBarPlacement? = null,
     // Nebula: the names apps were given there.
-    val names: Map<ForeignApp, String> = emptyMap()
+    val names: Map<ForeignApp, String> = emptyMap(),
+    // Nebula: the apps it kept out of its drawer (ImportedHiddenApps).
+    val hidden: Set<ForeignApp> = emptySet(),
+    // Nebula: whether an item could be dropped onto a widget there, and onto
+    // anything; off where the backup doesn't say.
+    val overlapWidgets: Boolean = false,
+    val overlapAnything: Boolean = false
 )

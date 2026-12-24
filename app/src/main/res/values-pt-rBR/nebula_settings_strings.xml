@@ -398,6 +398,7 @@
     <string name="import_pick_home">Tela inicial e dock</string>
     <string name="import_pick_tabs">Abas da gaveta (%1$d)</string>
     <string name="import_pick_names">Nomes dos apps (%1$d)</string>
+    <string name="import_pick_hidden">Apps ocultos (%1$d)</string>
     <string name="import_pick_folder">Pasta: %1$s (%2$d)</string>
     <string name="import_parts_q">Importar estes itens?</string>
     <string name="import_parts">Importar</string>
@@ -415,6 +416,7 @@
     <string name="import_count_tabs">Abas da gaveta: %1$d.</string>
     <string name="import_count_folders">Pastas da gaveta: %1$d.</string>
     <string name="import_count_names">Nomes dos apps: %1$d.</string>
+    <string name="import_count_hidden">Apps ocultos: %1$d.</string>
     <string name="set_swipe_left_action">Definir ação ao deslizar para a esquerda</string>
     <string name="set_swipe_right_action">Definir ação ao deslizar para a direita</string>
     <string name="set_double_tap_action">Definir ação ao tocar duas vezes</string>

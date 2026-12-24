@@ -398,6 +398,7 @@
     <string name="import_pick_home">Pantalla de inicio y dock</string>
     <string name="import_pick_tabs">Pestañas del cajón (%1$d)</string>
     <string name="import_pick_names">Nombres de apps (%1$d)</string>
+    <string name="import_pick_hidden">Apps ocultas (%1$d)</string>
     <string name="import_pick_folder">Carpeta: %1$s (%2$d)</string>
     <string name="import_parts_q">¿Importar esto?</string>
     <string name="import_parts">Importar</string>
@@ -415,6 +416,7 @@
     <string name="import_count_tabs">Pestañas del cajón: %1$d.</string>
     <string name="import_count_folders">Carpetas del cajón: %1$d.</string>
     <string name="import_count_names">Nombres de apps: %1$d.</string>
+    <string name="import_count_hidden">Apps ocultas: %1$d.</string>
     <string name="set_swipe_left_action">Acción al deslizar a la izquierda</string>
     <string name="set_swipe_right_action">Acción al deslizar a la derecha</string>
     <string name="set_double_tap_action">Acción al tocar dos veces</string>

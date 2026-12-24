@@ -15,7 +15,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // launcher's look. The dialog that asks first names them
 // (ui/ImportChangeText), in this order.
 enum class ImportChange {
-    STYLE, HOME_GRID, DOCK, DRAWER_GRID, FOLDERS, ICON_SIZES, LABELS, ICON_PACK, SEARCH_BAR
+    STYLE, HOME_GRID, DOCK, DRAWER_GRID, FOLDERS, ICON_SIZES, LABELS, ICON_PACK, SEARCH_BAR, OVERLAP
 }
 
 internal object ImportChanges {
@@ -59,7 +59,8 @@ internal object ImportChanges {
             ImportChange.ICON_PACK to was.differs(now, LauncherPrefs::iconPack),
             ImportChange.SEARCH_BAR to was.differs(
                 now, { SearchBarConfig.decode(it.searchBarConfig).desktop.placement }
-            )
+            ),
+            ImportChange.OVERLAP to was.differs(now, LauncherPrefs::widgetOverlap, LauncherPrefs::overlapWhenPlacing)
         )
         return changed.filterValues { it }.keys
     }

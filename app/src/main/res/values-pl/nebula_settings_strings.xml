@@ -400,6 +400,7 @@
     <string name="import_pick_home">Ekran główny i dock</string>
     <string name="import_pick_tabs">Zakładki menu aplikacji (%1$d)</string>
     <string name="import_pick_names">Nazwy aplikacji (%1$d)</string>
+    <string name="import_pick_hidden">Ukryte aplikacje (%1$d)</string>
     <string name="import_pick_folder">Folder: %1$s (%2$d)</string>
     <string name="import_parts_q">Zaimportować te elementy?</string>
     <string name="import_parts">Importuj</string>
@@ -417,6 +418,7 @@
     <string name="import_count_tabs">Zakładki menu aplikacji: %1$d.</string>
     <string name="import_count_folders">Foldery w menu aplikacji: %1$d.</string>
     <string name="import_count_names">Nazwy aplikacji: %1$d.</string>
+    <string name="import_count_hidden">Ukryte aplikacje: %1$d.</string>
     <string name="set_swipe_left_action">Ustaw akcję przesunięcia w lewo</string>
     <string name="set_swipe_right_action">Ustaw akcję przesunięcia w prawo</string>
     <string name="set_double_tap_action">Ustaw akcję dwukrotnego dotknięcia</string>

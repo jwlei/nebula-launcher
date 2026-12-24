@@ -25,6 +25,20 @@ internal object DrawerGroupTables {
         val user = key?.takeIf { '#' in it }?.substringAfterLast('#')?.toLongOrNull()
         return IntentText.component(flat)?.let { (pkg, cls) -> ForeignApp(pkg, cls, BackupLayouts.userSerial(user)) }
     }
+
+    // Nebula: the drawer folder a key names in place of an activity, by its
+    // id: "package/FOLDER:id", or "package/FOLDER:-2nn", the place folder nn
+    // keeps its apps in. Null for an app's key.
+    fun heldFolder(key: String?): Long? = folderId(key?.substringAfter('/', "")?.substringBefore('#'))
+
+    // The same of a class name alone.
+    fun folderId(className: String?): Long? {
+        val number = className?.takeIf { it.startsWith(HELD_FOLDER) }?.removePrefix(HELD_FOLDER)?.toLongOrNull()
+        return if (number != null && number <= -PLACE_BASE) -number - PLACE_BASE else number
+    }
+
+    private const val HELD_FOLDER = "FOLDER:"
+    private const val PLACE_BASE = 200L
 }
 
 // Groups that are each a tab or a drawer folder, and a row per app a group
@@ -39,7 +53,6 @@ private object GroupsAndApps {
 
     private const val TAB = "TAB_APP_GROUP"
     private const val FOLDER = "FOLDER_APP_GROUP"
-    private const val HELD_FOLDER = "FOLDER:"
     private const val SWITCHED_OFF = 128L
     private const val PLACED = "favorites"
     private const val PLACE_BASE = 200L
@@ -60,9 +73,12 @@ private object GroupsAndApps {
                 // Its apps leave the main list, or stay there too.
                 keepInMain = row.long("hideApps")?.let { it == 0L },
                 apps = ordered(
-                    keys.filterNot(::isFolder).mapNotNull(DrawerGroupTables::app), placed[-PLACE_BASE - id]
+                    keys.filter { DrawerGroupTables.heldFolder(it) == null }.mapNotNull(DrawerGroupTables::app),
+                    placed[-PLACE_BASE - id]
                 ),
-                folders = keys.mapNotNull(::heldFolder),
+                // Nebula: a folder in a folder too, named by where its apps
+                // are kept (heldFolder).
+                folders = keys.mapNotNull(DrawerGroupTables::heldFolder),
                 icon = row.blob("icon")
             )
         }
@@ -80,13 +96,6 @@ private object GroupsAndApps {
     }
 
     private fun switchedOff(row: Row): Boolean = ((row.long("flags") ?: 0L) and SWITCHED_OFF) != 0L
-
-    private fun isFolder(key: String): Boolean = heldFolder(key) != null
-
-    // The folder id in "package/FOLDER:id".
-    private fun heldFolder(key: String): Long? =
-        key.substringAfter('/', "").takeIf { it.startsWith(HELD_FOLDER) }
-            ?.removePrefix(HELD_FOLDER)?.substringBefore('#')?.toLongOrNull()
 }
 
 // Drawer folders, and a row per app in one, each in its place.

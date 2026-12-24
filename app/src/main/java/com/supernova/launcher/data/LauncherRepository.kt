@@ -1257,6 +1257,7 @@ class LauncherRepository(private val context: Context) {
         val tabs: Int = 0,
         val folders: Int = 0,
         val names: Int = 0,
+        val hidden: Int = 0,
         // Nebula: the settings another launcher's home screen changes to
         // fit, named before it is confirmed (ImportChanges).
         val changes: Set<com.supernova.launcher.data.imports.ImportChange> = emptySet()
@@ -1288,7 +1289,8 @@ class LauncherRepository(private val context: Context) {
             val parts = listOf(
                 R.string.import_count_tabs to tabs,
                 R.string.import_count_folders to folders,
-                R.string.import_count_names to names
+                R.string.import_count_names to names,
+                R.string.import_count_hidden to hidden
             ).filter { (_, count) -> count > 0 }.map { (text, count) -> res.getString(text, count) }
             return (counts + parts).joinToString(" ").replace("\n ", "\n").trim()
         }
@@ -1377,28 +1379,36 @@ class LauncherRepository(private val context: Context) {
         val named = current.copy(
             appOverrides = com.supernova.launcher.data.imports.ImportedAppNames.applied(current.appOverrides, names)
         )
+        // Nebula: the apps it hid, beside those hidden here.
+        val hidden = if (pick.hidden) {
+            com.supernova.launcher.data.imports.ImportedHiddenApps.keyed(layout.hidden, phone)
+        } else {
+            emptySet()
+        }
+        val hiding = currentPrefs.copy(hiddenApps = currentPrefs.hiddenApps + hidden)
         val brought = ImportResult(
             0, emptyList(), 0,
             home = pick.home,
             tabs = if (pick.tabs) layout.groups.orEmpty().count { !it.folder } else 0,
             folders = pick.folders.size,
-            names = names.keys.count { current.appOverrides[it]?.customLabel == null }
+            names = names.keys.count { current.appOverrides[it]?.customLabel == null },
+            hidden = (hidden - currentPrefs.hiddenApps).size
         )
         // Nebula: without its home screen, this one stays exactly as it is,
         // so none of restore's clearing out either.
         if (!pick.home) {
             val prefs = com.supernova.launcher.data.imports.DrawerImport
-                .applied(currentPrefs, layout.groups, pick, phone)
+                .applied(hiding, layout.groups, pick, phone)
             if (!preview) applyRestore(named, prefs, snapshotFirst = true)
             return brought
         }
         // Nebula: sized for the screen it lands on (ScreenImport).
-        val onScreen = ScreenImport.base(currentPrefs, current.screen)
+        val onScreen = ScreenImport.base(hiding, current.screen)
         val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, onScreen, phone, pick)
         if (converted.items.isEmpty()) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
-        val sized = ScreenImport.sized(converted.prefs, currentPrefs, current.screen)
+        val sized = ScreenImport.sized(converted.prefs, hiding, current.screen)
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),

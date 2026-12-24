@@ -8,9 +8,6 @@ package com.supernova.launcher.data.imports
 // drawer folder is gone is left out, not made an empty folder.
 internal object DrawerFolderItems {
 
-    private const val HELD_FOLDER = "FOLDER:"
-    private const val PLACE_BASE = 200L
-
     fun expanded(layout: ForeignLayout): ForeignLayout {
         val folders = layout.groups.orEmpty().filter { it.folder }.associateBy { it.id }
         // Ids for the apps made here, clear of the backup's own.
@@ -39,11 +36,7 @@ internal object DrawerFolderItems {
     }
 
     // The drawer folder an item opens, by its id; null for anything else.
-    private fun folderId(item: ForeignItem): Long? {
-        val number = item.intent?.component?.second?.takeIf { it.startsWith(HELD_FOLDER) }
-            ?.removePrefix(HELD_FOLDER)?.toLongOrNull()
-        return if (number != null && number <= -PLACE_BASE) -number - PLACE_BASE else number
-    }
+    private fun folderId(item: ForeignItem): Long? = DrawerGroupTables.folderId(item.intent?.component?.second)
 
     private fun member(app: ForeignApp, folderId: Long, rank: Int, id: Long) = ForeignItem(
         id = id,

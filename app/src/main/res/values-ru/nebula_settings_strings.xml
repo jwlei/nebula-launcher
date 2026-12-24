@@ -400,6 +400,7 @@
     <string name="import_pick_home">Главный экран и док-панель</string>
     <string name="import_pick_tabs">Вкладки меню приложений (%1$d)</string>
     <string name="import_pick_names">Названия приложений (%1$d)</string>
+    <string name="import_pick_hidden">Скрытые приложения (%1$d)</string>
     <string name="import_pick_folder">Папка: %1$s (%2$d)</string>
     <string name="import_parts_q">Импортировать выбранное?</string>
     <string name="import_parts">Импортировать</string>
@@ -417,6 +418,7 @@
     <string name="import_count_tabs">Вкладки меню приложений: %1$d.</string>
     <string name="import_count_folders">Папки меню приложений: %1$d.</string>
     <string name="import_count_names">Названия приложений: %1$d.</string>
+    <string name="import_count_hidden">Скрытые приложения: %1$d.</string>
     <string name="set_swipe_left_action">Назначить действие свайпу влево</string>
     <string name="set_swipe_right_action">Назначить действие свайпу вправо</string>
     <string name="set_double_tap_action">Назначить действие двойному нажатию</string>

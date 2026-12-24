@@ -80,6 +80,10 @@ internal class ProtoFields private constructor(private val fields: List<Field>) 
 
     fun text(number: Int): String? = fields.lastOrNull { it.number == number }?.bytes?.toString(Charsets.UTF_8)
 
+    // Nebula: every text of a field that repeats.
+    fun texts(number: Int): List<String> =
+        fields.filter { it.number == number }.mapNotNull { it.bytes?.toString(Charsets.UTF_8) }
+
     fun message(number: Int): ProtoFields? = fields.lastOrNull { it.number == number }?.bytes?.let(::parse)
 
     fun messages(number: Int): List<ProtoFields> =

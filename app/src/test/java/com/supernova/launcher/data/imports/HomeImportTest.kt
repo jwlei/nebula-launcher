@@ -49,6 +49,31 @@ class HomeImportTest {
     }
 
     @Test
+    fun homeIsThePageTheBackupNamesWherePagesGoByNumber() {
+        fun app(id: Int, page: Int, vararg more: Pair<String, Any?>) = row(
+            id, 0, "screen" to page,
+            "intent" to "#Intent;action=android.intent.action.MAIN;component=app$id/.Main;end", *more
+        )
+        val named = mapOf("desktop_default_page" to "2")
+        val numbered = arrayOf(app(0, 0, "zOrder" to 0), app(1, 2, "zOrder" to 0))
+        assertEquals(2, convert(*numbered, prefs = named).defaultPage)
+        assertEquals(0, convert(*numbered).defaultPage)
+        // Numbers that only order the pages are no page numbers.
+        assertEquals(0, convert(app(0, 0), app(1, 2), prefs = named).defaultPage)
+    }
+
+    @Test
+    fun droppingOntoOtherItemsIsTurnedOnWhereItWasAndNeverOff() {
+        val over = convert(prefs = mapOf("widget_overlap" to "true", "widget_overlap_when_placing" to "false")).prefs
+        assertTrue(over.widgetOverlap)
+        assertFalse(over.overlapWhenPlacing)
+        assertTrue(convert(prefs = mapOf("widget_overlap_when_placing" to "true")).prefs.overlapWhenPlacing)
+        val on = base.copy(widgetOverlap = true)
+        val off = BackupContents(mapOf("favorites" to emptyList()), mapOf("widget_overlap" to "false"))
+        assertTrue(LayoutConverter.convert(BackupLayouts.layout(off)!!, on, phone).prefs.widgetOverlap)
+    }
+
+    @Test
     fun widgetPaddingUsesTheProvidersDefaultUnlessDisabled() {
         val provider = "appWidgetProvider" to "widgets/.Clock"
         val result = convert(
