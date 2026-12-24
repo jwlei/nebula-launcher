@@ -313,8 +313,13 @@ class SettingsActivity : AppCompatActivity() {
             else -> if (granted) {
                 openOwnAppInfo()
             } else {
-                labsRequestedAt = android.os.SystemClock.elapsedRealtime()
-                labsPermissionLauncher.launch(permission.runtime)
+                // Nebula: a phone can take longer than NO_DIALOG_MS to refuse
+                // without a dialog, and the tap did nothing: once refused for
+                // good, App info opens without asking (askRuntime).
+                com.supernova.launcher.ui.PermissionPrompts.askRuntime(this, permission.runtime.first()) {
+                    labsRequestedAt = android.os.SystemClock.elapsedRealtime()
+                    labsPermissionLauncher.launch(permission.runtime)
+                }
             }
         }
     }
