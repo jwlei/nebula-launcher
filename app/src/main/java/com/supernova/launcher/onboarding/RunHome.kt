@@ -18,7 +18,7 @@ import java.util.UUID
 // grids offered are the phone's upright. Every prefs here is as stored.
 internal class RunHome(private val isRerun: Boolean, private val wide: Boolean) {
 
-    private fun screen(prefs: LauncherPrefs): ScreenKind =
+    fun screen(prefs: LauncherPrefs): ScreenKind =
         if (isRerun) ScreenLayouts.kind(prefs, wide, landscape = false) else ScreenKind.MAIN
 
     // The settings as that home screen draws them, for the preview and the
@@ -56,7 +56,7 @@ internal class RunHome(private val isRerun: Boolean, private val wide: Boolean) 
         return others + PrefWrite(Pref.homeScreens, sized.homeScreens)
     }
 
-    private companion object {
+    companion object {
         // What a screen has of its own (ScreenGrid).
         val SIZES = setOf<PrefSpec<*>>(Pref.gridCols, Pref.gridRows, Pref.dockCount)
     }

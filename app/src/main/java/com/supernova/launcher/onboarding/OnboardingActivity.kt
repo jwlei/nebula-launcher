@@ -158,6 +158,7 @@ class OnboardingActivity : AppCompatActivity() {
     private val prefs: LauncherPrefs get() = home.shown(storedPrefs)
     private val storedPrefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
     private val home by lazy { RunHome(isRerun, wide = DeviceProfile.isWide(this)) }
+    private val sizedHome: SizedHome get() = SizedHome(home.screen(storedPrefs), profile)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -579,7 +580,7 @@ class OnboardingActivity : AppCompatActivity() {
         // back as worked out, the stored settings take over after a moment.
         pendingPrefs = com.supernova.launcher.data.LauncherPreferences.applied(storedPrefs, writes)
         val expected = prefs
-        if (byHand) shuffle.picked(current, expected, profile)
+        if (byHand) shuffle.picked(current, expected, sizedHome)
         binding.root.removeCallbacks(clearPending)
         binding.root.postDelayed(clearPending, PENDING_MS)
         refreshChoices(expected)
@@ -599,7 +600,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildPresets(): View {
         setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
         val tile = PresetStep.Shuffle(getString(R.string.onboarding_shuffle), { shuffle.on }) {
-            shuffle.shuffled(prefs, profile)
+            shuffle.shuffled(prefs, sizedHome)
             val now = night()
             val look = PresetStep.shuffleWrites(prefs, blurs, Random.Default) { worn, finishes ->
                 OnboardingChoices.shuffleWrites(worn, profile, now, accents, Random.Default, finishes)
@@ -609,7 +610,7 @@ class OnboardingActivity : AppCompatActivity() {
         return PresetStep.build(this, tiles, prefs, tile) {
             // Nebula: a preset after a Shuffle is that preset, not the
             // preset under Shuffle's shape, grid and lettering.
-            val back = shuffle.left(prefs, profile, night())
+            val back = shuffle.left(prefs, sizedHome, night())
             choose(back + PresetPick.writes(com.supernova.launcher.data.LauncherPreferences.applied(prefs, back), it))
         }
     }
