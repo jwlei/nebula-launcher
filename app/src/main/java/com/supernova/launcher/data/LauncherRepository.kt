@@ -794,20 +794,15 @@ class LauncherRepository(private val context: Context) {
     }
 
     // False when the page wasn't removed: it holds something, or is the last.
-    suspend fun removePage(page: Int): Boolean {
+    // Nebula: or home, the home screen it is a page of, no longer shows. Asked
+    // here, of the model the write is made on: one before it may turn to
+    // another home screen (PageRemoval.withoutEmpty).
+    suspend fun removePage(page: Int, home: HomePlace): Boolean {
         var removed = false
         renumberPages({ _, target -> PageNumbers.without(target, listOf(page)) }) { current ->
-            val occupied = current.items.any { it.container == ContainerType.WORKSPACE && it.page == page }
-            if (current.pageCount <= 1 || occupied || page !in 0 until current.pageCount) return@renumberPages current
-            removed = true
-            current.copy(
-                pageCount = current.pageCount - 1,
-                defaultPage = (if (current.defaultPage > page) current.defaultPage - 1 else current.defaultPage)
-                    .coerceIn(0, current.pageCount - 2),
-                items = current.items.map {
-                    if (it.container == ContainerType.WORKSPACE && it.page > page) it.copy(page = it.page - 1) else it
-                }
-            )
+            val left = PageRemoval.withoutEmpty(current, page, home)
+            removed = left != null
+            left ?: current
         }
         return removed
     }

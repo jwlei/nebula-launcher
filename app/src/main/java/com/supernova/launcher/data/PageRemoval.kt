@@ -55,6 +55,24 @@ object PageRemoval {
         return after to RemovedPage(page, onPage + members, wasDefault, HomePlace.of(model))
     }
 
+    // Nebula: an empty page taken away, the ones after it down one. home: the
+    // home screen it is a page of. Null when nothing goes: it holds something,
+    // is the last or no page at all, or another home screen shows by now (the
+    // phone turned, say), and the number is one of that one's pages.
+    fun withoutEmpty(model: LauncherModel, page: Int, home: HomePlace): LauncherModel? {
+        val occupied = model.items.any { it.container == ContainerType.WORKSPACE && it.page == page }
+        val gone = !home.shows(model) || page !in 0 until model.pageCount
+        if (gone || occupied || model.pageCount <= 1) return null
+        return model.copy(
+            pageCount = model.pageCount - 1,
+            defaultPage = (if (model.defaultPage > page) model.defaultPage - 1 else model.defaultPage)
+                .coerceIn(0, model.pageCount - 2),
+            items = model.items.map {
+                if (it.container == ContainerType.WORKSPACE && it.page > page) it.copy(page = it.page - 1) else it
+            }
+        )
+    }
+
     // Undo, on the home screen the page was taken from.
     // Nebula: before, what else that home screen needs first, as it is
     // without the page: what comes back with it is as it was.

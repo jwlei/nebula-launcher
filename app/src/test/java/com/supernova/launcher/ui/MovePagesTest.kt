@@ -5,6 +5,9 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.modes.HomePlace
+import com.supernova.launcher.modes.ScreenKind
+import com.supernova.launcher.modes.ScreenLayouts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,6 +21,7 @@ class MovePagesTest {
         override val pageCount: Int get() = model.pageCount
         val added = mutableListOf<Int>()
         val removed = mutableListOf<Int>()
+        var removedFrom: HomePlace? = null
         override fun model() = model
         override fun showPage(page: Int) {
             shownPage = page
@@ -25,8 +29,9 @@ class MovePagesTest {
         override fun addPage() {
             added += model.pageCount
         }
-        override fun removePage(page: Int) {
+        override fun removePage(page: Int, home: HomePlace) {
             removed += page
+            removedFrom = home
         }
         // The model the added page arrives with.
         fun arrive(pages: MovePages) {
@@ -104,6 +109,18 @@ class MovePagesTest {
         // And only once.
         pages.ended(dropped = false)
         assertEquals(listOf(2), host.removed)
+    }
+
+    // The number is one of the other home screen's pages by then.
+    @Test
+    fun `a page is taken away from the home screen it was added to, whatever the phone turned to since`() {
+        val host = FakeHost(twoPages, shownPage = 1)
+        val pages = MovePages(host)
+        pages.turn(forward = true) {}
+        host.arrive(pages)
+        host.model = ScreenLayouts.switched(host.model, ScreenKind.LANDSCAPE) { "new" }
+        pages.ended(dropped = false)
+        assertEquals(HomePlace.of(twoPages), host.removedFrom)
     }
 
     @Test

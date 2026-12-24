@@ -689,7 +689,8 @@ class LauncherActivity :
 
             override fun addPage() = viewModel.addPage()
 
-            override fun removePage(page: Int) = removeAddedPage(page, count = pageCount)
+            override fun removePage(page: Int, home: com.supernova.launcher.modes.HomePlace) =
+                removeAddedPage(page, count = pageCount, home)
         }
     )
     private lateinit var pageDrag: com.supernova.launcher.ui.PageDragController
@@ -1100,7 +1101,7 @@ class LauncherActivity :
                 val inView = currentPage()
                 val follow = { followRemovedPages(count - 1, PageNumbers.afterRemoval(inView, page)) }
                 if (viewModel.workspaceItems(page).isEmpty()) {
-                    viewModel.removePage(page, follow)
+                    viewModel.removePage(page, onRemoved = follow)
                 } else {
                     removePageWithUndo(page, backTo = inView, onUndo = ::refreshPreviewsSoon, onRemoved = follow)
                 }
@@ -5817,20 +5818,19 @@ class LauncherActivity :
         binding.root.post {
             when {
                 addedPage == null -> removeEmptyPages(emptied = sourcePage)
-                // On another home screen by now (the phone turned), the
-                // page is left to that one's empty-page rule.
-                !drag.isArmed && !drag.isActive && addedPage.home.shows(viewModel.state.value.model) ->
-                    removeAddedPage(addedPage.page, addedPage.count)
+                !drag.isArmed && !drag.isActive -> removeAddedPage(addedPage.page, addedPage.count, addedPage.home)
             }
         }
     }
 
     // Nebula: a page added for a drag or for Move item goes again if it is
     // still empty, and the pager steps back off it, as off a page edit mode
-    // removes. count: how many pages there are with it.
-    private fun removeAddedPage(page: Int, count: Int) {
+    // removes. count: how many pages there are with it. home: the home screen
+    // it is a page of. With another one showing by then (the phone turned with
+    // the finger down), it is left to that one's empty-page rule.
+    private fun removeAddedPage(page: Int, count: Int, home: com.supernova.launcher.modes.HomePlace) {
         val inView = workspaceAdapter.realPage(binding.workspacePager.currentItem)
-        viewModel.removePage(page) {
+        viewModel.removePage(page, home) {
             // Not laid out anew yet, the pager may have been turned since, by a press of Home.
             val turned = workspaceAdapter.realPageCount == count
             val from = if (turned) workspaceAdapter.realPage(binding.workspacePager.currentItem) else inView
@@ -7781,7 +7781,7 @@ class LauncherActivity :
                     if (!pageRemoval.tryStart(count)) return
                     val follow = { followRemovedPages(count - 1, (page - 1).coerceAtLeast(0)) }
                     if (viewModel.workspaceItems(page).isEmpty()) {
-                        viewModel.removePage(page, follow)
+                        viewModel.removePage(page, onRemoved = follow)
                     } else {
                         removePageWithUndo(page) { follow() }
                     }

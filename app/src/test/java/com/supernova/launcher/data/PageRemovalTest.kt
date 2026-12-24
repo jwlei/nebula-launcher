@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.HomePlace
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
 import com.supernova.launcher.modes.PieceRoom
@@ -57,6 +58,36 @@ class PageRemovalTest {
         assertEquals(model.pageCount, back.pageCount)
         assertEquals(model.defaultPage, back.defaultPage)
         assertEquals(model.items.sortedBy { it.id }, back.items.sortedBy { it.id })
+    }
+
+    private val withEmpty = model.copy(items = model.items.filterNot { it.id == "c" })
+
+    @Test
+    fun anEmptyPageGoesAndTheOnesAfterItMoveDown() {
+        val emptied = model.copy(items = model.items.filterNot { it.page == 1 })
+        val after = PageRemoval.withoutEmpty(emptied, 1, HomePlace.of(emptied))!!
+        assertEquals(2, after.pageCount)
+        assertEquals(1, after.pageOf("c"))
+        assertEquals(1, after.defaultPage)
+    }
+
+    @Test
+    fun aPageWithSomethingOnItOrNoneAtAllStays() {
+        val home = HomePlace.of(withEmpty)
+        assertNull(PageRemoval.withoutEmpty(withEmpty, 1, home))
+        assertNull(PageRemoval.withoutEmpty(withEmpty, 3, home))
+        assertNull(PageRemoval.withoutEmpty(LauncherModel(pageCount = 1), 0, home))
+    }
+
+    // A drag added page 3 to the upright home screen, and the phone turned with
+    // the finger down: the one that shows has an empty page 3 of its own.
+    @Test
+    fun anEmptyPageOfTheHomeScreenTurnedToStays() {
+        val upright = HomePlace.of(withEmpty)
+        val sideways = turned(withEmpty, ScreenKind.LANDSCAPE)
+        assertEquals(3, sideways.pageCount)
+        assertNull(PageRemoval.withoutEmpty(sideways, 2, upright))
+        assertEquals(2, PageRemoval.withoutEmpty(sideways, 2, HomePlace.of(sideways))!!.pageCount)
     }
 
     private fun turned(model: LauncherModel, screen: ScreenKind): LauncherModel {

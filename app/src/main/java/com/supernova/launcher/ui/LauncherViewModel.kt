@@ -2237,8 +2237,14 @@ class LauncherViewModel(
 
     fun addPageFirst() = persist { repository.addPageFirst() }
 
-    fun removePage(page: Int, onRemoved: (() -> Unit)? = null) {
-        viewModelScope.launch { if (repository.removePage(page)) onRemoved?.invoke() }
+    // Nebula: home, the home screen the page is one of; the one that shows
+    // unless said otherwise.
+    fun removePage(
+        page: Int,
+        home: com.supernova.launcher.modes.HomePlace = com.supernova.launcher.modes.HomePlace.of(state.value.model),
+        onRemoved: (() -> Unit)? = null
+    ) {
+        viewModelScope.launch { if (repository.removePage(page, home)) onRemoved?.invoke() }
     }
 
     // A page with its content (#215); onRemoved hears what went, for Undo.
