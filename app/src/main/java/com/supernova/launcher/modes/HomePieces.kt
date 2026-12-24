@@ -83,12 +83,16 @@ class HomePieces(
         if (bar.isInitialized()) bar.value.wear(state.prefs)
     }
 
-    // The wallpaper's colours changed: the bar wears them at the next state.
+    // The wallpaper's colours changed, which no state need follow: what is
+    // drawn on them wears the new ones here.
     fun invalidateStyle() {
+        val state = viewModel.state.value
         if (bar.isInitialized()) {
             bar.value.forget()
-            bar.value.wear(viewModel.state.value.prefs)
+            bar.value.wear(state.prefs)
         }
+        if (listShows && listScreen.isInitialized()) listScreen.value.onState(state, recoloured = true)
+        if (mode == LauncherMode.INDEX && index.isInitialized()) index.value.wear(state.prefs)
     }
 
     fun refreshIcons() {

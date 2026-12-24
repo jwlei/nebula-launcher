@@ -135,7 +135,8 @@ class ListScreen(
         search.button.setOnClickListener { host.openSearch() }
     }
 
-    fun onState(state: LauncherUiState) {
+    // recoloured: the wallpaper's colours changed under what is drawn.
+    fun onState(state: LauncherUiState, recoloured: Boolean = false) {
         if (HomeScreens.list(state.prefs).favorites == null) {
             // Shown on the state this write brings.
             FavoriteStore.edit(viewModel) { Favorites.seed(LauncherModes.grid(state.model)) }
@@ -146,8 +147,8 @@ class ListScreen(
         // A favorite removed, put back or moved shifts the open folder's place.
         openFolder = openFolder?.let { ListRows.followed(last.favorites, state.favorites, it) }
         order.follow(viewModel.visibleApps(), HomeScreens.list(state.prefs))
-        val restyled = last == null || last.prefs != state.prefs || last.iconGeneration != state.iconGeneration ||
-            last.pausedApps != state.pausedApps
+        val restyled = recoloured || last == null || last.prefs != state.prefs ||
+            last.iconGeneration != state.iconGeneration || last.pausedApps != state.pausedApps
         val before = look?.list
         val now = look?.takeUnless { restyled } ?: ListLook(list.context, state.prefs).also { look = it }
         frame.arrange(now.list)
