@@ -269,7 +269,8 @@ class LauncherActivity :
         com.supernova.launcher.ui.IndicatorTaps(
             binding.pageIndicator,
             replay = { dispatchTouchEvent(it) },
-            goTo = ::showPageFromIndicator
+            goTo = ::showPageFromIndicator,
+            onItem = ::pressOnItem
         )
     }
 

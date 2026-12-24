@@ -16,7 +16,9 @@ import kotlin.math.hypot
 class IndicatorTaps(
     private val indicator: PageIndicatorView,
     private val replay: (MotionEvent) -> Unit,
-    private val goTo: (Int) -> Unit
+    private val goTo: (Int) -> Unit,
+    // Nebula: whether an icon is under a point on the screen.
+    private val onItem: (rawX: Float, rawY: Float) -> Boolean = { _, _ -> false }
 ) {
 
     private val slop = ViewConfiguration.get(indicator.context).scaledTouchSlop.toFloat()
@@ -60,8 +62,12 @@ class IndicatorTaps(
     private fun hold(ev: MotionEvent): Boolean {
         drop()
         indicator.getLocationInWindow(location)
-        page = indicator.pageAt(ev.x - location[0], ev.y - location[1])
-        if (page < 0) return false
+        val y = ev.y - location[1]
+        page = indicator.pageAt(ev.x - location[0], y)
+        // Nebula: the room a finger is given above and below the strip runs
+        // into the icons there, the dock's with no background: they keep it.
+        val besideStrip = y < 0 || y > indicator.height
+        if (page < 0 || (besideStrip && onItem(ev.rawX, ev.rawY))) return false
         held = MotionEvent.obtain(ev)
         indicator.postDelayed(longPress, ViewConfiguration.getLongPressTimeout().toLong())
         return true
