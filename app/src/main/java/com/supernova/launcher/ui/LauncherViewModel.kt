@@ -577,7 +577,10 @@ class LauncherViewModel(
     // when the app went): an item whose app is no longer installed goes, as
     // it does on onPackageRemoved. Only apps the scan didn't list are asked
     // about, and isUninstalled keeps anything that may come back. Nebula: so
-    // does an install under way, asked for before what is installed.
+    // does an install under way, asked for before what is installed. An app of
+    // a work profile that was removed goes too, while Nebula ran
+    // (removedProfiles) or before it started (keepsPlace, as for a restore): a
+    // paused or locked profile is still the phone's, and keeps its apps.
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
         // Nebula: every home screen's items, not only the shown one's: the
@@ -593,8 +596,9 @@ class LauncherViewModel(
             .toList()
         if (unlisted.isEmpty()) return
         val pending = com.supernova.launcher.data.PendingInstalls.now(getApplication())
-        val gone = unlisted
-            .filterNot { (pkg, serial) -> pending.keeps(pkg, serial) { p, s -> !catalog.isUninstalled(p, s) } }
+        val gone = unlisted.filterNot { (pkg, serial) ->
+            pending.keeps(pkg, serial) { p, s -> s !in removedProfiles && catalog.keepsPlace(p, s) }
+        }
         gone.forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
         if (gone.any { it in docked }) {
             preferences.updateDrawerExtras { extras -> extras.copy(dock = extras.dock.withoutPackages(gone)) }
@@ -625,7 +629,29 @@ class LauncherViewModel(
     // back on, or either profile coming or going: their apps show or vanish
     // with it.
     private val profileReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = requestRefresh(immediate = true)
+        override fun onReceive(context: Context, intent: Intent) {
+            noteRemovedProfile(intent)
+            requestRefresh(immediate = true)
+        }
+    }
+
+    // Nebula: the profiles the phone said it removed, by serial number, which
+    // no later one gets again. As it says so it still knows them for a moment,
+    // and the rescan that follows took their apps for paused ones.
+    private val removedProfiles = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
+
+    private fun noteRemovedProfile(intent: Intent) {
+        // A private space's own word for it, which only Android 15 sends.
+        val removed = intent.action == Intent.ACTION_MANAGED_PROFILE_REMOVED ||
+            (
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM &&
+                    intent.action == Intent.ACTION_PROFILE_REMOVED
+                )
+        if (!removed) return
+        val user = androidx.core.content.IntentCompat.getParcelableExtra(
+            intent, Intent.EXTRA_USER, android.os.UserHandle::class.java
+        ) ?: return
+        removedProfiles += catalog.serialFor(user)
     }
 
     init {
