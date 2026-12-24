@@ -4597,9 +4597,11 @@ class LauncherActivity :
     // swiped line's place goes to the app's next notification, read fresh so
     // one cleared or posted meanwhile is skipped or shown.
     // Nebula: shortcutId, for an app shortcut's icon: only what is about it, as
-    // its badge counts (#388).
+    // its badge counts (#388). opened: closes what the menu was opened on, as a
+    // shortcut's row does; the dock and the drawer go here, as after a launch.
     private fun addNotificationRows(
-        menu: SupernovaPopupMenu, packageName: String?, userSerial: Long, shortcutId: String? = null
+        menu: SupernovaPopupMenu, packageName: String?, userSerial: Long, shortcutId: String? = null,
+        opened: () -> Unit = {}
     ) {
         packageName ?: return
         // Nebula: nor a private app's before the unlock, which say what it holds.
@@ -4616,9 +4618,18 @@ class LauncherActivity :
             return SupernovaPopupMenu.NotificationLine(preview.title, preview.text, clear) {
                 // The app's own tap intent; a stale one just no-ops.
                 val sent = runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
+                if (sent.getOrNull() == null) return@NotificationLine
                 // Nebula: the shade clears one itself as it is tapped; sent from
                 // here it stayed, and its badge with it.
-                if (sent.getOrNull() != null) preview.tapClearKey?.let(SupernovaNotificationListener::clear)
+                preview.tapClearKey?.let(SupernovaNotificationListener::clear)
+                // One that opens no screen (it only tells its app something)
+                // would leave the dock hidden with nothing over the home
+                // screen. Before Android 12 there is no asking.
+                val opensScreen = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
+                    preview.contentIntent?.isActivity == true
+                if (opensScreen) maybeAutoCloseDock()
+                maybeAutoCloseDrawer()
+                opened()
             }
         }
         SupernovaNotificationListener.previewsFor(packageName, user.hashCode(), shortcutId)
@@ -5006,7 +5017,12 @@ class LauncherActivity :
         more: (SupernovaPopupMenu) -> Unit = {}
     ): SupernovaPopupMenu {
         val menu = newItemPopup(forItem = true)
-        addNotificationRows(menu, app.packageName, app.userSerial)
+        // Nebula: the card or search window a launch from this menu closes.
+        val closeSource = {
+            if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismissForAction()
+            if (::search.isInitialized && search.isOpen) search.hide()
+        }
+        addNotificationRows(menu, app.packageName, app.userSerial, opened = closeSource)
         val extras = PopupRows.decode(
             viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults
         )
@@ -5063,8 +5079,7 @@ class LauncherActivity :
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
                 launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismissForAction()
-                if (::search.isInitialized && search.isOpen) search.hide()
+                closeSource()
             }
         }
         more(menu)
@@ -6099,7 +6114,7 @@ class LauncherActivity :
         val barHost = {
             com.supernova.launcher.ui.barHost(memberView, root).takeUnless { root === binding.root.rootView }
         }
-        addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId)
+        addNotificationRows(menu, member.packageName, member.userSerial, member.shortcutId, opened = closeFolder)
         if (!locked) {
             menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                 removeFolderMember(folder, member, barHost, applied)
