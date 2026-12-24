@@ -467,9 +467,7 @@ class FeedController(
         onPaneShown()
         applyStyle()
         configureHeader()
-        mediaSource.onShown()
-        calendarSource.onShown()
-        contactsSource.onShown()
+        runSources(viewModel.state.value.prefs)
         collectJob = scope.launch {
             launch {
                 combine(
@@ -494,6 +492,16 @@ class FeedController(
         pageCovered = hasFullPageCard()
         applyStatusBar()
         ui?.feedRecycler?.post { fillPages?.showFillPage() }
+    }
+
+    // Nebula: a source runs only while its card is on, or each opening read
+    // the calendar and the starred contacts for cards nobody has.
+    private fun runSources(prefs: LauncherPrefs) {
+        listOf(
+            mediaSource to prefs.feedShowMedia,
+            calendarSource to prefs.feedShowCalendar,
+            contactsSource to prefs.feedShowContacts
+        ).forEach { (source, on) -> if (on) source.onShown() else source.onHidden() }
     }
 
     // The activity is being destroyed with the pane open: let go of every
@@ -720,6 +728,7 @@ class FeedController(
         val rows = listOf(prefs.feedShowMedia, prefs.feedShowCalendar, prefs.feedShowContacts)
         if (rows != appliedRows) {
             appliedRows = rows
+            runSources(prefs)
             rebuild()
         }
     }
