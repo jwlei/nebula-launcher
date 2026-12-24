@@ -2205,7 +2205,7 @@ object SettingsCatalogue {
                 // One row per gesture, its action as the subtitle: a
                 // single "Gestures" row opening a list of
                 // "gesture - action" lines read as a menu, not settings.
-                GestureServiceRow.of(context, actions.explainAccessibility),
+                GestureServiceRow.of(context, homePages, actions.explainAccessibility),
                 // Nebula: the tick of a gesture that runs its action, on the
                 // home screen or on an icon (GestureTick, #6). The swipe up
                 // to the drawer and the swipe down to the notifications keep
