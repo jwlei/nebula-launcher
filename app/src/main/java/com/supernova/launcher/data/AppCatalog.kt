@@ -217,7 +217,8 @@ class AppCatalog(
         // An app's own date icon (#266) is cached under the day too, so the
         // day rollover's sweep of "@cal" keys draws it afresh.
         val info = resolveActivity(app.packageName, app.className, user)
-        val dated = info?.let(dynamicIcons::has) == true
+        // Nebula: so is one picked from another app that has them.
+        val dated = dynamicIcons.dated(info, own ?: overrides[appKey], ::activityOf)
         val cacheKey = if (dated) "$baseKey@cal${today()}" else baseKey
         iconCache.get(cacheKey)?.let { return it }
 
@@ -292,7 +293,7 @@ class AppCatalog(
         val themed = themedIcons || override?.iconVariant == "THEMED"
         val tint = with(themedTint) { "$plate/$glyph/$bare" }
         // A picked icon's own pack or app too: updated, its icon stayed.
-        val picked = AppIconSource.stamp(override, ::sourceStamp) { pm.updateStamp(it) }
+        val picked = AppIconSource.stamp(override, { apkStamp(activityOf(it)) }) { pm.updateStamp(it) }
         return "$own|${override?.hashCode()}|${iconRenderer.resolutionScale}|" + (if (themed) tint else "") +
             iconPacks.systemColorsFor(override?.iconPackPackage) + picked
     }
@@ -301,8 +302,8 @@ class AppCatalog(
         info?.applicationInfo?.sourceDir?.let { "$it|${java.io.File(it).lastModified()}" }
 
     // In its own profile: a work app is no package to ours.
-    private fun sourceStamp(app: LaunchableApp): String? =
-        userForSerial(app.userSerial)?.let { apkStamp(resolveActivity(app.packageName, app.className, it)) }
+    private fun activityOf(app: LaunchableApp): LauncherActivityInfo? =
+        userForSerial(app.userSerial)?.let { resolveActivity(app.packageName, app.className, it) }
 
     // Every setting the icons share; a change starts a new disk folder.
     private fun diskSignature(): String =

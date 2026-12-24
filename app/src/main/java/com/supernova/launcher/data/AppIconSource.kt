@@ -31,7 +31,7 @@ object AppIconSource {
     }
 
     // Nebula: the app whose icon an edit picked; null for a pack's or none.
-    private fun sourceOf(edit: AppOverride?): LaunchableApp? =
+    fun sourceOf(edit: AppOverride?): LaunchableApp? =
         edit?.iconDrawableName?.takeIf { isAppIcon(edit.iconPackPackage) }?.let(::appOf)
 
     // Nebula: what a picked icon was drawn from, for its copy on disk: the

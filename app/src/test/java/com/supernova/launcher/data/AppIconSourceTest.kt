@@ -83,6 +83,15 @@ class AppIconSourceTest {
         assertNotEquals(pack, stamp(packPick))
     }
 
+    // Whose date icons the wearing app then has.
+    @Test
+    fun onlyAnotherAppsIconHasASourceApp() {
+        val source = AppIconSource.sourceOf(chromePick)!!
+        assertEquals(chrome.packageName to 10L, source.packageName to source.userSerial)
+        assertNull(AppIconSource.sourceOf(packPick))
+        assertNull(AppIconSource.sourceOf(null))
+    }
+
     @Test
     fun wearersAreFoundByTheirAppsAndTheirPacksPackage() {
         val edits = mapOf(

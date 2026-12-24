@@ -17,6 +17,12 @@ class DynamicAppIcons(private val pm: PackageManager, private val iconDensity: I
 
     fun has(info: LauncherActivityInfo): Boolean = arrayId(info) != 0
 
+    // Nebula: whether an app's icon turns with the day: its own does, or that
+    // of the app `edit` picked it from (Google Calendar's, on another calendar).
+    fun dated(
+        own: LauncherActivityInfo?, edit: AppOverride?, activityOf: (LaunchableApp) -> LauncherActivityInfo?
+    ): Boolean = listOfNotNull(own, AppIconSource.sourceOf(edit)?.let(activityOf)).any(::has)
+
     // The drawable for `dayOfMonth` (1..31), or null when the app ships none.
     fun forDay(info: LauncherActivityInfo, dayOfMonth: Int): Drawable? {
         val arrayId = arrayId(info).takeIf { it != 0 } ?: return null
