@@ -42,7 +42,7 @@ class ScreenMarkTest {
         assertFalse(ScreenMark.isMark(mark(color).map(::faded).toIntArray(), color))
     }
 
-    // Off by a pixel, or cut off at the edge of the screen as it was.
+    // Moved on by the last of a turn, or half under another window.
     @Test
     fun aMarkOutOfPlaceOrCutOffIsNot() {
         val whole = mark(color)

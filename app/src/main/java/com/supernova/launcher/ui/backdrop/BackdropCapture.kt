@@ -232,8 +232,7 @@ class BackdropCapture(
         onNextFrame(activity.window) {
             decor.postDelayed({ shoot(service, take) }, PRESENT_MS)
         }
-        val bar = decor.rootWindowInsets?.getInsets(WindowInsets.Type.systemBars())
-        mark.hide(decor, bar?.right ?: 0, bar?.bottom ?: 0)
+        mark.hide(decor)
         dims = FloatArray(over.size) { over[it].attributes.dimAmount }
         over.forEach {
             it.decorView.alpha = 0f

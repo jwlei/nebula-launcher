@@ -11,21 +11,23 @@ import kotlin.random.Random
 // Android covers a turn with a frozen copy of the screen as it was, icons and
 // all, for as long as its own bars take to draw themselves anew, and moves the
 // wallpaper only then. An app is told of none of it, and waiting is a guess on
-// a phone that is slow just then. So the window is hidden all but for a mark, a
-// few pixels in its far corner: one half in a colour picked for this one
-// picture, the other in its opposite, as nothing else on the screen is. Only the
-// window as it is now, in its place on the turned screen and with nothing over
-// it, shows that: a screenshot without the mark is dropped, and in one with it
-// the wallpaper beside it takes its place.
+// a phone that is slow just then. So the window is hidden all but for a mark of
+// a few pixels: one half in a colour picked for this one picture, the other in
+// its opposite, as nothing else on the screen is. Only the window as it is now,
+// in its place on the turned screen and with nothing over it, shows that: a
+// screenshot without the mark is dropped, and in one with it the wallpaper
+// beside it takes its place.
 internal class ScreenMark(private val color: Int) {
 
     private var spot = Rect()
     private val halves = listOf(ColorDrawable(color), ColorDrawable(opposite(color)))
 
-    // Hides the window, its mark clear of the bars: a phone may paint one solid.
-    fun hide(decor: View, right: Int, bottom: Int) {
+    // Hides the window. The mark is three quarters across and down: away from
+    // the screen's edges, where a taskbar's rounded corners or a solid bar can
+    // lie over it, and from its middle, which a turn goes round.
+    fun hide(decor: View) {
         val onDecor = Rect(0, 0, SIZE, SIZE).apply {
-            offset(decor.width - right - SIZE, decor.height - bottom - SIZE)
+            offset(decor.width - decor.width / QUARTER, decor.height - decor.height / QUARTER)
         }
         halves.forEachIndexed { i, half ->
             half.setBounds(onDecor.left + i * HALF, onDecor.top, onDecor.left + (i + 1) * HALF, onDecor.bottom)
@@ -56,6 +58,7 @@ internal class ScreenMark(private val color: Int) {
     companion object {
         const val SIZE = 8
         private const val HALF = SIZE / 2
+        private const val QUARTER = 4
         private const val OPAQUE = 0xFF shl 24
         // A screenshot in the phone's own colours comes back a shade off; a
         // copy of the screen faded over the mark does by more.
