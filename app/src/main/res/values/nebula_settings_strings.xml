@@ -1089,6 +1089,8 @@
     <string name="screen_layouts">Screen layouts (beta)</string>
     <string name="screen_wide_use">Separate home screen when unfolded</string>
     <string name="screen_wide_summary">A foldable\'s inner screen, or a tablet, gets a home screen of its own. It starts as a copy of yours, and its widgets may need setting up again.</string>
+    <!-- Why the row over this is greyed: the phone has no such screen. -->
+    <string name="needs_wide_screen">Needs a tablet, or a foldable that is unfolded</string>
     <string name="screen_wide_columns">Unfolded: columns</string>
     <string name="screen_wide_rows">Unfolded: rows</string>
     <string name="screen_wide_dock">Unfolded: dock icons</string>

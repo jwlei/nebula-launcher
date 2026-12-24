@@ -851,6 +851,7 @@
     <string name="screen_layouts">Skjermoppsett (beta)</string>
     <string name="screen_wide_use">Separat startskjerm når telefonen er brettet ut</string>
     <string name="screen_wide_summary">Den indre skjermen på en brettbar telefon, eller et nettbrett, får sin egen startskjerm. Den starter som en kopi av din, og modulene på den må kanskje settes opp på nytt.</string>
+    <string name="needs_wide_screen">Trenger et nettbrett, eller en brettbar telefon som er brettet ut</string>
     <string name="screen_wide_columns">Brettet ut: kolonner</string>
     <string name="screen_wide_rows">Brettet ut: rader</string>
     <string name="screen_wide_dock">Brettet ut: ikoner i dokken</string>
