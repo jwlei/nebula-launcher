@@ -303,16 +303,15 @@ class SupernovaNotificationListener : NotificationListenerService() {
         @Volatile
         private var previews: Map<String, List<NotificationPreview>> = emptyMap()
 
-        fun isEnabled(context: Context): Boolean {
-            val flat = Settings.Secure.getString(
-                context.contentResolver,
-                "enabled_notification_listeners"
-            ).orEmpty()
-            val expected = ComponentName(context, SupernovaNotificationListener::class.java)
-            return flat.split(':').any {
-                ComponentName.unflattenFromString(it)?.packageName == expected.packageName
-            }
-        }
+        // Nebula: asked of the notification service itself. The setting
+        // enabled_notification_listeners is a copy it writes for older apps,
+        // and only after it has connected or let go of the listener: read as
+        // that happens (accessChanged), it still says what was true before.
+        fun isEnabled(context: Context): Boolean =
+            context.getSystemService(NotificationManager::class.java)
+                ?.isNotificationListenerAccessGranted(
+                    ComponentName(context, SupernovaNotificationListener::class.java)
+                ) == true
 
         fun countFor(packageName: String, userHash: Int): Int =
             state.value.counts["$userHash/$packageName"] ?: 0
