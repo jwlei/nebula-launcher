@@ -35,7 +35,7 @@ internal class DrawerDockSettings(
         R.string.drawer_dock,
         listOf(
             SettingItem.Preview(PreviewKind.DRAWER),
-            toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_summary) { copy(enabled = it) },
+            toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_note) { copy(enabled = it) },
             entries().waitsOn(R.string.drawer_dock_show, off),
             toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
                 withPerTab(it, DrawerDockTabs.of(viewModel))

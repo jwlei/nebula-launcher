@@ -449,7 +449,6 @@
     <string name="hint_swipe_up_drawer">Совет: свайп вверх на главном экране открывает все приложения</string>
     <string name="hint_swipe_down_notifications">Совет: свайп вниз на главном экране открывает уведомления</string>
     <string name="hint_feed">Совет: лента — в одном свайпе перед первой страницей</string>
-    <string name="drawer_dock_summary">Ряд приложений и папок над панелью вкладок, по одному на столбец</string>
     <string name="drawer_dock_full">Док-панель меню заполнена</string>
     <string name="settings_group_surfaces">Экраны и меню</string>
     <string name="section_home_summary">Сетка, виджеты, строка поиска и обои</string>

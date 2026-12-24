@@ -446,7 +446,6 @@
     <string name="hint_swipe_up_drawer">Consejo: desliza hacia arriba en la pantalla de inicio para ver todas tus apps</string>
     <string name="hint_swipe_down_notifications">Consejo: desliza hacia abajo en la pantalla de inicio para ver tus notificaciones</string>
     <string name="hint_feed">Consejo: tu feed está a un deslizamiento de la primera página</string>
-    <string name="drawer_dock_summary">Una fila de apps y carpetas sobre la barra de pestañas, una por columna</string>
     <string name="drawer_dock_full">El dock del cajón está lleno</string>
     <string name="settings_group_surfaces">Pantallas y menús</string>
     <string name="section_home_summary">Cuadrícula, widgets, barra de búsqueda y fondo de pantalla</string>

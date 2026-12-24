@@ -446,7 +446,6 @@
     <string name="hint_swipe_up_drawer">Suggerimento: scorri verso l’alto nella Home per vedere tutte le app</string>
     <string name="hint_swipe_down_notifications">Suggerimento: scorri verso il basso nella Home per vedere le notifiche</string>
     <string name="hint_feed">Suggerimento: il feed è a uno scorrimento dalla prima pagina</string>
-    <string name="drawer_dock_summary">Una riga di app e cartelle sopra la barra delle schede, una per colonna</string>
     <string name="drawer_dock_full">Il dock del cassetto è pieno</string>
     <string name="settings_group_surfaces">Schermate e menu</string>
     <string name="section_home_summary">Griglia, widget, barra di ricerca e sfondo</string>

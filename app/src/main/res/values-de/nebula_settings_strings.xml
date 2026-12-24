@@ -443,7 +443,6 @@
     <string name="hint_swipe_up_drawer">Tipp: Auf dem Startbildschirm nach oben wischen zeigt alle Apps</string>
     <string name="hint_swipe_down_notifications">Tipp: Auf dem Startbildschirm nach unten wischen zeigt deine Benachrichtigungen</string>
     <string name="hint_feed">Tipp: Dein Feed liegt einen Wisch vor der ersten Seite</string>
-    <string name="drawer_dock_summary">Eine Reihe aus Apps und Ordnern über der Tab-Leiste, einer pro Spalte</string>
     <string name="drawer_dock_full">Das Drawer-Dock ist voll</string>
     <string name="settings_group_surfaces">Bildschirme und Menüs</string>
     <string name="section_home_summary">Raster, Widgets, Suchleiste und Hintergrundbild</string>

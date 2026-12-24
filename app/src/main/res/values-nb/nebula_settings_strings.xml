@@ -458,7 +458,7 @@
     <string name="drawer_dock_remove">Fjern fra skuffedokken</string>
     <string name="drawer_dock_move">Flytt til skuffedokken</string>
     <string name="drawer_dock_move_back">Flytt tilbake til skuffen</string>
-    <string name="drawer_dock_summary">En rad med apper og mapper over fanelinjen, én per kolonne</string>
+    <string name="drawer_dock_note">En rad med apper, mapper, snarveier og moduler nederst i appskuffen</string>
     <string name="drawer_dock_full">Skuffedokken er full</string>
     <string name="settings_group_surfaces">Skjermer og menyer</string>
     <string name="section_home_summary">Rutenett, moduler, søkefelt og bakgrunn</string>

@@ -566,7 +566,8 @@
     <string name="hint_swipe_up_drawer">Tip: swipe up on Home for all your apps</string>
     <string name="hint_swipe_down_notifications">Tip: swipe down on Home for your notifications</string>
     <string name="hint_feed">Tip: your feed is one swipe past your first page</string>
-    <string name="drawer_dock_summary">A row of apps and folders over the tab bar, one per column</string>
+    <!-- Under Show drawer dock, first on the Drawer dock page: what it is and where. -->
+    <string name="drawer_dock_note">A row of apps, folders, shortcuts and widgets at the bottom of the drawer</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
     <!-- Settings clean-up: navigation (A1, A2, A3, B1, B2, E1) -->
     <string name="settings_group_surfaces">Screens and menus</string>

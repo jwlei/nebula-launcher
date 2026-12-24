@@ -440,7 +440,6 @@
     <string name="hint_swipe_up_drawer">提示：在主屏幕上滑即可查看所有应用</string>
     <string name="hint_swipe_down_notifications">提示：在主屏幕下滑即可查看通知</string>
     <string name="hint_feed">提示：从第一页再滑一下就是信息流</string>
-    <string name="drawer_dock_summary">标签栏上方的一行应用和文件夹，每列一个</string>
     <string name="drawer_dock_full">抽屉 Dock 栏已满</string>
     <string name="settings_group_surfaces">界面与菜单</string>
     <string name="section_home_summary">网格、微件、搜索栏和壁纸</string>

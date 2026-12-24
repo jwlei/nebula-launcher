@@ -449,7 +449,6 @@
     <string name="hint_swipe_up_drawer">Wskazówka: przesuń w górę na ekranie głównym, aby zobaczyć wszystkie aplikacje</string>
     <string name="hint_swipe_down_notifications">Wskazówka: przesuń w dół na ekranie głównym, aby zobaczyć powiadomienia</string>
     <string name="hint_feed">Wskazówka: kanał informacji jest o jedno przesunięcie przed pierwszą stroną</string>
-    <string name="drawer_dock_summary">Rząd aplikacji i folderów nad paskiem zakładek, po jednym na kolumnę</string>
     <string name="drawer_dock_full">Dock w menu jest pełny</string>
     <string name="settings_group_surfaces">Ekrany i menu</string>
     <string name="section_home_summary">Siatka, widżety, pasek wyszukiwania i tapeta</string>

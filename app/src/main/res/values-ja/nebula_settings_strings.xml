@@ -440,7 +440,6 @@
     <string name="hint_swipe_up_drawer">ヒント: ホームで上にスワイプすると、すべてのアプリが表示されます</string>
     <string name="hint_swipe_down_notifications">ヒント: ホームで下にスワイプすると、通知が表示されます</string>
     <string name="hint_feed">ヒント: 最初のページからもう1回スワイプすると、フィードが開きます</string>
-    <string name="drawer_dock_summary">タブバーの上に、アプリとフォルダを列ごとに1つずつ並べます</string>
     <string name="drawer_dock_full">ドロワーのドックがいっぱいです</string>
     <string name="settings_group_surfaces">画面とメニュー</string>
     <string name="section_home_summary">グリッド、ウィジェット、検索バー、壁紙</string>

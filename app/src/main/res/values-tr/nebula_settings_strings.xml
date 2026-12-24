@@ -443,7 +443,6 @@
     <string name="hint_swipe_up_drawer">İpucu: tüm uygulamalarınız için Ana ekranda yukarı kaydırın</string>
     <string name="hint_swipe_down_notifications">İpucu: bildirimleriniz için Ana ekranda aşağı kaydırın</string>
     <string name="hint_feed">İpucu: akışınız ilk sayfanızdan bir kaydırma ötede</string>
-    <string name="drawer_dock_summary">Sekme çubuğunun üstünde, her sütuna bir tane olacak şekilde uygulama ve klasör satırı</string>
     <string name="drawer_dock_full">Çekmece dock\'u dolu</string>
     <string name="settings_group_surfaces">Ekranlar ve menüler</string>
     <string name="section_home_summary">Izgara, widget\'lar, arama çubuğu ve duvar kağıdı</string>
