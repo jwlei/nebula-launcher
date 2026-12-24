@@ -2701,7 +2701,8 @@ class DrawerController(
             // The app list is unchanged when only an override moved, so DiffUtil
             // won't rebind; force it so the re-rendered icons show immediately.
             if (iconsChanged) rebindRows()
-            syncPages()
+            // Nebula: submit() has cut the pages anew where they differ.
+            if (iconsChanged) syncPages()
         } else {
             needsRefresh = true
             if (state.apps.isNotEmpty()) populateWhenIdle()
@@ -2993,7 +2994,8 @@ class DrawerController(
         if (adapter.tileHeightPx == 0 || relabelled) refreshGridRows(prefs)
         updatePrivateBar()
         updateWorkViews()
-        syncPages()
+        // Nebula: as the list's own diff has it, but for another tab's.
+        syncPages(changedOnly = !replace)
         updateFrequentRow()
         if (indexShowing) indexPanel.refresh()
     }
@@ -4629,9 +4631,14 @@ class DrawerController(
     // page adapter as it binds.
     private var lastDisplay: Triple<Float, Boolean, LauncherPrefs>? = null
 
+    // Nebula: what the pages were last cut and drawn by, beside their apps.
+    private var pagesLook: List<Any?>? = null
+
     // Re-cuts the pages from the flat list. Cheap enough to call after every
     // change to that list; a no-op unless the paged style is showing.
-    private fun syncPages() {
+    // Nebula: changedOnly: cut as they were, only the pages whose apps differ
+    // are drawn again, each where it is.
+    private fun syncPages(changedOnly: Boolean = false) {
         if (currentStyle != DrawerStyle.PAGED_GRID) return
         val pager = binding.drawerPager
         // No matches means no pages: the flat list shows instead, so the
@@ -4639,7 +4646,7 @@ class DrawerController(
         // first: a pager hidden since the start has no height to wait for.
         applyListVisibility()
         if (pager.height == 0 && adapter.items().isNotEmpty()) {
-            pager.doOnLayout { syncPages() }
+            pager.doOnLayout { syncPages(changedOnly) }
             return
         }
         val prefs = viewModel.state.value.prefs
@@ -4655,9 +4662,19 @@ class DrawerController(
         pagerAdapter.columns = columns
         // Nebula: not while a swipe past the last page goes on to a tab.
         pagerAdapter.infinite = DrawerPageTabs.pagesLoop(prefs, hasTabs = binding.drawerTabs.tabCount > 0)
+        val before = pagerAdapter.pages
+        val look = listOf(
+            columns, pages.size, pagerAdapter.infinite, sidePaddingPx(), lastDisplay,
+            pageTileHeightPx, pageTileContentPx, pageTileCompactPx
+        )
+        val sameCut = look == pagesLook
+        pagesLook = look
         pagerAdapter.pages = pages
         if (pager.adapter !== pagerAdapter) {
             pager.adapter = pagerAdapter
+        } else if (changedOnly && sameCut) {
+            val differ = pages.filterIndexed { page, apps -> !AppDrawerAdapter.lookAlike(before[page], apps) }.toSet()
+            pagerAdapter.redraw({ it in differ }) { holder, apps -> holder.bind(apps, columns) }
         } else {
             pagerAdapter.notifyDataSetChanged()
         }

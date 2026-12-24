@@ -1388,6 +1388,23 @@ class LauncherActivity :
         })
     }
 
+    // Nebula: the icon changes drawn so far.
+    private var drawnIcons = com.supernova.launcher.ui.IconChanges()
+
+    // Nebula: an app updated, or edited: its icon alone, wherever it is. What
+    // changes them all goes by the state's iconGeneration.
+    private fun redrawChangedIcons(state: LauncherUiState) {
+        val packages = state.iconChanges.since(drawnIcons)
+        drawnIcons = state.iconChanges
+        if (packages.isEmpty()) return
+        redrawApps(ChangedApps(icons = true, onFolders = true) { pkg, _, _ -> pkg in packages })
+        // Its widgets as before: one that couldn't be shown while the app was
+        // being replaced is tried again.
+        workspaceAdapter.invalidatePagesWith { item ->
+            com.supernova.launcher.data.WidgetStacks.of(item).any { it.provider?.substringBefore('/') in packages }
+        }
+    }
+
     // Nebula: all that shows one of these apps, and nothing else.
     private fun redrawApps(changed: ChangedApps) {
         fun affected(item: LauncherItem): Boolean =
@@ -3000,6 +3017,7 @@ class LauncherActivity :
                         reportedFullyDrawn = true
                         runCatching { reportFullyDrawn() }
                     }
+                    if (state.iconChanges != drawnIcons) itemIcons.forgetKept()
                     drawer.onState(state)
                     homePieces.onState(state)
                     folderWidgets.onState()
@@ -3064,6 +3082,7 @@ class LauncherActivity :
                         }
                     }
                     renderDock(state)
+                    redrawChangedIcons(state)
                     runExternalAction()
                 }
             }

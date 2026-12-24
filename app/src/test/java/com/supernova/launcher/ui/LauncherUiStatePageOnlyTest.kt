@@ -32,6 +32,13 @@ class LauncherUiStatePageOnlyTest {
     }
 
     @Test
+    fun oneAppsIconChangingIsNotOnlyAPageMove() {
+        val updated = base.copy(iconChanges = base.iconChanges + setOf("a.b"))
+        assertFalse(updated.onlyPageMovedFrom(base))
+        assertTrue(updated.copy(currentPage = 2).onlyPageMovedFrom(updated))
+    }
+
+    @Test
     fun thePrivateSpaceLockingIsNotOnlyAPageMove() {
         val locked = base.copy(privateSpace = PrivateSpace(11L, locked = true, hiddenWhenLocked = false))
         val unlocked = base.copy(privateSpace = PrivateSpace(11L, locked = false, hiddenWhenLocked = false))

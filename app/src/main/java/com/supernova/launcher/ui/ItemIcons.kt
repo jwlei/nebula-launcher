@@ -309,6 +309,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // A new day: a preview holding a date icon was kept with yesterday's.
     fun forgetDrawerFolderIcons() = drawerFolderIcons.evictAll()
 
+    // Nebula: an app's icon changed: whatever is kept drawn from one is drawn
+    // again as it is next shown. Its key can't see one app's icon change.
+    fun forgetKept() {
+        forgetDrawerFolderIcons()
+        shortcutLooks.evictAll()
+    }
+
     private fun drawerFolderIcon(
         group: DrawerGroup,
         members: List<LaunchableApp>,

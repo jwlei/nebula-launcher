@@ -54,7 +54,17 @@ object AppIconSource {
     // Nebula: the apps wearing an icon of this package, another app's own or
     // one of a pack's, whichever pack is applied: its update is theirs too.
     fun wearers(edits: Map<String, AppOverride>, packageName: String): Set<String> =
-        edits.filterValues { edit ->
-            packageName == if (isAppIcon(edit.iconPackPackage)) sourceOf(edit)?.packageName else edit.iconPackPackage
-        }.keys
+        edits.filterValues { isOf(packageName, it.iconPackPackage, it.iconDrawableName) }.keys
+
+    // Nebula: whether an icon picked as pack and name is one of this package's.
+    private fun isOf(packageName: String, pack: String?, name: String?): Boolean =
+        packageName == if (isAppIcon(pack)) name?.let(::appOf)?.packageName else pack
+
+    // Nebula: whether anything but an app of the drawer wears one: a placed
+    // copy, a shortcut or a folder with an icon of its own, or a drawer tab.
+    fun isWornIn(items: List<LauncherItem>, groups: List<DrawerGroup>, all: AllTab, packageName: String): Boolean =
+        items.any {
+            isOf(packageName, it.customIconPack, it.customIconName) ||
+                isOf(packageName, it.ownEdit?.iconPackPackage, it.ownEdit?.iconDrawableName)
+        } || groups.any { isOf(packageName, it.iconPack, it.iconName) } || isOf(packageName, all.iconPack, all.iconName)
 }

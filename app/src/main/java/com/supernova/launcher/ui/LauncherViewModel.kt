@@ -115,6 +115,8 @@ class LauncherViewModel(
     // Above init: the startup scan reads it from a background thread that can
     // get there before the constructor reaches a later line.
     private val appListCache by lazy { com.supernova.launcher.data.AppListCache(getApplication()) }
+    // Nebula: and so does a rescan: the packages updated since the last one.
+    private val updatedPackages = java.util.concurrent.atomic.AtomicReference(emptySet<String>())
     // Launch counts for most-used sort; device-local, collected eagerly.
     private var launchCounts: Map<String, Int> = emptyMap()
     private var recentLaunches: List<String> = emptyList()
@@ -126,6 +128,10 @@ class LauncherViewModel(
 
     // Bumped when the icon pack changes so the workspace redraws cached icons.
     private val iconGeneration = MutableStateFlow(0)
+
+    // Nebula: and the apps whose icons alone changed: an update or an Edit had
+    // every home page, the dock and the drawer built again.
+    private val iconChanges = MutableStateFlow(IconChanges())
 
     // Rescan requests. The Boolean is "run it now": an icon-config change is
     // one the user is waiting to see, while package callbacks can wait for
@@ -159,8 +165,8 @@ class LauncherViewModel(
         preferences.flow,
         combine(appsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
-        iconGeneration
-    ) { model, prefs, (apps, privateSpace, pausedApps), page, generation ->
+        combine(iconGeneration, iconChanges, ::Pair)
+    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes) ->
         LauncherUiState(
             model = model,
             prefs = onScreen(prefs, model.screen),
@@ -169,6 +175,7 @@ class LauncherViewModel(
             pausedApps = pausedApps,
             currentPage = page,
             iconGeneration = generation,
+            iconChanges = changes,
             loaded = true,
             // 0 means the icon configuration has not been applied yet, so
             // nothing has been warmed; see the startup scan in init.
@@ -412,13 +419,19 @@ class LauncherViewModel(
             translateSmartFolders()
         }
         viewModelScope.launch(Dispatchers.Default) {
+            var edits = emptyMap<String, AppOverride>()
             repository.modelFlow.map { it.appOverrides }.distinctUntilChanged().collect { overrides ->
                 catalog.applyOverrides(overrides)
+                val edited = BadgeDiff.changedValues(edits, overrides)
+                edits = overrides
                 // As above: the first emission only settles the overrides.
                 val firstConfig = !overridesApplied
                 overridesApplied = true
                 signalConfigAppliedIfReady()
-                if (!firstConfig) iconGeneration.update { it + 1 }
+                if (!firstConfig) {
+                    catalog.warmIcons(edited.mapNotNull(com.supernova.launcher.data.AppIconSource::appOf))
+                    iconChanges.update { it + packagesOf(edited) }
+                }
             }
         }
         appChangeListener = { change ->
@@ -443,7 +456,7 @@ class LauncherViewModel(
                     }
                     // It may be the icon pack set, or one an icon was picked
                     // from, which a restored backup names before it is there.
-                    redrawIconsOf(listOf(change.packageName))
+                    redrawIconsOf(listOf(change.packageName), added = true)
                     // Nebula: a restored shortcut of it had nothing to pin yet.
                     shortcutsRepinned = false
                 }
@@ -726,6 +739,7 @@ class LauncherViewModel(
     private suspend fun doRefresh() {
         val stale = iconsStale
         iconsStale = false
+        val updated = updatedPackages.getAndSet(emptySet())
         val apps = catalog.listLaunchableApps()
         val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
@@ -737,24 +751,48 @@ class LauncherViewModel(
         // render lock keeps this safe alongside main-thread misses. The home
         // screen's icons first, after a redraw (#288); all hits otherwise.
         catalog.warmIcons(homeApps(repository.modelFlow.first()) + apps)
-        if (stale) iconGeneration.value += 1
+        if (stale) iconGeneration.value += 1 else if (updated.isNotEmpty()) iconChanges.update { it + updated }
     }
 
     // An app was updated since the last scan: its icon may have changed.
+    // Nebula: iconsStale for one that others wear (its pack is in use), else
+    // the packages whose icons are to be drawn again (updatedPackages).
     @Volatile private var iconsStale = false
 
     // The screens draw an updated app's new icon once the rescan has it:
     // nothing else about the app changed, so no signature would have moved.
     // The old icons (and the old pack, if it is the one in use) go first, so
     // the rescan's redraw always follows them.
-    private fun redrawIconsOf(packageNames: List<String>) {
+    // Nebula: added: just installed, or come back: a restored backup may have
+    // named it before, as a pack, an icon's source or a widget's app.
+    private fun redrawIconsOf(packageNames: List<String>, added: Boolean = false) {
         viewModelScope.launch(Dispatchers.Default) {
             catalog.invalidatePackages(packageNames)
-            catalog.onPackagesUpdated(packageNames)
-            iconsStale = true
+            val packRead = catalog.onPackagesUpdated(packageNames)
+            if (added || packRead || wornElsewhere(packageNames)) {
+                iconsStale = true
+            } else {
+                val edits = repository.modelFlow.first().appOverrides
+                val wearers = packageNames.flatMap { com.supernova.launcher.data.AppIconSource.wearers(edits, it) }
+                updatedPackages.updateAndGet { it + packageNames + packagesOf(wearers) }
+            }
             requestRefresh(immediate = false)
         }
     }
+
+    // Nebula: whether more than the apps themselves shows their icons; taken to
+    // be so where the phone names none.
+    private suspend fun wornElsewhere(packageNames: List<String>): Boolean {
+        val items = repository.modelFlow.first().items
+        val groups = drawerGroups()
+        val all = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).allTab
+        return packageNames.isEmpty() ||
+            packageNames.any { com.supernova.launcher.data.AppIconSource.isWornIn(items, groups, all, it) }
+    }
+
+    // Of apps' "userSerial/pkg/cls" keys.
+    private fun packagesOf(keys: Collection<String>): Set<String> =
+        keys.mapNotNullTo(HashSet()) { com.supernova.launcher.data.AppIconSource.appOf(it)?.packageName }
 
     fun workspaceItems(page: Int): List<LauncherItem> {
         return state.value.model.items.filter { it.container == ContainerType.WORKSPACE && it.page == page }

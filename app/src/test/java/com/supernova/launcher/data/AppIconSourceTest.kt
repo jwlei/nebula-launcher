@@ -104,6 +104,24 @@ class AppIconSourceTest {
         assertEquals(emptySet<String>(), AppIconSource.wearers(edits, "com.b"))
     }
 
+    // An update of such a package has everything drawn again, not the app alone.
+    @Test
+    fun anIconPickedForAnythingButADrawerAppIsFound() {
+        fun worn(item: LauncherItem? = null, group: DrawerGroup? = null, all: AllTab = AllTab(), by: String): Boolean =
+            AppIconSource.isWornIn(listOfNotNull(item), listOfNotNull(group), all, by)
+
+        val name = AppIconSource.nameFor(chrome)
+        val folder = LauncherItem("f", ItemType.FOLDER, customIconPack = "com.pack", customIconName = "ic_web")
+        val copy = LauncherItem("a", ItemType.APP, packageName = "com.b", appEdit = chromePick)
+        assertTrue(worn(folder, by = "com.pack"))
+        assertTrue(worn(copy, by = "com.android.chrome"))
+        assertFalse(worn(copy, by = "com.b"))
+        val tab = DrawerGroup("Web", emptySet(), iconPack = AppIconSource.PACK, iconName = name)
+        assertTrue(worn(group = tab, by = "com.android.chrome"))
+        assertTrue(worn(all = AllTab(iconPack = "com.pack", iconName = "ic_all"), by = "com.pack"))
+        assertFalse(worn(by = "com.pack"))
+    }
+
     // They draw again as the launcher turns dark or light, which the applied
     // pack's do by themselves and another app's icon does not.
     @Test

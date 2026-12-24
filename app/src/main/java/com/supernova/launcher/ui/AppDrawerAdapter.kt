@@ -990,6 +990,19 @@ class AppDrawerAdapter(
                 else -> false
             }
 
+        // Nebula: whether two slices of items() look the same, row for row, as
+        // the list's own diff has it (applyFilter), but that a folder whose
+        // icon is the one it had is the same.
+        fun lookAlike(some: List<Any>, others: List<Any>): Boolean =
+            some.size == others.size && some.indices.all { alike(some[it], others[it]) }
+
+        private fun alike(one: Any, other: Any): Boolean = when {
+            one is Entry && other is Entry -> one.app == other.app
+            one is FolderEntry && other is FolderEntry ->
+                one.group == other.group && one.icon === other.icon && one.members == other.members
+            else -> one === other
+        }
+
         fun <T> mergeByLabel(apps: List<T>, folders: List<T>, descending: Boolean, label: (T) -> String): List<T> {
             val byName = com.supernova.launcher.data.LabelOrder.by(label = label)
             val order = if (descending) byName.reversed() else byName
