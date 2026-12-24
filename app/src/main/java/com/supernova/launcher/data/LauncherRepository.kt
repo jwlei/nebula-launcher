@@ -456,7 +456,7 @@ class LauncherRepository(private val context: Context) {
 
     // Select apps' result, in one change: the ticked apps come in as new items
     // (drawer copies), the unticked ones go, and a folder left too small gives
-    // way. Returns what it did, for its Undo (undoChange).
+    // way. Returns what it did, for its Undo (undoChanges).
     suspend fun applyFolderChecklist(
         folderId: String,
         added: List<LaunchableApp>,
@@ -470,7 +470,10 @@ class LauncherRepository(private val context: Context) {
         return change
     }
 
-    suspend fun undoChange(change: ItemChange, home: UndoHome) = mutate { home.undone(it, change) }
+    // Nebula: each on its own home screen, and all of them in one write.
+    suspend fun undoChanges(changes: List<Pair<ItemChange, UndoHome>>) = mutate { current ->
+        changes.fold(current) { model, (change, home) -> home.undone(model, change) }
+    }
 
     // Nebula: a folder in an icon's place, with it and these apps (NewFolders).
     suspend fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
@@ -513,14 +516,16 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> ItemRemoval.removed(current, itemId) }
     }
 
-    // Nebula: a private app's icons off the home screen, in one change.
-    // Returns what it did, for its Undo (undoChange).
-    suspend fun removePrivateCopies(key: String): ItemChange? {
-        var change: ItemChange? = null
+    // Nebula: a private app's icons off every home screen, in one change.
+    // Returns what it did to each, for its Undo (undoChanges).
+    suspend fun removePrivateCopies(key: String): List<ItemChange> {
+        var changes = emptyList<ItemChange>()
         mutate { current ->
-            PrivateCopies.removed(current, key, ownUserSerial).also { change = ItemChange.between(current, it) }
+            val (left, lost) = PrivateCopies.removedEverywhere(current, key, ownUserSerial)
+            changes = lost
+            left
         }
-        return change
+        return changes
     }
 
     // Undo for a removal: re-adds the captured items verbatim. The first

@@ -15,10 +15,11 @@ class ItemChange(val items: List<LauncherItem>, val addedIds: Set<String>, val h
         )
 
     companion object {
-        fun between(before: LauncherModel, after: LauncherModel): ItemChange {
+        // home: the one it was made on, where that isn't the one that shows.
+        fun between(before: LauncherModel, after: LauncherModel, home: HomePlace = HomePlace.of(before)): ItemChange {
             val was = before.items.mapTo(HashSet()) { it.id }
             val now = after.items.associateBy { it.id }
-            return ItemChange(before.items.filter { now[it.id] != it }, now.keys - was, HomePlace.of(before))
+            return ItemChange(before.items.filter { now[it.id] != it }, now.keys - was, home)
         }
     }
 }

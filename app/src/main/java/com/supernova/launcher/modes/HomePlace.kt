@@ -34,5 +34,16 @@ data class HomePlace(val screen: ScreenKind, val mode: LauncherMode) {
     companion object {
         fun of(model: LauncherModel): HomePlace =
             HomePlace(ScreenLayouts.screenOf(model), LauncherModes.modeOf(model))
+
+        // Every home screen the model holds, the one that shows first.
+        fun all(model: LauncherModel): List<HomePlace> {
+            fun on(screen: ScreenKind, mode: LauncherMode, waiting: Set<String>) =
+                (listOf(mode) + LauncherMode.entries.filter { it.name in waiting }).map { HomePlace(screen, it) }
+            val shown = on(ScreenLayouts.screenOf(model), LauncherModes.modeOf(model), model.layouts.keys)
+            val others = model.screens.flatMap { (key, screen) ->
+                on(ScreenKind.of(key), LauncherModes.modeOf(LauncherModel(mode = screen.mode)), screen.layouts.keys)
+            }
+            return (shown + others).distinct()
+        }
     }
 }

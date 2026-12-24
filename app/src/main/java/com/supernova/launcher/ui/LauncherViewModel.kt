@@ -1111,7 +1111,10 @@ class LauncherViewModel(
         onApplied: (ItemChange) -> Unit
     ) = persist { repository.applyFolderChecklist(folderId, added, removedIds)?.let(onApplied) }
 
-    fun undoChange(change: ItemChange) = persist { repository.undoChange(change, undoHome(change.home)) }
+    fun undoChange(change: ItemChange) = undoChanges(listOf(change))
+
+    fun undoChanges(changes: List<ItemChange>) =
+        persist { repository.undoChanges(changes.map { it to undoHome(it.home) }) }
 
     // Nebula: the home screen an Undo puts things back on, which need not be
     // the one that shows by then, with that one's own grid.
@@ -1119,9 +1122,9 @@ class LauncherViewModel(
 
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
-    // Nebula: onRemoved hears what went once it is saved, for its Undo
-    // (undoChange); null when nothing could be.
-    fun removePrivateCopies(key: String, onRemoved: (ItemChange?) -> Unit) =
+    // Nebula: onRemoved hears what went, by home screen, once it is saved,
+    // for its Undo (undoChanges); nothing when nothing could be.
+    fun removePrivateCopies(key: String, onRemoved: (List<ItemChange>) -> Unit) =
         persist { onRemoved(repository.removePrivateCopies(key)) }
 
     fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
