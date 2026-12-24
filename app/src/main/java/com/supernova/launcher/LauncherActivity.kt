@@ -1426,7 +1426,7 @@ class LauncherActivity :
         } else {
             workspaceAdapter.invalidatePagesWith(::affected)
         }
-        val dockHits = viewModel.dockItems().filter(::affected)
+        val dockHits = viewModel.dockItems().filter { onShownDockPage(it) && affected(it) }
         if (dockHits.isNotEmpty() && !redrawDockItems(dockHits)) {
             renderDock(viewModel.state.value, force = true)
         }
@@ -7220,6 +7220,13 @@ class LauncherActivity :
     private fun redrawItemView(view: View, item: LauncherItem) {
         if (item.itemType == ItemType.WIDGET) return
         runCatching { ItemIconBinding.bind(view) }.getOrNull()?.let { redrawItemIcon(it, item) }
+    }
+
+    // Nebula: the dock has views for the page it shows alone (renderDock); an
+    // item on another page is drawn as that page is turned to.
+    private fun onShownDockPage(item: LauncherItem): Boolean {
+        val perPage = com.supernova.launcher.data.DockRows.perPage(viewModel.state.value.prefs)
+        return item.rank / perPage.coerceAtLeast(1) == dockPage
     }
 
     // The dock's views for these items redrawn in place; false when one of
