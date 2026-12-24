@@ -1082,6 +1082,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.labelHeader.setOnClickListener {
                 if (shown) onToggle(item) else binding.labelSwitch.toggle()
             }
+            speakFold(shown, expanded)
             bindCheck(binding.labelSwitch, shown, item.setShown)
 
             // Same contract as a Slider row: ticks preview, release commits,
@@ -1132,6 +1133,19 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.labelShadowCell.setOnClickListener { binding.labelShadowCheck.toggle() }
             bindCheck(binding.labelSingleLineCheck, item.singleLine(prefs), item.setSingleLine)
             binding.labelSingleLineCell.setOnClickListener { binding.labelSingleLineCheck.toggle() }
+        }
+
+        // Nebula: open or closed, said as well as drawn by the pill; with
+        // labels off nothing opens, and the tap is named as the switch's.
+        private fun speakFold(shown: Boolean, expanded: Boolean) {
+            val header = binding.labelHeader
+            if (shown) return com.supernova.launcher.ui.SpokenRole.folds(header, expanded)
+            com.supernova.launcher.ui.SpokenRole.plain(header)
+            androidx.core.view.ViewCompat.replaceAccessibilityAction(
+                header,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                header.context.getString(R.string.show_labels), null
+            )
         }
 
         // The size read out as the row shows it, on the bar and on its
