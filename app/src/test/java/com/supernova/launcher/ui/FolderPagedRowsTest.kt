@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 // The rows of an open folder that turns pages, counted again as its apps come
-// and go.
+// and go, and the height they have to stand in.
 class FolderPagedRowsTest {
 
     private fun rows(count: Int, most: Int = 4, mostOverDots: Int = most) =
@@ -32,6 +32,31 @@ class FolderPagedRowsTest {
         assertEquals(1, FolderPopup.pagesOf(12, perPage = 12))
         assertEquals(2, FolderPopup.pagesOf(13, perPage = 9))
         assertEquals(0, FolderPopup.pagesOf(0, perPage = 9))
+    }
+
+    // A Pixel 9's screen, whose rows are 202 px and whose dots 42.
+    private fun rowsIn(count: Int, share: Int, room: Int, estimate: Int? = null): Int {
+        fun most(strip: Int) = FolderPopup.gridHeight(share, room - strip, estimate?.minus(strip)) / 202
+        return FolderPopup.pagedRows(count, columns = 6, most = most(0), mostOverDots = most(42))
+    }
+
+    @Test
+    fun `a card that fills the screen on its side has no more rows than stand under a large name`() {
+        assertEquals(2, rowsIn(18, share = 777, room = 580))
+        assertEquals(2, rowsIn(53, share = 777, room = 580))
+        assertEquals("a small name leaves room for three", 3, rowsIn(53, share = 777, room = 713))
+    }
+
+    @Test
+    fun `over the dock a long folder keeps the rows the guess gave it`() {
+        assertEquals(7, rowsIn(53, share = 1745, room = 1676, estimate = 1649))
+    }
+
+    @Test
+    fun `never more than the room, whatever the guess says`() {
+        assertEquals(400, FolderPopup.gridHeight(share = 700, room = 400, estimate = 500))
+        assertEquals(400, FolderPopup.gridHeight(share = 700, room = 400, estimate = null))
+        assertEquals(700, FolderPopup.gridHeight(share = 700, room = 900, estimate = null))
     }
 
     @Test

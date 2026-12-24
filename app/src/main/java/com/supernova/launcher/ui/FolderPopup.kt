@@ -249,6 +249,20 @@ class FolderPopup(private val context: Context) {
             }
         }
 
+        // Nebula: the name row as it will be, before the grid is sized: it
+        // takes its room from the apps (gridRoom).
+        if (actionLabel != null && onAction != null && showTitle) {
+            binding.folderAction.text = actionLabel
+            binding.folderAction.visibility = View.VISIBLE
+            binding.folderAction.setOnClickListener { onAction(it) }
+        }
+
+        if (onMenu != null && showTitle) {
+            binding.folderEditButton.visibility = View.VISIBLE
+            binding.folderEditButton.setOnClickListener { onMenu(it) }
+        }
+        placeName(binding, namePlace)
+
         val immersive = mode == FolderMode.IMMERSIVE
         val metrics = context.resources.displayMetrics
         // A folder's own columns over the setting's.
@@ -276,16 +290,19 @@ class FolderPopup(private val context: Context) {
         // A folder's own rows: no more shown than that, the rest scrolled to.
         // One row is less than the least grid, which is for want of room.
         val ownRows = look.rows?.let { it * measureCellHeight(adapter, members, gridWidth / columns) }
-        // Nebula: strip: what stands between the apps and the name (dots).
-        fun maxGridHeight(strip: Int = 0) = minOf(
-            (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
-            roomAboveDock?.minus(strip) ?: Int.MAX_VALUE
-        ).coerceAtLeast(context.dp(MIN_GRID_DP)).coerceAtMost(ownRows ?: Int.MAX_VALUE)
         // A full-screen card centres between the bars and, over the dock,
         // above it.
         val dockClearance = dockTop?.let { y ->
             screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
         } ?: 0
+        // Nebula: the room measured: with 72% of the screen alone, a card that
+        // fills one on its side cut off its last labels and the dots.
+        val room = gridRoom(binding, anchor, immersive, fill, dockClearance)
+        // Nebula: strip: what stands between the apps and the name (dots).
+        fun maxGridHeight(strip: Int = 0) = gridHeight(
+            (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
+            room - strip, roomAboveDock?.minus(strip)
+        ).coerceAtLeast(context.dp(MIN_GRID_DP)).coerceAtMost(ownRows ?: Int.MAX_VALUE)
 
         var closing = false
         // Nebula: what of the card follows how many apps it holds.
@@ -373,17 +390,6 @@ class FolderPopup(private val context: Context) {
             )
         }
 
-        if (actionLabel != null && onAction != null && showTitle) {
-            binding.folderAction.text = actionLabel
-            binding.folderAction.visibility = View.VISIBLE
-            binding.folderAction.setOnClickListener { onAction(it) }
-        }
-
-        if (onMenu != null && showTitle) {
-            binding.folderEditButton.visibility = View.VISIBLE
-            binding.folderEditButton.setOnClickListener { onMenu(it) }
-        }
-
         val popup = FolderWindow(
             binding.root, onBack.also { onBack = null }, announceClose = titleEditable
         ).apply {
@@ -431,7 +437,7 @@ class FolderPopup(private val context: Context) {
             if (fill) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
             if (immersive) Gravity.CENTER else Gravity.TOP or Gravity.START
         ).apply {
-            if (immersive && !fill) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24))
+            if (immersive && !fill) context.dp(FULL_MARGIN_DP).let { setMargins(it, it, it, it) }
         }
         // A card as tall as the screen holds its grid and name together from
         // the edge it grows from (its middle unless set); the grid's weight
@@ -439,7 +445,6 @@ class FolderPopup(private val context: Context) {
         // are reused, so both are set every time.
         binding.folderCard.gravity = if (fill) gravityOf(look.growEdge) else Gravity.NO_GRAVITY
         (binding.folderGridFrame.layoutParams as android.widget.LinearLayout.LayoutParams).weight = if (fill) 0f else 1f
-        placeName(binding, namePlace)
         // The card swallows taps; only true outside taps reach the scrim.
         // Nebula: neither is a stop for a screen reader, which read both as
         // buttons with no name.
@@ -743,6 +748,35 @@ class FolderPopup(private val context: Context) {
         binding.folderGridFrame.updatePadding(top = if (place.top && !place.large) gap else edge)
     }
 
+    // Nebula: the room for the apps on the card: the window between its bars
+    // and above the dock (dockClearance), less the margin the card keeps there
+    // (the insets listener's, or FolderPlacement's), and less what else stands
+    // on the card, its own margins and the name row. The bars are the anchor's
+    // window's: the card's has the same, and has not been told of them yet.
+    private fun gridRoom(
+        binding: com.supernova.launcher.databinding.PopupFolderBinding,
+        anchor: View,
+        immersive: Boolean,
+        fill: Boolean,
+        dockClearance: Int
+    ): Int {
+        val bars = ViewCompat.getRootWindowInsets(anchor)?.getInsets(
+            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        ) ?: androidx.core.graphics.Insets.NONE
+        val margin = context.dp(if (immersive) FULL_MARGIN_DP else CARD_MARGIN_DP)
+        val outside = when {
+            fill -> bars.top + bars.bottom
+            immersive -> bars.top + maxOf(bars.bottom, dockClearance) + 2 * margin
+            else -> bars.top + margin + maxOf(bars.bottom + margin, dockClearance)
+        }
+        val row = binding.folderTitleRow
+        row.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val rowMargins = row.layoutParams as ViewGroup.MarginLayoutParams
+        val onCard = binding.folderCard.paddingBottom + binding.folderGridFrame.paddingTop +
+            row.measuredHeight + rowMargins.topMargin + rowMargins.bottomMargin
+        return anchor.rootView.height - outside - onCard
+    }
+
     // A popup window fits inside the system bars by default, so the
     // full-screen scrim stopped at them and transparent bars showed the
     // undimmed wallpaper as two bright bands (#256). These let the window
@@ -865,6 +899,13 @@ class FolderPopup(private val context: Context) {
         fun autoColumns(count: Int, fits: Int): Int =
             ceil(sqrt(count.toDouble())).toInt().coerceAtLeast(2).coerceAtMost(fits.coerceAtLeast(MIN_AUTO_COLUMNS))
 
+        // Nebula: how tall the apps may stand: share of the screen, and no more
+        // than the room there is (gridRoom). estimate: the room above the dock
+        // by a guess on the low side (roomAboveDock), null without a dock. It
+        // holds as well, so a long folder keeps the rows it always had.
+        fun gridHeight(share: Int, room: Int, estimate: Int?): Int =
+            minOf(share, room, estimate ?: Int.MAX_VALUE)
+
         // Nebula: the rows a folder that turns pages shows: as many as its apps
         // fill, up to the most there is room for, the rest on further pages.
         // Those have the page dots under them, which leave room for
@@ -912,6 +953,8 @@ class FolderPopup(private val context: Context) {
         // A window card's distance from the screen's edges, wide enough for
         // its shadow to fade out inside the window.
         private const val CARD_MARGIN_DP = 20
+        // A full-screen card's.
+        private const val FULL_MARGIN_DP = 24
         // Between a card and the dock it stays above.
         private const val DOCK_GAP_DP = 8
         // Estimates for sizing the grid above the dock before the card is
