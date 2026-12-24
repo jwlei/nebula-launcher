@@ -3097,6 +3097,8 @@ class DrawerController(
 
     private val dockDrop = DrawerDockDrop(context, viewModel, undo)
 
+    private val folderDrop = DrawerFolderDrop(context, viewModel, undo)
+
     private fun onDockDrop(drop: DrawerDockDrag.Drop) = dockDrop.made(drop, dockTab, dockColumns())
 
     // An app's or folder's key, while the drawer's order may be changed:
@@ -3148,20 +3150,8 @@ class DrawerController(
                     offerUndoCustom(tab, prefs.drawerSort, before)
                 }
             }
-            is DrawerReorderDrag.Drop.NewFolder -> viewModel.addDrawerFolder(
-                DrawerGroup(
-                    context.getString(R.string.folder),
-                    setOf(viewModel.hiddenKey(drop.onto), viewModel.hiddenKey(drop.held)),
-                    type = com.supernova.launcher.data.DrawerGroupType.FOLDER,
-                    keepInMain = false,
-                    id = DrawerGroup.newId()
-                ),
-                groupShown?.id,
-                onto = viewModel.hiddenKey(drop.onto)
-            )
-            is DrawerReorderDrag.Drop.IntoFolder -> viewModel.setGroupMembership(
-                drop.folder.id, mapOf(com.supernova.launcher.data.GroupPick.App(drop.held) to true)
-            )
+            is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)
+            is DrawerReorderDrag.Drop.IntoFolder -> folderDrop.into(drop.held, drop.folder)
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras, tab, drop)
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the

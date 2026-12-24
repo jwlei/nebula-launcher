@@ -26,6 +26,9 @@ object NewFolders {
         return if (at < 0) order else order.toMutableList().apply { add(at, "$ROW$folderId") }
     }
 
+    // That order without it again (Undo).
+    fun unplaced(order: List<String>, folderId: String): List<String> = order - "$ROW$folderId"
+
     // What a folder's row is known by there, before its id.
     const val ROW = "folder/"
 

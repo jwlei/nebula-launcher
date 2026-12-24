@@ -2045,6 +2045,10 @@ class LauncherViewModel(
         editGroup(groupId) { it.copy(members = it.members - remove + add, smart = false) }
     }
 
+    // Nebula: Undo of an app dropped into a folder: the group as it was, smart
+    // again if it was, its own order too.
+    fun putGroupBack(before: DrawerGroup) = editGroup(before.id) { before }
+
     // The new group ('|' can't be in its name), or null, and nothing
     // created, when the name is empty. Another group may have the name.
     fun createGroup(
@@ -2072,6 +2076,15 @@ class LauncherViewModel(
             extras.withOrder(tab, com.supernova.launcher.data.NewFolders.placed(order, folder.id, onto))
         }
         preferences.updateDrawerGroups { com.supernova.launcher.data.NewFolders.added(it, folder, tab) }
+    }
+
+    // Nebula: Undo of that: the folder goes again, and its place in the tab.
+    fun takeBackDrawerFolder(id: String, tab: String?) = persist {
+        preferences.updateDrawerTabs({ groups -> TabFolders.forgotten(groups.filterNot { it.id == id }, id) }) {
+            val order = it.orderOf(tab)
+            if (order == null) it
+            else it.withOrder(tab, com.supernova.launcher.data.NewFolders.unplaced(order, id))
+        }
     }
 
     fun removeGroup(group: DrawerGroup) {
