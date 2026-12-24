@@ -27,7 +27,7 @@ import com.supernova.launcher.ui.HomeWallpaperColors
 // they draw is taken off the wallpaper again (BarFill). Nothing else may be:
 // a screenshot is kept only if the window stayed hidden and the screen stood
 // still from the hiding to the keeping (stands), and if it shows the hidden
-// window's mark (ScreenMark). Else it is dropped unseen.
+// window's marks (ScreenMark). Else it is dropped unseen.
 //
 // auto (the home screen): taken by itself when the picture is missing or
 // taken at another screen size, on a home screen with nothing open over it.
@@ -80,7 +80,7 @@ class BackdropCapture(
     }
 
     // The window hidden for a picture: the screen as it stood then, its bars,
-    // and the mark that tells the picture by.
+    // and the marks that tell the picture by.
     private class Take(val way: ScreenWay, val edges: BarFill.Bars, val mark: ScreenMark)
 
     // After each picture this one takes: Settings redraws its rows.
