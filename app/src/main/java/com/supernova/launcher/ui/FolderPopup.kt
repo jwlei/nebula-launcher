@@ -18,6 +18,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.GridLayoutManager
 import com.supernova.launcher.R
@@ -256,7 +257,6 @@ class FolderPopup(private val context: Context) {
         // measured at another folder's width (or none) a row came out taller
         // than the card's, so a folder's own Rows showed a sliver of one more.
         adapter.cellWidthPx = gridWidth / columns
-        val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
         // the room above it (less the title row and the card's padding,
@@ -282,6 +282,8 @@ class FolderPopup(private val context: Context) {
         } ?: 0
 
         var closing = false
+        // Nebula: what of the card follows how many apps it holds.
+        var onCountChanged: (Int) -> Unit = {}
         when (scroll) {
             FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
@@ -293,13 +295,21 @@ class FolderPopup(private val context: Context) {
             }
             FolderScroll.HORIZONTAL -> {
                 val cellHeight = measureCellHeight(adapter, members, gridWidth / columns)
-                val visibleRows = rowsNeeded.coerceAtMost((maxGridHeight / cellHeight).coerceAtLeast(1))
+                val most = maxGridHeight / cellHeight
                 // Pages filled row by row, the order the preview reads.
-                binding.folderGrid.layoutManager = PagedGridLayoutManager(columns, visibleRows)
+                val grid = PagedGridLayoutManager(columns, pagedRows(members.size, columns, most))
+                binding.folderGrid.layoutManager = grid
                 // Fixed viewport so paging has a page to snap to.
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
                     width = gridWidth
-                    height = visibleRows * cellHeight
+                    height = grid.rows * cellHeight
+                }
+                // Nebula: a height as fixed kept an empty row under the apps
+                // once some were taken out; a grid that scrolls up and down
+                // sizes itself.
+                onCountChanged = { count ->
+                    grid.rows = pagedRows(count, columns, most)
+                    binding.folderGrid.updateLayoutParams { height = grid.rows * cellHeight }
                 }
                 attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
                     if (!closing && binding.root.hasWindowFocus()) {
@@ -335,6 +345,11 @@ class FolderPopup(private val context: Context) {
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
         place.also { place = null }?.putBack(binding.folderGrid.layoutManager)
+        adapter.registerAdapterDataObserver(
+            object : androidx.recyclerview.widget.RecyclerView.AdapterDataObserver() {
+                override fun onChanged() = onCountChanged(adapter.itemCount)
+            }
+        )
         if (showTitle && showCount) {
             // Kept to the folder's contents as apps leave or are added.
             fun showCount() {
@@ -840,6 +855,11 @@ class FolderPopup(private val context: Context) {
         // 4x3, 25 apps 5x5. Past what the screen fits, as many as fit.
         fun autoColumns(count: Int, fits: Int): Int =
             ceil(sqrt(count.toDouble())).toInt().coerceAtLeast(2).coerceAtMost(fits.coerceAtLeast(MIN_AUTO_COLUMNS))
+
+        // Nebula: the rows a folder that turns pages shows: as many as its apps
+        // fill, up to the most there is room for, the rest on further pages.
+        fun pagedRows(count: Int, columns: Int, most: Int): Int =
+            ceil(count / columns.toFloat()).toInt().coerceIn(1, most.coerceAtLeast(1))
 
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.
