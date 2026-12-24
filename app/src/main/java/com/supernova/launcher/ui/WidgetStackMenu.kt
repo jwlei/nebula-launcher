@@ -21,7 +21,12 @@ class WidgetStackMenu(
             menu.addRow(activity.getString(R.string.stack_add), R.drawable.ic_menu_add) { widgets.addToStack(item) }
         }
         if (size > 1) {
-            menu.addRow(activity.getString(R.string.stack_remove_one), R.drawable.ic_menu_remove) { removeShown(item) }
+            // The one showing as the menu opens, which its other rows are
+            // about too: the stack may have turned by itself by the tap.
+            val shown = widgets.shownIn(item)
+            menu.addRow(activity.getString(R.string.stack_remove_one), R.drawable.ic_menu_remove) {
+                removeOne(item, shown)
+            }
         }
     }
 
@@ -30,8 +35,7 @@ class WidgetStackMenu(
         activity.getString(if (WidgetStacks.isStack(item)) R.string.stack_remove else R.string.remove)
 
     // Its host id is kept while the Undo bar shows, as a removed widget's is.
-    private fun removeShown(item: LauncherItem) {
-        val index = widgets.shownIn(item)
+    private fun removeOne(item: LauncherItem, index: Int) {
         val removed = WidgetStacks.of(item).getOrNull(index) ?: return
         viewModel.editStack(item.id) { it - removed }
         if (!UndoBar.afterRemove(viewModel.state.value.prefs)) {
