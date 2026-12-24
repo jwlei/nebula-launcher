@@ -480,7 +480,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun showStep(animate: Boolean) {
         val welcome = binding.onboardingWelcome.root
-        OnboardingSpeech.step(binding, step, STEP_DONE)
+        OnboardingSpeech.step(binding, step, CHOICE_STEPS)
         if (step == STEP_WELCOME) {
             welcome.animate().cancel()
             welcome.visibility = View.VISIBLE

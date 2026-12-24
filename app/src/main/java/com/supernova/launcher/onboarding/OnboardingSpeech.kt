@@ -28,13 +28,15 @@ internal object OnboardingSpeech {
     // A step shown: on the welcome page the steps' Previous, Skip and Next
     // are out of sight and out of reach; on a step, where it is in words,
     // and a screen reader goes on from its title rather than from Next.
+    // steps: the bar's parts. The last page has none of its own, and is said
+    // as the bar shows it there: full.
     fun step(binding: ActivityOnboardingBinding, step: Int, steps: Int) {
         val welcome = step == 0
         binding.onboardingFlow.importantForAccessibility =
             if (welcome) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         if (welcome) return
         binding.onboardingProgress.contentDescription =
-            binding.root.context.getString(R.string.a11y_step_of, step, steps)
+            binding.root.context.getString(R.string.a11y_step_of, step.coerceAtMost(steps), steps)
         SpokenRole.readFrom(binding.onboardingTitle)
     }
 }
