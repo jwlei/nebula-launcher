@@ -303,8 +303,12 @@ class LauncherActivity :
                 override val root: View get() = binding.root
                 override fun openDrawer() = this@LauncherActivity.openDrawer()
                 override fun expandNotificationShade() = this@LauncherActivity.expandNotificationShade()
-                override fun showPage(page: Int) =
+                // Nebula: a swipe on the drawer's dock turned the page behind
+                // the open drawer.
+                override fun showPage(page: Int) {
+                    if (drawer.isVisible && !drawer.isClosing) hideDrawer()
                     turnToPage(page, Animations.scrollPages(viewModel.state.value.prefs))
+                }
                 override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
                 // Nebula: in the drawer, in place of its list.
                 override fun showIndexSearch() {
