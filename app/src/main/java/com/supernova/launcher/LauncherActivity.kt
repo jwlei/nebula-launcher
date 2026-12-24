@@ -337,7 +337,13 @@ class LauncherActivity :
     // Nebula: the wallpaper's picture for blur (ui/backdrop), taken when it
     // is missing and the home screen is clear, or when the new-wallpaper
     // notification is tapped. It follows this activity's lifecycle.
-    private val backdropCapture = com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::homeIsClear)
+    private val backdropCapture = com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::clearForPicture)
+
+    // Nebula: with nothing carried over it either, from the press that may lift
+    // an app to its drop's landing. One dragged out of the drawer closes it, and
+    // the home screen would be hidden with the finger down.
+    private fun clearForPicture(): Boolean =
+        homeIsClear() && !drag.isArmed && !drag.isActive && drag.settlingItemId == null
 
     // Nebula: the new-wallpaper notification's tap: whatever is open closes,
     // and the picture is taken once the home screen is clear. Only its own,
