@@ -1067,7 +1067,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         fun bind(item: SettingItem.LabelGroup, prefs: LauncherPrefs, expanded: Boolean, turnMs: Long) {
             binding.labelTitle.setText(item.title)
             binding.labelSummary.text = binding.root.context.getString(
-                R.string.label_group_summary, item.sizeDisplay(item.size(prefs)), item.font(prefs)
+                R.string.label_group_summary, item.sizeDisplay(item.size(prefs)), item.fontInSummary(prefs)
             )
             // With labels off there is nothing to set: no summary, no band,
             // and the row's tap is the switch's.

@@ -1854,7 +1854,7 @@ object SettingsCatalogue {
                     singleLine = { it.labelSingleLine },
                     setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
                     previewSize = { p, v -> p.copy(labelSize = v) }
-                ).findsInside(
+                ).summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }.findsInside(
                     R.string.show_labels, R.string.label_size, R.string.label_font,
                     R.string.label_shadow, R.string.label_single_line
                 ).resettable(

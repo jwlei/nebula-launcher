@@ -294,7 +294,14 @@ sealed class SettingItem {
         // As Slider.preview, for the size bar.
         val previewSize: ((LauncherPrefs, Int) -> LauncherPrefs)? = null,
         override val visibleIf: (LauncherPrefs) -> Boolean = { true }
-    ) : SettingItem()
+    ) : SettingItem() {
+        // Nebula: the font as the line under the title says it, "Custom
+        // font"; its own box names the file as well.
+        var fontInSummary: (LauncherPrefs) -> CharSequence = font
+            private set
+
+        fun summedUpAs(font: (LauncherPrefs) -> CharSequence): LabelGroup = apply { fontInSummary = font }
+    }
 
     // A Style-tab target row, with the colour icon (F6).
     class StyleTarget(
