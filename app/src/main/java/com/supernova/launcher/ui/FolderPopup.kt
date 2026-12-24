@@ -269,12 +269,12 @@ class FolderPopup(private val context: Context) {
                 context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP)
         }
         // A folder's own rows: no more shown than that, the rest scrolled to.
+        // One row is less than the least grid, which is for want of room.
         val ownRows = look.rows?.let { it * measureCellHeight(adapter, members, gridWidth / columns) }
         val maxGridHeight = minOf(
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
-            roomAboveDock ?: Int.MAX_VALUE,
-            ownRows ?: Int.MAX_VALUE
-        ).coerceAtLeast(context.dp(MIN_GRID_DP))
+            roomAboveDock ?: Int.MAX_VALUE
+        ).coerceAtLeast(context.dp(MIN_GRID_DP)).coerceAtMost(ownRows ?: Int.MAX_VALUE)
         // A full-screen card centres between the bars and, over the dock,
         // above it.
         val dockClearance = dockTop?.let { y ->
