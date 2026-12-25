@@ -106,7 +106,7 @@ class FolderIconDrawable(
     // Nebula: how many times its size the plate is painted, for a view that
     // stretches this drawable to its own (a Large folder's is twice as big).
     // Set before it is drawn. The apps and the outline are drawn straight on
-    // the view and need none; a larger sizePx would thin the outline.
+    // the view and need none.
     var plateScale: Float = 1f
 
     // Nebula: how many times their usual size the apps are drawn: the size set
@@ -151,6 +151,16 @@ class FolderIconDrawable(
         overEdge = drawn > PERCENT
         appsScale = drawn / PERCENT * fit
     }
+
+    // Nebula: how many times its size the view shows it, set as room is. The
+    // outline is drawn that much thinner, so it is its own width on the
+    // screen, on a Large folder as on the others.
+    var stretch: Float = 1f
+        set(value) {
+            if (field == value || value <= 0f) return
+            field = value
+            outlinePaint?.strokeWidth = outlineWidthPx / value
+        }
 
     init {
         // A folder inside keeps to its own plate: this one's room is only
