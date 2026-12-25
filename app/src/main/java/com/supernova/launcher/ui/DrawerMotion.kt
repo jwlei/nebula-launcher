@@ -33,6 +33,18 @@ internal class DrawerPose {
         window.on = false
         home.rest()
     }
+
+    fun set(other: DrawerPose) {
+        x = other.x
+        y = other.y
+        alpha = other.alpha
+        scale = other.scale
+        content = other.content
+        field = other.field
+        rise = other.rise
+        window.set(other.window)
+        home.set(other.home)
+    }
 }
 
 // The part of the sheet that shows, in the sheet, with round corners. Off,
@@ -72,6 +84,18 @@ internal class DrawerWindow {
         DrawerMotion.mix(from.right, room.width, at), DrawerMotion.mix(from.bottom, room.height, at),
         DrawerMotion.mix(from.radius, room.corner, at)
     )
+
+    fun between(from: DrawerWindow, to: DrawerWindow, at: Float) = set(
+        DrawerMotion.mix(from.left, to.left, at), DrawerMotion.mix(from.top, to.top, at),
+        DrawerMotion.mix(from.right, to.right, at), DrawerMotion.mix(from.bottom, to.bottom, at),
+        DrawerMotion.mix(from.radius, to.radius, at)
+    )
+
+    // All of the room, and so off: only what it opens or closes from.
+    fun whole(room: DrawerRoom) {
+        set(0f, 0f, room.width, room.height, room.corner)
+        on = false
+    }
 }
 
 // The home screen behind it.
@@ -79,11 +103,20 @@ internal class DrawerHomeLook {
     var alpha = 1f
     var x = 0f
     var y = 0f
+    var scale = 1f
 
     fun rest() {
         alpha = 1f
         x = 0f
         y = 0f
+        scale = 1f
+    }
+
+    fun set(other: DrawerHomeLook) {
+        alpha = other.alpha
+        x = other.x
+        y = other.y
+        scale = other.scale
     }
 }
 

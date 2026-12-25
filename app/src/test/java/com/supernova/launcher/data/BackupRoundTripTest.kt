@@ -5,6 +5,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderBehindIn
 import com.supernova.launcher.ui.FolderLooks
@@ -93,6 +94,7 @@ class BackupRoundTripTest {
             folderNameAt = HeaderAt.TOP_CENTER,
             menuScrollHint = false,
             menuHintLook = MenuHintLook.ARROW_STRIP,
+            drawerClosing = DrawerClosing.INTO_DOCK,
             folderAppSize = 130,
             folderIconPlate = false,
             folderDimOff = true,

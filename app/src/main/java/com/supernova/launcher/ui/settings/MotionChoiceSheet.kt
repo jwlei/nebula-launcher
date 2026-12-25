@@ -14,6 +14,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
@@ -173,8 +174,19 @@ object MotionChoiceSheet {
             Triple(view, play, view::replay)
         }
         is ChoicePreview.Drawer -> {
-            val view = DrawerPreviewView(activity, viewModel.state.value.prefs, icons, columns)
-            Triple(view, { i: Int -> ChoicePreview.Drawer.values.getOrNull(i)?.let(view::show) }, view::replay)
+            val prefs = viewModel.state.value.prefs
+            val view = DrawerPreviewView(activity, prefs, icons, columns)
+            val closing = DrawerExtras.of(prefs).drawerClosing
+            val play: (Int) -> Unit = { i -> ChoicePreview.Drawer.values.getOrNull(i)?.let { view.show(it, closing) } }
+            Triple(view, play, view::replay)
+        }
+        is ChoicePreview.DrawerShut -> {
+            val prefs = viewModel.state.value.prefs
+            val view = DrawerPreviewView(activity, prefs, icons, columns)
+            val play: (Int) -> Unit = { i ->
+                ChoicePreview.DrawerShut.values.getOrNull(i)?.let { view.show(prefs.drawerTransition, it) }
+            }
+            Triple(view, play, view::replay)
         }
     }
 

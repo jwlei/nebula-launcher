@@ -964,6 +964,12 @@
     <string name="drawer_opening_dock">Card from dock</string>
     <!-- In from the right, or from the left in a right-to-left language. -->
     <string name="drawer_opening_side">Slide from side</string>
+    <!-- How the app drawer closes, under App drawer opening; and its choices. -->
+    <string name="drawer_closing">App drawer closing</string>
+    <string name="drawer_closing_same">Same as opening</string>
+    <string name="drawer_closing_drop">Drop away</string>
+    <string name="drawer_closing_dock">Into the dock</string>
+    <string name="drawer_closing_fade">Fade out</string>
     <string name="drawer_close_on_launch">Close after launching</string>
     <string name="drawer_close_on_launch_summary">When off, you come back to the open drawer. With the Home button, only if Remember position is on.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>

@@ -57,6 +57,9 @@ data class DrawerExtras(
     val drawerTopRows: Int = 1,
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
     val drawerScreenCorners: Boolean = false,
+    // Animations' App drawer closing, under App drawer opening
+    // (LauncherPrefs.drawerTransition).
+    val drawerClosing: com.supernova.launcher.ui.DrawerClosing = com.supernova.launcher.ui.DrawerClosing.SAME,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,

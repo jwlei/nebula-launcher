@@ -4,10 +4,13 @@ import android.content.Context
 import com.supernova.launcher.AppLanguage
 import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.OpenFromIcon
+import com.supernova.launcher.ui.editDrawerExtras
 import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -130,8 +133,19 @@ object LauncherSettingsPage {
                 { it.drawerTransition }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
+            drawerClosing(viewModel, motionRows)
         )
     }
+
+    // Nebula: with the opening on None the drawer is gone at once.
+    private fun drawerClosing(viewModel: LauncherViewModel, rows: MotionChoiceSheet.Rows): SettingItem =
+        rows.choice(
+            R.string.drawer_closing, ChoicePreview.DrawerShut,
+            { DrawerExtras.of(it).drawerClosing }, { EnumLabels.of(it) }
+        ) { viewModel.editDrawerExtras { copy(drawerClosing = it) } }
+            .waitsOn(R.string.drawer_opening) { !DrawerClosing.offered(it) }
+            .waitsOn(R.string.disable_animations, noAnimations)
+            .blockedWhen(phoneAnimationsOff)
 
     // Nebula: whether the app opens out of the icon tapped and settles back
     // on it (ui/OpenFromIcon), which only Adaptive icon can.

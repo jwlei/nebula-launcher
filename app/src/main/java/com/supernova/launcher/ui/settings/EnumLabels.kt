@@ -406,6 +406,14 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.FROM_SIDE -> R.string.drawer_opening_side
     }
 
+    @StringRes
+    fun of(closing: com.supernova.launcher.ui.DrawerClosing): Int = when (closing) {
+        com.supernova.launcher.ui.DrawerClosing.SAME -> R.string.drawer_closing_same
+        com.supernova.launcher.ui.DrawerClosing.DROP_AWAY -> R.string.drawer_closing_drop
+        com.supernova.launcher.ui.DrawerClosing.INTO_DOCK -> R.string.drawer_closing_dock
+        com.supernova.launcher.ui.DrawerClosing.FADE_OUT -> R.string.drawer_closing_fade
+    }
+
     // Nebula: where the drawer's folders go in its list.
     @StringRes
     fun of(place: com.supernova.launcher.ui.DrawerFolderPlace): Int = when (place) {

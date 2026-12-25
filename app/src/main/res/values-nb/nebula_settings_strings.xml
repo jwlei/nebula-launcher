@@ -773,6 +773,12 @@
     <string name="drawer_opening_dock">Kort fra dokken</string>
     <!-- In from the right, or from the left in a right-to-left language. -->
     <string name="drawer_opening_side">Skyv inn fra siden</string>
+    <!-- How the app drawer closes, under App drawer opening; and its choices. -->
+    <string name="drawer_closing">Lukking av appskuffen</string>
+    <string name="drawer_closing_same">Samme som åpning</string>
+    <string name="drawer_closing_drop">Synk bort</string>
+    <string name="drawer_closing_dock">Inn i dokken</string>
+    <string name="drawer_closing_fade">Ton ut</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
     <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>

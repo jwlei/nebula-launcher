@@ -288,7 +288,8 @@ class DrawerController(
         binding.drawerSheet, binding.drawerSearchRow, binding.drawerListContainer,
         DrawerGround(binding.drawerSheet, binding.dockBar, { sheetCorners.screenBottom }) {
             viewModel.state.value.prefs.dockBgStyle != DockBgStyle.NONE
-        }
+        },
+        DrawerRun { drawFrame(progress) }
     )
     private var selectedTab: Any? = null
     // Nebula: each tab's place in the list while For every tab is on
@@ -1760,11 +1761,16 @@ class DrawerController(
                 } else {
                     slideOffset.coerceIn(0f, 1f)
                 }
-                // Nebula: with animations off, or None, it is there at once.
-                val animated = transition.settles(Animations.enabled(viewModel.state.value.prefs))
-                val end = release.end(state, progress, open, animated)
-                if (end != null) {
+                // Nebula: with animations off, or None, it is there at once;
+                // with a closing of its own it goes on by that.
+                val prefs = viewModel.state.value.prefs
+                val animated = transition.settles(Animations.enabled(prefs))
+                val own = DrawerClosing.of(prefs) != DrawerClosing.SAME
+                val end = release.end(state, progress, open, animated && !own)
+                if (end != null && !animated) {
                     land(end)
+                } else if (end == SheetRelease.End.CLOSED) {
+                    leaveDragged(bottomSheet)
                 } else {
                     // Let go and on its way down. One that comes back up says
                     // so as it settles open (STATE_EXPANDED).
@@ -1892,7 +1898,7 @@ class DrawerController(
         val turnRound = isClosing
         isClosing = false
         if (!isVisible || turnRound) {
-            if (transition.slides) {
+            if (transition.slides || moves.run.leaving) {
                 slideIn(prefs, forSearch, instant)
             } else {
                 revealInPlace(prefs, instant)
@@ -2053,7 +2059,8 @@ class DrawerController(
         val sheet = binding.drawerSheet
         if (sheet.visibility == View.VISIBLE && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
             val prefs = viewModel.state.value.prefs
-            if (transition.slides) slideOut(prefs, instant) else dismissInPlace(prefs, instant)
+            val own = !instant && DrawerClosing.of(prefs) != DrawerClosing.SAME
+            if (transition.slides || own) slideOut(prefs, instant) else dismissInPlace(prefs, instant)
         } else {
             // Already off screen (onNewIntent, onStop, or mid drag-dismiss,
             // whose STATE_HIDDEN callback parks and resets on its own).
@@ -2069,6 +2076,18 @@ class DrawerController(
         if (closed) expansion.parking()
         behavior.settle(binding.drawerSheet, BottomSheetBehavior.STATE_EXPANDED, instant = true)
         if (closed) hide(instant = true)
+    }
+
+    // Nebula: a swipe down let go, with a closing of its own (DrawerClosing):
+    // the sheet is parked as land parks it, but stays where the finger left
+    // it, and goes on from there.
+    private fun leaveDragged(sheet: View) {
+        val down = if (transition.slides) (sheet.top - expandedTop(sheet)).toFloat() else 0f
+        expansion.parking()
+        behavior.settle(sheet, BottomSheetBehavior.STATE_EXPANDED, instant = true)
+        sheet.translationY = down
+        imeSuspended = false
+        slideOut(viewModel.state.value.prefs)
     }
 
     // ---- Finger pull (swipe-up on the workspace) --------------------------
@@ -2109,7 +2128,13 @@ class DrawerController(
         val prefs = viewModel.state.value.prefs
         isPulling = true
         pullsShut = false
-        pullBase = if (isClosing) progress else 0f
+        // Nebula: one going its own way is caught by where it is.
+        val leaving = moves.run.leaving
+        pullBase = when {
+            leaving -> (1f - binding.drawerSheet.translationY / sheetHeight()).coerceIn(0f, 1f)
+            isClosing -> progress
+            else -> 0f
+        }
         if (isClosing) rows.hold() else beginRows(prefs)
         isClosing = false
         prepareContent(prefs)
@@ -2117,9 +2142,13 @@ class DrawerController(
         sheet.animate().cancel()
         progressAnimator?.cancel()
         ensureParkedExpanded()
-        sheet.alpha = 1f
-        sheet.scaleX = 1f
-        sheet.scaleY = 1f
+        if (leaving) {
+            moves.here().catch(Animations.duration(prefs, CATCH_MS))
+        } else {
+            sheet.alpha = 1f
+            sheet.scaleX = 1f
+            sheet.scaleY = 1f
+        }
         setProgress(pullBase)
         sheet.visibility = View.VISIBLE
         if (wantsKeyboard(prefs) && Animations.enabled(prefs)) startSwipeKeyboard(opening = true)
@@ -2167,6 +2196,7 @@ class DrawerController(
             pullBase = 1f
             binding.drawerSheet.animate().cancel()
             progressAnimator?.cancel()
+            if (moves.run.on) moves.here().catch(Animations.duration(viewModel.state.value.prefs, CATCH_MS))
         }
         return slides
     }
@@ -2246,8 +2276,17 @@ class DrawerController(
         if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
         if (content) applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
         if (isPulling && !pullsShut) rows.follow(p)
+        drawFrame(p)
+    }
+
+    // Nebula: and the end of a run that has got there, after the home screen
+    // was drawn by it.
+    private fun drawFrame(p: Float) {
         moves.frame(transition, p)
+        // A run may change the home screen with the progress standing still.
+        if (moves.run.on) homeProgress = -1f
         applyHome(p)
+        if (moves.run.over(p)) moves.run.stop()
     }
 
     private fun animateProgress(
@@ -2359,9 +2398,15 @@ class DrawerController(
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
-        sheet.alpha = 1f
-        sheet.scaleX = 1f
-        sheet.scaleY = 1f
+        // Nebula: one going its own way (DrawerClosing) turns round where it is.
+        val back = moves.run.leaving
+        if (back) {
+            moves.here().back(progress)
+        } else {
+            sheet.alpha = 1f
+            sheet.scaleX = 1f
+            sheet.scaleY = 1f
+        }
         if (sheet.visibility != View.VISIBLE) {
             setProgress(0f)
             beginRows(prefs)
@@ -2372,7 +2417,9 @@ class DrawerController(
             if (duration > 0L) startSwipeKeyboard(opening = true)
             if (swipeKeyboard == null) showKeyboard()
         }
-        animateProgress(1f, duration, Motion.OUT) { finishSwipeKeyboard(open = true) }
+        animateProgress(1f, duration, Motion.OUT, translate = !back, content = !back) {
+            finishSwipeKeyboard(open = true)
+        }
         rows.play(if (instant) 0f else Animations.factor(prefs))
         // The sheet never changes state here, so the callback that normally
         // announces an open never fires.
@@ -2401,14 +2448,21 @@ class DrawerController(
         rows.hold()
         isClosing = !instant
         openStateChanged(false)
+        // Nebula: or its own way, but for a pull up let go before it had
+        // opened the drawer: that goes back down.
+        val closing = DrawerClosing.of(prefs)
+        val own = closing != DrawerClosing.SAME && !instant && (settle == null || pullsShut)
+        if (own) moves.here().leave(closing, progress)
         animateProgress(
             0f,
             when {
                 instant -> 0L
+                own -> Animations.duration(prefs, closing.ms)
                 settle != null -> settle.durationMs
                 else -> Animations.duration(prefs, transition.closeMs)
             },
-            settle ?: Motion.OUT
+            settle.takeIf { !own } ?: Motion.OUT,
+            translate = !own, content = !own
         ) {
             isClosing = false
             // Release the drawer's input connection before GONE clears
@@ -2498,10 +2552,11 @@ class DrawerController(
     // Cancels the behavior's layout offset, so the sheet stays where it was
     // opened while the finger drags it.
     private fun holdInPlace(sheet: View) {
-        val parentHeight = (sheet.parent as? View)?.height ?: return
-        val expandedTop = (parentHeight - sheet.height).coerceAtLeast(0)
-        sheet.translationY = -(sheet.top - expandedTop).toFloat()
+        sheet.translationY = -(sheet.top - expandedTop(sheet)).toFloat()
     }
+
+    private fun expandedTop(sheet: View): Int =
+        ((sheet.parent as? View)?.height ?: sheet.height).minus(sheet.height).coerceAtLeast(0)
 
     private var sheetImeCallbackCleared = false
 
@@ -5006,6 +5061,8 @@ class DrawerController(
         const val SPARE_PAGES = 3
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
+        // Nebula: what a closing had changed, once a finger catches it.
+        const val CATCH_MS = 120L
         const val PULL_TO_SEARCH_DP = 56f
         const val VELOCITY_UNITS_MS = 1000
     }

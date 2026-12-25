@@ -8,7 +8,7 @@ import android.view.ViewOutlineProvider
 // or drawn anew as the part grows, and its shadow follows.
 internal class DrawerCut(private val view: View) {
 
-    private val shown = DrawerWindow()
+    val shown = DrawerWindow()
     private val own: ViewOutlineProvider? = view.outlineProvider
 
     private val outline = object : ViewOutlineProvider() {

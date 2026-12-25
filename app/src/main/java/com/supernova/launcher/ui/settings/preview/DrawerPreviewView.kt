@@ -10,7 +10,9 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.DrawerCut
+import com.supernova.launcher.ui.DrawerLeaving
 import com.supernova.launcher.ui.DrawerMotion
 import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerPose
@@ -46,7 +48,7 @@ class DrawerPreviewView(
         setPadding(paddingLeft, paddingBottom, paddingRight, paddingBottom)
     }
     // The dock's plate at the foot of the home page, while the drawer comes
-    // out of it.
+    // out of it or goes into it.
     private val plate = View(context).apply {
         background = GradientDrawable().apply {
             cornerRadius = DOCK_HEIGHT_DP * density / 2
@@ -61,6 +63,8 @@ class DrawerPreviewView(
     private var transition = DrawerTransition.SLIDE_UP
     private val room = DrawerRoom().apply { density = context.resources.displayMetrics.density }
     private val pose = DrawerPose()
+    private val open = DrawerPose()
+    private var closing = DrawerClosing.SAME
     private val clock = PreviewClock(this, ::onFrame)
 
     init {
@@ -100,9 +104,11 @@ class DrawerPreviewView(
         draw(0f)
     }
 
-    fun show(transition: DrawerTransition) {
+    fun show(transition: DrawerTransition, closing: DrawerClosing) {
         this.transition = transition
-        plate.visibility = if (transition == DrawerTransition.FROM_DOCK) VISIBLE else INVISIBLE
+        this.closing = closing.after(transition)
+        val docked = transition == DrawerTransition.FROM_DOCK || this.closing == DrawerClosing.INTO_DOCK
+        plate.visibility = if (docked) VISIBLE else INVISIBLE
         replay()
     }
 
@@ -123,9 +129,10 @@ class DrawerPreviewView(
 
     private fun onFrame(elapsed: Long) {
         val opening = scaled(openingMs(transition))
-        val closing = scaled(transition.closeMs)
+        val closeMs = if (closing == DrawerClosing.SAME) transition.closeMs else closing.ms
+        val shutting = scaled(closeMs)
         val closeAt = IDLE_MS + opening + HOLD_MS
-        val t = elapsed % (closeAt + closing + PAUSE_MS)
+        val t = elapsed % (closeAt + shutting + PAUSE_MS)
         when {
             t < IDLE_MS -> draw(0f)
             t < closeAt -> {
@@ -133,7 +140,7 @@ class DrawerPreviewView(
                 rise(into)
                 draw(eased(into, transition.openMs))
             }
-            t < closeAt + closing -> draw(1f - eased((t - closeAt) / speed, transition.closeMs))
+            t < closeAt + shutting -> draw(1f - eased((t - closeAt) / speed, closeMs), closing)
             else -> draw(0f)
         }
     }
@@ -159,7 +166,7 @@ class DrawerPreviewView(
     }
 
     // The whole picture at open progress p, as the drawer draws it.
-    private fun draw(p: Float) {
+    private fun draw(p: Float, leaving: DrawerClosing = DrawerClosing.SAME) {
         room.width = width.toFloat()
         room.height = height.toFloat()
         room.side = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1
@@ -169,10 +176,18 @@ class DrawerPreviewView(
             plate.left.toFloat(), plate.top.toFloat(), plate.right.toFloat(), plate.bottom.toFloat(),
             plate.height / 2f
         )
-        DrawerMotion.opening(transition, p, room, pose)
+        if (leaving == DrawerClosing.SAME) {
+            DrawerMotion.opening(transition, p, room, pose)
+        } else {
+            DrawerMotion.opening(transition, 1f, room, open)
+            open.window.whole(room)
+            DrawerLeaving.at(leaving, open, 1f - p, room, pose)
+        }
         home.alpha = pose.home.alpha
         home.translationX = pose.home.x
         home.translationY = pose.home.y
+        home.scaleX = pose.home.scale
+        home.scaleY = pose.home.scale
         scrim.alpha = DrawerOpenCurve.scrimAlpha(p, dim)
         sheet.visibility = if (p > 0f) VISIBLE else INVISIBLE
         sheet.translationX = pose.x

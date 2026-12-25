@@ -46,6 +46,11 @@ object DrawerOpenCurve {
     const val SIDE_MS = 220L
     const val SIDE_CLOSE_MS = 180L
 
+    // Nebula: the closings of their own (DrawerClosing).
+    const val DROP_MS = 160L
+    const val INTO_DOCK_MS = 200L
+    const val FADE_OUT_MS = 120L
+
     // Zoom comes in from twice its size, as if from in front of the
     // screen, and leaves the same way, on every open and close.
     const val ZOOM_FROM = 2f
