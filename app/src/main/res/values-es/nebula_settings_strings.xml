@@ -46,8 +46,6 @@
     <string name="backdrop_warning_service">Activa el servicio de accesibilidad de Nebula, que toma una imagen del fondo de pantalla para el desenfoque. Toca para ver cómo.</string>
     <string name="backdrop_warning_missing">Aún no hay ninguna imagen de tu fondo de pantalla. Toca para tomarla.</string>
     <string name="backdrop_warning_outdated">El desenfoque muestra tu fondo de pantalla anterior. Toca para tomar una nueva imagen.</string>
-    <string name="preview_pin">Mantener visible la vista previa</string>
-    <string name="preview_unpin">Plegar la vista previa al desplazarse</string>
     <string name="palette_one_color">Un solo color</string>
     <string name="palette_from_preset">Del preajuste</string>
     <string name="palette_phone">Colores del teléfono (Material You)</string>
@@ -424,7 +422,6 @@
     <string name="preview_unfold">Abrir la vista previa</string>
     <string name="preview_auto_collapse">Plegar las vistas previas al desplazarse</string>
     <string name="preview_fold_hint">Las vistas previas se pliegan al desplazarte. Puedes desactivarlo en Idioma y app.</string>
-    <string name="preview_auto_collapse_summary">Al desplazarte por una página, su vista previa se reduce a una franja, salvo que esté fijada. Si la vuelves a abrir, queda fijada.</string>
     <string name="drawer_dock">Dock del cajón</string>
     <string name="drawer_dock_icon_scale">Tamaño de los iconos</string>
     <string name="drawer_dock_per_tab">Un dock por pestaña</string>

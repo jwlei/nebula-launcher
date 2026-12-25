@@ -44,8 +44,6 @@
     <string name="backdrop_warning_service">请开启 Nebula 的无障碍服务，用于截取模糊所需的壁纸图片。点按可查看方法。</string>
     <string name="backdrop_warning_missing">还没有壁纸图片。点按即可截取。</string>
     <string name="backdrop_warning_outdated">模糊效果显示的是之前的壁纸。点按可重新截取图片。</string>
-    <string name="preview_pin">让预览始终可见</string>
-    <string name="preview_unpin">滚动时收起预览</string>
     <string name="palette_one_color">单一颜色</string>
     <string name="palette_from_preset">来自预设</string>
     <string name="palette_phone">手机颜色 (Material You)</string>
@@ -420,7 +418,6 @@
     <string name="preview_unfold">展开预览</string>
     <string name="preview_auto_collapse">滚动时收起预览</string>
     <string name="preview_fold_hint">滚动时预览会收起。可在“语言与应用”中关闭此功能。</string>
-    <string name="preview_auto_collapse_summary">滚动页面时，预览会收起为一条，固定的预览除外。再次展开即可固定。</string>
     <string name="drawer_dock">抽屉 Dock 栏</string>
     <string name="drawer_dock_icon_scale">图标大小</string>
     <string name="drawer_dock_per_tab">每个标签页单独的 Dock 栏</string>

@@ -42,7 +42,8 @@ object SampleLabel {
         val context = frame.context
         val shown = shows(kind, Backdrop.supported(), Backdrop.saved(context) != null)
         val label: View? = frame.findViewWithTag<View>(TAG) ?: if (shown) add(frame, useMine) else null
-        label?.visibility = if (shown) View.VISIBLE else View.GONE
+        val aside = label?.visibility == View.INVISIBLE
+        label?.visibility = if (!shown) View.GONE else if (aside) View.INVISIBLE else View.VISIBLE
         (label?.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
             params.gravity = gravity(kind)
             params.marginStart = if (kind == PreviewKind.HOME) 0 else context.dp(SIDE_DP)
@@ -50,10 +51,17 @@ object SampleLabel {
         }
     }
 
+    // Nebula: out of the way while the preview is folded to a strip, which it
+    // would cover, and whose taps open it (PreviewFold).
+    fun standAside(frame: FrameLayout, folded: Boolean) {
+        val label = frame.findViewWithTag<View>(TAG)?.takeIf { it.visibility != View.GONE } ?: return
+        label.visibility = if (folded) View.INVISIBLE else View.VISIBLE
+    }
+
     // Nebula: where the label stands. Top start, but on the Home strip the
     // status bar's clock is there (StatusBand), so it takes the bar's empty
     // middle: clear of the clock and the battery, above the icons, and away
-    // from the fold button and the page dots along the bottom.
+    // from the arrow and the page dots along the bottom.
     fun gravity(kind: PreviewKind?): Int =
         Gravity.TOP or if (kind == PreviewKind.HOME) Gravity.CENTER_HORIZONTAL else Gravity.START
 

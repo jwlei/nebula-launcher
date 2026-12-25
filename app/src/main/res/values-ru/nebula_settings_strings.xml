@@ -47,8 +47,6 @@
     <string name="backdrop_warning_service">Включите сервис специальных возможностей Nebula: он делает снимок обоев для размытия. Нажмите, чтобы узнать как.</string>
     <string name="backdrop_warning_missing">Снимка обоев ещё нет. Нажмите, чтобы сделать его.</string>
     <string name="backdrop_warning_outdated">В размытии видны прежние обои. Нажмите, чтобы сделать новый снимок.</string>
-    <string name="preview_pin">Закрепить предпросмотр</string>
-    <string name="preview_unpin">Сворачивать предпросмотр при прокрутке</string>
     <string name="palette_one_color">Один цвет</string>
     <string name="palette_from_preset">Из пресета</string>
     <string name="palette_phone">Цвета телефона (Material You)</string>
@@ -426,7 +424,6 @@
     <string name="preview_unfold">Развернуть предпросмотр</string>
     <string name="preview_auto_collapse">Сворачивать предпросмотр при прокрутке</string>
     <string name="preview_fold_hint">Предпросмотр сворачивается при прокрутке. Это можно отключить на странице «Язык и приложение».</string>
-    <string name="preview_auto_collapse_summary">При прокрутке страницы предпросмотр сворачивается в полоску, если он не закреплён. Если развернуть его снова, он закрепится.</string>
     <string name="drawer_dock">Док-панель меню</string>
     <string name="drawer_dock_icon_scale">Размер иконок</string>
     <string name="drawer_dock_per_tab">Своя док-панель у каждой вкладки</string>

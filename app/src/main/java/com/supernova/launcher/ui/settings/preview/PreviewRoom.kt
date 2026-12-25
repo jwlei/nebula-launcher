@@ -63,7 +63,8 @@ internal object PreviewRoom {
     private const val LARGE_SHARE = 0.42f
     private const val LEAST_GAIN_DP = 16f
 
-    // Its two 48dp buttons, one over the other, and their margins.
+    // On a phone on its side, where a share of the height is too little for
+    // a row of icons with their names and the arrow's corner under them.
     private const val LEAST_DP = 104f
     private const val TRIES = 3
 }

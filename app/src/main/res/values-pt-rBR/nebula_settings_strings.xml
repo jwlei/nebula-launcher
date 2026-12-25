@@ -46,8 +46,6 @@
     <string name="backdrop_warning_service">Ative o serviço de acessibilidade do Nebula, que captura uma imagem do papel de parede para o desfoque. Toque para ver como.</string>
     <string name="backdrop_warning_missing">Ainda não há uma imagem do seu papel de parede. Toque para capturá-la.</string>
     <string name="backdrop_warning_outdated">O desfoque mostra o papel de parede anterior. Toque para capturar uma nova imagem.</string>
-    <string name="preview_pin">Manter a prévia visível</string>
-    <string name="preview_unpin">Recolher a prévia ao rolar</string>
     <string name="palette_one_color">Uma cor</string>
     <string name="palette_from_preset">Da predefinição</string>
     <string name="palette_phone">Cores do celular (Material You)</string>
@@ -424,7 +422,6 @@
     <string name="preview_unfold">Abrir a prévia</string>
     <string name="preview_auto_collapse">Recolher prévias ao rolar</string>
     <string name="preview_fold_hint">As prévias se recolhem quando você rola a página. Desative isso em Idioma e app.</string>
-    <string name="preview_auto_collapse_summary">Rolar uma página recolhe a prévia em uma faixa, a menos que ela esteja fixada. Abri-la de novo a fixa.</string>
     <string name="drawer_dock">Dock da gaveta</string>
     <string name="drawer_dock_icon_scale">Tamanho dos ícones</string>
     <string name="drawer_dock_per_tab">Um dock por aba</string>

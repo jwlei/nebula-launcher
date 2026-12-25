@@ -51,14 +51,17 @@ class PreviewPane @JvmOverloads constructor(
     // (PreviewFold). What it shows keeps its taps and its sideways swipes.
     internal var onSwipe: ((PreviewSwipe.Way) -> Unit)? = null
 
-    // Nebula: a tap that nothing in the preview took (PreviewSize).
+    // Nebula: a tap that nothing in the preview took (PreviewStand.onTap).
     internal var onTap: (() -> Unit)? = null
     private val swipe = PreviewSwipe(ViewConfiguration.get(context).scaledTouchSlop)
 
-    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = swiped(ev)
+    // Nebula: folded to a strip, whose every tap is the pane's own.
+    internal var folded = false
+
+    override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = swiped(ev) || folded
 
     // A touch nothing in the preview took: kept, to see where it goes.
-    @SuppressLint("ClickableViewAccessibility") // The chevron is its button.
+    @SuppressLint("ClickableViewAccessibility") // The arrow is its button.
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked != MotionEvent.ACTION_DOWN) swiped(event)
         if (event.actionMasked == MotionEvent.ACTION_UP && swipe.still) onTap?.invoke()

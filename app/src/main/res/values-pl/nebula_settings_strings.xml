@@ -47,8 +47,6 @@
     <string name="backdrop_warning_service">Włącz usługę ułatwień dostępu Nebula, która robi zdjęcie tapety do rozmycia. Dotknij, aby zobaczyć, jak to zrobić.</string>
     <string name="backdrop_warning_missing">Nie ma jeszcze zdjęcia Twojej tapety. Dotknij, aby je zrobić.</string>
     <string name="backdrop_warning_outdated">Rozmycie pokazuje poprzednią tapetę. Dotknij, aby zrobić nowe zdjęcie.</string>
-    <string name="preview_pin">Nie zwijaj podglądu</string>
-    <string name="preview_unpin">Zwijaj podgląd podczas przewijania</string>
     <string name="palette_one_color">Jeden kolor</string>
     <string name="palette_from_preset">Z szablonu</string>
     <string name="palette_phone">Kolory telefonu (Material You)</string>
@@ -426,7 +424,6 @@
     <string name="preview_unfold">Rozwiń podgląd</string>
     <string name="preview_auto_collapse">Zwijaj podglądy podczas przewijania</string>
     <string name="preview_fold_hint">Podglądy zwijają się podczas przewijania. Możesz to wyłączyć na stronie „Język i aplikacja”.</string>
-    <string name="preview_auto_collapse_summary">Przewijanie strony zwija jej podgląd do paska, chyba że jest przypięty. Ponowne rozwinięcie go przypina.</string>
     <string name="drawer_dock">Dock w menu aplikacji</string>
     <string name="drawer_dock_icon_scale">Rozmiar ikon</string>
     <string name="drawer_dock_per_tab">Osobny dock w każdej zakładce</string>

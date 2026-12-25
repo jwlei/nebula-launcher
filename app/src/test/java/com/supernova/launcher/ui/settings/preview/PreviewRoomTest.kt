@@ -23,7 +23,7 @@ class PreviewRoomTest {
     fun aShortScreenGivesItThreeTenths() = assertEquals(180f, restDp(600))
 
     @Test
-    fun aPhoneOnItsSideStillFitsTheButtons() {
+    fun aPhoneOnItsSideKeepsRoomForARowOfIcons() {
         assertEquals(108f, restDp(360))
         assertEquals(104f, restDp(320))
     }

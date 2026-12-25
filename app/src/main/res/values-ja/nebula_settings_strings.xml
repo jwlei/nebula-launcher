@@ -44,8 +44,6 @@
     <string name="backdrop_warning_service">ぼかし用に壁紙の画像を取得する、Nebulaのユーザー補助サービスをオンにしてください。タップすると手順を表示します。</string>
     <string name="backdrop_warning_missing">壁紙の画像がまだありません。タップして取得します。</string>
     <string name="backdrop_warning_outdated">以前の壁紙がぼかしに使われています。タップして画像を取得し直します。</string>
-    <string name="preview_pin">プレビューを常に表示</string>
-    <string name="preview_unpin">スクロール時にプレビューをたたむ</string>
     <string name="palette_one_color">単色</string>
     <string name="palette_from_preset">プリセットの色</string>
     <string name="palette_phone">端末の色（Material You）</string>
@@ -420,7 +418,6 @@
     <string name="preview_unfold">プレビューを開く</string>
     <string name="preview_auto_collapse">スクロール時にプレビューをたたむ</string>
     <string name="preview_fold_hint">スクロールするとプレビューがたたまれます。「言語とアプリ」でオフにできます。</string>
-    <string name="preview_auto_collapse_summary">ページをスクロールすると、固定していないプレビューが細い帯にたたまれます。もう一度開くと固定されます。</string>
     <string name="drawer_dock">ドロワーのドック</string>
     <string name="drawer_dock_icon_scale">アイコンサイズ</string>
     <string name="drawer_dock_per_tab">タブごとに別のドック</string>

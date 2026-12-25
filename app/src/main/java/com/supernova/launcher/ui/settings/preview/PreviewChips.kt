@@ -25,7 +25,6 @@ internal class PreviewChips(
     private val secondChip = chip(labels.second, second = true)
 
     init {
-        // The preview's pin is at the other end.
         setPadding(context.dp(SIDE_DP), context.dp(TOP_DP), context.dp(SIDE_DP), 0)
         addView(firstChip)
         addView(secondChip)

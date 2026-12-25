@@ -45,8 +45,6 @@
     <string name="backdrop_warning_service">Ενεργοποιήστε την υπηρεσία προσβασιμότητας του Nebula, που λαμβάνει μια εικόνα της ταπετσαρίας για το θόλωμα. Πατήστε για να δείτε πώς.</string>
     <string name="backdrop_warning_missing">Δεν υπάρχει ακόμα εικόνα της ταπετσαρίας σας. Πατήστε για λήψη.</string>
     <string name="backdrop_warning_outdated">Το θόλωμα δείχνει την προηγούμενη ταπετσαρία σας. Πατήστε για λήψη νέας εικόνας.</string>
-    <string name="preview_pin">Διατήρηση της προεπισκόπησης σε προβολή</string>
-    <string name="preview_unpin">Σύμπτυξη της προεπισκόπησης κατά την κύλιση</string>
     <string name="palette_one_color">Ένα χρώμα</string>
     <string name="palette_from_preset">Από το έτοιμο στυλ</string>
     <string name="palette_phone">Χρώματα τηλεφώνου (Material You)</string>
@@ -422,7 +420,6 @@
     <string name="preview_unfold">Άνοιγμα της προεπισκόπησης</string>
     <string name="preview_auto_collapse">Σύμπτυξη προεπισκοπήσεων κατά την κύλιση</string>
     <string name="preview_fold_hint">Οι προεπισκοπήσεις συμπτύσσονται όταν κάνετε κύλιση. Απενεργοποιήστε το στο Γλώσσα και εφαρμογή.</string>
-    <string name="preview_auto_collapse_summary">Η κύλιση μιας σελίδας συμπτύσσει την προεπισκόπησή της σε λωρίδα, εκτός αν είναι καρφιτσωμένη. Αν την ανοίξετε ξανά, καρφιτσώνεται.</string>
     <string name="drawer_dock">Dock συρταριού</string>
     <string name="drawer_dock_icon_scale">Μέγεθος εικονιδίων</string>
     <string name="drawer_dock_per_tab">Ένα Dock ανά καρτέλα</string>

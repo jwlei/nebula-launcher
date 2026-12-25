@@ -570,7 +570,7 @@ class SettingsActivity : AppCompatActivity() {
         previews = PreviewController(viewModel)
         previews.onShown = ::showPreviewBlur
         previewFold = com.supernova.launcher.ui.settings.PreviewFold(
-            binding.previewPane, binding.previewFold, binding.previewPin, held = { previews.isTracking }
+            binding.previewPane, binding.previewFold, held = { previews.isTracking }
         ) { Animations.duration(viewModel.state.value.prefs, it) }
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(
@@ -823,8 +823,8 @@ class SettingsActivity : AppCompatActivity() {
             places.restore(state.getBundle(STATE_PLACES))
             trail.restore(state.getStringArray(STATE_TRAIL))
             themeFromRow = state.getBoolean(STATE_THEME_FROM_ROW)
-            // A rotation is still the same visit, so a pin holds through it.
-            previewFold.reset(pinned = state.getBoolean(STATE_PREVIEW_PINNED))
+            // A rotation is still the same visit, so a preview kept open stays so.
+            previewFold.reset(kept = state.getBoolean(STATE_PREVIEW_KEPT))
         }
         // A fresh open brings back the sections left open last time (#254).
         if (savedInstanceState == null) {
@@ -1060,7 +1060,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putStringArray(STATE_TRAIL, trail.save())
         outState.putBoolean(STATE_THEME_FROM_ROW, themeFromRow)
         if (searchActive) outState.putString(STATE_SEARCH, shownSearch().key())
-        outState.putBoolean(STATE_PREVIEW_PINNED, previewFold.pinned)
+        outState.putBoolean(STATE_PREVIEW_KEPT, previewFold.kept)
         pendingPick?.let { outState.putString(STATE_PENDING_PICK, it.key()) }
         pictures.save(outState)
     }
@@ -1554,8 +1554,8 @@ class SettingsActivity : AppCompatActivity() {
         if (page != shownPage) {
             if (!listsResults) shownPage?.let { places.leave(it.toString()) }
             shownPage = page
-            // Nebula: a pin holds for this visit to the page only.
-            previewFold.reset(pinned = false)
+            // Nebula: a preview is kept open for this visit to the page only.
+            previewFold.reset(kept = false)
             heldRow.drop()
             // Nebula: its title showing. A tab swiped to slid in under the
             // pill, so a title scrolled away moves back rather than push it
@@ -3468,7 +3468,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val STATE_THEME_FROM_ROW = "settings_theme_from_row"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
         private const val UI_STATE_PREFS = com.supernova.launcher.ui.settings.OffSwitch.UI_STATE_PREFS
-        private const val STATE_PREVIEW_PINNED = "settings_preview_pinned"
+        private const val STATE_PREVIEW_KEPT = "settings_preview_kept"
         private const val STATE_PENDING_PICK = "settings_pending_pick"
         private const val RETIRED_PINNED_PREVIEWS = "pinned_previews"
 

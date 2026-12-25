@@ -18,7 +18,7 @@ internal class FoldOnScroll {
     // The scroll since the list began to move went down last.
     private var wentDown = false
 
-    // dy: down positive. canFold: open, not pinned, set to fold, and with
+    // dy: down positive. canFold: open, not kept open, set to fold, and with
     // more rows to scroll than folding makes room for.
     // busy: the preview is still folding or opening.
     fun scrolled(dy: Int, canFold: Boolean, busy: Boolean): Ask {

@@ -54,8 +54,6 @@
     <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>
     <string name="backdrop_warning_outdated">Uskarpheten viser den forrige bakgrunnen din. Trykk for å ta et nytt bilde.</string>
-    <string name="preview_pin">Hold forhåndsvisningen synlig</string>
-    <string name="preview_unpin">La forhåndsvisningen foldes bort ved rulling</string>
     <string name="palette_one_color">Én farge</string>
     <string name="palette_from_preset">Fra forhåndsvalget</string>
     <string name="palette_phone">Telefonens farger (Material You)</string>
@@ -453,7 +451,7 @@
     <string name="preview_make_smaller">Gjør forhåndsvisningen mindre</string>
     <string name="preview_auto_collapse">Fold sammen forhåndsvisninger ved rulling</string>
     <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Språk og app.</string>
-    <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe, med mindre den er festet. Åpner du den igjen, festes den</string>
+    <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe. Åpner du den igjen, blir den stående åpen.</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
     <string name="drawer_dock_per_tab">Én dokk per fane</string>

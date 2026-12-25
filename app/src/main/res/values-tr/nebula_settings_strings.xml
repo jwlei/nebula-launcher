@@ -45,8 +45,6 @@
     <string name="backdrop_warning_service">Nebula\'nın bulanıklık için duvar kağıdının resmini alan erişilebilirlik hizmetini açın. Nasıl yapılacağını görmek için dokunun.</string>
     <string name="backdrop_warning_missing">Duvar kağıdınızın henüz resmi yok. Almak için dokunun.</string>
     <string name="backdrop_warning_outdated">Bulanıklık önceki duvar kağıdınızı gösteriyor. Yeni bir resim almak için dokunun.</string>
-    <string name="preview_pin">Önizlemeyi görünür tut</string>
-    <string name="preview_unpin">Kaydırınca önizleme kapansın</string>
     <string name="palette_one_color">Tek renk</string>
     <string name="palette_from_preset">Hazır stilden</string>
     <string name="palette_phone">Telefon renkleri (Material You)</string>
@@ -422,7 +420,6 @@
     <string name="preview_unfold">Önizlemeyi aç</string>
     <string name="preview_auto_collapse">Kaydırınca önizlemeleri kapat</string>
     <string name="preview_fold_hint">Kaydırdığınızda önizlemeler kapanır. Bunu Dil ve uygulama sayfasından kapatabilirsiniz.</string>
-    <string name="preview_auto_collapse_summary">Sayfayı kaydırınca, sabitlenmemişse önizleme ince bir şeride dönüşür. Yeniden açmak onu sabitler.</string>
     <string name="drawer_dock">Çekmece dock\'u</string>
     <string name="drawer_dock_icon_scale">Simge boyutu</string>
     <string name="drawer_dock_per_tab">Her sekmeye ayrı dock</string>

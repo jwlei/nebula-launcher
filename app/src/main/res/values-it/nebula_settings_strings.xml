@@ -46,8 +46,6 @@
     <string name="backdrop_warning_service">Attiva il servizio di accessibilità di Nebula, che acquisisce un’immagine dello sfondo per la sfocatura. Tocca per vedere come.</string>
     <string name="backdrop_warning_missing">Non c’è ancora un’immagine del tuo sfondo. Tocca per acquisirla.</string>
     <string name="backdrop_warning_outdated">La sfocatura mostra lo sfondo precedente. Tocca per acquisire una nuova immagine.</string>
-    <string name="preview_pin">Tieni visibile l’anteprima</string>
-    <string name="preview_unpin">Nascondi l’anteprima durante lo scorrimento</string>
     <string name="palette_one_color">Un solo colore</string>
     <string name="palette_from_preset">Dal preset</string>
     <string name="palette_phone">Colori del telefono (Material You)</string>
@@ -424,7 +422,6 @@
     <string name="preview_unfold">Apri l’anteprima</string>
     <string name="preview_auto_collapse">Comprimi le anteprime allo scorrimento</string>
     <string name="preview_fold_hint">Le anteprime si comprimono quando scorri. Puoi disattivarlo in “Lingua e app”.</string>
-    <string name="preview_auto_collapse_summary">Scorrendo una pagina, l’anteprima si riduce a una striscia, a meno che non sia fissata. Riaprendola, la fissi.</string>
     <string name="drawer_dock">Dock del cassetto</string>
     <string name="drawer_dock_icon_scale">Dimensione delle icone</string>
     <string name="drawer_dock_per_tab">Un dock per scheda</string>

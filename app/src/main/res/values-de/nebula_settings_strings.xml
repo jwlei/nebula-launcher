@@ -45,8 +45,6 @@
     <string name="backdrop_warning_service">Aktiviere den Bedienungshilfen-Dienst von Nebula, der für die Unschärfe ein Bild des Hintergrunds aufnimmt. Tippen, um zu sehen, wie es geht.</string>
     <string name="backdrop_warning_missing">Es gibt noch kein Bild deines Hintergrunds. Zum Aufnehmen tippen.</string>
     <string name="backdrop_warning_outdated">Die Unschärfe zeigt dein früheres Hintergrundbild. Tippen, um ein neues Bild aufzunehmen.</string>
-    <string name="preview_pin">Vorschau sichtbar halten</string>
-    <string name="preview_unpin">Vorschau beim Scrollen einklappen lassen</string>
     <string name="palette_one_color">Eine Farbe</string>
     <string name="palette_from_preset">Aus der Vorlage</string>
     <string name="palette_phone">Farben des Geräts (Material You)</string>
@@ -422,7 +420,6 @@
     <string name="preview_unfold">Vorschau ausklappen</string>
     <string name="preview_auto_collapse">Vorschauen beim Scrollen einklappen</string>
     <string name="preview_fold_hint">Vorschauen klappen beim Scrollen ein. Ausschalten kannst du das unter „Sprache und App“.</string>
-    <string name="preview_auto_collapse_summary">Beim Scrollen einer Seite klappt ihre Vorschau zu einem Streifen ein, sofern sie nicht angeheftet ist. Klappst du sie wieder aus, wird sie angeheftet.</string>
     <string name="drawer_dock">Drawer-Dock</string>
     <string name="drawer_dock_icon_scale">Icon-Größe</string>
     <string name="drawer_dock_per_tab">Ein Dock pro Tab</string>

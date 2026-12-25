@@ -46,8 +46,6 @@
     <string name="backdrop_warning_service">Activez le service d’accessibilité de Nebula, qui prend une image du fond d’écran pour le flou. Appuyez pour voir comment.</string>
     <string name="backdrop_warning_missing">Il n’y a pas encore d’image de votre fond d’écran. Appuyez pour la prendre.</string>
     <string name="backdrop_warning_outdated">Le flou montre votre ancien fond d’écran. Appuyez pour prendre une nouvelle image.</string>
-    <string name="preview_pin">Garder l’aperçu visible</string>
-    <string name="preview_unpin">Laisser l’aperçu se replier au défilement</string>
     <string name="palette_one_color">Une couleur</string>
     <string name="palette_from_preset">Du préréglage</string>
     <string name="palette_phone">Couleurs du téléphone (Material You)</string>
@@ -424,7 +422,6 @@
     <string name="preview_unfold">Ouvrir l’aperçu</string>
     <string name="preview_auto_collapse">Replier les aperçus au défilement</string>
     <string name="preview_fold_hint">Les aperçus se replient quand vous faites défiler. Désactivez cela dans Langue et appli.</string>
-    <string name="preview_auto_collapse_summary">Faire défiler une page réduit son aperçu à une bande, sauf s’il est épinglé. Le rouvrir l’épingle.</string>
     <string name="drawer_dock">Dock du tiroir</string>
     <string name="drawer_dock_icon_scale">Taille des icônes</string>
     <string name="drawer_dock_per_tab">Un dock par onglet</string>
