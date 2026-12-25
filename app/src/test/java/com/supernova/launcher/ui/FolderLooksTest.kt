@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.FolderDirection
 import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
@@ -19,6 +20,7 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -246,6 +248,49 @@ class FolderLooksTest {
     fun aSwipeIconAsThePagesIsNoChoiceOfItsOwn() {
         val own = FolderLook(swipeIcon = SwipeIcon.PREVIEW)
         assertTrue(FolderLooks.withSwipeIcon(page, own, SwipeIcon.FIRST_APP).isDefault)
+    }
+
+    private fun arrangement(prefs: LauncherPrefs, own: FolderLook?): FolderArrangement =
+        FolderArrangement.of(FolderLooks.iconPrefs(prefs, own))
+
+    // How a folder's icon arranges its apps: its own way, else the page's,
+    // else the default grid.
+    @Test
+    fun aFoldersIconIsArrangedItsOwnWayElseAsThePages() {
+        val ring = FolderArrangement(FolderPreviewStyle.RING_FIVE)
+        val radial = page.copy(folderPreviewStyle = FolderPreviewStyle.RADIAL)
+        assertEquals(FolderArrangement(FolderPreviewStyle.GRID), arrangement(page, null))
+        assertEquals(FolderArrangement(FolderPreviewStyle.RADIAL), arrangement(radial, FolderLook(columns = 3)))
+        assertEquals(ring, arrangement(radial, FolderLook(iconApps = ring)))
+        // The prefs its window and its members are read from say the same.
+        assertEquals(ring, FolderArrangement.of(FolderLooks.prefs(radial, FolderLook(iconApps = ring))))
+    }
+
+    // The page's Prioritize first icon takes every style's place, but not
+    // that of a folder's own choice; one folder can have it alone.
+    @Test
+    fun aFoldersOwnArrangementWinsOverPrioritizeFirstIcon() {
+        val first = page.copy(folderPrioritizeFirst = true)
+        val fan = FolderArrangement(FolderPreviewStyle.FAN)
+        assertEquals(FolderArrangement.FIRST_LARGER, arrangement(first, null))
+        assertEquals(fan, arrangement(first, FolderLook(iconApps = fan)))
+        val own = FolderLook(iconApps = FolderArrangement.FIRST_LARGER)
+        assertTrue(FolderLooks.iconPrefs(page, own).folderPrioritizeFirst)
+    }
+
+    // All the page can show, and First app larger, each once.
+    @Test
+    fun aFolderIsOfferedEveryArrangement() {
+        val choices = FolderArrangement.CHOICES
+        assertEquals(FolderPreviewStyle.entries.size + 1, choices.toSet().size)
+        assertEquals(FolderPreviewStyle.entries, choices.filterNot { it.firstLarger }.map { it.style })
+    }
+
+    @Test
+    fun aLookStoredBeforeItsIconHadSettingsFollowsThePage() {
+        val stored = Json.decodeFromString(FolderLook.serializer(), """{"columns":3,"swipeIcon":"PREVIEW"}""")
+        assertEquals(FolderLook(columns = 3, swipeIcon = SwipeIcon.PREVIEW), stored)
+        assertSame(page, FolderLooks.iconPrefs(page, stored))
     }
 
     // Name position: the foot until set, then the page's for every folder

@@ -242,6 +242,10 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(apps: com.supernova.launcher.data.FolderArrangement): Int =
+        if (apps.firstLarger) R.string.folder_icon_first_larger else of(apps.style)
+
+    @StringRes
     fun of(icon: com.supernova.launcher.data.SwipeIcon): Int = when (icon) {
         com.supernova.launcher.data.SwipeIcon.FIRST_APP -> R.string.swipe_icon_first
         com.supernova.launcher.data.SwipeIcon.PREVIEW -> R.string.swipe_icon_preview

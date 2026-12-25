@@ -30,7 +30,7 @@ internal class BackupIcons(private val context: Context, viewModel: LauncherView
         return when (item.itemType) {
             ItemType.FOLDER -> icons.customFolderIcon(
                 item.iconBase64, item.customIconPack, item.customIconName, item.iconRaw, isFolder = true
-            ) ?: icons.composedFolderIcon(tile.members.take(MEMBERS).mapNotNull(::appIcon))
+            ) ?: icons.composedFolderIcon(tile.members.take(MEMBERS).mapNotNull(::appIcon), item.folderLook)
             ItemType.WIDGET -> item.widgetProvider?.takeIf { item.homePiece == null }
                 ?.let { catalog.appIconFor(it.substringBefore('/'), item.userSerial) }
             else -> appIcon(item)

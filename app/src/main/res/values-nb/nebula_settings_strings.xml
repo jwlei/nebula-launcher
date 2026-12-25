@@ -555,6 +555,7 @@
     <string name="folder_labels_summary">Under appene i en åpen mappe</string>
     <string name="folder_corner_square">Mapper som åpnes helt ut til kantene, har rette hjørner</string>
     <string name="folder_icon_apps">Appene i mappeikonet</string>
+    <string name="folder_icon_first_larger">Første app større</string>
     <string name="folder_icon_first_front">Første foran</string>
     <string name="folder_icon_grid_auto">Automatisk rutenett (2 × 2 eller 3 × 3)</string>
     <string name="folder_icon_first_above">Første stor, to under</string>
@@ -567,7 +568,7 @@
     <string name="swipe_icon_first">Første app</string>
     <string name="swipe_icon_preview">Appene i mappen</string>
     <string name="swipe_icon_first_hint">Ikonet til den første appen, den et trykk åpner</string>
-    <string name="swipe_icon_preview_hint">Appene i mappen, vist som valgt på Mapper-siden i innstillingene</string>
+    <string name="swipe_icon_preview_hint">Appene i mappen, vist som valgt under Appene i mappeikonet</string>
     <string name="drawer_remember_tab_summary">Åpner igjen på fanen og stedet i listen du forlot</string>
     <!-- What Pull to search asks for, after its value. -->
     <string name="drawer_pull_how">Sveip opp forbi slutten av listen</string>

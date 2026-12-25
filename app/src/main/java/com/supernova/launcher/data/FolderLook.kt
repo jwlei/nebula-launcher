@@ -48,7 +48,9 @@ data class FolderLook(
     // With Swipe to open folder on, what its icon shows until it has one of
     // its own; null follows the Folders page's (folderPage), and there it is
     // the first app (FolderLooks.swipeIcon).
-    val swipeIcon: SwipeIcon? = null
+    val swipeIcon: SwipeIcon? = null,
+    // How its icon arranges its apps; null follows the Folders page's.
+    val iconApps: FolderArrangement? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 

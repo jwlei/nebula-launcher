@@ -33,6 +33,14 @@ object FolderLooks {
     fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
         own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs
 
+    // What the folder's icon is drawn from: the Folders page's, but for its
+    // own arrangement of its apps, which wins over Prioritize first icon too.
+    // Its window's own colours stay out of it: the plate's are every folder's.
+    fun iconPrefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs {
+        val apps = own?.iconApps ?: return prefs
+        return prefs.copy(folderPreviewStyle = apps.style, folderPrioritizeFirst = apps.firstLarger)
+    }
+
     // What the folder's icon shows while Swipe to open folder is on: its own
     // choice, else the page's.
     fun swipeIcon(prefs: LauncherPrefs, own: FolderLook?): SwipeIcon =
@@ -67,7 +75,7 @@ object FolderLooks {
     }
 
     private fun applied(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
-        val styled = FolderOwnStyle.prefs(prefs, look)
+        val styled = iconPrefs(FolderOwnStyle.prefs(prefs, look), look)
         return styled.copy(
             folderIconScale = look.iconScale ?: prefs.folderIconScale,
             folderMatchDesktop = look.matchIcons ?: prefs.folderMatchDesktop,

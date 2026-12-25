@@ -355,6 +355,22 @@
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
+            <!-- Nebula, folders: how its apps are arranged in its icon, the
+                 Folder settings' way or its own (FolderIconAppsChoice). -->
+            <LinearLayout
+                android:id="@+id/folderIconAppsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_icon_apps" />
+
+                <TextView
+                    android:id="@+id/folderIconAppsValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
             <!-- Nebula, folders: its style, the Folder settings' or its own,
                  set on a Folders page for this folder (FolderStylePage). -->
             <LinearLayout

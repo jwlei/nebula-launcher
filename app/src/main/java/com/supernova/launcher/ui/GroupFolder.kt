@@ -38,24 +38,19 @@ internal class GroupFolder(
     override val place: EditPreviewLook.Place? get() = docked?.place
     override val pickerApps: List<LaunchableApp> = viewModel.appsInGroup(group)
     override val style
-        get() = EditableFolder.Style(FolderTarget.Group(group.id)) { viewModel.groupFolderLook(group.id) }
+        get() = EditableFolder.Style(FolderTarget.Group(group.id), { viewModel.groupFolderLook(group.id) }) {
+            viewModel.setGroupFolderLook(group.id, it)
+        }
 
     override val swipeToOpen: Boolean
         get() = docked != null && DrawerExtras.of(viewModel.state.value.prefs).dock.opensOnSwipe(docked.key)
-
-    override val swipeIcon: SwipeIcon
-        get() = FolderLooks.swipeIcon(viewModel.state.value.prefs, viewModel.groupFolderLook(group.id))
-
-    private fun setSwipeIcon(icon: SwipeIcon): FolderLook =
-        FolderLooks.withSwipeIcon(viewModel.state.value.prefs, viewModel.groupFolderLook(group.id), icon)
-            .also { viewModel.setGroupFolderLook(group.id, it) }
 
     override val swipes: EditableFolder.Swipes?
         get() = docked?.let { at ->
             EditableFolder.Swipes(
                 at.label, at.target, at.onEdit,
                 // Only a folder with an app to tap opens on a swipe.
-                EditableFolder.ToOpen(opens = { it && !shownApps.isNullOrEmpty() }, setIcon = ::setSwipeIcon) { on ->
+                EditableFolder.ToOpen(opens = { it && !shownApps.isNullOrEmpty() }) { on ->
                     viewModel.editDrawerDock { withSwipeOpen(at.key, on) }
                 }
             )
@@ -68,15 +63,17 @@ internal class GroupFolder(
     // The group's own or the picked one, or, with Swipe to open folder on
     // and none picked, its first app's unless it shows its preview, as its
     // dock icon is then drawn.
-    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, swipeIcon: SwipeIcon): Drawable? {
-        val covered = swipeToOpen && swipeIcon == SwipeIcon.FIRST_APP && !icon.isCustom
+    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, look: FolderLook): Drawable? {
+        val shows = FolderLooks.swipeIcon(viewModel.state.value.prefs, look)
+        val covered = swipeToOpen && shows == SwipeIcon.FIRST_APP && !icon.isCustom
         val first = shownApps?.firstOrNull()?.takeIf { covered }
         return first?.let(viewModel.appCatalog()::iconFor)?.ownCopy(context.resources)
             ?: icons.drawerFolderIcon(
                 group.copy(
                     iconPack = icon.pack, iconName = icon.name, iconBase64 = icon.photo, iconRaw = icon.savedRaw
                 ),
-                shownApps ?: pickerApps
+                shownApps ?: pickerApps,
+                look = look
             )
     }
 

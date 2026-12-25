@@ -22,22 +22,18 @@ internal object SwipeIconRows {
         viewModel.editDrawerExtras { copy(folderPage = folderPage.copy(swipeIcon = stored)) }
     }.searchableBy(R.string.swipe_to_open_folder)
 
-    // Its group goes with the row, so another group has to follow it.
     fun own(
         context: Context,
         viewModel: LauncherViewModel,
         target: FolderTarget,
         rows: FolderStyleRows
-    ): List<SettingItem> {
+    ): SettingItem {
         val name: (SwipeIcon) -> String = { context.getString(EnumLabels.of(it)) }
-        return listOf(
-            SettingItem.Header(R.string.group_folder_icon),
-            rows.choice(
-                R.string.swipe_icon_shows, SwipeIcon.entries, name,
-                FolderStyleRows.Own({ it.swipeIcon }) { look, v -> look.copy(swipeIcon = v) }
-            ) { name(FolderLooks.swipeIcon(it, null)) }
-                .hiddenWhen { needsOn(R.string.swipe_to_open_folder, !target.opensOnSwipe(viewModel)) }
-        )
+        return rows.choice(
+            R.string.swipe_icon_shows, SwipeIcon.entries, name,
+            FolderStyleRows.Own({ it.swipeIcon }) { look, v -> look.copy(swipeIcon = v) }
+        ) { name(FolderLooks.swipeIcon(it, null)) }
+            .hiddenWhen { needsOn(R.string.swipe_to_open_folder, !target.opensOnSwipe(viewModel)) }
     }
 
     // Prioritize first icon's: upstream's says that a swipe-to-open folder

@@ -6,6 +6,7 @@ import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
@@ -85,7 +86,12 @@ class BackupRoundTripTest {
             folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
             folderAppSize = 130,
-            folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
+            folderLooks = mapOf(
+                "g1" to FolderLook(
+                    open = FolderOpen.WINDOW, showName = false,
+                    iconApps = FolderArrangement(FolderPreviewStyle.FIRST_ABOVE)
+                )
+            )
         ).encode(),
         widgetCornerRadius = 8,
         pageIndicatorColor = "#FF1E88E5",
@@ -188,7 +194,8 @@ class BackupRoundTripTest {
         open = FolderOpen.STATIC, grow = FolderGrow.TOP, paddingH = 6, iconScale = 1.2f,
         labelStyle = com.supernova.launcher.ui.LabelOverride(size = 14),
         scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL, nameAt = HeaderAt.TOP_END,
-        style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f })
+        style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f }),
+        iconApps = FolderArrangement.FIRST_LARGER
     )
 
     private fun sampleModel() = LauncherModel(

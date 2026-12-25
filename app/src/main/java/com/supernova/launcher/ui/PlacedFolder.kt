@@ -7,7 +7,6 @@ import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
-import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.data.gestureLabel
 import com.supernova.launcher.data.gestureTarget
 import com.supernova.launcher.ui.FolderEditSheet.IconChoice
@@ -52,14 +51,11 @@ internal class PlacedFolder(
         }
 
     override val style: EditableFolder.Style?
-        get() = EditableFolder.Style(FolderTarget.Placed(item.id)) { FolderLook.of(live()?.folderLook) }
-            .takeIf { isFolder }
+        get() = EditableFolder.Style(FolderTarget.Placed(item.id), { FolderLook.of(live()?.folderLook) }) {
+            viewModel.setFolderLook(item.id, it)
+        }.takeIf { isFolder }
 
     override val swipeToOpen: Boolean get() = live()?.swipeToOpen ?: item.swipeToOpen
-    override val swipeIcon: SwipeIcon get() = FolderLooks.swipeIcon(viewModel.state.value.prefs, live()?.folderLook)
-
-    private fun withSwipeIcon(icon: SwipeIcon): FolderLook =
-        FolderLooks.withSwipeIcon(viewModel.state.value.prefs, live()?.folderLook, icon)
 
     // A locked desktop keeps the name and icon editable but hides the swipe
     // rows, as an app's Edit does.
@@ -68,10 +64,8 @@ internal class PlacedFolder(
             label = { live()?.gestureLabel(it) },
             target = { live()?.gestureTarget(it) },
             onEdit = onEditSwipe,
-            toOpen = EditableFolder.ToOpen(
-                opens = { it },
-                setIcon = { icon -> withSwipeIcon(icon).also { viewModel.setFolderLook(item.id, it) } }
-            ) { viewModel.setFolderSwipeToOpen(item.id, it) }.takeIf { isFolder }
+            toOpen = EditableFolder.ToOpen(opens = { it }) { viewModel.setFolderSwipeToOpen(item.id, it) }
+                .takeIf { isFolder }
         ).takeUnless { viewModel.state.value.prefs.desktopLocked }
 
     override fun named(typed: String): String = FolderEdits.placedName(item, typed)
@@ -80,10 +74,10 @@ internal class PlacedFolder(
 
     // With none of its own and Swipe to open folder on, its first item's or
     // its preview, as picked.
-    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, swipeIcon: SwipeIcon): Drawable? {
+    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, look: FolderLook): Drawable? {
         val drawn = item.copy(
             customIconPack = icon.pack, customIconName = icon.name, iconBase64 = icon.photo,
-            iconRaw = icon.savedRaw, swipeToOpen = swipeToOpen, folderLook = withSwipeIcon(swipeIcon)
+            iconRaw = icon.savedRaw, swipeToOpen = swipeToOpen, folderLook = look
         )
         return if (isFolder) icons.folderPreviewDrawable(drawn) else icons.intentItemIcon(drawn)
     }
