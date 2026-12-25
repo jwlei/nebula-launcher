@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.ui.MenuHintLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -385,6 +386,19 @@ class DrawerDockTest {
         assertEquals(set, DrawerExtras.decode(set.encode()))
         val newer = DrawerExtras.decode("{\"locked\":true,\"menuHintLook\":\"SPARKLES\"}")
         assertEquals(MenuHintLook.SOFT_EDGE, newer.menuHintLook)
+        assertTrue(newer.locked)
+    }
+
+    // A folder grows out of its icon until changed, and for an animation this
+    // build doesn't know.
+    @Test
+    fun aFolderGrowsOutOfItsIconUntilChanged() {
+        assertEquals(FolderAnimation.GROW, DrawerExtras.decode("{\"locked\":true}").folderAnimation)
+        FolderAnimation.entries.forEach {
+            assertEquals(it, DrawerExtras.decode(DrawerExtras(folderAnimation = it).encode()).folderAnimation)
+        }
+        val newer = DrawerExtras.decode("{\"locked\":true,\"folderAnimation\":\"ORIGAMI\"}")
+        assertEquals(FolderAnimation.GROW, newer.folderAnimation)
         assertTrue(newer.locked)
     }
 

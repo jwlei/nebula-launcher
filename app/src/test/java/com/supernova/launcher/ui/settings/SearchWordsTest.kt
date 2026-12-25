@@ -113,7 +113,8 @@ class SearchWordsTest {
         R.string.group_animations to listOf(
             R.string.disable_animations, R.string.drawer_opening, R.string.drawer_closing,
             R.string.home_page_transition, R.string.drawer_page_transition,
-            R.string.search_window_animation
+            R.string.search_window_animation,
+            R.string.folder_animation
         ),
         R.string.launcher_settings to listOf(R.string.undo_offer, R.string.preview_auto_collapse),
         R.string.settings_section_backup to listOf(
@@ -237,6 +238,7 @@ class SearchWordsTest {
         R.string.drawer_page_transition to listOf("wheel", "columns follow", "swap in place"),
         R.string.edit_cells to listOf("grid lines", "cell outlines", "edit home screen"),
         R.string.search_window_animation to listOf("search animation", "search opening", "expand"),
+        R.string.folder_animation to listOf("folder opening", "close folder", "unfold", "grow"),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
         R.string.backup_folder to listOf("sync", "cloud"),
@@ -323,6 +325,7 @@ class SearchWordsTest {
         R.string.drawer_page_transition to listOf("hjul", "kolonne for kolonne", "bytt på stedet"),
         R.string.edit_cells to listOf("rutenett linjer", "omriss", "redigere startskjermen"),
         R.string.search_window_animation to listOf("animasjon søkevindu", "åpning søkevindu"),
+        R.string.folder_animation to listOf("åpne mappe", "lukke mappe", "brettes ut"),
         R.string.export_backup to listOf("backup", "overfør"),
         R.string.auto_backups to listOf("backup", "gjenopprett", "restore"),
         R.string.import_backup to listOf("backup", "gjenopprett", "gjenoppretting", "nova"),

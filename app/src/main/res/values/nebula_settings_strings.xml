@@ -689,6 +689,10 @@
     <string name="folder_across_icon">The folder\'s icon</string>
     <string name="folder_arrow">Show arrow</string>
     <string name="folder_arrow_summary">A small arrow from the window to the folder\'s icon, when the window is above or below it</string>
+    <!-- How a folder's window opens and closes: the setting, on the Animations and the Folders page, and its choices. -->
+    <string name="folder_animation">Folder animation</string>
+    <string name="folder_animation_grow">Grow from icon</string>
+    <string name="folder_animation_unfold">Unfold</string>
     <string name="folder_large_title">Large title</string>
     <string name="folder_large_title_summary">The folder\'s name in large letters above its apps</string>
     <string name="folder_show_name_summary">In the open folder, with its menu button beside it</string>
@@ -1704,6 +1708,7 @@
     <string name="feed_contacts_keywords">favorites, favourites, people</string>
     <string name="cards_add_keywords">add widget</string>
     <string name="folder_mode_keywords">full screen, fullscreen, immersive, static, window, popup, folder position</string>
+    <string name="folder_animation_keywords">folder opening, folder closing, open folder, close folder, transition, motion</string>
     <string name="folder_side_keywords">folder position, placement, above, below, centered</string>
     <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
     <string name="folder_preview_keywords">apps in the folder icon, folder icon style, arrangement, preview, layout, content layout, folder content, grid, 2x2, 3x3, stack, fan, ring, star, prioritize first, first icon larger</string>

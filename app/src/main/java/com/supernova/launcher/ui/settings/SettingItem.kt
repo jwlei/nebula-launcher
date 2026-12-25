@@ -395,4 +395,8 @@ sealed class ChoicePreview<T>(val values: List<T>) {
     object DrawerPage : ChoicePreview<com.supernova.launcher.ui.DrawerPageEffect>(
         com.supernova.launcher.ui.DrawerPageEffect.entries
     )
+    // Nebula: a folder's window out of its icon (FolderPreviewView).
+    object Folder : ChoicePreview<com.supernova.launcher.ui.FolderAnimation>(
+        com.supernova.launcher.ui.FolderAnimation.entries
+    )
 }

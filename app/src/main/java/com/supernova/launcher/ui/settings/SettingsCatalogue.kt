@@ -1693,6 +1693,8 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_folder_window)
             ) + FolderOpenRows.page(
                 context, viewModel, rows,
+                animation = FolderAnimationRow.of(context, viewModel, actions.pickChoice)
+                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
                 columns = SettingItem.Slider(
                     R.string.folder_columns_named,
                     min = 0, max = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS,

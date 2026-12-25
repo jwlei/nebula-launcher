@@ -8,6 +8,7 @@ import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderBehindIn
+import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
@@ -101,6 +102,7 @@ class BackupRoundTripTest {
             folderBlurOff = true,
             folderDimIn = FolderBehindIn.DRAWER,
             folderBlurIn = FolderBehindIn.HOME,
+            folderAnimation = FolderAnimation.UNFOLD,
             folderLooks = mapOf(
                 "g1" to FolderLook(
                     open = FolderOpen.WINDOW, showName = false,

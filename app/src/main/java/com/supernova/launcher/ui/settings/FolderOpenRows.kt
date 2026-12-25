@@ -66,11 +66,13 @@ internal object FolderOpenRows {
     }
 
     // The Folders page's: Opens as, then the rows that go with its way, and
-    // the grid it shows: columns (the page's own row) over the rows.
+    // its animation and the grid it shows: columns (the page's own rows, both)
+    // over the rows.
     fun page(
         context: Context,
         viewModel: LauncherViewModel,
         rows: SettingsCatalogue.Rows,
+        animation: SettingItem,
         columns: SettingItem
     ): List<SettingItem> {
         fun edit(change: (FolderLook) -> FolderLook) =
@@ -109,6 +111,7 @@ internal object FolderOpenRows {
                 dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
                     ?: needsOn(R.string.folder_show_name, !it.folderShowName)
             }.nested(),
+            animation,
             columns,
             FolderGridRows.rows(context, viewModel)
         )

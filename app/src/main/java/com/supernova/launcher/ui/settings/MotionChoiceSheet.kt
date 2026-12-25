@@ -23,6 +23,7 @@ import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
+import com.supernova.launcher.ui.settings.preview.FolderPreviewView
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewTime
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
@@ -187,6 +188,10 @@ object MotionChoiceSheet {
                 ChoicePreview.DrawerShut.values.getOrNull(i)?.let { view.show(prefs.drawerTransition, it) }
             }
             Triple(view, play, view::replay)
+        }
+        is ChoicePreview.Folder -> {
+            val view = FolderPreviewView(activity, viewModel.state.value.prefs, icons, columns)
+            Triple(view, { i: Int -> ChoicePreview.Folder.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
     }
 

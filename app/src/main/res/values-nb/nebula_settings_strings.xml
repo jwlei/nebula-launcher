@@ -548,6 +548,9 @@
     <string name="folder_across_icon">Mappens ikon</string>
     <string name="folder_arrow">Vis pil</string>
     <string name="folder_arrow_summary">En liten pil fra vinduet til mappens ikon når vinduet er over eller under det</string>
+    <string name="folder_animation">Mappeanimasjon</string>
+    <string name="folder_animation_grow">Vokser fra ikonet</string>
+    <string name="folder_animation_unfold">Brettes ut</string>
     <string name="folder_large_title">Stor tittel</string>
     <string name="folder_large_title_summary">Mappens navn i stor skrift over appene</string>
     <string name="folder_show_name_summary">I den åpne mappen, med menyknappen ved siden av</string>
@@ -1383,6 +1386,7 @@
     <string name="feed_contacts_keywords">favoritter, personer</string>
     <string name="cards_add_keywords">legg til modul, widget</string>
     <string name="folder_mode_keywords">fullskjerm, oppslukende, vindu, fast plassering, full screen</string>
+    <string name="folder_animation_keywords">åpne mappe, lukke mappe, åpning av mapper, lukking av mapper, overgang, bevegelse</string>
     <string name="folder_side_keywords">plassering, over, under, midtstilt</string>
     <string name="folder_scroll_keywords">sveip, sider, vannrett, loddrett</string>
     <string name="folder_preview_keywords">appene i mappeikonet, mappeikon, stil, oppstilling, forhåndsvisning, layout, oppsett av innholdet, mappeinnhold, innhold i mappen, rutenett, 2x2, 3x3, stabel, vifte, ring, stjerne, fremhev det første, første ikon større</string>

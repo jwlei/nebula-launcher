@@ -421,6 +421,13 @@ object EnumLabels {
         com.supernova.launcher.ui.SearchWindowAnimation.BAR -> R.string.search_window_animation_bar
     }
 
+    // Nebula: how a folder's window opens and closes.
+    @StringRes
+    fun of(animation: com.supernova.launcher.ui.FolderAnimation): Int = when (animation) {
+        com.supernova.launcher.ui.FolderAnimation.GROW -> R.string.folder_animation_grow
+        com.supernova.launcher.ui.FolderAnimation.UNFOLD -> R.string.folder_animation_unfold
+    }
+
     // Nebula: where the drawer's folders go in its list.
     @StringRes
     fun of(place: com.supernova.launcher.ui.DrawerFolderPlace): Int = when (place) {

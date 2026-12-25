@@ -71,6 +71,10 @@ class FolderPopup(private val context: Context) {
     // again; set before show() and taken by the next.
     var place: FolderPlace? = null
 
+    // Nebula: how the card comes out of its icon (FolderAnimation), set and
+    // taken as look is; the default grows the whole card out of it.
+    var motion = FolderMotion()
+
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
 
@@ -152,6 +156,7 @@ class FolderPopup(private val context: Context) {
 
         parts.stop()
         val binding = parts.takeCard()
+        val motion = this.motion.also { this.motion = FolderMotion() }
         val dots = FolderPageDots(binding.folderPageDots, binding.folderGrid, pageDots.also { pageDots = null })
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
@@ -459,7 +464,7 @@ class FolderPopup(private val context: Context) {
 
         // Out of the folder icon and back into it, set once the card is laid
         // out. Closed before that, there is nothing to see go.
-        var reveal: FolderReveal? = null
+        var reveal: FolderOpening? = null
 
         // The blur onto the card as it is drawn now: its outline's box, through
         // its scale and move, on screen. Out of its icon and back into it,
@@ -480,10 +485,11 @@ class FolderPopup(private val context: Context) {
             onScreen.offset(rootAt[0] + card.left.toFloat(), rootAt[1] + card.top.toFloat())
             blur.cover(onScreen)
         }
+        fun closeMs() = (reveal?.closeMs ?: FolderReveal.CLOSE_MS) * speed
         fun collapse(): Animator {
             binding.root.animate().cancel()
             binding.folderCard.animate().cancel()
-            val closeMs = (FolderReveal.CLOSE_MS * speed).toLong()
+            val closeMs = closeMs().toLong()
             // The card keeps its color most of the way, so it is seen to go
             // back into the icon, and fades as it gets there.
             val fade = ObjectAnimator.ofFloat(binding.root, View.ALPHA, 0f).apply {
@@ -562,8 +568,8 @@ class FolderPopup(private val context: Context) {
             closing = true
             pointer?.hide()
             // Gone before the card is far from where it opened.
-            blur?.fadeOut(if (animate) (FolderReveal.CLOSE_MS * speed * BLUR_OUT).toLong() else 0L)
-            behind?.fadeOut(if (animate) (FolderReveal.CLOSE_MS * speed).toLong() else 0L)
+            blur?.fadeOut(if (animate) (closeMs() * BLUR_OUT).toLong() else 0L)
+            behind?.fadeOut(if (animate) closeMs().toLong() else 0L)
             // Touches elsewhere still reach the window while it collapses,
             // as outside ones; they are no business of a closed card's.
             popup.setTouchInterceptor(null)
@@ -626,7 +632,7 @@ class FolderPopup(private val context: Context) {
                 behind?.fadeIn(0L)
                 return
             }
-            val opening = FolderReveal(binding.folderCard, anchor, cornerPx)
+            val opening = motion.opening(binding, anchor, cornerPx)
             opening.onFrame = ::coverBlur
             // As the card comes to its shape, not after the spring has
             // settled: that long after the card it came as a flicker.
@@ -639,7 +645,7 @@ class FolderPopup(private val context: Context) {
                 if (closing) return@doOnPreDraw
                 binding.root.animate().alpha(1f).setInterpolator(Motion.OUT)
                     .setDuration((SCRIM_MS * speed).toLong()).start()
-                val openMs = (FolderReveal.OPEN_MS * speed).toLong()
+                val openMs = (opening.openMs * speed).toLong()
                 behind?.fadeIn(openMs)
                 opening.open(openMs) {
                     settled = true
@@ -935,7 +941,7 @@ class FolderPopup(private val context: Context) {
         private const val LANDSCAPE_EXTRA_COLUMNS = 2
 
         // The card takes over from its icon, and a full-screen card's
-        // dimming comes in. The card's own motion is FolderReveal's.
+        // dimming comes in. The card's own motion is its FolderOpening's.
         private const val SCRIM_MS = 100L
 
         // How far into the close the card starts to fade.

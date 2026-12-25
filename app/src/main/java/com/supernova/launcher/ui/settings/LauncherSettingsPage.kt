@@ -135,6 +135,8 @@ object LauncherSettingsPage {
                 .blockedWhen(phoneAnimationsOff),
             drawerClosing(viewModel, motionRows),
             SearchAnimationRow.row(context, viewModel, rows),
+            FolderAnimationRow.of(context, viewModel, actions.pickChoice)
+                .waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff),
         )
     }
 

@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
 
@@ -43,6 +44,9 @@ data class DrawerExtras(
     // the home screen, the drawer or both (ui/FolderBehindIn).
     val folderDimIn: com.supernova.launcher.ui.FolderBehindIn = com.supernova.launcher.ui.FolderBehindIn.BOTH,
     val folderBlurIn: com.supernova.launcher.ui.FolderBehindIn = com.supernova.launcher.ui.FolderBehindIn.BOTH,
+    // Settings' Folder animation: how a folder's window comes out of its icon
+    // and goes back into it.
+    val folderAnimation: FolderAnimation = FolderAnimation.GROW,
     // App drawer's Remember scroll position (ui/DrawerMemory), under
     // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,
