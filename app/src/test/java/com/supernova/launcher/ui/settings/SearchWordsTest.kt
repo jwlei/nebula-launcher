@@ -107,7 +107,8 @@ class SearchWordsTest {
         ),
         R.string.widgets_page to listOf(R.string.widget_precision),
         R.string.group_animations to listOf(
-            R.string.disable_animations, R.string.drawer_opening, R.string.drawer_closing
+            R.string.disable_animations, R.string.drawer_opening, R.string.drawer_closing,
+            R.string.home_page_transition, R.string.drawer_page_transition
         ),
         R.string.launcher_settings to listOf(R.string.undo_offer, R.string.preview_auto_collapse),
         R.string.settings_section_backup to listOf(
@@ -227,6 +228,8 @@ class SearchWordsTest {
             "rows rise", "circle", "card from dock", "slide from side"
         ),
         R.string.drawer_closing to listOf("same as opening", "drop away", "into the dock", "fade out", "app drawer"),
+        R.string.home_page_transition to listOf("wheel"),
+        R.string.drawer_page_transition to listOf("wheel"),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
         R.string.backup_folder to listOf("sync", "cloud"),
@@ -309,6 +312,8 @@ class SearchWordsTest {
             "rad for rad", "sirkel", "kort fra dokken", "skyv inn fra siden"
         ),
         R.string.drawer_closing to listOf("samme som åpning", "synk bort", "inn i dokken", "ton ut"),
+        R.string.home_page_transition to listOf("hjul"),
+        R.string.drawer_page_transition to listOf("hjul"),
         R.string.export_backup to listOf("backup", "overfør"),
         R.string.auto_backups to listOf("backup", "gjenopprett", "restore"),
         R.string.import_backup to listOf("backup", "gjenopprett", "gjenoppretting", "nova"),

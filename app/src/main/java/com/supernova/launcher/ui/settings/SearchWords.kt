@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderArrangement
+import com.supernova.launcher.ui.ScrollEffect
 
 // Nebula: the words people type for a row whose own texts say it otherwise
 // ("font size" for Label size, "changelog" for What's new), which the
@@ -129,8 +130,14 @@ internal object SearchWords {
     // The row that opens a page of the arrangements, by each one's name.
     private val arrangements = FolderArrangement.CHOICES.map { R.string.folder_icon_apps to EnumLabels.of(it) }
 
+    // The home screen's and the drawer's page transitions, by the names of
+    // Nebula's own.
+    private val transitions = listOf(ScrollEffect.WHEEL)
+        .flatMap { listOf(R.string.home_page_transition to it, R.string.drawer_page_transition to it) }
+        .map { (title, effect) -> title to EnumLabels.of(effect) }
+
     private val byTitle: Map<Int, List<Int>> =
-        (rows.flatMap { (words, titles) -> titles.map { it to words } } + arrangements)
+        (rows.flatMap { (words, titles) -> titles.map { it to words } } + arrangements + transitions)
             .groupBy({ it.first }, { it.second })
 
     // The titles that have words, for the tests.

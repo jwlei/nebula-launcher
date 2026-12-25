@@ -798,6 +798,7 @@
     <string name="drawer_page_transition">Sveipeovergang i skuffen</string>
     <string name="drawer_effect_same_as_home">Som på startskjermen</string>
     <string name="drawer_swipe_keywords">side fane sideovergang i skuffen</string>
+    <string name="effect_wheel">Hjul</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Åpne fra ikonet</string>
     <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>

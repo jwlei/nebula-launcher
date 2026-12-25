@@ -26,7 +26,8 @@ enum class DrawerPageEffect {
     GLASS,
     WIPE,
     ZOOM_FADE,
-    THROW;
+    THROW,
+    WHEEL;
 
     // Its own effect; none while it follows the home screen's.
     val own: ScrollEffect? get() = if (this == SAME_AS_HOME) null else ScrollEffect.valueOf(name)

@@ -24,7 +24,10 @@ enum class ScrollEffect {
     GLASS,
     WIPE,
     ZOOM_FADE,
-    THROW;
+    THROW,
+
+    // Nebula's own.
+    WHEEL;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<ScrollEffect>("ScrollEffect", entries, NONE)
@@ -54,6 +57,7 @@ object PageTransformers {
             ScrollEffect.WIPE -> ::wipe
             ScrollEffect.ZOOM_FADE -> ::zoomFade
             ScrollEffect.THROW -> ::throwAway
+            ScrollEffect.WHEEL -> PageWheel::apply
         }
         return ViewPager2.PageTransformer { page, position ->
             // A page a whole page or more away is out of view in a plain
@@ -100,6 +104,9 @@ object PageTransformers {
         page.resetPivot()
         page.clipBounds = null
     }
+
+    // Nebula: the side the next page waits at, 1 for the right.
+    internal fun side(page: View): Int = if (page.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
 
     private fun simple(page: View, position: Float) {
         // The outgoing page lags the finger a little and the incoming one
