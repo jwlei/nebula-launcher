@@ -29,7 +29,8 @@ class FolderPreviewStylesTest {
         FolderPreviewStyle.TWO_OVER_THREE to 5,
         FolderPreviewStyle.CAROUSEL to 3,
         FolderPreviewStyle.PILE to 4,
-        FolderPreviewStyle.TRAIL to 5
+        FolderPreviewStyle.TRAIL to 5,
+        FolderPreviewStyle.GRID_NESTED to 16
     )
 
     private fun spots(style: FolderPreviewStyle, count: Int) = FolderPreviewLayout.spots(style, count)
@@ -70,10 +71,13 @@ class FolderPreviewStylesTest {
         }
     }
 
-    // On a round plate, round icons aren't cut by its edge.
+    // On a round plate, round icons aren't cut by its edge, but for a hair of
+    // Grid in a grid's small ones in the corners.
     @Test
     fun roundIconsFitARoundPlate() {
-        for ((style, most) in most) if (style.hasPlate) for (count in 1..most) for (spot in spots(style, count)) {
+        val fitting = most.filterKeys { it.hasPlate && it != FolderPreviewStyle.GRID_NESTED }
+        assertEquals(0.5032f, full(FolderPreviewStyle.GRID_NESTED).maxOf(::roundReach), SLACK)
+        for ((style, most) in fitting) for (count in 1..most) for (spot in spots(style, count)) {
             val reach = roundReach(spot)
             assertTrue(reach <= 0.5f, "$style $count: $spot reaches $reach")
         }
@@ -95,7 +99,8 @@ class FolderPreviewStylesTest {
     @Test
     fun oneAppAloneIsLargerInTheMiddle() {
         val later = most.keys.filter { it.ordinal > FolderPreviewStyle.RING_FIVE.ordinal }
-        for (style in later - FolderPreviewStyle.FIRST_BADGE) assertSpots(style, 1, Spot(0.19f, 0.19f, 0.62f))
+        val others = setOf(FolderPreviewStyle.FIRST_BADGE, FolderPreviewStyle.GRID_NESTED)
+        for (style in later - others) assertSpots(style, 1, Spot(0.19f, 0.19f, 0.62f))
         assertSpots(FolderPreviewStyle.FIRST_BADGE, 1, Spot(0.07f, 0.07f, 0.86f))
     }
 
@@ -212,6 +217,45 @@ class FolderPreviewStylesTest {
             if (count < 5) assertInTheMiddle(trail)
         }
         assertSpot(0.07f, 0.155f, spots(FolderPreviewStyle.TRAIL, 5).first())
+    }
+
+    // Up to four a cell each, then the cells turn into small grids from the
+    // last back.
+    @Test
+    fun aGridInAGridFillsFromItsLastCell() {
+        val cells = listOf(
+            listOf(1), listOf(1, 1), listOf(1, 1, 1), listOf(1, 1, 1, 1),
+            listOf(1, 1, 1, 2), listOf(1, 1, 1, 3), listOf(1, 1, 1, 4),
+            listOf(1, 1, 4, 2), listOf(1, 1, 4, 3), listOf(1, 1, 4, 4),
+            listOf(1, 4, 4, 2), listOf(1, 4, 4, 3), listOf(1, 4, 4, 4),
+            listOf(4, 4, 4, 2), listOf(4, 4, 4, 3), listOf(4, 4, 4, 4),
+            listOf(4, 4, 4, 4)
+        )
+        cells.forEachIndexed { index, wanted ->
+            val count = index + 1
+            assertEquals(wanted, NestedGridLayout.cells(count), "$count")
+            // Which cell each app is drawn in, and at which size.
+            val drawnIn = spots(FolderPreviewStyle.GRID_NESTED, count).map { spot ->
+                val cell = (if (spot.left < 0.5f) 0 else 1) + (if (spot.top < 0.5f) 0 else 2)
+                cell to if (spot.size > 0.3f) 1 else 4
+            }
+            val expected = wanted.flatMapIndexed { cell, apps -> List(apps) { cell to if (apps == 1) 1 else 4 } }
+            assertEquals(expected, drawnIn, "$count")
+        }
+    }
+
+    @Test
+    fun aGridInAGridIsTheGridUntilItIsFull() {
+        val grid = arrayOf(
+            Spot(0.12f, 0.12f, 0.36f), Spot(0.52f, 0.12f, 0.36f), Spot(0.12f, 0.52f, 0.36f), Spot(0.52f, 0.52f, 0.36f)
+        )
+        for (count in 1..4) assertSpots(FolderPreviewStyle.GRID_NESTED, count, *grid.take(count).toTypedArray())
+        // The seventh fills the small grid, and with it the last cell.
+        assertSpots(
+            FolderPreviewStyle.GRID_NESTED, 7, *grid.take(3).toTypedArray(),
+            Spot(0.52f, 0.52f, 0.165f), Spot(0.715f, 0.52f, 0.165f),
+            Spot(0.52f, 0.715f, 0.165f), Spot(0.715f, 0.715f, 0.165f)
+        )
     }
 
     private fun assertInTheMiddle(spots: List<Spot>) {

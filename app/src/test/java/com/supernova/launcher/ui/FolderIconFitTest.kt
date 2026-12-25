@@ -54,14 +54,14 @@ class FolderIconFitTest {
 
     // Those a full folder draws smaller, in thousandths of their usual size.
     private fun shrunk(plate: Outline, icon: Outline = plate) = arrangements
-        .associateWith { Math.round(fit(it, 9, plate, icon) * 1000) }.filterValues { it < 1000 }
+        .associateWith { Math.round(fit(it, 16, plate, icon) * 1000) }.filterValues { it < 1000 }
 
     @Test
     fun noAppCrossesThePlateAtTheUsualSize() {
         val pairs = listOf(circle, squircle, hexagon, square).flatMap { plate ->
             listOf(circle, squircle, hexagon, square).map { plate to it }
         }
-        for ((plate, icon) in pairs) for (style in arrangements) for (count in 1..9) {
+        for ((plate, icon) in pairs) for (style in arrangements) for (count in 1..16) {
             val scale = fit(style, count, plate, icon)
             val apps = FolderIconApps.of(style ?: FolderPreviewStyle.GRID, style == null, count)
             val room = apps.flatMap { it.corners(icon) }.minOf { (x, y) -> plate.roomFor(x * scale, y * scale) }
@@ -76,14 +76,30 @@ class FolderIconFitTest {
         x + across * side to y + down * side
     }
 
-    // Round icons on a round plate: 3 x 3 alone, its corners 0.515 out.
+    // Round icons on a round plate: 3 x 3, its corners 0.515 out, and by a
+    // hair Grid in a grid, 0.503.
     @Test
-    fun onARoundPlateOnlyThreeByThreeIsDrawnSmaller() {
-        assertEquals(mapOf(FolderPreviewStyle.GRID_3X3 to 972, FolderPreviewStyle.GRID_AUTO to 972), shrunk(circle))
+    fun onARoundPlateOnlyTheSmallAppsInTheCornersAreDrawnSmaller() {
+        assertEquals(
+            mapOf(
+                FolderPreviewStyle.GRID_3X3 to 972, FolderPreviewStyle.GRID_AUTO to 972,
+                FolderPreviewStyle.GRID_NESTED to 994
+            ),
+            shrunk(circle)
+        )
         // The same as the folder fills; Auto is 2 x 2 up to four apps.
         for (count in 1..9) {
             assertEquals(0.972f, fit(FolderPreviewStyle.GRID_3X3, count, circle), 0.001f)
             assertEquals(if (count <= 4) 1f else 0.972f, fit(FolderPreviewStyle.GRID_AUTO, count, circle), 0.001f)
+        }
+    }
+
+    // Up to four apps it is the Grid, whatever its small ones need later.
+    @Test
+    fun aGridInAGridIsFittedAsTheGridUntilItIsFull() {
+        for (icon in listOf(circle, squircle, hexagon, square)) for (count in 1..4) {
+            val grid = fit(FolderPreviewStyle.GRID, count, circle, icon)
+            assertEquals(grid, fit(FolderPreviewStyle.GRID_NESTED, count, circle, icon), 0f)
         }
     }
 
@@ -102,7 +118,8 @@ class FolderIconFitTest {
         assertEquals(
             mapOf(
                 FolderPreviewStyle.GRID_3X3 to 928, FolderPreviewStyle.GRID_AUTO to 928,
-                FolderPreviewStyle.FIRST_CORNER to 977, FolderPreviewStyle.TRAIL to 960, null to 964
+                FolderPreviewStyle.FIRST_CORNER to 977, FolderPreviewStyle.TRAIL to 960,
+                FolderPreviewStyle.GRID_NESTED to 963, null to 964
             ),
             shrunk(circle, squircle)
         )
@@ -110,7 +127,8 @@ class FolderIconFitTest {
             mapOf(
                 FolderPreviewStyle.GRID_3X3 to 929, FolderPreviewStyle.GRID_AUTO to 929,
                 FolderPreviewStyle.FIRST_CORNER to 977, FolderPreviewStyle.FIRST_ARC to 985,
-                FolderPreviewStyle.HALO to 989, FolderPreviewStyle.TRAIL to 990, null to 926
+                FolderPreviewStyle.HALO to 989, FolderPreviewStyle.TRAIL to 990,
+                FolderPreviewStyle.GRID_NESTED to 946, null to 926
             ),
             shrunk(hexagon)
         )

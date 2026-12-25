@@ -711,6 +711,7 @@
     <string name="folder_icon_carousel">Carousel</string>
     <string name="folder_icon_pile">Loose pile</string>
     <string name="folder_icon_trail">Shrinking trail</string>
+    <string name="folder_icon_grid_nested">Grid in a grid</string>
     <string name="folder_app_size">App size in the folder icon</string>
     <!-- Under the size; the row is found by folder_app_size_keywords too. -->
     <string name="folder_app_size_over">Above 100% the apps can reach over the edge of the folder\'s background</string>

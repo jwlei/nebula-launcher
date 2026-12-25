@@ -569,6 +569,7 @@
     <string name="folder_icon_carousel">Karusell</string>
     <string name="folder_icon_pile">Løs bunke</string>
     <string name="folder_icon_trail">Krympende rekke</string>
+    <string name="folder_icon_grid_nested">Rutenett i rutenett</string>
     <string name="folder_app_size">Størrelse på appene i mappeikonet</string>
     <string name="folder_app_size_over">Over 100 % kan appene stikke utenfor kanten på mappens bakgrunn</string>
     <string name="folder_app_size_most">Vises på %1$d %%, det meste denne visningen har plass til</string>

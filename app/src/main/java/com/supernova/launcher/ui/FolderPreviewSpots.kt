@@ -127,6 +127,49 @@ internal object GroupLayout {
     private const val DROPPED = 0.42f
 }
 
+// Nebula: Grid in a grid: the 2 x 2 grid's four cells, each with one app or,
+// as the folder fills, a small 2 x 2 of up to four. They turn into small ones
+// from the last cell back, so the first apps stay large the longest.
+internal object NestedGridLayout {
+
+    const val MOST = 16
+
+    // How many apps each cell holds, top left, top right, bottom left, bottom
+    // right; up to four apps have a cell each. Only the last can have room left.
+    fun cells(count: Int): List<Int> {
+        val shown = count.coerceIn(0, MOST)
+        if (shown <= CELLS) return List(shown) { 1 }
+        // Each cell that turns makes room for MORE; rounded up.
+        val small = (shown - CELLS + MORE - 1) / MORE
+        val large = CELLS - small
+        val last = shown - large - (small - 1) * CELLS
+        return List(large) { 1 } + List(small - 1) { CELLS } + last
+    }
+
+    // In reading order, in the cells and in a small grid. A small grid fills
+    // its cell.
+    fun spots(count: Int): List<Spot> = cells(count).flatMapIndexed { cell, apps ->
+        val left = PADDING + cell % 2 * (CELL + GAP)
+        val top = PADDING + cell / 2 * (CELL + GAP)
+        if (apps == 1) {
+            listOf(Spot(left, top, CELL))
+        } else {
+            List(apps) { Spot(left + it % 2 * (MINI + MINI_GAP), top + it / 2 * (MINI + MINI_GAP), MINI) }
+        }
+    }
+
+    private const val CELLS = 4
+    private const val MORE = 3
+
+    // The Grid's own (FolderIconDrawable.drawGrid).
+    private const val PADDING = 0.12f
+    private const val GAP = 0.04f
+    private const val CELL = (1f - 2 * PADDING - GAP) / 2
+
+    private const val MINI_GAP = 0.03f
+    private const val MINI = (CELL - MINI_GAP) / 2
+}
+
 private const val MIDDLE = 0.5f
 private const val HALF_CIRCLE = 180
 

@@ -39,11 +39,27 @@ object FolderPreviewPick {
         return if (short) members.take(limit) else corner
     }
 
+    // Nebula: the most members an arrangement is given, the shown's limit: nine
+    // (3 x 3, Dense ring), but for one that draws more (Grid in a grid).
+    fun limit(style: FolderPreviewStyle, prioritizeFirst: Boolean): Int {
+        val most = FolderPreviewLayout.mostOf(style).takeUnless { prioritizeFirst } ?: 0
+        return most.coerceAtLeast(USUAL_LIMIT)
+    }
+
     // Nebula: Auto grid's own: 2 x 2 up to four apps, 3 x 3 from five
     // (upstream #617). Asked with a folder's apps and again, by the drawable,
     // with those shown gives the same.
     fun autoGrid(count: Int): FolderPreviewStyle =
         if (count <= GRID_SIDE * GRID_SIDE) FolderPreviewStyle.GRID else FolderPreviewStyle.GRID_3X3
+
+    // Nebula: the style a folder of count apps is drawn as: Auto grid is one of
+    // two, and Grid in a grid the 2 x 2 until that is full.
+    fun drawnAs(style: FolderPreviewStyle, count: Int): FolderPreviewStyle {
+        val grid = autoGrid(count)
+        val changes = style == FolderPreviewStyle.GRID_AUTO ||
+            style == FolderPreviewStyle.GRID_NESTED && grid == FolderPreviewStyle.GRID
+        return if (changes) grid else style
+    }
 
     // Whether the first app can take over half the icon's width: in the styles
     // of FolderPreviewLayout, as the folder's only one. On a Large folder,
@@ -56,6 +72,7 @@ object FolderPreviewPick {
 
     private const val PRIORITIZED = 4
     private const val HALF = 0.5f
+    private const val USUAL_LIMIT = 9
     private const val GRID_SIDE = 2
     private const val GRID_3X3_SIDE = 3
 }

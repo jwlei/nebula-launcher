@@ -253,7 +253,8 @@ object EnumLabels {
         FolderPreviewStyle.TWO_OVER_THREE to R.string.folder_icon_two_over_three,
         FolderPreviewStyle.CAROUSEL to R.string.folder_icon_carousel,
         FolderPreviewStyle.PILE to R.string.folder_icon_pile,
-        FolderPreviewStyle.TRAIL to R.string.folder_icon_trail
+        FolderPreviewStyle.TRAIL to R.string.folder_icon_trail,
+        FolderPreviewStyle.GRID_NESTED to R.string.folder_icon_grid_nested
     )
 
     @StringRes

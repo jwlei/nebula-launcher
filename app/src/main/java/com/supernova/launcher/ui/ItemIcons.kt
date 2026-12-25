@@ -393,8 +393,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // The members a folder's preview draws: the window's own order, picked
     // as the window lays them out (FolderPreviewPick), with the columns, way
     // of opening and icon size the folder's own settings (own) give its
-    // window: the Folders page's alone picked other apps than it shows. The
-    // dense styles (3x3, dense ring) show up to nine.
+    // window: the Folders page's alone picked other apps than it shows.
     private fun <T> previewMembers(members: List<T>, own: FolderLook?): List<T> {
         val prefs = FolderLooks.prefs(viewModel.state.value.prefs, own)
         return iconMembers(context, prefs, FolderLooks.opening(prefs, own), members)
@@ -448,12 +447,18 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // The preview draws members at mini-cell bounds. The cache hands
         // out shared instances, and a Drawable has exactly one bounds -
         // mutating the shared one shrinks the same icon in the drawer.
-        icons.take(PREVIEW_MEMBERS).map { icon ->
+        icons.take(previewLimit(own)).map { icon ->
             icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
         },
         context.dp(ICON_DP),
         own
     ).apply { plateScale = plateResolution(large) }
+
+    // Nebula: the most members a folder's icon draws, own its own look.
+    fun previewLimit(own: FolderLook?): Int {
+        val apps = FolderLooks.iconPrefs(viewModel.state.value.prefs, own)
+        return FolderPreviewPick.limit(apps.folderPreviewStyle, apps.folderPrioritizeFirst)
+    }
 
     private fun plateResolution(large: Boolean): Float {
         val prefs = viewModel.state.value.prefs
@@ -534,7 +539,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
             )
             return FolderPreviewPick.shown(
-                members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
+                members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst,
+                FolderPreviewPick.limit(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
             )
         }
 
@@ -574,9 +580,6 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
         // A folder preview's box, the base icon size.
         private const val ICON_DP = 48
-
-        // The dense preview styles (3x3, dense ring) show up to nine members.
-        private const val PREVIEW_MEMBERS = 9
 
         // Drawer folder icons kept, across tabs.
         private const val DRAWER_FOLDER_ICONS = 32

@@ -54,7 +54,8 @@ enum class FolderPreviewStyle {
     TWO_OVER_THREE,
     CAROUSEL,
     PILE,
-    TRAIL;
+    TRAIL,
+    GRID_NESTED;
 
     // Nebula: without one the first app is nearly the icon's own size, and a
     // plate would show as a rim round it.
@@ -227,7 +228,7 @@ class FolderIconDrawable(
             FolderPreviewStyle.RING_FIVE, FolderPreviewStyle.FIRST_BESIDE, FolderPreviewStyle.FIRST_CORNER,
             FolderPreviewStyle.FIRST_ARC, FolderPreviewStyle.HALO, FolderPreviewStyle.FIRST_BADGE,
             FolderPreviewStyle.TWO_OVER_THREE, FolderPreviewStyle.CAROUSEL, FolderPreviewStyle.PILE,
-            FolderPreviewStyle.TRAIL -> drawSpots(canvas)
+            FolderPreviewStyle.TRAIL, FolderPreviewStyle.GRID_NESTED -> drawSpots(canvas)
         }
     }
 

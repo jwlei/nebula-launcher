@@ -74,6 +74,7 @@ class BackupRoundTripTest {
         smartFoldersDismissed = setOf("Games"),
         folderMode = FolderMode.IMMERSIVE,
         folderScroll = FolderScroll.HORIZONTAL,
+        folderPreviewStyle = FolderPreviewStyle.CAROUSEL,
         folderIconShape = "CIRCLE",
         folderIconOutline = true,
         folderMatchWindowColor = true,
@@ -89,7 +90,7 @@ class BackupRoundTripTest {
             folderLooks = mapOf(
                 "g1" to FolderLook(
                     open = FolderOpen.WINDOW, showName = false,
-                    iconApps = FolderArrangement(FolderPreviewStyle.FIRST_ABOVE), iconAppSize = 125
+                    iconApps = FolderArrangement(FolderPreviewStyle.GRID_NESTED), iconAppSize = 125
                 )
             )
         ).encode(),

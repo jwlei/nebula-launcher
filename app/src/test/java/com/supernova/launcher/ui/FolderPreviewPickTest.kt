@@ -89,6 +89,25 @@ class FolderPreviewPickTest {
         assertEquals(apps.take(5), shown(FolderPreviewStyle.TRAIL))
     }
 
+    // Nine for every arrangement but the one that draws more, each app in
+    // turn: its cells are no corner of the window.
+    @Test
+    fun gridInAGridIsGivenSixteen() {
+        for (style in FolderPreviewStyle.entries) {
+            val nested = style == FolderPreviewStyle.GRID_NESTED
+            assertEquals("$style", if (nested) 16 else 9, FolderPreviewPick.limit(style, prioritizeFirst = false))
+            assertEquals("$style", 9, FolderPreviewPick.limit(style, prioritizeFirst = true))
+        }
+        val many = (1..20).toList()
+        for (columns in 1..6) for (count in 1..20) {
+            val shown = FolderPreviewPick.shown(
+                many.take(count), columns, FolderPreviewStyle.GRID_NESTED, prioritizeFirst = false,
+                limit = FolderPreviewPick.limit(FolderPreviewStyle.GRID_NESTED, prioritizeFirst = false)
+            )
+            assertEquals(many.take(minOf(count, 16)), shown)
+        }
+    }
+
     // A first app drawn large shows four: it and the next three (#289).
     @Test
     fun prioritizedFirstTakesFour() {
@@ -109,6 +128,7 @@ class FolderPreviewPickTest {
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = true))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = false))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.RADIAL, prioritizeFirst = false))
+        assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID_NESTED, prioritizeFirst = false))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.RING_FIVE, prioritizeFirst = false))
     }
 }

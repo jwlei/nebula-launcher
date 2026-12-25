@@ -21,8 +21,9 @@ internal class FolderPictures(context: Context, private val viewModel: LauncherV
             .takeIf { it.size == choices.size }
     }
 
-    // Of every folder, with the first apps there are, as many as any
-    // arrangement draws.
+    // Of every folder, with the first apps there are: as many as any
+    // arrangement draws but Grid in a grid, of which nine show both the large
+    // and the small apps, where its sixteen are all small.
     fun samples(choices: List<FolderArrangement>): List<MenuIcon.Picture> {
         val catalog = viewModel.appCatalog()
         val apps = viewModel.visibleApps().asSequence().mapNotNull { catalog.iconFor(it) }.take(APPS).toList()

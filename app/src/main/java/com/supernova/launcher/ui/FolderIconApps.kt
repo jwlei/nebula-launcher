@@ -25,7 +25,7 @@ internal object FolderIconApps {
             FolderPreviewStyle.FAN -> fan(count.coerceAtMost(THREE))
             FolderPreviewStyle.LINE -> line(count.coerceAtMost(THREE))
             FolderPreviewStyle.RADIAL -> radial(count.coerceAtMost(RADIAL_MOST), RADIAL_APP, RADIAL_FIRST)
-            FolderPreviewStyle.RADIAL_DENSE -> radial(count.coerceAtMost(MOST), DENSE_APP, DENSE_FIRST)
+            FolderPreviewStyle.RADIAL_DENSE -> radial(count.coerceAtMost(DENSE_MOST), DENSE_APP, DENSE_FIRST)
             else -> FolderPreviewLayout.spots(style, count).map(::app)
         }
     }
@@ -78,9 +78,6 @@ internal object FolderIconApps {
         }
     }
 
-    // As many as any style draws.
-    const val MOST = 9
-
     private const val MIDDLE = 0.5f
     private const val THREE = 3
 
@@ -99,6 +96,7 @@ internal object FolderIconApps {
     private const val RADIAL_RADIUS = 0.335f
     private const val RADIAL_APP = 0.26f
     private const val RADIAL_FIRST = 0.34f
+    private const val DENSE_MOST = 9
     private const val DENSE_APP = 0.22f
     private const val DENSE_FIRST = 0.30f
     private const val EDGE = 0.08f

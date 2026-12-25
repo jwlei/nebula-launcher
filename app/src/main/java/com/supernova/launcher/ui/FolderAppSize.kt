@@ -81,7 +81,7 @@ object FolderAppSize {
     // either side, as a share of the icon's side: to an app's corners, a
     // turned one's too.
     internal fun reach(style: FolderPreviewStyle, prioritizeFirst: Boolean): Float =
-        FolderIconApps.of(style, prioritizeFirst, FolderIconApps.MOST).maxOf {
+        FolderIconApps.of(style, prioritizeFirst, FolderPreviewPick.limit(style, prioritizeFirst)).maxOf {
             maxOf(abs(it.x), abs(it.y)) + it.side / 2 * (abs(cos(it.turn)) + abs(sin(it.turn))).toFloat()
         }
 

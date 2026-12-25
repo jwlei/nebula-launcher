@@ -37,7 +37,9 @@ object FolderPreviewLayout {
         FolderPreviewStyle.TWO_OVER_THREE to Style(most = 5, spots = GroupLayout::twoOverThree),
         FolderPreviewStyle.CAROUSEL to Style(most = 3, spots = GroupLayout::carousel),
         FolderPreviewStyle.PILE to Style(most = 4, spots = GroupLayout::pile),
-        FolderPreviewStyle.TRAIL to Style(most = 5, spots = GroupLayout::trail)
+        FolderPreviewStyle.TRAIL to Style(most = 5, spots = GroupLayout::trail),
+        FolderPreviewStyle.GRID_NESTED to
+            Style(most = NestedGridLayout.MOST, alone = null, spots = NestedGridLayout::spots)
     )
 
     // Where a style puts the first of count apps; none for a style that

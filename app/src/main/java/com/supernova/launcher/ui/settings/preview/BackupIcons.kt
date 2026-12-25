@@ -30,7 +30,9 @@ internal class BackupIcons(private val context: Context, viewModel: LauncherView
         return when (item.itemType) {
             ItemType.FOLDER -> icons.customFolderIcon(
                 item.iconBase64, item.customIconPack, item.customIconName, item.iconRaw, isFolder = true
-            ) ?: icons.composedFolderIcon(tile.members.take(MEMBERS).mapNotNull(::appIcon), item.folderLook)
+            ) ?: icons.composedFolderIcon(
+                tile.members.take(icons.previewLimit(item.folderLook)).mapNotNull(::appIcon), item.folderLook
+            )
             ItemType.WIDGET -> item.widgetProvider?.takeIf { item.homePiece == null }
                 ?.let { catalog.appIconFor(it.substringBefore('/'), item.userSerial) }
             else -> appIcon(item)
@@ -48,10 +50,5 @@ internal class BackupIcons(private val context: Context, viewModel: LauncherView
                 catalog.iconFor(LaunchableApp(app, entry, item.label, item.userSerial), item.appEdit)
             }
         }
-    }
-
-    private companion object {
-        // As many as the folder icon would show at most.
-        const val MEMBERS = 9
     }
 }

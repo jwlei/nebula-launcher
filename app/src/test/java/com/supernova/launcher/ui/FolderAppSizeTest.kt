@@ -51,7 +51,8 @@ class FolderAppSizeTest {
         val largest = FolderPreviewStyle.entries.associateWith { FolderAppSize.drawn(prefs(150, it)) }
         val full = listOf(
             FolderPreviewStyle.GRID, FolderPreviewStyle.GRID_3X3, FolderPreviewStyle.GRID_AUTO,
-            FolderPreviewStyle.STACK, FolderPreviewStyle.LINE, FolderPreviewStyle.FIRST_CORNER
+            FolderPreviewStyle.STACK, FolderPreviewStyle.LINE, FolderPreviewStyle.FIRST_CORNER,
+            FolderPreviewStyle.GRID_NESTED
         )
         for (style in full) assertEquals("$style", 150, largest[style])
         assertEquals(137, largest[FolderPreviewStyle.FAN])

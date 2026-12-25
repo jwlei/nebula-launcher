@@ -59,8 +59,8 @@ object FolderIconFit {
     fun of(style: FolderPreviewStyle, prioritizeFirst: Boolean, count: Int, plate: Outline, icon: Outline): Float {
         if (FolderAppSize.plateless(style, prioritizeFirst)) return 1f
         // Auto grid is 2 x 2 or 3 x 3, each with a fit of its own.
-        val drawn = if (style == FolderPreviewStyle.GRID_AUTO) FolderPreviewPick.autoGrid(count) else style
-        val counts = if (count <= 1) 1..1 else 2..FolderIconApps.MOST
+        val drawn = FolderPreviewPick.drawnAs(style, count)
+        val counts = if (count <= 1) 1..1 else 2..FolderPreviewPick.limit(drawn, prioritizeFirst)
         val places = counts.flatMapTo(HashSet()) { FolderIconApps.of(drawn, prioritizeFirst, it) }
         val fit = places.minOf { roomFor(it, plate, icon) }
         return if (fit >= 1f - SLACK) 1f else fit
@@ -72,7 +72,8 @@ object FolderIconFit {
         val icon = FolderLooks.iconPrefs(prefs, own)
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
         return of(
-            icon.folderPreviewStyle, icon.folderPrioritizeFirst, FolderIconApps.MOST,
+            icon.folderPreviewStyle, icon.folderPrioritizeFirst,
+            FolderPreviewPick.limit(icon.folderPreviewStyle, icon.folderPrioritizeFirst),
             IconOutlines.of(FolderIconDrawable.plateShape(prefs.folderIconShape, prefs), custom),
             IconOutlines.of(prefs.iconShape, custom)
         )
