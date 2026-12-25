@@ -94,6 +94,7 @@ class BackupRoundTripTest {
             folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
             menuScrollHint = false,
+            homeStepsBack = true,
             menuHintLook = MenuHintLook.ARROW_STRIP,
             drawerClosing = DrawerClosing.INTO_DOCK,
             folderAppSize = 130,

@@ -116,6 +116,8 @@ object LauncherSettingsPage {
             ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
             openFromIcon(viewModel),
+            ReturnRows.homeStepsBack(viewModel).waitsOn(R.string.disable_animations, noAnimations)
+                .blockedWhen(phoneAnimationsOff),
             motionRows.choice(
                 R.string.home_page_transition, ChoicePreview.PageEffect,
                 { it.scrollEffect }, { EnumLabels.of(it) }

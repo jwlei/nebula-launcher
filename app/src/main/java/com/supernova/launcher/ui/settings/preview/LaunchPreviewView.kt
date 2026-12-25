@@ -88,6 +88,13 @@ internal class LaunchPreviewView(
     // lifts its icon first and nothing settles on the way back.
     var openFromIcon: Boolean by stage::fromIcon
 
+    // Nebula: Home steps back as set (ui/HomeStepsBack).
+    var homeStepsBack: Boolean
+        get() = stage.behind.stepsBack
+        set(value) {
+            stage.behind.stepsBack = value
+        }
+
     fun show(style: LaunchAnimation) {
         this.style = style
         val (enterRes, exitRes) = when (style) {

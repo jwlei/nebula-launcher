@@ -820,6 +820,9 @@
     <string name="open_from_icon">Åpne fra ikonet</string>
     <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>
     <string name="open_from_icon_keywords">app start åpning lukking tilbake vokse animasjon ikon</string>
+    <string name="home_steps_back">Startskjermen trekker seg tilbake</string>
+    <string name="home_steps_back_summary">Startskjermen krymper og blir litt mørkere bak en app som åpnes</string>
+    <string name="home_steps_back_keywords">app start åpning krympe zoome ut mørkere skygge dybde bakgrunn animasjon</string>
     <string name="status_dock_shade">Mørkere kant øverst og nederst</string>
     <string name="status_dock_shade_summary">Gjør hvite ikoner og hvit tekst lettere å lese på en lys bakgrunn</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->

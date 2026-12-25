@@ -1019,6 +1019,9 @@
     <string name="open_from_icon">Open from icon</string>
     <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>
     <string name="open_from_icon_keywords">app launch opening closing return back settle grow animation</string>
+    <string name="home_steps_back">Home steps back</string>
+    <string name="home_steps_back_summary">The home screen shrinks and darkens a little behind an app that opens</string>
+    <string name="home_steps_back_keywords">app launch opening shrink zoom out dim shade depth background animation</string>
     <string name="status_dock_shade">Darken top and bottom edges</string>
     <string name="status_dock_shade_summary">Makes white icons and text easier to read on a bright wallpaper</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->

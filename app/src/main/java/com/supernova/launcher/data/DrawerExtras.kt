@@ -75,6 +75,8 @@ data class DrawerExtras(
     // screen gesture, or an icon's own, runs its action. On as they ticked
     // before it had a switch.
     val gestureHaptic: Boolean = true,
+    // Under App animation, Home steps back (ui/HomeStepsBack).
+    val homeStepsBack: Boolean = false,
     // Home screen > Pages' Mark the home page: a small house in place of its
     // dot in the page indicator (ui/PageDotRow).
     val indicatorHome: Boolean = false,

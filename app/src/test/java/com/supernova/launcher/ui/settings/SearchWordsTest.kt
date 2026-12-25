@@ -47,6 +47,8 @@ class SearchWordsTest {
             .searchableBy(R.string.edit_mode_keywords).searchableBy(R.string.edit_cells_keywords)
         R.string.search_window_animation -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.search_window_animation_keywords)
+        R.string.home_steps_back -> SettingItem.Row(title, onClick = {})
+            .searchableBy(R.string.home_steps_back_keywords)
         else -> SettingItem.Row(title, onClick = {})
     }
 
@@ -114,7 +116,8 @@ class SearchWordsTest {
             R.string.disable_animations, R.string.drawer_opening, R.string.drawer_closing,
             R.string.home_page_transition, R.string.drawer_page_transition,
             R.string.search_window_animation,
-            R.string.folder_animation
+            R.string.folder_animation,
+            R.string.home_steps_back
         ),
         R.string.launcher_settings to listOf(R.string.undo_offer, R.string.preview_auto_collapse),
         R.string.settings_section_backup to listOf(
@@ -239,6 +242,7 @@ class SearchWordsTest {
         R.string.edit_cells to listOf("grid lines", "cell outlines", "edit home screen"),
         R.string.search_window_animation to listOf("search animation", "search opening", "expand"),
         R.string.folder_animation to listOf("folder opening", "close folder", "unfold", "fly out", "fan", "grow"),
+        R.string.home_steps_back to listOf("steps back", "shrink", "zoom out", "dim"),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
         R.string.backup_folder to listOf("sync", "cloud"),
@@ -259,6 +263,7 @@ class SearchWordsTest {
             "gjennomsiktig", "gjennomsiktighet", "opasitet", "uskarphet", "dokk uskarp", "blur", "transparent"
         ),
         R.string.theme_mode to listOf("solnedgang"),
+        R.string.home_steps_back to listOf("trekker seg tilbake", "krympe", "mørkere"),
         R.string.desktop_grid to listOf("ikoner per rad", "rutenettstørrelse"),
         R.string.wallpaper_scroll to listOf("bakgrunnsbilde", "wallpaper"),
         R.string.wallpaper_change to listOf("bytt bakgrunn", "velg bakgrunnsbilde", "change wallpaper"),

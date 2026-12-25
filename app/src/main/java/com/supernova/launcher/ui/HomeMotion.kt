@@ -20,9 +20,11 @@ internal class HomeMotion(
     private val isCovered: () -> Boolean
 ) {
     // What an app opened from here moved, to come back on the return.
-    private class Left(val from: PointF?) {
-        fun moves(binding: ActivityLauncherBinding): List<BehindMove> =
-            listOfNotNull(from?.let { NeighboursPart.of(binding, it) })
+    private class Left(val from: PointF?, val back: Boolean) {
+        fun moves(binding: ActivityLauncherBinding): List<BehindMove> = listOfNotNull(
+            from?.let { NeighboursPart.of(binding, it) },
+            if (back) HomeStepsBack.of(binding) else null
+        )
     }
 
     private val moves = HomeMoves(binding.root, prefs)
@@ -41,7 +43,7 @@ internal class HomeMotion(
         end()
         left = if (Animations.enabled(prefs())) {
             val from = bounds?.takeIf { NeighboursPart.isOn(prefs()) && !isCovered() }
-            Left(from?.let { middleIn(binding.root, it) })
+            Left(from?.let { middleIn(binding.root, it) }, HomeStepsBack.isOn(prefs()))
         } else {
             null
         }
