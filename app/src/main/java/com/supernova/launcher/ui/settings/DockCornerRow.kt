@@ -26,7 +26,8 @@ internal object DockCornerRow {
 
     // Hidden for a dock off the bottom edge, where all four corners are the
     // radius's either way; Draw behind navigation bar is one way to it.
-    // bgHidden: why the dock has no background to round.
+    // bgHidden: why the dock has no background to round. It hides the bar too,
+    // so the switch never shows without the bar it goes on from.
     fun bottom(viewModel: LauncherViewModel, bgHidden: (LauncherPrefs) -> SettingItem.HiddenBy?): SettingItem =
         SettingItem.Toggle(
             R.string.dock_round_bottom,
@@ -35,6 +36,7 @@ internal object DockCornerRow {
             subtitle = R.string.dock_round_bottom_summary
         ).hiddenWhen { bgHidden(it) ?: needsOn(R.string.dock_bg_behind_nav, !atBottomEdge(it)) }
             .searchableBy(R.string.dock_round_bottom_keywords)
+            .apply { goesOn = true }
 
     // Full is a pill only where the bottom corners are as round.
     private fun label(context: Context, prefs: LauncherPrefs, dp: Int): String = when {

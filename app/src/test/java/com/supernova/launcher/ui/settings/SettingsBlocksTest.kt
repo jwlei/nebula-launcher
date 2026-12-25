@@ -47,6 +47,8 @@ class SettingsBlocksTest {
         assertFalse(SettingsBlocks.divided(row, goesOn))
         assertTrue(SettingsBlocks.divided(goesOn, row))
         assertFalse(SettingsBlocks.divided(plain, Place(0, goesOn = true)))
+        // Dock pages, Loop dock pages and Remember dock page: three as one.
+        assertFalse(SettingsBlocks.divided(goesOn, goesOn))
     }
 
     @Test

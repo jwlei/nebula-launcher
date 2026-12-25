@@ -462,11 +462,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         view.setPaddingRelative(px, view.paddingTop, view.paddingEnd, view.paddingBottom)
     }
 
-    // A bar stands nearer the row under it when its setting goes on there.
+    // A bar or a switch stands nearer the row under it when its setting goes
+    // on there: by as much for both, off the bottom padding of its layout.
     private fun closeUp(view: View, position: Int) {
-        if (visible[position] !is SettingItem.Slider) return
-        val room = if (placeOf(position + 1).goesOn) R.dimen.space_xs else R.dimen.space_ms
-        view.updatePadding(bottom = view.resources.getDimensionPixelSize(room))
+        val padding = when (visible[position]) {
+            is SettingItem.Slider -> R.dimen.space_ms
+            is SettingItem.Toggle -> R.dimen.space_sm
+            else -> return
+        }
+        val nearer = if (placeOf(position + 1).goesOn) view.resources.getDimensionPixelSize(R.dimen.space_sm) else 0
+        view.updatePadding(bottom = view.resources.getDimensionPixelSize(padding) - nearer)
     }
 
     // The row called title that waiting waits on: its own card's, where the

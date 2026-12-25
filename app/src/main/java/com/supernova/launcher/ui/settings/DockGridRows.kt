@@ -48,8 +48,9 @@ internal object DockGridRows {
         ) + ofPages(viewModel)
     }
 
-    // Right under Dock pages and gone with one page. Not nested: only a
-    // switch or a row folds the rows under it (SettingsAdapter).
+    // Right under Dock pages, going on from it, and gone together with one
+    // page. Not nested: only a switch or a row folds the rows under it
+    // (SettingsAdapter).
     private fun ofPages(viewModel: LauncherViewModel): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.dock_infinite,
@@ -62,5 +63,5 @@ internal object DockGridRows {
             set = { viewModel.set(Pref.dockRememberPosition, it) },
             subtitle = R.string.dock_remember_page_summary
         )
-    ).map { row -> row.hiddenWhen { dependsOn(R.string.dock_pages, it.dockPages <= 1) } }
+    ).map { row -> row.hiddenWhen { dependsOn(R.string.dock_pages, it.dockPages <= 1) }.apply { goesOn = true } }
 }
