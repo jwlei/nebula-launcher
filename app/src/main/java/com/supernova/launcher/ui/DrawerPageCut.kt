@@ -21,3 +21,23 @@ internal data class DrawerPageCut(val pages: Int, val first: Int) {
         }
     }
 }
+
+// Nebula: a cut asked for while the pager has no height, which waits for its
+// next layout (DrawerController.syncPages): one wait however often it is asked
+// for, and then all that was asked for.
+internal class PageCutWait {
+    private var waiting = false
+    private var changedOnly = true
+
+    // True for the first to ask, who sees to the wait.
+    fun begin(changedOnly: Boolean): Boolean {
+        this.changedOnly = this.changedOnly && changedOnly
+        return !waiting.also { waiting = true }
+    }
+
+    // Laid out: whether only the pages whose apps differ are to be drawn.
+    fun end(): Boolean = changedOnly.also {
+        waiting = false
+        changedOnly = true
+    }
+}

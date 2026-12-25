@@ -77,7 +77,7 @@ class DrawerTopRowsTest {
 
     @Test
     fun `an open keyboard leaves the rows the room they had without it`() {
-        val room = TopRowsRoom()
+        val room = TopRowsRoom().apply { onLaidOut() }
         assertEquals(700, room.of(700, widthPx = 400, keyboardUp = false))
         assertEquals(700, room.of(400, widthPx = 400, keyboardUp = true))
         assertEquals(650, room.of(650, widthPx = 400, keyboardUp = false))
@@ -85,9 +85,50 @@ class DrawerTopRowsTest {
 
     @Test
     fun `turned with the keyboard up, the other orientation's room is not kept`() {
-        val room = TopRowsRoom()
+        val room = TopRowsRoom().apply { onLaidOut() }
         room.of(700, widthPx = 400, keyboardUp = false)
         assertEquals(120, room.of(120, widthPx = 900, keyboardUp = true))
         assertEquals(300, room.of(300, widthPx = 900, keyboardUp = false))
+    }
+
+    // How many top rows a drawer shows that has that height for them and the
+    // pages: rows of 240 px over a list whose own are 294, as on a phone of
+    // 1080 x 2340.
+    private fun shownIn(sharedPx: Int, set: Int, stripPx: Int = 0): Int =
+        TopRows.fitting(List(set) { 240 }, TopRows.allowance(sharedPx, stripPx, listRowPx = 294))
+
+    @Test
+    fun `lying down the pages keep room for two rows whatever is set`() {
+        for (set in 3..5) {
+            assertEquals("with a tab bar, $set rows", 1, shownIn(sharedPx = 480, set = set))
+            assertEquals("no bars at all, $set rows", 1, shownIn(sharedPx = 900, set = set))
+        }
+    }
+
+    @Test
+    fun `upright the same rows all show, and leave two of the list's`() {
+        for (set in 3..5) assertEquals(set, shownIn(sharedPx = 1800, set = set))
+        assertEquals("the strip between them counts", 4, shownIn(sharedPx = 1800, set = 5, stripPx = 60))
+    }
+
+    @Test
+    fun `a height not known, or none at all, leaves one row`() {
+        assertEquals(1, shownIn(sharedPx = 0, set = 5))
+        assertEquals(1, shownIn(sharedPx = -200, set = 5))
+    }
+
+    @Test
+    fun `turned, the old window's height counts for nothing until the next layout`() {
+        val room = TopRowsRoom()
+        assertEquals("never laid out", 0, room.of(1800, widthPx = 1080, keyboardUp = false))
+        room.onLaidOut()
+        assertEquals(1800, room.of(1800, widthPx = 1080, keyboardUp = false))
+
+        room.onResized()
+        assertEquals(0, room.of(1800, widthPx = 1080, keyboardUp = false))
+        assertEquals("nor the one kept for a keyboard", 0, room.of(1800, widthPx = 1080, keyboardUp = true))
+
+        room.onLaidOut()
+        assertEquals(480, room.of(480, widthPx = 2340, keyboardUp = false))
     }
 }

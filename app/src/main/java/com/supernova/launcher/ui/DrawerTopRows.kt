@@ -98,6 +98,12 @@ internal object TopRows {
     // cut short by them.
     fun <T> cut(apps: List<T>, columns: Int): List<List<T>> = apps.chunked(columns)
 
+    // What of the height they share with the list is theirs: the list keeps
+    // room for two rows of its own (listRowPx), and the strip between them its
+    // own. sharedPx: 0 or less while it isn't known, which leaves them one row.
+    fun allowance(sharedPx: Int, stripPx: Int, listRowPx: Int): Int =
+        if (sharedPx <= 0) 0 else (sharedPx - stripPx - LIST_ROWS * listRowPx).coerceAtLeast(0)
+
     // How many of the rows this tall, one at least, fit in that height.
     fun fitting(heights: List<Int>, heightPx: Int): Int {
         var used = 0
@@ -115,15 +121,30 @@ internal object TopRows {
 }
 
 // Nebula: the height the top rows and the list have between them, as it is with
-// no keyboard up: the rows would come and go with it.
+// no keyboard up: the rows would come and go with it. 0 until the drawer has
+// been laid out in the window as it is.
 internal class TopRowsRoom {
     private var keptPx = 0
     private var keptWidthPx = 0
+    private var stale = true
+
+    // Turned, or the window resized: every height is the old window's until
+    // the next layout. By those, five upright rows stood in a drawer lying
+    // down, which left the pages under them no height at all.
+    fun onResized() {
+        stale = true
+        keptPx = 0
+    }
+
+    fun onLaidOut() {
+        stale = false
+    }
 
     fun of(laidOutPx: Int, widthPx: Int, keyboardUp: Boolean): Int {
         // The height kept is one screen's (DrawerController.gridRowsHeight).
         if (widthPx != keptWidthPx) keptPx = 0
-        if (keyboardUp && keptPx > 0) return keptPx
+        // Stale, none is kept: 0.
+        if (stale || (keyboardUp && keptPx > 0)) return keptPx
         if (!keyboardUp && laidOutPx > 0) {
             keptPx = laidOutPx
             keptWidthPx = widthPx

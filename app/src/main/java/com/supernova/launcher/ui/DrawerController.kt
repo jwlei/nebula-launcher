@@ -22,6 +22,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import androidx.core.graphics.createBitmap
 import androidx.core.view.doOnLayout
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
@@ -1536,6 +1537,7 @@ class DrawerController(
         // Nebula: and how many rows of them fit, by the height they share with
         // the list, before a frame shows too many.
         binding.drawerSheet.addOnLayoutChangeListener { sheet, _, _, _, _, _, _, _, _ ->
+            topRowsRoom.onLaidOut()
             val shown = binding.drawerFrequentRow.visibility == View.VISIBLE
             if (topRows.several && shown) sheet.beforeDraw { fitTopRows() }
         }
@@ -3662,18 +3664,30 @@ class DrawerController(
     // Nebula: as many top rows as leave the list the room of two of its own
     // under them; true when that is another number than showed.
     private fun fitTopRows(): Boolean {
-        val list = if (currentStyle == DrawerStyle.PAGED_GRID) binding.drawerPager else binding.drawerRecycler
-        // Over the pages the header takes its height from theirs.
-        val header = if (listHeader.parent === binding.drawerSheet) listHeader.height else 0
-        val room = topRowsRoom.of(
-            binding.drawerListContainer.height + header - list.paddingTop - list.paddingBottom,
-            binding.drawerSheet.width,
-            keyboardUp = imeVisible || keyboardHeight > 0 || searchRowLifted
+        val paged = currentStyle == DrawerStyle.PAGED_GRID
+        val list = if (paged) binding.drawerPager else binding.drawerRecycler
+        // The pages are cut to the height a keyboard leaves them, and the rows
+        // over them with it; a list keeps its rows and scrolls.
+        val keyboardUp = !paged && (imeVisible || keyboardHeight > 0 || searchRowLifted)
+        val shared = topRowsRoom.of(
+            headerAndListHeight() - list.paddingTop - list.paddingBottom, binding.drawerSheet.width, keyboardUp
         )
-        // Not laid out yet: the first layout asks again.
-        if (room <= 0) return false
-        val listRows = TopRows.LIST_ROWS * minTileHeightPx(viewModel.state.value.prefs)
-        return topRows.fit(room - sortBars.listBar.height - listRows)
+        val listRow = minTileHeightPx(viewModel.state.value.prefs)
+        return topRows.fit(TopRows.allowance(shared, sortBars.listBar.height, listRow))
+    }
+
+    // Nebula: what the sheet's other bars leave the list and the header, in it
+    // or over it. Not added up from those two: a header too tall for the sheet
+    // leaves the list 0 and pushes the bars after it out.
+    private fun headerAndListHeight(): Int {
+        val sheet = binding.drawerSheet
+        val bars = (0 until sheet.childCount).map(sheet::getChildAt).filter {
+            it !== listHeader && it !== binding.drawerListContainer && it.visibility == View.VISIBLE
+        }
+        return sheet.height - sheet.paddingTop - sheet.paddingBottom - bars.sumOf {
+            val margins = it.layoutParams as ViewGroup.MarginLayoutParams
+            it.height + margins.topMargin + margins.bottomMargin
+        }
     }
 
     // The label prefs LabelStyler reads for the drawer (its style too) and the
@@ -4469,6 +4483,9 @@ class DrawerController(
     // page cuts and inset padding are all measured against it, and none of
     // them are announced by a prefs emission.
     fun onWindowResized() {
+        // Nebula: one top row until the new window's height is known.
+        topRowsRoom.onResized()
+        fitTopRows()
         appliedStyle = null
         applyStyle(viewModel.state.value.prefs)
         applyInsetPadding()
@@ -4679,6 +4696,7 @@ class DrawerController(
 
     // Nebula: what the pages were last cut and drawn by, beside their apps.
     private var pagesLook: List<Any?>? = null
+    private val pageCutWait = PageCutWait()
 
     // Re-cuts the pages from the flat list. Cheap enough to call after every
     // change to that list; a no-op unless the paged style is showing.
@@ -4692,7 +4710,10 @@ class DrawerController(
         // first: a pager hidden since the start has no height to wait for.
         applyListVisibility()
         if (pager.height == 0 && adapter.items().isNotEmpty()) {
-            pager.doOnLayout { syncPages(changedOnly) }
+            // Nebula: the next layout, never this one: laid out with no height
+            // (all of it under a taller header), doOnLayout ran this at once,
+            // again and again.
+            if (pageCutWait.begin(changedOnly)) pager.doOnNextLayout { syncPages(pageCutWait.end()) }
             return
         }
         val prefs = viewModel.state.value.prefs
