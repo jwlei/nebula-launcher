@@ -32,6 +32,14 @@ object FolderPreviewPick {
         }
     }
 
+    // Whether the first app takes half the icon's width or more. On a Large
+    // folder, twice the size, that is over a whole icon's, so it draws the
+    // app's Large copy to stay sharp.
+    fun firstIsBig(style: FolderPreviewStyle, prioritizeFirst: Boolean): Boolean = prioritizeFirst || when (style) {
+        FolderPreviewStyle.STACK, FolderPreviewStyle.FAN, FolderPreviewStyle.LINE -> true
+        else -> false
+    }
+
     private const val PRIORITIZED = 4
     private const val GRID_SIDE = 2
     private const val GRID_3X3_SIDE = 3

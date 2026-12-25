@@ -5,6 +5,7 @@ import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -77,11 +78,17 @@ class FolderIconDrawable(
     }
 
     // The plate, its shadow and rim, painted once per size and drawn from
-    // here every frame: a blur and a pane are too slow for draw(). It runs
-    // `margin` past the bounds on every side, room for the shadow.
+    // here every frame: a blur and a pane are too slow for draw(). plateArea
+    // is where it goes: past the bounds on every side, room for the shadow.
     private var plate: Bitmap? = null
-    private var margin = 0
+    private val plateArea = RectF()
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+
+    // Nebula: how many times its size the plate is painted, for a view that
+    // stretches this drawable to its own (a Large folder's is twice as big).
+    // Set before it is drawn. The apps and the outline are drawn straight on
+    // the view and need none; a larger sizePx would thin the outline.
+    var plateScale: Float = 1f
 
     private val outlinePaint: Paint? = if (outlineColor != 0 && outlineWidthPx > 0f) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -126,9 +133,7 @@ class FolderIconDrawable(
     override fun draw(canvas: Canvas) {
         if (bounds.isEmpty) return
         val painted = plate ?: paintPlate().also { plate = it }
-        canvas.drawBitmap(
-            painted, (bounds.left - margin).toFloat(), (bounds.top - margin).toFloat(), bitmapPaint
-        )
+        canvas.drawBitmap(painted, null, plateArea, bitmapPaint)
 
         if (members.isNotEmpty()) {
             canvas.withClip(platePath) { drawMembers(this) }
@@ -159,12 +164,18 @@ class FolderIconDrawable(
     // is the icons' (IconRenderer.withShadow): 30% black, blurred 2dp and
     // dropped 1dp at the 48dp base size, scaled with the plate.
     private fun paintPlate(): Bitmap {
-        val size = bounds.width()
-        val local = Path(platePath).apply { offset(-bounds.left.toFloat(), -bounds.top.toFloat()) }
+        val size = ceil(bounds.width() * plateScale).toInt()
+        val height = ceil(bounds.height() * plateScale).toInt()
+        val local = Path(platePath).apply {
+            offset(-bounds.left.toFloat(), -bounds.top.toFloat())
+            transform(Matrix().apply { setScale(plateScale, plateScale) })
+        }
         val blur = size * SHADOW_BLUR / BASE_SIZE
         val drop = size * SHADOW_DROP / BASE_SIZE
-        margin = if (shadow) ceil(blur + drop).toInt() else 0
-        val bitmap = createBitmap(size + 2 * margin, bounds.height() + 2 * margin)
+        val margin = if (shadow) ceil(blur + drop).toInt() else 0
+        val bitmap = createBitmap(size + 2 * margin, height + 2 * margin)
+        plateArea.set(0f, 0f, bitmap.width / plateScale, bitmap.height / plateScale)
+        plateArea.offset(bounds.left - margin / plateScale, bounds.top - margin / plateScale)
         val canvas = Canvas(bitmap)
         canvas.withTranslation(margin.toFloat(), margin.toFloat()) {
             if (shadow && blur > 0f) {
@@ -178,8 +189,8 @@ class FolderIconDrawable(
             if (glass == null) {
                 drawPath(local, platePaint)
             } else {
-                withClip(local) { painter.drawPane(this, glass, size, bounds.height()) }
-                painter.drawEdge(this, local, glass, size, bounds.height())
+                withClip(local) { painter.drawPane(this, glass, size, height) }
+                painter.drawEdge(this, local, glass, size, height)
             }
         }
         return bitmap

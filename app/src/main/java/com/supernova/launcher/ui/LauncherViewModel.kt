@@ -811,7 +811,7 @@ class LauncherViewModel(
     // A Large icon's copy is rendered on its own (largeIconResolution); one
     // on the home screen used to raise every icon to it, so the cache held a
     // fifth as many.
-    private fun iconResolution(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
+    fun iconResolution(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
         val scales = listOf(
             prefs.iconScale,
             if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale,
@@ -824,7 +824,7 @@ class LauncherViewModel(
 
     // A Large icon fills its 2x2 block, about two and a half times the
     // desktop size, rounded up to a fifth as iconResolution is.
-    private fun largeIconResolution(prefs: com.supernova.launcher.data.LauncherPrefs, normal: Float): Float {
+    fun largeIconResolution(prefs: com.supernova.launcher.data.LauncherPrefs, normal: Float): Float {
         val large = (prefs.iconScale * LARGE_ICON_RESOLUTION).coerceIn(1f, LARGE_ICON_RESOLUTION)
         return maxOf(normal, kotlin.math.ceil(large * 5f - 0.001f) / 5f)
     }

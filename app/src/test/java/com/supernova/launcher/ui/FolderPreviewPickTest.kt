@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FolderPreviewPickTest {
@@ -48,5 +50,14 @@ class FolderPreviewPickTest {
             apps.take(4),
             FolderPreviewPick.shown(apps, 4, FolderPreviewStyle.GRID, prioritizeFirst = true, limit = 9)
         )
+    }
+
+    // Which styles a Large folder draws its first app's Large copy for.
+    @Test
+    fun theFirstIsBigWhereItTakesHalfTheIcon() {
+        assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.STACK, prioritizeFirst = false))
+        assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = true))
+        assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = false))
+        assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.RADIAL, prioritizeFirst = false))
     }
 }

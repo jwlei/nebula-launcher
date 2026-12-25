@@ -145,9 +145,15 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // with its render queued on the icon thread. Folder previews, drawer
     // folders and the drawer's top row rendered their misses right on the
     // main thread - after a restart, or once the cache had dropped them.
-    fun cachedOrLater(app: LaunchableApp, edit: AppOverride? = null, late: LateIcons): Drawable? =
-        viewModel.appCatalog().cachedIcon(app, edit) ?: run {
-            late.add(app, edit)
+    // large: its Large icon's copy.
+    fun cachedOrLater(
+        app: LaunchableApp,
+        edit: AppOverride? = null,
+        late: LateIcons,
+        large: Boolean = false
+    ): Drawable? =
+        viewModel.appCatalog().cachedIcon(app, edit, large) ?: run {
+            late.add(app, edit, large)
             null
         }
 
@@ -155,15 +161,17 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // thread and runs onReady (main thread) once they are in the cache, for
     // the caller to draw again.
     class LateIcons {
-        private val wanted = mutableListOf<Pair<LaunchableApp, AppOverride?>>()
+        private class Wanted(val app: LaunchableApp, val edit: AppOverride?, val large: Boolean)
 
-        fun add(app: LaunchableApp, edit: AppOverride?) {
-            wanted += app to edit
+        private val wanted = mutableListOf<Wanted>()
+
+        fun add(app: LaunchableApp, edit: AppOverride?, large: Boolean = false) {
+            wanted += Wanted(app, edit, large)
         }
 
         // True when there was anything to render.
         fun start(catalog: com.supernova.launcher.data.AppCatalog, onReady: () -> Unit): Boolean {
-            IconThread.renderAll(catalog, wanted.toList(), onReady)
+            IconThread.renderAll(wanted.map { { catalog.iconFor(it.app, it.edit, it.large) } }, onReady)
             return wanted.isNotEmpty()
         }
     }
@@ -187,16 +195,21 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val late = onLate?.let { LateIcons() }
         val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
-            firstItemCover(first, onLate, late)
+            firstItemCover(first, onLate, late, folder.isLargeIcon)
         } else {
+            val prefs = viewModel.state.value.prefs
+            val largeFirst = folder.isLargeIcon &&
+                FolderPreviewPick.firstIsBig(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
+            val members = previewMembers(viewModel.folderMembers(folder.id), folder.folderLook)
             composedFolderIcon(
-                previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
+                members.mapIndexedNotNull { index, member ->
                     if (member.itemType == ItemType.FOLDER) {
-                        innerFolderIcon(member, onLate, late)
+                        innerFolderIcon(member, onLate, late, folder.isLargeIcon)
                     } else {
-                        pausedMember(member, previewMemberIcon(member, onLate, late))
+                        pausedMember(member, previewMemberIcon(member, onLate, late, largeFirst && index == 0))
                     }
-                }
+                },
+                folder.isLargeIcon
             )
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
@@ -223,8 +236,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // A folder inside the previewed one (#369) takes its place as its own
     // icon, drawn from its apps alone: its own folders leave empty places,
-    // so a preview never goes more than a level deeper.
-    private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
+    // so a preview never goes more than a level deeper. large: in a Large
+    // folder's.
+    private fun innerFolderIcon(
+        folder: LauncherItem,
+        onLate: (() -> Unit)?,
+        late: LateIcons?,
+        large: Boolean
+    ): Drawable =
         ownFolderIcon(folder, large = false) ?: composedFolderIcon(
             previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
@@ -232,18 +251,24 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 } else {
                     pausedMember(member, previewMemberIcon(member, onLate, late))
                 }
-            }
+            },
+            large
         )
 
     // A swipe-to-open folder's tap opens its first item, so with no icon of
     // its own it looks like that item: its icon as it would show on home
     // (pack, mask and its own Edit), with no folder plate (#474). A copy,
     // since a caller may size it and the cache's instance is shared.
-    private fun firstItemCover(first: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable? {
+    private fun firstItemCover(
+        first: LauncherItem,
+        onLate: (() -> Unit)?,
+        late: LateIcons?,
+        large: Boolean
+    ): Drawable? {
         val icon = if (first.itemType == ItemType.FOLDER) {
-            innerFolderIcon(first, onLate, late)
+            innerFolderIcon(first, onLate, late, large)
         } else {
-            pausedMember(first, previewMemberIcon(first, onLate, late))
+            pausedMember(first, previewMemberIcon(first, onLate, late, large))
         }
         return icon?.let { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
     }
@@ -252,8 +277,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         PausedIcon.of(icon, viewModel.state.value, member.userSerial, member.packageName)
 
     // One member's place in a folder preview: rendered now without `late`,
-    // else from the cache or an empty place while it renders.
-    private fun previewMemberIcon(member: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable? {
+    // else from the cache or an empty place while it renders. large: an
+    // app's Large copy.
+    private fun previewMemberIcon(
+        member: LauncherItem,
+        onLate: (() -> Unit)?,
+        late: LateIcons?,
+        large: Boolean = false
+    ): Drawable? {
         val shortcut = member.itemType == ItemType.SHORTCUT
         val look = when {
             !shortcut -> null
@@ -263,19 +294,19 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return when {
             shortcut && look == null -> emptySlot()
             look?.icon != null -> look.icon
-            else -> appMemberIcon(member, late)
+            else -> appMemberIcon(member, late, large)
         }
     }
 
     // A member's app icon (a shortcut's app, for one with no icon of its own).
-    private fun appMemberIcon(member: LauncherItem, late: LateIcons?): Drawable? {
+    private fun appMemberIcon(member: LauncherItem, late: LateIcons?, large: Boolean): Drawable? {
         val app = member.packageName?.let { pkg ->
             member.className?.let { LaunchableApp(pkg, it, member.label, member.userSerial) }
         } ?: return null
         return if (late == null) {
-            viewModel.appCatalog().iconFor(app, member.appEdit)
+            viewModel.appCatalog().iconFor(app, member.appEdit, large)
         } else {
-            cachedOrLater(app, member.appEdit, late) ?: emptySlot()
+            cachedOrLater(app, member.appEdit, late, large) ?: emptySlot()
         }
     }
 
@@ -393,8 +424,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
-    // (shape, outline, clip, window color) apply everywhere.
-    fun composedFolderIcon(icons: List<Drawable>): Drawable = FolderIconDrawable.composed(
+    // (shape, outline, clip, window color) apply everywhere. Its plate is
+    // painted at the resolution the icons are, a Large folder's at the Large
+    // icons' (upstream #764).
+    fun composedFolderIcon(icons: List<Drawable>, large: Boolean = false): Drawable = FolderIconDrawable.composed(
         context, viewModel.state.value.prefs,
         // The preview draws members at mini-cell bounds. The cache hands
         // out shared instances, and a Drawable has exactly one bounds -
@@ -403,7 +436,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
         },
         context.dp(ICON_DP)
-    )
+    ).apply { plateScale = plateResolution(large) }
+
+    private fun plateResolution(large: Boolean): Float {
+        val prefs = viewModel.state.value.prefs
+        val normal = viewModel.iconResolution(prefs)
+        return if (large) viewModel.largeIconResolution(prefs, normal) else normal
+    }
 
     // A shortcut's icon (intentItemIcon) for a bind on the main thread: from
     // a cache, or null while it renders on the icon thread, when `onLate`
