@@ -106,9 +106,31 @@ class FolderIconDrawable(
     // and outline, rather than being cut by it, and past the bounds, as the
     // plate's shadow does. A view that shows it is drawn again by the caller.
     private var appsScale: Float = 1f
+    private var appSize = PERCENT.toInt()
 
     fun setAppSize(prefs: LauncherPrefs, own: FolderLook? = null) {
-        appsScale = FolderAppSize.drawn(FolderAppSize.of(prefs, own), style, prioritizeFirst) / PERCENT
+        appSize = FolderAppSize.of(prefs, own)
+        fitApps()
+    }
+
+    // How far past its edge the apps may go where it is shown, as a share of
+    // its side (FolderAppSize.room). Set by the tile's view as it draws it
+    // (TileIconView); a tenth anywhere else.
+    var room: Float = ICON_PICTURE_ROOM_FRACTION
+        set(value) {
+            if (field == value) return
+            field = value
+            fitApps()
+        }
+
+    private fun fitApps() {
+        appsScale = FolderAppSize.drawn(appSize, style, prioritizeFirst, room) / PERCENT
+    }
+
+    init {
+        // A folder inside keeps to its own plate: this one's room is only
+        // measured for the apps it draws itself.
+        members.forEach { (it as? FolderIconDrawable)?.room = 0f }
     }
 
     private val outlinePaint: Paint? = if (outlineColor != 0 && outlineWidthPx > 0f) {

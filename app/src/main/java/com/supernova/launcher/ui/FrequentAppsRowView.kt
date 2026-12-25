@@ -189,7 +189,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
             IconActions.attach(this, entry.actions)
         }
         entry.onBound?.invoke(cell)
-        val icon = ImageView(context).apply {
+        val icon = TileIconView(context).apply {
             // The drawer tile's id: a drag lifts its picture from it, and
             // a launch opens out of the icon rather than the whole cell.
             id = R.id.appIcon

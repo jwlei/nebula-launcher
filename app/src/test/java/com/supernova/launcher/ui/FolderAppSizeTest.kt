@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FolderAppSize.Place
 import com.supernova.launcher.ui.FolderPreviewLayout.Spot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -67,6 +68,51 @@ class FolderAppSizeTest {
             val reach = FolderAppSize.reach(style, first) * FolderAppSize.drawn(150, style, first) / 100
             assertTrue("$style reaches $reach", reach <= FolderAppSize.EDGE_REACH + ROUNDING)
         }
+    }
+
+    // A normal icon, 60dp in its 100dp cell with the 4dp gap to its label:
+    // the gap is a little less than a tenth.
+    @Test
+    fun aLabelStopsTheAppsShortOfIt() {
+        val icon = Place(20, 4, 80, 64)
+        val label = Place(0, 68, 100, 84)
+        assertEquals(4f / 60, FolderAppSize.room(icon, 100, 88, label), SLACK)
+        // Unlabeled, all it has to the edges of its tile.
+        assertEquals(10f / 60, FolderAppSize.room(Place(20, 10, 80, 70), 100, 88, null), SLACK)
+        // In a list, the label is beside it, on either side.
+        val inRow = Place(20, 10, 60, 50)
+        assertEquals(5f / 40, FolderAppSize.room(inRow, 300, 60, Place(65, 20, 280, 40)), SLACK)
+        assertEquals(5f / 40, FolderAppSize.room(Place(240, 10, 280, 50), 300, 60, Place(20, 20, 235, 40)), SLACK)
+    }
+
+    // A Large icon fills its block but for the same 4dp: its apps stop far
+    // sooner, clear of the label and the screen's edge.
+    @Test
+    fun aLargeIconHasTheSameGapsAndLessRoom() {
+        val room = FolderAppSize.room(Place(4, 4, 200, 200), 204, 220, Place(0, 204, 204, 220))
+        assertEquals(4f / 196, room, SLACK)
+        assertEquals(137, FolderAppSize.drawn(150, FolderPreviewStyle.GRID, false, room))
+        assertEquals(130, FolderAppSize.drawn(130, FolderPreviewStyle.GRID, false, room))
+        assertEquals(112, FolderAppSize.drawn(150, FolderPreviewStyle.RADIAL, false, room))
+    }
+
+    @Test
+    fun noStyleReachesPastTheRoomOfItsTile() {
+        for (style in FolderPreviewStyle.entries) for (room in listOf(-1f, 0f, 0.02f, 0.07f, 1f)) {
+            val drawn = FolderAppSize.drawn(150, style, false, room)
+            val most = 0.5f + room.coerceIn(0f, FolderAppSize.EDGE_REACH - 0.5f)
+            assertTrue("$style in $room", FolderAppSize.reach(style, false) * drawn / 100 <= most + ROUNDING)
+            assertTrue("$style in $room", drawn >= 100)
+        }
+    }
+
+    // A dock icon as wide as its slot has none; nor is a tile not laid out measured.
+    @Test
+    fun anIconThatFillsItsSlotHasNoRoom() {
+        assertEquals(0f, FolderAppSize.room(Place(0, 4, 60, 64), 60, 68, null), SLACK)
+        assertEquals(0f, FolderAppSize.room(Place(-2, 4, 62, 68), 60, 72, null), SLACK)
+        assertEquals(0.1f, FolderAppSize.room(Place(0, 0, 0, 0), 0, 0, null), SLACK)
+        assertEquals(132, FolderAppSize.drawn(150, FolderPreviewStyle.GRID, false, 0f))
     }
 
     // First in front is the icon, with no plate: it keeps an app's size.

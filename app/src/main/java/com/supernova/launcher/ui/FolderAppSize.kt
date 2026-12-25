@@ -25,12 +25,40 @@ object FolderAppSize {
         return drawn(of(prefs, own), icon.folderPreviewStyle, icon.folderPrioritizeFirst)
     }
 
-    fun drawn(size: Int, style: FolderPreviewStyle, prioritizeFirst: Boolean): Int =
-        if (plateless(style, prioritizeFirst)) FULL else size.coerceAtMost(most(style, prioritizeFirst))
+    // room: how far past the icon's own edge they may go where it is shown, as
+    // a share of its side (room, below).
+    fun drawn(
+        size: Int,
+        style: FolderPreviewStyle,
+        prioritizeFirst: Boolean,
+        room: Float = ICON_PICTURE_ROOM_FRACTION
+    ): Int =
+        if (plateless(style, prioritizeFirst)) FULL else size.coerceAtMost(most(style, prioritizeFirst, room))
 
-    // As large as keeps the arrangement within EDGE_REACH.
-    private fun most(style: FolderPreviewStyle, prioritizeFirst: Boolean): Int =
-        (EDGE_REACH / reach(style, prioritizeFirst) * FULL).roundToInt().coerceAtMost(MAX)
+    // As large as keeps the arrangement within that room, and EDGE_REACH.
+    private fun most(style: FolderPreviewStyle, prioritizeFirst: Boolean, room: Float): Int {
+        val edge = (MIDDLE + room).coerceIn(MIDDLE, EDGE_REACH)
+        return (edge / reach(style, prioritizeFirst) * FULL).roundToInt().coerceAtMost(MAX)
+    }
+
+    // An icon's place in its tile, or its label's.
+    data class Place(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+    // The room an icon has round it, as a share of its side: what is left to
+    // the nearest edge of its tile and to the label shown in it (null: none).
+    // The tile is the icon's own cell, dock slot or drawer column, so its apps
+    // stay clear of its neighbours and the screen's edge too. A Large icon's
+    // gaps are as wide as a small one's, so its share is less.
+    fun room(icon: Place, tileWidth: Int, tileHeight: Int, label: Place?): Float {
+        val side = icon.right - icon.left
+        if (side <= 0) return ICON_PICTURE_ROOM_FRACTION
+        val toEdge = minOf(icon.left, icon.top, tileWidth - icon.right, tileHeight - icon.bottom)
+        // Below the icon, or beside it in a list.
+        val toLabel = label?.let {
+            maxOf(it.top - icon.bottom, icon.top - it.bottom, it.left - icon.right, icon.left - it.right)
+        } ?: toEdge
+        return minOf(toEdge, toLabel).coerceAtLeast(0).toFloat() / side
+    }
 
     // First in front has no plate to size its apps against: they are the
     // icon, and larger ones would only make a folder larger than an app.
