@@ -87,8 +87,9 @@ internal object SearchWords {
         R.string.redraw_icons_keywords to listOf(R.string.redraw_icons),
         R.string.badge_keywords to listOf(
             R.string.badges, R.string.badge_style, R.string.badge_number_color,
-            R.string.badge_outline_named
+            R.string.badge_outline_named, R.string.badge_pops
         ),
+        R.string.badge_pops_keywords to listOf(R.string.badge_pops),
         // Long-press menu and gestures.
         R.string.popup_rows_keywords to listOf(R.string.popup_menu_rows),
         R.string.menu_hint_keywords to listOf(R.string.menu_hint, R.string.menu_hint_look),

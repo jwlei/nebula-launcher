@@ -52,12 +52,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val prefs = viewModel.state.value.prefs
         val paused = PausedIcon.of(icon, viewModel.state.value, userSerial, packageName)
         val shown = if (shortcutId == null) withLock(paused, prefs, "$userSerial/$packageName/$className") else paused
-        val badges = SupernovaNotificationListener.badgeState.value
         val target = packageName
             ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
             ?.let { badgeTarget(it, userSerial, shortcutId) }
-        val count = target?.let(badges::count) ?: 0
-        if (shown == null || packageName == null || count <= 0) return shown
+        // Nebula: one just gone is still drawn, on its way out (BadgePops).
+        val held = BadgePops.shown(listOfNotNull(target), SupernovaNotificationListener.badgeState.value)
+        if (shown == null || packageName == null || held.count <= 0) return shown
         // The icon's dominant color, computed and cached at render time: what
         // Dots are colored with and what a picture-less Dynamic badge falls
         // back to. Before the first render the badge color stands in.
@@ -65,9 +65,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // A private app's badge is a plain dot until the unlock: its picture
         // can be a sender's face.
         val locked = PackageLock.hides(prefs, userSerial, packageName)
-        val badge = BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor)
+        val badge = BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, held.count, iconColor)
+        badge.pop = held.pop
         if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
-            target?.let(badges::face)?.let {
+            target?.let(held.among::face)?.let {
                 val color = iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR
                 badge.face = badgeFaces.bitmapFor(it, color) { late -> badge.face = late }
             }
@@ -93,18 +94,20 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return BadgeTarget("${user.hashCode()}/$packageName", shortcutId)
     }
 
-    // Summed unread count over a folder's members, honoring the badge
-    // allowlist; 0 unless folder badges are on.
-    fun folderBadgeCount(folder: LauncherItem): Int {
+    // What a folder's badge sums the count of: its members, honoring the
+    // badge allowlist; none unless folder badges are on.
+    private fun folderTargets(folder: LauncherItem): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return 0
-        val targets = viewModel.folderLeaves(folder.id).mapNotNull { member ->
+        if (!prefs.badges || !prefs.folderBadges) return emptyList()
+        return viewModel.folderLeaves(folder.id).mapNotNull { member ->
             member.packageName
                 ?.takeIf { badgeAllowed(prefs, it, member.className, member.userSerial) }
                 ?.let { badgeTarget(it, member.userSerial, member.shortcutId) }
         }
-        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
+
+    // Nebula: a home folder's icon with that sum on it.
+    fun withFolderBadge(icon: Drawable, folder: LauncherItem): Drawable = withSum(icon, folderTargets(folder))
 
     // Nebula: an app's count where it is no home item, the drawer's tiles:
     // what withBadge draws on them, for a screen reader to say.
@@ -114,33 +117,36 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return SupernovaNotificationListener.badgeState.value.count(badgeTarget(packageName, userSerial, null))
     }
 
-    // Wraps an icon in a badge with a known count. Folders have no single
-    // app, so a Dynamic badge is a dot in the badge color there.
-    fun badgeDrawable(icon: Drawable, count: Int): Drawable =
-        BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density).wrap(icon, count)
+    // Wraps an icon in a badge with these apps' count, or not at all. Folders
+    // have no single app, so a Dynamic badge is a dot in the badge color there.
+    private fun withSum(icon: Drawable, targets: List<BadgeTarget>): Drawable {
+        val held = BadgePops.shown(targets, SupernovaNotificationListener.badgeState.value)
+        if (held.count <= 0) return icon
+        return BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density)
+            .wrap(icon, held.count).also { it.pop = held.pop }
+    }
 
     // A drawer folder's icon with its members' summed count, when folder
     // badges are on.
     fun withFolderBadge(
         icon: Drawable,
         members: List<LaunchableApp>
-    ): Drawable {
-        val count = folderBadgeCount(members)
-        return if (count > 0) badgeDrawable(icon, count) else icon
-    }
+    ): Drawable = withSum(icon, folderTargets(members))
 
     // Nebula: that count alone, for a screen reader to say.
-    fun folderBadgeCount(members: List<LaunchableApp>): Int {
+    fun folderBadgeCount(members: List<LaunchableApp>): Int =
+        SupernovaNotificationListener.badgeState.value.sum(folderTargets(members))
+
+    private fun folderTargets(members: List<LaunchableApp>): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return 0
-        val targets = members.mapNotNull { app ->
+        if (!prefs.badges || !prefs.folderBadges) return emptyList()
+        return members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
                 badgeTarget(app.packageName, app.userSerial, null)
             } else {
                 null
             }
         }
-        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
     // An app's icon for a bind on the main thread: from the cache, or null

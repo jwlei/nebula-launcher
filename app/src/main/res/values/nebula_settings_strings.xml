@@ -916,6 +916,9 @@
     <!-- The badge styles that show the notification's own picture, and a count. -->
     <string name="badge_style_sender">Sender\'s picture or app symbol</string>
     <string name="badge_style_number">Number</string>
+    <!-- Under Badge style, for any of the styles. -->
+    <string name="badge_pops">Animate notification dots</string>
+    <string name="badge_pops_summary">A badge that arrives while you see its icon grows in, and shrinks away when it goes</string>
     <string name="badge_number_color">Badge number color</string>
     <string name="badge_outline_named">Badge outline</string>
     <string name="was_badge_number_color">Number color</string>
@@ -1745,6 +1748,7 @@
     <string name="icon_shape_keywords">round, circle, square, squircle</string>
     <string name="themed_icons_keywords">monochrome, material you, one color</string>
     <string name="badge_keywords">badge number, notification count, notification dot</string>
+    <string name="badge_pops_keywords">badge animation, pop, ring, pulse</string>
     <string name="popup_rows_keywords">context menu, uninstall, app info, close app</string>
     <string name="menu_hint_keywords">more rows, overflow, scrollbar, scroll arrow, fade, fading edge</string>
     <string name="menu_animation_keywords">long-press menu, popup, opening, motion, transition, cascade, grow, unroll, roll</string>

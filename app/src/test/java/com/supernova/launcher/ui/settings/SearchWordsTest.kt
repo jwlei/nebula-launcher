@@ -103,7 +103,7 @@ class SearchWordsTest {
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.show_labels, R.string.label_size, R.string.label_font, R.string.label_color,
             R.string.icon_shape, R.string.themed_icons, R.string.badges, R.string.badge_number_color,
-            R.string.badge_outline_named, R.string.redraw_icons
+            R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons
         ),
         R.string.group_popup to listOf(
             R.string.popup_menu_rows, R.string.popup_arrow, R.string.menu_hint, R.string.menu_hint_look,
@@ -224,6 +224,7 @@ class SearchWordsTest {
         R.string.badge_outline_named to listOf("badge outline"),
         R.string.badge_number_color to listOf("badge number"),
         R.string.badges to listOf("notification count", "dots"),
+        R.string.badge_pops to listOf("dots", "badge animation", "notification dot"),
         R.string.popup_menu_rows to listOf("context menu", "uninstall", "app info", "close app"),
         R.string.menu_hint to listOf("scroll", "more", "hint", "scrollbar", "overflow", "arrow"),
         R.string.menu_hint_look to listOf("scroll", "more", "hint", "scrollbar", "fade"),
@@ -319,6 +320,7 @@ class SearchWordsTest {
         R.string.icon_shape to listOf("runde ikoner"),
         R.string.themed_icons to listOf("monokrom"),
         R.string.badges to listOf("prikk", "merke"),
+        R.string.badge_pops to listOf("prikk", "merke", "animasjon", "varselprikker"),
         R.string.popup_menu_rows to listOf("langt trykk", "avinstaller"),
         R.string.menu_hint to listOf("rulle", "hint", "flere rader", "rullefelt"),
         R.string.menu_hint_look to listOf("rulle", "hint", "scroll"),

@@ -102,6 +102,9 @@ class BadgeDrawable(
         this.face = face
     }
 
+    // Nebula: how it comes or goes just now; null at rest (BadgePops).
+    internal var pop: BadgePop? = null
+
     // draw() runs per frame; the label and metrics holder never change.
     private val label = if (count > MAX_COUNT) "$MAX_COUNT+" else count.toString()
     private val metrics = Paint.FontMetrics()
@@ -130,22 +133,40 @@ class BadgeDrawable(
         val insetY = bounds.height() * CORNER_INSET
         cornerX = if (onRight) bounds.right - insetX else bounds.left + insetX
         cornerY = if (onTop) bounds.top + insetY else bounds.bottom - insetY
+        place(radius)
+        // Nebula: as it comes or goes, at its size of the moment.
+        val moving = pop
+        val corner = if (spec.style == BadgeStyle.NUMERIC) spec.cornerFraction.coerceIn(0f, 1f) else 1f
+        val still = moving?.scale(canvas, pill, radius, corner, badgePaint)
         if (spec.style == BadgeStyle.NUMERIC) drawCount(canvas, radius, ring) else drawCircle(canvas, radius, ring)
+        still?.let(canvas::restoreToCount)
+        if (moving?.running == true) invalidateSelf()
     }
 
-    // A dot, or the notification's picture cut to a circle; flush in its
-    // corner, or centred on it.
+    // Flush in its corner, or centred on it. A count is as tall as the circle,
+    // widening for 2+ digits.
+    private fun place(radius: Float) {
+        textPaint.textSize = radius * TEXT_SIZE_RATIO
+        val height = radius * 2f
+        val numeric = spec.style == BadgeStyle.NUMERIC
+        val width = if (numeric) maxOf(height, textPaint.measureText(label) + radius) else height
+        val left = when {
+            spec.onCorner -> cornerX - width / 2f
+            onRight -> bounds.right - width
+            else -> bounds.left.toFloat()
+        }
+        val top = when {
+            spec.onCorner -> cornerY - height / 2f
+            onTop -> bounds.top.toFloat()
+            else -> bounds.bottom - height
+        }
+        pill.set(left, top, left + width, top + height)
+    }
+
+    // A dot, or the notification's picture cut to a circle.
     private fun drawCircle(canvas: Canvas, radius: Float, ring: Float) {
-        val cx = when {
-            spec.onCorner -> cornerX
-            onRight -> bounds.right - radius
-            else -> bounds.left + radius
-        }
-        val cy = when {
-            spec.onCorner -> cornerY
-            onTop -> bounds.top + radius
-            else -> bounds.bottom - radius
-        }
+        val cx = pill.centerX()
+        val cy = pill.centerY()
         if (ring > 0f) canvas.drawCircle(cx, cy, radius + ring, outlinePaint)
         val picture = face
         val shader = faceShader
@@ -160,23 +181,8 @@ class BadgeDrawable(
         canvas.drawCircle(cx, cy, radius, facePaint)
     }
 
-    // A pill as tall as the old count circle, widening for 2+ digits, its
-    // corners from square to round; it sits flush in its corner.
+    // On a pill whose corners run from square to round.
     private fun drawCount(canvas: Canvas, radius: Float, ring: Float) {
-        textPaint.textSize = radius * TEXT_SIZE_RATIO
-        val height = radius * 2f
-        val width = maxOf(height, textPaint.measureText(label) + radius)
-        val left = when {
-            spec.onCorner -> cornerX - width / 2f
-            onRight -> bounds.right - width
-            else -> bounds.left.toFloat()
-        }
-        val top = when {
-            spec.onCorner -> cornerY - height / 2f
-            onTop -> bounds.top.toFloat()
-            else -> bounds.bottom - height
-        }
-        pill.set(left, top, left + width, top + height)
         val corner = radius * spec.cornerFraction.coerceIn(0f, 1f)
         if (ring > 0f) {
             pill.inset(-ring, -ring)
@@ -210,7 +216,9 @@ class BadgeDrawable(
     companion object {
         // The notification count a shown icon's badge stands for, 0 with
         // none: what a screen reader says with its name (IconDescriptions).
-        fun countOf(icon: Drawable?): Int = ((icon as? BadgeDrawable)?.count ?: 0).coerceAtLeast(0)
+        // Nebula: one on its way out stands for none.
+        fun countOf(icon: Drawable?): Int =
+            ((icon as? BadgeDrawable)?.takeIf { it.pop?.was == null }?.count ?: 0).coerceAtLeast(0)
 
         const val DEFAULT_BADGE_COLOR = 0xFFE53935.toInt()
         const val DEFAULT_TEXT_COLOR = 0xFFFFFFFF.toInt()

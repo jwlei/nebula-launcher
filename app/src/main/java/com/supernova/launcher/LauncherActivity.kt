@@ -1362,8 +1362,13 @@ class LauncherActivity :
     private fun observeBadges() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Nebula: the first after each start came while the launcher
+                // was away: drawn at rest (BadgePops).
+                var inView = false
                 SupernovaNotificationListener.badgeState.collect { badges ->
                     val previous = renderedBadges
+                    val seen = previous.takeIf { inView }
+                    inView = true
                     // Recorded even with badges off, so switching them on
                     // diffs against what is really on screen rather than
                     // against nothing.
@@ -1389,6 +1394,7 @@ class LauncherActivity :
                             .mapTo(changed) { it.appKey }
                     }
                     if (changed.isEmpty()) return@collect
+                    com.supernova.launcher.ui.BadgePops.mark(this@LauncherActivity, prefs, seen, badges)
                     applyBadgeChanges(changed)
                 }
             }
@@ -2550,8 +2556,7 @@ class LauncherActivity :
     ): android.graphics.drawable.Drawable? {
         val folder = hit.itemId?.let { id -> viewModel.state.value.model.items.firstOrNull { it.id == id } }
         val placed = folder?.let(itemIcons::folderPreviewDrawable)?.let { icon ->
-            val count = itemIcons.folderBadgeCount(folder)
-            if (count > 0) itemIcons.badgeDrawable(icon, count) else icon
+            itemIcons.withFolderBadge(icon, folder)
         }
         if (placed != null) return placed
         val group = hit.groupId?.let { id -> viewModel.drawerFolderGroups().firstOrNull { it.id == id } }
@@ -7347,8 +7352,7 @@ class LauncherActivity :
         icon: android.graphics.drawable.Drawable?
     ): android.graphics.drawable.Drawable? =
         if (item.itemType == ItemType.FOLDER) {
-            val count = itemIcons.folderBadgeCount(item)
-            if (count > 0 && icon != null) itemIcons.badgeDrawable(icon, count) else icon
+            icon?.let { itemIcons.withFolderBadge(it, item) }
         } else {
             itemIcons.withBadge(icon, item)
         }

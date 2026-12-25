@@ -727,6 +727,8 @@
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="badge_style_sender">Avsenderens bilde eller appsymbol</string>
     <string name="badge_style_number">Tall</string>
+    <string name="badge_pops">Animer varselprikker</string>
+    <string name="badge_pops_summary">Et merke som kommer mens du ser ikonet, vokser frem, og krymper bort når det forsvinner</string>
     <string name="badge_number_color">Farge på tallet i merket</string>
     <string name="badge_outline_named">Kantlinje rundt merket</string>
     <string name="was_badge_number_color">Tallfarge</string>
@@ -1421,6 +1423,7 @@
     <string name="icon_shape_keywords">runde, avrundet, sirkel, kvadrat, firkant</string>
     <string name="themed_icons_keywords">monokrom, ensfarget, material you</string>
     <string name="badge_keywords">merke, varselprikk, prikker, antall varsler, tall</string>
+    <string name="badge_pops_keywords">animasjon på merker, merkeanimasjon, ring, puls</string>
     <string name="popup_rows_keywords">langt trykk, trykk lenge, kontekstmeny, avinstaller, appinfo, lukk app</string>
     <string name="menu_hint_keywords">flere rader, rulle, bla, rullefelt, pil, uttoning, scroll</string>
     <string name="menu_animation_keywords">menyen ved langt trykk, åpning, bevegelse, overgang, voks, vokser, rader, rull, popup</string>

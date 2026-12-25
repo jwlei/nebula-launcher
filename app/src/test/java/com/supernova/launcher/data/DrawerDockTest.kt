@@ -414,6 +414,13 @@ class DrawerDockTest {
         assertTrue(newer.locked)
     }
 
+    // Notification dots are just there until they are set to move.
+    @Test
+    fun badgesStandStillUntilAnimated() {
+        assertFalse(DrawerExtras.decode("{\"locked\":true}").badgePops)
+        assertTrue(DrawerExtras.decode(DrawerExtras(badgePops = true).encode()).badgePops)
+    }
+
     // The home page's dot is like the others until marked (Supernova #687).
     @Test
     fun theHomePagesDotIsPlainUntilMarked() {

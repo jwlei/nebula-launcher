@@ -2008,6 +2008,14 @@ object SettingsCatalogue {
                 ) { style ->
                     viewModel.set(Pref.badgeStyle, style.name)
                 }.waitsOn(R.string.badges, badgesOff).nested(),
+                // Nebula: kept in DrawerExtras, as LauncherPrefs has no room.
+                SettingItem.Toggle(
+                    R.string.badge_pops,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).badgePops },
+                    set = { on -> viewModel.editDrawerExtras { copy(badgePops = on) } },
+                    subtitle = R.string.badge_pops_summary
+                ).waitsOn(R.string.badges, badgesOff)
+                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) }.nested(),
                 SettingItem.Row(
                     R.string.badged_apps,
                     // An empty store means every app.

@@ -64,7 +64,9 @@ data class BadgeState(
     val counts: Map<String, Int> = emptyMap(),
     val faces: Map<String, BadgeFace> = emptyMap(),
     val shortcutCounts: Map<BadgeTarget, Int> = emptyMap(),
-    val shortcutFaces: Map<BadgeTarget, BadgeFace> = emptyMap()
+    val shortcutFaces: Map<BadgeTarget, BadgeFace> = emptyMap(),
+    // Nebula: the notifications were read: false until the listener connects.
+    val read: Boolean = false
 ) {
     fun count(target: BadgeTarget): Int =
         (if (target.shortcutId == null) counts[target.appKey] else shortcutCounts[target]) ?: 0
@@ -160,7 +162,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
             shortcutFaces = badged
                 .filter { it.notification.shortcutId != null }
                 .groupBy { BadgeTarget(appKey(it), it.notification.shortcutId) }
-                .mapValues { (_, group) -> faceOf(group.maxBy { it.postTime }) }
+                .mapValues { (_, group) -> faceOf(group.maxBy { it.postTime }) },
+            read = true
         )
         // Every badged notification's title/text per app, newest first, for
         // the popup menu's preview lines: it shows two, and a swiped one's

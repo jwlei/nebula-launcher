@@ -109,6 +109,7 @@ class BackupRoundTripTest {
             folderDimIn = FolderBehindIn.DRAWER,
             folderBlurIn = FolderBehindIn.HOME,
             folderAnimation = FolderAnimation.UNFOLD,
+            badgePops = true,
             folderLooks = mapOf(
                 "g1" to FolderLook(
                     open = FolderOpen.WINDOW, showName = false,

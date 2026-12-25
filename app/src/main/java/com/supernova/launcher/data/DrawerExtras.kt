@@ -47,6 +47,9 @@ data class DrawerExtras(
     // Settings' Folder animation: how a folder's window comes out of its icon
     // and goes back into it.
     val folderAnimation: FolderAnimation = FolderAnimation.GROW,
+    // Under Badge style, Animate notification dots: one that comes while its
+    // icon is in view grows in (ui/BadgePops). Off: they are just there.
+    val badgePops: Boolean = false,
     // App drawer's Remember scroll position (ui/DrawerMemory), under
     // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,
