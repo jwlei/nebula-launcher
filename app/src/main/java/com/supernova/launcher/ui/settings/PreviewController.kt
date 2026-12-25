@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings
 
+import android.view.View
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.preview.SettingsPreviewView
@@ -12,14 +13,11 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     // True while a slider thumb is held. PreviewHolder skips rebinds during a
     // drag so a prefs emission can't clobber the in-flight tick frame.
     var isTracking = false
-        set(value) {
-            field = value
-            if (!value) onTouched?.invoke()
-        }
 
-    // Nebula: a bar let go, so a folded preview opens to show it (U3,
-    // PreviewFold). Not while held: the list would move under the finger.
-    var onTouched: (() -> Unit)? = null
+    // Nebula: a bar taken hold of, stepped or changed by a screen reader, so a
+    // folded preview opens to show it (U3, HeldRow): its title's view and its
+    // own.
+    var onHeld: ((View, View) -> Unit)? = null
 
     // Kept in sync by the adapter; ticks are computed against the last
     // committed snapshot.

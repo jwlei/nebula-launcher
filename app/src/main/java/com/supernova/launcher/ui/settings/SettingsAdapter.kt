@@ -757,12 +757,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     if (!fromUser) return
                     previews.onTick(item, value)
                     // No finger on it: an assistive change, with no release to write it.
-                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.set(value) }
+                    if (!previews.isTracking) {
+                        showPreview()
+                        SliderCommit.later(seekBar) { item.set(value) }
+                    }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = true
                     binding.settingBarHeader.held = true
+                    showPreview()
                 }
 
                 // Committing on release keeps a drag from writing a value (and
@@ -820,9 +824,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             if (target == current) return false
             binding.settingSeek.progress = target - item.min
             binding.settingValue.text = item.display(target)
+            showPreview()
             previews.onTick(item, target)
             return true
         }
+
+        private fun showPreview() = previews.onHeld?.invoke(binding.settingBarHeader, binding.settingSeek)
     }
 
     // A Row in a card: its icon, the title, and its value on the right
@@ -1103,12 +1110,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     speakSize(item.sizeDisplay(value))
                     if (!fromUser) return
                     previews.onTick(item.previewSize, value)
-                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.setSize(value) }
+                    if (!previews.isTracking) {
+                        showPreview()
+                        SliderCommit.later(seekBar) { item.setSize(value) }
+                    }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = true
                     binding.labelSizeHeader.held = true
+                    showPreview()
                 }
 
                 override fun onStopTrackingTouch(seekBar: SeekBar) {
@@ -1167,9 +1178,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             if (target == current) return false
             binding.labelSizeSeek.progress = target - item.sizeMin
             binding.labelSizeValue.text = item.sizeDisplay(target)
+            showPreview()
             previews.onTick(item.previewSize, target)
             return true
         }
+
+        private fun showPreview() = previews.onHeld?.invoke(binding.labelSizeHeader, binding.labelSizeSeek)
 
         // Detached while syncing, so a rebind never reports a phantom toggle.
         private fun bindCheck(button: CompoundButton, checked: Boolean, set: (Boolean) -> Unit) {

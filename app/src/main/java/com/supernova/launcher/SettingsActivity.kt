@@ -166,6 +166,11 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: the preview scrolling away with the rows (U3).
     private lateinit var previewFold: com.supernova.launcher.ui.settings.PreviewFold
+
+    // Nebula: what opens a folded preview: a bar in the hand, and a change on
+    // a folder's page.
+    private lateinit var heldRow: com.supernova.launcher.ui.settings.HeldRow
+    private val folderRows = com.supernova.launcher.ui.settings.preview.PreviewFolderRows()
     private lateinit var sections: List<SettingsSection>
     private lateinit var styleSection: SettingsSection
     // The cards under the root list's and the Styles tab's rows.
@@ -567,7 +572,6 @@ class SettingsActivity : AppCompatActivity() {
         previewFold = com.supernova.launcher.ui.settings.PreviewFold(
             binding.previewPane, binding.previewFold, binding.previewPin
         ) { Animations.duration(viewModel.state.value.prefs, it) }
-        previews.onTouched = { previewFold.show() }
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(
                 dy, room = rv.computeVerticalScrollRange() - rv.computeVerticalScrollExtent()
@@ -839,6 +843,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
         binding.settingsRecycler.addItemDecoration(stickyLabels)
+        heldRow = com.supernova.launcher.ui.settings.HeldRow(
+            binding.settingsRecycler, previewFold, { stickyLabels.strip..shownHeight }, { previews.isTracking }
+        )
+        previews.onHeld = heldRow::take
         tabSwipe = SettingsTabSwipe(binding, previews, groupCards, adapter) {
             if (currentTab == Tab.SETTINGS) {
                 SettingsTabSwipe.Page(styleRows(), styleSection.title)
@@ -1547,6 +1555,7 @@ class SettingsActivity : AppCompatActivity() {
             shownPage = page
             // Nebula: a pin holds for this visit to the page only.
             previewFold.reset(pinned = false)
+            heldRow.drop()
             // Nebula: its title showing. A tab swiped to slid in under the
             // pill, so a title scrolled away moves back rather than push it
             // down at once.
@@ -1615,6 +1624,7 @@ class SettingsActivity : AppCompatActivity() {
         val prefs = viewModel.state.value.prefs
         val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
+            folderRows.follow(null, prefs, null)
             binding.previewFrame.visibility = View.GONE
             binding.previewPane.showsWallpaper = false
             previewNeedsBlur = false
@@ -1657,7 +1667,9 @@ class SettingsActivity : AppCompatActivity() {
             view.listPage.page = section?.title ?: 0
             previews.attach(view, preview.kind)
             fitPaneTo(view)
-            if (view.changedMenuRow != 0) showPreviewOver(view.changedMenuRow)
+            val folders = if (preview.kind == PreviewKind.FOLDER) "${section?.title}/${item?.key()}" else null
+            val changed = listOf(folderRows.follow(folders, prefs, view.folder?.look), view.changedMenuRow)
+            changed.firstOrNull { it != 0 }?.let(::showPreviewOver)
         }
         return true
     }

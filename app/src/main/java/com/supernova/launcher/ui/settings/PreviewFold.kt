@@ -71,7 +71,7 @@ class PreviewFold(
     fun onScrolled(dy: Int, room: Int) {
         val freed = pane.height - context.dp(FOLDED_DP)
         val canFold = open && !pinned && autoCollapse(context) && room > freed
-        if (scroll.scrolled(dy, canFold, busy = keeping || running?.isRunning == true) == FoldOnScroll.Ask.FOLD) {
+        if (scroll.scrolled(dy, canFold, busy = keeping || moving) == FoldOnScroll.Ask.FOLD) {
             fold(byScroll = true)
             hintOnce()
         }
@@ -93,8 +93,15 @@ class PreviewFold(
         android.widget.Toast.makeText(context, R.string.preview_fold_hint, android.widget.Toast.LENGTH_LONG).show()
     }
 
-    // keep's own scrolling is under way, which is no reason to fold.
-    private var keeping = false
+    // The page's own scrolling, which keeps a row in place, is under way: no
+    // reason to fold.
+    internal var keeping = false
+
+    // Still folding or opening; whether it opens with no frames in between
+    // (animations off); and how much taller it is then.
+    val moving: Boolean get() = running?.isRunning == true
+    val opensAtOnce: Boolean get() = durationMs(DURATION_MS) <= 0L
+    val growth: Int get() = openHeight - pane.height
 
     // A bar on the page moved, or another row changed: its preview shows what
     // it does. keep: scrolls that row back into view, called with the list
@@ -108,7 +115,7 @@ class PreviewFold(
                 keeping = true
                 if (open) keep()
                 keeping = false
-                if (!open || running?.isRunning != true) pane.viewTreeObserver.removeOnPreDrawListener(this)
+                if (!open || !moving) pane.viewTreeObserver.removeOnPreDrawListener(this)
                 return true
             }
         })
@@ -127,11 +134,16 @@ class PreviewFold(
         }
         open = true
         foldedByScroll = false
-        val width = View.MeasureSpec.makeMeasureSpec(pane.width, View.MeasureSpec.EXACTLY)
-        pane.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-        animateTo(pane.measuredHeight, then = ViewGroup.LayoutParams.WRAP_CONTENT)
+        animateTo(openHeight, then = ViewGroup.LayoutParams.WRAP_CONTENT)
         showButtons(turn = true)
     }
+
+    private val openHeight: Int
+        get() {
+            val width = View.MeasureSpec.makeMeasureSpec(pane.width, View.MeasureSpec.EXACTLY)
+            pane.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            return pane.measuredHeight
+        }
 
     private fun animateTo(height: Int, then: Int = height) {
         running?.cancel()

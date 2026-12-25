@@ -53,5 +53,15 @@ internal class FoldOnScroll {
         // sight of it. The row's top never goes over the start of that.
         fun pushedOut(row: IntRange, shown: IntRange): Int =
             minOf(row.last - shown.last, row.first - shown.first).coerceAtLeast(0)
+
+        // The same for a row that is to stay where it is on the screen, which
+        // the preview over the list moved by so much (down positive), as far
+        // as the preview leaves it in sight.
+        fun kept(moved: Int, row: IntRange, shown: IntRange): Int =
+            minOf(maxOf(moved, row.last - shown.last), row.first - shown.first)
+
+        // Whether a row so high is still in sight with a preview that opens
+        // and takes growth more of the list.
+        fun roomFor(row: Int, shown: IntRange, growth: Int): Boolean = shown.last - shown.first - growth >= row
     }
 }
