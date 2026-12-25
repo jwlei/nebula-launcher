@@ -193,6 +193,10 @@ sealed class SettingItem {
         // row keeps room for what it says at either end (BarNote).
         var noteAt: ((LauncherPrefs, Int) -> CharSequence?)? = null
 
+        // Nebula: what a row that can follow another value says when it does,
+        // longer than its numbers (BarHeader.texts).
+        var following: (() -> CharSequence)? = null
+
         init {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }

@@ -90,7 +90,10 @@ internal class FolderStyleRows(
                 },
                 preview = { p, v -> previewed(p, own.put(look(), v)) },
                 note = own.note?.let { note -> { p: LauncherPrefs -> note(p, look()) } }
-            ).apply { noteAt = own.note?.let { note -> { p, v -> note(p, own.put(look(), v)) } } },
+            ).apply {
+                noteAt = own.note?.let { note -> { p, v -> note(p, own.put(look(), v)) } }
+                following = { own.followed?.invoke(pageNow()) ?: follow }
+            },
             own
         )
     }

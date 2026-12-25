@@ -730,6 +730,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingValue.text = item.display(current)
             // Nebula: a bar that can't do anything now says why under it, in
             // place of its note, as a switch or a row does under its title.
+            binding.settingBarHeader.others = BarHeader.texts(item, prefs)
             val blocked = item.blockedBy(prefs)
             val note = blocked?.let { binding.root.context.getString(it) } ?: item.note?.invoke(prefs)
             binding.settingNote.say(note, if (blocked == null) BarNote.texts(item, prefs) else emptyList())
@@ -1103,6 +1104,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.labelSizeValue.text = item.sizeDisplay(size)
             StepperSpeech.name(binding.labelSizeDown, binding.labelSizeUp, R.string.label_size)
             speakSize(item.sizeDisplay(size))
+            binding.labelSizeHeader.others = listOf(item.sizeMin, item.sizeMax).map(item.sizeDisplay)
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val value = item.sizeMin + progress

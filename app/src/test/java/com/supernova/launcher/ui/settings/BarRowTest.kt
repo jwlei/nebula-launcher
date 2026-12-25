@@ -34,4 +34,13 @@ class BarRowTest {
         assertEquals(emptyList(), BarNote.texts(bar { _, _ -> null }, LauncherPrefs()))
         assertEquals(emptyList(), BarNote.texts(bar(null), LauncherPrefs()))
     }
+
+    // So its line is the same before and after a drag.
+    @Test
+    fun theValueGoesByTheWidestItCanSay() {
+        val page = bar(null)
+        assertEquals(listOf<CharSequence>("70", "150"), BarHeader.texts(page, LauncherPrefs()))
+        page.following = { "Same as Folders · 100%" }
+        assertEquals("Same as Folders · 100%", BarHeader.texts(page, LauncherPrefs()).last())
+    }
 }
