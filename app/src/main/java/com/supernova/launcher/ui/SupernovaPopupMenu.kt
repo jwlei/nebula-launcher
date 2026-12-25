@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.PointF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -202,8 +203,7 @@ class SupernovaPopupMenu(
     private val subTextColor = (0xB3 shl 24) or (surface.text and 0xFFFFFF)
     private val dividerColor = (0x33 shl 24) or (surface.text and 0xFFFFFF)
 
-    private val content = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    private val content = MenuRows(context).apply {
         minimumWidth = context.dp(216)
         // Pills carry the surface per row; the container stays all but bare.
         val edge = context.dp(PopupRoom.edgeDp(style))
@@ -266,6 +266,9 @@ class SupernovaPopupMenu(
     private val bubble: MenuBubble? = if (style == PopupMenuStyle.PILLS) null else {
         MenuBubble(scroller, surface, MenuBubble.cornerPx(style, density)).also(::lift)
     }
+
+    // Nebula: how it opens; its look (Menu animation) is set before show().
+    internal val entrance = MenuEntrance(content, scroller, bubble)
 
     // A transparent gutter for the shadow to fall into. The popup window is
     // sized to its content, so without this the window ends at the menu's edge
@@ -766,8 +769,7 @@ class SupernovaPopupMenu(
     // the group's rounded outline clipping the outer corners of the first
     // and last. Inset like the shortcut card, and rounded to sit concentric
     // with the menu's corners.
-    private fun newTileGroup(): LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    private fun newTileGroup(): LinearLayout = MenuRows(context).apply {
         background = GradientDrawable().apply {
             setColor(0)
             cornerRadius = context.dp(if (style == PopupMenuStyle.ANDROID12) 20 else 12).toFloat()
@@ -807,8 +809,7 @@ class SupernovaPopupMenu(
     // shortcut row: a slightly text-tinted rounded slab inset from the edges.
     private var shortcutCard: LinearLayout? = null
 
-    private fun ensureShortcutCard(): LinearLayout = shortcutCard ?: LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    private fun ensureShortcutCard(): LinearLayout = shortcutCard ?: MenuRows(context).apply {
         background = GradientDrawable().apply {
             setColor((0x14 shl 24) or (textColor and 0xFFFFFF))
             cornerRadius = context.dp(12).toFloat()
@@ -926,12 +927,11 @@ class SupernovaPopupMenu(
         ViewCompat.setAccessibilityPaneTitle(shadowRoom, MenuSpeech.title(anchor))
         // Out of the arrow, or else the touch or the anchor's middle, along
         // the edge it faces.
-        MenuMotion.show(
-            popup,
-            pivotX = pad + (tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())),
-            pivotY = pad + if (above) cardHeight.toFloat() else 0f,
-            speed = speed
-        ) {
+        val from = PointF(
+            pad + (tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())),
+            pad + if (above) cardHeight.toFloat() else 0f
+        )
+        MenuMotion.show(popup, entrance.opening(from, above, speed)) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
         // Nebula: a fold opened later grows it only as far as its side's

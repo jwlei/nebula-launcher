@@ -616,6 +616,13 @@ object EnumLabels {
         com.supernova.launcher.ui.MenuHintLook.CUT_ROW -> R.string.menu_hint_cut_row
     }
 
+    // Nebula: how the long-press menu opens.
+    @StringRes
+    fun of(animation: com.supernova.launcher.ui.MenuAnimation): Int = when (animation) {
+        com.supernova.launcher.ui.MenuAnimation.GROW -> R.string.menu_animation_grow
+        com.supernova.launcher.ui.MenuAnimation.ROWS -> R.string.menu_animation_rows
+    }
+
     // Nebula: a Folder widget's header, and the name on an open folder's card.
     @StringRes
     fun of(at: HeaderAt): Int = when (at) {

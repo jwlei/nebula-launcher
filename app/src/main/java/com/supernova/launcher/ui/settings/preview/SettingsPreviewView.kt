@@ -911,6 +911,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         menu.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).menuArrow
         menu.hint = com.supernova.launcher.ui.MenuHintLook.of(prefs)
+        menu.entrance.look = com.supernova.launcher.ui.MenuAnimation.of(prefs)
         popupMenu = menu
         val shown = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
         if (shown.notification) {
@@ -924,6 +925,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
         }
         return menu.previewView(hintShown = menuHint.shown).apply {
+            // A new Menu animation is played once.
+            if (menuHint.changedRow == R.string.menu_animation && com.supernova.launcher.ui.Animations.enabled(prefs)) {
+                menu.entrance.preview(com.supernova.launcher.ui.Animations.factor(prefs))
+            }
             isClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }

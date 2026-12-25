@@ -71,6 +71,9 @@ data class DrawerExtras(
     // the menu has more rows than fit (ui/MenuScroller).
     val menuScrollHint: Boolean = true,
     val menuHintLook: com.supernova.launcher.ui.MenuHintLook = com.supernova.launcher.ui.MenuHintLook.SOFT_EDGE,
+    // Menu animation, on that page and on Animations: how the menu opens
+    // (ui/MenuMotion).
+    val menuAnimation: com.supernova.launcher.ui.MenuAnimation = com.supernova.launcher.ui.MenuAnimation.GROW,
     // Gestures' Vibrate on gestures (gesture/GestureTick): a tick as a home
     // screen gesture, or an icon's own, runs its action. On as they ticked
     // before it had a switch.

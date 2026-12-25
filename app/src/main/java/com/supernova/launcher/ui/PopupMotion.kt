@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
+import android.graphics.PointF
 import android.transition.TransitionValues
 import android.transition.Visibility
 import android.view.View
@@ -59,37 +60,44 @@ class PopupExit(
 // exit on this thread (PopupExit) kept the menu up, untouched, until that
 // was done. A window animation can't be given a point, so it goes to the
 // corner nearest it, which at this scale is a few pixels off.
+// Nebula: the long-press menu can open in other ways (MenuAnimation).
 object MenuMotion {
-
-    private const val FROM = 0.95f
-    private const val OPEN_MS = 150L
 
     // show: puts the window up. Its size is set by then. pivotX and pivotY:
     // the point, in the menu's content. speed: Animations.factor; 0 and the
     // menu is just there, and just gone.
-    fun show(popup: PopupWindow, pivotX: Float, pivotY: Float, speed: Float, show: () -> Unit) {
-        val animate = speed > 0f
+    fun show(popup: PopupWindow, pivotX: Float, pivotY: Float, speed: Float, show: () -> Unit) =
+        show(popup, MenuOpening(PointF(pivotX, pivotY), speed), show)
+
+    internal fun show(popup: PopupWindow, opening: MenuOpening, show: () -> Unit) {
+        val animate = opening.speed > 0f
         // 0, not the -1 default, keeps the system's own popup animation out.
         popup.animationStyle = if (animate) {
-            exitStyle(pivotX < popup.width / 2f, pivotY < popup.height / 2f, fast = speed < 1f)
+            exitStyle(opening.at.x < popup.width / 2f, opening.at.y < popup.height / 2f, fast = opening.speed < 1f)
         } else {
             0
         }
         show()
         if (!animate) return
-        val content = popup.contentView
-        content.pivotX = pivotX
-        content.pivotY = pivotY
-        content.alpha = 0f
-        content.scaleX = FROM
-        content.scaleY = FROM
+        play(popup.contentView, opening)
+    }
+
+    // The opening on the menu's view, which may not be in its window yet.
+    internal fun play(menu: View, opening: MenuOpening) {
+        val look = opening.look
         // With its first frame: a new window takes a few to come up, and
         // started with it, most of the growth was over before it showed.
-        content.doOnPreDraw {
-            content.animate().alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration((OPEN_MS * speed).toLong())
+        menu.doOnPreDraw {
+            menu.pivotX = opening.at.x
+            menu.pivotY = opening.at.y
+            menu.alpha = 0f
+            menu.scaleX = look.from
+            menu.scaleY = look.from
+            menu.animate().alpha(1f).scaleX(1f).scaleY(1f)
+                .setDuration((look.openMs * opening.speed).toLong())
                 .setInterpolator(Motion.OUT)
                 .start()
+            opening.inside()
         }
     }
 

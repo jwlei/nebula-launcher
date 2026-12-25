@@ -92,6 +92,7 @@ internal object SearchWords {
         // Long-press menu and gestures.
         R.string.popup_rows_keywords to listOf(R.string.popup_menu_rows),
         R.string.menu_hint_keywords to listOf(R.string.menu_hint, R.string.menu_hint_look),
+        R.string.menu_animation_keywords to listOf(R.string.menu_animation),
         R.string.double_tap_keywords to listOf(R.string.gesture_double_tap),
         R.string.swipe_down_keywords to listOf(R.string.gesture_swipe_down),
         R.string.pinch_keywords to listOf(R.string.gesture_pinch_in, R.string.gesture_pinch_out),

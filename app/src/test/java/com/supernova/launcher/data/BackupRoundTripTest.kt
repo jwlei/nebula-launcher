@@ -15,6 +15,7 @@ import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.MenuAnimation
 import com.supernova.launcher.ui.MenuHintLook
 import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ReturningHome
@@ -100,6 +101,7 @@ class BackupRoundTripTest {
             returningOnlyUnlocked = true,
             menuHintLook = MenuHintLook.ARROW_STRIP,
             drawerClosing = DrawerClosing.INTO_DOCK,
+            menuAnimation = MenuAnimation.ROWS,
             folderAppSize = 130,
             folderIconPlate = false,
             folderDimOff = true,

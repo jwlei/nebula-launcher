@@ -1,6 +1,7 @@
 package com.supernova.launcher.data
 
 import com.supernova.launcher.ui.FolderAnimation
+import com.supernova.launcher.ui.MenuAnimation
 import com.supernova.launcher.ui.MenuHintLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -399,6 +400,17 @@ class DrawerDockTest {
         }
         val newer = DrawerExtras.decode("{\"locked\":true,\"folderAnimation\":\"ORIGAMI\"}")
         assertEquals(FolderAnimation.GROW, newer.folderAnimation)
+    }
+
+    // The menu grows, as it always did, until another animation is picked, or
+    // one this build doesn't know was (a newer backup's).
+    @Test
+    fun theMenuGrowsUntilAnotherAnimationIsPicked() {
+        assertEquals(MenuAnimation.GROW, DrawerExtras.decode("{\"locked\":true}").menuAnimation)
+        val set = DrawerExtras(menuAnimation = MenuAnimation.ROWS)
+        assertEquals(set, DrawerExtras.decode(set.encode()))
+        val newer = DrawerExtras.decode("{\"locked\":true,\"menuAnimation\":\"SPARKLES\"}")
+        assertEquals(MenuAnimation.GROW, newer.menuAnimation)
         assertTrue(newer.locked)
     }
 
