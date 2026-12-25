@@ -4225,7 +4225,7 @@ class DrawerController(
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         applyListVisibility()
         placeListHeader()
-        applyPageEffect(if (paged) drawerEffect(prefs) else ScrollEffect.NONE)
+        applyPageEffect(if (paged && Animations.pageEffects(prefs)) drawerEffect(prefs) else ScrollEffect.NONE)
         // Nebula: and between tabs, as the home screen's turns its pages;
         // the old effect's leftovers off first.
         tabEffect.reset(binding.drawerRecycler, peekList)
