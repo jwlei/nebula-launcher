@@ -159,6 +159,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // as a changed setting builds it anew, and its chips.
     private val searchPage = SearchPreviewPage()
     private var searchChips: PreviewChips? = null
+    private var searchPreview: SearchPreview? = null
+    private var searchFrame: FitWidthFrame? = null
     // Desktop search bar preview: the bar itself, and the surface it wears,
     // resolved once at bind so a slider frame only re-applies the config.
     private var searchBar: SearchBarView? = null
@@ -254,7 +256,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The height its page has for it at rest, in px.
     private val restRoom: Int
-        get() = PreviewRoom.rest(kind ?: PreviewKind.DOCK, resources.displayMetrics) -
+        get() = PreviewRoom.rest(resources.displayMetrics) -
             (pane?.run { paddingTop + paddingBottom } ?: 0)
 
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
@@ -427,6 +429,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderBuilt = null
         searchFillsScreen = false
         searchChips = null
+        searchPreview = null
         searchBar = null
         searchBarSurface = null
         drawerField = null
@@ -449,6 +452,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         swipeIcon = null
         popupMenu = null
         menuFrame = null
+        searchFrame = null
         feedPreview = null
         editPreview = null
     }
@@ -657,7 +661,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             ?: indexPreview?.let { (it.cutOff * drawnScale(it.view)).toInt() }
             ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() }
             ?: listPreview?.cutOff
-            ?: menuFrame?.let { it.squeezed + menuLeftOut * dp(LEFT_OUT_DP) } ?: 0
+            ?: menuFrame?.let { it.squeezed + menuLeftOut * dp(LEFT_OUT_DP) }
+            ?: searchFrame?.let { it.squeezed + (searchPreview?.leftOut ?: 0) * dp(LEFT_OUT_DP) } ?: 0
 
     // Nebula: its card is on its way between its two sizes (PreviewPane).
     var resizing = false
@@ -1613,7 +1618,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val screen = resources.displayMetrics
         val backdrop = com.supernova.launcher.ui.backdrop.Backdrop
         return FolderRoom.Limits(
-            PreviewRoom.rest(PreviewKind.FOLDER, screen),
+            PreviewRoom.rest(screen),
             PreviewRoom.large(PreviewKind.FOLDER, screen),
             labelled = SampleLabel.shows(PreviewKind.FOLDER, backdrop.supported(), backdrop.saved(context) != null)
         )
@@ -1783,7 +1788,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // opens. Full screen, the preview wears its plate so it fills the card.
     private fun buildSearch(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         searchPage.follow(prefs)
-        val preview = SearchPreview(context, viewModel, prefs, searchPage)
+        val preview = SearchPreview(context, viewModel, prefs, searchPage, few = !showsAll)
+        searchPreview = preview
         searchFillsScreen = preview.plate != null
         preview.plate?.let { plate ->
             background = plate
@@ -1808,20 +1814,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         column.addView(chips)
         val screen = resources.displayMetrics
         column.addView(
+            // On its page it has the page's room, and keeps to it.
             FitWidthFrame(
                 context, keepsHeight = false, childWidth = screen.widthPixels,
-                maxHeight = (screen.heightPixels * SEARCH_MAX_HEIGHT).toInt()
-            ).apply { addView(preview.view) },
+                maxHeight = (screen.heightPixels * SEARCH_MAX_HEIGHT).toInt(), fitsRoom = true, fillsRoom = !showsAll
+            ).also {
+                searchFrame = it
+                it.addView(preview.view)
+            },
             LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         )
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
     }
 
-    // The drawer's top as the drawer lays it out, at the screen's width and
-    // shrunk as a whole into the card: its search row where the field sits,
-    // then one row of the grid (or a few of the list) inside the drawer's
-    // padding, at its column count. It shows on the real wallpaper, so the
-    // background opacity reads as it will.
     // Nebula: Search by index on its surface, at the screen's width shrunk
     // into the card, as the drawer is.
     private fun buildIndex(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
@@ -2587,7 +2592,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
 
-        // About how tall a menu's row left out at rest is.
+        // About how tall a menu's row or a search result left out at rest is.
         const val LEFT_OUT_DP = 40
 
         // Of those, always there on a page (DrawerPreviewStack).
@@ -2595,7 +2600,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         // The previews that leave some out until they are enlarged.
         val LESS_AT_REST =
-            setOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW, PreviewKind.LIST)
+            setOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW, PreviewKind.LIST, PreviewKind.SEARCH)
         const val DRAWER_LIST_ICON_DP = 40
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,

@@ -31,8 +31,15 @@ internal class SearchPreview(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val prefs: LauncherPrefs,
-    private val page: SearchPreviewPage
+    private val page: SearchPreviewPage,
+    // Its first results and the ones the page's last change is about, no more
+    // (SearchPreviewFew).
+    private val few: Boolean = false
 ) {
+    // How many results that leaves out, about.
+    var leftOut = 0
+        private set
+
     private val ui = ViewSearchOverlayBinding.inflate(LayoutInflater.from(context))
     private val windowMode = prefs.searchWindowMode.floats
     private var shownTab: SearchAppTab? = null
@@ -95,7 +102,16 @@ internal class SearchPreview(
         val typed = if (typing) SearchPreviewSamples.typed(context, viewModel, prefs, columns) else null
         if (typed != null) {
             ui.searchInput.setText(typed.query)
-            adapter.submitResults(typed.results, typed.query, typed.topHit, prefs, prefs.searchAppsOneRow)
+            val topHit = typed.topHit.takeIf { !few || SearchPreviewFew.topHit(typed.results, page.about) }
+            val results = if (few) {
+                SearchPreviewFew.results(typed.results, page.about, topHit != null, columns)
+            } else {
+                typed.results
+            }
+            leftOut = typed.results.size - results.size
+            // The web's row of marks is the adapter's own, by the settings.
+            val shown = if (few) SearchPreviewFew.prefs(prefs, page.about) else prefs
+            adapter.submitResults(results, typed.query, topHit, shown, prefs.searchAppsOneRow)
             SearchWindowLook.complete(ui.searchGhost, typed.query, typed.results)
             return
         }
@@ -105,8 +121,16 @@ internal class SearchPreview(
         shownTab = page.tab
         val tab = page.tab.takeIf { windowMode && prefs.searchRecentApps }
         val empty = SearchPreviewSamples.empty(viewModel, prefs, columns, immersive = !windowMode, tab = tab)
+        val recents = page.about == SearchPart.RECENT || empty.frequent.isEmpty()
+        val shortcuts = page.about == SearchPart.SHORTCUT
+        leftOut = if (few) empty.allApps.size / columns + empty.recents.size else 0
         adapter.submitZeroState(
-            prefs, empty.shortcuts, empty.frequent, empty.allApps, recents = empty.recents, appTab = tab
+            prefs,
+            empty.shortcuts.takeIf { !few || shortcuts }.orEmpty(),
+            empty.frequent,
+            empty.allApps.takeIf { !few }.orEmpty(),
+            recents = empty.recents.takeIf { !few || recents }.orEmpty(),
+            appTab = tab
         )
     }
 

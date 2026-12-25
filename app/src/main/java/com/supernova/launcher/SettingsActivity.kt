@@ -1680,7 +1680,7 @@ class SettingsActivity : AppCompatActivity() {
     // minimum follows it down (a phone on its side).
     private fun fitPaneTo(view: com.supernova.launcher.ui.settings.preview.SettingsPreviewView, kind: PreviewKind) {
         val rooms = com.supernova.launcher.ui.settings.preview.PreviewRoom
-        val room = rooms.rest(kind, resources.displayMetrics)
+        val room = rooms.rest(resources.displayMetrics)
         previewFold.fit(room, rooms.large(kind, resources.displayMetrics))
         val pad = if (view.fillsPane) 0 else resources.getDimensionPixelSize(R.dimen.space_sm)
         binding.previewPane.setPadding(binding.previewPane.paddingLeft, pad, binding.previewPane.paddingRight, pad)

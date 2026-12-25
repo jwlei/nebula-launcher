@@ -48,21 +48,6 @@ class PreviewRoomTest {
     }
 
     @Test
-    fun aPreviewStillToBeRedrawnHasNoLimit() {
-        val screen = DisplayMetrics().apply {
-            heightPixels = 780
-            density = 1f
-        }
-        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.rest(PreviewKind.SEARCH, screen))
-        assertEquals(200, PreviewRoom.rest(PreviewKind.DOCK, screen))
-        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.large(PreviewKind.SEARCH, screen))
-        listOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW, PreviewKind.LIST).forEach {
-            assertEquals(200, PreviewRoom.rest(it, screen))
-            assertEquals(328, PreviewRoom.large(it, screen))
-        }
-    }
-
-    @Test
     fun theSettingsWindowKeepsItsOwnTap() {
         val screen = DisplayMetrics().apply {
             heightPixels = 780

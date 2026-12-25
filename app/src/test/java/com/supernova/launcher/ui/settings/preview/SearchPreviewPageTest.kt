@@ -1,10 +1,14 @@
 package com.supernova.launcher.ui.settings.preview
 
+import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchFinds
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Which state the Search page's preview shows: typing, or the empty window.
@@ -50,5 +54,33 @@ class SearchPreviewPageTest {
         page.pick(typing = false)
         page.follow(start)
         assertFalse(page.typing)
+    }
+
+    // At rest it shows little more than what that setting puts in.
+    @Test
+    fun itSaysWhatTheLastChangeIsAbout() {
+        assertNull(page.about)
+        val contacts = start.copy(searchContacts = !start.searchContacts)
+        page.follow(contacts)
+        assertEquals(SearchPart.CONTACT, page.about)
+        page.follow(contacts.copy(searchCalculator = !start.searchCalculator, searchFolders = !start.searchFolders))
+        assertNull(page.about)
+    }
+
+    @Test
+    fun atRestTheFirstResultsOrTheRowsOwn() {
+        val app = LaunchableApp(packageName = "a", className = "", label = "a", userSerial = 0)
+        val apps = List(9) { SearchResult.App(app.copy(packageName = "$it")) }
+        val sum = SearchResult.Calculation("1+1", "2")
+        val all = listOf(sum) + apps
+        fun shown(of: List<SearchResult>, about: SearchPart?, hit: Boolean = true) =
+            SearchPreviewFew.results(of, about, hit && SearchPreviewFew.topHit(of, about), columns = 4)
+        assertEquals(apps.take(1), shown(all, null))
+        assertEquals(apps.take(4), shown(all, null, hit = false))
+        assertEquals(listOf<SearchResult>(sum), shown(all, SearchPart.CALCULATION))
+        // Turned off, it leaves the first results.
+        assertEquals(apps.take(1), shown(apps, SearchPart.CALCULATION))
+        assertEquals(apps.take(8), shown(all, SearchPart.APPS))
+        assertEquals(apps.take(4), shown(all, SearchPart.WEB))
     }
 }

@@ -18,16 +18,8 @@ internal object PreviewRoom {
 
     const val NO_LIMIT = Int.MAX_VALUE
 
-    // TEMPORARY: the kinds whose previews are still to be redrawn for the
-    // room, and keep their old height until then. Take a kind out as its
-    // preview is, and the set and its uses below with the last.
-    val STILL_TALL = setOf(
-        PreviewKind.SEARCH
-    )
-
     // The most the preview's card takes on a page, in px.
-    fun rest(kind: PreviewKind, screen: DisplayMetrics): Int =
-        if (kind in STILL_TALL) NO_LIMIT else rest(screen.heightPixels, screen.density)
+    fun rest(screen: DisplayMetrics): Int = rest(screen.heightPixels, screen.density)
 
     fun rest(screenHeight: Int, density: Float): Int =
         minOf(REST_DP * density, screenHeight * REST_SHARE).coerceAtLeast(LEAST_DP * density).roundToInt()
@@ -35,8 +27,7 @@ internal object PreviewRoom {
     // The most it takes enlarged by a tap (PreviewSize), for what can't be
     // judged at rest. The Settings look's window keeps its tap to itself.
     fun large(kind: PreviewKind, screen: DisplayMetrics): Int = when (kind) {
-        in STILL_TALL -> NO_LIMIT
-        PreviewKind.SETTINGS -> rest(kind, screen)
+        PreviewKind.SETTINGS -> rest(screen)
         else -> large(screen.heightPixels, screen.density)
     }
 
