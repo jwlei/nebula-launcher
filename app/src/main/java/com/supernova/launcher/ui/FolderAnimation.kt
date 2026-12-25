@@ -16,7 +16,10 @@ enum class FolderAnimation {
     FLY,
 
     // The icon opens to a strip, the strip to the window (FolderUnfold).
-    UNFOLD;
+    UNFOLD,
+
+    // The apps swing out of the icon one after another (FolderFan).
+    FAN;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<FolderAnimation>("FolderAnimation", entries, GROW)

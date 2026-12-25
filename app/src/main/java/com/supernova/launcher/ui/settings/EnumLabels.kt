@@ -427,6 +427,7 @@ object EnumLabels {
         com.supernova.launcher.ui.FolderAnimation.GROW -> R.string.folder_animation_grow
         com.supernova.launcher.ui.FolderAnimation.FLY -> R.string.folder_animation_fly
         com.supernova.launcher.ui.FolderAnimation.UNFOLD -> R.string.folder_animation_unfold
+        com.supernova.launcher.ui.FolderAnimation.FAN -> R.string.folder_animation_fan
     }
 
     // Nebula: where the drawer's folders go in its list.

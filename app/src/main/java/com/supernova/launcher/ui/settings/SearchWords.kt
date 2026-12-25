@@ -71,6 +71,7 @@ internal object SearchWords {
         R.string.folder_animation_grow to listOf(R.string.folder_animation),
         R.string.folder_animation_fly to listOf(R.string.folder_animation),
         R.string.folder_animation_unfold to listOf(R.string.folder_animation),
+        R.string.folder_animation_fan to listOf(R.string.folder_animation),
         R.string.folder_scroll_keywords to listOf(R.string.folder_scroll),
         R.string.folder_preview_keywords to listOf(R.string.folder_icon_apps),
         R.string.folder_app_size_keywords to listOf(R.string.folder_app_size),

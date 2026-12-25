@@ -48,6 +48,7 @@ interface FolderOpening {
             val known = scene.icon.image != null
             return when {
                 known && animation == FolderAnimation.UNFOLD -> FolderUnfold(scene)
+                known && animation == FolderAnimation.FAN -> FolderFan(scene)
                 known && animation == FolderAnimation.FLY ->
                     scene.flying().takeIf { it.isNotEmpty() }?.let { FolderFly(scene, it) }
                 else -> null

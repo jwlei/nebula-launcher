@@ -694,6 +694,7 @@
     <string name="folder_animation_grow">Grow from icon</string>
     <string name="folder_animation_fly">Apps fly out</string>
     <string name="folder_animation_unfold">Unfold</string>
+    <string name="folder_animation_fan">Fan</string>
     <string name="folder_large_title">Large title</string>
     <string name="folder_large_title_summary">The folder\'s name in large letters above its apps</string>
     <string name="folder_show_name_summary">In the open folder, with its menu button beside it</string>

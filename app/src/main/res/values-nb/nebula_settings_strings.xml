@@ -552,6 +552,7 @@
     <string name="folder_animation_grow">Vokser fra ikonet</string>
     <string name="folder_animation_fly">Appene flyr ut</string>
     <string name="folder_animation_unfold">Brettes ut</string>
+    <string name="folder_animation_fan">Vifte</string>
     <string name="folder_large_title">Stor tittel</string>
     <string name="folder_large_title_summary">Mappens navn i stor skrift over appene</string>
     <string name="folder_show_name_summary">I den åpne mappen, med menyknappen ved siden av</string>
