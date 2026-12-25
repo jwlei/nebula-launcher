@@ -6,22 +6,24 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
 // Nebula: Folder settings' Behind an open folder: whether what is behind it is
-// darkened, blurred, both or neither. Not stored: it is read from the two
-// amounts, as their bars show them, and from whether each was switched off
-// here (DrawerExtras.folderDimOff, folderBlurOff), which keeps its amount.
+// darkened, blurred, both or neither. Not stored: it is what the two bars
+// under it show, 0 being off.
+//
+// A part turned off, here or by its bar, keeps the amount it had, for this to
+// bring back: that is what DrawerExtras.folderDimOff and folderBlurOff are
+// for, over an amount they leave in its pref. The bar reads 0 meanwhile.
 enum class FolderBehindParts(val darkens: Boolean, val blurs: Boolean) {
     NOTHING(false, false),
     DARKEN(true, false),
     BLUR(false, true),
     DARKEN_AND_BLUR(true, true);
 
-    // What picking it writes. A part with no amount yet, or one set to 0,
-    // starts with one that shows.
-    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = buildList {
-        if (darkens && FolderBehind.dimOf(prefs) == 0) add(PrefWrite(Pref.folderDim, START_DIM))
-        if (blurs && prefs.folderBehindBlur == 0) add(PrefWrite(Pref.folderBehindBlur, START_BLUR))
-        val switched = DrawerExtras.with(prefs) { copy(folderDimOff = !darkens, folderBlurOff = !blurs) }
-        add(PrefWrite(Pref.drawerExtras, switched.drawerExtras))
+    // Picking it: a part it adds has its amount back, or one to start with,
+    // and one that was on already stays as it is.
+    fun picked(prefs: LauncherPrefs): LauncherPrefs {
+        val dim = if (darkens) FolderBehind.keptDim(prefs).takeIf { it > 0 } ?: START_DIM else 0
+        val blur = if (blurs) prefs.folderBehindBlur.takeIf { it > 0 } ?: START_BLUR else 0
+        return withBlur(withDim(prefs, dim), blur)
     }
 
     companion object {
@@ -29,23 +31,41 @@ enum class FolderBehindParts(val darkens: Boolean, val blurs: Boolean) {
         const val START_BLUR = 50
 
         fun of(prefs: LauncherPrefs): FolderBehindParts {
-            val extras = DrawerExtras.of(prefs)
-            val darkens = !extras.folderDimOff && FolderBehind.dimOf(prefs) > 0
-            val blurs = !extras.folderBlurOff && prefs.folderBehindBlur > 0
+            val darkens = FolderBehind.dimOf(prefs) > 0
+            val blurs = FolderBehind.blurOf(prefs) > 0
             return entries.first { it.darkens == darkens && it.blurs == blurs }
         }
 
-        // All that was set of them, as from has it: a reset, or its undo.
-        fun restored(prefs: LauncherPrefs, from: LauncherPrefs): List<PrefWrite<*>> {
-            val then = DrawerExtras.of(from)
-            val switched = DrawerExtras.with(prefs) {
-                copy(folderDimOff = then.folderDimOff, folderBlurOff = then.folderBlurOff)
+        // The bars set to an amount. The amount kept is written only where it
+        // is another one, so a shade never set stays the way of opening's.
+        fun withDim(prefs: LauncherPrefs, amount: Int): LauncherPrefs {
+            val same = amount == 0 || amount == FolderBehind.keptDim(prefs)
+            return DrawerExtras.with(if (same) prefs else prefs.copy(folderDim = amount)) {
+                copy(folderDimOff = amount == 0)
             }
-            return listOf(
-                PrefWrite(Pref.folderDim, from.folderDim),
-                PrefWrite(Pref.folderBehindBlur, from.folderBehindBlur),
-                PrefWrite(Pref.drawerExtras, switched.drawerExtras)
-            )
         }
+
+        fun withBlur(prefs: LauncherPrefs, amount: Int): LauncherPrefs =
+            DrawerExtras.with(if (amount == 0) prefs else prefs.copy(folderBehindBlur = amount)) {
+                copy(folderBlurOff = amount == 0)
+            }
+
+        // Each as from has it stored: a reset, or its undo.
+        fun dimFrom(prefs: LauncherPrefs, from: LauncherPrefs): LauncherPrefs =
+            DrawerExtras.with(prefs.copy(folderDim = from.folderDim)) {
+                copy(folderDimOff = DrawerExtras.of(from).folderDimOff)
+            }
+
+        fun blurFrom(prefs: LauncherPrefs, from: LauncherPrefs): LauncherPrefs =
+            DrawerExtras.with(prefs.copy(folderBehindBlur = from.folderBehindBlur)) {
+                copy(folderBlurOff = DrawerExtras.of(from).folderBlurOff)
+            }
+
+        // What stores any of the above, in one go.
+        fun writes(changed: LauncherPrefs): List<PrefWrite<*>> = listOf(
+            PrefWrite(Pref.folderDim, changed.folderDim),
+            PrefWrite(Pref.folderBehindBlur, changed.folderBehindBlur),
+            PrefWrite(Pref.drawerExtras, changed.drawerExtras)
+        )
     }
 }

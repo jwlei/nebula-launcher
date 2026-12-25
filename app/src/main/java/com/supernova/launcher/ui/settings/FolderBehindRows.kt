@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.FolderBehind
 import com.supernova.launcher.ui.FolderBehindIn
@@ -13,23 +12,26 @@ import com.supernova.launcher.ui.FolderBehindParts
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 
-// Nebula: Folders' Behind an open folder (ui/FolderBehindParts), over the
-// rows of each part it is set to: how much (ui/FolderBehind), and on which
-// folders (ui/FolderBehindIn).
+// Nebula: Folders' Behind an open folder (ui/FolderBehindParts), over the two
+// bars it goes by, how dark and how blurred (ui/FolderBehind), and on which
+// folders each is (ui/FolderBehindIn). The bars are always there: one at 0 is
+// what turns its part off, and it must not go from under the finger.
 internal class FolderBehindRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val rows: SettingsCatalogue.Rows
 ) {
 
-    fun all(): List<SettingItem> = listOf(head()) +
-        listOf(dim(), place(R.string.folder_behind_dim_in, FolderBehindIn::ofDim) { copy(folderDimIn = it) })
-            .onEach { it.under(FolderBehindParts::darkens) } +
-        listOf(
-            blur(),
-            place(R.string.folder_behind_blur_in, FolderBehindIn::ofBlur) { copy(folderBlurIn = it) }
-                .blockedWhen { cantBlur() }
-        ).onEach { it.under(FolderBehindParts::blurs) }
+    fun all(): List<SettingItem> = listOf(head()) + listOf(
+        dim(),
+        place(R.string.folder_behind_dim_in, FolderBehindIn::ofDim) { copy(folderDimIn = it) }
+            .waitsOn(R.string.folder_behind_dim) { !FolderBehindParts.of(it).darkens },
+        blur(),
+        // Where the phone has no blur, that is the reason it gives.
+        place(R.string.folder_behind_blur_in, FolderBehindIn::ofBlur) { copy(folderBlurIn = it) }
+            .waitsOn(R.string.folder_behind_blur) { !FolderBehindParts.of(it).blurs && cantBlur() == null }
+            .blockedWhen { cantBlur() }
+    ).onEach { it.nested() }
 
     private fun head(): SettingItem = rows.choice(
         R.string.folder_behind, FolderBehindParts.entries, FolderBehindParts::of, { EnumLabels.of(it) },
@@ -37,35 +39,37 @@ internal class FolderBehindRows(
             val now = FolderBehindParts.of(prefs)
             joined(EnumLabels.of(now), cantBlur().takeIf { now.blurs })
         }
-    ) { picked -> viewModel.setAll(picked.writes(viewModel.state.value.prefs)) }
-        // With the amounts: the parts read from them as well.
+    ) { parts -> store { parts.picked(it) } }
+        // As its bars go back, amounts and all.
         .resettable(
-            RowReset({ a, b -> stored(a) != stored(b) }) {
-                viewModel.setAll(FolderBehindParts.restored(viewModel.state.value.prefs, from = it))
+            RowReset({ a, b -> FolderBehindParts.of(a) != FolderBehindParts.of(b) }) { from ->
+                store { FolderBehindParts.blurFrom(FolderBehindParts.dimFrom(it, from), from) }
             }
         ).searchableBy(R.string.folder_behind_keywords)
 
     // Unset, the shade is the way of opening's own, and a reset puts that
-    // back rather than the number it reads as. Off is the row's over it.
+    // back rather than the number it reads as.
     private fun dim(): SettingItem = SettingItem.Slider(
         R.string.folder_behind_dim,
-        min = 1, max = FolderBehind.DIM_MAX,
+        min = 0, max = FolderBehind.DIM_MAX,
         get = { FolderBehind.dimOf(it) },
-        set = { viewModel.set(Pref.folderDim, it) },
+        set = { amount -> store { FolderBehindParts.withDim(it, amount) } },
         display = { offOrPercent(context, it) },
-        preview = { p, v -> p.copy(folderDim = v) }
+        preview = FolderBehindParts::withDim
     ).resettable(
-        RowReset({ a, b -> a.folderDim != b.folderDim }) { viewModel.set(Pref.folderDim, it.folderDim) }
+        RowReset({ a, b -> storedDim(a) != storedDim(b) }) { from -> store { FolderBehindParts.dimFrom(it, from) } }
     ).searchableBy(R.string.folder_behind_keywords)
 
     private fun blur(): SettingItem = SettingItem.Slider(
         R.string.folder_behind_blur,
-        min = 1, max = FolderBehind.BLUR_MAX,
-        get = { it.folderBehindBlur },
-        set = { viewModel.set(Pref.folderBehindBlur, it) },
+        min = 0, max = FolderBehind.BLUR_MAX,
+        get = { FolderBehind.blurOf(it) },
+        set = { amount -> store { FolderBehindParts.withBlur(it, amount) } },
         display = { offOrPercent(context, it) },
-        preview = { p, v -> p.copy(folderBehindBlur = v) },
+        preview = FolderBehindParts::withBlur,
         note = { BlurSupport.of(context).note?.let(context::getString) }
+    ).resettable(
+        RowReset({ a, b -> storedBlur(a) != storedBlur(b) }) { from -> store { FolderBehindParts.blurFrom(it, from) } }
     ).blockedWhen { cantBlur() }.searchableBy(R.string.folder_behind_keywords)
 
     private fun place(
@@ -82,8 +86,8 @@ internal class FolderBehindRows(
     ) { picked -> viewModel.editDrawerExtras { put(picked) } }
         .searchableBy(R.string.folder_behind_keywords).searchableBy(R.string.folder_behind_in_keywords)
 
-    private fun SettingItem.under(part: (FolderBehindParts) -> Boolean): SettingItem =
-        hiddenWhen { dependsOn(R.string.folder_behind, !part(FolderBehindParts.of(it))) }.nested()
+    private fun store(change: (LauncherPrefs) -> LauncherPrefs) =
+        viewModel.setAll(FolderBehindParts.writes(change(viewModel.state.value.prefs)))
 
     private fun cantBlur(): Int? =
         R.string.folder_behind_blur_unsupported.takeUnless { BlurSupport.of(context).canBlur }
@@ -91,6 +95,8 @@ internal class FolderBehindRows(
     private fun joined(@StringRes value: Int, @StringRes why: Int?): String =
         listOfNotNull(value, why).joinToString(context.getString(R.string.separator)) { context.getString(it) }
 
-    private fun stored(prefs: LauncherPrefs) = FolderBehindParts.of(prefs) to
-        DrawerExtras.of(prefs).let { it.folderDimOff to it.folderBlurOff }
+    private companion object {
+        fun storedDim(prefs: LauncherPrefs) = prefs.folderDim to DrawerExtras.of(prefs).folderDimOff
+        fun storedBlur(prefs: LauncherPrefs) = prefs.folderBehindBlur to DrawerExtras.of(prefs).folderBlurOff
+    }
 }

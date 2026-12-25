@@ -51,8 +51,11 @@ internal class HeldRow(
         if (at != RecyclerView.NO_POSITION) rowAt(at)?.let { take(it, title, bar) }
     }
 
-    // A whole row, out of sight or not.
+    // A whole row, out of sight or not. While another is held over an open
+    // preview, the change is that one's own doing, and it stays the one held:
+    // a bar let go at 0 also changes what the row over it reads.
     fun take(row: RowSpot) {
+        if (fold.open && hold?.row.let { it != null && it != row }) return
         val view = viewOf(row)
         if (view == null) fold.show() else take(row, view, view)
     }

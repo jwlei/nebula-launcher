@@ -22,8 +22,9 @@ class FolderBehindTest {
     }
 
     @Test
-    fun `the shade stops short of black`() {
-        assertEquals(FolderBehind.DIM_MAX, FolderBehind.dimFor(100, fullScreen = false))
+    fun `the shade goes from none to all black`() {
+        assertEquals(100, FolderBehind.dimFor(100, fullScreen = false))
+        assertEquals(255, FolderBehind.alphaOf(100))
         assertEquals(0, FolderBehind.alphaOf(0))
         assertEquals(128, FolderBehind.alphaOf(50))
     }
