@@ -22,8 +22,6 @@ internal object PreviewRoom {
     // room, and keep their old height until then. Take a kind out as its
     // preview is, and the set and its uses below with the last.
     val STILL_TALL = setOf(
-        // The four List pages.
-        PreviewKind.LIST,
         PreviewKind.SEARCH
     )
 

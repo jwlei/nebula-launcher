@@ -276,7 +276,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.INDEX -> buildIndex(prefs, viewModel)
-            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel, listPage).also {
+            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel, listPage, ::listRoom).also {
                 addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
             }
             PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> buildTheme(kind, viewModel)
@@ -656,6 +656,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         get() = widgetGrid?.cutOff ?: widgetPage?.cutOff ?: feedPreview?.cutOff ?: folderRoom?.cutOff
             ?: indexPreview?.let { (it.cutOff * drawnScale(it.view)).toInt() }
             ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() }
+            ?: listPreview?.cutOff
             ?: menuFrame?.let { it.squeezed + menuLeftOut * dp(LEFT_OUT_DP) } ?: 0
 
     // Nebula: its card is on its way between its two sizes (PreviewPane).
@@ -674,6 +675,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     // it has none, though a sheet that scrolls tells its height the same way.
     private fun toldRoom(heightMeasureSpec: Int): Int =
         if (pane == null && MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else heightMeasureSpec
+
+    // Nebula: the List's room at rest, null where it shows all it has.
+    private fun listRoom(): Int? = if (showsAll) null else restRoom
 
     // How much a view is shrunk on screen by the frames between it and
     // this preview.
@@ -2591,7 +2595,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         // The previews that leave some out until they are enlarged.
         val LESS_AT_REST =
-            setOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW)
+            setOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW, PreviewKind.LIST)
         const val DRAWER_LIST_ICON_DP = 40
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,
