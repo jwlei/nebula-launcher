@@ -570,7 +570,7 @@ class SettingsActivity : AppCompatActivity() {
         previews = PreviewController(viewModel)
         previews.onShown = ::showPreviewBlur
         previewFold = com.supernova.launcher.ui.settings.PreviewFold(
-            binding.previewPane, binding.previewFold, binding.previewPin
+            binding.previewPane, binding.previewFold, binding.previewPin, held = { previews.isTracking }
         ) { Animations.duration(viewModel.state.value.prefs, it) }
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(
@@ -1678,8 +1678,9 @@ class SettingsActivity : AppCompatActivity() {
     // sit inside its padding. Nebula: none is taller than its room, and the
     // minimum follows it down (a phone on its side).
     private fun fitPaneTo(view: com.supernova.launcher.ui.settings.preview.SettingsPreviewView, kind: PreviewKind) {
-        val room = com.supernova.launcher.ui.settings.preview.PreviewRoom.rest(kind, resources.displayMetrics)
-        binding.previewPane.room = room
+        val rooms = com.supernova.launcher.ui.settings.preview.PreviewRoom
+        val room = rooms.rest(kind, resources.displayMetrics)
+        previewFold.fit(room, rooms.large(kind, resources.displayMetrics))
         val pad = if (view.fillsPane) 0 else resources.getDimensionPixelSize(R.dimen.space_sm)
         binding.previewPane.setPadding(binding.previewPane.paddingLeft, pad, binding.previewPane.paddingRight, pad)
         val paneMin = resources.getDimensionPixelSize(R.dimen.settings_preview_min_height).coerceAtMost(room)

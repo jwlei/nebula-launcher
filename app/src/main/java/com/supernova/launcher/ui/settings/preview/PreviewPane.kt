@@ -50,6 +50,9 @@ class PreviewPane @JvmOverloads constructor(
     // Nebula: a swipe up or down that starts on the preview, wherever on it
     // (PreviewFold). What it shows keeps its taps and its sideways swipes.
     internal var onSwipe: ((PreviewSwipe.Way) -> Unit)? = null
+
+    // Nebula: a tap that nothing in the preview took (PreviewSize).
+    internal var onTap: (() -> Unit)? = null
     private val swipe = PreviewSwipe(ViewConfiguration.get(context).scaledTouchSlop)
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = swiped(ev)
@@ -58,6 +61,7 @@ class PreviewPane @JvmOverloads constructor(
     @SuppressLint("ClickableViewAccessibility") // The chevron is its button.
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked != MotionEvent.ACTION_DOWN) swiped(event)
+        if (event.actionMasked == MotionEvent.ACTION_UP && swipe.still) onTap?.invoke()
         return onSwipe != null
     }
 
@@ -88,6 +92,18 @@ class PreviewPane @JvmOverloads constructor(
             requestLayout()
         }
 
+    // Nebula: how tall it would be with no limit, as last measured.
+    var whole = 0
+        private set
+
+    // Nebula: on its way between its two sizes.
+    var resizing = false
+        set(value) {
+            if (field == value) return
+            field = value
+            (getChildAt(0) as? SettingsPreviewView)?.resizing = value
+        }
+
     // Nebula: never over its room, whatever the preview in it asks for. Given
     // a height (folded, PreviewFold), its preview keeps its own and is cut
     // off at the pane's foot: the strip shows the top of it.
@@ -95,9 +111,13 @@ class PreviewPane @JvmOverloads constructor(
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val padding = paddingTop + paddingBottom
         val tall = getChildAt(0)?.let { fit(it, width - paddingLeft - paddingRight, padding) } ?: 0
+        whole = padding + natural + ((getChildAt(0) as? SettingsPreviewView)?.cutOff ?: 0)
         val wanted = maxOf(tall + padding, suggestedMinimumHeight).coerceAtMost(room)
         setMeasuredDimension(width, resolveSize(wanted, heightMeasureSpec))
     }
+
+    // The preview's height before it is drawn smaller.
+    private var natural = 0
 
     // Lays the preview out at its own height, smaller as a whole where that
     // is over the room; returns the height it is drawn at.
@@ -106,7 +126,7 @@ class PreviewPane @JvmOverloads constructor(
         val told = MeasureSpec.makeMeasureSpec(most, MeasureSpec.UNSPECIFIED)
         val scale = PreviewRoom.scale(if (most == 0) room else most) { scale ->
             preview.measure(MeasureSpec.makeMeasureSpec((width / scale).roundToInt(), MeasureSpec.EXACTLY), told)
-            preview.measuredHeight
+            preview.measuredHeight.also { if (scale == 1f) natural = it }
         }
         preview.pivotX = 0f
         preview.pivotY = 0f

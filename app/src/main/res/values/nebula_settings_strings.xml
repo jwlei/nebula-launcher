@@ -551,6 +551,8 @@
     <string name="set_double_tap_action">Set double tap action</string>
     <string name="preview_fold">Fold the preview</string>
     <string name="preview_unfold">Open the preview</string>
+    <string name="preview_enlarge">Enlarge preview</string>
+    <string name="preview_make_smaller">Make preview smaller</string>
     <string name="preview_auto_collapse">Fold previews on scroll</string>
     <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in Language and app.</string>
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it.</string>

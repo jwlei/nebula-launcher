@@ -122,6 +122,10 @@ internal class WidgetPagePreview private constructor(
         requestLayout()
     }
 
+    // How much taller it would be at its full width.
+    var cutOff = 0
+        private set
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val edge = (EDGE_DP * density).roundToInt()
@@ -133,6 +137,8 @@ internal class WidgetPagePreview private constructor(
             MeasureSpec.makeMeasureSpec(cell.height, MeasureSpec.EXACTLY)
         )
         setMeasuredDimension(width, (cell.height * scale).roundToInt() + 2 * edge)
+        val widest = WidgetFit.scale(cell, width - 2 * edge, cell.height)
+        cutOff = (cell.height * (widest - scale)).roundToInt()
     }
 
     // The cell at its real size, shrunk from its corner and centred: the

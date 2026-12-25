@@ -598,6 +598,24 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
+    // Nebula: how much taller it would be with more room than it was given,
+    // where it fills the room in a way of its own (PreviewPane.whole).
+    val cutOff: Int
+        get() = widgetGrid?.cutOff ?: widgetPage?.cutOff ?: feedPreview?.cutOff
+            ?: indexPreview?.let { (it.cutOff * drawnScale(it.view)).toInt() } ?: 0
+
+    // Nebula: its card is on its way between its two sizes (PreviewPane).
+    var resizing = false
+        set(value) {
+            field = value
+            feedPreview?.resizing = value
+        }
+
+    // Nebula: a finger's tap is its card's, which tells it from a swipe
+    // (PreviewPane.onTap). A key's or a screen reader's clicks it here.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: android.view.MotionEvent): Boolean = pane == null && super.onTouchEvent(event)
+
     // Nebula: the height its card has for it (PreviewRoom.inSpec); on its own
     // it has none, though a sheet that scrolls tells its height the same way.
     private fun toldRoom(heightMeasureSpec: Int): Int =

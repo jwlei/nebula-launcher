@@ -78,15 +78,24 @@ class IndexPreview(
         addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
     }
 
+    // How much taller it is with nothing cut off, at the panel's own size.
+    var cutOff = 0
+        private set
+
     val view: View = object : LinearLayout(context) {
+        // Its tiles and buttons are the panel's, which take taps.
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean = false
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val most = PreviewRoom.inSpec(heightMeasureSpec) ?: Int.MAX_VALUE
             val margin = (paddingBottom - defaultFoot).coerceAtLeast(0)
             tilesRoom.layoutParams.height =
                 minOf(tilesHeight, most - context.dp(HEADER_DP) - margin).coerceAtLeast(context.dp(TILES_MIN_DP))
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val whole = context.dp(HEADER_DP) + tilesHeight + paddingBottom
             val least = context.dp(HEADER_DP) + tilesRoom.measuredHeight + margin
             setMeasuredDimension(measuredWidth, measuredHeight.coerceIn(least, maxOf(least, most)))
+            cutOff = whole - measuredHeight
         }
     }.apply {
         orientation = LinearLayout.VERTICAL

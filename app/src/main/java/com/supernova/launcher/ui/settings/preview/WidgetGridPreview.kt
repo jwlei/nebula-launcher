@@ -74,6 +74,10 @@ class WidgetGridPreview(context: Context) : View(context) {
         return if (cell.first > 0) cell.second.toFloat() / cell.first else 1f
     }
 
+    // How much taller it would be at its full width.
+    var cutOff = 0
+        private set
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val prefs = prefs
@@ -85,6 +89,7 @@ class WidgetGridPreview(context: Context) : View(context) {
             (cellWidth * cellShape(prefs) * WidgetGridSample.ROWS + 2 * dp(PAD_DP)).toInt()
         }
         setMeasuredDimension(width, wanted.coerceAtMost(most))
+        cutOff = wanted - measuredHeight
     }
 
     override fun onDraw(canvas: Canvas) {

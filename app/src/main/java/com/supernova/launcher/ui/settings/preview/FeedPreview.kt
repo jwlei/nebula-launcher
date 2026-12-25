@@ -98,17 +98,32 @@ internal class FeedPreview(
         return Card(box.background as GradientDrawable, title, rows, mark)
     }
 
+    // While its card grows or shrinks a cut-off card shows as far as it goes.
+    var resizing = false
+        set(value) {
+            field = value
+            requestLayout()
+        }
+
+    // How much taller it is with all its cards.
+    var cutOff = 0
+        private set
+
     // As tall as the cards that are whole in the room a page has for it, the
     // first at least; the next is cut off by the foot's padding.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val whole = measuredHeight
+        cutOff = 0
         val most = PreviewRoom.inSpec(heightMeasureSpec) ?: return
         var foot = paddingTop
         val feet = children.filter { it.isVisible }.map { view ->
             foot += view.marginTop + view.measuredHeight
             foot + paddingBottom
         }.toList().takeLast(cards.size)
-        setMeasuredDimension(measuredWidth, feet.lastOrNull { it <= most } ?: feet.first())
+        val shown = feet.lastOrNull { it <= most } ?: feet.first()
+        setMeasuredDimension(measuredWidth, if (resizing) minOf(whole, maxOf(shown, most)) else shown)
+        cutOff = whole - measuredHeight
     }
 
     // As FeedController.applyStyle styles the feed.

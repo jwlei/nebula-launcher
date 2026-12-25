@@ -20,7 +20,7 @@ internal object PreviewRoom {
 
     // TEMPORARY: the kinds whose previews are still to be redrawn for the
     // room, and keep their old height until then. Take a kind out as its
-    // preview is, and the set and its use in rest() with the last.
+    // preview is, and the set and its uses below with the last.
     val STILL_TALL = setOf(
         PreviewKind.FOLDER,
         // App drawer, Drawer dock and Drawer search bar.
@@ -38,6 +38,22 @@ internal object PreviewRoom {
 
     fun rest(screenHeight: Int, density: Float): Int =
         minOf(REST_DP * density, screenHeight * REST_SHARE).coerceAtLeast(LEAST_DP * density).roundToInt()
+
+    // The most it takes enlarged by a tap (PreviewSize), for what can't be
+    // judged at rest. The Settings look's window keeps its tap to itself.
+    fun large(kind: PreviewKind, screen: DisplayMetrics): Int = when (kind) {
+        in STILL_TALL -> NO_LIMIT
+        PreviewKind.SETTINGS -> rest(kind, screen)
+        else -> large(screen.heightPixels, screen.density)
+    }
+
+    fun large(screenHeight: Int, density: Float): Int =
+        maxOf((screenHeight * LARGE_SHARE).roundToInt(), rest(screenHeight, density))
+
+    // Whether enlarging shows any more of a preview now tall high, which
+    // takes whole where nothing limits it.
+    fun grows(tall: Int, whole: Int, large: Int, density: Float): Boolean =
+        minOf(whole, large) - tall >= LEAST_GAIN_DP * density
 
     // In a view's onMeasure: the height left for it in a pinned preview, in
     // px; null where there is no limit.
@@ -60,6 +76,8 @@ internal object PreviewRoom {
 
     private const val REST_DP = 200f
     private const val REST_SHARE = 0.3f
+    private const val LARGE_SHARE = 0.42f
+    private const val LEAST_GAIN_DP = 16f
 
     // Its two 48dp buttons, one over the other, and their margins.
     private const val LEAST_DP = 104f

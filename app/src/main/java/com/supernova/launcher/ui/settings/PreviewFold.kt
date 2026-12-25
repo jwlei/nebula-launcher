@@ -1,9 +1,7 @@
 package com.supernova.launcher.ui.settings
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageButton
 import androidx.core.content.edit
 import com.supernova.launcher.R
@@ -18,16 +16,20 @@ import com.supernova.launcher.ui.settings.preview.PreviewPane
 // holds it open, and coming to rest back at the top opens it (FoldOnScroll);
 // opening it by its chevron after a scroll folded it pins it, as that asks to
 // keep it. The first fold by a scroll says where that is set. The pin shows
-// only while the setting is on and the preview is open.
+// only while the setting is on and the preview is open. Its height, and the
+// tap that enlarges it, are PreviewSize's.
 class PreviewFold(
     private val pane: PreviewPane,
     private val chevron: ImageButton,
     private val pin: ImageButton,
+    // A bar on the page is held.
+    held: () -> Boolean,
     // A base duration through the launcher's animation settings
     // (Animations.duration): 0 and it folds at once.
     private val durationMs: (Long) -> Long
 ) {
     private val context: Context get() = pane.context
+    private val size = PreviewSize(pane, held, durationMs)
 
     var open = true
         private set
@@ -40,7 +42,6 @@ class PreviewFold(
         }
 
     private var foldedByScroll = false
-    private var running: ValueAnimator? = null
 
     // Where the chevron was last sent; NaN before the first time.
     private var chevronTo = Float.NaN
@@ -54,13 +55,15 @@ class PreviewFold(
         pin.setOnClickListener { pinned = !pinned }
     }
 
+    // The most the page's preview takes, at rest and enlarged (PreviewRoom).
+    fun fit(rest: Int, large: Int) = size.fit(rest, large)
+
     // A new page: open at once.
     fun reset(pinned: Boolean) {
-        running?.cancel()
+        size.reset()
         open = true
         foldedByScroll = false
         this.pinned = pinned
-        setHeight(ViewGroup.LayoutParams.WRAP_CONTENT)
         showButtons()
     }
 
@@ -97,7 +100,8 @@ class PreviewFold(
     internal var keeping = false
 
     // Still folding or opening, and how much taller it is open.
-    val moving: Boolean get() = running?.isRunning == true
+    val moving: Boolean get() = size.moving
+    val openHeight: Int get() = size.openHeight
     val growth: Int get() = openHeight - pane.height
 
     // A bar on the page moved, or another row changed: its preview shows what
@@ -109,7 +113,7 @@ class PreviewFold(
     private fun fold(byScroll: Boolean) {
         open = false
         foldedByScroll = byScroll
-        animateTo(context.dp(FOLDED_DP))
+        size.foldTo(context.dp(FOLDED_DP))
         showButtons(turn = true)
     }
 
@@ -119,43 +123,8 @@ class PreviewFold(
         }
         open = true
         foldedByScroll = false
-        animateTo(openHeight, then = ViewGroup.LayoutParams.WRAP_CONTENT)
+        size.open()
         showButtons(turn = true)
-    }
-
-    val openHeight: Int
-        get() {
-            val width = View.MeasureSpec.makeMeasureSpec(pane.width, View.MeasureSpec.EXACTLY)
-            pane.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-            return pane.measuredHeight
-        }
-
-    private fun animateTo(height: Int, then: Int = height) {
-        running?.cancel()
-        val ms = durationMs(DURATION_MS)
-        if (ms <= 0L || !pane.isLaidOut) {
-            setHeight(then)
-            return
-        }
-        running = ValueAnimator.ofInt(pane.height, height).apply {
-            duration = ms
-            // Nebula: it is on screen and only changes size.
-            interpolator = Motion.MOVE
-            addUpdateListener { setHeight(it.animatedValue as Int) }
-            addListener(object : android.animation.AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: android.animation.Animator) {
-                    if (running === animation) setHeight(then)
-                }
-            })
-            start()
-        }
-    }
-
-    private fun setHeight(height: Int) {
-        val params = pane.layoutParams
-        if (params.height == height) return
-        params.height = height
-        pane.layoutParams = params
     }
 
     // turn: the chevron turns over as the pane folds or opens, as the
@@ -166,7 +135,7 @@ class PreviewFold(
         if (degrees != chevronTo) {
             chevronTo = degrees
             chevron.animate().cancel()
-            val ms = if (turn && pane.isLaidOut) durationMs(DURATION_MS) else 0L
+            val ms = if (turn && pane.isLaidOut) durationMs(PreviewSize.DURATION_MS) else 0L
             if (ms > 0L) {
                 chevron.animate().rotation(degrees).setDuration(ms).setInterpolator(Motion.OUT).start()
             } else {
@@ -181,7 +150,6 @@ class PreviewFold(
 
     companion object {
         private const val FOLDED_DP = 56
-        private const val DURATION_MS = Motion.MEDIUM_MS
         private const val UP = 180f
         private const val KEY_AUTO_COLLAPSE = "preview_auto_collapse"
         private const val KEY_FOLD_HINT = "preview_fold_hint_shown"
