@@ -2516,7 +2516,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Folder icon appearance: shape + outline/window-color toggles, all
-    // edited against a live FolderIconDrawable preview of placeholder tiles.
+    // edited against a live FolderIconDrawable preview.
     // Only OK commits the prefs.
     private fun showFolderIconEditor() {
         val dialogBinding = DialogFolderIconBinding.inflate(layoutInflater)
@@ -2529,13 +2529,8 @@ class SettingsActivity : AppCompatActivity() {
         dialogBinding.outlineCheck.isChecked = prefs.folderIconOutline
         dialogBinding.matchColorCheck.isChecked = prefs.folderMatchWindowColor
 
-        // Placeholder members: colored tiles, so the preview needs no app icons.
-        val sampleIcons = listOf(0xFFEF5350, 0xFF42A5F5, 0xFF66BB6A, 0xFFFFCA28).map { color ->
-            android.graphics.drawable.GradientDrawable().apply {
-                setColor(color.toInt())
-                cornerRadius = 8f * resources.displayMetrics.density
-            }
-        }
+        // Nebula: the apps of the page's own preview, no placeholder tiles.
+        val sampleIcons = com.supernova.launcher.ui.FolderPictures(this, viewModel).sampleMembers()
         val resolved = Styles.resolve(this, prefs).of(SurfaceId.FOLDER)
 
         fun refresh() {

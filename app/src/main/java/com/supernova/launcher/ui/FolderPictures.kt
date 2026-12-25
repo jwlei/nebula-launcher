@@ -5,13 +5,14 @@ import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.ui.settings.FolderStyleRows
 import com.supernova.launcher.ui.settings.FolderTarget
 
 // Nebula: a picture of an arrangement of a folder icon's apps, for the page
 // that picks one (#13, ui/settings/PictureChoicePage): a folder's icon drawn
 // that way (ItemIcons), otherwise as it is set. What of and samples give is
 // for off the main thread.
-internal class FolderPictures(context: Context, private val viewModel: LauncherViewModel) {
+internal class FolderPictures(private val context: Context, private val viewModel: LauncherViewModel) {
     private val icons = ItemIcons(context, viewModel)
 
     // Of one folder, with its own apps and otherwise its look; null is as the
@@ -25,10 +26,23 @@ internal class FolderPictures(context: Context, private val viewModel: LauncherV
     // arrangement draws but Grid in a grid, of which nine show both the large
     // and the small apps, where its sixteen are all small.
     fun samples(): (FolderArrangement) -> Drawable? {
+        val drawn by lazy(sampleApps())
+        return { icons.composedFolderIcon(drawn, FolderLook(iconApps = it)) }
+    }
+
+    // Those the icon has as it is set, for the preview in Folder icon
+    // appearance: the ones the Folders page's own preview has.
+    fun sampleMembers(): List<Drawable> {
+        val prefs = viewModel.state.value.prefs
+        return ItemIcons.iconMembers(context, prefs, FolderStyleRows.opening(prefs, null), sampleApps()())
+            // An icon has one set of bounds, and these are the drawer's too.
+            .map { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
+    }
+
+    private fun sampleApps(): () -> List<Drawable> {
         val catalog = viewModel.appCatalog()
         val apps = viewModel.visibleApps()
-        val drawn by lazy { apps.asSequence().mapNotNull { catalog.iconFor(it) }.take(APPS).toList() }
-        return { icons.composedFolderIcon(drawn, FolderLook(iconApps = it)) }
+        return { apps.asSequence().mapNotNull { catalog.iconFor(it) }.take(APPS).toList() }
     }
 
     // The folder's icon for a look, whatever covers its apps left out: an
