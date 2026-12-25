@@ -1027,6 +1027,8 @@
     <string name="returning_home_keywords">return back close app home unlock icons settle rows rise fade in arrive animation</string>
     <string name="returning_icons_settle">Icons settle in</string>
     <string name="returning_rows_rise">Rows settle upward</string>
+    <string name="returning_only_unlocked">Only after unlocking</string>
+    <string name="returning_only_unlocked_summary">Plays when you unlock the phone, not each time you leave an app</string>
     <string name="status_dock_shade">Darken top and bottom edges</string>
     <string name="status_dock_shade_summary">Makes white icons and text easier to read on a bright wallpaper</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->

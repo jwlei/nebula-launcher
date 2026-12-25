@@ -235,6 +235,7 @@ class LauncherActivity :
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.supernova.launcher.ui.LaunchPrelude(binding.root) }
     private var appReturn: AppReturn? = null
+    private val unlockWatch = com.supernova.launcher.ui.UnlockWatch(this)
     // Nebula: the home screen's own part of opening an app and coming back.
     private val homeMotion by lazy {
         com.supernova.launcher.ui.HomeMotion(
@@ -1819,9 +1820,10 @@ class LauncherActivity :
     // from doesn't settle by itself; the system is still told its place. Else
     // that comes first, as it measures the icon.
     private fun comeHome(returning: AppReturn?, cameBack: Boolean) {
-        val arrives = homeMotion.arrives(cameBack)
+        val justUnlocked = unlockWatch.take()
+        val arrives = homeMotion.arrives(cameBack, justUnlocked)
         if (returning != null && !arrives) animateAppReturn(returning)
-        homeMotion.resumed(cameBack, arrives) {
+        homeMotion.resumed(cameBack, arrives, justUnlocked) {
             returning?.landingIcon(binding, viewModel.state.value.model.items)
         }
     }

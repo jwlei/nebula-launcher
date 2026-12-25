@@ -22,6 +22,10 @@ enum class ReturningHome {
 
     companion object {
         fun of(prefs: LauncherPrefs): ReturningHome = DrawerExtras.of(prefs).returningHome
+
+        // The one that plays on this return.
+        fun played(prefs: LauncherPrefs, justUnlocked: Boolean): ReturningHome =
+            of(prefs).takeIf { justUnlocked || !DrawerExtras.of(prefs).returningOnlyUnlocked } ?: NONE
     }
 }
 

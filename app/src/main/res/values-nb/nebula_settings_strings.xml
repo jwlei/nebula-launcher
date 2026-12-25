@@ -828,6 +828,8 @@
     <string name="returning_home_keywords">tilbake hjem lukke app låse opp ikoner legger seg på plass rader stiger tone inn animasjon</string>
     <string name="returning_icons_settle">Ikonene legger seg på plass</string>
     <string name="returning_rows_rise">Radene stiger på plass</string>
+    <string name="returning_only_unlocked">Bare etter opplåsing</string>
+    <string name="returning_only_unlocked_summary">Spilles når du låser opp telefonen, ikke hver gang du går ut av en app</string>
     <string name="status_dock_shade">Mørkere kant øverst og nederst</string>
     <string name="status_dock_shade_summary">Gjør hvite ikoner og hvit tekst lettere å lese på en lys bakgrunn</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->

@@ -68,19 +68,20 @@ internal class HomeMotion(
     }
 
     // Whether Returning home plays as the launcher comes back in front.
-    fun arrives(cameBack: Boolean): Boolean = cameBack && wasAway && !isCovered() &&
-        Animations.enabled(prefs()) && ReturningHome.of(prefs()) != ReturningHome.NONE
+    fun arrives(cameBack: Boolean, justUnlocked: Boolean): Boolean = cameBack && wasAway && !isCovered() &&
+        Animations.enabled(prefs()) && ReturningHome.played(prefs(), justUnlocked) != ReturningHome.NONE
 
-    // Back in front. cameBack: something covered the launcher meanwhile.
-    // measure: run with every icon laid out and in its place.
-    fun resumed(cameBack: Boolean, arrives: Boolean, measure: () -> Unit) {
+    // Back in front. cameBack: something covered the launcher meanwhile, an
+    // app that is on its way off the screen unless justUnlocked. measure: run
+    // with every icon laid out and in its place.
+    fun resumed(cameBack: Boolean, arrives: Boolean, justUnlocked: Boolean, measure: () -> Unit) {
         val opened = left
         left = null
         val plays = Animations.enabled(prefs()) && !isCovered()
         if (!cameBack) {
             notCovered.run()
         } else if (plays && (arrives || opened != null)) {
-            moves.back(lateMs = APP_LEAVES_MS) {
+            moves.back(lateMs = if (justUnlocked) 0L else APP_LEAVES_MS) {
                 if (arrives) measure()
                 returnOf(opened, arrives)
             }

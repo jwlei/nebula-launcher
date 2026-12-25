@@ -79,6 +79,8 @@ data class DrawerExtras(
     val homeStepsBack: Boolean = false,
     // Animations' Returning home (ui/ReturningHome).
     val returningHome: com.supernova.launcher.ui.ReturningHome = com.supernova.launcher.ui.ReturningHome.NONE,
+    // Under it, Only after unlocking (ui/UnlockWatch).
+    val returningOnlyUnlocked: Boolean = false,
     // Home screen > Pages' Mark the home page: a small house in place of its
     // dot in the page indicator (ui/PageDotRow).
     val indicatorHome: Boolean = false,
