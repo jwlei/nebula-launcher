@@ -4,21 +4,16 @@ import android.content.Context
 import com.supernova.launcher.AppLanguage
 import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
-import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.OpenFromIcon
-import com.supernova.launcher.ui.editDrawerExtras
-import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: what belongs to the launcher as a whole rather than to one of its
 // surfaces: the language, the default launcher, a restart, how the app
 // behaves and how Settings looks, in the main list's Nebula card; and every
-// animation, on a page of its own under Customize.
+// animation, on a page of its own under Customize (AnimationRows).
 object LauncherSettingsPage {
 
     // Rows elsewhere that do nothing while the launcher's animations are off
@@ -37,8 +32,6 @@ object LauncherSettingsPage {
         }
     }
 
-    private val noAnimations: (LauncherPrefs) -> Boolean = { it.disableAnimations }
-
     fun section(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(
             R.string.launcher_settings,
@@ -51,7 +44,7 @@ object LauncherSettingsPage {
 
     // Nebula: a row of the main list's Customize card.
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
-        SettingsSection(R.string.group_animations, animations(context, viewModel, actions))
+        SettingsSection(R.string.group_animations, AnimationRows(context, viewModel, actions).all())
 
     private fun behavior(context: Context, viewModel: LauncherViewModel) =
         listOf(
@@ -87,88 +80,6 @@ object LauncherSettingsPage {
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
             ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings)
         )
-
-    private fun animations(
-        context: Context,
-        viewModel: LauncherViewModel,
-        actions: SettingsCatalogue.Actions
-    ): List<SettingItem> {
-        val rows = SettingsCatalogue.Rows(context, viewModel, actions)
-        val motionRows = MotionChoiceSheet.Rows(context, viewModel, actions.pickChoice)
-        return listOf(
-            // With the phone's animations off, the scroll effects still play
-            // under the finger (Animations.pageEffects); the rest do nothing,
-            // and say so. Settings' own follow these.
-            SettingItem.Header(R.string.group_animations),
-            SettingItem.Toggle(
-                R.string.disable_animations,
-                get = { it.disableAnimations },
-                set = { viewModel.set(Pref.disableAnimations, it) }
-            ),
-            rows.choice(
-                R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,
-                { it.animationSpeed }, { EnumLabels.of(it) }
-            ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-            motionRows.choice(
-                R.string.launch_animation, ChoicePreview.Launch,
-                { it.launchAnimation }, { EnumLabels.of(it) }
-            ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-            openFromIcon(viewModel),
-            ReturnRows.homeStepsBack(viewModel).waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-            ReturnRows.returningHome(viewModel, motionRows).waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-            ReturnRows.onlyUnlocked(viewModel).waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-            motionRows.choice(
-                R.string.home_page_transition, ChoicePreview.PageEffect,
-                { it.scrollEffect }, { EnumLabels.of(it) }
-            ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
-            // Nebula: the drawer's swipes, between its pages and its tabs,
-            // right under the home screen's they follow until set apart.
-            motionRows.choice(
-                R.string.drawer_page_transition, ChoicePreview.DrawerPage,
-                { it.drawerPageEffect },
-                { effect -> effect.own?.let { EnumLabels.of(it) } ?: R.string.drawer_effect_same_as_home }
-            ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                .searchableBy(R.string.drawer_swipe_keywords),
-            motionRows.choice(
-                R.string.drawer_opening, ChoicePreview.Drawer,
-                { it.drawerTransition }, { EnumLabels.of(it) }
-            ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-            drawerClosing(viewModel, motionRows),
-            SearchAnimationRow.row(context, viewModel, rows),
-            FolderAnimationRow.of(context, viewModel, actions.pickChoice)
-                .waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff),
-            MenuAnimationRow.of(context, viewModel, rows).waitsOn(R.string.disable_animations, noAnimations)
-                .blockedWhen(phoneAnimationsOff),
-        )
-    }
-
-    // Nebula: with the opening on None the drawer is gone at once.
-    private fun drawerClosing(viewModel: LauncherViewModel, rows: MotionChoiceSheet.Rows): SettingItem =
-        rows.choice(
-            R.string.drawer_closing, ChoicePreview.DrawerShut,
-            { DrawerExtras.of(it).drawerClosing }, { EnumLabels.of(it) }
-        ) { viewModel.editDrawerExtras { copy(drawerClosing = it) } }
-            .waitsOn(R.string.drawer_opening) { !DrawerClosing.offered(it) }
-            .waitsOn(R.string.disable_animations, noAnimations)
-            .blockedWhen(phoneAnimationsOff)
-
-    // Nebula: whether the app opens out of the icon tapped and settles back
-    // on it (ui/OpenFromIcon), which only Adaptive icon can.
-    private fun openFromIcon(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
-        R.string.open_from_icon,
-        get = OpenFromIcon::isOn,
-        set = { on -> viewModel.editHomeScreens { OpenFromIcon.with(it, on) } },
-        subtitle = R.string.open_from_icon_summary
-    ).searchableBy(R.string.open_from_icon_keywords)
-        .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }
-        .waitsOn(R.string.disable_animations, noAnimations)
-        .blockedWhen(phoneAnimationsOff)
 
     private fun app(context: Context, actions: SettingsCatalogue.Actions) =
         listOfNotNull(

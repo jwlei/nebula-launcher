@@ -913,6 +913,10 @@
     <string name="results_keyboard_summary">Når du søker i Innstillinger. Når valget er av, lukkes tastaturet når du ruller i treffene.</string>
     <string name="needs_animations_off">Animasjoner er av, på Animasjoner-siden</string>
     <string name="section_animations_subtitle">Hastighet, åpning av apper, side- og skuffeoverganger</string>
+    <string name="group_animations_general">Generelt</string>
+    <string name="group_animations_apps">Åpning av apper</string>
+    <string name="group_animations_pages">Sider og appskuff</string>
+    <string name="group_animations_windows">Søk, mapper og menyer</string>
     <string name="themes">Mine temaer</string>
     <string name="themes_summary">Lagre utseendet ditt, bytt mellom utseender, del ett som en fil</string>
     <string name="themes_about">Trykk på et tema, så Bruk tema for å ta det i bruk. Hold på det for mer. Farger, glass, kantlinjer og hjørner endres. Oppsettet og appene dine blir som de er.</string>

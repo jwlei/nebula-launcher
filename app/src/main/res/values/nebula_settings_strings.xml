@@ -603,6 +603,11 @@
     <string name="needs_animations_off">Animations are off, on the Animations page</string>
     <!-- Nebula: Animations as a page of its own on the main list. -->
     <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>
+    <!-- The sections of the Animations page. -->
+    <string name="group_animations_general">General</string>
+    <string name="group_animations_apps">Opening apps</string>
+    <string name="group_animations_pages">Pages and app drawer</string>
+    <string name="group_animations_windows">Search, folders and menus</string>
     <string name="needs_two_line_labels_icons">Single-line labels are on, on the Icons and labels page</string>
     <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
     <string name="needs_feed_off_swipe">Opens the feed. To use this swipe, turn the feed off on the Feed page</string>
