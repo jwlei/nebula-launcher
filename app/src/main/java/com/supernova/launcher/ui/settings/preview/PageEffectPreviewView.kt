@@ -8,6 +8,8 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.ui.ItemPlace
+import com.supernova.launcher.ui.PageItems
 import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.ScrollEffect
 
@@ -58,6 +60,8 @@ class PageEffectPreviewView(
                 // two views.
                 val own = pages[position].map { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
                 frame.addView(MotionPreviewParts.page(context, own, columns))
+                if (PageItems.of(frame) == null) PageItems.give(frame, PreviewItems(frame))
+                letItemsOut(frame)
             }
         }
         // The sheet scrolls the first nested-scrolling view it finds, and
@@ -132,5 +136,31 @@ class PageEffectPreviewView(
         const val LOOP_MS = 2 * (REST_MS + SWIPE_MS)
         const val SECOND_PAGE_SHARE = 0.4f
         const val MATCH = LayoutParams.MATCH_PARENT
+    }
+}
+
+// An icon on its way across is outside its row, which would cut it there.
+private fun letItemsOut(group: ViewGroup) {
+    group.clipChildren = false
+    group.clipToPadding = false
+    for (i in 0 until group.childCount) (group.getChildAt(i) as? ViewGroup)?.let(::letItemsOut)
+}
+
+// A mini page's icons: MotionPreviewParts.page's column of rows.
+private class PreviewItems(frame: ViewGroup) : PageItems(frame) {
+
+    private val rows: ViewGroup? get() = (holder.getChildAt(0) as? ViewGroup)?.getChildAt(0) as? ViewGroup
+
+    override fun forEach(action: (View) -> Unit) {
+        val rows = rows ?: return
+        for (i in 0 until rows.childCount) {
+            val row = rows.getChildAt(i) as ViewGroup
+            for (column in 0 until row.childCount) action(row.getChildAt(column))
+        }
+    }
+
+    override fun locate(item: View, into: ItemPlace) {
+        val row = item.parent as ViewGroup
+        into.set(row.indexOfChild(item).toFloat(), 1f, row.childCount, large = false)
     }
 }

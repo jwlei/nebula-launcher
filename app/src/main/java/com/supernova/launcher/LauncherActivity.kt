@@ -2398,8 +2398,11 @@ class LauncherActivity :
                 // hardware layer per page while they move draws each page
                 // once and transforms the texture, instead of re-rasterising
                 // every icon and widget on every frame. Dropped again at rest
-                // so widgets and badges keep repainting normally.
-                setPageHardwareLayers(!idle && appliedScrollEffect != ScrollEffect.NONE)
+                // so widgets and badges keep repainting normally. Nebula: not
+                // where the items move inside their page: it would be drawn
+                // anew into its layer on every frame.
+                val turnsPages = appliedScrollEffect != ScrollEffect.NONE && appliedScrollEffect?.movesItems != true
+                setPageHardwareLayers(!idle && turnsPages)
                 if (idle) {
                     workspaceAdapter.onPagerIdle(binding.workspacePager)
                     removeEmptyPages()

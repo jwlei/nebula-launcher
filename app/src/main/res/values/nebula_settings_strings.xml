@@ -995,6 +995,8 @@
     <string name="drawer_swipe_keywords">page tab drawer page transition</string>
     <!-- Page transitions, beside upstream's (effect_cube and the others). The pages sit on a wheel turning below the screen. -->
     <string name="effect_wheel">Wheel</string>
+    <!-- The page's columns cross the screen one after another. -->
+    <string name="effect_columns">Columns follow</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Open from icon</string>
     <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>

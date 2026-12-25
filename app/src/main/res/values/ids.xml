@@ -22,6 +22,8 @@
     <!-- View tag: the real page a workspace canvas renders, so the drag
          layer can turn "the canvas under the finger" into a page number. -->
     <item name="tag_page" type="id" />
+    <!-- Nebula: a page's items, for the page effects that move them (PageItems). -->
+    <item name="tag_page_items" type="id" />
     <!-- Nebula: a home page already has its screen reader actions (HomePageActions). -->
     <item name="tag_home_page_actions" type="id" />
     <!-- Nebula: Desktop previews (PagePreviewGrid): what holds the pages in

@@ -27,7 +27,12 @@ enum class ScrollEffect {
     THROW,
 
     // Nebula's own.
-    WHEEL;
+    WHEEL,
+    COLUMNS;
+
+    // Nebula: whether it moves what stands on the pages (PageItems), and not
+    // the pages themselves.
+    val movesItems: Boolean get() = this == COLUMNS
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<ScrollEffect>("ScrollEffect", entries, NONE)
@@ -58,6 +63,7 @@ object PageTransformers {
             ScrollEffect.ZOOM_FADE -> ::zoomFade
             ScrollEffect.THROW -> ::throwAway
             ScrollEffect.WHEEL -> PageWheel::apply
+            ScrollEffect.COLUMNS -> movingItems(PageColumns)
         }
         return ViewPager2.PageTransformer { page, position ->
             // A page a whole page or more away is out of view in a plain
@@ -79,6 +85,9 @@ object PageTransformers {
                 page.alpha = 0f
             } else {
                 page.alpha = 1f
+                // Nebula: a page out of the pager's cache may hold its items
+                // as an effect picked before this one had them.
+                if (!effect.movesItems) PageItems.of(page)?.putBack()
                 transform(page, position)
             }
         }
@@ -103,6 +112,16 @@ object PageTransformers {
         // their top-left.
         page.resetPivot()
         page.clipBounds = null
+        PageItems.of(page)?.putBack()
+    }
+
+    // Nebula: the page held where it is while the effect moves its items.
+    private fun movingItems(effect: ItemEffect): (View, Float) -> Unit = { page, position ->
+        val items = PageItems.of(page)
+        // From the page's own place, whatever an earlier effect left on it.
+        if (position != 0f && items?.moving == false) resetTransforms(page)
+        val moved = items != null && items.follow(effect, position, page)
+        page.translationX = if (moved) -position * page.width * side(page) else 0f
     }
 
     // Nebula: the side the next page waits at, 1 for the right.

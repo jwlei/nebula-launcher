@@ -464,7 +464,12 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         return if (viewType == TYPE_ADD_PAGE) {
             AddPageViewHolder(ViewWorkspaceAddPageBinding.inflate(inflater, parent, false))
         } else {
-            PageViewHolder(ViewWorkspacePageBinding.inflate(inflater, parent, false).also { cutSides(it.root) })
+            PageViewHolder(
+                ViewWorkspacePageBinding.inflate(inflater, parent, false).also {
+                    cutSides(it.root)
+                    PageItems.give(it.root, WorkspaceItems(it.workspaceCanvas))
+                }
+            )
         }
     }
 
@@ -502,7 +507,19 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         // scroll re-applies the rest on its first frame.
         PageTransformers.resetTransforms(holder.itemView)
         if (holder is PageViewHolder) holder.bind(realPage(position))
+        turnAgain()
         if (looping) list?.post(::claimWidgetsInView)
+    }
+
+    // Nebula: a page redrawn mid-swipe takes its effect up again before that
+    // frame is drawn, not at the finger's next move.
+    private fun turnAgain() {
+        val pager = list?.parent as? ViewPager2 ?: return
+        if (pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) return
+        pager.beforeDraw {
+            pager.requestTransform()
+            false
+        }
     }
 
     inner class AddPageViewHolder(binding: ViewWorkspaceAddPageBinding) : RecyclerView.ViewHolder(binding.root) {

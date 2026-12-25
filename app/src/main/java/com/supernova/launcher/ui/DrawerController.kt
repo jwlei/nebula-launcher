@@ -4661,6 +4661,7 @@ class DrawerController(
                 addOnItemTouchListener(newPageSwipeClose())
                 addOnScrollListener(newScrollKeyboardHider())
             }
+            GridItems.on(recycler)
             return PageHolder(recycler)
         }
 
