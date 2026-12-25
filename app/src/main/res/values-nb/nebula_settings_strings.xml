@@ -812,6 +812,8 @@
     <string name="effect_wheel">Hjul</string>
     <string name="effect_columns">Kolonne for kolonne</string>
     <string name="effect_swap">Bytt på stedet</string>
+    <!-- App animation's own choices, beside the ones named anim_ in strings.xml. -->
+    <string name="anim_icon_card">Ikon til kort</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Åpne fra ikonet</string>
     <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>

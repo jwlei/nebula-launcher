@@ -7,10 +7,11 @@ import android.graphics.Rect
 import android.os.Bundle
 
 // Nebula: opens an app with no transition of the system's, for animations
-// off. An empty custom animation in the options no longer does it: recent
-// Android heeds those only between the screens of one app, and gives a task
-// that opens its own animation. The intent's flag for none it does heed, and
-// LauncherApps takes no flags, so the launcher starts the app itself.
+// off and for an app that comes in over a card (ui/LaunchCard). An empty
+// custom animation in the options no longer does it: recent Android heeds
+// those only between the screens of one app, and gives a task that opens its
+// own animation. The intent's flag for none it does heed, and LauncherApps
+// takes no flags, so the launcher starts the app itself.
 internal object StillLaunch {
 
     // False leaves the app to LauncherApps: one of another profile (work,

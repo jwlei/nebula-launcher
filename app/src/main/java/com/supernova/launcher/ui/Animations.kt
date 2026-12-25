@@ -98,7 +98,10 @@ enum class LaunchAnimation {
     // Ice Cream Sandwich style: the launcher blinks out, then the app opens.
     BLINK,
     // The app slides in from the right over the sinking launcher.
-    SLIDE_LEFT;
+    SLIDE_LEFT,
+    // Nebula: a card in the icon's color grows from the icon over the whole
+    // screen, then the app comes in over it (LaunchCard).
+    ICON_CARD;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<LaunchAnimation>("LaunchAnimation", entries, ADAPTIVE_ICON)

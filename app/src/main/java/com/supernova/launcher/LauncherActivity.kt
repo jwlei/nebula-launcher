@@ -4286,7 +4286,7 @@ class LauncherActivity :
         launchWithAnimation(anchor) { bounds, options ->
             runLogged("launch app") {
                 val catalog = viewModel.appCatalog()
-                val still = !Animations.enabled(viewModel.state.value.prefs) &&
+                val still = opensStill() &&
                     StillLaunch.started(this, app, catalog.ownSerial, bounds, options)
                 if (!still) catalog.launchFollowing(app, bounds, options)
             }.onSuccess {
@@ -4392,6 +4392,7 @@ class LauncherActivity :
             return
         }
         val style = prefs.launchAnimation
+        if (launchOnCard(style, anchor, bounds, launch)) return
         val snapshot = if (style == LaunchAnimation.CIRCLE || style == LaunchAnimation.ADAPTIVE_ICON) {
             runLogged("draw launch icon") { anchor.drawToBitmap() }.getOrNull()
         } else {
@@ -4435,13 +4436,45 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: with no transition of the system's: animations off, or a card over
+    // the screen, which was the animation.
+    private fun opensStill(): Boolean =
+        !Animations.enabled(viewModel.state.value.prefs) || launchPrelude.hasCard
+
+    // Nebula: Icon to card: the card fills the screen, then the
+    // app comes in over it. False for the other styles, and for an icon that
+    // can't be pictured, which opens as with Zoom.
+    private fun launchOnCard(
+        style: LaunchAnimation,
+        anchor: View,
+        bounds: Rect,
+        launch: (Rect?, android.os.Bundle?) -> Boolean
+    ): Boolean {
+        val card = com.supernova.launcher.ui.LaunchCard.of(style)
+        val picture = card?.let {
+            runLogged("draw launch icon") { com.supernova.launcher.ui.LaunchCard.picture(anchor) }.getOrNull()
+        }
+        if (card == null || picture == null) return false
+        val root = IntArray(2).also { binding.root.getLocationOnScreen(it) }
+        val rect = android.graphics.RectF(bounds).apply { offset(-root[0].toFloat(), -root[1].toFloat()) }
+        val color = viewModel.appCatalog().dominantColorOf(picture) ?: android.graphics.Color.WHITE
+        val drawn = com.supernova.launcher.ui.LaunchCardDrawable(
+            card, rect, picture, color, resources.displayMetrics.density
+        )
+        val fillMs = Animations.duration(viewModel.state.value.prefs, com.supernova.launcher.ui.LaunchCard.FILL_MS)
+        launchPrelude.card(drawn, fillMs) {
+            if (!launch(bounds, com.supernova.launcher.ui.LaunchCard.handOver(binding.root))) launchPrelude.clear()
+        }
+        return true
+    }
+
     // Each style's options. Circle's is the fade the
     // app opens with once its circle has filled the screen; Adaptive icon
     // falls back to the plain scale-up when its icon can't be pictured.
     private fun launchOptions(style: LaunchAnimation, anchor: View): android.os.Bundle = when (style) {
         LaunchAnimation.SYSTEM, LaunchAnimation.REVEAL -> android.app.ActivityOptions
             .makeClipRevealAnimation(anchor, 0, 0, anchor.width, anchor.height)
-        LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.ZOOM -> android.app.ActivityOptions
+        LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.ZOOM, LaunchAnimation.ICON_CARD -> android.app.ActivityOptions
             .makeScaleUpAnimation(anchor, 0, 0, anchor.width, anchor.height)
         LaunchAnimation.CIRCLE -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_fade_enter, R.anim.launch_fade_exit)
@@ -4634,7 +4667,7 @@ class LauncherActivity :
         }
         launchWithAnimation(anchor) { bounds, options ->
             intent.sourceBounds = bounds
-            if (!Animations.enabled(viewModel.state.value.prefs)) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            if (opensStill()) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             runLogged("launch intent item") { startActivity(intent, options) }
                 .onSuccess { maybeAutoCloseDock() }
                 .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
