@@ -62,8 +62,10 @@ class GestureRows(
             val (row, value) = rowOf(gesture)
             val shown = override(gesture)
             value.text = shown ?: draft[gesture].label ?: none
-            val icon = iconOf(draft[gesture].target.takeIf { shown == null })
             val size = TargetIcon.sizeFor(value.textSize)
+            // A copy: the catalog's icon is the one the home screen and the
+            // drawer show, and it shrank there with this row's (#12).
+            val icon = iconOf(draft[gesture].target.takeIf { shown == null })?.ownCopy()
             icon?.setBounds(0, 0, size, size)
             val end = value.compoundDrawablesRelative[2]
             value.setCompoundDrawablesRelative(icon, null, end, null)
