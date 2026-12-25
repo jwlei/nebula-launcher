@@ -576,7 +576,7 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
-    <string name="drawer_top_rows">Rader</string>
+    <string name="drawer_top_rows">Rader med nylige apper</string>
     <string name="drawer_top_rows_note">Færre vises på en lav skjerm, så applisten får litt plass</string>
     <string name="drawer_screen_corners">Hjørnene følger skjermen</string>
     <string name="drawer_screen_corners_summary">Like runde som hjørnene på skjermen mens skuffen åpnes, og rette når den er åpen</string>

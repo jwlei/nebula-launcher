@@ -6,7 +6,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.TopRows
 import com.supernova.launcher.ui.editDrawerExtras
 
-// Nebula: App drawer > Layout's Rows, under Top row (ui/DrawerTopRows).
+// Nebula: App drawer > Layout's Rows of recent apps, under Top row (ui/DrawerTopRows).
 internal object DrawerTopRowsRow {
 
     fun row(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Slider(

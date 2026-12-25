@@ -38,7 +38,7 @@ data class DrawerExtras(
     // a swipe past a tab's last page goes on to the next tab. The other
     // styles' switch is LauncherPrefs.drawerTabsNoSwipe.
     val drawerPagesSwipeTabs: Boolean = false,
-    // Under App drawer's Top row, Rows: how many rows of recently opened apps
+    // Under App drawer's Top row, Rows of recent apps: how many
     // (ui/DrawerTopRows). One as it always was.
     val drawerTopRows: Int = 1,
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).

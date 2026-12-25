@@ -722,7 +722,7 @@
     <string name="drawer_remember_every_tab">For every tab</string>
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
     <!-- Under App drawer's Top row: how many rows of recently opened apps, 1 to 5; the note shows from 2 up. -->
-    <string name="drawer_top_rows">Rows</string>
+    <string name="drawer_top_rows">Rows of recent apps</string>
     <string name="drawer_top_rows_note">Fewer show on a short screen, so the app list keeps some room</string>
     <string name="drawer_screen_corners">Corners follow the screen</string>
     <string name="drawer_screen_corners_summary">As round as your screen\'s corners while the drawer opens, and square once it is open</string>
