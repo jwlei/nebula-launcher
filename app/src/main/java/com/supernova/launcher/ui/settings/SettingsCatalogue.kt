@@ -700,6 +700,15 @@ object SettingsCatalogue {
                     R.string.page_indicator_color, { it.pageIndicatorColor }
                 ) { viewModel.set(Pref.pageIndicatorColor, it) }
                     .waitsOn(R.string.page_indicator, indicatorOff).nested(),
+                // Nebula: only dots have one to mark; the line is one mark for
+                // all the pages. Kept in DrawerExtras, as LauncherPrefs is full.
+                SettingItem.Toggle(
+                    R.string.page_indicator_home,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).indicatorHome },
+                    set = { on -> viewModel.editDrawerExtras { copy(indicatorHome = on) } },
+                    subtitle = R.string.page_indicator_home_summary
+                ).waitsOn(R.string.page_indicator_look) { it.pageIndicatorStyle == IndicatorStyle.LINE }
+                    .waitsOn(R.string.page_indicator, indicatorOff).nested(),
                 SettingItem.Toggle(
                     R.string.page_indicator_auto_hide,
                     get = { it.pageIndicatorAutoHide },

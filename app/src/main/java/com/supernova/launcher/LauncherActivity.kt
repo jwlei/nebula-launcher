@@ -1610,15 +1610,22 @@ class LauncherActivity :
 
     // Its own color, or the labels' as the swipe arrow has, dark on a pale
     // wallpaper as they are.
-    private fun configurePageIndicator(prefs: LauncherPrefs) = binding.pageIndicator.configure(
-        prefs.pageIndicatorStyle,
-        workspaceAdapter.realPageCount,
-        prefs.pageIndicatorAutoHide,
-        com.supernova.launcher.ui.WallpaperLabels.ink(
-            this, prefs, prefs.pageIndicatorColor.ifEmpty { prefs.labelColor }
-        ),
-        Animations.factor(prefs)
-    )
+    private fun configurePageIndicator(prefs: LauncherPrefs) {
+        // Nebula: as every change to the pages comes by here, the home page's
+        // dot follows them.
+        binding.pageIndicator.home = com.supernova.launcher.ui.PageIndicatorView.HomePage(
+            defaultPage(), com.supernova.launcher.data.DrawerExtras.of(prefs).indicatorHome
+        )
+        binding.pageIndicator.configure(
+            prefs.pageIndicatorStyle,
+            workspaceAdapter.realPageCount,
+            prefs.pageIndicatorAutoHide,
+            com.supernova.launcher.ui.WallpaperLabels.ink(
+                this, prefs, prefs.pageIndicatorColor.ifEmpty { prefs.labelColor }
+            ),
+            Animations.factor(prefs)
+        )
+    }
 
     override fun onDestroy() {
         liveLaunchers.removeAll { it.get() == null || it.get() === this }

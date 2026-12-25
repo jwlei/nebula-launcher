@@ -13,7 +13,8 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 // Nebula: the home pages as dots in edit mode's row, the home page's a small
-// house, the one in view in the accent. A screen reader hears "Page 2 of 4".
+// house, the one in view in the accent. A screen reader hears "Page 2 of 4", and
+// which is the home page.
 class EditPageDots @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -36,7 +37,7 @@ class EditPageDots @JvmOverloads constructor(
         contentDescription = if (state.onAddPage) {
             context.getString(R.string.add_page)
         } else {
-            context.getString(R.string.page_desc, state.page + 1, state.pages)
+            pageDescription(context, state.page, state.pages, state.home)
         }
         invalidate()
     }

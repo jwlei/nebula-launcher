@@ -73,6 +73,21 @@ class PageIndicatorView @JvmOverloads constructor(
     // The pager's position in pages, as it reports it.
     private var scroll = 0f
 
+    private val dots = PageDotRow(this, paint)
+
+    // Nebula: the page the Home button goes to, which a screen reader hears;
+    // null where there is none (the drawer's pages, a folder's). housed: in
+    // the DOTS style its dot is a house (Supernova #687).
+    data class HomePage(val page: Int, val housed: Boolean)
+
+    var home: HomePage? = null
+        set(value) {
+            if (value == field) return
+            field = value
+            pages.invalidateRoot()
+            invalidate()
+        }
+
     // How far in the indicator is faded, 0 to 1.
     private var shown = 1f
     private var shownTarget = 1f
@@ -118,7 +133,7 @@ class PageIndicatorView @JvmOverloads constructor(
             val right = (x + spacing / 2f).roundToInt()
             @Suppress("DEPRECATION")
             node.setBoundsInParent(Rect(left, 0, right, height))
-            node.contentDescription = context.getString(R.string.page_desc, id + 1, pageCount)
+            node.contentDescription = pageDescription(context, id, pageCount, home?.page)
             node.className = android.widget.Button::class.java.name
             node.isSelected = id == scroll.roundToInt() % pageCount
             node.isClickable = true
@@ -261,14 +276,7 @@ class PageIndicatorView @JvmOverloads constructor(
             paint.alpha = (baseAlpha * LINE_ALPHA).toInt()
             canvas.drawRoundRect(rect, half, half, paint)
         } else {
-            val (radius, firstX, spacing) = PageIndicatorMath.dotRow(pageCount, width.toFloat(), density)
-            paint.alpha = (baseAlpha * INACTIVE_ALPHA).toInt()
-            for (i in 0 until pageCount) {
-                canvas.drawCircle(firstX + i * spacing, centerY, radius, paint)
-            }
-            paint.alpha = baseAlpha
-            val x = firstX + PageIndicatorMath.wrapped(scroll, pageCount) * spacing
-            canvas.drawCircle(x, centerY, radius * PageIndicatorMath.CIRCLE_CURRENT_SCALE, paint)
+            dots.draw(canvas, pageCount, scroll, home?.takeIf { it.housed }?.page)
         }
         if (rtl) canvas.restore()
         if (layered) canvas.restore()
@@ -284,9 +292,8 @@ class PageIndicatorView @JvmOverloads constructor(
         // How far above and below the strip a tap still finds a dot: 48dp in all.
         private const val TAP_SLOP_DP = 12f
         private const val LINE_HEIGHT_DP = 1f
-        // The line is 70% of its color; Launcher3's resting dots half.
+        // The line is 70% of its color.
         private const val LINE_ALPHA = 0.7f
-        private const val INACTIVE_ALPHA = 0.5f
         // Nebula: a fade, on the launcher's shared scale like its other
         // fades; the delay is still ViewConfiguration's scroll bar delay.
         private const val FADE_IN_MS = Motion.SHORT_MS

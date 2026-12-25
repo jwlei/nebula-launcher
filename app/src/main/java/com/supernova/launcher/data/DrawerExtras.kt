@@ -47,6 +47,9 @@ data class DrawerExtras(
     // screen gesture, or an icon's own, runs its action. On as they ticked
     // before it had a switch.
     val gestureHaptic: Boolean = true,
+    // Home screen > Pages' Mark the home page: a small house in place of its
+    // dot in the page indicator (ui/PageDotRow).
+    val indicatorHome: Boolean = false,
     // Nebula (F3): Static opening with its grow edge, a card's side and the
     // rows shown before scrolling, for every folder that doesn't say.
     val folderPage: FolderLook = FolderLook(),

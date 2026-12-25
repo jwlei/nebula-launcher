@@ -372,6 +372,14 @@ class DrawerDockTest {
         assertFalse(DrawerExtras.decode(DrawerExtras(menuArrow = false).encode()).menuArrow)
     }
 
+    // The home page's dot is like the others until marked (Supernova #687).
+    @Test
+    fun theHomePagesDotIsPlainUntilMarked() {
+        assertFalse(DrawerExtras().indicatorHome)
+        assertFalse(DrawerExtras.decode("{\"locked\":true}").indicatorHome)
+        assertTrue(DrawerExtras.decode(DrawerExtras(indicatorHome = true).encode()).indicatorHome)
+    }
+
     // An entry's extras are by key, one for every tab's dock that holds it:
     // taking it out of one dock leaves them to the other.
     @Test

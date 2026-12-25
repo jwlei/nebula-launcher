@@ -290,6 +290,9 @@
     <string name="drawer_tab_bar_shown">Fanelinje</string>
     <string name="page_indicator_look">Stil på sideindikatoren</string>
     <string name="page_indicator_drawer_note">Gjelder også sidene i appskuffen</string>
+    <string name="page_indicator_home">Marker startsiden</string>
+    <string name="page_indicator_home_summary">Et lite hus i stedet for prikken</string>
+    <string name="page_desc_home">Side %1$d av %2$d, startside</string>
 
     <string name="quick_words_timer">timer, still timer, sett timer, still inn timer, timer på, nedtelling</string>
     <string name="quick_words_alarm">alarm, still alarm, sett alarm, still inn alarm, alarm kl, alarm klokka, vekk meg kl, vekk meg klokka</string>

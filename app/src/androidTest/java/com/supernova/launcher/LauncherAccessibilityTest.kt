@@ -53,6 +53,10 @@ class LauncherAccessibilityTest {
                 assertTrue(provider.performAction(2, AccessibilityNodeInfo.ACTION_CLICK, null))
                 assertEquals(2, selected)
             }
+            // Nebula (Supernova #687): the home page is named, its dot marked or not.
+            indicator.home = PageIndicatorView.HomePage(1, housed = false)
+            val home = checkNotNull(provider.createAccessibilityNodeInfo(1))
+            assertEquals(context.getString(R.string.page_desc_home, 2, 3), home.contentDescription)
             indicator.configure(IndicatorStyle.NONE, 3, false, -1, 0f)
             assertFalse(provider.performAction(2, AccessibilityNodeInfo.ACTION_CLICK, null))
         }

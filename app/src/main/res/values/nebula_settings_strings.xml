@@ -366,6 +366,11 @@
     <string name="page_indicator_look">Page indicator style</string>
     <!-- Under the Page indicator switch while the app drawer has pages of its own. -->
     <string name="page_indicator_drawer_note">Also for the app drawer\'s pages</string>
+    <!-- Under Page indicator: the dot of the page the Home button goes to. -->
+    <string name="page_indicator_home">Mark the home page</string>
+    <string name="page_indicator_home_summary">A small house instead of its dot</string>
+    <!-- What a screen reader says of the home page's dot; the others say page_desc, "Page 2 of 5". -->
+    <string name="page_desc_home">Page %1$d of %2$d, home page</string>
 
     <!-- Search: what a query asks to have done (search/QuickActions). The words
          are separated by commas; translate them to what people would type. -->

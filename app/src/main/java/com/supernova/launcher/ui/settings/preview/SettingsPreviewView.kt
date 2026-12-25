@@ -1108,6 +1108,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         // would leave nothing to look at), on the first of a few pages.
         if (indicated) {
             val indicator = com.supernova.launcher.ui.PageIndicatorView(context)
+            // Nebula: the user's own home page, as far as these few pages go.
+            indicator.home = com.supernova.launcher.ui.PageIndicatorView.HomePage(
+                viewModel.state.value.model.defaultPage.coerceIn(0, HOME_PREVIEW_PAGES - 1),
+                com.supernova.launcher.data.DrawerExtras.of(prefs).indicatorHome
+            )
             indicator.configure(
                 prefs.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
                 LabelStyler.parseColor(
