@@ -732,7 +732,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             // place of its note, as a switch or a row does under its title.
             val blocked = item.blockedBy(prefs)
             val note = blocked?.let { binding.root.context.getString(it) } ?: item.note?.invoke(prefs)
-            showNote(note)
+            binding.settingNote.say(note, if (blocked == null) BarNote.texts(item, prefs) else emptyList())
             // A note with a link in it (blur's Take the picture now) takes taps.
             val linked = note is android.text.Spanned &&
                 note.getSpans(0, note.length, android.text.style.ClickableSpan::class.java).isNotEmpty()
@@ -753,7 +753,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
                     // A stepper's tap lands here too: its new value is spoken from the stepper.
                     StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(value))
-                    item.noteAt?.let { showNote(it(previews.latestPrefs, value)) }
+                    item.noteAt?.let { binding.settingNote.say(it(previews.latestPrefs, value)) }
                     if (!fromUser) return
                     previews.onTick(item, value)
                     // No finger on it: an assistive change, with no release to write it.
@@ -762,12 +762,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = true
+                    binding.settingBarHeader.held = true
                 }
 
                 // Committing on release keeps a drag from writing a value (and
                 // rebuilding the workspace) on every tick.
                 override fun onStopTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = false
+                    binding.settingBarHeader.held = false
                     item.set(item.min + seekBar.progress)
                 }
             })
@@ -781,11 +783,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 Steppers.hold(binding.stepDown, { step(item, -1) }, commit)
                 Steppers.hold(binding.stepUp, { step(item, 1) }, commit)
             }
-        }
-
-        private fun showNote(note: CharSequence?) {
-            binding.settingNote.text = note
-            binding.settingNote.visibility = if (note == null) View.GONE else View.VISIBLE
         }
 
         // Waiting on another row: all of it fades, the bar ignores touches
@@ -1111,10 +1108,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = true
+                    binding.labelSizeHeader.held = true
                 }
 
                 override fun onStopTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = false
+                    binding.labelSizeHeader.held = false
                     item.setSize(item.sizeMin + seekBar.progress)
                 }
             })

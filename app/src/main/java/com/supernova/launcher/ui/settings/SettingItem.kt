@@ -189,7 +189,8 @@ sealed class SettingItem {
 
         // Nebula: the note for a value not written yet, for one that says
         // what the value does: it follows the bar as it is dragged. The
-        // prefs are the committed ones. null: the note stays as bound.
+        // prefs are the committed ones. null: the note stays as bound. The
+        // row keeps room for what it says at either end (BarNote).
         var noteAt: ((LauncherPrefs, Int) -> CharSequence?)? = null
 
         init {

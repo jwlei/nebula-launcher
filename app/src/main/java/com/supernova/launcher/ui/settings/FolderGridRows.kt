@@ -57,9 +57,7 @@ internal object FolderGridRows {
     private fun countLabel(context: Context, count: Int): String =
         if (count == FolderLook.AUTO) context.getString(R.string.folder_columns_auto) else count.toString()
 
-    // What Auto is for rows. Under the bar, as beside the title it leaves a
-    // following row no room; the same at every value (no noteAt), so the row
-    // keeps its height through a drag.
+    // What Auto is for rows, the same at every value.
     private fun rowsNote(context: Context): String =
         "${context.getString(R.string.folder_columns_auto)} · ${context.getString(R.string.folder_rows_fit)}"
 }

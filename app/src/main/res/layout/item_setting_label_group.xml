@@ -100,17 +100,15 @@
             android:paddingHorizontal="@dimen/space_sm"
             android:paddingVertical="@dimen/space_ms">
 
-            <LinearLayout
+            <com.supernova.launcher.ui.settings.BarHeader
+                android:id="@+id/labelSizeHeader"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
                 android:paddingHorizontal="@dimen/space_sm">
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/label_card_size"
                     android:textColor="@color/settingsText"
@@ -120,10 +118,11 @@
                     android:id="@+id/labelSizeValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_md"
                     android:layout_marginEnd="44dp"
                     android:textColor="@color/settingsTextSecondary"
                     android:textSize="@dimen/text_secondary" />
-            </LinearLayout>
+            </com.supernova.launcher.ui.settings.BarHeader>
 
             <LinearLayout
                 android:layout_width="match_parent"

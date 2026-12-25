@@ -21,7 +21,7 @@ internal object FolderAppSizeRow {
         min = FolderAppSize.MIN, max = FolderAppSize.MAX,
         get = { FolderAppSize.of(it) },
         set = { viewModel.editDrawerExtras { copy(folderAppSize = it) } },
-        display = { context.getString(R.string.opacity_percent, it) },
+        display = { percent(context, it) },
         preview = ::sized,
         note = { note(context, it) }
     ).apply { noteAt = { prefs, size -> note(context, sized(prefs, size)) } }
@@ -32,9 +32,12 @@ internal object FolderAppSizeRow {
     fun own(context: Context, rows: FolderStyleRows): SettingItem = rows.slider(
         R.string.folder_app_size, FolderAppSize.MIN..FolderAppSize.MAX,
         own({ it.iconAppSize }) { look, v -> look.copy(iconAppSize = v) }
+            .saying { context.getString(R.string.folder_style_follow_value, percent(context, it)) }
             .noted { prefs, look -> note(context, prefs, look) },
         { FolderAppSize.of(it) }
-    ) { context.getString(R.string.opacity_percent, it) }
+    ) { percent(context, it) }
+
+    private fun percent(context: Context, size: Int): String = context.getString(R.string.opacity_percent, size)
 
     private fun sized(prefs: LauncherPrefs, size: Int): LauncherPrefs =
         DrawerExtras.with(prefs) { copy(folderAppSize = size) }
