@@ -25,6 +25,7 @@ import com.supernova.launcher.ui.dp
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class EditModePreview(context: Context, pages: Int, home: Int) : LinearLayout(context) {
 
+    private val pageEnds = PageEnds(context)
     private val bar = EditBarView(ViewEditBarBinding.inflate(LayoutInflater.from(context), this, false))
 
     init {
@@ -33,7 +34,7 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
         // The shade edit mode puts round its pages.
         setBackgroundColor(SHADE)
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        addView(PageEnds(context), LayoutParams(LayoutParams.MATCH_PARENT, context.dp(PAGES_DP)))
+        addView(pageEnds, LayoutParams(LayoutParams.MATCH_PARENT, context.dp(PAGES_DP)))
         val dots = EditPageDots(context).apply {
             show(EditRowState(page = home, pages = pages, home = home, locked = false, maxPages = pages), Color.WHITE)
         }
@@ -46,11 +47,25 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
         })
     }
 
-    fun show(prefs: LauncherPrefs) = bar.show(EditBar.of(prefs))
+    fun show(prefs: LauncherPrefs) {
+        val set = EditBar.of(prefs)
+        bar.show(set)
+        pageEnds.cells = set.cells
+    }
 
     // The page in view and a little of the one on each side, cut off by the
-    // preview's top, with a row of icons on each.
+    // preview's top, with a row of icons on each, in its cells or not.
     private class PageEnds(context: Context) : View(context) {
+        var cells = true
+            set(on) {
+                field = on
+                invalidate()
+            }
+
+        private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = context.dp(1).toFloat()
+        }
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val box = RectF()
 
@@ -68,11 +83,22 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
             val cell = page / ICONS
             val icon = cell * ICON_SHARE / 2
             val centre = height - cell * ICON_FOOT
+            line.color = if (inView) CELL else CELL_BESIDE
             for (i in 0 until ICONS) {
                 val x = middle - page / 2 + cell * (i + HALF)
+                if (cells) {
+                    drawCell(canvas, x, centre, cell)
+                    drawCell(canvas, x, centre - cell, cell)
+                }
                 box.set(x - icon, centre - icon, x + icon, centre + icon)
                 canvas.drawRoundRect(box, icon * ICON_ROUND, icon * ICON_ROUND, paint)
             }
+        }
+
+        private fun drawCell(canvas: Canvas, x: Float, y: Float, cell: Float) {
+            val half = cell * CELL_SHARE / 2
+            box.set(x - half, y - half, x + half, y + half)
+            canvas.drawRoundRect(box, half * CELL_ROUND, half * CELL_ROUND, line)
         }
     }
 
@@ -80,6 +106,8 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
         const val SHADE = 0x8C000000.toInt()
         const val PAGE = 0x40FFFFFF
         const val PAGE_BESIDE = 0x24FFFFFF
+        const val CELL = 0x73FFFFFF
+        const val CELL_BESIDE = 0x40FFFFFF
         // Tall enough for the icons to stand clear of the preview's label and pin.
         const val PAGES_DP = 76
         const val DOTS_DP = 24
@@ -96,5 +124,7 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
         const val ICON_FOOT = 0.62f
         const val ICON_ROUND = 0.6f
         const val HALF = 0.5f
+        const val CELL_SHARE = 0.92f
+        const val CELL_ROUND = 0.4f
     }
 }

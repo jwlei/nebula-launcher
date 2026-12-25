@@ -796,6 +796,7 @@ class LauncherActivity :
     // needs no conversion. Read by the item menus when they open. A drawer
     // folder's card, its own full-screen window, sets it too (routeItemGesture).
     private var menuTouchX = 0f
+    private var menuTouchY = 0f
     // Edit mode's "+" page asked for a real page, maybe with a pick from the
     // sheet to land on it. Once the model carries the page, edit mode closes
     // there (or stays, for the "+" of its row); the pick waits one emission
@@ -7142,6 +7143,7 @@ class LauncherActivity :
 
     override fun onGestureDown(ev: MotionEvent) {
         menuTouchX = ev.x
+        menuTouchY = ev.y
     }
 
     // Release the hierarchy under a drag that has just begun: the anchor
@@ -7711,7 +7713,7 @@ class LauncherActivity :
             startPageDrag()
             return
         }
-        editMode.enter()
+        editMode.enter(android.graphics.PointF(menuTouchX, menuTouchY))
     }
 
     // A long-press on a page in edit mode: the rest of the stream moves the

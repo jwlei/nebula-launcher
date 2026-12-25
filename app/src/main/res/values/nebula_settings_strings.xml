@@ -1362,6 +1362,10 @@
     <string name="edit_all_pages">All pages</string>
     <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
     <string name="edit_mode">Edit mode</string>
+    <!-- Edit mode's pages show the outlines of the grid's cells. -->
+    <string name="edit_cells">Show grid cells</string>
+    <string name="edit_cells_summary">The outlines of the cells light up on the pages in edit mode</string>
+    <string name="edit_cells_keywords">outlines, lines, guides, squares</string>
     <string name="edit_buttons">Buttons</string>
     <!-- Under Edit mode on the Home screen page: how its buttons are now. -->
     <string name="edit_buttons_labelled">Buttons with labels</string>

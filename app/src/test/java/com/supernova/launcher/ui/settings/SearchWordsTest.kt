@@ -43,6 +43,8 @@ class SearchWordsTest {
             SettingItem.Row(title, onClick = {}).searchableBy(R.string.folder_behind_keywords)
         R.string.folder_behind_dim_in, R.string.folder_behind_blur_in -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.folder_behind_keywords).searchableBy(R.string.folder_behind_in_keywords)
+        R.string.edit_cells -> SettingItem.Row(title, onClick = {})
+            .searchableBy(R.string.edit_mode_keywords).searchableBy(R.string.edit_cells_keywords)
         R.string.search_window_animation -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.search_window_animation_keywords)
         else -> SettingItem.Row(title, onClick = {})
@@ -56,7 +58,7 @@ class SearchWordsTest {
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
             R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions
         ),
-        R.string.edit_mode to listOf(R.string.previews_open),
+        R.string.edit_mode to listOf(R.string.previews_open, R.string.edit_cells),
         R.string.settings_section_dock to listOf(
             R.string.dock_enabled, R.string.dock_columns, R.string.surface_colors, R.string.dock_rows,
             R.string.dock_infinite, R.string.dock_remember_page, R.string.dock_padding_side, R.string.dock_overlay,
@@ -233,6 +235,7 @@ class SearchWordsTest {
         R.string.drawer_closing to listOf("same as opening", "drop away", "into the dock", "fade out", "app drawer"),
         R.string.home_page_transition to listOf("wheel", "columns follow", "swap in place"),
         R.string.drawer_page_transition to listOf("wheel", "columns follow", "swap in place"),
+        R.string.edit_cells to listOf("grid lines", "cell outlines", "edit home screen"),
         R.string.search_window_animation to listOf("search animation", "search opening", "expand"),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
@@ -318,6 +321,7 @@ class SearchWordsTest {
         R.string.drawer_closing to listOf("samme som åpning", "synk bort", "inn i dokken", "ton ut"),
         R.string.home_page_transition to listOf("hjul", "kolonne for kolonne", "bytt på stedet"),
         R.string.drawer_page_transition to listOf("hjul", "kolonne for kolonne", "bytt på stedet"),
+        R.string.edit_cells to listOf("rutenett linjer", "omriss", "redigere startskjermen"),
         R.string.search_window_animation to listOf("animasjon søkevindu", "åpning søkevindu"),
         R.string.export_backup to listOf("backup", "overfør"),
         R.string.auto_backups to listOf("backup", "gjenopprett", "restore"),

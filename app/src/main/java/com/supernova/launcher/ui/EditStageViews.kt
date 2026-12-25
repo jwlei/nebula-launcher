@@ -55,7 +55,7 @@ internal abstract class EditStageView(context: Context, protected val stage: Edi
 }
 
 // Under the pager: the wallpaper round the pages, a shadow under the one in
-// view, and the wallpaper in each.
+// view, and the wallpaper in each, with its grid's cells on it.
 @SuppressLint("ViewConstructor")
 internal class EditStageBack(context: Context, stage: EditStage) : EditStageView(context, stage) {
 
@@ -85,6 +85,7 @@ internal class EditStageBack(context: Context, stage: EditStage) : EditStageView
         pages.forEach { page ->
             canvas.onPage(page) { withClip(outline) { drawFading(this) } }
         }
+        stage.cells.draw(canvas, stage.open, carousel::page)
     }
 
     // Skia blurs a rounded shape from a kept profile, so it costs no bitmap.

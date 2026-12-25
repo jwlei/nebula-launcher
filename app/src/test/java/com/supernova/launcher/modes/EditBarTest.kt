@@ -28,6 +28,17 @@ class EditBarTest {
         assertEquals(false, EditBar.of(prefs).labels)
     }
 
+    // The pages' cells show until turned off, from settings kept before the
+    // switch too, and with them on nothing is stored.
+    @Test
+    fun theCellsShowUntilTurnedOff() {
+        assertEquals(true, EditBar.of(LauncherPrefs()).cells)
+        assertEquals(true, HomeScreens.decode("""{"editBar":{"labels":false}}""").editBar.cells)
+        val off = EditBar.edited(LauncherPrefs()) { copy(cells = false) }
+        assertEquals(false, EditBar.of(off).cells)
+        assertEquals("", EditBar.edited(off) { copy(cells = true) }.homeScreens)
+    }
+
     @Test
     fun movedBackItStoresNoOrder() {
         val moved = EditBar().withMoved(EditAction.WIDGETS, 4)
