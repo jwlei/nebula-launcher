@@ -29,14 +29,15 @@ class DrawerMotionTest {
             assertEquals(transition.name, listOf(0f, 0f, 1f, 1f, 1f), open.run { listOf(x, y, alpha, scale, content) })
             assertFalse(transition.name, open.window.on)
             assertEquals(transition.name, listOf(1f, 0f), open.run { listOf(field, rise) })
-            assertEquals(transition.name, listOf(0f, 0f), open.home.run { listOf(alpha, y + 0f) })
+            assertEquals(transition.name, listOf(0f, 0f, 0f), open.home.run { listOf(alpha, x, y + 0f) })
         }
     }
 
     @Test
     fun `every opening starts from a home screen at rest`() {
         for (transition in DrawerTransition.entries) {
-            assertEquals(transition.name, listOf(1f, 0f), opening(transition, 0f).home.run { listOf(alpha, y + 0f) })
+            val home = opening(transition, 0f).home
+            assertEquals(transition.name, listOf(1f, 0f, 0f), home.run { listOf(alpha, x + 0f, y + 0f) })
         }
     }
 
@@ -97,6 +98,19 @@ class DrawerMotionTest {
         assertEquals(half.content, half.field, 0f)
         assertEquals(12f, half.rise, 0f)
         assertEquals(0f, half.home.y, 0f)
+    }
+
+    @Test
+    fun `Slide from side comes from the end side, the home screen giving way a quarter as far`() {
+        val start = opening(DrawerTransition.FROM_SIDE, 0f)
+        assertEquals(listOf(400f, 0f, 1f), start.run { listOf(x, y, alpha) })
+        val half = opening(DrawerTransition.FROM_SIDE, 0.5f)
+        assertEquals(200f, half.x, 0f)
+        assertEquals(listOf(0.5f, -50f, 0f), half.home.run { listOf(alpha, x, y) })
+        room.side = -1
+        val mirrored = opening(DrawerTransition.FROM_SIDE, 0.5f)
+        assertEquals(-200f, mirrored.x, 0f)
+        assertEquals(50f, mirrored.home.x, 0f)
     }
 
     @Test

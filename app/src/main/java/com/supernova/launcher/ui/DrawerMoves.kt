@@ -27,6 +27,7 @@ internal class DrawerMoves(
     // How the sheet itself stands at p, but for how far down it is.
     fun place(transition: DrawerTransition, p: Float) {
         val at = at(transition, p)
+        sheet.translationX = at.x
         sheet.alpha = at.alpha
         sheet.scaleX = at.scale
         sheet.scaleY = at.scale
@@ -58,6 +59,7 @@ internal class DrawerMoves(
         }
         for (view in views) {
             view.alpha = look.alpha
+            view.translationX = look.x
             view.translationY = look.y
         }
     }

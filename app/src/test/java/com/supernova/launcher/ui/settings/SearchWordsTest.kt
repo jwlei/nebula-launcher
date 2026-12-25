@@ -222,7 +222,7 @@ class SearchWordsTest {
         R.string.disable_animations to listOf("disable animations"),
         R.string.drawer_opening to listOf(
             "drawer animation", "none", "instant", "no animation",
-            "rows rise", "circle", "card from dock"
+            "rows rise", "circle", "card from dock", "slide from side"
         ),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
@@ -303,7 +303,7 @@ class SearchWordsTest {
         R.string.disable_animations to listOf("deaktiver animasjoner"),
         R.string.drawer_opening to listOf(
             "ingen", "umiddelbart", "uten animasjon", "ingen animasjon",
-            "rad for rad", "sirkel", "kort fra dokken"
+            "rad for rad", "sirkel", "kort fra dokken", "skyv inn fra siden"
         ),
         R.string.export_backup to listOf("backup", "overfør"),
         R.string.auto_backups to listOf("backup", "gjenopprett", "restore"),

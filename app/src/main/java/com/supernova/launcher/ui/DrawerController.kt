@@ -2473,6 +2473,7 @@ class DrawerController(
         sheet.alpha = 1f
         sheet.scaleX = 1f
         sheet.scaleY = 1f
+        sheet.translationX = 0f
         sheet.translationY = 0f
         ensureParkedExpanded()
         sheet.visibility = View.GONE
@@ -2527,7 +2528,7 @@ class DrawerController(
         if (duration == 0L) {
             moves.place(transition, 1f)
         } else if (!transition.cuts) {
-            sheet.animate().alpha(1f).scaleX(1f).scaleY(1f)
+            sheet.animate().alpha(1f).scaleX(1f).scaleY(1f).translationX(0f)
                 .setDuration(duration)
                 .setInterpolator(Motion.OUT)
                 .start()
@@ -2566,6 +2567,7 @@ class DrawerController(
             sheet.animate().alpha(away.alpha)
                 .scaleX(away.scale)
                 .scaleY(away.scale)
+                .translationX(away.x)
                 .setDuration(duration)
                 .setInterpolator(Motion.OUT)
                 .withEndAction(finish)

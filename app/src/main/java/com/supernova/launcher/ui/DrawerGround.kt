@@ -41,6 +41,7 @@ internal class DrawerGround(
         val from = if (sheet.width > 0 && sheet.height > 0) sheet else sheet.parent as? View
         room.width = (from?.width ?: 0).toFloat()
         room.height = (from?.height ?: 0).coerceAtLeast(1).toFloat()
+        room.side = if (sheet.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
         room.corner = corner()
         placeStart()
         placeDock()

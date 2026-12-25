@@ -77,10 +77,12 @@ internal class DrawerWindow {
 // The home screen behind it.
 internal class DrawerHomeLook {
     var alpha = 1f
+    var x = 0f
     var y = 0f
 
     fun rest() {
         alpha = 1f
+        x = 0f
         y = 0f
     }
 }
@@ -91,6 +93,9 @@ internal class DrawerRoom {
     var height = 0f
 
     var density = 1f
+
+    // Where the end side is: 1 at the right, -1 in a right-to-left language.
+    var side = 1
 
     // The screen's own corners, 0 where it doesn't say.
     var corner = 0f
@@ -111,6 +116,9 @@ internal object DrawerMotion {
     private const val CARD_RISE_DP = 24f
     private const val STRIP_DP = 6f
 
+    // How far the home screen goes aside, of the screen's width.
+    private const val GIVES_WAY = 0.25f
+
     fun opening(transition: DrawerTransition, p: Float, room: DrawerRoom, out: DrawerPose) {
         out.rest()
         home(transition, p, room, out.home)
@@ -126,6 +134,7 @@ internal object DrawerMotion {
             DrawerTransition.FADE, DrawerTransition.NONE -> out.alpha = p
             DrawerTransition.CIRCLE ->
                 if (p < 1f) out.window.circle(room.startX, room.startY, reach(room) * p)
+            DrawerTransition.FROM_SIDE -> out.x = room.side * (1f - p) * room.width
             DrawerTransition.FROM_DOCK -> {
                 if (p < 1f) out.window.opened(room.dock, room, p)
                 out.alpha = (p * CARD_FADE).coerceIn(0f, 1f)
@@ -140,8 +149,14 @@ internal object DrawerMotion {
     // fades behind the others.
     fun home(transition: DrawerTransition, p: Float, room: DrawerRoom, out: DrawerHomeLook) {
         out.rest()
-        out.alpha = DrawerOpenCurve.homeAlpha(p)
-        if (!transition.cuts) out.y = drift(p, room)
+        if (transition == DrawerTransition.FROM_SIDE) {
+            out.alpha = 1f - p
+            // Back in its place once it can't be seen: drops land by it.
+            if (p < 1f) out.x = -room.side * p * room.width * GIVES_WAY
+        } else {
+            out.alpha = DrawerOpenCurve.homeAlpha(p)
+            if (!transition.cuts) out.y = drift(p, room)
+        }
     }
 
     fun drift(p: Float, room: DrawerRoom): Float = -DrawerOpenCurve.homeShift(p) * room.height

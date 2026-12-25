@@ -962,6 +962,8 @@
     <string name="drawer_opening_circle">Circle</string>
     <!-- The dock's background grows into the drawer. -->
     <string name="drawer_opening_dock">Card from dock</string>
+    <!-- In from the right, or from the left in a right-to-left language. -->
+    <string name="drawer_opening_side">Slide from side</string>
     <string name="drawer_close_on_launch">Close after launching</string>
     <string name="drawer_close_on_launch_summary">When off, you come back to the open drawer. With the Home button, only if Remember position is on.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>

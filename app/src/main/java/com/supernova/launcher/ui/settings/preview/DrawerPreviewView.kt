@@ -162,6 +162,7 @@ class DrawerPreviewView(
     private fun draw(p: Float) {
         room.width = width.toFloat()
         room.height = height.toFloat()
+        room.side = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1
         room.startX = room.width / 2f
         room.startY = room.height * SWIPE_FROM
         room.dock.set(
@@ -170,9 +171,11 @@ class DrawerPreviewView(
         )
         DrawerMotion.opening(transition, p, room, pose)
         home.alpha = pose.home.alpha
+        home.translationX = pose.home.x
         home.translationY = pose.home.y
         scrim.alpha = DrawerOpenCurve.scrimAlpha(p, dim)
         sheet.visibility = if (p > 0f) VISIBLE else INVISIBLE
+        sheet.translationX = pose.x
         sheet.translationY = pose.y
         sheet.alpha = pose.alpha
         sheet.scaleX = pose.scale

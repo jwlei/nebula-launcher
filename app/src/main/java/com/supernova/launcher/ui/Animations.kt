@@ -127,7 +127,9 @@ enum class DrawerTransition(val openMs: Long, val closeMs: Long) {
     // Seen through a circle that grows from where the swipe began.
     CIRCLE(DrawerOpenCurve.CIRCLE_MS, DrawerOpenCurve.CIRCLE_CLOSE_MS),
     // The dock's plate opens out into the drawer.
-    FROM_DOCK(DrawerOpenCurve.DOCK_MS, DrawerOpenCurve.DOCK_CLOSE_MS);
+    FROM_DOCK(DrawerOpenCurve.DOCK_MS, DrawerOpenCurve.DOCK_CLOSE_MS),
+    // In from the end side, the home screen giving way to the other.
+    FROM_SIDE(DrawerOpenCurve.SIDE_MS, DrawerOpenCurve.SIDE_CLOSE_MS);
 
     // Whether the sheet slides up and down, and so rides a finger.
     val slides: Boolean get() = this == SLIDE_UP || this == ROWS_RISE

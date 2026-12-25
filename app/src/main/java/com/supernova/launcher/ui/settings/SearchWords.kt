@@ -106,6 +106,7 @@ internal object SearchWords {
         R.string.drawer_opening_rows to listOf(R.string.drawer_opening),
         R.string.drawer_opening_circle to listOf(R.string.drawer_opening),
         R.string.drawer_opening_dock to listOf(R.string.drawer_opening),
+        R.string.drawer_opening_side to listOf(R.string.drawer_opening),
         R.string.drawer_scrollbar to listOf(R.string.scroller_hide),
         R.string.subgrid to listOf(R.string.icons_between_cells),
         R.string.style_paged_grid to listOf(R.string.drawer_style),

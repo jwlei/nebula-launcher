@@ -771,6 +771,8 @@
     <string name="drawer_opening_circle">Sirkel</string>
     <!-- The dock's background grows into the drawer. -->
     <string name="drawer_opening_dock">Kort fra dokken</string>
+    <!-- In from the right, or from the left in a right-to-left language. -->
+    <string name="drawer_opening_side">Skyv inn fra siden</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
     <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>
