@@ -1,42 +1,31 @@
+Highlights:
+- Seven ready-made looks, and your own can be saved, switched between and shared
+- Five new widgets, and shadows and theme colors for every widget
+- Open folders can darken or blur what is behind them and point at their icon
+- Foldables and landscape can have a separate home screen (beta)
+- Private apps now ask for your phone's lock however they are opened
+
 Added:
-- Seven presets to start from, each shown as a small home screen
-- My themes: save, switch, share and import your own looks
-- Any part of the launcher can take the same look as another part
-- Five new widgets: Media player, Battery, At a glance, Photo frame, Screen time
-- Widgets: text and background shadows, and theme colors
-- Folders: dim and blur behind them, and an arrow pointing at their icon
-- Folders can open on their own row or one row away
-- List style: place it on any home screen as a movable, resizable frame
-- Screen layouts (beta): separate home screens for unfolded and landscape
-- Norwegian (Bokmål)
-- Settings can follow the launcher's look and reopen where you left off
-- Search: ignores accents, opens web addresses in their app, arrow key support
-- Undo after a preset, theme or reset, and in the private and hidden app lists
-- Automatic backups before every big change
-- Private apps: Add to home and App info in their menu, behind the lock
+- My themes: save your look, switch between looks, and share or import one as a file
+- New widgets: Media player, Battery, At a glance, Photo frame and Screen time
+- Folder opening position: on the folder's row or one row away
+- "Same look as": the dock, folders or another part can follow the look of a different one
+- List launcher widget: the A-Z app list on any home screen, movable and resizable
+- Screen layouts (beta, in Labs): separate home screens for unfolded and landscape
+- Changed settings: a list of every setting that differs from its default
+- Search: apps are found without accents, and web addresses can open in their app
+- Norwegian (Bokmål) translation
 
 Fixed:
-- Crashes on Android 9, and settings that could not be read with a dark preset
-- Private apps could be opened without the lock from search, widgets or links
+- Nebula crashed on Android 9
+- Private apps opened without the lock from search, widgets or links
 - Panels, glass icons, switches and dialogs were hard to read in some looks
-- Status bar icons and labels stayed light on a pale wallpaper
-- An interrupted first run did not continue where it stopped
-- Open folders could extend past the screen or go out of date
-- Search results jumped or went stale while typing
-- Drawer dock widgets were lost at start-up, and stacks ignored swipes
+- Search results jumped or were out of date while typing
 - Dragged icons did not always land where they were dropped
-- Backups from a newer version failed to restore
-- Many fixes for screen readers and right-to-left languages
+- Backups from a newer version of Nebula could not be restored
 
 Adjusted:
-- New installs start on the Nebula preset, with the phone's accent color
-- The first run opens on the presets
-- Reset to default restores a new install's home screen
-- Material presets take their colors from the wallpaper
-- Widget picker shows each widget as it really looks
-- Settings search finds more: single words, synonyms and switched-off parts
-- Every search behaves the same wherever it is started
-- Lock home screen locks only the home screen
-- The home page is outlined while you edit the home screen
-- Small buttons are easier to hit
-- Animations have their own settings page
+- Improved presets (ready-made looks): now seven, each shown as a small home screen
+- Improved automatic backups: one before every big change, saying why it was taken
+- Improved Settings search: finds single words, synonyms and parts that are turned off
+- "Reset to default" now brings back a new install's home screen, not an empty one

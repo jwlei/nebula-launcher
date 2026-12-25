@@ -1,37 +1,32 @@
+Highlights:
+- Folders can stay open on the home screen or fill the whole screen when opened
+- App drawer: apps can be grouped by letter, and arranged by hand inside folders
+- The search window shows your frequent, recent and new apps before you type
+- Improved settings: clearer names, a tidier order and a better search
+- Improved edit mode and page overview, which show whole home screen pages
+
 Added:
 - Open folder widget: a folder that stays open on the home screen
-- Immersive full screen folders, where the folder fills the whole screen
-- App drawer: apps grouped by letter, each sorted by most opened, newest or name
-- App drawer: drag to reorder the apps inside a drawer folder
-- App drawer: each tab can remember scroll position
-- App drawer: wallpaper dim adjustable from none to black
-- Apps can open out of the icon you tap and settle back on it
-- Search window: tabs for frequent, recent and new or updated apps
-- Search: call or message a phone number you typed
-- Automatic backups can be copied to a folder you pick
-- Greek, Japanese and Turkish translations
-- Check for updates, in Settings
+- Folder opening style: Full screen, edge to edge
+- App drawer
+  - Apps can be grouped by letter, each group sorted by most opened, newest or name
+  - Apps inside a drawer folder can be reordered by dragging
+  - Wallpaper dim: how dark the wallpaper behind the drawer is, from none to black
+- App animation Open from icon: apps open out of the icon you tap and close back onto it
+- Search window tabs with apps to pick before you type: Frequent, Recent and New/Updated
+- Search: a phone number you type can be called or sent a message
+- Automatic backups can be copied to a folder you pick, and stay if Nebula is removed
+- Languages: Greek, Japanese and Turkish
 
 Fixed:
 - Swipes over some widgets did not open the app drawer or run their gesture
 - The search window sometimes opened without the keyboard
-- The app drawer could not be made fully transparent
-- Corner notification badges were cut off in an open folder
-- Private apps could show in widgets, shortcuts, the feed and the drawer dock
-- A restore or import lost the dock, links, work apps and dock widgets
-- Text was hard to read on some background colors picked in Theme
-- A widget's text color tinted the whole widget, not only its text
-- Another app or a damaged usage file could crash Nebula
-- Many smaller fixes for search, widgets, gestures, icons and the feed
+- Private apps could show in widgets, shortcuts, the feed and the app drawer's dock
+- Restoring or importing a backup lost the dock, links, work apps and drawer dock widgets
+- Many smaller faults with search, widgets, gestures, icons and the feed
 
 Adjusted:
-- Settings: every page tidied, with clearer names, groups and order
-- Settings: swipe sideways between Settings and Theme
-- Settings search groups results by page, forgives a typo and knows old names
-- Home screen edit mode reworked: whole pages and one bar of actions
-- Home screen previews reworked: a grid of pages, drag to reorder, pinch to open
-- The gesture picker's search finds actions, apps and shortcuts at once
-- Faded blur borders can now be set on individual widgets
-- Search results can be scrolled with the keyboard up
-- Back from a folder inside a folder returns to the outer folder
-- Screen readers: pages and folders are announced, and more can be moved
+- Improved settings search: results grouped by page, small typos forgiven, old names found
+- Improved home screen edit mode, with whole pages in view and all actions in one bar
+- Improved overview of home screen pages: a grid, drag to reorder and pinch to open
+- Improved action picker for gestures: one search finds actions, apps and shortcuts

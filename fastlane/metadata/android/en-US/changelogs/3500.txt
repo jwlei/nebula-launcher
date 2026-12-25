@@ -1,6 +1,21 @@
+Highlights:
+- Find apps by their first letter, in the app drawer or right on the home screen
+- Colors from your wallpaper, blur and glass across the whole launcher
+- Private apps stay behind your fingerprint, face or PIN
+- Settings show a live preview of what you change, with Undo
+
 Added:
-- Search by index, and launcher styles that make it or an A-Z list your home
-- Material You, color presets, blur and glass across the whole launcher
-- App lock with your fingerprint, face or PIN
-- Clock and Calendar widgets, widget stacks and a dock of up to three rows
-- A new look for Settings, with live previews, reset and Undo
+- Search by index, in the app drawer: tap a letter to see the apps that start with it
+- Launcher styles (beta, in Labs): an A-Z list or Search by index as your home screen
+- Material You: your phone's colors across the whole launcher
+- Color presets: ready-made looks to start from
+- Blur behind the dock, folders, app drawer, menus and search bar
+- Glass background for icons, search bars and folders
+- Dock rows: up to three
+- Private apps: lock apps with your fingerprint, face or PIN
+- New widgets: Clock and Calendar
+- Widget stacks: several widgets in one spot, which you swipe between
+- Alphabet list: slide along the letters to scroll the app drawer
+- Search finds your phone's settings, and sets timers and alarms
+- Settings have a new look, with live previews, reset and Undo
+- Import a backup from another launcher

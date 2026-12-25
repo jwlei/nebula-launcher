@@ -50,8 +50,8 @@ class ReleaseNotesTest {
         assertEquals(listOf("Highlights:", "Added:"), ReleaseNotes.headings(text).map(text::substring))
     }
 
-    // From the release after 0.3.6.1 on, someone who reads only the top knows
-    // why to update, and the rest is the biggest changes, not every one.
+    // Someone who reads only the top knows why to update, and the rest is the
+    // biggest changes, not every one.
     @Test
     fun notesStartWithTheHighlightsAndStayShort() {
         val few = List(HIGHLIGHTS.first) { "- A reason" }
@@ -60,8 +60,7 @@ class ReleaseNotesTest {
         assertEquals(1, shortcomings(rest).size)
         assertEquals(1, shortcomings(listOf("Highlights:") + few + "Added:" + List(MOST_IN_ALL) { "- One" }).size)
 
-        files().filter { it.nameWithoutExtension.toInt() > BEFORE_HIGHLIGHTS }
-            .forEach { assertEquals(it.name, emptyList<String>(), shortcomings(it.readLines())) }
+        files().forEach { assertEquals(it.name, emptyList<String>(), shortcomings(it.readLines())) }
     }
 
     private fun shortcomings(lines: List<String>): List<String> {
@@ -105,7 +104,6 @@ class ReleaseNotesTest {
         const val SUPERNOVAS = 100
         const val LONGEST = 90
         const val MOST = 15
-        const val BEFORE_HIGHLIGHTS = 3601
         const val MOST_IN_ALL = 25
         val HIGHLIGHTS = 3..5
     }
