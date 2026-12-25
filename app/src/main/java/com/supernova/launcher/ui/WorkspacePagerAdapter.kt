@@ -437,7 +437,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // and without these a page kept its old plates until a restart.
             "${prefs.folderIconShape},${prefs.folderIconOutline}," +
             "${prefs.folderMatchWindowColor},${prefs.folderPlateColor}," +
-            "${prefs.folderPrioritizeFirst},${FolderAppSize.of(prefs)}," +
+            "${prefs.folderPrioritizeFirst},${FolderAppSize.of(prefs)},${FolderPlate.shown(prefs, null)}," +
             // Nebula: what a swipe-to-open folder's icon shows; a folder's
             // own choice is in its key (FolderPreviewKey).
             "${FolderLooks.swipeIcon(prefs, null)}," +

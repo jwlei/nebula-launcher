@@ -32,6 +32,9 @@ data class DrawerExtras(
     // Folder settings' App size in the folder icon, in percent
     // (ui/FolderAppSize). 100 as they always were.
     val folderAppSize: Int = 100,
+    // Folder settings' Folder icon background: off, the apps in a folder's
+    // icon have nothing behind them (FolderPlate.shown).
+    val folderIconPlate: Boolean = true,
     // App drawer's Remember scroll position (ui/DrawerMemory), under
     // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,

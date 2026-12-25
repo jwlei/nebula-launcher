@@ -16,8 +16,9 @@ import com.supernova.launcher.ui.settings.FolderStyleLenses.own
 // Nebula: how the apps are arranged in a folder's icon, on the Folders page
 // (page), and the Folder icon group on one folder's own page (own): what it
 // shows with Swipe to open folder on, how its apps are arranged in it (#13),
-// which its Edit sheet has too (ui/FolderIconAppsChoice), and their size. The
-// arrangement is picked on a page of pictures (PictureChoicePage).
+// which its Edit sheet has too (ui/FolderIconAppsChoice), their size, and
+// whether there is a background behind them (FolderPlateRow). The arrangement is
+// picked on a page of pictures (PictureChoicePage).
 internal object FolderIconRows {
 
     // Upstream has a style and a switch over it, Prioritize first icon. Here
@@ -69,6 +70,11 @@ internal object FolderIconRows {
             val first = FolderLooks.swipeIcon(it, rows.look()) == SwipeIcon.FIRST_APP
             dependsOn(R.string.swipe_icon_shows, first && target.opensOnSwipe(viewModel))
         }
+        // Nor is there a plate to size its apps against, or to hide.
+        val noPlate: (LauncherPrefs) -> SettingItem.HiddenBy? = {
+            val apps = FolderLooks.iconPrefs(it, rows.look())
+            firstOnly(it) ?: dependsOn(R.string.folder_icon_apps, FolderAppSize.plateless(apps))
+        }
         return listOf(
             SettingItem.Header(R.string.group_folder_icon),
             SwipeIconRows.own(context, viewModel, target, rows),
@@ -77,10 +83,8 @@ internal object FolderIconRows {
                 own({ it.iconApps }) { look, v -> look.copy(iconApps = v) }
                     .pictured { FolderPictures(context, viewModel).of(target, rows.look()) }
             ) { name(FolderArrangement.of(it)) }.hiddenWhen(firstOnly),
-            FolderAppSizeRow.own(context, rows).hiddenWhen {
-                val apps = FolderLooks.iconPrefs(it, rows.look())
-                firstOnly(it) ?: dependsOn(R.string.folder_icon_apps, FolderAppSize.plateless(apps))
-            }
+            FolderAppSizeRow.own(context, rows).hiddenWhen(noPlate),
+            FolderPlateRow.own(context, rows).hiddenWhen(noPlate)
         )
     }
 }

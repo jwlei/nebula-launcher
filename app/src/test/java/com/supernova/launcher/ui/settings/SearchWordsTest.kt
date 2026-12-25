@@ -84,7 +84,8 @@ class SearchWordsTest {
         R.string.settings_section_folders to listOf(
             R.string.folder_mode, R.string.folder_card_across, R.string.folder_scroll, R.string.folder_icon_apps,
             R.string.folder_own_styles_reset, R.string.folder_card_side, R.string.folder_look_grow,
-            R.string.folder_gap_side, R.string.folder_gap_ends, R.string.folder_app_size
+            R.string.folder_gap_side, R.string.folder_gap_ends, R.string.folder_app_size,
+            R.string.folder_icon_plate
         ),
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.show_labels, R.string.label_size, R.string.label_font, R.string.label_color,
@@ -179,6 +180,7 @@ class SearchWordsTest {
         R.string.folder_app_size to listOf(
             "overspill", "overflow", "over the edge", "larger than the folder", "outside"
         ),
+        R.string.folder_icon_plate to listOf("background", "plate", "transparent", "hide", "folder background"),
         R.string.folder_own_styles_reset to listOf("one folder", "single folder"),
         R.string.show_labels to listOf("app names"),
         R.string.label_size to listOf("font size", "text size"),
@@ -252,6 +254,7 @@ class SearchWordsTest {
         R.string.folder_app_size to listOf(
             "over kanten", "utenfor", "større enn mappen", "stikker ut", "overspill"
         ),
+        R.string.folder_icon_plate to listOf("bakgrunn", "plate", "gjennomsiktig", "skjul"),
         R.string.show_labels to listOf("navn", "appnavn"),
         R.string.label_size to listOf("skriftstørrelse", "tekststørrelse", "font size"),
         R.string.label_font to listOf("font", "skrifttype"),

@@ -87,10 +87,12 @@ class BackupRoundTripTest {
             folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
             folderAppSize = 130,
+            folderIconPlate = false,
             folderLooks = mapOf(
                 "g1" to FolderLook(
                     open = FolderOpen.WINDOW, showName = false,
-                    iconApps = FolderArrangement(FolderPreviewStyle.GRID_NESTED), iconAppSize = 125
+                    iconApps = FolderArrangement(FolderPreviewStyle.GRID_NESTED), iconAppSize = 125,
+                    iconPlate = true
                 )
             )
         ).encode(),
@@ -196,7 +198,7 @@ class BackupRoundTripTest {
         labelStyle = com.supernova.launcher.ui.LabelOverride(size = 14),
         scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL, nameAt = HeaderAt.TOP_END,
         style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f }),
-        iconApps = FolderArrangement.FIRST_LARGER, iconAppSize = 85
+        iconApps = FolderArrangement.FIRST_LARGER, iconAppSize = 85, iconPlate = false
     )
 
     private fun sampleModel() = LauncherModel(

@@ -1787,6 +1787,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_folder_icon),
                 FolderIconRows.page(context, viewModel, actions.pickChoice),
                 FolderAppSizeRow.row(context, viewModel),
+                FolderPlateRow.row(viewModel),
                 SettingItem.Row(
                     R.string.folder_icon_appearance,
                     onClick = actions.editFolderIcon
@@ -1811,7 +1812,7 @@ object SettingsCatalogue {
                 ).hiddenWhen {
                     // Nebula: a style with no plate has none to shape or color.
                     dependsOn(R.string.folder_icon_apps, com.supernova.launcher.ui.FolderAppSize.plateless(it))
-                },
+                }.waitsOn(R.string.folder_icon_plate) { !com.supernova.launcher.ui.FolderPlate.shown(it, null) },
                 SwipeIconRows.page(viewModel, rows),
                 SettingItem.Toggle(
                     R.string.folder_badges,

@@ -123,11 +123,21 @@ class FolderIconDrawable(
     private var appSize = PERCENT.toInt()
     private var fit = 1f
 
+    // Nebula: whether the plate is shown (FolderPlate). Hidden, its outline,
+    // shadow and glass go with it, and it has no shape the apps must fit.
+    private var plateShown = true
+
+    // The size the apps are set to, and whether they have a plate behind them.
     fun setAppSize(prefs: LauncherPrefs, own: FolderLook? = null) {
         appSize = FolderAppSize.of(prefs, own)
-        val icon = IconOutlines.of(prefs.iconShape, CustomShapeSpec.decode(prefs.iconShapeCustom))
-        fit = FolderIconFit.of(style, prioritizeFirst, members.size, IconOutlines.of(shape, customSpec), icon)
+        plateShown = FolderPlate.shown(prefs, own)
+        fit = if (plateShown) fitOnPlate(prefs) else 1f
         fitApps()
+    }
+
+    private fun fitOnPlate(prefs: LauncherPrefs): Float {
+        val icon = IconOutlines.of(prefs.iconShape, CustomShapeSpec.decode(prefs.iconShapeCustom))
+        return FolderIconFit.of(style, prioritizeFirst, members.size, IconOutlines.of(shape, customSpec), icon)
     }
 
     // How far past its edge the apps may go where it is shown, as a share of
@@ -172,8 +182,10 @@ class FolderIconDrawable(
     private val spots = FolderPreviewLayout.spots(style, members.size)
     private val drawOrder = FolderPreviewLayout.drawOrder(style, spots.size)
 
+    private val styleHasPlate = !FolderAppSize.plateless(style, prioritizeFirst)
+
     // An empty folder keeps its plate, or there would be nothing to see.
-    private val plateless = FolderAppSize.plateless(style, prioritizeFirst) && members.isNotEmpty()
+    private val plateless: Boolean get() = members.isNotEmpty() && !(plateShown && styleHasPlate)
 
     // Plate path rebuilt only when bounds change, never in draw().
     private var platePath = Path()
@@ -188,7 +200,7 @@ class FolderIconDrawable(
     override fun draw(canvas: Canvas) {
         if (bounds.isEmpty) return
         if (plateless) {
-            drawMembers(canvas)
+            drawScaled(canvas)
             return
         }
         val painted = plate ?: paintPlate().also { plate = it }

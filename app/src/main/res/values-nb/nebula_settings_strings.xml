@@ -573,6 +573,10 @@
     <string name="folder_app_size">Størrelse på appene i mappeikonet</string>
     <string name="folder_app_size_over">Over 100 % kan appene stikke utenfor kanten på mappens bakgrunn</string>
     <string name="folder_app_size_most">Vises på %1$d %%, det meste denne visningen har plass til</string>
+    <string name="folder_icon_plate">Bakgrunn på mappeikonet</string>
+    <string name="folder_icon_plate_summary">Formen bak appene i et mappeikon</string>
+    <string name="folder_icon_plate_shown">Vist</string>
+    <string name="folder_icon_plate_hidden">Skjult</string>
     <string name="folder_prioritize_first_previews">Viser den første appen større i mappeikonet</string>
     <string name="swipe_folders_show">Mapper som åpnes med sveip, viser</string>
     <string name="swipe_icon_shows">Ikonet viser</string>
@@ -1335,6 +1339,7 @@
     <string name="folder_scroll_keywords">sveip, sider, vannrett, loddrett</string>
     <string name="folder_preview_keywords">mappeikon, stil, rutenett, stabel, vifte, ring, stjerne, fremhev det første, første ikon større</string>
     <string name="folder_app_size_keywords">over kanten, utenfor, utenpå, større enn mappen, stikker ut, overspill, overflow</string>
+    <string name="folder_icon_plate_keywords">plate, gjennomsiktig, skjul bakgrunn, uten bakgrunn, fjern bakgrunn</string>
     <string name="one_folder_keywords">én mappe, enkelt mappe, egen stil, per mappe</string>
     <string name="show_labels_keywords">appnavn, navn, skjul navn</string>
     <string name="label_size_keywords">skriftstørrelse, tekststørrelse, fontstørrelse, font size</string>

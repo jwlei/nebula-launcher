@@ -717,6 +717,11 @@
     <string name="folder_app_size_over">Above 100% the apps can reach over the edge of the folder\'s background</string>
     <!-- Under the size, set past what the arrangement can show: the size it is shown at. -->
     <string name="folder_app_size_most">Shown at %1$d%%, the most this arrangement has room for</string>
+    <!-- A switch for all folders; for one folder, a choice of shown or hidden. -->
+    <string name="folder_icon_plate">Folder icon background</string>
+    <string name="folder_icon_plate_summary">The shape behind the apps in a folder\'s icon</string>
+    <string name="folder_icon_plate_shown">Shown</string>
+    <string name="folder_icon_plate_hidden">Hidden</string>
     <string name="folder_prioritize_first_previews">Make the first app larger in folder previews</string>
     <!-- A folder with Swipe to open folder on: its icon shows "First app" or
          "Folder preview". The first title is for all of them, the second for one. -->
@@ -1647,6 +1652,7 @@
     <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
     <string name="folder_preview_keywords">folder icon style, layout, grid, stack, fan, ring, star, prioritize first, first icon larger</string>
     <string name="folder_app_size_keywords">overspill, spill over, overflow, over the edge, larger than the folder, outside</string>
+    <string name="folder_icon_plate_keywords">plate, transparent, hide background, no background, remove background</string>
     <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>
     <string name="show_labels_keywords">app names, hide names</string>
     <string name="label_size_keywords">font size, text size</string>

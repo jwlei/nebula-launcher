@@ -49,6 +49,9 @@ data class FolderLook(
     // its own; null follows the Folders page's (folderPage), and there it is
     // the first app (FolderLooks.swipeIcon).
     val swipeIcon: SwipeIcon? = null,
+    // Whether its icon has a background behind its apps; null follows the
+    // Folders page's (DrawerExtras.folderIconPlate).
+    val iconPlate: Boolean? = null,
     // How its icon arranges its apps; null follows the Folders page's.
     val iconApps: FolderArrangement? = null,
     // How large it draws them, in percent (ui/FolderAppSize); null follows

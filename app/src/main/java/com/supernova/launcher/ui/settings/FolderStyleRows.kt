@@ -126,12 +126,19 @@ internal class FolderStyleRows(
 
     companion object {
         // What a preview of the folder is drawn with: FolderLooks.prefs, and
-        // its own App size in the folder icon. That one is not in those: it
-        // is kept in DrawerExtras, all of which each bind of its icon would
-        // write and read (what draws one takes the look, FolderAppSize.of).
+        // its icon's own app size and background. Those are not in the first:
+        // they are kept in DrawerExtras, all of which each bind of its icon
+        // would write and read (what draws one takes the look,
+        // FolderAppSize.of and FolderPlate.shown).
         fun previewed(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs {
             val drawn = FolderLooks.prefs(prefs, own)
-            return own?.iconAppSize?.let { DrawerExtras.with(drawn) { copy(folderAppSize = it) } } ?: drawn
+            if (own == null || (own.iconAppSize == null && own.iconPlate == null)) return drawn
+            return DrawerExtras.with(drawn) {
+                copy(
+                    folderAppSize = own.iconAppSize ?: folderAppSize,
+                    folderIconPlate = own.iconPlate ?: folderIconPlate
+                )
+            }
         }
     }
 }

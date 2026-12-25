@@ -69,6 +69,7 @@ object FolderIconFit {
     // For a full folder as prefs draw it, with its own look: what the note
     // under App size goes by.
     fun of(prefs: LauncherPrefs, own: FolderLook? = null): Float {
+        if (!FolderPlate.shown(prefs, own)) return 1f
         val icon = FolderLooks.iconPrefs(prefs, own)
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
         return of(

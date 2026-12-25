@@ -23,6 +23,7 @@ import com.supernova.launcher.ui.theme.inMode
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -303,12 +304,28 @@ class FolderLooksTest {
         assertEquals(null, FolderAppSize.heldAt(page, FolderLook(iconAppSize = 150)))
     }
 
+    // The background behind them: its own choice, else the page's, else shown.
+    @Test
+    fun aFoldersIconHasItsBackgroundAsItSaysElseAsThePageDoes() {
+        val bare = DrawerExtras.with(page) { copy(folderIconPlate = false) }
+        assertTrue(FolderPlate.shown(page, null))
+        assertTrue(FolderPlate.shown(page, FolderLook(columns = 3)))
+        assertFalse(FolderPlate.shown(bare, FolderLook(columns = 3)))
+        assertTrue(FolderPlate.shown(bare, FolderLook(iconPlate = true)))
+        assertFalse(FolderPlate.shown(page, FolderLook(iconPlate = false)))
+        // Hidden, it has no shape the apps would have to fit.
+        assertEquals(1f, FolderIconFit.of(bare))
+    }
+
     // Its own page's preview, which is drawn from prefs alone.
     @Test
     fun aPreviewOfOneFolderHasItsOwnSizeInItsPrefs() {
         val own = FolderLook(iconAppSize = 130, paddingH = 10)
         assertEquals(130, FolderAppSize.of(FolderStyleRows.previewed(page, own)))
         assertEquals(10, FolderStyleRows.previewed(page, own).folderPaddingH)
+        val bare = FolderStyleRows.previewed(page, FolderLook(iconPlate = false))
+        assertFalse(FolderPlate.shown(bare, null))
+        assertEquals(FolderAppSize.of(page), FolderAppSize.of(bare))
         assertSame(page, FolderStyleRows.previewed(page, null))
     }
 
@@ -326,6 +343,7 @@ class FolderLooksTest {
         assertEquals(FolderLook(columns = 3, swipeIcon = SwipeIcon.PREVIEW), stored)
         assertSame(page, FolderLooks.iconPrefs(page, stored))
         assertEquals(100, FolderAppSize.of(page, stored))
+        assertTrue(FolderPlate.shown(page, stored))
     }
 
     // Name position: the foot until set, then the page's for every folder
