@@ -20,10 +20,11 @@ internal object ScrollbarRest {
         if (lastUse == null) 0L else (lastUse + LINGER_MS - now).coerceAtLeast(0L)
 }
 
-// Nebula: fades FastScrollerView's bar in as it is used and out once it has
-// not been for a while. The bar draws itself at `shade`; the view's own alpha
-// is the drawer's, for a tab sliding in. held: a finger is on the thumb.
-// durationMs: a fade's length, 0 for none.
+// Nebula: fades a bar (FastScrollerView's, or the long-press menu's in
+// MenuScroller) in as it is used and out once it has not been for a while. The
+// bar draws itself at `shade`; the view's own alpha is the drawer's, for a tab
+// sliding in. held: a finger is on the thumb. durationMs: a fade's length, 0
+// for none.
 internal class ScrollbarFade(
     private val bar: View,
     private val held: () -> Boolean,

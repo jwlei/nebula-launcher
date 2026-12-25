@@ -1,0 +1,43 @@
+package com.supernova.launcher.ui.settings.preview
+
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.MenuHintLook
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class PreviewMenuHintTest {
+
+    private val prefs = LauncherPrefs()
+    private val off = DrawerExtras.with(prefs) { copy(menuScrollHint = false) }
+    private val bar = DrawerExtras.with(prefs) { copy(menuHintLook = MenuHintLook.SCROLLBAR) }
+
+    @Test
+    fun allTheRowsShowUntilTheHintIsChanged() {
+        val preview = PreviewMenuHint()
+        preview.follow(prefs)
+        assertFalse(preview.shown)
+        preview.follow(bar)
+        assertTrue(preview.shown)
+        // Drawn again as it is, and turned off, it stays the short menu.
+        preview.follow(bar)
+        assertTrue(preview.shown)
+        preview.follow(off)
+        assertTrue(preview.shown)
+    }
+
+    @Test
+    fun anotherChangeOrAnotherPageBringsTheRowsBack() {
+        val preview = PreviewMenuHint()
+        preview.follow(prefs)
+        preview.follow(bar)
+        preview.follow(bar.copy(popupActionIcons = true))
+        assertFalse(preview.shown)
+        preview.follow(prefs)
+        preview.follow(null)
+        assertFalse(preview.shown)
+        preview.follow(bar)
+        assertFalse(preview.shown)
+    }
+}

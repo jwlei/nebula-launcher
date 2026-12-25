@@ -92,7 +92,9 @@ class SearchWordsTest {
             R.string.icon_shape, R.string.themed_icons, R.string.badges, R.string.badge_number_color,
             R.string.badge_outline_named, R.string.redraw_icons
         ),
-        R.string.group_popup to listOf(R.string.popup_menu_rows, R.string.popup_arrow),
+        R.string.group_popup to listOf(
+            R.string.popup_menu_rows, R.string.popup_arrow, R.string.menu_hint, R.string.menu_hint_look
+        ),
         R.string.gestures to listOf(
             R.string.gesture_double_tap, R.string.gesture_swipe_down, R.string.gesture_pinch_in, R.string.lock_how,
             R.string.gestures_vibrate
@@ -192,6 +194,8 @@ class SearchWordsTest {
         R.string.badge_number_color to listOf("badge number"),
         R.string.badges to listOf("notification count", "dots"),
         R.string.popup_menu_rows to listOf("context menu", "uninstall", "app info", "close app"),
+        R.string.menu_hint to listOf("scroll", "more", "hint", "scrollbar", "overflow", "arrow"),
+        R.string.menu_hint_look to listOf("scroll", "more", "hint", "scrollbar", "fade"),
         R.string.gesture_double_tap to listOf(
             "sleep", "double tap to sleep", "turn off screen", "flashlight", "torch", "screenshot"
         ),
@@ -264,6 +268,8 @@ class SearchWordsTest {
         R.string.themed_icons to listOf("monokrom"),
         R.string.badges to listOf("prikk", "merke"),
         R.string.popup_menu_rows to listOf("langt trykk", "avinstaller"),
+        R.string.menu_hint to listOf("rulle", "hint", "flere rader", "rullefelt"),
+        R.string.menu_hint_look to listOf("rulle", "hint", "scroll"),
         R.string.gesture_double_tap to listOf("slå av skjermen", "lommelykt", "skjermbilde"),
         R.string.gesture_swipe_down to listOf("hurtiginnstillinger"),
         R.string.gestures_vibrate to listOf("vibrasjon", "vibrering"),

@@ -756,6 +756,14 @@
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
+    <!-- What shows that the long-press menu has more rows than fit, and its looks. -->
+    <string name="menu_hint">Scroll hint</string>
+    <string name="menu_hint_summary">Shows when the menu has more rows than there is room for</string>
+    <string name="menu_hint_look">Hint style</string>
+    <string name="menu_hint_soft_edge">Soft edge</string>
+    <string name="menu_hint_soft_arrow">Soft edge with arrow</string>
+    <string name="menu_hint_arrow_strip">Arrow strip</string>
+    <string name="menu_hint_scrollbar">Scrollbar</string>
     <!-- The long-press menu's style, by what it looks like (Supernova: Block, Pills, Android 12). -->
     <string name="popup_shape">Menu shape</string>
     <string name="popup_shape_panel">One panel</string>
@@ -1662,6 +1670,7 @@
     <string name="themed_icons_keywords">monochrome, material you, one color</string>
     <string name="badge_keywords">badge number, notification count, notification dot</string>
     <string name="popup_rows_keywords">context menu, uninstall, app info, close app</string>
+    <string name="menu_hint_keywords">more rows, overflow, scrollbar, scroll arrow, fade, fading edge</string>
     <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>
     <string name="swipe_down_keywords">notification shade, quick settings</string>
     <string name="pinch_keywords">zoom, fingers</string>

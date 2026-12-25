@@ -52,6 +52,10 @@ data class DrawerExtras(
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
+    // Under Actions as icons, Scroll hint and its Hint style: what shows that
+    // the menu has more rows than fit (ui/MenuScroller).
+    val menuScrollHint: Boolean = true,
+    val menuHintLook: com.supernova.launcher.ui.MenuHintLook = com.supernova.launcher.ui.MenuHintLook.SOFT_EDGE,
     // Gestures' Vibrate on gestures (gesture/GestureTick): a tick as a home
     // screen gesture, or an icon's own, runs its action. On as they ticked
     // before it had a switch.

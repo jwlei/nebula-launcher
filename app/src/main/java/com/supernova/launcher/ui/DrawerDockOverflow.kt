@@ -20,6 +20,7 @@ object DrawerDockOverflow {
         )
         menu.room = PopupRoom.of(prefs)
         menu.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).menuArrow
+        menu.hint = MenuHintLook.of(prefs)
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         rows.forEach { entry -> menu.addShortcut(entry.label, entry.icon) { entry.onTap(anchor) } }
         menu.show(anchor)

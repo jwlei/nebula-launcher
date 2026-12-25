@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.MenuHintLook
 import com.supernova.launcher.ui.PopupMenuStyle
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
@@ -87,6 +88,8 @@ class BackupRoundTripTest {
         drawerExtras = DrawerExtras(
             folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
+            menuScrollHint = false,
+            menuHintLook = MenuHintLook.ARROW_STRIP,
             folderAppSize = 130,
             folderIconPlate = false,
             folderLooks = mapOf(

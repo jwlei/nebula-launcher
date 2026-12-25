@@ -602,6 +602,13 @@
     <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
     <string name="popup_arrow">Vis pil</string>
     <string name="popup_arrow_summary">En liten pil fra menyen til det du trykket lenge på</string>
+    <string name="menu_hint">Rullehint</string>
+    <string name="menu_hint_summary">Vises når menyen har flere rader enn det er plass til</string>
+    <string name="menu_hint_look">Stil på hintet</string>
+    <string name="menu_hint_soft_edge">Myk kant</string>
+    <string name="menu_hint_soft_arrow">Myk kant med pil</string>
+    <string name="menu_hint_arrow_strip">Stripe med pil</string>
+    <string name="menu_hint_scrollbar">Rullefelt</string>
     <string name="popup_shape">Menyform</string>
     <string name="popup_shape_panel">Ett panel</string>
     <string name="popup_shape_pills">Egne piller</string>
@@ -1349,6 +1356,7 @@
     <string name="themed_icons_keywords">monokrom, ensfarget, material you</string>
     <string name="badge_keywords">merke, varselprikk, prikker, antall varsler, tall</string>
     <string name="popup_rows_keywords">langt trykk, trykk lenge, kontekstmeny, avinstaller, appinfo, lukk app</string>
+    <string name="menu_hint_keywords">flere rader, rulle, bla, rullefelt, pil, uttoning, scroll</string>
     <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>
     <string name="swipe_down_keywords">varsler, varselpanel, hurtiginnstillinger</string>
     <string name="pinch_keywords">zoom, fingre, knip inn, knip ut</string>

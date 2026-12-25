@@ -546,6 +546,15 @@ object EnumLabels {
         LetterPlace.BOTTOM -> R.string.letter_place_bottom
     }
 
+    // Nebula: the long-press menu's scroll hint.
+    @StringRes
+    fun of(look: com.supernova.launcher.ui.MenuHintLook): Int = when (look) {
+        com.supernova.launcher.ui.MenuHintLook.SOFT_EDGE -> R.string.menu_hint_soft_edge
+        com.supernova.launcher.ui.MenuHintLook.SOFT_ARROW -> R.string.menu_hint_soft_arrow
+        com.supernova.launcher.ui.MenuHintLook.ARROW_STRIP -> R.string.menu_hint_arrow_strip
+        com.supernova.launcher.ui.MenuHintLook.SCROLLBAR -> R.string.menu_hint_scrollbar
+    }
+
     // Nebula: a Folder widget's header, and the name on an open folder's card.
     @StringRes
     fun of(at: HeaderAt): Int = when (at) {

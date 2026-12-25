@@ -4651,6 +4651,7 @@ class LauncherActivity :
         menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(viewModel.state.value.prefs)
         menu.arrow = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).menuArrow
+        menu.hint = com.supernova.launcher.ui.MenuHintLook.of(viewModel.state.value.prefs)
         // Nebula: and its shadow, set on its page (SurfaceShadows).
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows
             .of(viewModel.state.value.prefs, com.supernova.launcher.ui.theme.SurfaceId.POPUP)

@@ -202,6 +202,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val oldStyle = OldStyleApp()
     // Nebula: the long-press menu, its room set again as the padding moves.
     private var popupMenu: com.supernova.launcher.ui.SupernovaPopupMenu? = null
+    // Nebula: whether that menu is a short one, for its scroll hint to show.
+    private val menuHint = PreviewMenuHint()
 
     // Base RGB plus any explicit style-config alpha, captured at bind so a
     // tick can recombine the surface color without re-resolving.
@@ -218,6 +220,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
+        menuHint.follow(prefs.takeIf { kind == PreviewKind.ICON_ROW })
         removeAllViews()
         forget()
         keepsLargestIconRoom = kind in ICON_SIZE_BARS
@@ -907,6 +910,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         menu.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).menuArrow
+        menu.hint = com.supernova.launcher.ui.MenuHintLook.of(prefs)
         popupMenu = menu
         val shown = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
         if (shown.notification) {
@@ -919,7 +923,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (shown.shortcut) {
             menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
         }
-        return menu.previewView().apply {
+        return menu.previewView(hintShown = menuHint.shown).apply {
             isClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }

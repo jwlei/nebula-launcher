@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.ui.MenuHintLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -370,6 +371,21 @@ class DrawerDockTest {
         assertTrue(DrawerExtras.decode(DrawerExtras(locked = true).encode()).menuArrow)
         assertTrue(DrawerExtras.decode("{\"locked\":true}").menuArrow)
         assertFalse(DrawerExtras.decode(DrawerExtras(menuArrow = false).encode()).menuArrow)
+    }
+
+    // The long-press menu's scroll hint is on, a soft edge, until changed; a
+    // style this build doesn't know (a newer backup's) is the soft edge too.
+    @Test
+    fun theMenusScrollHintIsASoftEdgeUntilChanged() {
+        val before = DrawerExtras.decode("{\"locked\":true}")
+        assertTrue(before.menuScrollHint)
+        assertEquals(MenuHintLook.SOFT_EDGE, before.menuHintLook)
+        assertTrue(before.locked)
+        val set = DrawerExtras(menuScrollHint = false, menuHintLook = MenuHintLook.SCROLLBAR)
+        assertEquals(set, DrawerExtras.decode(set.encode()))
+        val newer = DrawerExtras.decode("{\"locked\":true,\"menuHintLook\":\"SPARKLES\"}")
+        assertEquals(MenuHintLook.SOFT_EDGE, newer.menuHintLook)
+        assertTrue(newer.locked)
     }
 
     // The home page's dot is like the others until marked (Supernova #687).

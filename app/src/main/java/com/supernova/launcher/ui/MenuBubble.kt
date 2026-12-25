@@ -53,7 +53,20 @@ class MenuBubble(
         plate.arrow = tipX?.let { PointedDrawable.Arrow(up, it, arrowPx.toFloat()) }
     }
 
-    private companion object {
-        const val ARROW_DP = 8
+    companion object {
+        private const val ARROW_DP = 8
+        private const val CORNER_DP = 20
+        private const val ROOMY_CORNER_DP = 28
+
+        fun cornerPx(style: PopupMenuStyle, density: Float): Float =
+            ((if (style == PopupMenuStyle.ANDROID12) ROOMY_CORNER_DP else CORNER_DP) * density).toInt().toFloat()
+
+        // How far in from its edge a faded border (EdgeFade) has rubbed out
+        // more of the slab than it left, 0 for any other.
+        fun dissolvePx(outline: SurfaceBorder.Outline, density: Float): Float =
+            if (outline.fades) SurfaceBorder.fadeDp(outline.widthDp) * density * DISSOLVED_SHARE else 0f
+
+        // It starts a quarter of its width outside the edge.
+        private const val DISSOLVED_SHARE = 0.35f
     }
 }
