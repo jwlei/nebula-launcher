@@ -31,11 +31,12 @@ internal class FolderStyleRows(
 
         fun gated(gate: (T?, T?, () -> Unit) -> Unit): Own<T> = apply { this.gate = gate }
 
-        // A line under its bar, null for none (Slider.note).
-        var note: ((LauncherPrefs) -> CharSequence?)? = null
+        // A line under its bar, null for none (Slider.note), from the look
+        // stored, or while the bar is dragged from the one it would leave.
+        var note: ((LauncherPrefs, FolderLook) -> CharSequence?)? = null
             private set
 
-        fun noted(note: (LauncherPrefs) -> CharSequence?): Own<T> = apply { this.note = note }
+        fun noted(note: (LauncherPrefs, FolderLook) -> CharSequence?): Own<T> = apply { this.note = note }
 
         // A picture of each value it can be given, null (follows) first.
         var pictures: ((List<T?>) -> List<MenuIcon.Picture>?)? = null
@@ -68,8 +69,8 @@ internal class FolderStyleRows(
                     if (follows) follow else show(it)
                 },
                 preview = { p, v -> previewed(p, own.put(look(), v)) },
-                note = own.note
-            ),
+                note = own.note?.let { note -> { p: LauncherPrefs -> note(p, look()) } }
+            ).apply { noteAt = own.note?.let { note -> { p, v -> note(p, own.put(look(), v)) } } },
             own
         )
 

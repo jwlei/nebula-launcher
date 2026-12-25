@@ -20,26 +20,26 @@ internal object FolderAppSizeRow {
         get = { FolderAppSize.of(it) },
         set = { viewModel.editDrawerExtras { copy(folderAppSize = it) } },
         display = { context.getString(R.string.opacity_percent, it) },
-        preview = { prefs, size -> DrawerExtras.with(prefs) { copy(folderAppSize = size) } },
+        preview = ::sized,
         note = { note(context, it) }
-    ).searchableBy(R.string.folder_preview_style).describedBy(R.string.folder_app_size_over)
+    ).apply { noteAt = { prefs, size -> note(context, sized(prefs, size)) } }
+        .searchableBy(R.string.folder_preview_style).describedBy(R.string.folder_app_size_over)
         .hiddenWhen { dependsOn(R.string.folder_icon_apps, FolderAppSize.plateless(it)) }
 
     // One folder's own, on its page.
     fun own(context: Context, rows: FolderStyleRows): SettingItem = rows.slider(
         R.string.folder_app_size, FolderAppSize.MIN..FolderAppSize.MAX,
-        own({ it.iconAppSize }) { look, v -> look.copy(iconAppSize = v) }.noted { note(context, it, rows.look()) },
+        own({ it.iconAppSize }) { look, v -> look.copy(iconAppSize = v) }
+            .noted { prefs, look -> note(context, prefs, look) },
         { FolderAppSize.of(it) }
     ) { context.getString(R.string.opacity_percent, it) }
 
+    private fun sized(prefs: LauncherPrefs, size: Int): LauncherPrefs =
+        DrawerExtras.with(prefs) { copy(folderAppSize = size) }
+
     // What the bar can do that its title doesn't say; set past what the
     // arrangement has room for, how large they are.
-    private fun note(context: Context, prefs: LauncherPrefs, own: FolderLook? = null): CharSequence {
-        val drawn = FolderAppSize.drawn(prefs, own)
-        return if (drawn < FolderAppSize.of(prefs, own)) {
-            context.getString(R.string.folder_app_size_most, drawn)
-        } else {
-            context.getString(R.string.folder_app_size_over)
-        }
-    }
+    private fun note(context: Context, prefs: LauncherPrefs, own: FolderLook? = null): CharSequence =
+        FolderAppSize.heldAt(prefs, own)?.let { context.getString(R.string.folder_app_size_most, it) }
+            ?: context.getString(R.string.folder_app_size_over)
 }

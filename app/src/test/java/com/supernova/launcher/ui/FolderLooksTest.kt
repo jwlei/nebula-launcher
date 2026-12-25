@@ -294,6 +294,15 @@ class FolderLooksTest {
         assertEquals(120, FolderAppSize.drawn(larger, ring.copy(iconAppSize = null)))
     }
 
+    // What the line under its bar says at each step of a drag.
+    @Test
+    fun aSizeIsHeldOnlyWhileItIsMoreThanTheArrangementHasRoomFor() {
+        val ring = FolderLook(iconApps = FolderArrangement(FolderPreviewStyle.RING_FIVE))
+        val held = listOf(82, 114, 128, 129, 150).map { FolderAppSize.heldAt(page, ring.copy(iconAppSize = it)) }
+        assertEquals(listOf(null, null, null, 128, 128), held)
+        assertEquals(null, FolderAppSize.heldAt(page, FolderLook(iconAppSize = 150)))
+    }
+
     // Its own page's preview, which is drawn from prefs alone.
     @Test
     fun aPreviewOfOneFolderHasItsOwnSizeInItsPrefs() {

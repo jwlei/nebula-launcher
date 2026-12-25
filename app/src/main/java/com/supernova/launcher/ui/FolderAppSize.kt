@@ -25,6 +25,10 @@ object FolderAppSize {
         return drawn(of(prefs, own), icon.folderPreviewStyle, icon.folderPrioritizeFirst)
     }
 
+    // The size they are held at, set to more than there is room for; else null.
+    fun heldAt(prefs: LauncherPrefs, own: FolderLook? = null): Int? =
+        drawn(prefs, own).takeIf { it < of(prefs, own) }
+
     // room: how far past the icon's own edge they may go where it is shown, as
     // a share of its side (room, below).
     fun drawn(

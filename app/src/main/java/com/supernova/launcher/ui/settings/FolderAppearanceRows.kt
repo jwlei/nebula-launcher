@@ -28,10 +28,10 @@ internal class FolderAppearanceRows(
 
     // Its corner, saying so while this folder opens with square ones. Not
     // greyed: an Open folder widget of it is as round as this all the same.
-    private val radius = FolderStyleRows.Own(FolderStyleLenses.radius.get, FolderStyleLenses.radius.put).noted {
-        context.getString(R.string.folder_corner_square)
-            .takeIf { _ -> FolderLooks.opening(it, rows.look()).fillsScreen }
-    }
+    private val radius = FolderStyleRows.Own(FolderStyleLenses.radius.get, FolderStyleLenses.radius.put)
+        .noted { prefs, look ->
+            context.getString(R.string.folder_corner_square).takeIf { FolderLooks.opening(prefs, look).fillsScreen }
+        }
 
     // Nebula: in the order and with the rows of the Folders page's
     // Appearance (SurfaceTemplate).
