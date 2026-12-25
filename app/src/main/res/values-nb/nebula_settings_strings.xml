@@ -1111,10 +1111,6 @@
     <string name="edit_all_pages">Alle sider</string>
     <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
     <string name="edit_mode">Redigeringsmodus</string>
-    <!-- Edit mode's pages show the outlines of the grid's cells. -->
-    <string name="edit_cells">Vis cellene i rutenettet</string>
-    <string name="edit_cells_summary">Omrisset av cellene lyser opp på sidene i redigeringsmodus</string>
-    <string name="edit_cells_keywords">omriss, linjer, hjelpelinjer, ruter</string>
     <string name="edit_buttons">Knapper</string>
     <string name="edit_buttons_labelled">Knapper med navn</string>
     <string name="edit_buttons_plain">Knapper uten navn</string>

@@ -28,15 +28,20 @@ class EditBarTest {
         assertEquals(false, EditBar.of(prefs).labels)
     }
 
-    // The pages' cells show until turned off, from settings kept before the
-    // switch too, and with them on nothing is stored.
+    // Some builds kept a switch for the grid's cells here (edit_cells): a setup
+    // saved by one keeps its names and order, and loses that at the next change.
     @Test
-    fun theCellsShowUntilTurnedOff() {
-        assertEquals(true, EditBar.of(LauncherPrefs()).cells)
-        assertEquals(true, HomeScreens.decode("""{"editBar":{"labels":false}}""").editBar.cells)
-        val off = EditBar.edited(LauncherPrefs()) { copy(cells = false) }
-        assertEquals(false, EditBar.of(off).cells)
-        assertEquals("", EditBar.edited(off) { copy(cells = true) }.homeScreens)
+    fun aStoredSwitchForTheCellsIsPassedOver() {
+        for (cells in listOf(true, false)) {
+            val stored = LauncherPrefs(
+                homeScreens = """{"editBar":{"labels":false,"order":["PAGES","LOCK"],"cells":$cells}}"""
+            )
+            assertEquals(EditBar(labels = false, order = listOf("PAGES", "LOCK")), EditBar.of(stored))
+            assertEquals(
+                """{"editBar":{"order":["PAGES","LOCK"]}}""",
+                EditBar.edited(stored) { copy(labels = true) }.homeScreens
+            )
+        }
     }
 
     @Test

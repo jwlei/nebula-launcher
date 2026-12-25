@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
-import android.graphics.PointF
 import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
@@ -174,9 +173,7 @@ class HomeEditController(
         }
     }
 
-    // heldAt: where the home screen was held to open it, in the window's px;
-    // null when it was opened another way.
-    fun enter(heldAt: PointF? = null) {
+    fun enter() {
         if (isOpen) return
         isOpen = true
         val prefs = viewModel.state.value.prefs
@@ -188,7 +185,6 @@ class HomeEditController(
             controls = it
         }
         if (stage == null) stage = EditStage(binding, homeChrome).also { homeChrome.onDrawn = it::redraw }
-        stage?.let { it.cells.lightUp(prefs, heldAt, it.open) }
         // Locked, no page is added.
         host.setAddPageSlot(!locked)
         val fadeMs = Animations.duration(prefs, FADE_MS)

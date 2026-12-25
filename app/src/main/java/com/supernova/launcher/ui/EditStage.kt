@@ -30,7 +30,6 @@ class EditStage(binding: ActivityLauncherBinding, internal val chrome: EditHomeC
 
     private val back = EditStageBack(root.context, this)
     private val front = EditStageFront(root.context, this)
-    internal val cells = EditCells(pager) { back.invalidate() }
 
     internal var card = EditCard.FULL
         private set
@@ -93,7 +92,6 @@ class EditStage(binding: ActivityLauncherBinding, internal val chrome: EditHomeC
     // Back to the home screen as it was; closed runs once it is there.
     internal fun hide(durationMs: Long, closed: () -> Unit) {
         target = null
-        cells.goOut()
         move(EditCard.FULL, 0f, durationMs) {
             back.visibility = View.GONE
             front.visibility = View.GONE
@@ -182,7 +180,6 @@ class EditStage(binding: ActivityLauncherBinding, internal val chrome: EditHomeC
     // (PageDragController), on a canvas in the window's px.
     internal fun drawScreen(canvas: Canvas, page: View) = canvas.withClip(back.outline(1f)) {
         if (!back.drawUnder(this)) drawColor(PLATE)
-        cells.drawPage(this, page, card.scale, 0f, open)
         logged("draw dragged page") {
             translate(pager.left.toFloat(), pager.top.toFloat())
             page.draw(this)

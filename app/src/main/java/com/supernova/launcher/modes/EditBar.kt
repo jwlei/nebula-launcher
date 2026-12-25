@@ -8,15 +8,13 @@ import kotlinx.serialization.Serializable
 
 // Nebula: the bar of buttons under the pages in edit mode, as Settings > Home
 // screen > Edit mode sets it: whether each has its name under it, and their
-// order (#11); and whether the pages show their grid's cells meanwhile
-// (EditCells). Kept in HomeScreens.
+// order (#11). Kept in HomeScreens.
 @Serializable
 data class EditBar(
     val labels: Boolean = true,
     // EditAction names. By name rather than as the enum, so one from another
     // version is passed over instead of failing the whole read.
-    val order: List<String> = emptyList(),
-    val cells: Boolean = true
+    val order: List<String> = emptyList()
 ) {
     // Every button once: those in the kept order, then any it doesn't name.
     val actions: List<EditAction>

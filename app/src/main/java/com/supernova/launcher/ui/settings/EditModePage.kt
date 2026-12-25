@@ -9,8 +9,7 @@ import com.supernova.launcher.modes.PreviewsOpen
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editHomeScreens
 
-// Nebula: edit mode's page under Home screen (#11): whether its pages show
-// their grid's cells, its bar of buttons, with
+// Nebula: edit mode's page under Home screen (#11): its bar of buttons, with
 // or without their names and in what order, and what the page overview, its
 // All pages, opens as. All kept in HomeScreens, as LauncherPrefs has no room.
 internal class EditModePage(
@@ -23,7 +22,6 @@ internal class EditModePage(
         TITLE,
         listOf(
             SettingItem.Preview(PreviewKind.EDIT),
-            cells(),
             SettingItem.Header(R.string.edit_buttons),
             labels(),
             order(),
@@ -44,13 +42,6 @@ internal class EditModePage(
         },
         onClick = { actions.openSection(TITLE) }
     )
-
-    private fun cells(): SettingItem = SettingItem.Toggle(
-        R.string.edit_cells,
-        get = { EditBar.of(it).cells },
-        set = { on -> edit { copy(cells = on) } },
-        subtitle = R.string.edit_cells_summary
-    ).searchableBy(R.string.edit_mode_keywords).searchableBy(R.string.edit_cells_keywords).leadingCard()
 
     private fun labels(): SettingItem = SettingItem.Toggle(
         R.string.edit_labels,
