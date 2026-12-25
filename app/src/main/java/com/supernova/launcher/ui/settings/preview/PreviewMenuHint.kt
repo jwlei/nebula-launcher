@@ -22,6 +22,10 @@ internal class PreviewMenuHint {
     var changedRow = 0
         private set
 
+    // Menu animation is the row changed last, on this visit to the page.
+    var animates = false
+        private set
+
     // prefs: what the preview is to draw now, null for another page's.
     fun follow(prefs: LauncherPrefs?) {
         val before = last
@@ -30,8 +34,14 @@ internal class PreviewMenuHint {
             looks.firstOrNull { (_, look) -> look(before) != look(prefs) }?.first ?: 0
         }
         when {
-            before == null || prefs == null -> shown = false
-            before != prefs -> shown = MenuHintLook.of(before) != MenuHintLook.of(prefs)
+            before == null || prefs == null -> {
+                shown = false
+                animates = false
+            }
+            before != prefs -> {
+                shown = MenuHintLook.of(before) != MenuHintLook.of(prefs)
+                animates = changedRow == R.string.menu_animation
+            }
         }
     }
 

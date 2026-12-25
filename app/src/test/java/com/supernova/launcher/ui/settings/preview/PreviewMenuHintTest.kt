@@ -45,6 +45,20 @@ class PreviewMenuHintTest {
     }
 
     @Test
+    fun menuAnimationIsTheLastRowUntilAnotherIsChangedOrThePageIsLeft() {
+        val rows = DrawerExtras.with(prefs) { copy(menuAnimation = MenuAnimation.ROWS) }
+        val preview = PreviewMenuHint()
+        fun animates(next: LauncherPrefs?) = preview.also { it.follow(next) }.animates
+        assertFalse(animates(prefs))
+        assertTrue(animates(rows))
+        // Drawn again as it is.
+        assertTrue(animates(rows))
+        assertFalse(animates(rows.copy(badges = !rows.badges)))
+        assertFalse(animates(rows.copy(badges = !rows.badges, popupActionIcons = true)))
+        assertFalse(animates(null))
+    }
+
+    @Test
     fun aRowThatChangesTheMenusLookIsToldOnce() {
         val preview = PreviewMenuHint()
         fun changedBy(next: LauncherPrefs?) = preview.also { it.follow(next) }.changedRow

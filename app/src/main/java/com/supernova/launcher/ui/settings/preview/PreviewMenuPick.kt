@@ -18,11 +18,12 @@ internal class PreviewMenuPick {
         fresh = emptySet()
     }
 
-    fun few(shown: Shown): Shown {
+    // rows: how many there is room for.
+    fun few(shown: Shown, rows: Int = ROWS): Shown {
         val before = last
         if (before != null && before != shown) fresh = shown.rows.toSet() - before.rows.toSet()
         last = shown
-        val room = ROWS - listOf(shown.notification, shown.shortcut).count { it }
+        val room = rows - listOf(shown.notification, shown.shortcut).count { it }
         val picked = shown.rows.sortedByDescending { it in fresh }.take(room)
         return shown.copy(rows = shown.rows.filter { it in picked })
     }

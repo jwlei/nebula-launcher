@@ -216,6 +216,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the few rows it has at rest, how many are left out of them,
     // and what holds it to the room.
     private val menuPick = PreviewMenuPick()
+    private val menuSpeed = PreviewMenuSpeed()
     private var menuLeftOut = 0
     private var menuFrame: FitWidthFrame? = null
 
@@ -291,7 +292,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // prefs: what the menu is to draw, null for another page's preview.
     private fun followMenu(prefs: LauncherPrefs?) {
         menuHint.follow(prefs)
-        if (prefs == null) menuPick.leave()
+        if (prefs == null) return menuPick.leave()
+        menuSpeed.follow(
+            menuHint.animates, com.supernova.launcher.ui.Animations.enabled(prefs), PreviewSpeed.of(context, prefs)
+        )
     }
 
     // Nebula: a preview of a surface that blurs stands for the screen round
@@ -968,9 +972,13 @@ class SettingsPreviewView @JvmOverloads constructor(
                 menuFrame = it
                 it.addView(popupPreview(prefs, apps))
             },
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ICON_ROW_POPUP_WEIGHT)
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ICON_ROW_POPUP_WEIGHT).apply {
+                // Under the pill.
+                if (menuSpeed.offersNormal) topMargin = dp(MENU_SPEED_ROOM_DP)
+            }
         )
         addView(row, stripParams())
+        SpeedPill.addTo(this, menuSpeed)
     }
 
     // Nebula: the Icons and labels page's apps, one with an old-style icon
@@ -1022,7 +1030,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.entrance.look = com.supernova.launcher.ui.MenuAnimation.of(prefs)
         popupMenu = menu
         val all = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
-        val shown = menuPick.few(all).let { if (showsAll) all else it }
+        // One less under the speed pill, which takes about a row's room.
+        val few = menuPick.few(all, if (menuSpeed.offersNormal) PreviewMenuPick.ROWS - 1 else PreviewMenuPick.ROWS)
+        val shown = if (showsAll) all else few
         menuLeftOut = all.rows.size - shown.rows.size
         if (shown.notification) {
             menu.addNotification(
@@ -1034,10 +1044,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (shown.shortcut) {
             menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
         }
+        menuSpeed.play = { menu.entrance.preview(it) }
         return menu.previewView(hintShown = menuHint.shown).apply {
             // A new Menu animation is played once.
             if (menuHint.changedRow == R.string.menu_animation && com.supernova.launcher.ui.Animations.enabled(prefs)) {
-                menu.entrance.preview(com.supernova.launcher.ui.Animations.factor(prefs))
+                menu.entrance.preview(menuSpeed.factor)
             }
             isClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -2591,6 +2602,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The drawer dock's apps in the preview, at most.
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
+
+        // The speed pill's own height and the space over it.
+        const val MENU_SPEED_ROOM_DP = 36
 
         // About how tall a menu's row or a search result left out at rest is.
         const val LEFT_OUT_DP = 40
