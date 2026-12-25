@@ -13,6 +13,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
+import androidx.core.graphics.withSave
 import com.supernova.launcher.ui.settings.PreviewSwipe
 import kotlin.math.roundToInt
 
@@ -196,11 +197,11 @@ class PreviewPane @JvmOverloads constructor(
     }
 
     override fun dispatchDraw(canvas: Canvas) {
-        val whole = canvas.save()
-        if (screenPart != null) canvas.clipPath(shown)
-        if (showsWallpaper) canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
-        picture?.draw(canvas)
-        super.dispatchDraw(canvas)
-        canvas.restoreToCount(whole)
+        canvas.withSave {
+            if (screenPart != null) clipPath(shown)
+            if (showsWallpaper) drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+            picture?.draw(this)
+            super.dispatchDraw(this)
+        }
     }
 }
