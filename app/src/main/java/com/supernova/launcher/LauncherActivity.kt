@@ -105,6 +105,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.isLargeIcon
+import com.supernova.launcher.data.StillLaunch
 import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.PageNumbers
@@ -4269,7 +4270,10 @@ class LauncherActivity :
         if (com.supernova.launcher.ui.AppLock.guard(this, viewModel, key, asked) { launchApp(app, anchor) }) return
         launchWithAnimation(anchor) { bounds, options ->
             runLogged("launch app") {
-                viewModel.appCatalog().launchFollowing(app, bounds, options)
+                val catalog = viewModel.appCatalog()
+                val still = !Animations.enabled(viewModel.state.value.prefs) &&
+                    StillLaunch.started(this, app, catalog.ownSerial, bounds, options)
+                if (!still) catalog.launchFollowing(app, bounds, options)
             }.onSuccess {
                 val prefs = viewModel.state.value.prefs
                 appReturn = if (bounds != null && com.supernova.launcher.ui.OpenFromIcon.plays(prefs)) {
@@ -4356,7 +4360,8 @@ class LauncherActivity :
         // app opens (#539).
         com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
         val prefs = viewModel.state.value.prefs
-        // With animations off: no transition at all.
+        // With animations off: no transition at all. Recent Android needs the
+        // intent's own flag for that too (StillLaunch, launchIntentUri).
         val none = if (Animations.enabled(prefs)) null else
             android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
         // From the icon, as Launcher3's opens, rather than the whole item: a
@@ -4614,6 +4619,7 @@ class LauncherActivity :
         }
         launchWithAnimation(anchor) { bounds, options ->
             intent.sourceBounds = bounds
+            if (!Animations.enabled(viewModel.state.value.prefs)) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             runLogged("launch intent item") { startActivity(intent, options) }
                 .onSuccess { maybeAutoCloseDock() }
                 .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
