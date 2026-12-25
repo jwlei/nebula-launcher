@@ -697,6 +697,9 @@
     <string name="folder_corner_square">Folders that open edge to edge have square corners</string>
     <!-- How the apps are arranged in a folder's icon: the grid, a stack, a fan. -->
     <string name="folder_icon_apps">Apps in the folder icon</string>
+    <string name="folder_icon_first_front">First in front</string>
+    <string name="folder_icon_grid_auto">Auto grid (2 × 2 or 3 × 3)</string>
+    <string name="folder_icon_first_above">First large, two below</string>
     <string name="drawer_remember_tab_summary">Reopens on the tab and at the place in the list you left</string>
     <!-- What Pull to search asks for, after its value. -->
     <string name="drawer_pull_how">Swipe up past the end of the list</string>

@@ -1819,7 +1819,11 @@ object SettingsCatalogue {
                             )
                         )
                     }
-                ),
+                ).hiddenWhen {
+                    // Nebula: First in front has no plate to shape or color.
+                    val plateless = it.folderPreviewStyle == FolderPreviewStyle.FIRST_IN_FRONT
+                    dependsOn(R.string.folder_icon_apps, plateless && !it.folderPrioritizeFirst)
+                },
                 SettingItem.Toggle(
                     R.string.folder_badges,
                     get = { it.folderBadges },

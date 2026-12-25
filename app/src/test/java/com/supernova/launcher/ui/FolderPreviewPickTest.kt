@@ -43,6 +43,42 @@ class FolderPreviewPickTest {
         )
     }
 
+    @Test
+    fun autoGridIsATwoByTwoUpToFourApps() {
+        for (count in 1..4) assertEquals(FolderPreviewStyle.GRID, FolderPreviewPick.autoGrid(count))
+        for (count in 5..12) assertEquals(FolderPreviewStyle.GRID_3X3, FolderPreviewPick.autoGrid(count))
+        assertEquals(apps.take(4), auto(4, windowColumns = 2))
+        // One row of four is still all four.
+        assertEquals(apps.take(4), auto(4, windowColumns = 4))
+        assertEquals(apps.take(5), auto(5, windowColumns = 3))
+        assertEquals(listOf("a", "b", "c", "e", "f", "g", "i", "j", "k"), auto(12, windowColumns = 4))
+    }
+
+    // The drawable picks the grid from what it is given, so it must be given
+    // enough to come to the same one.
+    @Test
+    fun autoGridIsDrawnAsTheGridItWasPickedFor() {
+        for (count in 1..12) for (columns in 1..12) {
+            val shown = auto(count, columns)
+            assertEquals(
+                "$count apps, $columns columns",
+                FolderPreviewPick.autoGrid(count), FolderPreviewPick.autoGrid(shown.size)
+            )
+        }
+    }
+
+    private fun auto(count: Int, windowColumns: Int) = FolderPreviewPick.shown(
+        apps.take(count), windowColumns, FolderPreviewStyle.GRID_AUTO, prioritizeFirst = false, limit = 9
+    )
+
+    @Test
+    fun aLargeFirstAppTakesNoMoreThanItsStyleDraws() {
+        fun shown(style: FolderPreviewStyle) =
+            FolderPreviewPick.shown(apps, 4, style, prioritizeFirst = false, limit = 9)
+        assertEquals(listOf("a", "b"), shown(FolderPreviewStyle.FIRST_IN_FRONT))
+        assertEquals(listOf("a", "b", "c"), shown(FolderPreviewStyle.FIRST_ABOVE))
+    }
+
     // A first app drawn large shows four: it and the next three (#289).
     @Test
     fun prioritizedFirstTakesFour() {
@@ -56,6 +92,8 @@ class FolderPreviewPickTest {
     @Test
     fun theFirstIsBigWhereItTakesHalfTheIcon() {
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.STACK, prioritizeFirst = false))
+        assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.FIRST_IN_FRONT, prioritizeFirst = false))
+        assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.FIRST_ABOVE, prioritizeFirst = false))
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = true))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = false))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.RADIAL, prioritizeFirst = false))

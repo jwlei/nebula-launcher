@@ -28,6 +28,7 @@ import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 @kotlinx.serialization.Serializable(with = FolderPreviewStyle.Names::class)
@@ -38,7 +39,12 @@ enum class FolderPreviewStyle {
     LINE,
     RADIAL,
     RADIAL_DENSE,
-    GRID_3X3;
+    GRID_3X3,
+
+    // Nebula: these three (FolderPreviewLayout, FolderPreviewPick.autoGrid).
+    FIRST_IN_FRONT,
+    GRID_AUTO,
+    FIRST_ABOVE;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<FolderPreviewStyle>("FolderPreviewStyle", entries, GRID)
@@ -49,7 +55,8 @@ enum class FolderPreviewStyle {
 }
 
 // Folder preview: a plate with member icons arranged per the chosen style -
-// tiled grids, offset stack, rotated fan, a single row, or icon rings. The
+// tiled grids, offset stack, rotated fan, a single row, icon rings, or a
+// large first app with the next behind or below it. The
 // plate clips to `shape` when one is set (plateShape: the folder's own pick,
 // else the icons'), and can carry an accent outline; member icons are kept
 // inside the plate. It is dressed as the icons are: a glass pane for
@@ -106,6 +113,19 @@ class FolderIconDrawable(
     private val shownSeven = members.take(7)
     private val shownNine = members.take(9)
 
+    // Nebula: where the styles with a larger first app put them.
+    private val spots = when (style) {
+        FolderPreviewStyle.FIRST_IN_FRONT -> FolderPreviewLayout.firstInFront(members.size)
+        FolderPreviewStyle.FIRST_ABOVE -> FolderPreviewLayout.firstAbove(members.size)
+        else -> emptyList()
+    }
+
+    // First in front has no plate: its front icon is nearly as large as an
+    // app's, and a plate would show as a rim round it. An empty folder keeps
+    // its plate, or there would be nothing to see.
+    private val plateless =
+        style == FolderPreviewStyle.FIRST_IN_FRONT && !prioritizeFirst && members.isNotEmpty()
+
     // Plate path rebuilt only when bounds change, never in draw().
     private var platePath = Path()
 
@@ -132,6 +152,10 @@ class FolderIconDrawable(
 
     override fun draw(canvas: Canvas) {
         if (bounds.isEmpty) return
+        if (plateless) {
+            drawMembers(canvas)
+            return
+        }
         val painted = plate ?: paintPlate().also { plate = it }
         canvas.drawBitmap(painted, null, plateArea, bitmapPaint)
 
@@ -155,6 +179,13 @@ class FolderIconDrawable(
             FolderPreviewStyle.RADIAL -> drawRadial(canvas, shownSeven, ringScale = 0.26f, centerScale = 0.34f)
             FolderPreviewStyle.RADIAL_DENSE -> drawRadial(canvas, shownNine, ringScale = 0.22f, centerScale = 0.30f)
             FolderPreviewStyle.GRID_3X3 -> drawGrid3x3(canvas)
+            FolderPreviewStyle.GRID_AUTO ->
+                if (FolderPreviewPick.autoGrid(members.size) == FolderPreviewStyle.GRID) {
+                    drawGrid(canvas)
+                } else {
+                    drawGrid3x3(canvas)
+                }
+            FolderPreviewStyle.FIRST_IN_FRONT, FolderPreviewStyle.FIRST_ABOVE -> drawSpots(canvas)
         }
     }
 
@@ -225,6 +256,19 @@ class FolderIconDrawable(
             drawable.setBounds(x.toInt(), y, x.toInt() + miniSize, y + miniSize)
             drawable.draw(canvas)
             x += miniSize + gap
+        }
+    }
+
+    // The first last, as it lies on top.
+    private fun drawSpots(canvas: Canvas) {
+        val side = bounds.width()
+        for (index in spots.indices.reversed()) {
+            val spot = spots[index]
+            val left = bounds.left + (spot.left * side).roundToInt()
+            val top = bounds.top + (spot.top * side).roundToInt()
+            val size = (spot.size * side).toInt()
+            members[index].setBounds(left, top, left + size, top + size)
+            members[index].draw(canvas)
         }
     }
 
