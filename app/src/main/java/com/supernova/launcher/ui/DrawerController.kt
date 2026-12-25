@@ -4030,10 +4030,8 @@ class DrawerController(
                 adapter.sizePool(recycler.recycledViewPool, columns)
                 adapter.prefillPool(recycler, columns)
                 refreshGridRows(prefs)
-                // Before the first layout there is no height to share out.
-                if (setRows(prefs) > 0 && recycler.height == 0) {
-                    recycler.doOnLayout { refreshGridRows(viewModel.state.value.prefs) }
-                }
+                // Nebula: before the first layout there is no height to share
+                // out; watchGridHeight does it after that one.
                 setListLayout(
                     recycler,
                     DrawerLayoutManager(context, columns, adapter::isLetterAt).apply {
@@ -4771,6 +4769,8 @@ class DrawerController(
     // tab and private bars, the window. A refresh only ran on a setting
     // change before, so a height taken mid-change stayed until the next
     // one, a sort change for instance (#268).
+    // Nebula: posted, never from inside the layout: the list drops a layout
+    // asked for there, and its tiles kept their own height (upstream #652).
     private fun watchGridHeight() {
         val recycler = binding.drawerRecycler
         recycler.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
