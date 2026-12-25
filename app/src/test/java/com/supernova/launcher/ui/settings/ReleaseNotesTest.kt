@@ -44,13 +44,43 @@ class ReleaseNotesTest {
         assertEquals("Supernova's own notes.", ReleaseNotes.latest(own, 33L, "0.3.3"))
     }
 
+    @Test
+    fun thePartsNamesAreFoundWhereTheyStand() {
+        val text = "Nebula 0.3.7\n\nHighlights:\n- New animations\n\nAdded:\n- Added: a word in a line"
+        assertEquals(listOf("Highlights:", "Added:"), ReleaseNotes.headings(text).map(text::substring))
+    }
+
+    // From the release after 0.3.6.1 on, someone who reads only the top knows
+    // why to update, and the rest is the biggest changes, not every one.
+    @Test
+    fun notesStartWithTheHighlightsAndStayShort() {
+        val few = List(HIGHLIGHTS.first) { "- A reason" }
+        val rest = listOf("Added:", "- New animations", "  - Folder opening: Unfold or Fan")
+        assertEquals(emptyList<String>(), shortcomings(listOf("Highlights:") + few + rest))
+        assertEquals(1, shortcomings(rest).size)
+        assertEquals(1, shortcomings(listOf("Highlights:") + few + "Added:" + List(MOST_IN_ALL) { "- One" }).size)
+
+        files().filter { it.nameWithoutExtension.toInt() > BEFORE_HIGHLIGHTS }
+            .forEach { assertEquals(it.name, emptyList<String>(), shortcomings(it.readLines())) }
+    }
+
+    private fun shortcomings(lines: List<String>): List<String> {
+        val listed = lines.filter { it.trim().startsWith("- ") }
+        val top = lines.dropWhile { it != "Highlights:" }.drop(1).takeWhile { it.startsWith("- ") }
+        return listOfNotNull(
+            "starts with ${top.size} highlights".takeIf { top.size !in HIGHLIGHTS },
+            "lists ${listed.size} lines".takeIf { listed.size > MOST_IN_ALL }
+        )
+    }
+
+    private fun files() = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
+        .filter { (it.nameWithoutExtension.toIntOrNull() ?: 0) > SUPERNOVAS }
+
     // Each part a few short lines; the details are for the commits. A file may
     // close with one line of its own, a greeting say, after a blank one.
     @Test
     fun everyNoteIsShortLinesUnderAddedFixedAndAdjusted() {
-        val files = File("../fastlane/metadata/android/en-US/changelogs").listFiles().orEmpty()
-            .filter { (it.nameWithoutExtension.toIntOrNull() ?: 0) > SUPERNOVAS }
-
+        val files = files()
         assertTrue(files.isNotEmpty())
         files.forEach { file ->
             val all = file.readLines().dropLastWhile(String::isBlank)
@@ -62,7 +92,7 @@ class ReleaseNotesTest {
             val inOrder = ReleaseNotes.SECTIONS.filter { it in headings }
             assertEquals("${file.name} names each part once, in order", inOrder, headings)
             val listed = lines.filter { it !in ReleaseNotes.SECTIONS && it != ReleaseNotes.MINOR }
-            assertTrue("${file.name}: $listed", listed.all { it.startsWith("- ") && it.length <= LONGEST })
+            assertTrue("${file.name}: $listed", listed.all { it.trimStart().startsWith("- ") && it.length <= LONGEST })
             var count = 0
             lines.forEach { line ->
                 count = if (line in ReleaseNotes.SECTIONS) 0 else count + 1
@@ -75,5 +105,8 @@ class ReleaseNotesTest {
         const val SUPERNOVAS = 100
         const val LONGEST = 90
         const val MOST = 15
+        const val BEFORE_HIGHLIGHTS = 3601
+        const val MOST_IN_ALL = 25
+        val HIGHLIGHTS = 3..5
     }
 }

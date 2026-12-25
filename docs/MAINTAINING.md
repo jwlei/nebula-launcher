@@ -569,24 +569,23 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
 1. Update the documents, in the release's own commit. The first two are for
    public releases only, and cover everything since the last public release.
    A dev release adds nothing to them: its changelog, also of everything
-   since the last public release and in the same three parts, is on its
+   since the last public release and in the same parts, is on its
    GitHub release page alone, brought up to date with each build.
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
-     release's notes, which the APK carries, in up to three parts: `Added:`,
-     `Fixed:` and `Adjusted:`, each a line of its own over up to fifteen `- `
-     lines of a few words, no numbers or where a setting moved; a part with
-     nothing in it is left out. It is what is new in this release and stays
-     short: go through every commit since the last public release so nothing
-     big is missed, give each feature a user would pick the release for a line
-     and gather small things of a kind into one (`ReleaseNotesTest` checks the
-     form). The README and the store text hold the whole feature list.
+     release's notes, which the APK carries: `Highlights:`, then up to three
+     parts, `Added:`, `Fixed:` and `Adjusted:`, each a line of its own over its
+     `- ` lines, no issue numbers or where a setting moved; a part with nothing
+     in it is left out. It has the biggest changes, at most 25 lines in all,
+     highlights included: go through every commit since the last public release
+     so nothing big is missed, and leave the rest to `CHANGELOG.md`, which it
+     links to (`ReleaseNotesTest` checks the form). The README and the store
+     text hold the whole feature list.
      Each line is written as in "How a changelog line is written", below.
      Settings > About > What's new shows the installed release's file alone,
      under a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.whatsNew`),
      so each file holds only its own release's changes.
    - `CHANGELOG.md`: the release at the top of the list, with the date and
-     the same three parts in the same style, more than fifteen lines in a part
-     if there are. It has no "Unreleased" section and no heading for the
+     the same parts in the same style, with the smaller changes too. It has no "Unreleased" section and no heading for the
      Supernova version.
      A line that answers one of this repo's issues, a bug fixed or a feature
      asked for, ends with a link to it, after its 90 characters:
@@ -639,7 +638,11 @@ to tell what kind of thing it is, where it is, and what they can pick.
    what is better for the reader: easier to read, faster, smaller.
 6. **"Individual folders"**, tabs or widgets, for what can now be set on one of
    them. Not "each folder can have its own".
-7. **One idea a line, at most 90 characters** with its `- `, no full stop. A
+7. **Give the reason when it isn't plain** what someone would want it for, and
+   only then: a house icon on the home page's dot needs none.
+8. **Three or more of a kind are grouped:** one `- ` line that names them
+   ("New animations"), over `  - ` lines with one each.
+9. **One idea a line, at most 90 characters** with its `- `, no full stop. A
    line that needs a second sentence to be understood is written again.
 
 | Instead of | Write |
@@ -654,6 +657,9 @@ to tell what kind of thing it is, where it is, and what they can pick.
 
 What goes in which part:
 
+- `Highlights:` first, three to five lines: the reasons to update, for someone
+  who reads no further. This is where the gain is said; the lines under the
+  other parts name the thing. No choices listed here.
 - `Added:` what was not there in the last public release. One line for a new
   feature, none for its own options.
 - `Fixed:` what went wrong, as the user saw it, in the past tense. Never the

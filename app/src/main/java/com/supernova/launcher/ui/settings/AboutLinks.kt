@@ -79,7 +79,7 @@ object AboutLinks {
     }
 
     // What's new as shown: a link to every release's notes on top, then
-    // this one's. The dialog's message has to take link taps (LinkMovementMethod).
+    // this one's, the names of its parts in bold. The dialog's message has to take link taps (LinkMovementMethod).
     fun whatsNew(context: Context): CharSequence {
         val link = context.getString(R.string.about_full_changelog)
         val url = context.getString(R.string.about_source_url) + "/blob/main/CHANGELOG.md"
@@ -88,7 +88,15 @@ object AboutLinks {
             setSpan(object : android.text.style.ClickableSpan() {
                 override fun onClick(widget: android.view.View) = open(widget.context, url)
             }, 0, link.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append("\n\n").append(notes)
+            append("\n\n")
+            val from = length
+            append(notes)
+            ReleaseNotes.headings(notes).forEach {
+                setSpan(
+                    android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from + it.first, from + it.last + 1,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
         }
     }
 
