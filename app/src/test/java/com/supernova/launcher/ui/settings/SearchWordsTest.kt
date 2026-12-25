@@ -179,7 +179,10 @@ class SearchWordsTest {
         R.string.folder_mode to listOf("immersive", "static", "folder position", "full screen folder"),
         R.string.folder_card_across to listOf("centered folder", "folder position"),
         R.string.folder_scroll to listOf("swipe folder pages"),
-        R.string.folder_icon_apps to listOf("folder icon style", "stack", "prioritize first icon"),
+        R.string.folder_icon_apps to listOf(
+            "folder icon style", "stack", "prioritize first icon", "layout", "content layout", "folder content",
+            "arrangement"
+        ),
         R.string.folder_app_size to listOf(
             "overspill", "overflow", "over the edge", "larger than the folder", "outside"
         ),
@@ -255,7 +258,9 @@ class SearchWordsTest {
         R.string.cards_add to listOf("widget"),
         R.string.folder_mode to listOf("fullskjerm"),
         R.string.folder_card_across to listOf("midtstilt"),
-        R.string.folder_icon_apps to listOf("fremhev det første"),
+        R.string.folder_icon_apps to listOf(
+            "fremhev det første", "layout", "oppsett av innholdet", "mappeinnhold", "innhold i mappen"
+        ),
         R.string.folder_app_size to listOf(
             "over kanten", "utenfor", "større enn mappen", "stikker ut", "overspill"
         ),
@@ -317,7 +322,7 @@ class SearchWordsTest {
         R.string.folder_card_side to listOf("window opens", "one row offset"),
         R.string.folder_card_across to listOf("across the screen"),
         R.string.folder_look_grow to listOf("grows from"),
-        R.string.folder_icon_apps to listOf("folder preview"),
+        R.string.folder_icon_apps to listOf("folder preview", "apps in the folder icon"),
         R.string.folder_gap_side to listOf("horizontal padding"),
         R.string.folder_gap_ends to listOf("vertical padding"),
         R.string.index_apps_padding_h to listOf("horizontal padding"),
@@ -386,7 +391,7 @@ class SearchWordsTest {
         R.string.folder_card_side to listOf("vinduet åpnes"),
         R.string.folder_card_across to listOf("bortover skjermen"),
         R.string.folder_look_grow to listOf("vokser fra"),
-        R.string.folder_icon_apps to listOf("mappeforhåndsvisning"),
+        R.string.folder_icon_apps to listOf("mappeforhåndsvisning", "appene i mappeikonet"),
         R.string.folder_gap_side to listOf("vannrett avstand"),
         R.string.folder_gap_ends to listOf("loddrett avstand"),
         R.string.index_apps_padding_h to listOf("vannrett avstand"),

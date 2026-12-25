@@ -696,7 +696,7 @@
     <string name="folder_labels_summary">Under the apps in an open folder</string>
     <string name="folder_corner_square">Folders that open edge to edge have square corners</string>
     <!-- How the apps are arranged in a folder's icon: the grid, a stack, a fan. -->
-    <string name="folder_icon_apps">Apps in the folder icon</string>
+    <string name="folder_icon_apps">Folder icon layout</string>
     <string name="folder_icon_first_larger">First app larger</string>
     <string name="folder_icon_first_front">First in front</string>
     <string name="folder_icon_grid_auto">Auto grid (2 × 2 or 3 × 3)</string>
@@ -730,7 +730,7 @@
     <string name="swipe_icon_first">First app</string>
     <string name="swipe_icon_preview">Folder preview</string>
     <string name="swipe_icon_first_hint">The first app\'s icon, which is what a tap opens</string>
-    <string name="swipe_icon_preview_hint">The folder\'s apps, as set under Apps in the folder icon</string>
+    <string name="swipe_icon_preview_hint">The folder\'s apps, as set under Folder icon layout</string>
     <string name="drawer_remember_tab_summary">Reopens on the tab and at the place in the list you left</string>
     <!-- What Pull to search asks for, after its value. -->
     <string name="drawer_pull_how">Swipe up past the end of the list</string>
@@ -1661,7 +1661,7 @@
     <string name="folder_mode_keywords">full screen, fullscreen, immersive, static, window, popup, folder position</string>
     <string name="folder_side_keywords">folder position, placement, above, below, centered</string>
     <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
-    <string name="folder_preview_keywords">folder icon style, layout, grid, 2x2, 3x3, stack, fan, ring, star, prioritize first, first icon larger</string>
+    <string name="folder_preview_keywords">apps in the folder icon, folder icon style, arrangement, preview, layout, content layout, folder content, grid, 2x2, 3x3, stack, fan, ring, star, prioritize first, first icon larger</string>
     <string name="folder_app_size_keywords">overspill, spill over, overflow, over the edge, larger than the folder, outside</string>
     <string name="folder_icon_plate_keywords">plate, transparent, hide background, no background, remove background</string>
     <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>
