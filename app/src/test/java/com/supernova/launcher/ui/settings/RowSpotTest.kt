@@ -74,6 +74,14 @@ class RowSpotTest {
         assertNull(cards[page[3]])
     }
 
+    // Darken, under Behind an open folder: its title alone is too short.
+    @Test
+    fun aRowNamedByTheOneOverItSaysSo() {
+        val page = listOf(toggle(OTHER), toggle(COLOR).nested(partOf = OTHER), toggle(BORDER))
+
+        assertEquals(mapOf(page[1] to OTHER), RowSpot.cards(page))
+    }
+
     private companion object {
         const val PANELS = 1
         const val WINDOWS = 2

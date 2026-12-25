@@ -209,9 +209,11 @@ class SearchWordsTest {
         R.string.folder_behind_dim to listOf("darken", "dim", "behind the folder"),
         R.string.folder_behind_blur to listOf("blur", "behind the folder"),
         R.string.folder_behind_dim_in to listOf(
-            "darken", "dim", "behind", "drawer", "home screen", "app drawer", "dim drawer folder"
+            "darken", "dim", "behind the folder", "drawer", "home screen", "app drawer", "dim drawer folder"
         ),
-        R.string.folder_behind_blur_in to listOf("blur", "behind", "drawer", "home screen", "blur drawer folder"),
+        R.string.folder_behind_blur_in to listOf(
+            "blur", "behind the folder", "drawer", "home screen", "blur drawer folder"
+        ),
         R.string.folder_own_styles_reset to listOf("one folder", "single folder"),
         R.string.show_labels to listOf("app names"),
         R.string.label_size to listOf("font size", "text size"),
@@ -307,8 +309,8 @@ class SearchWordsTest {
         R.string.folder_behind to listOf("bak åpen mappe"),
         R.string.folder_behind_dim to listOf("mørkere", "bak mappen"),
         R.string.folder_behind_blur to listOf("uskarphet", "bak mappen"),
-        R.string.folder_behind_dim_in to listOf("mørkere", "bak", "skuffen", "startskjerm"),
-        R.string.folder_behind_blur_in to listOf("uskarp", "bak", "skuffen", "startskjerm"),
+        R.string.folder_behind_dim_in to listOf("mørkere", "bak mappen", "skuffen", "startskjerm"),
+        R.string.folder_behind_blur_in to listOf("uskarp", "bak mappen", "skuffen", "startskjerm"),
         R.string.show_labels to listOf("navn", "appnavn"),
         R.string.label_size to listOf("skriftstørrelse", "tekststørrelse", "font size"),
         R.string.label_font to listOf("font", "skrifttype"),
@@ -377,6 +379,8 @@ class SearchWordsTest {
         R.string.folder_card_side to listOf("window opens", "one row offset"),
         R.string.folder_card_across to listOf("across the screen"),
         R.string.folder_look_grow to listOf("grows from"),
+        R.string.folder_behind_dim to listOf("darken behind the folder"),
+        R.string.folder_behind_blur to listOf("blur behind the folder"),
         R.string.folder_icon_apps to listOf("folder preview", "apps in the folder icon"),
         R.string.folder_gap_side to listOf("horizontal padding"),
         R.string.folder_gap_ends to listOf("vertical padding"),
@@ -446,6 +450,8 @@ class SearchWordsTest {
         R.string.folder_card_side to listOf("vinduet åpnes"),
         R.string.folder_card_across to listOf("bortover skjermen"),
         R.string.folder_look_grow to listOf("vokser fra"),
+        R.string.folder_behind_dim to listOf("gjør mørkere bak mappen"),
+        R.string.folder_behind_blur to listOf("uskarphet bak mappen"),
         R.string.folder_icon_apps to listOf("mappeforhåndsvisning", "appene i mappeikonet"),
         R.string.folder_gap_side to listOf("vannrett avstand"),
         R.string.folder_gap_ends to listOf("loddrett avstand"),

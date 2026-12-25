@@ -36,7 +36,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
         // Nebula: which of its page's rows it is, and the card it stands on
         // where the page has the same title on another ("" where it hasn't),
-        // so three Borders on Theme are three hits that say whose they are.
+        // so three Borders on Theme are three hits that say whose they are; or
+        // the row over it that its short title leans on (SettingItem.partOf).
         var spot: RowSpot = RowSpot(row.title)
             private set
         var card: String = ""

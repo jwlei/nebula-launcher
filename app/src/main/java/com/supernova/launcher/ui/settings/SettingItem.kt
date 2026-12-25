@@ -90,7 +90,17 @@ sealed class SettingItem {
     var nestLevel: Int = 0
         private set
 
-    fun nested(level: Int = 1): SettingItem = apply { nestLevel = level }
+    // Nebula: the row over it, for one whose title says too little without that
+    // (Darken, under Behind an open folder): where the row is listed away from
+    // its page, in search and Changed settings, its line names it. 0 for none.
+    @get:StringRes
+    var partOf: Int = 0
+        private set
+
+    fun nested(level: Int = 1, @StringRes partOf: Int = this.partOf): SettingItem = apply {
+        nestLevel = level
+        this.partOf = partOf
+    }
 
     // A row's hiding setting: its title, which way it needs to go, and its
     // page when that is not the row's own (0).

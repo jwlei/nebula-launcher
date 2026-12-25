@@ -31,7 +31,7 @@ internal class FolderBehindRows(
         place(R.string.folder_behind_blur_in, FolderBehindIn::ofBlur) { copy(folderBlurIn = it) }
             .waitsOn(R.string.folder_behind_blur) { !FolderBehindParts.of(it).blurs && cantBlur() == null }
             .blockedWhen { cantBlur() }
-    ).onEach { it.nested() }
+    ).onEach { it.nested(partOf = R.string.folder_behind) }
 
     private fun head(): SettingItem = rows.choice(
         R.string.folder_behind, FolderBehindParts.entries, FolderBehindParts::of, { EnumLabels.of(it) },

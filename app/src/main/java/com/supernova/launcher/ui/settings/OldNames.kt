@@ -102,6 +102,8 @@ internal object OldNames {
         R.string.folder_card_side to R.string.was_folder_card_side,
         R.string.folder_card_across to R.string.was_folder_card_across,
         R.string.folder_look_grow to R.string.was_folder_look_grow,
+        R.string.folder_behind_dim to R.string.was_folder_behind_dim,
+        R.string.folder_behind_blur to R.string.was_folder_behind_blur,
         R.string.folder_own_styles_reset to R.string.was_folder_own_styles_reset,
         // Supernova's name for it, in every language it has it in.
         R.string.folder_icon_apps to R.string.folder_preview_style,
