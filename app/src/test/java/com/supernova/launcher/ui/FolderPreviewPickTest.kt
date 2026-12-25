@@ -78,6 +78,15 @@ class FolderPreviewPickTest {
         assertEquals(listOf("a", "b"), shown(FolderPreviewStyle.FIRST_IN_FRONT))
         assertEquals(listOf("a", "b", "c"), shown(FolderPreviewStyle.FIRST_ABOVE))
         assertEquals(apps.take(5), shown(FolderPreviewStyle.RING_FIVE))
+        assertEquals(apps.take(4), shown(FolderPreviewStyle.FIRST_BESIDE))
+        assertEquals(apps.take(6), shown(FolderPreviewStyle.FIRST_CORNER))
+        assertEquals(apps.take(6), shown(FolderPreviewStyle.FIRST_ARC))
+        assertEquals(apps.take(9), shown(FolderPreviewStyle.HALO))
+        assertEquals(apps.take(2), shown(FolderPreviewStyle.FIRST_BADGE))
+        assertEquals(apps.take(5), shown(FolderPreviewStyle.TWO_OVER_THREE))
+        assertEquals(apps.take(3), shown(FolderPreviewStyle.CAROUSEL))
+        assertEquals(apps.take(4), shown(FolderPreviewStyle.PILE))
+        assertEquals(apps.take(5), shown(FolderPreviewStyle.TRAIL))
     }
 
     // A first app drawn large shows four: it and the next three (#289).
@@ -91,12 +100,15 @@ class FolderPreviewPickTest {
 
     // Which styles a Large folder draws its first app's Large copy for.
     @Test
-    fun theFirstIsBigWhereItTakesHalfTheIcon() {
+    fun theFirstIsBigWhereItCanTakeOverHalfTheIcon() {
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.STACK, prioritizeFirst = false))
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.FIRST_IN_FRONT, prioritizeFirst = false))
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.FIRST_ABOVE, prioritizeFirst = false))
+        assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.FIRST_BADGE, prioritizeFirst = false))
+        assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.FIRST_CORNER, prioritizeFirst = false))
         assertTrue(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = true))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.GRID, prioritizeFirst = false))
         assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.RADIAL, prioritizeFirst = false))
+        assertFalse(FolderPreviewPick.firstIsBig(FolderPreviewStyle.RING_FIVE, prioritizeFirst = false))
     }
 }

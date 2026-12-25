@@ -40,7 +40,7 @@ class FolderAppSizeTest {
 
     @Test
     fun everyStyleDrawsTheUsualSizeAndSmallerAsSet() {
-        for (style in FolderPreviewStyle.entries - FolderPreviewStyle.FIRST_IN_FRONT) for (size in 70..125) {
+        for (style in FolderPreviewStyle.entries.filter { it.hasPlate }) for (size in 70..125) {
             assertEquals("$style", size, FolderAppSize.drawn(prefs(size, style)))
         }
     }
@@ -51,7 +51,7 @@ class FolderAppSizeTest {
         val largest = FolderPreviewStyle.entries.associateWith { FolderAppSize.drawn(prefs(150, it)) }
         val full = listOf(
             FolderPreviewStyle.GRID, FolderPreviewStyle.GRID_3X3, FolderPreviewStyle.GRID_AUTO,
-            FolderPreviewStyle.STACK, FolderPreviewStyle.LINE
+            FolderPreviewStyle.STACK, FolderPreviewStyle.LINE, FolderPreviewStyle.FIRST_CORNER
         )
         for (style in full) assertEquals("$style", 150, largest[style])
         assertEquals(137, largest[FolderPreviewStyle.FAN])
@@ -59,6 +59,13 @@ class FolderAppSizeTest {
         assertEquals(135, largest[FolderPreviewStyle.RADIAL_DENSE])
         assertEquals(128, largest[FolderPreviewStyle.RING_FIVE])
         assertEquals(140, largest[FolderPreviewStyle.FIRST_ABOVE])
+        assertEquals(136, largest[FolderPreviewStyle.FIRST_BESIDE])
+        assertEquals(129, largest[FolderPreviewStyle.FIRST_ARC])
+        assertEquals(130, largest[FolderPreviewStyle.HALO])
+        assertEquals(148, largest[FolderPreviewStyle.TWO_OVER_THREE])
+        assertEquals(130, largest[FolderPreviewStyle.CAROUSEL])
+        assertEquals(136, largest[FolderPreviewStyle.PILE])
+        assertEquals(130, largest[FolderPreviewStyle.TRAIL])
         assertEquals(143, FolderAppSize.drawn(150, FolderPreviewStyle.RADIAL, prioritizeFirst = true))
     }
 
@@ -115,16 +122,18 @@ class FolderAppSizeTest {
         assertEquals(132, FolderAppSize.drawn(150, FolderPreviewStyle.GRID, false, 0f))
     }
 
-    // First in front is the icon, with no plate: it keeps an app's size.
+    // First in front and First with a badge are the icon, with no plate: they
+    // keep an app's size.
     @Test
-    fun firstInFrontHasNoSize() {
-        for (size in listOf(70, 100, 150)) {
-            assertEquals(100, FolderAppSize.drawn(prefs(size, FolderPreviewStyle.FIRST_IN_FRONT)))
+    fun aStyleWithNoPlateHasNoSize() {
+        val plateless = listOf(FolderPreviewStyle.FIRST_IN_FRONT, FolderPreviewStyle.FIRST_BADGE)
+        assertEquals(plateless, FolderPreviewStyle.entries.filter { FolderAppSize.plateless(prefs(130, it)) })
+        for (style in plateless) {
+            for (size in listOf(70, 100, 150)) assertEquals(100, FolderAppSize.drawn(prefs(size, style)))
+            val prioritized = prefs(130, style).copy(folderPrioritizeFirst = true)
+            assertFalse(FolderAppSize.plateless(prioritized))
+            assertEquals(130, FolderAppSize.drawn(prioritized))
         }
-        assertTrue(FolderAppSize.plateless(prefs(130, FolderPreviewStyle.FIRST_IN_FRONT)))
-        val prioritized = prefs(130, FolderPreviewStyle.FIRST_IN_FRONT).copy(folderPrioritizeFirst = true)
-        assertFalse(FolderAppSize.plateless(prioritized))
-        assertEquals(130, FolderAppSize.drawn(prioritized))
     }
 
     // The ring's first app, at the top: 0.03 in from the edge at 100, over it

@@ -702,6 +702,15 @@
     <string name="folder_icon_grid_auto">Auto grid (2 × 2 or 3 × 3)</string>
     <string name="folder_icon_first_above">First large, two below</string>
     <string name="folder_icon_ring_five">Ring of five</string>
+    <string name="folder_icon_first_beside">First large, three beside</string>
+    <string name="folder_icon_first_corner">First large in a corner</string>
+    <string name="folder_icon_first_arc">First large, arc below</string>
+    <string name="folder_icon_halo">Halo</string>
+    <string name="folder_icon_first_badge">First with a badge</string>
+    <string name="folder_icon_two_over_three">Two over three</string>
+    <string name="folder_icon_carousel">Carousel</string>
+    <string name="folder_icon_pile">Loose pile</string>
+    <string name="folder_icon_trail">Shrinking trail</string>
     <string name="folder_app_size">App size in the folder icon</string>
     <!-- Under the size; the row is found by folder_app_size_keywords too. -->
     <string name="folder_app_size_over">Above 100% the apps can reach over the edge of the folder\'s background</string>

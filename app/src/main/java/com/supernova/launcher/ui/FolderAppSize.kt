@@ -70,10 +70,10 @@ object FolderAppSize {
         return minOf(toEdge, toLabel).coerceAtLeast(0).toFloat() / side
     }
 
-    // First in front has no plate to size its apps against: they are the
+    // A style with no plate has nothing to size its apps against: they are the
     // icon, and larger ones would only make a folder larger than an app.
     fun plateless(style: FolderPreviewStyle, prioritizeFirst: Boolean): Boolean =
-        style == FolderPreviewStyle.FIRST_IN_FRONT && !prioritizeFirst
+        !style.hasPlate && !prioritizeFirst
 
     fun plateless(prefs: LauncherPrefs): Boolean = plateless(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
 

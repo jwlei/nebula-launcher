@@ -1817,7 +1817,7 @@ object SettingsCatalogue {
                         )
                     }
                 ).hiddenWhen {
-                    // Nebula: First in front has no plate to shape or color.
+                    // Nebula: a style with no plate has none to shape or color.
                     dependsOn(R.string.folder_icon_apps, com.supernova.launcher.ui.FolderAppSize.plateless(it))
                 },
                 SwipeIconRows.page(viewModel, rows),

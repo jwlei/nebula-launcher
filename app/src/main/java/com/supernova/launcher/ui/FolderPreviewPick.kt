@@ -27,7 +27,8 @@ object FolderPreviewPick {
         // A window no wider than the tile, or a folder the tile holds whole,
         // reads straight into it.
         if (side == 0 || windowColumns <= side || members.size <= side * side) {
-            return members.take(if (prioritizeFirst) PRIORITIZED else mostOf(style) ?: limit)
+            // No more than a style draws, so no icon is rendered for nothing.
+            return members.take(if (prioritizeFirst) PRIORITIZED else FolderPreviewLayout.mostOf(style) ?: limit)
         }
         val corner = members.filterIndexed { index, _ ->
             index % windowColumns < side && index / windowColumns < side
@@ -44,28 +45,17 @@ object FolderPreviewPick {
     fun autoGrid(count: Int): FolderPreviewStyle =
         if (count <= GRID_SIDE * GRID_SIDE) FolderPreviewStyle.GRID else FolderPreviewStyle.GRID_3X3
 
-    // All that a style draws where that is fewer than are asked for, so no
-    // icon is rendered for nothing; null for the limit.
-    private fun mostOf(style: FolderPreviewStyle): Int? = when (style) {
-        FolderPreviewStyle.FIRST_IN_FRONT -> IN_FRONT
-        FolderPreviewStyle.FIRST_ABOVE -> ABOVE
-        FolderPreviewStyle.RING_FIVE -> RING
-        else -> null
-    }
-
-    // Whether the first app takes half the icon's width or more. On a Large
-    // folder, twice the size, that is over a whole icon's, so it draws the
-    // app's Large copy to stay sharp.
+    // Whether the first app can take over half the icon's width: in the styles
+    // of FolderPreviewLayout, as the folder's only one. On a Large folder,
+    // twice the size, that is over a whole icon's, so it draws the app's Large
+    // copy to stay sharp.
     fun firstIsBig(style: FolderPreviewStyle, prioritizeFirst: Boolean): Boolean = prioritizeFirst || when (style) {
-        FolderPreviewStyle.STACK, FolderPreviewStyle.FAN, FolderPreviewStyle.LINE,
-        FolderPreviewStyle.FIRST_IN_FRONT, FolderPreviewStyle.FIRST_ABOVE -> true
-        else -> false
+        FolderPreviewStyle.STACK, FolderPreviewStyle.FAN, FolderPreviewStyle.LINE -> true
+        else -> FolderPreviewLayout.spots(style, count = 1).any { it.size > HALF }
     }
 
     private const val PRIORITIZED = 4
-    private const val IN_FRONT = 2
-    private const val ABOVE = 3
-    private const val RING = 5
+    private const val HALF = 0.5f
     private const val GRID_SIDE = 2
     private const val GRID_3X3_SIDE = 3
 }

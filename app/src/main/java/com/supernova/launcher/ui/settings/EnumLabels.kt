@@ -239,7 +239,22 @@ object EnumLabels {
         FolderPreviewStyle.GRID_AUTO -> R.string.folder_icon_grid_auto
         FolderPreviewStyle.FIRST_ABOVE -> R.string.folder_icon_first_above
         FolderPreviewStyle.RING_FIVE -> R.string.folder_icon_ring_five
+        else -> LATER_FOLDER_STYLES.getValue(style)
     }
+
+    // Nebula: the rest of them (a test holds that none is missing); one when
+    // is too long for them all.
+    private val LATER_FOLDER_STYLES = mapOf(
+        FolderPreviewStyle.FIRST_BESIDE to R.string.folder_icon_first_beside,
+        FolderPreviewStyle.FIRST_CORNER to R.string.folder_icon_first_corner,
+        FolderPreviewStyle.FIRST_ARC to R.string.folder_icon_first_arc,
+        FolderPreviewStyle.HALO to R.string.folder_icon_halo,
+        FolderPreviewStyle.FIRST_BADGE to R.string.folder_icon_first_badge,
+        FolderPreviewStyle.TWO_OVER_THREE to R.string.folder_icon_two_over_three,
+        FolderPreviewStyle.CAROUSEL to R.string.folder_icon_carousel,
+        FolderPreviewStyle.PILE to R.string.folder_icon_pile,
+        FolderPreviewStyle.TRAIL to R.string.folder_icon_trail
+    )
 
     @StringRes
     fun of(apps: com.supernova.launcher.data.FolderArrangement): Int =

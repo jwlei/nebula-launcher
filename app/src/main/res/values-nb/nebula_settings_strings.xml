@@ -560,6 +560,15 @@
     <string name="folder_icon_grid_auto">Automatisk rutenett (2 × 2 eller 3 × 3)</string>
     <string name="folder_icon_first_above">Første stor, to under</string>
     <string name="folder_icon_ring_five">Ring med fem</string>
+    <string name="folder_icon_first_beside">Første stor, tre ved siden av</string>
+    <string name="folder_icon_first_corner">Første stor i et hjørne</string>
+    <string name="folder_icon_first_arc">Første stor, bue under</string>
+    <string name="folder_icon_halo">Glorie</string>
+    <string name="folder_icon_first_badge">Første med et merke</string>
+    <string name="folder_icon_two_over_three">To over tre</string>
+    <string name="folder_icon_carousel">Karusell</string>
+    <string name="folder_icon_pile">Løs bunke</string>
+    <string name="folder_icon_trail">Krympende rekke</string>
     <string name="folder_app_size">Størrelse på appene i mappeikonet</string>
     <string name="folder_app_size_over">Over 100 % kan appene stikke utenfor kanten på mappens bakgrunn</string>
     <string name="folder_app_size_most">Vises på %1$d %%, det meste denne visningen har plass til</string>

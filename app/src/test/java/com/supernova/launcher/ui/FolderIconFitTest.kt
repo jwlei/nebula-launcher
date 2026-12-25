@@ -46,8 +46,8 @@ class FolderIconFitTest {
         return at(from.first, corner.first, to.first) to at(from.second, corner.second, to.second)
     }
 
-    // Each arrangement the menus offer, First app larger as null.
-    private val arrangements = FolderPreviewStyle.entries - FolderPreviewStyle.FIRST_IN_FRONT + null
+    // Each arrangement with a plate, First app larger as null.
+    private val arrangements = FolderPreviewStyle.entries.filter { it.hasPlate } + null
 
     private fun fit(style: FolderPreviewStyle?, count: Int, plate: Outline, icon: Outline = plate) =
         FolderIconFit.of(style ?: FolderPreviewStyle.GRID, style == null, count, plate, icon)
@@ -100,11 +100,18 @@ class FolderIconFitTest {
     @Test
     fun otherShapesAreFittedByTheirOwnOutlines() {
         assertEquals(
-            mapOf(FolderPreviewStyle.GRID_3X3 to 928, FolderPreviewStyle.GRID_AUTO to 928, null to 964),
+            mapOf(
+                FolderPreviewStyle.GRID_3X3 to 928, FolderPreviewStyle.GRID_AUTO to 928,
+                FolderPreviewStyle.FIRST_CORNER to 977, FolderPreviewStyle.TRAIL to 960, null to 964
+            ),
             shrunk(circle, squircle)
         )
         assertEquals(
-            mapOf(FolderPreviewStyle.GRID_3X3 to 929, FolderPreviewStyle.GRID_AUTO to 929, null to 926),
+            mapOf(
+                FolderPreviewStyle.GRID_3X3 to 929, FolderPreviewStyle.GRID_AUTO to 929,
+                FolderPreviewStyle.FIRST_CORNER to 977, FolderPreviewStyle.FIRST_ARC to 985,
+                FolderPreviewStyle.HALO to 989, FolderPreviewStyle.TRAIL to 990, null to 926
+            ),
             shrunk(hexagon)
         )
         assertEquals(930, shrunk(circle, square)[FolderPreviewStyle.GRID])
@@ -120,9 +127,11 @@ class FolderIconFitTest {
         assertEquals(100, FolderAppSize.drawn(100, style, false, fit = 0.8f))
     }
 
-    // First in front has no plate to cross.
+    // First in front and First with a badge have no plate to cross.
     @Test
-    fun firstInFrontKeepsItsSize() {
-        assertEquals(1f, fit(FolderPreviewStyle.FIRST_IN_FRONT, 2, circle, square), 0f)
+    fun aStyleWithNoPlateKeepsItsSize() {
+        for (style in FolderPreviewStyle.entries.filterNot { it.hasPlate }) for (count in 1..2) {
+            assertEquals("$style", 1f, fit(style, count, circle, square), 0f)
+        }
     }
 }

@@ -26,14 +26,14 @@ internal object FolderIconApps {
             FolderPreviewStyle.LINE -> line(count.coerceAtMost(THREE))
             FolderPreviewStyle.RADIAL -> radial(count.coerceAtMost(RADIAL_MOST), RADIAL_APP, RADIAL_FIRST)
             FolderPreviewStyle.RADIAL_DENSE -> radial(count.coerceAtMost(MOST), DENSE_APP, DENSE_FIRST)
-            FolderPreviewStyle.FIRST_IN_FRONT -> FolderPreviewLayout.firstInFront(count).map(::app)
-            FolderPreviewStyle.FIRST_ABOVE -> FolderPreviewLayout.firstAbove(count).map(::app)
-            FolderPreviewStyle.RING_FIVE -> FolderPreviewLayout.ringOfFive(count).map(::app)
+            else -> FolderPreviewLayout.spots(style, count).map(::app)
         }
     }
 
-    private fun app(spot: FolderPreviewLayout.Spot) =
-        App(spot.left + spot.size / 2 - MIDDLE, spot.top + spot.size / 2 - MIDDLE, spot.size)
+    private fun app(spot: FolderPreviewLayout.Spot) = App(
+        spot.left + spot.size / 2 - MIDDLE, spot.top + spot.size / 2 - MIDDLE, spot.size,
+        Math.toRadians(spot.turn.toDouble())
+    )
 
     private fun grid(count: Int, columns: Int, padding: Float, gap: Float): List<App> {
         val cell = (1f - padding * 2 - gap * (columns - 1)) / columns
