@@ -7,27 +7,28 @@ import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.ui.settings.FolderTarget
 
-// Nebula: a picture of each arrangement of a folder icon's apps, for the menus
-// that pick one (#13): a folder's icon drawn that way (ItemIcons), with its
-// background and the apps' size as they are set.
+// Nebula: a picture of an arrangement of a folder icon's apps, for the page
+// that picks one (#13, ui/settings/PictureChoicePage): a folder's icon drawn
+// that way (ItemIcons), otherwise as it is set. What of and samples give is
+// for off the main thread.
 internal class FolderPictures(context: Context, private val viewModel: LauncherViewModel) {
     private val icons = ItemIcons(context, viewModel)
 
-    // Of one folder, with its own apps and otherwise its look; null (as the
-    // Folders page has it) is a choice too. Null once the folder is gone.
-    fun of(target: FolderTarget, look: FolderLook, choices: List<FolderArrangement?>): List<MenuIcon.Picture>? {
-        val draw = drawer(target) ?: return null
-        return choices.mapNotNull { draw(look.copy(iconApps = it)) }.map(MenuIcon::Picture)
-            .takeIf { it.size == choices.size }
+    // Of one folder, with its own apps and otherwise its look; null is as the
+    // Folders page has it. Draws nothing once the folder is gone.
+    fun of(target: FolderTarget, look: FolderLook): (FolderArrangement?) -> Drawable? {
+        val draw = drawer(target) ?: return { null }
+        return { draw(look.copy(iconApps = it)) }
     }
 
     // Of every folder, with the first apps there are: as many as any
     // arrangement draws but Grid in a grid, of which nine show both the large
     // and the small apps, where its sixteen are all small.
-    fun samples(choices: List<FolderArrangement>): List<MenuIcon.Picture> {
+    fun samples(): (FolderArrangement) -> Drawable? {
         val catalog = viewModel.appCatalog()
-        val apps = viewModel.visibleApps().asSequence().mapNotNull { catalog.iconFor(it) }.take(APPS).toList()
-        return choices.map { MenuIcon.Picture(icons.composedFolderIcon(apps, FolderLook(iconApps = it))) }
+        val apps = viewModel.visibleApps()
+        val drawn by lazy { apps.asSequence().mapNotNull { catalog.iconFor(it) }.take(APPS).toList() }
+        return { icons.composedFolderIcon(drawn, FolderLook(iconApps = it)) }
     }
 
     // The folder's icon for a look, whatever covers its apps left out: an

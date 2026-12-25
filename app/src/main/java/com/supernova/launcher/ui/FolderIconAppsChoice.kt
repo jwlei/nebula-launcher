@@ -1,24 +1,29 @@
 package com.supernova.launcher.ui
 
+import android.graphics.drawable.Drawable
 import android.view.View
 import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.databinding.SheetAppEditBinding
+import com.supernova.launcher.ui.settings.Choice
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.PictureChoicePage
 
 // Nebula: under the icon in a folder's Edit sheet, how the apps in it are
-// arranged (#13): as on the Folders page (null) or the folder's own way, each
-// with its picture. A pick is stored at once. Their size is on the folder's own page, with this.
+// arranged (#13): as on the Folders page (null) or the folder's own way,
+// picked on a page of pictures over the sheet. A pick is stored at once.
+// Their size is on the folder's own page, with this.
 internal class FolderIconAppsChoice(
     private val binding: SheetAppEditBinding,
     private val viewModel: LauncherViewModel,
-    private val pictures: (List<FolderArrangement?>) -> List<MenuIcon>?,
+    // What draws the folder arranged one way or another, as it is now.
+    private val painter: () -> ((FolderArrangement?) -> Drawable?)?,
     private val onPick: (FolderArrangement?) -> Unit
 ) {
     private val context = binding.root.context
 
     init {
-        binding.folderIconAppsRow.setOnClickListener(::pick)
+        binding.folderIconAppsRow.setOnClickListener { pick() }
     }
 
     private var own: FolderArrangement? = null
@@ -33,12 +38,13 @@ internal class FolderIconAppsChoice(
     private fun name(apps: FolderArrangement?): String =
         context.getString(apps?.let(EnumLabels::of) ?: R.string.folder_look_follow)
 
-    private fun pick(row: View) {
-        val prefs = viewModel.state.value.prefs
+    private fun pick() {
+        val draw = painter() ?: return
         val choices = listOf(null) + FolderArrangement.CHOICES
-        ChoiceMenu.show(
-            row, 0f, PickerLook.of(context, prefs).menu, choices.map(::name), selected = choices.indexOf(own),
-            speed = Animations.factor(prefs), alignToAnchorEnd = true, icons = pictures(choices)
-        ) { onPick(choices[it]) }
+        val choice = Choice(
+            R.string.folder_icon_apps, choices.map(::name), choices.indexOf(own), onPick = { onPick(choices[it]) }
+        )
+        choice.picture = { draw(choices[it]) }
+        PictureChoicePage.show(context, viewModel, choice)
     }
 }

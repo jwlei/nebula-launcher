@@ -367,9 +367,10 @@ class Choice(
     // them (CompassSheet).
     var compass: Boolean = false
 
-    // Nebula: a picture of each option before its label (FolderPictures);
-    // null for none.
-    var pictures: List<com.supernova.launcher.ui.MenuIcon.Picture>? = null
+    // Nebula: what each option looks like, by its index, drawn off the main
+    // thread: the choice opens as a page of tiles (PictureChoicePage). Null
+    // for a menu of names.
+    var picture: ((Int) -> android.graphics.drawable.Drawable?)? = null
 }
 
 // What a Choice's sheet previews: its options, in the order the sheet

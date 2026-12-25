@@ -4,9 +4,10 @@ import com.supernova.launcher.ui.FolderPreviewStyle
 import kotlinx.serialization.Serializable
 
 // Nebula: how the apps in a folder's icon are arranged: a style, or the first
-// app larger than the rest, which on the Folders page is a switch that takes
-// every style's place (Prioritize first icon). One value, so a folder's own
-// (FolderLook.iconApps) is over both (#13).
+// app larger than the rest, which for all folders is kept as a switch that
+// takes every style's place (LauncherPrefs.folderPrioritizeFirst). One value,
+// so both are picked in one place and a folder's own (FolderLook.iconApps) is
+// over both (#13).
 @Serializable
 data class FolderArrangement(
     val style: FolderPreviewStyle = FolderPreviewStyle.GRID,
@@ -15,7 +16,7 @@ data class FolderArrangement(
     companion object {
         val FIRST_LARGER = FolderArrangement(firstLarger = true)
 
-        // All a folder can be given.
+        // All there are, for every folder or for one.
         val CHOICES: List<FolderArrangement> =
             listOf(FIRST_LARGER) + FolderPreviewStyle.entries.map { FolderArrangement(it) }
 

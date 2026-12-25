@@ -5,40 +5,57 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.FolderAppSize
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderPictures
-import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.FolderStyleLenses.own
 
 // Nebula: how the apps are arranged in a folder's icon, on the Folders page
-// (page), and the Folder icon group on one folder's own page (own): what it shows with
-// Swipe to open folder on, how its apps are arranged in it (#13), which its
-// Edit sheet has too (ui/FolderIconAppsChoice), and their size.
+// (page), and the Folder icon group on one folder's own page (own): what it
+// shows with Swipe to open folder on, how its apps are arranged in it (#13),
+// which its Edit sheet has too (ui/FolderIconAppsChoice), and their size. The
+// arrangement is picked on a page of pictures (PictureChoicePage).
 internal object FolderIconRows {
 
-    // As Rows.choice, with a picture of each (FolderPictures).
+    // Upstream has a style and a switch over it, Prioritize first icon. Here
+    // the switch is one more arrangement, First app larger, which the search
+    // still finds by its name.
     fun page(context: Context, viewModel: LauncherViewModel, pickChoice: (Choice) -> Unit): SettingItem {
-        val styles = FolderPreviewStyle.entries
-        val name: (FolderPreviewStyle) -> String = { context.getString(EnumLabels.of(it)) }
-        val set: (FolderPreviewStyle) -> Unit = { viewModel.set(Pref.folderPreviewStyle, it) }
+        val choices = FolderArrangement.CHOICES
+        val name: (FolderArrangement) -> String = { context.getString(EnumLabels.of(it)) }
         return SettingItem.Row(
             R.string.folder_icon_apps,
-            subtitle = { name(it.folderPreviewStyle) },
+            subtitle = { name(FolderArrangement.of(it)) },
             onClick = {
-                val now = styles.indexOf(viewModel.state.value.prefs.folderPreviewStyle)
+                val now = choices.indexOf(FolderArrangement.of(viewModel.state.value.prefs))
+                val draw = FolderPictures(context, viewModel).samples()
                 pickChoice(
-                    Choice(R.string.folder_icon_apps, styles.map(name), now, onPick = { set(styles[it]) }).apply {
-                        pictures = FolderPictures(context, viewModel).samples(styles.map { FolderArrangement(it) })
-                    }
+                    Choice(
+                        R.string.folder_icon_apps, choices.map(name), now,
+                        onPick = { viewModel.setAll(writes(choices[it])) }
+                    ).apply { picture = { draw(choices[it]) } }
                 )
             }
         ).resettable(
-            RowReset({ a, b -> a.folderPreviewStyle != b.folderPreviewStyle }) { set(it.folderPreviewStyle) }
-        ).hiddenWhen { needsOff(R.string.folder_prioritize_first, it.folderPrioritizeFirst) }
+            RowReset({ a, b -> FolderArrangement.of(a) != FolderArrangement.of(b) }) {
+                viewModel.setAll(
+                    listOf(
+                        PrefWrite(Pref.folderPreviewStyle, it.folderPreviewStyle),
+                        PrefWrite(Pref.folderPrioritizeFirst, it.folderPrioritizeFirst)
+                    )
+                )
+            }
+        ).searchableBy(R.string.folder_prioritize_first).describedBy(R.string.folder_prioritize_first_previews)
     }
+
+    // The style under First app larger stays as it was.
+    internal fun writes(apps: FolderArrangement): List<PrefWrite<*>> = listOfNotNull(
+        PrefWrite(Pref.folderPreviewStyle, apps.style).takeUnless { apps.firstLarger },
+        PrefWrite(Pref.folderPrioritizeFirst, apps.firstLarger)
+    )
 
     fun own(
         context: Context,
@@ -58,7 +75,7 @@ internal object FolderIconRows {
             rows.choice(
                 R.string.folder_icon_apps, FolderArrangement.CHOICES, name,
                 own({ it.iconApps }) { look, v -> look.copy(iconApps = v) }
-                    .pictured { FolderPictures(context, viewModel).of(target, rows.look(), it) }
+                    .pictured { FolderPictures(context, viewModel).of(target, rows.look()) }
             ) { name(FolderArrangement.of(it)) }.hiddenWhen(firstOnly),
             FolderAppSizeRow.own(context, rows).hiddenWhen {
                 val apps = FolderLooks.iconPrefs(it, rows.look())

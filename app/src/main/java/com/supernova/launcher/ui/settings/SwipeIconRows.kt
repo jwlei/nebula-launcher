@@ -2,8 +2,6 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.R
-import com.supernova.launcher.data.FolderLook
-import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.LauncherViewModel
@@ -34,16 +32,5 @@ internal object SwipeIconRows {
             FolderStyleRows.Own({ it.swipeIcon }) { look, v -> look.copy(swipeIcon = v) }
         ) { name(FolderLooks.swipeIcon(it, null)) }
             .hiddenWhen { needsOn(R.string.swipe_to_open_folder, !target.opensOnSwipe(viewModel)) }
-    }
-
-    // Prioritize first icon's: upstream's says that a swipe-to-open folder
-    // shows only its first app, true until one shows its preview.
-    fun prioritizeSummary(context: Context, viewModel: LauncherViewModel, prefs: LauncherPrefs): CharSequence {
-        val own = viewModel.ownFolderLooks()
-        val previews = (own.home.values + own.drawer.values + FolderLook())
-            .any { FolderLooks.swipeIcon(prefs, it) == SwipeIcon.PREVIEW }
-        return context.getString(
-            if (previews) R.string.folder_prioritize_first_previews else R.string.folder_prioritize_first_summary
-        )
     }
 }

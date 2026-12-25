@@ -175,7 +175,7 @@ class SearchWordsTest {
         R.string.folder_mode to listOf("immersive", "static", "folder position", "full screen folder"),
         R.string.folder_card_across to listOf("centered folder", "folder position"),
         R.string.folder_scroll to listOf("swipe folder pages"),
-        R.string.folder_icon_apps to listOf("folder icon style", "stack"),
+        R.string.folder_icon_apps to listOf("folder icon style", "stack", "prioritize first icon"),
         R.string.folder_app_size to listOf(
             "overspill", "overflow", "over the edge", "larger than the folder", "outside"
         ),
@@ -248,6 +248,7 @@ class SearchWordsTest {
         R.string.cards_add to listOf("widget"),
         R.string.folder_mode to listOf("fullskjerm"),
         R.string.folder_card_across to listOf("midtstilt"),
+        R.string.folder_icon_apps to listOf("fremhev det første"),
         R.string.folder_app_size to listOf(
             "over kanten", "utenfor", "større enn mappen", "stikker ut", "overspill"
         ),

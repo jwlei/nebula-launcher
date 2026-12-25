@@ -1785,14 +1785,6 @@ object SettingsCatalogue {
                     set = { viewModel.setFolderShowCount(it) }
                 ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
                 SettingItem.Header(R.string.group_folder_icon),
-                // The switch first: its own arrangement takes every style's
-                // place, so the style goes while it is on.
-                SettingItem.Toggle(
-                    R.string.folder_prioritize_first,
-                    get = { it.folderPrioritizeFirst },
-                    set = { viewModel.set(Pref.folderPrioritizeFirst, it) },
-                    subtitleText = { SwipeIconRows.prioritizeSummary(context, viewModel, it) }
-                ).describedBy(R.string.folder_prioritize_first_previews),
                 FolderIconRows.page(context, viewModel, actions.pickChoice),
                 FolderAppSizeRow.row(context, viewModel),
                 SettingItem.Row(

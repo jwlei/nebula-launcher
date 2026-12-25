@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: one tile of ui/settings/PictureTiles: the picture, painted for
+     its height (PicturePainter), and its name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="@dimen/space_xxs"
+    android:focusable="true"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/pictureChoiceImage"
+        android:layout_width="match_parent"
+        android:layout_height="96dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerInside" />
+
+    <!-- Two lines on every tile, so those of a row are one height. -->
+    <TextView
+        android:id="@+id/pictureChoiceName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:ellipsize="end"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:lines="2"
+        android:textSize="13sp" />
+</LinearLayout>

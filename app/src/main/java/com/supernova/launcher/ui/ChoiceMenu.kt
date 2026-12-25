@@ -45,7 +45,6 @@ object ChoiceMenu {
     private const val MEDIUM_FAMILY = "sans-serif-medium"
     // The tick's slot: the settings rows' 48dp control column.
     private const val TICK_SLOT_DP = 48
-    private const val TICK_END_DP = 4
     // The current option's accent wash: 10% on a light menu, 18% on a dark.
     private const val CHECKED_ALPHA_LIGHT = 0x1A
     private const val CHECKED_ALPHA_DARK = 0x2E
@@ -308,8 +307,7 @@ object ChoiceMenu {
     // An option: its label, then the tick in a 48dp slot 4dp in from the
     // menu's end - the settings rows' control column. The current one is
     // tinted with the accent and its label set in it. An action has its icon
-    // first instead, placed as in the item menus, and no tick to leave room for;
-    // an option's picture (MenuIcon.Picture) stands there too, and keeps it.
+    // first instead, placed as in the item menus, and no tick to leave room for.
     private fun row(
         context: Context,
         surface: ResolvedSurface,
@@ -329,7 +327,7 @@ object ChoiceMenu {
             if (icon == null) {
                 setPadding(dp(16), dp(4), dp(4), dp(4))
             } else {
-                setPaddingRelative(MenuIcon.rowStart(icon), dp(4), dp(option.endDp), dp(4))
+                setPaddingRelative(MenuIcon.rowStart(icon), dp(4), dp(MenuIcon.ROW_END_DP), dp(4))
                 addView(icon)
             }
             isClickable = true
@@ -365,7 +363,7 @@ object ChoiceMenu {
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             )
             // The slot stays on every row so the labels wrap alike.
-            if (option.ticks) {
+            if (icon == null) {
                 addView(
                     tick(context, surface, checked, density),
                     LinearLayout.LayoutParams(dp(TICK_SLOT_DP), dp(20)).apply { marginStart = dp(8) }
@@ -414,10 +412,6 @@ object ChoiceMenu {
     private class Option(val label: CharSequence, val checked: Boolean, val swatch: Swatch?, val icon: MenuIcon?) {
         // Nebula: an option with a note under its name has room for it to wrap.
         val lines: Int get() = if ('\n' in label) NOTED_LINES else PLAIN_LINES
-
-        // Whether it has the tick's slot, which stands closer to the edge.
-        val ticks: Boolean get() = icon == null || icon is MenuIcon.Picture
-        val endDp: Int get() = if (ticks) TICK_END_DP else MenuIcon.ROW_END_DP
     }
 
     // An option's colour; with none of its own (Default), a ring.

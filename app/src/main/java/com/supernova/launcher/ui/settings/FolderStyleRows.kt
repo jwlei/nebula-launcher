@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.view.View
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
@@ -8,7 +9,6 @@ import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.MenuIcon
 
 // Nebula (F2): the rows of one folder's Folders page. Each reads the
 // folder's own value, or the Folders page's with "As in Folder settings";
@@ -38,11 +38,12 @@ internal class FolderStyleRows(
 
         fun noted(note: (LauncherPrefs, FolderLook) -> CharSequence?): Own<T> = apply { this.note = note }
 
-        // A picture of each value it can be given, null (follows) first.
-        var pictures: ((List<T?>) -> List<MenuIcon.Picture>?)? = null
+        // What draws the folder with a value it can be given, null (follows)
+        // among them, asked for as its choice opens (Choice.picture).
+        var painter: (() -> (T?) -> Drawable?)? = null
             private set
 
-        fun pictured(pictures: (List<T?>) -> List<MenuIcon.Picture>?): Own<T> = apply { this.pictures = pictures }
+        fun pictured(painter: () -> (T?) -> Drawable?): Own<T> = apply { this.painter = painter }
     }
 
     private val follow: String = context.getString(R.string.folder_look_follow)
@@ -109,7 +110,9 @@ internal class FolderStyleRows(
                                 val chosen = if (it == 0) null else values[it - 1]
                                 own.gate(chosen, current) { write(own.put(look(), chosen)) }
                             }
-                        ).apply { pictures = own.pictures?.invoke(listOf(null) + values) }
+                        ).apply {
+                            own.painter?.invoke()?.let { draw -> picture = { draw(values.getOrNull(it - 1)) } }
+                        }
                     )
                 }
             ),

@@ -28,8 +28,8 @@ internal class FolderIconPicks(
     private val swipeIcon = SwipeIconChoice(binding, shows) {
         keep(FolderLooks.withSwipeIcon(viewModel.state.value.prefs, look, it))
     }
-    private val apps = FolderIconAppsChoice(binding, viewModel, ::pictures) { keep(look.copy(iconApps = it)) }
-    private val drawer by lazy { FolderPictures(binding.root.context, viewModel) }
+    private val apps = FolderIconAppsChoice(binding, viewModel, ::painter) { keep(look.copy(iconApps = it)) }
+    private val pictures by lazy { FolderPictures(binding.root.context, viewModel) }
 
     // Off the main thread.
     fun drawn(): Drawable? = folder.drawn(icon, swipeToOpen, look)
@@ -42,8 +42,7 @@ internal class FolderIconPicks(
         render()
     }
 
-    private fun pictures(choices: List<FolderArrangement?>): List<MenuIcon>? =
-        folder.style?.let { drawer.of(it.target, look, choices) }
+    private fun painter(): ((FolderArrangement?) -> Drawable?)? = folder.style?.let { pictures.of(it.target, look) }
 
     private fun keep(changed: FolderLook) {
         look = changed
