@@ -92,11 +92,14 @@ internal class EditBarView(private val bar: ViewEditBarBinding) {
             val paint = TextPaint(label.paint).apply { textSize = full }
             label.text.split(' ', '\n').maxOf { paint.measureText(it) }
         }
-        val size = (full * min(1f, room / widest)).coerceAtLeast(full * SMALLEST_LABEL)
+        // A little to spare: at a size that just fits, the last letter of a
+        // long word still went to a line of its own.
+        val size = (full * min(1f, room * FILL / widest)).coerceAtLeast(full * SMALLEST_LABEL)
         all.filter { it.textSize != size }.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size) }
     }
 
     private companion object {
         const val SMALLEST_LABEL = 0.6f
+        const val FILL = 0.96f
     }
 }
