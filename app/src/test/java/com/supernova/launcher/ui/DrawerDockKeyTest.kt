@@ -1,9 +1,12 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.AppOverride
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SwipeIcon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -43,6 +46,18 @@ class DrawerDockKeyTest {
     @Test
     fun theUnlockAndItsEndRedrawIt() {
         assertNotEquals(DrawerDockKey.of(state, false), DrawerDockKey.of(state, true))
+    }
+
+    // A docked folder's icon: how its preview is arranged, and whether a
+    // swipe-to-open one shows it, for all folders or for one.
+    @Test
+    fun aFolderIconSettingRedrawsIt() {
+        assertRedraws(state.copy(prefs = LauncherPrefs(folderPreviewStyle = FolderPreviewStyle.FIRST_ABOVE)))
+        val preview = FolderLook(swipeIcon = SwipeIcon.PREVIEW)
+        val page = DrawerExtras(folderPage = preview).encode()
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = page)))
+        val own = DrawerExtras(folderLooks = mapOf("g1" to preview)).encode()
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = own)))
     }
 
     // A rescan that found the same apps, a page swiped: another state object,

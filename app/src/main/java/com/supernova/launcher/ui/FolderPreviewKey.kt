@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.NestedFolders
 
 // What a home or dock folder's icon is drawn from beyond the folder itself:
@@ -26,6 +28,19 @@ object FolderPreviewKey {
                         ""
                     }
             }
+
+    // Nebula: the settings a folder's icon is drawn from, for the drawer's
+    // dock, whose key holds no whole prefs.
+    fun settings(prefs: LauncherPrefs): List<Any?> {
+        val extras = DrawerExtras.of(prefs)
+        return listOf(
+            prefs.folderPreviewStyle, prefs.folderPrioritizeFirst,
+            prefs.folderIconShape, prefs.folderIconOutline, prefs.folderMatchWindowColor, prefs.folderPlateColor,
+            // The window's columns pick the preview's members.
+            prefs.folderColumns, prefs.folderMode, prefs.folderIconScale, prefs.folderMatchDesktop,
+            extras.folderPage, extras.folderLooks
+        )
+    }
 
     // Nebula: the folder's own look too (its Edit sheet: Window opens and
     // the rest). The bound icon opens the folder it was bound with, so a

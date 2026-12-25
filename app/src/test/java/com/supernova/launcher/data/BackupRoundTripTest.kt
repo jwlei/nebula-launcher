@@ -82,7 +82,7 @@ class BackupRoundTripTest {
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
         // F3: the Folders page opens static, three rows; a drawer folder its own card.
         drawerExtras = DrawerExtras(
-            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3),
+            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
             folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
         ).encode(),

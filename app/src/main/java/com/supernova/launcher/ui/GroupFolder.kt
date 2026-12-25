@@ -4,7 +4,9 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.withSwipeOpen
 import com.supernova.launcher.ui.FolderEditSheet.IconChoice
@@ -41,12 +43,19 @@ internal class GroupFolder(
     override val swipeToOpen: Boolean
         get() = docked != null && DrawerExtras.of(viewModel.state.value.prefs).dock.opensOnSwipe(docked.key)
 
+    override val swipeIcon: SwipeIcon
+        get() = FolderLooks.swipeIcon(viewModel.state.value.prefs, viewModel.groupFolderLook(group.id))
+
+    private fun setSwipeIcon(icon: SwipeIcon): FolderLook =
+        FolderLooks.withSwipeIcon(viewModel.state.value.prefs, viewModel.groupFolderLook(group.id), icon)
+            .also { viewModel.setGroupFolderLook(group.id, it) }
+
     override val swipes: EditableFolder.Swipes?
         get() = docked?.let { at ->
             EditableFolder.Swipes(
                 at.label, at.target, at.onEdit,
                 // Only a folder with an app to tap opens on a swipe.
-                EditableFolder.ToOpen(opens = { it && !shownApps.isNullOrEmpty() }) { on ->
+                EditableFolder.ToOpen(opens = { it && !shownApps.isNullOrEmpty() }, setIcon = ::setSwipeIcon) { on ->
                     viewModel.editDrawerDock { withSwipeOpen(at.key, on) }
                 }
             )
@@ -57,9 +66,11 @@ internal class GroupFolder(
     override fun shown(name: String): String = name
 
     // The group's own or the picked one, or, with Swipe to open folder on
-    // and none picked, its first app's, as its dock icon is then drawn.
-    override fun drawn(icon: IconChoice, swipeToOpen: Boolean): Drawable? {
-        val first = shownApps?.firstOrNull()?.takeIf { swipeToOpen && !icon.isCustom }
+    // and none picked, its first app's unless it shows its preview, as its
+    // dock icon is then drawn.
+    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, swipeIcon: SwipeIcon): Drawable? {
+        val covered = swipeToOpen && swipeIcon == SwipeIcon.FIRST_APP && !icon.isCustom
+        val first = shownApps?.firstOrNull()?.takeIf { covered }
         return first?.let(viewModel.appCatalog()::iconFor)?.ownCopy(context.resources)
             ?: icons.drawerFolderIcon(
                 group.copy(

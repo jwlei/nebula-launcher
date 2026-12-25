@@ -1,7 +1,10 @@
 package com.supernova.launcher.ui.settings
 
+import com.supernova.launcher.data.DrawerDock
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula (F2): the one folder a Folders page is for: a folder on Home or in
@@ -12,6 +15,10 @@ sealed class FolderTarget(val id: String) {
     abstract fun look(viewModel: LauncherViewModel): FolderLook
 
     abstract fun write(viewModel: LauncherViewModel, look: FolderLook)
+
+    // Whether Swipe to open folder is on for it, a drawer folder's in the
+    // drawer's dock.
+    abstract fun opensOnSwipe(viewModel: LauncherViewModel): Boolean
 
     // Its name now, for the page's title; null once it is gone.
     abstract fun name(viewModel: LauncherViewModel): String?
@@ -24,6 +31,8 @@ sealed class FolderTarget(val id: String) {
 
         override fun write(viewModel: LauncherViewModel, look: FolderLook) = viewModel.setFolderLook(id, look)
 
+        override fun opensOnSwipe(viewModel: LauncherViewModel): Boolean = item(viewModel)?.swipeToOpen == true
+
         override fun name(viewModel: LauncherViewModel): String? = item(viewModel)?.label
     }
 
@@ -31,6 +40,9 @@ sealed class FolderTarget(val id: String) {
         override fun look(viewModel: LauncherViewModel): FolderLook = viewModel.groupFolderLook(id)
 
         override fun write(viewModel: LauncherViewModel, look: FolderLook) = viewModel.setGroupFolderLook(id, look)
+
+        override fun opensOnSwipe(viewModel: LauncherViewModel): Boolean =
+            DrawerExtras.of(viewModel.state.value.prefs).dock.opensOnSwipe(DrawerDock.folderKey(id))
 
         override fun name(viewModel: LauncherViewModel): String? =
             viewModel.drawerGroups().firstOrNull { it.id == id }?.name

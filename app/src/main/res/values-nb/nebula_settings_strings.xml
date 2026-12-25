@@ -558,6 +558,13 @@
     <string name="folder_icon_first_front">Første foran</string>
     <string name="folder_icon_grid_auto">Automatisk rutenett (2 × 2 eller 3 × 3)</string>
     <string name="folder_icon_first_above">Første stor, to under</string>
+    <string name="folder_prioritize_first_previews">Viser den første appen større i mappeikonet</string>
+    <string name="swipe_folders_show">Mapper som åpnes med sveip, viser</string>
+    <string name="swipe_icon_shows">Ikonet viser</string>
+    <string name="swipe_icon_first">Første app</string>
+    <string name="swipe_icon_preview">Appene i mappen</string>
+    <string name="swipe_icon_first_hint">Ikonet til den første appen, den et trykk åpner</string>
+    <string name="swipe_icon_preview_hint">Appene i mappen, vist som valgt på Mapper-siden i innstillingene</string>
     <string name="drawer_remember_tab_summary">Åpner igjen på fanen og stedet i listen du forlot</string>
     <!-- What Pull to search asks for, after its value. -->
     <string name="drawer_pull_how">Sveip opp forbi slutten av listen</string>

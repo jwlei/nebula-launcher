@@ -7,6 +7,7 @@ import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.FolderEditSheet.IconChoice
 import com.supernova.launcher.ui.settings.FolderTarget
 
@@ -38,6 +39,9 @@ internal interface EditableFolder {
     // Swipe to open folder as it is stored, for the icon it is drawn with.
     val swipeToOpen: Boolean
 
+    // What that icon then shows, its own choice or the Folders page's.
+    val swipeIcon: SwipeIcon
+
     // Its swipes and double tap; null where they are not shown.
     val swipes: Swipes?
 
@@ -47,7 +51,7 @@ internal interface EditableFolder {
     fun shown(name: String): String
 
     // Its icon with the sheet's choice. Off the main thread.
-    fun drawn(icon: IconChoice, swipeToOpen: Boolean): Drawable?
+    fun drawn(icon: IconChoice, swipeToOpen: Boolean, swipeIcon: SwipeIcon): Drawable?
 
     fun save(edit: Edit)
 
@@ -69,6 +73,9 @@ internal interface EditableFolder {
         // Whether the swipe up is then the folder's own: not while it has
         // nothing a tap would open.
         val opens: (on: Boolean) -> Boolean,
+        // Stores what the icon shows while it is on, and gives the folder's
+        // look with that.
+        val setIcon: (SwipeIcon) -> FolderLook,
         val set: (on: Boolean) -> Unit
     )
 }

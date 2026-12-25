@@ -425,6 +425,59 @@
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
+            <!-- Nebula, folders: what the icon shows while Swipe to open
+                 folder is on (SwipeIconChoice). -->
+            <LinearLayout
+                android:id="@+id/swipeIconRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingBottom="@dimen/space_ms"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/swipe_icon_shows"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="@dimen/text_body" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/swipeIconGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/swipeIconFirst"
+                        style="@style/Widget.Supernova.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/swipe_icon_first" />
+
+                    <Button
+                        android:id="@+id/swipeIconPreview"
+                        style="@style/Widget.Supernova.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/swipe_icon_preview" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/swipeIconHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_secondary" />
+            </LinearLayout>
+
             <!-- Per-item swipe gestures. Shown only when editing a placed
                  workspace item (drawer edits are app-level and have no swipe
                  target). -->

@@ -1791,8 +1791,8 @@ object SettingsCatalogue {
                     R.string.folder_prioritize_first,
                     get = { it.folderPrioritizeFirst },
                     set = { viewModel.set(Pref.folderPrioritizeFirst, it) },
-                    subtitle = R.string.folder_prioritize_first_summary
-                ),
+                    subtitleText = { SwipeIconRows.prioritizeSummary(context, viewModel, it) }
+                ).describedBy(R.string.folder_prioritize_first_previews),
                 rows.choice(
                     R.string.folder_icon_apps, FolderPreviewStyle.entries,
                     { it.folderPreviewStyle }, { EnumLabels.of(it) },
@@ -1824,6 +1824,7 @@ object SettingsCatalogue {
                     val plateless = it.folderPreviewStyle == FolderPreviewStyle.FIRST_IN_FRONT
                     dependsOn(R.string.folder_icon_apps, plateless && !it.folderPrioritizeFirst)
                 },
+                SwipeIconRows.page(viewModel, rows),
                 SettingItem.Toggle(
                     R.string.folder_badges,
                     get = { it.folderBadges },

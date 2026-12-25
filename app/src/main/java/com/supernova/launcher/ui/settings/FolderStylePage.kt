@@ -40,7 +40,8 @@ internal class FolderStylePage(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
                 FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
-                FolderOpenRows.own(context, rows) + spacing() + icons() + labels() + behavior() +
+                FolderOpenRows.own(context, rows) + spacing() + icons() + labels() +
+                SwipeIconRows.own(context, viewModel, target, rows) + behavior() +
                 // Nebula: in the list too, as one widget's page has its Reset.
                 SettingItem.Row(
                     R.string.folder_style_reset, onClick = ::reset, look = SettingItem.RowLook(end = 0)

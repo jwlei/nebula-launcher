@@ -6,6 +6,7 @@ import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.settings.BorderCopy
 import com.supernova.launcher.ui.settings.FolderOpenRows
 import com.supernova.launcher.ui.settings.FolderStyleLenses
@@ -221,6 +222,30 @@ class FolderLooksTest {
         val own = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
         assertEquals(FolderGrow.BOTTOM, FolderLook.of(own).grow)
         assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
+    }
+
+    // A swipe-to-open folder's icon: the first app until set, then the
+    // page's for every folder but one with its own choice.
+    @Test
+    fun aSwipeToOpenFolderShowsItsFirstAppUntilSet() {
+        assertEquals(SwipeIcon.FIRST_APP, FolderLooks.swipeIcon(page, null))
+        val own = FolderLooks.withSwipeIcon(page, FolderLook(columns = 3), SwipeIcon.PREVIEW)
+        assertEquals(FolderLook(columns = 3, swipeIcon = SwipeIcon.PREVIEW), own)
+        assertEquals(SwipeIcon.PREVIEW, FolderLooks.swipeIcon(page, own))
+
+        val previews = DrawerExtras.with(page) {
+            copy(folderPage = folderPage.copy(swipeIcon = SwipeIcon.PREVIEW))
+        }
+        assertEquals(SwipeIcon.PREVIEW, FolderLooks.swipeIcon(previews, null))
+        val first = FolderLooks.withSwipeIcon(previews, null, SwipeIcon.FIRST_APP)
+        assertEquals(SwipeIcon.FIRST_APP, FolderLooks.swipeIcon(previews, first))
+    }
+
+    // Picked back to what the page says, the folder follows it again.
+    @Test
+    fun aSwipeIconAsThePagesIsNoChoiceOfItsOwn() {
+        val own = FolderLook(swipeIcon = SwipeIcon.PREVIEW)
+        assertTrue(FolderLooks.withSwipeIcon(page, own, SwipeIcon.FIRST_APP).isDefault)
     }
 
     // Name position: the foot until set, then the page's for every folder

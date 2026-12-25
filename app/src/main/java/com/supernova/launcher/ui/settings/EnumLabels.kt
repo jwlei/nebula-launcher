@@ -241,6 +241,12 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(icon: com.supernova.launcher.data.SwipeIcon): Int = when (icon) {
+        com.supernova.launcher.data.SwipeIcon.FIRST_APP -> R.string.swipe_icon_first
+        com.supernova.launcher.data.SwipeIcon.PREVIEW -> R.string.swipe_icon_preview
+    }
+
+    @StringRes
     fun of(mode: FolderMode): Int = when (mode) {
         FolderMode.WINDOW -> R.string.folder_mode_window
         FolderMode.IMMERSIVE -> R.string.folder_mode_immersive

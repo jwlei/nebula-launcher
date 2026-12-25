@@ -3,10 +3,12 @@ package com.supernova.launcher.ui.settings.preview
 import android.content.Context
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerDock
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.data.fitting
 import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
+import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
 
@@ -48,8 +50,11 @@ internal object PreviewDockCells {
 
         private fun folder(key: String): Cell? = DrawerDock.folderOf(key)?.let(folders::get)?.let { group ->
             val members = viewModel.drawerFolderApps(group)
-            // A swipe-to-open folder wears its first app's icon until it has its own.
-            val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) && !group.hasCustomIcon }
+            // A swipe-to-open folder wears its first app's icon until it has
+            // its own, or is set to show its preview.
+            val shows = FolderLooks.swipeIcon(viewModel.state.value.prefs, viewModel.groupFolderLook(group.id))
+            val covered = dock.opensOnSwipe(key) && !group.hasCustomIcon && shows == SwipeIcon.FIRST_APP
+            val first = members.firstOrNull()?.takeIf { covered }
             Cell(group.shownLabel, first?.let(catalog::iconFor) ?: icons.drawerFolderIcon(group, members))
         }
 

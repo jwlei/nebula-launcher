@@ -3380,11 +3380,13 @@ class DrawerController(
                 val members = viewModel.drawerFolderApps(group)
                 // Nebula: Swipe to open folder, as a home folder's: a tap
                 // opens its first app, whose icon it wears until it has its
-                // own, and a swipe up the folder.
+                // own or is set to show its preview, and a swipe up the folder.
                 val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) }
+                val shows = FolderLooks.swipeIcon(viewModel.state.value.prefs, viewModel.groupFolderLook(group.id))
+                val covered = !group.hasCustomIcon && shows == com.supernova.launcher.data.SwipeIcon.FIRST_APP
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
-                    dockFolderIcon(group, members, cover = first?.takeIf { !group.hasCustomIcon }, late),
+                    dockFolderIcon(group, members, cover = first?.takeIf { covered }, late),
                     onLongPress = { view -> onFolderLongPress(view, group, members) }
                 ) { view ->
                     if (first != null) onAppClick(view, first) else onFolderClick(view, group, members)

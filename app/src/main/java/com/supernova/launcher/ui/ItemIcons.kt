@@ -16,6 +16,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.notification.BadgeTarget
 import com.supernova.launcher.notification.SupernovaNotificationListener
@@ -193,11 +194,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val picked = !folder.iconBase64.isNullOrEmpty() || folder.customIconName != null
         ownFolderIcon(folder, large = picked && folder.isLargeIcon)?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
+        val prefs = viewModel.state.value.prefs
+        val covered = folder.swipeToOpen && FolderLooks.swipeIcon(prefs, folder.folderLook) == SwipeIcon.FIRST_APP
+        val first = if (covered) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
             firstItemCover(first, onLate, late, folder.isLargeIcon)
         } else {
-            val prefs = viewModel.state.value.prefs
             val largeFirst = folder.isLargeIcon &&
                 FolderPreviewPick.firstIsBig(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
             val members = previewMembers(viewModel.folderMembers(folder.id), folder.folderLook)
@@ -257,7 +259,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // A swipe-to-open folder's tap opens its first item, so with no icon of
     // its own it looks like that item: its icon as it would show on home
-    // (pack, mask and its own Edit), with no folder plate (#474). A copy,
+    // (pack, mask and its own Edit), with no folder plate (#474), unless it
+    // is set to show its preview (FolderLooks.swipeIcon). A copy,
     // since a caller may size it and the cache's instance is shared.
     private fun firstItemCover(
         first: LauncherItem,

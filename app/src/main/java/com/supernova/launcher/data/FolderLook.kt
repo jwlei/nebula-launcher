@@ -44,7 +44,11 @@ data class FolderLook(
     val scroll: com.supernova.launcher.ui.FolderScroll? = null,
     // Where the name goes on the card (ui/FolderNamePlace); null follows the
     // Folders page's (DrawerExtras.folderNameAt).
-    val nameAt: HeaderAt? = null
+    val nameAt: HeaderAt? = null,
+    // With Swipe to open folder on, what its icon shows until it has one of
+    // its own; null follows the Folders page's (folderPage), and there it is
+    // the first app (FolderLooks.swipeIcon).
+    val swipeIcon: SwipeIcon? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 
@@ -61,7 +65,8 @@ data class FolderLook(
         grow = grow ?: page.grow,
         direction = direction ?: page.direction,
         columns = columns ?: page.columns,
-        rows = rows ?: page.rows
+        rows = rows ?: page.rows,
+        swipeIcon = swipeIcon ?: page.swipeIcon
     )
 
     // Full screen or a card: the setting's, unless this folder says.
@@ -94,6 +99,14 @@ data class FolderLook(
         // Null for one that follows the settings, so nothing is stored.
         fun orNull(look: FolderLook): FolderLook? = look.takeUnless { it.isDefault }
     }
+}
+
+// What a swipe-to-open folder's icon shows: the app a tap opens, as if it
+// were that app, or its apps, as any folder's.
+@Serializable
+enum class SwipeIcon {
+    FIRST_APP,
+    PREVIEW
 }
 
 // Where an opened folder sits.
