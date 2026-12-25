@@ -34,7 +34,7 @@ class NestPillTest {
         assertEquals(4, opened(rows, hidden = custom))
     }
 
-    // Behind an open folder: four bars, two under each place's name.
+    // Behind folders: four bars, two under each place's name.
     @Test
     fun aLabelOverSomeOfThemIsNotCounted() {
         val label = SettingsFold.label(7)

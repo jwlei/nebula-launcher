@@ -36,7 +36,7 @@ data class DrawerExtras(
     // Folder settings' Folder icon background: off, the apps in a folder's
     // icon have nothing behind them (FolderPlate.shown).
     val folderIconPlate: Boolean = true,
-    // Folder settings' Behind an open folder: the drawer's shade and blur,
+    // Folder settings' Behind folders: the drawer's shade and blur,
     // beside the home screen's in folderDim and folderBehindBlur
     // (ui/FolderBehindEffect).
     val folderDimBeside: FolderBehindBeside = FolderBehindBeside(),

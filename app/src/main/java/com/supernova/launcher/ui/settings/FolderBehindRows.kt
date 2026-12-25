@@ -10,7 +10,7 @@ import com.supernova.launcher.ui.FolderBehindParts
 import com.supernova.launcher.ui.FolderOver
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula: Folders' Behind an open folder (ui/FolderBehindParts), over the four
+// Nebula: Folders' Behind folders (ui/FolderBehindParts), over the four
 // bars it goes by: how dark and how blurred, on the home screen and in the
 // drawer (ui/FolderBehindEffect). The bars are always there: one at 0 is what
 // turns it off, and it must not go from under the finger.

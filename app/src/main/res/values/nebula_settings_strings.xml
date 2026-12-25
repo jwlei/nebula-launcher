@@ -1536,7 +1536,7 @@
     <!-- Home screen's link to Icons and labels: the icon size, which is set there. -->
     <string name="icons_link_state">Icon size %1$d%%</string>
     <!-- Folders: what lies behind an open folder, darkened and blurred (ui/FolderBehind). -->
-    <string name="folder_behind">Behind an open folder</string>
+    <string name="folder_behind">Behind folders</string>
     <!-- Its values: what is done to what lies behind. -->
     <string name="folder_behind_nothing">Nothing</string>
     <string name="folder_behind_darken">Darken</string>
@@ -1680,6 +1680,7 @@
     <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
     <string name="was_folder_card_across">Across the screen, At the icon</string>
     <string name="was_folder_look_grow">Grows from</string>
+    <string name="was_folder_behind">Behind an open folder</string>
     <string name="was_folder_behind_dim">Darken behind the folder</string>
     <string name="was_folder_behind_blur">Blur behind the folder</string>
     <string name="was_folder_own_styles_reset">Reset all to the Folders page, Custom style</string>

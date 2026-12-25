@@ -91,7 +91,7 @@ sealed class SettingItem {
         private set
 
     // Nebula: the row over it, for one whose title says too little without that
-    // (Darken, under Behind an open folder): where the row is listed away from
+    // (Darken, under Behind folders): where the row is listed away from
     // its page, in search and Changed settings, its line names it. 0 for none.
     @get:StringRes
     var partOf: Int = 0

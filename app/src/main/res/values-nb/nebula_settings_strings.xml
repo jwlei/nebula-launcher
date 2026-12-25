@@ -886,7 +886,7 @@
     <string name="icon_size_own">Egendefinert ikonstørrelse</string>
     <string name="spacing_side">Side</string>
     <string name="icons_link_state">Ikonstørrelse %1$d %%</string>
-    <string name="folder_behind">Bak en åpen mappe</string>
+    <string name="folder_behind">Bak mapper</string>
     <string name="folder_behind_nothing">Ingenting</string>
     <string name="folder_behind_darken">Mørkere</string>
     <string name="folder_behind_blurred">Uskarpt</string>
@@ -1330,6 +1330,7 @@
     <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
     <string name="was_folder_card_across">Bortover skjermen, Ved ikonet</string>
     <string name="was_folder_look_grow">Vokser fra</string>
+    <string name="was_folder_behind">Bak en åpen mappe</string>
     <string name="was_folder_behind_dim">Gjør mørkere bak mappen</string>
     <string name="was_folder_behind_blur">Uskarphet bak mappen</string>
     <string name="was_folder_own_styles_reset">Tilbakestill alle til Mapper-siden, Egendefinert stil</string>

@@ -74,7 +74,7 @@ class RowSpotTest {
         assertNull(cards[page[3]])
     }
 
-    // Darken, under Behind an open folder: its title alone is too short.
+    // Darken, under Behind folders: its title alone is too short.
     @Test
     fun aRowNamedByTheOneOverItSaysSo() {
         val page = listOf(toggle(OTHER), toggle(COLOR).nested(partOf = OTHER), toggle(BORDER))

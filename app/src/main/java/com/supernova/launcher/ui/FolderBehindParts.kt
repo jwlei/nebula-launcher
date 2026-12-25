@@ -4,7 +4,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
-// Nebula: Folder settings' Behind an open folder: whether what is behind it is
+// Nebula: Folder settings' Behind folders: whether what is behind it is
 // darkened, blurred, both or neither. Not stored: it is what the four bars
 // under it show, an effect being on that is over 0 on the home screen or in
 // the drawer (FolderBehindEffect).
