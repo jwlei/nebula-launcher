@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings
 
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.data.FolderArrangement
 
 // Nebula: the words people type for a row whose own texts say it otherwise
 // ("font size" for Label size, "changelog" for What's new), which the
@@ -116,8 +117,12 @@ internal object SearchWords {
         R.string.chip_spotify to listOf(R.string.search_with_sites)
     )
 
+    // The row that opens a page of the arrangements, by each one's name.
+    private val arrangements = FolderArrangement.CHOICES.map { R.string.folder_icon_apps to EnumLabels.of(it) }
+
     private val byTitle: Map<Int, List<Int>> =
-        rows.flatMap { (words, titles) -> titles.map { it to words } }.groupBy({ it.first }, { it.second })
+        (rows.flatMap { (words, titles) -> titles.map { it to words } } + arrangements)
+            .groupBy({ it.first }, { it.second })
 
     // The titles that have words, for the tests.
     val titles: Set<Int> get() = byTitle.keys

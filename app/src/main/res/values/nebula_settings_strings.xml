@@ -1661,7 +1661,7 @@
     <string name="folder_mode_keywords">full screen, fullscreen, immersive, static, window, popup, folder position</string>
     <string name="folder_side_keywords">folder position, placement, above, below, centered</string>
     <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
-    <string name="folder_preview_keywords">folder icon style, layout, grid, stack, fan, ring, star, prioritize first, first icon larger</string>
+    <string name="folder_preview_keywords">folder icon style, layout, grid, 2x2, 3x3, stack, fan, ring, star, prioritize first, first icon larger</string>
     <string name="folder_app_size_keywords">overspill, spill over, overflow, over the edge, larger than the folder, outside</string>
     <string name="folder_icon_plate_keywords">plate, transparent, hide background, no background, remove background</string>
     <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>

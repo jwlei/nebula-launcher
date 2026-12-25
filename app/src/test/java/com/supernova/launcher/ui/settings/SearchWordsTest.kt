@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.R
+import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.LauncherPrefs
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -444,6 +445,20 @@ class SearchWordsTest {
         val inNorwegian = index(norwegian)
         assertEquals(setOf("auto_backups", "import_backup"), inNorwegian.rows("gjenopprett").toSet())
         assertEquals(listOf("choose_private_apps"), inNorwegian.rows("passord"))
+    }
+
+    // By its own name, never put right to another word of the index.
+    @Test
+    fun everyArrangementOfAFoldersIconIsFoundByItsName() {
+        for (texts in listOf(english, norwegian)) {
+            val index = index(texts)
+            val named = FolderArrangement.CHOICES.map { texts.getValue(names.getValue(EnumLabels.of(it))) }
+            for (typed in named + named.map { it.lowercase().replace(Regex("[,()]"), "") } + "3x3") {
+                val found = index.find(typed, LauncherPrefs())
+                assertEquals(null, found.corrected, typed)
+                assertTrue(found.hits.any { it.entry.itemTitleRes == R.string.folder_icon_apps }, typed)
+            }
+        }
     }
 
     // å is no a: "lås" was in every "Plassering".
