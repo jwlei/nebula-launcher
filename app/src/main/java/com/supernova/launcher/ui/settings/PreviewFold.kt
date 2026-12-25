@@ -8,7 +8,7 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.preview.PreviewPane
 
 // Nebula: the preview over a page's rows. It opens with the page; a swipe up on
-// it folds it to a strip with the top of the preview still in it, and a tap on
+// it folds it to a strip that still shows some of it, and a tap on
 // the strip or a swipe down opens it. With Fold previews on scroll on, a scroll
 // down the rows folds it too, and coming to rest back at the top opens it
 // (FoldOnScroll); opened by hand after a scroll folded it, it stays open for

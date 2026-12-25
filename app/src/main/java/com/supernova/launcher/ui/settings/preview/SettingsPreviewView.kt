@@ -681,6 +681,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             ?: searchFrame?.let { it.squeezed + (searchPreview?.leftOut ?: 0) * dp(LEFT_OUT_DP) }
             ?: dockColumn?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
 
+    // Nebula: the height in it of what its card folded to a strip shows; null
+    // for its top. The dock's bottom row, which the first icons are.
+    val stripMiddle: Int?
+        get() = iconViews.firstOrNull()?.takeIf { dockColumn != null }?.let(::drawnMiddle)
+
     // Nebula: its card is on its way between its two sizes (PreviewPane).
     var resizing = false
         set(value) {
@@ -713,6 +718,18 @@ class SettingsPreviewView @JvmOverloads constructor(
             current = current.parent as? View
         }
         return scale
+    }
+
+    // Nebula: where the middle of a view in this preview is drawn, from its
+    // top. Its frames shrink from their top edge.
+    private fun drawnMiddle(view: View): Int {
+        var middle = view.height / 2f
+        var current: View? = view
+        while (current != null && current !== this) {
+            middle = current.top + middle * current.scaleY
+            current = current.parent as? View
+        }
+        return middle.toInt()
     }
 
     // Previews sit on the settings surface, so by default a label's color

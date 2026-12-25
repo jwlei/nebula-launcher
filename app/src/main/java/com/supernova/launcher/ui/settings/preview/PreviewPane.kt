@@ -116,7 +116,8 @@ class PreviewPane @JvmOverloads constructor(
 
     // Nebula: never over its room, whatever the preview in it asks for. Given
     // a height (folded, PreviewFold), its preview keeps its own and is cut
-    // off at the pane's foot: the strip shows the top of it.
+    // off by the card: the strip shows the top of it, or what it asks for
+    // (SettingsPreviewView.stripMiddle).
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val padding = paddingTop + paddingBottom
@@ -146,12 +147,14 @@ class PreviewPane @JvmOverloads constructor(
     }
 
     // Centred in its card, however short the preview is; one taller than the
-    // card is now (folded) stands at the top.
+    // card is now (folded) stands at the top, or has its own middle there.
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val preview = getChildAt(0) ?: return
         val spare = height - paddingTop - paddingBottom - preview.drawnHeight()
         val y = paddingTop + spare.coerceAtLeast(0) / 2
         preview.layout(paddingLeft, y, paddingLeft + preview.measuredWidth, y + preview.measuredHeight)
+        val middle = (preview as? SettingsPreviewView)?.stripMiddle ?: return
+        preview.offsetTopAndBottom(PreviewRoom.stripShift(height, y + (middle * preview.scaleY).roundToInt(), spare))
     }
 
     private fun View.drawnHeight(): Int = (measuredHeight * scaleY).roundToInt()

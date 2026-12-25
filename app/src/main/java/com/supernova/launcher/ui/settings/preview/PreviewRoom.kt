@@ -39,6 +39,11 @@ internal object PreviewRoom {
     fun grows(tall: Int, whole: Int, large: Int, density: Float): Boolean =
         minOf(whole, large) - tall >= LEAST_GAIN_DP * density
 
+    // How far a preview taller than its card moves up from the card's top to
+    // have middle, a height in the card, in the card's middle: never past its
+    // own foot. spare: the card's height less the preview's.
+    fun stripShift(card: Int, middle: Int, spare: Int): Int = (card / 2 - middle).coerceIn(minOf(spare, 0), 0)
+
     // In a view's onMeasure: the height left for it in a pinned preview, in
     // px; null where there is no limit.
     fun inSpec(heightMeasureSpec: Int): Int? = MeasureSpec.getSize(heightMeasureSpec)

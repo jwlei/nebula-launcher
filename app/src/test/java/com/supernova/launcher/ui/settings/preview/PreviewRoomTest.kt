@@ -48,6 +48,17 @@ class PreviewRoomTest {
     }
 
     @Test
+    fun aStripShowsWhatItsPreviewAsksForAndNeverPastItsFoot() {
+        // The bottom row of a dock 200 tall, its middle at 150, in a strip of 56.
+        assertEquals(-122, PreviewRoom.stripShift(card = 56, middle = 150, spare = -144))
+        assertEquals(-144, PreviewRoom.stripShift(card = 56, middle = 190, spare = -144))
+        assertEquals(0, PreviewRoom.stripShift(card = 56, middle = 20, spare = -144))
+        // Open, it fits and stays where it is.
+        assertEquals(0, PreviewRoom.stripShift(card = 200, middle = 150, spare = 0))
+        assertEquals(0, PreviewRoom.stripShift(card = 200, middle = 90, spare = 40))
+    }
+
+    @Test
     fun theSettingsWindowKeepsItsOwnTap() {
         val screen = DisplayMetrics().apply {
             heightPixels = 780
