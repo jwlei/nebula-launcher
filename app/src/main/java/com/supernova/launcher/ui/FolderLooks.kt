@@ -84,7 +84,7 @@ object FolderLooks {
             folderShowName = look.showName ?: prefs.folderShowName,
             folderShowCount = look.showCount ?: prefs.folderShowCount,
             folderScroll = look.scroll ?: prefs.folderScroll,
-            folderColumns = look.columns ?: prefs.folderColumns,
+            folderColumns = look.columnsSet ?: prefs.folderColumns,
             labelConfig = labels(prefs, look.labelStyle)
         )
     }

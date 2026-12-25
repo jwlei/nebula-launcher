@@ -7,7 +7,6 @@ import com.supernova.launcher.data.FolderDirection
 import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
-import com.supernova.launcher.data.GridLimits
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
@@ -34,9 +33,6 @@ internal object FolderOpenRows {
     internal val SIDES = listOf(FolderDirection.ON_ICON, FolderDirection.AWAY)
     internal val PAGE_SIDES = listOf(FolderDirection.ON_ICON, null)
 
-    // The most rows a folder can be set to show.
-    private const val MAX_ROWS = 8
-
     fun own(context: Context, rows: FolderStyleRows): List<SettingItem> {
         val open = FolderStyleRows.Own<FolderOpen>(
             { look -> look.open?.let { if (it == FolderOpen.SAME_ROW) FolderOpen.WINDOW else it } },
@@ -60,15 +56,8 @@ internal object FolderOpenRows {
                 R.string.folder_card_side, SIDES, { name(sideLabel(it)) },
                 FolderStyleRows.Own({ it.direction }) { look, v -> look.copy(direction = v) }
             ) { name(sideLabel(FolderLooks.page(it).direction)) }
-                .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested(),
-            rows.choice(
-                R.string.folder_columns_named, (1..GridLimits.FOLDER_COLUMNS_BIG).toList(), { it.toString() },
-                FolderStyleRows.Own({ it.columns }) { look, v -> look.copy(columns = v) }
-            ) { if (it.folderColumns == 0) name(R.string.folder_columns_auto) else it.folderColumns.toString() },
-            rows.choice(
-                R.string.folder_look_rows, (1..MAX_ROWS).toList(), { it.toString() },
-                FolderStyleRows.Own({ it.rows }) { look, v -> look.copy(rows = v) }
-            ) { FolderLooks.page(it).rows?.toString() ?: name(R.string.folder_rows_fit) },
+                .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested()
+        ) + FolderGridRows.own(context, rows) + listOf(
             rows.choice(
                 R.string.folder_scroll, FolderScroll.entries, { name(EnumLabels.of(it)) },
                 FolderStyleRows.Own({ it.scroll }) { look, v -> look.copy(scroll = v) }
@@ -121,11 +110,7 @@ internal object FolderOpenRows {
                     ?: needsOn(R.string.folder_show_name, !it.folderShowName)
             }.nested(),
             columns,
-            // None set is as many as fit.
-            rows.choiceText(
-                R.string.folder_look_rows, listOf(null) + (1..MAX_ROWS).toList(), { FolderLooks.page(it).rows },
-                { count: Int? -> count?.toString() ?: context.getString(R.string.folder_rows_fit) }
-            ) { edit { look -> look.copy(rows = it) } }
+            FolderGridRows.rows(context, viewModel)
         )
     }
 

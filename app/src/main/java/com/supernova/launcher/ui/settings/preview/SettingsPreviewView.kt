@@ -186,6 +186,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
     private var folderColumnCount = 0
+    private var folderRowCount = 0
     // Where the card was built with its name.
     private var folderNamePlace: com.supernova.launcher.ui.FolderNamePlace? = null
     private var folderNameRow: View? = null
@@ -741,14 +742,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         tickFolderBehind(prefs)
     }
 
-    // Whether the folder's card must be built again: its columns changed,
-    // or its name moved.
+    // Whether the folder's card must be built again: its columns or rows
+    // changed, or its name moved.
     private fun folderLaidOutAnew(prefs: LauncherPrefs, apps: Int, scale: Float): Boolean {
         val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
         val columns = com.supernova.launcher.ui.FolderPopup
             .columnsFor(context, apps, prefs.folderColumns, immersive, scale)
         val columnsChanged = folderColumnCount > 0 && columns != folderColumnCount
-        return columnsChanged || folderNamePlace != namePlaceOf(prefs)
+        val rows = com.supernova.launcher.ui.settings.FolderStyleRows.opening(prefs, folder?.look).rows
+        val rowsChanged = folderColumnCount > 0 && FolderBackdrop.rows(rows, apps, columns) != folderRowCount
+        return columnsChanged || rowsChanged || folderNamePlace != namePlaceOf(prefs)
     }
 
     // The name's place, as the window has it (FolderPopup.show).
@@ -1474,7 +1477,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Nebula: on a folder's page that folder, its apps and how it opens
         // (its own way over the Folders page's), else the sample's.
         val shown = folder
-        folderOpening = com.supernova.launcher.ui.FolderLooks.opening(prefs, shown?.look)
+        folderOpening = com.supernova.launcher.ui.settings.FolderStyleRows.opening(prefs, shown?.look)
         val members = shown?.apps ?: sampleApps(viewModel, FOLDER_SAMPLE_APPS).map { (app, icon) -> app.label to icon }
         folderBuilt = viewModel to members.size
         // Nebula: a card stands where the settings open it from its icon,
@@ -1621,7 +1624,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
         folderColumnCount = columns
-        repeat(FolderBackdrop.rows(folderOpening.rows, members.size, columns)) { rowIndex ->
+        folderRowCount = FolderBackdrop.rows(folderOpening.rows, members.size, columns)
+        repeat(folderRowCount) { rowIndex ->
             val cells = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 clipChildren = false

@@ -84,6 +84,54 @@ class FolderLooksTest {
         assertEquals(3, own.rows)
     }
 
+    // Its bars' first place, Auto, over a page that sets a number.
+    @Test
+    fun aFolderCanHaveAutoOverThePagesColumnsAndRows() {
+        val prefs = DrawerExtras.with(page.copy(folderColumns = 4)) { copy(folderPage = FolderLook(rows = 3)) }
+        val auto = FolderLook(columns = FolderLook.AUTO).withRows(FolderLook.AUTO)
+        assertTrue(!auto.isDefault)
+        assertNull(FolderLooks.opening(prefs, auto).rows)
+        assertEquals(0, FolderLooks.opening(prefs, auto).columns)
+        assertEquals(0, FolderLooks.prefs(prefs, auto).folderColumns)
+        val follows = FolderLooks.opening(prefs, FolderLook(columns = 2))
+        assertEquals(2, follows.columns)
+        assertEquals(3, follows.rows)
+    }
+
+    // A build that knows only numbers reads the stored rows as they are: more
+    // than fit, never none.
+    @Test
+    fun autoRowsAreStoredAsMoreThanAnyScreenShows() {
+        assertEquals(99, FolderLook().withRows(FolderLook.AUTO).rows)
+        assertEquals(4, FolderLook().withRows(4).rows)
+        assertNull(FolderLook(rows = 4).withRows(null).rows)
+    }
+
+    // From an older or another build's backup.
+    @Test
+    fun columnsAndRowsPastWhatCanBeSetAreHeldToIt() {
+        for (set in 1..FolderLook.ROWS_MAX) assertEquals(set, FolderLook(rows = set).rowsSet)
+        assertEquals(FolderLook.ROWS_MAX, FolderLook(rows = 20).rowsSet)
+        for (none in listOf(-3, 0, 99, Int.MAX_VALUE)) assertEquals(FolderLook.AUTO, FolderLook(rows = none).rowsSet)
+        assertEquals(10, FolderLooks.prefs(page, FolderLook(columns = 40)).folderColumns)
+        assertEquals(FolderLook.AUTO, FolderLooks.prefs(page, FolderLook(columns = -1)).folderColumns)
+        assertEquals(FolderLook.ROWS_MAX, FolderLooks.opening(page, FolderLook(rows = 20)).rows)
+        assertNull(FolderLook().rowsSet)
+        assertNull(FolderLook().columnsSet)
+    }
+
+    // The preview of one folder, its Rows shown dragged from the stored value.
+    @Test
+    fun aPreviewOfOneFolderHasTheRowsBeingDragged() {
+        val prefs = DrawerExtras.with(page) { copy(folderPage = FolderLook(rows = 2)) }
+        val stored = FolderLook(rows = 5, columns = 3)
+        fun shown(look: FolderLook) = FolderStyleRows.opening(FolderStyleRows.previewed(prefs, look), stored)
+        assertEquals(5, shown(stored).rows)
+        assertEquals(1, shown(stored.copy(rows = 1)).rows)
+        assertNull(shown(stored.withRows(FolderLook.AUTO)).rows)
+        assertEquals(2, FolderStyleRows.opening(FolderStyleRows.previewed(prefs, null), null).rows)
+    }
+
     @Test
     fun aLookStoredWithTheOldBottomEdgeFollowsUnlessStatic() {
         // Stored before the edge could follow: always written, bottom.

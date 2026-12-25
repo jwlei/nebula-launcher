@@ -5,6 +5,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
@@ -273,6 +274,33 @@ class BackupRoundTripTest {
         )
         val decoded = json.decodeFromString<BackupPayload>(json.encodeToString(BackupPayload.serializer(), payload))
         assertEquals(payload, decoded)
+    }
+
+    // Nebula: over a Folders page that shows three rows (nonDefaultPrefs), a
+    // folder that follows it, one with a number and one with Auto stay apart,
+    // at home and in the drawer.
+    @Test
+    fun aFoldersAutoOverThePagesNumberSurvivesABackup() {
+        val looks = mapOf(
+            "follows" to FolderLook(paddingH = 6),
+            "number" to FolderLook(columns = 4, rows = 5),
+            "auto" to FolderLook(columns = FolderLook.AUTO).withRows(FolderLook.AUTO)
+        )
+        val prefs = DrawerExtras.with(nonDefaultPrefs().copy(folderColumns = 3)) { copy(folderLooks = looks) }
+        val items = looks.map { (id, look) -> LauncherItem(id = id, itemType = ItemType.FOLDER, folderLook = look) }
+        val payload = BackupPayload(
+            exportedAtEpochMs = 1, model = sampleModel().copy(items = items), prefs = prefs
+        )
+        val decoded = json.decodeFromString<BackupPayload>(json.encodeToString(BackupPayload.serializer(), payload))
+
+        val home = decoded.model.items.associate { it.id to it.folderLook }
+        for (kept in listOf(home, DrawerExtras.of(decoded.prefs).folderLooks)) {
+            fun opens(id: String) = FolderLooks.opening(decoded.prefs, kept.getValue(id)).rows
+            fun columns(id: String) = FolderLooks.prefs(decoded.prefs, kept.getValue(id)).folderColumns
+            assertEquals(listOf(3, 5, null), looks.keys.map(::opens))
+            assertEquals(listOf(3, 4, FolderLook.AUTO), looks.keys.map(::columns))
+            assertEquals(listOf(null, 5, FolderLook.AUTO), looks.keys.map { kept.getValue(it)?.rowsSet })
+        }
     }
 
     // A backup written before this session's fields existed must still decode:

@@ -18,7 +18,8 @@ data class FolderLook(
     // or below, are no longer offered but still read and followed.
     val direction: FolderDirection? = null,
     // Its own columns, and at most this many rows before it scrolls; null
-    // follows the Folder settings' columns and shows as many rows as fit.
+    // follows the Folder settings'. As stored: read by columnsSet and
+    // rowsSet, which know Auto and hold a number to what can be set.
     val columns: Int? = null,
     val rows: Int? = null,
     // No longer used: a folder's panel is the Folder settings' or its own
@@ -58,6 +59,12 @@ data class FolderLook(
     // the Folders page's (DrawerExtras.folderAppSize).
     val iconAppSize: Int? = null
 ) {
+    // Null while it follows, AUTO for Auto whatever the Folders page says.
+    val columnsSet: Int? get() = columns?.coerceIn(AUTO, GridLimits.FOLDER_COLUMNS_BIG)
+    val rowsSet: Int? get() = rows?.let { if (it in 1 until ROWS_FIT) it.coerceAtMost(ROWS_MAX) else AUTO }
+
+    fun withRows(set: Int?): FolderLook = copy(rows = if (set == AUTO) ROWS_FIT else set)
+
     val isDefault: Boolean get() = this == FolderLook()
 
     // The edge a static card grows from, or an immersive one's contents;
@@ -72,8 +79,8 @@ data class FolderLook(
         open = open ?: page.open,
         grow = grow ?: page.grow,
         direction = direction ?: page.direction,
-        columns = columns ?: page.columns,
-        rows = rows ?: page.rows,
+        columns = columnsSet ?: page.columnsSet,
+        rows = (rowsSet ?: page.rowsSet)?.takeIf { it != AUTO },
         swipeIcon = swipeIcon ?: page.swipeIcon
     )
 
@@ -96,6 +103,18 @@ data class FolderLook(
     }
 
     companion object {
+        // Of columns, as many as suit its apps; of rows, as many as fit.
+        const val AUTO = 0
+
+        // The most rows a folder can be set to show.
+        const val ROWS_MAX = 8
+
+        // Auto rows as stored, more than any screen has room for: a build that
+        // knows only numbers (a backup restored there) shows as many as fit
+        // too, where 0 left it a card with no room for its apps. Columns need
+        // none of this, 0 being Auto to every build.
+        private const val ROWS_FIT = 99
+
         // A look stored before its grow edge could follow wrote the bottom
         // edge whatever it opened as: that is following, unless it is static.
         fun of(look: FolderLook?): FolderLook = when {
