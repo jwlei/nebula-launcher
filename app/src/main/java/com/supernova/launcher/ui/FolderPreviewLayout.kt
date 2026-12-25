@@ -6,7 +6,7 @@ import kotlin.math.sin
 
 // Nebula: where a folder preview's members stand in the styles Nebula added,
 // as shares of the icon's side. The first spot is the first app's;
-// FolderIconDrawable draws them.
+// FolderIconApps hands them to what draws and fits them.
 object FolderPreviewLayout {
 
     // turn: degrees clockwise, about the spot's own middle.
@@ -43,7 +43,7 @@ object FolderPreviewLayout {
     )
 
     // Where a style puts the first of count apps; none for a style that
-    // FolderIconDrawable lays out itself.
+    // FolderIconApps lays out itself.
     fun spots(style: FolderPreviewStyle, count: Int): List<Spot> {
         val laid = styles[style] ?: return emptyList()
         return when {

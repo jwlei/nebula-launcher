@@ -1,20 +1,31 @@
 package com.supernova.launcher.ui
 
 import kotlin.math.PI
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
 
-// Nebula: where each arrangement of a folder's icon has its apps at 100, for
-// what is worked out from it: how far it reaches (FolderAppSize) and whether
-// it fits the plate (FolderIconFit).
+// Nebula: where each arrangement of a folder's icon has its apps at 100:
+// FolderIconDrawable draws them there, and how far they reach (FolderAppSize)
+// and whether they fit the plate (FolderIconFit) are worked out from it.
 internal object FolderIconApps {
 
     // An app in the icon: its middle from the icon's middle, its side, and
     // how far it is turned, as shares of the icon's side and in radians.
-    data class App(val x: Float, val y: Float, val side: Float, val turn: Double = 0.0)
+    data class App(val x: Float, val y: Float, val side: Float, val turn: Double = 0.0) {
+
+        fun drawnIn(width: Int) = Drawn(x * width, y * width, side * width, Math.toDegrees(turn).toFloat())
+    }
+
+    // The same in an icon so many px wide, turned in degrees. A drawable's
+    // bounds are whole: it is given px and scaled down to its side.
+    class Drawn(val x: Float, val y: Float, side: Float, val turn: Float) {
+        val px: Int = ceil(side).toInt().coerceAtLeast(1)
+        val scale: Float = side / px
+    }
 
     // Where a style draws the apps of a folder of `count`: FolderPreviewLayout's
-    // spots, and FolderIconDrawable's own measures for the styles it lays out.
+    // spots, and the measures here for the styles that were there before it.
     fun of(style: FolderPreviewStyle, prioritizeFirst: Boolean, count: Int): List<App> = when {
         prioritizeFirst -> firstLarger(count)
         else -> when (style) {
@@ -29,6 +40,12 @@ internal object FolderIconApps {
             else -> FolderPreviewLayout.spots(style, count).map(::app)
         }
     }
+
+    // The first app last, on top, as in FolderPreviewLayout; but a fan is held
+    // as cards are, the last on top.
+    fun drawOrder(style: FolderPreviewStyle, prioritizeFirst: Boolean, shown: Int): IntProgression =
+        if (style == FolderPreviewStyle.FAN && !prioritizeFirst) 0 until shown
+        else FolderPreviewLayout.drawOrder(style, shown)
 
     private fun app(spot: FolderPreviewLayout.Spot) = App(
         spot.left + spot.size / 2 - MIDDLE, spot.top + spot.size / 2 - MIDDLE, spot.size,

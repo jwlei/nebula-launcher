@@ -161,7 +161,7 @@ internal object NestedGridLayout {
     private const val CELLS = 4
     private const val MORE = 3
 
-    // The Grid's own (FolderIconDrawable.drawGrid).
+    // The Grid's own (FolderIconApps).
     private const val PADDING = 0.12f
     private const val GAP = 0.04f
     private const val CELL = (1f - 2 * PADDING - GAP) / 2
