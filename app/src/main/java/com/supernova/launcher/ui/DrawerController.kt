@@ -4444,7 +4444,13 @@ class DrawerController(
     fun onDesktopRoomChanged() {
         val prefs = viewModel.state.value.prefs
         if (!prefs.drawerMatchDesktop) return
-        if (adapter.setDisplay(drawnIconScale(prefs), prefs.drawerLabels, prefs)) refreshGridRows(prefs)
+        // Nebula: the pages' icons too: cut before the desktop's first layout,
+        // they kept the size asked for until the next change of a setting.
+        val scale = drawnIconScale(prefs)
+        lastDisplay = Triple(scale, prefs.drawerLabels, prefs)
+        if (!adapter.setDisplay(scale, prefs.drawerLabels, prefs)) return
+        refreshGridRows(prefs)
+        if (populated) syncPages()
     }
 
     private fun isLandscape(): Boolean =
