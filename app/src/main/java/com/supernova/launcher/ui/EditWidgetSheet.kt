@@ -162,7 +162,12 @@ class EditWidgetSheet(
         // Nebula: the last list shows until the new one is ready (load), and
         // may be from while the private apps were unlocked.
         adapter.leaveOutLocked(activity)
-        behavior.settle(sheet, BottomSheetBehavior.STATE_COLLAPSED, instant())
+        // All the way up for a screen reader, which had to scroll the list at
+        // nearly every swipe to the next row (upstream #688). The search field
+        // takes no focus from it, so the keyboard stays down.
+        val full = EdgeSwipe.exploring(activity)
+        val height = if (full) BottomSheetBehavior.STATE_EXPANDED else BottomSheetBehavior.STATE_COLLAPSED
+        behavior.settle(sheet, height, instant())
         load()
     }
 
