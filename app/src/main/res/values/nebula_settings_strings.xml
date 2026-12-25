@@ -592,6 +592,9 @@
     <string name="group_app_behavior">App behavior</string>
     <string name="undo_offer">Show Undo after removing</string>
     <string name="undo_offer_summary">An Undo button shows for 4 seconds when you remove something from the home screen, feed, favorites or drawer dock. When off, these removals have no Undo.</string>
+    <!-- In the same group, about the search in Settings. -->
+    <string name="results_keyboard">Keep keyboard while scrolling results</string>
+    <string name="results_keyboard_summary">When you search in Settings. When off, scrolling the results closes the keyboard.</string>
     <string name="needs_animations_off">Animations are off, on the Animations page</string>
     <!-- Nebula: Animations as a page of its own on the main list. -->
     <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>

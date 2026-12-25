@@ -808,6 +808,8 @@
     <string name="group_app_behavior">Appens oppførsel</string>
     <string name="undo_offer">Vis Angre etter fjerning</string>
     <string name="undo_offer_summary">En Angre-knapp vises i 4 sekunder når du fjerner noe fra startskjermen, feeden, favorittene eller skuffedokken. Når valget er av, kan du ikke angre dette.</string>
+    <string name="results_keyboard">Behold tastaturet når du ruller i treffene</string>
+    <string name="results_keyboard_summary">Når du søker i Innstillinger. Når valget er av, lukkes tastaturet når du ruller i treffene.</string>
     <string name="needs_animations_off">Animasjoner er av, på Animasjoner-siden</string>
     <string name="section_animations_subtitle">Hastighet, åpning av apper, side- og skuffeoverganger</string>
     <string name="themes">Mine temaer</string>

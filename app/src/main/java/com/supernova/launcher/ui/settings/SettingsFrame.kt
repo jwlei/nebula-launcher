@@ -40,6 +40,14 @@ internal class SettingsFrame(
 
     private var pageColor = 0
 
+    init {
+        // The keyboard's room is counted from the tab bar, whose height can
+        // land after the insets that ask for it.
+        tabs.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) ViewCompat.requestApplyInsets(binding.root)
+        }
+    }
+
     // What an Undo bar sits above: the tabs, while they show.
     val undoAnchor: View?
         get() = tabs.takeIf { it.isVisible }
@@ -60,8 +68,15 @@ internal class SettingsFrame(
         bar.view.updatePadding(
             left = bar.left + bars.left, right = bar.right + bars.right, bottom = bar.bottom + room.tabs
         )
-        for (part in columns.filter { it.view === binding.settingsRecycler || it.view === binding.groupsPane }) {
-            part.view.updatePadding(bottom = part.bottom + room.lists)
+        // The keyboard covers the list rather than resize the window: its last
+        // rows, a search's results, scroll up above it.
+        val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+        val listEnd = room.listEnd(keyboard, tabBar = if (tabs.isVisible) tabs.height else 0)
+        for (part in columns) {
+            when (part.view) {
+                binding.settingsRecycler -> part.view.updatePadding(bottom = part.bottom + listEnd)
+                binding.groupsPane -> part.view.updatePadding(bottom = part.bottom + room.lists)
+            }
         }
     }
 
@@ -93,6 +108,12 @@ internal class SettingsFrame(
 // (#322); a gesture handle has the rows run under it, and the lists only keep
 // their last row clear of it.
 internal data class NavRoom(val screen: Int, val tabs: Int, val lists: Int) {
+
+    // What the list keeps clear at its end with the keyboard up: as much of
+    // it as reaches over the list, past the strip and the tab bar (its height,
+    // 0 where it is gone) under it.
+    fun listEnd(keyboard: Int, tabBar: Int): Int = maxOf(lists, keyboard - screen - tabBar)
+
     companion object {
         // buttons: the part of the bar that taps don't pass through.
         fun of(bar: Int, buttons: Int, tabsShown: Boolean): NavRoom {

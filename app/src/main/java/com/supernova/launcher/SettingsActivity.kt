@@ -549,11 +549,14 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: the tab bar at the foot takes the navigation bar.
         frame = SettingsFrame(window, binding, ::contentGutter)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets.also(frame::fit) }
-        // A finger drag on the list takes the keyboard down, as in the
-        // drawer and home search, so the results under it can be read.
+        // A finger drag on the list takes the keyboard down. Nebula: not on a
+        // search's results while it is set to stay (ResultsKeyboard); they
+        // end above it (SettingsFrame.fit).
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) hideKeyboardIfShown()
+                if (newState != RecyclerView.SCROLL_STATE_DRAGGING) return
+                val stays = searchActive && com.supernova.launcher.ui.settings.ResultsKeyboard.stays(rv.context)
+                if (!stays) hideKeyboardIfShown()
             }
         })
         previews = PreviewController(viewModel)

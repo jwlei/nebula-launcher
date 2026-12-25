@@ -60,12 +60,19 @@ object LauncherSettingsPage {
                 set = { viewModel.set(Pref.undoRemove, it) },
                 subtitle = R.string.undo_offer_summary
             ),
-            // Kept with Settings' own state, not the launcher's (PreviewFold).
+            // This and the next are kept with Settings' own state, not the
+            // launcher's (PreviewFold, ResultsKeyboard).
             SettingItem.Toggle(
                 R.string.preview_auto_collapse,
                 get = { PreviewFold.autoCollapse(context) },
                 set = { PreviewFold.setAutoCollapse(context, it) },
                 subtitle = R.string.preview_auto_collapse_summary
+            ),
+            SettingItem.Toggle(
+                R.string.results_keyboard,
+                get = { ResultsKeyboard.stays(context) },
+                set = { ResultsKeyboard.setStays(context, it) },
+                subtitle = R.string.results_keyboard_summary
             )
         )
 
