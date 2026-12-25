@@ -402,6 +402,7 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.NONE -> R.string.effect_none
         com.supernova.launcher.ui.DrawerTransition.ROWS_RISE -> R.string.drawer_opening_rows
         com.supernova.launcher.ui.DrawerTransition.CIRCLE -> R.string.drawer_opening_circle
+        com.supernova.launcher.ui.DrawerTransition.FROM_DOCK -> R.string.drawer_opening_dock
     }
 
     // Nebula: where the drawer's folders go in its list.

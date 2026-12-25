@@ -769,6 +769,8 @@
     <string name="drawer_opening_rows">Rad for rad</string>
     <!-- Seen through a circle that grows from where the swipe began. -->
     <string name="drawer_opening_circle">Sirkel</string>
+    <!-- The dock's background grows into the drawer. -->
+    <string name="drawer_opening_dock">Kort fra dokken</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
     <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>

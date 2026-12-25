@@ -12,8 +12,12 @@ internal class DrawerPose {
     var alpha = 1f
     var scale = 1f
 
-    // The opacity of what is on the sheet: all but the search field.
+    // The opacity of what is on the sheet: the search field, and all else.
     var content = 1f
+    var field = 1f
+
+    // How far below their place the apps are.
+    var rise = 0f
 
     val window = DrawerWindow()
     val home = DrawerHomeLook()
@@ -24,6 +28,8 @@ internal class DrawerPose {
         alpha = 1f
         scale = 1f
         content = 1f
+        field = 1f
+        rise = 0f
         window.on = false
         home.rest()
     }
@@ -59,6 +65,13 @@ internal class DrawerWindow {
     }
 
     fun circle(x: Float, y: Float, radius: Float) = set(x - radius, y - radius, x + radius, y + radius, radius)
+
+    // Part of the way from one to all of the room, whose corners the screen's are.
+    fun opened(from: DrawerWindow, room: DrawerRoom, at: Float) = set(
+        DrawerMotion.mix(from.left, 0f, at), DrawerMotion.mix(from.top, 0f, at),
+        DrawerMotion.mix(from.right, room.width, at), DrawerMotion.mix(from.bottom, room.height, at),
+        DrawerMotion.mix(from.radius, room.corner, at)
+    )
 }
 
 // The home screen behind it.
@@ -77,14 +90,26 @@ internal class DrawerRoom {
     var width = 0f
     var height = 0f
 
+    var density = 1f
+
+    // The screen's own corners, 0 where it doesn't say.
+    var corner = 0f
+
     // Where a circle grows from.
     var startX = 0f
     var startY = 0f
+
+    // The dock's plate, or the strip at the foot that stands in for one.
+    val dock = DrawerWindow()
 }
 
 // Nebula: each App drawer opening as arithmetic: how open the drawer is, 0
 // to 1, gives the picture. Times and curves are the caller's.
 internal object DrawerMotion {
+    // The card is there by a sixth of the way.
+    private const val CARD_FADE = 6f
+    private const val CARD_RISE_DP = 24f
+    private const val STRIP_DP = 6f
 
     fun opening(transition: DrawerTransition, p: Float, room: DrawerRoom, out: DrawerPose) {
         out.rest()
@@ -101,6 +126,13 @@ internal object DrawerMotion {
             DrawerTransition.FADE, DrawerTransition.NONE -> out.alpha = p
             DrawerTransition.CIRCLE ->
                 if (p < 1f) out.window.circle(room.startX, room.startY, reach(room) * p)
+            DrawerTransition.FROM_DOCK -> {
+                if (p < 1f) out.window.opened(room.dock, room, p)
+                out.alpha = (p * CARD_FADE).coerceIn(0f, 1f)
+                out.content = DrawerOpenCurve.contentAlpha(p)
+                out.field = out.content
+                out.rise = CARD_RISE_DP * room.density * (1f - p)
+            }
         }
     }
 
@@ -117,6 +149,12 @@ internal object DrawerMotion {
     // From where the circle starts to the corner farthest from it.
     fun reach(room: DrawerRoom): Float =
         hypot(max(room.startX, room.width - room.startX), max(room.startY, room.height - room.startY))
+
+    // With no dock, or one with no plate.
+    fun strip(room: DrawerRoom, out: DrawerWindow) {
+        val thick = STRIP_DP * room.density
+        out.set(0f, room.height - thick, room.width, room.height, thick / 2f)
+    }
 
     fun mix(from: Float, to: Float, at: Float): Float = from + (to - from) * at
 }

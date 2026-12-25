@@ -6,9 +6,13 @@ import android.view.ViewGroup
 // Nebula: draws DrawerMotion's pictures: the sheet for the openings that
 // slide nothing, and the home screen behind any of them. DrawerController
 // keeps the progress and the ends.
-internal class DrawerMoves(private val sheet: ViewGroup, dock: View) {
-
-    private val ground = DrawerGround(sheet, dock)
+// field: the search row. apps: the lists under it.
+internal class DrawerMoves(
+    private val sheet: ViewGroup,
+    private val field: View,
+    private val apps: View,
+    private val ground: DrawerGround
+) {
     private val pose = DrawerPose()
     private val look = DrawerHomeLook()
     private val cut = DrawerCut(sheet)
@@ -32,6 +36,15 @@ internal class DrawerMoves(private val sheet: ViewGroup, dock: View) {
         if (!transition.cuts) return
         place(transition, p)
         cut.show(pose.window)
+        if (transition == DrawerTransition.FROM_DOCK) drawContents()
+    }
+
+    private fun drawContents() {
+        for (index in 0 until sheet.childCount) {
+            val child = sheet.getChildAt(index)
+            child.alpha = if (child === field) pose.field else pose.content
+        }
+        apps.translationY = pose.rise
     }
 
     // hold: the search window's own hold on the home screen
@@ -54,5 +67,6 @@ internal class DrawerMoves(private val sheet: ViewGroup, dock: View) {
         ground.forgetStart()
         pose.rest()
         cut.show(pose.window)
+        drawContents()
     }
 }

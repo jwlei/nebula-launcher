@@ -125,14 +125,16 @@ enum class DrawerTransition(val openMs: Long, val closeMs: Long) {
     // Slide up, with the apps coming up row by row behind it (RowCascade).
     ROWS_RISE(DrawerOpenCurve.SLIDE_MS, DrawerOpenCurve.SLIDE_CLOSE_MS),
     // Seen through a circle that grows from where the swipe began.
-    CIRCLE(DrawerOpenCurve.CIRCLE_MS, DrawerOpenCurve.CIRCLE_CLOSE_MS);
+    CIRCLE(DrawerOpenCurve.CIRCLE_MS, DrawerOpenCurve.CIRCLE_CLOSE_MS),
+    // The dock's plate opens out into the drawer.
+    FROM_DOCK(DrawerOpenCurve.DOCK_MS, DrawerOpenCurve.DOCK_CLOSE_MS);
 
     // Whether the sheet slides up and down, and so rides a finger.
     val slides: Boolean get() = this == SLIDE_UP || this == ROWS_RISE
 
     // Whether it is part of a sheet standing in place that shows, drawn
     // frame by frame (DrawerMoves).
-    val cuts: Boolean get() = this == CIRCLE
+    val cuts: Boolean get() = this == CIRCLE || this == FROM_DOCK
 
     // Whether a drawer let go moves on to where it lands; on: the launcher's
     // animations as a whole.

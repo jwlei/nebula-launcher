@@ -284,7 +284,12 @@ class DrawerController(
     private val expansion = DrawerExpansion()
     private val release = SheetRelease()
     private val rows = RowCascade(binding.drawerSheet, ::risingList)
-    private val moves = DrawerMoves(binding.drawerSheet, binding.dockBar)
+    private val moves = DrawerMoves(
+        binding.drawerSheet, binding.drawerSearchRow, binding.drawerListContainer,
+        DrawerGround(binding.drawerSheet, binding.dockBar, { sheetCorners.screenBottom }) {
+            viewModel.state.value.prefs.dockBgStyle != DockBgStyle.NONE
+        }
+    )
     private var selectedTab: Any? = null
     // Nebula: each tab's place in the list while For every tab is on
     // (DrawerMemory.keepsEveryTab), taken as another tab is picked.

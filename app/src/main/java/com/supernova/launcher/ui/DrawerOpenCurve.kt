@@ -38,9 +38,11 @@ object DrawerOpenCurve {
     const val SLIDE_CLOSE_MS = 180L
     const val IN_PLACE_MS = 200L
 
-    // Nebula: Circle.
+    // Nebula: Circle and Card from dock.
     const val CIRCLE_MS = 260L
     const val CIRCLE_CLOSE_MS = 180L
+    const val DOCK_MS = 260L
+    const val DOCK_CLOSE_MS = 200L
 
     // Zoom comes in from twice its size, as if from in front of the
     // screen, and leaves the same way, on every open and close.

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -44,12 +45,21 @@ class DrawerPreviewView(
     private val content = MotionPreviewParts.page(context, icons.reversed(), columns).apply {
         setPadding(paddingLeft, paddingBottom, paddingRight, paddingBottom)
     }
+    // The dock's plate at the foot of the home page, while the drawer comes
+    // out of it.
+    private val plate = View(context).apply {
+        background = GradientDrawable().apply {
+            cornerRadius = DOCK_HEIGHT_DP * density / 2
+            setColor(DOCK_COLOR)
+        }
+    }
+    private val pill: View
     private val sheet: FrameLayout
     private val cut: DrawerCut
     private val dim = prefs.drawerBgDim
     private val speed = prefs.animationSpeed.factor
     private var transition = DrawerTransition.SLIDE_UP
-    private val room = DrawerRoom()
+    private val room = DrawerRoom().apply { density = context.resources.displayMetrics.density }
     private val pose = DrawerPose()
     private val clock = PreviewClock(this, ::onFrame)
 
@@ -57,7 +67,7 @@ class DrawerPreviewView(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val look = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         val corner = SHEET_CORNER_DP * density
-        val pill = View(context).apply {
+        pill = View(context).apply {
             background = GradientDrawable().apply {
                 cornerRadius = PILL_HEIGHT_DP * density / 2
                 setColor(PILL_ALPHA or (look.text and RGB))
@@ -81,6 +91,9 @@ class DrawerPreviewView(
             addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
         cut = DrawerCut(sheet)
+        home.addView(
+            plate, LayoutParams(LayoutParams.MATCH_PARENT, (DOCK_HEIGHT_DP * density).toInt(), Gravity.BOTTOM)
+        )
         addView(home, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(scrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -89,6 +102,7 @@ class DrawerPreviewView(
 
     fun show(transition: DrawerTransition) {
         this.transition = transition
+        plate.visibility = if (transition == DrawerTransition.FROM_DOCK) VISIBLE else INVISIBLE
         replay()
     }
 
@@ -150,6 +164,10 @@ class DrawerPreviewView(
         room.height = height.toFloat()
         room.startX = room.width / 2f
         room.startY = room.height * SWIPE_FROM
+        room.dock.set(
+            plate.left.toFloat(), plate.top.toFloat(), plate.right.toFloat(), plate.bottom.toFloat(),
+            plate.height / 2f
+        )
         DrawerMotion.opening(transition, p, room, pose)
         home.alpha = pose.home.alpha
         home.translationY = pose.home.y
@@ -160,6 +178,8 @@ class DrawerPreviewView(
         sheet.scaleX = pose.scale
         sheet.scaleY = pose.scale
         content.alpha = pose.content
+        content.translationY = pose.rise
+        pill.alpha = pose.field
         cut.show(pose.window)
     }
 
@@ -169,6 +189,8 @@ class DrawerPreviewView(
         const val PAUSE_MS = 300L
         // How far down the page the swipe that opens it begins.
         const val SWIPE_FROM = 0.75f
+        const val DOCK_HEIGHT_DP = 28f
+        const val DOCK_COLOR = 0x40FFFFFF
         // The drawer sheet's top corners (bg_drawer).
         const val SHEET_CORNER_DP = 24f
         const val PILL_HEIGHT_DP = 28f

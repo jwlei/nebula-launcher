@@ -13,7 +13,11 @@ class DrawerMotionTest {
         height = 800f
         startX = 200f
         startY = 600f
+        corner = 28f
+        dock.set(12f, 700f, 388f, 780f, 26f)
     }
+
+    private fun DrawerWindow.bounds() = listOf(left, top, right, bottom, radius)
 
     private fun opening(transition: DrawerTransition, p: Float) =
         DrawerPose().also { DrawerMotion.opening(transition, p, room, it) }
@@ -24,6 +28,7 @@ class DrawerMotionTest {
             val open = opening(transition, 1f)
             assertEquals(transition.name, listOf(0f, 0f, 1f, 1f, 1f), open.run { listOf(x, y, alpha, scale, content) })
             assertFalse(transition.name, open.window.on)
+            assertEquals(transition.name, listOf(1f, 0f), open.run { listOf(field, rise) })
             assertEquals(transition.name, listOf(0f, 0f), open.home.run { listOf(alpha, y + 0f) })
         }
     }
@@ -73,5 +78,30 @@ class DrawerMotionTest {
         assertEquals(listOf(0f, 1f, 1f, 1f), listOf(half.y, half.alpha, half.scale, half.content))
         assertEquals(0f, half.home.y, 0f)
         assertEquals(DrawerOpenCurve.homeAlpha(0.2f), half.home.alpha, 0f)
+    }
+
+    @Test
+    fun `Card from dock opens from the dock's bounds and corners to the screen's`() {
+        assertEquals(listOf(12f, 700f, 388f, 780f, 26f), opening(DrawerTransition.FROM_DOCK, 0f).window.bounds())
+        assertEquals(listOf(6f, 350f, 394f, 790f, 27f), opening(DrawerTransition.FROM_DOCK, 0.5f).window.bounds())
+        assertEquals(0f, opening(DrawerTransition.FROM_DOCK, 0f).alpha, 0f)
+        assertEquals(1f, opening(DrawerTransition.FROM_DOCK, 0.2f).alpha, 0f)
+    }
+
+    @Test
+    fun `Card from dock's apps and search field come in late, the apps from 24 dp below`() {
+        val start = opening(DrawerTransition.FROM_DOCK, 0f)
+        assertEquals(listOf(0f, 0f, 24f), start.run { listOf(content, field, rise) })
+        val half = opening(DrawerTransition.FROM_DOCK, 0.5f)
+        assertEquals(DrawerOpenCurve.contentAlpha(0.5f), half.content, 0f)
+        assertEquals(half.content, half.field, 0f)
+        assertEquals(12f, half.rise, 0f)
+        assertEquals(0f, half.home.y, 0f)
+    }
+
+    @Test
+    fun `with no plate the card starts from a strip at the foot`() {
+        DrawerMotion.strip(room, room.dock)
+        assertEquals(listOf(0f, 794f, 400f, 800f, 3f), opening(DrawerTransition.FROM_DOCK, 0f).window.bounds())
     }
 }
