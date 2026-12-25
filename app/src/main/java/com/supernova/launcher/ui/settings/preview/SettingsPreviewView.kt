@@ -611,11 +611,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         homePrefs = prefs
         val box = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
         val padH = dp(prefs.desktopPaddingH)
-        val density = resources.displayMetrics.density
-        val padV = com.supernova.launcher.ui.pagePaddingVPx(prefs.desktopPaddingV, density, false)
         val screen = resources.displayMetrics.widthPixels
-        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows, padH, padV)
-            ?: (cellSize(screen - 2 * padH, prefs.gridCols) to Int.MAX_VALUE)
+        val cell = homeCell(prefs)
         // The desktop's side padding, at the strip's scale of the screen.
         val strip = width - paddingLeft - paddingRight
         val inset = if (strip > 0) (padH.toLong() * strip / screen).toInt() else 0
@@ -631,6 +628,15 @@ class SettingsPreviewView @JvmOverloads constructor(
             label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.textSize * fit)
             LabelStyler.capLines(label, 1)
         }
+    }
+
+    // The desktop's cell, its width and height in px.
+    private fun homeCell(prefs: LauncherPrefs): Pair<Int, Int> {
+        val padH = dp(prefs.desktopPaddingH)
+        val density = resources.displayMetrics.density
+        val padV = com.supernova.launcher.ui.pagePaddingVPx(prefs.desktopPaddingV, density, false)
+        return IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows, padH, padV)
+            ?: (cellSize(resources.displayMetrics.widthPixels - 2 * padH, prefs.gridCols) to Int.MAX_VALUE)
     }
 
     // Every preview sizes its icon boxes, as the surfaces it shows do, so a
@@ -677,7 +683,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             ?: indexPreview?.let { (it.cutOff * drawnScale(it.view)).toInt() }
             ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() }
             ?: listPreview?.cutOff
-            ?: menuFrame?.let { it.squeezed + menuLeftOut * dp(LEFT_OUT_DP) }
+            ?: menuFrame?.lacks(menuLeftOut * dp(LEFT_OUT_DP))
             ?: searchFrame?.let { it.squeezed + (searchPreview?.leftOut ?: 0) * dp(LEFT_OUT_DP) }
             ?: dockColumn?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
 
@@ -993,10 +999,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // A few icons as the home screen draws them, one badged and one with a
-    // swipe mark. With menu, beside the long-press menu with its
-    // notification, an app shortcut and its rows, shrunk to fit; without, a
-    // row of them across the card (IconSamples). Every setting on the page
-    // shows.
+    // swipe mark. With menu, as far apart as there, beside the long-press menu
+    // with its notification, an app shortcut and its rows, all of it shrunk as
+    // one to fit; without, a row of them across the card (IconSamples). Every
+    // setting on the page shows.
     private fun buildIconRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, menu: Boolean) {
         if (!menu) {
             val samples = sampleApps(viewModel, IconSamples.COUNT, pickSamples(viewModel))
@@ -1010,19 +1016,17 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val apps = sampleApps(viewModel, ICON_ROW_APPS + 1)
         val icons = markedIcons(viewModel, apps.take(ICON_ROW_APPS))
-        row.addView(icons, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(
-            // As tall at rest however few rows there are, so it stays put.
-            FitWidthFrame(context, keepsHeight = false, fitsRoom = true, fillsRoom = !showsAll).also {
-                menuFrame = it
-                it.addView(popupPreview(prefs, apps))
-            },
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ICON_ROW_POPUP_WEIGHT).apply {
-                // Under the pill.
-                if (menuSpeed.offersNormal) topMargin = dp(MENU_SPEED_ROOM_DP)
-            }
-        )
-        addView(row, stripParams())
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        row.addView(icons, LinearLayout.LayoutParams(ICON_ROW_APPS * homeCell(prefs).first, wrap))
+        row.addView(popupPreview(prefs, apps), LinearLayout.LayoutParams(wrap, wrap))
+        // As tall at rest however few rows there are, so it stays put.
+        val frame = FitWidthFrame(context, keepsHeight = false, fitsRoom = true, fillsRoom = !showsAll)
+        frame.addView(row, LayoutParams(wrap, wrap))
+        menuFrame = frame
+        addView(frame, stripParams().apply {
+            // Under the pill.
+            if (menuSpeed.offersNormal) topMargin += dp(MENU_SPEED_ROOM_DP)
+        })
         SpeedPill.addTo(this, menuSpeed)
     }
 
@@ -2559,6 +2563,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         var squeezed = 0
             private set
 
+        // How much taller it would be with no more than its width to hold it
+        // to, and what it holds that much taller.
+        fun lacks(more: Int): Int = (((getChildAt(0).measuredHeight + more) * wide).toInt() - measuredHeight)
+            .coerceAtLeast(0)
+        private var wide = 1f
+
         init {
             clipChildren = false
             clipToPadding = false
@@ -2573,7 +2583,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             // One that is scaled into its room takes the height it wants.
             child.measure(width, roomInside(room, heightMeasureSpec).takeIf { !fitsRoom } ?: unspecified)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
-            val wide = if (fits) 1f else room / child.measuredWidth.toFloat()
+            wide = if (fits) 1f else room / child.measuredWidth.toFloat()
             val told = PreviewRoom.inSpec(heightMeasureSpec).takeIf { fitsRoom }
             val most = told ?: maxHeight
             val tall = if (most > 0 && child.measuredHeight > 0) most / child.measuredHeight.toFloat() else 1f
@@ -2726,11 +2736,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The folder window's app count (popup_folder.xml, FolderPopup).
         const val FOLDER_COUNT_ALPHA = 0xB3
         const val FOLDER_COUNT_PAD_DP = 4
-        // Icons & labels: the icons beside the menu, and the menu's share
-        // of the row.
+        // The icons beside the long-press menu.
         const val ICON_ROW_APPS = 3
         // The previews over an Icon size bar of their own.
         val ICON_SIZE_BARS = setOf(PreviewKind.ICONS, PreviewKind.DRAWER, PreviewKind.DOCK)
-        const val ICON_ROW_POPUP_WEIGHT = 1.2f
     }
 }
