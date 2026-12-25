@@ -205,6 +205,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: whether that menu is a short one, for its scroll hint to show.
     private val menuHint = PreviewMenuHint()
 
+    // Nebula: the row that changed that menu's look just now, 0 for none.
+    val changedMenuRow: Int get() = menuHint.changedRow
+
     // Base RGB plus any explicit style-config alpha, captured at bind so a
     // tick can recombine the surface color without re-resolving.
 

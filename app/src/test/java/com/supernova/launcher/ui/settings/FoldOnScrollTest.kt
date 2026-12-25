@@ -70,4 +70,15 @@ class FoldOnScrollTest {
         drag()
         assertEquals(Ask.OPEN, fold.moved(resting = true, atTop = true, canOpen = true))
     }
+
+    @Test
+    fun `a row the opening preview pushes out comes back, its top never over the start`() {
+        val shown = 40..500
+        assertEquals(0, FoldOnScroll.pushedOut(300..400, shown))
+        assertEquals(60, FoldOnScroll.pushedOut(460..560, shown))
+        // Taller than what is left in sight.
+        assertEquals(60, FoldOnScroll.pushedOut(100..700, shown))
+        // Partly over the start already: left where it is.
+        assertEquals(0, FoldOnScroll.pushedOut(0..600, shown))
+    }
 }

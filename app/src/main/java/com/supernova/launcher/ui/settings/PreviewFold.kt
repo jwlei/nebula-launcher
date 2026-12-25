@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.ImageButton
 import androidx.core.content.edit
 import com.supernova.launcher.R
@@ -70,7 +71,7 @@ class PreviewFold(
     fun onScrolled(dy: Int, room: Int) {
         val freed = pane.height - context.dp(FOLDED_DP)
         val canFold = open && !pinned && autoCollapse(context) && room > freed
-        if (scroll.scrolled(dy, canFold, busy = running?.isRunning == true) == FoldOnScroll.Ask.FOLD) {
+        if (scroll.scrolled(dy, canFold, busy = keeping || running?.isRunning == true) == FoldOnScroll.Ask.FOLD) {
             fold(byScroll = true)
             hintOnce()
         }
@@ -92,9 +93,25 @@ class PreviewFold(
         android.widget.Toast.makeText(context, R.string.preview_fold_hint, android.widget.Toast.LENGTH_LONG).show()
     }
 
-    // A bar on the page moved: its preview shows what it does.
-    fun show() {
-        if (!open) unfold(byUser = false)
+    // keep's own scrolling is under way, which is no reason to fold.
+    private var keeping = false
+
+    // A bar on the page moved, or another row changed: its preview shows what
+    // it does. keep: scrolls that row back into view, called with the list
+    // laid out under each step of the opening.
+    fun show(keep: (() -> Unit)? = null) {
+        if (open) return
+        unfold(byUser = false)
+        if (keep == null) return
+        pane.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                keeping = true
+                if (open) keep()
+                keeping = false
+                if (!open || running?.isRunning != true) pane.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 
     private fun fold(byScroll: Boolean) {

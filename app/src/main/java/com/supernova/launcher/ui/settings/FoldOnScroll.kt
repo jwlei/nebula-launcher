@@ -46,4 +46,12 @@ internal class FoldOnScroll {
         wentDown = false
         return if (open) Ask.OPEN else Ask.NONE
     }
+
+    companion object {
+        // How far the list must scroll for a row the opening preview pushed
+        // down to show again, in pixels down the list. shown: what is in
+        // sight of it. The row's top never goes over the start of that.
+        fun pushedOut(row: IntRange, shown: IntRange): Int =
+            minOf(row.last - shown.last, row.first - shown.first).coerceAtLeast(0)
+    }
 }

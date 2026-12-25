@@ -1647,6 +1647,7 @@ class SettingsActivity : AppCompatActivity() {
             view.listPage.page = section?.title ?: 0
             previews.attach(view, preview.kind)
             fitPaneTo(view)
+            if (view.changedMenuRow != 0) showPreviewOver(view.changedMenuRow)
         }
         return true
     }
@@ -2030,10 +2031,26 @@ class SettingsActivity : AppCompatActivity() {
         val list = binding.settingsRecycler
         if (list.hasPendingAdapterUpdates()) return false
         val row = list.findViewHolderForAdapterPosition(position)?.itemView
-        // Nebula: the list runs on under the screen's end while the preview
-        // over it is out.
-        val shownHeight = binding.settingsCoordinator.height - binding.settingsAppBar.bottom
         return row != null && row.top >= stickyLabels.coveredTo && row.bottom <= shownHeight
+    }
+
+    // Nebula: how much of the list is in sight: it runs on under the screen's
+    // end while the preview over it is out.
+    private val shownHeight: Int get() = binding.settingsCoordinator.height - binding.settingsAppBar.bottom
+
+    // Nebula: a row changed what only the preview shows: a folded one opens,
+    // that row staying in view under it.
+    private fun showPreviewOver(@androidx.annotation.StringRes title: Int) = previewFold.show {
+        val list = binding.settingsRecycler
+        val position = adapter.positionOf(RowSpot(title))
+        val row = list.findViewHolderForAdapterPosition(position)?.itemView
+        if (row != null) {
+            val shown = stickyLabels.coveredTo..shownHeight
+            list.scrollBy(0, com.supernova.launcher.ui.settings.FoldOnScroll.pushedOut(row.top..row.bottom, shown))
+        } else if (position >= 0) {
+            // Opened at once (animations off), it can push the row right out.
+            (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(position, dp(72))
+        }
     }
 
     private fun navigateTo(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean = true) {

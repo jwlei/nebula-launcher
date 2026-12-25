@@ -1,12 +1,15 @@
 package com.supernova.launcher.ui.settings.preview
 
+import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.MenuHintLook
 
 // Nebula: whether the long-press menu's preview has less room than its rows
 // take. All of them show, until its Scroll hint or the hint's style is
 // changed: a menu with nothing past its edge has no hint to show. The next
-// other change brings the rest of the rows back.
+// other change brings the rest of the rows back. And which of the page's rows
+// changed the menu's look, for the page to have the preview open.
 internal class PreviewMenuHint {
 
     private var last: LauncherPrefs? = null
@@ -14,13 +17,33 @@ internal class PreviewMenuHint {
     var shown = false
         private set
 
+    // The title of the row changed just now, 0 for none that shows in the
+    // preview alone.
+    var changedRow = 0
+        private set
+
     // prefs: what the preview is to draw now, null for another page's.
     fun follow(prefs: LauncherPrefs?) {
         val before = last
         last = prefs
+        changedRow = if (before == null || prefs == null) 0 else {
+            looks.firstOrNull { (_, look) -> look(before) != look(prefs) }?.first ?: 0
+        }
         when {
             before == null || prefs == null -> shown = false
             before != prefs -> shown = MenuHintLook.of(before) != MenuHintLook.of(prefs)
         }
+    }
+
+    private companion object {
+        val looks = listOf<Pair<Int, (LauncherPrefs) -> Any>>(
+            R.string.menu_hint to { DrawerExtras.of(it).menuScrollHint },
+            R.string.menu_hint_look to { DrawerExtras.of(it).menuHintLook },
+            R.string.popup_shape to { it.popupStyle },
+            R.string.popup_arrow to { DrawerExtras.of(it).menuArrow },
+            R.string.popup_group_shortcuts to { it.popupGroupShortcuts },
+            R.string.popup_card_bg to { it.popupCardBg },
+            R.string.popup_action_icons to { it.popupActionIcons }
+        )
     }
 }

@@ -1,9 +1,11 @@
 package com.supernova.launcher.ui.settings.preview
 
+import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.MenuHintLook
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -39,5 +41,20 @@ class PreviewMenuHintTest {
         assertFalse(preview.shown)
         preview.follow(bar)
         assertFalse(preview.shown)
+    }
+
+    @Test
+    fun aRowThatChangesTheMenusLookIsToldOnce() {
+        val preview = PreviewMenuHint()
+        fun changedBy(next: LauncherPrefs?) = preview.also { it.follow(next) }.changedRow
+        assertEquals(0, changedBy(prefs))
+        assertEquals(R.string.menu_hint_look, changedBy(bar))
+        assertEquals(0, changedBy(bar))
+        assertEquals(R.string.popup_action_icons, changedBy(bar.copy(popupActionIcons = true)))
+        // What the menu does, not how it looks.
+        assertEquals(0, changedBy(bar.copy(popupActionIcons = true, badges = !bar.badges)))
+        assertEquals(0, changedBy(null))
+        assertEquals(0, changedBy(prefs))
+        assertEquals(R.string.menu_hint, changedBy(off))
     }
 }
