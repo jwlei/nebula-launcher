@@ -72,6 +72,7 @@ internal class FolderBehindRows(
         RowReset({ a, b -> storedBlur(a) != storedBlur(b) }) { from -> store { FolderBehindParts.blurFrom(it, from) } }
     ).blockedWhen { cantBlur() }.searchableBy(R.string.folder_behind_keywords)
 
+    // Goes on from the bar over it, which it says the place of.
     private fun place(
         @StringRes title: Int,
         current: (LauncherPrefs) -> FolderBehindIn,
@@ -85,6 +86,7 @@ internal class FolderBehindRows(
         }
     ) { picked -> viewModel.editDrawerExtras { put(picked) } }
         .searchableBy(R.string.folder_behind_keywords).searchableBy(R.string.folder_behind_in_keywords)
+        .apply { goesOn = true }
 
     private fun store(change: (LauncherPrefs) -> LauncherPrefs) =
         viewModel.setAll(FolderBehindParts.writes(change(viewModel.state.value.prefs)))

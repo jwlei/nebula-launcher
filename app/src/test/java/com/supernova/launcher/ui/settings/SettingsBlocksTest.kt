@@ -40,6 +40,15 @@ class SettingsBlocksTest {
         assertFalse(SettingsBlocks.divided(plain, open))
     }
 
+    // Darken and Darken in, then Blur: one line, between the pairs.
+    @Test
+    fun noLineOverARowThatGoesOnFromTheOneAbove() {
+        val goesOn = Place(1, goesOn = true)
+        assertFalse(SettingsBlocks.divided(row, goesOn))
+        assertTrue(SettingsBlocks.divided(goesOn, row))
+        assertFalse(SettingsBlocks.divided(plain, Place(0, goesOn = true)))
+    }
+
     @Test
     fun twoOpenSettingsInARowAreKeptApart() {
         assertTrue(SettingsBlocks.meets(row, open))

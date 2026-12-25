@@ -102,6 +102,11 @@ sealed class SettingItem {
         this.partOf = partOf
     }
 
+    // Nebula: whether the row goes on from the one over it, the two being one
+    // setting (Darken in says where Darken is): no line comes between them
+    // (SettingsBlocks.divided). For a row that never shows without that one.
+    var goesOn: Boolean = false
+
     // A row's hiding setting: its title, which way it needs to go, and its
     // page when that is not the row's own (0).
     class HiddenBy(@StringRes val setting: Int, val needs: Needs, @StringRes val page: Int = 0) {

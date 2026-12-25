@@ -9,6 +9,7 @@ import android.view.ViewOutlineProvider
 import android.widget.CompoundButton
 import android.widget.SeekBar
 import androidx.annotation.StringRes
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -113,8 +114,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     // Where the row sits among the open groups (SettingsBlocks): inside as
-    // many as its nesting depth, one more under an open accordion, and
-    // whether it is an open one's own row.
+    // many as its nesting depth, one more under an open accordion, whether
+    // it is an open one's own row, and whether it goes on from the row over it.
     fun placeOf(position: Int): SettingsBlocks.Place = places.getOrNull(position) ?: SettingsBlocks.Place(0)
 
     private var places: List<SettingsBlocks.Place> = emptyList()
@@ -135,7 +136,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
         val nested = nestDepths[item] ?: 0
         val depth = if (isGroupCard(position)) SettingsBlocks.depth(nested, underAccordion[position]) else 0
-        return SettingsBlocks.Place(depth, opens && isOpen(item))
+        return SettingsBlocks.Place(depth, opens && isOpen(item), item.goesOn)
     }
 
     private fun shape(position: Int, item: SettingItem): SettingsBlocks.Shape {
@@ -442,6 +443,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is LockButtons -> (holder as LockButtons.Holder).bind(item, prefs)
         }
         indent(holder.itemView, position)
+        closeUp(holder.itemView, position)
         clipToCard(holder.itemView, position)
         holder.itemView.background = null
         flashIfLanding(holder, visible[position])
@@ -458,6 +460,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         if (!placed) return
         val px = (start * view.resources.displayMetrics.density).toInt()
         view.setPaddingRelative(px, view.paddingTop, view.paddingEnd, view.paddingBottom)
+    }
+
+    // A bar stands nearer the row under it when its setting goes on there.
+    private fun closeUp(view: View, position: Int) {
+        if (visible[position] !is SettingItem.Slider) return
+        val room = if (placeOf(position + 1).goesOn) R.dimen.space_xs else R.dimen.space_ms
+        view.updatePadding(bottom = view.resources.getDimensionPixelSize(room))
     }
 
     // The row called title that waiting waits on: its own card's, where the
