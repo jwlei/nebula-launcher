@@ -119,8 +119,9 @@ class ActionRunner(
                 true
             }
             // Only a folder's own icon knows which folder it means; the swipe
-            // path (LauncherActivity.launchSwipeAction) launches the item.
-            GestureAction.LAUNCH_FOLDER_ITEM -> false
+            // path (LauncherActivity.runIconGesture) launches the item or opens
+            // the folder.
+            GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER -> false
             GestureAction.LAUNCH_INTENT -> {
                 bound.payload?.let(host::launchIntentUri)
                 bound.payload != null

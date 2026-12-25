@@ -434,7 +434,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_up"
                     android:text="@string/swipe_up_title" />
 
                 <TextView
@@ -448,7 +449,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_down"
                     android:text="@string/swipe_down_title" />
 
                 <TextView
@@ -462,7 +464,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_left"
                     android:text="@string/gesture_swipe_left" />
 
                 <TextView
@@ -476,7 +479,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_right"
                     android:text="@string/gesture_swipe_right" />
 
                 <TextView
@@ -490,7 +494,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_double_tap"
                     android:text="@string/gesture_double_tap" />
 
                 <TextView

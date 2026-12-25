@@ -617,6 +617,12 @@
         <item name="android:textSize">@dimen/text_body</item>
     </style>
 
+    <!-- Nebula: a gesture row's, after the gesture's glyph. -->
+    <style name="SheetGestureTitle" parent="SheetRowTitle">
+        <item name="android:drawablePadding">@dimen/space_ms</item>
+        <item name="drawableTint">@color/textPrimary</item>
+    </style>
+
     <style name="SheetRowValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

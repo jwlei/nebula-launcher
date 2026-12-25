@@ -44,6 +44,10 @@ enum class GestureAction {
     // Only offered on a placed folder's swipe rows, where the folder is the
     // icon the finger is on, so a home gesture has nothing to open.
     LAUNCH_FOLDER_ITEM,
+    // Nebula: the folder itself, as a tap on it opens it: for one whose tap
+    // opens its first app (Swipe to open folder). Offered where
+    // LAUNCH_FOLDER_ITEM is, and on a folder in the drawer's dock.
+    OPEN_FOLDER,
     TOGGLE_STATUS_BAR,
     TOGGLE_DOCK,
     // Payload = 0-based page index.
@@ -181,13 +185,13 @@ object GestureDefaults {
 
     // The launcher actions a gesture's picker offers. Launching an app, a
     // shortcut or an intent come from the picker's other tabs, a folder item
-    // only from the folder's own swipe rows, and a saved search only ever
+    // and Open folder only from the folder's own swipe rows, and a saved search only ever
     // from a pinned search - listed here, it showed up as a second
     // "Open search" that saved as Nothing.
     val pickerActions: List<GestureAction> = GestureAction.entries.filterNot {
         it == GestureAction.NONE || it == GestureAction.LAUNCH_APP || it == GestureAction.LAUNCH_SHORTCUT ||
             it == GestureAction.LAUNCH_INTENT || it == GestureAction.LAUNCH_FOLDER_ITEM ||
-            it == GestureAction.SEARCH_QUERY
+            it == GestureAction.OPEN_FOLDER || it == GestureAction.SEARCH_QUERY
     }
 
     // Whether a swipe up on the home screen pulls the drawer in, the gesture

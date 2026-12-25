@@ -76,6 +76,7 @@ object EnumLabels {
         GestureAction.LAUNCH_APP -> R.string.action_launch_app
         GestureAction.LAUNCH_SHORTCUT -> R.string.action_launch_shortcut
         GestureAction.LAUNCH_FOLDER_ITEM -> R.string.action_first_item_in_folder
+        GestureAction.OPEN_FOLDER -> R.string.open_folder
         GestureAction.TOGGLE_STATUS_BAR -> R.string.action_show_hide_status_bar
         GestureAction.TOGGLE_DOCK -> R.string.action_show_hide_dock
         GestureAction.JUMP_TO_PAGE -> R.string.action_jump_to_page

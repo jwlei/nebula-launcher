@@ -350,6 +350,9 @@ class DrawerDockTest {
         assertEquals(ItemType.FOLDER, opening.itemType)
         assertEquals(setOf(IconGesture.UP), opening.boundGestures)
         assertTrue(dock.gestureItem(folder).boundGestures.isEmpty())
+        // A folder either way, so its picker offers Open folder.
+        assertEquals(ItemType.FOLDER, dock.gestureItem(folder).itemType)
+        assertEquals(ItemType.APP, dock.gestureItem(app).itemType)
         // Off again, or its entry gone, leaves nothing behind.
         assertTrue(dock.withSwipeOpen(folder, false).swipeOpen.isEmpty())
         assertTrue(dock.withRemoved(null, folder).swipeOpen.isEmpty())

@@ -268,14 +268,15 @@ fun DrawerDock.withGestures(key: String, picks: Map<IconGesture, GesturePick>): 
     picks.entries.fold(this) { dock, (gesture, pick) -> dock.withGesture(key, gesture, pick.target, pick.label) }
 
 // The entry as the home screen's gesture code reads an icon: an item that
-// holds nothing but the entry's gestures and its app's profile. opens: as a
-// swipe-to-open folder, whose swipe up is its own (opensOnSwipe), for the
-// icon's touch handling alone: the action picker keeps the plain one.
+// holds nothing but the entry's gestures and its app's profile, a folder where
+// the entry is one. opens: as a swipe-to-open folder, whose swipe up is its
+// own (opensOnSwipe), for the icon's touch handling alone: the action picker
+// keeps the plain one.
 fun DrawerDock.gestureItem(key: String, userSerial: Long = 0L, opens: Boolean = false): LauncherItem =
     IconGesture.entries.fold(
         LauncherItem(
             id = DockGesture.itemId(key),
-            itemType = if (opens) ItemType.FOLDER else ItemType.APP,
+            itemType = if (DrawerDock.folderOf(key) != null) ItemType.FOLDER else ItemType.APP,
             userSerial = userSerial,
             swipeToOpen = opens
         )

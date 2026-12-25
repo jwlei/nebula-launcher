@@ -57,6 +57,16 @@ object ActionShortcut {
         if (it == GestureAction.DEFAULT_PAGE) listOf(it, GestureAction.JUMP_TO_PAGE) else listOf(it)
     }
 
+    // Nebula: what a folder's own gestures offer besides, first in the list:
+    // its first app and the folder itself. In the drawer's dock only the
+    // folder: its apps are the drawer's, not a home folder's members.
+    fun folderChoices(inDrawerDock: Boolean): List<GestureAction> =
+        if (inDrawerDock) {
+            listOf(GestureAction.OPEN_FOLDER)
+        } else {
+            listOf(GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER)
+        }
+
     // What a picker lists on this phone: the private space action only
     // where there is a private space to open.
     fun offered(actions: List<GestureAction>, hasPrivateSpace: Boolean): List<GestureAction> =

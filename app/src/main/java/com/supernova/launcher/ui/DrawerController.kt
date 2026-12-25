@@ -3391,7 +3391,7 @@ class DrawerController(
                 }.apply {
                     onBound = { view ->
                         val open = { onFolderClick(view, group, members) }
-                        dockItems?.bindGestures(view, key, 0L, open.takeIf { first != null })
+                        dockItems?.bindGestures(view, key, 0L, open, opensOnSwipe = first != null)
                     }
                 }
             } ?: otherDockEntry(key) ?: emptyDockCell()
@@ -3449,8 +3449,15 @@ class DrawerController(
 
         // An app's or a folder's cell, just built: its own swipes and double
         // tap (DrawerDock.gestures), run as a home dock icon's are.
-        // openFolder: a swipe-to-open folder's swipe up.
-        fun bindGestures(view: View, key: String, userSerial: Long, openFolder: (() -> Unit)? = null)
+        // openFolder: what opens a folder's card, for its Open folder action
+        // and, opensOnSwipe, for its swipe up.
+        fun bindGestures(
+            view: View,
+            key: String,
+            userSerial: Long,
+            openFolder: (() -> Unit)? = null,
+            opensOnSwipe: Boolean = false
+        )
     }
 
     // Whether the view is one of the dock's cells, or in one: an app is in

@@ -95,6 +95,7 @@ import com.supernova.launcher.data.boundGestures
 import com.supernova.launcher.data.gestureKey
 import com.supernova.launcher.data.gestureLabel
 import com.supernova.launcher.data.gestureTarget
+import com.supernova.launcher.data.opensFolderOn
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerTarget
 import com.supernova.launcher.data.FolderToDrawer
@@ -5988,9 +5989,12 @@ class LauncherActivity :
 
     private fun showSwipeActionPicker(item: LauncherItem, gesture: IconGesture, onPicked: (String?, String?) -> Unit) {
         val actions = buildList {
-            // A folder's own swipes can open one of its apps by position,
-            // listed first, right under Nothing, as the reference does.
-            if (item.itemType == ItemType.FOLDER) add(GestureAction.LAUNCH_FOLDER_ITEM)
+            // A folder's own swipes can open one of its apps by position, or
+            // the folder, listed first, right under Nothing.
+            if (item.itemType == ItemType.FOLDER) {
+                val inDrawerDock = com.supernova.launcher.data.DockGesture.keyOf(item.id) != null
+                addAll(com.supernova.launcher.gesture.ActionShortcut.folderChoices(inDrawerDock))
+            }
             addAll(com.supernova.launcher.gesture.ActionShortcut.homeChoices)
         }
         com.supernova.launcher.ui.ActionPickerSheet.show(
@@ -6946,19 +6950,26 @@ class LauncherActivity :
 
         // No home swipe or drawer pull to take the directions from here:
         // the cell holds the finger as a folder's tile does (inFolder).
-        override fun bindGestures(view: View, key: String, userSerial: Long, openFolder: (() -> Unit)?) {
+        override fun bindGestures(
+            view: View,
+            key: String,
+            userSerial: Long,
+            openFolder: (() -> Unit)?,
+            opensOnSwipe: Boolean
+        ) {
             val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
             attachIconSwipe(
-                view, dock.gestureItem(key, userSerial, opens = openFolder != null),
+                view, dock.gestureItem(key, userSerial, opens = opensOnSwipe),
                 openFolder = openFolder?.let { open -> { _ -> open() } }, inFolder = {}
             )
             // A screen reader's tap opens the first app, as a touch does: the
             // folder itself is its Open folder action, as a home folder's is.
+            val open = openFolder?.takeIf { opensOnSwipe }
             ViewCompat.replaceAccessibilityAction(
                 view,
                 AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.a11y_open_folder, null),
-                openFolder?.let { getString(R.string.open_folder) },
-                openFolder?.let { open -> { _, _ -> open(); true } }
+                open?.let { getString(R.string.open_folder) },
+                open?.let { { _, _ -> it(); true } }
             )
         }
     }
@@ -7440,8 +7451,9 @@ class LauncherActivity :
     // through the normal listeners. `inFolder` is set for an app in an open
     // folder (#224) and runs just before the action (the folder's close on
     // launch).
-    // `openFolder` opens a swipe-to-open folder inside an open folder, which
-    // replaces that folder's card instead of opening from the tile.
+    // `openFolder` opens a folder inside an open folder, by a gesture that
+    // opens it, which replaces that folder's card instead of opening from the
+    // tile; and one in the drawer's dock.
     private fun attachIconSwipe(
         view: View,
         item: LauncherItem,
@@ -7450,9 +7462,10 @@ class LauncherActivity :
     ) {
         val bound = item.boundGestures
         // Nebula: a screen reader keeps swipes and double taps for itself.
-        // A swipe-to-open folder's swipe up is its Open folder action.
+        // A swipe-to-open folder has its Open folder action for those that
+        // open it.
         val opens = item.itemType == ItemType.FOLDER && item.swipeToOpen
-        val spoken = if (opens) bound - IconGesture.UP else bound
+        val spoken = if (opens) bound.filterNotTo(mutableSetOf(), item::opensFolderOn) else bound
         com.supernova.launcher.ui.IconGestureActions.set(view, spoken, { item.gestureLabel(it) }) {
             runIconGesture(view, item, it, inFolder, openFolder)
         }
@@ -7466,7 +7479,7 @@ class LauncherActivity :
         val hold = inFolder?.let { FolderTileSwipeHold(view, swipes) }
         // Nebula: a double tap holds the tap back until it can't be one.
         val doubleTap = if (IconGesture.DOUBLE_TAP in bound) {
-            IconDoubleTap(view) { runIconGesture(view, item, IconGesture.DOUBLE_TAP, inFolder) }
+            IconDoubleTap(view) { runIconGesture(view, item, IconGesture.DOUBLE_TAP, inFolder, openFolder) }
         } else {
             null
         }
@@ -7548,8 +7561,8 @@ class LauncherActivity :
         if (GestureTick.onGestures(viewModel.state.value.prefs)) com.supernova.launcher.ui.Haptics.gesture(v)
     }
 
-    // `openFolder`: a swipe-to-open folder's swipe up in an open folder,
-    // which opens it in place of that folder's card.
+    // `openFolder`: opens a folder in an open folder in place of that
+    // folder's card, or one in the drawer's dock.
     private fun runIconGesture(
         v: View,
         item: LauncherItem,
@@ -7557,12 +7570,12 @@ class LauncherActivity :
         inFolder: (() -> Unit)?,
         openFolder: ((LauncherItem) -> Unit)? = null
     ) {
-        val opensFolder = gesture == IconGesture.UP && item.itemType == ItemType.FOLDER && item.swipeToOpen
+        val opensFolder = item.opensFolderOn(gesture)
+        if (gesture == IconGesture.DOUBLE_TAP) iconGestureTick(v)
         if (opensFolder && openFolder != null) {
             nudgeIcon(v, gesture, atRest = true) { openFolder(item) }
             return
         }
-        if (gesture == IconGesture.DOUBLE_TAP) iconGestureTick(v)
         val target = item.gestureTarget(gesture)
         // A folder's own position action is resolved against the swiped icon,
         // its item opening out of it unless the icon sat in a folder card that
