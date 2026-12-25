@@ -8,7 +8,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 
-// Nebula: the switch Home steps back under App animation: as an app opens,
+// Nebula: the switch Shrink home screen under App animation: as an app opens,
 // the home screen and the dock shrink a little toward the screen's middle and a
 // shade comes over the wallpaper behind them. The wallpaper itself stays:
 // newer Android lets no app zoom it.

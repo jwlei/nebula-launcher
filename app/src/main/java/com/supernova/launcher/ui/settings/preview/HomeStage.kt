@@ -28,7 +28,7 @@ internal class HomeStage(private val host: FrameLayout, private val home: View, 
     // Made once the page is laid out.
     private var part: NeighboursPart? = null
 
-    // Home steps back, as set.
+    // Shrink home screen, as set.
     var stepsBack = false
 
     init {

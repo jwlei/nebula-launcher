@@ -78,7 +78,7 @@ data class DrawerExtras(
     // screen gesture, or an icon's own, runs its action. On as they ticked
     // before it had a switch.
     val gestureHaptic: Boolean = true,
-    // Under App animation, Home steps back (ui/HomeStepsBack).
+    // Under App animation, Shrink home screen (ui/HomeStepsBack).
     val homeStepsBack: Boolean = false,
     // Animations' Returning home (ui/ReturningHome).
     val returningHome: com.supernova.launcher.ui.ReturningHome = com.supernova.launcher.ui.ReturningHome.NONE,

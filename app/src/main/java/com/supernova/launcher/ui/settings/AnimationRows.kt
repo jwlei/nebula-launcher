@@ -100,7 +100,8 @@ internal class AnimationRows(
             .blockedWhen(phoneAnimationsOff)
 
     // Nebula: whether the app opens out of the icon tapped and settles back
-    // on it (ui/OpenFromIcon), which only Adaptive icon can.
+    // on it (ui/OpenFromIcon), which only Adaptive icon can: an option of App
+    // animation, so it goes on from that row, which always shows.
     private fun openFromIcon(): SettingItem = SettingItem.Toggle(
         R.string.open_from_icon,
         get = OpenFromIcon::isOn,
@@ -110,4 +111,5 @@ internal class AnimationRows(
         .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }
         .waitsOn(R.string.disable_animations, noAnimations)
         .blockedWhen(phoneAnimationsOff)
+        .apply { goesOn = true }
 }

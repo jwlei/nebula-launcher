@@ -1034,7 +1034,7 @@
     <string name="open_from_icon">Open from icon</string>
     <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>
     <string name="open_from_icon_keywords">app launch opening closing return back settle grow animation</string>
-    <string name="home_steps_back">Home steps back</string>
+    <string name="home_steps_back">Shrink home screen</string>
     <string name="home_steps_back_summary">The home screen shrinks and darkens a little behind an app that opens</string>
     <string name="home_steps_back_keywords">app launch opening shrink zoom out dim shade depth background animation</string>
     <!-- What the home screen's icons do as it comes back from an app or the lock screen. -->
@@ -1674,6 +1674,7 @@
     <string name="was_home_tint">Colors and background</string>
     <string name="was_home_room_sides">Horizontal page padding</string>
     <string name="was_home_room_ends">Vertical page padding</string>
+    <string name="was_home_steps_back">Home steps back</string>
     <string name="was_drag_actions">Drag drop targets</string>
     <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets</string>
     <string name="was_previews_remember">Remember previews layout</string>

@@ -94,6 +94,7 @@ internal object OldNames {
         R.string.home_tint to R.string.was_home_tint,
         R.string.home_room_sides to R.string.was_home_room_sides,
         R.string.home_room_ends to R.string.was_home_room_ends,
+        R.string.home_steps_back to R.string.was_home_steps_back,
         R.string.drag_actions to R.string.was_drag_actions,
         R.string.drop_overlap to R.string.was_drop_overlap,
         R.string.previews_open to R.string.was_previews_remember,

@@ -827,7 +827,7 @@
     <string name="open_from_icon">Åpne fra ikonet</string>
     <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>
     <string name="open_from_icon_keywords">app start åpning lukking tilbake vokse animasjon ikon</string>
-    <string name="home_steps_back">Startskjermen trekker seg tilbake</string>
+    <string name="home_steps_back">Krymp startskjermen</string>
     <string name="home_steps_back_summary">Startskjermen krymper og blir litt mørkere bak en app som åpnes</string>
     <string name="home_steps_back_keywords">app start åpning krympe zoome ut mørkere skygge dybde bakgrunn animasjon</string>
     <!-- What the home screen's icons do as it comes back from an app or the lock screen. -->
@@ -1324,6 +1324,7 @@
     <string name="was_home_tint">Farger og bakgrunn</string>
     <string name="was_home_room_sides">Vannrett sideavstand</string>
     <string name="was_home_room_ends">Loddrett sideavstand</string>
+    <string name="was_home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="was_drag_actions">Slippmål ved dra</string>
     <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler</string>
     <string name="was_previews_remember">Husk visningen av sideoversikten</string>

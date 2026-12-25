@@ -289,7 +289,7 @@ object EnumLabels {
         FolderScroll.HORIZONTAL -> R.string.folder_scroll_horizontal
     }
 
-    // Nebula: Folders' Behind an open folder.
+    // Nebula: Folders' Behind folders.
     @StringRes
     fun of(parts: FolderBehindParts): Int = when (parts) {
         FolderBehindParts.NOTHING -> R.string.folder_behind_nothing
