@@ -8,7 +8,6 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderSpacing
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
@@ -54,7 +53,7 @@ internal class FolderStylePage(
         ?: context.getString(TITLE)
 
     // What the preview draws: this folder as it opens.
-    override fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderLooks.prefs(prefs, rows.look())
+    override fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderStyleRows.previewed(prefs, rows.look())
 
     override fun key(): String = target.key()
 

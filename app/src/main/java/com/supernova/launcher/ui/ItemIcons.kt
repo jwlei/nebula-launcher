@@ -438,20 +438,21 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // (shape, outline, clip, window color) apply everywhere. Its plate is
     // painted at the resolution the icons are, a Large folder's at the Large
     // icons' (upstream #764).
-    // own: the folder's own look, its icon's arrangement among it.
+    // own: the folder's own look, its icon's arrangement and size among it.
     fun composedFolderIcon(
         icons: List<Drawable>,
         own: FolderLook?,
         large: Boolean = false
     ): Drawable = FolderIconDrawable.composed(
-        context, FolderLooks.iconPrefs(viewModel.state.value.prefs, own),
+        context, viewModel.state.value.prefs,
         // The preview draws members at mini-cell bounds. The cache hands
         // out shared instances, and a Drawable has exactly one bounds -
         // mutating the shared one shrinks the same icon in the drawer.
         icons.take(PREVIEW_MEMBERS).map { icon ->
             icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
         },
-        context.dp(ICON_DP)
+        context.dp(ICON_DP),
+        own
     ).apply { plateScale = plateResolution(large) }
 
     private fun plateResolution(large: Boolean): Float {

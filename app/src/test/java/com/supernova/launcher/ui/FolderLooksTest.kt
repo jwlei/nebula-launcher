@@ -11,6 +11,7 @@ import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.settings.BorderCopy
 import com.supernova.launcher.ui.settings.FolderOpenRows
 import com.supernova.launcher.ui.settings.FolderStyleLenses
+import com.supernova.launcher.ui.settings.FolderStyleRows
 import com.supernova.launcher.ui.settings.FolderTarget
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -278,6 +279,30 @@ class FolderLooksTest {
         assertTrue(FolderLooks.iconPrefs(page, own).folderPrioritizeFirst)
     }
 
+    // How large they are: its own size, else the page's, else 100, each held
+    // to what its own arrangement has room for.
+    @Test
+    fun aFoldersIconDrawsItsAppsAtItsOwnSizeElseThePages() {
+        val larger = DrawerExtras.with(page) { copy(folderAppSize = 120) }
+        assertEquals(100, FolderAppSize.of(page, FolderLook(columns = 3)))
+        assertEquals(120, FolderAppSize.of(larger, null))
+        assertEquals(80, FolderAppSize.of(larger, FolderLook(iconAppSize = 80)))
+        val most = FolderLook(iconAppSize = 150)
+        assertEquals(150, FolderAppSize.drawn(larger, most))
+        val ring = most.copy(iconApps = FolderArrangement(FolderPreviewStyle.RING_FIVE))
+        assertEquals(128, FolderAppSize.drawn(larger, ring))
+        assertEquals(120, FolderAppSize.drawn(larger, ring.copy(iconAppSize = null)))
+    }
+
+    // Its own page's preview, which is drawn from prefs alone.
+    @Test
+    fun aPreviewOfOneFolderHasItsOwnSizeInItsPrefs() {
+        val own = FolderLook(iconAppSize = 130, paddingH = 10)
+        assertEquals(130, FolderAppSize.of(FolderStyleRows.previewed(page, own)))
+        assertEquals(10, FolderStyleRows.previewed(page, own).folderPaddingH)
+        assertSame(page, FolderStyleRows.previewed(page, null))
+    }
+
     // All the page can show, and First app larger, each once.
     @Test
     fun aFolderIsOfferedEveryArrangement() {
@@ -291,6 +316,7 @@ class FolderLooksTest {
         val stored = Json.decodeFromString(FolderLook.serializer(), """{"columns":3,"swipeIcon":"PREVIEW"}""")
         assertEquals(FolderLook(columns = 3, swipeIcon = SwipeIcon.PREVIEW), stored)
         assertSame(page, FolderLooks.iconPrefs(page, stored))
+        assertEquals(100, FolderAppSize.of(page, stored))
     }
 
     // Name position: the foot until set, then the page's for every folder

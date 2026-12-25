@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import android.view.View
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderLooks
@@ -59,7 +60,7 @@ internal class FolderStyleRows(
                     val follows = own.get(look()) == null && it == page(viewModel.state.value.prefs)
                     if (follows) follow else show(it)
                 },
-                preview = { p, v -> FolderLooks.prefs(p, own.put(look(), v)) },
+                preview = { p, v -> previewed(p, own.put(look(), v)) },
                 note = own.note
             ),
             own
@@ -110,5 +111,16 @@ internal class FolderStyleRows(
     // The row, set apart as one Reset this folder puts back to following.
     fun <T> owned(row: SettingItem, own: Own<T>): SettingItem {
         return row.resettable(RowReset(differs = { _, _ -> own.get(look()) != null }, default = { now, _ -> now }) {})
+    }
+
+    companion object {
+        // What a preview of the folder is drawn with: FolderLooks.prefs, and
+        // its own App size in the folder icon. That one is not in those: it
+        // is kept in DrawerExtras, all of which each bind of its icon would
+        // write and read (what draws one takes the look, FolderAppSize.of).
+        fun previewed(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs {
+            val drawn = FolderLooks.prefs(prefs, own)
+            return own?.iconAppSize?.let { DrawerExtras.with(drawn) { copy(folderAppSize = it) } } ?: drawn
+        }
     }
 }

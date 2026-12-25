@@ -50,7 +50,10 @@ data class FolderLook(
     // the first app (FolderLooks.swipeIcon).
     val swipeIcon: SwipeIcon? = null,
     // How its icon arranges its apps; null follows the Folders page's.
-    val iconApps: FolderArrangement? = null
+    val iconApps: FolderArrangement? = null,
+    // How large it draws them, in percent (ui/FolderAppSize); null follows
+    // the Folders page's (DrawerExtras.folderAppSize).
+    val iconAppSize: Int? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 

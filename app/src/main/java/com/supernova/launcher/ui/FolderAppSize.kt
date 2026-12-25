@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -14,10 +15,15 @@ object FolderAppSize {
     const val MIN = 70
     const val MAX = 150
 
-    fun of(prefs: LauncherPrefs): Int = DrawerExtras.of(prefs).folderAppSize.coerceIn(MIN, MAX)
+    // own: a folder's own look; its size, else the Folders page's.
+    fun of(prefs: LauncherPrefs, own: FolderLook? = null): Int =
+        (own?.iconAppSize ?: DrawerExtras.of(prefs).folderAppSize).coerceIn(MIN, MAX)
 
     // The size the style in use draws them at: no more than it has room for.
-    fun drawn(prefs: LauncherPrefs): Int = drawn(of(prefs), prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
+    fun drawn(prefs: LauncherPrefs, own: FolderLook? = null): Int {
+        val icon = FolderLooks.iconPrefs(prefs, own)
+        return drawn(of(prefs, own), icon.folderPreviewStyle, icon.folderPrioritizeFirst)
+    }
 
     fun drawn(size: Int, style: FolderPreviewStyle, prioritizeFirst: Boolean): Int =
         if (plateless(style, prioritizeFirst)) FULL else size.coerceAtMost(most(style, prioritizeFirst))

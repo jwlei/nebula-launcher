@@ -21,6 +21,7 @@ import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.supernova.launcher.data.CustomShapeSpec
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.GlassPainter
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
@@ -106,8 +107,8 @@ class FolderIconDrawable(
     // plate's shadow does. A view that shows it is drawn again by the caller.
     private var appsScale: Float = 1f
 
-    fun setAppSize(prefs: LauncherPrefs) {
-        appsScale = FolderAppSize.drawn(FolderAppSize.of(prefs), style, prioritizeFirst) / PERCENT
+    fun setAppSize(prefs: LauncherPrefs, own: FolderLook? = null) {
+        appsScale = FolderAppSize.drawn(FolderAppSize.of(prefs, own), style, prioritizeFirst) / PERCENT
     }
 
     private val outlinePaint: Paint? = if (outlineColor != 0 && outlineWidthPx > 0f) {
@@ -419,18 +420,20 @@ class FolderIconDrawable(
 
         // Nebula: a folder's icon of its members' icons as prefs set it.
         // ItemIcons makes home's, the dock's and the drawer's with it, and
-        // the Folders page's preview its own.
+        // the Folders page's preview its own. own: the folder's own look.
         fun composed(
             context: android.content.Context,
             prefs: LauncherPrefs,
             icons: List<Drawable>,
-            sizePx: Int
+            sizePx: Int,
+            own: FolderLook? = null
         ): FolderIconDrawable {
+            val apps = FolderLooks.iconPrefs(prefs, own)
             val folder = com.supernova.launcher.ui.theme.Styles.resolve(context, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
             return FolderIconDrawable(
                 icons, sizePx,
-                style = prefs.folderPreviewStyle,
+                style = apps.folderPreviewStyle,
                 plateColor = plateColor(
                     com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
                     com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), folder.surface
@@ -439,10 +442,10 @@ class FolderIconDrawable(
                 customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
                 outlineColor = if (prefs.folderIconOutline) folder.accent else 0,
                 outlineWidthPx = 2f * context.resources.displayMetrics.density,
-                prioritizeFirst = prefs.folderPrioritizeFirst,
+                prioritizeFirst = apps.folderPrioritizeFirst,
                 glass = glassFor(prefs),
                 shadow = prefs.iconShadow
-            ).apply { setAppSize(prefs) }
+            ).apply { setAppSize(prefs, own) }
         }
 
         // The plate: the folder window's colour when matched, else the

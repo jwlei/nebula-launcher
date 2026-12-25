@@ -144,7 +144,7 @@ internal class FolderAppearanceRows(
                 preview = StylePickerSheet.ItemPreview(
                     shown = { prefs, picked ->
                         val look = picked?.let { FolderStyleLenses.withColors(rows.look(), it) } ?: rows.look()
-                        FolderLooks.prefs(prefs, look)
+                        FolderStyleRows.previewed(prefs, look)
                     },
                     folder = { com.supernova.launcher.ui.settings.preview.ShownFolder.of(context, viewModel, target) }
                 )

@@ -1520,7 +1520,11 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun folderIconView(prefs: LauncherPrefs, viewModel: LauncherViewModel): View {
         // Nebula: a folder's page shows its own icon, as home or the drawer has it.
-        folder?.icon?.let { icon -> return ImageView(context).apply { setImageDrawable(icon) } }
+        folder?.icon?.let { icon ->
+            val image = ImageView(context).apply { setImageDrawable(icon) }
+            if (icon is FolderIconDrawable) folderIcon = image to icon
+            return image
+        }
         // Nebula: drawn as home draws a folder's (ItemIcons): its members
         // as its window lays them out, and the badge's own colour, not its
         // first app's.

@@ -8,7 +8,7 @@ import com.supernova.launcher.ui.settings.EnumLabels
 
 // Nebula: under the icon in a folder's Edit sheet, how the apps in it are
 // arranged (#13): as on the Folders page (null) or the folder's own way. A
-// pick is stored at once. Its size is on the folder's own page, with this.
+// pick is stored at once. Their size is on the folder's own page, with this.
 internal class FolderIconAppsChoice(
     private val binding: SheetAppEditBinding,
     private val viewModel: LauncherViewModel,
