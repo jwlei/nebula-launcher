@@ -28,11 +28,12 @@ enum class ScrollEffect {
 
     // Nebula's own.
     WHEEL,
-    COLUMNS;
+    COLUMNS,
+    SWAP;
 
     // Nebula: whether it moves what stands on the pages (PageItems), and not
     // the pages themselves.
-    val movesItems: Boolean get() = this == COLUMNS
+    val movesItems: Boolean get() = this == COLUMNS || this == SWAP
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<ScrollEffect>("ScrollEffect", entries, NONE)
@@ -64,6 +65,7 @@ object PageTransformers {
             ScrollEffect.THROW -> ::throwAway
             ScrollEffect.WHEEL -> PageWheel::apply
             ScrollEffect.COLUMNS -> movingItems(PageColumns)
+            ScrollEffect.SWAP -> movingItems(PageSwap(Motion.MOVE, Motion.OUT))
         }
         return ViewPager2.PageTransformer { page, position ->
             // A page a whole page or more away is out of view in a plain

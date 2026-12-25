@@ -228,8 +228,8 @@ class SearchWordsTest {
             "rows rise", "circle", "card from dock", "slide from side"
         ),
         R.string.drawer_closing to listOf("same as opening", "drop away", "into the dock", "fade out", "app drawer"),
-        R.string.home_page_transition to listOf("wheel", "columns follow"),
-        R.string.drawer_page_transition to listOf("wheel", "columns follow"),
+        R.string.home_page_transition to listOf("wheel", "columns follow", "swap in place"),
+        R.string.drawer_page_transition to listOf("wheel", "columns follow", "swap in place"),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
         R.string.backup_folder to listOf("sync", "cloud"),
@@ -312,8 +312,8 @@ class SearchWordsTest {
             "rad for rad", "sirkel", "kort fra dokken", "skyv inn fra siden"
         ),
         R.string.drawer_closing to listOf("samme som åpning", "synk bort", "inn i dokken", "ton ut"),
-        R.string.home_page_transition to listOf("hjul", "kolonne for kolonne"),
-        R.string.drawer_page_transition to listOf("hjul", "kolonne for kolonne"),
+        R.string.home_page_transition to listOf("hjul", "kolonne for kolonne", "bytt på stedet"),
+        R.string.drawer_page_transition to listOf("hjul", "kolonne for kolonne", "bytt på stedet"),
         R.string.export_backup to listOf("backup", "overfør"),
         R.string.auto_backups to listOf("backup", "gjenopprett", "restore"),
         R.string.import_backup to listOf("backup", "gjenopprett", "gjenoppretting", "nova"),

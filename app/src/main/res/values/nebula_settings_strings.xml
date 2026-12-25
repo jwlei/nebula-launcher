@@ -997,6 +997,8 @@
     <string name="effect_wheel">Wheel</string>
     <!-- The page's columns cross the screen one after another. -->
     <string name="effect_columns">Columns follow</string>
+    <!-- Nothing slides: this page's icons shrink away where they are and the next page's grow there. -->
+    <string name="effect_swap">Swap in place</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Open from icon</string>
     <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>

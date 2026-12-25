@@ -538,6 +538,7 @@ object EnumLabels {
         ScrollEffect.THROW -> R.string.effect_throw
         ScrollEffect.WHEEL -> R.string.effect_wheel
         ScrollEffect.COLUMNS -> R.string.effect_columns
+        ScrollEffect.SWAP -> R.string.effect_swap
     }
 
     @StringRes

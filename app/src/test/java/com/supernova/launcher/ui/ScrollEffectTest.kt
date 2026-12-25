@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 // transition are picked from.
 class ScrollEffectTest {
 
-    private val own = listOf(ScrollEffect.WHEEL, ScrollEffect.COLUMNS)
+    private val own = listOf(ScrollEffect.WHEEL, ScrollEffect.COLUMNS, ScrollEffect.SWAP)
 
     @Test
     fun theyComeAfterEveryEffectThereWas() {
