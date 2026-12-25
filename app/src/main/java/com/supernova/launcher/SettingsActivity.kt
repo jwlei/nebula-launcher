@@ -1664,6 +1664,7 @@ class SettingsActivity : AppCompatActivity() {
             view.widget = item?.widget
             view.folder = item?.folder()
             view.listPage.page = section?.title ?: 0
+            view.drawerPage.page = section?.title ?: 0
             previews.attach(view, preview.kind)
             fitPaneTo(view, preview.kind)
             val folders = if (preview.kind == PreviewKind.FOLDER) "${section?.title}/${item?.key()}" else null

@@ -53,10 +53,13 @@ class PreviewRoomTest {
             heightPixels = 780
             density = 1f
         }
-        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.rest(PreviewKind.LIST, screen))
-        assertEquals(200, PreviewRoom.rest(PreviewKind.FOLDER, screen))
-        assertEquals(328, PreviewRoom.large(PreviewKind.FOLDER, screen))
-        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.large(PreviewKind.LIST, screen))
+        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.rest(PreviewKind.SEARCH, screen))
+        assertEquals(200, PreviewRoom.rest(PreviewKind.DOCK, screen))
+        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.large(PreviewKind.SEARCH, screen))
+        listOf(PreviewKind.DRAWER).forEach {
+            assertEquals(200, PreviewRoom.rest(it, screen))
+            assertEquals(328, PreviewRoom.large(it, screen))
+        }
     }
 
     @Test

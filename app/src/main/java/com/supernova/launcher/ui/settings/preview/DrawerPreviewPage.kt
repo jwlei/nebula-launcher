@@ -1,0 +1,102 @@
+package com.supernova.launcher.ui.settings.preview
+
+import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.SearchBarConfig
+
+// Nebula: what the drawer's preview shows beside its apps, in the order they
+// get the room a page has for it: the first ones first.
+internal enum class DrawerPart {
+    SEARCH, TABS, HEADINGS, SORT,
+
+    // A line of apps more than the least it shows.
+    MORE_APPS,
+
+    // Only where it is what the page or the row being changed is about.
+    DOCK
+}
+
+// Nebula: which part of the drawer its preview is about: the page's own (the
+// Drawer search bar's, the Drawer dock's), or the one a row changed last. A
+// row every part shows (a colour, the icons' size) leaves it where it is.
+// Pure, for tests.
+internal class DrawerPreviewPage {
+
+    // The page the preview is on, set before each bind; 0 for none (a colour
+    // sheet's frame).
+    var page = 0
+        set(value) {
+            if (field != value) last = null
+            field = value
+        }
+
+    var about: DrawerPart? = null
+        private set
+    private var last: LauncherPrefs? = null
+
+    private val own: DrawerPart?
+        get() = when (page) {
+            R.string.drawer_search_bar -> DrawerPart.SEARCH
+            R.string.drawer_dock -> DrawerPart.DOCK
+            else -> null
+        }
+
+    fun follow(prefs: LauncherPrefs) {
+        val before = last
+        last = prefs
+        val changed = if (before == null) emptyList() else groups.filter { (_, of) -> of(before) != of(prefs) }
+        about = when {
+            before == null -> own
+            changed.isEmpty() -> about
+            // Several at once is no row's change: the stored settings coming
+            // in after the defaults Settings opens with, or a reset.
+            else -> changed.singleOrNull()?.first ?: own
+        }
+    }
+
+    // The parts that show whatever room they take.
+    fun needed(prefs: LauncherPrefs): Set<DrawerPart> = when (val part = about) {
+        null -> emptySet()
+        // The line under a letter's first apps needs apps on both its sides.
+        DrawerPart.HEADINGS -> if (DrawerLetters.of(prefs).line && prefs.drawerSort.ranks) {
+            setOf(part, DrawerPart.MORE_APPS)
+        } else {
+            setOf(part)
+        }
+        else -> setOf(part)
+    }
+
+    companion object {
+        private val groups = listOf<Pair<DrawerPart, (LauncherPrefs) -> List<Any?>>>(
+            DrawerPart.SEARCH to {
+                listOf(SearchBarConfig.decode(it.searchBarConfig).drawer, it.drawerActionButtons, it.drawerSearchShow)
+            },
+            DrawerPart.TABS to {
+                listOf(
+                    it.drawerTabBar, it.drawerTabStyle, it.drawerTabContent, it.drawerTabAlign,
+                    it.drawerWorkTab, it.drawerDefaultTab, it.drawerHideAllTab
+                )
+            },
+            DrawerPart.HEADINGS to { prefs ->
+                DrawerLetters.of(prefs).let { listOf(it.grouped, it.first, it.line, it.headingSp) }
+            },
+            DrawerPart.SORT to { listOf(it.drawerSortButtons) },
+            DrawerPart.DOCK to { listOf(DrawerExtras.of(it).dock) }
+        )
+
+        // What shows of the parts there are (tall: how tall each is), in the
+        // room left beside the apps.
+        fun shown(tall: Map<DrawerPart, Int>, needed: Set<DrawerPart>, room: Int): Set<DrawerPart> {
+            val shown = needed.filterTo(mutableSetOf()) { it in tall }
+            var left = room - shown.sumOf(tall::getValue)
+            for (part in DrawerPart.entries - DrawerPart.DOCK - shown) {
+                val height = tall[part]?.takeIf { it <= left } ?: continue
+                shown += part
+                left -= height
+            }
+            return shown
+        }
+    }
+}

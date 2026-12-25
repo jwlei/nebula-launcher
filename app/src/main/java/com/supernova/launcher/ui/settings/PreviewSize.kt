@@ -27,6 +27,10 @@ internal class PreviewSize(
     private var rest = PreviewRoom.NO_LIMIT
     private var large = PreviewRoom.NO_LIMIT
     private var enlarged = false
+        set(value) {
+            field = value
+            pane.enlarged = value
+        }
     private val room: Int get() = if (enlarged) large else rest
 
     private var folded = false

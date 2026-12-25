@@ -96,6 +96,13 @@ class PreviewPane @JvmOverloads constructor(
     var whole = 0
         private set
 
+    // Nebula: enlarged by a tap, which some previews show more for.
+    var enlarged = false
+        set(value) {
+            field = value
+            (getChildAt(0) as? SettingsPreviewView)?.enlarged = value
+        }
+
     // Nebula: on its way between its two sizes.
     var resizing = false
         set(value) {
