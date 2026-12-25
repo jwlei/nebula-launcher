@@ -580,20 +580,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      big is missed, give each feature a user would pick the release for a line
      and gather small things of a kind into one (`ReleaseNotesTest` checks the
      form). The README and the store text hold the whole feature list.
-     How a line is written, here, in `CHANGELOG.md` and on a dev release's
-     page: one idea a line, at most 80 characters. `Added:` names the thing
-     you get, `Fixed:` says what was wrong in the past tense and never the
-     cause, `Adjusted:` says what it does now. What the user gets comes
-     first, not how a control looks. A line about a choice names what you
-     can choose, the two or three values someone would want it for, read
-     from the setting itself ("each sorted by most opened, newest or name"),
-     and never only that there is a choice ("each group with its own order":
-     "its own", "more options", "can be customized"). A new feature gets one
-     line, with none for its own options; something Nebula already has
-     reaching one more place is an
-     adjustment, said as an extension; a change too small to look for is left
-     out. Where it is leads a line only when that helps ("App drawer: ...").
-     Never as what Nebula has in place of Supernova's.
+     Each line is written as in "How a changelog line is written", below.
      Settings > About > What's new shows the installed release's file alone,
      under a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.whatsNew`),
      so each file holds only its own release's changes.
@@ -602,7 +589,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      if there are. It has no "Unreleased" section and no heading for the
      Supernova version.
      A line that answers one of this repo's issues, a bug fixed or a feature
-     asked for, ends with a link to it, after its 80 characters:
+     asked for, ends with a link to it, after its 90 characters:
      `([#3](https://github.com/jwlei/nebula-launcher/issues/3))`. Written out,
      because GitHub makes a bare `#3` a link in comments and on release pages
      but not in a file. Such a change keeps a line of its own, and Supernova's
@@ -632,3 +619,50 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    down only once that is up, so the link is never left pointing at nothing.
 
 Every Nebula APK must carry the same key, or it can't update the installed one.
+
+### How a changelog line is written
+
+For the What's new files, `CHANGELOG.md` and a dev release's page alike. The
+reader has never seen the feature and reads only that line. They must be able
+to tell what kind of thing it is, where it is, and what they can pick.
+
+1. **Name the thing first, and say what kind it is.** An animation is called an
+   animation, a layout a layout, a gesture a gesture. Never describe a
+   movement and leave the reader to work out that it is an animation.
+2. **A choice is `<Thing>: <choices>`,** with the names the setting shows.
+   Read them from the strings. For more than four, or more of what the setting
+   already had plenty of: "added more layouts", with no count and no examples.
+3. **A switch is "can be turned off"** (or on), not "can leave out" or "shows
+   only".
+4. **Say when it applies** if the name does not: "when the menu must scroll".
+5. **Something that was there and got better starts with "Improved"** and says
+   what is better for the reader: easier to read, faster, smaller.
+6. **"Individual folders"**, tabs or widgets, for what can now be set on one of
+   them. Not "each folder can have its own".
+7. **One idea a line, at most 90 characters** with its `- `, no full stop. A
+   line that needs a second sentence to be understood is written again.
+
+| Instead of | Write |
+|---|---|
+| App drawer: opens as Rows rise, Circle or Slide from side | App drawer opening animations: Rows rise, Circle or Slide from side |
+| The search window can grow out of the search bar | Search window opening animation: Grow from search bar |
+| App drawer: a closing of its own choice | App drawer closing animations: Drop away, Into the dock or Fade out |
+| Folder icons: 15 more layouts, such as Halo and Carousel | Folder icons: added more layouts |
+| Each folder can have its own icon layout | Individual folders can have a different icon layout |
+| Automatic backups: a card for each, with a picture | Improved readability of automatic backups, with a picture |
+| The top result's card can leave out the app's shortcuts | Search: app shortcuts on the top result can be turned off |
+
+What goes in which part:
+
+- `Added:` what was not there in the last public release. One line for a new
+  feature, none for its own options.
+- `Fixed:` what went wrong, as the user saw it, in the past tense. Never the
+  cause. Several faults of one kind are one line.
+- `Adjusted:` what was there and changed: improved, extended, renamed, removed.
+- Left out: a change too small to look for, a fix to something itself new in
+  this release, documents and tests. Nothing is worded as what Nebula has in
+  place of Supernova's.
+
+Before publishing, someone who has not worked on the release reads the list
+with nothing else at hand and names every line they had to guess at. Those are
+written again. Lines carried over from the dev build before are read as well.
