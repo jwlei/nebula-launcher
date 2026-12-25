@@ -49,6 +49,16 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `launcher menus are made by newItemPopup`() {
+        // Its menus are the ones Back, Home and a tap outside close
+        // (activeItemPopup): one made elsewhere stayed up over the home
+        // screen. The settings preview only draws one.
+        val allowed = listOf("LauncherActivity.kt", "ui/settings/preview/SettingsPreviewView.kt")
+        val makers = filesMatching(Regex("""(?<!class )\bSupernovaPopupMenu\("""))
+        assertEquals("make a menu with LauncherActivity.newItemPopup", allowed, makers)
+    }
+
+    @Test
     fun `one owner sets gesture exclusion rects`() {
         // Android allows 200dp of exclusion per edge per window: a second
         // owner takes it from the home edge swipes.

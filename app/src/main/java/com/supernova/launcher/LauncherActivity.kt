@@ -4641,12 +4641,13 @@ class LauncherActivity :
 
     // forItem: an app's, folder's or widget's own menu, whose actions can be
     // a row of icons (popupActionIcons); the smaller menus keep their labels.
-    private fun newItemPopup(forItem: Boolean = false): SupernovaPopupMenu {
+    // tiles: its shortcuts can stand on tiles of their own (Group shortcuts).
+    private fun newItemPopup(forItem: Boolean = false, tiles: Boolean = true): SupernovaPopupMenu {
         val menu = SupernovaPopupMenu(
             this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
             cardBackground = viewModel.state.value.prefs.popupCardBg,
             style = viewModel.state.value.prefs.popupStyle,
-            groupShortcuts = viewModel.state.value.prefs.popupGroupShortcuts
+            groupShortcuts = tiles && viewModel.state.value.prefs.popupGroupShortcuts
         )
         menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(viewModel.state.value.prefs)
@@ -6955,6 +6956,17 @@ class LauncherActivity :
         }
 
         override fun addMenu(view: View) = showDrawerDockAddMenu(view)
+
+        override fun openMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit): SupernovaPopupMenu {
+            drag.activeItemPopup?.dismiss()
+            val menu = newItemPopup(tiles = false)
+            rows(menu)
+            drag.activeItemPopup = menu
+            menu.show(anchor)
+            // Opened by a tap: there is no finger to wait for.
+            menu.makeModal()
+            return menu
+        }
 
         // No home swipe or drawer pull to take the directions from here:
         // the cell holds the finger as a folder's tile does (inFolder).

@@ -182,6 +182,8 @@ class DrawerController(
     // zoom from it, so the two move together.
     var onOpenStateChanged: ((Boolean) -> Unit)? = null
 
+    private val dockMore = DrawerDockOverflow { anchor, rows -> dockItems?.openMenu(anchor, rows) }
+
     // What the home views were to a screen reader before an open hid them;
     // empty while they show. Every open and close passes through here.
     private val homeReaderImportance = HashMap<View, Int>()
@@ -194,6 +196,7 @@ class DrawerController(
         if (open) {
             updatePageTitle(entering = sheet.accessibilityPaneTitle == null)
         } else {
+            dockMore.close()
             sheet.accessibilityPaneTitle = null
             windowTitle = null
         }
@@ -3333,7 +3336,7 @@ class DrawerController(
             .filter { com.supernova.launcher.data.DrawerDock.widgetOf(it) == null }
         dockRow.showOverflow(waiting.size) { anchor ->
             // All of them: no columns to cut them to here.
-            DrawerDockOverflow.show(anchor, viewModel.state.value.prefs, dockEntries(waiting, Int.MAX_VALUE))
+            dockMore.show(anchor, dockEntries(waiting, Int.MAX_VALUE))
         }
     }
 
@@ -3461,6 +3464,9 @@ class DrawerController(
 
         // The dock's empty part held: add a shortcut or a widget.
         fun addMenu(view: View)
+
+        // Its "+n" tapped: a menu of these rows.
+        fun openMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit): SupernovaPopupMenu
 
         // An app's or a folder's cell, just built: its own swipes and double
         // tap (DrawerDock.gestures), run as a home dock icon's are.
