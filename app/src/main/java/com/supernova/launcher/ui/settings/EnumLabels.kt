@@ -238,6 +238,7 @@ object EnumLabels {
         FolderPreviewStyle.FIRST_IN_FRONT -> R.string.folder_icon_first_front
         FolderPreviewStyle.GRID_AUTO -> R.string.folder_icon_grid_auto
         FolderPreviewStyle.FIRST_ABOVE -> R.string.folder_icon_first_above
+        FolderPreviewStyle.RING_FIVE -> R.string.folder_icon_ring_five
     }
 
     @StringRes

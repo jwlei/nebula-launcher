@@ -558,6 +558,7 @@
     <string name="folder_icon_first_front">Første foran</string>
     <string name="folder_icon_grid_auto">Automatisk rutenett (2 × 2 eller 3 × 3)</string>
     <string name="folder_icon_first_above">Første stor, to under</string>
+    <string name="folder_icon_ring_five">Ring med fem</string>
     <string name="folder_prioritize_first_previews">Viser den første appen større i mappeikonet</string>
     <string name="swipe_folders_show">Mapper som åpnes med sveip, viser</string>
     <string name="swipe_icon_shows">Ikonet viser</string>
@@ -1318,7 +1319,7 @@
     <string name="folder_mode_keywords">fullskjerm, oppslukende, vindu, fast plassering, full screen</string>
     <string name="folder_side_keywords">plassering, over, under, midtstilt</string>
     <string name="folder_scroll_keywords">sveip, sider, vannrett, loddrett</string>
-    <string name="folder_preview_keywords">mappeikon, stil, rutenett, stabel, vifte</string>
+    <string name="folder_preview_keywords">mappeikon, stil, rutenett, stabel, vifte, ring, stjerne</string>
     <string name="one_folder_keywords">én mappe, enkelt mappe, egen stil, per mappe</string>
     <string name="show_labels_keywords">appnavn, navn, skjul navn</string>
     <string name="label_size_keywords">skriftstørrelse, tekststørrelse, fontstørrelse, font size</string>

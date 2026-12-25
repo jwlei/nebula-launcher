@@ -1,8 +1,12 @@
 package com.supernova.launcher.ui
 
-// Nebula: where a folder preview's members stand in the styles that show the
-// first app larger than the rest, as shares of the icon's side. The first
-// spot is the first app's and lies on top; FolderIconDrawable draws them.
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+
+// Nebula: where a folder preview's members stand in the styles Nebula added,
+// as shares of the icon's side. The first spot is the first app's and lies on
+// top; FolderIconDrawable draws them.
 object FolderPreviewLayout {
 
     data class Spot(val left: Float, val top: Float, val size: Float) {
@@ -32,6 +36,24 @@ object FolderPreviewLayout {
         }
     }
 
+    // Ring of five: up to five apps evenly round a ring, the middle empty,
+    // clockwise from the top. Two stand side by side; one alone is larger, in
+    // the middle.
+    fun ringOfFive(count: Int): List<Spot> {
+        val shown = count.coerceAtMost(RING_MOST)
+        val start = if (shown == 2) PI else -PI / 2
+        return when {
+            count <= 0 -> emptyList()
+            count == 1 -> listOf(centred(RING_ALONE, (1f - RING_ALONE) / 2))
+            else -> List(shown) { index ->
+                val angle = start + index * 2 * PI / shown
+                val x = MIDDLE + RING_RADIUS * cos(angle).toFloat()
+                val y = MIDDLE + RING_RADIUS * sin(angle).toFloat()
+                Spot(x - RING_APP / 2, y - RING_APP / 2, RING_APP)
+            }
+        }
+    }
+
     private fun centred(size: Float, top: Float) = Spot((1f - size) / 2, top, size)
 
     private const val FRONT = 0.84f
@@ -43,4 +65,10 @@ object FolderPreviewLayout {
     private const val SMALL = 0.28f
     private const val GAP = 0.04f
     private const val ALONE = 0.62f
+
+    private const val MIDDLE = 0.5f
+    private const val RING_MOST = 5
+    private const val RING_RADIUS = 0.31f
+    private const val RING_APP = 0.32f
+    private const val RING_ALONE = 0.5f
 }

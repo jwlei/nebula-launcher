@@ -41,10 +41,11 @@ enum class FolderPreviewStyle {
     RADIAL_DENSE,
     GRID_3X3,
 
-    // Nebula: these three (FolderPreviewLayout, FolderPreviewPick.autoGrid).
+    // Nebula: these four (FolderPreviewLayout, FolderPreviewPick.autoGrid).
     FIRST_IN_FRONT,
     GRID_AUTO,
-    FIRST_ABOVE;
+    FIRST_ABOVE,
+    RING_FIVE;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<FolderPreviewStyle>("FolderPreviewStyle", entries, GRID)
@@ -113,10 +114,11 @@ class FolderIconDrawable(
     private val shownSeven = members.take(7)
     private val shownNine = members.take(9)
 
-    // Nebula: where the styles with a larger first app put them.
+    // Nebula: where the styles laid out in FolderPreviewLayout put them.
     private val spots = when (style) {
         FolderPreviewStyle.FIRST_IN_FRONT -> FolderPreviewLayout.firstInFront(members.size)
         FolderPreviewStyle.FIRST_ABOVE -> FolderPreviewLayout.firstAbove(members.size)
+        FolderPreviewStyle.RING_FIVE -> FolderPreviewLayout.ringOfFive(members.size)
         else -> emptyList()
     }
 
@@ -185,7 +187,8 @@ class FolderIconDrawable(
                 } else {
                     drawGrid3x3(canvas)
                 }
-            FolderPreviewStyle.FIRST_IN_FRONT, FolderPreviewStyle.FIRST_ABOVE -> drawSpots(canvas)
+            FolderPreviewStyle.FIRST_IN_FRONT, FolderPreviewStyle.FIRST_ABOVE,
+            FolderPreviewStyle.RING_FIVE -> drawSpots(canvas)
         }
     }
 

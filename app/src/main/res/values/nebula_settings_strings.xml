@@ -700,6 +700,7 @@
     <string name="folder_icon_first_front">First in front</string>
     <string name="folder_icon_grid_auto">Auto grid (2 × 2 or 3 × 3)</string>
     <string name="folder_icon_first_above">First large, two below</string>
+    <string name="folder_icon_ring_five">Ring of five</string>
     <string name="folder_prioritize_first_previews">Make the first app larger in folder previews</string>
     <!-- A folder with Swipe to open folder on: its icon shows "First app" or
          "Folder preview". The first title is for all of them, the second for one. -->
@@ -1628,7 +1629,7 @@
     <string name="folder_mode_keywords">full screen, fullscreen, immersive, static, window, popup, folder position</string>
     <string name="folder_side_keywords">folder position, placement, above, below, centered</string>
     <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
-    <string name="folder_preview_keywords">folder icon style, layout, grid, stack, fan</string>
+    <string name="folder_preview_keywords">folder icon style, layout, grid, stack, fan, ring, star</string>
     <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>
     <string name="show_labels_keywords">app names, hide names</string>
     <string name="label_size_keywords">font size, text size</string>

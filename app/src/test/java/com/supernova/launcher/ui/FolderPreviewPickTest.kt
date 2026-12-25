@@ -72,11 +72,12 @@ class FolderPreviewPickTest {
     )
 
     @Test
-    fun aLargeFirstAppTakesNoMoreThanItsStyleDraws() {
+    fun aStyleTakesNoMoreThanItDraws() {
         fun shown(style: FolderPreviewStyle) =
             FolderPreviewPick.shown(apps, 4, style, prioritizeFirst = false, limit = 9)
         assertEquals(listOf("a", "b"), shown(FolderPreviewStyle.FIRST_IN_FRONT))
         assertEquals(listOf("a", "b", "c"), shown(FolderPreviewStyle.FIRST_ABOVE))
+        assertEquals(apps.take(5), shown(FolderPreviewStyle.RING_FIVE))
     }
 
     // A first app drawn large shows four: it and the next three (#289).

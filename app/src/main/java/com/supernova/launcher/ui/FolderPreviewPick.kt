@@ -49,6 +49,7 @@ object FolderPreviewPick {
     private fun mostOf(style: FolderPreviewStyle): Int? = when (style) {
         FolderPreviewStyle.FIRST_IN_FRONT -> IN_FRONT
         FolderPreviewStyle.FIRST_ABOVE -> ABOVE
+        FolderPreviewStyle.RING_FIVE -> RING
         else -> null
     }
 
@@ -64,6 +65,7 @@ object FolderPreviewPick {
     private const val PRIORITIZED = 4
     private const val IN_FRONT = 2
     private const val ABOVE = 3
+    private const val RING = 5
     private const val GRID_SIDE = 2
     private const val GRID_3X3_SIDE = 3
 }
