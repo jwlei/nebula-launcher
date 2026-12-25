@@ -40,6 +40,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.ItemChange
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LabelOrder
+import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPreferences
@@ -968,11 +969,10 @@ class LauncherViewModel(
     // when the page has no room for a large one.
     fun setIconSize(itemId: String, large: Boolean): Boolean {
         val current = state.value
-        val cols = current.prefs.gridCols
-        val rows = current.prefs.gridRows
-        val shown = WorkspaceGeometry.fitted(current.model, cols, rows)
-        if (com.supernova.launcher.data.LargeIcons.withIconSize(shown, itemId, large, cols, rows) == null) return false
-        persist { repository.setIconSize(itemId, large, cols, rows) }
+        val grid = LargeIcons.Grid(current.prefs.gridCols, current.prefs.gridRows, current.prefs.subgrid)
+        val shown = WorkspaceGeometry.fitted(current.model, grid.cols, grid.rows)
+        if (LargeIcons.withIconSize(shown, itemId, large, grid) == null) return false
+        persist { repository.setIconSize(itemId, large, grid) }
         return true
     }
 

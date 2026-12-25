@@ -16,6 +16,13 @@ object PlacementSpots {
         // As spoken: counted from one.
         val row: Int get() = cellY + 1
         val column: Int get() = cellX + 1
+
+        // The point in cells a drag of `moving` would let go at to land
+        // here: a large icon's middle, for anything else its first cell's.
+        fun aimOf(moving: LauncherItem): Pair<Float, Float> {
+            val (spanX, spanY) = if (moving.isLargeIcon) moving.spanX to moving.spanY else 1 to 1
+            return cellX + spanX / 2f to cellY + spanY / 2f
+        }
     }
 
     // Another icon: an app or a shortcut makes a folder with the moved one,

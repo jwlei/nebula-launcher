@@ -109,8 +109,8 @@ object WorkspaceGeometry {
                 onOwnGrid(x * cols, item.cellX, item.spanX) && onOwnGrid(y * rows, item.cellY, item.spanY))
     }
 
-    // A spot set on this grid sits on its cells and by its own cell (the
-    // top-left one of a large icon).
+    // A spot set on this grid sits on its cells and by its own cell (a
+    // large icon's is LargeIcons.cellOf).
     private fun onOwnGrid(center: Float, cell: Int, span: Int): Boolean =
         aligned(center - (span - 1) / 2f) && kotlin.math.abs(center - span / 2f - cell) <= 0.5f + EPSILON
 

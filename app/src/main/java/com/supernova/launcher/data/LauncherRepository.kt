@@ -700,8 +700,10 @@ class LauncherRepository(private val context: Context) {
 
     // Long-press > Large icon / Normal icon. Nothing changes where the
     // page has no room for it (the caller says so first).
-    suspend fun setIconSize(itemId: String, large: Boolean, cols: Int, rows: Int) {
-        mutateFitted(cols, rows) { current -> LargeIcons.withIconSize(current, itemId, large, cols, rows) ?: current }
+    suspend fun setIconSize(itemId: String, large: Boolean, grid: LargeIcons.Grid) {
+        mutateFitted(grid.cols, grid.rows) { current ->
+            LargeIcons.withIconSize(current, itemId, large, grid) ?: current
+        }
     }
 
     suspend fun restackItem(itemId: String, toFront: Boolean) {
@@ -2052,7 +2054,8 @@ class LauncherRepository(private val context: Context) {
                                 cellY = moving.cellY,
                                 // A Large icon's own spot is the middle of its
                                 // four cells: the icon taking its place sits
-                                // on the first of them, not between them.
+                                // on the first whole one it held
+                                // (LargeIcons.cellOf), not between them.
                                 workspaceX = moving.workspaceX.takeIf { moving.spanX <= 1 },
                                 workspaceY = moving.workspaceY.takeIf { moving.spanX <= 1 },
                                 rank = 0,

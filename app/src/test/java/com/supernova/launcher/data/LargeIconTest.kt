@@ -14,6 +14,7 @@ class LargeIconTest {
 
     private val cols = 5
     private val rows = 6
+    private val grid = LargeIcons.Grid(cols, rows)
 
     private fun icon(id: String, cellX: Int, cellY: Int, span: Int = 1, type: ItemType = ItemType.APP) =
         LauncherItem(
@@ -55,7 +56,7 @@ class LargeIconTest {
     @Test
     fun largeGrowsIntoFreeCellsFromItsOwn() {
         val m = model(icon("a", 1, 1))
-        val next = LargeIcons.withIconSize(m, "a", large = true, cols, rows)!!.item("a")
+        val next = LargeIcons.withIconSize(m, "a", large = true, grid)!!.item("a")
         assertTrue(next.isLargeIcon)
         assertEquals(1 to 1, next.cellX to next.cellY)
         assertEquals(2f / cols, next.workspaceX!!, 0.0001f)
@@ -65,14 +66,14 @@ class LargeIconTest {
     @Test
     fun largeAtTheGridEdgeGrowsBackInward() {
         val m = model(icon("a", 4, 5))
-        val next = LargeIcons.withIconSize(m, "a", large = true, cols, rows)!!.item("a")
+        val next = LargeIcons.withIconSize(m, "a", large = true, grid)!!.item("a")
         assertEquals(3 to 4, next.cellX to next.cellY)
     }
 
     @Test
     fun largePushesNeighboursAside() {
         val m = model(icon("a", 0, 0), icon("b", 1, 0), icon("c", 0, 1), icon("d", 1, 1))
-        val next = LargeIcons.withIconSize(m, "a", large = true, cols, rows)!!
+        val next = LargeIcons.withIconSize(m, "a", large = true, grid)!!
         assertEquals(0 to 0, next.item("a").let { it.cellX to it.cellY })
         val big = rect(next, "a")
         listOf("b", "c", "d").forEach { id ->
@@ -86,13 +87,13 @@ class LargeIconTest {
     fun largeIsRefusedOnAFullPage() {
         val items = (0 until rows).flatMap { y -> (0 until cols).map { x -> icon("i$x$y", x, y) } }
         val m = model(*items.toTypedArray())
-        assertNull(LargeIcons.withIconSize(m, "i00", large = true, cols, rows))
+        assertNull(LargeIcons.withIconSize(m, "i00", large = true, grid))
     }
 
     @Test
     fun normalKeepsTheTopLeftCell() {
         val m = model(icon("a", 2, 3, span = 2))
-        val next = LargeIcons.withIconSize(m, "a", large = false, cols, rows)!!.item("a")
+        val next = LargeIcons.withIconSize(m, "a", large = false, grid)!!.item("a")
         assertFalse(next.isLargeIcon)
         assertEquals(2 to 3, next.cellX to next.cellY)
         assertEquals(2.5f / cols, next.workspaceX!!, 0.0001f)

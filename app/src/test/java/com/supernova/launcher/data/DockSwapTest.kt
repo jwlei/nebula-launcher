@@ -3,6 +3,7 @@ package com.supernova.launcher.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // A drop on an occupied dock slot trades the two items' places, whatever the
@@ -63,6 +64,24 @@ class DockSwapTest {
         assertEquals(1, displaced.cellX)
         assertNull(displaced.workspaceX)
         assertNull(displaced.workspaceY)
+    }
+
+    // On half cells it is the whole cell in its middle, not the one it only
+    // half covers, where a neighbour may reach in.
+    @Test
+    fun aLargeIconsPlaceOnHalfCellsIsTakenOnAWholeCellItHeld() {
+        val grid = LargeIcons.Grid(5, 5, halfCells = true)
+        val large = app("L", ContainerType.WORKSPACE).copy(spanX = 2, spanY = 2)
+        val rect = LargeIcons.dropRect(large, 2.5f, 1.5f, grid)
+        val (x, y) = LargeIcons.cellOf(rect)
+        val placed = large.copy(cellX = x, cellY = y, workspaceX = 2.5f / 5, workspaceY = 1.5f / 5)
+        val neighbour = app("n", ContainerType.WORKSPACE).copy(workspaceX = 1f / 5, workspaceY = 1f / 5)
+        val docked = app("d", ContainerType.DOCK, rank = 0)
+        val model = LauncherModel(items = listOf(placed, neighbour, docked), pageCount = 1)
+        val moved = LauncherRepository.movedToDock(model, "L", 0)
+        assertEquals(2 to 1, moved.item("d").let { it.cellX to it.cellY })
+        val spot = WorkspaceGeometry.itemRect(moved.item("d"), 5, 5)
+        assertTrue(WorkspaceGeometry.isAreaFree(moved, 0, spot, 5, 5, setOf("d")))
     }
 
     @Test

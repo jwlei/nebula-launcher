@@ -13,6 +13,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.FinePlacement
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
@@ -20,7 +21,6 @@ import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 // A drawer shortcut as the item it becomes on the home screen: the app it
 // belongs to, and its own icon to keep with the item.
@@ -138,8 +138,9 @@ class WorkspaceDrops(
                     viewModel.moveWidget(payload.itemId, page, target, moves.orEmpty())
                 } else if (large) {
                     // On the 2x2 the hover outlined, centred on it.
+                    val (firstX, firstY) = LargeIcons.cellOf(target)
                     viewModel.moveItemToWorkspace(
-                        payload.itemId, page, target.left.roundToInt(), target.top.roundToInt(),
+                        payload.itemId, page, firstX, firstY,
                         (target.left + target.right) / 2f / prefs.gridCols,
                         (target.top + target.bottom) / 2f / prefs.gridRows,
                         moves.orEmpty(), mergeFolders = false
@@ -336,14 +337,13 @@ class WorkspaceDrops(
         }
     }
 
-    // The whole cells a large icon dropped here takes: the square of its
-    // span nearest the picture's centre (`rawCellX`, `rawCellY`), inside the
-    // grid. Whole cells, subgrid or not, as a large icon is made on them.
+    // The cells a large icon dropped here takes, by the picture's centre
+    // (`rawCellX`, `rawCellY`): on half cells too with the subgrid, as an
+    // icon of one cell.
     private fun largeIconRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
-        val left = (rawCellX - item.spanX / 2f).roundToInt().coerceIn(0, (prefs.gridCols - item.spanX).coerceAtLeast(0))
-        val top = (rawCellY - item.spanY / 2f).roundToInt().coerceIn(0, (prefs.gridRows - item.spanY).coerceAtLeast(0))
-        return WorkspaceGeometry.cellRect(left, top, item.spanX, item.spanY)
+        val grid = LargeIcons.Grid(prefs.gridCols, prefs.gridRows, prefs.subgrid)
+        return LargeIcons.dropRect(item, rawCellX, rawCellY, grid)
     }
 
     // The one-cell square an icon occupies when dropped at a normalized
