@@ -247,8 +247,35 @@ class FolderPlacementTest {
     fun theArrowIsHandedToTheCardInTheCardsOwnFrame() {
         val below = FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = false)
         val under = FolderPlacement.onCard(below, 300, 16f)
-        assertEquals(PointedDrawable.Arrow(up = true, tipX = 40f, heightPx = 16f), under)
+        assertEquals(PointedDrawable.Arrow(PointedDrawable.Edge.TOP, along = 40f, heightPx = 16f), under)
         val over = FolderPlacement.onCard(FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = true), 300, 16f)
-        assertEquals(false, over.up)
+        assertEquals(PointedDrawable.Edge.BOTTOM, over.edge)
+    }
+
+    // The Folders page's preview stands a card beside its icon: a 400 x 300
+    // one, its arrow kept 40 from its corners, the icon counted from its own.
+    private fun beside(icon: Box, inset: Int = 40) =
+        FolderPlacement.besideArrow(FolderPlacement.Card(400, 300), icon, inset, heightPx = 16f)
+
+    @Test
+    fun `a card beside its icon has the arrow on that side, at the icon's middle`() {
+        val before = beside(Box(-120, 100, 100, 100))
+        assertEquals(PointedDrawable.Arrow(PointedDrawable.Edge.LEFT, along = 150f, heightPx = 16f), before)
+        // Right to left the icon stands on the other side.
+        val after = beside(Box(420, 100, 100, 100))
+        assertEquals(PointedDrawable.Arrow(PointedDrawable.Edge.RIGHT, along = 150f, heightPx = 16f), after)
+    }
+
+    @Test
+    fun `an arrow on a card's side keeps clear of its corners, where the card has room for that`() {
+        assertEquals(40f, beside(Box(-120, -40, 100, 100))!!.along)
+        assertEquals(260f, beside(Box(-120, 240, 100, 100))!!.along)
+        assertEquals(150f, beside(Box(-120, 100, 100, 100), inset = 200)!!.along)
+    }
+
+    @Test
+    fun `a card over its icon, or off its height, has no arrow on its side`() {
+        assertEquals(null, beside(Box(-50, 100, 100, 100)))
+        assertEquals(null, beside(Box(-120, 400, 100, 100)))
     }
 }

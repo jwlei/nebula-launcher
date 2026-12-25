@@ -75,11 +75,25 @@ class BorderLineTest {
         )
     }
 
+    private fun arrow(edge: PointedDrawable.Edge) = PointedDrawable.Arrow(edge, along = 150f, heightPx = 24f)
+
     // An open folder's arrow stands outside its card (PointedDrawable).
     @Test
     fun aSideReachesOutToItsArrowsTip() {
         line.lay(null, 72f, 9f, 1000f, 300f)
-        assertEquals(listOf(BorderLine.Cut(0f, -24f, 1000f, 72f)), line.cuts(BorderSides.TOP, up = 24f))
-        assertEquals(listOf(BorderLine.Cut(0f, 228f, 1000f, 324f)), line.cuts(BorderSides.BOTTOM, down = 24f))
+        val top = BorderLine.Cut(0f, -24f, 1000f, 72f)
+        assertEquals(listOf(top), line.cuts(BorderSides.TOP, arrow(PointedDrawable.Edge.TOP)))
+        val bottom = BorderLine.Cut(0f, 228f, 1000f, 324f)
+        assertEquals(listOf(bottom), line.cuts(BorderSides.BOTTOM, arrow(PointedDrawable.Edge.BOTTOM)))
+        val left = BorderLine.Cut(0f, 0f, 72f, 300f)
+        val right = BorderLine.Cut(928f, 0f, 1000f, 300f)
+        assertEquals(
+            listOf(left.copy(left = -24f), right),
+            line.cuts(BorderSides.LEFT_RIGHT, arrow(PointedDrawable.Edge.LEFT))
+        )
+        assertEquals(
+            listOf(left, right.copy(right = 1024f)),
+            line.cuts(BorderSides.LEFT_RIGHT, arrow(PointedDrawable.Edge.RIGHT))
+        )
     }
 }

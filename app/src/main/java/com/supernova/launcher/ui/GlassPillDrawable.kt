@@ -35,10 +35,10 @@ class GlassPillDrawable(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private var cache: Bitmap? = null
     private var cachedFor: PointedDrawable.Arrow? = null
+    private val room = Rect()
 
     // Nebula: Show arrow on a glass folder card (FolderArrow): the pane and
-    // its arrow are one piece of glass, the arrow outside the bounds, on
-    // the top edge or the bottom.
+    // its arrow are one piece of glass, the arrow outside the bounds.
     override var arrow: PointedDrawable.Arrow? = null
         set(value) {
             if (field == value) return
@@ -50,25 +50,30 @@ class GlassPillDrawable(
         val bounds = bounds
         if (bounds.isEmpty) return
         val at = arrow?.takeIf { it.heightPx > 0f }
-        // The room the arrow takes over the pane, and under it.
-        val over = if (at?.up == true) ceil(at.heightPx).toInt() else 0
-        val under = if (at?.up == false) ceil(at.heightPx).toInt() else 0
-        val height = bounds.height() + over + under
-        val bitmap = cache?.takeIf { it.width == bounds.width() && it.height == height && cachedFor == at }
-            ?: render(bounds.width(), bounds.height(), over, under, at).also {
+        // The pane and the room its arrow takes on the edge it stands on.
+        fun out(edge: PointedDrawable.Edge) = ceil(at?.out(edge) ?: 0f).toInt()
+        room.set(
+            bounds.left - out(PointedDrawable.Edge.LEFT), bounds.top - out(PointedDrawable.Edge.TOP),
+            bounds.right + out(PointedDrawable.Edge.RIGHT), bounds.bottom + out(PointedDrawable.Edge.BOTTOM)
+        )
+        val bitmap = cache?.takeIf { it.width == room.width() && it.height == room.height() && cachedFor == at }
+            ?: render(at).also {
                 cache?.recycle()
                 cache = it
                 cachedFor = at
             }
-        canvas.drawBitmap(bitmap, bounds.left.toFloat(), (bounds.top - over).toFloat(), paint)
+        canvas.drawBitmap(bitmap, room.left.toFloat(), room.top.toFloat(), paint)
     }
 
-    private fun render(width: Int, height: Int, over: Int, under: Int, at: PointedDrawable.Arrow?): Bitmap {
-        val bitmap = createBitmap(width, height + over + under)
+    // The pane and its arrow, in a picture as large as room.
+    private fun render(at: PointedDrawable.Arrow?): Bitmap {
+        val width = bounds.width()
+        val height = bounds.height()
+        val bitmap = createBitmap(room.width(), room.height())
         val canvas = Canvas(bitmap)
         val half = minOf(width, height) / 2f
         val path = Path().apply {
-            val rect = RectF(0f, over.toFloat(), width.toFloat(), (over + height).toFloat())
+            val rect = RectF(bounds).apply { offset(-room.left.toFloat(), -room.top.toFloat()) }
             val corners = radii
             if (corners == null) {
                 val corner = radius.coerceAtMost(half)

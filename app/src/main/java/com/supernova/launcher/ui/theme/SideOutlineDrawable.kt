@@ -55,10 +55,9 @@ class SideOutlineDrawable(
         // Inside the edge, as the plate's own stroke is: along the shape
         // drawn half the line's width in.
         val pointed = plate?.pointedShape(half)
-        val up = plate?.arrow?.takeIf { pointed != null }?.let { if (it.up) it.heightPx else 0f } ?: 0f
-        val down = plate?.arrow?.takeIf { pointed != null }?.let { if (it.up) 0f else it.heightPx } ?: 0f
+        val arrow = plate?.arrow?.takeIf { pointed != null }
         if (pointed != null) path.set(pointed)
-        val cuts = line.cuts(outline.sides, up, down)
+        val cuts = line.cuts(outline.sides, arrow)
         if (cuts.isEmpty()) canvas.drawPath(path, paint)
         cuts.forEach {
             band.set(b.left + it.left, b.top + it.top, b.left + it.right, b.top + it.bottom)

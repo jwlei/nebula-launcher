@@ -52,7 +52,8 @@ class MenuBubble(
     fun point(up: Boolean, tipX: Float?) {
         val room = if (tipX == null) 0 else arrowPx
         if (up) setPadding(0, room, 0, 0) else setPadding(0, 0, 0, room)
-        plate.arrow = tipX?.let { PointedDrawable.Arrow(up, it, arrowPx.toFloat()) }
+        val edge = if (up) PointedDrawable.Edge.TOP else PointedDrawable.Edge.BOTTOM
+        plate.arrow = tipX?.let { PointedDrawable.Arrow(edge, it, arrowPx.toFloat()) }
     }
 
     // Uncovers the menu from its arrow's edge to its full height as it opens.

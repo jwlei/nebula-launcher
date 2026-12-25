@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.backdrop
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
+import android.graphics.Matrix
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
@@ -16,7 +17,8 @@ import kotlin.math.hypot
 
 // Nebula: a surface's plate with a small arrow on its top or bottom edge, to
 // what it was opened from: the popup menu's (BubbleDrawable) and an open
-// folder's card (FolderArrow). One shape: the blur, the colour, the border
+// folder's card (FolderArrow); on a side edge for the card the Folders page's
+// preview stands beside its icon. One shape: the blur, the colour, the border
 // and the shadow all run through the arrow. Without one it draws as its
 // parent does, and so it does with a faded border, whose edge is no line to
 // stand on.
@@ -29,19 +31,25 @@ open class PointedDrawable(
     private val outside: Boolean = false
 ) : BackdropDrawable(surface, clearToo), Pointed {
 
-    // up: on the top edge, pointing up, else on the bottom. tipX: in this
-    // drawable, the middle of its base. lean: how far to the right of that
-    // its tip stands (left below 0), for one that points aside; 0 stands
-    // straight.
-    data class Arrow(val up: Boolean, val tipX: Float, val heightPx: Float, val lean: Float = 0f) {
+    // The edge it stands on, pointing away from the plate.
+    enum class Edge { TOP, BOTTOM, LEFT, RIGHT }
+
+    // along: the middle of its base, in this drawable: from its left, or for
+    // one on a side from its top. lean: how far to the right of that its tip
+    // stands (left below 0), or down on a side, for one that points aside; 0
+    // stands straight.
+    data class Arrow(val edge: Edge, val along: Float, val heightPx: Float, val lean: Float = 0f) {
         val halfWidth: Float get() = halfWidth(heightPx)
+
+        // How far out of the plate it reaches on this edge.
+        fun out(on: Edge): Float = if (on == edge) heightPx else 0f
 
         // The arrow of a plate drawn [by] inside its edge on every side: its
         // sides stay parallel, so it is a little lower, and leans as much
         // less.
         fun inset(by: Float): Arrow {
             val lower = (heightPx - by * LOWER_PER_INSET).coerceAtLeast(0f)
-            return copy(tipX = tipX - by, heightPx = lower, lean = if (heightPx > 0f) lean * lower / heightPx else 0f)
+            return copy(along = along - by, heightPx = lower, lean = if (heightPx > 0f) lean * lower / heightPx else 0f)
         }
     }
 
@@ -145,7 +153,10 @@ open class PointedDrawable(
     private fun shape(at: Arrow, inset: Float, into: Path): Path {
         body.set(bounds)
         if (!outside) {
-            if (at.up) body.top += at.heightPx else body.bottom -= at.heightPx
+            body.top += at.out(Edge.TOP)
+            body.bottom -= at.out(Edge.BOTTOM)
+            body.left += at.out(Edge.LEFT)
+            body.right -= at.out(Edge.RIGHT)
         }
         body.inset(inset, inset)
         RoundCorners.grow(radii, cornerRadius, -inset, corners)
@@ -161,21 +172,31 @@ open class PointedDrawable(
         // How much of the arrow its rounded tip takes.
         private const val TIP_SHARE = 0.3f
         private const val HALF_WIDTH_TO_HEIGHT = 1.15f
+
+        // The matrix that changes x and y about.
+        private val X_FOR_Y = floatArrayOf(0f, 1f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
+
         // How much lower an arrow is for each pixel its plate is drawn in:
         // its tip comes in by 1 / sin of half its angle, its base by 1.
         private val LOWER_PER_INSET = hypot(1f, HALF_WIDTH_TO_HEIGHT) / HALF_WIDTH_TO_HEIGHT - 1f
 
         fun halfWidth(heightPx: Float): Float = heightPx * HALF_WIDTH_TO_HEIGHT
 
-        // The arrow on body's top or bottom edge, into [into]: from a pixel
-        // inside the edge out to the tip, rounded off. at.tipX is from
-        // body's left. A leaning one keeps its base and moves its tip, each
-        // shoulder the same share of its side down from the tip.
+        // The arrow on body's edge, into [into]: from a pixel inside the edge
+        // out to the tip, rounded off. at.along is from body's corner. A
+        // leaning one keeps its base and moves its tip, each shoulder the
+        // same share of its side down from the tip. One on a side is drawn as
+        // on the top or bottom, x and y then changed about.
         fun pointer(into: Path, body: RectF, at: Arrow) {
-            val edge = if (at.up) body.top + 1 else body.bottom - 1
-            val tip = if (at.up) body.top - at.heightPx else body.bottom + at.heightPx
+            val aside = at.edge == Edge.LEFT || at.edge == Edge.RIGHT
+            val (edge, tip) = when (at.edge) {
+                Edge.TOP -> body.top + 1 to body.top - at.heightPx
+                Edge.BOTTOM -> body.bottom - 1 to body.bottom + at.heightPx
+                Edge.LEFT -> body.left + 1 to body.left - at.heightPx
+                Edge.RIGHT -> body.right - 1 to body.right + at.heightPx
+            }
             val shoulder = tip + (edge - tip) * TIP_SHARE
-            val x = body.left + at.tipX
+            val x = (if (aside) body.top else body.left) + at.along
             val tipX = x + at.lean
             val start = x - at.halfWidth
             val end = x + at.halfWidth
@@ -185,6 +206,7 @@ open class PointedDrawable(
             into.quadTo(tipX, tip, tipX + (end - tipX) * TIP_SHARE, shoulder)
             into.lineTo(end, edge)
             into.close()
+            if (aside) into.transform(Matrix().apply { setValues(X_FOR_Y) })
         }
 
         // plain's shape and colour, ready to take an arrow outside its

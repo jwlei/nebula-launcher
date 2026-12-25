@@ -852,6 +852,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
         }
         sizeIcons(scale)
+        folderStage?.homeIconPx = folderIconPx(prefs)
         folderIcon?.let { (view, icon) ->
             icon.setAppSize(prefs)
             view.invalidate()
@@ -880,6 +881,16 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(folderCardBg, folder, resources.displayMetrics.density)
         }
         tickFolderBehind(prefs)
+    }
+
+    // Nebula: the box the folder's icon has where it is kept: an icon's on the
+    // home screen, or in the drawer.
+    private fun folderIconPx(prefs: LauncherPrefs): Int {
+        val inDrawer = folder?.over == com.supernova.launcher.ui.FolderOver.DRAWER
+        val scale =
+            if (inDrawer && !prefs.drawerMatchDesktop) prefs.drawerIconScale
+            else prefs.iconScale * desktopDrawnFit(prefs)
+        return (dp(ICON_BASE_DP) * scale).toInt()
     }
 
     // Whether the folder's card must be built again: its columns or rows

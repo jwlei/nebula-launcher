@@ -26,7 +26,9 @@ import com.supernova.launcher.ui.dp
 // card where the screen is, so a card centred on the screen stands apart from
 // one centred on its icon; one that fills the screen looks the same either
 // way, as it does there. A window that opens in one place whatever its icon
-// (look null) stands beside it, a static one at the edge it keeps to.
+// (look null) stands beside it, a static one at the edge it keeps to. Beside
+// the window it opens at itself, Show arrow's arrow is on the window's side
+// (FolderArrow.beside).
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class FolderStage(
     context: Context,
@@ -58,7 +60,19 @@ internal class FolderStage(
             requestLayout()
         }
 
-    private val iconPx = context.dp(ICON_DP)
+    // How large the folder's icon is where the window opens from it, in px:
+    // with the window it is as large as there, and shrinks with it.
+    var homeIconPx = context.dp(ICON_DP)
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    private val iconPx get() = boxOf(shot.icon)
+    private fun boxOf(icon: FolderShot.Icon): Int =
+        if (icon == FolderShot.Icon.ALONE) context.dp(ICON_DP) else homeIconPx
+
     private val margin = context.dp(MARGIN_DP)
     private val gap = context.dp(GAP_DP)
     private val onIcon get() = look?.direction == FolderDirection.ON_ICON
@@ -67,7 +81,7 @@ internal class FolderStage(
         clipChildren = false
         clipToPadding = false
         // The icon first: a card over it hides it, as on the home screen.
-        addView(icon, LayoutParams(iconPx, iconPx))
+        addView(icon, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         addView(card, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
 
@@ -95,15 +109,16 @@ internal class FolderStage(
 
     private fun sizeOf(icon: FolderShot.Icon, cardHeight: Int): Size {
         val wide = card.measuredWidth + 2 * margin
+        val iconPx = boxOf(icon)
         return when {
             icon == FolderShot.Icon.ALONE -> Size(iconPx + 2 * margin, iconPx + 2 * margin)
             icon == FolderShot.Icon.NONE -> Size(wide, cardHeight + 2 * margin)
-            icon == FolderShot.Icon.BESIDE -> Size(wide + iconPx + margin, cardHeight)
-            look == null -> Size(wide + iconPx + margin, cardHeight + 2 * gap + edgeRoom)
+            icon == FolderShot.Icon.BESIDE -> Size(wide + iconPx + margin, maxOf(cardHeight, iconPx))
+            look == null -> Size(wide + iconPx + margin, maxOf(cardHeight + edgeRoom, iconPx) + 2 * gap)
             else -> {
                 val screen = resources.displayMetrics.widthPixels
-                val height = 2 * margin + cardHeight + if (onIcon) 0 else gap + iconPx
-                Size(FolderBackdrop.stripWidth(wide, screen, context.dp(SPARE_DP)), height)
+                val height = if (onIcon) maxOf(cardHeight, iconPx) else cardHeight + gap + iconPx
+                Size(FolderBackdrop.stripWidth(wide, screen, context.dp(SPARE_DP)), height + 2 * margin)
             }
         }
     }
@@ -118,8 +133,12 @@ internal class FolderStage(
         icon.layout(box.left, box.top, box.left + iconPx, box.top + iconPx)
         val (left, top) = if (opens == null) cardBeside(width, height) else cardAt(opens, width, height, box)
         card.layout(left, top, left + card.measuredWidth, top + card.measuredHeight)
-        (card.background as? Pointed)?.arrow =
-            if (opens?.arrow == true) FolderArrow.still(card, left, top, box, cornerPx) else null
+        (card.background as? Pointed)?.arrow = when {
+            look?.arrow != true -> null
+            opens != null -> FolderArrow.still(card, left, top, box, cornerPx)
+            shot.icon == FolderShot.Icon.BESIDE && !onIcon -> FolderArrow.beside(card, left, top, box, cornerPx)
+            else -> null
+        }
     }
 
     // At the start of the strip, or alone in its middle.
@@ -153,7 +172,7 @@ internal class FolderStage(
     // card's centre: in the lower half, its row's foot, or the middle of
     // the strip for a card over it.
     private fun iconBox(width: Int, height: Int): FolderPlacement.Box {
-        val left = (width * ICON_AT).toInt() - iconPx / 2
+        val left = ((width * ICON_AT).toInt() - iconPx / 2).coerceAtLeast(0)
         val top = if (onIcon) (height - iconPx) / 2 else height - margin - iconPx
         return FolderPlacement.Box(left, top, iconPx, iconPx)
     }
@@ -169,6 +188,7 @@ internal class FolderStage(
             }
         }
 
+        // On its own.
         private const val ICON_DP = 64
         private const val MARGIN_DP = 12
         private const val GAP_DP = 8
