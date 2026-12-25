@@ -284,6 +284,7 @@ class DrawerController(
     private val expansion = DrawerExpansion()
     private val release = SheetRelease()
     private val rows = RowCascade(binding.drawerSheet, ::risingList)
+    private val moves = DrawerMoves(binding.drawerSheet, binding.dockBar)
     private var selectedTab: Any? = null
     // Nebula: each tab's place in the list while For every tab is on
     // (DrawerMemory.keepsEveryTab), taken as another tab is picked.
@@ -2092,9 +2093,11 @@ class DrawerController(
     // Nebula: the pull began on an open drawer (beginClosePull).
     private var pullsShut = false
 
-    fun beginPull() {
+    // x, y: where in the window the swipe began.
+    fun beginPull(x: Float, y: Float) {
         if (isPulling) return
         if (!transition.slides) {
+            if (!isVisible) moves.startAt(x, y)
             open()
             return
         }
@@ -2238,6 +2241,7 @@ class DrawerController(
         if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
         if (content) applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
         if (isPulling && !pullsShut) rows.follow(p)
+        moves.frame(transition, p)
         applyHome(p)
     }
 
@@ -2327,12 +2331,7 @@ class DrawerController(
         scrim.alpha = DrawerOpenCurve.scrimAlpha(drawerHomeProgress, dim, searchHold)
         if (p == homeProgress) return
         homeProgress = p
-        val alpha = DrawerOpenCurve.homeAlpha(p)
-        val shift = -DrawerOpenCurve.homeShift(p) * sheetHeight()
-        for (view in homeViews) {
-            view.alpha = alpha
-            view.translationY = shift
-        }
+        moves.drawHome(homeViews, transition, drawerHomeProgress, searchHold)
         // Keep intercepting taps through the sheet even at zero opacity.
         scrim.forceHasOverlappingRendering(false)
         scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
@@ -2462,6 +2461,7 @@ class DrawerController(
     private fun parkSheet() {
         finishSwipeKeyboard(open = false)
         rows.reset()
+        moves.reset()
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         progressAnimator?.cancel()
@@ -2478,17 +2478,14 @@ class DrawerController(
         applyHome(0f)
     }
 
-    // Zoom and Fade close under a swipe down the way they close on Back: in
-    // place, fading (and shrinking, for Zoom) with the finger, not sliding
-    // down (#294). The behavior still moves the sheet by layout offset;
+    // The openings that slide nothing close under a swipe down the way they
+    // close on Back: in place, fading (and growing, for Zoom) with the
+    // finger, not sliding down (#294). The behavior still moves the sheet by layout offset;
     // the translation holds it where it was opened. None fades with the
     // finger too, as nothing else would show how far the swipe has come.
     private fun dragInPlace(sheet: View, open: Float) {
         holdInPlace(sheet)
-        sheet.alpha = open
-        val scale = if (transition == DrawerTransition.ZOOM) ZOOM_FROM + (1f - ZOOM_FROM) * open else 1f
-        sheet.scaleX = scale
-        sheet.scaleY = scale
+        moves.place(transition, open)
         setProgress(open, translate = false, content = false)
     }
 
@@ -2515,20 +2512,16 @@ class DrawerController(
         val caught = sheet.visibility == View.VISIBLE
         ensureParkedExpanded()
         sheet.translationY = 0f
-        val zoom = transition == DrawerTransition.ZOOM
         // Default pivot is the view centre, which is what ZOOM wants.
         if (!caught) {
-            sheet.alpha = 0f
-            sheet.scaleX = if (zoom) ZOOM_FROM else 1f
-            sheet.scaleY = if (zoom) ZOOM_FROM else 1f
+            moves.place(transition, 0f)
+            moves.frame(transition, 0f)
         }
         sheet.visibility = View.VISIBLE
         val duration = if (instant) 0L else Animations.duration(prefs, transition.openMs)
         if (duration == 0L) {
-            sheet.alpha = 1f
-            sheet.scaleX = 1f
-            sheet.scaleY = 1f
-        } else {
+            moves.place(transition, 1f)
+        } else if (!transition.cuts) {
             sheet.animate().alpha(1f).scaleX(1f).scaleY(1f)
                 .setDuration(duration)
                 .setInterpolator(Motion.OUT)
@@ -2557,17 +2550,17 @@ class DrawerController(
         // Nebula: closing, as a slide out is: the fading sheet takes no
         // touches, and a swipe up or an open turns it round (open).
         isClosing = duration != 0L
+        val framed = duration == 0L || transition.cuts
         animateProgress(
             0f, duration, Motion.OUT,
-            translate = false, content = false
+            translate = false, content = false,
+            end = if (framed) finish::run else null
         )
-        if (duration == 0L) {
-            finish.run()
-        } else {
-            val zoom = transition == DrawerTransition.ZOOM
-            sheet.animate().alpha(0f)
-                .scaleX(if (zoom) ZOOM_FROM else 1f)
-                .scaleY(if (zoom) ZOOM_FROM else 1f)
+        if (!framed) {
+            val away = moves.at(transition, 0f)
+            sheet.animate().alpha(away.alpha)
+                .scaleX(away.scale)
+                .scaleY(away.scale)
                 .setDuration(duration)
                 .setInterpolator(Motion.OUT)
                 .withEndAction(finish)
@@ -5006,7 +4999,6 @@ class DrawerController(
         const val SPARE_PAGES = 3
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
-        const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
         const val PULL_TO_SEARCH_DP = 56f
         const val VELOCITY_UNITS_MS = 1000
     }

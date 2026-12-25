@@ -2122,7 +2122,7 @@ class LauncherActivity :
                     // A long-press may have armed an item drag since the down.
                     if (drag.isArmed || drag.activeItemPopup != null) return false
                     drawerPullActive = true
-                    drawer.beginPull()
+                    drawer.beginPull(drawerPullDownX, drawerPullDownY)
                     drawer.pullTo(-dy)
                     // The Open App Drawer haptic: one tick as the swipe
                     // takes the drawer.

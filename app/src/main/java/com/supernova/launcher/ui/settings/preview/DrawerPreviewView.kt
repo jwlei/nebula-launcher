@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerCut
 import com.supernova.launcher.ui.DrawerMotion
 import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerPose
@@ -44,6 +45,7 @@ class DrawerPreviewView(
         setPadding(paddingLeft, paddingBottom, paddingRight, paddingBottom)
     }
     private val sheet: FrameLayout
+    private val cut: DrawerCut
     private val dim = prefs.drawerBgDim
     private val speed = prefs.animationSpeed.factor
     private var transition = DrawerTransition.SLIDE_UP
@@ -78,6 +80,7 @@ class DrawerPreviewView(
             }
             addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
+        cut = DrawerCut(sheet)
         addView(home, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(scrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -145,6 +148,8 @@ class DrawerPreviewView(
     private fun draw(p: Float) {
         room.width = width.toFloat()
         room.height = height.toFloat()
+        room.startX = room.width / 2f
+        room.startY = room.height * SWIPE_FROM
         DrawerMotion.opening(transition, p, room, pose)
         home.alpha = pose.home.alpha
         home.translationY = pose.home.y
@@ -155,12 +160,15 @@ class DrawerPreviewView(
         sheet.scaleX = pose.scale
         sheet.scaleY = pose.scale
         content.alpha = pose.content
+        cut.show(pose.window)
     }
 
     private companion object {
         const val IDLE_MS = 700L
         const val HOLD_MS = 1000L
         const val PAUSE_MS = 300L
+        // How far down the page the swipe that opens it begins.
+        const val SWIPE_FROM = 0.75f
         // The drawer sheet's top corners (bg_drawer).
         const val SHEET_CORNER_DP = 24f
         const val PILL_HEIGHT_DP = 28f

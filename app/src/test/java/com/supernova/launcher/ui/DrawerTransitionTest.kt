@@ -15,7 +15,7 @@ class DrawerTransitionTest {
     @Test
     fun `new openings come after the ones older builds know`() {
         assertEquals(
-            listOf("SLIDE_UP", "ZOOM", "FADE", "NONE", "ROWS_RISE"),
+            listOf("SLIDE_UP", "ZOOM", "FADE", "NONE", "ROWS_RISE", "CIRCLE"),
             DrawerTransition.entries.map { it.name }
         )
     }
@@ -43,6 +43,7 @@ class DrawerTransitionTest {
         assertEquals(200L to 200L, DrawerTransition.ZOOM.times())
         assertEquals(200L to 200L, DrawerTransition.FADE.times())
         assertEquals(240L to 180L, DrawerTransition.ROWS_RISE.times())
+        assertEquals(260L to 180L, DrawerTransition.CIRCLE.times())
     }
 
     @Test

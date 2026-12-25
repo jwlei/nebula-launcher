@@ -958,6 +958,8 @@
     <string name="drawer_opening">App drawer opening</string>
     <!-- Choices of App drawer opening. Slides up, and the rows of apps come up one after another. -->
     <string name="drawer_opening_rows">Rows rise</string>
+    <!-- Seen through a circle that grows from where the swipe began. -->
+    <string name="drawer_opening_circle">Circle</string>
     <string name="drawer_close_on_launch">Close after launching</string>
     <string name="drawer_close_on_launch_summary">When off, you come back to the open drawer. With the Home button, only if Remember position is on.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>
