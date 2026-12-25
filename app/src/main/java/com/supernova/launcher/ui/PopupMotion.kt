@@ -95,7 +95,7 @@ object MenuMotion {
             menu.scaleY = look.from
             menu.animate().alpha(1f).scaleX(1f).scaleY(1f)
                 .setDuration((look.openMs * opening.speed).toLong())
-                .setInterpolator(Motion.OUT)
+                .setInterpolator(look::arrived)
                 .start()
             opening.inside()
         }

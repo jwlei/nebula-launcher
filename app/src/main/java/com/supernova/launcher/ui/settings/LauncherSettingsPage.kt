@@ -143,7 +143,7 @@ object LauncherSettingsPage {
             SearchAnimationRow.row(context, viewModel, rows),
             FolderAnimationRow.of(context, viewModel, actions.pickChoice)
                 .waitsOn(R.string.disable_animations, noAnimations).blockedWhen(phoneAnimationsOff),
-            MenuAnimationRow.of(viewModel, rows).waitsOn(R.string.disable_animations, noAnimations)
+            MenuAnimationRow.of(context, viewModel, rows).waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
         )
     }

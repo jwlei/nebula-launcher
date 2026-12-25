@@ -15,9 +15,9 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 // themselves, since the plate is larger than they are.
 @SuppressLint("ViewConstructor")
 class MenuBubble(
-    rows: View,
+    private val rows: View,
     surface: ResolvedSurface,
-    cornerPx: Float
+    private val cornerPx: Float
 ) : FrameLayout(rows.context) {
 
     private val density = resources.displayMetrics.density
@@ -51,6 +51,23 @@ class MenuBubble(
         val room = if (tipX == null) 0 else arrowPx
         if (up) setPadding(0, room, 0, 0) else setPadding(0, 0, 0, room)
         plate.arrow = tipX?.let { PointedDrawable.Arrow(up, it, arrowPx.toFloat()) }
+    }
+
+    // Uncovers the menu from its arrow's edge to its full height as it opens.
+    // Only the drawing is cut: the rows take touches from the first frame.
+    internal fun unroll(above: Boolean, speed: Float) {
+        val cut = UnrolledOutline(cornerPx)
+        val least = paddingTop + paddingBottom + (2 * cornerPx).toInt()
+        rows.outlineProvider = cut
+        val whole = {
+            plate.shown = null
+            rows.outlineProvider = RoundOutline(cornerPx)
+        }
+        playOpening((MenuAnimation.UNROLL.openMs * speed).toLong(), Motion.OUT, done = whole) { share ->
+            cut.shown = UnrollMath.shown(share, height, least, fromTop = !above)
+            plate.shown = cut.shown.run { top..bottom }
+            rows.invalidateOutline()
+        }
     }
 
     companion object {

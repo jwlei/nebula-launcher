@@ -2145,7 +2145,8 @@ object SettingsCatalogue {
                     set = { viewModel.setPopupActionIcons(it) },
                     subtitle = R.string.popup_action_icons_summary
                 )
-            ) + MenuHintRows.of(context, viewModel, rows) + MenuAnimationRow.onMenuPage(viewModel, rows) + listOf(
+            ) + MenuHintRows.of(context, viewModel, rows) + listOf(
+                MenuAnimationRow.onMenuPage(context, viewModel, rows),
                 SettingItem.Header(R.string.group_popup_menu),
                 SettingItem.Row(
                     R.string.popup_menu_rows,

@@ -101,7 +101,7 @@ class BackupRoundTripTest {
             returningOnlyUnlocked = true,
             menuHintLook = MenuHintLook.ARROW_STRIP,
             drawerClosing = DrawerClosing.INTO_DOCK,
-            menuAnimation = MenuAnimation.ROWS,
+            menuAnimation = MenuAnimation.UNROLL,
             folderAppSize = 130,
             folderIconPlate = false,
             folderDimOff = true,

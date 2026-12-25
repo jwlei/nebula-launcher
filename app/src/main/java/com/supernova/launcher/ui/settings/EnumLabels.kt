@@ -621,6 +621,7 @@ object EnumLabels {
     fun of(animation: com.supernova.launcher.ui.MenuAnimation): Int = when (animation) {
         com.supernova.launcher.ui.MenuAnimation.GROW -> R.string.menu_animation_grow
         com.supernova.launcher.ui.MenuAnimation.ROWS -> R.string.menu_animation_rows
+        com.supernova.launcher.ui.MenuAnimation.UNROLL -> R.string.menu_animation_unroll
     }
 
     // Nebula: a Folder widget's header, and the name on an open folder's card.

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings
 
+import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.ui.LauncherViewModel
@@ -11,15 +12,20 @@ import com.supernova.launcher.ui.editDrawerExtras
 // LauncherPrefs has no room.
 internal object MenuAnimationRow {
 
-    fun of(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem = rows.choice(
+    fun of(context: Context, viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem = rows.choice(
         R.string.menu_animation, MenuAnimation.entries,
-        { DrawerExtras.of(it).menuAnimation }, { EnumLabels.of(it) }
+        { DrawerExtras.of(it).menuAnimation }, { EnumLabels.of(it) },
+        subtitle = { prefs ->
+            val picked = MenuAnimation.of(prefs)
+            val plays = picked.on(prefs.popupStyle) == picked
+            context.getString(if (plays) EnumLabels.of(picked) else R.string.menu_animation_unroll_pills)
+        }
     ) { animation ->
         viewModel.editDrawerExtras { copy(menuAnimation = animation) }
     }
 
-    fun onMenuPage(viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem =
-        of(viewModel, rows).blockedWhen {
+    fun onMenuPage(context: Context, viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem =
+        of(context, viewModel, rows).blockedWhen {
             LauncherSettingsPage.animationsOff(it) ?: LauncherSettingsPage.phoneAnimationsOff(it)
         }
 }

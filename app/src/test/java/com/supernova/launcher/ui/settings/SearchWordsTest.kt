@@ -227,7 +227,7 @@ class SearchWordsTest {
         R.string.popup_menu_rows to listOf("context menu", "uninstall", "app info", "close app"),
         R.string.menu_hint to listOf("scroll", "more", "hint", "scrollbar", "overflow", "arrow"),
         R.string.menu_hint_look to listOf("scroll", "more", "hint", "scrollbar", "fade"),
-        R.string.menu_animation to listOf("menu animation", "popup animation", "long-press", "cascade"),
+        R.string.menu_animation to listOf("menu animation", "popup animation", "long-press", "cascade", "unroll"),
         R.string.gesture_double_tap to listOf(
             "sleep", "double tap to sleep", "turn off screen", "flashlight", "torch", "screenshot"
         ),

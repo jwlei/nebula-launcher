@@ -619,6 +619,8 @@
     <string name="menu_animation">Menyanimasjon</string>
     <string name="menu_animation_grow">Voks frem</string>
     <string name="menu_animation_rows">Rad for rad</string>
+    <string name="menu_animation_unroll">Rull ut</string>
+    <string name="menu_animation_unroll_pills">Rull ut · egne piller kommer rad for rad</string>
     <string name="popup_shape">Menyform</string>
     <string name="popup_shape_panel">Ett panel</string>
     <string name="popup_shape_pills">Egne piller</string>
@@ -1421,7 +1423,7 @@
     <string name="badge_keywords">merke, varselprikk, prikker, antall varsler, tall</string>
     <string name="popup_rows_keywords">langt trykk, trykk lenge, kontekstmeny, avinstaller, appinfo, lukk app</string>
     <string name="menu_hint_keywords">flere rader, rulle, bla, rullefelt, pil, uttoning, scroll</string>
-    <string name="menu_animation_keywords">menyen ved langt trykk, åpning, bevegelse, overgang, voks, vokser, rader, popup</string>
+    <string name="menu_animation_keywords">menyen ved langt trykk, åpning, bevegelse, overgang, voks, vokser, rader, rull, popup</string>
     <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>
     <string name="swipe_down_keywords">varsler, varselpanel, hurtiginnstillinger</string>
     <string name="pinch_keywords">zoom, fingre, knip inn, knip ut</string>

@@ -268,7 +268,7 @@ class SupernovaPopupMenu(
     }
 
     // Nebula: how it opens; its look (Menu animation) is set before show().
-    internal val entrance = MenuEntrance(content, scroller, bubble)
+    internal val entrance = MenuEntrance(content, scroller, bubble, style)
 
     // A transparent gutter for the shadow to fall into. The popup window is
     // sized to its content, so without this the window ends at the menu's edge

@@ -15,7 +15,18 @@ enum class MenuAnimation(val openMs: Long, val from: Float) {
     GROW(openMs = 150L, from = 0.95f),
 
     // Its rows follow one after the other, nearest the arrow first (MenuCascade).
-    ROWS(openMs = 100L, from = 0.95f);
+    ROWS(openMs = 100L, from = 0.95f),
+
+    // It is uncovered from its arrow's edge, its rows standing still (MenuBubble.unroll).
+    UNROLL(openMs = 180L, from = 1f);
+
+    // What a menu of this style plays: Separate pills are no one slab to unroll.
+    fun on(style: PopupMenuStyle): MenuAnimation =
+        if (this == UNROLL && style == PopupMenuStyle.PILLS) ROWS else this
+
+    // How solid the menu as a whole is, and how near its size. share: of openMs.
+    fun arrived(share: Float): Float =
+        Motion.OUT.getInterpolation(share).let { if (this == UNROLL) UnrollMath.solid(it) else it }
 
     object Names : SettingEnumSerializer<MenuAnimation>("MenuAnimation", entries, GROW)
 
@@ -35,13 +46,25 @@ internal class MenuOpening(
 )
 
 // One menu's opening. bubble: its slab round the rows, null for separate pills.
-internal class MenuEntrance(private val rows: MenuRows, private val scroller: View, private val bubble: MenuBubble?) {
+internal class MenuEntrance(
+    private val rows: MenuRows,
+    private val scroller: View,
+    private val bubble: MenuBubble?,
+    private val style: PopupMenuStyle
+) {
 
     var look: MenuAnimation = MenuAnimation.GROW
 
     // at: the point it grows out of. above: it stands over its anchor.
-    fun opening(at: PointF, above: Boolean, speed: Float) = MenuOpening(at, speed, look) {
-        if (look == MenuAnimation.ROWS) rows.cascadeIn(scroller, above, speed)
+    fun opening(at: PointF, above: Boolean, speed: Float): MenuOpening {
+        val plays = look.on(style)
+        return MenuOpening(at, speed, plays) {
+            when (plays) {
+                MenuAnimation.GROW -> Unit
+                MenuAnimation.ROWS -> rows.cascadeIn(scroller, above, speed)
+                MenuAnimation.UNROLL -> bubble?.unroll(above, speed)
+            }
+        }
     }
 
     // Has a settings preview open as the menu does. Not its outermost view,
