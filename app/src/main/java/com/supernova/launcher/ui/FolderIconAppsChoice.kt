@@ -6,7 +6,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.ui.settings.Choice
-import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.FolderIconRows
 import com.supernova.launcher.ui.settings.PictureChoicePage
 
 // Nebula: under the icon in a folder's Edit sheet, how the apps in it are
@@ -36,7 +36,7 @@ internal class FolderIconAppsChoice(
     }
 
     private fun name(apps: FolderArrangement?): String =
-        context.getString(apps?.let(EnumLabels::of) ?: R.string.folder_look_follow)
+        apps?.let { FolderIconRows.name(context, it) } ?: context.getString(R.string.folder_look_follow)
 
     private fun pick() {
         val draw = painter() ?: return

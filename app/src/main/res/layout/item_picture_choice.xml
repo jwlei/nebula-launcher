@@ -17,7 +17,7 @@
         android:scaleType="centerInside" />
 
     <!-- Two lines on every tile, so those of a row are one height. -->
-    <TextView
+    <com.supernova.launcher.ui.settings.TileNameText
         android:id="@+id/pictureChoiceName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

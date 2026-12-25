@@ -26,7 +26,7 @@ internal object FolderIconRows {
     // still finds by its name.
     fun page(context: Context, viewModel: LauncherViewModel, pickChoice: (Choice) -> Unit): SettingItem {
         val choices = FolderArrangement.CHOICES
-        val name: (FolderArrangement) -> String = { context.getString(EnumLabels.of(it)) }
+        val name: (FolderArrangement) -> String = { name(context, it) }
         return SettingItem.Row(
             R.string.folder_icon_apps,
             subtitle = { name(FolderArrangement.of(it)) },
@@ -52,6 +52,10 @@ internal object FolderIconRows {
         ).searchableBy(R.string.folder_prioritize_first).describedBy(R.string.folder_prioritize_first_previews)
     }
 
+    // Its name, in the rows, on the tiles and on the Edit sheet.
+    fun name(context: Context, apps: FolderArrangement): String =
+        TileNameText.unbroken(context.getString(EnumLabels.of(apps)))
+
     // The style under First app larger stays as it was.
     internal fun writes(apps: FolderArrangement): List<PrefWrite<*>> = listOfNotNull(
         PrefWrite(Pref.folderPreviewStyle, apps.style).takeUnless { apps.firstLarger },
@@ -64,7 +68,7 @@ internal object FolderIconRows {
         target: FolderTarget,
         rows: FolderStyleRows
     ): List<SettingItem> {
-        val name: (FolderArrangement) -> String = { context.getString(EnumLabels.of(it)) }
+        val name: (FolderArrangement) -> String = { name(context, it) }
         // Its icon is then its first app's.
         val firstOnly: (LauncherPrefs) -> SettingItem.HiddenBy? = {
             val first = FolderLooks.swipeIcon(it, rows.look()) == SwipeIcon.FIRST_APP
