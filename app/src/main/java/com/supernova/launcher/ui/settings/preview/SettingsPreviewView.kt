@@ -211,6 +211,11 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var popupMenu: com.supernova.launcher.ui.SupernovaPopupMenu? = null
     // Nebula: whether that menu is a short one, for its scroll hint to show.
     private val menuHint = PreviewMenuHint()
+    // Nebula: the few rows it has at rest, how many are left out of them,
+    // and what holds it to the room.
+    private val menuPick = PreviewMenuPick()
+    private var menuLeftOut = 0
+    private var menuFrame: FitWidthFrame? = null
 
     // Nebula: whose shade and blur the Folders page's folder stands on.
     private val folderPlace = PreviewFolderPlace()
@@ -255,7 +260,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
         bound = prefs to viewModel
-        menuHint.follow(prefs.takeIf { kind == PreviewKind.ICON_ROW })
+        followMenu(prefs.takeIf { kind == PreviewKind.ICON_ROW })
         removeAllViews()
         forget()
         keepsLargestIconRoom = kind in ICON_SIZE_BARS
@@ -279,6 +284,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
+    }
+
+    // prefs: what the menu is to draw, null for another page's preview.
+    private fun followMenu(prefs: LauncherPrefs?) {
+        menuHint.follow(prefs)
+        if (prefs == null) menuPick.leave()
     }
 
     // Nebula: a preview of a surface that blurs stands for the screen round
@@ -437,6 +448,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         badgeRaw = null
         swipeIcon = null
         popupMenu = null
+        menuFrame = null
         feedPreview = null
         editPreview = null
     }
@@ -643,7 +655,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     val cutOff: Int
         get() = widgetGrid?.cutOff ?: widgetPage?.cutOff ?: feedPreview?.cutOff ?: folderRoom?.cutOff
             ?: indexPreview?.let { (it.cutOff * drawnScale(it.view)).toInt() }
-            ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
+            ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() }
+            ?: menuFrame?.let { it.squeezed + menuLeftOut * dp(LEFT_OUT_DP) } ?: 0
 
     // Nebula: its card is on its way between its two sizes (PreviewPane).
     var resizing = false
@@ -941,7 +954,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         val icons = markedIcons(viewModel, apps.take(ICON_ROW_APPS))
         row.addView(icons, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(
-            FitWidthFrame(context, keepsHeight = false).apply { addView(popupPreview(prefs, apps)) },
+            // As tall at rest however few rows there are, so it stays put.
+            FitWidthFrame(context, keepsHeight = false, fitsRoom = true, fillsRoom = !showsAll).also {
+                menuFrame = it
+                it.addView(popupPreview(prefs, apps))
+            },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ICON_ROW_POPUP_WEIGHT)
         )
         addView(row, stripParams())
@@ -995,7 +1012,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.hint = com.supernova.launcher.ui.MenuHintLook.of(prefs)
         menu.entrance.look = com.supernova.launcher.ui.MenuAnimation.of(prefs)
         popupMenu = menu
-        val shown = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
+        val all = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
+        val shown = menuPick.few(all).let { if (showsAll) all else it }
+        menuLeftOut = all.rows.size - shown.rows.size
         if (shown.notification) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
@@ -2452,13 +2471,21 @@ class SettingsPreviewView @JvmOverloads constructor(
     // widened the row and shrank its icons (#390).
     // Nebula: maxHeight (0 for none) shrinks it further where it would stand
     // taller than that: the search window with a query typed is a screen
-    // long, and left the page's rows no room under its preview.
+    // long, and left the page's rows no room under its preview. fitsRoom:
+    // the height its page has for it now, where it says so, in its place;
+    // fillsRoom: and it is as tall as that whatever is in it.
     private class FitWidthFrame(
         context: Context,
         private val keepsHeight: Boolean = true,
         private val childWidth: Int = 0,
-        private val maxHeight: Int = 0
+        private val maxHeight: Int = 0,
+        private val fitsRoom: Boolean = false,
+        private val fillsRoom: Boolean = false
     ) : FrameLayout(context) {
+        // How much shorter it is than its width alone would have it.
+        var squeezed = 0
+            private set
+
         init {
             clipChildren = false
             clipToPadding = false
@@ -2470,17 +2497,25 @@ class SettingsPreviewView @JvmOverloads constructor(
             val width =
                 if (childWidth > 0) MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY) else unspecified
             val room = MeasureSpec.getSize(widthMeasureSpec)
-            child.measure(width, roomInside(room, heightMeasureSpec) ?: unspecified)
+            // One that is scaled into its room takes the height it wants.
+            child.measure(width, roomInside(room, heightMeasureSpec).takeIf { !fitsRoom } ?: unspecified)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
             val wide = if (fits) 1f else room / child.measuredWidth.toFloat()
-            val tall = if (maxHeight > 0 && child.measuredHeight > 0) maxHeight / child.measuredHeight.toFloat() else 1f
+            val told = PreviewRoom.inSpec(heightMeasureSpec).takeIf { fitsRoom }
+            val most = told ?: maxHeight
+            val tall = if (most > 0 && child.measuredHeight > 0) most / child.measuredHeight.toFloat() else 1f
             val scale = minOf(wide, tall)
             child.pivotX = 0f
             child.pivotY = 0f
             child.scaleX = scale
             child.scaleY = scale
-            val kept = if (maxHeight > 0) minOf(child.measuredHeight, maxHeight) else child.measuredHeight
-            val height = if (keepsHeight) kept else (child.measuredHeight * scale).toInt()
+            val kept = if (most > 0) minOf(child.measuredHeight, most) else child.measuredHeight
+            val height = when {
+                fillsRoom && told != null -> told
+                keepsHeight -> kept
+                else -> (child.measuredHeight * scale).toInt()
+            }
+            squeezed = (child.measuredHeight * wide).toInt() - (child.measuredHeight * scale).toInt()
             setMeasuredDimension(
                 resolveSize((child.measuredWidth * scale).toInt(), widthMeasureSpec),
                 resolveSize(height, heightMeasureSpec)
@@ -2548,12 +2583,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
 
+        // About how tall a menu's row left out at rest is.
+        const val LEFT_OUT_DP = 40
+
         // Of those, always there on a page (DrawerPreviewStack).
         const val DRAWER_LEAST_ROWS = 2
 
         // The previews that leave some out until they are enlarged.
         val LESS_AT_REST =
-            setOf(PreviewKind.DRAWER)
+            setOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW)
         const val DRAWER_LIST_ICON_DP = 40
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,

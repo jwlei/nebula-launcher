@@ -56,7 +56,7 @@ class PreviewRoomTest {
         assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.rest(PreviewKind.SEARCH, screen))
         assertEquals(200, PreviewRoom.rest(PreviewKind.DOCK, screen))
         assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.large(PreviewKind.SEARCH, screen))
-        listOf(PreviewKind.DRAWER).forEach {
+        listOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW).forEach {
             assertEquals(200, PreviewRoom.rest(it, screen))
             assertEquals(328, PreviewRoom.large(it, screen))
         }
