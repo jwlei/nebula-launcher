@@ -579,7 +579,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // the Home strip keeps a fixed height: dragging a bar never moves the
     // list under the finger.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        super.onMeasure(widthMeasureSpec, toldRoom(heightMeasureSpec))
         if (!keepsLargestIconRoom) return
         // The tallest icon sets the strip's height. Slots split the width
         // unevenly by a pixel, so boxes held inside them can differ by one.
@@ -597,6 +597,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             setMeasuredDimension(measuredWidth, resolveSize(measuredHeight + growth, heightMeasureSpec))
         }
     }
+
+    // Nebula: the height its card has for it (PreviewRoom.inSpec); on its own
+    // it has none, though a sheet that scrolls tells its height the same way.
+    private fun toldRoom(heightMeasureSpec: Int): Int =
+        if (pane == null && MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else heightMeasureSpec
 
     // How much a view is shrunk on screen by the frames between it and
     // this preview.

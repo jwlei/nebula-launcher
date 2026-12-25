@@ -1652,11 +1652,9 @@ class SettingsActivity : AppCompatActivity() {
                 it.clipToPadding = false
                 binding.previewPane.addView(
                     it,
-                    // Centred in its card, however short the preview is.
                     android.widget.FrameLayout.LayoutParams(
                         android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
-                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
-                        android.view.Gravity.CENTER_VERTICAL
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
                     )
                 )
             }
@@ -1667,7 +1665,7 @@ class SettingsActivity : AppCompatActivity() {
             view.folder = item?.folder()
             view.listPage.page = section?.title ?: 0
             previews.attach(view, preview.kind)
-            fitPaneTo(view)
+            fitPaneTo(view, preview.kind)
             val folders = if (preview.kind == PreviewKind.FOLDER) "${section?.title}/${item?.key()}" else null
             val changed = listOf(folderRows.follow(folders, prefs, view.folder?.look), view.changedMenuRow)
             changed.firstOrNull { it != 0 }?.let { heldRow.take(RowSpot(it)) }
@@ -1677,11 +1675,14 @@ class SettingsActivity : AppCompatActivity() {
 
     // A preview that paints its own surface fills the card, its minimum
     // height included, except the dock's, which the card hugs; the others
-    // sit inside its padding.
-    private fun fitPaneTo(view: com.supernova.launcher.ui.settings.preview.SettingsPreviewView) {
+    // sit inside its padding. Nebula: none is taller than its room, and the
+    // minimum follows it down (a phone on its side).
+    private fun fitPaneTo(view: com.supernova.launcher.ui.settings.preview.SettingsPreviewView, kind: PreviewKind) {
+        val room = com.supernova.launcher.ui.settings.preview.PreviewRoom.rest(kind, resources.displayMetrics)
+        binding.previewPane.room = room
         val pad = if (view.fillsPane) 0 else resources.getDimensionPixelSize(R.dimen.space_sm)
         binding.previewPane.setPadding(binding.previewPane.paddingLeft, pad, binding.previewPane.paddingRight, pad)
-        val paneMin = resources.getDimensionPixelSize(R.dimen.settings_preview_min_height)
+        val paneMin = resources.getDimensionPixelSize(R.dimen.settings_preview_min_height).coerceAtMost(room)
         binding.previewPane.minimumHeight = if (view.fillsPane && !view.keepsPaneHeight) 0 else paneMin
         view.minimumHeight = if (view.keepsPaneHeight) paneMin else 0
     }

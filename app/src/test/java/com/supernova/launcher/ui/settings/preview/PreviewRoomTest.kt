@@ -1,0 +1,58 @@
+package com.supernova.launcher.ui.settings.preview
+
+import android.util.DisplayMetrics
+import com.supernova.launcher.ui.settings.PreviewKind
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+// How tall the preview over a settings page may be.
+class PreviewRoomTest {
+
+    private fun restDp(screenDp: Int, density: Float = 1f): Float =
+        PreviewRoom.rest((screenDp * density).toInt(), density) / density
+
+    @Test
+    fun aTallPhoneGivesIt200Dp() {
+        assertEquals(200f, restDp(780))
+        assertEquals(200f, restDp(780, density = 3f))
+    }
+
+    @Test
+    fun aShortScreenGivesItThreeTenths() = assertEquals(180f, restDp(600))
+
+    @Test
+    fun aPhoneOnItsSideStillFitsTheButtons() {
+        assertEquals(108f, restDp(360))
+        assertEquals(104f, restDp(320))
+    }
+
+    @Test
+    fun aTabletGivesItNoMoreThanAPhone() = assertEquals(200f, restDp(1280))
+
+    @Test
+    fun aPreviewStillToBeRedrawnHasNoLimit() {
+        val screen = DisplayMetrics().apply {
+            heightPixels = 780
+            density = 1f
+        }
+        assertEquals(PreviewRoom.NO_LIMIT, PreviewRoom.rest(PreviewKind.FOLDER, screen))
+        assertEquals(200, PreviewRoom.rest(PreviewKind.DOCK, screen))
+    }
+
+    @Test
+    fun aPreviewThatFitsKeepsItsSize() = assertEquals(1f, PreviewRoom.scale(200) { 200 })
+
+    @Test
+    fun oneTooTallIsDrawnSmallerToFit() = assertEquals(0.5f, PreviewRoom.scale(100) { 200 })
+
+    // The dock, 360 wide, in a card of 344: drawn smaller than the card it
+    // stands at its full width, a little taller than before.
+    @Test
+    fun oneThatGrowsAsItIsLaidOutWiderFitsToo() {
+        val tallAt = { scale: Float -> (260 * minOf(1f, 344 / scale / 360)).toInt() }
+        val scale = PreviewRoom.scale(200, tallAt)
+        assertTrue(tallAt(scale) * scale <= 200.5f)
+        assertTrue(scale > 0.75f)
+    }
+}

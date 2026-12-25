@@ -8,9 +8,11 @@ import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import com.supernova.launcher.ui.settings.PreviewSwipe
+import kotlin.math.roundToInt
 
 // The pinned preview's frame under the section toolbar. For the Home screen
 // page it shows the real wallpaper behind its preview: the
@@ -19,6 +21,7 @@ import com.supernova.launcher.ui.settings.PreviewSwipe
 // children, wiping out the screen background painted beneath it. That is how
 // a SurfaceView punches its hole, and it works because nothing between here
 // and the window draws into a layer of its own.
+// Nebula: its one child is the preview (SettingsPreviewView).
 class PreviewPane @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -71,16 +74,57 @@ class PreviewPane @JvmOverloads constructor(
         return way != null
     }
 
-    // Nebula: given a height (folded, PreviewFold), its preview keeps its own
-    // and is cut off at the pane's foot: the strip shows the top of it.
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        if (MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-            return
-        }
-        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        setMeasuredDimension(measuredWidth, MeasureSpec.getSize(heightMeasureSpec))
+    // Nebula: a preview cut off (folded) is cut by the card's edge, not short
+    // of it by the padding.
+    init {
+        clipToPadding = false
     }
+
+    // Nebula: the most it takes of the page, padding included (PreviewRoom).
+    var room = PreviewRoom.NO_LIMIT
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    // Nebula: never over its room, whatever the preview in it asks for. Given
+    // a height (folded, PreviewFold), its preview keeps its own and is cut
+    // off at the pane's foot: the strip shows the top of it.
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val padding = paddingTop + paddingBottom
+        val tall = getChildAt(0)?.let { fit(it, width - paddingLeft - paddingRight, padding) } ?: 0
+        val wanted = maxOf(tall + padding, suggestedMinimumHeight).coerceAtMost(room)
+        setMeasuredDimension(width, resolveSize(wanted, heightMeasureSpec))
+    }
+
+    // Lays the preview out at its own height, smaller as a whole where that
+    // is over the room; returns the height it is drawn at.
+    private fun fit(preview: View, width: Int, padding: Int): Int {
+        val most = if (room == PreviewRoom.NO_LIMIT) 0 else room - padding
+        val told = MeasureSpec.makeMeasureSpec(most, MeasureSpec.UNSPECIFIED)
+        val scale = PreviewRoom.scale(if (most == 0) room else most) { scale ->
+            preview.measure(MeasureSpec.makeMeasureSpec((width / scale).roundToInt(), MeasureSpec.EXACTLY), told)
+            preview.measuredHeight
+        }
+        preview.pivotX = 0f
+        preview.pivotY = 0f
+        preview.scaleX = scale
+        preview.scaleY = scale
+        return preview.drawnHeight()
+    }
+
+    // Centred in its card, however short the preview is; one taller than the
+    // card is now (folded) stands at the top.
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        val preview = getChildAt(0) ?: return
+        val spare = height - paddingTop - paddingBottom - preview.drawnHeight()
+        val y = paddingTop + spare.coerceAtLeast(0) / 2
+        preview.layout(paddingLeft, y, paddingLeft + preview.measuredWidth, y + preview.measuredHeight)
+    }
+
+    private fun View.drawnHeight(): Int = (measuredHeight * scaleY).roundToInt()
 
     override fun verifyDrawable(who: Drawable): Boolean = who === picture || super.verifyDrawable(who)
 
