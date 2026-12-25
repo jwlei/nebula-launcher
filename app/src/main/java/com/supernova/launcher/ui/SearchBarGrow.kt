@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.graphics.Outline
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -28,7 +30,8 @@ internal class SearchBarGrow(private val ui: ViewSearchOverlayBinding, private v
 
     // The bar the window opened from, for the way back; null once it has
     // opened another way.
-    private var opener: View? = null
+    var opener: View? = null
+        private set
 
     // The bar while the window moves out of it or in, its place in the
     // window's parent, and how far the window is out, 0 to 1.
@@ -199,6 +202,14 @@ internal class SearchBarGrow(private val ui: ViewSearchOverlayBinding, private v
         }
         ui.searchResults.alpha = 1f
     }
+}
+
+// Touches here do nothing of their own while asked, and a tap calls onTap.
+@SuppressLint("ClickableViewAccessibility")
+internal fun View.onTapWhile(asked: () -> Boolean, onTap: () -> Unit) = setOnTouchListener { _, event ->
+    val takes = asked()
+    if (takes && event.actionMasked == MotionEvent.ACTION_UP) onTap()
+    takes
 }
 
 private fun View.placeIn(parent: View): Box {

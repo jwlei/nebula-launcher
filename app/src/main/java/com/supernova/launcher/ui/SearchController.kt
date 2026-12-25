@@ -531,6 +531,10 @@ class SearchController(
         }
         // Nebula: arrow keys through the results, Enter on the focused one.
         SearchKeys.attach(ui.searchInput, ui.searchResults, ui.searchPinned)
+        // Nebula: a tap on the bar while the window goes back into it lands on
+        // the field on its way out: search opens again, where the field would
+        // take the keyboard and go.
+        ui.searchInput.onTapWhile({ !isOpen }) { open(barGrow?.opener) }
         return ui
     }
 
