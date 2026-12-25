@@ -184,6 +184,17 @@ class FolderIconDrawable(
     private val drawOrder = FolderIconApps.drawOrder(style, prioritizeFirst, apps.size)
     private var drawn = emptyList<FolderIconApps.Drawn>()
 
+    // The apps as they are drawn now, those underneath first, by their place
+    // among the icon's memberCount: what Apps fly out starts from (FolderFlight).
+    internal val appsDrawn: List<IndexedValue<FolderIconApps.App>>
+        get() = drawOrder.map { index ->
+            val app = apps[index]
+            IndexedValue(
+                index, app.copy(x = app.x * appsScale, y = app.y * appsScale, side = app.side * appsScale)
+            )
+        }
+    internal val memberCount: Int get() = members.size
+
     private val styleHasPlate = !FolderAppSize.plateless(style, prioritizeFirst)
 
     // An empty folder keeps its plate, or there would be nothing to see.

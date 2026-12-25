@@ -6461,7 +6461,9 @@ class LauncherActivity :
         folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.supernova.launcher.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
-        folderPopup.motion = com.supernova.launcher.ui.FolderMotion.of(prefs)
+        folderPopup.motion = com.supernova.launcher.ui.FolderMotion.of(
+            prefs, inside = outer.isNotEmpty(), itemIcons.inFolderIcon(folder)
+        )
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         folderPopup.onBack = FolderBack.action(
@@ -6781,7 +6783,9 @@ class LauncherActivity :
         folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.supernova.launcher.ui.FolderPageDots.Look.of(this, prefs)
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
-        folderPopup.motion = com.supernova.launcher.ui.FolderMotion.of(prefs)
+        folderPopup.motion = com.supernova.launcher.ui.FolderMotion.of(
+            prefs, inside = outer.isNotEmpty(), itemIcons.inFolderIcon(viewModel.groupFolderLook(group.id))
+        )
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         folderPopup.onBack = FolderBack.action(

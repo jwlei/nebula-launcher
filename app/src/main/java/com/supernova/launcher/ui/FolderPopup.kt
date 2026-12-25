@@ -632,7 +632,7 @@ class FolderPopup(private val context: Context) {
                 behind?.fadeIn(0L)
                 return
             }
-            val opening = motion.opening(binding, anchor, cornerPx)
+            val opening = motion.opening(binding, adapter, anchor, cornerPx)
             opening.onFrame = ::coverBlur
             // As the card comes to its shape, not after the spring has
             // settled: that long after the card it came as a flicker.

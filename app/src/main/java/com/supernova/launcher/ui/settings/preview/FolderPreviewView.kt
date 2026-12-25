@@ -86,7 +86,7 @@ internal class FolderPreviewView(
         card.visibility = VISIBLE
         window.alpha = 0f
         window.animate().alpha(1f).setStartDelay(0L).setDuration((FADE_IN_MS * speed).toLong()).start()
-        val scene = FolderScene(card, FolderIconPlace.of(folder, card), card.cornerPx)
+        val scene = FolderScene(card, FolderIconPlace.of(folder, card), card.cornerPx, card)
         opening = FolderOpening.of(animation, scene).also {
             it.prepare()
             it.open((it.openMs * speed).toLong()) { postDelayed(close, HOLD_MS) }

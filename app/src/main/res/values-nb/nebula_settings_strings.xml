@@ -550,6 +550,7 @@
     <string name="folder_arrow_summary">En liten pil fra vinduet til mappens ikon når vinduet er over eller under det</string>
     <string name="folder_animation">Mappeanimasjon</string>
     <string name="folder_animation_grow">Vokser fra ikonet</string>
+    <string name="folder_animation_fly">Appene flyr ut</string>
     <string name="folder_animation_unfold">Brettes ut</string>
     <string name="folder_large_title">Stor tittel</string>
     <string name="folder_large_title_summary">Mappens navn i stor skrift over appene</string>

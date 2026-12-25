@@ -4,6 +4,7 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
+import android.graphics.Matrix
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -41,14 +42,17 @@ interface FolderOpening {
     fun close(durationMs: Long): Animator
 
     companion object {
-        // Without an icon to come from (a search result's row, a gesture) it
-        // is the default.
-        fun of(animation: FolderAnimation, scene: FolderScene): FolderOpening =
-            if (animation == FolderAnimation.UNFOLD && scene.icon.image != null) {
-                FolderUnfold(scene)
-            } else {
-                FolderReveal(scene.card, scene.icon, scene.cornerPx)
-            }
+        // Without an icon to come from (a search result's row, a gesture), or
+        // for Apps fly out none of whose apps the icon shows, it is the default.
+        fun of(animation: FolderAnimation, scene: FolderScene): FolderOpening {
+            val known = scene.icon.image != null
+            return when {
+                known && animation == FolderAnimation.UNFOLD -> FolderUnfold(scene)
+                known && animation == FolderAnimation.FLY ->
+                    scene.flying().takeIf { it.isNotEmpty() }?.let { FolderFly(scene, it) }
+                else -> null
+            } ?: FolderReveal(scene.card, scene.icon, scene.cornerPx)
+        }
     }
 }
 
@@ -57,15 +61,53 @@ interface FolderOpening {
 class FolderScene(
     val card: ViewGroup,
     val icon: FolderIconPlace,
-    val cornerPx: Float
-)
+    val cornerPx: Float,
+    val apps: Apps
+) {
+    // An app on the card: its tile, with the icon and the label in it.
+    class Tile(val id: String, val view: View, val icon: View, val label: View)
+
+    interface Apps {
+        // The tiles in view on the card now, in the folder's order.
+        fun tiles(): List<Tile>
+
+        // Whether the tile still shows its app: they are used again.
+        fun holds(tile: Tile): Boolean
+
+        // What stands on the card besides them: its name, its page dots.
+        val beside: List<View>
+
+        // What the tiles are cut by at rest; null for nothing.
+        val frame: View?
+
+        // The apps the folder's icon draws, by id, in its order.
+        fun inIcon(): List<String>
+    }
+
+    // The apps to fly from the icon, or back to it, as both are now.
+    internal fun flying(): List<FolderFlight> = FolderFlight.of(apps.inIcon(), icon.appsShown())
+}
 
 // The folder's icon in the coordinates of the card's parent: its middle, not
 // its label's or its cell's, and its side. image: null where there is none.
 class FolderIconPlace(val x: Float, val y: Float, val side: Float, val image: ImageView?) {
 
+    // The icon as it is drawn now, null for one that is no picture of its
+    // apps (a picked icon, a swipe folder's first app) or is gone.
+    private fun drawn(): FolderIconDrawable? {
+        val shown = image?.takeIf { it.isAttachedToWindow }?.drawable
+        return (if (shown is BadgeDrawable) shown.icon else shown) as? FolderIconDrawable
+    }
+
+    internal fun appsShown(): FolderFlight.Shown? {
+        val icon = drawn() ?: return null
+        val values = FloatArray(MATRIX_SIZE).also(checkNotNull(image).imageMatrix::getValues)
+        return FolderFlight.Shown(icon.appsDrawn, icon.memberCount, icon.intrinsicWidth * values[Matrix.MSCALE_X])
+    }
+
     companion object {
         private const val FALLBACK_DP = 48
+        private const val MATRIX_SIZE = 9
 
         // The icon alone, not its label or the rest of its cell. A folder
         // opened from somewhere else (a search result) comes out of the

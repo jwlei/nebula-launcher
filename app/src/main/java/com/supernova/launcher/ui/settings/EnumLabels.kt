@@ -425,6 +425,7 @@ object EnumLabels {
     @StringRes
     fun of(animation: com.supernova.launcher.ui.FolderAnimation): Int = when (animation) {
         com.supernova.launcher.ui.FolderAnimation.GROW -> R.string.folder_animation_grow
+        com.supernova.launcher.ui.FolderAnimation.FLY -> R.string.folder_animation_fly
         com.supernova.launcher.ui.FolderAnimation.UNFOLD -> R.string.folder_animation_unfold
     }
 

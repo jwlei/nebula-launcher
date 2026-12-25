@@ -11,6 +11,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.view.children
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FolderScene
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.settings.FolderStyleRows
 import com.supernova.launcher.ui.theme.Styles
@@ -21,18 +22,19 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // bars.
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class FolderPreviewCard(context: Context, prefs: LauncherPrefs, icons: List<Drawable>) :
-    LinearLayout(context) {
+    LinearLayout(context), FolderScene.Apps {
 
     private val density = resources.displayMetrics.density
     private val look = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
     private val name = bar(NAME_DP)
     private val shown = icons.take(COLUMNS * ROWS)
-    private val drawn = ItemIcons.iconMembers(context, prefs, FolderStyleRows.opening(prefs, null), shown)
+    private val apps = shown.mapIndexed(::tile)
+    private val drawn = ItemIcons.iconMembers(context, prefs, FolderStyleRows.opening(prefs, null), apps.map { it.id })
 
     val cornerPx = FolderBackdrop.cornerDp(look) * density * CORNER_SHARE
 
     // The icons of the apps the folder's icon draws, in its order.
-    val iconApps: List<Drawable> = drawn.map { it.copyFor(resources) }
+    val iconApps: List<Drawable> = drawn.map { shown[it.toInt()].copyFor(resources) }
 
     init {
         orientation = VERTICAL
@@ -44,13 +46,19 @@ internal class FolderPreviewCard(context: Context, prefs: LauncherPrefs, icons: 
         }
         val pad = px(PAD_DP)
         setPadding(pad, pad, pad, pad)
-        shown.map(::tile).chunked(COLUMNS).forEach { chunk ->
+        apps.chunked(COLUMNS).forEach { chunk ->
             val row = LinearLayout(context)
-            chunk.forEach(row::addView)
+            chunk.forEach { row.addView(it.view) }
             addView(row, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
         }
         addView(name, LayoutParams(px(NAME_DP), px(BAR_DP)).apply { topMargin = pad / 2 })
     }
+
+    override fun tiles() = apps
+    override fun holds(tile: FolderScene.Tile) = true
+    override val beside: List<View> get() = listOf(name)
+    override val frame: View? get() = null
+    override fun inIcon() = drawn
 
     // Closed, with nothing left on it of the last opening.
     fun rest() {
@@ -65,11 +73,11 @@ internal class FolderPreviewCard(context: Context, prefs: LauncherPrefs, icons: 
         children.forEach { it.alpha = 1f }
     }
 
-    private fun tile(icon: Drawable): View {
+    private fun tile(index: Int, icon: Drawable): FolderScene.Tile {
         val image = ImageView(context).apply { setImageDrawable(icon.copyFor(resources)) }
         val label = bar(LABEL_DP)
         val side = px(MotionPreviewParts.ICON_DP)
-        return LinearLayout(context).apply {
+        val tile = LinearLayout(context).apply {
             orientation = VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             val pad = px(TILE_PAD_DP)
@@ -77,6 +85,7 @@ internal class FolderPreviewCard(context: Context, prefs: LauncherPrefs, icons: 
             addView(image, LayoutParams(side, side))
             addView(label, LayoutParams(px(LABEL_DP), px(BAR_DP)).apply { topMargin = px(BAR_DP) })
         }
+        return FolderScene.Tile(index.toString(), tile, image, label)
     }
 
     private fun bar(widthDp: Int) = View(context).apply {

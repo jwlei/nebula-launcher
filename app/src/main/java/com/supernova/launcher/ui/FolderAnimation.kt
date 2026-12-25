@@ -12,6 +12,9 @@ enum class FolderAnimation {
     // The whole window grows out of the icon (FolderReveal), as it always did.
     GROW,
 
+    // The apps in the icon fly to their places in the window (FolderFly).
+    FLY,
+
     // The icon opens to a strip, the strip to the window (FolderUnfold).
     UNFOLD;
 

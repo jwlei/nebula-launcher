@@ -399,6 +399,17 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return iconMembers(context, prefs, FolderLooks.opening(prefs, own), members)
     }
 
+    // Nebula: of the items a folder's window shows, those its icon draws, in
+    // the icon's order (FolderMotion). own: the folder's look.
+    fun inFolderIcon(own: FolderLook?): (List<LauncherItem>) -> List<LauncherItem> = { previewMembers(it, own) }
+
+    // None for a home folder whose icon is its first app's.
+    fun inFolderIcon(folder: LauncherItem): (List<LauncherItem>) -> List<LauncherItem> {
+        val shows = FolderLooks.swipeIcon(viewModel.state.value.prefs, folder.folderLook)
+        val covered = folder.swipeToOpen && shows == SwipeIcon.FIRST_APP
+        return if (covered) { _ -> emptyList() } else inFolderIcon(folder.folderLook)
+    }
+
     fun customFolderIcon(
         photo: String?,
         pack: String?,
