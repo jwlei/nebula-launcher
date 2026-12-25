@@ -345,6 +345,10 @@ class LiveDragController(
     // The drag grid on the hovered page: sparkles on the cell corners around
     // the finger, and an outline on the cells the drop would take.
     private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
+    // Nebula: the ring and the nudge of a landing, and the outline in the
+    // place an item is dragged from.
+    private val softLanding = SoftLanding(dragLayer)
+    private val dragOriginOutline = DragOrigin()
     // The finger's last position, and where the hovered page sat on screen
     // when it was last hovered (see dragPageWatch).
     private var lastDragRawX = 0f
@@ -845,6 +849,7 @@ class LiveDragController(
         // state, before this drag's takes over (its end, run later, ended
         // this drag instead, which then had no payload to drop).
         dragLayer.cancel()
+        softLanding.stop()
         val prefs = viewModel.state.value.prefs
         dragSourceView = anchor
         dragOrigin = generateSequence(anchor.parent) { it.parent }
@@ -889,6 +894,7 @@ class LiveDragController(
         )
         // The picture is what is seen now; the source can vanish.
         anchor.alpha = 0f
+        outlineOrigin(anchor, payload, prefs)
         // A resize frame around it goes too, rather than stand empty on the
         // old cells until the drop. It is back once the drag is over
         // (onDragEnded), around the widget's new cells if the drop's rebind
@@ -909,6 +915,60 @@ class LiveDragController(
         val index = ev.findPointerIndex(dragPointerId).takeIf { it >= 0 } ?: 0
         onLiveDragMove(ev.getX(index) + (ev.rawX - ev.x), ev.getY(index) + (ev.rawY - ev.y))
         return true
+    }
+
+    // Nebula: an item of a home page leaves its outline there (DragOrigin).
+    private fun outlineOrigin(anchor: View, payload: DragPayload, prefs: LauncherPrefs) {
+        dragOriginOutline.clear()
+        val page = anchor.parent as? WorkspaceCanvas ?: return
+        if (dragSourcePage == null) return
+        val seen = anchor.findViewById<View>(R.id.icon)?.takeIf { anchor.layoutParams is WorkspaceCanvas.IconParams }
+            ?: anchor
+        val place = Rect(0, 0, seen.width, seen.height)
+        page.offsetDescendantRectToMyCoords(seen, place)
+        val density = context.resources.displayMetrics.density
+        dragOriginOutline.show(Animations.duration(prefs, DRAG_PICKUP_MS)) {
+            ItemRing.of(payload, viewModel.state.value.model, prefs, RectF(place), density)
+        }
+        followOrigin()
+    }
+
+    // Its page as the model has it: one can be added before it mid-drag.
+    private fun followOrigin() {
+        val dragged = activeDragPayload as? DragPayload.ExistingItem ?: return
+        val page = itemById(dragged.itemId)?.takeIf { it.container == ContainerType.WORKSPACE }?.page
+        dragOriginOutline.follow(if (page == null) emptyList() else canvasesOf(page))
+    }
+
+    // The views a home page is drawn in: two with infinite scroll.
+    private fun canvasesOf(page: Int): List<ViewGroup> {
+        val pages = binding.workspacePager.getChildAt(0) as? ViewGroup ?: return emptyList()
+        return pages.children.mapNotNull { it.findViewById<ViewGroup>(R.id.workspaceCanvas) }
+            .filter { it.getTag(R.id.tag_page) == page }.toList()
+    }
+
+    // Nebula: the ring round what has just landed at rect, and the nudge of
+    // the icons beside it. A widget or shortcut still to be set up can be
+    // called off, and one that joined a folder has the folder's own swell.
+    private fun landSoftly(
+        payload: DragPayload,
+        page: Int,
+        rect: RectF,
+        cells: WorkspaceGeometry.CellRect?,
+        before: Set<View>
+    ) {
+        val prefs = viewModel.state.value.prefs
+        if (!Animations.enabled(prefs) || payload is DragPayload.NewWidget || payload is DragPayload.NewShortcut) return
+        val spot = IntArray(2)
+        dragLayer.getLocationOnScreen(spot)
+        val box = RectF(rect).apply { offset(-spot[0].toFloat(), -spot[1].toFloat()) }
+        val density = context.resources.displayMetrics.density
+        val pages = canvasesOf(page)
+        softLanding.land(
+            ItemRing.of(payload, viewModel.state.value.model, prefs, box, density),
+            pages.firstOrNull(::isOnScreen) ?: pages.firstOrNull(), cells, before,
+            Animations.duration(prefs, LandingMotion.MS)
+        )
     }
 
     private fun itemById(id: String): LauncherItem? =
@@ -1049,6 +1109,7 @@ class LiveDragController(
             target.canvas.getLocationOnScreen(pageLocationNow)
             if (!pageLocationNow.contentEquals(hoveredPageLocation)) onLiveDragMove(lastDragRawX, lastDragRawY)
         }
+        followOrigin()
         true
     }
 
@@ -1362,6 +1423,7 @@ class LiveDragController(
         val payload = activeDragPayload ?: return cancel()
         val prefs = viewModel.state.value.prefs
         val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
+        dragOriginOutline.leave(settleMs)
         val merge = target is DragTarget.Dock && dockMerge(target)
         showDockMerge(null)
         // Leaving a workspace target here would wipe the reorder preview the
@@ -1404,19 +1466,24 @@ class LiveDragController(
                     // joins. On the subgrid the drop point snaps to a half
                     // cell, which is beside that icon. Asked before the drop
                     // changes the page.
-                    val settleAt = drops.mergeCentre(payload, target.page, p[4], p[5])?.let { centre ->
+                    val joined = drops.mergeCentre(payload, target.page, p[4], p[5])
+                    val settleAt = joined?.let { centre ->
                         p.copyOf().apply {
                             this[2] = centre.x
                             this[3] = centre.y
                         }
                     } ?: p
+                    val before = target.canvas.children.toSet()
                     val accepted = drops.onDropToWorkspace(
                         payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5]
                     )
                     if (accepted) {
                         dropHaptic(landed = true)
                         markSettling(payload)
-                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, settleAt, prefs), settleMs) {
+                        val rect = workspaceSettleRect(target.canvas, payload, settleAt, prefs)
+                        val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
+                        dragLayer.settle(rect, settleMs) {
+                            if (joined == null) landSoftly(payload, target.page, rect, cells, before)
                             finishDrag(accepted = true)
                         }
                         return
@@ -1657,6 +1724,8 @@ class LiveDragController(
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
         dragLayer.cancel()
+        softLanding.stop()
+        dragOriginOutline.clear()
         finishDrag(accepted = false)
     }
 
