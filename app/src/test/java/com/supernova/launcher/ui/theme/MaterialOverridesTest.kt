@@ -96,6 +96,17 @@ class MaterialOverridesTest {
         assertEquals(on, MaterialOverrides.withFolderIcon(picked, ""))
     }
 
+    // Any of its colours takes the icons' glass off a folder's icon.
+    @Test
+    fun aFolderIconsOwnColourIsTheWindowsOrItsPick() {
+        assertFalse(folderIconColored(LauncherPrefs()))
+        assertTrue(folderIconColored(LauncherPrefs(folderMatchWindowColor = true)))
+        assertTrue(folderIconColored(LauncherPrefs(folderPlateColor = "#FF123456")))
+        val material = LauncherPrefs(styleConfig = StyleConfig(material = true).encode())
+        assertFalse(folderIconColored(material))
+        assertTrue(folderIconColored(MaterialOverrides.withFolderIcon(material, "#FF800000")))
+    }
+
     @Test
     fun theyAreStoredAndReadBack() {
         val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }.copy(folderIconOver = "#FF800000")

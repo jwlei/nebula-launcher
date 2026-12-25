@@ -401,7 +401,11 @@ class FolderIconDrawable(
         fun plateShape(folderIconShape: String, prefs: LauncherPrefs): IconShape =
             if (folderIconShape.isEmpty()) prefs.iconShape else IconShape.fromName(folderIconShape)
 
-        fun glassFor(prefs: LauncherPrefs): PaneGlass? = GlassPrefs.icons(prefs)
+        // The icons' glass, unless the folder's icon has a colour of its own:
+        // the glass hid it, and Color did nothing (upstream #761).
+        fun glassFor(prefs: LauncherPrefs): PaneGlass? =
+            GlassPrefs.icons(prefs)
+                .takeUnless { com.supernova.launcher.ui.theme.folderIconColored(prefs) }
 
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f

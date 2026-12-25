@@ -2530,15 +2530,15 @@ class SettingsActivity : AppCompatActivity() {
             dialogBinding.colorRow.visibility = colorShown
             dialogBinding.colorDivider.visibility = colorShown
             dialogBinding.colorValue.text = plateColorLabel(plateColor)
+            // As Save would leave them.
+            val picked = colored(plateColor).copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
             dialogBinding.folderIconPreview.setImageDrawable(
                 com.supernova.launcher.ui.FolderIconDrawable(
                     sampleIcons,
                     dp(FOLDER_PREVIEW_DP),
                     style = prefs.folderPreviewStyle,
                     plateColor = com.supernova.launcher.ui.FolderIconDrawable.plateColor(
-                        com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(
-                            colored(plateColor).copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
-                        ),
+                        com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(picked),
                         plateColor, resolved.surface
                     ),
                     shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(shapeName, prefs),
@@ -2546,7 +2546,7 @@ class SettingsActivity : AppCompatActivity() {
                     outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                     outlineWidthPx = 2f * resources.displayMetrics.density,
                     prioritizeFirst = prefs.folderPrioritizeFirst,
-                    glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(prefs),
+                    glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(picked),
                     shadow = prefs.iconShadow
                 )
             )

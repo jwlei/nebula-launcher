@@ -81,6 +81,11 @@ object MaterialOverrides {
 
 }
 
+// Whether a folder's icon has a colour of its own, the window's or one
+// picked for it: the icons' glass gives way to it.
+internal fun folderIconColored(prefs: LauncherPrefs): Boolean =
+    MaterialSurfaces.folderIconMatches(prefs) || MaterialOverrides.folderIcon(prefs).isNotEmpty()
+
 // style with the colours of another, and nothing else of it.
 private fun tinted(style: SurfaceStyle, from: SurfaceStyle): SurfaceStyle =
     style.wearing(from.colors()).copy(night = from.night)
