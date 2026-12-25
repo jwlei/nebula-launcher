@@ -32,6 +32,12 @@ class DockGridLayout @JvmOverloads constructor(
             requestLayout()
         }
 
+    // The most rows laid out, the bottom ones: a settings preview with too
+    // little room leaves the others out (DockPreviewColumn), setting this
+    // while it measures. How tall the rows are, as last measured.
+    var mostRows: Int = DockRows.MAX
+    val rowsTall: List<Int> get() = rowHeights.take(rows)
+
     // Each row's height, bottom row first; kept, as measuring runs often.
     private val rowHeights = IntArray(DockRows.MAX)
 
@@ -85,10 +91,11 @@ class DockGridLayout @JvmOverloads constructor(
 
     // The slots drawn, numbered among themselves.
     private inline fun forEachShown(action: (Int, View) -> Unit) {
+        val most = columns.coerceAtLeast(1) * mostRows
         var shown = 0
         for (c in 0 until childCount) {
             val child = getChildAt(c)
-            if (child.visibility != GONE) action(shown++, child)
+            if (child.visibility != GONE && shown < most) action(shown++, child)
         }
     }
 

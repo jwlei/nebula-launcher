@@ -40,6 +40,11 @@ class SampleLabelTest {
     @Test
     fun onTheHomeStripTheLabelKeepsOffTheClock() {
         assertEquals(Gravity.TOP or Gravity.CENTER_HORIZONTAL, SampleLabel.gravity(PreviewKind.HOME))
-        assertEquals(Gravity.TOP or Gravity.START, SampleLabel.gravity(PreviewKind.DOCK))
+        assertEquals(Gravity.TOP or Gravity.START, SampleLabel.gravity(PreviewKind.FEED))
     }
+
+    // The dock's icons reach to the top of its card, not to its foot.
+    @Test
+    fun onTheDockTheLabelKeepsUnderTheIcons() =
+        assertEquals(Gravity.BOTTOM or Gravity.START, SampleLabel.gravity(PreviewKind.DOCK))
 }

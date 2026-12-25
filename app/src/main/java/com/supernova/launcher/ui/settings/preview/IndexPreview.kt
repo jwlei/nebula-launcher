@@ -28,9 +28,10 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the head of Search by index (IndexSearchPanel) for its settings
 // page, in the panel's own pieces: the title, and as many rows of the phone's
-// own letters as fit, cut off at the foot of a page's room for it. One height
-// at every size and column count, so dragging a bar never moves the list
-// under the finger.
+// own letters as fit a page's room for it, with the edge of the next at its
+// foot (IndexCut). One height at every size and column count, so dragging a
+// bar never moves the list under the finger: what the rows leave of it goes
+// over and under the title.
 // Or a letter's apps, as page says (IndexPreviewPage).
 // blurs: puts a tile's blur on it, as the preview draws one.
 class IndexPreview(
@@ -78,6 +79,15 @@ class IndexPreview(
         addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
     }
 
+    // The letters' rows as they stand: how many, a tile's side and the gap.
+    private var rows = Triple(0, 0, 0)
+
+    // What the cut-off rows left of their room at rest, and how much was cut
+    // off then: while its card grows or shrinks the one goes with the other.
+    private var restAir = 0
+    private var restCut = 0
+    var resizing = false
+
     // How much taller it is with nothing cut off, at the panel's own size.
     var cutOff = 0
         private set
@@ -89,8 +99,10 @@ class IndexPreview(
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val most = PreviewRoom.inSpec(heightMeasureSpec) ?: Int.MAX_VALUE
             val margin = (paddingBottom - defaultFoot).coerceAtLeast(0)
-            tilesRoom.layoutParams.height =
-                minOf(tilesHeight, most - context.dp(HEADER_DP) - margin).coerceAtLeast(context.dp(TILES_MIN_DP))
+            val height = minOf(tilesHeight, most - context.dp(HEADER_DP) - margin)
+                .coerceAtLeast(maxOf(context.dp(TILES_MIN_DP), minOf(tilesHeight, rows.second)))
+            tilesRoom.layoutParams.height = height
+            placeRows(height)
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             val whole = context.dp(HEADER_DP) + tilesHeight + paddingBottom
             val least = context.dp(HEADER_DP) + tilesRoom.measuredHeight + margin
@@ -104,6 +116,20 @@ class IndexPreview(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
         addView(tilesRoom, LinearLayout.LayoutParams(MATCH, context.dp(TILES_DP)))
+    }
+
+    // The rows stand so low in their room that its foot cuts off the next
+    // one at its edge.
+    private fun placeRows(room: Int) {
+        val cut = tilesHeight - room
+        val (count, side, gap) = rows
+        if (!resizing) {
+            restCut = cut
+            restAir = if (cut > 0 && count > 0) (room - IndexCut.shown(count, side, gap, room)).coerceAtLeast(0) else 0
+        }
+        val air = if (restCut > 0) restAir * cut.coerceIn(0, restCut) / restCut else 0
+        tiles.translationY = air.toFloat()
+        header.translationY = air / 2f
     }
 
     fun show(prefs: LauncherPrefs) {
@@ -136,6 +162,7 @@ class IndexPreview(
         } else {
             showTiles(prefs, views, letters, grid.columns, tile)
         }
+        if (letter != null) rows = Triple(0, 0, 0)
     }
 
     private fun showTiles(
@@ -152,6 +179,7 @@ class IndexPreview(
             views.letterTile(letter, side, look) {}
         }
         tiles.removeAllViews()
+        this.rows = Triple((shown.size + columns - 1) / columns, side, gap)
         views.rows(shown, columns, side).forEachIndexed { i, row ->
             tiles.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply { if (i > 0) topMargin = gap })
         }

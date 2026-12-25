@@ -55,6 +55,8 @@ internal class FeedPreview(
 
     init {
         orientation = VERTICAL
+        // A card cut off shows down to the foot (FeedFit).
+        clipToPadding = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val side = dp(SIDE_DP)
         setPadding(side, dp(TOP_DP), side, dp(TOP_DP))
@@ -109,21 +111,31 @@ internal class FeedPreview(
     var cutOff = 0
         private set
 
-    // As tall as the cards that are whole in the room a page has for it, the
-    // first at least; the next is cut off by the foot's padding.
+    // How much of the space over it is left out.
+    private var lift = 0
+
+    // As tall as the room a page has for it lets it be (FeedFit).
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val whole = measuredHeight
         cutOff = 0
+        lift = 0
         val most = PreviewRoom.inSpec(heightMeasureSpec) ?: return
         var foot = paddingTop
-        val feet = children.filter { it.isVisible }.map { view ->
-            foot += view.marginTop + view.measuredHeight
-            foot + paddingBottom
+        val places = children.filter { it.isVisible }.map { view ->
+            val top = foot + view.marginTop
+            foot = top + view.measuredHeight
+            top..foot
         }.toList().takeLast(cards.size)
-        val shown = feet.lastOrNull { it <= most } ?: feet.first()
-        setMeasuredDimension(measuredWidth, if (resizing) minOf(whole, maxOf(shown, most)) else shown)
+        val fit = FeedFit.of(places, paddingBottom, most, dp(EDGE_LEAST_DP)..dp(EDGE_MOST_DP), dp(SPARE_DP))
+        lift = fit.lift
+        setMeasuredDimension(measuredWidth, if (resizing) minOf(whole, maxOf(fit.height, most)) else fit.height)
         cutOff = whole - measuredHeight
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        if (lift > 0) children.forEach { it.offsetTopAndBottom(-lift) }
     }
 
     // As FeedController.applyStyle styles the feed.
@@ -156,6 +168,11 @@ internal class FeedPreview(
     private companion object {
         const val SIDE_DP = 16
         const val TOP_DP = 12
+
+        // Of that, what may go, and how much of a card cut off shows.
+        const val SPARE_DP = 8
+        const val EDGE_LEAST_DP = 16
+        const val EDGE_MOST_DP = 18
         // As the Feed lays its bar out (view_feed_pane).
         const val BAR_DP = 56
         const val CARD_GAP_DP = 12

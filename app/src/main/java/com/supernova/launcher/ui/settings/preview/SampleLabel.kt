@@ -48,6 +48,12 @@ object SampleLabel {
             params.gravity = gravity(kind)
             params.marginStart = if (kind == PreviewKind.HOME) 0 else context.dp(SIDE_DP)
             label.layoutParams = params
+            label.translationY = context.dp(EDGE_DP).toFloat() * when (kind) {
+                PreviewKind.DOCK -> 1
+                // Over what its search bar says.
+                PreviewKind.FEED -> -1
+                else -> 0
+            }
         }
     }
 
@@ -61,9 +67,14 @@ object SampleLabel {
     // Nebula: where the label stands. Top start, but on the Home strip the
     // status bar's clock is there (StatusBand), so it takes the bar's empty
     // middle: clear of the clock and the battery, above the icons, and away
-    // from the arrow and the page dots along the bottom.
-    fun gravity(kind: PreviewKind?): Int =
-        Gravity.TOP or if (kind == PreviewKind.HOME) Gravity.CENTER_HORIZONTAL else Gravity.START
+    // from the arrow and the page dots along the bottom. On the dock's it is
+    // at the foot across from the arrow, in the same room under the icons
+    // (PreviewFold.ROOM_DP), which reach to the top.
+    fun gravity(kind: PreviewKind?): Int = when (kind) {
+        PreviewKind.HOME -> Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        PreviewKind.DOCK -> Gravity.BOTTOM or Gravity.START
+        else -> Gravity.TOP or Gravity.START
+    }
 
     private fun add(frame: FrameLayout, useMine: () -> Unit): TextView {
         val context = frame.context
@@ -103,9 +114,13 @@ object SampleLabel {
 
     private const val TAG = "nebula-sample-label"
     private const val PILL_COLOR = 0x66000000
-    private const val PILL_DP = 14
+    private const val PILL_DP = 12
     private const val TOUCH_DP = 48
-    private const val INSET_DP = 10
+    private const val INSET_DP = 12
+
+    // This much nearer the card's edge the pill is 4dp from it, level with
+    // the arrow's disc.
+    private const val EDGE_DP = 8
     private const val SIDE_DP = 10
     private const val TEXT_SP = 12f
 }

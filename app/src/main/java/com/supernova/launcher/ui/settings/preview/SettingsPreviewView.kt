@@ -90,6 +90,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // the card's (SettingsActivity sizes the card around them).
     val fillsPane: Boolean
         get() = kind == PreviewKind.DRAWER || kind == PreviewKind.INDEX || kind == PreviewKind.DOCK ||
+            kind == PreviewKind.FEED ||
             (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims || kind == PreviewKind.EDIT ||
             // Nebula: a corner of its window runs off the card (FolderRoom).
             kind == PreviewKind.FOLDER
@@ -103,8 +104,9 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The dock's card is as tall as the dock and a strip of wallpaper above
     // it, not the card's usual minimum, which left most of it empty (#334).
+    // Nebula: so too the feed's, whose shade covers the card.
     val keepsPaneHeight: Boolean
-        get() = fillsPane && kind != PreviewKind.DOCK
+        get() = fillsPane && kind != PreviewKind.DOCK && kind != PreviewKind.FEED
 
     private val iconViews = mutableListOf<PreviewIcon>()
     // The icons', the drawer's and the dock's icon size bars tick this view
@@ -115,6 +117,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var surfaceBg: android.graphics.drawable.Drawable? = null
     // Nebula: the dock preview's bar, for its border (SurfaceBorder.apply).
     private var dockBar: View? = null
+    private var dockColumn: DockPreviewColumn? = null
+    private val dockRowsChange = DockRowsChange()
     // Nebula: the Theme page's general samples.
     private var themeSamples: ThemeSamples? = null
     private var indexPreview: IndexPreview? = null
@@ -250,6 +254,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
+            dockColumn?.enlarged = value
             val shown = kind?.takeIf { it in LESS_AT_REST } ?: return
             bound?.let { (prefs, viewModel) -> bind(shown, prefs, viewModel) }
         }
@@ -264,6 +269,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         this.kind = kind
         bound = prefs to viewModel
         followMenu(prefs.takeIf { kind == PreviewKind.ICON_ROW })
+        dockRowsChange.follow(prefs.takeIf { kind == PreviewKind.DOCK })
         removeAllViews()
         forget()
         keepsLargestIconRoom = kind in ICON_SIZE_BARS
@@ -408,8 +414,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         statusBand = null
         // Nebula: the Home strip's random apps last while it is shown.
         homeSeed = homeSeed.takeIf { kind == PreviewKind.HOME }
-        if (kind != PreviewKind.FOLDER || folder != null) folderPlace.leave()
-        if (kind != PreviewKind.FOLDER) folderLead.leave()
+        forgetFolder()
         blurs.clear()
         stageMap = null
         iconViews.clear()
@@ -417,20 +422,13 @@ class SettingsPreviewView @JvmOverloads constructor(
         slotViews.clear()
         surfaceBg = null
         dockBar = null
+        dockColumn = null
         themeSamples = null
         indexPreview = null
         indexChips = null
         listPreview = null
         widgetGrid = null
         widgetPage = null
-        folderCard = null
-        folderCardBg = null
-        folderTitleView = null
-        folderStage = null
-        folderRoom = null
-        folderIcon = null
-        folderOwnBlur = null
-        folderBuilt = null
         searchFillsScreen = false
         searchChips = null
         searchPreview = null
@@ -446,11 +444,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerLetters = null
         drawerHeadings = null
         homeRow = null
-        folderCells.clear()
-        folderRows.clear()
-        folderColumnCount = 0
-        folderNameRow = null
-        folderCountView = null
         badgeIcon = null
         badgeRaw = null
         swipeIcon = null
@@ -459,6 +452,24 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchFrame = null
         feedPreview = null
         editPreview = null
+    }
+
+    private fun forgetFolder() {
+        if (kind != PreviewKind.FOLDER || folder != null) folderPlace.leave()
+        if (kind != PreviewKind.FOLDER) folderLead.leave()
+        folderCard = null
+        folderCardBg = null
+        folderTitleView = null
+        folderStage = null
+        folderRoom = null
+        folderIcon = null
+        folderOwnBlur = null
+        folderBuilt = null
+        folderCells.clear()
+        folderRows.clear()
+        folderColumnCount = 0
+        folderNameRow = null
+        folderCountView = null
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -576,6 +587,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderPlace.leave()
         folderLead.leave()
         folderRoom?.lead = folderLead.now
+        dockRowsChange.follow(null)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -666,13 +678,16 @@ class SettingsPreviewView @JvmOverloads constructor(
             ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() }
             ?: listPreview?.cutOff
             ?: menuFrame?.let { it.squeezed + menuLeftOut * dp(LEFT_OUT_DP) }
-            ?: searchFrame?.let { it.squeezed + (searchPreview?.leftOut ?: 0) * dp(LEFT_OUT_DP) } ?: 0
+            ?: searchFrame?.let { it.squeezed + (searchPreview?.leftOut ?: 0) * dp(LEFT_OUT_DP) }
+            ?: dockColumn?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
 
     // Nebula: its card is on its way between its two sizes (PreviewPane).
     var resizing = false
         set(value) {
             field = value
             feedPreview?.resizing = value
+            indexPreview?.resizing = value
+            dockColumn?.resizing = value
         }
 
     // Nebula: a finger's tap is its card's, which tells it from a swipe
@@ -736,6 +751,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DOCK)
         // The radius bar ticks here too, in placeDock (roundDock).
         dockPrefs = prefs
+        dockRowsChange.follow(prefs)
+        dockColumn?.rowsChanged = dockRowsChange.shown
         tickDockSearch(prefs)
         dockBar?.let { bar ->
             placeDock(bar, prefs)
@@ -1422,13 +1439,16 @@ class SettingsPreviewView @JvmOverloads constructor(
                 )
             )
         )
-        // Nebula: on a page, the room under the dock is at least the fold
-        // button's, so the button in the card's corner doesn't cover the
-        // last icon (PreviewFold.ROOM_DP). A colour sheet's has none.
+        // Nebula: on a page, nothing of the dock lies under the arrow in the
+        // card's corner (PreviewFold.ROOM_DP); the empty foot of its slots
+        // counts as room, a search bar under it has none. A colour sheet's
+        // preview has no arrow.
         val nav = if (pane == null) {
             navBarInset()
         } else {
-            maxOf(navBarInset(), dp(com.supernova.launcher.ui.settings.PreviewFold.ROOM_DP))
+            val below = slot == com.supernova.launcher.ui.BottomChrome.BarSlot.BELOW_DOCK
+            val foot = if (below) 0 else DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP
+            maxOf(navBarInset(), dp(com.supernova.launcher.ui.settings.PreviewFold.ROOM_DP - foot))
         }
         val cornerRoom = dockCornerRoom(prefs, edges, frame)
         val padBottom = frame.padBottom + if (behindNav) nav else 0
@@ -1559,10 +1579,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.
-    private fun addDockContent(bar: View, side: Int, bottom: Int, inks: View? = null) {
-        val content = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            clipChildren = false
+    private fun addDockContent(
+        bar: com.supernova.launcher.ui.DockGridLayout,
+        side: Int,
+        bottom: Int,
+        inks: View? = null
+    ) {
+        val content = DockPreviewColumn(context, bar, spare = dp(DOCK_WALLPAPER_ABOVE_DP)).also {
+            it.enlarged = enlarged
+            dockColumn = it
         }
         inks?.let { content.addView(it, matchWidth().apply { setMargins(side, dp(DOCK_WALLPAPER_ABOVE_DP), side, 0) }) }
         content.addView(bar, matchWidth().apply {
