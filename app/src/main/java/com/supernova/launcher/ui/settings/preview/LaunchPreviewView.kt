@@ -18,7 +18,7 @@ import kotlin.math.sin
 // The App animation picker's preview (#260): a mini home page whose icon
 // is tapped and opens a mini app in the chosen style, which then closes, on
 // a loop. The styles the launcher hands the system as window animations of
-// its own (Slide up, Blink, Slide left) play from the same anim resources;
+// its own (Slide up, Slide left) play from the same anim resources;
 // the ones the system builds from the icon (Reveal, Zoom) and the
 // launcher's own (Circle, Adaptive icon) are drawn to their curves
 // (LaunchStage). It shows what each style asks for: a phone's own system
@@ -99,7 +99,6 @@ internal class LaunchPreviewView(
         this.style = style
         val (enterRes, exitRes) = when (style) {
             LaunchAnimation.SLIDE_UP -> R.anim.launch_slide_up_enter to R.anim.launch_slide_up_exit
-            LaunchAnimation.BLINK -> R.anim.launch_blink_enter to R.anim.launch_blink_exit
             LaunchAnimation.SLIDE_LEFT -> R.anim.launch_slide_left_enter to R.anim.launch_slide_left_exit
             else -> 0 to 0
         }
@@ -203,7 +202,7 @@ internal class LaunchPreviewView(
         const val IDLE_MS = 700L
         const val PRESS_MS = 160L
         const val OPEN_AT = IDLE_MS + PRESS_MS
-        // Long enough for the slowest style, Blink (300ms out, then 240ms in).
+        // Longer than any style takes.
         const val OPEN_MS = 600L
         const val HOLD_MS = 900L
         const val REST_MS = 90L

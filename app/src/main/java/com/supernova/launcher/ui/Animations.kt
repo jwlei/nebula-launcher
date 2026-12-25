@@ -95,8 +95,6 @@ enum class LaunchAnimation {
     SLIDE_UP,
     // The system's scale-up from the icon (Jellybean style).
     ZOOM,
-    // Ice Cream Sandwich style: the launcher blinks out, then the app opens.
-    BLINK,
     // The app slides in from the right over the sinking launcher.
     SLIDE_LEFT,
     // Nebula: a card in the icon's color grows from the icon over the whole
@@ -109,8 +107,12 @@ enum class LaunchAnimation {
     // (NeighboursPart).
     NEIGHBOURS_PART;
 
-    // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<LaunchAnimation>("LaunchAnimation", entries, ADAPTIVE_ICON)
+    // Its name in the store and in a backup, read back leniently. Nebula:
+    // upstream's Blink is gone. Recent Android played its default instead of
+    // it, so whoever has it stored gets System.
+    object Names : SettingEnumSerializer<LaunchAnimation>(
+        "LaunchAnimation", entries, ADAPTIVE_ICON, aliases = mapOf("BLINK" to SYSTEM)
+    )
 
     companion object {
         fun fromName(name: String): LaunchAnimation = Names.parse(name)

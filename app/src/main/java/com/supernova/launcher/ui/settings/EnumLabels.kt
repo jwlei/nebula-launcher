@@ -114,7 +114,6 @@ object EnumLabels {
         LaunchAnimation.REVEAL -> R.string.anim_reveal
         LaunchAnimation.SLIDE_UP -> R.string.anim_slide_up
         LaunchAnimation.ZOOM -> R.string.anim_zoom
-        LaunchAnimation.BLINK -> R.string.anim_blink
         LaunchAnimation.SLIDE_LEFT -> R.string.anim_slide_left
         LaunchAnimation.ICON_CARD -> R.string.anim_icon_card
         LaunchAnimation.RISING_CARD -> R.string.anim_rising_card

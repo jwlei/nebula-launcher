@@ -23,7 +23,7 @@ class LaunchCardTest {
 
         assertEquals(
             listOf(
-                "SYSTEM", "CIRCLE", "ADAPTIVE_ICON", "REVEAL", "SLIDE_UP", "ZOOM", "BLINK", "SLIDE_LEFT", "ICON_CARD",
+                "SYSTEM", "CIRCLE", "ADAPTIVE_ICON", "REVEAL", "SLIDE_UP", "ZOOM", "SLIDE_LEFT", "ICON_CARD",
                 "RISING_CARD", "NEIGHBOURS_PART"
             ),
             names

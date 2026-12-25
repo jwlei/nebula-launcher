@@ -25,6 +25,7 @@ import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import kotlin.reflect.full.primaryConstructor
 
@@ -306,6 +307,22 @@ class BackupRoundTripTest {
 
         for (known in DrawerTransition.entries) assertEquals(known, opening(known.name))
         assertEquals(DrawerTransition.SLIDE_UP, opening("SPIN"))
+    }
+
+    // Nebula: a backup with Blink, an app animation since removed, restores as
+    // System default, the settings beside it as they were, and stays so in
+    // the next backup.
+    @Test
+    fun aBackupWithBlinkRestoresAsSystemDefault() {
+        val before = BackupPayload(exportedAtEpochMs = 1, model = sampleModel(), prefs = nonDefaultPrefs())
+        val raw = json.encodeToString(BackupPayload.serializer(), before)
+        val old = raw.replace("\"launchAnimation\":\"SLIDE_UP\"", "\"launchAnimation\":\"BLINK\"")
+        assertNotEquals(raw, old)
+
+        val restored = json.decodeFromString<BackupPayload>(old)
+        assertEquals(nonDefaultPrefs().copy(launchAnimation = LaunchAnimation.SYSTEM), restored.prefs)
+        val again = json.encodeToString(BackupPayload.serializer(), restored)
+        assertEquals(restored, json.decodeFromString<BackupPayload>(again))
     }
 
     // Nebula: over a Folders page that shows three rows (nonDefaultPrefs), a

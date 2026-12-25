@@ -4512,10 +4512,10 @@ class LauncherActivity :
             .makeScaleUpAnimation(anchor, 0, 0, anchor.width, anchor.height)
         LaunchAnimation.CIRCLE -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_fade_enter, R.anim.launch_fade_exit)
+        // Recent Android skips a custom animation for an app that opens as its
+        // own task, and plays its default instead of the two slides.
         LaunchAnimation.SLIDE_UP -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_slide_up_enter, R.anim.launch_slide_up_exit)
-        LaunchAnimation.BLINK -> android.app.ActivityOptions
-            .makeCustomAnimation(this, R.anim.launch_blink_enter, R.anim.launch_blink_exit)
         LaunchAnimation.SLIDE_LEFT -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_slide_left_enter, R.anim.launch_slide_left_exit)
     }.toBundle()
