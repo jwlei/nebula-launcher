@@ -1399,6 +1399,10 @@ class DrawerController(
     // list.
     private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel)
 
+    // Nebula: the top row and the ones under it, all in that header.
+    private val topRows = DrawerTopRows(context, binding.drawerFrequentRow)
+    private val topRowsRoom = TopRowsRoom()
+
     // Nebula: closes the drawer by a pull down on it over the pages too.
     private val listHeader: LinearLayout = DrawerHeaderRow(
         context, binding.drawerPager.getChildAt(0) as RecyclerView, newPageSwipeClose()
@@ -1409,6 +1413,7 @@ class DrawerController(
         )
         binding.drawerSheet.removeView(binding.drawerFrequentRow)
         addView(binding.drawerFrequentRow)
+        addView(topRows.more)
         addView(sortBars.listBar)
     }
 
@@ -1527,6 +1532,12 @@ class DrawerController(
         binding.drawerSheet.addOnLayoutChangeListener { sheet, left, _, right, _, oldLeft, _, oldRight, _ ->
             if (right - left == oldRight - oldLeft) return@addOnLayoutChangeListener
             sheet.post { updateFrequentRow() }
+        }
+        // Nebula: and how many rows of them fit, by the height they share with
+        // the list, before a frame shows too many.
+        binding.drawerSheet.addOnLayoutChangeListener { sheet, _, _, _, _, _, _, _, _ ->
+            val shown = binding.drawerFrequentRow.visibility == View.VISIBLE
+            if (topRows.several && shown) sheet.beforeDraw { fitTopRows() }
         }
         // A page effect leaves the pages out of view see-through, kept so in
         // the pager's cache; with the effect gone nothing put them back, and a
@@ -2843,7 +2854,7 @@ class DrawerController(
     private fun topRowsShow(changed: ChangedApps): Boolean {
         val prefs = viewModel.state.value.prefs
         val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
-        return prefs.drawerFrequentRow && viewModel.recentApps(columnCount(prefs)).any(changed::has) ||
+        return prefs.drawerFrequentRow && topRowApps(prefs).any(changed::has) ||
             dock.enabled && dock.entriesFor(dockTab).any { dockEntryShows(it, changed) }
     }
 
@@ -3591,7 +3602,7 @@ class DrawerController(
         // The top row: the recently opened apps, labelled, one per grid
         // column.
         val columns = columnCount(prefs)
-        val apps = viewModel.recentApps(columns)
+        val apps = topRowApps(prefs)
         if (apps.isEmpty()) {
             setFrequentRowVisible(prefs, false, list = true)
             return
@@ -3640,7 +3651,29 @@ class DrawerController(
             if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
             label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
         }
-        binding.drawerFrequentRow.bindLabeled(entries, textColor, columns, sidePaddingDp = 0, look = look)
+        topRows.bind(entries, textColor, columns, look, gridWidthPx())
+        fitTopRows()
+    }
+
+    // Nebula: as many as its rows hold, the newest first.
+    private fun topRowApps(prefs: LauncherPrefs): List<LaunchableApp> =
+        viewModel.recentApps(TopRows.slots(prefs, columnCount(prefs)))
+
+    // Nebula: as many top rows as leave the list the room of two of its own
+    // under them; true when that is another number than showed.
+    private fun fitTopRows(): Boolean {
+        val list = if (currentStyle == DrawerStyle.PAGED_GRID) binding.drawerPager else binding.drawerRecycler
+        // Over the pages the header takes its height from theirs.
+        val header = if (listHeader.parent === binding.drawerSheet) listHeader.height else 0
+        val room = topRowsRoom.of(
+            binding.drawerListContainer.height + header - list.paddingTop - list.paddingBottom,
+            binding.drawerSheet.width,
+            keyboardUp = imeVisible || keyboardHeight > 0 || searchRowLifted
+        )
+        // Not laid out yet: the first layout asks again.
+        if (room <= 0) return false
+        val listRows = TopRows.LIST_ROWS * minTileHeightPx(viewModel.state.value.prefs)
+        return topRows.fit(room - sortBars.listBar.height - listRows)
     }
 
     // The label prefs LabelStyler reads for the drawer (its style too) and the
@@ -3681,7 +3714,7 @@ class DrawerController(
     }
 
     private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
-        binding.drawerFrequentRow.visibility = if (visible) View.VISIBLE else View.GONE
+        topRows.show(visible)
         sortBars.show(prefs, topRow = visible, list = list)
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
@@ -4796,11 +4829,14 @@ class DrawerController(
         // Or the count runs a row past the page.
         val rowHeight = minTileHeightPx(prefs)
         // The pager's bottom padding keeps the navigation bar's strip.
-        val fits = ((pager.height - pager.paddingTop - pager.paddingBottom) / rowHeight).coerceAtLeast(2)
-        if (landRowsSet(prefs)) return minOf(prefs.drawerRowsLand, fits)
-        return prefs.drawerRows.takeIf { it > 0 }
+        val inner = pager.height - pager.paddingTop - pager.paddingBottom
+        val fits = (inner / rowHeight).coerceAtLeast(2)
+        // Nebula: more top rows than one stand in the place of some of them.
+        val extra = topRows.extraPx
+        if (landRowsSet(prefs)) return minOf(TopRows.pageRows(prefs.drawerRowsLand, inner, extra), fits)
+        return prefs.drawerRows.takeIf { it > 0 }?.let { TopRows.pageRows(it, inner, extra) }
             ?.let { if (isLandscape()) minOf(it, fits) else it }
-            ?: fits.coerceAtLeast(3)
+            ?: if (extra > 0) fits else fits.coerceAtLeast(3)
     }
 
     // The row height a page of `rows` shares out of the pager's height, and

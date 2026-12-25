@@ -989,6 +989,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
                     subtitle = R.string.drawer_frequent_row_summary
                 ),
+                DrawerTopRowsRow.row(context, viewModel),
                 // Nebula: what the list goes by, the button that changes it
                 // from the drawer, the letters, the folders, and the lock.
                 SettingItem.Header(R.string.group_drawer_order),
