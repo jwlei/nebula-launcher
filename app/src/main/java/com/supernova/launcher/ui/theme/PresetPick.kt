@@ -14,7 +14,9 @@ import com.supernova.launcher.data.PrefWrite
 object PresetPick {
 
     fun writes(prefs: LauncherPrefs, preset: ColorPreset): List<PrefWrite<*>> {
-        val extras = DrawerExtras.of(prefs)
+        // Written last, so it says what the preset's reset does: a folder in the
+        // drawer has no blur of its own behind it.
+        val extras = DrawerExtras.of(DrawerFolderBlur.with(prefs, null))
         val bare = extras.copy(dock = extras.dock.copy(background = false))
         return ColorPresets.writes(prefs, preset) + PrefWrite(Pref.drawerExtras, bare.encode())
     }

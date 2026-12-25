@@ -6,7 +6,7 @@ import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SwipeIcon
-import com.supernova.launcher.ui.FolderBehindIn
+import com.supernova.launcher.ui.FolderBehindParts
 import com.supernova.launcher.ui.FolderMode
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,16 +26,9 @@ class PreviewFolderRowsTest {
         assertEquals(R.string.folder_icon_plate, changedBy(noPlate))
         assertEquals(0, changedBy(noPlate))
         val shaded = noPlate.copy(folderMode = FolderMode.WINDOW, folderDim = 40)
-        val off = DrawerExtras.with(shaded) { copy(folderDimOff = true) }
         changedBy(shaded)
-        assertEquals(R.string.folder_behind, changedBy(off))
+        assertEquals(R.string.folder_behind, changedBy(FolderBehindParts.NOTHING.picked(shaded)))
         changedBy(noPlate)
-        val dimmed = DrawerExtras.with(noPlate) { copy(folderDimIn = FolderBehindIn.DRAWER) }
-        assertEquals(R.string.folder_behind_dim_in, changedBy(dimmed))
-        assertEquals(R.string.folder_behind_dim_in, changedBy(noPlate))
-        val blurred = DrawerExtras.with(noPlate) { copy(folderBlurIn = FolderBehindIn.HOME) }
-        assertEquals(R.string.folder_behind_blur_in, changedBy(blurred))
-        assertEquals(R.string.folder_behind_blur_in, changedBy(noPlate))
         // What has no row in those groups.
         assertEquals(0, changedBy(noPlate.copy(badges = !prefs.badges)))
         val outlined = noPlate.copy(folderIconOutline = !prefs.folderIconOutline)

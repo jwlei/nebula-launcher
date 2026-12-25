@@ -7,7 +7,6 @@ import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.DrawerTransition
-import com.supernova.launcher.ui.FolderBehindIn
 import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
@@ -82,6 +81,7 @@ class BackupRoundTripTest {
         smartFolders = true,
         smartFoldersDismissed = setOf("Games"),
         folderMode = FolderMode.IMMERSIVE,
+        folderDim = 100,
         folderScroll = FolderScroll.HORIZONTAL,
         folderPreviewStyle = FolderPreviewStyle.CAROUSEL,
         folderIconShape = "CIRCLE",
@@ -104,10 +104,8 @@ class BackupRoundTripTest {
             menuAnimation = MenuAnimation.UNROLL,
             folderAppSize = 130,
             folderIconPlate = false,
-            folderDimOff = true,
-            folderBlurOff = true,
-            folderDimIn = FolderBehindIn.DRAWER,
-            folderBlurIn = FolderBehindIn.HOME,
+            folderDimBeside = FolderBehindBeside(drawer = 0, drawerWas = 35),
+            folderBlurBeside = FolderBehindBeside(drawer = 60, homeWas = 45),
             folderAnimation = FolderAnimation.UNFOLD,
             badgePops = true,
             folderLooks = mapOf(

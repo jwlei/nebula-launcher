@@ -10,6 +10,8 @@ import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DockPill
+import com.supernova.launcher.ui.FolderBehindEffect
+import com.supernova.launcher.ui.FolderOver
 import com.supernova.launcher.ui.SearchBarConfig
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -47,6 +49,25 @@ class ThemeFilesTest {
         val again = worn(LauncherPrefs(), ThemeFiles.decode(ThemeFiles.encode(theme))!!)
         assertEquals(look, again)
         assertTrue(ThemeFiles.sameLook(theme, ThemeFiles.of(again, "Another name")))
+    }
+
+    // With and without the theme's corners, which are written to the same
+    // place. A theme from before the drawer had a blur of its own says one for
+    // both, whatever the phone's drawer has.
+    @Test
+    fun aThemeCarriesTheBlurBehindAFolderForEachPlace() {
+        fun blurs(prefs: LauncherPrefs) = FolderOver.entries.map { FolderBehindEffect.BLUR.shown(prefs, it) }
+        val home = LauncherPrefs(folderBehindBlur = 30)
+        val both = ThemeFiles.of(home, "Both")
+        val apart = ThemeFiles.of(FolderBehindEffect.BLUR.set(home, FolderOver.DRAWER, 70), "Apart")
+        assertFalse(ThemeFiles.sameLook(both, apart))
+
+        val mine = FolderBehindEffect.BLUR.set(LauncherPrefs(), FolderOver.DRAWER, 10)
+        val saved = ThemeFiles.decode(ThemeFiles.encode(apart))!!
+        for (theme in listOf(saved, saved.copy(corners = null))) assertEquals(listOf(30, 70), blurs(worn(mine, theme)))
+        for (theme in listOf(both, both.copy(corners = null))) assertEquals(listOf(30, 30), blurs(worn(mine, theme)))
+        val none = both.copy(corners = null, prefs = emptyMap())
+        assertEquals(listOf(0, 10), blurs(worn(mine, none)))
     }
 
     // The layout, the grid, spacing and whatever names an app stay.

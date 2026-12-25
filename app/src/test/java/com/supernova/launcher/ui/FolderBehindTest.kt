@@ -29,16 +29,16 @@ class FolderBehindTest {
         assertEquals(128, FolderBehind.alphaOf(50))
     }
 
-    // Every folder, a window or full screen, takes the one shade the
-    // Folders page shows: unset, the page's way of opening's own.
+    // Unset, the Folders page's bars read what its way of opening has.
     @Test
-    fun `every folder takes the shade of the Folders page's way of opening`() {
-        assertEquals(0, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.WINDOW)))
-        assertEquals(
-            FolderBehind.FULL_SCREEN_DIM,
-            FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.IMMERSIVE))
-        )
+    fun `an unset bar reads the shade of the Folders page's way of opening`() {
+        for (over in FolderOver.entries) {
+            assertEquals(0, bar(LauncherPrefs(folderMode = FolderMode.WINDOW), over))
+            assertEquals(FolderBehind.FULL_SCREEN_DIM, bar(LauncherPrefs(folderMode = FolderMode.IMMERSIVE), over))
+        }
     }
+
+    private fun bar(prefs: LauncherPrefs, over: FolderOver) = FolderBehindEffect.DARKEN.shown(prefs, over)
 
     // A folder that opens full screen of its own way, the page saying
     // window: unset, it has the full-screen shade; a window has none,
@@ -60,8 +60,25 @@ class FolderBehindTest {
     }
 
     @Test
-    fun `a set shade is every folder's whatever the page opens as`() {
-        assertEquals(30, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.WINDOW, folderDim = 30)))
-        assertEquals(30, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.IMMERSIVE, folderDim = 30)))
+    fun `a set bar reads the same whatever the page opens as`() {
+        for (mode in FolderMode.entries) for (over in FolderOver.entries) {
+            assertEquals(30, bar(LauncherPrefs(folderMode = mode, folderDim = 30), over))
+        }
+    }
+
+    // On a home page, in the home dock, by a gesture, from search over the
+    // home screen or from a Folder widget: no drawer on screen. In the
+    // drawer's list, grid or dock, in Search by index, or from search over the
+    // drawer, a home folder too: the drawer is.
+    @Test
+    fun `a folder takes the amounts of what is on screen under it`() {
+        val prefs = FolderBehindEffect.BLUR.set(
+            FolderBehindEffect.DARKEN.set(LauncherPrefs(folderDim = 100), FolderOver.DRAWER, 0), FolderOver.DRAWER, 60
+        )
+        fun behind(drawerShown: Boolean) = FolderOver.of(drawerShown).let {
+            FolderBehind.dimOf(prefs, FolderMode.WINDOW, it) to FolderBehind.blurOf(prefs, it)
+        }
+        assertEquals(100 to 0, behind(drawerShown = false))
+        assertEquals(0 to 60, behind(drawerShown = true))
     }
 }

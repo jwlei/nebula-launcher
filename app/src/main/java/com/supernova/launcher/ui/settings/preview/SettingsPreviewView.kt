@@ -204,6 +204,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: whether that menu is a short one, for its scroll hint to show.
     private val menuHint = PreviewMenuHint()
 
+    // Nebula: whose shade and blur the Folders page's folder stands on.
+    private val folderPlace = PreviewFolderPlace()
+
     // Nebula: the row that changed that menu's look just now, 0 for none.
     val changedMenuRow: Int get() = menuHint.changedRow
 
@@ -358,6 +361,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         statusBand = null
         // Nebula: the Home strip's random apps last while it is shown.
         homeSeed = homeSeed.takeIf { kind == PreviewKind.HOME }
+        if (kind != PreviewKind.FOLDER || folder != null) folderPlace.leave()
         blurs.clear()
         stageMap = null
         iconViews.clear()
@@ -510,6 +514,12 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The prefs the Home strip was last fitted for, refitted once the strip
     // has its width.
     private var homePrefs: LauncherPrefs? = null
+
+    // Nebula: its page was left.
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (!isVisible) folderPlace.leave()
+    }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -768,9 +778,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: what lies behind the open folder, as FolderBehind draws it:
     // the wallpaper darkened and blurred by the Folders page's settings, for
     // the way it opens; and a folder's own card blur, on its page. The
-    // Folders page's folder is one on the home screen.
+    // Folders page's folder is one on the home screen, until one of the
+    // drawer's bars moves (PreviewFolderPlace).
     private fun tickFolderBehind(prefs: LauncherPrefs) {
-        val over = folder?.over ?: com.supernova.launcher.ui.FolderOver.HOME
+        val over = folder?.over ?: folderPlace.follow(prefs)
         (wallpaper as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.apply {
             setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode), over))
             strength = FolderBackdrop.blur(context, prefs, over)

@@ -36,14 +36,11 @@ data class DrawerExtras(
     // Folder settings' Folder icon background: off, the apps in a folder's
     // icon have nothing behind them (FolderPlate.shown).
     val folderIconPlate: Boolean = true,
-    // Folder settings' Behind an open folder: the shade or the blur at 0,
-    // over the amount it had, kept in its pref (ui/FolderBehindParts).
-    val folderDimOff: Boolean = false,
-    val folderBlurOff: Boolean = false,
-    // Under it, Darken behind folders on and Blur behind folders on:
-    // the home screen, the drawer or both (ui/FolderBehindIn).
-    val folderDimIn: com.supernova.launcher.ui.FolderBehindIn = com.supernova.launcher.ui.FolderBehindIn.BOTH,
-    val folderBlurIn: com.supernova.launcher.ui.FolderBehindIn = com.supernova.launcher.ui.FolderBehindIn.BOTH,
+    // Folder settings' Behind an open folder: the drawer's shade and blur,
+    // beside the home screen's in folderDim and folderBehindBlur
+    // (ui/FolderBehindEffect).
+    val folderDimBeside: FolderBehindBeside = FolderBehindBeside(),
+    val folderBlurBeside: FolderBehindBeside = FolderBehindBeside(),
     // Settings' Folder animation: how a folder's window comes out of its icon
     // and goes back into it.
     val folderAnimation: FolderAnimation = FolderAnimation.GROW,

@@ -14,7 +14,8 @@ import androidx.core.graphics.drawable.toDrawable
 import kotlin.math.roundToInt
 
 // Nebula: what lies behind an open folder, the home screen or the drawer,
-// darkened and blurred (folderDim, folderBehindBlur).
+// darkened and blurred, each by its own amount for the two places
+// (FolderBehindEffect).
 //
 // A window of its own under the folder's, as the glass's blur is (FolderBlur)
 // and for the same reason: the folder's PopupWindow has no Window to ask a
@@ -152,38 +153,16 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
             else -> 0
         }
 
-        // Nebula: one Darken for every folder, a window or full screen.
-        // This is the Folders page's, as its row reads it, by the page's way
-        // of opening; a folder that opens is shaded by its own (the next one).
-        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int =
-            if (com.supernova.launcher.data.DrawerExtras.of(prefs).folderDimOff) 0 else keptDim(prefs)
-
-        // Its amount also while it is off (FolderBehindParts).
-        fun keptDim(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
-            val page = com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(FolderLooks.page(prefs), prefs)
-            val fullScreen = page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN ||
-                page == com.supernova.launcher.data.FolderOpen.IMMERSIVE
-            return dimFor(prefs.folderDim, fullScreen)
-        }
-
         // The shade behind one folder, opening as mode (its own way, or the
         // page's) over the home screen or the drawer. Unset, it goes by mode
         // alone: a window has none, also where the Folders page opens full
-        // screen. None while it is off, nor where its own choice leaves it
-        // out (FolderBehindIn).
-        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode, over: FolderOver): Int {
-            val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
-            val shown = !extras.folderDimOff && extras.folderDimIn.appliesOver(over)
-            return if (shown) dimFor(prefs.folderDim, mode == FolderMode.IMMERSIVE) else 0
-        }
+        // screen, and its bar reads another (FolderBehindEffect.shown).
+        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode, over: FolderOver): Int =
+            dimFor(FolderBehindEffect.DARKEN.read(prefs).at(over).now, mode == FolderMode.IMMERSIVE)
 
-        // The Folders page's blur in percent, as its row reads it.
-        fun blurOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int =
-            if (com.supernova.launcher.data.DrawerExtras.of(prefs).folderBlurOff) 0 else prefs.folderBehindBlur
-
-        // The blur behind one folder, none where its own choice leaves it out.
+        // The blur behind one folder, in percent.
         fun blurOf(prefs: com.supernova.launcher.data.LauncherPrefs, over: FolderOver): Int =
-            if (FolderBehindIn.ofBlur(prefs).appliesOver(over)) blurOf(prefs) else 0
+            FolderBehindEffect.BLUR.shown(prefs, over)
 
         fun alphaOf(dimPercent: Int): Int = (OPAQUE * dimPercent.coerceIn(0, DIM_MAX) / PERCENT).roundToInt()
 

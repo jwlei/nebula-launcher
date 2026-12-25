@@ -1537,24 +1537,20 @@
     <string name="folder_behind_darken">Darken</string>
     <string name="folder_behind_blurred">Blur</string>
     <string name="folder_behind_darken_blur">Darken and blur</string>
-    <!-- The rows under it: a bar for each, and under the bar where it shows. Short, as the row over them names the rest. -->
+    <!-- The bars under it, two under the label Home screen and two under App drawer. Short, as the label and the row over them say the rest. -->
     <string name="folder_behind_dim">Darken</string>
     <string name="folder_behind_blur">Blur</string>
+    <!-- The same four bars with their place in the name, for settings search, Changed settings and a screen reader. -->
+    <string name="folder_behind_dim_home">Darken on the home screen</string>
+    <string name="folder_behind_blur_home">Blur on the home screen</string>
+    <string name="folder_behind_dim_drawer">Darken in the app drawer</string>
+    <string name="folder_behind_blur_drawer">Blur in the app drawer</string>
     <string name="folder_behind_blur_unsupported">This phone doesn\'t blur behind windows</string>
     <!-- Under a Blur bar, where the phone can blur but has it turned off for now (ui/BlurSupport): battery saver, the switch in Android's Developer options, or another reason. -->
     <string name="blur_off_battery_saver">Not shown while battery saver is on</string>
     <string name="blur_off_developer_option">Not shown while window blurs are off in Developer options</string>
     <string name="blur_off_for_now">Not shown while the phone has blur turned off</string>
     <string name="folder_behind_keywords" translatable="false">dim, scrim, shade, darken background, background blur, backdrop</string>
-    <!-- Under each of those two bars: whether it goes for folders opened on the home screen, in the app drawer or both (ui/FolderBehindIn). -->
-    <string name="folder_behind_dim_in">Darken in</string>
-    <string name="folder_behind_blur_in">Blur in</string>
-    <string name="folder_behind_in_both">Home and drawer</string>
-    <string name="folder_behind_in_home">Home only</string>
-    <string name="folder_behind_in_drawer">Drawer only</string>
-    <!-- After Drawer only: the preview's folder is on the home screen, so it goes without. -->
-    <string name="folder_behind_in_not_home">Not on the home screen, which the preview shows</string>
-    <string name="folder_behind_in_keywords">where, app drawer, home screen, behind the folder, behind folders on</string>
     <!-- Decisions of 18 December: private apps and backups -->
     <string name="picker_done">Done</string>
     <string name="app_locked_search_on">%1$s is now in Private apps, and search shows them</string>

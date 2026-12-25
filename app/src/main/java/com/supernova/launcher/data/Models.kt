@@ -515,7 +515,8 @@ data class LauncherPrefs(
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
     // Nebula: what lies behind an open folder (ui/FolderBehind): its shade
-    // in percent, DIM_AUTO until it is set, and its blur in percent.
+    // in percent, DIM_AUTO until it is set, and its blur in percent. Over the
+    // home screen; the drawer's own are in DrawerExtras (FolderBehindBeside).
     val folderDim: Int = com.supernova.launcher.ui.FolderBehind.DIM_AUTO,
     val folderBehindBlur: Int = 0,
     // Nebula: dp added inside the open folder's card, at the sides and at

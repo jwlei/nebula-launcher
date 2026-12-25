@@ -45,7 +45,7 @@ class PrivateSpaceCard(
         // where there is none to keep clear (the drawer over it).
         fun dockTopOnScreen(): Int?
 
-        // What a card opened now lies over (FolderBehindIn).
+        // What a card opened now lies over (FolderBehindEffect).
         val cardOver: FolderOver
 
         // Nothing else is open over the home screen: a card waiting on an

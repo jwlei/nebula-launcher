@@ -7,6 +7,7 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.w3c.dom.Element
 
@@ -39,10 +40,8 @@ class SearchWordsTest {
         R.string.desktop_grid -> SettingItem.Row(title, onClick = {}).findsInside(R.string.icons_between_cells)
         R.string.widget_precision -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.widget_precision_keywords)
-        R.string.folder_behind, R.string.folder_behind_dim, R.string.folder_behind_blur ->
+        R.string.folder_behind ->
             SettingItem.Row(title, onClick = {}).searchableBy(R.string.folder_behind_keywords)
-        R.string.folder_behind_dim_in, R.string.folder_behind_blur_in -> SettingItem.Row(title, onClick = {})
-            .searchableBy(R.string.folder_behind_keywords).searchableBy(R.string.folder_behind_in_keywords)
         R.string.search_window_animation -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.search_window_animation_keywords)
         R.string.home_steps_back -> SettingItem.Row(title, onClick = {})
@@ -50,6 +49,16 @@ class SearchWordsTest {
         R.string.returning_home -> SettingItem.Row(title, onClick = {}).searchableBy(R.string.returning_home_keywords)
         else -> SettingItem.Row(title, onClick = {})
     }
+
+    // The rows of a title: two of each bar behind an open folder.
+    private fun rows(title: Int): List<SettingItem> = when (title) {
+        R.string.folder_behind_dim -> listOf(R.string.folder_behind_dim_home, R.string.folder_behind_dim_drawer)
+        R.string.folder_behind_blur -> listOf(R.string.folder_behind_blur_home, R.string.folder_behind_blur_drawer)
+        else -> emptyList()
+    }.map { name ->
+        SettingItem.Row(title, onClick = {}).searchableBy(R.string.folder_behind_keywords)
+            .apply { fullName = name }
+    }.ifEmpty { listOf(row(title)) }
 
     private val pages: Map<Int, List<Int>> = mapOf(
         R.string.style_tab to listOf(R.string.theme_mode, R.string.general_panels, R.string.reset_colors),
@@ -96,7 +105,7 @@ class SearchWordsTest {
             R.string.folder_own_styles_reset, R.string.folder_card_side, R.string.folder_look_grow,
             R.string.folder_gap_side, R.string.folder_gap_ends, R.string.folder_app_size,
             R.string.folder_icon_plate, R.string.folder_behind, R.string.folder_behind_dim,
-            R.string.folder_behind_dim_in, R.string.folder_behind_blur, R.string.folder_behind_blur_in
+            R.string.folder_behind_blur
         ),
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.show_labels, R.string.label_size, R.string.label_font, R.string.label_color,
@@ -137,11 +146,12 @@ class SearchWordsTest {
         fun text(id: Int) = texts.getValue(names.getValue(id))
         return SettingsSearchIndex(
             pages.flatMap { (page, titles) ->
-                titles.map(::row).flatMap { row ->
+                titles.flatMap(::rows).flatMap { row ->
                     (listOf(row.title) + row.searchTitles).map { title ->
                         val words = SettingsSearchIndex.wordsOf(row, title).joinToString(" ", transform = ::text)
+                        val name = text(SettingsSearchIndex.nameOf(row, title))
                         SettingsSearchIndex.Entry(
-                            page, row, text(page), text(title), haystack = "${text(title)} ${text(page)} $words"
+                            page, row, text(page), name, haystack = "$name ${text(page)} $words"
                         )
                     }
                 }
@@ -206,14 +216,8 @@ class SearchWordsTest {
         ),
         R.string.folder_icon_plate to listOf("background", "plate", "transparent", "hide", "folder background"),
         R.string.folder_behind to listOf("behind open folder", "dim", "darken", "backdrop"),
-        R.string.folder_behind_dim to listOf("darken", "dim", "behind the folder"),
-        R.string.folder_behind_blur to listOf("blur", "behind the folder"),
-        R.string.folder_behind_dim_in to listOf(
-            "darken", "dim", "behind the folder", "drawer", "home screen", "app drawer", "dim drawer folder"
-        ),
-        R.string.folder_behind_blur_in to listOf(
-            "blur", "behind the folder", "drawer", "home screen", "blur drawer folder"
-        ),
+        R.string.folder_behind_dim to listOf("darken", "dim", "behind the folder", "dim drawer folder"),
+        R.string.folder_behind_blur to listOf("blur", "behind the folder", "blur drawer folder"),
         R.string.folder_own_styles_reset to listOf("one folder", "single folder"),
         R.string.show_labels to listOf("app names"),
         R.string.label_size to listOf("font size", "text size"),
@@ -309,8 +313,6 @@ class SearchWordsTest {
         R.string.folder_behind to listOf("bak åpen mappe"),
         R.string.folder_behind_dim to listOf("mørkere", "bak mappen"),
         R.string.folder_behind_blur to listOf("uskarphet", "bak mappen"),
-        R.string.folder_behind_dim_in to listOf("mørkere", "bak mappen", "skuffen", "startskjerm"),
-        R.string.folder_behind_blur_in to listOf("uskarp", "bak mappen", "skuffen", "startskjerm"),
         R.string.show_labels to listOf("navn", "appnavn"),
         R.string.label_size to listOf("skriftstørrelse", "tekststørrelse", "font size"),
         R.string.label_font to listOf("font", "skrifttype"),
@@ -485,6 +487,27 @@ class SearchWordsTest {
         R.string.screen_landscape_restart to listOf("liggende: start på nytt"),
         R.string.undo_offer to listOf("angre-felt", "angre-felt etter fjerning")
     )
+
+    // Both places have a Darken and a Blur: a hit says whose it is, and with
+    // a place typed it is that one, without the other place's.
+    @Test
+    fun theBarsBehindAFolderAreToldApartByTheirPlace() {
+        fun SettingsSearchIndex.names(query: String) = search(query, LauncherPrefs()).map { it.entry.itemLabel }
+        val en = index(english)
+        val (home, drawer) = listOf("Darken on the home screen", "Darken in the app drawer")
+        assertEquals(listOf(home, drawer), en.names("darken").filter { it == home || it == drawer })
+        for ((query, own, other) in listOf(
+            Triple("darken home", home, drawer),
+            Triple("app drawer darken", drawer, home),
+            Triple("blur app drawer", "Blur in the app drawer", "Blur on the home screen")
+        )) {
+            assertEquals(own, en.names(query).first(), query)
+            assertFalse(other in en.names(query), query)
+        }
+        val nb = index(norwegian)
+        assertEquals("Mørkere på startskjermen", nb.names("mørkere startskjerm").first())
+        assertEquals("Uskarpt i appskuffen", nb.names("uskarpt skuffen").first())
+    }
 
     // The undo switch moved from the Home screen page.
     @Test

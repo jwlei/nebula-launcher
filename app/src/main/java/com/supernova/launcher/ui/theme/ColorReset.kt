@@ -58,7 +58,7 @@ object ColorReset {
         PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
-    }
+    } + DrawerFolderBlur.writes(prefs, DrawerFolderBlur.with(prefs, null))
 
     internal fun withoutTheme(bars: SearchBarConfig) = bars.copy(
         desktop = bars.desktop.copy(glassTint = "", alpha = SearchBarConfig.DEFAULT.desktop.alpha),

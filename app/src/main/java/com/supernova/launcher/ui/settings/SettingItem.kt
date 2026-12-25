@@ -97,13 +97,21 @@ sealed class SettingItem {
     var partOf: Int = 0
         private set
 
+    // Nebula: the row's name with what a label over it adds (Darken, under App
+    // drawer): for a screen reader, search and Changed settings, where that
+    // label isn't read with it. The title for a row that says enough.
+    @get:StringRes
+    var fullName: Int = 0
+        get() = if (field == 0) title else field
+
     fun nested(level: Int = 1, @StringRes partOf: Int = this.partOf): SettingItem = apply {
         nestLevel = level
         this.partOf = partOf
     }
 
     // Nebula: whether the row goes on from the one over it, the two being one
-    // setting (Darken in says where Darken is): no line comes between them
+    // setting, or of one place (Blur under Darken, and both under the label
+    // that names the place): no line comes between them
     // (SettingsBlocks.divided). For a row that never shows without that one.
     var goesOn: Boolean = false
 

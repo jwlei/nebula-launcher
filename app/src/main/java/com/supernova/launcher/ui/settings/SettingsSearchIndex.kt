@@ -190,6 +190,12 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         internal fun wordsOf(item: SettingItem, @StringRes title: Int): List<Int> =
             item.keywords + listOfNotNull(OldNames.of(item.title)) + SearchWords.of(title)
 
+        // Nebula: the name an entry is listed by: a row's in full, away from
+        // the label over it, or that of a control inside the row.
+        @StringRes
+        internal fun nameOf(item: SettingItem, @StringRes title: Int): Int =
+            if (title == item.title) item.fullName else title
+
         // Built from the declarative catalogue with inert Actions: the index
         // needs only titles and visibility, never behavior. Every row is
         // indexed; search() drops the ones visibleIf rules out, and keeps
@@ -213,7 +219,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // row's description is the row's own, not theirs.
                         val description = item.searchDescription.takeIf { it != 0 }?.let(context::getString).orEmpty()
                         for (titleRes in listOf(item.title) + item.searchTitles) {
-                            val itemLabel = context.getString(titleRes)
+                            val itemLabel = context.getString(nameOf(item, titleRes))
                             val keywords = wordsOf(item, titleRes)
                                 .joinToString(" ") { context.getString(it).lowercase() }
                             add(

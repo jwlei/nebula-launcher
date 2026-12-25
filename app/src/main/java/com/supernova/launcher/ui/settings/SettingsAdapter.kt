@@ -757,7 +757,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
             bindWaiting(item, item.waitingOn(prefs), blocked != null)
             // Named, and its value read as the row shows it (not a percent).
-            val title = binding.root.context.getString(item.title)
+            val title = binding.root.context.getString(item.fullName)
+            binding.settingTitle.contentDescription = title
             binding.settingSeek.contentDescription = title
             androidx.core.view.ViewCompat.setStateDescription(binding.settingSeek, item.display(current))
             StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(current))
