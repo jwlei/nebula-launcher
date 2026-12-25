@@ -7,16 +7,6 @@ import org.junit.Test
 
 class FolderBackdropTest {
 
-    // Unset, the window's top two rows; never more than the apps fill.
-    @Test
-    fun rowsAreTwoOrTheFoldersOwnAndNoMoreThanItsApps() {
-        assertEquals(2, FolderBackdrop.rows(null, apps = 9, columns = 3))
-        assertEquals(1, FolderBackdrop.rows(1, apps = 9, columns = 3))
-        assertEquals(3, FolderBackdrop.rows(5, apps = 9, columns = 3))
-        assertEquals(1, FolderBackdrop.rows(null, apps = 2, columns = 3))
-        assertEquals(1, FolderBackdrop.rows(null, apps = 0, columns = 3))
-    }
-
     // The strip shows the screen beside a narrow card, no more than spare,
     // and never less than the card.
     @Test

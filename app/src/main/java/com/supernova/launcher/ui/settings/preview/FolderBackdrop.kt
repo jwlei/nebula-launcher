@@ -18,18 +18,12 @@ import com.supernova.launcher.ui.FolderPopup
 import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ResolvedSurface
-import kotlin.math.ceil
 
 // Nebula: the Folders preview's parts that follow the open folder as
 // FolderPopup and FolderBehind draw it: the card's corner, the shade and blur
-// behind it, the rows it shows, the edge it is anchored to, and its name
-// row's menu button.
+// behind it, the edge it is anchored to, and its name row's menu button. How
+// many rows it shows is FolderSample's.
 internal object FolderBackdrop {
-
-    // The rows the preview shows before the card would scroll: two, the
-    // window's top, or the folder's Rows where set, and no more than its
-    // apps fill.
-    private const val DEFAULT_ROWS = 2
 
     // The screen left over and under a folder that is anchored to an edge.
     private const val EDGE_ROOM_DP = 48
@@ -50,11 +44,6 @@ internal object FolderBackdrop {
 
     internal fun strength(percent: Int): Int =
         percent.coerceIn(0, FolderBehind.BLUR_MAX) * Pref.BG_BLUR_MAX / FolderBehind.BLUR_MAX
-
-    fun rows(own: Int?, apps: Int, columns: Int): Int {
-        val filled = ceil(apps / columns.coerceAtLeast(1).toFloat()).toInt()
-        return minOf(own ?: DEFAULT_ROWS, filled).coerceAtLeast(1)
-    }
 
     // How wide the strip of home screen behind a card is: the card's own
     // room, and as much of the screen beside it as there is, up to spare.
