@@ -333,7 +333,8 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Card>().mapTo(rows) { Row.Result(it) }
         results.filterIsInstance<SearchResult.Folder>().mapTo(rows) { Row.Result(it) }
         pages.mapTo(rows) { Row.Result(it) }
-        // The card already lists the top hit's shortcuts.
+        // The card already lists the top hit's shortcuts. Nebula: or is set to
+        // hide them, and then they are not to turn up down here instead.
         results.filterIsInstance<SearchResult.Shortcut>()
             .filter { topHit == null || it.packageName != topHit.app.packageName }
             .mapIndexedTo(rows) { index, shortcut -> Row.Result(shortcut, sectionStart = index == 0) }

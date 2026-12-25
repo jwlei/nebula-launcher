@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.search.AccentFold
 
 // Nebula: when the best app match becomes the top hit, a card carrying the
@@ -11,4 +12,9 @@ object SearchTopHit {
     const val MIN_CHARS = 3
 
     fun takes(label: String, query: String): Boolean = query.length >= MIN_CHARS && AccentFold.startsWith(label, query)
+
+    // Whether the card carries them: not while Search app shortcuts is off,
+    // as in the rest of the list, nor with the card's own switch off.
+    fun showsShortcuts(prefs: LauncherPrefs): Boolean =
+        prefs.searchShortcuts && SearchBarConfig.decode(prefs.searchBarConfig).finds.topShortcuts
 }

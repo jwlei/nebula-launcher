@@ -182,7 +182,9 @@ data class SearchFinds(
     // QuickActionProvider.
     val actions: Boolean = true,
     // PhoneSettingsProvider.
-    val phoneSettings: Boolean = true
+    val phoneSettings: Boolean = true,
+    // The top result's own shortcuts on its card (SearchTopHit.showsShortcuts).
+    val topShortcuts: Boolean = true
 )
 
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to

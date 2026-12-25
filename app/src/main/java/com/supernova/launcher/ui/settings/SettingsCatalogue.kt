@@ -1346,6 +1346,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.searchShortcuts, it) },
                     subtitle = R.string.search_shortcuts_note
                 ).nested(),
+                SearchFindsRows.topShortcuts(viewModel).nested(2),
                 SettingItem.Toggle(
                     R.string.search_folders,
                     get = { it.searchFolders },

@@ -102,6 +102,9 @@
     <!-- Under Limit apps to one row, on the Search page. -->
     <string name="search_apps_one_row_note">Only the best matches, as many as fit in one row</string>
     <string name="search_shortcuts_note">Actions inside apps, such as New message. Also suggested before you type.</string>
+    <!-- Under Search app shortcuts: the card at the top of the results, for the app that matches best. -->
+    <string name="search_top_shortcuts">Shortcuts on the top result</string>
+    <string name="search_top_shortcuts_summary">When off, the card for the best match shows only the app</string>
     <string name="search_cards_note">Cards in your Feed, by their name</string>
     <string name="search_bar_opens_drawer_note">With Full screen, the home screen search bar opens the app drawer. The search window opens from the Feed, voice search, gestures and Pull to search.</string>
     <string name="search_suggested_apps_note">Recent apps before you type. In a window, tabs for Frequent, Recent and New/Updated</string>

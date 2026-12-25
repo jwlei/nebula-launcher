@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,4 +19,22 @@ class SearchTopHitTest {
 
     @Test
     fun notForANameThatOnlyHoldsIt() = assertFalse(SearchTopHit.takes("Google Calendar", "cal"))
+
+    @Test
+    fun itsCardHasShortcutsUnlessEitherSwitchIsOff() {
+        val prefs = LauncherPrefs(searchShortcuts = true)
+        val cardOff = SearchBarConfig(finds = SearchFinds(topShortcuts = false)).encode()
+
+        assertTrue(SearchTopHit.showsShortcuts(prefs))
+        assertFalse(SearchTopHit.showsShortcuts(prefs.copy(searchBarConfig = cardOff)))
+        assertFalse(SearchTopHit.showsShortcuts(prefs.copy(searchShortcuts = false)))
+    }
+
+    // A setup saved before the switch was there keeps the shortcuts.
+    @Test
+    fun aSetupThatDoesNotNameTheSwitchHasThemShown() {
+        val older = LauncherPrefs(searchShortcuts = true, searchBarConfig = """{"finds":{"actions":false}}""")
+
+        assertTrue(SearchTopHit.showsShortcuts(older))
+    }
 }

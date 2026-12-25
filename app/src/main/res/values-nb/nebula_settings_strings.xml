@@ -73,6 +73,8 @@
     <string name="search_contacts_note">Ber om tilgang til kontaktene dine</string>
     <string name="search_apps_one_row_note">Bare de beste treffene, så mange som får plass på én rad</string>
     <string name="search_shortcuts_note">Handlinger i apper, som Ny melding. Foreslås også før du skriver.</string>
+    <string name="search_top_shortcuts">Snarveier på det øverste treffet</string>
+    <string name="search_top_shortcuts_summary">Når valget er av, viser kortet for det beste treffet bare appen</string>
     <string name="search_cards_note">Kort i feeden, etter navnet</string>
     <string name="search_bar_opens_drawer_note">Med Fullskjerm åpner søkefeltet på startskjermen appskuffen. Søkevinduet åpnes fra feeden, talesøk, bevegelser og Dra for å søke.</string>
     <string name="search_suggested_apps_note">Nylige apper før du skriver. I et vindu: fanene Ofte brukt, Nylig og Nye/oppdaterte</string>

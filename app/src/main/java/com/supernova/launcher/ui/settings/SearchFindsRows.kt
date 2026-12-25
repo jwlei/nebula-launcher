@@ -20,6 +20,11 @@ object SearchFindsRows {
         viewModel, R.string.search_phone_settings, R.string.search_phone_settings_summary, { it.phoneSettings }
     ) { copy(phoneSettings = it) }
 
+    // Under Search app shortcuts, which has none on the card either while off.
+    fun topShortcuts(viewModel: LauncherViewModel) = finds(
+        viewModel, R.string.search_top_shortcuts, R.string.search_top_shortcuts_summary, { it.topShortcuts }
+    ) { copy(topShortcuts = it) }.hiddenWhen { needsOn(R.string.search_shortcuts, !it.searchShortcuts) }
+
     // Nebula (I2): the Also finds fold's value: the kinds that are on, or Off.
     fun summary(context: Context, prefs: LauncherPrefs): String =
         ListWords.join(context, kindsOn(prefs).map(context::getString))
