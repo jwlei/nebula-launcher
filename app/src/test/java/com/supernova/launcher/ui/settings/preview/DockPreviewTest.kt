@@ -41,6 +41,18 @@ class DockPreviewTest {
     }
 
     @Test
+    fun foldingThePreviewEndsIt() {
+        change.follow(one)
+        change.follow(one.copy(dockRows = 2))
+        change.fold()
+        assertFalse(change.shown)
+        change.follow(one.copy(dockRows = 2))
+        assertFalse(change.shown)
+        change.follow(one.copy(dockRows = 3))
+        assertTrue(change.shown)
+    }
+
+    @Test
     fun anotherPageEndsIt() {
         change.follow(one)
         change.follow(one.copy(dockRows = 2))

@@ -102,13 +102,17 @@ internal object DockRowsFit {
 }
 
 // Nebula: whether Dock rows is what was changed last on the dock's page: its
-// preview then shows the whole dock. Another change, or leaving the page,
-// brings the real size back.
+// preview then shows the whole dock. Another change, folding the preview or
+// leaving the page brings the real size back.
 internal class DockRowsChange {
     private var last: LauncherPrefs? = null
 
     var shown = false
         private set
+
+    fun fold() {
+        shown = false
+    }
 
     // prefs: what the preview is to draw now, null for another page's.
     fun follow(prefs: LauncherPrefs?) {

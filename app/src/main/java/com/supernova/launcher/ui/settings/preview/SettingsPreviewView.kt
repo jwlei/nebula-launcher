@@ -69,7 +69,21 @@ class SettingsPreviewView @JvmOverloads constructor(
     // wallpaper's picture, edge to edge, and is what stands for the screen;
     // null while the preview is on its own (a colour sheet's).
     var pane: PreviewPane? = null
-    private val screen: View get() = pane ?: this
+    private val screen: View get() = dockColumn?.takeIf { inPart } ?: pane ?: this
+
+    // Nebula: the screen it shows is narrower than its card (ScreenPart): the
+    // wallpaper and the blurs then stand on what is laid out as wide as the
+    // screen is.
+    internal var inPart = false
+        set(value) {
+            if (field == value) return
+            field = value
+            val all = blurs.map { it.first } + listOf(wallpaper, searchBar?.background)
+            all.filterIsInstance<com.supernova.launcher.ui.backdrop.BackdropDrawable>().forEach {
+                it.stage = screen
+                it.invalidateSelf()
+            }
+        }
     private var wallpaper: Drawable? = null
         set(value) {
             field = value
@@ -690,7 +704,19 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the height in it of what its card folded to a strip shows; null
     // for its top. The dock's bottom row, which the first icons are.
     val stripMiddle: Int?
-        get() = iconViews.firstOrNull()?.takeIf { dockColumn != null }?.let(::drawnMiddle)
+        get() = iconViews.firstOrNull()?.takeIf { dockColumn != null }
+            ?.let { drawnAt(it, 0f, it.height / 2f).y.toInt() }
+
+    // Nebula: where in it the left and right edges of the phone's screen are,
+    // for a preview laid out as wide as that; null for another.
+    internal val screenEdges: Pair<Float, Float>?
+        get() = dockColumn?.let { drawnAt(it, 0f, 0f).x to drawnAt(it, it.width.toFloat(), 0f).x }
+
+    // Nebula: its card folds to a strip, with the dock at its real size.
+    internal fun onFolded() {
+        dockRowsChange.fold()
+        dockColumn?.rowsChanged = false
+    }
 
     // Nebula: its card is on its way between its two sizes (PreviewPane).
     var resizing = false
@@ -726,16 +752,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         return scale
     }
 
-    // Nebula: where the middle of a view in this preview is drawn, from its
-    // top. Its frames shrink from their top edge.
-    private fun drawnMiddle(view: View): Int {
-        var middle = view.height / 2f
+    // Nebula: where a point of a view in this preview is drawn in it. Its
+    // frames shrink from their top left corner.
+    private fun drawnAt(view: View, x: Float, y: Float): android.graphics.PointF {
+        val at = android.graphics.PointF(x, y)
         var current: View? = view
         while (current != null && current !== this) {
-            middle = current.top + middle * current.scaleY
+            at.set(current.left + at.x * current.scaleX, current.top + at.y * current.scaleY)
             current = current.parent as? View
         }
-        return middle.toInt()
+        return at
     }
 
     // Previews sit on the settings surface, so by default a label's color

@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
@@ -35,8 +37,9 @@ class PreviewPane @JvmOverloads constructor(
         }
 
     // Nebula: the wallpaper's picture a preview stands on (SettingsPreviewView
-    // .pane), over the whole card. On the preview alone, which the card is
-    // taller than, the window's own wallpaper showed above and below it.
+    // .pane), over the whole card, or the part of it that is the screen's
+    // (screenPart). On the preview alone, which the card is taller than, the
+    // window's own wallpaper showed above and below it.
     var picture: Drawable? = null
         set(value) {
             if (field === value) return
@@ -57,6 +60,11 @@ class PreviewPane @JvmOverloads constructor(
 
     // Nebula: folded to a strip, whose every tap is the pane's own.
     internal var folded = false
+        set(value) {
+            if (field == value) return
+            field = value
+            if (value) (getChildAt(0) as? SettingsPreviewView)?.onFolded()
+        }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = swiped(ev) || folded
 
@@ -153,9 +161,30 @@ class PreviewPane @JvmOverloads constructor(
         val spare = height - paddingTop - paddingBottom - preview.drawnHeight()
         val y = paddingTop + spare.coerceAtLeast(0) / 2
         preview.layout(paddingLeft, y, paddingLeft + preview.measuredWidth, y + preview.measuredHeight)
-        val middle = (preview as? SettingsPreviewView)?.stripMiddle ?: return
-        preview.offsetTopAndBottom(PreviewRoom.stripShift(height, y + (middle * preview.scaleY).roundToInt(), spare))
+        if (preview !is SettingsPreviewView) return
+        preview.stripMiddle?.let { middle ->
+            val at = y + (middle * preview.scaleY).roundToInt()
+            preview.offsetTopAndBottom(PreviewRoom.stripShift(height, at, spare))
+        }
+        screenPart = preview.screenEdges?.let { (left, right) ->
+            ScreenPart.of(width, preview.left + left * preview.scaleX, preview.left + right * preview.scaleX)
+        }
+        preview.inPart = screenPart != null
     }
+
+    // Nebula: the part of the card that stands for the screen, its corners as
+    // round as the card's; null for all of it.
+    internal var screenPart: ScreenPart? = null
+        private set(value) {
+            field = value
+            shown.rewind()
+            if (value == null) return
+            outlineProvider.getOutline(this, outline)
+            val corner = outline.radius.coerceAtLeast(0f)
+            shown.addRoundRect(value.left, 0f, value.right, height.toFloat(), corner, corner, Path.Direction.CW)
+        }
+    private val shown = Path()
+    private val outline = Outline()
 
     private fun View.drawnHeight(): Int = (measuredHeight * scaleY).roundToInt()
 
@@ -167,8 +196,11 @@ class PreviewPane @JvmOverloads constructor(
     }
 
     override fun dispatchDraw(canvas: Canvas) {
+        val whole = canvas.save()
+        if (screenPart != null) canvas.clipPath(shown)
         if (showsWallpaper) canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
         picture?.draw(canvas)
         super.dispatchDraw(canvas)
+        canvas.restoreToCount(whole)
     }
 }

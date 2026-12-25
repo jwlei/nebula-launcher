@@ -1,13 +1,16 @@
 package com.supernova.launcher.ui.settings
 
+import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.Motion
+import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.preview.PreviewPane
 import com.supernova.launcher.ui.settings.preview.SampleLabel
+import com.supernova.launcher.ui.settings.preview.ScreenPart
 
 // Nebula: shows and says how the preview over a page's rows stands
 // (PreviewStand): its arrow, what a screen reader and a keyboard are told its
@@ -37,9 +40,24 @@ internal class PreviewSigns(
         arrow.setOnClickListener { onTap(stand.onArrow) }
         // The strip takes every tap itself, and has no room for the label.
         pane.folded = stand.folded
-        (pane.parent as? FrameLayout)?.let { SampleLabel.standAside(it, stand.folded) }
+        (pane.parent as? FrameLayout)?.let {
+            SampleLabel.standAside(it, stand.folded)
+            keepOffEdge(it)
+        }
         offerFold(stand.folded)
         sayTap(stand.onTap)
+    }
+
+    // The arrow and the label keep off the wallpaper's edges, where it is
+    // narrower than the card.
+    private fun keepOffEdge(frame: FrameLayout) {
+        val part = pane.screenPart
+        val left = part?.left ?: 0f
+        val right = part?.let { pane.width - it.right } ?: 0f
+        val rtl = pane.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        SampleLabel.keepOffEdge(frame, if (rtl) right else left)
+        val shift = ScreenPart.shift(if (rtl) left else right, pane.context.dp(PreviewFold.ROOM_DP).toFloat())
+        arrow.translationX = if (rtl) shift else -shift
     }
 
     // The arrow turns over as the settings rows' folds turn theirs

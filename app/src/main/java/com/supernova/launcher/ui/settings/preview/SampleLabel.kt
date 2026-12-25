@@ -64,6 +64,15 @@ object SampleLabel {
         label.visibility = if (folded) View.INVISIBLE else View.VISIBLE
     }
 
+    // Nebula: on the wallpaper or beside it where that is narrower than the
+    // card, not across its edge. room: the card's on that side of it.
+    fun keepOffEdge(frame: FrameLayout, room: Float) {
+        val label = frame.findViewWithTag<View>(TAG) ?: return
+        val side = frame.context.dp(SIDE_DP)
+        val shift = ScreenPart.shift(room, (2 * side + label.measuredWidth).toFloat())
+        label.translationX = if (frame.layoutDirection == View.LAYOUT_DIRECTION_RTL) -shift else shift
+    }
+
     // Nebula: where the label stands. Top start, but on the Home strip the
     // status bar's clock is there (StatusBand), so it takes the bar's empty
     // middle: clear of the clock and the battery, above the icons, and away
