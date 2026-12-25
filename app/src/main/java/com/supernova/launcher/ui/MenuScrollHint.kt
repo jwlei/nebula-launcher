@@ -7,11 +7,12 @@ import com.supernova.launcher.data.SettingEnumSerializer
 // Nebula: how the long-press menu shows that it has more rows than it has
 // room for (Scroll hint on its page). MenuHintPaint draws it.
 // takesDp: how much of the rows it takes at an edge with more past it. fades:
-// they fade out over that much, else they stop there. arrow: one points there.
+// they fade out over that much, else they stop there. arrow: one points there,
+// with no row under it: rows that fade are gone before it.
 @kotlinx.serialization.Serializable(with = MenuHintLook.Names::class)
 enum class MenuHintLook(val takesDp: Int = 0, val fades: Boolean = false, val arrow: Boolean = false) {
     SOFT_EDGE(takesDp = 28, fades = true),
-    SOFT_ARROW(takesDp = 28, fades = true, arrow = true),
+    SOFT_ARROW(takesDp = 16, fades = true, arrow = true),
     ARROW_STRIP(takesDp = 20, arrow = true),
     SCROLLBAR,
 
@@ -55,8 +56,17 @@ internal object MenuHintMath {
         return Edge(cut * share, fade * share)
     }
 
-    // The arrow's: 0 with no more than gone hidden, 1 from twice that.
-    fun shade(hidden: Int, gone: Float): Float = ((hidden - gone) / gone).coerceIn(0f, 1f)
+    // An edge's cut for an arrow over rows that fade: they are all gone as
+    // far as its far side and a gap. at: its middle, reach: from there to
+    // its side.
+    fun ground(at: Float, reach: Float, gap: Float): Float = at + reach + gap
+
+    // How much must be hidden past an edge for its cut, shrinking towards
+    // the end, still to be so deep.
+    fun hiddenFor(depth: Float, cut: Float, fade: Float): Float = if (cut <= 0f) 0f else (cut + fade) * depth / cut
+
+    // The arrow's: 0 with no more than gone hidden, 1 with over more.
+    fun shade(hidden: Int, gone: Float, over: Float = gone): Float = ((hidden - gone) / over).coerceIn(0f, 1f)
 
     data class Thumb(val top: Float, val length: Float)
 

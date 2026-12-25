@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MenuScrollHintTest {
 
@@ -55,6 +56,30 @@ class MenuScrollHintTest {
         assertEquals(0.5f, MenuHintMath.shade(hidden = 15, gone = 10f))
         assertEquals(0f, MenuHintMath.shade(hidden = 10, gone = 10f))
         assertEquals(0f, MenuHintMath.shade(hidden = 0, gone = 10f))
+    }
+
+    // The arrow in the middle of 8, 3 either way: nothing shows for 3 past it.
+    @Test
+    fun rowsThatFadeAreGoneUnderTheArrowAndComeInBeyondIt() {
+        val cut = MenuHintMath.ground(at = 8f, reach = 3f, gap = 3f)
+        assertEquals(14f, cut)
+        assertEquals(Edge(cut = 14f, fade = 16f), MenuHintMath.edge(hidden = 300, cut, fade = 16f))
+        assertEquals(Edge(cut = 14f, fade = 16f), MenuHintMath.edge(hidden = 30, cut, fade = 16f))
+        assertEquals(Edge(cut = 7f, fade = 8f), MenuHintMath.edge(hidden = 15, cut, fade = 16f))
+        assertEquals(Edge(cut = 0f, fade = 0f), MenuHintMath.edge(hidden = 0, cut, fade = 16f))
+    }
+
+    @Test
+    fun theArrowNeverShowsOverARow() {
+        val farSide = 11f
+        val cut = MenuHintMath.ground(at = 8f, reach = 3f, gap = 3f)
+        val gone = MenuHintMath.hiddenFor(farSide, cut, fade = 16f)
+        for (hidden in 0..100) {
+            val shown = MenuHintMath.shade(hidden, gone, over = 10f) > 0f
+            if (shown) assertTrue(MenuHintMath.edge(hidden, cut, fade = 16f).cut >= farSide, "with $hidden hidden")
+        }
+        assertEquals(1f, MenuHintMath.shade(hidden = 36, gone, over = 10f), "with a row hidden")
+        assertEquals(0f, MenuHintMath.hiddenFor(farSide, cut = 0f, fade = 16f))
     }
 
     @Test

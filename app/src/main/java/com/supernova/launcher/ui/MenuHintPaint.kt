@@ -35,34 +35,50 @@ internal class MenuHintPaint(private val menu: MenuScroller, private val wear: W
     }
 
     private val unit = menu.resources.displayMetrics.density
-    private val fade = RowFade()
+    private val eraser = RowFade()
     private val arrow = HintArrow(unit).apply { color = wear.text }
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    // How far in a dissolving edge reaches, but never most of a low menu.
+    private val dissolved: Float get() = minOf(wear.dissolvePx, menu.height / LEAST_SHARE)
+
     // From the menu's edge to where the hint starts. A look at the edges
-    // keeps off a dissolving one, but never takes most of a low menu.
-    private fun start(look: MenuHintLook): Float =
-        menu.rimPx + if (look.takesDp > 0) minOf(wear.dissolvePx, menu.height / LEAST_SHARE) else 0f
+    // keeps off a dissolving one.
+    private fun start(look: MenuHintLook): Float = menu.rimPx + if (look.takesDp > 0) dissolved else 0f
+
+    // What the hint takes at an edge with plenty past it.
+    private fun most(look: MenuHintLook, up: Boolean): MenuHintMath.Edge {
+        val takes = look.takesDp * unit
+        val from = start(look)
+        return when {
+            look.fades && look.arrow -> {
+                val reach = if (wear.plate != null) PLATE_DP / 2 else HintArrow.REACH_DP
+                MenuHintMath.Edge(from + MenuHintMath.ground(arrowAt(look, up), reach, ARROW_GAP_DP) * unit, takes)
+            }
+            look.fades -> MenuHintMath.Edge(from, takes)
+            // With a dissolving edge the rows go as the slab does: a card in
+            // them ran on past it to a hard end.
+            look == MenuHintLook.SCROLLBAR -> MenuHintMath.Edge(from, 2 * dissolved)
+            else -> MenuHintMath.Edge(from + takes, 0f)
+        }
+    }
 
     // How far in from an edge the hint reaches at most.
-    fun reach(look: MenuHintLook): Float = start(look) + look.takesDp * unit
+    fun reach(look: MenuHintLook): Float =
+        maxOf(most(look, up = true).run { cut + fade }, most(look, up = false).run { cut + fade })
 
-    private fun edge(look: MenuHintLook, hidden: Int): MenuHintMath.Edge =
-        if (look.fades) {
-            MenuHintMath.edge(hidden, cut = start(look), fade = look.takesDp * unit)
-        } else {
-            MenuHintMath.edge(hidden, cut = reach(look), fade = 0f)
-        }
+    private fun edge(look: MenuHintLook, hidden: Int, up: Boolean): MenuHintMath.Edge =
+        most(look, up).run { MenuHintMath.edge(hidden, cut, fade) }
 
     // Whether no row shows there, so far down the menu.
     fun cuts(look: MenuHintLook, hidden: MenuHintMath.Hidden, y: Float): Boolean =
-        y < edge(look, hidden.above).cut || y > menu.height - edge(look, hidden.below).cut
+        y < edge(look, hidden.above, up = true).cut || y > menu.height - edge(look, hidden.below, up = false).cut
 
     // draw: the rows. The canvas is scrolled already: the menu's top is at
     // its scrollY.
     fun rows(canvas: Canvas, look: MenuHintLook, hidden: MenuHintMath.Hidden, draw: () -> Unit) {
-        val top = edge(look, hidden.above)
-        val bottom = edge(look, hidden.below)
+        val top = edge(look, hidden.above, up = true)
+        val bottom = edge(look, hidden.below, up = false)
         val from = menu.scrollY + top.cut
         val to = menu.scrollY + menu.height - bottom.cut
         val width = menu.width.toFloat()
@@ -70,8 +86,8 @@ internal class MenuHintPaint(private val menu: MenuScroller, private val wear: W
             val fades = top.fade >= 1f || bottom.fade >= 1f
             if (fades) saveLayer(0f, from, width, to, null)
             draw()
-            if (top.fade >= 1f) fade.erase(this, width, from, top.fade)
-            if (bottom.fade >= 1f) fade.erase(this, width, to, -bottom.fade)
+            if (top.fade >= 1f) eraser.erase(this, width, from, top.fade)
+            if (bottom.fade >= 1f) eraser.erase(this, width, to, -bottom.fade)
             if (fades) restore()
         }
     }
@@ -82,14 +98,16 @@ internal class MenuHintPaint(private val menu: MenuScroller, private val wear: W
     }
 
     private fun arrow(canvas: Canvas, look: MenuHintLook, hidden: Int, up: Boolean) {
-        val shade = MenuHintMath.shade(hidden, ARROW_GONE_DP * unit)
-        if (shade <= 0f) return
-        val at = when {
-            !look.fades || wear.plate != null -> STRIP_ARROW_DP
-            besidePointer(up) -> EDGE_ARROW_DP + POINTER_GAP_DP
-            else -> EDGE_ARROW_DP
+        val inwards = start(look) + arrowAt(look, up) * unit
+        val least = ARROW_GONE_DP * unit
+        // Over rows that fade it is gone before they come out under it.
+        val gone = if (look.fades) {
+            most(look, up).run { MenuHintMath.hiddenFor(inwards + HintArrow.REACH_DP * unit, cut, fade) }
+        } else {
+            least
         }
-        val inwards = start(look) + at * unit
+        val shade = MenuHintMath.shade(hidden, gone, over = least)
+        if (shade <= 0f) return
         val x = menu.width / 2f
         val y = if (up) menu.scrollY + inwards else menu.scrollY + menu.height - inwards
         wear.plate?.let {
@@ -101,9 +119,15 @@ internal class MenuHintPaint(private val menu: MenuScroller, private val wear: W
         arrow.draw(canvas, x, y, if (up) HintArrow.UP else HintArrow.DOWN, shade)
     }
 
-    // Whether the menu's own arrow stands right outside the hint's.
-    private fun besidePointer(up: Boolean): Boolean =
-        menu.pointer?.let { (onTop, x) -> onTop == up && abs(x - menu.width / 2f) < POINTER_NEAR_DP * unit } == true
+    // Its middle, in dp from where the hint starts.
+    private fun arrowAt(look: MenuHintLook, up: Boolean): Float {
+        if (!look.fades || wear.plate != null) return STRIP_ARROW_DP
+        // Further in with the menu's own arrow right outside it.
+        val beside = menu.pointer?.let { (onTop, x) ->
+            onTop == up && abs(x - menu.width / 2f) < POINTER_NEAR_DP * unit
+        } == true
+        return if (beside) EDGE_ARROW_DP + POINTER_GAP_DP else EDGE_ARROW_DP
+    }
 
     // shade: how much of the bar is in sight, 0 to 1.
     fun bar(canvas: Canvas, hidden: MenuHintMath.Hidden, shade: Float) {
@@ -124,13 +148,17 @@ internal class MenuHintPaint(private val menu: MenuScroller, private val wear: W
     private companion object {
         const val OPAQUE = 0xFF shl 24
 
-        // From where the hint starts to the arrow's middle: in the fade, and
-        // in the strip or on its plate.
+        // From where the hint starts to the arrow's middle: before rows that
+        // fade, and in the strip or on its plate.
         const val EDGE_ARROW_DP = 8f
         const val STRIP_ARROW_DP = 10f
         const val PLATE_DP = 18f
 
-        // The arrow is gone with this much left: the menu's own padding.
+        // From it, or its plate, to where rows that fade begin to show.
+        const val ARROW_GAP_DP = 3f
+
+        // The strip's arrow is gone with this much left: the menu's own
+        // padding. Any arrow comes in over as much.
         const val ARROW_GONE_DP = 10f
 
         // How near the menu's own arrow counts as beside it, and the room then.

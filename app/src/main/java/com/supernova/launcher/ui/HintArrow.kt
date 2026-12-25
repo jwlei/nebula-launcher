@@ -45,5 +45,8 @@ internal class HintArrow(unit: Float) {
         const val RIGHT = 270f
         private const val HALF_HEIGHT_DP = 2.5f
         private const val STROKE_DP = 1.75f
+
+        // From its middle to its tip, the stroke with it.
+        const val REACH_DP = HALF_HEIGHT_DP + STROKE_DP / 2
     }
 }
