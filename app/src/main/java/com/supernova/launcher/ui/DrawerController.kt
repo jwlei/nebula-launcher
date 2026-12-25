@@ -282,6 +282,7 @@ class DrawerController(
     private var searchHold = 0f
     private var searchHoldAnimator: android.animation.ValueAnimator? = null
     private val expansion = DrawerExpansion()
+    private val release = SheetRelease()
     private var selectedTab: Any? = null
     // Nebula: each tab's place in the list while For every tab is on
     // (DrawerMemory.keepsEveryTab), taken as another tab is picked.
@@ -1701,6 +1702,7 @@ class DrawerController(
         }
         behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
             override fun onStateChanged(bottomSheet: View, newState: Int) {
+                release.onState(newState)
                 when (newState) {
                     // A swipe-down dismissal never routes through hide(), so
                     // the keyboard has to follow the finger from here or it
@@ -1751,13 +1753,20 @@ class DrawerController(
                 } else {
                     slideOffset.coerceIn(0f, 1f)
                 }
-                // Let go and on its way down. One that comes back up says
-                // so as it settles open (STATE_EXPANDED).
-                if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) openStateChanged(false)
-                if (transition == DrawerTransition.SLIDE_UP) {
-                    setProgress(open, translate = false)
+                // Nebula: with animations off it is there at once.
+                val animated = Animations.enabled(viewModel.state.value.prefs)
+                val end = release.end(state, progress, open, animated)
+                if (end != null) {
+                    land(end)
                 } else {
-                    dragInPlace(bottomSheet, open)
+                    // Let go and on its way down. One that comes back up says
+                    // so as it settles open (STATE_EXPANDED).
+                    if (state == BottomSheetBehavior.STATE_SETTLING && open < progress) openStateChanged(false)
+                    if (transition == DrawerTransition.SLIDE_UP) {
+                        setProgress(open, translate = false)
+                    } else {
+                        dragInPlace(bottomSheet, open)
+                    }
                 }
             }
         })
@@ -2047,6 +2056,16 @@ class DrawerController(
             // whose STATE_HIDDEN callback parks and resets on its own).
             resetSearch()
         }
+    }
+
+    // Nebula: a swipe let go with animations off ends as Back or an open does.
+    private fun land(end: SheetRelease.End) {
+        val closed = end == SheetRelease.End.CLOSED
+        // Closed, it is parked first: hide() would leave the behavior sliding
+        // the sheet back up unseen, and an open right after showed it.
+        if (closed) expansion.parking()
+        behavior.settle(binding.drawerSheet, BottomSheetBehavior.STATE_EXPANDED, instant = true)
+        if (closed) hide(instant = true)
     }
 
     // ---- Finger pull (swipe-up on the workspace) --------------------------
