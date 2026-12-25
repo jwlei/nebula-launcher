@@ -80,8 +80,8 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
         const val SHADE = 0x8C000000.toInt()
         const val PAGE = 0x40FFFFFF
         const val PAGE_BESIDE = 0x24FFFFFF
-        // Tall enough for the icons to stand clear of the preview's label and pin.
-        const val PAGES_DP = 76
+        // Just the pages' last row of icons: the bar is what the page is about.
+        const val PAGES_DP = 48
         const val DOTS_DP = 24
         const val SIDE_DP = 12
 
@@ -93,7 +93,7 @@ internal class EditModePreview(context: Context, pages: Int, home: Int) : Linear
         const val PAGE_SHARE = 0.62f
         const val ICONS = 4
         const val ICON_SHARE = 0.56f
-        const val ICON_FOOT = 0.62f
+        const val ICON_FOOT = 0.5f
         const val ICON_ROUND = 0.6f
         const val HALF = 0.5f
     }

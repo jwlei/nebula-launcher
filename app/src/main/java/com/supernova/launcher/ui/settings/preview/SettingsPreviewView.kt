@@ -2416,8 +2416,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             val width =
                 if (childWidth > 0) MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY) else unspecified
-            child.measure(width, unspecified)
             val room = MeasureSpec.getSize(widthMeasureSpec)
+            child.measure(width, roomInside(room, heightMeasureSpec) ?: unspecified)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
             val wide = if (fits) 1f else room / child.measuredWidth.toFloat()
             val tall = if (maxHeight > 0 && child.measuredHeight > 0) maxHeight / child.measuredHeight.toFloat() else 1f
@@ -2432,6 +2432,14 @@ class SettingsPreviewView @JvmOverloads constructor(
                 resolveSize((child.measuredWidth * scale).toInt(), widthMeasureSpec),
                 resolveSize(height, heightMeasureSpec)
             )
+        }
+
+        // The height the page has for it (PreviewRoom.inSpec), as the child
+        // laid out at its own width counts it.
+        private fun roomInside(width: Int, heightMeasureSpec: Int): Int? {
+            val most = PreviewRoom.inSpec(heightMeasureSpec) ?: return null
+            val shrink = if (childWidth > 0) minOf(1f, width / childWidth.toFloat()) else 1f
+            return MeasureSpec.makeMeasureSpec((most / shrink).toInt(), MeasureSpec.UNSPECIFIED)
         }
 
         override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

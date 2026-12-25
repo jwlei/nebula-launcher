@@ -125,7 +125,8 @@ internal class WidgetPagePreview private constructor(
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val edge = (EDGE_DP * density).roundToInt()
-        val most = (resources.displayMetrics.heightPixels * OF_SCREEN).roundToInt()
+        val most = PreviewRoom.inSpec(heightMeasureSpec)
+            ?: (resources.displayMetrics.heightPixels * OF_SCREEN).roundToInt()
         scale = WidgetFit.scale(cell, width - 2 * edge, most - 2 * edge)
         stage.measure(
             MeasureSpec.makeMeasureSpec(cell.width, MeasureSpec.EXACTLY),
@@ -171,6 +172,8 @@ internal class WidgetPagePreview private constructor(
 
     companion object {
         private const val EDGE_DP = 16
+
+        // Where nothing gives it its room.
         private const val OF_SCREEN = 0.4f
         private const val CATCH_UP_MS = 400L
 

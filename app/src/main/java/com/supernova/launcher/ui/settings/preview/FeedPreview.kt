@@ -11,6 +11,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
+import androidx.core.view.isVisible
+import androidx.core.view.marginTop
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.feedShade
@@ -93,6 +96,19 @@ internal class FeedPreview(
             topMargin = dp(CARD_GAP_DP)
         })
         return Card(box.background as GradientDrawable, title, rows, mark)
+    }
+
+    // As tall as the cards that are whole in the room a page has for it, the
+    // first at least; the next is cut off by the foot's padding.
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val most = PreviewRoom.inSpec(heightMeasureSpec) ?: return
+        var foot = paddingTop
+        val feet = children.filter { it.isVisible }.map { view ->
+            foot += view.marginTop + view.measuredHeight
+            foot + paddingBottom
+        }.toList().takeLast(cards.size)
+        setMeasuredDimension(measuredWidth, feet.lastOrNull { it <= most } ?: feet.first())
     }
 
     // As FeedController.applyStyle styles the feed.

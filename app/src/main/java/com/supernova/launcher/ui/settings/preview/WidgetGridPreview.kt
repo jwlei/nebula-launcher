@@ -77,13 +77,14 @@ class WidgetGridPreview(context: Context) : View(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val prefs = prefs
+        val most = PreviewRoom.inSpec(heightMeasureSpec) ?: dp(MAX_HEIGHT_DP)
         val wanted = if (prefs == null) {
-            dp(MAX_HEIGHT_DP)
+            most
         } else {
             val cellWidth = (width - 2 * dp(PAD_DP)) / prefs.gridCols.coerceAtLeast(1).toFloat()
             (cellWidth * cellShape(prefs) * WidgetGridSample.ROWS + 2 * dp(PAD_DP)).toInt()
         }
-        setMeasuredDimension(width, wanted.coerceAtMost(dp(MAX_HEIGHT_DP)))
+        setMeasuredDimension(width, wanted.coerceAtMost(most))
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -178,6 +179,8 @@ class WidgetGridPreview(context: Context) : View(context) {
 
     private companion object {
         const val PAD_DP = 12
+
+        // On a colour sheet; a page gives it its room.
         const val MAX_HEIGHT_DP = 200
         const val CELL_LINE_DP = 1.2f
         const val STEP_LINE_DP = 0.8f
