@@ -630,7 +630,7 @@ class SettingsActivity : AppCompatActivity() {
                 } else if (it.compass) {
                     com.supernova.launcher.ui.settings.CompassSheet.show(this, viewModel, it)
                 } else {
-                    val extras = MenuExtras(swatches = it.swatches)
+                    val extras = MenuExtras(swatches = it.swatches, pictures = it.pictures)
                     showChoice(getString(it.title), it.labels, it.selected, extras, it.onPick)
                 }
             },
@@ -3097,8 +3097,12 @@ class SettingsActivity : AppCompatActivity() {
     // scrolled off - it falls back to the dialog this used to be, because a
     // popup would open behind that dialog's window.
     // How a choice menu opens beyond its options: from a row inside a dialog,
-    // and with a colour dot per option.
-    private class MenuExtras(val inDialog: Pair<View, Float>? = null, val swatches: List<Int?>? = null)
+    // and with a colour dot or a picture per option.
+    private class MenuExtras(
+        val inDialog: Pair<View, Float>? = null,
+        val swatches: List<Int?>? = null,
+        val pictures: List<com.supernova.launcher.ui.MenuIcon>? = null
+    )
 
     private fun showChoice(
         title: CharSequence?,
@@ -3129,6 +3133,7 @@ class SettingsActivity : AppCompatActivity() {
             speed = Animations.factor(viewModel.state.value.prefs),
             alignToAnchorEnd = true,
             swatches = extras.swatches,
+            icons = extras.pictures,
             onPick = onPick
         )
     }

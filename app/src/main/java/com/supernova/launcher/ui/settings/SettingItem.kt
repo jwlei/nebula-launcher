@@ -361,6 +361,10 @@ class Choice(
     // middle one all around: the choice opens as a 3 by 3 grid that draws
     // them (CompassSheet).
     var compass: Boolean = false
+
+    // Nebula: a picture of each option before its label (FolderPictures);
+    // null for none.
+    var pictures: List<com.supernova.launcher.ui.MenuIcon.Picture>? = null
 }
 
 // What a Choice's sheet previews: its options, in the order the sheet

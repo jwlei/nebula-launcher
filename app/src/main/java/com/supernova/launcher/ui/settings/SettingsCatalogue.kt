@@ -22,7 +22,6 @@ import kotlin.math.roundToInt
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.BadgeStyle
 import com.supernova.launcher.ui.DockBgStyle
-import com.supernova.launcher.ui.FolderPreviewStyle
 import androidx.annotation.StringRes
 import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
@@ -1794,11 +1793,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderPrioritizeFirst, it) },
                     subtitleText = { SwipeIconRows.prioritizeSummary(context, viewModel, it) }
                 ).describedBy(R.string.folder_prioritize_first_previews),
-                rows.choice(
-                    R.string.folder_icon_apps, FolderPreviewStyle.entries,
-                    { it.folderPreviewStyle }, { EnumLabels.of(it) },
-                    onPick = { viewModel.set(Pref.folderPreviewStyle, it) }
-                ).hiddenWhen { needsOff(R.string.folder_prioritize_first, it.folderPrioritizeFirst) },
+                FolderIconRows.page(context, viewModel, actions.pickChoice),
                 FolderAppSizeRow.row(context, viewModel),
                 SettingItem.Row(
                     R.string.folder_icon_appearance,
