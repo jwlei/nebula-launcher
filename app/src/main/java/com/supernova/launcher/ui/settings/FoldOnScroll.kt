@@ -48,17 +48,16 @@ internal class FoldOnScroll {
     }
 
     companion object {
-        // How far the list must scroll for a row the opening preview pushed
-        // down to show again, in pixels down the list. shown: what is in
-        // sight of it. The row's top never goes over the start of that.
-        fun pushedOut(row: IntRange, shown: IntRange): Int =
-            minOf(row.last - shown.last, row.first - shown.first).coerceAtLeast(0)
-
-        // The same for a row that is to stay where it is on the screen, which
-        // the preview over the list moved by so much (down positive), as far
-        // as the preview leaves it in sight.
+        // How far the list must scroll, in pixels down it, for a row to stay
+        // where it is on the screen, which the preview over the list moved by
+        // so much (down positive), as far as the preview leaves it in sight.
+        // shown: what is in sight; the row's top never goes over its start.
         fun kept(moved: Int, row: IntRange, shown: IntRange): Int =
             minOf(maxOf(moved, row.last - shown.last), row.first - shown.first)
+
+        // The same for a row the list has to lay out anew: where its top goes.
+        fun placed(wanted: Int, height: Int, shown: IntRange): Int =
+            maxOf(minOf(wanted, shown.last - height), shown.first)
 
         // Whether a row so high is still in sight with a preview that opens
         // and takes growth more of the list.

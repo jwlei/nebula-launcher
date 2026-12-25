@@ -1,61 +1,80 @@
 package com.supernova.launcher.ui.settings
 
+import android.content.Context
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewTreeObserver
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
-// Nebula: a bar being dragged or stepped shows in the preview what it does: a
-// folded one opens as the bar is taken hold of. The list is scrolled by as
-// much as the preview pushes it down, before each frame, so the bar stays
-// under the finger, till the preview's foot reaches its row; from there the
-// row is pushed down in front of it. So too when the preview changes its
-// height under the bar (Rows shown).
+// Nebula: a bar being dragged or stepped shows in the preview what it does,
+// as does a switch or choice only the preview shows: a folded one opens. The
+// list is scrolled by as much as the preview pushes it down, before each
+// frame, so the row stays under the finger, till the preview's foot reaches
+// it; from there it is pushed down in front of it. So too when the preview
+// changes its height over the row (Rows shown).
 internal class HeldRow(
     private val list: RecyclerView,
     private val fold: PreviewFold,
+    // Which row a view of the list shows, and the place of a row in it, -1
+    // for one it doesn't show. A row's view can go to another row while it is
+    // held, so the row is known by this alone.
+    private val rowAt: (Int) -> RowSpot?,
+    private val placeOf: (RowSpot) -> Int,
     // What of the list is in sight, from under a group label stuck over it.
     private val shown: () -> IntRange,
     // The bar is held, not only stepped.
     private val held: () -> Boolean
 ) {
-    // Where the row was when it was taken hold of: its place on the screen,
-    // and as much of the list as shows, with what of the row was out already.
-    private class Hold(val holder: RecyclerView.ViewHolder, val title: Int, val bar: Int, val startY: Int) {
-        var position = holder.bindingAdapterPosition
-        var before = 0
-        var after = 0
-    }
+    // Where the row was when it was taken hold of. What of its view counts
+    // goes from title's top, then at startY on the screen, to bar's foot;
+    // span: that part, down the view. out: what of it was out of sight
+    // already, over the start and past the end.
+    private class Hold(
+        val row: RowSpot,
+        val title: Int,
+        val bar: Int,
+        val startY: Int,
+        val span: IntRange,
+        val out: Pair<Int, Int>
+    )
 
     private var hold: Hold? = null
+    private val time = HoldTime()
 
-    // A step's last moment; the value it wrote draws the preview once more.
-    private var until = 0L
+    // The row was gone from its place and the list was asked to lay it out.
+    private var fetched = false
 
     // title and bar: the row's, which are kept in sight together.
     fun take(title: View, bar: View) {
-        until = SystemClock.uptimeMillis() + LINGER_MS
-        val holder = list.findContainingViewHolder(title)
-        if (holder != null && !follows(holder)) begin(Hold(holder, title.id, bar.id, onScreen(title)))
+        val at = list.findContainingViewHolder(title)?.bindingAdapterPosition ?: RecyclerView.NO_POSITION
+        if (at != RecyclerView.NO_POSITION) rowAt(at)?.let { take(it, title, bar) }
     }
 
-    private fun follows(holder: RecyclerView.ViewHolder): Boolean {
-        val at = holder.bindingAdapterPosition
-        return at != RecyclerView.NO_POSITION && at == hold?.position
+    // A whole row, out of sight or not.
+    fun take(row: RowSpot) {
+        val view = viewOf(row)
+        if (view == null) fold.show() else take(row, view, view)
     }
 
-    private fun begin(taken: Hold) {
-        val row = rowOf(taken) ?: return
+    private fun take(row: RowSpot, title: View, bar: View) {
+        time.taken(SystemClock.uptimeMillis())
+        // Still held, and the preview not folded by hand meanwhile.
+        if (hold?.row == row && fold.open) return
+        val top = downTheList(title)
+        val height = downTheList(bar) + bar.height - top
         val sight = shown()
-        taken.before = (sight.first - row.first).coerceAtLeast(0)
-        taken.after = (row.last - sight.last).coerceAtLeast(0)
-        val growth = if (fold.open) 0 else fold.growth
-        if (!fold.open && !FoldOnScroll.roomFor(row.last - row.first, sight, growth)) return
+        if (!fold.open && !FoldOnScroll.roomFor(height, sight, fold.growth)) return
+        val inside = list.findContainingItemView(title)?.let { title.onScreen() - it.onScreen() } ?: 0
         if (hold == null) list.viewTreeObserver.addOnPreDrawListener(keeper)
-        hold = taken
-        // Opened at once, the preview would push the row out of the list, and
-        // the touch with it, before there is a frame to keep it in.
-        if (!fold.open && fold.opensAtOnce) scroll(taken, row, sight.first..sight.last - growth, moved = growth)
+        hold = Hold(
+            row, title.id, bar.id, title.onScreen(), inside..inside + height,
+            out = (sight.first - top).coerceAtLeast(0) to (top + height - sight.last).coerceAtLeast(0)
+        )
+        fetched = false
+        // The list grows shorter as the preview opens, in one frame if it is
+        // a slow one: the row stays laid out, and a finger on it in touch.
+        (list.layoutManager as? RoomBelow)?.past = fold.openHeight
         fold.show()
     }
 
@@ -63,54 +82,99 @@ internal class HeldRow(
     fun drop() {
         if (hold == null) return
         hold = null
+        (list.layoutManager as? RoomBelow)?.past = 0
         list.viewTreeObserver.removeOnPreDrawListener(keeper)
     }
 
     private val keeper = ViewTreeObserver.OnPreDrawListener {
         val now = hold
-        val over = !held() && !fold.moving && SystemClock.uptimeMillis() > until
-        // A finger on the list has it from here.
-        if (now == null || over || list.scrollState == RecyclerView.SCROLL_STATE_DRAGGING) drop() else keep(now)
-        true
-    }
-
-    private fun keep(hold: Hold) {
-        val row = rowOf(hold)
-        val title = viewOf(hold)?.findViewById<View>(hold.title)
-        if (row != null && title != null) scroll(hold, row, shown(), moved = onScreen(title) - hold.startY)
-    }
-
-    private fun scroll(hold: Hold, row: IntRange, sight: IntRange, moved: Int) {
-        val by = FoldOnScroll.kept(moved, row, sight.first - hold.before..sight.last + hold.after)
-        if (by == 0) return
-        fold.keeping = true
-        list.scrollBy(0, by)
-        fold.keeping = false
-    }
-
-    // From the title's top to the bar's foot, down the list.
-    private fun rowOf(hold: Hold): IntRange? {
-        val view = viewOf(hold)
-        val title = view?.findViewById<View>(hold.title)
-        val bar = view?.findViewById<View>(hold.bar)
-        return if (title == null || bar == null) null else downTheList(title)..downTheList(bar) + bar.height
-    }
-
-    // A change to the row can give it another view.
-    private fun viewOf(hold: Hold): View? {
-        val at = hold.holder.bindingAdapterPosition
-        if (at != RecyclerView.NO_POSITION && hold.holder.itemView.parent === list) {
-            hold.position = at
-            return hold.holder.itemView
+        // A finger on the list, or what it set going, has it from here.
+        val free = list.scrollState == RecyclerView.SCROLL_STATE_IDLE
+        if (now != null && free && time.frame(SystemClock.uptimeMillis(), held(), fold.moving)) {
+            keep(now)
+        } else {
+            drop()
+            true
         }
-        return list.findViewHolderForAdapterPosition(hold.position)?.itemView
     }
 
-    private fun downTheList(view: View): Int = onScreen(view) - onScreen(list)
+    // Whether the frame can be drawn: not while the row is on its way back.
+    private fun keep(hold: Hold): Boolean {
+        val view = viewOf(hold.row)
+        if (view == null) return fetch(hold)
+        fetched = false
+        val top = downTheList(view.part(hold.title))
+        val foot = view.part(hold.bar).let { downTheList(it) + it.height }
+        val by = FoldOnScroll.kept(top - wanted(hold), top..foot, sight(hold))
+        if (by != 0) {
+            fold.keeping = true
+            list.scrollBy(0, by)
+            fold.keeping = false
+        }
+        return true
+    }
 
-    private fun onScreen(view: View): Int = IntArray(2).also(view::getLocationInWindow)[1]
+    // Its view went to another row all the same: laid out where it belongs.
+    private fun fetch(hold: Hold): Boolean {
+        val place = placeOf(hold.row)
+        val drawn = fetched || place < 0
+        if (place < 0) drop()
+        if (drawn) return true
+        fetched = true
+        val top = FoldOnScroll.placed(wanted(hold), hold.span.last - hold.span.first, sight(hold))
+        (list.layoutManager as? LinearLayoutManager)
+            ?.scrollToPositionWithOffset(place, top - hold.span.first - list.paddingTop)
+        return false
+    }
+
+    // Down the list, where the row was on the screen.
+    private fun wanted(hold: Hold): Int = hold.startY - list.onScreen()
+
+    private fun sight(hold: Hold): IntRange = shown().let { it.first - hold.out.first..it.last + hold.out.second }
+
+    private fun viewOf(row: RowSpot): View? =
+        placeOf(row).takeIf { it >= 0 }?.let(list::findViewHolderForAdapterPosition)?.itemView
+
+    private fun downTheList(view: View): Int = view.onScreen() - list.onScreen()
+}
+
+// A whole row has no part named.
+private fun View.part(id: Int): View = findViewById(id) ?: this
+
+private fun View.onScreen(): Int = IntArray(2).also(::getLocationInWindow)[1]
+
+// For how long a row is held, told by the frames drawn: a slow one, late
+// after the row was taken, has the most to make up for.
+internal class HoldTime {
+    private var until = 0L
+    private var unsettled = false
+
+    fun taken(now: Long) {
+        until = now + LINGER_MS
+        unsettled = true
+    }
+
+    // Before a frame: whether the row is kept in it. Once the preview is at
+    // rest a frame more is, then as long as the value written can still
+    // change the preview.
+    fun frame(now: Long, held: Boolean, moving: Boolean): Boolean {
+        val changing = held || moving || unsettled
+        if (changing) until = now + LINGER_MS
+        unsettled = moving
+        return now <= until
+    }
 
     private companion object {
         const val LINGER_MS = 600L
+    }
+}
+
+// Lays out rows for so many px past the list's end, 0 for none.
+internal class RoomBelow(context: Context) : LinearLayoutManager(context) {
+    var past = 0
+
+    override fun calculateExtraLayoutSpace(state: RecyclerView.State, extraLayoutSpace: IntArray) {
+        super.calculateExtraLayoutSpace(state, extraLayoutSpace)
+        extraLayoutSpace[1] = maxOf(extraLayoutSpace[1], past)
     }
 }

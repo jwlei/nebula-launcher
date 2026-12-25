@@ -835,7 +835,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        binding.settingsRecycler.layoutManager = LinearLayoutManager(this)
+        binding.settingsRecycler.layoutManager = com.supernova.launcher.ui.settings.RoomBelow(this)
         binding.settingsRecycler.adapter = adapter
         // The stock animator a list starts with gives way to animateRows' own.
         binding.settingsRecycler.itemAnimator = null
@@ -844,7 +844,8 @@ class SettingsActivity : AppCompatActivity() {
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
         binding.settingsRecycler.addItemDecoration(stickyLabels)
         heldRow = com.supernova.launcher.ui.settings.HeldRow(
-            binding.settingsRecycler, previewFold, { stickyLabels.strip..shownHeight }, { previews.isTracking }
+            binding.settingsRecycler, previewFold, adapter::spotAt, adapter::positionOf,
+            { stickyLabels.strip..shownHeight }, { previews.isTracking }
         )
         previews.onHeld = heldRow::take
         tabSwipe = SettingsTabSwipe(binding, previews, groupCards, adapter) {
@@ -1669,7 +1670,7 @@ class SettingsActivity : AppCompatActivity() {
             fitPaneTo(view)
             val folders = if (preview.kind == PreviewKind.FOLDER) "${section?.title}/${item?.key()}" else null
             val changed = listOf(folderRows.follow(folders, prefs, view.folder?.look), view.changedMenuRow)
-            changed.firstOrNull { it != 0 }?.let(::showPreviewOver)
+            changed.firstOrNull { it != 0 }?.let { heldRow.take(RowSpot(it)) }
         }
         return true
     }
@@ -2059,21 +2060,6 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: how much of the list is in sight: it runs on under the screen's
     // end while the preview over it is out.
     private val shownHeight: Int get() = binding.settingsCoordinator.height - binding.settingsAppBar.bottom
-
-    // Nebula: a row changed what only the preview shows: a folded one opens,
-    // that row staying in view under it.
-    private fun showPreviewOver(@androidx.annotation.StringRes title: Int) = previewFold.show {
-        val list = binding.settingsRecycler
-        val position = adapter.positionOf(RowSpot(title))
-        val row = list.findViewHolderForAdapterPosition(position)?.itemView
-        if (row != null) {
-            val shown = stickyLabels.coveredTo..shownHeight
-            list.scrollBy(0, com.supernova.launcher.ui.settings.FoldOnScroll.pushedOut(row.top..row.bottom, shown))
-        } else if (position >= 0) {
-            // Opened at once (animations off), it can push the row right out.
-            (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(position, dp(72))
-        }
-    }
 
     private fun navigateTo(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean = true) {
         navigateTo(sectionTitleRes, RowSpot(itemTitleRes), flash)

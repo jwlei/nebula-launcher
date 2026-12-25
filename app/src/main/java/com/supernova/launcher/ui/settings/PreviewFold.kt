@@ -4,7 +4,6 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewTreeObserver
 import android.widget.ImageButton
 import androidx.core.content.edit
 import com.supernova.launcher.R
@@ -97,28 +96,14 @@ class PreviewFold(
     // reason to fold.
     internal var keeping = false
 
-    // Still folding or opening; whether it opens with no frames in between
-    // (animations off); and how much taller it is then.
+    // Still folding or opening, and how much taller it is open.
     val moving: Boolean get() = running?.isRunning == true
-    val opensAtOnce: Boolean get() = durationMs(DURATION_MS) <= 0L
     val growth: Int get() = openHeight - pane.height
 
     // A bar on the page moved, or another row changed: its preview shows what
-    // it does. keep: scrolls that row back into view, called with the list
-    // laid out under each step of the opening.
-    fun show(keep: (() -> Unit)? = null) {
-        if (open) return
-        unfold(byUser = false)
-        if (keep == null) return
-        pane.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
-            override fun onPreDraw(): Boolean {
-                keeping = true
-                if (open) keep()
-                keeping = false
-                if (!open || !moving) pane.viewTreeObserver.removeOnPreDrawListener(this)
-                return true
-            }
-        })
+    // it does (HeldRow, which keeps that row in place).
+    fun show() {
+        if (!open) unfold(byUser = false)
     }
 
     private fun fold(byScroll: Boolean) {
@@ -138,7 +123,7 @@ class PreviewFold(
         showButtons(turn = true)
     }
 
-    private val openHeight: Int
+    val openHeight: Int
         get() {
             val width = View.MeasureSpec.makeMeasureSpec(pane.width, View.MeasureSpec.EXACTLY)
             pane.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))

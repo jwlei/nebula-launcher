@@ -194,6 +194,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         return if (row == null) -1 else visible.indexOfFirst { it === row }
     }
 
+    fun spotAt(position: Int): RowSpot? = visible.getOrNull(position)?.let { RowSpot.of(it, items) }
+
     // Sets the row to flash on its next bind and opens what folds it away.
     // Its position, or -1 for a row the page doesn't show.
     fun reveal(spot: RowSpot): Int {
@@ -728,9 +730,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.settingSeek.progress = current - item.min
             }
             binding.settingValue.text = item.display(current)
+            binding.settingBarHeader.others = BarHeader.texts(item, prefs)
             // Nebula: a bar that can't do anything now says why under it, in
             // place of its note, as a switch or a row does under its title.
-            binding.settingBarHeader.others = BarHeader.texts(item, prefs)
             val blocked = item.blockedBy(prefs)
             val note = blocked?.let { binding.root.context.getString(it) } ?: item.note?.invoke(prefs)
             binding.settingNote.say(note, if (blocked == null) BarNote.texts(item, prefs) else emptyList())
@@ -1102,9 +1104,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val size = item.size(prefs)
             if (!seek.isPressed) seek.progress = size - item.sizeMin
             binding.labelSizeValue.text = item.sizeDisplay(size)
+            binding.labelSizeHeader.others = listOf(item.sizeMin, item.sizeMax).map(item.sizeDisplay)
             StepperSpeech.name(binding.labelSizeDown, binding.labelSizeUp, R.string.label_size)
             speakSize(item.sizeDisplay(size))
-            binding.labelSizeHeader.others = listOf(item.sizeMin, item.sizeMax).map(item.sizeDisplay)
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val value = item.sizeMin + progress

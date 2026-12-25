@@ -71,17 +71,6 @@ class FoldOnScrollTest {
         assertEquals(Ask.OPEN, fold.moved(resting = true, atTop = true, canOpen = true))
     }
 
-    @Test
-    fun `a row the opening preview pushes out comes back, its top never over the start`() {
-        val shown = 40..500
-        assertEquals(0, FoldOnScroll.pushedOut(300..400, shown))
-        assertEquals(60, FoldOnScroll.pushedOut(460..560, shown))
-        // Taller than what is left in sight.
-        assertEquals(60, FoldOnScroll.pushedOut(100..700, shown))
-        // Partly over the start already: left where it is.
-        assertEquals(0, FoldOnScroll.pushedOut(0..600, shown))
-    }
-
     // Each frame of the opening, the bar goes back to where it was taken hold
     // of, however little of the opening that frame had.
     @Test
@@ -103,5 +92,14 @@ class FoldOnScrollTest {
     fun `the preview opens over a bar only where both have room`() {
         assertEquals(true, FoldOnScroll.roomFor(row = 100, shown = 40..500, growth = 360))
         assertEquals(false, FoldOnScroll.roomFor(row = 100, shown = 40..500, growth = 361))
+    }
+
+    // The same places as a scroll gives it, asked for from nothing.
+    @Test
+    fun `a row whose view is gone is laid out where it was, or at the edge of what shows`() {
+        assertEquals(300, FoldOnScroll.placed(wanted = 300, height = 100, shown = 40..500))
+        assertEquals(400, FoldOnScroll.placed(wanted = 450, height = 100, shown = 40..500))
+        assertEquals(40, FoldOnScroll.placed(wanted = -200, height = 100, shown = 40..500))
+        assertEquals(40, FoldOnScroll.placed(wanted = 300, height = 600, shown = 40..500))
     }
 }
