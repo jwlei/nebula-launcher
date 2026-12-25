@@ -1,10 +1,12 @@
 package com.supernova.launcher.ui.settings
 
+import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.databinding.SheetPictureChoiceBinding
 import com.supernova.launcher.ui.AppTraySheet
 import com.supernova.launcher.ui.LauncherViewModel
@@ -19,8 +21,18 @@ import com.supernova.launcher.ui.Sheets
 // the launcher's, so a tap on a tile and Back both lead back to it.
 internal object PictureChoicePage {
 
-    fun show(context: Context, viewModel: LauncherViewModel, choice: Choice) {
-        val draw = choice.picture ?: return
+    // An open page, for what opens it again after a turn (PictureReturn).
+    class Open(private val dialog: Dialog, private val list: RecyclerView) {
+
+        // The first tile in view; null once the page is closed.
+        fun firstTile(): Int? = (list.layoutManager as? GridLayoutManager)
+            ?.findFirstVisibleItemPosition()?.takeIf { dialog.isShowing }?.coerceAtLeast(0)
+    }
+
+    // from: the first tile to have in view, for a page that was open a moment
+    // ago and is there again at once; null for the one in force in view.
+    fun show(context: Context, viewModel: LauncherViewModel, choice: Choice, from: Int? = null): Open? {
+        val draw = choice.picture ?: return null
         val prefs = viewModel.state.value.prefs
         val colors = SettingsContext.of(context, prefs)
         val look = PickerLook.of(context, prefs)
@@ -35,17 +47,19 @@ internal object PictureChoicePage {
             dialog.dismiss()
             choice.onPick(index)
         }
-        layOut(binding, tiles, choice.selected)
+        layOut(binding, tiles, choice.selected, from)
         dialog.setContentView(binding.root)
         look.sheet(dialog)
         Sheets.fullPage(dialog)
         AppTraySheet.fillBars(dialog, look)
+        if (from != null) dialog.window?.setWindowAnimations(0)
         dialog.show()
+        return Open(dialog, binding.pictureChoiceList)
     }
 
     // As many tiles across as there is room for, a turned phone's too: the
     // launcher keeps the page open as it turns.
-    private fun layOut(binding: SheetPictureChoiceBinding, tiles: PictureTiles, selected: Int) {
+    private fun layOut(binding: SheetPictureChoiceBinding, tiles: PictureTiles, selected: Int, from: Int?) {
         val list = binding.pictureChoiceList
         val density = list.resources.displayMetrics.density
         val grid = GridLayoutManager(list.context, PictureTiles.MIN_COLUMNS)
@@ -62,7 +76,11 @@ internal object PictureChoicePage {
             list.post {
                 grid.spanCount = columns
                 // The one in force in view; the first ones stay where it is among them.
-                if (first && selected >= 0) list.scrollToPosition(selected)
+                if (first && from != null) {
+                    grid.scrollToPositionWithOffset(from, 0)
+                } else if (first && selected >= 0) {
+                    list.scrollToPosition(selected)
+                }
             }
         }
     }

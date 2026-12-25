@@ -187,6 +187,9 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: the first page, unless opened again within minutes (B12).
     private val returning = com.supernova.launcher.ui.settings.SettingsReturn(this, UI_STATE_PREFS)
 
+    // Nebula: the page of pictures over this one, there again after a turn.
+    private val pictures by lazy { com.supernova.launcher.ui.settings.PictureReturn(this, viewModel) }
+
     // The page showing, as the trail keeps it.
     private val here: Int
         get() = when (currentTab) {
@@ -630,7 +633,7 @@ class SettingsActivity : AppCompatActivity() {
                 } else if (it.compass) {
                     com.supernova.launcher.ui.settings.CompassSheet.show(this, viewModel, it)
                 } else if (it.picture != null) {
-                    com.supernova.launcher.ui.settings.PictureChoicePage.show(this, viewModel, it)
+                    pictures.show(it)
                 } else {
                     val extras = MenuExtras(swatches = it.swatches)
                     showChoice(getString(it.title), it.labels, it.selected, extras, it.onPick)
@@ -906,7 +909,13 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: a page kept from long ago (Android ended the app) is not
         // kept, nor the search over it.
         if (savedInstanceState != null) {
-            if (returning.restoredPage()) restoreSearch(savedInstanceState) else showFirstPage()
+            if (returning.restoredPage()) {
+                restoreSearch(savedInstanceState)
+                val item = itemPage?.section?.takeIf { it.title == currentSection?.title }
+                pictures.restore(savedInstanceState, (item ?: currentSection)?.items.orEmpty())
+            } else {
+                showFirstPage()
+            }
         }
 
         // A recreate keeps the intent it was opened with, deep link and all,
@@ -1044,6 +1053,7 @@ class SettingsActivity : AppCompatActivity() {
         if (searchActive) outState.putString(STATE_SEARCH, shownSearch().key())
         outState.putBoolean(STATE_PREVIEW_PINNED, previewFold.pinned)
         pendingPick?.let { outState.putString(STATE_PENDING_PICK, it.key()) }
+        pictures.save(outState)
     }
 
     override fun onStop() {
