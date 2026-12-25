@@ -2145,7 +2145,8 @@ object SettingsCatalogue {
                     get = { it.popupGroupShortcuts },
                     set = { viewModel.set(Pref.popupGroupShortcuts, it) },
                     subtitle = R.string.popup_group_shortcuts_summary
-                ).hiddenWhen { dependsOn(R.string.popup_shape, !it.popupStyle.canGroup) },
+                ).hiddenWhen { dependsOn(R.string.popup_shape, !it.popupStyle.canGroup) }
+                    .waitsOn(R.string.popup_menu_rows, PopupLookWaits::noTiles),
                 SettingItem.Toggle(
                     R.string.popup_card_bg,
                     get = { it.popupCardBg },
@@ -2156,7 +2157,7 @@ object SettingsCatalogue {
                     dependsOn(R.string.popup_shape, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)
                 }.hiddenWhen {
                     needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
-                },
+                }.waitsOn(R.string.popup_menu_rows, PopupLookWaits::noShortcuts),
                 SettingItem.Toggle(
                     R.string.popup_action_icons,
                     get = { it.popupActionIcons },
