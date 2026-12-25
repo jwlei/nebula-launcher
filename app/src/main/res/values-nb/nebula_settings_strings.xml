@@ -1362,6 +1362,7 @@
     <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>
     <string name="swipe_down_keywords">varsler, varselpanel, hurtiginnstillinger</string>
     <string name="pinch_keywords">zoom, fingre, knip inn, knip ut</string>
+    <string name="drawer_opening_keywords">ingen, umiddelbart, øyeblikkelig, med en gang, ingen animasjon, uten animasjon</string>
     <string name="gestures_vibrate_keywords">haptisk tilbakemelding, haptikk</string>
     <string name="export_backup_keywords">lagre, fil, overfør, ny telefon</string>
     <string name="auto_backups_keywords">gjenoppretting, angre, gå tilbake, historikk</string>

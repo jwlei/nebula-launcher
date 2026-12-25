@@ -332,7 +332,7 @@ data class LauncherPrefs(
     // Nebula: and between its tabs; the home screen's until one is picked
     // (DrawerPageEffect, drawerEffect).
     val drawerPageEffect: DrawerPageEffect = DrawerPageEffect.SAME_AS_HOME,
-    // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).
+    // How the drawer arrives: SLIDE_UP/ZOOM/FADE/NONE (DrawerTransition names).
     val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
     // NONE hides tabs entirely, so the drawer always shows the All list.

@@ -1753,8 +1753,8 @@ class DrawerController(
                 } else {
                     slideOffset.coerceIn(0f, 1f)
                 }
-                // Nebula: with animations off it is there at once.
-                val animated = Animations.enabled(viewModel.state.value.prefs)
+                // Nebula: with animations off, or None, it is there at once.
+                val animated = transition.settles(Animations.enabled(viewModel.state.value.prefs))
                 val end = release.end(state, progress, open, animated)
                 if (end != null) {
                     land(end)
@@ -1887,7 +1887,7 @@ class DrawerController(
         if (!isVisible || turnRound) {
             when (transition) {
                 DrawerTransition.SLIDE_UP -> slideIn(prefs, forSearch, instant)
-                DrawerTransition.ZOOM, DrawerTransition.FADE -> {
+                DrawerTransition.ZOOM, DrawerTransition.FADE, DrawerTransition.NONE -> {
                     revealInPlace(prefs, instant)
                     if (wantsKeyboard(prefs, forSearch)) showKeyboard()
                 }
@@ -2048,7 +2048,7 @@ class DrawerController(
         if (sheet.visibility == View.VISIBLE && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
             when (transition) {
                 DrawerTransition.SLIDE_UP -> slideOut(viewModel.state.value.prefs, instant)
-                DrawerTransition.ZOOM, DrawerTransition.FADE ->
+                DrawerTransition.ZOOM, DrawerTransition.FADE, DrawerTransition.NONE ->
                     dismissInPlace(viewModel.state.value.prefs, instant)
             }
         } else {
@@ -2058,7 +2058,7 @@ class DrawerController(
         }
     }
 
-    // Nebula: a swipe let go with animations off ends as Back or an open does.
+    // Nebula: a swipe let go with animations off, or None, ends as Back or an open does.
     private fun land(end: SheetRelease.End) {
         val closed = end == SheetRelease.End.CLOSED
         // Closed, it is parked first: hide() would leave the behavior sliding
@@ -2075,7 +2075,7 @@ class DrawerController(
     // activity's swipe tracker calls beginPull once the gesture reads as a
     // swipe-up, pullTo per move, endPull on the lift.
     //
-    // ZOOM and FADE have no position for a finger to hold: the swipe opens
+    // ZOOM, FADE and NONE have no position for a finger to hold: the swipe opens
     // the drawer outright, and pullTo/endPull stay no-ops while the
     // activity's pull swallows the rest of the stream.
 
@@ -2144,8 +2144,8 @@ class DrawerController(
     // A swipe down on the open sheet, as a pull run backwards: the sheet
     // rides the finger from fully open, and endPull settles it either way.
     // The paged style's (newPageSwipeClose); the other styles' lists close
-    // through the sheet behavior. Zoom and Fade have no position to hold, so
-    // the swipe closes them outright, as Back does.
+    // through the sheet behavior. Zoom, Fade and None have no position to
+    // hold, so the swipe closes them outright, as Back does.
     fun beginClosePull(): Boolean {
         val open = isVisible && !isPulling && !isClosing
         val slides = open && transition == DrawerTransition.SLIDE_UP
@@ -2454,7 +2454,8 @@ class DrawerController(
     // Zoom and Fade close under a swipe down the way they close on Back: in
     // place, fading (and shrinking, for Zoom) with the finger, not sliding
     // down (#294). The behavior still moves the sheet by layout offset;
-    // the translation holds it where it was opened.
+    // the translation holds it where it was opened. None fades with the
+    // finger too, as nothing else would show how far the swipe has come.
     private fun dragInPlace(sheet: View, open: Float) {
         holdInPlace(sheet)
         sheet.alpha = open
@@ -2495,7 +2496,7 @@ class DrawerController(
             sheet.scaleY = if (zoom) ZOOM_FROM else 1f
         }
         sheet.visibility = View.VISIBLE
-        val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
+        val duration = if (instant) 0L else Animations.duration(prefs, transition.lasts(TRANSITION_MS))
         if (duration == 0L) {
             sheet.alpha = 1f
             sheet.scaleX = 1f
@@ -2525,7 +2526,7 @@ class DrawerController(
             resetSearch()
         }
         openStateChanged(false)
-        val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
+        val duration = if (instant) 0L else Animations.duration(prefs, transition.lasts(TRANSITION_MS))
         // Nebula: closing, as a slide out is: the fading sheet takes no
         // touches, and a swipe up or an open turns it round (open).
         isClosing = duration != 0L

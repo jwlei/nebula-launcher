@@ -18,9 +18,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // whose drawer opens in the chosen style, stays a moment and closes, on a
 // loop. It plays the drawer's own choreography (DrawerOpenCurve): the
 // desktop fades and drifts, the wallpaper dims, and the sheet slides up
-// with its content arriving late, or zooms or fades in place, at the
-// launcher's durations under the Animation speed pref. The sheet wears the
-// drawer's colours. Built in code with its icons, never from a layout.
+// with its content arriving late, zooms or fades in place, or is there and
+// gone at once, at the launcher's durations under the Animation speed pref.
+// The sheet wears the drawer's colours. Built in code with its icons, never
+// from a layout.
 @android.annotation.SuppressLint("ViewConstructor")
 class DrawerPreviewView(
     context: Context,
@@ -100,8 +101,9 @@ class DrawerPreviewView(
 
     private fun onFrame(elapsed: Long) {
         val slides = transition == DrawerTransition.SLIDE_UP
-        val opening = scaled(if (slides) DrawerOpenCurve.SLIDE_MS else DrawerOpenCurve.IN_PLACE_MS)
-        val closing = scaled(if (slides) DrawerOpenCurve.SLIDE_CLOSE_MS else DrawerOpenCurve.IN_PLACE_MS)
+        val inPlace = transition.lasts(DrawerOpenCurve.IN_PLACE_MS)
+        val opening = scaled(if (slides) DrawerOpenCurve.SLIDE_MS else inPlace)
+        val closing = scaled(if (slides) DrawerOpenCurve.SLIDE_CLOSE_MS else inPlace)
         val closeAt = IDLE_MS + opening + HOLD_MS
         val t = elapsed % (closeAt + closing + PAUSE_MS)
         draw(

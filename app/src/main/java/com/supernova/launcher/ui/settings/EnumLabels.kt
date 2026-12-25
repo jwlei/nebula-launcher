@@ -381,6 +381,7 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.SLIDE_UP -> R.string.transition_slide_up
         com.supernova.launcher.ui.DrawerTransition.ZOOM -> R.string.transition_zoom
         com.supernova.launcher.ui.DrawerTransition.FADE -> R.string.transition_fade
+        com.supernova.launcher.ui.DrawerTransition.NONE -> R.string.effect_none
     }
 
     // Nebula: where the drawer's folders go in its list.

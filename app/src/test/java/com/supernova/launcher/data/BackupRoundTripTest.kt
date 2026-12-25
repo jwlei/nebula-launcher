@@ -5,6 +5,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderPreviewStyle
@@ -71,6 +72,7 @@ class BackupRoundTripTest {
         drawerSortButtons = true,
         drawerRememberPosition = true,
         drawerAutoClose = false,
+        drawerTransition = DrawerTransition.NONE,
         drawerFoldersFirst = false,
         smartFolders = true,
         smartFoldersDismissed = setOf("Games"),
@@ -277,6 +279,19 @@ class BackupRoundTripTest {
         )
         val decoded = json.decodeFromString<BackupPayload>(json.encodeToString(BackupPayload.serializer(), payload))
         assertEquals(payload, decoded)
+    }
+
+    // Nebula: a drawer opening this build doesn't know reads as the default,
+    // as None does in a build from before it.
+    @Test
+    fun aDrawerOpeningFromANewerBuildReadsAsTheDefault() {
+        fun opening(name: String) = json.decodeFromString<BackupPayload>(
+            """{"version":1,"exportedAtEpochMs":1,"model":{"version":5,"items":[],"pageCount":1,"defaultPage":0},
+             "prefs":{"drawerTransition":"$name"}}"""
+        ).prefs.drawerTransition
+
+        assertEquals(DrawerTransition.NONE, opening("NONE"))
+        assertEquals(DrawerTransition.SLIDE_UP, opening("SPIN"))
     }
 
     // Nebula: over a Folders page that shows three rows (nonDefaultPrefs), a

@@ -2489,7 +2489,7 @@ class LauncherActivity :
             // Nebula: closed some other way since the launch.
             if (!open) drawerAfterLaunch.forget()
             refreshWindowTitle()
-            animateWallpaperZoom(if (open) 1f else 0f)
+            zoomWallpaperForDrawer(open)
             drawerOverBars = open
             applyBarIcons(viewModel.state.value.prefs)
         }
@@ -3911,7 +3911,7 @@ class LauncherActivity :
     private fun openDrawer(forSearch: Boolean = false, forIndex: Boolean = false) {
         // Nebula: the A-Z list has every app itself, but not the index.
         if (!forSearch && !forIndex && homePieces.showAllApps()) return
-        animateWallpaperZoom(1f)
+        zoomWallpaperForDrawer(open = true)
         // Nebula: asked for again, so a launch before this no longer closes it.
         drawerAfterLaunch.forget()
         drawer.open(forSearch, instant = drawerOpensInstantly)
@@ -3951,6 +3951,15 @@ class LauncherActivity :
                 )
             }
             start()
+        }
+    }
+
+    // Nebula: with the drawer's None the wallpaper is where it ends at once,
+    // as the drawer is: it zoomed on behind a drawer already open or gone.
+    private fun zoomWallpaperForDrawer(open: Boolean) {
+        animateWallpaperZoom(if (open) 1f else 0f)
+        if (viewModel.state.value.prefs.drawerTransition == com.supernova.launcher.ui.DrawerTransition.NONE) {
+            wallpaperZoomAnimator?.takeIf { it.isStarted }?.end()
         }
     }
 

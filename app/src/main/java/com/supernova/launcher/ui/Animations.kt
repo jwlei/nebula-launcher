@@ -112,11 +112,21 @@ enum class LaunchAnimation {
 // BottomSheetBehavior slide the drawer has always used; ZOOM and FADE park the
 // sheet at its open position and animate it in place, so nothing slides; a
 // swipe up opens them outright instead of pulling the sheet under the finger.
+// Nebula: NONE is placed as those two are and takes no time, while the
+// launcher's other animations play.
 @kotlinx.serialization.Serializable(with = DrawerTransition.Names::class)
 enum class DrawerTransition {
     SLIDE_UP,
     ZOOM,
-    FADE;
+    FADE,
+    NONE;
+
+    // How long a part of it that would take baseMs lasts.
+    fun lasts(baseMs: Long): Long = if (this == NONE) 0L else baseMs
+
+    // Whether a drawer let go moves on to where it lands; on: the launcher's
+    // animations as a whole.
+    fun settles(on: Boolean): Boolean = on && this != NONE
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerTransition>("DrawerTransition", entries, SLIDE_UP)

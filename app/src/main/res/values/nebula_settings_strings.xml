@@ -1677,6 +1677,8 @@
     <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>
     <string name="swipe_down_keywords">notification shade, quick settings</string>
     <string name="pinch_keywords">zoom, fingers</string>
+    <!-- For App drawer opening's None. -->
+    <string name="drawer_opening_keywords">none, instant, instantly, at once, no animation, without animation</string>
     <string name="gestures_vibrate_keywords">haptic feedback, haptics</string>
     <string name="export_backup_keywords">save, file, transfer, new phone</string>
     <string name="auto_backups_keywords">restore, undo, go back, history</string>
