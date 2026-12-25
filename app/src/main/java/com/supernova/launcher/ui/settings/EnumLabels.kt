@@ -553,6 +553,7 @@ object EnumLabels {
         com.supernova.launcher.ui.MenuHintLook.SOFT_ARROW -> R.string.menu_hint_soft_arrow
         com.supernova.launcher.ui.MenuHintLook.ARROW_STRIP -> R.string.menu_hint_arrow_strip
         com.supernova.launcher.ui.MenuHintLook.SCROLLBAR -> R.string.menu_hint_scrollbar
+        com.supernova.launcher.ui.MenuHintLook.CUT_ROW -> R.string.menu_hint_cut_row
     }
 
     // Nebula: a Folder widget's header, and the name on an open folder's card.

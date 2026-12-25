@@ -465,11 +465,19 @@ class SupernovaPopupMenu(
             View.MeasureSpec.makeMeasureSpec(popup.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(at.maxHeight, View.MeasureSpec.AT_MOST)
         )
-        val height = root.measuredHeight - pad * 2
+        val height = hinted(root.measuredHeight) - pad * 2
         val top = if (at.above) at.top + at.height - height else at.top
         placed = at.copy(top = top, height = height)
         popup.height = height + pad * 2
         popup.update(at.left - pad, top - pad, popup.width, popup.height)
+    }
+
+    // Nebula: a height for the window, less up to a row with the Cut row hint
+    // (MenuScroller.fit). Once measured, and its arrow placed.
+    private fun hinted(height: Int): Int {
+        val slab = bubble?.let { it.paddingTop + it.paddingBottom } ?: 0
+        val around = shadowRoom.paddingTop + shadowRoom.paddingBottom + slab
+        return scroller.fit(height - around) + around
     }
 
     // dimmed: greyed, for an action this item can't have. It still takes a
@@ -892,8 +900,9 @@ class SupernovaPopupMenu(
         val slot = MenuSide.of(span, usable, measuredHeight, gap, context.dp(MIN_SIDE_DP))
         val above = slot.above
         val tip = inset?.takeUnless { slot.covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
-        val cardHeight = minOf(if (tip != null) measuredHeight else measuredHeight - arrow, slot.room)
         bubble?.point(up = !above, tip)
+        val fullHeight = minOf(if (tip != null) measuredHeight else measuredHeight - arrow, slot.room)
+        val cardHeight = hinted(fullHeight + pad * 2) - pad * 2
         scroller.pointer = tip?.let { !above to it }
         popup.width = cardWidth + pad * 2
         popup.height = cardHeight + pad * 2

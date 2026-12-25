@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.view.MotionEvent
+import android.widget.LinearLayout
 import android.widget.ScrollView
 
 // Nebula: the long-press menu's rows, which scroll when there are more than
@@ -61,11 +62,22 @@ internal class MenuScroller(context: Context, wear: MenuHintPaint.Wear, speed: F
         if (look == MenuHintLook.SCROLLBAR) paint.bar(canvas, hidden, bar.shade)
     }
 
+    // How much of that room it is to take, once measured: all of it, but for
+    // the Cut row look.
+    fun fit(room: Int): Int {
+        val rows = (getChildAt(0) as? LinearLayout)?.takeIf { look == MenuHintLook.CUT_ROW } ?: return room
+        val least = (LEAST_DP * resources.displayMetrics.density).toInt()
+        // The menu's own foot is above the room for the pills' shadows.
+        return rimPx + MenuCutRow.height(
+            MenuCutRow.rows(rows), rows.measuredHeight - rimPx, room - rimPx, scrollY, least
+        )
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         if (!short) return
         val room = ((getChildAt(0)?.measuredHeight ?: 0) * SHORT_SHARE).toInt()
-        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(room, MeasureSpec.EXACTLY))
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(fit(room), MeasureSpec.EXACTLY))
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -94,15 +106,14 @@ internal class MenuScroller(context: Context, wear: MenuHintPaint.Wear, speed: F
     // hidden there must not open.
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         val taken = super.onInterceptTouchEvent(ev)
-        return taken || ev.actionMasked == MotionEvent.ACTION_DOWN && look?.let { isCut(it, ev.y) } == true
-    }
-
-    private fun isCut(look: MenuHintLook, y: Float): Boolean {
-        val hidden = hidden()
-        return y < paint.edge(look, hidden.above).cut || y > height - paint.edge(look, hidden.below).cut
+        val pressed = look.takeIf { ev.actionMasked == MotionEvent.ACTION_DOWN }
+        return taken || pressed != null && paint.cuts(pressed, hidden(), ev.y)
     }
 
     private companion object {
         const val SHORT_SHARE = 0.6f
+
+        // The Cut row look keeps a row and a half.
+        const val LEAST_DP = 64f
     }
 }

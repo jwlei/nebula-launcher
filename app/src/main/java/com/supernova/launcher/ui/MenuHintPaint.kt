@@ -47,12 +47,16 @@ internal class MenuHintPaint(private val menu: MenuScroller, private val wear: W
     // How far in from an edge the hint reaches at most.
     fun reach(look: MenuHintLook): Float = start(look) + look.takesDp * unit
 
-    fun edge(look: MenuHintLook, hidden: Int): MenuHintMath.Edge =
+    private fun edge(look: MenuHintLook, hidden: Int): MenuHintMath.Edge =
         if (look.fades) {
             MenuHintMath.edge(hidden, cut = start(look), fade = look.takesDp * unit)
         } else {
             MenuHintMath.edge(hidden, cut = reach(look), fade = 0f)
         }
+
+    // Whether no row shows there, so far down the menu.
+    fun cuts(look: MenuHintLook, hidden: MenuHintMath.Hidden, y: Float): Boolean =
+        y < edge(look, hidden.above).cut || y > menu.height - edge(look, hidden.below).cut
 
     // draw: the rows. The canvas is scrolled already: the menu's top is at
     // its scrollY.

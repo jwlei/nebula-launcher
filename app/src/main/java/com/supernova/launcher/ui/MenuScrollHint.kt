@@ -13,7 +13,10 @@ enum class MenuHintLook(val takesDp: Int = 0, val fades: Boolean = false, val ar
     SOFT_EDGE(takesDp = 28, fades = true),
     SOFT_ARROW(takesDp = 28, fades = true, arrow = true),
     ARROW_STRIP(takesDp = 20, arrow = true),
-    SCROLLBAR;
+    SCROLLBAR,
+
+    // Nothing drawn: the menu's height ends it halfway through a row (MenuCutRow).
+    CUT_ROW;
 
     object Names : SettingEnumSerializer<MenuHintLook>("MenuHintLook", entries, SOFT_EDGE)
 

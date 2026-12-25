@@ -764,6 +764,9 @@
     <string name="menu_hint_soft_arrow">Soft edge with arrow</string>
     <string name="menu_hint_arrow_strip">Arrow strip</string>
     <string name="menu_hint_scrollbar">Scrollbar</string>
+    <!-- The menu is made a little shorter, so that it ends halfway through a row. -->
+    <string name="menu_hint_cut_row">Cut row</string>
+    <string name="menu_hint_cut_row_value">Cut row · only as the menu opens</string>
     <!-- The long-press menu's style, by what it looks like (Supernova: Block, Pills, Android 12). -->
     <string name="popup_shape">Menu shape</string>
     <string name="popup_shape_panel">One panel</string>

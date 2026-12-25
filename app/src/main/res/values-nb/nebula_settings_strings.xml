@@ -609,6 +609,8 @@
     <string name="menu_hint_soft_arrow">Myk kant med pil</string>
     <string name="menu_hint_arrow_strip">Stripe med pil</string>
     <string name="menu_hint_scrollbar">Rullefelt</string>
+    <string name="menu_hint_cut_row">Avkuttet rad</string>
+    <string name="menu_hint_cut_row_value">Avkuttet rad · bare når menyen åpnes</string>
     <string name="popup_shape">Menyform</string>
     <string name="popup_shape_panel">Ett panel</string>
     <string name="popup_shape_pills">Egne piller</string>
