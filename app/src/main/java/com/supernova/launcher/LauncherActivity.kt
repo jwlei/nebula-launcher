@@ -2639,18 +2639,18 @@ class LauncherActivity :
         // A drawer field that is hidden, or hands its taps to the search
         // window, would leave a plain drawer with nothing to type in: the
         // bar opens the search window then too (#520).
-        binding.desktopSearchBar.onTap = ::onHomeBarTap
+        binding.desktopSearchBar.onTap = { onHomeBarTap(binding.desktopSearchBar) }
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
     }
 
     // The home search bar tapped, in its fixed place or as a piece of the
     // page (BarPiece).
-    private fun onHomeBarTap() {
+    private fun onHomeBarTap(bar: View) {
         if (com.supernova.launcher.ui.HomeBarTap.opensDrawer(viewModel.state.value.prefs)) {
             openDrawer(forSearch = true)
         } else {
-            search.open()
+            search.open(from = bar)
         }
     }
 

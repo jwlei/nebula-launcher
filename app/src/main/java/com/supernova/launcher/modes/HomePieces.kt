@@ -33,7 +33,7 @@ class HomePieces(
     private val icons: ItemIcons,
     private val host: Host,
     // The home search bar tapped, where it is a piece (BarPiece).
-    private val tapBar: () -> Unit = {}
+    private val tapBar: (View) -> Unit = {}
 ) {
 
     interface Host {

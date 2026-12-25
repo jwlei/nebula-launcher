@@ -133,7 +133,8 @@ object LauncherSettingsPage {
                 { it.drawerTransition }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
-            drawerClosing(viewModel, motionRows)
+            drawerClosing(viewModel, motionRows),
+            SearchAnimationRow.row(context, viewModel, rows),
         )
     }
 

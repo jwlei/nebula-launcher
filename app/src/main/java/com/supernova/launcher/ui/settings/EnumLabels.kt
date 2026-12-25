@@ -414,6 +414,13 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerClosing.FADE_OUT -> R.string.drawer_closing_fade
     }
 
+    // Nebula: how a floating search window comes.
+    @StringRes
+    fun of(animation: com.supernova.launcher.ui.SearchWindowAnimation): Int = when (animation) {
+        com.supernova.launcher.ui.SearchWindowAnimation.FADE -> R.string.search_window_animation_fade
+        com.supernova.launcher.ui.SearchWindowAnimation.BAR -> R.string.search_window_animation_bar
+    }
+
     // Nebula: where the drawer's folders go in its list.
     @StringRes
     fun of(place: com.supernova.launcher.ui.DrawerFolderPlace): Int = when (place) {

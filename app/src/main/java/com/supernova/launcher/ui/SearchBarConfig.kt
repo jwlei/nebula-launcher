@@ -197,7 +197,9 @@ data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
     val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
     // Nebula: here as LauncherPrefs takes no more fields.
-    val finds: SearchFinds = SearchFinds()
+    val finds: SearchFinds = SearchFinds(),
+    // Nebula: how a floating search window comes.
+    val windowAnimation: SearchWindowAnimation = SearchWindowAnimation.FADE
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

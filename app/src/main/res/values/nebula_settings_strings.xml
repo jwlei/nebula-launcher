@@ -988,6 +988,12 @@
     <!-- A Search window style: the window stands on the keyboard and grows up as its list fills. -->
     <string name="search_window_low">Window above the keyboard</string>
     <string name="search_window_hint">Show “Search” in the search window</string>
+    <!-- How a floating search window opens, on the Animations page. "how" is shown after the second choice. -->
+    <string name="search_window_animation">Search window animation</string>
+    <string name="search_window_animation_fade">Fade in</string>
+    <string name="search_window_animation_bar">Grow from search bar</string>
+    <string name="search_window_animation_how">When you tap the home screen\'s bar, and the window opens at the same end of the screen</string>
+    <string name="search_window_animation_keywords">open, close, opening, closing, expand, transition</string>
     <string name="launcher_palette">Launcher palette</string>
     <string name="home_page_transition">Home page transition</string>
     <string name="drawer_page_transition">Drawer swipe transition</string>

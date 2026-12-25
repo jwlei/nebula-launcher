@@ -792,6 +792,12 @@
     <string name="search_bar_removed">Søkefeltet er slått av</string>
     <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>
+    <!-- How a floating search window opens, on the Animations page. "how" is shown after the second choice. -->
+    <string name="search_window_animation">Animasjon for søkevinduet</string>
+    <string name="search_window_animation_fade">Ton inn</string>
+    <string name="search_window_animation_bar">Voks ut fra søkefeltet</string>
+    <string name="search_window_animation_how">Når du trykker på feltet på startskjermen, og vinduet åpnes i samme ende av skjermen</string>
+    <string name="search_window_animation_keywords">åpne, lukke, åpning, lukking, utvide, overgang</string>
     <string name="launcher_palette">Launcherpalett</string>
     <string name="was_launcher_palette">Palett for startskjermappen, Color palette</string>
     <string name="home_page_transition">Sideovergang på startskjermen</string>

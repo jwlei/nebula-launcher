@@ -294,7 +294,8 @@ class SearchController(
         ui.searchInput.setSelection(query.length)
     }
 
-    fun open() {
+    // from: the home screen's search bar, tapped to open it; null any other way.
+    fun open(from: View? = null) {
         val ui = ensureInflated()
         applyStyle(ui)
         ui.searchInput.setSearchImeOptions(viewModel.state.value.prefs.searchPrivateKeyboard)
@@ -314,10 +315,16 @@ class SearchController(
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
         backdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
-        val ms = motionMs(OPEN_MS)
+        val bar = from?.takeIf(::growsFrom)
+        val ms = motionMs(if (bar != null) SearchBarGrowth.OPEN_MS else OPEN_MS)
         // The keyboard's ride owns it from here (SearchWindowRide).
         if (growsUp()) ui.root.translationY = 0f
-        motion().open(ui.root, ms)
+        if (bar != null && ms > 0L) {
+            barGrow?.open(bar, barCorner(), ms)
+        } else {
+            barGrow?.stop()
+            motion().open(ui.root, ms)
+        }
         if (ms > 0L) {
             backdrop.alpha = 0f
             backdrop.animate().alpha(1f).setDuration(ms).setInterpolator(Motion.OUT).start()
@@ -352,8 +359,11 @@ class SearchController(
         imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
-        val ms = motionMs(CLOSE_MS)
-        motion().close(ui.root, ms) { if (!isOpen) ui.root.visibility = View.GONE }
+        val gone: () -> Unit = { if (!isOpen) ui.root.visibility = View.GONE }
+        val growMs = motionMs(SearchBarGrowth.CLOSE_MS)
+        val intoBar = barGrow?.close(growsUp(), growMs, gone) == true
+        val ms = if (intoBar) growMs else motionMs(CLOSE_MS)
+        if (!intoBar) motion().close(ui.root, ms, gone)
         if (ms > 0L && backdrop.isVisible) {
             backdrop.animate().alpha(0f).setDuration(ms).setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
@@ -373,6 +383,20 @@ class SearchController(
         !windowMode() -> SearchWindowMotion.SHEET
         growsUp() -> SearchWindowMotion.UP
         else -> SearchWindowMotion.DOWN
+    }
+
+    // Nebula: whether the window opens out of the home search bar tapped, as
+    // its setting asks, or by its own motion: a full-screen one, or one whose
+    // field is at the other end of the screen (SearchBarGrow.fits).
+    private var barGrow: SearchBarGrow? = null
+
+    private fun growsFrom(bar: View): Boolean =
+        SearchWindowAnimation.of(viewModel.state.value.prefs) == SearchWindowAnimation.BAR &&
+            windowMode() && barGrow?.fits(bar, growsUp()) == true
+
+    private fun barCorner(): Float {
+        val config = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig).desktop
+        return binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
     }
 
     private fun windowMode(): Boolean = SearchWindowLook.mode(viewModel.state.value.prefs).floats
@@ -397,6 +421,7 @@ class SearchController(
     // drawer's, which follow the width, and a query's rows were cut to the
     // old count, so a surface showing results runs its query again.
     fun onWindowResized() {
+        barGrow?.finish()
         overlaySurface?.appliedStyle = null
         drawerSurface?.appliedStyle = null
         // Nebula: the window's gaps follow the height (SearchWindowCard).
@@ -472,6 +497,8 @@ class SearchController(
             ride = rides
             ViewCompat.setWindowInsetsAnimationCallback(root, rides)
         }
+
+        barGrow = SearchBarGrow(ui) { ride?.shift ?: 0f }
 
         val surface = Surface(
             ui.searchInput, ui.searchGhost, ui.searchResults, cardBinder,

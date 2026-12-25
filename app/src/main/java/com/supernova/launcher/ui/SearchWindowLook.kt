@@ -31,7 +31,7 @@ object SearchWindowLook {
 
     // The floating card's side margin and corners.
     const val SIDE_DP = 14f
-    private const val RADIUS_DP = 24f
+    const val RADIUS_DP = 24f
 
     // The home bar's built-in lift, as SearchBarView draws it.
     const val BAR_SHADOW_DP = 4f

@@ -143,7 +143,7 @@ class BackupRoundTripTest {
         searchPrivateKeyboard = true,
         searchWindowHint = false,
         homeButtonAction = "EXPAND_NOTIFICATIONS",
-        searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]}}""",
+        searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]},"windowAnimation":"BAR"}""",
         popupNotifications = false,
         popupCardBg = true,
         popupGroupShortcuts = true,
