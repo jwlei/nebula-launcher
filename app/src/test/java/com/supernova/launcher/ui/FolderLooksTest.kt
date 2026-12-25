@@ -421,7 +421,7 @@ class FolderLooksTest {
         val own = FolderLook(open = FolderOpen.IMMERSIVE)
         assertEquals(FolderMode.IMMERSIVE, own.mode(FolderMode.WINDOW))
         assertTrue(FolderLooks.opening(page, own).fillsScreen)
-        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode)))
+        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode), FolderOver.HOME))
     }
 
     @Test

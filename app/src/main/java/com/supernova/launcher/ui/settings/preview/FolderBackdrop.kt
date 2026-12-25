@@ -14,6 +14,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.FolderBehind
 import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.FolderOver
 import com.supernova.launcher.ui.FolderPopup
 import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
@@ -34,13 +35,14 @@ internal object FolderBackdrop {
     fun cornerDp(folder: ResolvedSurface): Float =
         folder.cornerRadiiDp?.firstOrNull() ?: FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
 
-    fun shade(prefs: LauncherPrefs, mode: FolderMode): Int = FolderBehind.shade(FolderBehind.dimOf(prefs, mode))
+    fun shade(prefs: LauncherPrefs, mode: FolderMode, over: FolderOver): Int =
+        FolderBehind.shade(FolderBehind.dimOf(prefs, mode, over))
 
     // The blur behind it, as a backdrop strength: the window blur's radius
     // (WindowBlur.MAX_RADIUS_DP at 100%) on the picture's scale, where the
     // phone blurs windows at all.
-    fun blur(context: Context, prefs: LauncherPrefs): Int =
-        if (WindowBlur.isSupported(context)) strength(prefs.folderBehindBlur) else 0
+    fun blur(context: Context, prefs: LauncherPrefs, over: FolderOver): Int =
+        if (WindowBlur.isSupported(context)) strength(FolderBehind.blurOf(prefs, over)) else 0
 
     internal fun strength(percent: Int): Int =
         percent.coerceIn(0, FolderBehind.BLUR_MAX) * Pref.BG_BLUR_MAX / FolderBehind.BLUR_MAX

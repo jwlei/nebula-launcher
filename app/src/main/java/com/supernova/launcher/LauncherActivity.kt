@@ -387,6 +387,8 @@ class LauncherActivity :
 
                 override fun dockTopOnScreen(): Int? = this@LauncherActivity.dockTopOnScreen()
 
+                override val cardOver get() = folderOver()
+
                 override fun homeIsClear(): Boolean = this@LauncherActivity.homeIsClear()
 
                 override fun closeOtherCards() {
@@ -6361,6 +6363,12 @@ class LauncherActivity :
     private fun onFolderTouched(folder: LauncherItem, down: Boolean) =
         folderPopup.onFolderTouched(if (down) viewModel.folderMembers(folder.id).size else 0, down)
 
+    // Nebula: what a folder opened now lies over. A drawer on its way out is
+    // the home screen already, as for its gestures (dispatchTouchEvent).
+    private fun folderOver() = com.supernova.launcher.ui.FolderOver.of(
+        drawerShown = ::drawer.isInitialized && drawer.isVisible && !drawer.isClosing
+    )
+
     // outer: the folders it was opened through, for Back (FolderBack).
     private fun showFolderPopup(anchor: View, folder: LauncherItem, outer: List<OuterFolder> = emptyList()) {
         var folderAdapter: FolderMemberAdapter? = null
@@ -6475,8 +6483,8 @@ class LauncherActivity :
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            behindDim = com.supernova.launcher.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode)),
-            behindBlur = prefs.folderBehindBlur,
+            behindDim = com.supernova.launcher.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode), folderOver()),
+            behindBlur = com.supernova.launcher.ui.FolderBehind.blurOf(prefs, folderOver()),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             keepAboveScreenY = dockTopOnScreen(),
@@ -6795,8 +6803,8 @@ class LauncherActivity :
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            behindDim = com.supernova.launcher.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode)),
-            behindBlur = prefs.folderBehindBlur,
+            behindDim = com.supernova.launcher.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode), folderOver()),
+            behindBlur = com.supernova.launcher.ui.FolderBehind.blurOf(prefs, folderOver()),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             onRename = { newName -> groupName = viewModel.renameGroup(group, newName) },

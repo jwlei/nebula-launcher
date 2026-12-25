@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings.preview
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.ui.FolderOver
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -20,7 +21,9 @@ class ShownFolder(
     val icon: Drawable?,
     val apps: List<Pair<String, Drawable?>>,
     val look: FolderLook,
-    val sharedBlur: Int
+    val sharedBlur: Int,
+    // Where it opens: one kept in the drawer, over the drawer.
+    val over: FolderOver
 ) {
     val blur: Int get() = look.style?.blur ?: sharedBlur
 
@@ -36,14 +39,15 @@ class ShownFolder(
                     ?.let { folder ->
                         ShownFolder(
                             folder.label, icons.folderPreviewDrawable(folder)?.ownCopy(),
-                            viewModel.folderMembers(folder.id).map(samples::of), target.look(viewModel), blur
+                            viewModel.folderMembers(folder.id).map(samples::of), target.look(viewModel), blur,
+                            FolderOver.HOME
                         )
                     }
                 is FolderTarget.Group -> viewModel.drawerGroups().firstOrNull { it.id == target.id }?.let { group ->
                     val apps = viewModel.drawerFolderApps(group)
                     ShownFolder(
                         group.name, icons.drawerFolderIcon(group, apps).ownCopy(), apps.map(samples::of),
-                        target.look(viewModel), blur
+                        target.look(viewModel), blur, FolderOver.DRAWER
                     )
                 }
             }

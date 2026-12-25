@@ -1709,32 +1709,8 @@ object SettingsCatalogue {
                 ) { viewModel.set(Pref.folderScroll, it) }
                 // Nebula (I1): the card's room, folded: its padding on the
                 // template, then the gap between its icons.
-            ) + template.room(SurfaceId.FOLDER, folderWindow.own) + listOf(
-                // Nebula: what lies behind an open folder (ui/FolderBehind).
-                // Unset, the shade is the way of opening's own, and a reset
-                // puts that back rather than the number it reads as.
-                SettingItem.Slider(
-                    R.string.folder_behind_dim,
-                    min = 0, max = com.supernova.launcher.ui.FolderBehind.DIM_MAX,
-                    get = { com.supernova.launcher.ui.FolderBehind.dimOf(it) },
-                    set = { viewModel.set(Pref.folderDim, it) },
-                    display = { offOrPercent(context, it) },
-                    preview = { p, v -> p.copy(folderDim = v) }
-                ).resettable(
-                    RowReset({ a, b -> a.folderDim != b.folderDim }) { viewModel.set(Pref.folderDim, it.folderDim) }
-                ).searchableBy(R.string.folder_behind_keywords),
-                SettingItem.Slider(
-                    R.string.folder_behind_blur,
-                    min = 0, max = com.supernova.launcher.ui.FolderBehind.BLUR_MAX,
-                    get = { it.folderBehindBlur },
-                    set = { viewModel.set(Pref.folderBehindBlur, it) },
-                    display = { offOrPercent(context, it) },
-                    preview = { p, v -> p.copy(folderBehindBlur = v) },
-                    note = { com.supernova.launcher.ui.BlurSupport.of(context).note?.let(context::getString) }
-                ).blockedWhen {
-                    R.string.folder_behind_blur_unsupported
-                        .takeUnless { _ -> com.supernova.launcher.ui.BlurSupport.of(context).canBlur }
-                }.searchableBy(R.string.folder_behind_keywords),
+            ) + template.room(SurfaceId.FOLDER, folderWindow.own) +
+                FolderBehindRows(context, viewModel, rows).all() + listOf(
                 SettingItem.Header(R.string.group_size_labels),
                 SettingItem.Toggle(
                     R.string.icon_size_own,

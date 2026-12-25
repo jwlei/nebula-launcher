@@ -1475,6 +1475,12 @@
     <!-- Home screen's link to Icons and labels: the icon size, which is set there. -->
     <string name="icons_link_state">Icon size %1$d%%</string>
     <!-- Folders: what lies behind an open folder, darkened and blurred (ui/FolderBehind). -->
+    <string name="folder_behind">Behind an open folder</string>
+    <!-- Its values: what is done to what lies behind. -->
+    <string name="folder_behind_nothing">Nothing</string>
+    <string name="folder_behind_darken">Darken</string>
+    <string name="folder_behind_blurred">Blur</string>
+    <string name="folder_behind_darken_blur">Darken and blur</string>
     <string name="folder_behind_dim">Darken behind the folder</string>
     <string name="folder_behind_blur">Blur behind the folder</string>
     <string name="folder_behind_blur_unsupported">This phone doesn\'t blur behind windows</string>
@@ -1483,6 +1489,15 @@
     <string name="blur_off_developer_option">Not shown while window blurs are off in Developer options</string>
     <string name="blur_off_for_now">Not shown while the phone has blur turned off</string>
     <string name="folder_behind_keywords" translatable="false">dim, scrim, shade, darken background, background blur, backdrop</string>
+    <!-- Under each of those two bars: whether it goes for folders opened on the home screen, in the app drawer or both (ui/FolderBehindIn). -->
+    <string name="folder_behind_dim_in">Darken behind folders on</string>
+    <string name="folder_behind_blur_in">Blur behind folders on</string>
+    <string name="folder_behind_in_both">Home screen and drawer</string>
+    <string name="folder_behind_in_home">Home screen only</string>
+    <string name="folder_behind_in_drawer">Drawer only</string>
+    <!-- After Drawer only: the preview's folder is on the home screen, so it goes without. -->
+    <string name="folder_behind_in_not_home">Not on the home screen, which the preview shows</string>
+    <string name="folder_behind_in_keywords">where, app drawer, home screen</string>
     <!-- Decisions of 18 December: private apps and backups -->
     <string name="picker_done">Done</string>
     <string name="app_locked_search_on">%1$s is now in Private apps, and search shows them</string>

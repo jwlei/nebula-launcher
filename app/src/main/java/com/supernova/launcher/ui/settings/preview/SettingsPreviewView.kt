@@ -767,11 +767,13 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: what lies behind the open folder, as FolderBehind draws it:
     // the wallpaper darkened and blurred by the Folders page's settings, for
-    // the way it opens; and a folder's own card blur, on its page.
+    // the way it opens; and a folder's own card blur, on its page. The
+    // Folders page's folder is one on the home screen.
     private fun tickFolderBehind(prefs: LauncherPrefs) {
+        val over = folder?.over ?: com.supernova.launcher.ui.FolderOver.HOME
         (wallpaper as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.apply {
-            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode)))
-            strength = FolderBackdrop.blur(context, prefs)
+            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode), over))
+            strength = FolderBackdrop.blur(context, prefs, over)
         }
         val own = folderOwnBlur ?: return
         own.strength = folder?.blur

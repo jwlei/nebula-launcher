@@ -837,9 +837,21 @@
     <string name="icon_size_own">Egendefinert ikonstørrelse</string>
     <string name="spacing_side">Side</string>
     <string name="icons_link_state">Ikonstørrelse %1$d %%</string>
+    <string name="folder_behind">Bak en åpen mappe</string>
+    <string name="folder_behind_nothing">Ingenting</string>
+    <string name="folder_behind_darken">Mørkere</string>
+    <string name="folder_behind_blurred">Uskarpt</string>
+    <string name="folder_behind_darken_blur">Mørkere og uskarpt</string>
     <string name="folder_behind_dim">Gjør mørkere bak mappen</string>
     <string name="folder_behind_blur">Uskarphet bak mappen</string>
     <string name="folder_behind_blur_unsupported">Denne telefonen gjør ikke det som ligger bak vinduer, uskarpt</string>
+    <string name="folder_behind_dim_in">Mørkere bak mapper på</string>
+    <string name="folder_behind_blur_in">Uskarpt bak mapper på</string>
+    <string name="folder_behind_in_both">Startskjermen og appskuffen</string>
+    <string name="folder_behind_in_home">Bare startskjermen</string>
+    <string name="folder_behind_in_drawer">Bare appskuffen</string>
+    <string name="folder_behind_in_not_home">Ikke på startskjermen, som forhåndsvisningen viser</string>
+    <string name="folder_behind_in_keywords">hvor, skuffen, startskjerm</string>
     <!-- Strings that had no Norwegian text. -->
     <string name="search_open_in_app">Åpne i %1$s</string>
     <string name="drawer_dock_more_description">Vis resten av skuffedokken</string>

@@ -154,6 +154,7 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
         // Nebula: one Darken for every folder, a window or full screen.
         // This is the Folders page's, as its row reads it, by the page's way
         // of opening; a folder that opens is shaded by its own (the next one).
+        // Its amount also while it is switched off (FolderBehindParts).
         fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
             val page = com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(FolderLooks.page(prefs), prefs)
             val fullScreen = page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN ||
@@ -162,10 +163,21 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
         }
 
         // The shade behind one folder, opening as mode (its own way, or the
-        // page's). Unset, it goes by mode alone: a window has none, also where
-        // the Folders page opens full screen.
-        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode): Int =
-            dimFor(prefs.folderDim, mode == FolderMode.IMMERSIVE)
+        // page's) over the home screen or the drawer. Unset, it goes by mode
+        // alone: a window has none, also where the Folders page opens full
+        // screen. None while it is off, nor where its own choice leaves it
+        // out (FolderBehindIn).
+        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode, over: FolderOver): Int {
+            val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+            val shown = !extras.folderDimOff && extras.folderDimIn.appliesOver(over)
+            return if (shown) dimFor(prefs.folderDim, mode == FolderMode.IMMERSIVE) else 0
+        }
+
+        // The blur behind it in percent, none as for the shade, by its own two.
+        fun blurOf(prefs: com.supernova.launcher.data.LauncherPrefs, over: FolderOver): Int {
+            val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+            return if (!extras.folderBlurOff && extras.folderBlurIn.appliesOver(over)) prefs.folderBehindBlur else 0
+        }
 
         fun alphaOf(dimPercent: Int): Int = (OPAQUE * dimPercent.coerceIn(0, DIM_MAX) / PERCENT).roundToInt()
 

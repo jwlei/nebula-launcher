@@ -14,6 +14,8 @@ import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.FolderBehindIn
+import com.supernova.launcher.ui.FolderBehindParts
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.DrawerStyle
@@ -277,6 +279,22 @@ object EnumLabels {
     fun of(scroll: FolderScroll): Int = when (scroll) {
         FolderScroll.VERTICAL -> R.string.folder_scroll_vertical
         FolderScroll.HORIZONTAL -> R.string.folder_scroll_horizontal
+    }
+
+    // Nebula: Folders' Behind an open folder, and on which folders.
+    @StringRes
+    fun of(parts: FolderBehindParts): Int = when (parts) {
+        FolderBehindParts.NOTHING -> R.string.folder_behind_nothing
+        FolderBehindParts.DARKEN -> R.string.folder_behind_darken
+        FolderBehindParts.BLUR -> R.string.folder_behind_blurred
+        FolderBehindParts.DARKEN_AND_BLUR -> R.string.folder_behind_darken_blur
+    }
+
+    @StringRes
+    fun of(where: FolderBehindIn): Int = when (where) {
+        FolderBehindIn.BOTH -> R.string.folder_behind_in_both
+        FolderBehindIn.HOME -> R.string.folder_behind_in_home
+        FolderBehindIn.DRAWER -> R.string.folder_behind_in_drawer
     }
 
     @StringRes

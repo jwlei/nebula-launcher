@@ -45,15 +45,17 @@ class FolderBehindTest {
     @Test
     fun `an unset shade follows how the folder itself opens`() {
         val windowPage = LauncherPrefs(folderMode = FolderMode.WINDOW)
-        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(windowPage, FolderMode.IMMERSIVE))
-        assertEquals(0, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.IMMERSIVE), FolderMode.WINDOW))
+        val fullPage = LauncherPrefs(folderMode = FolderMode.IMMERSIVE)
+        val fullScreen = FolderBehind.dimOf(windowPage, FolderMode.IMMERSIVE, FolderOver.HOME)
+        assertEquals(FolderBehind.FULL_SCREEN_DIM, fullScreen)
+        assertEquals(0, FolderBehind.dimOf(fullPage, FolderMode.WINDOW, FolderOver.HOME))
     }
 
     @Test
     fun `a set shade wins for a folder of its own way too`() {
         val set = LauncherPrefs(folderMode = FolderMode.WINDOW, folderDim = 20)
-        assertEquals(20, FolderBehind.dimOf(set, FolderMode.IMMERSIVE))
-        assertEquals(20, FolderBehind.dimOf(set, FolderMode.WINDOW))
+        assertEquals(20, FolderBehind.dimOf(set, FolderMode.IMMERSIVE, FolderOver.HOME))
+        assertEquals(20, FolderBehind.dimOf(set, FolderMode.WINDOW, FolderOver.HOME))
     }
 
     @Test

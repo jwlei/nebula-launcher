@@ -5,6 +5,8 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FolderBehindIn
+import com.supernova.launcher.ui.FolderBehindParts
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderPlate
 import com.supernova.launcher.ui.settings.FolderOpenRows
@@ -39,6 +41,9 @@ internal class PreviewFolderRows {
             R.string.folder_card_across to { DrawerExtras.of(it.prefs).folderCentred },
             R.string.folder_arrow to { DrawerExtras.of(it.prefs).folderArrow },
             R.string.folder_large_title to { DrawerExtras.of(it.prefs).folderLargeTitle },
+            R.string.folder_behind to { FolderBehindParts.of(it.prefs) },
+            R.string.folder_behind_dim_in to { FolderBehindIn.ofDim(it.prefs) },
+            R.string.folder_behind_blur_in to { FolderBehindIn.ofBlur(it.prefs) },
             R.string.folder_icon_apps to { FolderArrangement.of(it.prefs) },
             R.string.folder_icon_plate to { FolderPlate.shown(it.prefs, null) },
             R.string.folder_icon_appearance to { appearance(it.prefs) },

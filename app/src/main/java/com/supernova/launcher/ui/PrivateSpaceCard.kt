@@ -45,6 +45,9 @@ class PrivateSpaceCard(
         // where there is none to keep clear (the drawer over it).
         fun dockTopOnScreen(): Int?
 
+        // What a card opened now lies over (FolderBehindIn).
+        val cardOver: FolderOver
+
         // Nothing else is open over the home screen: a card waiting on an
         // unlock gives way to whatever the user opened meanwhile.
         fun homeIsClear(): Boolean
@@ -174,8 +177,8 @@ class PrivateSpaceCard(
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            behindDim = FolderBehind.dimOf(prefs, prefs.folderMode),
-            behindBlur = prefs.folderBehindBlur,
+            behindDim = FolderBehind.dimOf(prefs, prefs.folderMode, host.cardOver),
+            behindBlur = FolderBehind.blurOf(prefs, host.cardOver),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             titleEditable = false,

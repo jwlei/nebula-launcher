@@ -39,6 +39,10 @@ class SearchWordsTest {
         R.string.desktop_grid -> SettingItem.Row(title, onClick = {}).findsInside(R.string.icons_between_cells)
         R.string.widget_precision -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.widget_precision_keywords)
+        R.string.folder_behind, R.string.folder_behind_dim, R.string.folder_behind_blur ->
+            SettingItem.Row(title, onClick = {}).searchableBy(R.string.folder_behind_keywords)
+        R.string.folder_behind_dim_in, R.string.folder_behind_blur_in -> SettingItem.Row(title, onClick = {})
+            .searchableBy(R.string.folder_behind_keywords).searchableBy(R.string.folder_behind_in_keywords)
         else -> SettingItem.Row(title, onClick = {})
     }
 
@@ -86,7 +90,8 @@ class SearchWordsTest {
             R.string.folder_mode, R.string.folder_card_across, R.string.folder_scroll, R.string.folder_icon_apps,
             R.string.folder_own_styles_reset, R.string.folder_card_side, R.string.folder_look_grow,
             R.string.folder_gap_side, R.string.folder_gap_ends, R.string.folder_app_size,
-            R.string.folder_icon_plate
+            R.string.folder_icon_plate, R.string.folder_behind, R.string.folder_behind_dim,
+            R.string.folder_behind_dim_in, R.string.folder_behind_blur, R.string.folder_behind_blur_in
         ),
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.show_labels, R.string.label_size, R.string.label_font, R.string.label_color,
@@ -187,6 +192,13 @@ class SearchWordsTest {
             "overspill", "overflow", "over the edge", "larger than the folder", "outside"
         ),
         R.string.folder_icon_plate to listOf("background", "plate", "transparent", "hide", "folder background"),
+        R.string.folder_behind to listOf("behind open folder", "dim", "darken", "backdrop"),
+        R.string.folder_behind_dim to listOf("darken", "dim", "behind the folder"),
+        R.string.folder_behind_blur to listOf("blur", "behind the folder"),
+        R.string.folder_behind_dim_in to listOf(
+            "darken", "dim", "behind", "drawer", "home screen", "app drawer", "dim drawer folder"
+        ),
+        R.string.folder_behind_blur_in to listOf("blur", "behind", "drawer", "home screen", "blur drawer folder"),
         R.string.folder_own_styles_reset to listOf("one folder", "single folder"),
         R.string.show_labels to listOf("app names"),
         R.string.label_size to listOf("font size", "text size"),
@@ -265,6 +277,11 @@ class SearchWordsTest {
             "over kanten", "utenfor", "større enn mappen", "stikker ut", "overspill"
         ),
         R.string.folder_icon_plate to listOf("bakgrunn", "plate", "gjennomsiktig", "skjul"),
+        R.string.folder_behind to listOf("bak åpen mappe"),
+        R.string.folder_behind_dim to listOf("mørkere", "bak mappen"),
+        R.string.folder_behind_blur to listOf("uskarphet", "bak mappen"),
+        R.string.folder_behind_dim_in to listOf("mørkere", "bak", "skuffen", "startskjerm"),
+        R.string.folder_behind_blur_in to listOf("uskarp", "bak", "skuffen", "startskjerm"),
         R.string.show_labels to listOf("navn", "appnavn"),
         R.string.label_size to listOf("skriftstørrelse", "tekststørrelse", "font size"),
         R.string.label_font to listOf("font", "skrifttype"),
