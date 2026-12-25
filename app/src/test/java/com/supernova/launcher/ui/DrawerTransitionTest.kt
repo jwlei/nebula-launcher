@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.ui.settings.ChoicePreview
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -9,9 +10,21 @@ class DrawerTransitionTest {
 
     private val timed = DrawerTransition.entries - DrawerTransition.NONE
 
+    private fun DrawerTransition.times() = openMs to closeMs
+
     @Test
-    fun `None is last, after the ones older builds know`() {
-        assertEquals(listOf("SLIDE_UP", "ZOOM", "FADE", "NONE"), DrawerTransition.entries.map { it.name })
+    fun `new openings come after the ones older builds know`() {
+        assertEquals(
+            listOf("SLIDE_UP", "ZOOM", "FADE", "NONE", "ROWS_RISE"),
+            DrawerTransition.entries.map { it.name }
+        )
+    }
+
+    @Test
+    fun `the picker lists every opening once, None last`() {
+        assertEquals(DrawerTransition.entries.toSet(), ChoicePreview.Drawer.values.toSet())
+        assertEquals(DrawerTransition.entries.size, ChoicePreview.Drawer.values.size)
+        assertEquals(DrawerTransition.NONE, ChoicePreview.Drawer.values.last())
     }
 
     @Test
@@ -24,9 +37,20 @@ class DrawerTransitionTest {
     }
 
     @Test
-    fun `None takes no time, the others as long as they are given`() {
-        assertEquals(0L, DrawerTransition.NONE.lasts(200L))
-        for (transition in timed) assertEquals(200L, transition.lasts(200L))
+    fun `None takes no time, the others open and close in theirs`() {
+        assertEquals(0L to 0L, DrawerTransition.NONE.times())
+        assertEquals(240L to 180L, DrawerTransition.SLIDE_UP.times())
+        assertEquals(200L to 200L, DrawerTransition.ZOOM.times())
+        assertEquals(200L to 200L, DrawerTransition.FADE.times())
+        assertEquals(240L to 180L, DrawerTransition.ROWS_RISE.times())
+    }
+
+    @Test
+    fun `only the ones that slide ride the finger`() {
+        assertEquals(
+            listOf(DrawerTransition.SLIDE_UP, DrawerTransition.ROWS_RISE),
+            DrawerTransition.entries.filter { it.slides }
+        )
     }
 
     @Test

@@ -113,16 +113,20 @@ enum class LaunchAnimation {
 // sheet at its open position and animate it in place, so nothing slides; a
 // swipe up opens them outright instead of pulling the sheet under the finger.
 // Nebula: NONE is placed as those two are and takes no time, while the
-// launcher's other animations play.
+// launcher's other animations play. New ones go at the end; the pictures are
+// DrawerMotion's.
+// openMs, closeMs: before the Animation speed pref.
 @kotlinx.serialization.Serializable(with = DrawerTransition.Names::class)
-enum class DrawerTransition {
-    SLIDE_UP,
-    ZOOM,
-    FADE,
-    NONE;
+enum class DrawerTransition(val openMs: Long, val closeMs: Long) {
+    SLIDE_UP(DrawerOpenCurve.SLIDE_MS, DrawerOpenCurve.SLIDE_CLOSE_MS),
+    ZOOM(DrawerOpenCurve.IN_PLACE_MS, DrawerOpenCurve.IN_PLACE_MS),
+    FADE(DrawerOpenCurve.IN_PLACE_MS, DrawerOpenCurve.IN_PLACE_MS),
+    NONE(0L, 0L),
+    // Slide up, with the apps coming up row by row behind it (RowCascade).
+    ROWS_RISE(DrawerOpenCurve.SLIDE_MS, DrawerOpenCurve.SLIDE_CLOSE_MS);
 
-    // How long a part of it that would take baseMs lasts.
-    fun lasts(baseMs: Long): Long = if (this == NONE) 0L else baseMs
+    // Whether the sheet slides up and down, and so rides a finger.
+    val slides: Boolean get() = this == SLIDE_UP || this == ROWS_RISE
 
     // Whether a drawer let go moves on to where it lands; on: the launcher's
     // animations as a whole.

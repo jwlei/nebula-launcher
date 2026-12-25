@@ -295,7 +295,7 @@ class BackupRoundTripTest {
              "prefs":{"drawerTransition":"$name"}}"""
         ).prefs.drawerTransition
 
-        assertEquals(DrawerTransition.NONE, opening("NONE"))
+        for (known in DrawerTransition.entries) assertEquals(known, opening(known.name))
         assertEquals(DrawerTransition.SLIDE_UP, opening("SPIN"))
     }
 

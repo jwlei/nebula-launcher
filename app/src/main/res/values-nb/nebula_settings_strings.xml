@@ -765,6 +765,8 @@
     <string name="drawer_infinite">Skuffesidene går i ring</string>
     <!-- How the app drawer opens, on the Animations page; and what an app opened does to the drawer and to the dock. -->
     <string name="drawer_opening">Åpning av appskuffen</string>
+    <!-- Choices of App drawer opening. Slides up, and the rows of apps come up one after another. -->
+    <string name="drawer_opening_rows">Rad for rad</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
     <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>

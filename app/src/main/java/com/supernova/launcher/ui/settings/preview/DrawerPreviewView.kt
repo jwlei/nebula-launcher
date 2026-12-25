@@ -5,21 +5,24 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerMotion
 import com.supernova.launcher.ui.DrawerOpenCurve
+import com.supernova.launcher.ui.DrawerPose
+import com.supernova.launcher.ui.DrawerRoom
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.Motion
+import com.supernova.launcher.ui.RowTiming
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // The drawer Transition animation picker's preview (#294): a mini home page
 // whose drawer opens in the chosen style, stays a moment and closes, on a
-// loop. It plays the drawer's own choreography (DrawerOpenCurve): the
-// desktop fades and drifts, the wallpaper dims, and the sheet slides up
-// with its content arriving late, zooms or fades in place, or is there and
-// gone at once, at the launcher's durations under the Animation speed pref.
+// loop. It plays the drawer's own choreography (DrawerMotion), at the
+// launcher's durations under the Animation speed pref.
 // The sheet wears the drawer's colours. Built in code with its icons, never
 // from a layout.
 @android.annotation.SuppressLint("ViewConstructor")
@@ -44,6 +47,8 @@ class DrawerPreviewView(
     private val dim = prefs.drawerBgDim
     private val speed = prefs.animationSpeed.factor
     private var transition = DrawerTransition.SLIDE_UP
+    private val room = DrawerRoom()
+    private val pose = DrawerPose()
     private val clock = PreviewClock(this, ::onFrame)
 
     init {
@@ -100,47 +105,56 @@ class DrawerPreviewView(
     }
 
     private fun onFrame(elapsed: Long) {
-        val slides = transition == DrawerTransition.SLIDE_UP
-        val inPlace = transition.lasts(DrawerOpenCurve.IN_PLACE_MS)
-        val opening = scaled(if (slides) DrawerOpenCurve.SLIDE_MS else inPlace)
-        val closing = scaled(if (slides) DrawerOpenCurve.SLIDE_CLOSE_MS else inPlace)
+        val opening = scaled(openingMs(transition))
+        val closing = scaled(transition.closeMs)
         val closeAt = IDLE_MS + opening + HOLD_MS
         val t = elapsed % (closeAt + closing + PAUSE_MS)
-        draw(
-            when {
-                t < IDLE_MS -> 0f
-                t < IDLE_MS + opening -> Motion.OUT.getInterpolation((t - IDLE_MS) / opening.toFloat())
-                t < closeAt -> 1f
-                t < closeAt + closing -> 1f - Motion.OUT.getInterpolation((t - closeAt) / closing.toFloat())
-                else -> 0f
+        when {
+            t < IDLE_MS -> draw(0f)
+            t < closeAt -> {
+                val into = (t - IDLE_MS) / speed
+                rise(into)
+                draw(eased(into, transition.openMs))
             }
-        )
+            t < closeAt + closing -> draw(1f - eased((t - closeAt) / speed, transition.closeMs))
+            else -> draw(0f)
+        }
     }
+
+    // How long an opening moves anything.
+    private fun openingMs(transition: DrawerTransition): Long =
+        if (transition == DrawerTransition.ROWS_RISE) RowTiming.TOTAL_MS.toLong() else transition.openMs
+
+    private fun eased(ms: Float, ofMs: Long): Float =
+        if (ms >= ofMs) 1f else Motion.OUT.getInterpolation(ms / ofMs)
 
     private fun scaled(baseMs: Long): Long = (baseMs * speed).toLong().coerceAtLeast(1L)
 
+    // Rows rise's rows, this many ms into the opening; in place in the others.
+    private fun rise(ms: Float) {
+        val rows = content.getChildAt(0) as ViewGroup
+        for (index in 0 until rows.childCount) {
+            val part = if (transition == DrawerTransition.ROWS_RISE) RowTiming.part(ms, index) else 1f
+            val shown = Motion.OUT.getInterpolation(part)
+            rows.getChildAt(index).alpha = shown
+            rows.getChildAt(index).translationY = RowTiming.RISE_DP * density * (1f - shown)
+        }
+    }
+
     // The whole picture at open progress p, as the drawer draws it.
     private fun draw(p: Float) {
-        val travel = height.toFloat()
-        home.alpha = DrawerOpenCurve.homeAlpha(p)
-        home.translationY = -DrawerOpenCurve.homeShift(p) * travel
+        room.width = width.toFloat()
+        room.height = height.toFloat()
+        DrawerMotion.opening(transition, p, room, pose)
+        home.alpha = pose.home.alpha
+        home.translationY = pose.home.y
         scrim.alpha = DrawerOpenCurve.scrimAlpha(p, dim)
         sheet.visibility = if (p > 0f) VISIBLE else INVISIBLE
-        if (transition == DrawerTransition.SLIDE_UP) {
-            sheet.translationY = (1f - p) * travel
-            sheet.alpha = 1f
-            sheet.scaleX = 1f
-            sheet.scaleY = 1f
-            content.alpha = DrawerOpenCurve.contentAlpha(p)
-        } else {
-            val zoom = transition == DrawerTransition.ZOOM
-            val scale = if (zoom) DrawerOpenCurve.ZOOM_FROM + (1f - DrawerOpenCurve.ZOOM_FROM) * p else 1f
-            sheet.translationY = 0f
-            sheet.alpha = p
-            sheet.scaleX = scale
-            sheet.scaleY = scale
-            content.alpha = 1f
-        }
+        sheet.translationY = pose.y
+        sheet.alpha = pose.alpha
+        sheet.scaleX = pose.scale
+        sheet.scaleY = pose.scale
+        content.alpha = pose.content
     }
 
     private companion object {

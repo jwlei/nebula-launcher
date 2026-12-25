@@ -103,6 +103,7 @@ internal object SearchWords {
         // What a row offers or is part of, by the texts that name it there.
         R.string.settings_section_drawer to listOf(R.string.drawer_opening),
         R.string.drawer_opening_keywords to listOf(R.string.drawer_opening),
+        R.string.drawer_opening_rows to listOf(R.string.drawer_opening),
         R.string.drawer_scrollbar to listOf(R.string.scroller_hide),
         R.string.subgrid to listOf(R.string.icons_between_cells),
         R.string.style_paged_grid to listOf(R.string.drawer_style),
