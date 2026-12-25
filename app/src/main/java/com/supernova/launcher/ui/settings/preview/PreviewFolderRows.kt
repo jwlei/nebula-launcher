@@ -32,8 +32,8 @@ internal class PreviewFolderRows {
         return rows.firstOrNull { (_, value) -> value(before) != value(now) }?.first ?: 0
     }
 
-    private companion object {
-        val pageRows = listOf<Pair<Int, (Seen) -> Any?>>(
+    companion object {
+        private val pageRows = listOf<Pair<Int, (Seen) -> Any?>>(
             R.string.folder_mode to { FolderOpenRows.pageOpen(FolderLooks.page(it.prefs), it.prefs) },
             R.string.folder_look_grow to { FolderLooks.page(it.prefs).grow },
             R.string.folder_card_side to { FolderLooks.page(it.prefs).direction },
@@ -48,7 +48,7 @@ internal class PreviewFolderRows {
             R.string.folder_badges to { it.prefs.folderBadges }
         )
 
-        val ownRows = listOf<Pair<Int, (Seen) -> Any?>>(
+        private val ownRows = listOf<Pair<Int, (Seen) -> Any?>>(
             R.string.folder_look_open to { it.own?.open },
             R.string.folder_look_grow to { it.own?.grow },
             R.string.folder_card_side to { it.own?.direction },

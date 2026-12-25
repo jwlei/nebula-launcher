@@ -22,7 +22,6 @@ internal object PreviewRoom {
     // room, and keep their old height until then. Take a kind out as its
     // preview is, and the set and its uses below with the last.
     val STILL_TALL = setOf(
-        PreviewKind.FOLDER,
         // App drawer, Drawer dock and Drawer search bar.
         PreviewKind.DRAWER,
         // Long-press menu.

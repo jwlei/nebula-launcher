@@ -3,8 +3,6 @@ package com.supernova.launcher.ui.settings.preview
 import android.content.Context
 import android.content.res.ColorStateList
 import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Space
@@ -27,7 +25,7 @@ import com.supernova.launcher.ui.theme.ResolvedSurface
 internal object FolderBackdrop {
 
     // The screen left over and under a folder that is anchored to an edge.
-    private const val EDGE_ROOM_DP = 48
+    const val EDGE_ROOM_DP = 48
 
     // The card's corner in dp, as the window reads it: the style's corners,
     // else the stock card's (bg_folder), which a folder drawn as another
@@ -56,16 +54,6 @@ internal object FolderBackdrop {
         FolderGrow.TOP -> 0 to total
         FolderGrow.CENTER -> total / 2 to total - total / 2
         FolderGrow.BOTTOM -> total to 0
-    }
-
-    // A window in a fixed place, at the edge of the screen it is anchored to.
-    fun anchored(card: View, edge: FolderGrow): View = FrameLayout(card.context).apply {
-        val (over, under) = roomAround(edge, context.dp(EDGE_ROOM_DP))
-        setPadding(0, over, 0, under)
-        clipChildren = false
-        clipToPadding = false
-        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
-        addView(card, FrameLayout.LayoutParams(wrap, wrap))
     }
 
     // A card that fills the screen, its contents at the edge they are
