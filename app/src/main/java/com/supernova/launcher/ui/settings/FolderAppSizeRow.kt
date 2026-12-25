@@ -22,7 +22,7 @@ internal object FolderAppSizeRow {
         display = { context.getString(R.string.opacity_percent, it) },
         preview = { prefs, size -> DrawerExtras.with(prefs) { copy(folderAppSize = size) } },
         note = { note(context, it) }
-    ).searchableBy(R.string.folder_preview_style)
+    ).searchableBy(R.string.folder_preview_style).describedBy(R.string.folder_app_size_over)
         .hiddenWhen { dependsOn(R.string.folder_icon_apps, FolderAppSize.plateless(it)) }
 
     // One folder's own, on its page.
@@ -32,9 +32,14 @@ internal object FolderAppSizeRow {
         { FolderAppSize.of(it) }
     ) { context.getString(R.string.opacity_percent, it) }
 
-    // Set past what the arrangement has room for: how large they are.
-    private fun note(context: Context, prefs: LauncherPrefs, own: FolderLook? = null): CharSequence? {
+    // What the bar can do that its title doesn't say; set past what the
+    // arrangement has room for, how large they are.
+    private fun note(context: Context, prefs: LauncherPrefs, own: FolderLook? = null): CharSequence {
         val drawn = FolderAppSize.drawn(prefs, own)
-        return context.getString(R.string.folder_app_size_most, drawn).takeIf { drawn < FolderAppSize.of(prefs, own) }
+        return if (drawn < FolderAppSize.of(prefs, own)) {
+            context.getString(R.string.folder_app_size_most, drawn)
+        } else {
+            context.getString(R.string.folder_app_size_over)
+        }
     }
 }

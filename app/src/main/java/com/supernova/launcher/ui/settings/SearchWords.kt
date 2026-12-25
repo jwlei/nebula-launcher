@@ -67,6 +67,7 @@ internal object SearchWords {
         R.string.folder_side_keywords to listOf(R.string.folder_card_side, R.string.folder_card_across),
         R.string.folder_scroll_keywords to listOf(R.string.folder_scroll),
         R.string.folder_preview_keywords to listOf(R.string.folder_icon_apps),
+        R.string.folder_app_size_keywords to listOf(R.string.folder_app_size),
         R.string.one_folder_keywords to listOf(R.string.folder_own_styles_reset),
         // Icons, labels and badges.
         R.string.show_labels_keywords to listOf(R.string.show_labels),
