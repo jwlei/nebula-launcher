@@ -6,6 +6,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderAppSize
+import com.supernova.launcher.ui.FolderIconFit
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 import com.supernova.launcher.ui.settings.FolderStyleLenses.own
@@ -40,6 +41,7 @@ internal object FolderAppSizeRow {
     // What the bar can do that its title doesn't say; set past what the
     // arrangement has room for, how large they are.
     private fun note(context: Context, prefs: LauncherPrefs, own: FolderLook? = null): CharSequence =
-        FolderAppSize.heldAt(prefs, own)?.let { context.getString(R.string.folder_app_size_most, it) }
+        FolderAppSize.heldAt(prefs, own, FolderIconFit.of(prefs, own))
+            ?.let { context.getString(R.string.folder_app_size_most, it) }
             ?: context.getString(R.string.folder_app_size_over)
 }

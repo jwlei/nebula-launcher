@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -13,10 +12,8 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
@@ -101,15 +98,20 @@ class FolderIconDrawable(
     // the view and need none; a larger sizePx would thin the outline.
     var plateScale: Float = 1f
 
-    // Nebula: how many times their usual size the apps are drawn
-    // (FolderAppSize). Over 1 they lie on the plate, reaching over its edge
-    // and outline, rather than being cut by it, and past the bounds, as the
-    // plate's shadow does. A view that shows it is drawn again by the caller.
+    // Nebula: how many times their usual size the apps are drawn: the size set
+    // (FolderAppSize) of what fits the plate (FolderIconFit). Set over 100
+    // they lie on the plate, reaching over its edge and outline, rather than
+    // being cut by it, and past the bounds, as the plate's shadow does. A view
+    // that shows it is drawn again by the caller.
     private var appsScale: Float = 1f
+    private var overEdge = false
     private var appSize = PERCENT.toInt()
+    private var fit = 1f
 
     fun setAppSize(prefs: LauncherPrefs, own: FolderLook? = null) {
         appSize = FolderAppSize.of(prefs, own)
+        val icon = IconOutlines.of(prefs.iconShape, CustomShapeSpec.decode(prefs.iconShapeCustom))
+        fit = FolderIconFit.of(style, prioritizeFirst, members.size, IconOutlines.of(shape, customSpec), icon)
         fitApps()
     }
 
@@ -124,7 +126,9 @@ class FolderIconDrawable(
         }
 
     private fun fitApps() {
-        appsScale = FolderAppSize.drawn(appSize, style, prioritizeFirst, room) / PERCENT
+        val drawn = FolderAppSize.drawn(appSize, style, prioritizeFirst, room, fit)
+        overEdge = drawn > PERCENT
+        appsScale = drawn / PERCENT * fit
     }
 
     init {
@@ -166,22 +170,8 @@ class FolderIconDrawable(
     private var platePath = Path()
 
     override fun onBoundsChange(bounds: Rect) {
-        val size = bounds.width().toFloat()
-        val shaped = if (shape == IconShape.SYSTEM) systemMask(bounds.width()) else shape?.pathFor(size, customSpec)
-        platePath = if (shaped != null) {
-            shaped.apply { offset(bounds.left.toFloat(), bounds.top.toFloat()) }
-        } else {
-            Path().apply {
-                val radius = size * 0.24f
-                addRoundRect(
-                    RectF(
-                        bounds.left.toFloat(), bounds.top.toFloat(),
-                        bounds.right.toFloat(), bounds.bottom.toFloat()
-                    ),
-                    radius, radius, Path.Direction.CW
-                )
-            }
-        }
+        platePath = IconOutlines.path(shape, customSpec, bounds.width())
+            .apply { offset(bounds.left.toFloat(), bounds.top.toFloat()) }
         plate?.recycle()
         plate = null
     }
@@ -195,7 +185,6 @@ class FolderIconDrawable(
         val painted = plate ?: paintPlate().also { plate = it }
         canvas.drawBitmap(painted, null, plateArea, bitmapPaint)
 
-        val overEdge = appsScale > 1f
         if (members.isNotEmpty() && !overEdge) {
             canvas.withClip(platePath) { drawScaled(this) }
         }
@@ -267,13 +256,6 @@ class FolderIconDrawable(
             }
         }
         return bitmap
-    }
-
-    // The System shape: the platform's own icon mask at this size.
-    private fun systemMask(size: Int): Path {
-        val icon = AdaptiveIconDrawable(Color.BLACK.toDrawable(), Color.BLACK.toDrawable())
-        icon.setBounds(0, 0, size, size)
-        return Path(icon.iconMask)
     }
 
     // folderPrioritizeFirst pref: the first member fills most of the plate,
