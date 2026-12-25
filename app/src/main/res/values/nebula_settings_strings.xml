@@ -1014,6 +1014,7 @@
     <!-- App animation's own choices, beside the ones named anim_ in strings.xml. -->
     <string name="anim_icon_card">Icon to card</string>
     <string name="anim_rising_card">Rising card</string>
+    <string name="anim_neighbours_part">Neighbours part</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Open from icon</string>
     <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>

@@ -168,9 +168,13 @@ internal class LaunchPreviewView(
                 // The tap: the icon dips and comes back.
                 stage.reset(1f - PRESS_DEPTH * sin(Math.PI * (t - IDLE_MS) / PRESS_MS).toFloat())
             }
-            t < closeAt -> open(t - OPEN_AT, icon)
+            t < closeAt -> {
+                stage.behind.out(style, LaunchPreviewTime.atNormal(t - OPEN_AT, stage.speeds.own), icon)
+                open(t - OPEN_AT, icon)
+            }
             t < closeAt + closeMs -> {
                 stage.open(style, DONE_MS, icon)
+                stage.behind.back(style, LaunchPreviewTime.atNormal(t - closeAt, stage.speeds.own), icon)
                 stage.closing(style, t - closeAt)
             }
             else -> Unit

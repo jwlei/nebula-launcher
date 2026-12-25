@@ -18,15 +18,15 @@ class LaunchCardTest {
     private fun CardPlace.rect() = listOf(left, top, right, bottom)
 
     @Test
-    fun `the two choices are after the ones older builds know`() {
+    fun `the new choices are after the ones older builds know`() {
         val names = LaunchAnimation.entries.map { it.name }
 
         assertEquals(
             listOf(
                 "SYSTEM", "CIRCLE", "ADAPTIVE_ICON", "REVEAL", "SLIDE_UP", "ZOOM", "BLINK", "SLIDE_LEFT", "ICON_CARD",
-                "RISING_CARD"
+                "RISING_CARD", "NEIGHBOURS_PART"
             ),
-            names.take(10)
+            names
         )
         for (animation in LaunchAnimation.entries) assertEquals(animation, LaunchAnimation.fromName(animation.name))
         assertEquals(LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.fromName("CONFETTI"))

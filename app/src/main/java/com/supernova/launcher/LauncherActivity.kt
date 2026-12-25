@@ -235,6 +235,12 @@ class LauncherActivity :
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.supernova.launcher.ui.LaunchPrelude(binding.root) }
     private var appReturn: AppReturn? = null
+    // Nebula: the home screen's own part of opening an app and coming back.
+    private val homeMotion by lazy {
+        com.supernova.launcher.ui.HomeMotion(
+            binding, { viewModel.state.value.prefs }, { drawer.isVisible || search.isOpen || feed.isOpen }
+        )
+    }
     // The wallpaper's blur behind the drawer and the feed: one per window,
     // each page holding a source of its own.
     private val windowBlur by lazy { com.supernova.launcher.ui.WindowBlur(window) }
@@ -1680,6 +1686,7 @@ class LauncherActivity :
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: Intent) {
             appReturn = null
+            homeMotion.forget()
             privateSpaceCard.cancelPending()
             com.supernova.launcher.ui.AppLock.relock()
             com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
@@ -1757,6 +1764,7 @@ class LauncherActivity :
         // The launched app covers the launcher now: its circle can go, and
         // the lifted icon comes back.
         launchPrelude.clear()
+        homeMotion.stopped()
         // Nebula: and the drawer it was opened from closes, unseen.
         drawerAfterLaunch.covered()
         // Nebula: leaving the home screen ends a private apps unlock, whatever
@@ -1779,9 +1787,11 @@ class LauncherActivity :
     override fun onResume() {
         super.onResume()
         // Cleared after onNewIntent, which runs first on the way back in.
-        val returning = appReturn.takeIf { startedSinceResume }
-        // A quick Back can resume us before onStop clears the lift.
-        if (appReturn != null && !startedSinceResume) launchPrelude.clear()
+        val cameBack = startedSinceResume
+        val returning = appReturn.takeIf { cameBack }
+        // A quick Back can resume us before onStop clears the lift, or the
+        // circle or card over the home screen.
+        if (!cameBack) launchPrelude.clear()
         appReturn = null
         startedSinceResume = false
         // The launcher is what the user is looking at again, so a drawer still
@@ -1803,6 +1813,8 @@ class LauncherActivity :
         if (turned && surfacesMade) redrawOnWallpaper()
         if (surfacesMade && ::drag.isInitialized && ::drawer.isInitialized) showGestureHintIfDue()
         if (returning != null) animateAppReturn(returning)
+        // After it: it measures the icon in its place.
+        homeMotion.resumed(cameBack)
     }
 
     // Nebula: the dock's labels, the page dots, the list and the pages' labels
@@ -1844,6 +1856,7 @@ class LauncherActivity :
         // Home pressed while a circle was still filling, say: that launch is
         // off. One already asked for carries on.
         launchPrelude.cancelPending()
+        homeMotion.paused()
         super.onPause()
     }
 
@@ -1868,7 +1881,10 @@ class LauncherActivity :
 
     // Every press, before it finds its view.
     private fun onPress() {
-        if (::binding.isInitialized) launchPrelude.finishReturn()
+        if (::binding.isInitialized) {
+            launchPrelude.finishReturn()
+            homeMotion.touched()
+        }
         // A press on the home screen: a home press after it is the user's
         // own, not the close of an unlock prompt that just went (#135).
         privateSpaceCard.prompt.onHomeTouched()
@@ -4283,7 +4299,7 @@ class LauncherActivity :
         val key = viewModel.hiddenKey(app)
         val asked = com.supernova.launcher.ui.LockPrompt { shownAs }
         if (com.supernova.launcher.ui.AppLock.guard(this, viewModel, key, asked) { launchApp(app, anchor) }) return
-        launchWithAnimation(anchor) { bounds, options ->
+        launchWithAnimation(anchor, homeMotion.following { bounds, options ->
             runLogged("launch app") {
                 val catalog = viewModel.appCatalog()
                 val still = opensStill() &&
@@ -4300,7 +4316,7 @@ class LauncherActivity :
             }.onFailure {
                 Toast.makeText(this, getString(R.string.unable_to_launch, app.label), Toast.LENGTH_SHORT).show()
             }.isSuccess
-        }
+        })
     }
 
     // drawerAutoClose: the drawer slides away behind the opening app or
@@ -4369,7 +4385,7 @@ class LauncherActivity :
     private fun launchWithAnimation(item: View?, launch: (Rect?, android.os.Bundle?) -> Boolean) {
         launchPrelude.finishReturn()
         // A tap while another launch's prelude plays.
-        if (launchPrelude.isBusy) return
+        if (launchPrelude.isBusy || homeMotion.isOpening) return
         appReturn = null
         // A layout unlocked with Relock automatically on locks again as an
         // app opens (#539).
@@ -4404,6 +4420,7 @@ class LauncherActivity :
         }
         val root = IntArray(2).also { binding.root.getLocationOnScreen(it) }
         val rect = android.graphics.RectF(bounds).apply { offset(-root[0].toFloat(), -root[1].toFloat()) }
+        homeMotion.opens(bounds)
         if (style == LaunchAnimation.CIRCLE) {
             val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
             val fillMs = Animations.duration(prefs, com.supernova.launcher.ui.LaunchPrelude.CIRCLE_FILL_MS)
@@ -4462,6 +4479,7 @@ class LauncherActivity :
             card, rect, picture, color, resources.displayMetrics.density
         )
         val fillMs = Animations.duration(viewModel.state.value.prefs, com.supernova.launcher.ui.LaunchCard.FILL_MS)
+        homeMotion.opens(bounds)
         launchPrelude.card(drawn, fillMs) {
             if (!launch(bounds, com.supernova.launcher.ui.LaunchCard.handOver(binding.root))) launchPrelude.clear()
         }
@@ -4475,7 +4493,7 @@ class LauncherActivity :
         LaunchAnimation.SYSTEM, LaunchAnimation.REVEAL -> android.app.ActivityOptions
             .makeClipRevealAnimation(anchor, 0, 0, anchor.width, anchor.height)
         LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.ZOOM, LaunchAnimation.ICON_CARD,
-        LaunchAnimation.RISING_CARD -> android.app.ActivityOptions
+        LaunchAnimation.RISING_CARD, LaunchAnimation.NEIGHBOURS_PART -> android.app.ActivityOptions
             .makeScaleUpAnimation(anchor, 0, 0, anchor.width, anchor.height)
         LaunchAnimation.CIRCLE -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_fade_enter, R.anim.launch_fade_exit)
@@ -4608,7 +4626,7 @@ class LauncherActivity :
         ) return
         val launcherApps = getSystemService(LauncherApps::class.java) ?: return
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
-        launchWithAnimation(anchor) { bounds, options ->
+        launchWithAnimation(anchor, homeMotion.following { bounds, options ->
             runLogged("launch shortcut") {
                 launcherApps.startShortcut(packageName, shortcutId, bounds, options, user)
             }.onSuccess {
@@ -4626,7 +4644,7 @@ class LauncherActivity :
                     Toast.makeText(this, R.string.shortcut_failed, Toast.LENGTH_SHORT).show()
                 }
             }.isSuccess
-        }
+        })
     }
 
     private fun offerTurnOnWorkApps() {
@@ -4666,14 +4684,14 @@ class LauncherActivity :
             requestCallPermission.launch(android.Manifest.permission.CALL_PHONE)
             return
         }
-        launchWithAnimation(anchor) { bounds, options ->
+        launchWithAnimation(anchor, homeMotion.following { bounds, options ->
             intent.sourceBounds = bounds
             if (opensStill()) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             runLogged("launch intent item") { startActivity(intent, options) }
                 .onSuccess { maybeAutoCloseDock() }
                 .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
                 .isSuccess
-        }
+        })
     }
 
     // Nebula: the package an intent item opens. One with neither a component

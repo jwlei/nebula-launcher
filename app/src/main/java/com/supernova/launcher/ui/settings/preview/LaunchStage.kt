@@ -55,6 +55,8 @@ internal class LaunchStage(
         pivotX = 0f
         pivotY = 0f
     }
+    // Nebula: what the page behind them all does itself.
+    val behind = HomeStage(host, home, target)
     private val placed = RectF()
     private val from = RectF()
 
@@ -85,6 +87,7 @@ internal class LaunchStage(
     // Everything at rest: the home page alone, its tapped icon at `press`
     // of its size.
     fun reset(press: Float = 1f) {
+        behind.reset()
         listOf(window, circle, card, target).forEach { view ->
             view ?: return@forEach
             view.alpha = 1f
@@ -113,10 +116,11 @@ internal class LaunchStage(
             LaunchAnimation.ADAPTIVE_ICON -> adaptive(o, icon)
             LaunchAnimation.CIRCLE -> circle(o, icon)
             LaunchAnimation.ICON_CARD, LaunchAnimation.RISING_CARD -> LaunchCard.of(style)?.let { card(it, o, icon) }
-            LaunchAnimation.ZOOM -> scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), RectF(icon))
+            LaunchAnimation.ZOOM, LaunchAnimation.NEIGHBOURS_PART ->
+                scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), RectF(icon))
             // Reveal, and System, whose launch is the same clip reveal. The
             // anim-resource styles end with the window in place, as here.
-            else -> reveal(fraction(o, speeds.bySystem(REVEAL_MS), decelerate), icon)
+            else -> window.reveal(fraction(o, speeds.bySystem(REVEAL_MS), decelerate), icon)
         }
     }
 
@@ -135,15 +139,6 @@ internal class LaunchStage(
 
     private fun fraction(o: Long, duration: Long, curve: TimeInterpolator): Float =
         curve.getInterpolation(LaunchPreviewTime.fraction(o, duration))
-
-    // The window's clip grows from the icon's bounds to the whole screen.
-    private fun reveal(f: Float, icon: Rect) {
-        window.clipBounds = Rect(
-            lerp(icon.left.toFloat(), 0f, f).toInt(), lerp(icon.top.toFloat(), 0f, f).toInt(),
-            lerp(icon.right.toFloat(), host.width.toFloat(), f).toInt(),
-            lerp(icon.bottom.toFloat(), host.height.toFloat(), f).toInt()
-        )
-    }
 
     // The window grows out of the bounds it starts from.
     private fun scaleUp(f: Float, start: RectF) {
@@ -279,6 +274,14 @@ internal class LaunchStage(
         const val APP_ICON_DP = 48
         const val APP_TINT = 0.14f
     }
+}
+
+// The window's clip grows from the icon's bounds to the whole screen.
+private fun View.reveal(f: Float, icon: Rect) {
+    clipBounds = Rect(
+        lerp(icon.left.toFloat(), 0f, f).toInt(), lerp(icon.top.toFloat(), 0f, f).toInt(),
+        lerp(icon.right.toFloat(), width.toFloat(), f).toInt(), lerp(icon.bottom.toFloat(), height.toFloat(), f).toInt()
+    )
 }
 
 private fun lerp(a: Float, b: Float, f: Float): Float = a + (b - a) * f
