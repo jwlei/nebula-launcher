@@ -39,11 +39,16 @@ class PreviewSwipeTest {
         }
     }
 
-    // A preview with something to tap in its upper half and nothing below.
+    // A preview half as tall as its card, all of it to tap, and nothing above
+    // or below. The pane goes by the height a preview asks for itself, and
+    // puts it in the middle.
     private fun pane(): View {
         val pane = PreviewPane(context).apply { onSwipe = { swipes += it } }
-        val button = View(context).apply { setOnTouchListener { _, event -> tapped(event) } }
-        pane.addView(button, FrameLayout.LayoutParams(SIZE, SIZE / 2))
+        val button = View(context).apply {
+            minimumHeight = SIZE / 2
+            setOnTouchListener { _, event -> tapped(event) }
+        }
+        pane.addView(button)
         return Bar(context).apply {
             addView(pane, FrameLayout.LayoutParams(SIZE, SIZE))
             measure(
@@ -75,14 +80,14 @@ class PreviewSwipeTest {
         val pane = pane()
         pane.drag(from = 400f, 300f, 200f, 100f)
         assertEquals(listOf(Way.UP), swipes)
-        pane.drag(from = 700f, 900f)
+        pane.drag(from = 100f, 300f)
         assertEquals(listOf(Way.UP, Way.DOWN), swipes)
         assertEquals(0, taps)
     }
 
     @Test
     fun aTapIsStillWhatThePreviewShows() = instrumentation.runOnMainSync {
-        pane().drag(from = 200f)
+        pane().drag(from = 500f)
         assertEquals(1, taps)
         assertEquals(emptyList<Way>(), swipes)
     }
