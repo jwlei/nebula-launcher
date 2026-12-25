@@ -1799,6 +1799,7 @@ object SettingsCatalogue {
                     { it.folderPreviewStyle }, { EnumLabels.of(it) },
                     onPick = { viewModel.set(Pref.folderPreviewStyle, it) }
                 ).hiddenWhen { needsOff(R.string.folder_prioritize_first, it.folderPrioritizeFirst) },
+                FolderAppSizeRow.row(context, viewModel),
                 SettingItem.Row(
                     R.string.folder_icon_appearance,
                     onClick = actions.editFolderIcon
@@ -1822,8 +1823,7 @@ object SettingsCatalogue {
                     }
                 ).hiddenWhen {
                     // Nebula: First in front has no plate to shape or color.
-                    val plateless = it.folderPreviewStyle == FolderPreviewStyle.FIRST_IN_FRONT
-                    dependsOn(R.string.folder_icon_apps, plateless && !it.folderPrioritizeFirst)
+                    dependsOn(R.string.folder_icon_apps, com.supernova.launcher.ui.FolderAppSize.plateless(it))
                 },
                 SwipeIconRows.page(viewModel, rows),
                 SettingItem.Toggle(

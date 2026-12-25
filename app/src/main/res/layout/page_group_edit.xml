@@ -118,6 +118,8 @@
                     android:id="@+id/groupIconButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:foreground="?attr/selectableItemBackground"
                     android:gravity="center_vertical"
                     android:minHeight="64dp"

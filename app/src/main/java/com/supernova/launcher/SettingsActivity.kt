@@ -2548,7 +2548,7 @@ class SettingsActivity : AppCompatActivity() {
                     prioritizeFirst = prefs.folderPrioritizeFirst,
                     glass = com.supernova.launcher.ui.FolderIconDrawable.glassFor(picked),
                     shadow = prefs.iconShadow
-                )
+                ).apply { setAppSize(prefs) }
             )
         }
 

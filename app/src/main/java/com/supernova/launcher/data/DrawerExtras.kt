@@ -29,6 +29,9 @@ data class DrawerExtras(
     // Folder settings' Name position, under Show folder name: where on the
     // card the name is (ui/FolderNamePlace), the foot as it always was.
     val folderNameAt: HeaderAt = HeaderAt.BOTTOM_START,
+    // Folder settings' App size in the folder icon, in percent
+    // (ui/FolderAppSize). 100 as they always were.
+    val folderAppSize: Int = 100,
     // App drawer's Remember scroll position (ui/DrawerMemory), under
     // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,

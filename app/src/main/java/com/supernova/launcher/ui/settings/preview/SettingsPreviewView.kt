@@ -144,6 +144,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the card beside its icon where the settings open it, null for
     // a folder that opens full screen or static (FolderStage).
     private var folderStage: FolderStage? = null
+    // Nebula: the closed icon and its view, for the size of its apps.
+    private var folderIcon: Pair<ImageView, FolderIconDrawable>? = null
     // Search preview: the result rows keyed by the toggle that owns them, so a
     // tick can show and hide them without rebuilding the window.
     // Nebula: whether the Search page's preview shows a query typed, kept
@@ -367,6 +369,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderCardBg = null
         folderTitleView = null
         folderStage = null
+        folderIcon = null
         folderOwnBlur = null
         folderBuilt = null
         searchFillsScreen = false
@@ -708,6 +711,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
         }
         sizeIcons(scale)
+        folderIcon?.let { (view, icon) ->
+            icon.setAppSize(prefs)
+            view.invalidate()
+        }
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
@@ -1522,6 +1529,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         val image = ImageView(context)
         val folderIcon = FolderIconDrawable.composed(context, prefs, icons, dp(64))
+        this.folderIcon = image to folderIcon
         // Folder badges: the members' count on the folder's icon.
         image.setImageDrawable(
             if (prefs.badges && prefs.folderBadges && icons.isNotEmpty()) {

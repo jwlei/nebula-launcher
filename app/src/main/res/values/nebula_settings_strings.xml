@@ -701,6 +701,9 @@
     <string name="folder_icon_grid_auto">Auto grid (2 × 2 or 3 × 3)</string>
     <string name="folder_icon_first_above">First large, two below</string>
     <string name="folder_icon_ring_five">Ring of five</string>
+    <string name="folder_app_size">App size in the folder icon</string>
+    <!-- Under the size, set past what the arrangement can show: the size it is shown at. -->
+    <string name="folder_app_size_most">Shown at %1$d%%, the most this arrangement has room for</string>
     <string name="folder_prioritize_first_previews">Make the first app larger in folder previews</string>
     <!-- A folder with Swipe to open folder on: its icon shows "First app" or
          "Folder preview". The first title is for all of them, the second for one. -->

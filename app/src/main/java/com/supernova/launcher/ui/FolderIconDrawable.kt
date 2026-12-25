@@ -18,6 +18,7 @@ import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.GlassPainter
@@ -60,8 +61,9 @@ enum class FolderPreviewStyle {
 // large first app with the next behind or below it. The
 // plate clips to `shape` when one is set (plateShape: the folder's own pick,
 // else the icons'), and can carry an accent outline; member icons are kept
-// inside the plate. It is dressed as the icons are: a glass pane for
-// iconGlass, the icons' drop shadow for iconShadow.
+// inside the plate, unless they are set larger than usual (appsScale). It
+// is dressed as the icons are: a glass pane for iconGlass, the icons' drop
+// shadow for iconShadow.
 class FolderIconDrawable(
     private val members: List<Drawable>,
     private val sizePx: Int,
@@ -98,6 +100,16 @@ class FolderIconDrawable(
     // the view and need none; a larger sizePx would thin the outline.
     var plateScale: Float = 1f
 
+    // Nebula: how many times their usual size the apps are drawn
+    // (FolderAppSize). Over 1 they lie on the plate, reaching over its edge
+    // and outline, rather than being cut by it, and past the bounds, as the
+    // plate's shadow does. A view that shows it is drawn again by the caller.
+    private var appsScale: Float = 1f
+
+    fun setAppSize(prefs: LauncherPrefs) {
+        appsScale = FolderAppSize.drawn(FolderAppSize.of(prefs), style, prioritizeFirst) / PERCENT
+    }
+
     private val outlinePaint: Paint? = if (outlineColor != 0 && outlineWidthPx > 0f) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = outlineColor
@@ -125,8 +137,7 @@ class FolderIconDrawable(
     // First in front has no plate: its front icon is nearly as large as an
     // app's, and a plate would show as a rim round it. An empty folder keeps
     // its plate, or there would be nothing to see.
-    private val plateless =
-        style == FolderPreviewStyle.FIRST_IN_FRONT && !prioritizeFirst && members.isNotEmpty()
+    private val plateless = FolderAppSize.plateless(style, prioritizeFirst) && members.isNotEmpty()
 
     // Plate path rebuilt only when bounds change, never in draw().
     private var platePath = Path()
@@ -161,12 +172,17 @@ class FolderIconDrawable(
         val painted = plate ?: paintPlate().also { plate = it }
         canvas.drawBitmap(painted, null, plateArea, bitmapPaint)
 
-        if (members.isNotEmpty()) {
-            canvas.withClip(platePath) { drawMembers(this) }
+        val overEdge = appsScale > 1f
+        if (members.isNotEmpty() && !overEdge) {
+            canvas.withClip(platePath) { drawScaled(this) }
         }
 
         outlinePaint?.let { canvas.drawPath(platePath, it) }
+        if (members.isNotEmpty() && overEdge) drawScaled(canvas)
     }
+
+    private fun drawScaled(canvas: Canvas) =
+        canvas.withScale(appsScale, appsScale, bounds.exactCenterX(), bounds.exactCenterY()) { drawMembers(this) }
 
     private fun drawMembers(canvas: Canvas) {
         if (prioritizeFirst) {
@@ -426,7 +442,7 @@ class FolderIconDrawable(
                 prioritizeFirst = prefs.folderPrioritizeFirst,
                 glass = glassFor(prefs),
                 shadow = prefs.iconShadow
-            )
+            ).apply { setAppSize(prefs) }
         }
 
         // The plate: the folder window's colour when matched, else the
@@ -456,6 +472,7 @@ class FolderIconDrawable(
 
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
+        private const val PERCENT = 100f
         private const val SHADOW_BLUR = 2f
         private const val SHADOW_DROP = 1f
         private val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)

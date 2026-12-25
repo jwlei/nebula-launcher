@@ -38,7 +38,7 @@ object FolderPreviewKey {
             prefs.folderIconShape, prefs.folderIconOutline, prefs.folderMatchWindowColor, prefs.folderPlateColor,
             // The window's columns pick the preview's members.
             prefs.folderColumns, prefs.folderMode, prefs.folderIconScale, prefs.folderMatchDesktop,
-            extras.folderPage, extras.folderLooks
+            extras.folderPage, extras.folderLooks, extras.folderAppSize
         )
     }
 

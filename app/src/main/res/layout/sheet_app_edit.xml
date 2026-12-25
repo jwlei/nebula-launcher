@@ -176,7 +176,9 @@
 
             <LinearLayout
                 android:id="@+id/iconRow"
-                style="@style/SheetRow">
+                style="@style/SheetRow"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <TextView
                     style="@style/SheetRowTitle"

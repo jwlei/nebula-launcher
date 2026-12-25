@@ -1,0 +1,122 @@
+package com.supernova.launcher.ui
+
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FolderPreviewLayout.Spot
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import kotlin.math.cos
+import kotlin.math.sin
+
+// How large a folder's icon draws its apps, and how far that lets them reach.
+class FolderAppSizeTest {
+
+    private fun prefs(size: Int, style: FolderPreviewStyle = FolderPreviewStyle.GRID) =
+        LauncherPrefs(folderPreviewStyle = style, drawerExtras = DrawerExtras(folderAppSize = size).encode())
+
+    // As FolderIconDrawable scales what it draws, about the icon's middle.
+    private fun Spot.at(percent: Int): Spot {
+        val scale = percent / 100f
+        return Spot(0.5f + (left - 0.5f) * scale, 0.5f + (top - 0.5f) * scale, size * scale)
+    }
+
+    private fun assertSpot(left: Float, top: Float, size: Float, spot: Spot) {
+        assertEquals(left, spot.left, SLACK)
+        assertEquals(top, spot.top, SLACK)
+        assertEquals(size, spot.size, SLACK)
+    }
+
+    @Test
+    fun theUsualSizeIsStoredAsNothing() {
+        assertEquals(100, FolderAppSize.of(LauncherPrefs()))
+        assertEquals("", DrawerExtras(folderAppSize = 100).encode())
+        assertEquals(130, FolderAppSize.of(prefs(130)))
+        assertEquals(FolderAppSize.MAX, FolderAppSize.of(prefs(900)))
+        assertEquals(FolderAppSize.MIN, FolderAppSize.of(prefs(0)))
+    }
+
+    @Test
+    fun everyStyleDrawsTheUsualSizeAndSmallerAsSet() {
+        for (style in FolderPreviewStyle.entries - FolderPreviewStyle.FIRST_IN_FRONT) for (size in 70..125) {
+            assertEquals("$style", size, FolderAppSize.drawn(prefs(size, style)))
+        }
+    }
+
+    // A style is held at the size that keeps it a tenth past the icon's edge.
+    @Test
+    fun theStylesThatReachFarthestStopFirst() {
+        val largest = FolderPreviewStyle.entries.associateWith { FolderAppSize.drawn(prefs(150, it)) }
+        val full = listOf(
+            FolderPreviewStyle.GRID, FolderPreviewStyle.GRID_3X3, FolderPreviewStyle.GRID_AUTO,
+            FolderPreviewStyle.STACK, FolderPreviewStyle.LINE
+        )
+        for (style in full) assertEquals("$style", 150, largest[style])
+        assertEquals(137, largest[FolderPreviewStyle.FAN])
+        assertEquals(129, largest[FolderPreviewStyle.RADIAL])
+        assertEquals(135, largest[FolderPreviewStyle.RADIAL_DENSE])
+        assertEquals(128, largest[FolderPreviewStyle.RING_FIVE])
+        assertEquals(140, largest[FolderPreviewStyle.FIRST_ABOVE])
+        assertEquals(143, FolderAppSize.drawn(150, FolderPreviewStyle.RADIAL, prioritizeFirst = true))
+    }
+
+    @Test
+    fun noStyleReachesPastTheRoomRoundTheIcon() {
+        for (style in FolderPreviewStyle.entries) for (first in listOf(true, false)) {
+            val reach = FolderAppSize.reach(style, first) * FolderAppSize.drawn(150, style, first) / 100
+            assertTrue("$style reaches $reach", reach <= FolderAppSize.EDGE_REACH + ROUNDING)
+        }
+    }
+
+    // First in front is the icon, with no plate: it keeps an app's size.
+    @Test
+    fun firstInFrontHasNoSize() {
+        for (size in listOf(70, 100, 150)) {
+            assertEquals(100, FolderAppSize.drawn(prefs(size, FolderPreviewStyle.FIRST_IN_FRONT)))
+        }
+        assertTrue(FolderAppSize.plateless(prefs(130, FolderPreviewStyle.FIRST_IN_FRONT)))
+        val prioritized = prefs(130, FolderPreviewStyle.FIRST_IN_FRONT).copy(folderPrioritizeFirst = true)
+        assertFalse(FolderAppSize.plateless(prioritized))
+        assertEquals(130, FolderAppSize.drawn(prioritized))
+    }
+
+    // The ring's first app, at the top: 0.03 in from the edge at 100, over it
+    // at 128, where the ring stops, whatever more is asked for.
+    @Test
+    fun aRingGrowsOverTheEdge() {
+        val top = FolderPreviewLayout.ringOfFive(5).first()
+        assertSpot(0.34f, 0.03f, 0.32f, top.at(100))
+        assertSpot(0.3f, -0.0875f, 0.4f, top.at(125))
+        assertSpot(0.2952f, -0.1016f, 0.4096f, top.at(FolderAppSize.drawn(prefs(150, FolderPreviewStyle.RING_FIVE))))
+    }
+
+    @Test
+    fun largerAppsKeepTheirDistance() {
+        val (_, second, third) = FolderPreviewLayout.firstAbove(3).map { it.at(130) }
+        assertSpot(0.11f, 0.669f, 0.364f, second)
+        assertSpot(0.526f, 0.669f, 0.364f, third)
+        assertTrue(third.left > second.right)
+    }
+
+    // The measures it holds for the drawable's own turned and round styles.
+    @Test
+    fun theReachesAreTheDrawables() {
+        val turn = Math.toRadians(22.0)
+        // The fan's outer app, half the icon wide, turned about a point 0.3
+        // below the middle: its far top corner.
+        assertEquals(0.25 * cos(turn) + 0.55 * sin(turn), reach(FolderPreviewStyle.FAN), ROUNDING)
+        assertEquals(0.335 + 0.26 / 2, reach(FolderPreviewStyle.RADIAL), ROUNDING)
+        assertEquals(0.335 + 0.22 / 2, reach(FolderPreviewStyle.RADIAL_DENSE), ROUNDING)
+        assertEquals(0.5 - 0.12, reach(FolderPreviewStyle.GRID), ROUNDING)
+        assertEquals(0.5 - 0.1, reach(FolderPreviewStyle.GRID_3X3), ROUNDING)
+    }
+
+    private fun reach(style: FolderPreviewStyle): Double =
+        FolderAppSize.reach(style, prioritizeFirst = false).toDouble()
+
+    private companion object {
+        const val SLACK = 0.0001f
+        const val ROUNDING = 0.003
+    }
+}

@@ -559,6 +559,8 @@
     <string name="folder_icon_grid_auto">Automatisk rutenett (2 × 2 eller 3 × 3)</string>
     <string name="folder_icon_first_above">Første stor, to under</string>
     <string name="folder_icon_ring_five">Ring med fem</string>
+    <string name="folder_app_size">Størrelse på appene i mappeikonet</string>
+    <string name="folder_app_size_most">Vises på %1$d %%, det meste denne visningen har plass til</string>
     <string name="folder_prioritize_first_previews">Viser den første appen større i mappeikonet</string>
     <string name="swipe_folders_show">Mapper som åpnes med sveip, viser</string>
     <string name="swipe_icon_shows">Ikonet viser</string>

@@ -53,6 +53,8 @@ class DrawerDockKeyTest {
     @Test
     fun aFolderIconSettingRedrawsIt() {
         assertRedraws(state.copy(prefs = LauncherPrefs(folderPreviewStyle = FolderPreviewStyle.FIRST_ABOVE)))
+        val larger = DrawerExtras(folderAppSize = 130).encode()
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = larger)))
         val preview = FolderLook(swipeIcon = SwipeIcon.PREVIEW)
         val page = DrawerExtras(folderPage = preview).encode()
         assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = page)))

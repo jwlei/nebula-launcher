@@ -84,6 +84,7 @@ class BackupRoundTripTest {
         drawerExtras = DrawerExtras(
             folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
+            folderAppSize = 130,
             folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
         ).encode(),
         widgetCornerRadius = 8,
