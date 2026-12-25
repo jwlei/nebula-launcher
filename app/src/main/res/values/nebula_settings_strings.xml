@@ -62,6 +62,9 @@
     <string name="launch_preview_normal_speed">Normal speed</string>
     <string name="launch_preview_at_yours">App animation preview, at your speed. Tap for normal speed.</string>
     <string name="launch_preview_at_normal">App animation preview, at normal speed. Tap for your speed.</string>
+    <!-- The same pill in the other animation pickers. -->
+    <string name="preview_at_yours">Preview at your speed. Tap for normal speed.</string>
+    <string name="preview_at_normal">Preview at normal speed. Tap for your speed.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is at the bottom, on the Home screen search bar page</string>
     <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->

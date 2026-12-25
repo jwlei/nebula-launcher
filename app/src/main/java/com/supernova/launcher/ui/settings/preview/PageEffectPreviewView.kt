@@ -17,7 +17,9 @@ import com.supernova.launcher.ui.ScrollEffect
 // real ViewPager2 with the real PageTransformers, swiped back and forth on
 // a loop by a fake drag, so each effect looks as it does on the home screen.
 // Built in code with its icons, never from a layout. Nebula: for the
-// drawer's swipes, two full drawer pages on the drawer's surface.
+// drawer's swipes, two full drawer pages on the drawer's surface. A page
+// follows the finger and the scroller, which no speed setting reaches
+// (Animations.pageEffects), so it plays at one speed and has no pill.
 @android.annotation.SuppressLint("ViewConstructor")
 class PageEffectPreviewView(
     context: Context,

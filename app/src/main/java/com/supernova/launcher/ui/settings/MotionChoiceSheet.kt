@@ -28,6 +28,8 @@ import com.supernova.launcher.ui.settings.preview.LaunchPreviewTime
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
 import com.supernova.launcher.ui.settings.preview.PageEffectPreviewView
+import com.supernova.launcher.ui.settings.preview.SpeedPill
+import com.supernova.launcher.ui.settings.preview.SpeedPreview
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -93,6 +95,7 @@ object MotionChoiceSheet {
         // Which option to play: by index into the same order as the labels.
         val (view, play, replay) = previewFor(activity, viewModel, preview, icons, columns)
         box.addView(view, fill())
+        (view as? SpeedPreview)?.let { SpeedPill.addTo(box, it) }
         box.setOnClickListener { replay() }
 
         val group = binding.motionOptions

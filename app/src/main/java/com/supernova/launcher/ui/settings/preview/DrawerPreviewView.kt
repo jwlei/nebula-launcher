@@ -26,7 +26,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // The drawer Transition animation picker's preview (#294): a mini home page
 // whose drawer opens in the chosen style, stays a moment and closes, on a
 // loop. It plays the drawer's own choreography (DrawerMotion), at the
-// launcher's durations under the Animation speed pref.
+// launcher's durations under the Animation speed pref and the system's
+// animator scale, or at normal speed by the pill (SpeedPill).
 // The sheet wears the drawer's colours. Built in code with its icons, never
 // from a layout.
 @android.annotation.SuppressLint("ViewConstructor")
@@ -35,7 +36,7 @@ class DrawerPreviewView(
     prefs: LauncherPrefs,
     icons: List<Drawable>,
     columns: Int
-) : FrameLayout(context) {
+) : FrameLayout(context), SpeedPreview {
 
     private val density = context.resources.displayMetrics.density
     private val home = MotionPreviewParts.page(context, icons, columns)
@@ -59,13 +60,13 @@ class DrawerPreviewView(
     private val sheet: FrameLayout
     private val cut: DrawerCut
     private val dim = prefs.drawerBgDim
-    private val speed = prefs.animationSpeed.factor
+    private val speed = PreviewSpeed.of(context, prefs)
     private var transition = DrawerTransition.SLIDE_UP
     private val room = DrawerRoom().apply { density = context.resources.displayMetrics.density }
     private val pose = DrawerPose()
     private val open = DrawerPose()
     private var closing = DrawerClosing.SAME
-    private val clock = PreviewClock(this, ::onFrame)
+    private val clock = PreviewClock(this, ::onFrame, holdsStill = { speed.shown == 0f })
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -112,6 +113,15 @@ class DrawerPreviewView(
         replay()
     }
 
+    override val offersNormal: Boolean get() = speed.offersNormal
+
+    override var atNormal: Boolean
+        get() = speed.normal
+        set(value) {
+            speed.normal = value
+            replay()
+        }
+
     fun replay() {
         draw(0f)
         if (isAttachedToWindow) clock.restart()
@@ -136,11 +146,11 @@ class DrawerPreviewView(
         when {
             t < IDLE_MS -> draw(0f)
             t < closeAt -> {
-                val into = (t - IDLE_MS) / speed
+                val into = (t - IDLE_MS) / speed.shown
                 rise(into)
                 draw(eased(into, transition.openMs))
             }
-            t < closeAt + shutting -> draw(1f - eased((t - closeAt) / speed, closeMs), closing)
+            t < closeAt + shutting -> draw(1f - eased((t - closeAt) / speed.shown, closeMs), closing)
             else -> draw(0f)
         }
     }
@@ -152,7 +162,7 @@ class DrawerPreviewView(
     private fun eased(ms: Float, ofMs: Long): Float =
         if (ms >= ofMs) 1f else Motion.OUT.getInterpolation(ms / ofMs)
 
-    private fun scaled(baseMs: Long): Long = (baseMs * speed).toLong().coerceAtLeast(1L)
+    private fun scaled(baseMs: Long): Long = (baseMs * speed.shown).toLong().coerceAtLeast(1L)
 
     // Rows rise's rows, this many ms into the opening; in place in the others.
     private fun rise(ms: Float) {

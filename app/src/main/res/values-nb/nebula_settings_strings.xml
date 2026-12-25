@@ -47,6 +47,8 @@
     <string name="launch_preview_normal_speed">Normal hastighet</string>
     <string name="launch_preview_at_yours">Forhåndsvisning av appanimasjonen, med din hastighet. Trykk for normal hastighet.</string>
     <string name="launch_preview_at_normal">Forhåndsvisning av appanimasjonen, med normal hastighet. Trykk for din hastighet.</string>
+    <string name="preview_at_yours">Forhåndsvisning med din hastighet. Trykk for normal hastighet.</string>
+    <string name="preview_at_normal">Forhåndsvisning med normal hastighet. Trykk for din hastighet.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er nederst, under Søkefelt på startskjermen</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>

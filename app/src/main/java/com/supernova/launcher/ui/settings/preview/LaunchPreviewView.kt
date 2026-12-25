@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings.preview
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
@@ -27,7 +26,7 @@ import kotlin.math.sin
 // the speeds an open has on this phone, the launcher's own part at the
 // Animation speed set and the system's animator scale, the system's part at
 // its transition animation scale; when either is not normal, a pill in its
-// corner plays it at normal speed instead.
+// corner plays it at normal speed instead (SpeedPill).
 @android.annotation.SuppressLint("ViewConstructor")
 internal class LaunchPreviewView(
     context: Context,
@@ -38,7 +37,7 @@ internal class LaunchPreviewView(
     appColor: Int?,
     // The speeds an open plays at here.
     private val speeds: LaunchPreviewTime.Speeds = LaunchPreviewTime.Speeds.NORMAL_SPEEDS
-) : FrameLayout(context) {
+) : FrameLayout(context), SpeedPreview {
 
     private val home = MotionPreviewParts.page(context, icons, columns)
     // The icon that is tapped: the second one, clear of the box's corner.
@@ -53,8 +52,8 @@ internal class LaunchPreviewView(
     private var openElapsed = -1L
     // The speeds shown: the phone's, or normal by the pill.
     private var shown = speeds
-    // On the wall's clock: each part is stretched by its own scale.
-    private val clock = PreviewClock(this, ::onFrame, systemScaled = false)
+    // Played with any scale: a part with none is there at once.
+    private val clock = PreviewClock(this, ::onFrame, holdsStill = { false })
 
     init {
         setStaticTransformationsEnabled(true)
@@ -62,27 +61,20 @@ internal class LaunchPreviewView(
         stage.reset()
         // The mini page says nothing to a screen reader; the pill does.
         home.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        if (LaunchPreviewTime.offersNormal(speeds)) {
-            // Your speed | Normal speed: which the launcher's own part plays at.
-            val pill = ChoicePill(context)
-            pill.labels(
-                context.getString(R.string.launch_preview_your_speed),
-                context.getString(R.string.launch_preview_normal_speed)
-            )
-            pill.describe = { normal ->
-                context.getString(if (normal) R.string.launch_preview_at_normal else R.string.launch_preview_at_yours)
-            }
-            pill.showsSecond = false
-            pill.onToggle = { normal: Boolean ->
-                shown = if (normal) LaunchPreviewTime.Speeds.NORMAL_SPEEDS else speeds
-                stage.speeds = shown
-                replay()
-            }
-            // Clear of the box's round corner.
-            val edge = (PILL_EDGE_DP * resources.displayMetrics.density).toInt()
-            addView(pill, LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply { marginEnd = edge })
-        }
     }
+
+    override val offersNormal: Boolean get() = LaunchPreviewTime.offersNormal(speeds)
+
+    override var atNormal = false
+        set(value) {
+            field = value
+            shown = if (value) LaunchPreviewTime.Speeds.NORMAL_SPEEDS else speeds
+            stage.speeds = shown
+            replay()
+        }
+
+    // It says which animation it is.
+    override val spoken = SpeedPill.Spoken(R.string.launch_preview_at_yours, R.string.launch_preview_at_normal)
 
     // Nebula: Open from icon as set (ui/OpenFromIcon): off, Adaptive icon
     // lifts its icon first and nothing settles on the way back.
@@ -212,7 +204,5 @@ internal class LaunchPreviewView(
         const val DONE_MS = 60_000L
         // As far as a pressed icon really dips.
         const val PRESS_DEPTH = 1f - PressScale.ICON_PRESSED
-        const val PILL_EDGE_DP = 8
-        const val WRAP = LayoutParams.WRAP_CONTENT
     }
 }

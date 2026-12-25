@@ -23,16 +23,18 @@ import com.supernova.launcher.ui.FolderScene
 // Nebula: the Folder animation picker's preview: a mini home page with a
 // folder on it, drawn as the Folders page has it, whose window opens the
 // chosen way (the launcher's own FolderOpening), stays a moment and closes,
-// on a loop. With the phone's animations off it stays a page at rest.
+// on a loop. With the phone's animations off it stays a page at rest. Its
+// animators are real ones, so the system's scale is theirs to take
+// (PreviewSpeed.forAnimators).
 @SuppressLint("ViewConstructor") // Only ever made in code.
 internal class FolderPreviewView(
     context: Context,
     prefs: LauncherPrefs,
     icons: List<Drawable>,
     columns: Int
-) : FrameLayout(context) {
+) : FrameLayout(context), SpeedPreview {
 
-    private val speed = prefs.animationSpeed.factor
+    private val speed = PreviewSpeed.of(context, prefs)
     private val folder = ImageView(context).apply { id = R.id.icon }
     private val card = FolderPreviewCard(context, prefs, icons)
     // Fades as the launcher's folder window does: in at once, out as the card
@@ -67,6 +69,15 @@ internal class FolderPreviewView(
         replay()
     }
 
+    override val offersNormal: Boolean get() = speed.offersNormal
+
+    override var atNormal: Boolean
+        get() = speed.normal
+        set(value) {
+            speed.normal = value
+            replay()
+        }
+
     fun replay() {
         stop()
         if (isAttachedToWindow && Animations.systemScale(context) > 0f) doOnLayout { postDelayed(open, IDLE_MS) }
@@ -85,18 +96,18 @@ internal class FolderPreviewView(
     private fun openCard() {
         card.visibility = VISIBLE
         window.alpha = 0f
-        window.animate().alpha(1f).setStartDelay(0L).setDuration((FADE_IN_MS * speed).toLong()).start()
+        window.animate().alpha(1f).setStartDelay(0L).setDuration((FADE_IN_MS * speed.forAnimators).toLong()).start()
         val scene = FolderScene(card, FolderIconPlace.of(folder, card), card.cornerPx, card)
         opening = FolderOpening.of(animation, scene).also {
             it.prepare()
-            it.open((it.openMs * speed).toLong()) { postDelayed(close, HOLD_MS) }
+            it.open((it.openMs * speed.forAnimators).toLong()) { postDelayed(close, HOLD_MS) }
         }
     }
 
     private fun closeCard() {
         val from = opening ?: return
         opening = null
-        val closeMs = from.closeMs * speed
+        val closeMs = from.closeMs * speed.forAnimators
         window.animate().alpha(0f).setStartDelay((closeMs * FADE_AFTER).toLong())
             .setDuration((closeMs * (1f - FADE_AFTER)).toLong()).start()
         closing = from.close(closeMs.toLong()).apply {
