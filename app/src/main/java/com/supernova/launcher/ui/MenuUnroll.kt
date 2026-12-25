@@ -22,6 +22,14 @@ internal object UnrollMath {
         return if (fromTop) Shown(0, long) else Shown(height - long, height)
     }
 
+    // The rows' part of it. faded: how far in a faded border has rubbed the
+    // slab out; they stop that far short of the edge that moves, or they
+    // would stand past it. Not at the end, where they have their own room.
+    fun rows(slab: Shown, height: Int, faded: Int, fromTop: Boolean): Shown {
+        val short = faded.coerceAtMost(height - (slab.bottom - slab.top))
+        return if (fromTop) slab.copy(bottom = slab.bottom - short) else slab.copy(top = slab.top + short)
+    }
+
     fun solid(share: Float): Float = (share * FADES).coerceIn(0f, 1f)
 }
 

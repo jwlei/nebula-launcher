@@ -22,6 +22,16 @@ class MenuUnrollTest {
         assertEquals(Shown(0, 30), UnrollMath.shown(0f, height = 30, least = 40, fromTop = false))
     }
 
+    // On a faded border the rows stop short of the edge that moves.
+    @Test
+    fun rowsKeepInsideAFadedEdge() {
+        assertEquals(Shown(0, 110), UnrollMath.rows(Shown(0, 140), height = 240, faded = 30, fromTop = true))
+        assertEquals(Shown(130, 240), UnrollMath.rows(Shown(100, 240), height = 240, faded = 30, fromTop = false))
+        assertEquals(Shown(0, 220), UnrollMath.rows(Shown(0, 230), height = 240, faded = 30, fromTop = true))
+        assertEquals(Shown(0, 240), UnrollMath.rows(Shown(0, 240), height = 240, faded = 30, fromTop = true))
+        assertEquals(Shown(0, 140), UnrollMath.rows(Shown(0, 140), height = 240, faded = 0, fromTop = true))
+    }
+
     @Test
     fun itIsSolidAfterTheFirstFifth() {
         assertEquals(0f, UnrollMath.solid(0f))

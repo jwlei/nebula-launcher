@@ -23,6 +23,8 @@ class MenuBubble(
     private val density = resources.displayMetrics.density
     private val plate = BubbleDrawable(surface.surface, cornerPx)
 
+    private val dissolved = dissolvePx(surface.outline, density).toInt()
+
     // None on a faded border, whose edge is no line to stand on.
     private val arrowPx = if (surface.outline.fades) 0 else (ARROW_DP * density).toInt()
 
@@ -64,8 +66,9 @@ class MenuBubble(
             rows.outlineProvider = RoundOutline(cornerPx)
         }
         playOpening((MenuAnimation.UNROLL.openMs * speed).toLong(), Motion.OUT, done = whole) { share ->
-            cut.shown = UnrollMath.shown(share, height, least, fromTop = !above)
-            plate.shown = cut.shown.run { top..bottom }
+            val slab = UnrollMath.shown(share, height, least, fromTop = !above)
+            plate.shown = slab.top..slab.bottom
+            cut.shown = UnrollMath.rows(slab, height, dissolved, fromTop = !above)
             rows.invalidateOutline()
         }
     }
