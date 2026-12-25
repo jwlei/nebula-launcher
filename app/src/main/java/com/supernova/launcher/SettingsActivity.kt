@@ -1454,7 +1454,8 @@ class SettingsActivity : AppCompatActivity() {
     // Super Launcher's language, apart from the phone's (#462, AppLanguage):
     // the phone's, or one of those the app ships, each named in itself.
     // Nebula: Android 13 and later keep it in the phone's settings for the
-    // app, which the row opens there.
+    // app, which the row opens there. A phone without that screen (HyperOS)
+    // gets Nebula's own list, whose pick Android keeps all the same (#725).
     private fun chooseLanguage() {
         if (AppLanguage.offered) {
             pickLanguage()
@@ -1465,7 +1466,7 @@ class SettingsActivity : AppCompatActivity() {
                 Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS)
                     .setData(android.net.Uri.fromParts("package", packageName, null))
             )
-        }
+        }.onFailure { pickLanguage() }
     }
 
     private fun pickLanguage() {

@@ -15,7 +15,8 @@ import java.util.Locale
 // Language on Android 12 and older, where the phone has no per-app
 // language. AppCompat stores the choice (autoStoreLocales in the manifest)
 // and puts it into its activities; after an upgrade to 13 it hands it to
-// Android, which keeps it from then on.
+// Android, which keeps it from then on. Nebula: a language picked here on 13
+// and later goes straight to Android.
 object AppLanguage {
 
     class Language(val tag: String, val name: String)
@@ -81,9 +82,10 @@ object AppLanguage {
         return locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) }
     }
 
-    // Settings offers the choice on Android 12 and older only: 13 and
+    // Settings offers the choice itself on Android 12 and older: 13 and
     // later have it in the phone's own app settings (App language), from
-    // the generated locale config.
+    // the generated locale config. Nebula: where a phone leaves that screen
+    // out, Settings offers it there too (SettingsActivity.chooseLanguage).
     val offered: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
 
     // Puts Super Launcher in `tag`, or back on the phone's language for null.
