@@ -823,6 +823,11 @@
     <string name="home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="home_steps_back_summary">Startskjermen krymper og blir litt mørkere bak en app som åpnes</string>
     <string name="home_steps_back_keywords">app start åpning krympe zoome ut mørkere skygge dybde bakgrunn animasjon</string>
+    <!-- What the home screen's icons do as it comes back from an app or the lock screen. -->
+    <string name="returning_home">Tilbake til startskjermen</string>
+    <string name="returning_home_keywords">tilbake hjem lukke app låse opp ikoner legger seg på plass rader stiger tone inn animasjon</string>
+    <string name="returning_icons_settle">Ikonene legger seg på plass</string>
+    <string name="returning_rows_rise">Radene stiger på plass</string>
     <string name="status_dock_shade">Mørkere kant øverst og nederst</string>
     <string name="status_dock_shade_summary">Gjør hvite ikoner og hvit tekst lettere å lese på en lys bakgrunn</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->

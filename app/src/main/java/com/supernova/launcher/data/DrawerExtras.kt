@@ -77,6 +77,8 @@ data class DrawerExtras(
     val gestureHaptic: Boolean = true,
     // Under App animation, Home steps back (ui/HomeStepsBack).
     val homeStepsBack: Boolean = false,
+    // Animations' Returning home (ui/ReturningHome).
+    val returningHome: com.supernova.launcher.ui.ReturningHome = com.supernova.launcher.ui.ReturningHome.NONE,
     // Home screen > Pages' Mark the home page: a small house in place of its
     // dot in the page indicator (ui/PageDotRow).
     val indicatorHome: Boolean = false,

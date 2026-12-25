@@ -31,6 +31,9 @@ internal class HomeMotion(
     // The app has been asked for: nothing calls it off from then on.
     private var asked = false
     private var left: Left? = null
+    // Out of sight since it was made: a launcher just started has nothing to
+    // come back to.
+    private var wasAway = false
     private val notCovered = Runnable { moves.turnBack() }
 
     // The way out is playing: a second tap waits it out.
@@ -64,18 +67,40 @@ internal class HomeMotion(
         }
     }
 
+    // Whether Returning home plays as the launcher comes back in front.
+    fun arrives(cameBack: Boolean): Boolean = cameBack && wasAway && !isCovered() &&
+        Animations.enabled(prefs()) && ReturningHome.of(prefs()) != ReturningHome.NONE
+
     // Back in front. cameBack: something covered the launcher meanwhile.
-    fun resumed(cameBack: Boolean) {
+    // measure: run with every icon laid out and in its place.
+    fun resumed(cameBack: Boolean, arrives: Boolean, measure: () -> Unit) {
         val opened = left
         left = null
+        val plays = Animations.enabled(prefs()) && !isCovered()
         if (!cameBack) {
             notCovered.run()
-        } else if (opened != null && Animations.enabled(prefs()) && !isCovered()) {
-            moves.back(APP_LEAVES_MS) { opened.moves(binding) }
+        } else if (plays && (arrives || opened != null)) {
+            moves.back(lateMs = APP_LEAVES_MS) {
+                if (arrives) measure()
+                returnOf(opened, arrives)
+            }
         }
     }
 
-    fun stopped() = end()
+    // Returning home moves the icons itself, so Neighbours part's stay.
+    private fun returnOf(opened: Left?, arrives: Boolean): List<HomeMove> = if (arrives) {
+        listOfNotNull(
+            HomeArrival.of(ReturningHome.of(prefs()), binding),
+            if (opened?.back == true) HomeStepsBack.of(binding) else null
+        )
+    } else {
+        opened?.moves(binding).orEmpty()
+    }
+
+    fun stopped() {
+        wasAway = true
+        end()
+    }
 
     fun paused() {
         if (moves.isOut && asked) return

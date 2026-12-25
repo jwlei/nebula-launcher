@@ -391,6 +391,10 @@ sealed class ChoicePreview<T>(val values: List<T>) {
     object DrawerShut : ChoicePreview<com.supernova.launcher.ui.DrawerClosing>(
         com.supernova.launcher.ui.DrawerClosing.entries
     )
+    // Nebula: the home screen's icons as it comes back (ReturnPreviewView).
+    object Return : ChoicePreview<com.supernova.launcher.ui.ReturningHome>(
+        com.supernova.launcher.ui.ReturningHome.entries
+    )
     // Nebula: the drawer's swipes, on drawer pages (PageEffectPreviewView).
     object DrawerPage : ChoicePreview<com.supernova.launcher.ui.DrawerPageEffect>(
         com.supernova.launcher.ui.DrawerPageEffect.entries

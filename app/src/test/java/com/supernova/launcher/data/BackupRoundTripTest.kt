@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.MenuHintLook
 import com.supernova.launcher.ui.PopupMenuStyle
+import com.supernova.launcher.ui.ReturningHome
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
@@ -95,6 +96,7 @@ class BackupRoundTripTest {
             folderNameAt = HeaderAt.TOP_CENTER,
             menuScrollHint = false,
             homeStepsBack = true,
+            returningHome = ReturningHome.ROWS_RISE,
             menuHintLook = MenuHintLook.ARROW_STRIP,
             drawerClosing = DrawerClosing.INTO_DOCK,
             folderAppSize = 130,

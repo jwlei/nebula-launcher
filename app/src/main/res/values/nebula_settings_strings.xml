@@ -1022,6 +1022,11 @@
     <string name="home_steps_back">Home steps back</string>
     <string name="home_steps_back_summary">The home screen shrinks and darkens a little behind an app that opens</string>
     <string name="home_steps_back_keywords">app launch opening shrink zoom out dim shade depth background animation</string>
+    <!-- What the home screen's icons do as it comes back from an app or the lock screen. -->
+    <string name="returning_home">Returning home</string>
+    <string name="returning_home_keywords">return back close app home unlock icons settle rows rise fade in arrive animation</string>
+    <string name="returning_icons_settle">Icons settle in</string>
+    <string name="returning_rows_rise">Rows settle upward</string>
     <string name="status_dock_shade">Darken top and bottom edges</string>
     <string name="status_dock_shade_summary">Makes white icons and text easier to read on a bright wallpaper</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->

@@ -49,6 +49,7 @@ class SearchWordsTest {
             .searchableBy(R.string.search_window_animation_keywords)
         R.string.home_steps_back -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.home_steps_back_keywords)
+        R.string.returning_home -> SettingItem.Row(title, onClick = {}).searchableBy(R.string.returning_home_keywords)
         else -> SettingItem.Row(title, onClick = {})
     }
 
@@ -117,7 +118,8 @@ class SearchWordsTest {
             R.string.home_page_transition, R.string.drawer_page_transition,
             R.string.search_window_animation,
             R.string.folder_animation,
-            R.string.home_steps_back
+            R.string.home_steps_back,
+            R.string.returning_home
         ),
         R.string.launcher_settings to listOf(R.string.undo_offer, R.string.preview_auto_collapse),
         R.string.settings_section_backup to listOf(
@@ -243,6 +245,7 @@ class SearchWordsTest {
         R.string.search_window_animation to listOf("search animation", "search opening", "expand"),
         R.string.folder_animation to listOf("folder opening", "close folder", "unfold", "fly out", "fan", "grow"),
         R.string.home_steps_back to listOf("steps back", "shrink", "zoom out", "dim"),
+        R.string.returning_home to listOf("returning", "icons settle", "rows settle", "unlock", "close app"),
         R.string.export_backup to listOf("transfer", "save"),
         R.string.auto_backups to listOf("restore", "undo", "history"),
         R.string.backup_folder to listOf("sync", "cloud"),
@@ -264,6 +267,7 @@ class SearchWordsTest {
         ),
         R.string.theme_mode to listOf("solnedgang"),
         R.string.home_steps_back to listOf("trekker seg tilbake", "krympe", "mørkere"),
+        R.string.returning_home to listOf("tilbake til startskjermen", "låse opp", "rader"),
         R.string.desktop_grid to listOf("ikoner per rad", "rutenettstørrelse"),
         R.string.wallpaper_scroll to listOf("bakgrunnsbilde", "wallpaper"),
         R.string.wallpaper_change to listOf("bytt bakgrunn", "velg bakgrunnsbilde", "change wallpaper"),

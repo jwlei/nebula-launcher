@@ -194,6 +194,12 @@ object MotionChoiceSheet {
             val view = FolderPreviewView(activity, viewModel.state.value.prefs, icons, columns)
             Triple(view, { i: Int -> ChoicePreview.Folder.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
+        is ChoicePreview.Return -> {
+            val view = com.supernova.launcher.ui.settings.preview.ReturnPreviewView(
+                activity, viewModel.state.value.prefs, icons, columns
+            )
+            Triple(view, { i: Int -> ChoicePreview.Return.values.getOrNull(i)?.let(view::show) }, view::replay)
+        }
     }
 
     private fun fill() =

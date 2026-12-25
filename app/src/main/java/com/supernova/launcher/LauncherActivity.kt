@@ -1812,9 +1812,18 @@ class LauncherActivity :
         val surfacesMade = ::search.isInitialized && ::feed.isInitialized
         if (turned && surfacesMade) redrawOnWallpaper()
         if (surfacesMade && ::drag.isInitialized && ::drawer.isInitialized) showGestureHintIfDue()
-        if (returning != null) animateAppReturn(returning)
-        // After it: it measures the icon in its place.
-        homeMotion.resumed(cameBack)
+        comeHome(returning, cameBack)
+    }
+
+    // Nebula: Returning home moves every icon, so the one the app was opened
+    // from doesn't settle by itself; the system is still told its place. Else
+    // that comes first, as it measures the icon.
+    private fun comeHome(returning: AppReturn?, cameBack: Boolean) {
+        val arrives = homeMotion.arrives(cameBack)
+        if (returning != null && !arrives) animateAppReturn(returning)
+        homeMotion.resumed(cameBack, arrives) {
+            returning?.landingIcon(binding, viewModel.state.value.model.items)
+        }
     }
 
     // Nebula: the dock's labels, the page dots, the list and the pages' labels

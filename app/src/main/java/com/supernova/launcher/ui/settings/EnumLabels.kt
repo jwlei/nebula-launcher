@@ -26,6 +26,7 @@ import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
+import com.supernova.launcher.ui.ReturningHome
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
@@ -119,6 +120,12 @@ object EnumLabels {
         LaunchAnimation.ICON_CARD -> R.string.anim_icon_card
         LaunchAnimation.RISING_CARD -> R.string.anim_rising_card
         LaunchAnimation.NEIGHBOURS_PART -> R.string.anim_neighbours_part
+    }
+
+    fun of(returning: ReturningHome): Int = when (returning) {
+        ReturningHome.NONE -> R.string.option_none
+        ReturningHome.ICONS_SETTLE -> R.string.returning_icons_settle
+        ReturningHome.ROWS_RISE -> R.string.returning_rows_rise
     }
 
     // LIGHT means the light-bar appearance flag (dark icons) and vice versa;
