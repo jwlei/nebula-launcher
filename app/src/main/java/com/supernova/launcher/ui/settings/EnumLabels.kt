@@ -117,6 +117,7 @@ object EnumLabels {
         LaunchAnimation.BLINK -> R.string.anim_blink
         LaunchAnimation.SLIDE_LEFT -> R.string.anim_slide_left
         LaunchAnimation.ICON_CARD -> R.string.anim_icon_card
+        LaunchAnimation.RISING_CARD -> R.string.anim_rising_card
     }
 
     // LIGHT means the light-bar appearance flag (dark icons) and vice versa;

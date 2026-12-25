@@ -4441,7 +4441,7 @@ class LauncherActivity :
     private fun opensStill(): Boolean =
         !Animations.enabled(viewModel.state.value.prefs) || launchPrelude.hasCard
 
-    // Nebula: Icon to card: the card fills the screen, then the
+    // Nebula: Icon to card and Rising card: the card fills the screen, then the
     // app comes in over it. False for the other styles, and for an icon that
     // can't be pictured, which opens as with Zoom.
     private fun launchOnCard(
@@ -4474,7 +4474,8 @@ class LauncherActivity :
     private fun launchOptions(style: LaunchAnimation, anchor: View): android.os.Bundle = when (style) {
         LaunchAnimation.SYSTEM, LaunchAnimation.REVEAL -> android.app.ActivityOptions
             .makeClipRevealAnimation(anchor, 0, 0, anchor.width, anchor.height)
-        LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.ZOOM, LaunchAnimation.ICON_CARD -> android.app.ActivityOptions
+        LaunchAnimation.ADAPTIVE_ICON, LaunchAnimation.ZOOM, LaunchAnimation.ICON_CARD,
+        LaunchAnimation.RISING_CARD -> android.app.ActivityOptions
             .makeScaleUpAnimation(anchor, 0, 0, anchor.width, anchor.height)
         LaunchAnimation.CIRCLE -> android.app.ActivityOptions
             .makeCustomAnimation(this, R.anim.launch_fade_enter, R.anim.launch_fade_exit)

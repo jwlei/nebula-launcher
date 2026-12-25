@@ -45,7 +45,7 @@ internal class LaunchStage(
     private val targetIcon = (target as? ImageView)?.drawable
     private val landing = target?.let(::IconLanding)
     private val circle = CircleView(context, appColor ?: Color.WHITE)
-    // Nebula: Icon to card's card, its icon the lifted one.
+    // Nebula: Icon to card's and Rising card's card, its icon the lifted one.
     private val card = CardView(context, appColor ?: Color.WHITE)
     val window: FrameLayout = appWindow(appColor ?: context.getColor(R.color.textSecondary))
     private val liftSize = (MotionPreviewParts.ICON_DP * density).toInt().toFloat()
@@ -112,7 +112,7 @@ internal class LaunchStage(
         when (style) {
             LaunchAnimation.ADAPTIVE_ICON -> adaptive(o, icon)
             LaunchAnimation.CIRCLE -> circle(o, icon)
-            LaunchAnimation.ICON_CARD -> LaunchCard.of(style)?.let { card(it, o, icon) }
+            LaunchAnimation.ICON_CARD, LaunchAnimation.RISING_CARD -> LaunchCard.of(style)?.let { card(it, o, icon) }
             LaunchAnimation.ZOOM -> scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), RectF(icon))
             // Reveal, and System, whose launch is the same clip reveal. The
             // anim-resource styles end with the window in place, as here.
@@ -213,7 +213,8 @@ internal class LaunchStage(
             grown = APP_ICON_DP * density
         )
         kind.place(
-            fraction(o, fillMs, Motion.OUT), at, host.width.toFloat(), host.height.toFloat(), card.place
+            fraction(o, fillMs, Motion.OUT), at, host.width.toFloat(), host.height.toFloat(),
+            LaunchCard.RISING_CORNER_DP * density, card.place
         )
         card.visibility = View.VISIBLE
         card.invalidate()

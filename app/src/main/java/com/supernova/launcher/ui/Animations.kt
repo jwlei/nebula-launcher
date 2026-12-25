@@ -101,7 +101,10 @@ enum class LaunchAnimation {
     SLIDE_LEFT,
     // Nebula: a card in the icon's color grows from the icon over the whole
     // screen, then the app comes in over it (LaunchCard).
-    ICON_CARD;
+    ICON_CARD,
+    // Nebula: such a card, the icon in its middle, rises from the foot of
+    // the screen. Recent Android ignores Slide up's window animation.
+    RISING_CARD;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<LaunchAnimation>("LaunchAnimation", entries, ADAPTIVE_ICON)

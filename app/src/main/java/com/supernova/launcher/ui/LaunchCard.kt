@@ -14,13 +14,13 @@ import androidx.core.graphics.createBitmap
 import kotlin.math.roundToInt
 
 // Nebula: the App animations that cover the home screen with a card in the
-// icon's main colour, the icon in it, before the app is started: Icon to card.
-// LaunchPrelude.card plays them, as it plays Circle.
+// icon's main colour, the icon in it, before the app is started: Icon to card
+// and Rising card. LaunchPrelude.card plays them, as it plays Circle.
 internal enum class LaunchCard {
     // From the icon's place and corners to the whole screen, the icon riding
     // to the screen's middle.
     GROWS {
-        override fun place(q: Float, icon: CardSpot, width: Float, height: Float, out: CardPlace) {
+        override fun place(q: Float, icon: CardSpot, width: Float, height: Float, round: Float, out: CardPlace) {
             out.left = between(icon.left, 0f, q)
             out.top = between(icon.top, 0f, q)
             out.right = between(icon.left + icon.width, width, q)
@@ -30,16 +30,34 @@ internal enum class LaunchCard {
             out.iconY = between(icon.top + icon.height / 2f, height / 2f, q)
             out.iconScale = between(maxOf(icon.width, icon.height) / icon.grown, 1f, q)
         }
+    },
+
+    // Whole from the start, up from the foot of the screen with the icon in
+    // its middle.
+    RISES {
+        override fun place(q: Float, icon: CardSpot, width: Float, height: Float, round: Float, out: CardPlace) {
+            val down = height * (1f - q)
+            out.left = 0f
+            out.top = down
+            out.right = width
+            out.bottom = height + down
+            out.corner = round * (1f - q)
+            out.iconX = width / 2f
+            out.iconY = height / 2f + down
+            out.iconScale = 1f
+        }
     };
 
     // Where everything is at q, 0 at the tap and 1 with the screen full, on a
-    // screen of that size.
-    abstract fun place(q: Float, icon: CardSpot, width: Float, height: Float, out: CardPlace)
+    // screen of that size. round: RISING_CORNER_DP in pixels.
+    @Suppress("LongParameterList")
+    abstract fun place(q: Float, icon: CardSpot, width: Float, height: Float, round: Float, out: CardPlace)
 
     companion object {
         // How long the card takes at normal speed, on Motion.OUT.
         const val FILL_MS = 240L
         const val ICON_DP = 96f
+        const val RISING_CORNER_DP = 28f
 
         // An icon's own corner, as a part of its size.
         private const val ICON_CORNER = 17f / 54f
@@ -47,6 +65,7 @@ internal enum class LaunchCard {
         // Null for a style that has no card.
         fun of(style: LaunchAnimation): LaunchCard? = when (style) {
             LaunchAnimation.ICON_CARD -> GROWS
+            LaunchAnimation.RISING_CARD -> RISES
             else -> null
         }
 
@@ -97,6 +116,7 @@ internal class LaunchCardDrawable(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val spot = CardSpot(icon.left, icon.top, icon.width(), icon.height(), LaunchCard.ICON_DP * density)
+    private val round = LaunchCard.RISING_CORNER_DP * density
     private val place = CardPlace()
     private val target = RectF()
 
@@ -107,7 +127,7 @@ internal class LaunchCardDrawable(
         }
 
     override fun draw(canvas: Canvas) {
-        card.place(progress, spot, bounds.width().toFloat(), bounds.height().toFloat(), place)
+        card.place(progress, spot, bounds.width().toFloat(), bounds.height().toFloat(), round, place)
         canvas.drawRoundRect(place.left, place.top, place.right, place.bottom, place.corner, place.corner, fill)
         val halfWidth = picture.width * place.iconScale / 2f
         val halfHeight = picture.height * place.iconScale / 2f
