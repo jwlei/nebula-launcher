@@ -13,7 +13,6 @@
     <string name="folder_glass_blur_title">Uskarphet i glasset</string>
 
     <string name="section_popup_subtitle">Utseende, valg og varsler</string>
-    <string name="group_popup_menu">Meny</string>
 
     <string name="group_search_bars">Søkefelt</string>
 
@@ -1568,4 +1567,7 @@
     <string name="group_open_folder_look">Farger og kantlinje på åpen mappe</string>
     <string name="group_open_folder_apps">Appene i åpen mappe</string>
     <string name="group_open_folder_behavior">Oppførsel for åpen mappe</string>
+    <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
+    <string name="group_menu_items">Menyelementer</string>
+    <string name="group_menu_opening">Åpning og rulling</string>
 </resources>

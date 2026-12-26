@@ -2052,58 +2052,9 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.group_popup,
             listOf(
-                SettingItem.Preview(PreviewKind.ICON_ROW)
-            ) + template.whose(SurfaceId.POPUP) + listOf(
-                SettingItem.Header(R.string.group_appearance),
-                // Nebula: first, as it decides which of the rows under it apply.
-                rows.choice(
-                    R.string.popup_shape, com.supernova.launcher.ui.PopupMenuStyle.entries,
-                    { it.popupStyle }, { EnumLabels.of(it) },
-                    onPick = { viewModel.set(Pref.popupStyle, it) }
-                ),
-                // Nebula: the slab's arrow, as a folder's window has one
-                // (Show arrow). A pill is no slab and never had it. Kept in
-                // DrawerExtras, as LauncherPrefs has no room.
-                SettingItem.Toggle(
-                    R.string.popup_arrow,
-                    get = { com.supernova.launcher.data.DrawerExtras.of(it).menuArrow },
-                    set = { on -> viewModel.editDrawerExtras { copy(menuArrow = on) } },
-                    subtitle = R.string.popup_arrow_summary
-                ).hiddenWhen {
-                    dependsOn(R.string.popup_shape, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)
-                }.hiddenWhen {
-                    // Nor has a faded border an edge for it to stand on (MenuBubble).
-                    val style = StyleConfig.decode(it.styleConfig).effective(SurfaceId.POPUP)
-                    dependsOn(R.string.border_type, SurfaceBorder.fades(SurfaceId.POPUP, style))
-                }
-            ) + template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
-                SettingItem.Toggle(
-                    R.string.popup_group_shortcuts,
-                    get = { it.popupGroupShortcuts },
-                    set = { viewModel.set(Pref.popupGroupShortcuts, it) },
-                    subtitle = R.string.popup_group_shortcuts_summary
-                ).hiddenWhen { dependsOn(R.string.popup_shape, !it.popupStyle.canGroup) }
-                    .waitsOn(R.string.popup_menu_rows, PopupLookWaits::noTiles),
-                SettingItem.Toggle(
-                    R.string.popup_card_bg,
-                    get = { it.popupCardBg },
-                    set = { viewModel.set(Pref.popupCardBg, it) },
-                    // Grouping draws the shortcuts on tiles of their own.
-                ).hiddenWhen {
-                    // Pills are apart already: they have no card.
-                    dependsOn(R.string.popup_shape, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)
-                }.hiddenWhen {
-                    needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
-                }.waitsOn(R.string.popup_menu_rows, PopupLookWaits::noShortcuts),
-                SettingItem.Toggle(
-                    R.string.popup_action_icons,
-                    get = { it.popupActionIcons },
-                    set = { viewModel.setPopupActionIcons(it) },
-                    subtitle = R.string.popup_action_icons_summary
-                )
-            ) + MenuHintRows.of(context, viewModel, rows) + listOf(
-                MenuAnimationRow.onMenuPage(context, viewModel, rows),
-                SettingItem.Header(R.string.group_popup_menu),
+                SettingItem.Preview(PreviewKind.ICON_ROW),
+                // Nebula: what the page is opened for, first: what is in it.
+                SettingItem.Header(R.string.group_menu_items),
                 SettingItem.Row(
                     R.string.popup_menu_rows,
                     subtitle = { prefs ->
@@ -2133,8 +2084,60 @@ object SettingsCatalogue {
                         if (enabled) actions.onPopupNotificationsEnabled()
                     }
                 ),
-                rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.popupNotifications }
-            ) + template.spacing(SurfaceId.POPUP, popupRoom)
+                rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.popupNotifications },
+                SettingItem.Toggle(
+                    R.string.popup_action_icons,
+                    get = { it.popupActionIcons },
+                    set = { viewModel.setPopupActionIcons(it) },
+                    subtitle = R.string.popup_action_icons_summary
+                ),
+                SettingItem.Header(R.string.group_appearance)
+            ) + template.whose(SurfaceId.POPUP) + listOf(
+                // Nebula: first, as it decides which of the rows under it apply.
+                rows.choice(
+                    R.string.popup_shape, com.supernova.launcher.ui.PopupMenuStyle.entries,
+                    { it.popupStyle }, { EnumLabels.of(it) },
+                    onPick = { viewModel.set(Pref.popupStyle, it) }
+                ),
+                // Nebula: the slab's arrow, as a folder's window has one
+                // (Show arrow). A pill is no slab and never had it. Kept in
+                // DrawerExtras, as LauncherPrefs has no room.
+                SettingItem.Toggle(
+                    R.string.popup_arrow,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).menuArrow },
+                    set = { on -> viewModel.editDrawerExtras { copy(menuArrow = on) } },
+                    subtitle = R.string.popup_arrow_summary
+                ).hiddenWhen {
+                    dependsOn(R.string.popup_shape, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)
+                }.hiddenWhen {
+                    // Nor has a faded border an edge for it to stand on (MenuBubble).
+                    val style = StyleConfig.decode(it.styleConfig).effective(SurfaceId.POPUP)
+                    dependsOn(R.string.border_type, SurfaceBorder.fades(SurfaceId.POPUP, style))
+                },
+                // The shape decides whether there is either of these.
+                SettingItem.Toggle(
+                    R.string.popup_group_shortcuts,
+                    get = { it.popupGroupShortcuts },
+                    set = { viewModel.set(Pref.popupGroupShortcuts, it) },
+                    subtitle = R.string.popup_group_shortcuts_summary
+                ).hiddenWhen { dependsOn(R.string.popup_shape, !it.popupStyle.canGroup) }
+                    .waitsOn(R.string.popup_menu_rows, PopupLookWaits::noTiles),
+                SettingItem.Toggle(
+                    R.string.popup_card_bg,
+                    get = { it.popupCardBg },
+                    set = { viewModel.set(Pref.popupCardBg, it) },
+                    // Grouping draws the shortcuts on tiles of their own.
+                ).hiddenWhen {
+                    // Pills are apart already: they have no card.
+                    dependsOn(R.string.popup_shape, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)
+                }.hiddenWhen {
+                    needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
+                }.waitsOn(R.string.popup_menu_rows, PopupLookWaits::noShortcuts)
+            ) + template.look(SurfaceId.POPUP, borderColor, popupRoom) +
+                SettingItem.Header(R.string.group_menu_opening) +
+                MenuHintRows.of(context, viewModel, rows) +
+                MenuAnimationRow.onMenuPage(context, viewModel, rows) +
+                template.spacing(SurfaceId.POPUP, popupRoom)
         ),
         SettingsSection(
             R.string.gestures,

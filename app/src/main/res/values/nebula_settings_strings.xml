@@ -18,7 +18,6 @@
 
     <!-- The popup menu's own page, a sub-page of Icons & labels. -->
     <string name="section_popup_subtitle">Look, items and notifications</string>
-    <string name="group_popup_menu">Menu</string>
 
     <!-- The Search page's links to both bars' pages. -->
     <string name="group_search_bars">Search bars</string>
@@ -1897,4 +1896,7 @@
     <string name="group_open_folder_look">Open folder colors and border</string>
     <string name="group_open_folder_apps">Apps in the open folder</string>
     <string name="group_open_folder_behavior">Open folder behavior</string>
+    <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
+    <string name="group_menu_items">Menu items</string>
+    <string name="group_menu_opening">Opening and scrolling</string>
 </resources>

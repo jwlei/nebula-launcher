@@ -11,7 +11,6 @@
     <string name="group_scrolling">Kaydırma</string>
     <string name="folder_glass_blur_title">Cam bulanıklığı</string>
     <string name="section_popup_subtitle">Görünüm, öğeler ve bildirimler</string>
-    <string name="group_popup_menu">Menü</string>
     <string name="group_search_bars">Arama çubukları</string>
     <string name="group_backup_save">Yedekleme</string>
     <string name="group_backup_restore">Geri yükle</string>
