@@ -61,11 +61,15 @@ class LauncherPreferences(private val context: Context) {
             if (gone.isNotEmpty()) editDrawerExtras(prefs) { it.copy(dock = it.dock.withoutFolders(gone)) }
         }
 
-        // Nebula: the same for what DrawerExtras holds.
+        // Nebula: the same for what DrawerExtras holds. A text this build
+        // can't read all of is kept beside the one written over it.
         internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
-            val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
+            val text = prefs[Pref.drawerExtras.key].orEmpty()
+            val stored = DrawerExtras.decode(text)
             val next = transform(stored)
-            if (next != stored) prefs[Pref.drawerExtras.key] = next.encode()
+            if (next == stored) return
+            if (!DrawerExtras.reads(text)) prefs[StoreKeys.unreadDrawerExtras] = text
+            prefs[Pref.drawerExtras.key] = next.encode()
         }
 
         // Nebula: and for what LabelConfig holds.
@@ -86,7 +90,7 @@ class LauncherPreferences(private val context: Context) {
             write(Pref.gestureBindings) { it.gestureBindings }
             write(Pref.homeButtonAction) { it.homeButtonAction }
             write(Pref.homeScreens) { it.homeScreens }
-            write(Pref.drawerExtras) { it.drawerExtras }
+            editDrawerExtras(prefs) { DrawerExtras.of(after) }
         }
 
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.

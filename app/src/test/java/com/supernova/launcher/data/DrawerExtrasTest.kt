@@ -1,12 +1,15 @@
 package com.supernova.launcher.data
 
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.ui.MenuAnimation
 import com.supernova.launcher.ui.MenuHintLook
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
+import kotlinx.serialization.descriptors.elementNames
 
 // Nebula: the settings kept together in DrawerExtras, as they are stored and
 // read back. What only the drawer dock keeps there is DrawerDockTest's.
@@ -70,6 +73,35 @@ class DrawerExtrasTest {
         ).forEach { (key, name) ->
             assertEquals(key, DrawerExtras(locked = true), DrawerExtras.decode("""{"locked":true,"$key":"$name"}"""))
         }
+    }
+
+    // Whichever setting it is, the rest of the drawer's setup is still there.
+    @Test
+    fun aValueOfTheWrongKindLosesThatSettingAlone() {
+        val fields = DrawerExtras.serializer().descriptor.elementNames - "locked"
+        fields.forEach { field ->
+            // An array in an array is nothing any of them holds.
+            val read = DrawerExtras.decode("""{"locked":true,"$field":[[1]]}""")
+            assertEquals(field, DrawerExtras(locked = true), read)
+        }
+    }
+
+    @Test
+    fun aTextThatCantAllBeReadIsKeptWhenAChangeIsWrittenOverIt() {
+        val damaged = """{"menuArrow":false,"folderAppSize":"big"}"""
+        val store = mutablePreferencesOf(Pref.drawerExtras.key to damaged)
+
+        LauncherPreferences.editDrawerExtras(store) { it }
+        assertEquals("nothing changed, nothing written", damaged, store[Pref.drawerExtras.key])
+        assertNull(store[StoreKeys.unreadDrawerExtras])
+
+        LauncherPreferences.editDrawerExtras(store) { it.copy(locked = true) }
+        LauncherPreferences.editDrawerExtras(store) { it.copy(badgePops = true) }
+        assertEquals(
+            DrawerExtras(menuArrow = false, locked = true, badgePops = true),
+            DrawerExtras.decode(store[Pref.drawerExtras.key].orEmpty())
+        )
+        assertEquals(damaged, store[StoreKeys.unreadDrawerExtras])
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.Diagnostics
 import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
@@ -128,13 +129,17 @@ data class DrawerExtras(
 
     companion object {
         private val DEFAULT = DrawerExtras()
-        private val json = JsonPref(serializer(), DEFAULT)
+        private val json = JsonPref(serializer(), DEFAULT) { Diagnostics.caught("read drawer settings", it) }
 
         // The last one read: a tab swipe reads it each frame, the list once
         // for every folder, and a tab's custom order makes it long.
         private val last = LastRead(DEFAULT, json::decode)
 
         fun decode(stored: String): DrawerExtras = last.of(stored)
+
+        // False for a text with something in it this build can't read
+        // (LauncherPreferences.editDrawerExtras).
+        fun reads(stored: String): Boolean = json.reads(stored)
 
         fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
 
