@@ -595,8 +595,7 @@ object SettingsCatalogue {
                 subPages.desktopBar(),
                 subPages.widgets(widgetsPage::summary),
                 editMode.link(actions),
-                // Home screen has no icon or label rows of its own: they are
-                // every screen's, on their page.
+                // The icons' size and the default labels, on their page.
                 SettingItem.SectionLink(
                     R.string.settings_section_icons,
                     icon = R.drawable.ic_settings_icons,
@@ -614,6 +613,16 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.showScrims, it) },
                     subtitle = R.string.status_dock_shade_summary
                 ),
+                // Nebula: its labels, and their own look, as the dock, drawer
+                // and folders have them.
+                SettingItem.Toggle(
+                    R.string.home_labels,
+                    get = { it.showLabels },
+                    set = { viewModel.set(Pref.showLabels, it) }
+                )
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DESKTOP) {
+                needsOn(R.string.home_labels, !it.showLabels)
+            } + listOfNotNull(
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Row(
                     R.string.desktop_grid,
@@ -1808,8 +1817,8 @@ object SettingsCatalogue {
             R.string.settings_section_icons,
             listOf(
                 SettingItem.Preview(PreviewKind.ICONS),
-                // Nebula: the icons' size and their labels, which the dock,
-                // drawer and folders follow unless given their own (B1).
+                // Nebula: the icons' size and the default labels, which every
+                // place follows unless given its own (B1).
                 SettingItem.Header(R.string.group_size_labels),
                 SettingItem.Slider(
                     R.string.icon_size,
@@ -1821,9 +1830,9 @@ object SettingsCatalogue {
                     note = { fitHint.desktop(it) ?: fitHint.ownSizes(it) }
                 ),
                 SettingItem.LabelGroup(
-                    R.string.home_labels,
-                    shown = { it.showLabels },
-                    setShown = { viewModel.set(Pref.showLabels, it) },
+                    R.string.label_group,
+                    shown = { true },
+                    setShown = {},
                     sizeMin = 9, sizeMax = 18,
                     size = { it.labelSize },
                     setSize = { viewModel.set(Pref.labelSize, it) },
@@ -1837,17 +1846,15 @@ object SettingsCatalogue {
                     singleLine = { it.labelSingleLine },
                     setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
                     previewSize = { p, v -> p.copy(labelSize = v) }
-                ).summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }.findsInside(
-                    R.string.show_labels, R.string.label_size, R.string.label_font,
-                    R.string.label_single_line
+                ).withoutSwitch().summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }.findsInside(
+                    R.string.label_size, R.string.label_font, R.string.label_single_line
                 ).resettable(
                     RowReset({ a, b ->
-                        a.showLabels != b.showLabels || a.labelSize != b.labelSize || a.labelFont != b.labelFont ||
+                        a.labelSize != b.labelSize || a.labelFont != b.labelFont ||
                             a.labelSingleLine != b.labelSingleLine
                     }) {
                         viewModel.setAll(
                             listOf(
-                                PrefWrite(Pref.showLabels, it.showLabels),
                                 PrefWrite(Pref.labelSize, it.labelSize),
                                 PrefWrite(Pref.labelFont, it.labelFont),
                                 PrefWrite(Pref.labelSingleLine, it.labelSingleLine)
@@ -1856,7 +1863,7 @@ object SettingsCatalogue {
                     }
                 ),
                 rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
-            ) + LabelShadowRows(context, viewModel, rows).home() + listOf(
+            ) + LabelShadowRows(context, viewModel, rows).default() + listOf(
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
                     R.string.reset_hidden_labels,
@@ -2523,8 +2530,9 @@ object SettingsCatalogue {
     }
 
     // The per-context label block (B3/B4): a customize toggle plus the four
-    // override fields, spliced into the Dock / App drawer / Folders sections.
-    // Enabling seeds the override from the current desktop values so nothing
+    // override fields, spliced into the Home screen / Dock / App drawer /
+    // Folders sections.
+    // Enabling seeds the override from the current default values so nothing
     // visibly changes until a field is edited; disabling goes back to inherit
     // but keeps the values, which the next enable brings back.
     // It follows each page's labels switch, so it nests a level under it.
@@ -2664,7 +2672,7 @@ private val desktopBarOff: (LauncherPrefs) -> Boolean = {
 // The page's even row spacing (#347), under its labels: it only does
 // something where labels may take two lines, so it greys while they are
 // single-line - led to this page's own switch when its labels are
-// customized, else told it's the Home screen's.
+// customized, else told it's set on Icons and labels.
 private fun evenRowsItem(
     viewModel: LauncherViewModel,
     labelContext: LabelContext,

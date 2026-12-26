@@ -474,7 +474,6 @@
     <string name="feed_search_bar">Pasek wyszukiwania w kanale informacji</string>
     <string name="group_size_labels">Rozmiar i etykiety</string>
     <string name="home_labels">Etykiety na ekranie głównym</string>
-    <string name="was_home_labels">Pokazuj etykiety ikon, Etykiety ikon</string>
     <string name="icon_size_own_on">Własny rozmiar ikon ma: %1$s</string>
     <string name="widgets_page">Widżety</string>
     <string name="widgets_every">Wszystkie widżety</string>

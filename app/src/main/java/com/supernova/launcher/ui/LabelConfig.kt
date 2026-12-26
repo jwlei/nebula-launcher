@@ -1,15 +1,16 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Which surface a label is being drawn on. DESKTOP is the base the global
-// label prefs describe; the other contexts can override it per field.
+// Which surface a label is being drawn on. The global label prefs are every
+// one's default, and each can override them per field. Nebula: DESKTOP too.
 // Nebula: INDEX, a letter's apps in Search by index (IndexApps).
 enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER, INDEX }
 
-// One context's overrides. Every null field inherits the desktop value, so an
+// One context's overrides. Every null field inherits the default, so an
 // all-null override renders exactly like before this pref existed.
 @Serializable
 data class LabelOverride(
@@ -24,7 +25,7 @@ data class LabelOverride(
     val shadowColor: String? = null,
     val shadowStrength: Int? = null,
     // Customize labels switched off: the values stay for the next time it
-    // goes on, but the labels inherit the desktop's meanwhile (#254).
+    // goes on, but the labels inherit the default meanwhile (#254).
     val off: Boolean = false
 ) {
     // No values kept, whether or not it is switched on.
@@ -42,7 +43,9 @@ data class LabelConfig(
     val dock: LabelOverride = LabelOverride(),
     val drawer: LabelOverride = LabelOverride(),
     val folder: LabelOverride = LabelOverride(),
-    val index: LabelOverride = LabelOverride()
+    val index: LabelOverride = LabelOverride(),
+    // Nebula: the home screen's own.
+    val home: LabelOverride = LabelOverride()
 ) {
 
     // The override labels draw with: an empty one while switched off.
@@ -50,7 +53,7 @@ data class LabelConfig(
 
     // The override as kept, values and off flag both: for the settings rows.
     fun stored(context: LabelContext): LabelOverride = when (context) {
-        LabelContext.DESKTOP -> EMPTY_OVERRIDE
+        LabelContext.DESKTOP -> home
         LabelContext.DOCK -> dock
         LabelContext.DRAWER -> drawer
         LabelContext.FOLDER -> folder
@@ -58,27 +61,35 @@ data class LabelConfig(
     }
 
     fun with(context: LabelContext, override: LabelOverride): LabelConfig = when (context) {
-        LabelContext.DESKTOP -> this
+        LabelContext.DESKTOP -> copy(home = override)
         LabelContext.DOCK -> copy(dock = override)
         LabelContext.DRAWER -> copy(drawer = override)
         LabelContext.FOLDER -> copy(folder = override)
         LabelContext.INDEX -> copy(index = override)
     }
 
-    // Nebula: every place's shadow in the home screen's colour and strength.
+    // Nebula: every place's shadow in the default colour and strength.
     fun withoutShadowLooks(): LabelConfig {
         fun LabelOverride.plain() = copy(shadowColor = null, shadowStrength = null)
-        return LabelConfig(dock.plain(), drawer.plain(), folder.plain(), index.plain())
+        return LabelConfig(dock.plain(), drawer.plain(), folder.plain(), index.plain(), home.plain())
     }
 
     fun encode(): String =
-        if (listOf(dock, drawer, folder, index).all(LabelOverride::isEmpty)) {
+        if (listOf(dock, drawer, folder, index, home).all(LabelOverride::isEmpty)) {
             ""
         } else {
             json.encodeToString(serializer(), this)
         }
 
     companion object {
+        // Nebula: with the home screen on the default labels, for the preview
+        // of the page that sets those.
+        fun defaultsOnHome(prefs: LauncherPrefs): LauncherPrefs {
+            val config = decode(prefs.labelConfig)
+            if (!config.home.active()) return prefs
+            return prefs.copy(labelConfig = config.copy(home = LabelOverride()).encode())
+        }
+
         private val json = Json {
             ignoreUnknownKeys = true
             encodeDefaults = false

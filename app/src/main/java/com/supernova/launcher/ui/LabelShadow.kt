@@ -130,7 +130,7 @@ object LabelShadow {
     }
 }
 
-// Nebula: a place's own label shadow, what it has none of from the home screen's.
+// Nebula: a place's own label shadow, what it has none of from the default.
 internal fun shadowLook(prefs: com.supernova.launcher.data.LauncherPrefs, own: LabelOverride): LabelShadow.Look =
     if (own.shadowColor == null && own.shadowStrength == null) {
         LabelShadow.look

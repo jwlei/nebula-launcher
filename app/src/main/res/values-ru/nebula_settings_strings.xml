@@ -474,7 +474,6 @@
     <string name="feed_search_bar">Строка поиска в ленте</string>
     <string name="group_size_labels">Размер и подписи</string>
     <string name="home_labels">Подписи на главном экране</string>
-    <string name="was_home_labels">Подписи иконок</string>
     <string name="icon_size_own_on">Свой размер иконок: %1$s</string>
     <string name="widgets_page">Виджеты</string>
     <string name="widgets_every">Все виджеты</string>

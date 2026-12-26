@@ -465,7 +465,6 @@
     <string name="feed_search_bar">フィードの検索バー</string>
     <string name="group_size_labels">サイズとラベル</string>
     <string name="home_labels">ホーム画面のラベル</string>
-    <string name="was_home_labels">アイコンのラベル</string>
     <string name="icon_size_own_on">アイコンサイズを個別に設定: %1$s</string>
     <string name="widgets_page">ウィジェット</string>
     <string name="widgets_every">すべてのウィジェット</string>

@@ -465,7 +465,6 @@
     <string name="feed_search_bar">信息流搜索栏</string>
     <string name="group_size_labels">大小和名称</string>
     <string name="home_labels">主屏幕图标名称</string>
-    <string name="was_home_labels">图标名称</string>
     <string name="icon_size_own_on">单独设置了图标大小：%1$s</string>
     <string name="widgets_page">微件</string>
     <string name="widgets_every">所有微件</string>

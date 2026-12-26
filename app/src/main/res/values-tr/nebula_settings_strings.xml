@@ -468,7 +468,6 @@
     <string name="feed_search_bar">Akış arama çubuğu</string>
     <string name="group_size_labels">Boyut ve etiketler</string>
     <string name="home_labels">Ana ekran etiketleri</string>
-    <string name="was_home_labels">Simge etiketleri</string>
     <string name="icon_size_own_on">Kendi simge boyutu var: %1$s</string>
     <string name="widgets_page">Widget\'lar</string>
     <string name="widgets_every">Her widget</string>

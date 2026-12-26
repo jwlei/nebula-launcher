@@ -10,7 +10,7 @@ internal object OldNames {
     private val byTitle: Map<Int, Int> = mapOf(
         R.string.old_style_icons to R.string.was_old_style_icons,
         R.string.fit_large_icons to R.string.was_fit_large_icons,
-        R.string.home_labels to R.string.was_home_labels,
+        R.string.home_labels to R.string.show_labels,
         R.string.label_shadow_color to R.string.was_label_shadow_color,
         R.string.text_shadow_strength to R.string.was_text_shadow_strength,
         R.string.themed_icons_all to R.string.was_themed_icons_all,

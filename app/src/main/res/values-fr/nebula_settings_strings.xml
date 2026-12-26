@@ -471,7 +471,6 @@
     <string name="feed_search_bar">Barre de recherche du flux</string>
     <string name="group_size_labels">Taille et libellés</string>
     <string name="home_labels">Libellés de l’écran d’accueil</string>
-    <string name="was_home_labels">Libellés des icônes</string>
     <string name="icon_size_own_on">A sa propre taille d’icônes : %1$s</string>
     <string name="widgets_page">Widgets</string>
     <string name="widgets_every">Tous les widgets</string>

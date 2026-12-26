@@ -13,8 +13,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: Label shadow, a switch with the shadow's colour and strength folded
 // under it while it is on, as a surface's own shadow has them (ShadowRows). The
-// home screen's are on Icons and labels; the dock, drawer, folders and Search
-// by index have theirs on their own page, among Custom labels.
+// default is on Icons and labels; the home screen, dock, drawer, folders and
+// Search by index have theirs on their own page, among Custom labels.
 internal class LabelShadowRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -30,9 +30,9 @@ internal class LabelShadowRows(
         val with: (LauncherPrefs, Shadow) -> LauncherPrefs
     )
 
-    fun home(): List<SettingItem> = rows(
+    fun default(): List<SettingItem> = rows(
         Place(
-            of = ::home,
+            of = ::shared,
             save = {
                 viewModel.setAll(
                     listOf(
@@ -48,7 +48,7 @@ internal class LabelShadowRows(
                 )
             }
         ),
-        subtitle = R.string.label_shadow_home_summary,
+        subtitle = R.string.label_shadow_default_summary,
         strengthNote = R.string.text_shadow_note
     )
 
@@ -59,9 +59,9 @@ internal class LabelShadowRows(
             Place(
                 of = { prefs ->
                     val own = LabelConfig.decode(prefs.labelConfig).stored(place)
-                    val home = home(prefs)
+                    val shared = shared(prefs)
                     Shadow(
-                        own.shadow ?: home.on, own.shadowColor ?: home.color, own.shadowStrength ?: home.strength
+                        own.shadow ?: shared.on, own.shadowColor ?: shared.color, own.shadowStrength ?: shared.strength
                     )
                 },
                 save = { shadow -> viewModel.updateLabelOverride(place) { it.wearing(shadow) } },
@@ -73,7 +73,7 @@ internal class LabelShadowRows(
         )
     }
 
-    private fun home(prefs: LauncherPrefs) =
+    private fun shared(prefs: LauncherPrefs) =
         Shadow(prefs.labelShadow, prefs.labelShadowColor, prefs.labelShadowStrength)
 
     private fun rows(place: Place, subtitle: Int = 0, strengthNote: Int = 0): List<SettingItem> {

@@ -471,7 +471,6 @@
     <string name="feed_search_bar">Barra de pesquisa do feed</string>
     <string name="group_size_labels">Tamanho e rótulos</string>
     <string name="home_labels">Rótulos da tela inicial</string>
-    <string name="was_home_labels">Rótulos dos ícones</string>
     <string name="icon_size_own_on">Com tamanho de ícones próprio: %1$s</string>
     <string name="widgets_page">Widgets</string>
     <string name="widgets_every">Todos os widgets</string>

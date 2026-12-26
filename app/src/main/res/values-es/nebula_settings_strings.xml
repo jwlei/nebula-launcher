@@ -471,7 +471,6 @@
     <string name="feed_search_bar">Barra de búsqueda del feed</string>
     <string name="group_size_labels">Tamaño y etiquetas</string>
     <string name="home_labels">Etiquetas de la pantalla de inicio</string>
-    <string name="was_home_labels">Etiquetas de los iconos</string>
     <string name="icon_size_own_on">Con su propio tamaño de iconos: %1$s</string>
     <string name="widgets_page">Widgets</string>
     <string name="widgets_every">Todos los widgets</string>

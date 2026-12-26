@@ -641,7 +641,6 @@
     <string name="group_size_labels">Size and labels</string>
     <!-- The switch is the home screen's alone; the dock, drawer and folders have their own. -->
     <string name="home_labels">Home screen labels</string>
-    <string name="was_home_labels">Icon labels</string>
     <!-- Under Icon size: the pages whose icons it does not change (Dock, App drawer, Folders). -->
     <string name="icon_size_own_on">Has its own icon size: %1$s</string>
     <string name="widgets_page">Widgets</string>
@@ -1507,7 +1506,7 @@
     <string name="label_shadow_color">Text shadow color</string>
     <string name="text_shadow_strength">Text shadow strength</string>
     <!-- Under Text shadow strength; List is the launcher style (mode_list). -->
-    <string name="label_shadow_home_summary">On the home screen, and wherever Custom labels is off</string>
+    <string name="label_shadow_default_summary">Wherever Custom labels is off</string>
     <string name="text_shadow_note">For labels with a shadow, and for clocks and the List style</string>
     <string name="was_label_shadow_color">Shadow color, Label shadow color</string>
     <string name="was_text_shadow_strength">Shadow strength</string>

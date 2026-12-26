@@ -1101,9 +1101,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val shown = item.shown(prefs)
             binding.labelSummary.visibility = if (shown) View.VISIBLE else View.GONE
             // Nebula: the pill every fold has, counting the card's own
-            // controls (size, font, shadow, one line).
+            // controls (size, font, one line).
             NestPill.bind(binding.labelNest, if (shown) View.VISIBLE else View.INVISIBLE, LABEL_CONTROLS, expanded)
-            binding.labelNestDivider.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+            binding.labelNestDivider.visibility = when {
+                !item.hasSwitch -> View.GONE
+                shown -> View.VISIBLE
+                else -> View.INVISIBLE
+            }
+            binding.labelSwitch.visibility = if (item.hasSwitch) View.VISIBLE else View.GONE
             ChevronTurn.set(binding.labelNest.nestChevron, item, expanded, turnMs)
             binding.labelBody.visibility = if (expanded && shown) View.VISIBLE else View.GONE
             binding.labelHeader.setOnClickListener {
@@ -1266,6 +1271,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         // Nebula: what the Label card's body holds, for its pill: the size
         // bar, the font, Shadow and Single line.
-        const val LABEL_CONTROLS = 4
+        const val LABEL_CONTROLS = 3
     }
 }

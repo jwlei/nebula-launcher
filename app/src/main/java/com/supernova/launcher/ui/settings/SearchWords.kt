@@ -78,7 +78,7 @@ internal object SearchWords {
         R.string.folder_icon_plate_keywords to listOf(R.string.folder_icon_plate),
         R.string.one_folder_keywords to listOf(R.string.folder_own_styles_reset),
         // Icons, labels and badges.
-        R.string.show_labels_keywords to listOf(R.string.show_labels),
+        R.string.show_labels_keywords to listOf(R.string.home_labels),
         R.string.label_size_keywords to listOf(R.string.label_size, R.string.list_name_size),
         R.string.label_font_keywords to listOf(R.string.label_font),
         R.string.label_color_keywords to listOf(R.string.label_color),

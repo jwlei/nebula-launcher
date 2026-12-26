@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,11 +29,17 @@ class LabelConfigTest {
     }
 
     @Test
-    fun desktopContextNeverOverrides() {
-        val config = LabelConfig()
-            .with(LabelContext.DESKTOP, LabelOverride(size = 18))
-        assertTrue(config.of(LabelContext.DESKTOP).isEmpty())
-        assertEquals("", config.encode())
+    fun theHomeScreenCanHaveItsOwn() {
+        val own = LauncherPrefs(
+            labelSize = 12,
+            labelConfig = LabelConfig().with(LabelContext.DESKTOP, LabelOverride(size = 18)).encode()
+        )
+        val config = LabelConfig.decode(own.labelConfig)
+        assertEquals(18, config.of(LabelContext.DESKTOP).size)
+        // The others stay on the default.
+        assertTrue(config.of(LabelContext.DOCK).isEmpty())
+        // Icons and labels' preview shows the default it sets.
+        assertEquals("", LabelConfig.defaultsOnHome(own).labelConfig)
     }
 
     @Test

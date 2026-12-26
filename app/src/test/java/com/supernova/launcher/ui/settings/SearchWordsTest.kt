@@ -66,7 +66,7 @@ class SearchWordsTest {
             R.string.desktop_grid, R.string.wallpaper_scroll, R.string.hide_status_bar, R.string.nav_bar_buttons,
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
-            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions
+            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.home_labels
         ),
         R.string.edit_mode to listOf(R.string.previews_open),
         R.string.settings_section_dock to listOf(
@@ -108,7 +108,7 @@ class SearchWordsTest {
             R.string.folder_behind_blur
         ),
         R.string.settings_section_icons to listOf(
-            R.string.icon_size, R.string.show_labels, R.string.label_size, R.string.label_font, R.string.label_color,
+            R.string.icon_size, R.string.label_size, R.string.label_font, R.string.label_color,
             R.string.icon_shape, R.string.placed_icons, R.string.themed_icons, R.string.badges,
             R.string.badge_number_color,
             R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons
@@ -224,7 +224,7 @@ class SearchWordsTest {
         R.string.folder_behind_dim to listOf("darken", "dim", "behind the folder", "dim drawer folder"),
         R.string.folder_behind_blur to listOf("blur", "behind the folder", "blur drawer folder"),
         R.string.folder_own_styles_reset to listOf("one folder", "single folder"),
-        R.string.show_labels to listOf("app names"),
+        R.string.home_labels to listOf("app names"),
         R.string.label_size to listOf("font size", "text size"),
         R.string.label_font to listOf("custom font"),
         R.string.label_color to listOf("text color"),
@@ -327,7 +327,7 @@ class SearchWordsTest {
         R.string.folder_behind to listOf("bak åpen mappe"),
         R.string.folder_behind_dim to listOf("mørkere", "bak mappen"),
         R.string.folder_behind_blur to listOf("uskarphet", "bak mappen"),
-        R.string.show_labels to listOf("navn", "appnavn"),
+        R.string.home_labels to listOf("navn", "appnavn"),
         R.string.label_size to listOf("skriftstørrelse", "tekststørrelse", "font size"),
         R.string.label_font to listOf("font", "skrifttype"),
         R.string.label_color to listOf("tekstfarge"),

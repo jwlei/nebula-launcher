@@ -492,7 +492,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.ICON_ROW, PreviewKind.ICONS -> {
                 // Nebula: the size the desktop draws, its cell's fit taken in.
                 sizeIcons(prefs.iconScale * desktopDrawnFit(prefs))
-                styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
+                styleIconLabels(prefs)
                 tickIconMarks(prefs)
                 popupMenu?.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
                 // Nebula: its shadow follows the bars too, as built (bindIcons).
@@ -763,6 +763,15 @@ class SettingsPreviewView @JvmOverloads constructor(
             current = current.parent as? View
         }
         return at
+    }
+
+    // Nebula: on Icons and labels, the default labels it sets.
+    private fun styleIconLabels(prefs: LauncherPrefs) {
+        val sets = kind == PreviewKind.ICONS
+        styleLabels(
+            if (sets) com.supernova.launcher.ui.LabelConfig.defaultsOnHome(prefs) else prefs,
+            visible = sets || prefs.showLabels, onWallpaper = true
+        )
     }
 
     // Previews sit on the settings surface, so by default a label's color

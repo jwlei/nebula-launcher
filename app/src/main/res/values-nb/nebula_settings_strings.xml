@@ -501,7 +501,6 @@
     <string name="feed_search_bar">Søkefelt i feeden</string>
     <string name="group_size_labels">Størrelse og etiketter</string>
     <string name="home_labels">Etiketter på startskjermen</string>
-    <string name="was_home_labels">Ikonetiketter</string>
     <string name="icon_size_own_on">Har egen ikonstørrelse: %1$s</string>
     <string name="widgets_page">Moduler</string>
     <string name="widgets_every">Alle moduler</string>
@@ -1210,7 +1209,7 @@
     <string name="color_plane_darker">Mørkere</string>
     <string name="label_shadow_color">Farge på tekstskygge</string>
     <string name="text_shadow_strength">Styrke på tekstskygge</string>
-    <string name="label_shadow_home_summary">På startskjermen, og der Egendefinerte etiketter er av</string>
+    <string name="label_shadow_default_summary">Der Egendefinerte etiketter er av</string>
     <string name="text_shadow_note">For etiketter med skygge, og for klokker og stilen Liste</string>
     <string name="was_label_shadow_color">Skyggefarge</string>
     <string name="was_text_shadow_strength">Skyggestyrke</string>

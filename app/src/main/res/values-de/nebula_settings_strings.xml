@@ -468,7 +468,6 @@
     <string name="feed_search_bar">Suchleiste im Feed</string>
     <string name="group_size_labels">Größe und Beschriftungen</string>
     <string name="home_labels">Beschriftungen auf dem Startbildschirm</string>
-    <string name="was_home_labels">Icon-Beschriftungen</string>
     <string name="icon_size_own_on">Mit eigener Icon-Größe: %1$s</string>
     <string name="widgets_page">Widgets</string>
     <string name="widgets_every">Alle Widgets</string>

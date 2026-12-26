@@ -468,7 +468,6 @@
     <string name="feed_search_bar">Γραμμή αναζήτησης ροής</string>
     <string name="group_size_labels">Μέγεθος και ετικέτες</string>
     <string name="home_labels">Ετικέτες αρχικής οθόνης</string>
-    <string name="was_home_labels">Ετικέτες εικονιδίων</string>
     <string name="icon_size_own_on">Έχει δικό του μέγεθος εικονιδίων: %1$s</string>
     <string name="widgets_page">Γραφικά στοιχεία</string>
     <string name="widgets_every">Κάθε γραφικό στοιχείο</string>

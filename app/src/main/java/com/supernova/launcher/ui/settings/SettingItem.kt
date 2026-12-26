@@ -334,6 +334,13 @@ sealed class SettingItem {
         var fontInSummary: (LauncherPrefs) -> CharSequence = font
             private set
 
+        // Nebula: the default labels have no switch: each place shows or
+        // hides its labels on its own page.
+        var hasSwitch: Boolean = true
+            private set
+
+        fun withoutSwitch(): LabelGroup = apply { hasSwitch = false }
+
         fun summedUpAs(font: (LauncherPrefs) -> CharSequence): LabelGroup = apply { fontInSummary = font }
     }
 
