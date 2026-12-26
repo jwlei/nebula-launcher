@@ -204,7 +204,7 @@ class IconPackRepository(private val context: Context) {
     // bitmaps ship in, as the applied pack's icons are (see decodeDensity).
     fun drawable(packageName: String, name: String): Drawable? {
         // Nebula: Transparent, which is picked as a pack's icon is.
-        if (BlankIcon.isBlank(packageName)) return BlankIcon.drawable(context.resources)
+        if (BlankIcon.isBlank(packageName)) return BlankIcon.drawable(context)
         packsUsed = true
         return browsedDrawable(packageName, name)
     }

@@ -28,6 +28,14 @@ internal object LockRows {
         subtitle = R.string.lock_relock_summary
     ).nested()
 
+    // Not a lock, but the other row for arranging the home screen (#20).
+    fun blankIcons(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.show_blank_icons,
+        get = { DrawerExtras.of(it).showBlankIcons },
+        set = { on -> viewModel.editDrawerExtras { copy(showBlankIcons = on) } },
+        subtitle = R.string.show_blank_icons_summary
+    )
+
     fun drawer(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.lock_drawer_order,
         get = { DrawerExtras.of(it).locked },

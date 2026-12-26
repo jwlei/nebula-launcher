@@ -1838,4 +1838,6 @@
     <string name="remove_empty_pages_summary_short">They go when you leave them</string>
     <string name="keep_empty_page">Keep one empty page</string>
     <string name="keep_empty_page_summary">When off, every empty page goes, except the home page</string>
+    <string name="show_blank_icons">Show transparent icons</string>
+    <string name="show_blank_icons_summary">A faint checkerboard circle where each one is, to find and move them by. While you drag something they always show.</string>
 </resources>

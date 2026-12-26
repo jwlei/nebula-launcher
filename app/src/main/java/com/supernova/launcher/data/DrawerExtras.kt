@@ -90,6 +90,8 @@ data class DrawerExtras(
     // Under Remove empty pages, Keep one empty page. Off, every empty page
     // goes but the home page (LauncherRepository.emptyPagesToRemove).
     val keepEmptyPage: Boolean = true,
+    // Home screen > Editing's Show transparent icons (BlankIcon.Marks).
+    val showBlankIcons: Boolean = false,
     // Nebula (F3): Static opening with its grow edge, a card's side and the
     // rows shown before scrolling, for every folder that doesn't say.
     val folderPage: FolderLook = FolderLook(),

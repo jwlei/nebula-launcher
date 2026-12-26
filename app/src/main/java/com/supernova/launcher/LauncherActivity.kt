@@ -1634,6 +1634,9 @@ class LauncherActivity :
         binding.pageIndicator.home = com.supernova.launcher.ui.PageIndicatorView.HomePage(
             defaultPage(), com.supernova.launcher.data.DrawerExtras.of(prefs).indicatorHome
         )
+        com.supernova.launcher.data.BlankIcon.Marks.show(
+            com.supernova.launcher.data.DrawerExtras.of(prefs).showBlankIcons, binding.root
+        )
         binding.pageIndicator.configure(
             prefs.pageIndicatorStyle,
             workspaceAdapter.realPageCount,

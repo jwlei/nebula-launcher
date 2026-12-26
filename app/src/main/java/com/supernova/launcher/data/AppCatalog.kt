@@ -290,7 +290,7 @@ class AppCatalog(
     // Nebula: with the colors, whether the plate was left off, which reaches
     // the same icons the colors do.
     private fun diskStamp(job: RenderJob, override: AppOverride?): String? {
-        val own = apkStamp(job.info) ?: return null
+        val own = apkStamp(job.info)?.takeUnless { BlankIcon.isBlank(override?.iconPackPackage) } ?: return null
         val themed = themedIcons || override?.iconVariant == "THEMED"
         val tint = with(themedTint) { "$plate/$glyph/$bare" }
         // A picked icon's own pack or app too: updated, its icon stayed.

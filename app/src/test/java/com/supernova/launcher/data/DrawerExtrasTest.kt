@@ -54,7 +54,8 @@ class DrawerExtrasTest {
             Triple("badgePops", false, before.badgePops),
             // Like the other dots until marked (Supernova #687).
             Triple("indicatorHome", false, before.indicatorHome),
-            Triple("keepEmptyPage", true, before.keepEmptyPage)
+            Triple("keepEmptyPage", true, before.keepEmptyPage),
+            Triple("showBlankIcons", false, before.showBlankIcons)
         ).forEach { (key, always, read) -> assertEquals(key, always, read) }
     }
 

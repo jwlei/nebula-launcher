@@ -783,6 +783,7 @@ object SettingsCatalogue {
                 // the main list's Lock layout have it, and its relock.
                 LockRows.home(viewModel),
                 LockRows.relock(viewModel),
+                LockRows.blankIcons(viewModel),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
                     get = { it.autoAddApps },

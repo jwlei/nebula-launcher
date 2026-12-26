@@ -151,7 +151,8 @@ additions.
   labels.
 - Change icon: the app's icon in every icon pack on one page, with the packs
   you used last on top.
-- A transparent icon, for an app you want to tap but not see.
+- A transparent icon, for an app you want to tap but not see. A switch shows
+  where they are, and so does dragging anything.
 - Another icon pack for the apps on the home screen, in the dock or in
   folders, while the drawer keeps its own.
 - Labels set once for every screen, or custom for the home screen, dock,

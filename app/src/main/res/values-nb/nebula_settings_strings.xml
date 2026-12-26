@@ -1511,4 +1511,6 @@
     <string name="remove_empty_pages_summary_short">De forsvinner når du forlater dem</string>
     <string name="keep_empty_page">Behold én tom side</string>
     <string name="keep_empty_page_summary">Når dette er av, forsvinner alle tomme sider unntatt startsiden</string>
+    <string name="show_blank_icons">Vis gjennomsiktige ikoner</string>
+    <string name="show_blank_icons_summary">En svak rutete sirkel der hvert av dem er, så du finner og kan flytte dem. Når du drar noe, vises de alltid.</string>
 </resources>

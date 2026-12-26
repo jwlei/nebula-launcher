@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.ownMargins
 import android.animation.Animator
 import android.animation.ObjectAnimator
@@ -844,7 +845,13 @@ class LiveDragController(
     ): Boolean {
         // The picture is measured off the icon, which is still pressed in.
         PressScale.release(anchor)
-        val picture = dragPicture(anchor, payload) ?: return false
+        // Nebula: a transparent icon is lifted as it is shown from here on.
+        BlankIcon.Marks.duringDrag(true, binding.root)
+        val picture = dragPicture(anchor, payload)
+        if (picture == null) {
+            BlankIcon.Marks.duringDrag(false, binding.root)
+            return false
+        }
         // The last drop may still be settling: it finishes first, on its own
         // state, before this drag's takes over (its end, run later, ended
         // this drag instead, which then had no payload to drop).
@@ -859,6 +866,7 @@ class LiveDragController(
         dragFromDrawer = payload.isNew
         dragWindow = window
         activeDragPayload = payload
+        BlankIcon.Marks.duringDrag(true, binding.root)
         dragPointerId = pendingDragPointerId.takeIf { ev.findPointerIndex(it) >= 0 } ?: ev.getPointerId(0)
         dragTarget = DragTarget.None
         val (grabX, grabY) = if (lifted != null) fingerAt(ev) else grabPoint()
@@ -1781,6 +1789,7 @@ class LiveDragController(
     private fun onDragEnded(accepted: Boolean, flewBack: Boolean) {
         val source = currentDragSource(activeDragPayload)
         activeDragPayload = null
+        BlankIcon.Marks.duringDrag(false, binding.root)
         dragPointerId = -1
         flipPointerId = -1
         // A page asked for during the drag no longer has a drag to carry.
