@@ -203,6 +203,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val drawerDockIcons = mutableListOf<PreviewIcon>()
     // Nebula: the letter column, whose height bar ticks it.
     private var drawerLetters: com.supernova.launcher.ui.AlphabetScrollerView? = null
+    private var drawerSearchOnTop = false
     // Nebula: the headings over its apps, whose size bar ticks them; null
     // while the list has none.
     private var drawerHeadings: PreviewLetters? = null
@@ -703,18 +704,30 @@ class SettingsPreviewView @JvmOverloads constructor(
             ?: dockColumn?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
 
     // Nebula: the height in it of what its card folded to a strip shows; null
-    // for its top. The dock's bottom row, which the first icons are.
+    // for its top. The dock's bottom row, which the first icons are, and the
+    // drawer's first apps where no search bar is at its top: a letter or a
+    // tab over them had the strip to itself.
     val stripMiddle: Int?
-        get() = iconViews.firstOrNull()?.takeIf { dockColumn != null }
-            ?.let { drawnAt(it, 0f, it.height / 2f).y.toInt() }
+        get() = when {
+            dockColumn != null -> iconViews.firstOrNull()
+            drawerStack != null && !drawerSearchOnTop -> listIconViews.firstOrNull() ?: iconViews.firstOrNull()
+            else -> null
+        }?.let { drawnAt(it, 0f, it.height / 2f).y.toInt() }
 
     // Nebula: where in it the left and right edges of the phone's screen are,
     // for a preview laid out as wide as that; null for another.
     internal val screenEdges: Pair<Float, Float>?
         get() = dockColumn?.let { drawnAt(it, 0f, 0f).x to drawnAt(it, it.width.toFloat(), 0f).x }
 
+    // Nebula: its card is a strip, or no more. The drawer's letters are then
+    // out of the arrow's way, which is in the same corner.
+    internal fun onStrip(folded: Boolean) {
+        drawerLetters?.visibility = if (folded) INVISIBLE else VISIBLE
+        if (folded) onFolded()
+    }
+
     // Nebula: its card folds to a strip, with the dock at its real size.
-    internal fun onFolded() {
+    private fun onFolded() {
         dockRowsChange.fold()
         dockColumn?.rowsChanged = false
     }
@@ -1999,6 +2012,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // a second row of the same icons).
         val placement = com.supernova.launcher.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.supernova.launcher.ui.DrawerBarPlacement.TOP
+        drawerSearchOnTop = searchTop
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
         val tabs = drawerTabsRow(prefs, drawerTabs(prefs, viewModel, resolved), resolved.text)
@@ -2187,6 +2201,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 refresh()
             }
             drawerLetters = column
+            if (pane?.folded == true) column.visibility = INVISIBLE
             column.layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge)
             return column
         }

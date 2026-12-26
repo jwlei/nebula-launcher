@@ -64,7 +64,7 @@ class PreviewPane @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
-            if (value) (getChildAt(0) as? SettingsPreviewView)?.onFolded()
+            (getChildAt(0) as? SettingsPreviewView)?.onStrip(value)
         }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = swiped(ev) || folded
