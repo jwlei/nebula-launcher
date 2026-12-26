@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import com.supernova.launcher.R
@@ -145,7 +146,7 @@ internal class IconPickerPage(
             }
             else -> {
                 views.recentLine.removeView(tile.root)
-                views.recentPacks.isVisible = views.recentLine.childCount > 0
+                views.recentPacks.isVisible = views.recentLine.isNotEmpty()
             }
         }
     }

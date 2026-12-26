@@ -5,6 +5,7 @@
      key) would wash the whole screen grey. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
@@ -145,7 +146,8 @@
                     android:minHeight="64dp"
                     android:orientation="horizontal"
                     android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_sm">
+                    android:paddingEnd="@dimen/space_sm"
+                    tools:ignore="UselessParent">
 
                     <LinearLayout
                         android:layout_width="0dp"

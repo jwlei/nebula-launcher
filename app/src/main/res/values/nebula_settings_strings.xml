@@ -1284,7 +1284,7 @@
     <string name="auto_backup_other">Other</string>
     <string name="auto_backup_app_edits">App names or icons</string>
     <string name="auto_backup_unlisted">Smaller settings</string>
-    <string name="auto_backup_more">+%1$d more</string>
+    <string name="auto_backup_more" tools:ignore="PluralsCandidate">+%1$d more</string>
     <plurals name="auto_backup_pages">
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>
