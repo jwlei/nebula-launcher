@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: Change icon, a page of its own (ui/IconPickerPage): the packs used
-     last, the icons that are no pack's, then a row for Transparent and one for
-     each icon pack with its icons for the app. -->
+<!-- Nebula: Change icon, a page of its own (ui/IconPickerPage): a card for each
+     icon pack with its icon for the app, the ones used last first, then the
+     packs with none. The icons that are no pack's stay at the foot, by the
+     thumb. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -45,46 +46,24 @@
             android:paddingBottom="@dimen/space_lg">
 
             <LinearLayout
-                android:id="@+id/recentPacks"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetSectionLabel"
-                    android:paddingTop="0dp"
-                    android:text="@string/sort_recently_used" />
-
-                <LinearLayout
-                    android:id="@+id/recentLine"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:baselineAligned="false"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="@dimen/settings_gutter" />
-            </LinearLayout>
-
-            <!-- Default, App icons, and the two photo sources. -->
-            <LinearLayout
-                android:id="@+id/iconSources"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/settings_gutter"
-                android:layout_marginTop="@dimen/space_sm"
-                android:baselineAligned="false"
-                android:orientation="horizontal" />
-
-            <TextView
-                style="@style/SheetSectionLabel"
-                android:text="@string/icon_packs" />
-
-            <LinearLayout
                 android:id="@+id/iconPackRows"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="@dimen/settings_gutter"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                android:paddingHorizontal="5dp" />
+
+            <TextView
+                android:id="@+id/withoutLabel"
+                style="@style/SheetSectionLabel"
+                android:text="@string/icon_pack_no_icon"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/iconPacksWithout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="5dp" />
 
             <TextView
                 android:id="@+id/noIconPacks"
@@ -97,4 +76,14 @@
                 android:visibility="gone" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Default, App icons, and the two photo sources. -->
+    <LinearLayout
+        android:id="@+id/iconSources"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/settings_gutter"
+        android:layout_marginVertical="@dimen/space_sm"
+        android:baselineAligned="false"
+        android:orientation="horizontal" />
 </LinearLayout>

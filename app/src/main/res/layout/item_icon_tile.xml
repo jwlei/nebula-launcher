@@ -31,15 +31,4 @@
         android:maxLines="1"
         android:textColor="@color/textPrimary"
         android:textSize="@dimen/text_caption" />
-
-    <TextView
-        android:id="@+id/tileTag"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:gravity="center_horizontal"
-        android:maxLines="1"
-        android:textColor="?attr/colorAccentOnRaised"
-        android:textSize="@dimen/text_caption"
-        android:visibility="gone" />
 </LinearLayout>

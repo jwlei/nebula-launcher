@@ -1463,7 +1463,6 @@
     <string name="about_egg_title">Se, der var noen nysgjerrig</string>
     <string name="about_egg_message">Fem trykk på et ikon som ikke gjør noe. Du håpet på en hemmelig meny, ikke sant? Dette er alt som er her.\n\nSiden du kom helt hit: takk for at du bruker Nebula. Oppriktig.</string>
     <string name="about_egg_close">Lukk</string>
-    <string name="icon_packs">Ikonpakker</string>
     <string name="icon_transparent">Usynlig</string>
     <string name="icon_source_gallery">Galleri</string>
     <string name="icon_source_files">Filer</string>
@@ -1513,4 +1512,8 @@
     <string name="keep_empty_page_summary">Når dette er av, forsvinner alle tomme sider unntatt startsiden</string>
     <string name="show_blank_icons">Vis gjennomsiktige ikoner</string>
     <string name="show_blank_icons_summary">En svak rutete sirkel der hvert av dem er, så du finner og kan flytte dem. Når du drar noe, vises de alltid.</string>
+    <plurals name="icon_pack_icons">
+        <item quantity="one">%d ikon</item>
+        <item quantity="other">%d ikoner</item>
+    </plurals>
 </resources>

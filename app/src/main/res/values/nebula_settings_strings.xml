@@ -1784,7 +1784,6 @@
     <string name="about_egg_message">Five taps on an icon that does nothing. You were hoping for a secret menu, weren\'t you? This is all there is.\n\nSince you made it here: thank you for using Nebula. Sincerely.</string>
     <string name="about_egg_close">Close</string>
     <!-- Change icon, a page of its own (ui/IconPickerPage). -->
-    <string name="icon_packs">Icon packs</string>
     <string name="icon_transparent">Transparent</string>
     <string name="icon_source_gallery">Gallery</string>
     <string name="icon_source_files">Files</string>
@@ -1840,4 +1839,8 @@
     <string name="keep_empty_page_summary">When off, every empty page goes, except the home page</string>
     <string name="show_blank_icons">Show transparent icons</string>
     <string name="show_blank_icons_summary">A faint checkerboard circle where each one is, to find and move them by. While you drag something they always show.</string>
+    <plurals name="icon_pack_icons">
+        <item quantity="one">%d icon</item>
+        <item quantity="other">%d icons</item>
+    </plurals>
 </resources>

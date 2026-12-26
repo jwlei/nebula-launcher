@@ -9,8 +9,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.view.children
-import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import com.supernova.launcher.R
@@ -24,11 +22,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// Nebula: Change icon as a page of its own (#18): every icon pack on one row
-// with the icons it has for the app, so they are compared and picked without
-// opening a pack. Over them the packs used last, and the icons that are no
-// pack's. The rows are there at once and fill in as the packs are read, one
-// after another, the line on top first.
+// Nebula: Change icon as a page of its own (#18): a card for each icon pack
+// with its icon for the app, one tap away, the packs used last first. A folder
+// has many apps, so there each pack is a row of their icons. The packs with
+// none come after, and the icons that are no pack's are at the foot. The cards
+// come as the packs are read, one after another.
 internal class IconPickerPage(
     private val context: Context,
     private val scope: CoroutineScope,
@@ -36,12 +34,12 @@ internal class IconPickerPage(
     private val offer: Offer
 ) {
     // An icon that is no pack's: its glyph, its name under it and in full.
-    // asRow: on a line of its own over the packs', its glyph as it is drawn.
+    // asCard: among the packs', its glyph as it is drawn.
     class Source(
         val glyph: Int,
         val label: Int,
         val spoken: Int = label,
-        val asRow: Boolean = false,
+        val asCard: Boolean = false,
         val run: () -> Unit
     )
 
@@ -65,27 +63,15 @@ internal class IconPickerPage(
     private val views = SheetChangeIconBinding.inflate(inflater)
     private val dialog = Sheets.open(colors)
 
-    private val rows = HashMap<String, ItemIconPackRowBinding>()
-    private val tiles = HashMap<String, ItemIconTileBinding>()
+    // A folder's apps fill a row.
+    private val rowed = offer.apps.size > 1
+    private val across = with(colors.resources.configuration) { IconPackCards.across(screenWidthDp, fontScale) }
+    private val cards = IconPackCards(views.iconPackRows, look, inflater, if (rowed) 1 else across)
+    private val without = IconPackCards(views.iconPacksWithout, look, inflater, across)
 
     fun show() {
-        val (lines, sources) = offer.sources.partition { it.asRow }
-        sources.forEach { views.iconSources.addView(sourceTile(it).root) }
+        offer.sources.filterNot { it.asCard }.forEach { views.iconSources.addView(sourceTile(it).root) }
         views.iconSources.background = look.row(first = true, last = true, fill = look.card, lined = false)
-        val byPackage = offer.packs.associateBy { it.packageName }
-        offer.recent.mapNotNull(byPackage::get).forEach { pack ->
-            views.recentLine.addView(recentTile(pack).also { tiles[pack.packageName] = it }.root)
-        }
-        views.recentLine.weightSum = RECENT_ROOM
-        views.recentPacks.isVisible = tiles.isNotEmpty()
-        lines.forEach { views.iconPackRows.addView(sourceRow(it)) }
-        offer.packs.forEach { pack ->
-            views.iconPackRows.addView(packRow(pack).also { rows[pack.packageName] = it }.root)
-        }
-        val last = views.iconPackRows.childCount - 1
-        views.iconPackRows.children.forEachIndexed { index, row ->
-            row.background = look.row(index == 0, index == last, look.card, lined = index > 0)
-        }
         views.noIconPacks.isVisible = offer.packs.isEmpty()
 
         dialog.setContentView(views.root)
@@ -100,17 +86,53 @@ internal class IconPickerPage(
     fun close() = dialog.dismiss()
 
     private suspend fun fill() {
-        val first = offer.recent.toSet()
-        offer.packs.sortedByDescending { it.packageName in first }.forEach { pack ->
-            val found = withContext(Dispatchers.Default) { iconsIn(pack.packageName) }
-            // The pack itself stands for it where no one app is asked for.
-            val own = if (offer.apps.size == 1) null else withContext(Dispatchers.Default) {
-                runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
+        val (recent, others) = offer.packs.partition { it.packageName in offer.recent }
+        recent.sortedBy { offer.recent.indexOf(it.packageName) }.forEach { addPack(it) }
+        offer.sources.filter { it.asCard }.forEach(::addSource)
+        others.forEach { addPack(it) }
+    }
+
+    private suspend fun addPack(pack: IconPack) {
+        val found = withContext(Dispatchers.Default) { iconsIn(pack.packageName) }
+        val openAll = { offer.openPack(pack) }
+        val best = found.firstOrNull()
+        when {
+            // The pack itself stands for it where no app is asked for.
+            offer.apps.isEmpty() -> {
+                val own = withContext(Dispatchers.Default) {
+                    runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
+                }
+                cards.add(IconPackCards.Card(pack.label, note(pack, 0), own, openAll, openAll))
             }
-            tiles[pack.packageName]?.let { fillTile(it, pack, found, own) }
-            rows[pack.packageName]?.let { fillRow(it, pack, found, own) }
+            best == null -> {
+                views.withoutLabel.isVisible = true
+                without.add(IconPackCards.Card(pack.label, note(pack, 0), run = openAll, openAll = openAll))
+            }
+            rowed -> views.iconPackRows.addView(packRow(pack, found))
+            else -> cards.add(
+                IconPackCards.Card(
+                    pack.label, note(pack, found.size), best.icon.ownCopy(),
+                    run = { offer.onPick(pack.packageName, best.name) }, openAll = openAll
+                )
+            )
         }
     }
+
+    // One tap puts it on: there is nothing behind it for an arrow to open.
+    private fun addSource(source: Source) = cards.add(
+        IconPackCards.Card(
+            context.getString(source.label), icon = AppCompatResources.getDrawable(colors, source.glyph),
+            run = source.run
+        )
+    )
+
+    // That it is the pack in use, and that it has more icons for the app than
+    // the one on its card.
+    private fun note(pack: IconPack, icons: Int): String? = listOfNotNull(
+        context.getString(R.string.sample_in_use)
+            .takeIf { pack.packageName == viewModel.state.value.prefs.iconPack },
+        context.resources.getQuantityString(R.plurals.icon_pack_icons, icons, icons).takeIf { icons > 1 }
+    ).joinToString(" · ").ifEmpty { null }
 
     private fun iconsIn(pack: String): List<Found> {
         val catalog = viewModel.appCatalog()
@@ -133,58 +155,16 @@ internal class IconPickerPage(
         return tile
     }
 
-    private fun recentTile(pack: IconPack): ItemIconTileBinding {
-        val tile = ItemIconTileBinding.inflate(inflater, views.recentLine, false)
-        tile.tileLabel.text = pack.label
-        tile.tileTag.isVisible = pack.packageName == viewModel.state.value.prefs.iconPack
-        tile.tileTag.setText(R.string.sample_in_use)
-        tile.root.setOnClickListener { offer.openPack(pack) }
-        return tile
-    }
-
-    // A tap puts on the pack's icon for the app; a pack with none for it
-    // leaves the line. Without one app to ask for, it opens the pack.
-    private fun fillTile(tile: ItemIconTileBinding, pack: IconPack, found: List<Found>, own: Drawable?) {
-        val best = found.firstOrNull()
-        when {
-            own != null -> tile.tileIcon.setImageDrawable(own.ownCopy())
-            best != null -> {
-                tile.tileIcon.setImageDrawable(best.icon.ownCopy())
-                tile.root.setOnClickListener { offer.onPick(pack.packageName, best.name) }
-            }
-            else -> {
-                views.recentLine.removeView(tile.root)
-                views.recentPacks.isVisible = views.recentLine.isNotEmpty()
-            }
-        }
-    }
-
-    // One tap puts it on: there is no page behind it for an arrow to open.
-    private fun sourceRow(source: Source): View {
-        val row = ItemIconPackRowBinding.inflate(inflater, views.iconPackRows, false)
-        row.packName.setText(source.label)
-        AppCompatResources.getDrawable(colors, source.glyph)?.let { row.packIcons.addView(colors.iconCell(it)) }
-        row.packArrow.visibility = View.INVISIBLE
-        row.root.contentDescription = context.getString(source.spoken)
-        row.root.setOnClickListener { source.run() }
-        row.packIcons.setOnClickListener { source.run() }
-        row.packIcons.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        return row.root
-    }
-
-    private fun packRow(pack: IconPack): ItemIconPackRowBinding {
+    private fun packRow(pack: IconPack, found: List<Found>): View {
         val row = ItemIconPackRowBinding.inflate(inflater, views.iconPackRows, false)
         row.packName.text = pack.label
         row.root.contentDescription = context.getString(R.string.icon_pack_all_icons, pack.label)
+        row.root.background = look.row(first = true, last = true, fill = look.card, lined = false)
         row.root.setOnClickListener { offer.openPack(pack) }
         // The strip takes its own touches to scroll; beside its icons a tap
         // is the row's.
         row.packIcons.setOnClickListener { offer.openPack(pack) }
         row.packIcons.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        return row
-    }
-
-    private fun fillRow(row: ItemIconPackRowBinding, pack: IconPack, found: List<Found>, own: Drawable?) {
         found.forEach { icon ->
             row.packIcons.addView(colors.iconCell(icon.icon).apply {
                 contentDescription = "${pack.label}, ${readableIconName(icon.name)}"
@@ -192,29 +172,14 @@ internal class IconPickerPage(
                 setOnClickListener { offer.onPick(pack.packageName, icon.name) }
             })
         }
-        if (found.isNotEmpty()) return
-        if (offer.apps.isEmpty() && own != null) {
-            row.packIcons.addView(
-                colors.iconCell(own).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
-            )
-        } else {
-            row.packIcons.addView(android.widget.TextView(colors).apply {
-                setText(R.string.icon_pack_no_icon)
-                setTextColor(look.muted)
-                textSize = NO_ICON_SP
-            })
-        }
+        return row.root
     }
 
     private companion object {
         const val GLYPH_INSET_DP = 10
-        const val NO_ICON_SP = 13f
 
         // The most icons on a pack's row; the whole pack has the rest.
         const val MOST_ICONS = 12
-
-        // How many tiles share the line on top, so a few stay their size.
-        const val RECENT_ROOM = 5f
     }
 }
 
