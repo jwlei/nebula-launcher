@@ -43,6 +43,10 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         var card: String = ""
             private set
 
+        // Nebula: a control in the row's sheet or dialog, listed by its own
+        // name (SettingItem.searchTitles).
+        internal var inside: Boolean = false
+
         fun at(spot: RowSpot, card: String): Entry = apply {
             this.spot = spot
             this.card = card
@@ -147,16 +151,28 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
                 val rank = SearchMatch.rank(
                     entry.title, entry.page, words, byDescription = !byTitle,
-                    link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
+                    // What is in a surface's color sheet names no page.
+                    link = entry.row is SettingItem.SectionLink ||
+                        (entry.row is SettingItem.StyleTarget && !entry.inside)
                 )
                 found += Hit(entry, byDescription = !byTitle, leads = rank < SearchMatch.LINKS) to rank
             }
         }
         // Nebula: a page linked from two pages is one hit, the first (U12).
         val links = HashSet<Int>()
-        return found.sortedBy { it.second }.map { it.first }
+        return found.sortedBy { it.second }.map { it.first }.withoutRepeats(words)
             .filter { it.entry.row !is SettingItem.SectionLink || links.add(it.entry.row.title) }
             .take(limit)
+    }
+
+    // Nebula: a color sheet found by the name of what it sets is that one hit
+    // ("Opacity"), not the row that opens it as well, by its words.
+    private fun List<Hit>.withoutRepeats(words: List<List<String>>): List<Hit> {
+        val inside = filter { it.entry.inside && it.entry.row is SettingItem.StyleTarget }.map { it.entry.row }.toSet()
+        return filterNot { hit ->
+            !hit.entry.inside && hit.entry.row in inside &&
+                words.none { forms -> forms.any(hit.entry.title::contains) }
+        }
     }
 
     // Nebula: every row that isn't at its default (RowReset.changed), in
@@ -202,9 +218,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
         // Nebula: the texts with more words an entry is found by: its row's
         // own and its old name, and those for the title it is listed under,
-        // which for a control inside the row is the control's (SearchWords).
+        // which for a control inside the row is the control's (SearchWords):
+        // the words given the row itself are not that one's.
         internal fun wordsOf(item: SettingItem, @StringRes title: Int): List<Int> =
-            item.keywords + listOfNotNull(OldNames.of(item.title)) + SearchWords.of(title)
+            item.keywords.takeIf { title == item.title }.orEmpty() +
+                listOfNotNull(OldNames.of(item.title)) + SearchWords.of(title)
 
         // Nebula: the name an entry is listed by: a row's in full, away from
         // the label over it, or that of a control inside the row.
@@ -264,7 +282,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                 itemLabel = itemLabel,
                 haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
                 description = description?.let(context::getString).orEmpty()
-            )
+            ).apply { inside = titleRes != item.title }
         }
     }
 }

@@ -34,7 +34,7 @@ sealed class SettingItem {
     // row itself, which have no row of their own: the settings search finds
     // each by its own name, leading to the row.
     var searchTitles: List<Int> = emptyList()
-        protected set
+        internal set
 
     fun findsInside(@StringRes vararg titles: Int): SettingItem = apply { searchTitles = titles.toList() }
 

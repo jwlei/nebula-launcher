@@ -1878,4 +1878,13 @@
     <string name="your_widgets_none">No widgets yet. Hold an empty spot on the home screen and tap Widgets &amp; shortcuts.</string>
     <!-- Icons and labels: the pages with Custom labels on, whose labels these settings do not change. As icon_size_own_on. -->
     <string name="labels_own_on">Has its own labels: %1$s</string>
+    <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
+    <string name="kind_followed">Followed by: %1$s</string>
+    <string name="kind_own">Custom style: %1$s</string>
+    <string name="kind_bare">No background: %1$s</string>
+    <!-- In the sheet those rows open: the parts a change there does not reach. -->
+    <string name="kind_sheet_own">Not changed here, with a Custom style: %1$s</string>
+    <string name="kind_sheet_bare">Not changed here, without a background: %1$s</string>
+    <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
+    <string name="style_sheet_keywords">opacity, see-through, blur, gradient, contrast, text color, font color, accent, copy colors</string>
 </resources>

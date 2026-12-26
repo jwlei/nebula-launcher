@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceId
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
@@ -38,6 +39,8 @@ class SearchWordsTest {
             .findsInside(
                 R.string.new_tab, R.string.new_folder_group, R.string.group_keep_in_list, R.string.group_shown_in
             )
+        R.string.surface_colors, R.string.feed_card_colors, R.string.general_panels ->
+            SettingItem.StyleTarget(title, SurfaceId.DOCK, onClick = {}).findsInSheet(null)
         R.string.desktop_grid -> SettingItem.Row(title, onClick = {}).findsInside(R.string.icons_between_cells)
         R.string.widget_precision -> SettingItem.Row(title, onClick = {})
             .searchableBy(R.string.widget_precision_keywords)
@@ -159,7 +162,7 @@ class SearchWordsTest {
                         val name = text(SettingsSearchIndex.nameOf(row, title))
                         SettingsSearchIndex.Entry(
                             page, row, text(page), name, haystack = "$name ${text(page)} $words"
-                        )
+                        ).apply { inside = title != row.title }
                     }
                 }
             }
@@ -178,7 +181,10 @@ class SearchWordsTest {
     }
 
     private val englishWords: Map<Int, List<String>> = mapOf(
-        R.string.surface_colors to listOf("opacity", "transparency", "blur", "dock opacity", "dock blur"),
+        R.string.surface_colors to listOf(
+            "opacity", "transparency", "blur", "dock opacity", "dock blur", "gradient", "minimum contrast",
+            "text color", "copy colors"
+        ),
         R.string.feed_card_colors to listOf("card opacity"),
         R.string.general_panels to listOf("opacity", "blur"),
         R.string.theme_mode to listOf("sunset"),
@@ -290,7 +296,8 @@ class SearchWordsTest {
 
     private val norwegianWords: Map<Int, List<String>> = mapOf(
         R.string.surface_colors to listOf(
-            "gjennomsiktig", "gjennomsiktighet", "opasitet", "uskarphet", "dokk uskarp", "blur", "transparent"
+            "gjennomsiktig", "gjennomsiktighet", "opasitet", "uskarphet", "dokk uskarp", "blur", "transparent",
+            "tekstfarge", "minste kontrast"
         ),
         R.string.theme_mode to listOf("solnedgang"),
         R.string.home_steps_back to listOf("trekker seg tilbake", "krympe", "mørkere"),
@@ -471,6 +478,20 @@ class SearchWordsTest {
         val inNorwegian = index(norwegian)
         assertEquals(setOf("auto_backups", "import_backup"), inNorwegian.rows("gjenopprett").toSet())
         assertEquals(listOf("choose_private_apps"), inNorwegian.rows("passord"))
+    }
+
+    // What is in the colour sheet is found by the name it has there, on the
+    // page whose sheet it is.
+    @Test
+    fun theColorSheetIsFoundByWhatIsInIt() {
+        val index = index(english)
+        val inSheet = listOf("gradient" to "Gradient", "dock opacity" to "Opacity", "contrast" to "Minimum contrast")
+        for ((typed, name) in inSheet) {
+            val hit = index.search(typed, LauncherPrefs()).single { it.entry.sectionLabel == "Dock" }
+            assertEquals(name, hit.entry.itemLabel, typed)
+            assertEquals(R.string.surface_colors, hit.entry.itemTitleRes, typed)
+            assertFalse(hit.leads, typed)
+        }
     }
 
     // A task typed as a sentence: what no setting says is left out, and the

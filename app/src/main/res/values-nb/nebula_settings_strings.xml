@@ -1549,4 +1549,13 @@
     <string name="your_widgets_none">Ingen moduler ennå. Hold på et tomt sted på startskjermen og trykk Moduler og snarveier.</string>
     <!-- Icons and labels: the pages with Custom labels on, whose labels these settings do not change. As icon_size_own_on. -->
     <string name="labels_own_on">Har egne etiketter: %1$s</string>
+    <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
+    <string name="kind_followed">Følges av: %1$s</string>
+    <string name="kind_own">Egendefinert stil: %1$s</string>
+    <string name="kind_bare">Uten bakgrunn: %1$s</string>
+    <!-- In the sheet those rows open: the parts a change there does not reach. -->
+    <string name="kind_sheet_own">Endres ikke her, med Egendefinert stil: %1$s</string>
+    <string name="kind_sheet_bare">Endres ikke her, uten bakgrunn: %1$s</string>
+    <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
+    <string name="style_sheet_keywords">opasitet, gjennomsiktighet, uskarphet, blur, fargeovergang, kontrast, tekstfarge, skriftfarge, aksentfarge, kopier farger</string>
 </resources>

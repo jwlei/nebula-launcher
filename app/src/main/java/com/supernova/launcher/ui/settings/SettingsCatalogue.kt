@@ -1387,8 +1387,7 @@ object SettingsCatalogue {
             ) + template.whose(SurfaceId.SEARCH_BAR) + listOf(
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).searchableBy(R.string.glass_keywords)
-                    .waitsOnDesktopBar(),
+                SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 // Before the border and shadow, which it hides. Glass takes
                 // the place of the wireframe, which keeps its setting, out of
                 // sight, while it is on.
@@ -1431,8 +1430,7 @@ object SettingsCatalogue {
             ) + template.whose(SurfaceId.DRAWER_SEARCH_BAR) + listOf(
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).searchableBy(R.string.glass_keywords)
-                    .waitsOnDrawerField(),
+                SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField(),
                 // Glass takes the place of the filled box and the outline.
                 SettingItem.Toggle(
                     R.string.drawer_bar_filled,
@@ -1631,7 +1629,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.FOLDER)
             ) + template.whose(SurfaceId.FOLDER) + listOf(
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.FOLDER).searchableBy(R.string.glass_keywords),
+                SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
                 folderWindow.corner
                 // After the window's shape, then its shadow, as on the other
                 // pages (SurfaceTemplate.look).

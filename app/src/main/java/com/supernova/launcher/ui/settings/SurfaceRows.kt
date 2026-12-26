@@ -45,7 +45,7 @@ object SurfaceRows {
                 else -> context.getString(R.string.surface_colors_about)
             }
         }
-    ).ownOnly(surface).waitsOn(SameAsTitles.of(surface)) {
+    ).findsInSheet(surface).ownOnly(surface).waitsOn(SameAsTitles.of(surface)) {
         // Glass is the surface's own whichever look it has, and only this
         // row's sheet turns it off.
         SameLook.of(it, surface) != null && !SheetGlass.isDrawn(it, surface)

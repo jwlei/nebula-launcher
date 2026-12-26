@@ -17,13 +17,15 @@ internal object SearchWords {
 
     // Each text of words, and the titles it is for.
     private val rows: Map<Int, List<Int>> = mapOf(
-        // Opacity and blur are inside the colour sheet, which the row does not say.
-        R.string.colors_keywords to listOf(
-            R.string.surface_colors, R.string.home_tint, R.string.index_tile_colors, R.string.feed_card_colors,
-            R.string.feed_background, R.string.list_panel_colors, R.string.list_container_colors,
-            R.string.list_letters_colors, R.string.general_panels, R.string.general_windows,
-            R.string.general_bars
+        // What is inside the colour sheet (InColorSheet has the rest).
+        R.string.style_sheet_keywords to listOf(
+            R.string.surface_colors, R.string.index_tile_colors, R.string.feed_card_colors,
+            R.string.list_panel_colors, R.string.list_container_colors, R.string.list_letters_colors,
+            R.string.general_panels, R.string.general_windows, R.string.general_bars
         ),
+        // Two with a sheet of their own, without the text's colours.
+        R.string.colors_keywords to listOf(R.string.home_tint, R.string.feed_background),
+        R.string.glass_keywords to listOf(R.string.style_background_glass),
         R.string.theme_mode_keywords to listOf(R.string.theme_mode, R.string.theme_schedule_times),
         // Home screen and dock.
         R.string.grid_size_keywords to listOf(R.string.desktop_grid, R.string.drawer_grid),
