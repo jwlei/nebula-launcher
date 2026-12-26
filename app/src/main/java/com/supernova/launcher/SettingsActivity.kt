@@ -1618,14 +1618,16 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun visiblePreview(section: SettingsSection?): SettingItem.Preview? {
-        val prefs = viewModel.state.value.prefs
+        val prefs = pagePrefs
         return section?.items?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) } as? SettingItem.Preview
     }
 
     // Parks the section's first visible Preview in the pinned pane. Returns
     // whether the pane took it; false hides the pane (root, search, Style).
     private fun bindPreviewPane(section: SettingsSection?): Boolean {
-        val prefs = viewModel.state.value.prefs
+        // Nebula: the stored ones from the first bind on. A preview shows what
+        // changed last, and took them for a change after the defaults.
+        val prefs = pagePrefs
         val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             folderRows.follow(null, prefs, null)
@@ -1668,6 +1670,7 @@ class SettingsActivity : AppCompatActivity() {
             view.folder = item?.folder()
             view.listPage.page = section?.title ?: 0
             view.drawerPage.page = section?.title ?: 0
+            previews.latestPrefs = prefs
             previews.attach(view, preview.kind)
             fitPaneTo(view, preview.kind)
             val folders = if (preview.kind == PreviewKind.FOLDER) "${section?.title}/${item?.key()}" else null
