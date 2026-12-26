@@ -106,7 +106,6 @@
     <string name="desktop_unlock_hint">Tieni premuto il lucchetto per consentire modifiche alla Home</string>
     <string name="desktop_auto_relock">Riblocca automaticamente</string>
     <string name="desktop_auto_relock_on">Il layout si blocca di nuovo quando apri un’app o si spegne lo schermo</string>
-    <string name="remove_empty_pages_one_summary">Può restare una pagina vuota; le altre spariscono quando le lasci</string>
     <string name="search_recent_searches">Ricerche recenti</string>
     <string name="search_suggested_apps">App suggerite</string>
     <string name="search_suggested_apps_summary">Le app recenti o, con lo stile “Finestra”, le schede “Frequenti”, “Recenti” e “Nuove/Aggiornate”</string>

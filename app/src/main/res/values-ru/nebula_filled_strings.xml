@@ -108,7 +108,6 @@
     <string name="desktop_unlock_hint">Удерживайте замок, чтобы разрешить изменения на главном экране</string>
     <string name="desktop_auto_relock">Блокировать снова автоматически</string>
     <string name="desktop_auto_relock_on">Макет снова блокируется, когда вы открываете приложение или экран выключается</string>
-    <string name="remove_empty_pages_one_summary">Одна пустая страница может остаться; лишние удаляются, когда вы с них уходите</string>
     <string name="search_recent_searches">Недавние запросы</string>
     <string name="search_suggested_apps">Рекомендуемые приложения</string>
     <string name="search_suggested_apps_summary">Недавние приложения или, для вида «Окно», вкладки «Частые», «Недавние» и «Новые/обновлённые»</string>

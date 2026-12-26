@@ -735,8 +735,14 @@ object SettingsCatalogue {
                     R.string.remove_empty_pages,
                     get = { it.removeEmptyPages },
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
-                    subtitle = R.string.remove_empty_pages_one_summary
+                    subtitle = R.string.remove_empty_pages_summary_short
                 ),
+                SettingItem.Toggle(
+                    R.string.keep_empty_page,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).keepEmptyPage },
+                    set = { on -> viewModel.editDrawerExtras { copy(keepEmptyPage = on) } },
+                    subtitle = R.string.keep_empty_page_summary
+                ).waitsOn(R.string.remove_empty_pages) { !it.removeEmptyPages }.nested(),
                 SettingItem.Header(R.string.group_system),
                 // Notification bar / system chrome group (Part E), one fold (I2).
                 SettingsFold.head(R.string.system_bars_fold) {

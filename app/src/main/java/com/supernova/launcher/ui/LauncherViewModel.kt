@@ -2280,7 +2280,8 @@ class LauncherViewModel(
     // onRemoved hears the pages that went (old numbers), when any did.
     fun removeEmptyPages(keep: Set<Int>, onRemoved: (List<Int>) -> Unit) {
         viewModelScope.launch {
-            val removed = repository.removeEmptyPages(keep)
+            val keepOne = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).keepEmptyPage
+            val removed = repository.removeEmptyPages(keep, keepOne)
             if (removed.isNotEmpty()) onRemoved(removed)
         }
     }

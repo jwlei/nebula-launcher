@@ -87,6 +87,9 @@ data class DrawerExtras(
     // Home screen > Pages' Mark the home page: a small house in place of its
     // dot in the page indicator (ui/PageDotRow).
     val indicatorHome: Boolean = false,
+    // Under Remove empty pages, Keep one empty page. Off, every empty page
+    // goes but the home page (LauncherRepository.emptyPagesToRemove).
+    val keepEmptyPage: Boolean = true,
     // Nebula (F3): Static opening with its grow edge, a card's side and the
     // rows shown before scrolling, for every folder that doesn't say.
     val folderPage: FolderLook = FolderLook(),

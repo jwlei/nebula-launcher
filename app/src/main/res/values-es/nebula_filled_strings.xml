@@ -106,7 +106,6 @@
     <string name="desktop_unlock_hint">Mantén pulsado el candado para permitir cambios en la pantalla de inicio</string>
     <string name="desktop_auto_relock">Volver a bloquear automáticamente</string>
     <string name="desktop_auto_relock_on">El diseño se bloquea de nuevo cuando abres una app o se apaga la pantalla</string>
-    <string name="remove_empty_pages_one_summary">Puede quedar una página vacía; las demás se eliminan al salir de ellas</string>
     <string name="search_recent_searches">Búsquedas recientes</string>
     <string name="search_suggested_apps">Apps sugeridas</string>
     <string name="search_suggested_apps_summary">Apps recientes o, con el estilo Ventana, las pestañas Frecuentes, Recientes y Nuevas/Actualizadas</string>

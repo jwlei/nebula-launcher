@@ -66,6 +66,18 @@ class EmptyPagesTest {
     }
 
     @Test
+    fun withNoneKeptOnlyTheHomePageAndThePageInViewStay() {
+        fun removed(model: LauncherModel, keep: Set<Int> = emptySet()) =
+            LauncherRepository.emptyPagesToRemove(model, keep, keepOne = false)
+        val model = LauncherModel(items = listOf(app("a", 0), app("b", 2)), pageCount = 4)
+        assertEquals(listOf(1, 3), removed(model))
+        assertEquals(listOf(1), removed(model, keep = setOf(3)))
+        assertEquals(listOf(3), removed(model.copy(defaultPage = 1)))
+        // Never the only page there is, whatever the home page is said to be.
+        assertEquals(listOf(0, 1), removed(LauncherModel(pageCount = 3, defaultPage = 5)))
+    }
+
+    @Test
     fun dockAndFolderItemsDontHoldAPage() {
         val model = LauncherModel(
             items = listOf(app("a", 0), app("d", 1, ContainerType.DOCK), app("f", 2, ContainerType.FOLDER)),

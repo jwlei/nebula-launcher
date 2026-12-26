@@ -700,7 +700,6 @@
     <string name="page_indicator_auto_hide_summary">Vis den bare mens du bytter side</string>
     <string name="page_indicator_color">Indikatorfarge</string>
     <string name="remove_empty_pages">Fjern tomme sider</string>
-    <string name="remove_empty_pages_one_summary">Én tom side kan bli; flere forsvinner når du forlater dem</string>
     <string name="indicator_none">Ingen</string>
     <string name="indicator_dots">Prikker</string>
     <string name="indicator_line">Linje</string>

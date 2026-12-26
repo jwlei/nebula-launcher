@@ -106,7 +106,6 @@
     <string name="desktop_unlock_hint">Toque no cadeado e mantenha pressionado para permitir mudanças na tela inicial</string>
     <string name="desktop_auto_relock">Bloquear de novo automaticamente</string>
     <string name="desktop_auto_relock_on">O layout é bloqueado de novo quando você abre um app ou a tela se apaga</string>
-    <string name="remove_empty_pages_one_summary">Uma página vazia pode ficar; as outras somem quando você sai delas</string>
     <string name="search_recent_searches">Pesquisas recentes</string>
     <string name="search_suggested_apps">Apps sugeridos</string>
     <string name="search_suggested_apps_summary">Apps recentes ou, no estilo Janela, as abas Frequentes, Recentes e Novos/Atualizados</string>

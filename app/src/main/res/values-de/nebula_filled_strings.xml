@@ -104,7 +104,6 @@
     <string name="desktop_unlock_hint">Schloss gedrückt halten, um Änderungen am Startbildschirm zuzulassen</string>
     <string name="desktop_auto_relock">Automatisch wieder sperren</string>
     <string name="desktop_auto_relock_on">Das Layout wird wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
-    <string name="remove_empty_pages_one_summary">Eine leere Seite darf bleiben; weitere verschwinden, wenn du sie verlässt</string>
     <string name="search_recent_searches">Letzte Suchanfragen</string>
     <string name="search_suggested_apps">App-Vorschläge</string>
     <string name="search_suggested_apps_summary">Zuletzt verwendete Apps oder, beim Stil „Fenster“, die Tabs „Häufig“, „Zuletzt“ und „Neu/Aktualisiert“</string>

@@ -53,7 +53,8 @@ class DrawerExtrasTest {
             Triple("folderLooks", FolderLook(showName = true), before.lookOf("g1")),
             Triple("badgePops", false, before.badgePops),
             // Like the other dots until marked (Supernova #687).
-            Triple("indicatorHome", false, before.indicatorHome)
+            Triple("indicatorHome", false, before.indicatorHome),
+            Triple("keepEmptyPage", true, before.keepEmptyPage)
         ).forEach { (key, always, read) -> assertEquals(key, always, read) }
     }
 

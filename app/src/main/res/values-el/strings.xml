@@ -677,7 +677,6 @@
     <string name="page_indicator_auto_hide_summary">Εμφάνιση μόνο κατά την αλλαγή σελίδων</string>
     <string name="page_indicator_color">Χρώμα ένδειξης</string>
     <string name="remove_empty_pages">Αφαίρεση κενών σελίδων</string>
-    <string name="remove_empty_pages_one_summary">Μία κενή σελίδα μπορεί να παραμείνει· όσες είναι παραπάνω αφαιρούνται όταν τις αφήνετε</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">Καμία</string>
     <string name="indicator_dots">Κουκκίδες</string>

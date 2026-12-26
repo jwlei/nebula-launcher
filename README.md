@@ -91,6 +91,7 @@ additions.
 - Pages with a grid you size, widgets, folders and a search bar on top,
   above the dock, at the bottom, off, or placed freely on a page and moved
   and resized like a widget.
+- Empty pages removed when you leave them, all of them or all but one.
 - A dock of up to three rows, as a pill, rounded or square, with adjustable
   margins and padding, and round or square bottom corners.
 - A feed page beside the first home page, with cards for your calendar,

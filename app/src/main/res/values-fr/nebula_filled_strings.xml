@@ -106,7 +106,6 @@
     <string name="desktop_unlock_hint">Appuyez longuement sur le cadenas pour autoriser les modifications de l’accueil</string>
     <string name="desktop_auto_relock">Reverrouiller automatiquement</string>
     <string name="desktop_auto_relock_on">La disposition se reverrouille après l’ouverture d’une appli ou l’extinction de l’écran</string>
-    <string name="remove_empty_pages_one_summary">Une page vide peut rester ; les autres disparaissent quand vous les quittez</string>
     <string name="search_recent_searches">Recherches récentes</string>
     <string name="search_suggested_apps">Applis suggérées</string>
     <string name="search_suggested_apps_summary">Applis récentes, ou les onglets Fréquentes, Récentes et Nouvelles/MàJ du style Fenêtre</string>

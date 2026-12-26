@@ -836,10 +836,10 @@ class LauncherRepository(private val context: Context) {
     // Empty pages past the one allowed go (emptyPagesToRemove). The pages
     // after each one move down. Returns the pages removed, by their old
     // numbers, in order.
-    suspend fun removeEmptyPages(keep: Set<Int>): List<Int> {
+    suspend fun removeEmptyPages(keep: Set<Int>, keepOne: Boolean = true): List<Int> {
         var removed = emptyList<Int>()
         renumberPages({ _, page -> PageNumbers.without(page, removed) }) { current ->
-            removed = emptyPagesToRemove(current, keep)
+            removed = emptyPagesToRemove(current, keep, keepOne)
             withoutPages(current, removed)
         }
         return removed
@@ -1782,14 +1782,17 @@ class LauncherRepository(private val context: Context) {
         // (the one in view, being filled) are never taken; when one of them is
         // empty it is the one, and every other empty page goes. Otherwise the
         // last empty page stays and the ones before it go.
-        internal fun emptyPagesToRemove(model: LauncherModel, keep: Set<Int>): List<Int> {
+        // Nebula: with keepOne off (Keep one empty page) that one goes too,
+        // unless it is all there is.
+        internal fun emptyPagesToRemove(model: LauncherModel, keep: Set<Int>, keepOne: Boolean = true): List<Int> {
             val occupied = model.items.filter { it.container == ContainerType.WORKSPACE }.map { it.page }.toSet()
             // The pager shows a page for every item, whatever pageCount says.
             val count = maxOf(model.pageCount, (occupied.maxOrNull() ?: -1) + 1)
             val empty = (0 until count).filter { it !in occupied }
             val spared = keep + model.defaultPage
             val removable = empty.filter { it !in spared }
-            return if (empty.any { it in spared }) removable else removable.dropLast(1)
+            val oneStays = if (keepOne) empty.none { it in spared } else removable.size == count
+            return if (oneStays) removable.dropLast(1) else removable
         }
 
         internal fun withoutPages(model: LauncherModel, pages: List<Int>): LauncherModel {

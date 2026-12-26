@@ -705,7 +705,6 @@
     <string name="page_indicator_auto_hide_summary">Yalnızca sayfa değiştirirken göster</string>
     <string name="page_indicator_color">Gösterge rengi</string>
     <string name="remove_empty_pages">Boş sayfaları kaldır</string>
-    <string name="remove_empty_pages_one_summary">Bir boş sayfa kalabilir; fazlası, ayrıldığınızda kaldırılır</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">Yok</string>
     <string name="indicator_dots">Noktalar</string>

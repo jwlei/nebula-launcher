@@ -686,7 +686,6 @@
     <string name="page_indicator_auto_hide_summary">ページの切り替え中のみ表示します</string>
     <string name="page_indicator_color">インジケーターの色</string>
     <string name="remove_empty_pages">空のページを削除</string>
-    <string name="remove_empty_pages_one_summary">空のページは1つまで残り、それ以上はページを離れると削除されます</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">なし</string>
     <string name="indicator_dots">ドット</string>
