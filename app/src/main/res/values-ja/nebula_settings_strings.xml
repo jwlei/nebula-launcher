@@ -248,7 +248,6 @@
     <string name="surface_same_as_list_panel">リスト全体の外観を合わせる対象</string>
     <string name="surface_same_as_list_container">アプリの背景の外観を合わせる対象</string>
     <string name="surface_same_as_index_tiles">ボタンの外観を合わせる対象</string>
-    <string name="surface_same_as_none">なし（独自の外観）</string>
     <string name="surface_same_as_about">ランチャーの他の部分の外観を、ここに適用したイメージで表示しています。元の外観を変更すると、こちらにも反映されます。</string>
     <string name="surface_own_needed">変更するには「%1$s」をオンにしてください</string>
     <string name="surface_own_style_used">独自の外観を使用中。下で設定します</string>

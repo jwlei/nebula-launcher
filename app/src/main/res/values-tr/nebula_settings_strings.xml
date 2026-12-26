@@ -250,7 +250,6 @@
     <string name="surface_same_as_list_panel">Tüm liste şununla aynı görünür</string>
     <string name="surface_same_as_list_container">Uygulamaların arkası şununla aynı görünür</string>
     <string name="surface_same_as_index_tiles">Düğmeler şununla aynı görünür</string>
-    <string name="surface_same_as_none">Hiçbiri, kendi görünümü</string>
     <string name="surface_same_as_about">Başlatıcının başka bir bölümünün görünümü, burada bu bölüme uygulanmış hâliyle. Siz onu değiştirdikçe bu da değişir.</string>
     <string name="surface_own_needed">Bunları değiştirmek için %1$s ayarını açın</string>
     <string name="surface_own_style_used">Aşağıda ayarlanan kendi görünümü var</string>

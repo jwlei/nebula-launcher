@@ -250,7 +250,6 @@
     <string name="surface_same_as_list_panel">Ολόκληρη η λίστα έχει ίδια εμφάνιση με</string>
     <string name="surface_same_as_list_container">Το φόντο πίσω από τις εφαρμογές έχει ίδια εμφάνιση με</string>
     <string name="surface_same_as_index_tiles">Τα κουμπιά έχουν ίδια εμφάνιση με</string>
-    <string name="surface_same_as_none">Τίποτα, δική του εμφάνιση</string>
     <string name="surface_same_as_about">Η εμφάνιση ενός άλλου μέρους της εφαρμογής εκκίνησης, όπως θα φαινόταν σε αυτό εδώ. Το ακολουθεί καθώς το αλλάζετε.</string>
     <string name="surface_own_needed">Ενεργοποιήστε το «%1$s» για να τα αλλάξετε</string>
     <string name="surface_own_style_used">Έχει δική του εμφάνιση, που ορίζεται παρακάτω</string>

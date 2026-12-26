@@ -252,7 +252,6 @@
     <string name="surface_same_as_list_panel">Lista inteira com o mesmo visual de</string>
     <string name="surface_same_as_list_container">Atrás dos apps com o mesmo visual de</string>
     <string name="surface_same_as_index_tiles">Botões com o mesmo visual de</string>
-    <string name="surface_same_as_none">Nada, visual próprio</string>
     <string name="surface_same_as_about">O visual de outra parte do launcher, mostrado aqui como ficaria nesta. Ele acompanha as mudanças feitas na outra.</string>
     <string name="surface_own_needed">Ative %1$s para mudar estas opções</string>
     <string name="surface_own_style_used">Tem visual próprio, definido abaixo</string>

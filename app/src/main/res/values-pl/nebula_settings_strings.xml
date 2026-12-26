@@ -254,7 +254,6 @@
     <string name="surface_same_as_list_panel">Cała lista wygląda tak samo jak</string>
     <string name="surface_same_as_list_container">Tło za aplikacjami wygląda tak samo jak</string>
     <string name="surface_same_as_index_tiles">Przyciski wyglądają tak samo jak</string>
-    <string name="surface_same_as_none">Nic, osobny wygląd</string>
     <string name="surface_same_as_about">Wygląd innej części launchera, pokazany tak, jak będzie wyglądać tutaj. Gdy zmienisz tamtą część, ta zmieni się razem z nią.</string>
     <string name="surface_own_needed">Włącz „%1$s”, aby je zmienić</string>
     <string name="surface_own_style_used">Ma osobny wygląd, ustawiony poniżej</string>

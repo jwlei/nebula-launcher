@@ -252,7 +252,6 @@
     <string name="surface_same_as_list_panel">Tutto l’elenco: stesso aspetto di</string>
     <string name="surface_same_as_list_container">Dietro le app: stesso aspetto di</string>
     <string name="surface_same_as_index_tiles">Pulsanti: stesso aspetto di</string>
-    <string name="surface_same_as_none">Nessuno, aspetto proprio</string>
     <string name="surface_same_as_about">L’aspetto di un’altra parte del launcher, mostrato qui come apparirebbe su questa. Se cambi quella, cambia anche questa.</string>
     <string name="surface_own_needed">Attiva “%1$s” per cambiarli</string>
     <string name="surface_own_style_used">Ha un aspetto proprio, impostato qui sotto</string>

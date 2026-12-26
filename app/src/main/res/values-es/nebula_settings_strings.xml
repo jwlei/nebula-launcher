@@ -252,7 +252,6 @@
     <string name="surface_same_as_list_panel">Toda la lista tiene el aspecto de</string>
     <string name="surface_same_as_list_container">El fondo de las apps tiene el aspecto de</string>
     <string name="surface_same_as_index_tiles">Los botones tienen el aspecto de</string>
-    <string name="surface_same_as_none">Nada, aspecto propio</string>
     <string name="surface_same_as_about">El aspecto de otra parte del launcher, tal como quedaría en esta. La sigue cuando la cambias.</string>
     <string name="surface_own_needed">Activa %1$s para cambiar esto</string>
     <string name="surface_own_style_used">Tiene su propio aspecto, definido abajo</string>

@@ -252,7 +252,6 @@
     <string name="surface_same_as_list_panel">Liste entière : même apparence que</string>
     <string name="surface_same_as_list_container">Derrière les applis : même apparence que</string>
     <string name="surface_same_as_index_tiles">Boutons : même apparence que</string>
-    <string name="surface_same_as_none">Rien, sa propre apparence</string>
     <string name="surface_same_as_about">L’apparence d’une autre partie du lanceur, montrée ici telle que celle-ci la porterait. Elle suit l’autre quand vous la modifiez.</string>
     <string name="surface_own_needed">Activez %1$s pour modifier ces réglages</string>
     <string name="surface_own_style_used">A sa propre apparence, réglée ci-dessous</string>

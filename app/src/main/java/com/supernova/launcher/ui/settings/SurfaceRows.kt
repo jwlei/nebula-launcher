@@ -111,7 +111,7 @@ object SurfaceRows {
             // followed then, as the switch over it does (A9-U10).
             val followed = followedLabel(surface)?.takeUnless { config.isOwn(surface) }
             val shown = config.shownAs(surface)?.let { EnumLabels.of(it) }
-            context.getString(followed ?: shown ?: R.string.surface_same_as_none)
+            context.getString(followed ?: shown ?: R.string.own_style_switch)
         },
         onClick = {
             SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->

@@ -250,7 +250,6 @@
     <string name="surface_same_as_list_panel">Ganze Liste sieht aus wie</string>
     <string name="surface_same_as_list_container">Bereich hinter den Apps sieht aus wie</string>
     <string name="surface_same_as_index_tiles">Tasten sehen aus wie</string>
-    <string name="surface_same_as_none">Nichts, eigenes Aussehen</string>
     <string name="surface_same_as_about">Das Aussehen eines anderen Teils des Launchers, hier so gezeigt, wie es an diesem wirkt. Änderst du es dort, ändert es sich auch hier.</string>
     <string name="surface_own_needed">Aktiviere „%1$s“, um das zu ändern</string>
     <string name="surface_own_style_used">Hat ein eigenes Aussehen, unten festgelegt</string>

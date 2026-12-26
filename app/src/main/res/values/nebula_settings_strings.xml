@@ -327,7 +327,6 @@
     <string name="surface_same_as_list_panel">Whole list looks the same as</string>
     <string name="surface_same_as_list_container">Behind the apps looks the same as</string>
     <string name="surface_same_as_index_tiles">Buttons look the same as</string>
-    <string name="surface_same_as_none">Nothing, its own look</string>
     <string name="surface_same_as_about">The look of another part of the launcher, shown here as this one would wear it. It follows that one as you change it.</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- Under the switch Custom style while it is on. -->

@@ -248,7 +248,6 @@
     <string name="surface_same_as_list_panel">“整个列表”的外观相同于</string>
     <string name="surface_same_as_list_container">“应用后方”的外观相同于</string>
     <string name="surface_same_as_index_tiles">按钮的外观相同于</string>
-    <string name="surface_same_as_none">无，使用自己的外观</string>
     <string name="surface_same_as_about">启动器其他部分的外观，在此显示应用后的效果。更改那一部分时，此处会随之变化。</string>
     <string name="surface_own_needed">开启“%1$s”后才能更改这些设置</string>
     <string name="surface_own_style_used">使用自己的外观，在下方设置</string>

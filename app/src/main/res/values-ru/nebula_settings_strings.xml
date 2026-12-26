@@ -254,7 +254,6 @@
     <string name="surface_same_as_list_panel">Вид всего списка как у</string>
     <string name="surface_same_as_list_container">Вид фона за приложениями как у</string>
     <string name="surface_same_as_index_tiles">Вид кнопок как у</string>
-    <string name="surface_same_as_none">Ни у чего, свой вид</string>
     <string name="surface_same_as_about">Вид другой части лаунчера, показанный так, как он будет выглядеть здесь. Если изменить его там, он изменится и тут.</string>
     <string name="surface_own_needed">Чтобы изменить это, включите «%1$s»</string>
     <string name="surface_own_style_used">Свой вид, задаётся ниже</string>

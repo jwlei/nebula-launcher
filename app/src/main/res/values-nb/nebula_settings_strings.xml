@@ -269,7 +269,6 @@
     <string name="surface_same_as_list_panel">Hele listen ser ut som</string>
     <string name="surface_same_as_list_container">Bak appene ser ut som</string>
     <string name="surface_same_as_index_tiles">Knappene ser ut som</string>
-    <string name="surface_same_as_none">Ingen, eget utseende</string>
     <string name="surface_same_as_about">Utseendet til en annen del av Nebula, vist her slik denne ville hatt det. Den følger den andre når du endrer den.</string>
     <string name="surface_own_needed">Slå på %1$s for å endre disse</string>
     <string name="surface_own_style_used">Har sitt eget utseende, valgt nedenfor</string>
