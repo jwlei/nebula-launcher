@@ -31,7 +31,8 @@ class GroupListAdapter(
         fun step(id: String, delta: Int)
         // A press on a row's handle.
         fun startDrag(holder: RecyclerView.ViewHolder)
-        // A tap on the preview's hidden-tab-bar notice.
+        // The Tab bar page: a tap on the preview's hidden-tab-bar notice, or on
+        // the row that leads there.
         fun showTabBarSetting()
         fun pickDefaultTab()
     }
@@ -70,7 +71,7 @@ class GroupListAdapter(
         is GroupListRow.Header -> R.layout.item_setting_group_label
         is GroupListRow.Group, is GroupListRow.All -> R.layout.item_group_row
         is GroupListRow.Add -> R.layout.item_group_add
-        is GroupListRow.DefaultTab -> R.layout.item_setting_group_row
+        is GroupListRow.DefaultTab, is GroupListRow.TabBar -> R.layout.item_setting_group_row
         is GroupListRow.Caption -> R.layout.item_group_caption
         is GroupListRow.Empty -> R.layout.item_group_empty
     }
@@ -86,7 +87,7 @@ class GroupListAdapter(
                 GroupRowHolder(ItemGroupRowBinding.inflate(inflater, parent, false), icons, listener)
             R.layout.item_group_add -> GroupAddHolder(ItemGroupAddBinding.inflate(inflater, parent, false), listener)
             R.layout.item_setting_group_row ->
-                DefaultTabHolder(ItemSettingGroupRowBinding.inflate(inflater, parent, false), listener)
+                GroupSettingHolder(ItemSettingGroupRowBinding.inflate(inflater, parent, false), listener)
             R.layout.item_group_caption ->
                 GroupCaptionHolder(ItemGroupCaptionBinding.inflate(inflater, parent, false))
             else -> GroupEmptyHolder(ItemGroupEmptyBinding.inflate(inflater, parent, false), listener)
@@ -100,7 +101,8 @@ class GroupListAdapter(
             is GroupListRow.Group -> (holder as GroupRowHolder).bind(row)
             is GroupListRow.All -> (holder as GroupRowHolder).bind(row)
             is GroupListRow.Add -> (holder as GroupAddHolder).bind(row)
-            is GroupListRow.DefaultTab -> (holder as DefaultTabHolder).bind(row)
+            is GroupListRow.DefaultTab -> (holder as GroupSettingHolder).bind(row)
+            is GroupListRow.TabBar -> (holder as GroupSettingHolder).bind(row)
             is GroupListRow.Caption -> (holder as GroupCaptionHolder).bind(row)
             is GroupListRow.Empty -> (holder as GroupEmptyHolder).bind(row, cardColor)
         }

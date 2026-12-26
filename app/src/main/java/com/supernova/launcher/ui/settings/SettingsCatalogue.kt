@@ -31,10 +31,6 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerIndexButton
 import com.supernova.launcher.ui.DrawerOpenCurve
-import com.supernova.launcher.ui.DrawerTabAlign
-import com.supernova.launcher.ui.DrawerTabBar
-import com.supernova.launcher.ui.DrawerTabContent
-import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.DesktopSearchBarConfig
@@ -440,7 +436,6 @@ object SettingsCatalogue {
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { !OffSwitch.INDICATOR.isOn(it) }
-    private val tabsOff: (LauncherPrefs) -> Boolean = { !OffSwitch.TAB_BAR.isOn(it) }
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.hideStatusBar }
     // Nebula: the Home button's action in the style on the home screen.
     private val homeButton: (LauncherPrefs) -> GestureBinding = HomeButtonReset::current
@@ -559,6 +554,7 @@ object SettingsCatalogue {
         val template = SurfaceTemplate(context, viewModel, actions)
         val letterRows = DrawerLetterSettings(context, viewModel, actions)
         val tabRows = DrawerTabRows(context, viewModel)
+        val tabBar = TabBarPage(context, viewModel, actions, rows, tabRows)
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
@@ -937,6 +933,7 @@ object SettingsCatalogue {
                 subPages.index(),
                 subPages.drawerDock(),
                 subPages.drawerGroups(),
+                tabBar.link(),
                 hiddenApps.link()
             ) + template.whose(SurfaceId.DRAWER) + SettingItem.Header(R.string.group_appearance) +
                 // Nebula: the drawer's blur is in its colour sheet, as every
@@ -1018,6 +1015,12 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_frequent_row_summary
                 ),
                 DrawerTopRowsRow.row(context, viewModel),
+                SettingItem.Toggle(
+                    R.string.smart_folders,
+                    get = { it.smartFolders },
+                    set = { viewModel.setSmartFolders(it) },
+                    subtitle = R.string.smart_folders_about
+                ),
                 // Nebula: what the list goes by, the button that changes it
                 // from the drawer, its scrollbar, the letters, the folders, and
                 // the lock.
@@ -1178,73 +1181,11 @@ object SettingsCatalogue {
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) }
                     // Nebula: a page swipe that goes on to the next tab wins.
                     .blockedWhen(tabRows.noPageLoop),
-                // Nebula: with the page tabs are made on first: until there is a
-                // tab, the rows about them are left out (DrawerTabRows).
-                SettingItem.Header(R.string.group_tab_bar),
-                subPages.drawerGroups(),
-                OffSwitch.TAB_BAR.row(context, viewModel, R.string.drawer_tab_bar_shown) { prefs ->
-                    context.getString(R.string.drawer_tab_bar_hidden_note).takeIf { tabsOff(prefs) }
-                },
-                rows.choice(
-                    R.string.drawer_tab_bar, DrawerTabBar.entries - DrawerTabBar.NONE,
-                    { it.drawerTabBar }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerTabBar, it) }.hiddenWhen(tabRows.noBar)
-                    .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
-                rows.choice(
-                    R.string.drawer_tab_style, DrawerTabStyle.entries,
-                    { it.drawerTabStyle }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerTabStyle, it) }.hiddenWhen(tabRows.noTabs)
-                    .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
-                rows.choice(
-                    R.string.drawer_tab_content, DrawerTabContent.entries,
-                    { it.drawerTabContent }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerTabContent, it) }.hiddenWhen(tabRows.noTabs)
-                    .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
-                rows.choice(
-                    R.string.drawer_tab_align, DrawerTabAlign.entries,
-                    { it.drawerTabAlign }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerTabAlign, it) }.hiddenWhen(tabRows.noTabs)
-                    .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
-                SettingItem.Toggle(
-                    R.string.drawer_work_tab,
-                    get = { it.drawerWorkTab },
-                    set = { viewModel.set(Pref.drawerWorkTab, it) },
-                    // Only the work profile decides: a pref clause here showed the switch
-                    // on phones without one, where turning it off hid it for good.
-                    visibleIf = { viewModel.hasWorkApps() }
-                ).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
-                SettingItem.Row(
-                    R.string.drawer_default_tab,
-                    // Stored by the tab's group id; shown by its name.
-                    subtitle = { prefs -> DefaultTabPick.of(context, viewModel, prefs).run { label(current) } },
-                    onClick = {
-                        val pick = DefaultTabPick.of(context, viewModel)
-                        rows.pick(
-                            R.string.drawer_default_tab, pick.options, pick.options.indexOf(pick.current), pick::label
-                        ) { viewModel.set(Pref.drawerDefaultTab, it) }
-                    }
-                    // As on a tab's own page (GroupWaits).
-                ).hiddenWhen(tabRows.noOwnTabs).blockedWhen {
-                    R.string.needs_tab_not_remembered.takeIf { _ -> it.drawerRememberPosition }
-                }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
-                SettingItem.Toggle(
-                    R.string.drawer_hide_all_tab,
-                    get = { it.drawerHideAllTab },
-                    set = { viewModel.set(Pref.drawerHideAllTab, it) },
-                    subtitle = R.string.drawer_hide_all_tab_about
-                ).hiddenWhen(tabRows.noOwnTabs).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
-                NewAppsRow.of(context, viewModel, rows).waitsOn(R.string.drawer_tab_bar_shown, tabsOff)
-                // Swipe between tabs, and past the last. Whether a tab's apps also
-                // stay in All is the tab's own choice (Keep apps in main app tab).
-            ) + tabRows.swiping() + listOf(
-                SettingItem.Toggle(
-                    R.string.smart_folders,
-                    get = { it.smartFolders },
-                    set = { viewModel.setSmartFolders(it) },
-                    subtitle = R.string.smart_folders_about
-                )
             )
         ),
+        // Nebula: the drawer's tab bar, opened from the App drawer's page and
+        // from the tabs'.
+        tabBar.section(subPages.drawerGroups()),
         SettingsSection(
             R.string.settings_section_search,
             listOf(

@@ -494,7 +494,6 @@
     <string name="drawer_tabs_swipe">Scorri tra le schede</string>
     <string name="drawer_tabs_swipe_summary">Scorri di lato nell’elenco per cambiare scheda</string>
     <string name="drawer_tabs_swipe_pages_summary">Scorri oltre l’ultima pagina di una scheda per passare alla successiva, o indietro dalla prima</string>
-    <string name="needs_tab_swipe_off">Non usato quando “Scorri tra le schede” è attiva</string>
     <string name="drawer_dock_shared_state">lo stesso in ogni scheda</string>
     <string name="feed_search_bar">Barra di ricerca del feed</string>
     <string name="group_size_labels">Dimensione ed etichette</string>
@@ -1270,8 +1269,6 @@
     <string name="group_shown_in">Mostrata in</string>
     <string name="group_shown_in_list">Elenco principale</string>
     <string name="group_all_hidden">nascosta</string>
-    <string name="needs_drawer_tab_bar">Richiede “Barra delle schede”, nella pagina “Cassetto delle app”</string>
-    <string name="needs_tab_not_remembered">Non usato quando “Ricorda la posizione” è attiva</string>
     <string name="needs_all_tab_shown">Non usato quando “Nascondi la scheda ‘Tutte’” è attiva</string>
     <string name="group_folder_letter_hint">Le cartelle si trovano sotto la loro lettera nell’elenco delle app. Per usare l’ordine di questa pagina, imposta “Posizione delle cartelle” su “In cima all’elenco” nella pagina “Cassetto delle app”. Trascinane una su, in “Schede”, per trasformarla in una scheda.</string>
     <string name="group_smart_hint">Le cartelle contrassegnate come “Intelligente” sono state create per te, in base alla categoria delle app. Per rimuoverle, disattiva “Cartelle intelligenti” nella pagina “Cassetto delle app”.</string>

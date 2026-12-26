@@ -494,7 +494,6 @@
     <string name="drawer_tabs_swipe">Deslizar entre abas</string>
     <string name="drawer_tabs_swipe_summary">Deslize para os lados na lista para mudar de aba</string>
     <string name="drawer_tabs_swipe_pages_summary">Deslize além da última página de uma aba para ir à próxima, ou para trás na primeira página</string>
-    <string name="needs_tab_swipe_off">Não é usado com Deslizar entre abas ativado</string>
     <string name="drawer_dock_shared_state">o mesmo em todas as abas</string>
     <string name="feed_search_bar">Barra de pesquisa do feed</string>
     <string name="group_size_labels">Tamanho e rótulos</string>
@@ -1270,8 +1269,6 @@
     <string name="group_shown_in">Mostrada em</string>
     <string name="group_shown_in_list">A lista principal</string>
     <string name="group_all_hidden">oculta</string>
-    <string name="needs_drawer_tab_bar">Requer Barra de abas, na página Gaveta de apps</string>
-    <string name="needs_tab_not_remembered">Não é usado com Lembrar posição ativado</string>
     <string name="needs_all_tab_shown">Não é usado com Ocultar a aba Todos ativado</string>
     <string name="group_folder_letter_hint">As pastas ficam na letra delas na lista de apps. Para usar a ordem daqui, defina Posição das pastas como No topo da lista na página Gaveta de apps. Arraste uma pasta para Abas, acima, para transformá-la em aba.</string>
     <string name="group_smart_hint">As pastas marcadas como Inteligente foram criadas para você, por categoria de app. Desative Pastas inteligentes na página Gaveta de apps para removê-las.</string>

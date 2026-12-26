@@ -20,8 +20,8 @@ class GroupWaitsTest {
     fun aTabsSwitchesWaitOnTheTabBar() {
         val off = prefs.copy(drawerTabBar = DrawerTabBar.NONE, drawerRememberPosition = true)
 
-        assertEquals(R.string.needs_drawer_tab_bar, GroupWaits.keep(off, tab = true))
-        assertEquals(R.string.needs_drawer_tab_bar, GroupWaits.defaultTab(off))
+        assertEquals(R.string.needs_tab_bar_on, GroupWaits.keep(off, tab = true))
+        assertEquals(R.string.needs_tab_bar_on, GroupWaits.defaultTab(off))
         assertNull(GroupWaits.keep(off, tab = false))
         assertNull(GroupWaits.keep(prefs, tab = true))
     }
@@ -30,7 +30,7 @@ class GroupWaitsTest {
     fun theDefaultTabIsNotUsedWhileTheLastOneIsRemembered() {
         assertNull(GroupWaits.defaultTab(prefs))
         assertEquals(
-            R.string.needs_tab_not_remembered, GroupWaits.defaultTab(prefs.copy(drawerRememberPosition = true))
+            R.string.needs_no_remembered_tab, GroupWaits.defaultTab(prefs.copy(drawerRememberPosition = true))
         )
     }
 
@@ -42,7 +42,7 @@ class GroupWaitsTest {
         assertNull(GroupWaits.defaultAll(hiding, groups = false))
         // What a group tab's switch waits on comes first.
         assertEquals(
-            R.string.needs_tab_not_remembered,
+            R.string.needs_no_remembered_tab,
             GroupWaits.defaultAll(hiding.copy(drawerRememberPosition = true), groups = true)
         )
     }
@@ -50,7 +50,7 @@ class GroupWaitsTest {
     @Test
     fun hidingAllWaitsOnTheTabBarAlone() {
         assertNull(GroupWaits.hideAll(prefs.copy(drawerRememberPosition = true)))
-        assertEquals(R.string.needs_drawer_tab_bar, GroupWaits.hideAll(prefs.copy(drawerTabBar = DrawerTabBar.NONE)))
+        assertEquals(R.string.needs_tab_bar_on, GroupWaits.hideAll(prefs.copy(drawerTabBar = DrawerTabBar.NONE)))
     }
 
     @Test

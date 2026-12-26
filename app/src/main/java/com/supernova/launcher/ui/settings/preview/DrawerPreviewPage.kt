@@ -19,7 +19,7 @@ internal enum class DrawerPart {
 }
 
 // Nebula: which part of the drawer its preview is about: the page's own (the
-// Drawer search bar's, the Drawer dock's), or the one a row changed last. A
+// Drawer search bar's, the Drawer dock's, the Tab bar's), or the one a row changed last. A
 // row every part shows (a colour, the icons' size) leaves it where it is.
 // Pure, for tests.
 internal class DrawerPreviewPage {
@@ -40,6 +40,7 @@ internal class DrawerPreviewPage {
         get() = when (page) {
             R.string.drawer_search_bar -> DrawerPart.SEARCH
             R.string.drawer_dock -> DrawerPart.DOCK
+            com.supernova.launcher.ui.settings.TabBarPage.TITLE -> DrawerPart.TABS
             else -> null
         }
 

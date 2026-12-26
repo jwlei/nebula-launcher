@@ -1110,6 +1110,7 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.settings.FolderStylePage.TITLE to R.string.settings_section_folders,
         R.string.action_index_search to R.string.settings_section_drawer,
         R.string.drawer_dock to R.string.settings_section_drawer,
+        com.supernova.launcher.ui.settings.TabBarPage.TITLE to R.string.settings_section_drawer,
         // Nebula: the home screen's widgets, and one widget's own page.
         R.string.widgets_page to R.string.settings_section_home,
         com.supernova.launcher.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page,
@@ -1143,7 +1144,9 @@ class SettingsActivity : AppCompatActivity() {
                 ) { files, then -> pickPhoto(files, then, target) }
             },
             // Up to the page above, on the row, flashed as a search landing is.
-            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar_shown) }
+            openTabBarSetting = {
+                navigateTo(com.supernova.launcher.ui.settings.TabBarPage.TITLE, R.string.drawer_tab_bar_shown)
+            }
         ).also {
             groupsPane = it
             it.cardColor = groupCards.cardColor

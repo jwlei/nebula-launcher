@@ -494,7 +494,6 @@
     <string name="drawer_tabs_swipe">Balayer entre les onglets</string>
     <string name="drawer_tabs_swipe_summary">Balayez latéralement dans la liste pour changer d’onglet</string>
     <string name="drawer_tabs_swipe_pages_summary">Balayez au-delà de la dernière page d’un onglet pour passer au suivant, ou en arrière depuis sa première page</string>
-    <string name="needs_tab_swipe_off">Non utilisé tant que Balayer entre les onglets est activé</string>
     <string name="drawer_dock_shared_state">le même dans tous les onglets</string>
     <string name="feed_search_bar">Barre de recherche du flux</string>
     <string name="group_size_labels">Taille et libellés</string>
@@ -1270,8 +1269,6 @@
     <string name="group_shown_in">Affiché dans</string>
     <string name="group_shown_in_list">La liste principale</string>
     <string name="group_all_hidden">masquée</string>
-    <string name="needs_drawer_tab_bar">Nécessite Barre d’onglets, sur la page Tiroir d’applications</string>
-    <string name="needs_tab_not_remembered">Non utilisé tant que Mémoriser la position est activé</string>
     <string name="needs_all_tab_shown">Non utilisé tant que Masquer l’onglet Tout est activé</string>
     <string name="group_folder_letter_hint">Les dossiers se placent à leur lettre dans la liste des applis. Pour utiliser l’ordre d’ici, réglez Emplacement des dossiers sur En haut de la liste, sur la page Tiroir d’applications. Faites glisser un dossier vers le haut, dans Onglets, pour en faire un onglet.</string>
     <string name="group_smart_hint">Les dossiers marqués Intelligent ont été créés pour vous, par catégorie d’applis. Désactivez Dossiers intelligents sur la page Tiroir d’applications pour les supprimer.</string>

@@ -16,6 +16,7 @@ import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.DefaultTabPick
+import com.supernova.launcher.ui.settings.TabBarPage
 
 // The Drawer groups page's list from what is stored: the tab bar preview,
 // the Tabs card (All among them), the Folders card, each with its New row;
@@ -38,6 +39,8 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val tabRows = tabs.map { row(it, apps, TabFolders.inTab(it, folders).size, it.id == prefs.drawerDefaultTab) }
         return buildList {
             if (tabs.isNotEmpty()) add(preview(tabs, apps))
+            val noTabs = tabs.isEmpty() && !viewModel.hasWorkApps()
+            add(GroupListRow.TabBar(TabBarPage.state(context, prefs, noTabs)))
             add(GroupListRow.Header(R.string.group_tabs_header))
             addAll(tabsCard(prefs, tabRows, context::getString))
             // Nebula: with one tab there is All to put it before or after.

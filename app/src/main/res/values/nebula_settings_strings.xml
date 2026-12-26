@@ -632,7 +632,6 @@
     <string name="drawer_tabs_swipe_summary">Swipe sideways in the list to change tab</string>
     <!-- The same row in the Horizontal pages style, and why Loop drawer pages is greyed while it is on. -->
     <string name="drawer_tabs_swipe_pages_summary">Swipe past a tab\'s last page to the next tab, or back from its first page</string>
-    <string name="needs_tab_swipe_off">Not used while Swipe between tabs is on</string>
     <string name="drawer_dock_shared_state">same in every tab</string>
     <string name="feed_search_bar">Feed search bar</string>
     <string name="group_size_labels">Size and labels</string>
@@ -1639,8 +1638,6 @@
     <string name="group_shown_in_list">The main list</string>
     <!-- After "The main list" on the All tab's row in the list of tabs and folders, while Hide the All tab is on. -->
     <string name="group_all_hidden">hidden</string>
-    <string name="needs_drawer_tab_bar">Needs Tab bar, on the App drawer page</string>
-    <string name="needs_tab_not_remembered">Not used while Remember position is on</string>
     <!-- Why Default tab is greyed on the All tab's own page. -->
     <string name="needs_all_tab_shown">Not used while Hide the All tab is on</string>
     <!-- Under the folders: where they go by letter, and what Smart on one means. -->
@@ -1903,4 +1900,11 @@
     <string name="kind_style_summary">Followed here. A change shows on all that follow it.</string>
     <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
     <string name="set_on_page">%1$s · %2$s page</string>
+    <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
+    <string name="tab_bar_empty">No tabs yet</string>
+    <string name="needs_tab_bar_on">Needs Tab bar, on the Tab bar page</string>
+    <string name="needs_no_remembered_tab">Not used while Remember position, on the App drawer page, is on</string>
+    <string name="needs_no_tab_swipe">Not used while Swipe between tabs, on the Tab bar page, is on</string>
+    <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
+    <string name="tab_bar_hidden_notice">The tab bar is hidden, so tabs don\'t show in the drawer. Turn on Tab bar on the Tab bar page to bring them back.</string>
 </resources>

@@ -12,6 +12,7 @@ import com.supernova.launcher.ui.settings.preview.DrawerPart.MORE_APPS
 import com.supernova.launcher.ui.settings.preview.DrawerPart.SEARCH
 import com.supernova.launcher.ui.settings.preview.DrawerPart.SORT
 import com.supernova.launcher.ui.settings.preview.DrawerPart.TABS
+import com.supernova.launcher.ui.settings.TabBarPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -31,6 +32,7 @@ class DrawerPreviewPageTest {
     fun aPageOfOnePartIsAboutIt() {
         assertEquals(SEARCH, on(R.string.drawer_search_bar).about)
         assertEquals(DOCK, on(R.string.drawer_dock).about)
+        assertEquals(TABS, on(TabBarPage.TITLE).about)
         assertNull(on(R.string.settings_section_drawer).about)
     }
 

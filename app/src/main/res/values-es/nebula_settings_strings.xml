@@ -494,7 +494,6 @@
     <string name="drawer_tabs_swipe">Deslizar entre pestañas</string>
     <string name="drawer_tabs_swipe_summary">Desliza hacia los lados en la lista para cambiar de pestaña</string>
     <string name="drawer_tabs_swipe_pages_summary">Desliza más allá de la última página de una pestaña para pasar a la siguiente, o hacia atrás desde la primera</string>
-    <string name="needs_tab_swipe_off">No se usa mientras “Deslizar entre pestañas” esté activado</string>
     <string name="drawer_dock_shared_state">el mismo en todas las pestañas</string>
     <string name="feed_search_bar">Barra de búsqueda del feed</string>
     <string name="group_size_labels">Tamaño y etiquetas</string>
@@ -1270,8 +1269,6 @@
     <string name="group_shown_in">Se muestra en</string>
     <string name="group_shown_in_list">La lista principal</string>
     <string name="group_all_hidden">oculta</string>
-    <string name="needs_drawer_tab_bar">Requiere la barra de pestañas, en la página Cajón de aplicaciones</string>
-    <string name="needs_tab_not_remembered">No se usa mientras “Recordar posición” esté activado</string>
     <string name="needs_all_tab_shown">No se usa mientras “Ocultar la pestaña Todas” esté activado</string>
     <string name="group_folder_letter_hint">Las carpetas están en su letra en la lista de apps. Para usar el orden de aquí, pon “Posición de las carpetas” en Al principio de la lista, en la página Cajón de aplicaciones. Arrastra una hasta Pestañas para convertirla en pestaña.</string>
     <string name="group_smart_hint">Las carpetas marcadas como Inteligente se crearon automáticamente según la categoría de las apps. Para quitarlas, desactiva “Carpetas inteligentes” en la página Cajón de aplicaciones.</string>

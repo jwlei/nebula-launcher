@@ -488,7 +488,6 @@
     <string name="drawer_tabs_swipe">滑动切换标签页</string>
     <string name="drawer_tabs_swipe_summary">在列表中左右滑动即可切换标签页</string>
     <string name="drawer_tabs_swipe_pages_summary">滑过标签页的最后一页可转到下一个标签页，从第一页往回滑可返回上一个</string>
-    <string name="needs_tab_swipe_off">开启“滑动切换标签页”时不起作用</string>
     <string name="drawer_dock_shared_state">所有标签页相同</string>
     <string name="feed_search_bar">信息流搜索栏</string>
     <string name="group_size_labels">大小和名称</string>
@@ -1240,8 +1239,6 @@
     <string name="group_shown_in">显示位置</string>
     <string name="group_shown_in_list">主列表</string>
     <string name="group_all_hidden">已隐藏</string>
-    <string name="needs_drawer_tab_bar">需要在“应用抽屉”页面中开启“标签栏”</string>
-    <string name="needs_tab_not_remembered">开启“记住位置”时不起作用</string>
     <string name="needs_all_tab_shown">开启“隐藏‘全部’标签页”时不起作用</string>
     <string name="group_folder_letter_hint">文件夹按字母顺序排在应用列表中。如需使用此处的顺序，请在“应用抽屉”页面中将“文件夹位置”设为“列表顶部”。将文件夹向上拖到“标签页”中，即可将其变为标签页。</string>
     <string name="group_smart_hint">标有“智能”的文件夹是按应用类别自动创建的。如需移除，请在“应用抽屉”页面中关闭“智能文件夹”。</string>

@@ -27,7 +27,7 @@ internal class DrawerTabOrderRows(
             get = { DrawerTabOrder.stored(it).own },
             set = { on -> edit { copy(own = on) } },
             subtitle = R.string.tab_order_summary
-        ).hiddenWhen(noTabs).waitsOn(R.string.drawer_tab_bar_shown) { !OffSwitch.TAB_BAR.isOn(it) },
+        ).hiddenWhen(noTabs).blockedWhen { R.string.needs_tab_bar_on.takeUnless { _ -> OffSwitch.TAB_BAR.isOn(it) } },
         rows.choice(
             R.string.tab_order_sort, DrawerSort.entries,
             { DrawerTabOrder.stored(it).sort }, { EnumLabels.of(it) },

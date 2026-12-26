@@ -488,7 +488,6 @@
     <string name="drawer_tabs_swipe">スワイプでタブを切り替え</string>
     <string name="drawer_tabs_swipe_summary">一覧を横にスワイプしてタブを切り替えます</string>
     <string name="drawer_tabs_swipe_pages_summary">タブの最後のページからスワイプで次のタブに、最初のページからは前のタブに移動します</string>
-    <string name="needs_tab_swipe_off">「スワイプでタブを切り替え」がオンの間は使用されません</string>
     <string name="drawer_dock_shared_state">すべてのタブで共通</string>
     <string name="feed_search_bar">フィードの検索バー</string>
     <string name="group_size_labels">サイズとラベル</string>
@@ -1240,8 +1239,6 @@
     <string name="group_shown_in">表示場所</string>
     <string name="group_shown_in_list">メインの一覧</string>
     <string name="group_all_hidden">非表示</string>
-    <string name="needs_drawer_tab_bar">「アプリドロワー」ページで「タブバー」をオンにする必要があります</string>
-    <string name="needs_tab_not_remembered">「位置を記憶」がオンの間は使用されません</string>
     <string name="needs_all_tab_shown">「「すべて」タブを非表示」がオンの間は使用されません</string>
     <string name="group_folder_letter_hint">フォルダは、アプリ一覧でその名前の文字の位置に表示されます。ここでの順序を使うには、「アプリドロワー」ページで「フォルダの位置」を「一覧の先頭」に設定してください。「タブ」までドラッグするとタブになります。</string>
     <string name="group_smart_hint">「スマート」と付いたフォルダは、アプリのカテゴリに基づいて自動で作成されたものです。削除するには、「アプリドロワー」ページで「スマートフォルダ」をオフにしてください。</string>

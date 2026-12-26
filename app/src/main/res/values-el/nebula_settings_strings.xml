@@ -491,7 +491,6 @@
     <string name="drawer_tabs_swipe">Σύρση μεταξύ καρτελών</string>
     <string name="drawer_tabs_swipe_summary">Πλάγια σύρση στη λίστα για αλλαγή καρτέλας</string>
     <string name="drawer_tabs_swipe_pages_summary">Σύρση μετά την τελευταία σελίδα μιας καρτέλας για την επόμενη ή πίσω από την πρώτη της σελίδα</string>
-    <string name="needs_tab_swipe_off">Δεν χρησιμοποιείται όσο η Σύρση μεταξύ καρτελών είναι ενεργή</string>
     <string name="drawer_dock_shared_state">ίδιο σε κάθε καρτέλα</string>
     <string name="feed_search_bar">Γραμμή αναζήτησης ροής</string>
     <string name="group_size_labels">Μέγεθος και ετικέτες</string>
@@ -1255,8 +1254,6 @@
     <string name="group_shown_in">Εμφάνιση σε</string>
     <string name="group_shown_in_list">Κύρια λίστα</string>
     <string name="group_all_hidden">κρυφή</string>
-    <string name="needs_drawer_tab_bar">Απαιτείται η Γραμμή καρτελών, στη σελίδα Συρτάρι εφαρμογών</string>
-    <string name="needs_tab_not_remembered">Δεν χρησιμοποιείται όσο η Απομνημόνευση θέσης είναι ενεργή</string>
     <string name="needs_all_tab_shown">Δεν χρησιμοποιείται όσο η Απόκρυψη της καρτέλας «Όλες» είναι ενεργή</string>
     <string name="group_folder_letter_hint">Οι φάκελοι βρίσκονται στο γράμμα τους στη λίστα εφαρμογών. Για να ισχύει η σειρά που υπάρχει εδώ, ορίστε τη Θέση φακέλων στο «Στην αρχή της λίστας» στη σελίδα Συρτάρι εφαρμογών. Σύρετε έναν επάνω στις Καρτέλες για να τον κάνετε καρτέλα.</string>
     <string name="group_smart_hint">Οι φάκελοι με τη σήμανση «Έξυπνη» δημιουργήθηκαν για εσάς, ανά κατηγορία εφαρμογών. Για να τους αφαιρέσετε, απενεργοποιήστε τους Έξυπνους φακέλους στη σελίδα Συρτάρι εφαρμογών.</string>

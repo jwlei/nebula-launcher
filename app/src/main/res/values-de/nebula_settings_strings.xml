@@ -491,7 +491,6 @@
     <string name="drawer_tabs_swipe">Zwischen Tabs wischen</string>
     <string name="drawer_tabs_swipe_summary">In der Liste seitlich wischen, um den Tab zu wechseln</string>
     <string name="drawer_tabs_swipe_pages_summary">Von der letzten Seite eines Tabs weiter zum nächsten Tab wischen oder von der ersten zurück</string>
-    <string name="needs_tab_swipe_off">Ohne Wirkung, solange „Zwischen Tabs wischen“ an ist</string>
     <string name="drawer_dock_shared_state">in jedem Tab gleich</string>
     <string name="feed_search_bar">Suchleiste im Feed</string>
     <string name="group_size_labels">Größe und Beschriftungen</string>
@@ -1255,8 +1254,6 @@
     <string name="group_shown_in">Angezeigt in</string>
     <string name="group_shown_in_list">Hauptliste</string>
     <string name="group_all_hidden">ausgeblendet</string>
-    <string name="needs_drawer_tab_bar">Erfordert die Tab-Leiste (unter „App-Drawer“)</string>
-    <string name="needs_tab_not_remembered">Ohne Wirkung, solange „Position merken“ an ist</string>
     <string name="needs_all_tab_shown">Ohne Wirkung, solange der Tab „Alle“ ausgeblendet ist</string>
     <string name="group_folder_letter_hint">Ordner stehen in der App-Liste bei ihrem Buchstaben. Damit die Reihenfolge hier gilt, stelle „Platzierung der Ordner“ auf der Seite „App-Drawer“ auf „Am Anfang der Liste“. Ziehe einen nach oben zu „Tabs“, um daraus einen Tab zu machen.</string>
     <string name="group_smart_hint">Ordner mit der Markierung „Intelligent“ wurden nach App-Kategorie für dich erstellt. Schalte „Intelligente Ordner“ auf der Seite „App-Drawer“ aus, um sie zu entfernen.</string>

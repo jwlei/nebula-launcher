@@ -91,7 +91,7 @@ class GroupTabsCardTest {
         assertEquals(GroupListRow.DefaultTab("Social", waits = null), row(prefs.copy(drawerDefaultTab = "Social")))
         assertEquals(GroupListRow.DefaultTab("First tab", waits = null), row(prefs.copy(drawerHideAllTab = true)))
         assertEquals(
-            GroupListRow.DefaultTab("All", R.string.needs_tab_not_remembered),
+            GroupListRow.DefaultTab("All", R.string.needs_no_remembered_tab),
             row(prefs.copy(drawerRememberPosition = true))
         )
     }

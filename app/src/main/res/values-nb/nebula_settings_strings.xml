@@ -1296,8 +1296,6 @@
     <string name="group_shown_in">Vises i</string>
     <string name="group_shown_in_list">Hovedlisten</string>
     <string name="group_all_hidden">skjult</string>
-    <string name="needs_drawer_tab_bar">Trenger Fanelinje, under Appskuff</string>
-    <string name="needs_tab_not_remembered">Brukes ikke mens Husk hvor du var er på</string>
     <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
     <string name="group_smart_hint">Mapper merket Smart er laget for deg etter appkategori. Slå av Smarte mapper på Appskuff-siden for å fjerne dem.</string>
@@ -1453,7 +1451,6 @@
     <string name="edit_widgets_shortcuts">Moduler og snarveier</string>
     <string name="edit_widgets_shortcuts_short">Moduler og snarveier</string>
     <string name="drawer_tabs_swipe_pages_summary">Sveip forbi en fanes siste side til neste fane, eller tilbake fra den første siden</string>
-    <string name="needs_tab_swipe_off">Brukes ikke mens Sveip mellom faner er på</string>
     <string name="drawer_grow">Plassering av appene</string>
     <string name="drawer_grow_how">Når de ikke fyller skuffen</string>
     <string name="drawer_grow_keywords">nederst, øverst, omvendt, snudd, opp ned, tommel, rekkevidde, én hånd, juster, voks fra bunnen</string>
@@ -1575,4 +1572,11 @@
     <string name="kind_style_summary">Følges her. En endring vises på alt som følger den.</string>
     <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
     <string name="set_on_page">%1$s · siden %2$s</string>
+    <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
+    <string name="tab_bar_empty">Ingen faner ennå</string>
+    <string name="needs_tab_bar_on">Trenger Fanelinje, på Fanelinje-siden</string>
+    <string name="needs_no_remembered_tab">Brukes ikke mens Husk posisjonen, på Appskuff-siden, er på</string>
+    <string name="needs_no_tab_swipe">Brukes ikke mens Sveip mellom faner, på Fanelinje-siden, er på</string>
+    <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
+    <string name="tab_bar_hidden_notice">Fanelinjen er skjult, så fanene vises ikke i skuffen. Slå på Fanelinje på Fanelinje-siden for å få dem tilbake.</string>
 </resources>

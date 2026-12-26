@@ -497,7 +497,6 @@
     <string name="drawer_tabs_swipe">Переключать вкладки свайпом</string>
     <string name="drawer_tabs_swipe_summary">Свайп вбок по списку переключает вкладку</string>
     <string name="drawer_tabs_swipe_pages_summary">Свайп за последнюю страницу вкладки открывает следующую вкладку, а назад с первой — предыдущую</string>
-    <string name="needs_tab_swipe_off">Не используется, пока включено «Переключать вкладки свайпом»</string>
     <string name="drawer_dock_shared_state">одна на всех вкладках</string>
     <string name="feed_search_bar">Строка поиска в ленте</string>
     <string name="group_size_labels">Размер и подписи</string>
@@ -1285,8 +1284,6 @@
     <string name="group_shown_in">Где показывать</string>
     <string name="group_shown_in_list">Общий список</string>
     <string name="group_all_hidden">скрыт</string>
-    <string name="needs_drawer_tab_bar">Нужна «Панель вкладок» (страница «Меню приложений»)</string>
-    <string name="needs_tab_not_remembered">Не используется, пока включено «Запоминать позицию»</string>
     <string name="needs_all_tab_shown">Не используется, пока включено «Скрыть вкладку „Все“»</string>
     <string name="group_folder_letter_hint">Папки стоят в списке приложений на своей букве. Чтобы действовал порядок отсюда, выберите для «Размещение папок» вариант «Вверху списка» на странице «Меню приложений». Перетащите папку вверх, в раздел «Вкладки», чтобы сделать её вкладкой.</string>
     <string name="group_smart_hint">Папки с пометкой «Умная» созданы для вас по категориям приложений. Чтобы убрать их, отключите «Умные папки» на странице «Меню приложений».</string>
