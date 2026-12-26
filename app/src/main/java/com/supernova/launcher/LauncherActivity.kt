@@ -4423,7 +4423,10 @@ class LauncherActivity :
             android.app.ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle()
         // From the icon, as Launcher3's opens, rather than the whole item: a
         // desktop icon spans its cell, label and all.
-        val anchor = item?.findViewById<View>(R.id.icon) ?: item?.findViewById<View>(R.id.appIcon) ?: item
+        // Nebula: wherever it is (LaunchIcon). An item that shows none, a row of
+        // a list with its icons off, has nothing to carry and opens as with Zoom.
+        val icon = item?.let(com.supernova.launcher.ui.LaunchIcon::shownIn)
+        val anchor = icon ?: item
         if (anchor == null || anchor.width == 0 || anchor.height == 0) {
             launch(null, none)
             return
@@ -4434,8 +4437,8 @@ class LauncherActivity :
             return
         }
         val style = prefs.launchAnimation
-        if (launchOnCard(style, anchor, bounds, launch)) return
-        val snapshot = if (style == LaunchAnimation.CIRCLE || style == LaunchAnimation.ADAPTIVE_ICON) {
+        if (icon != null && launchOnCard(style, icon, bounds, launch)) return
+        val snapshot = if (style == LaunchAnimation.CIRCLE || style == LaunchAnimation.ADAPTIVE_ICON && icon != null) {
             runLogged("draw launch icon") { anchor.drawToBitmap() }.getOrNull()
         } else {
             null
@@ -4448,9 +4451,8 @@ class LauncherActivity :
         val rect = android.graphics.RectF(bounds).apply { offset(-root[0].toFloat(), -root[1].toFloat()) }
         homeMotion.opens(bounds)
         if (style == LaunchAnimation.CIRCLE) {
-            val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
             val fillMs = Animations.duration(prefs, com.supernova.launcher.ui.LaunchPrelude.CIRCLE_FILL_MS)
-            launchPrelude.circle(rect.centerX(), rect.centerY(), color, fillMs) {
+            launchPrelude.circle(rect.centerX(), rect.centerY(), launchColor(anchor, snapshot), fillMs) {
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
             }
         } else {
@@ -4479,6 +4481,11 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: Circle's and the cards', from the icon without its badges.
+    private fun launchColor(icon: View, picture: android.graphics.Bitmap): Int =
+        com.supernova.launcher.ui.LaunchIcon.color(icon, picture, viewModel.appCatalog().profileBadge::colorUnder)
+            ?: android.graphics.Color.WHITE
+
     // Nebula: with no transition of the system's: animations off, or a card over
     // the screen, which was the animation.
     private fun opensStill(): Boolean =
@@ -4500,7 +4507,7 @@ class LauncherActivity :
         if (card == null || picture == null) return false
         val root = IntArray(2).also { binding.root.getLocationOnScreen(it) }
         val rect = android.graphics.RectF(bounds).apply { offset(-root[0].toFloat(), -root[1].toFloat()) }
-        val color = viewModel.appCatalog().dominantColorOf(picture) ?: android.graphics.Color.WHITE
+        val color = launchColor(anchor, picture)
         val drawn = com.supernova.launcher.ui.LaunchCardDrawable(
             card, rect, picture, color, resources.displayMetrics.density
         )

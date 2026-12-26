@@ -12,6 +12,8 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.runLogged
+import java.util.Collections
+import java.util.WeakHashMap
 
 // The system's mark for another profile (work, a dual app) on a rendered
 // icon.
@@ -22,6 +24,12 @@ import com.supernova.launcher.runLogged
 // saving just then. So it badges an empty picture instead, and that goes
 // over a copy of the icon's bitmap, where the icon is in it.
 class ProfileBadge(private val context: Context) {
+
+    // Nebula: a badged picture's colour from before its badge, for as long as
+    // the picture is kept (LaunchIcon).
+    private val under = Collections.synchronizedMap(WeakHashMap<Bitmap, Int>())
+
+    fun colorUnder(badged: Drawable): Int? = IconRenderer.bitmapOf(badged)?.let(under::get)
 
     // The icon as it is for this profile's own apps, or if badging fails.
     // Nebula: a transparent icon too (BlankIcon). A badge on it would show, and
@@ -35,7 +43,12 @@ class ProfileBadge(private val context: Context) {
                 is BitmapDrawable -> badged(icon.bitmap, 0, user).toDrawable(context.resources)
                 else -> context.packageManager.getUserBadgedIcon(icon, user)
             }
-        }.getOrNull() ?: icon
+        }.getOrNull()?.also { remember(icon, it) } ?: icon
+    }
+
+    private fun remember(icon: Drawable, badged: Drawable) {
+        val picture = IconRenderer.bitmapOf(badged) ?: return
+        DominantColor.of(IconRenderer.bitmapOf(icon))?.let { under[picture] = it }
     }
 
     // margin: what `bitmap` has around the icon on every side.

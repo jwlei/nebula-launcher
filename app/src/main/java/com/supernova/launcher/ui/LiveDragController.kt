@@ -1014,7 +1014,7 @@ class LiveDragController(
         is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder,
         is DragPayload.NewShortcut -> {
             val minSize = host.desktopIconBoxPx(viewModel.state.value.prefs)
-            iconPicture(dragIconView(anchor), minSize)
+            iconPicture(LaunchIcon.viewIn(anchor), minSize)
                 // A shortcut published without an icon shows none; it is
                 // lifted as its app's icon, centred on the finger.
                 ?: (payload as? DragPayload.DrawerShortcut)
@@ -1083,17 +1083,6 @@ class LiveDragController(
         canvas.drawBitmap(bitmap, 0f, 0f, paint)
         return out
     }
-
-    // The icon inside a new item's view, wherever it came from: a drawer
-    // tile or row, a recent-row cell (appIcon); a folder member (icon); a
-    // search row (resultIcon); the top hit's icon, armed itself; a shortcut
-    // pill, whose icon has no id.
-    private fun dragIconView(anchor: View): android.widget.ImageView? =
-        anchor.findViewById(R.id.appIcon)
-            ?: anchor.findViewById(R.id.icon)
-            ?: anchor.findViewById(R.id.resultIcon)
-            ?: anchor as? android.widget.ImageView
-            ?: (anchor as? ViewGroup)?.children?.firstNotNullOfOrNull { it as? android.widget.ImageView }
 
     private fun iconPicture(image: android.widget.ImageView?, minSize: Int = 0): DragPicture? {
         val drawable = image?.drawable ?: return null

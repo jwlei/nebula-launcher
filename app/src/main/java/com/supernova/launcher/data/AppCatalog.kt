@@ -37,7 +37,7 @@ class AppCatalog(
     private val userManager = context.getSystemService(UserManager::class.java)
     private val pm = context.packageManager
     private val iconRenderer = IconRenderer(context).apply { packMeasure = iconPacks::art }
-    private val profileBadge = ProfileBadge(context)
+    val profileBadge = ProfileBadge(context)
     private val listedShortcuts = ListedShortcuts(context, iconRenderer, profileBadge) { draw ->
         waiters.ahead { synchronized(renderLock) { draw() } }
     }

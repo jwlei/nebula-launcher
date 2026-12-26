@@ -554,8 +554,8 @@ class SearchResultsAdapter(
             binding.topHitInfo.imageTintList = ColorStateList.valueOf(cardTextColor)
             binding.topHitInfo.setOnClickListener { callbacks.onAppInfo(hit.app) }
             binding.root.contentDescription = hit.app.label
-            // The launch still grows from the app's row, as it did when the
-            // row was the target.
+            // Nebula: the launch finds the icon in the row and grows from it
+            // (LaunchIcon).
             binding.root.setOnClickListener { callbacks.onApp(binding.topHitRow, hit.app) }
             // Long-press lifts the icon, not the card: the menu opens under it and
             // the icon alone leaves the row while it is dragged.
