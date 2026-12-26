@@ -1,36 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:paddingBottom="@dimen/space_sm">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <include layout="@layout/sheet_handle" />
+    <!-- Nebula: a page over Change icon (Sheets.fullPage), named after the
+         pack, with the way back. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_sm">
 
-    <TextView
-        android:id="@+id/pickerTitle"
-        style="@style/SheetTitle"
-        android:text="@string/pick_icon" />
+        <ImageButton
+            android:id="@+id/sheetBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back"
+            app:tint="@color/textPrimary" />
+
+        <TextView
+            android:id="@+id/pickerTitle"
+            style="@style/SheetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/pick_icon" />
+    </LinearLayout>
 
     <!-- Nebula: the sheets' shared search field, magnifier and all. -->
     <EditText
         android:id="@+id/iconSearch"
         style="@style/SheetSearchField"
+        android:layout_marginTop="0dp"
         android:hint="@string/search_icons_hint"
         android:importantForAutofill="no"
         android:inputType="text" />
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_sm">
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_weight="1">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/iconGrid"
             android:layout_width="match_parent"
-            android:layout_height="420dp"
+            android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingHorizontal="@dimen/space_ms" />
+            android:paddingHorizontal="@dimen/space_ms"
+            android:paddingBottom="@dimen/space_ms" />
 
         <!-- A search that found nothing says so, as the other pickers do. -->
         <TextView

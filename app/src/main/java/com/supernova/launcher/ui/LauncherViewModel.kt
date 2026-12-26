@@ -1788,6 +1788,11 @@ class LauncherViewModel(
         }
     }
 
+    // Nebula: Change icon's line of packs (RecentPacks), and Icons by place.
+    suspend fun recentIconPacks(): List<String> = preferences.recentIconPacks()
+
+    fun noteIconPack(pack: String) = persist { preferences.noteIconPack(pack) }
+
     suspend fun whatsNewSeen(): Long? = preferences.whatsNewSeen()
 
     fun setWhatsNewSeen(versionCode: Long) = persist { preferences.setWhatsNewSeen(versionCode) }

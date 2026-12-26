@@ -295,6 +295,16 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaUsageStore.edit { it[UsageKeys.searchAppTab] = name }
     }
 
+    // Nebula: Change icon's line of icon packs, and the What's new card.
+    suspend fun recentIconPacks(): List<String> =
+        RecentPacks.decode(context.supernovaUsageStore.data.first()[UsageKeys.recentIconPacks])
+
+    suspend fun noteIconPack(pack: String) {
+        context.supernovaUsageStore.edit {
+            it[UsageKeys.recentIconPacks] = RecentPacks.noted(it[UsageKeys.recentIconPacks], pack)
+        }
+    }
+
     suspend fun whatsNewSeen(): Long? = context.supernovaUsageStore.data.first()[UsageKeys.whatsNewSeen]
 
     suspend fun setWhatsNewSeen(versionCode: Long) {

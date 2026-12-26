@@ -1784,7 +1784,14 @@
     <string name="about_egg_title">Well, look who is curious</string>
     <string name="about_egg_message">Five taps on an icon that does nothing. You were hoping for a secret menu, weren\'t you? This is all there is.\n\nSince you made it here: thank you for using Nebula. Sincerely.</string>
     <string name="about_egg_close">Close</string>
+    <!-- Change icon, a page of its own (ui/IconPickerPage). -->
+    <string name="icon_packs">Icon packs</string>
     <string name="icon_transparent">Transparent</string>
+    <string name="icon_source_gallery">Gallery</string>
+    <string name="icon_source_files">Files</string>
+    <string name="icon_pack_no_icon">No icon</string>
+    <!-- Spoken for an icon pack's row, which opens the whole pack. -->
+    <string name="icon_pack_all_icons">%1$s, all icons</string>
     <!-- The card on top of Settings after an update. -->
     <string name="whats_new_card_hint">Tap to see what changed</string>
     <string name="whats_new_dismiss">Dismiss</string>

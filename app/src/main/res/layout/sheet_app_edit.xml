@@ -184,11 +184,12 @@
                     style="@style/SheetRowTitle"
                     android:text="@string/icon_row" />
 
-                <!-- A folder's: the icon itself, beside its name. -->
+                <!-- Nebula: the icon itself; its name only while it is the
+                     default one (ui/IconRowValue). -->
                 <ImageView
                     android:id="@+id/iconValueImage"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="@dimen/space_ms"
                     android:importantForAccessibility="no"
                     android:scaleType="fitCenter"

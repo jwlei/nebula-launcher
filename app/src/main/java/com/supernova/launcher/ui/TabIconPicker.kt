@@ -38,7 +38,7 @@ object TabIconPicker {
                 }
             }
         }
-        IconPickerSheet.show(context, scope, viewModel, onPickPhoto = onPhoto) { pack, name ->
+        IconPickerSheet.show(context, scope, viewModel, onPickPhoto = onPhoto, blank = false) { pack, name ->
             viewModel.setTabIcon(tab, pack, name)
         }
     }

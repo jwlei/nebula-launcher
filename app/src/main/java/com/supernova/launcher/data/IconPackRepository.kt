@@ -77,7 +77,17 @@ class IconPackRepository(private val context: Context) {
 
     fun loadedPack(): String? = loadedPackage
 
+    // Nebula: what the packs say of the installed apps, once read; the
+    // catalog says which those are.
+    @Volatile private var installedApps: Set<String> = emptySet()
+    private val matches = PackMatches { installedApps }
+
+    fun keepMatchesFor(apps: List<LaunchableApp>) {
+        installedApps = apps.mapTo(HashSet()) { it.packageName }
+    }
+
     fun reload() {
+        matches.clear()
         synchronized(browsed) { browsed.evictAll() }
         forgetArtBoxes()
         val pack = loadedPackage ?: return
@@ -88,6 +98,7 @@ class IconPackRepository(private val context: Context) {
     // Nebula: for an updated pack that is not the applied one: Edit's picker and
     // the icons picked from it kept its old icons and names until a restart.
     fun forgetBrowsed(packageName: String) {
+        matches.forget(packageName)
         synchronized(browsed) { browsed.remove(packageName) }
         synchronized(artBoxes) { artBoxes.remove(packageName) }
     }
@@ -177,7 +188,6 @@ class IconPackRepository(private val context: Context) {
         var names: List<String>? = null
         // Name to id for the pack's drawables (PackDrawableIds), once read.
         var ids: Map<String, Int>? = null
-        var byApp: Map<String, List<Pair<String, String>>>? = null
     }
 
     private val browsed = android.util.LruCache<String, BrowsedPack>(BROWSED_PACKS)
@@ -503,10 +513,8 @@ class IconPackRepository(private val context: Context) {
     @android.annotation.SuppressLint("DiscouragedApi")
     fun matchesFor(packPackage: String, packageName: String, className: String): List<String> {
         val pack = browse(packPackage) ?: return emptyList()
-        val byApp = synchronized(pack) {
-            pack.byApp ?: readEntries(pack.resources, packPackage).also { pack.byApp = it }
-        }
-        return matchOrder(byApp[packageName].orEmpty(), "$packageName/$className")
+        val entries = matches.entries(packPackage, packageName) { readEntries(pack.resources, packPackage) }
+        return matchOrder(entries, "$packageName/$className")
             .filter { pack.resources.getIdentifier(it, "drawable", packPackage) != 0 }
     }
 

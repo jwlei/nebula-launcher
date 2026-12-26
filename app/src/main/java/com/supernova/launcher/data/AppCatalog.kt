@@ -119,7 +119,7 @@ class AppCatalog(
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
         // Without what an app updated meanwhile was read as (AppScanGuard).
         activityInfoByKey = synchronized(renderLock) { scanGuard.end(scan, iconCache) }
-        return pm.withUpdateTimes(apps)
+        return pm.withUpdateTimes(apps).also(iconPacks::keepMatchesFor)
     }
 
     // Per-app overrides pushed from the model; cache keys stay pure identity

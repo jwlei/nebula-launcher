@@ -59,7 +59,11 @@ object UsageKeys {
     // name. Never in the main store, so not in `all`.
     val searchAppTab: Preferences.Key<String> = stringPreferencesKey("search_app_tab")
 
+    // Nebula: the icon packs last picked from (RecentPacks), and the release
+    // whose What's new was opened or dismissed (WhatsNewCard), by versionCode.
+    val recentIconPacks: Preferences.Key<String> = stringPreferencesKey("recent_icon_packs")
     val whatsNewSeen: Preferences.Key<Long> = longPreferencesKey("whats_new_seen")
+
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }
 

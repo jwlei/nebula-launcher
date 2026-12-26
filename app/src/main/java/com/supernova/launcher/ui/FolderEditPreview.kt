@@ -28,7 +28,9 @@ internal class FolderEditPreview(
     // What Save would write: the name, Hide label, and the icon.
     data class State(val name: String, val hidden: Boolean, val icon: FolderEditSheet.IconChoice)
 
-    private val icon = IconDrawing(scope, listOf(binding.previewIcon, binding.iconValueImage), draw)
+    private val icon = IconDrawing(scope, listOf(binding.previewIcon, binding.iconValueImage), draw) {
+        IconRowValue.backed(binding, it)
+    }
 
     fun render() {
         val state = now()
@@ -53,7 +55,9 @@ internal class FolderEditPreview(
     class IconDrawing(
         private val scope: CoroutineScope,
         private val views: List<ImageView>,
-        private val draw: () -> Drawable?
+        private val draw: () -> Drawable?,
+        // Nebula: the last view is the Icon row's, on the sheet's card.
+        private val backed: (Drawable) -> Drawable
     ) {
         private var job: Job? = null
 
@@ -62,7 +66,9 @@ internal class FolderEditPreview(
             job = scope.launch {
                 // One drawing per view: a drawable has one set of bounds, so
                 // two views sharing one would size it for whichever drew last.
-                val drawn = withContext(Dispatchers.Default) { views.map { draw() } }
+                val drawn = withContext(Dispatchers.Default) {
+                    views.mapIndexed { at, _ -> draw()?.let { if (at == views.lastIndex) backed(it) else it } }
+                }
                 views.zip(drawn).forEach { (view, picture) ->
                     view.setImageDrawable(picture)
                     view.visibility = if (picture == null) View.GONE else View.VISIBLE

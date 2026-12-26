@@ -145,6 +145,8 @@ additions.
   presets have separate colors for light and dark mode.
 - Icon packs, icon shapes and sizes, glass icons, and your own font for
   labels.
+- Change icon: the app's icon in every icon pack on one page, with the packs
+  you used last on top.
 - A transparent icon, for an app you want to tap but not see.
 - App opening animation: with Adaptive icon, an app opens out of the icon you
   tap and settles back on it.
@@ -278,6 +280,8 @@ additions.
   and one for landscape. Turn them on in Settings, Labs.
 - **Improved color picker.** Any color and opacity, or one of the gradients
   made from your wallpaper's colors, previewed on what you're coloring.
+- **Change icon page.** See an app's icon in every icon pack at once, with the
+  packs you used last on top, or make it transparent.
 - **Icon gestures.** Give any icon an action for swipe left, swipe right and
   double tap, beside swipe up and down.
 - **More gesture actions.** Flashlight, screenshot, camera, media, volume.

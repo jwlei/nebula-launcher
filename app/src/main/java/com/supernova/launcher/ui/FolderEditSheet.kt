@@ -132,7 +132,9 @@ object FolderEditSheet {
             // No wallpaper behind to preview it on (Settings), or no place
             // of its own to show it in: the Icon row shows the icon.
             binding.previewCard.visibility = View.GONE
-            FolderEditPreview.IconDrawing(scope, listOf(binding.iconValueImage), picks::drawn)::redraw
+            FolderEditPreview.IconDrawing(scope, listOf(binding.iconValueImage), picks::drawn) {
+                IconRowValue.backed(binding, it)
+            }::redraw
         } else {
             // The preview names it, as an app's does: no title.
             AppEditSheet.dressForPreview(context, viewModel, dialog, binding)
@@ -241,9 +243,7 @@ object FolderEditSheet {
     ) {
         val context = binding.root.context
         fun renderIcon() {
-            binding.iconValue.text = icon.photo?.let { context.getString(R.string.icon_photo) }
-                ?: icon.name?.let { IconPickerSheet.pickLabel(viewModel, icon.pack, it) }
-                ?: context.getString(R.string.option_default)
+            IconRowValue.show(binding, viewModel, icon)
             // The default icon is the folder's own preview: nothing to fit.
             binding.reshapeRow.visibility = if (icon.isCustom) View.VISIBLE else View.GONE
             onChanged()
