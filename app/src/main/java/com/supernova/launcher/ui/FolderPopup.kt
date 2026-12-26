@@ -75,6 +75,9 @@ class FolderPopup(private val context: Context) {
     // taken as look is; the default grows the whole card out of it.
     var motion = FolderMotion()
 
+    // Nebula: the shade and blur behind, from a card to the one in its place.
+    private val behindCards = FolderBehindCards { FolderBehind(context, it) }
+
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
 
@@ -437,7 +440,7 @@ class FolderPopup(private val context: Context) {
         // behindDim comes resolved (FolderBehind.dimOf); DIM_AUTO, the
         // default, reads as none.
         binding.folderScrim.setBackgroundColor(android.graphics.Color.TRANSPARENT)
-        val behind = FolderBehind.of(context, behindDim, behindBlur)
+        val behind = behindCards.next(FolderBehind.strengthOf(context, behindDim, behindBlur))
         binding.folderCard.layoutParams = FrameLayout.LayoutParams(
             if (immersive) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
             if (fill) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
