@@ -6,6 +6,14 @@
   <a href="https://www.jleiros.com/nebula/guide/"><img src="docs/badge-guide.png" alt="Read the guide" height="80"></a>
 </p>
 
+> [!IMPORTANT]
+> From January 2027, Google starts to block installs of Android apps from
+> developers it has not verified, step by step for all countries and stores.
+> Nebula's publication on Google Play is pending. Until then,
+> [allow apps from unverified developers](#apps-from-unverified-developers)
+> on your phone to install and update Nebula. It takes 24 hours, so do it
+> early.
+
 Nebula Launcher is a private, open-source home screen for Android that can
 work and look exactly the way you want, so you find and launch your apps
 quickly, with a workflow that fits you best. It is an independent fork of
@@ -333,6 +341,23 @@ Backup > Import backup. Nebula imports backups from:
 The guide walks through all of it:
 [getting started](https://www.jleiros.com/nebula/guide/#start) and
 [backup, restore and moving in](https://www.jleiros.com/nebula/guide/#backup).
+
+### Apps from unverified developers
+
+Until Nebula is on Google Play, a phone that Google's block has reached needs
+this setting to install or update it from GitHub or Obtainium. You set it
+once, for all apps:
+
+1. Turn on Developer options: in Settings > About phone, tap Build number
+   seven times. On Samsung phones it is under About phone > Software
+   information.
+2. In Settings > System > Developer options, turn on **Allow apps from
+   unverified developers** and follow the steps on the screen.
+3. Wait 24 hours, then choose to keep it on for seven days or indefinitely.
+
+Android still shows a warning when you install: tap **Install anyway**.
+Installing with `adb` needs none of this. Google explains it in
+[its help page](https://support.google.com/android/answer/17588095).
 
 ## Super Launcher
 
