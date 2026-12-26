@@ -1491,6 +1491,7 @@
     <string name="placed_icons_keywords">bruk ikonpakke, dokkikoner, mappeikoner, egne ikoner</string>
     <string name="whats_new_card_hint">Trykk for å se hva som er endret</string>
     <string name="whats_new_dismiss">Lukk</string>
+    <string name="whats_new_since_title">Nytt siden %1$s</string>
     <!-- The drawer's New tab, and where newly installed apps go. -->
     <string name="drawer_hide_all_tab_about">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Nye apper får fanen Nye til du flytter dem.</string>
     <string name="drawer_new">Nye</string>

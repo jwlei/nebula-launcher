@@ -210,7 +210,7 @@ additions.
   can also be copied to a folder you pick. Each shows a picture of its home
   page and what a restore would change.
 - Check for updates in Settings, which opens the latest release.
-- What's new as a page, with a card on top of Settings after an update.
+- What's new as a page, with a card in Settings after an update.
 
 **Privacy**
 - No internet permission, no ads, no tracking, no account, no Google services

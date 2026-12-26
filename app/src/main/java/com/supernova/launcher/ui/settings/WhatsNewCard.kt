@@ -1,64 +1,64 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
-import com.supernova.launcher.databinding.ActivitySettingsBinding
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.databinding.ItemSettingWhatsNewBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// Nebula: a card on top of Settings after an update, saying there is a What's
-// new to read. Opened or dismissed once, here or in About, it is gone until the
-// next release (UsageKeys.whatsNewSeen).
-internal class WhatsNewCard(
-    private val binding: ActivitySettingsBinding,
+// Nebula: the first row of Settings' two main lists after an update, saying
+// there is a What's new to read. Opened or dismissed once, here or in About, it
+// is gone until the next release or test build (UsageKeys.whatsNewSeen). Like LockButtons it
+// stands outside the cards, untitled, so search and group labels pass it by.
+class WhatsNewCard(
+    private val context: Context,
     private val viewModel: LauncherViewModel,
     private val scope: CoroutineScope,
-    private val open: () -> Unit
-) {
-    private val context: Context get() = binding.root.context
-    private var unread: Long? = null
+    private val open: () -> Unit,
+    // It came or went: the list is to look again.
+    private val onChanged: () -> Unit
+) : SettingItem() {
+    override val title: Int = 0
+    override val visibleIf: (LauncherPrefs) -> Boolean = { heading != null }
 
-    // Whether one of the two main lists is showing, not a page or a search.
-    var onMainList = false
-        set(value) {
-            field = value
-            show()
-        }
+    // "What's new in 0.3.6.1", while there is one to read.
+    private var heading: String? = null
 
     init {
-        binding.whatsNewCard.setOnClickListener { open() }
-        binding.whatsNewDismiss.setOnClickListener { seen() }
         scope.launch {
             val release = withContext(Dispatchers.IO) { AboutLinks.releaseNotes(context) } ?: return@launch
             val info = context.packageManager.getPackageInfo(context.packageName, 0)
             val updated = info.lastUpdateTime > info.firstInstallTime
-            if (!isUnread(release.code, viewModel.whatsNewSeen(), updated)) return@launch
-            val version = ReleaseNotes.versionOf(info.versionName.orEmpty())
-            binding.whatsNewCardTitle.text = context.getString(R.string.about_whats_new_title, version)
-            unread = release.code
-            show()
+            if (!isUnread(release.order, viewModel.whatsNewSeen(), updated)) return@launch
+            heading = AboutLinks.whatsNewTitle(context, release)
+            onChanged()
         }
     }
 
     fun seen() {
-        unread = null
-        show()
+        heading = null
+        onChanged()
         scope.launch {
             val release = withContext(Dispatchers.IO) { AboutLinks.releaseNotes(context) } ?: return@launch
-            viewModel.setWhatsNewSeen(release.code)
+            viewModel.setWhatsNewSeen(release.order)
         }
     }
 
-    private fun show() {
-        binding.whatsNewBox.isVisible = onMainList && unread != null
+    class Holder(private val binding: ItemSettingWhatsNewBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(item: WhatsNewCard) {
+            binding.whatsNewCardTitle.text = item.heading
+            binding.whatsNewCard.setOnClickListener { item.open() }
+            binding.whatsNewDismiss.setOnClickListener { item.seen() }
+        }
     }
 
     companion object {
-        // seen: the last release read or dismissed. Someone new to Nebula
+        // By ReleaseNotes.Release.order. seen: the last one read or dismissed. Someone new to Nebula
         // has nothing to compare with, so a first install shows none.
         fun isUnread(release: Long, seen: Long?, updated: Boolean): Boolean =
             if (seen == null) updated else release > seen

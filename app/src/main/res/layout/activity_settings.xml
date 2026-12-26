@@ -5,7 +5,6 @@
      key) would wash the whole screen grey. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
@@ -124,64 +123,6 @@
             android:layout_height="wrap_content"
             android:background="@android:color/transparent"
             app:elevation="0dp">
-
-            <!-- After an update, until it is opened or dismissed
-                 (ui/settings/WhatsNewCard). It scrolls away before the title. -->
-            <FrameLayout
-                android:id="@+id/whatsNewBox"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/settings_gutter"
-                android:paddingTop="@dimen/space_sm"
-                android:visibility="gone"
-                app:layout_scrollFlags="scroll">
-
-                <LinearLayout
-                    android:id="@+id/whatsNewCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_whats_new_card"
-                    android:foreground="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:minHeight="64dp"
-                    android:orientation="horizontal"
-                    android:paddingStart="@dimen/space_md"
-                    android:paddingEnd="@dimen/space_sm"
-                    tools:ignore="UselessParent">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical"
-                        android:paddingVertical="@dimen/space_ms">
-
-                        <TextView
-                            android:id="@+id/whatsNewCardTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="sans-serif-medium"
-                            android:textColor="@color/settingsText"
-                            android:textSize="@dimen/text_body" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/whats_new_card_hint"
-                            android:textColor="@color/settingsTextSecondary"
-                            android:textSize="@dimen/text_secondary" />
-                    </LinearLayout>
-
-                    <ImageButton
-                        android:id="@+id/whatsNewDismiss"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:background="?attr/selectableItemBackgroundBorderless"
-                        android:contentDescription="@string/whats_new_dismiss"
-                        android:src="@drawable/ic_menu_remove"
-                        app:tint="@color/settingsTextSecondary" />
-                </LinearLayout>
-            </FrameLayout>
 
             <!-- Padding, not margins: a hidden child's margins still count
                  toward the bar's scroll range. The two main lists share one

@@ -63,19 +63,33 @@ object AboutLinks {
         }
     }
 
-    // Nebula: what this release changed (ReleaseNotes), or the newest the
-    // app carries (a debug build ahead of its notes). Null when it carries
-    // none.
+    // Nebula: what this release changed (ReleaseNotes), a test build since
+    // the last public release, or the newest notes the app carries (a debug
+    // build ahead of its notes). Null when it carries none.
     fun releaseNotes(context: Context): ReleaseNotes.Release? {
-        val notes = runCatching { context.assets.list("") }.getOrNull().orEmpty()
-            .mapNotNull { name -> NOTES.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull()?.let { it to name } }
-            .mapNotNull { (code, name) ->
-                runCatching { context.assets.open(name).bufferedReader().use { it.readText() } }.getOrNull()
-                    ?.let { code to it }
-            }.toMap()
+        val files = runCatching { context.assets.list("") }.getOrNull().orEmpty()
         val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         val code = info?.let(androidx.core.content.pm.PackageInfoCompat::getLongVersionCode) ?: 0L
-        return ReleaseNotes.latest(notes, code)
+        val testBuild = files.firstNotNullOfOrNull { name ->
+            ReleaseNotes.sinceOf(name)?.let { since ->
+                read(context, name)?.let { ReleaseNotes.testBuild(since, it, code, info?.versionName.orEmpty()) }
+            }
+        }
+        if (testBuild != null) return testBuild
+        val notes = files
+            .mapNotNull { name -> NOTES.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull()?.let { it to name } }
+            .mapNotNull { (release, name) -> read(context, name)?.let { release to it } }
+        return ReleaseNotes.latest(notes.toMap(), code)
+    }
+
+    private fun read(context: Context, asset: String): String? =
+        runCatching { context.assets.open(asset).bufferedReader().use { it.readText() } }.getOrNull()
+
+    // Nebula: "What's new in 0.3.6.1", or in a test build since it.
+    fun whatsNewTitle(context: Context, release: ReleaseNotes.Release?): String {
+        release?.since?.let { return context.getString(R.string.whats_new_since_title, it) }
+        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+        return context.getString(R.string.about_whats_new_title, ReleaseNotes.versionOf(version))
     }
 
     // Every release's notes, one after another.

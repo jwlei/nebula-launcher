@@ -60,7 +60,7 @@ object UsageKeys {
     val searchAppTab: Preferences.Key<String> = stringPreferencesKey("search_app_tab")
 
     // Nebula: the icon packs last picked from (RecentPacks), and the release
-    // whose What's new was opened or dismissed (WhatsNewCard), by versionCode.
+    // whose What's new was opened or dismissed (WhatsNewCard), by its order.
     val recentIconPacks: Preferences.Key<String> = stringPreferencesKey("recent_icon_packs")
     val whatsNewSeen: Preferences.Key<Long> = longPreferencesKey("whats_new_seen")
 

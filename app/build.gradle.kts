@@ -33,6 +33,14 @@ val nebulaDev = providers.gradleProperty("nebulaDev").orNull?.also {
     require((it.toIntOrNull() ?: 0) > 0) { "-PnebulaDev takes the test build's number, 1 or up, not '$it'" }
 }
 
+// Nebula: -PnebulaNotes=<folder>, for a test build: what it changed since the
+// last public release, as since-<that version>.txt, shown as its What's new in
+// place of the release's own (ReleaseNotes).
+val nebulaNotes = providers.gradleProperty("nebulaNotes").orNull?.also {
+    require(nebulaDev != null) { "-PnebulaNotes is for a test build: it takes -PnebulaDev too" }
+    require(rootProject.file(it).isDirectory) { "-PnebulaNotes takes the folder with the notes, not '$it'" }
+}
+
 android {
     namespace = "com.supernova.launcher"
     compileSdk = 37
@@ -195,6 +203,7 @@ androidComponents {
         variant.sources.assets?.addStaticSourceDirectory(
             rootProject.file("fastlane/metadata/android/en-US/changelogs").path
         )
+        nebulaNotes?.let { variant.sources.assets?.addStaticSourceDirectory(rootProject.file(it).path) }
     }
 }
 

@@ -559,7 +559,7 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: the tab bar at the foot takes the navigation bar.
         frame = SettingsFrame(window, binding, ::contentGutter)
         whatsNewCard = com.supernova.launcher.ui.settings
-            .WhatsNewCard(binding, viewModel, lifecycleScope, ::showWhatsNew)
+            .WhatsNewCard(this, viewModel, lifecycleScope, ::showWhatsNew, ::whatsNewChanged)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets.also(frame::fit) }
         // A finger drag on the list takes the keyboard down. Nebula: not on a
         // search's results while it is set to stay (ResultsKeyboard); they
@@ -1351,7 +1351,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: blur that can't show the wallpaper says so on Theme too, where
     // the looks that blur are picked.
-    private fun styleRows(): List<SettingItem> = listOf(styleWarning) + styleSection.items
+    private fun styleRows(): List<SettingItem> = listOf(whatsNewCard, styleWarning) + styleSection.items
 
     // Nebula: Launcher style and the picked style's card, on the root list.
     private lateinit var styleMenu: LauncherStyleMenu
@@ -1413,6 +1413,7 @@ class SettingsActivity : AppCompatActivity() {
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
+            add(whatsNewCard)
             add(com.supernova.launcher.ui.settings.LockButtons(viewModel))
             add(blurWarning())
             // Nebula: only while another launcher is the default; it is
@@ -1537,7 +1538,6 @@ class SettingsActivity : AppCompatActivity() {
         val root = section == null && asPage == null
         tabSwipe.enabled = root && !searchActive
         frame.showTabs(root)
-        whatsNewCard.onMainList = root && !searchActive
         // A restored page or a search result can change tabs without a tap.
         binding.settingsTabs.current = currentTab.ordinal
         binding.rootTitle.isVisible = root
@@ -3186,7 +3186,15 @@ class SettingsActivity : AppCompatActivity() {
         onPick: (Int) -> Unit
     ) = showChoice(title, labels.toList(), selected, onPick = onPick)
 
-    // Nebula: a page (WhatsNewSheet), and read once the card on top has gone.
+    // Nebula: a list at its top stays there, or the card would come in over it,
+    // out of sight.
+    private fun whatsNewChanged() {
+        val atTop = !binding.settingsRecycler.canScrollVertically(-1)
+        adapter.updatePrefs(viewModel.state.value.prefs)
+        if (atTop) binding.settingsRecycler.scrollToPosition(0)
+    }
+
+    // Nebula: a page (WhatsNewSheet), and read, so the card goes.
     private fun showWhatsNew() {
         whatsNewCard.seen()
         com.supernova.launcher.ui.settings.WhatsNewSheet(this, viewModel.state.value.prefs).show()

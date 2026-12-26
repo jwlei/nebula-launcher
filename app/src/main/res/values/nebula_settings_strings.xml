@@ -1813,9 +1813,11 @@
     </plurals>
     <string name="placed_icons_same">These apps already have those icons</string>
     <string name="placed_icons_keywords">apply icon pack, dock icons, folder icons, custom icons</string>
-    <!-- The card on top of Settings after an update. -->
+    <!-- The card in Settings after an update (WhatsNewCard). -->
     <string name="whats_new_card_hint">Tap to see what changed</string>
     <string name="whats_new_dismiss">Dismiss</string>
+    <!-- In a test build: since the last public release. -->
+    <string name="whats_new_since_title">What\'s new since %1$s</string>
     <!-- The drawer's New tab, and where newly installed apps go. -->
     <string name="drawer_hide_all_tab_about">Apps and folders that are in no other tab are then not listed in the drawer. New apps are in a tab named New until you move them.</string>
     <string name="drawer_new">New</string>

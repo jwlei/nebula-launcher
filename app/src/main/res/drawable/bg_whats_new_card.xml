@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the What's new card on top of Settings (ui/settings/WhatsNewCard). -->
+<!-- Nebula: the What's new card in Settings' main lists (ui/settings/WhatsNewCard),
+     bordered in the accent so it stands out from the cards under it. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="@dimen/radius_card" />
     <solid android:color="@color/settingsCard" />
+    <stroke android:width="2dp" android:color="?attr/colorAccent" />
 </shape>

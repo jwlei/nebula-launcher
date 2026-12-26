@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: after an update, until it is opened or dismissed: the first row of
+     Settings' two main lists, under the search bar (ui/settings/WhatsNewCard).
+     In a frame, as the list takes a row's own background off. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:id="@+id/whatsNewCard"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_whats_new_card"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="64dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="@dimen/space_sm"
+        tools:ignore="UselessParent">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/space_ms">
+
+            <TextView
+                android:id="@+id/whatsNewCardTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/settingsText"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/whats_new_card_hint"
+                android:textColor="@color/settingsTextSecondary"
+                android:textSize="@dimen/text_secondary" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/whatsNewDismiss"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/whats_new_dismiss"
+            android:src="@drawable/ic_menu_remove"
+            app:tint="@color/settingsTextSecondary" />
+    </LinearLayout>
+</FrameLayout>

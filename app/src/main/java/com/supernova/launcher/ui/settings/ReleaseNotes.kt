@@ -5,6 +5,8 @@ package com.supernova.launcher.ui.settings
 // in up to four parts: the Highlights, for someone who reads no further, then
 // what it Added, Fixed and Adjusted. Earlier releases are in the full
 // changelog, which the page links to under it (WhatsNewSheet).
+// A test build carries what is new since the last public release instead
+// (since-0.x.x.y.txt, -PnebulaNotes in app/build.gradle.kts).
 // Pure, for tests: AboutLinks.releaseNotes reads the files.
 object ReleaseNotes {
 
@@ -21,8 +23,26 @@ object ReleaseNotes {
     // What a line is about is set off when it is this short ("App drawer: ...").
     private const val TOPIC_MOST = 32
 
-    // code: the release the notes are of, by its versionCode.
-    data class Release(val code: Long, val text: String)
+    // Room for a release's test builds, between its code and the next one's.
+    private const val BUILDS = 10_000L
+
+    private val SINCE = Regex("""since-(.+)\.txt""")
+    private val BUILD = Regex("""-dev\.(\d+)""")
+
+    // code: the release the notes are of, by its versionCode. since: the
+    // public release a test build's notes start after. build: its number.
+    data class Release(val code: Long, val text: String, val since: String? = null, val build: Long = 0) {
+        // Later for each one that has something new to read: a release, then
+        // the test builds that follow it, which share its versionCode.
+        val order: Long get() = code * BUILDS + build
+    }
+
+    // The public release a test build's note file starts after, by the
+    // file's name; null for any other file.
+    fun sinceOf(fileName: String): String? = SINCE.matchEntire(fileName)?.groupValues?.get(1)
+
+    fun testBuild(since: String, text: String, code: Long, versionName: String): Release =
+        Release(code, text.trim(), since, BUILD.find(versionName)?.groupValues?.get(1)?.toLongOrNull() ?: 0)
 
     // topic: how many of the text's first letters say what it is about.
     data class Line(val text: String, val nested: Boolean = false, val listed: Boolean = true, val topic: Int = 0)

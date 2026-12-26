@@ -34,9 +34,9 @@ internal class WhatsNewSheet(private val context: Context, prefs: LauncherPrefs)
 
     fun show() {
         val views = SheetWhatsNewBinding.inflate(LayoutInflater.from(colors))
-        val version = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
-        views.whatsNewTitle.text = context.getString(R.string.about_whats_new_title, ReleaseNotes.versionOf(version))
-        val page = AboutLinks.releaseNotes(context)?.let { ReleaseNotes.page(it.text) }
+        val release = AboutLinks.releaseNotes(context)
+        views.whatsNewTitle.text = AboutLinks.whatsNewTitle(context, release)
+        val page = release?.let { ReleaseNotes.page(it.text) }
             ?: ReleaseNotes.page(context.getString(R.string.about_whats_new_none))
         page.parts.forEachIndexed { index, part -> views.whatsNewParts.addView(card(part, first = index == 0)) }
         views.whatsNewClosing.isVisible = page.closing != null

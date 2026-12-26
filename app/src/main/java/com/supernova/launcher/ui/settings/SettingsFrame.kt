@@ -27,7 +27,7 @@ internal class SettingsFrame(
     // Each one's design padding is kept: insets come again on every change,
     // and a padding set is absolute.
     private val columns = listOf(
-        binding.settingsToolbar, binding.whatsNewBox, binding.rootTitle, binding.previewFrame, binding.rootSearch,
+        binding.settingsToolbar, binding.rootTitle, binding.previewFrame, binding.rootSearch,
         binding.settingsRecycler, binding.tabPreview, binding.groupsPane
     ).map(::Padded)
     private val bar = Padded(tabs)
