@@ -4067,12 +4067,7 @@ class DrawerController(
             showTabsRow(prefs)
             applyInsetPadding()
             shownTabIndex = -1
-            if (selectedTab != null) {
-                selectedTab = null
-                fitLetterRoom()
-                if (populated) submit()
-                updateFastScrollerVisibility()
-            }
+            if (selectedTab != null) showAllAlone(prefs)
             return
         }
 
@@ -4106,6 +4101,20 @@ class DrawerController(
         shownTabIndex = target
         selectedTab = tabs.getTabAt(target)?.tag
         if (tabSwipeable()) peekList ?: newTabPeek()
+    }
+
+    // The last tab beside All went, and with it the bar, while it showed (the
+    // New tab emptied, the last group deleted). As All picked on the bar: its
+    // list in place of the tab's, which else kept the row that was on top, and
+    // from its own top.
+    private fun showAllAlone(prefs: LauncherPrefs) {
+        selectedTab = null
+        fitLetterRoom()
+        if (populated) submit(replace = true)
+        updateFastScrollerVisibility()
+        if (!populated) return
+        refreshGridRows(prefs)
+        showTabPlace(binding.drawerSearch.text.isNullOrEmpty())
     }
 
     // Held, a tab opens its menu. Every view, reused ones too: TabLayout
