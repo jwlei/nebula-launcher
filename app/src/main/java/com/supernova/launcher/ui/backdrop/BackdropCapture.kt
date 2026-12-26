@@ -56,7 +56,10 @@ class BackdropCapture(
     private var taking: Take? = null
     private var tries = 0
     private val restore = Runnable { drop() }
-    private val run = Runnable { capture() }
+    private val run = Runnable {
+        screenWatch.look()
+        capture()
+    }
     // What the wallpaper last reported: a live one reports the colours it
     // has over and over, or others as it plays, and neither is another
     // wallpaper (ColorReports).
@@ -73,6 +76,8 @@ class BackdropCapture(
             soon()
         }
     }
+
+    private val screenWatch = ScreenWatch(activity) { soon() }
 
     // Due, with the drawer open say: taken once the home screen is clear.
     private val clearAgain by lazy {
@@ -112,7 +117,10 @@ class BackdropCapture(
     // After the way back in has settled: an app's closing animation would
     // be in the picture.
     override fun onResume(owner: LifecycleOwner) {
-        if (auto) Backdrop.forgetScreen()
+        if (auto) {
+            Backdrop.forgetScreen()
+            screenWatch.start()
+        }
         // Left before the turned home screen was drawn: awaited anew.
         if (turn.awaited) settle() else soon()
     }
@@ -122,6 +130,7 @@ class BackdropCapture(
     override fun onPause(owner: LifecycleOwner) {
         if (taking != null) show()
         clearAgain.stop()
+        screenWatch.stop()
     }
 
     // The screen was turned, or a foldable opened or closed, with the home
