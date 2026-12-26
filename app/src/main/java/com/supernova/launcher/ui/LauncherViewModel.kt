@@ -2403,7 +2403,7 @@ class LauncherViewModel(
 
     // Nebula: what one of them holds; throws for one that can't be read.
     suspend fun backupSetup(file: java.io.File): com.supernova.launcher.data.BackupPayload =
-        repository.backupSetup(file)
+        repository.backupSetup(file, catalog.placeKeeper(getApplication()), widgetBoundCheck())
 
     // One snapshot per session, taken once the real layout has loaded. A
     // failed write gets one more try, on a later change, not one on every

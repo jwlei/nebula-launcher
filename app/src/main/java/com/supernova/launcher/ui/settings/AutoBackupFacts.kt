@@ -6,6 +6,7 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.BackupHomePage
 import com.supernova.launcher.data.BackupPayload
+import com.supernova.launcher.data.ComparedHomes
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.ItemType
@@ -44,25 +45,30 @@ internal class AutoBackupFacts(
     class Details(val changes: List<Group>?, val picture: BackupHomeView.Picture?)
 
     private val icons = BackupIcons(context, viewModel)
+    private val besides = BackupKinds(context, now)
 
+    // payload: what a restore would write (LauncherRepository.backupSetup).
     fun of(payload: BackupPayload): Details {
         val then = Setup(payload.model, payload.prefs)
+        val homes = ComparedHomes(then, now)
         // An app that is private or hidden, then or now, is never named or
         // drawn: this page asks for no lock.
         val unnamed = SkippedApps.unnamed(then.prefs) + SkippedApps.unnamed(now.prefs)
         return Details(
-            changes = runLogged("compare a backup") { changes(then, payload.themes, unnamed) }.getOrNull(),
+            changes = runLogged("compare a backup") { changes(payload, homes, unnamed) }.getOrNull(),
             picture = runLogged("draw a backup's home page") {
-                BackupHomePage.of(then, unnamed).let { BackupHomeView.Picture(it, icons.of(it)) }
+                BackupHomePage.of(homes.shown, unnamed).let { BackupHomeView.Picture(it, icons.of(it)) }
             }.getOrNull()
         )
     }
 
     // The home screen, dock and drawer first, then the look, then every other
-    // setting in the order of its page.
-    private fun changes(then: Setup, themes: List<ThemeFile>, unnamed: Set<String>): List<Group> {
-        val parts = SetupChanges.between(then, now)
-        if (parts.isEmpty()) return emptyList()
+    // setting in the order of its page, then by its kind what has no row.
+    // None only where a restore would change nothing.
+    private fun changes(payload: BackupPayload, homes: ComparedHomes, unnamed: Set<String>): List<Group> {
+        val then = homes.then
+        val now = homes.now
+        val themes = payload.themes
         val lines = LinkedHashMap<String, MutableList<String>>()
         fun add(@StringRes title: Int, texts: List<String>) {
             if (texts.isNotEmpty()) lines.getOrPut(context.getString(title)) { mutableListOf() } += texts
@@ -71,7 +77,7 @@ internal class AutoBackupFacts(
             val (from, to) = listOf(now, then).map { context.getString(HomePieceLabels.of(it.mode)) }
             add(R.string.launcher_style, listOf(change(from, to)))
         }
-        add(R.string.settings_section_home, placed(PlacedDiff.home(then, now), unnamed) + pages(then))
+        add(R.string.settings_section_home, placed(PlacedDiff.home(then, now), unnamed) + pages(then, now))
         add(R.string.settings_section_dock, placed(PlacedDiff.dock(then, now), unnamed))
         add(R.string.settings_section_drawer, drawer(then.prefs))
         val look = look(now.prefs, themes) to look(then.prefs, themes)
@@ -80,14 +86,17 @@ internal class AutoBackupFacts(
         // A theme that goes by another name is one line, not one for each of
         // its colours: the rest is compared with that theme already on.
         val like = if (renamed) dressed(now.prefs, then.prefs) else now.prefs
-        SettingsDiff(context, index, namesOf(viewModel.state.value.apps, unnamed)).lines(like, then.prefs).forEach {
-            lines.getOrPut(it.page) { mutableListOf() } += it.text
+        val told = SettingsDiff(context, index, namesOf(viewModel.state.value.apps, unnamed)).of(like, then.prefs)
+        told.lines.forEach { lines.getOrPut(it.page) { mutableListOf() } += it.text }
+        val kinds = besides.of(payload, homes) + BackupKind.untold(like, then.prefs, told.rows, homes.screenKey)
+        kinds.sorted().forEach { kind ->
+            val text = context.getString(kind.text)
+            if (text !in lines[context.getString(kind.title)].orEmpty()) add(kind.title, listOf(text))
         }
-        if (then.model.appOverrides != now.model.appOverrides) {
-            add(R.string.auto_backup_other, listOf(context.getString(R.string.auto_backup_app_edits)))
+        // Whatever else tells two setups apart has a line too.
+        if (lines.isEmpty() && SetupChanges.between(then, now).isNotEmpty()) {
+            add(BackupKind.SMALLER.title, listOf(context.getString(BackupKind.SMALLER.text)))
         }
-        // What differs has no row of its own.
-        if (lines.isEmpty()) add(R.string.auto_backup_other, listOf(context.getString(R.string.auto_backup_unlisted)))
         return lines.map { (title, texts) -> Group(title, texts) }
     }
 
@@ -113,7 +122,7 @@ internal class AutoBackupFacts(
         return listOfNotNull(apps, counted(R.plurals.widget_count, widgets.size)).joinToString(", ").ifEmpty { null }
     }
 
-    private fun pages(then: Setup): List<String> =
+    private fun pages(then: Setup, now: Setup): List<String> =
         listOfNotNull(count(R.plurals.auto_backup_pages, now.model.pageCount, then.model.pageCount))
 
     private fun drawer(then: LauncherPrefs): List<String> {

@@ -1282,6 +1282,16 @@
     <string name="auto_backup_groups">Changes tabs or folders</string>
     <string name="auto_backup_other">Other</string>
     <string name="auto_backup_app_edits">App names or icons</string>
+    <!-- What a restore changes that has no settings row, each a line on the card under the name of its page:
+         the first two are home screens other than the one in use (landscape, unfolded; List, Search by index). -->
+    <string name="auto_backup_screens">The layout on other screens</string>
+    <string name="auto_backup_styles">The layout in other launcher styles</string>
+    <string name="auto_backup_widget_looks">The look or settings of widgets</string>
+    <string name="auto_backup_order">The order of apps and folders</string>
+    <string name="auto_backup_folder_looks">Folders with their own settings</string>
+    <string name="auto_backup_gestures">What gestures or the Home button open</string>
+    <string name="auto_backup_feed">Cards or their order</string>
+    <string name="auto_backup_themes">Adds themes back to My themes</string>
     <string name="auto_backup_unlisted">Smaller settings</string>
     <string name="auto_backup_more" tools:ignore="PluralsCandidate">+%1$d more</string>
     <plurals name="auto_backup_pages">

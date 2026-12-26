@@ -16,12 +16,18 @@ internal class SettingsDiff(
 ) {
     class Line(val page: String, val text: String)
 
-    fun lines(now: LauncherPrefs, then: LauncherPrefs): List<Line> =
-        index.differing(now, then).flatMap { entry ->
+    // rows: the ones that have a line.
+    class Told(val lines: List<Line>, val rows: List<SettingItem>)
+
+    fun of(now: LauncherPrefs, then: LauncherPrefs): Told {
+        val entries = index.differing(now, then)
+        val lines = entries.flatMap { entry ->
             val group = entry.row as? SettingItem.LabelGroup
             val texts = if (group != null) labels(group, now, then) else listOf(text(entry, now, then))
             texts.map { Line(entry.sectionLabel, it) }
         }
+        return Told(lines, entries.map { it.row })
+    }
 
     private fun text(entry: SettingsSearchIndex.Entry, now: LauncherPrefs, then: LauncherPrefs): String {
         val title = listOf(entry.card, entry.itemLabel).filter { it.isNotEmpty() }

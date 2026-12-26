@@ -1313,9 +1313,19 @@ class LauncherRepository(private val context: Context) {
     ): ImportResult = restore(readBackup(raw), isInstalled, widgetBound, snapshotFirst, preview)
 
     // Nebula: what a restore of an automatic backup would bring, for its card
-    // under Automatic backups (AutoBackupsSheet). Only reads.
-    suspend fun backupSetup(file: File): BackupPayload = withContext(Dispatchers.IO) {
-        readBackup(file.readText()).let { it.copy(model = ModelMigrations.migrate(it.model)) }
+    // under Automatic backups (AutoBackupsSheet): what restore() would write,
+    // not all the file holds. Only reads.
+    suspend fun backupSetup(
+        file: File,
+        isInstalled: (packageName: String, userSerial: Long) -> Boolean,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): BackupPayload = withContext(Dispatchers.IO) {
+        val payload = readBackup(file.readText())
+        payload.copy(
+            model = RestoredLayout.of(payload.model, isInstalled, widgetBound).model,
+            prefs = restoredPrefs(payload.prefs, widgetBound),
+            themes = com.supernova.launcher.ui.theme.ThemeFiles.restorable(payload.themes)
+        )
     }
 
     // One of Super Launcher's own backups, brought up to this build and this
@@ -1452,31 +1462,13 @@ class LauncherRepository(private val context: Context) {
         snapshotFirst: Boolean = true,
         preview: Boolean = false
     ): ImportResult {
-        val migrated = ModelMigrations.migrate(payload.model)
-
-        // Apps that vanished since the backup would render as dead icons.
-        val skipped = SkippedApps.itemsOf(LauncherModes.itemsOf(migrated), isInstalled)
-        val missing = skipped.map { it.id }.toSet()
+        val layout = RestoredLayout.of(payload.model, isInstalled, widgetBound)
+        val validated = layout.model
         // Nebula: private here counts too, in a backup from before it was.
         // Read before the restore below replaces it.
         val unnamed = SkippedApps.unnamed(payload.prefs) +
             SkippedApps.unnamed(LauncherPreferences.decode(context.supernovaStore.data.first()))
-
-        // A folder left empty goes, and one that held only that folder too.
-        // Another launcher's folder of only folders or widgets arrives empty.
-        val validated = LauncherModes.onEvery(migrated) { layout ->
-            val kept = layout.items.filterNot { it.id in missing }
-            RestoredWidgets.withStaleCleared(
-                layout.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
-                widgetBound
-            )
-        }
-        val restoredPrefs = if (widgetBound(payload.prefs.searchBarWidgetId, payload.prefs.searchBarWidgetProvider)) {
-            payload.prefs
-        } else {
-            payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
-        }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
-            .let { withDockWidgetsChecked(it, widgetBound) }
+        val restoredPrefs = restoredPrefs(payload.prefs, widgetBound)
 
         if (!preview) {
             applyRestore(validated, restoredPrefs, snapshotFirst)
@@ -1493,11 +1485,23 @@ class LauncherRepository(private val context: Context) {
 
         return ImportResult(
             restored = validated.items.size,
-            droppedApps = SkippedApps.told(SkippedApps.appsOf(skipped), unnamed),
+            droppedApps = SkippedApps.told(SkippedApps.appsOf(layout.skipped), unnamed),
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
                 if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )
     }
+
+    // A backup's settings as a restore writes them: without the widgets that
+    // are not bound here.
+    private fun restoredPrefs(
+        prefs: LauncherPrefs,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): LauncherPrefs = if (widgetBound(prefs.searchBarWidgetId, prefs.searchBarWidgetProvider)) {
+        prefs
+    } else {
+        prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
+    }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
+        .let { withDockWidgetsChecked(it, widgetBound) }
 
     // The drawer dock's widgets that are not this install's go: a dead id
     // shows nothing, and a live one is some other widget's.

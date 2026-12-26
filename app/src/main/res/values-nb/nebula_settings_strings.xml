@@ -1023,6 +1023,14 @@
     <string name="auto_backup_groups">Endrer faner eller mapper</string>
     <string name="auto_backup_other">Annet</string>
     <string name="auto_backup_app_edits">Appnavn eller ikoner</string>
+    <string name="auto_backup_screens">Oppsettet på andre skjermer</string>
+    <string name="auto_backup_styles">Oppsettet i andre startskjermstiler</string>
+    <string name="auto_backup_widget_looks">Utseendet til eller innstillingene for widgeter</string>
+    <string name="auto_backup_order">Rekkefølgen på apper og mapper</string>
+    <string name="auto_backup_folder_looks">Mapper med egne innstillinger</string>
+    <string name="auto_backup_gestures">Hva bevegelser eller startknappen åpner</string>
+    <string name="auto_backup_feed">Kort eller rekkefølgen på dem</string>
+    <string name="auto_backup_themes">Legger temaer tilbake i Mine temaer</string>
     <string name="auto_backup_unlisted">Mindre innstillinger</string>
     <string name="auto_backup_more">+%1$d til</string>
     <plurals name="auto_backup_pages">

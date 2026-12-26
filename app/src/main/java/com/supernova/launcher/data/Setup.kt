@@ -6,7 +6,8 @@ import com.supernova.launcher.modes.ScreenLayouts
 
 // Nebula: a home screen and its settings: the ones in use, or those a backup
 // holds (LauncherRepository.backupSetup).
-class Setup(val model: LauncherModel, stored: LauncherPrefs) {
+// stored: the settings as they are kept, the main screen's grid among them.
+class Setup(val model: LauncherModel, val stored: LauncherPrefs) {
 
     // With the grid and dock of the screen the layout is for.
     val prefs: LauncherPrefs = ScreenLayouts.onScreen(stored, model.screen)
