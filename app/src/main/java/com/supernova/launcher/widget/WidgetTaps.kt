@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.view.children
+import com.supernova.launcher.modes.HomePieceFrame
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.screenRect
 
@@ -11,6 +12,8 @@ import com.supernova.launcher.ui.screenRect
 // a part with a tap of its own, or a list, whose rows have them. Where nothing
 // does, two taps are the home screen's Double tap, as on empty space. The
 // widget's own frame, and a stack's, don't count: they only take the hold.
+// Nebula's own pieces (the List launcher, the letters) take every tap: they
+// answer touches with no click listener, and a tap on their gaps is theirs too.
 internal object WidgetTaps {
 
     // A widget of the page is there, and nothing in it takes the tap.
@@ -20,7 +23,7 @@ internal object WidgetTaps {
     }
 
     fun takes(widget: View, x: Int, y: Int): Boolean =
-        (widget as? ViewGroup)?.children.orEmpty().any { takesHere(it, x, y) }
+        widget is HomePieceFrame || (widget as? ViewGroup)?.children.orEmpty().any { takesHere(it, x, y) }
 
     private fun takesHere(view: View, x: Int, y: Int): Boolean {
         if (view.visibility != View.VISIBLE || !view.screenRect().contains(x, y)) return false

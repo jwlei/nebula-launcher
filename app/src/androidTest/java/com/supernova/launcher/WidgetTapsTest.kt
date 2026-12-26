@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.ListView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.modes.HomePieceFrame
 import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.WidgetTaps
 import org.junit.Assert.assertFalse
@@ -57,6 +58,17 @@ class WidgetTapsTest {
             visibility = View.INVISIBLE
         }
         assertFalse(takes(widget(hidden), ON_PART))
+    }
+
+    // The letter column answers through onTouchEvent, with no click listener.
+    @Test
+    fun aPieceOfNebulasOwnTakesEveryTap() = instrumentation.runOnMainSync {
+        val piece = HomePieceFrame(context).apply {
+            addView(View(context), FrameLayout.LayoutParams(HALF, HALF))
+            layout(0, 0, SIZE, SIZE)
+        }
+        assertTrue(takes(piece, ON_PART))
+        assertTrue(takes(piece, BESIDE))
     }
 
     private companion object {
