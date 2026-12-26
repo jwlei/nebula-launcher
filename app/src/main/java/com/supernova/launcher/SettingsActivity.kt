@@ -165,6 +165,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var catalogueActions: SettingsCatalogue.Actions
 
     // Nebula: the preview scrolling away with the rows (U3).
+    private lateinit var whatsNewCard: com.supernova.launcher.ui.settings.WhatsNewCard
     private lateinit var previewFold: com.supernova.launcher.ui.settings.PreviewFold
 
     // Nebula: what opens a folded preview: a bar in the hand, and a change on
@@ -556,6 +557,8 @@ class SettingsActivity : AppCompatActivity() {
         }
         // Nebula: the tab bar at the foot takes the navigation bar.
         frame = SettingsFrame(window, binding, ::contentGutter)
+        whatsNewCard = com.supernova.launcher.ui.settings
+            .WhatsNewCard(binding, viewModel, lifecycleScope, ::showWhatsNew)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets.also(frame::fit) }
         // A finger drag on the list takes the keyboard down. Nebula: not on a
         // search's results while it is set to stay (ResultsKeyboard); they
@@ -668,15 +671,7 @@ class SettingsActivity : AppCompatActivity() {
                     .setPositiveButton(R.string.ok, null)
                     .show()
             },
-            showWhatsNew = {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle(getString(R.string.about_whats_new_title, SupernovaApp.versionLabel(this).orEmpty()))
-                    .setMessage(com.supernova.launcher.ui.settings.AboutLinks.whatsNew(this))
-                    .setPositiveButton(R.string.ok, null)
-                    .show()
-                    // The full changelog's link on top takes a tap.
-                    .findViewById<android.widget.TextView>(android.R.id.message)
-                    ?.movementMethod = android.text.method.LinkMovementMethod.getInstance()
+            showWhatsNew = ::showWhatsNew,
             },
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,
@@ -1535,6 +1530,7 @@ class SettingsActivity : AppCompatActivity() {
         val root = section == null && asPage == null
         tabSwipe.enabled = root && !searchActive
         frame.showTabs(root)
+        whatsNewCard.onMainList = root && !searchActive
         // A restored page or a search result can change tabs without a tap.
         binding.settingsTabs.current = currentTab.ordinal
         binding.rootTitle.isVisible = root
@@ -3182,6 +3178,12 @@ class SettingsActivity : AppCompatActivity() {
         selected: Int,
         onPick: (Int) -> Unit
     ) = showChoice(title, labels.toList(), selected, onPick = onPick)
+
+    // Nebula: a page (WhatsNewSheet), and read once the card on top has gone.
+    private fun showWhatsNew() {
+        whatsNewCard.seen()
+        com.supernova.launcher.ui.settings.WhatsNewSheet(this, viewModel.state.value.prefs).show()
+    }
 
     private fun showIconPackPicker() {
         lifecycleScope.launch {

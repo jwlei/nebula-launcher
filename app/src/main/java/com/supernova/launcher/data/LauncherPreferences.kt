@@ -295,6 +295,12 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaUsageStore.edit { it[UsageKeys.searchAppTab] = name }
     }
 
+    suspend fun whatsNewSeen(): Long? = context.supernovaUsageStore.data.first()[UsageKeys.whatsNewSeen]
+
+    suspend fun setWhatsNewSeen(versionCode: Long) {
+        context.supernovaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
+    }
+
     suspend fun setDockPageState(value: Int) {
         context.supernovaUsageStore.edit { it[UsageKeys.dockPageState] = value.coerceAtLeast(0) }
     }

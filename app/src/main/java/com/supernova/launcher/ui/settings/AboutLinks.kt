@@ -66,7 +66,7 @@ object AboutLinks {
     // Nebula: what this release changed (ReleaseNotes), or the newest the
     // app carries (a debug build ahead of its notes). Null when it carries
     // none.
-    fun releaseNotes(context: Context): String? {
+    fun releaseNotes(context: Context): ReleaseNotes.Release? {
         val notes = runCatching { context.assets.list("") }.getOrNull().orEmpty()
             .mapNotNull { name -> NOTES.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull()?.let { it to name } }
             .mapNotNull { (code, name) ->
@@ -75,30 +75,12 @@ object AboutLinks {
             }.toMap()
         val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
         val code = info?.let(androidx.core.content.pm.PackageInfoCompat::getLongVersionCode) ?: 0L
-        return ReleaseNotes.latest(notes, code, info?.versionName.orEmpty())
+        return ReleaseNotes.latest(notes, code)
     }
 
-    // What's new as shown: a link to every release's notes on top, then
-    // this one's, the names of its parts in bold. The dialog's message has to take link taps (LinkMovementMethod).
-    fun whatsNew(context: Context): CharSequence {
-        val link = context.getString(R.string.about_full_changelog)
-        val url = context.getString(R.string.about_source_url) + "/blob/main/CHANGELOG.md"
-        val notes = releaseNotes(context) ?: context.getString(R.string.about_whats_new_none)
-        return android.text.SpannableStringBuilder(link).apply {
-            setSpan(object : android.text.style.ClickableSpan() {
-                override fun onClick(widget: android.view.View) = open(widget.context, url)
-            }, 0, link.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append("\n\n")
-            val from = length
-            append(notes)
-            ReleaseNotes.headings(notes).forEach {
-                setSpan(
-                    android.text.style.StyleSpan(android.graphics.Typeface.BOLD), from + it.first, from + it.last + 1,
-                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
-    }
+    // Every release's notes, one after another.
+    fun changelogUrl(context: Context): String =
+        context.getString(R.string.about_source_url) + "/blob/main/CHANGELOG.md"
 
     private val NOTES = Regex("""(\d+)\.txt""")
 }

@@ -1788,6 +1788,10 @@ class LauncherViewModel(
         }
     }
 
+    suspend fun whatsNewSeen(): Long? = preferences.whatsNewSeen()
+
+    fun setWhatsNewSeen(versionCode: Long) = persist { preferences.setWhatsNewSeen(versionCode) }
+
     suspend fun packDrawableNames(packPackage: String): List<String> =
         withContext(Dispatchers.Default) { catalog.listPackDrawables(packPackage) }
 

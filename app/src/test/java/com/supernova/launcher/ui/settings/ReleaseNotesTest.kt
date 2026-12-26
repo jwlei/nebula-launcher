@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui.settings
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -20,34 +22,68 @@ class ReleaseNotesTest {
     @Test
     fun onlyTheInstalledReleasesNotesAreShown() {
         assertEquals(
-            "Nebula 0.3.3.2\n\nAdded:\n- Search by index\n\nFixed:\n- The clock",
-            ReleaseNotes.latest(notes, 3302L, "0.3.3.2")
+            ReleaseNotes.Release(3302L, "Added:\n- Search by index\n\nFixed:\n- The clock"),
+            ReleaseNotes.latest(notes, 3302L)
         )
-        assertEquals("Nebula 0.3.3.1\n\nAdded:\n- A new icon", ReleaseNotes.latest(notes, 3301L, "0.3.3.1"))
+        assertEquals("Added:\n- A new icon", ReleaseNotes.latest(notes, 3301L)?.text)
     }
 
     // A dev build of a release says the release, not its build number.
     @Test
     fun aDevBuildIsNamedWithoutItsBuildNumber() {
-        assertEquals("Nebula 0.3.4\n\nAdded:\n- Something later", ReleaseNotes.latest(notes, 3401L, "0.3.4-dev.7"))
+        assertEquals("0.3.4", ReleaseNotes.versionOf("0.3.4-dev.7"))
+        assertEquals("0.3.4.2", ReleaseNotes.versionOf("0.3.4.2"))
     }
 
     // A build ahead of its notes shows the newest it carries.
     @Test
     fun aBuildAheadOfItsNotesShowsTheNewest() {
-        assertEquals("Nebula 0.3.4.2\n\nAdded:\n- Something later", ReleaseNotes.latest(notes, 3402L, "0.3.4.2"))
+        assertEquals(3401L, ReleaseNotes.latest(notes, 3402L)?.code)
     }
 
     @Test
     fun onlySupernovasNotesAreShownAsTheyAre() {
         val own = mapOf(33L to "Supernova's own notes.")
-        assertEquals("Supernova's own notes.", ReleaseNotes.latest(own, 33L, "0.3.3"))
+        assertEquals("Supernova's own notes.", ReleaseNotes.latest(own, 33L)?.text)
+        val line = ReleaseNotes.page("Supernova's own notes.").parts.single().lines.single()
+        assertEquals(ReleaseNotes.Line("Supernova's own notes.", listed = false), line)
+        assertNull(ReleaseNotes.latest(emptyMap(), 33L))
     }
 
     @Test
-    fun thePartsNamesAreFoundWhereTheyStand() {
-        val text = "Nebula 0.3.7\n\nHighlights:\n- New animations\n\nAdded:\n- Added: a word in a line"
-        assertEquals(listOf("Highlights:", "Added:"), ReleaseNotes.headings(text).map(text::substring))
+    fun thePageIsThePartsWithTheirLinesAndTheClosingOne() {
+        val page = ReleaseNotes.page(
+            "Highlights:\n- New animations\n\nAdded:\n- App drawer\n  - Undo: after a drop\n" +
+                "- Added: a word in a line\n${ReleaseNotes.MINOR}\n\nHappy holidays!\n"
+        )
+        assertEquals(listOf("Highlights", "Added"), page.parts.map { it.name })
+        assertEquals(
+            listOf(
+                ReleaseNotes.Line("App drawer", topic = 10),
+                ReleaseNotes.Line("Undo: after a drop", nested = true, topic = 4),
+                ReleaseNotes.Line("Added: a word in a line", topic = 5),
+                ReleaseNotes.Line(ReleaseNotes.MINOR, listed = false)
+            ),
+            page.parts[1].lines
+        )
+        assertEquals("Happy holidays!", page.closing)
+    }
+
+    // A sentence with a colon far into it has no topic.
+    @Test
+    fun onlyAShortStartIsATopic() {
+        val text = "Position of the apps while they don't fill the drawer: Top or Bottom"
+        assertEquals(0, ReleaseNotes.page("Added:\n- $text").parts.single().lines.single().topic)
+    }
+
+    // The card on top of Settings: after an update until it is read or
+    // dismissed, and never on a first install.
+    @Test
+    fun theCardShowsOncePerRelease() {
+        assertTrue(WhatsNewCard.isUnread(3601L, seen = null, updated = true))
+        assertFalse(WhatsNewCard.isUnread(3601L, seen = null, updated = false))
+        assertFalse(WhatsNewCard.isUnread(3601L, seen = 3601L, updated = true))
+        assertTrue(WhatsNewCard.isUnread(3602L, seen = 3601L, updated = true))
     }
 
     // Someone who reads only the top knows why to update, and the rest is the

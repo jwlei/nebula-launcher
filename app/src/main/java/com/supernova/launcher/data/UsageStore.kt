@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -58,6 +59,7 @@ object UsageKeys {
     // name. Never in the main store, so not in `all`.
     val searchAppTab: Preferences.Key<String> = stringPreferencesKey("search_app_tab")
 
+    val whatsNewSeen: Preferences.Key<Long> = longPreferencesKey("whats_new_seen")
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }
 

@@ -1463,4 +1463,6 @@
     <string name="about_egg_title">Se, der var noen nysgjerrig</string>
     <string name="about_egg_message">Fem trykk på et ikon som ikke gjør noe. Du håpet på en hemmelig meny, ikke sant? Dette er alt som er her.\n\nSiden du kom helt hit: takk for at du bruker Nebula. Oppriktig.</string>
     <string name="about_egg_close">Lukk</string>
+    <string name="whats_new_card_hint">Trykk for å se hva som er endret</string>
+    <string name="whats_new_dismiss">Lukk</string>
 </resources>
