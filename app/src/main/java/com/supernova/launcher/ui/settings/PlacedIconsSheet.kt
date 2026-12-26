@@ -1,14 +1,10 @@
 package com.supernova.launcher.ui.settings
 
-import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.ImageView
-import android.widget.LinearLayout
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -29,8 +25,11 @@ import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.dp
-import com.supernova.launcher.ui.ownCopy
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -45,9 +44,6 @@ internal class PlacedIconsSheet(
     private val host: View,
     private val anchor: () -> View?
 ) {
-    // An app the pack has an icon for: its name in the pack, and the icon.
-    private class Found(val name: String, val icon: Drawable)
-
     private val look = PickerLook.of(activity, viewModel.state.value.prefs)
     private val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
     private val views = SheetPlacedIconsBinding.inflate(LayoutInflater.from(colors))
@@ -55,10 +51,10 @@ internal class PlacedIconsSheet(
     private val model: LauncherModel = viewModel.state.value.model
 
     private val ticked = mutableSetOf<PlacedIcons.Place>()
-    private val rows = LinkedHashMap<IconPack, ItemPlacedPackBinding>()
+    private val rows = LinkedHashMap<IconPack, PlacedPackRow>()
 
-    // Each pack's icons, by AppItemEdits.appKey; missing until it is read.
-    private val found = HashMap<IconPack, Map<String, Found>>()
+    // The packs read and their icons drawn, until the sheet is gone.
+    private val reading = CoroutineScope(activity.lifecycleScope.coroutineContext.let { it + SupervisorJob(it.job) })
     private var picked: IconPack? = null
 
     fun show() {
@@ -73,7 +69,7 @@ internal class PlacedIconsSheet(
         look.sheet(dialog)
         Sheets.fullPage(dialog)
         AppTraySheet.fillBars(dialog, look)
-        val reading = activity.lifecycleScope.launch { readPacks() }
+        reading.launch { readPacks() }
         dialog.setOnDismissListener { reading.cancel() }
         dialog.show()
     }
@@ -115,24 +111,26 @@ internal class PlacedIconsSheet(
                 picked = pack
                 update()
             }
-            rows[pack] = row
+            rows[pack] = PlacedPackRow(row, reading) { name ->
+                viewModel.appCatalog().packDrawable(pack.packageName, name)?.let { IconBacking.on(look.card, it) }
+            }
             views.placedPacks.addView(row.root)
         }
         update()
         val apps = PlacedIcons.apps(model, PlacedIcons.Place.entries.toSet())
-        packs.forEach { pack ->
-            found[pack] = withContext(Dispatchers.Default) { iconsFor(pack.packageName, apps) }
-            update()
+        rows.forEach { (pack, row) ->
+            row.names = withContext(Dispatchers.Default) { namesFor(pack.packageName, apps) }
+            row.show(PlacedIcons.apps(model, ticked))
+            enableButtons()
         }
     }
 
-    private fun iconsFor(pack: String, apps: List<LauncherItem>): Map<String, Found> {
+    private fun namesFor(pack: String, apps: List<LauncherItem>): Map<String, String> {
         val catalog = viewModel.appCatalog()
         return apps.distinctBy(AppItemEdits::appKey).mapNotNull { app ->
             val key = AppItemEdits.appKey(app) ?: return@mapNotNull null
-            catalog.packMatches(pack, app.packageName.orEmpty(), app.className.orEmpty()).firstNotNullOfOrNull { name ->
-                catalog.packDrawable(pack, name)?.let { key to Found(name, IconBacking.on(look.card, it)) }
-            }
+            val icons = catalog.packMatches(pack, app.packageName.orEmpty(), app.className.orEmpty())
+            icons.firstOrNull()?.let { key to it }
         }.toMap()
     }
 
@@ -140,27 +138,16 @@ internal class PlacedIconsSheet(
     private fun update() {
         val apps = PlacedIcons.apps(model, ticked)
         rows.forEach { (pack, row) ->
-            row.packSelected.isInvisible = pack != picked
-            row.root.isSelected = pack == picked
-            val icons = found[pack] ?: return@forEach
-            val covered = apps.mapNotNull { icons[AppItemEdits.appKey(it)] }
-            row.packCovers.text = activity.getString(R.string.placed_icons_covers, covered.size, apps.size)
-            showIcons(row.packPreview, covered.distinctBy { it.name })
+            row.mark(picked = pack == picked)
+            row.show(apps)
         }
-        val covers = picked?.let(found::get)?.let { icons -> apps.any { AppItemEdits.appKey(it) in icons } }
-        enable(views.placedApply, covers == true)
+        enableButtons()
+    }
+
+    private fun enableButtons() {
+        val names = rows[picked]?.names.orEmpty()
+        enable(views.placedApply, PlacedIcons.covered(PlacedIcons.apps(model, ticked), names).isNotEmpty())
         enable(views.placedReset, PlacedIcons.changed(model, ticked) > 0)
-    }
-
-    private fun showIcons(strip: LinearLayout, icons: List<Found>) {
-        strip.removeAllViews()
-        icons.take(PREVIEWS).forEach { icon ->
-            strip.addView(ImageView(colors).apply { setImageDrawable(icon.icon.ownCopy()) }, previewSize())
-        }
-    }
-
-    private fun previewSize() = LinearLayout.LayoutParams(colors.dp(PREVIEW_DP), colors.dp(PREVIEW_DP)).apply {
-        marginEnd = colors.dp(PREVIEW_GAP_DP)
     }
 
     private fun enable(button: View, on: Boolean) {
@@ -170,7 +157,7 @@ internal class PlacedIconsSheet(
 
     private fun apply() {
         val pack = picked ?: return
-        val names = found[pack].orEmpty().mapValues { it.value.name }
+        val names = rows[pack]?.names.orEmpty()
         viewModel.noteIconPack(pack.packageName)
         change(R.plurals.placed_icons_done) { PlacedIcons.applied(it, ticked.toSet(), pack.packageName, names) }
     }
@@ -201,9 +188,6 @@ internal class PlacedIconsSheet(
         const val PLACE_SP = 16f
         const val PLACE_ROW_DP = 48
         const val PLACE_GAP_DP = 12
-        const val PREVIEWS = 6
-        const val PREVIEW_DP = 32
-        const val PREVIEW_GAP_DP = 8
         const val DIMMED = 0.4f
     }
 }

@@ -55,6 +55,15 @@ class PlacedIconsTest {
         assertEquals(model.edit("named"), after.edit("named"))
     }
 
+    // What a pack's row counts and shows: by app, though two share an icon.
+    @Test
+    fun aPackCoversEachAppItHasAnIconFor() {
+        val apps = PlacedIcons.apps(model, setOf(Place.HOME, Place.FOLDERS))
+        assertEquals(listOf("icon", "icon", "icon"), PlacedIcons.covered(apps, names))
+        assertEquals(listOf("icon", "icon"), PlacedIcons.covered(apps, names - "0/com.named/com.named.Main"))
+        assertEquals(emptyList<String>(), PlacedIcons.covered(apps, emptyMap()))
+    }
+
     @Test
     fun resetTakesOffTheIconsInThePickedPlacesOnly() {
         val worn = PlacedIcons.applied(model, Place.entries.toSet(), "com.pack", names)

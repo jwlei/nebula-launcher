@@ -25,6 +25,11 @@ object PlacedIcons {
     fun changed(model: LauncherModel, places: Set<Place>): Int =
         apps(model, places).count { it.appEdit?.hasIcon() == true }
 
+    // The pack's icon for each of the apps it has one for, in their order; two
+    // apps can share one.
+    fun covered(apps: List<LauncherItem>, names: Map<String, String>): List<String> =
+        apps.mapNotNull { app -> AppItemEdits.appKey(app)?.let(names::get) }
+
     // names: the pack's icon for an app, by AppItemEdits.appKey. An app the
     // pack has none for keeps the icon it has. As picked in Edit: a shape or
     // style picked before stays, and a photo goes.
