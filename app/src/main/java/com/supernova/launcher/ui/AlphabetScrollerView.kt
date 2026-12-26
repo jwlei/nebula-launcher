@@ -339,8 +339,20 @@ class AlphabetScrollerView @JvmOverloads constructor(
             val privateSpace = (list.adapter as? AppDrawerAdapter)?.privateSectionPosition() ?: -1
             val until = FastScrollMath.end(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
             list.jumpToRowsOf(section.position, until, look.place)
+            (list as? EdgeFadeRecyclerView)?.spotlight?.rows =
+                FastScrollMath.itemsOf(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
+            spotlight()
         }
         return true
+    }
+
+    // The other letters' apps go faint with the wave and come back with it.
+    private fun spotlight() {
+        val list = list as? EdgeFadeRecyclerView ?: return
+        val amount = if (look.fadeOthers) swell else 0f
+        if (amount == 0f && !list.spotlight.on) return
+        list.spotlight.amount = amount
+        list.invalidate()
     }
 
     // The part of the list a place in the column takes it to.
@@ -406,6 +418,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val duration = animationMs(SWELL_MS)
         if (duration == 0L) {
             swell = target
+            spotlight()
             invalidate()
             return
         }
@@ -414,6 +427,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
             interpolator = Motion.OUT
             addUpdateListener {
                 swell = it.animatedValue as Float
+                spotlight()
                 invalidate()
             }
             start()
@@ -474,7 +488,9 @@ data class AlphabetLook(
     val stripDp: Float = DEFAULT_STRIP_DP,
     val edgeDp: Float = stripDp * EDGE_OF_STRIP,
     // Nebula: where in the list a picked letter comes to stand.
-    val place: LetterPlace = LetterPlace.TOP
+    val place: LetterPlace = LetterPlace.TOP,
+    // The other letters' apps are faint while a finger is on the column.
+    val fadeOthers: Boolean = false
 ) {
     companion object {
         private const val DEFAULT_HEIGHT = 0.6f
@@ -493,7 +509,8 @@ data class AlphabetLook(
             haptics = prefs.drawerAlphabetHaptic,
             bubble = prefs.drawerAlphabetBubble,
             stripDp = prefs.drawerAlphabetWidth.toFloat(),
-            place = DrawerLetters.of(prefs).place
+            place = DrawerLetters.of(prefs).place,
+            fadeOthers = DrawerLetters.of(prefs).fadeOthers
         )
 
         // The room the list leaves beside the letters, in dp: none where they

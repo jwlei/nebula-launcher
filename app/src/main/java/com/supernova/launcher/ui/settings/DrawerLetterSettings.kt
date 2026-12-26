@@ -133,7 +133,13 @@ internal class DrawerLetterSettings(
                     )
                 )
             }
-        ).resettable(RowReset.of({ DrawerLetters.of(it).place }) { place -> edit { copy(place = place) } })
+        ).resettable(RowReset.of({ DrawerLetters.of(it).place }) { place -> edit { copy(place = place) } }),
+        SettingItem.Toggle(
+            R.string.letters_fade,
+            get = { DrawerLetters.of(it).fadeOthers },
+            set = { on -> edit { copy(fadeOthers = on) } },
+            subtitle = R.string.letters_fade_summary
+        )
     ).map { it.hiddenWhen(::noLetterColumn).nested(2) }
 
     private fun edit(change: DrawerLetters.() -> DrawerLetters) =

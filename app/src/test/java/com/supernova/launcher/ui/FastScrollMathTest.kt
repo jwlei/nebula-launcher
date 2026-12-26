@@ -126,6 +126,16 @@ class FastScrollMathTest {
         assertEquals(listOf(7, 40), ends(listOf(c, m), privateSpace = -1))
     }
 
+    // Dragged by hand, a letter's apps are in more than one place: all of them
+    // stay bright while a finger is on it (LetterSpotlight).
+    @Test
+    fun aLettersItemsAreEveryRunOfIt() {
+        val sections = FastScrollMath.sections(listOf(2 to "A", 3 to "A", 4 to "B", 5 to "A", 6 to "C"))
+        val spotlight = LetterSpotlight()
+        spotlight.rows = FastScrollMath.itemsOf(sections.first(), sections, privateSpace = -1, itemCount = 7)
+        assertEquals(listOf(2, 3, 5), (-1..7).filter(spotlight::lit))
+    }
+
     @Test
     fun aListWithoutLettersFollowsTheThumb() {
         val result = FastScrollMath.sectionTarget(0.25f, IntArray(0), 1000)

@@ -242,7 +242,7 @@ additions.
   in the drawer's layout or a different one. Hold the app drawer button at
   its top to show hidden or private apps.
 - **Alphabet scroll bar.** Slide along the letters in the app drawer to jump
-  through your apps.
+  through your apps, and fade the apps of the other letters if you like.
 - **New launcher styles (beta).** Use an A to Z list as your home screen,
   similar to Niagara, or use Search by index. Turn them on in Settings, Labs.
 - **Improved search.** Also finds system settings, sets timers and alarms,

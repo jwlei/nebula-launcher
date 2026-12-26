@@ -241,7 +241,7 @@ class DrawerLetterSettingsTest {
 
     private val changed = DrawerLetters(
         grouped = true, first = 3, line = false, headingSp = 22, foldersLead = true, marks = false,
-        place = LetterPlace.CENTER, keepRoom = true
+        place = LetterPlace.CENTER, keepRoom = true, fadeOthers = true
     )
 
     @Test
@@ -256,6 +256,7 @@ class DrawerLetterSettingsTest {
             R.string.letters_marks to prefs(changed.copy(marks = true), foldersFirst = false),
             R.string.letter_place to prefs(changed.copy(place = LetterPlace.TOP), foldersFirst = false),
             R.string.letters_room to prefs(changed.copy(keepRoom = false), foldersFirst = false),
+            R.string.letters_fade to prefs(changed.copy(fadeOthers = false), foldersFirst = false),
             R.string.folder_place to prefs(changed.copy(foldersLead = false))
         )
         for ((title, expected) in after) {

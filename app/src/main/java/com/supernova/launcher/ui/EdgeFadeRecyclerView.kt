@@ -63,6 +63,9 @@ open class EdgeFadeRecyclerView @JvmOverloads constructor(
             }
         }
 
+    // Nebula: the letter column's (LetterSpotlight); its owner invalidates.
+    val spotlight = LetterSpotlight()
+
     // Nebula: the drawer's fade at both edges, the bottom one taking in
     // what the list scrolls under there (a keyboard, the navigation
     // handle); null for none, a card that ends at its list.
@@ -104,7 +107,7 @@ open class EdgeFadeRecyclerView @JvmOverloads constructor(
         val w = width.toFloat()
         // The bottom edge the rows show to: the view's, or the cut's.
         val h = (height - bottomCut).coerceAtLeast(0).toFloat()
-        if (top < 1f && bottom < 1f) {
+        if (top < 1f && bottom < 1f && !spotlight.on) {
             if (bottomCut <= 0) {
                 super.draw(canvas)
                 return
@@ -114,6 +117,7 @@ open class EdgeFadeRecyclerView @JvmOverloads constructor(
         }
         val layer = canvas.saveLayer(0f, 0f, w, h, null)
         super.draw(canvas)
+        if (spotlight.on) spotlight.draw(canvas, this)
         if (top >= 1f) {
             // Clear at the edge, whole a fade's length in.
             matrix.setScale(1f, top)

@@ -1506,4 +1506,6 @@
     <string name="tab_order_letters">Grupper etter bokstav i andre faner</string>
     <string name="tab_order_scrollbar">Rullefelt i andre faner</string>
     <string name="tab_order_scroller">Stil på rullefeltet i andre faner</string>
+    <string name="letters_fade">Ton ned appene på andre bokstaver</string>
+    <string name="letters_fade_summary">Mens fingeren er på bokstavene, er bare appene på den bokstaven tydelige</string>
 </resources>

@@ -1833,4 +1833,6 @@
     <string name="tab_order_letters">Group by letter in other tabs</string>
     <string name="tab_order_scrollbar">Scrollbar in other tabs</string>
     <string name="tab_order_scroller">Scrollbar style in other tabs</string>
+    <string name="letters_fade">Fade the other letters\' apps</string>
+    <string name="letters_fade_summary">While your finger is on the letters, only the apps under that letter stay bright</string>
 </resources>
