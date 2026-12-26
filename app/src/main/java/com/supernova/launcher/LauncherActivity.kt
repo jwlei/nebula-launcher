@@ -7785,6 +7785,7 @@ class LauncherActivity :
             startPageDrag()
             return
         }
+        pageSwipeGuard.onHold()
         editMode.enter()
     }
 
