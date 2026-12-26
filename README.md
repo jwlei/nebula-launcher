@@ -274,7 +274,8 @@ additions.
   edge to edge, over a background in any color and opacity.
 - **App drawer grouped by letter.** Under each letter the apps follow the
   sort order you pick: most opened, recently used, newest installed or by
-  name. Folders sit at the top or at their letter.
+  name. Folders sit at the top or at their letter. The tabs beside All can
+  have a separate sort order, with or without letters and a scrollbar.
 - **Page overview and edit mode.** Every home page at once as a small home
   screen on your wallpaper, in a grid or a row, with pages moved by
   dragging. Edit mode shows whole pages over one bar of actions,

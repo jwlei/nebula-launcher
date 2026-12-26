@@ -99,7 +99,9 @@ data class DrawerExtras(
     // The All tab's own name and icon, and where it stands in the bar.
     val allTab: AllTab = AllTab(),
     // New apps go to: a group tab's id, or as NewApps has it.
-    val newAppsTo: String = NewApps.DEFAULT
+    val newAppsTo: String = NewApps.DEFAULT,
+    // Separate order for other tabs (ui/DrawerTabOrder); null until it was on.
+    val tabOrder: com.supernova.launcher.ui.DrawerTabOrder? = null
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

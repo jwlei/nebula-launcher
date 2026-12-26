@@ -8,12 +8,16 @@ class LastReadTest {
     private val last = LastRead("none") { stored -> stored.uppercase().also { asked += stored } }
 
     @Test
-    fun `the same text is read once, another one afresh`() {
+    fun `the last two texts are read once, one before them afresh`() {
         assertEquals("A", last.of("a"))
         assertEquals("A", last.of("a"))
         assertEquals("B", last.of("b"))
         assertEquals("A", last.of("a"))
-        assertEquals(listOf("a", "b", "a"), asked)
+        assertEquals(listOf("a", "b"), asked)
+
+        assertEquals("C", last.of("c"))
+        assertEquals("A", last.of("a"))
+        assertEquals(listOf("a", "b", "c", "a"), asked)
     }
 
     @Test

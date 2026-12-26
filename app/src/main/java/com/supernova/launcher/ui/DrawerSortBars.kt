@@ -10,7 +10,6 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -22,7 +21,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 class DrawerSortBars(
     private val context: Context,
     private val divider: View,
-    private val viewModel: LauncherViewModel
+    private val viewModel: LauncherViewModel,
+    // Nebula: the key of the tab showing, whose sort it is (DrawerTabOrder).
+    private val tab: () -> String? = { null }
 ) {
     private val listButton = button()
 
@@ -42,7 +43,7 @@ class DrawerSortBars(
     }
 
     // topRow: the top row is showing; list: the list's button may show
-    // (no query is filtering it).
+    // (no query is filtering it). prefs: as the tab's list goes by them.
     fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean) {
         val buttons = prefs.drawerSortButtons
         listButton.contentDescription = context.getString(
@@ -65,12 +66,12 @@ class DrawerSortBars(
     }
 
     private fun pickListOrder(anchor: View) {
-        val prefs = viewModel.state.value.prefs
+        val prefs = DrawerTabOrder.shown(viewModel.state.value.prefs, tab())
         val orders = DrawerSort.entries
         ChoiceMenu.show(
             anchor, 0f, popupSurface(prefs), orders.map { context.getString(EnumLabels.of(it)) },
             selected = orders.indexOf(prefs.drawerSort), speed = Animations.factor(prefs), alignToAnchorEnd = true
-        ) { index -> viewModel.set(Pref.drawerSort, orders[index]) }
+        ) { index -> viewModel.setTabSort(tab(), orders[index]) }
     }
 
     private fun popupSurface(prefs: LauncherPrefs) = Styles.resolve(context, prefs).of(SurfaceId.POPUP)

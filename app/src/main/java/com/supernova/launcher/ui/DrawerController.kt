@@ -776,16 +776,22 @@ class DrawerController(
     // The tab's apps, laid out as the drawer's list lays them out, from the
     // top, as a tab picked shows them.
     private fun bindTabPeek(peek: EdgeFadeRecyclerView, tab: Any?) {
-        val prefs = viewModel.state.value.prefs
+        // Nebula: as its own list goes (DrawerTabOrder).
+        val prefs = prefsOf(tab)
         val list = binding.drawerRecycler
         val adapter = peekAdapter ?: return
         val columns = if (currentStyle == DrawerStyle.VERTICAL_GRID) columnCount(prefs) else 1
         val header = bindPeekHeader(adapter, tab, prefs)
-        peek.setPadding(list.paddingLeft, list.paddingTop + header, list.paddingRight, list.paddingBottom)
+        // Nebula: with the room its own letters take, not the showing tab's.
+        val room = alphabetRoomPx(tab) - alphabetRoomPx()
+        val left = if (prefs.drawerScrollSide == DrawerScrollSide.LEFT) room else 0
+        peek.setPadding(
+            list.paddingLeft + left, list.paddingTop + header, list.paddingRight + room - left, list.paddingBottom
+        )
         peek.fadeTop = list.fadeTop
         peek.fadeBottom = list.fadeBottom
         adapter.displayMode = this.adapter.displayMode
-        adapter.tileWidthPx = this.adapter.tileWidthPx
+        adapter.tileWidthPx = this.adapter.tileWidthPx - room / columns
         adapter.tileHeightPx = this.adapter.tileHeightPx
         adapter.tileContentPx = this.adapter.tileContentPx
         adapter.tileCompactPx = this.adapter.tileCompactPx
@@ -1260,7 +1266,8 @@ class DrawerController(
         val sidePad = context.dp(prefs.drawerPaddingH)
         // Nebula: room for the letter column on its side, so the icons
         // don't sit under the letters.
-        val letterRoom = alphabetRoomPx(prefs)
+        val letterRoom = alphabetRoomPx()
+        appliedLetterRoom = letterRoom
         val roomLeft = if (prefs.drawerScrollSide == DrawerScrollSide.LEFT) letterRoom else 0
         val roomRight = letterRoom - roomLeft
         val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
@@ -1417,7 +1424,7 @@ class DrawerController(
     // inside the sheet's view-state restore and crash it.
     // The sort picker rides in the same header, with the hairline, over the
     // list.
-    private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel)
+    private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel) { dockTab }
 
     // Nebula: the top row and the ones under it, all in that header.
     private val topRows = DrawerTopRows(context, binding.drawerFrequentRow)
@@ -1815,9 +1822,11 @@ class DrawerController(
                 val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
                 if (!sameTab) keepTabPlace()
                 selectedTab = tab.tag
+                fitLetterRoom()
                 cutPeekAtDock(binding.drawerRecycler, tab.position)
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
+                updateFastScrollerVisibility()
                 // Nebula: and its rows are measured from its own longest
                 // label, as the paged style's are when the pages are cut.
                 if (!sameTab) refreshGridRows(viewModel.state.value.prefs)
@@ -1922,7 +1931,8 @@ class DrawerController(
         if (spareTiles > 0) stockSparePages(spareTiles)
         // Usage orders shift with every launch; those changes no longer
         // re-emit state, so refresh the ordering as the drawer opens.
-        val byUsage = prefs.drawerSort == DrawerSort.MOST_USED || prefs.drawerSort == DrawerSort.RECENTLY_USED
+        val sort = prefsOf(selectedTab).drawerSort
+        val byUsage = sort == DrawerSort.MOST_USED || sort == DrawerSort.RECENTLY_USED
         if (!populated || needsRefresh || byUsage) {
             populated = true
             needsRefresh = false
@@ -3102,8 +3112,8 @@ class DrawerController(
     val groupShown: DrawerGroup? get() = (selectedTab as? DrawerGroup)?.let(::storedTab)
 
     private fun submit(replace: Boolean = false) {
-        val prefs = viewModel.state.value.prefs
         val tab = selectedTab
+        val prefs = prefsOf(tab)
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         val section = tab == null && privateSectionActive(prefs)
@@ -3128,6 +3138,36 @@ class DrawerController(
         updateFrequentRow()
         if (indexShowing) indexPanel.refresh()
     }
+
+    // Nebula: the prefs a tab's list goes by, All's or the other tabs' own
+    // (DrawerTabOrder). Only to lay a list out: what is stored starts from the
+    // state's. The other tabs' are kept, as a swipe asks for them each frame.
+    private fun prefsOf(tab: Any?): LauncherPrefs {
+        val prefs = viewModel.state.value.prefs
+        val key = dockKey(tab) ?: return prefs
+        val kept = otherTabsPrefs?.takeIf { (from, _) -> from === prefs }
+            ?: (prefs to DrawerTabOrder.shown(prefs, key)).also { otherTabsPrefs = it }
+        return kept.second
+    }
+
+    private var otherTabsPrefs: Pair<LauncherPrefs, LauncherPrefs>? = null
+
+    // The view model lists apps in All's sort: in the tab's, where it has another.
+    private fun List<LaunchableApp>.inSortOf(prefs: LauncherPrefs): List<LaunchableApp> =
+        if (prefs.drawerSort == viewModel.state.value.prefs.drawerSort) this
+        else viewModel.sortedApps(this, prefs.drawerSort)
+
+    // Nebula: another tab picked, whose letters take another room: before its
+    // apps are laid out in it.
+    private fun fitLetterRoom() {
+        if (alphabetRoomPx() == appliedLetterRoom) return
+        applyInsetPadding()
+        if (currentStyle != DrawerStyle.VERTICAL_GRID) return
+        adapter.tileWidthPx = gridWidthPx() / columnCount(viewModel.state.value.prefs)
+    }
+
+    // The room the list was last given for the letters (applyInsetPadding).
+    private var appliedLetterRoom = 0
 
     private class TabContent(
         val apps: List<LaunchableApp>,
@@ -3185,7 +3225,7 @@ class DrawerController(
                 surface.accent
             ) { onSelectTabApps(storedTab(group)) }
         }
-        return TabContent(apps, folders, emptyState)
+        return TabContent(apps.inSortOf(prefs), folders, emptyState)
     }
 
     // Nebula: a tab's own order, under the Custom sort. A drag's new one
@@ -3312,20 +3352,20 @@ class DrawerController(
     }
 
     private fun onReorderDrop(drop: DrawerReorderDrag.Drop) {
-        val prefs = viewModel.state.value.prefs
-        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
         val tab = dockKey(selectedTab)
+        // Nebula: the tab's own, where All's is another (DrawerTabOrder).
+        val sort = prefsOf(selectedTab).drawerSort
         when (drop) {
             is DrawerReorderDrag.Drop.Reordered -> {
                 draggedOrder = tab to drop.keys
-                viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
                 val before = extras.orderOf(tab)
-                if (prefs.drawerSort != DrawerSort.CUSTOM) viewModel.set(Prefs.drawerSort, DrawerSort.CUSTOM)
+                viewModel.setTabSort(tab, DrawerSort.CUSTOM) { withOrder(tab, drop.keys) }
                 // Said when the drag starts a custom order, not on each
                 // drag within one; the sort may already be Custom from an
                 // order since reset.
-                if (before == null || prefs.drawerSort != DrawerSort.CUSTOM) {
-                    offerUndoCustom(tab, prefs.drawerSort, before)
+                if (before == null || sort != DrawerSort.CUSTOM) {
+                    offerUndoCustom(tab, sort, before)
                 }
             }
             is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)
@@ -3334,7 +3374,7 @@ class DrawerController(
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the
                 // tab's sort places it.
-                if (prefs.drawerSort == DrawerSort.CUSTOM) {
+                if (sort == DrawerSort.CUSTOM) {
                     draggedOrder = tab to drop.keys
                     viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
                 }
@@ -3348,8 +3388,7 @@ class DrawerController(
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
         undo.offer(context.getString(R.string.custom_order_set)) {
             draggedOrder = null
-            viewModel.editDrawerExtras { withOrder(tab, before) }
-            viewModel.set(Prefs.drawerSort, sort)
+            viewModel.setTabSort(tab, sort) { withOrder(tab, before) }
         }
     }
 
@@ -3391,7 +3430,7 @@ class DrawerController(
     // Nebula: how a tab's list goes by its letters, the one showing's and a
     // swiped one's alike.
     private fun letterList(prefs: LauncherPrefs) = DrawerLetterList(prefs) {
-        if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
+        (if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()).inSortOf(prefs)
     }
 
     // The top row above the list: All tab only, hidden while a query
@@ -3718,7 +3757,7 @@ class DrawerController(
         val prefs = viewModel.state.value.prefs
         val searching = isSearching()
         if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
-            setFrequentRowVisible(prefs, false, list = !searching)
+            setFrequentRowVisible(false, list = !searching)
             return
         }
         // The top row: the recently opened apps, labelled, one per grid
@@ -3726,10 +3765,10 @@ class DrawerController(
         val columns = columnCount(prefs)
         val apps = topRowApps(prefs)
         if (apps.isEmpty()) {
-            setFrequentRowVisible(prefs, false, list = true)
+            setFrequentRowVisible(false, list = true)
             return
         }
-        setFrequentRowVisible(prefs, true, list = true)
+        setFrequentRowVisible(true, list = true)
         val textColor = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
         // The icon box the list under it draws (AppDrawerAdapter.sizeIcon):
         // the style's base icon at the drawer's icon scale, kept inside one
@@ -3847,9 +3886,9 @@ class DrawerController(
         return iconSizePx to 1f
     }
 
-    private fun setFrequentRowVisible(prefs: LauncherPrefs, visible: Boolean, list: Boolean) {
+    private fun setFrequentRowVisible(visible: Boolean, list: Boolean) {
         topRows.show(visible)
-        sortBars.show(prefs, topRow = visible, list = list)
+        sortBars.show(prefsOf(selectedTab), topRow = visible, list = list)
         headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
@@ -4030,7 +4069,9 @@ class DrawerController(
             shownTabIndex = -1
             if (selectedTab != null) {
                 selectedTab = null
+                fitLetterRoom()
                 if (populated) submit()
+                updateFastScrollerVisibility()
             }
             return
         }
@@ -4468,7 +4509,7 @@ class DrawerController(
     // the paged style's pages. A list not sorted by name keeps it, moving
     // item by item without a letter.
     private fun updateFastScrollerVisibility() {
-        val prefs = viewModel.state.value.prefs
+        val prefs = prefsOf(selectedTab)
         val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
         val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
@@ -4518,7 +4559,7 @@ class DrawerController(
     // edges, unless `padded` is false: the column count is taken without
     // it, so padding pulls the columns in rather than dropping one.
     private fun gridWidthPx(padded: Boolean = true): Int {
-        val sides = if (padded) 2 * sidePaddingPx() + alphabetRoomPx(viewModel.state.value.prefs) else 0
+        val sides = if (padded) 2 * sidePaddingPx() + alphabetRoomPx() else 0
         val laidOut = binding.drawerSheet.width - binding.drawerSheet.paddingLeft -
             binding.drawerSheet.paddingRight
         if (laidOut > 0) return (laidOut - sides).coerceAtLeast(1)
@@ -4528,10 +4569,8 @@ class DrawerController(
 
     private fun sidePaddingPx(): Int = context.dp(viewModel.state.value.prefs.drawerPaddingH)
 
-    // Nebula: the letter column's room beside the list (AlphabetLook.roomDp).
-    private fun alphabetRoomPx(prefs: LauncherPrefs): Int {
-        return context.dp(AlphabetLook.roomDp(prefs))
-    }
+    // Nebula: the letter column's room beside a tab's list (AlphabetLook.roomDp).
+    private fun alphabetRoomPx(tab: Any? = selectedTab): Int = context.dp(AlphabetLook.roomDp(prefsOf(tab)))
 
     // Columns for the current window (DrawerColumns): the grid's width
     // without the drawer's padding, and the portrait window the sheet is

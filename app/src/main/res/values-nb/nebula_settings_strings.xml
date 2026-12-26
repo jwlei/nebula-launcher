@@ -1501,4 +1501,10 @@
     <string name="new_apps_cleared">Nye er tømt</string>
     <string name="new_apps_remove">Fjern fra Nye</string>
     <string name="new_apps_removed">Fjernet fra Nye</string>
+    <string name="tab_order">Egen rekkefølge i andre faner</string>
+    <string name="tab_order_summary">Sorteringsrekkefølge, bokstaver og rullefelt i alle faner unntatt Alle</string>
+    <string name="tab_order_sort">Sorteringsrekkefølge i andre faner</string>
+    <string name="tab_order_letters">Grupper etter bokstav i andre faner</string>
+    <string name="tab_order_scrollbar">Rullefelt i andre faner</string>
+    <string name="tab_order_scroller">Stil på rullefeltet i andre faner</string>
 </resources>

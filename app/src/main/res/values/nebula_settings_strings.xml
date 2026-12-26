@@ -1827,4 +1827,11 @@
     <string name="new_apps_cleared">New is cleared</string>
     <string name="new_apps_remove">Remove from New</string>
     <string name="new_apps_removed">Removed from New</string>
+    <!-- App drawer > Order: the lists of the tabs other than All. -->
+    <string name="tab_order">Separate order for other tabs</string>
+    <string name="tab_order_summary">Sort order, letters and scrollbar for every tab except All</string>
+    <string name="tab_order_sort">Sort order in other tabs</string>
+    <string name="tab_order_letters">Group by letter in other tabs</string>
+    <string name="tab_order_scrollbar">Scrollbar in other tabs</string>
+    <string name="tab_order_scroller">Scrollbar style in other tabs</string>
 </resources>

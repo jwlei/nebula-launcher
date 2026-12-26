@@ -52,6 +52,7 @@ class DrawerStyleKeyTest {
         assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }
         assertNewStyle("letter headings") { DrawerLetters.with(it) { copy(grouped = true) } }
         assertNewStyle("letter headings' size") { DrawerLetters.with(it) { copy(headingSp = headingSp + 1) } }
+        assertNewStyle("other tabs' order") { DrawerTabOrder.with(it) { copy(own = true) } }
         val follows = DrawerExtras(drawerScreenCorners = true).encode()
         assertNewStyle("corners") { it.copy(drawerExtras = follows) }
         val pageTabs = DrawerExtras(drawerPagesSwipeTabs = true).encode()

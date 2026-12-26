@@ -1014,7 +1014,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
                     subtitle = R.string.drawer_sort_buttons_summary
                 )
-            ) + letterRows.order() + listOf(
+            ) + letterRows.order() + DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs).items() + listOf(
                 // Nebula (K1): as the main list's Lock app order.
                 LockRows.drawer(viewModel),
                 SettingItem.Header(R.string.group_drawer_opening),
