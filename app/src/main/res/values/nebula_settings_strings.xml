@@ -1792,6 +1792,27 @@
     <string name="icon_pack_no_icon">No icon</string>
     <!-- Spoken for an icon pack's row, which opens the whole pack. -->
     <string name="icon_pack_all_icons">%1$s, all icons</string>
+    <!-- An icon pack for the apps in some places alone. -->
+    <string name="placed_icons">Icons on the home screen</string>
+    <string name="placed_icons_summary">Another icon pack for the apps on the home screen, in the dock or in folders</string>
+    <string name="placed_icons_about">Gives the apps in the ticked places an icon of their own. The icon pack used for all other icons stays as it is.</string>
+    <string name="placed_icons_place">%1$s, %2$s</string>
+    <plurals name="placed_icons_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <!-- How many of the ticked apps an icon pack has an icon for: 18 of 25. -->
+    <string name="placed_icons_covers">%1$d of %2$d</string>
+    <plurals name="placed_icons_done">
+        <item quantity="one">%1$d icon changed</item>
+        <item quantity="other">%1$d icons changed</item>
+    </plurals>
+    <plurals name="placed_icons_reset_done">
+        <item quantity="one">%1$d icon reset</item>
+        <item quantity="other">%1$d icons reset</item>
+    </plurals>
+    <string name="placed_icons_same">These apps already have those icons</string>
+    <string name="placed_icons_keywords">apply icon pack, dock icons, folder icons, custom icons</string>
     <!-- The card on top of Settings after an update. -->
     <string name="whats_new_card_hint">Tap to see what changed</string>
     <string name="whats_new_dismiss">Dismiss</string>

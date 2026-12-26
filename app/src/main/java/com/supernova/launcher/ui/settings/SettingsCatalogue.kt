@@ -109,6 +109,8 @@ object SettingsCatalogue {
         val editThemeSchedule: () -> Unit = {},
         val showLicense: () -> Unit = {},
         val showWhatsNew: () -> Unit = {},
+        // Nebula: an icon pack for the apps in some places (PlacedIconsSheet).
+        val showPlacedIcons: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
         val editHomeButton: () -> Unit = {},
         // Nebula: the action picker for a gesture kept elsewhere than the
@@ -1910,6 +1912,12 @@ object SettingsCatalogue {
                 ).resettable(
                     RowReset({ a, b -> a.iconPack != b.iconPack }) { viewModel.set(Pref.iconPack, it.iconPack) }
                 ),
+                // Nebula: another pack for the apps in some places alone.
+                SettingItem.Row(
+                    R.string.placed_icons,
+                    subtitle = { context.getString(R.string.placed_icons_summary) },
+                    onClick = actions.showPlacedIcons
+                ).describedBy(R.string.placed_icons_summary),
                 SettingItem.Row(
                     R.string.icon_shape,
                     subtitle = { context.getString(EnumLabels.of(it.iconShape)) },

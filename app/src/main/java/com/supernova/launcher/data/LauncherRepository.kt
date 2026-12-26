@@ -1038,6 +1038,13 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Nebula: Icons by place (PlacedIcons): what the change replaced, for Undo.
+    suspend fun editPlacedIcons(change: (LauncherModel) -> LauncherModel): Map<String, AppOverride?> {
+        var replaced = emptyMap<String, AppOverride?>()
+        mutate { current -> change(current).also { replaced = PlacedIcons.replaced(current, it) } }
+        return replaced
+    }
+
     suspend fun resetCustomIcons(kinds: Set<CustomIcons.Kind>) {
         mutate { CustomIcons.reset(it, kinds) }
     }

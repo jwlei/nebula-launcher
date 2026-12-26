@@ -672,6 +672,11 @@ class SettingsActivity : AppCompatActivity() {
                     .show()
             },
             showWhatsNew = ::showWhatsNew,
+            showPlacedIcons = {
+                afterAppsLoad {
+                    com.supernova.launcher.ui.settings
+                        .PlacedIconsSheet(this, viewModel, binding.root) { frame.undoAnchor }.show()
+                }
             },
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,

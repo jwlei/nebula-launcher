@@ -82,6 +82,7 @@ internal object SearchWords {
         R.string.label_size_keywords to listOf(R.string.label_size, R.string.list_name_size),
         R.string.label_font_keywords to listOf(R.string.label_font),
         R.string.label_color_keywords to listOf(R.string.label_color),
+        R.string.placed_icons_keywords to listOf(R.string.placed_icons),
         R.string.icon_shape_keywords to listOf(R.string.icon_shape),
         R.string.themed_icons_keywords to listOf(R.string.themed_icons),
         R.string.redraw_icons_keywords to listOf(R.string.redraw_icons),

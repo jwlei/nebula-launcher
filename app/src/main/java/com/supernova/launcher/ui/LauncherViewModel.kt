@@ -1797,6 +1797,11 @@ class LauncherViewModel(
 
     fun setWhatsNewSeen(versionCode: Long) = persist { preferences.setWhatsNewSeen(versionCode) }
 
+    suspend fun editPlacedIcons(
+        change: (com.supernova.launcher.data.LauncherModel) -> com.supernova.launcher.data.LauncherModel
+    ): Map<String, AppOverride?> =
+        repository.editPlacedIcons(change)
+
     suspend fun packDrawableNames(packPackage: String): List<String> =
         withContext(Dispatchers.Default) { catalog.listPackDrawables(packPackage) }
 

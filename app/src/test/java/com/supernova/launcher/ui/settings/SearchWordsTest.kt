@@ -109,7 +109,8 @@ class SearchWordsTest {
         ),
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.show_labels, R.string.label_size, R.string.label_font, R.string.label_color,
-            R.string.icon_shape, R.string.themed_icons, R.string.badges, R.string.badge_number_color,
+            R.string.icon_shape, R.string.placed_icons, R.string.themed_icons, R.string.badges,
+            R.string.badge_number_color,
             R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons
         ),
         R.string.group_popup to listOf(
@@ -228,6 +229,7 @@ class SearchWordsTest {
         R.string.label_font to listOf("custom font"),
         R.string.label_color to listOf("text color"),
         R.string.icon_shape to listOf("round icons"),
+        R.string.placed_icons to listOf("dock icons", "folder icons"),
         R.string.themed_icons to listOf("monochrome", "material you"),
         R.string.badge_outline_named to listOf("badge outline"),
         R.string.badge_number_color to listOf("badge number"),
@@ -331,6 +333,7 @@ class SearchWordsTest {
         R.string.label_color to listOf("tekstfarge"),
         R.string.icon_size to listOf("større ikoner"),
         R.string.icon_shape to listOf("runde ikoner"),
+        R.string.placed_icons to listOf("dokkikoner", "mappeikoner"),
         R.string.themed_icons to listOf("monokrom"),
         R.string.badges to listOf("prikk", "merke"),
         R.string.badge_pops to listOf("prikk", "merke", "animasjon", "varselprikker"),

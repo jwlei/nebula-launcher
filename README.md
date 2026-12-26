@@ -148,6 +148,8 @@ additions.
 - Change icon: the app's icon in every icon pack on one page, with the packs
   you used last on top.
 - A transparent icon, for an app you want to tap but not see.
+- Another icon pack for the apps on the home screen, in the dock or in
+  folders, while the drawer keeps its own.
 - App opening animation: with Adaptive icon, an app opens out of the icon you
   tap and settles back on it.
 - Themed icons in your wallpaper's colors or ones you choose, with or
@@ -282,6 +284,8 @@ additions.
   made from your wallpaper's colors, previewed on what you're coloring.
 - **Change icon page.** See an app's icon in every icon pack at once, with the
   packs you used last on top, or make it transparent.
+- **Icons on the home screen.** Give the apps on the home screen, in the dock
+  or in folders another icon pack in one go, or reset them.
 - **Icon gestures.** Give any icon an action for swipe left, swipe right and
   double tap, beside swipe up and down.
 - **More gesture actions.** Flashlight, screenshot, camera, media, volume.

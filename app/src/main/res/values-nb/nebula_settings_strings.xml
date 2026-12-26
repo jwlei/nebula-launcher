@@ -1469,6 +1469,25 @@
     <string name="icon_source_files">Filer</string>
     <string name="icon_pack_no_icon">Ikke noe ikon</string>
     <string name="icon_pack_all_icons">%1$s, alle ikoner</string>
+    <string name="placed_icons">Ikoner på startskjermen</string>
+    <string name="placed_icons_summary">En annen ikonpakke for appene på startskjermen, i dokken eller i mapper</string>
+    <string name="placed_icons_about">Gir appene på de avkryssede stedene et eget ikon. Ikonpakken som brukes til alle andre ikoner, blir som den er.</string>
+    <string name="placed_icons_place">%1$s, %2$s</string>
+    <plurals name="placed_icons_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apper</item>
+    </plurals>
+    <string name="placed_icons_covers">%1$d av %2$d</string>
+    <plurals name="placed_icons_done">
+        <item quantity="one">%1$d ikon endret</item>
+        <item quantity="other">%1$d ikoner endret</item>
+    </plurals>
+    <plurals name="placed_icons_reset_done">
+        <item quantity="one">%1$d ikon tilbakestilt</item>
+        <item quantity="other">%1$d ikoner tilbakestilt</item>
+    </plurals>
+    <string name="placed_icons_same">Disse appene har allerede de ikonene</string>
+    <string name="placed_icons_keywords">bruk ikonpakke, dokkikoner, mappeikoner, egne ikoner</string>
     <string name="whats_new_card_hint">Trykk for å se hva som er endret</string>
     <string name="whats_new_dismiss">Lukk</string>
 </resources>
