@@ -49,6 +49,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
+    // Nebula: how many rows the folder window has room for.
+    private val folderFit by lazy { FolderRowsFit(context) }
+
     // One stop for a screen reader: "Preview", not every sample label in
     // the fake home screen it draws.
     init {
@@ -154,6 +157,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: what the folder preview was built from, so a bar that changes
     // its column count (Columns, the icon size) builds it again.
     private var folderBuilt: Pair<LauncherViewModel, FolderSample.Grid>? = null
+    private var folderLongestLabel = ""
     private var widgetPage: WidgetPagePreview? = null
     private var listPreview: HomeListPreview? = null
     // Nebula: whether that shows a picked letter; its page is set before each bind.
@@ -881,7 +885,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun tickFolder(prefs: LauncherPrefs) {
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         folderBuilt?.let { (viewModel, _) ->
-            if (folderLaidOutAnew(prefs)) return bind(PreviewKind.FOLDER, prefs, viewModel)
+            if (folderLaidOutAnew(prefs, viewModel)) return bind(PreviewKind.FOLDER, prefs, viewModel)
         }
         folderRoom?.lead = folderLead.follow(prefs, folder?.look)
         // The cells grow with the icon size as the window's do, and Nebula's
@@ -950,10 +954,20 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Whether the folder's card must be built again: its columns or rows
     // changed, or its name moved.
-    private fun folderLaidOutAnew(prefs: LauncherPrefs): Boolean {
+    private fun folderLaidOutAnew(prefs: LauncherPrefs, viewModel: LauncherViewModel): Boolean {
         val opening = com.supernova.launcher.ui.settings.FolderStyleRows.opening(prefs, folder?.look)
-        return folderBuilt?.second != FolderSample.grid(context, prefs, opening, folder?.apps?.size) ||
-            folderNamePlace != namePlaceOf(prefs)
+        return folderBuilt?.second != folderGrid(prefs, opening, viewModel) || folderNamePlace != namePlaceOf(prefs)
+    }
+
+    // Nebula: its columns, and no more rows than its window has room for.
+    private fun folderGrid(
+        prefs: LauncherPrefs,
+        opening: com.supernova.launcher.data.FolderLook,
+        viewModel: LauncherViewModel
+    ): FolderSample.Grid = FolderSample.grid(context, prefs, opening, folder?.apps?.size) { columns ->
+        val overDock = folder?.over != com.supernova.launcher.ui.FolderOver.DRAWER
+        val shown = FolderRowsFit.Folder(prefs, opening, folderLongestLabel, overDock)
+        folderFit.of(shown, columns, viewModel.appCatalog())
     }
 
     // The name's place, as the window has it (FolderPopup.show).
@@ -1714,7 +1728,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         // (its own way over the Folders page's), else the sample's.
         val shown = folder
         folderOpening = com.supernova.launcher.ui.settings.FolderStyleRows.opening(prefs, shown?.look)
-        val grid = FolderSample.grid(context, prefs, folderOpening, shown?.apps?.size)
+        val labels = shown?.apps?.map { it.first } ?: viewModel.visibleApps().take(FolderSample.APPS).map { it.label }
+        folderLongestLabel = labels.maxByOrNull { it.length }.orEmpty()
+        val grid = folderGrid(prefs, folderOpening, viewModel)
         val members = shown?.apps ?: sampleApps(viewModel, grid.apps).map { (app, icon) -> app.label to icon }
         folderBuilt = viewModel to grid
         // Nebula: a card stands where the settings open it from its icon,

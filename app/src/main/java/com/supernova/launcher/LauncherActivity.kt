@@ -1879,6 +1879,8 @@ class LauncherActivity :
     }
 
     override fun onPause() {
+        // Nebula: for the Folders preview in Settings.
+        com.supernova.launcher.ui.FolderGridRoom.noteDock(binding.root, dockTopOnScreen())
         // Home pressed while a circle was still filling, say: that launch is
         // off. One already asked for carries on.
         launchPrelude.cancelPending()

@@ -28,8 +28,7 @@ class FolderPageDots(
     }
 
     // What they take off the apps' room; none while they are off.
-    val heightPx: Int =
-        if (look == null || look.style == IndicatorStyle.NONE) 0 else view.layoutParams.height
+    val heightPx: Int = heightOf(view, look)
 
     init {
         grid.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -51,5 +50,10 @@ class FolderPageDots(
         if (width <= 0) return
         val offset = grid.computeHorizontalScrollOffset()
         view.onPageScrolled(offset / width, offset % width / width.toFloat())
+    }
+
+    companion object {
+        fun heightOf(view: PageIndicatorView, look: Look?): Int =
+            if (look == null || look.style == IndicatorStyle.NONE) 0 else view.layoutParams.height
     }
 }

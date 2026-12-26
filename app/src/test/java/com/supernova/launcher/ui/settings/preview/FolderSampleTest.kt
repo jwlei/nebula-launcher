@@ -10,40 +10,49 @@ class FolderSampleTest {
     // Auto columns on a phone that has room for five.
     private val auto = { apps: Int -> FolderPopup.autoColumns(apps, fits = 5) }
 
+    private val six = FolderRowsFit.Rows(6)
+
     // Auto is as many as there is room for, never more than the apps fill.
     @Test
     fun autoShowsTheRowsTheFoldersAppsFill() {
-        assertEquals(3, FolderSample.rows(null, apps = 9, columns = 3, fitting = 6))
+        assertEquals(3, FolderSample.rows(null, apps = 9, columns = 3, six))
         // Seventeen in five columns.
-        assertEquals(4, FolderSample.rows(null, apps = 17, columns = 5, fitting = 6))
-        assertEquals(6, FolderSample.rows(null, apps = 60, columns = 5, fitting = 6))
-        assertEquals(1, FolderSample.rows(null, apps = 0, columns = 2, fitting = 6))
+        assertEquals(4, FolderSample.rows(null, apps = 17, columns = 5, six))
+        assertEquals(6, FolderSample.rows(null, apps = 60, columns = 5, six))
+        assertEquals(1, FolderSample.rows(null, apps = 0, columns = 2, six))
     }
 
     @Test
     fun aNumberSetIsShownAsFarAsTheAppsGo() {
-        assertEquals(2, FolderSample.rows(2, apps = 17, columns = 5, fitting = 6))
-        assertEquals(4, FolderSample.rows(8, apps = 17, columns = 5, fitting = 6))
-        assertEquals(1, FolderSample.rows(3, apps = 2, columns = 3, fitting = 6))
+        assertEquals(2, FolderSample.rows(2, apps = 17, columns = 5, six))
+        assertEquals(4, FolderSample.rows(8, apps = 17, columns = 5, six))
+        assertEquals(1, FolderSample.rows(3, apps = 2, columns = 3, six))
     }
 
-    // 60% of an 890dp screen, 72% of it full screen, and a phone on its side.
+    // The window has room for six: the bar at seven or eight shows no more.
     @Test
-    fun aRowMoreFitsFullScreenAndFewerOnItsSide() {
-        assertEquals(6, FolderSample.rowsThatFit(890, fullScreen = false, row = 88f))
-        assertEquals(7, FolderSample.rowsThatFit(890, fullScreen = true, row = 88f))
-        assertEquals(2, FolderSample.rowsThatFit(411, fullScreen = false, row = 88f))
-        assertEquals(1, FolderSample.rowsThatFit(100, fullScreen = false, row = 88f))
+    fun aNumberSetStopsAtTheRowsThatFit() {
+        val shown = (1..8).map { rows ->
+            val apps = FolderSample.appsFor(rows, auto)
+            FolderSample.rows(rows, apps, auto(apps), six)
+        }
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 6, 6), shown)
+        assertEquals(1, FolderSample.rows(8, apps = 40, columns = 5, FolderRowsFit.Rows(0)))
     }
 
-    // The sample folder shows every number of rows that can be set.
+    // Turning pages, the dots take a row's room once there are more than one.
+    @Test
+    fun aFolderOfSeveralPagesHasTheRowsOverItsDots() {
+        val paged = FolderRowsFit.Rows(most = 6, overDots = 5)
+        assertEquals(6, FolderSample.rows(6, apps = 30, columns = 5, paged))
+        assertEquals(5, FolderSample.rows(8, apps = 40, columns = 5, paged))
+        assertEquals(3, FolderSample.rows(3, apps = 40, columns = 5, paged))
+    }
+
+    // As many as fill the rows set, whatever of them fits.
     @Test
     fun theSampleHasTheAppsForTheRowsSet() {
         assertEquals(listOf(9, 9, 9), listOf(null, 1, 3).map { FolderSample.appsFor(it, auto) })
-        for (rows in 1..8) {
-            val apps = FolderSample.appsFor(rows, auto)
-            assertEquals(rows, FolderSample.rows(rows, apps, auto(apps), fitting = 6), "$apps apps")
-        }
         assertEquals(16, FolderSample.appsFor(4, auto))
         assertEquals(40, FolderSample.appsFor(8, auto))
     }
