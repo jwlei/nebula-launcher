@@ -1,6 +1,7 @@
 package com.supernova.launcher.data
 
 import com.supernova.launcher.modes.HomePlace
+import com.supernova.launcher.ui.DrawerLock
 
 // A home or dock folder moved into the drawer, as a drawer folder (on the
 // main list, or held by a tab) or as a tab of its own. Its apps become the
@@ -16,6 +17,11 @@ object FolderToDrawer {
         item.itemType == ItemType.APP && item.packageName != null && item.className != null
 
     fun movable(items: List<LauncherItem>): List<LauncherItem> = items.filter(::isMovable)
+
+    // Whether Move to drawer is in the menu of a folder holding items. Nebula:
+    // not while the drawer is locked either, as it takes the folder in.
+    fun offered(prefs: LauncherPrefs, items: List<LauncherItem>): Boolean =
+        !prefs.desktopLocked && !DrawerLock.on(prefs) && movable(items).isNotEmpty()
 
     fun memberKey(item: LauncherItem): String = "${item.userSerial}/${item.packageName}/${item.className}"
 

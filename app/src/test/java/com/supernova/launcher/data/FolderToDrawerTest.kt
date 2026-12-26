@@ -27,6 +27,17 @@ class FolderToDrawerTest {
         packageName = "p.$id", shortcutId = "s.$id"
     )
 
+    @Test
+    fun itIsOfferedForAFolderWithAnAppWhileNeitherSideIsLocked() {
+        val apps = listOf(app("a", 0), shortcut("s", 1))
+        val open = LauncherPrefs()
+
+        assertTrue(FolderToDrawer.offered(open, apps))
+        assertFalse(FolderToDrawer.offered(open, listOf(shortcut("s", 0))))
+        assertFalse(FolderToDrawer.offered(open.copy(desktopLocked = true), apps))
+        assertFalse(FolderToDrawer.offered(DrawerExtras.with(open) { copy(locked = true) }, apps))
+    }
+
     private val tab = DrawerGroup("Fun", setOf("0/x/y"), type = DrawerGroupType.TAB)
 
     @Test

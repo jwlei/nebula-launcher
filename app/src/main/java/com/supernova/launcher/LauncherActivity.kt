@@ -5785,10 +5785,9 @@ class LauncherActivity :
 
     // Move to drawer, in a home or dock folder's menus: offered on an
     // unlocked desktop, for a folder holding an app, in a folder inside it
-    // too. `first` runs before the dialog opens (the open folder closes).
+    // too (FolderToDrawer.offered). `first` runs before the dialog opens (the open folder closes).
     private fun addMoveToDrawerRow(menu: SupernovaPopupMenu, folder: LauncherItem, first: () -> Unit = {}) {
-        val movable = FolderToDrawer.movable(viewModel.folderLeaves(folder.id))
-        if (desktopLocked || movable.isEmpty()) return
+        if (!FolderToDrawer.offered(viewModel.state.value.prefs, viewModel.folderLeaves(folder.id))) return
         menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_export) {
             first()
             promptMoveFolderToDrawer(folder)
