@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: Change icon, a page of its own (ui/IconPickerPage): the packs used
-     last, the icons that are no pack's, then a row for each icon pack with its
-     icons for the app. -->
+     last, the icons that are no pack's, then a row for Transparent and one for
+     each icon pack with its icons for the app. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -65,7 +65,7 @@
                     android:paddingHorizontal="@dimen/settings_gutter" />
             </LinearLayout>
 
-            <!-- Default, App icons, Transparent, and the two photo sources. -->
+            <!-- Default, App icons, and the two photo sources. -->
             <LinearLayout
                 android:id="@+id/iconSources"
                 android:layout_width="match_parent"

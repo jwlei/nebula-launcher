@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.children
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -35,11 +36,12 @@ internal class IconPickerPage(
     private val offer: Offer
 ) {
     // An icon that is no pack's: its glyph, its name under it and in full.
+    // asRow: on a line of its own over the packs', its glyph as it is drawn.
     class Source(
         val glyph: Int,
         val label: Int,
         val spoken: Int = label,
-        val asDrawn: Boolean = false,
+        val asRow: Boolean = false,
         val run: () -> Unit
     )
 
@@ -67,7 +69,8 @@ internal class IconPickerPage(
     private val tiles = HashMap<String, ItemIconTileBinding>()
 
     fun show() {
-        offer.sources.forEach { views.iconSources.addView(sourceTile(it).root) }
+        val (lines, sources) = offer.sources.partition { it.asRow }
+        sources.forEach { views.iconSources.addView(sourceTile(it).root) }
         views.iconSources.background = look.row(first = true, last = true, fill = look.card, lined = false)
         val byPackage = offer.packs.associateBy { it.packageName }
         offer.recent.mapNotNull(byPackage::get).forEach { pack ->
@@ -75,8 +78,13 @@ internal class IconPickerPage(
         }
         views.recentLine.weightSum = RECENT_ROOM
         views.recentPacks.isVisible = tiles.isNotEmpty()
-        offer.packs.forEachIndexed { index, pack ->
-            views.iconPackRows.addView(packRow(pack, index).also { rows[pack.packageName] = it }.root)
+        lines.forEach { views.iconPackRows.addView(sourceRow(it)) }
+        offer.packs.forEach { pack ->
+            views.iconPackRows.addView(packRow(pack).also { rows[pack.packageName] = it }.root)
+        }
+        val last = views.iconPackRows.childCount - 1
+        views.iconPackRows.children.forEachIndexed { index, row ->
+            row.background = look.row(index == 0, index == last, look.card, lined = index > 0)
         }
         views.noIconPacks.isVisible = offer.packs.isEmpty()
 
@@ -118,7 +126,7 @@ internal class IconPickerPage(
         val tile = ItemIconTileBinding.inflate(inflater, views.iconSources, false)
         tile.tileIcon.setPadding(colors.dp(GLYPH_INSET_DP))
         tile.tileIcon.setImageDrawable(AppCompatResources.getDrawable(colors, source.glyph))
-        if (!source.asDrawn) tile.tileIcon.imageTintList = ColorStateList.valueOf(look.ink)
+        tile.tileIcon.imageTintList = ColorStateList.valueOf(look.ink)
         tile.tileLabel.setText(source.label)
         tile.root.contentDescription = context.getString(source.spoken)
         tile.root.setOnClickListener { source.run() }
@@ -151,11 +159,23 @@ internal class IconPickerPage(
         }
     }
 
-    private fun packRow(pack: IconPack, index: Int): ItemIconPackRowBinding {
+    // One tap puts it on: there is no page behind it for an arrow to open.
+    private fun sourceRow(source: Source): View {
+        val row = ItemIconPackRowBinding.inflate(inflater, views.iconPackRows, false)
+        row.packName.setText(source.label)
+        AppCompatResources.getDrawable(colors, source.glyph)?.let { row.packIcons.addView(colors.iconCell(it)) }
+        row.packArrow.visibility = View.INVISIBLE
+        row.root.contentDescription = context.getString(source.spoken)
+        row.root.setOnClickListener { source.run() }
+        row.packIcons.setOnClickListener { source.run() }
+        row.packIcons.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        return row.root
+    }
+
+    private fun packRow(pack: IconPack): ItemIconPackRowBinding {
         val row = ItemIconPackRowBinding.inflate(inflater, views.iconPackRows, false)
         row.packName.text = pack.label
         row.root.contentDescription = context.getString(R.string.icon_pack_all_icons, pack.label)
-        row.root.background = look.row(index == 0, index == offer.packs.lastIndex, look.card, lined = index > 0)
         row.root.setOnClickListener { offer.openPack(pack) }
         // The strip takes its own touches to scroll; beside its icons a tap
         // is the row's.
@@ -166,7 +186,7 @@ internal class IconPickerPage(
 
     private fun fillRow(row: ItemIconPackRowBinding, pack: IconPack, found: List<Found>, own: Drawable?) {
         found.forEach { icon ->
-            row.packIcons.addView(cell(icon.icon).apply {
+            row.packIcons.addView(colors.iconCell(icon.icon).apply {
                 contentDescription = "${pack.label}, ${readableIconName(icon.name)}"
                 setBackgroundResource(R.drawable.ripple_icon)
                 setOnClickListener { offer.onPick(pack.packageName, icon.name) }
@@ -174,7 +194,9 @@ internal class IconPickerPage(
         }
         if (found.isNotEmpty()) return
         if (offer.apps.isEmpty() && own != null) {
-            row.packIcons.addView(cell(own).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO })
+            row.packIcons.addView(
+                colors.iconCell(own).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+            )
         } else {
             row.packIcons.addView(android.widget.TextView(colors).apply {
                 setText(R.string.icon_pack_no_icon)
@@ -184,17 +206,8 @@ internal class IconPickerPage(
         }
     }
 
-    private fun cell(icon: Drawable) = ImageView(colors).apply {
-        setImageDrawable(icon)
-        scaleType = ImageView.ScaleType.FIT_CENTER
-        setPadding(colors.dp(CELL_INSET_DP))
-        layoutParams = LinearLayout.LayoutParams(colors.dp(CELL_DP), ViewGroup.LayoutParams.MATCH_PARENT)
-    }
-
     private companion object {
         const val GLYPH_INSET_DP = 10
-        const val CELL_DP = 48
-        const val CELL_INSET_DP = 4
         const val NO_ICON_SP = 13f
 
         // The most icons on a pack's row; the whole pack has the rest.
@@ -203,4 +216,15 @@ internal class IconPickerPage(
         // How many tiles share the line on top, so a few stay their size.
         const val RECENT_ROOM = 5f
     }
+}
+
+private const val CELL_DP = 48
+private const val CELL_INSET_DP = 4
+
+// An icon on a row.
+private fun Context.iconCell(icon: Drawable) = ImageView(this).apply {
+    setImageDrawable(icon)
+    scaleType = ImageView.ScaleType.FIT_CENTER
+    setPadding(dp(CELL_INSET_DP))
+    layoutParams = LinearLayout.LayoutParams(dp(CELL_DP), ViewGroup.LayoutParams.MATCH_PARENT)
 }

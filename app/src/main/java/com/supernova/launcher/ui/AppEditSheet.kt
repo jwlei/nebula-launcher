@@ -334,7 +334,7 @@ object IconPickerSheet {
                 IconPickerPage.Source(R.drawable.ic_menu_select_apps, R.string.icon_source_apps) {
                     showAppGrid(context, viewModel, leaders, picked)
                 },
-                IconPickerPage.Source(R.drawable.ic_checkerboard, R.string.icon_transparent, asDrawn = true) {
+                IconPickerPage.Source(R.drawable.ic_checkerboard, R.string.icon_transparent, asRow = true) {
                     picked(BlankIcon.PACK, BlankIcon.NAME)
                 }.takeIf { blank },
                 onPickPhoto?.let {
