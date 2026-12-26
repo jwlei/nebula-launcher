@@ -1471,7 +1471,7 @@
     <string name="icon_pack_no_icon">Ikke noe ikon</string>
     <string name="icon_pack_all_icons">%1$s, alle ikoner</string>
     <string name="placed_icons">Ikoner på startskjermen</string>
-    <string name="placed_icons_summary">En annen ikonpakke for appene på startskjermen, i dokken eller i mapper</string>
+    <string name="placed_icons_summary">Bruk en egen ikonpakke på startskjermen, i dokken eller i mapper</string>
     <string name="placed_icons_about">Gir appene på de avkryssede stedene et eget ikon. Ikonpakken som brukes til alle andre ikoner, blir som den er.</string>
     <string name="placed_icons_place">%1$s, %2$s</string>
     <plurals name="placed_icons_apps">

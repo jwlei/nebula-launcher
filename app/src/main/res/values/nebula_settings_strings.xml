@@ -1794,7 +1794,7 @@
     <string name="icon_pack_all_icons">%1$s, all icons</string>
     <!-- An icon pack for the apps in some places alone. -->
     <string name="placed_icons">Icons on the home screen</string>
-    <string name="placed_icons_summary">Another icon pack for the apps on the home screen, in the dock or in folders</string>
+    <string name="placed_icons_summary">Apply a separate icon pack for the home screen, dock or folders</string>
     <string name="placed_icons_about">Gives the apps in the ticked places an icon of their own. The icon pack used for all other icons stays as it is.</string>
     <string name="placed_icons_place">%1$s, %2$s</string>
     <plurals name="placed_icons_apps">
