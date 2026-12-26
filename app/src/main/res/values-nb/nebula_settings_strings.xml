@@ -1568,4 +1568,6 @@
     <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
     <string name="group_menu_items">Menyelementer</string>
     <string name="group_menu_opening">Åpning og rulling</string>
+    <!-- Both search bar pages: the group with Show Search in the bar and the bar's buttons. -->
+    <string name="group_bar_contents">I søkefeltet</string>
 </resources>

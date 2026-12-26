@@ -1382,9 +1382,21 @@ object SettingsCatalogue {
                 }.shownFor(LauncherMode.GRID),
                 HomeBarNotes.replaced(context),
                 HomeBarNotes.noPlace(context),
-            ) + template.whose(SurfaceId.SEARCH_BAR) + listOf(
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID),
-                SettingItem.Header(R.string.group_appearance),
+                // Nebula: what is in it, before how it looks.
+                SettingItem.Header(R.string.group_bar_contents),
+                SettingItem.Toggle(
+                    R.string.search_bar_hint,
+                    get = { SearchBarPrefs.desktopBar(it).hint },
+                    set = { on -> rows.editDesktopBar { it.copy(hint = on) } }
+                ).waitsOnDesktopBar()
+                // The same buttons as the drawer field's, in the same order,
+                // folded (I2).
+            ) + SettingsFold.ofSwitches(
+                context, R.string.search_bar_chips,
+                SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar().needsBuiltInBar() }
+            ).map { it.shownFor(LauncherMode.GRID) } +
+                SettingItem.Header(R.string.group_appearance) + template.whose(SurfaceId.SEARCH_BAR) + listOf(
                 SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 // Before the border and shadow, which it hides. Glass takes
                 // the place of the wireframe, which keeps its setting, out of
@@ -1403,20 +1415,9 @@ object SettingsCatalogue {
                 // Nebula: a shadow round the fill only, as the border: none
                 // under glass or round the wireframe.
                 desktopGlassHidden(it) ?: desktopWireframeHidden(it)
-            }.map { it.waitsOnDesktopBar() } + listOf(
-                SettingItem.Toggle(
-                    R.string.search_bar_hint,
-                    get = { SearchBarPrefs.desktopBar(it).hint },
-                    set = { on -> rows.editDesktopBar { it.copy(hint = on) } }
-                ).waitsOnDesktopBar()
-                // The same buttons as the drawer field's, in the same order,
-                // folded (I2).
-            ) + (
-                SettingsFold.ofSwitches(
-                    context, R.string.search_bar_chips,
-                    SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar().needsBuiltInBar() }
-                ) + template.spacing(SurfaceId.SEARCH_BAR, searchBars.homeRoom).map { it.waitsOnDesktopBar() }
-                ).map { it.shownFor(LauncherMode.GRID) }
+            }.map { it.waitsOnDesktopBar() } +
+                template.spacing(SurfaceId.SEARCH_BAR, searchBars.homeRoom)
+                    .map { it.waitsOnDesktopBar().shownFor(LauncherMode.GRID) }
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(
@@ -1425,9 +1426,19 @@ object SettingsCatalogue {
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
-            ) + template.whose(SurfaceId.DRAWER_SEARCH_BAR) + listOf(
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
-                SettingItem.Header(R.string.group_appearance),
+                SettingItem.Header(R.string.group_bar_contents),
+                SettingItem.Toggle(
+                    R.string.drawer_bar_hint,
+                    get = { SearchBarPrefs.drawerBar(it).hint },
+                    set = { on -> rows.editDrawerBar { it.copy(hint = on) } }
+                ).waitsOnDrawerField(),
+                // The buttons inside the field, at its right end; gone with
+                // it. Folded (I2).
+            ) + SettingsFold.ofSwitches(
+                context, R.string.search_bar_chips,
+                SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
+            ) + SettingItem.Header(R.string.group_appearance) + template.whose(SurfaceId.DRAWER_SEARCH_BAR) + listOf(
                 SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField(),
                 // Glass takes the place of the filled box and the outline.
                 SettingItem.Toggle(
@@ -1441,18 +1452,7 @@ object SettingsCatalogue {
                 it.hiddenWhen(drawerGlassHidden).hiddenWhen(drawerOutlineHidden).waitsOnDrawerField()
             } + template.shadow.rows(SurfaceId.DRAWER_SEARCH_BAR, borderColor) {
                 drawerGlassHidden(it) ?: drawerOutlineHidden(it)
-            }.map { it.waitsOnDrawerField() } + listOf(
-                SettingItem.Toggle(
-                    R.string.drawer_bar_hint,
-                    get = { SearchBarPrefs.drawerBar(it).hint },
-                    set = { on -> rows.editDrawerBar { it.copy(hint = on) } }
-                ).waitsOnDrawerField(),
-                // The buttons inside the field, at its right end; gone with
-                // it. Folded (I2).
-            ) + SettingsFold.ofSwitches(
-                context, R.string.search_bar_chips,
-                SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
-            )
+            }.map { it.waitsOnDrawerField() }
         ),
         // Nebula: Search by index's own page, opened from the App drawer and
         // Search pages: its button in the drawer, and the panel however it
