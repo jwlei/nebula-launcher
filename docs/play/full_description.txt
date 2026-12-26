@@ -4,10 +4,10 @@ Nebula Launcher is a home screen you can shape down to the last border and blur,
 
 <b>Make it yours</b>
 • Live previews: every settings page shows its change on your own wallpaper, with undo and reset
-• Seven presets to start from, and every part of one is yours to change
+• Seven presets: ready-made looks to start from and change
 • My themes: save a whole look under a name and switch between them
-• Blur, clear or smoked glass, Material You tones or true black, for each surface on its own
-• Dock, drawer, folders, menus, search bars and widgets: each with its own color, opacity, blur, corners and borders
+• Dock, drawer, folders, menus, search bars and widgets: color, opacity, blur, corners and borders for each
+• Material You colors or pure black; glass for icons, folders and search bars
 • Gradients made from your wallpaper, or any color you pick
 • Icon packs, icon shapes, tinted icons and your own font for app names
 
@@ -27,20 +27,20 @@ Nebula Launcher is a home screen you can shape down to the last border and blur,
 • Adjustable grid, icon size, labels and margins
 • A dock of up to three rows, and a dock inside the app drawer too
 • Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame and Screen time widgets
-• Folders that each look, lay out and open their own way
-• Tabs, a Work tab and hidden apps
+• Individual folders can differ in look, layout and way of opening
+• Drawer tabs, a Work tab and hidden apps
 • Gestures on the home screen and on every single icon
 
 <b>Find your apps</b>
 • Search by index: tap a letter to see only the apps that start with it
-• An alphabet bar in the drawer, on either side
+• Alphabet bar in the drawer, left or right, to jump by letter
 • Search that also opens settings pages and web addresses, sets timers and alarms, and creates events
 
 <b>Yours to keep</b>
 • Back up and restore your whole setup to a file
 • Automatic backups before a preset, a reset or an import
 • Import a backup from Supernova, or parts of one from Nova Launcher, Lawnchair or Smart Launcher
-• In ten languages
+• In thirteen languages
 
 Nebula is an independent fork of Supernova by tanujnotes, an open source launcher.
 

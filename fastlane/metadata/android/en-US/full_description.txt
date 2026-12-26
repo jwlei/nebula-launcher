@@ -5,15 +5,15 @@
 <p><b>Make it yours</b></p>
 <ul>
 <li>Live previews: every settings page shows what it changes, on your own wallpaper, as you change it, with undo and reset</li>
-<li>Blur, clear or smoked glass, Material You tones or true black, for each surface on its own</li>
-<li>Dock, drawer, folders, menus, search bars and widgets: each with its own color, opacity, blur and corners</li>
-<li>Borders per side, any color and opacity, gradients from your wallpaper</li>
-<li>Shadows with their own color, strength and direction, on surfaces and widgets</li>
+<li>Dock, drawer, folders, menus, search bars and widgets: color, opacity, blur and corners for each</li>
+<li>Glass icons, folders and search bars, clear or frosted; pure black too</li>
+<li>Borders all round or on some sides, in any color; gradients from your wallpaper</li>
+<li>Shadows for docks, search bars, menus and widgets: color, strength and direction</li>
 <li>Material You: your wallpaper's colors across the whole launcher, or any color you pick</li>
 <li>Icon packs, icon shapes, tinted icons and your own font for app names</li>
-<li>Seven curated presets to start from, and every part of one is yours to change</li>
+<li>Seven presets: ready-made looks to start from and change</li>
 <li>My themes: save a whole look under a name and switch between them</li>
-<li>Set up in six taps, each choice previewed on your wallpaper</li>
+<li>Set up in six steps, each previewed on your wallpaper</li>
 </ul>
 
 <p><b>Keep it yours</b></p>
@@ -40,18 +40,18 @@
 <li>A dock in the app drawer too, shared by every tab or one per tab</li>
 <li>Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame, Screen time and Open folder widgets</li>
 <li>Fine positioning for widgets, and a search bar you can place anywhere on a page</li>
-<li>Folders that each look, lay out and open their own way: a window, a full screen, or the whole screen edge to edge</li>
-<li>Tabs, a Work tab and hidden apps</li>
+<li>Folders that open as a window, full screen or edge to edge, with a look set for all or one by one</li>
+<li>Drawer tabs, a Work tab and hidden apps</li>
 <li>Gestures on the home screen and on single icons</li>
-<li>Works with screen readers: every drag and gesture also has an action</li>
+<li>Works with screen readers: every drag and gesture is also in the reader's menu</li>
 </ul>
 
 <p><b>Find your apps</b></p>
 <ul>
 <li>Search by index: tap a letter to see only the apps that start with it</li>
-<li>An alphabet bar in the drawer, on either side</li>
+<li>Alphabet bar in the drawer, left or right, to jump by letter</li>
 <li>The drawer sorted by name, grouped by letter or in your own order</li>
-<li>Search that opens a web address in its app, finds Chinese and Japanese app names by their sound, also opens settings pages, sets timers and alarms and creates events</li>
+<li>Search that also opens settings pages and web addresses, sets timers and alarms, creates events and finds Chinese and Japanese app names by their sound</li>
 </ul>
 
 <p><b>Yours to keep</b></p>
@@ -65,6 +65,6 @@
 <p>Nebula is an independent fork of Supernova by tanujnotes, the open source launcher inspired by the popular Nova Launcher, and installs beside the original. Nova Launcher is a trademark of its owner; Nebula is not affiliated with it.</p>
 
 <p><b>Permissions</b></p>
-<p>Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen or open recents and quick settings, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.</p>
+<p>Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen, open recent apps, quick settings or the power menu, or take a screenshot, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.</p>
 
 <p>Source, issues and the privacy policy: https://github.com/jwlei/nebula-launcher</p>
