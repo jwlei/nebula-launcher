@@ -297,7 +297,12 @@ class LauncherActivity :
                 !held && (homePieces.takes(it) || actions.runGesture(it))
             },
             ::workspaceCanScroll,
-            ::pressOnItem,
+            // Nebula: nor is a bare part of a widget an item to a double tap.
+            { rawX, rawY ->
+                val page = binding.workspacePager.currentWorkspaceCanvas()
+                pressOnItem(rawX, rawY) &&
+                    !com.supernova.launcher.widget.WidgetTaps.bareAt(page, rawX.toInt(), rawY.toInt())
+            },
             pageTookSwipe = { pageSwipeGuard.pageTookStream }
         )
     }

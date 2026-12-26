@@ -189,7 +189,8 @@ additions.
 
 **Gestures and actions**
 - Swipes, double tap, pinch and two fingers on the home screen, and swipe up,
-  down, left, right and double tap on every icon.
+  down, left, right and double tap on every icon. Double tap works on the
+  empty parts of a widget too.
 - Actions for each: an app or shortcut, the drawer, search, notifications,
   quick settings, recent apps, lock screen, flashlight, screenshot, camera,
   media controls, volume and more. On a rooted phone the screen can be
