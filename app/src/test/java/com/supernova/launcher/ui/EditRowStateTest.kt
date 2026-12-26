@@ -66,4 +66,15 @@ class EditRowStateTest {
         assertEquals(88, EditDots.of(100, 99, width = 120f, density = 1f).first)
         assertEquals("the slot past the last page", 88, EditDots.of(100, 100, width = 120f, density = 1f).first)
     }
+
+    // While a page is dragged the dots show the pages as they would be.
+    @Test
+    fun aDraggedPageIsInViewAtItsNewPlaceAndTheHomePageMovesWithIt() {
+        val home = EditRowState(page = 1, pages = 4, home = 1, locked = false, maxPages = 9)
+        assertEquals(home.copy(page = 3, home = 3), home.withMoved(3))
+        val beside = home.copy(home = 2)
+        assertEquals(beside.copy(page = 3, home = 1), beside.withMoved(3))
+        assertEquals(beside.copy(page = 0), beside.withMoved(0))
+        assertEquals(beside, beside.withMoved(1))
+    }
 }

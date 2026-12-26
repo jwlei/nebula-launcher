@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.PageNumbers
 import kotlin.math.min
 
 // Nebula: what the row under edit mode's page offers now. A control that
@@ -13,6 +14,9 @@ internal data class EditRowState(
     val locked: Boolean,
     val maxPages: Int
 ) {
+    // As it will be with the page in view moved to another place.
+    fun withMoved(to: Int) = copy(page = to, home = PageNumbers.afterMove(home, page, to))
+
     val onAddPage: Boolean get() = page >= pages
     val isHome: Boolean get() = page == home && !onAddPage
     val homeEnabled: Boolean get() = !locked && !onAddPage

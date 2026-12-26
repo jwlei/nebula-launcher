@@ -24,6 +24,9 @@ class EditPageDots @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val house = ContextCompat.getDrawable(context, R.drawable.ic_edit_home)?.mutate()
     private var state = EditRowState(page = 0, pages = 1, home = 0, locked = false, maxPages = 1)
+
+    // The state drawn: another than what is stored only while a page is dragged.
+    private var dragged = state
     private var accent = Color.WHITE
 
     init {
@@ -33,12 +36,20 @@ class EditPageDots @JvmOverloads constructor(
     internal fun show(state: EditRowState, accent: Int) {
         if (state.pages != this.state.pages) requestLayout()
         this.state = state
+        dragged = state
         this.accent = accent
         contentDescription = if (state.onAddPage) {
             context.getString(R.string.add_page)
         } else {
             pageDescription(context, state.page, state.pages, state.home)
         }
+        invalidate()
+    }
+
+    // The page in view is in the hand, over that place: drawn so until the next
+    // show, or until it is over its own place again.
+    internal fun showDragged(to: Int) {
+        dragged = state.withMoved(to)
         invalidate()
     }
 
@@ -50,14 +61,14 @@ class EditPageDots @JvmOverloads constructor(
     )
 
     override fun onDraw(canvas: Canvas) {
-        val dots = EditDots.of(state.pages, state.page, width.toFloat(), density)
+        val dots = EditDots.of(dragged.pages, dragged.page, width.toFloat(), density)
         val start = (width - dots.count * dots.spacing) / 2 + dots.spacing / 2
         for (i in 0 until dots.count) {
             val along = start + i * dots.spacing
             val x = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - along else along
             val page = dots.first + i
-            val color = if (page == state.page) accent else QUIET
-            if (page == state.home) {
+            val color = if (page == dragged.page) accent else QUIET
+            if (page == dragged.home) {
                 drawHouse(canvas, x, dots.spacing, color)
             } else {
                 drawDot(canvas, x, dots.spacing, color)

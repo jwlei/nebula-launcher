@@ -51,6 +51,8 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
     // Over the row, clear of the bar of actions.
     val undoAnchor: View get() = overlay.editPageRow
 
+    val pageDots: EditPageDots get() = overlay.editPageDots
+
     init {
         root.alpha = 0f
         // Named while hidden, so TalkBack says it each time edit mode opens,

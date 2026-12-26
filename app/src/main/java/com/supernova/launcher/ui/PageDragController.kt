@@ -1,19 +1,14 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.TextView
-import androidx.core.graphics.createBitmap
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.data.PageNumbers
 import kotlin.math.roundToInt
 
 // Edit mode's page order: a long-press on a zoomed page lifts it and the finger
@@ -21,8 +16,9 @@ import kotlin.math.roundToInt
 // changes once, on the release. The row is pictures over a hidden pager, so
 // nothing is written or rebound under the finger. Nebula: each picture is a
 // whole small home screen, as the page it stands in for (EditStage), those not
-// lifted smaller and dimmed as beside it. Pages the pager has recycled
-// (beyond its offscreen window) draw as a numbered plate.
+// lifted smaller and dimmed as beside it, and each says the place it would have
+// (PageDragTile), as the dots under them do. Pages the pager has recycled
+// (beyond its offscreen window) draw as a plate with that alone.
 class PageDragController(
     private val parent: ViewGroup,
     private val pager: ViewPager2,
@@ -35,14 +31,17 @@ class PageDragController(
 
         // Nebula: the small home screens a page is lifted from.
         fun stage(): EditStage?
+        fun accentColor(): Int
+
+        // The dots under the pages, which show where the page would land.
+        fun dots(): EditPageDots?
         fun animationMs(baseMs: Long): Long
         // Writes the new order and puts the pager on `to`, then calls `done`.
         fun commit(from: Int, to: Int, done: () -> Unit)
     }
 
     private val context = parent.context
-    private val pictures = mutableMapOf<Int, View>()
-    private val bitmaps = mutableListOf<Bitmap>()
+    private val pictures = mutableMapOf<Int, PageDragTile>()
     private var overlay: FrameLayout? = null
     private var row: FrameLayout? = null
     private var held: View? = null
@@ -62,6 +61,14 @@ class PageDragController(
     // Owns the touch stream from the lift to the end of the settle.
     var isActive = false
         private set
+
+    // As a page is carried, scrolled past or slides to its place.
+    private val placesInSight = ViewTreeObserver.OnPreDrawListener {
+        pictures.forEach { (page, picture) ->
+            picture.keepPlaceInSight(if (page == from) 0f else scroll, parent.width)
+        }
+        true
+    }
 
     private val edgeScroll = object : Runnable {
         override fun run() {
@@ -106,7 +113,7 @@ class PageDragController(
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         )
         for (page in 0 until count) {
-            val picture = picture(stage, page, width, height)
+            val picture = PageDragTile.of(stage, host.pageView(page), context, width, height)
             picture.translationX = slotX(page)
             picture.translationY = top
             pictures[page] = picture
@@ -115,12 +122,12 @@ class PageDragController(
             } else {
                 picture.scaleX = EditCarousel.NEIGHBOR
                 picture.scaleY = EditCarousel.NEIGHBOR
-                (picture as? ImageView)?.setColorFilter(DIM)
+                picture.dim(DIM)
                 strip.addView(picture, FrameLayout.LayoutParams(width, height))
             }
         }
         val lifted = pictures.getValue(from)
-        lifted.elevation = context.dp(LIFT_ELEVATION_DP).toFloat()
+        lifted.lift(host.accentColor())
         held = lifted
         row = strip
         overlay = cover
@@ -130,6 +137,8 @@ class PageDragController(
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         pager.alpha = 0f
+        showPlaces()
+        parent.viewTreeObserver.addOnPreDrawListener(placesInSight)
         lifted.animate().scaleX(LIFT_SCALE).scaleY(LIFT_SCALE).setDuration(host.animationMs(LIFT_MS))
             .setInterpolator(Motion.OUT).start()
         return true
@@ -188,16 +197,24 @@ class PageDragController(
 
     // The pages between the lifted one's place and its target close up.
     private fun placeOthers() {
+        showPlaces()
         val duration = host.animationMs(SHIFT_MS)
         for ((page, picture) in pictures) {
             if (page == from) continue
-            val slot = when {
-                page in (from + 1)..target -> page - 1
-                page in target until from -> page + 1
-                else -> page
-            }
+            val slot = PageNumbers.afterMove(page, from, target)
             picture.animate().translationX(slotX(slot)).setDuration(duration).setInterpolator(Motion.MOVE).start()
         }
+    }
+
+    private fun showPlaces() {
+        for ((page, picture) in pictures) {
+            if (page == from) {
+                picture.showPlace(target, count)
+            } else {
+                picture.showPlace(PageNumbers.afterMove(page, from, target))
+            }
+        }
+        host.dots()?.showDragged(target)
     }
 
     private fun settle(commit: Boolean) {
@@ -231,55 +248,25 @@ class PageDragController(
         isActive = false
         settling = false
         parent.removeCallbacks(edgeScroll)
+        parent.viewTreeObserver.removeOnPreDrawListener(placesInSight)
         overlay?.let(parent::removeView)
         overlay = null
         row = null
         held = null
+        pictures.values.forEach(PageDragTile::recycle)
         pictures.clear()
-        bitmaps.forEach(Bitmap::recycle)
-        bitmaps.clear()
         pager.alpha = 1f
     }
 
     private fun slotX(slot: Int): Float = left + (slot - from) * step
 
-    private fun picture(stage: EditStage, page: Int, width: Int, height: Int): View {
-        val scale = stage.card.scale
-        val plate = GradientDrawable().apply {
-            setColor(PLATE_COLOR)
-            cornerRadius = stage.corner * scale
-        }
-        val source = host.pageView(page)
-        if (source == null || source.width <= 0 || source.height <= 0) {
-            return TextView(context).apply {
-                text = com.supernova.launcher.AppFormat.number(context, page + 1)
-                gravity = Gravity.CENTER
-                setTextColor(android.graphics.Color.WHITE)
-                textSize = PLACEHOLDER_SP
-                background = plate
-            }
-        }
-        val bitmap = createBitmap(width.coerceAtLeast(1), height.coerceAtLeast(1))
-        val canvas = Canvas(bitmap)
-        canvas.scale(scale, scale)
-        stage.drawScreen(canvas, source)
-        bitmaps.add(bitmap)
-        return ImageView(context).apply {
-            setImageBitmap(bitmap)
-            background = plate
-        }
-    }
-
     private companion object {
-        const val LIFT_ELEVATION_DP = 8
         const val EDGE_SPEED_DP = 6
         const val EDGE_FRACTION = 0.1f
         const val LIFT_SCALE = 1.04f
         const val LIFT_MS = Motion.DRAG_LIFT_MS
         const val SHIFT_MS = Motion.REORDER_SHIFT_MS
         const val SETTLE_MS = Motion.DRAG_SETTLE_MS
-        const val PLACEHOLDER_SP = 28f
-        const val PLATE_COLOR = 0x1AFFFFFF
 
         // As a page beside the one in view (EditStageFront): 38% dark.
         const val DIM = 0x61000000

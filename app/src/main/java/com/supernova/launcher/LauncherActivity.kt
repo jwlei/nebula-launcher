@@ -7861,6 +7861,9 @@ class LauncherActivity :
                 override fun currentPage(): Int = workspaceAdapter.realPage(binding.workspacePager.currentItem)
                 override fun pageView(page: Int): View? = attachedPageView(page)
                 override fun stage() = editMode.stage
+                override fun accentColor(): Int =
+                    AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
+                override fun dots() = editMode.pageDots
                 override fun animationMs(baseMs: Long): Long =
                     Animations.duration(viewModel.state.value.prefs, baseMs)
                 override fun commit(from: Int, to: Int, done: () -> Unit) {

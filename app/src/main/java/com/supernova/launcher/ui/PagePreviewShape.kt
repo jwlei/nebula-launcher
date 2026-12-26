@@ -10,6 +10,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.core.graphics.withClip
 import kotlin.math.roundToInt
 
@@ -125,6 +126,10 @@ internal class PagePictureView(
 
 // The picture in a page's column, which is its first child.
 internal val View.pagePicture: PagePictureView? get() = (this as? ViewGroup)?.getChildAt(0) as? PagePictureView
+
+// Its number, the first of the controls under it (PagePreviewTiles).
+internal val View.pageNumber: TextView?
+    get() = ((this as? ViewGroup)?.getChildAt(1) as? ViewGroup)?.getChildAt(0) as? TextView
 
 // The place a held page would land in, drawn under the pages.
 internal class PreviewSlot(context: Context) : PlainDrawable() {

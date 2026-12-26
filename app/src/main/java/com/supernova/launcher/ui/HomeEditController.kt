@@ -87,6 +87,8 @@ class HomeEditController(
     // A removed page's Undo bar stands over the row it was removed from.
     val undoAnchor: View get() = controls?.undoAnchor ?: binding.dockBar
 
+    val pageDots: EditPageDots? get() = controls?.pageDots
+
     val scrollsPages: Boolean get() = Animations.scrollPages(viewModel.state.value.prefs)
 
     private val taps = object : EditControls.Taps {
