@@ -8,8 +8,8 @@
 
 > [!IMPORTANT]
 > From January 2027, Google starts to block installs of Android apps from
-> developers it has not verified, step by step for all countries and stores.
-> Nebula's publication on Google Play is pending. Until then,
+> developers it has not verified. We are working on publishing Nebula on
+> Google Play. Until then,
 > [allow apps from unverified developers](#apps-from-unverified-developers)
 > on your phone to install and update Nebula. It takes 24 hours, so do it
 > early.
