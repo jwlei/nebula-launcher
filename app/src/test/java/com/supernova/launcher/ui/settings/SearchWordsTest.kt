@@ -73,7 +73,7 @@ class SearchWordsTest {
             R.string.dock_enabled, R.string.dock_columns, R.string.surface_colors, R.string.dock_rows,
             R.string.dock_infinite, R.string.dock_remember_page, R.string.dock_padding_side, R.string.dock_overlay,
             R.string.dock_hide_on_launch, R.string.dock_padding_top, R.string.dock_padding_bottom,
-            R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom
+            R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom, R.string.dock_labels
         ),
         R.string.settings_section_drawer to listOf(
             R.string.drawer_style, R.string.drawer_sort, R.string.drawer_frequent_row, R.string.drawer_tabs_folders,
@@ -83,7 +83,8 @@ class SearchWordsTest {
             R.string.drawer_close_on_launch, R.string.drawer_bg_dim, R.string.drawer_remember_position,
             R.string.drawer_sort_button, R.string.drawer_tabs_swipe, R.string.letter_first,
             R.string.letter_line, R.string.letters_room, R.string.letters_marks,
-            R.string.index_apps_padding_h, R.string.index_apps_padding_v
+            R.string.index_apps_padding_h, R.string.index_apps_padding_v, R.string.drawer_labels,
+            R.string.drawer_work_tab
         ),
         R.string.hidden_private_apps to listOf(R.string.choose_hidden_apps, R.string.choose_private_apps),
         R.string.settings_section_search to listOf(
@@ -111,7 +112,7 @@ class SearchWordsTest {
             R.string.icon_size, R.string.label_size, R.string.label_font, R.string.label_color,
             R.string.icon_shape, R.string.placed_icons, R.string.themed_icons, R.string.badges,
             R.string.badge_number_color,
-            R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons
+            R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons, R.string.icon_pack
         ),
         R.string.group_popup to listOf(
             R.string.popup_menu_rows, R.string.popup_arrow, R.string.menu_hint, R.string.menu_hint_look,
@@ -457,6 +458,55 @@ class SearchWordsTest {
         val inNorwegian = index(norwegian)
         assertEquals(setOf("auto_backups", "import_backup"), inNorwegian.rows("gjenopprett").toSet())
         assertEquals(listOf("choose_private_apps"), inNorwegian.rows("passord"))
+    }
+
+    // A task typed as a sentence: what no setting says is left out, and the
+    // rest finds the row, by the query the results are said to be for.
+    @Test
+    fun aSentenceFindsItsRowByTheWordsThatNameIt() {
+        val sentences = listOf(
+            Triple("change font", "font", R.string.label_font),
+            Triple("make icons bigger", "icons bigger", R.string.icon_size),
+            Triple("turn off feed", "feed", R.string.feed_show),
+            Triple("hide dock labels", "dock labels", R.string.dock_labels),
+            Triple("reset everything", "reset", R.string.reset_to_default),
+            Triple("work profile", "work", R.string.drawer_work_tab),
+            Triple("change icon pack", "icon pack", R.string.icon_pack),
+            Triple("how do I change the font", "font", R.string.label_font)
+        )
+        assertSentencesFind(index(english), sentences)
+        assertSentencesFind(
+            index(norwegian),
+            listOf(
+                Triple("endre skrifttype", "skrifttype", R.string.label_font),
+                Triple("gjør ikonene større", "større", R.string.icon_size),
+                Triple("bytt ikonpakke", "ikonpakke", R.string.icon_pack)
+            )
+        )
+    }
+
+    private fun assertSentencesFind(index: SettingsSearchIndex, sentences: List<Triple<String, String, Int>>) {
+        for ((typed, shownFor, row) in sentences) {
+            assertEquals(emptyList(), index.rows(typed), "$typed finds something as it is")
+            val found = index.find(typed, LauncherPrefs())
+            assertEquals(shownFor, found.corrected, typed)
+            assertTrue(found.hits.any { it.entry.itemTitleRes == row }, typed)
+        }
+    }
+
+    // What finds something as typed finds the same, in the same order.
+    @Test
+    fun aQueryThatFindsARowIsNotShortened() {
+        for ((texts, table) in listOf(english to englishWords, norwegian to norwegianWords)) {
+            val index = index(texts)
+            for (typed in table.values.flatten() + "turn off animations") {
+                val found = index.find(typed, LauncherPrefs())
+                assertEquals(null, found.corrected, typed)
+                assertEquals(
+                    index.search(typed, LauncherPrefs()).map { it.entry }, found.hits.map { it.entry }, typed
+                )
+            }
+        }
     }
 
     // By its own name, never put right to another word of the index.

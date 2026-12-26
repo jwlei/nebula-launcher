@@ -68,7 +68,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     class Hit(val entry: Entry, val byDescription: Boolean, val leads: Boolean = false)
 
     // Nebula: what a query found, and the query it was found by where that
-    // isn't the one typed (a typo put right), else null.
+    // isn't the one typed (a typo put right, words left out), else null.
     class Found(val hits: List<Hit>, val corrected: String?)
 
     // Nebula: search, forgiving one typo a word, and only when the query as
@@ -76,6 +76,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     // that are long already. A word that finds nothing on its own becomes the
     // index's word it is one typo off (SearchMatch.oneTypoOff), a whole word
     // before one still being typed, then the shorter, then the commoner one.
+    // Nothing found that way either, the words that find nothing and those
+    // that only make it a sentence are left out (SearchPhrase).
     // beside: the names of rows the results list that are on no page here
     // (Changed settings, Launcher style). One found is something found, and
     // their words are put right too, though one can still be a typo for a
@@ -83,23 +85,26 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     fun find(query: String, prefs: LauncherPrefs, beside: List<String> = emptyList()): Found {
         val exact = search(query, prefs)
         if (exact.isNotEmpty() || named(query, beside)) return Found(exact, null)
-        return righted(query, prefs, beside) ?: righted(query, prefs, emptyList()) ?: Found(exact, null)
+        val typed = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        val righted = listOf(righted(typed, prefs, beside), righted(typed, prefs, emptyList()))
+        val loosened = righted.map { it.joinToString(" ") } +
+            (righted + listOf(typed)).flatMap { words -> SearchPhrase.shorter(words) { known(it, prefs, beside) } }
+        return loosened.distinct().firstNotNullOfOrNull { found(it, prefs, beside) } ?: Found(exact, null)
     }
 
     private fun named(words: String, beside: List<String>) = beside.any { SearchMatch.finds(words, it) }
 
-    // The query with each word that finds nothing put right, and what it
-    // finds then; null for nothing.
-    private fun righted(query: String, prefs: LauncherPrefs, beside: List<String>): Found? {
-        val typed = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+    private fun known(words: String, prefs: LauncherPrefs, beside: List<String>): Boolean =
+        search(words, prefs).isNotEmpty() || named(words, beside)
+
+    // What other words than the typed ones find, or null for nothing.
+    private fun found(words: String, prefs: LauncherPrefs, beside: List<String>): Found? =
+        Found(search(words, prefs), words).takeIf { it.hits.isNotEmpty() || named(words, beside) }
+
+    // The query with each word that finds nothing put right where it can be.
+    private fun righted(typed: List<String>, prefs: LauncherPrefs, beside: List<String>): List<String> {
         val others = beside.flatMap { fold(it).split(WORD_BREAK) }.filter { it.isNotEmpty() }
-        val words = typed.map { word ->
-            word.takeIf { search(it, prefs).isNotEmpty() || named(it, beside) } ?: nearest(word, others) ?: word
-        }
-        if (words == typed) return null
-        val right = words.joinToString(" ")
-        val hits = search(right, prefs)
-        return Found(hits, right).takeIf { hits.isNotEmpty() || named(right, beside) }
+        return typed.map { word -> word.takeIf { known(it, prefs, beside) } ?: nearest(word, others) ?: word }
     }
 
     // The words the index can be searched by, each with how many rows hold it.

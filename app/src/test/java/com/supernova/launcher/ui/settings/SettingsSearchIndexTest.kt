@@ -213,6 +213,32 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun aWordThatFindsNothingAndTheFillersAreLeftOut() {
+        assertEquals("dock corner" to listOf("Dock: Corner radius"), pages.found("dock corner zebra"))
+        assertEquals("icon size" to pages.labels("icon size"), pages.found("change the icon size"))
+        // A typo beside them is put right as well.
+        assertEquals("corner" to listOf("Dock: Corner radius"), pages.found("change cornr"))
+        // The switch's word stays as long as it leads somewhere.
+        assertEquals("hide app" to pages.labels("hide app"), pages.found("hide app zebra"))
+    }
+
+    // Nothing left that names a thing: no search for all that can be hidden.
+    @Test
+    fun aSentenceAboutNothingHereFindsNothing() {
+        assertEquals(null to emptyList(), pages.found("hide zebra"))
+        assertEquals(null to emptyList(), pages.found("how to"))
+        assertEquals(null to emptyList(), pages.found("zebra giraffe"))
+    }
+
+    @Test
+    fun aRowBesideTheIndexIsFoundByASentenceToo() {
+        val found = pages.find("change launcher style", LauncherPrefs(), listOf("Launcher style Grid List Index"))
+
+        assertEquals("launcher style", found.corrected)
+        assertTrue(found.hits.isEmpty())
+    }
+
+    @Test
     fun aQueryThatFindsSomethingIsLeftAsTyped() {
         assertEquals(null to pages.labels("dock"), pages.found("dock"))
         assertEquals(null to pages.labels("automat"), pages.found("automat"))
