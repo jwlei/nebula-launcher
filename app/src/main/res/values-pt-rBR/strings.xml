@@ -182,7 +182,7 @@
     <string name="drawer_tab_bar_hidden_note">Oculta — a gaveta mostra todos os apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · adicione abas em Grupos da gaveta</string>
     <string name="drawer_frequent_row">Linha superior</string>
-    <string name="drawer_frequent_row_summary">Uma linha de apps acima da lista de apps</string>
+    <string name="drawer_frequent_row_summary">Mostra os apps abertos recentemente acima da lista ordenada</string>
     <string name="drawer_sort_buttons">Botões de ordenação</string>
     <string name="drawer_sort_buttons_summary">Mude a ordem na parte de cima da lista de apps</string>
     <string name="drawer_sort_apps_desc">Ordem dos apps: %1$s</string>
@@ -535,7 +535,7 @@
     <string name="themed_icons_autogen">Gerar ícones temáticos que faltam</string>
     <string name="search_window_mode">Estilo da janela de pesquisa</string>
     <string name="search_window_immersive">Tela cheia</string>
-    <string name="search_window_window">Janela</string>
+    <string name="search_window_window">Janela no topo</string>
     <string name="search_apps_one_row">Limitar apps a uma linha</string>
     <string name="contact_call">Ligar</string>
     <string name="contact_message">Mensagem</string>
@@ -581,7 +581,7 @@
     <string name="section_feed_subtitle">A página antes da tela inicial e seus cartões</string>
     <string name="section_folders_subtitle">Janela, ícone e rótulos</string>
     <string name="section_icons_subtitle">Forma, pacotes, rótulos e emblemas</string>
-    <string name="section_style_subtitle">Paleta, claro ou escuro e as cores de cada superfície</string>
+    <string name="section_style_subtitle">Predefinições, claro ou escuro e as cores de cada parte</string>
     <string name="section_gestures_subtitle">Deslizar, tocar, pinçar e botão Início</string>
     <string name="section_backup_subtitle">Fazer backup, restaurar ou redefinir</string>
     <string name="advanced">Avançado</string>
@@ -646,10 +646,10 @@
     <string name="mode_off">Desativado</string>
     <string name="wallpaper_scroll_reverse">Invertido</string>
     <string name="drawer_pull_to_search">Puxar para pesquisar</string>
-    <string name="index_button_side">Posição</string>
+    <string name="index_button_side">Posição do botão</string>
     <string name="pull_search_type">Pesquisar digitando</string>
     <string name="folder_prioritize_first">Destacar o primeiro ícone</string>
-    <string name="folder_prioritize_first_summary">No ícone da pasta, o primeiro app fica grande, e os outros, pequenos</string>
+    <string name="folder_prioritize_first_summary">Deixa o primeiro app maior nas prévias das pastas. As pastas que abrem ao deslizar mostram só o primeiro app.</string>
     <string name="folder_icon_scale">Tamanho dos ícones</string>
     <string name="effect_none">Nenhum</string>
     <string name="effect_simple">Simples</string>
@@ -701,12 +701,12 @@
     <string name="general_panels">Painéis</string>
     <string name="general_windows">Janelas e menus</string>
     <string name="general_bars">Barras de pesquisa</string>
-    <string name="general_panels_members">Dock e gaveta de apps</string>
-    <string name="general_windows_members">Pastas, menu pop-up e cards do feed</string>
-    <string name="general_bars_members">Barras de pesquisa da tela inicial e da gaveta</string>
+    <string name="general_panels_members">Cores, opacidade e desfoque do dock e da gaveta de apps</string>
+    <string name="general_windows_members">Cores, opacidade e desfoque das pastas, do menu de contexto, dos cartões do feed, dos widgets e dos botões de letras</string>
+    <string name="general_bars_members">Cores, opacidade e desfoque das barras de pesquisa da tela inicial e da gaveta</string>
     <string name="general_follows">Segue %1$s</string>
     <string name="surface_own_style_on">Definido aqui, substitui o tema</string>
-    <string name="surface_own_style_off">Segue Tema, %1$s</string>
+    <string name="surface_own_style_off">Segue %1$s, na página Tema</string>
     <string name="style_tab">Tema</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Papel de parede</string>

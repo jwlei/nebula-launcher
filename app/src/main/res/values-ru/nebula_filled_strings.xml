@@ -195,8 +195,8 @@
     <string name="reset_order">Сбросить свой порядок приложений</string>
     <string name="lock_home">Заблокировать макет</string>
     <string name="unlock_home">Разблокировать макет</string>
-    <string name="lock_drawer">Заблокировать порядок приложений</string>
-    <string name="unlock_drawer">Разблокировать порядок приложений</string>
+    <string name="lock_drawer">Заблокировать меню приложений</string>
+    <string name="unlock_drawer">Разблокировать меню приложений</string>
     <string name="reset_order_title">Сбросить свой порядок приложений?</string>
     <string name="reset_order_message">Приложения вернутся к порядку сортировки. Порядок, заданный перетаскиванием, будет потерян.</string>
     <string name="reset_order_confirm">Сбросить</string>

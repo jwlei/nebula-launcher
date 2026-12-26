@@ -157,7 +157,7 @@
         <item quantity="other">%d個のショートカット</item>
     </plurals>
     <string name="gestures">ジェスチャー</string>
-    <string name="accessibility_description">ジェスチャーで画面のロック、最近使ったアプリの表示、クイック設定の表示ができるようになります。画面の内容を読み取ったり、データを収集したりすることはありません。この設定は任意です。</string>
+    <string name="accessibility_description">ジェスチャーでNebulaから画面のロック、最近使ったアプリの表示、クイック設定の表示ができるようになります。画面の内容を読み取ったり、データを収集したりすることはありません。この設定は任意です。</string>
     <string name="hidden_apps">非表示のアプリ</string>
     <string name="drawer_groups">ドロワーのグループ</string>
     <string name="drawer_style">ドロワーのスタイル</string>

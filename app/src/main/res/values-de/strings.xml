@@ -173,7 +173,7 @@
     <string name="drawer_tab_bar_hidden_note">Ausgeblendet – der Drawer zeigt alle Apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · Tabs unter „Drawer-Gruppen“ hinzufügen</string>
     <string name="drawer_frequent_row">Obere Reihe</string>
-    <string name="drawer_frequent_row_summary">Eine Reihe mit Apps über der App-Liste</string>
+    <string name="drawer_frequent_row_summary">Zuletzt geöffnete Apps über der sortierten Liste anzeigen</string>
     <string name="drawer_sort_buttons">Schaltflächen zum Sortieren</string>
     <string name="drawer_sort_buttons_summary">Reihenfolge oben in der App-Liste ändern</string>
     <string name="drawer_sort_apps_desc">App-Reihenfolge: %1$s</string>
@@ -520,7 +520,7 @@
     <string name="themed_icons_autogen">Fehlende Themen-Icons erzeugen</string>
     <string name="search_window_mode">Stil des Suchfensters</string>
     <string name="search_window_immersive">Vollbild</string>
-    <string name="search_window_window">Fenster</string>
+    <string name="search_window_window">Fenster oben</string>
     <string name="search_apps_one_row">Apps auf eine Reihe begrenzen</string>
     <string name="contact_call">Anrufen</string>
     <string name="contact_message">Nachricht senden</string>
@@ -564,7 +564,7 @@
     <string name="section_feed_subtitle">Die Seite vor dem Startbildschirm und ihre Karten</string>
     <string name="section_folders_subtitle">Fenster, Icon und Beschriftungen</string>
     <string name="section_icons_subtitle">Form, Pakete, Beschriftungen und Badges</string>
-    <string name="section_style_subtitle">Palette, hell oder dunkel und die Farben jeder Oberfläche</string>
+    <string name="section_style_subtitle">Vorlagen, hell oder dunkel und die Farben jedes Teils</string>
     <string name="section_gestures_subtitle">Wischen, Tippen, Zwei-Finger-Gesten und Home-Taste</string>
     <string name="section_backup_subtitle">Sichern, wiederherstellen oder zurücksetzen</string>
     <string name="advanced">Erweitert</string>
@@ -629,10 +629,10 @@
     <string name="mode_off">Aus</string>
     <string name="wallpaper_scroll_reverse">Umgekehrt</string>
     <string name="drawer_pull_to_search">Am Listenende zum Suchen ziehen</string>
-    <string name="index_button_side">Platzierung</string>
+    <string name="index_button_side">Platzierung der Taste</string>
     <string name="pull_search_type">Suche durch Tippen</string>
     <string name="folder_prioritize_first">Erstes Icon hervorheben</string>
-    <string name="folder_prioritize_first_summary">Die erste App groß im Ordner-Icon, die übrigen klein</string>
+    <string name="folder_prioritize_first_summary">Zeigt die erste App in Ordnervorschauen größer. Ordner, die sich durch Wischen öffnen, zeigen nur die erste App.</string>
     <string name="folder_icon_scale">Icon-Größe</string>
     <string name="effect_none">Keiner</string>
     <string name="effect_simple">Einfach</string>
@@ -684,12 +684,12 @@
     <string name="general_panels">Leisten</string>
     <string name="general_windows">Fenster und Menüs</string>
     <string name="general_bars">Suchleisten</string>
-    <string name="general_panels_members">Dock und App-Drawer</string>
-    <string name="general_windows_members">Ordner, Popup-Menü und Feed-Karten</string>
-    <string name="general_bars_members">Suchleisten auf dem Startbildschirm und im Drawer</string>
+    <string name="general_panels_members">Farben, Deckkraft und Unschärfe von Dock und App-Drawer</string>
+    <string name="general_windows_members">Farben, Deckkraft und Unschärfe von Ordnern, Kontextmenü, Feed-Karten, Widgets und Buchstabentasten</string>
+    <string name="general_bars_members">Farben, Deckkraft und Unschärfe der Suchleisten auf dem Startbildschirm und im Drawer</string>
     <string name="general_follows">Folgt %1$s</string>
     <string name="surface_own_style_on">Hier festgelegt, überschreibt das Design</string>
-    <string name="surface_own_style_off">Folgt Design, %1$s</string>
+    <string name="surface_own_style_off">Folgt %1$s (unter „Design“)</string>
     <string name="style_tab">Design</string>
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Hintergrundbild</string>

@@ -191,7 +191,7 @@
     <string name="drawer_tab_bar_hidden_note">Скрыта — в меню видны все приложения</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · добавьте вкладки в разделе «Группы приложений»</string>
     <string name="drawer_frequent_row">Верхний ряд</string>
-    <string name="drawer_frequent_row_summary">Ряд приложений над их общим списком</string>
+    <string name="drawer_frequent_row_summary">Показывать недавно открытые приложения над общим списком</string>
     <string name="drawer_sort_buttons">Кнопки сортировки</string>
     <string name="drawer_sort_buttons_summary">Кнопки над списком приложений для смены порядка</string>
     <string name="drawer_sort_apps_desc">Порядок приложений: %1$s</string>
@@ -550,7 +550,7 @@
     <string name="themed_icons_autogen">Создавать недостающие тематические иконки</string>
     <string name="search_window_mode">Вид окна поиска</string>
     <string name="search_window_immersive">Во весь экран</string>
-    <string name="search_window_window">Окно</string>
+    <string name="search_window_window">Окно вверху</string>
     <string name="search_apps_one_row">Приложения в один ряд</string>
     <string name="contact_call">Позвонить</string>
     <string name="contact_message">Написать</string>
@@ -598,7 +598,7 @@
     <string name="section_feed_subtitle">Страница перед главным экраном и её карточки</string>
     <string name="section_folders_subtitle">Окно, иконка и подписи</string>
     <string name="section_icons_subtitle">Форма, наборы, подписи и бейджи</string>
-    <string name="section_style_subtitle">Палитра, светлая или тёмная тема и цвета каждой поверхности</string>
+    <string name="section_style_subtitle">Пресеты, светлая или тёмная тема и цвета каждой части</string>
     <string name="section_gestures_subtitle">Свайпы, нажатия, щипки и кнопка «Главный экран»</string>
     <string name="section_backup_subtitle">Сохранение, восстановление и сброс</string>
     <string name="advanced">Дополнительно</string>
@@ -663,10 +663,10 @@
     <string name="mode_off">Выкл.</string>
     <string name="wallpaper_scroll_reverse">Наоборот</string>
     <string name="drawer_pull_to_search">Поиск при свайпе за конец списка</string>
-    <string name="index_button_side">Расположение</string>
+    <string name="index_button_side">Расположение кнопки</string>
     <string name="pull_search_type">Поиск вводом текста</string>
     <string name="folder_prioritize_first">Выделять первую иконку</string>
-    <string name="folder_prioritize_first_summary">На иконке папки первое приложение крупное, остальные мелкие</string>
+    <string name="folder_prioritize_first_summary">Первое приложение в предпросмотре папок крупнее остальных. Папки, которые открываются свайпом, показывают только его.</string>
     <string name="folder_icon_scale">Размер иконок</string>
     <string name="effect_none">Нет</string>
     <string name="effect_simple">Простой</string>
@@ -718,12 +718,12 @@
     <string name="general_panels">Панели</string>
     <string name="general_windows">Окна и меню</string>
     <string name="general_bars">Строки поиска</string>
-    <string name="general_panels_members">Док и меню приложений</string>
-    <string name="general_windows_members">Папки, всплывающее меню и карточки ленты</string>
-    <string name="general_bars_members">Строки поиска на главном экране и в меню</string>
+    <string name="general_panels_members">Цвета, непрозрачность и размытие док-панели и меню приложений</string>
+    <string name="general_windows_members">Цвета, непрозрачность и размытие папок, контекстного меню, карточек ленты, виджетов и кнопок с буквами</string>
+    <string name="general_bars_members">Цвета, непрозрачность и размытие строк поиска на главном экране и в меню приложений</string>
     <string name="general_follows">Как в «%1$s»</string>
     <string name="surface_own_style_on">Задан здесь, вместо темы</string>
-    <string name="surface_own_style_off">Как в теме: %1$s</string>
+    <string name="surface_own_style_off">Как в «%1$s» на странице «Тема»</string>
     <string name="style_tab">Тема</string>
     <string name="palette_system">Системная</string>
     <string name="palette_wallpaper">По обоям</string>

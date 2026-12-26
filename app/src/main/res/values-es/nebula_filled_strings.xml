@@ -193,8 +193,8 @@
     <string name="reset_order">Restablecer el orden personalizado de las apps</string>
     <string name="lock_home">Bloquear el diseño</string>
     <string name="unlock_home">Desbloquear el diseño</string>
-    <string name="lock_drawer">Bloquear el orden de las apps</string>
-    <string name="unlock_drawer">Desbloquear el orden de las apps</string>
+    <string name="lock_drawer">Bloquear el cajón de aplicaciones</string>
+    <string name="unlock_drawer">Desbloquear el cajón de aplicaciones</string>
     <string name="reset_order_title">¿Restablecer el orden personalizado de las apps?</string>
     <string name="reset_order_message">Las apps vuelven al orden elegido en los ajustes. Se pierde el orden que creaste al arrastrarlas.</string>
     <string name="reset_order_confirm">Restablecer</string>

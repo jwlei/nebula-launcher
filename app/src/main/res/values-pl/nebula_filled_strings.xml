@@ -195,8 +195,8 @@
     <string name="reset_order">Resetuj własną kolejność aplikacji</string>
     <string name="lock_home">Zablokuj układ</string>
     <string name="unlock_home">Odblokuj układ</string>
-    <string name="lock_drawer">Zablokuj kolejność aplikacji</string>
-    <string name="unlock_drawer">Odblokuj kolejność aplikacji</string>
+    <string name="lock_drawer">Zablokuj menu aplikacji</string>
+    <string name="unlock_drawer">Odblokuj menu aplikacji</string>
     <string name="reset_order_title">Zresetować własną kolejność aplikacji?</string>
     <string name="reset_order_message">Aplikacje wrócą do kolejności sortowania. Kolejność ustawiona przez przeciąganie zostanie utracona.</string>
     <string name="reset_order_confirm">Resetuj</string>

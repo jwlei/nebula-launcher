@@ -164,7 +164,7 @@
     <string name="drawer_tab_bar_hidden_note">隐藏，抽屉中显示所有应用</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · 可在“抽屉分组”中添加标签页</string>
     <string name="drawer_frequent_row">顶部应用行</string>
-    <string name="drawer_frequent_row_summary">在应用列表上方显示一行应用</string>
+    <string name="drawer_frequent_row_summary">在排序的应用列表上方显示最近打开的应用</string>
     <string name="drawer_sort_buttons">排序按钮</string>
     <string name="drawer_sort_buttons_summary">在应用列表顶部更改排序方式</string>
     <string name="drawer_sort_apps_desc">应用排序方式：%1$s</string>
@@ -505,7 +505,7 @@
     <string name="themed_icons_autogen">自动生成缺少的主题图标</string>
     <string name="search_window_mode">搜索窗口样式</string>
     <string name="search_window_immersive">沉浸式</string>
-    <string name="search_window_window">窗口</string>
+    <string name="search_window_window">顶部窗口</string>
     <string name="search_apps_one_row">应用只显示一行</string>
     <string name="contact_call">拨打电话</string>
     <string name="contact_message">发短信</string>
@@ -547,7 +547,7 @@
     <string name="section_feed_subtitle">主屏幕前面的页面及其卡片</string>
     <string name="section_folders_subtitle">窗口、图标和名称</string>
     <string name="section_icons_subtitle">形状、图标包、名称和角标</string>
-    <string name="section_style_subtitle">调色板、浅色或深色，以及各界面元素的颜色</string>
+    <string name="section_style_subtitle">预设、浅色或深色，以及各部分的颜色</string>
     <string name="section_gestures_subtitle">滑动、点按、捏合和主屏幕按钮</string>
     <string name="section_backup_subtitle">备份、恢复或重置</string>
     <string name="advanced">高级</string>
@@ -612,10 +612,10 @@
     <string name="mode_off">关闭</string>
     <string name="wallpaper_scroll_reverse">反向</string>
     <string name="drawer_pull_to_search">在列表末尾上拉以搜索</string>
-    <string name="index_button_side">位置</string>
+    <string name="index_button_side">按钮位置</string>
     <string name="pull_search_type">输入搜索</string>
     <string name="folder_prioritize_first">突出第一个图标</string>
-    <string name="folder_prioritize_first_summary">在文件夹图标中，第一个应用显示得较大，其余较小</string>
+    <string name="folder_prioritize_first_summary">在文件夹预览中放大第一个应用。滑动打开的文件夹仅显示第一个应用。</string>
     <string name="folder_icon_scale">图标大小</string>
     <string name="effect_none">无</string>
     <string name="effect_simple">简单</string>
@@ -667,12 +667,12 @@
     <string name="general_panels">面板</string>
     <string name="general_windows">窗口和菜单</string>
     <string name="general_bars">搜索栏</string>
-    <string name="general_panels_members">程序坞和应用抽屉</string>
-    <string name="general_windows_members">文件夹、弹出菜单和信息流卡片</string>
-    <string name="general_bars_members">主屏幕和抽屉中的搜索栏</string>
+    <string name="general_panels_members">Dock 栏和应用抽屉的颜色、不透明度和模糊</string>
+    <string name="general_windows_members">文件夹、长按菜单、信息流卡片、微件和字母按钮的颜色、不透明度和模糊</string>
+    <string name="general_bars_members">主屏幕和抽屉搜索栏的颜色、不透明度和模糊</string>
     <string name="general_follows">跟随%1$s</string>
     <string name="surface_own_style_on">在此设置，覆盖主题</string>
-    <string name="surface_own_style_off">跟随主题：%1$s</string>
+    <string name="surface_own_style_off">跟随“主题”页面中的“%1$s”</string>
     <string name="style_tab">主题</string>
     <string name="palette_system">系统</string>
     <string name="palette_wallpaper">壁纸</string>
@@ -985,7 +985,7 @@
     <string name="restart_launcher_message">设置和主屏幕会关闭并重新打开。不会丢失任何内容。</string>
     <string name="restart">重启</string>
     <string name="widgets_row">微件</string>
-    <string name="folder_badges">文件夹显示角标</string>
+    <string name="folder_badges">文件夹角标</string>
     <string name="themed_icons">主题图标</string>
     <string name="icon_variant">图标样式</string>
     <string name="variant_default">默认</string>

@@ -193,8 +193,8 @@
     <string name="reset_order">Επαναφορά προσαρμοσμένης σειράς εφαρμογών</string>
     <string name="lock_home">Κλείδωμα διάταξης</string>
     <string name="unlock_home">Ξεκλείδωμα διάταξης</string>
-    <string name="lock_drawer">Κλείδωμα σειράς εφαρμογών</string>
-    <string name="unlock_drawer">Ξεκλείδωμα σειράς εφαρμογών</string>
+    <string name="lock_drawer">Κλείδωμα συρταριού εφαρμογών</string>
+    <string name="unlock_drawer">Ξεκλείδωμα συρταριού εφαρμογών</string>
     <string name="reset_order_title">Επαναφορά προσαρμοσμένης σειράς εφαρμογών;</string>
     <string name="reset_order_message">Οι εφαρμογές επιστρέφουν στη σειρά ταξινόμησης. Η σειρά που φτιάξατε με μεταφορά χάνεται.</string>
     <string name="reset_order_confirm">Επαναφορά</string>

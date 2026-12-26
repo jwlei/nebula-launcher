@@ -189,8 +189,8 @@
     <string name="reset_order">重置自定义应用顺序</string>
     <string name="lock_home">锁定布局</string>
     <string name="unlock_home">解锁布局</string>
-    <string name="lock_drawer">锁定应用顺序</string>
-    <string name="unlock_drawer">解锁应用顺序</string>
+    <string name="lock_drawer">锁定应用抽屉</string>
+    <string name="unlock_drawer">解锁应用抽屉</string>
     <string name="reset_order_title">要重置自定义应用顺序吗？</string>
     <string name="reset_order_message">应用将恢复为按排序方式排列。你通过拖动排好的顺序会丢失。</string>
     <string name="reset_order_confirm">重置</string>
