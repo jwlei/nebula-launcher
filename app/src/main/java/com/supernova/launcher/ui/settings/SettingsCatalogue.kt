@@ -1833,44 +1833,29 @@ object SettingsCatalogue {
                             viewModel.set(Pref.labelFont, it)
                         }
                     },
-                    shadow = { it.labelShadow },
-                    setShadow = { viewModel.set(Pref.labelShadow, it) },
                     singleLine = { it.labelSingleLine },
                     setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
                     previewSize = { p, v -> p.copy(labelSize = v) }
                 ).summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }.findsInside(
                     R.string.show_labels, R.string.label_size, R.string.label_font,
-                    R.string.label_shadow, R.string.label_single_line
+                    R.string.label_single_line
                 ).resettable(
                     RowReset({ a, b ->
                         a.showLabels != b.showLabels || a.labelSize != b.labelSize || a.labelFont != b.labelFont ||
-                            a.labelShadow != b.labelShadow || a.labelSingleLine != b.labelSingleLine
+                            a.labelSingleLine != b.labelSingleLine
                     }) {
                         viewModel.setAll(
                             listOf(
                                 PrefWrite(Pref.showLabels, it.showLabels),
                                 PrefWrite(Pref.labelSize, it.labelSize),
                                 PrefWrite(Pref.labelFont, it.labelFont),
-                                PrefWrite(Pref.labelShadow, it.labelShadow),
                                 PrefWrite(Pref.labelSingleLine, it.labelSingleLine)
                             )
                         )
                     }
                 ),
-                rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
-                // Nebula: every text shadow's colour and strength (LabelShadow).
-                rows.color(R.string.label_shadow_color, { it.labelShadowColor }) {
-                    viewModel.set(Pref.labelShadowColor, it)
-                },
-                SettingItem.Slider(
-                    R.string.text_shadow_strength,
-                    min = 0, max = com.supernova.launcher.ui.LabelShadow.MAX_STRENGTH,
-                    get = { it.labelShadowStrength },
-                    set = { viewModel.set(Pref.labelShadowStrength, it) },
-                    display = { offOrPercent(context, it) },
-                    preview = { p, v -> p.copy(labelShadowStrength = v) },
-                    note = { context.getString(R.string.text_shadow_note) }
-                ),
+                rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
+            ) + LabelShadowRows(context, viewModel, rows).home() + listOf(
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
                     R.string.reset_hidden_labels,
@@ -2557,7 +2542,7 @@ object SettingsCatalogue {
 
         // Under the switch: nothing to reset while the page has none of its own.
         fun SettingItem.ofOwnLabels(): SettingItem = apply { reset?.let { resettable(it.whileOwn(::customized)) } }
-            .hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2)
+            .hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(OWN_LABELS_DEPTH)
 
         return listOf(
             SettingItem.Toggle(
@@ -2602,12 +2587,11 @@ object SettingsCatalogue {
                 RowReset({ a, b -> override(a).font != override(b).font }) { then ->
                     viewModel.updateLabelOverride(labelContext) { it.copy(font = override(then).font) }
                 }
-            ).ofOwnLabels(),
-            SettingItem.Toggle(
-                R.string.label_shadow,
-                get = { override(it).shadow ?: it.labelShadow },
-                set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(shadow = v) } }
-            ).ofOwnLabels(),
+            ).ofOwnLabels()
+        ) + LabelShadowRows(context, viewModel, rows).own(labelContext).map { row ->
+            val depth = row.nestLevel
+            row.ofOwnLabels().nested(OWN_LABELS_DEPTH + depth)
+        } + listOf(
             SettingItem.Toggle(
                 R.string.label_single_line,
                 get = { LabelStyler.singleLineFor(labelContext, it) },
@@ -2615,6 +2599,8 @@ object SettingsCatalogue {
             ).ofOwnLabels()
         )
     }
+
+    private const val OWN_LABELS_DEPTH = 2
 
     // One-line description of a custom card for its settings row: what it
     // holds, then whether it is pinned.

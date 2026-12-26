@@ -323,8 +323,6 @@ sealed class SettingItem {
         val sizeDisplay: (Int) -> String,
         val font: (LauncherPrefs) -> CharSequence,
         val pickFont: () -> Unit,
-        val shadow: (LauncherPrefs) -> Boolean,
-        val setShadow: (Boolean) -> Unit,
         val singleLine: (LauncherPrefs) -> Boolean,
         val setSingleLine: (Boolean) -> Unit,
         // As Slider.preview, for the size bar.

@@ -30,7 +30,17 @@ object LabelShadow {
 
     // The colour and strength picked for every text shadow (Labels page), for
     // the places that draw one without the prefs at hand.
-    class Look(val color: Int?, val strength: Int)
+    class Look(val color: Int?, val strength: Int) {
+        // As layer has it, in this colour and strength.
+        fun cast(view: TextView, radius: Float, drop: Float, color: Int, fade: Float = 1f) {
+            val size = radius(radius, strength)
+            if (size <= 0f) {
+                view.setShadowLayer(0f, 0f, 0f, 0)
+            } else {
+                view.setShadowLayer(size, 0f, drop, faded(this.color ?: color, fade))
+            }
+        }
+    }
 
     @Volatile
     var look = Look(null, DEFAULT_STRENGTH)
@@ -51,15 +61,8 @@ object LabelShadow {
     // picked and in the colour picked, if one is. fade: how much of it shows,
     // for a text drawn see-through (a Clock's opacity), whose shadow does not
     // follow its alpha.
-    fun layer(view: TextView, radius: Float, drop: Float, color: Int, fade: Float = 1f) {
-        val now = look
-        val size = radius(radius, now.strength)
-        if (size <= 0f) {
-            view.setShadowLayer(0f, 0f, 0f, 0)
-        } else {
-            view.setShadowLayer(size, 0f, drop, faded(now.color ?: color, fade))
-        }
-    }
+    fun layer(view: TextView, radius: Float, drop: Float, color: Int, fade: Float = 1f) =
+        look.cast(view, radius, drop, color, fade)
 
     // Twice the place's own radius at full strength, its own at 50.
     fun radius(own: Float, strength: Int): Float = own * strength / DEFAULT_STRENGTH
@@ -74,14 +77,15 @@ object LabelShadow {
     // and a shadow, if it has one, is light.
     fun apply(
         view: TextView,
-        override: Boolean?,
-        pref: Boolean,
+        own: LabelOverride,
+        prefs: com.supernova.launcher.data.LauncherPrefs,
         onWallpaper: Boolean,
         darkOnWallpaper: Boolean = false
     ) {
         val lightText = ContrastRatio.isLight(view.currentTextColor)
-        if (shows(override, pref, onWallpaper, lightText) { lightWallpaper(view.context) }) {
-            layer(view, view.dp(RADIUS_DP), view.dp(DROP_DP), shadowColor(darkOnWallpaper))
+        if (shows(own.shadow, prefs.labelShadow, onWallpaper, lightText) { lightWallpaper(view.context) }) {
+            shadowLook(prefs, own)
+                .cast(view, view.dp(RADIUS_DP), view.dp(DROP_DP), shadowColor(darkOnWallpaper))
         } else {
             view.setShadowLayer(0f, 0f, 0f, 0)
         }
@@ -125,3 +129,11 @@ object LabelShadow {
         return lightWallpaper(context) != before && before != null
     }
 }
+
+// Nebula: a place's own label shadow, what it has none of from the home screen's.
+internal fun shadowLook(prefs: com.supernova.launcher.data.LauncherPrefs, own: LabelOverride): LabelShadow.Look =
+    if (own.shadowColor == null && own.shadowStrength == null) {
+        LabelShadow.look
+    } else {
+        LabelShadow.lookOf(own.shadowColor ?: prefs.labelShadowColor, own.shadowStrength ?: prefs.labelShadowStrength)
+    }

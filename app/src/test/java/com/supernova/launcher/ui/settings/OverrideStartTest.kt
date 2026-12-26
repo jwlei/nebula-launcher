@@ -108,6 +108,15 @@ class OverrideStartTest {
         assertEquals(12, LabelConfig.decode(on(prefs, start).labelConfig).of(LabelContext.DOCK).size)
     }
 
+    // Nebula: from there on the home screen's shadow changes without it.
+    @Test
+    fun labelsOfTheirOwnKeepTheShadowTheyStartedWith() {
+        val prefs = LauncherPrefs(labelShadow = true, labelShadowColor = "#FF112233", labelShadowStrength = 80)
+        val own = LabelConfig.decode(on(prefs, OverrideStart.labels(prefs, LabelContext.DRAWER)).labelConfig)
+            .of(LabelContext.DRAWER)
+        assertEquals(listOf<Any?>(true, "#FF112233", 80), listOf(own.shadow, own.shadowColor, own.shadowStrength))
+    }
+
     @Test
     fun labelsComeBackAsTheyWere() {
         val kept = LabelOverride(size = 16, shadow = true, off = true)

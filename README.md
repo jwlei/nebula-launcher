@@ -151,6 +151,8 @@ additions.
 - A transparent icon, for an app you want to tap but not see.
 - Another icon pack for the apps on the home screen, in the dock or in
   folders, while the drawer keeps its own.
+- Label shadow color and strength, also different for the dock, drawer and
+  folders.
 - App opening animation: with Adaptive icon, an app opens out of the icon you
   tap and settles back on it.
 - Themed icons in your wallpaper's colors or ones you choose, with or

@@ -52,7 +52,10 @@ object OverrideStart {
     fun labels(prefs: LauncherPrefs, context: LabelContext): Switch {
         val config = LabelConfig.decode(prefs.labelConfig)
         val kept = config.stored(context)
-        val inherited = LabelOverride(prefs.labelSize, prefs.labelFont.name, prefs.labelShadow, prefs.labelSingleLine)
+        val inherited = LabelOverride(
+            prefs.labelSize, prefs.labelFont.name, prefs.labelShadow, prefs.labelSingleLine,
+            prefs.labelShadowColor, prefs.labelShadowStrength
+        )
         val on = if (kept.isEmpty()) inherited else kept.copy(off = false)
         return Switch(listOf(PrefWrite(Pref.labelConfig, config.with(context, on).encode())))
     }

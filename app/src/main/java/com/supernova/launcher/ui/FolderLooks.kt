@@ -98,7 +98,9 @@ object FolderLooks {
             size = own.size ?: page.size,
             font = own.font ?: page.font,
             shadow = own.shadow ?: page.shadow,
-            singleLine = own.singleLine ?: page.singleLine
+            singleLine = own.singleLine ?: page.singleLine,
+            shadowColor = own.shadowColor ?: page.shadowColor,
+            shadowStrength = own.shadowStrength ?: page.shadowStrength
         )
         return config.with(LabelContext.FOLDER, merged).encode()
     }

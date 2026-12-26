@@ -4,6 +4,8 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.FolderBehindEffect
 import com.supernova.launcher.ui.FolderOver
@@ -157,5 +159,14 @@ class ColorResetTest {
         val bare = applied(plain, ColorReset.writes(plain))
         assertEquals(LauncherPrefs().popupBgBlur, bare.popupBgBlur)
         assertEquals(false, bare.showLabels)
+    }
+
+    // The drawer's own label shadow follows the home screen's again; its size stays.
+    @Test
+    fun aPlacesOwnLabelShadowGoesToo() {
+        val own = LabelOverride(size = 14, shadow = true, shadowColor = "#FFFF0000", shadowStrength = 90)
+        val prefs = LauncherPrefs(labelConfig = LabelConfig(drawer = own).encode())
+        val reset = com.supernova.launcher.data.LauncherPreferences.applied(prefs, ColorReset.writes(prefs))
+        assertEquals(LabelOverride(size = 14, shadow = true), LabelConfig.decode(reset.labelConfig).drawer)
     }
 }

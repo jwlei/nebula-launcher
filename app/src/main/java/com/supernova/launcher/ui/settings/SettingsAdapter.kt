@@ -1163,8 +1163,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 item.pickFont()
             }
 
-            bindCheck(binding.labelShadowCheck, item.shadow(prefs), item.setShadow)
-            binding.labelShadowCell.setOnClickListener { binding.labelShadowCheck.toggle() }
             bindCheck(binding.labelSingleLineCheck, item.singleLine(prefs), item.setSingleLine)
             binding.labelSingleLineCell.setOnClickListener { binding.labelSingleLineCheck.toggle() }
         }

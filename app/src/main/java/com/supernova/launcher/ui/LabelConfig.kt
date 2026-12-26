@@ -19,12 +19,17 @@ data class LabelOverride(
     val font: String? = null,
     val shadow: Boolean? = null,
     val singleLine: Boolean? = null,
+    // Nebula: the shadow's own colour ("" the standard one) and strength;
+    // null inherits labelShadowColor and labelShadowStrength.
+    val shadowColor: String? = null,
+    val shadowStrength: Int? = null,
     // Customize labels switched off: the values stay for the next time it
     // goes on, but the labels inherit the desktop's meanwhile (#254).
     val off: Boolean = false
 ) {
     // No values kept, whether or not it is switched on.
-    fun isEmpty(): Boolean = size == null && font == null && shadow == null && singleLine == null
+    fun isEmpty(): Boolean = size == null && font == null && shadow == null && singleLine == null &&
+        shadowColor == null && shadowStrength == null
 
     // Whether it changes how labels draw.
     fun active(): Boolean = !off && !isEmpty()
@@ -58,6 +63,12 @@ data class LabelConfig(
         LabelContext.DRAWER -> copy(drawer = override)
         LabelContext.FOLDER -> copy(folder = override)
         LabelContext.INDEX -> copy(index = override)
+    }
+
+    // Nebula: every place's shadow in the home screen's colour and strength.
+    fun withoutShadowLooks(): LabelConfig {
+        fun LabelOverride.plain() = copy(shadowColor = null, shadowStrength = null)
+        return LabelConfig(dock.plain(), drawer.plain(), folder.plain(), index.plain())
     }
 
     fun encode(): String =

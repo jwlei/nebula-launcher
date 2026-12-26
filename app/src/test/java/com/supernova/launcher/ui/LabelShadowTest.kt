@@ -47,6 +47,16 @@ class LabelShadowTest {
         assertTrue(shows(override = true, onWallpaper = false, lightWallpaper = false))
     }
 
+    // Nebula: the drawer's own colour, the home screen's strength under it.
+    @Test
+    fun aPlaceHasItsOwnShadowAndTakesTheRestFromTheHomeScreen() {
+        val prefs = com.supernova.launcher.data.LauncherPrefs(labelShadowColor = "#FF112233", labelShadowStrength = 80)
+        val own = shadowLook(prefs, LabelOverride(shadowColor = "#FF445566"))
+        assertEquals(0xFF445566.toInt(), own.color)
+        assertEquals(80, own.strength)
+        assertEquals(null, shadowLook(prefs, LabelOverride(shadowColor = "")).color)
+    }
+
     @Test
     fun theWallpaperIsNotReadWhenItCannotMatter() {
         var reads = 0

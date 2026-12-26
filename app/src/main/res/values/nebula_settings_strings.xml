@@ -1509,6 +1509,7 @@
     <string name="label_shadow_color">Text shadow color</string>
     <string name="text_shadow_strength">Text shadow strength</string>
     <!-- Under Text shadow strength; List is the launcher style (mode_list). -->
+    <string name="label_shadow_home_summary">On the home screen, and wherever Custom labels is off</string>
     <string name="text_shadow_note">For labels with a shadow, and for clocks and the List style</string>
     <string name="was_label_shadow_color">Shadow color, Label shadow color</string>
     <string name="was_text_shadow_strength">Shadow strength</string>

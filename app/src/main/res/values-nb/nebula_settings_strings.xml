@@ -1211,6 +1211,7 @@
     <string name="color_plane_darker">Mørkere</string>
     <string name="label_shadow_color">Farge på tekstskygge</string>
     <string name="text_shadow_strength">Styrke på tekstskygge</string>
+    <string name="label_shadow_home_summary">På startskjermen, og der Egendefinerte etiketter er av</string>
     <string name="text_shadow_note">For etiketter med skygge, og for klokker og stilen Liste</string>
     <string name="was_label_shadow_color">Skyggefarge</string>
     <string name="was_text_shadow_strength">Skyggestyrke</string>
