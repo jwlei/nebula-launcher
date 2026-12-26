@@ -12,7 +12,8 @@
 > Play. Until then,
 > [allow apps from unverified developers](#apps-from-unverified-developers)
 > on your phone to install and update Nebula. It takes 24 hours, so do it
-> early.
+> early. You can also get around the block: install Nebula with `adb`, or with
+> an installer that uses Shizuku or root, such as InstallerX.
 
 Nebula Launcher is a private, open-source home screen for Android that can
 work and look exactly the way you want, so you find and launch your apps
@@ -356,8 +357,12 @@ once, for all apps:
 3. Wait 24 hours, then choose to keep it on for seven days or indefinitely.
 
 Android still shows a warning when you install: tap **Install anyway**.
-Installing with `adb` needs none of this. Google explains it in
+Google explains it in
 [its help page](https://support.google.com/android/answer/17588095).
+
+You need none of this if you install with `adb`, or with an installer that
+uses [Shizuku](https://shizuku.rikka.app) or root, such as
+[InstallerX](https://github.com/wxxsfxyzm/InstallerX-Revived).
 
 ## Super Launcher
 
