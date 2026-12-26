@@ -823,8 +823,7 @@ object SettingsCatalogue {
                             .takeIf { barByDock(prefs) == SearchBarPlacement.DOCK_ABOVE }
                     }
                 ),
-                SurfaceRows.own(context, viewModel, SurfaceId.DOCK),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.DOCK),
+            ) + template.whose(SurfaceId.DOCK) + listOf(
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: the background's switch first, as on the Drawer dock
                 // page: its colours, the text's too, show only with one.

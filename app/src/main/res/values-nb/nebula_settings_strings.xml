@@ -1570,4 +1570,7 @@
     <string name="group_menu_opening">Åpning og rulling</string>
     <!-- Both search bar pages: the group with Show Search in the bar and the bar's buttons. -->
     <string name="group_bar_contents">I søkefeltet</string>
+    <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->
+    <string name="kind_style">Stilen til %1$s</string>
+    <string name="kind_style_summary">Følges her. En endring vises på alt som følger den.</string>
 </resources>
