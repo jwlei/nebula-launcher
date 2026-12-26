@@ -267,7 +267,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // group labels and accordion toggles aren't settings.
                         if (item.title == 0) continue
                         if (item is SettingItem.Header || item is SettingItem.Accordion) continue
-                        if (item is SettingItem.Row && item.look.label) continue
+                        if (item is SettingItem.Row && (item.look.label || item.elsewhere)) continue
                         for (titleRes in listOf(item.title) + item.searchTitles) {
                             add(
                                 entry(context, section.title, item, titleRes).at(

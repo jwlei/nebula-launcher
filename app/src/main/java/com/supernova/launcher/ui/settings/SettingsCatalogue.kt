@@ -199,6 +199,9 @@ object SettingsCatalogue {
         // Opens a section by title (a built-in card's own settings page,
         // the Desktop search bar page).
         val openSection: (Int) -> Unit = {},
+        // Nebula: a row on another page (the page's title, the row's), flashed
+        // as a search landing is.
+        val openRow: (Int, Int) -> Unit = { _, _ -> },
         // Nebula: one widget's own page, by its key (WidgetTarget).
         val openItem: (String) -> Unit = {},
         // Blur: take the wallpaper's picture now (ui/backdrop).
@@ -549,6 +552,8 @@ object SettingsCatalogue {
         // drawer and Search.
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
         val subPages = SubPageLinks(context, viewModel, actions)
+        val seeAlso = SeeAlso(context, actions)
+        val animations = AnimationRows(context, viewModel, actions)
         // Nebula: the rows every surface page has, and the colour row its
         // border's colour is picked on.
         val template = SurfaceTemplate(context, viewModel, actions)
@@ -732,6 +737,10 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editDrawerExtras { copy(keepEmptyPage = on) } },
                     subtitle = R.string.keep_empty_page_summary
                 ).waitsOn(R.string.remove_empty_pages) { !it.removeEmptyPages }.nested(),
+                // Nebula: what else there is to set about the pages, on the
+                // pages it is on.
+                seeAlso.row(animations.homePageTransition(), R.string.group_animations)
+            ) + stylePage.returnHome().map { seeAlso.row(it, R.string.gestures) } + listOfNotNull(
                 // Nebula: which page is the home page is picked in edit mode.
                 HowToRow.row(context, HowToRow.HowTo.HOME_PAGE),
                 // Nebula: which way up the home screen is, then the phone's bars
@@ -803,7 +812,8 @@ object SettingsCatalogue {
                     R.string.drop_overlap, DropOverlap.entries, { DropOverlap.of(it) }, { it.label }
                 ) { viewModel.setAll(it.writes()) }
                     // Nothing is dropped on a locked layout.
-                    .waitsOn(R.string.lock_home_layout) { it.desktopLocked }
+                    .waitsOn(R.string.lock_home_layout) { it.desktopLocked },
+                seeAlso.row(LauncherSettingsPage.undo(viewModel), R.string.launcher_settings)
             )
         ),
         SettingsSection(
@@ -1028,6 +1038,7 @@ object SettingsCatalogue {
                 // Nebula (K1): as the main list's Lock app drawer.
                 LockRows.drawer(viewModel),
                 SettingItem.Header(R.string.group_drawer_opening),
+                seeAlso.row(animations.drawerOpening(), R.string.group_animations),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).
                 SettingItem.Toggle(
                     R.string.drawer_remember_position,
@@ -2442,6 +2453,11 @@ object SettingsCatalogue {
             listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) +
                 PresetRow.rows(context, actions.openPresets, actions.openThemes) +
                 mode + launcher + cards.general() + cards.others() +
+                // Nebula: Settings' own colors, looked for among the others.
+                SeeAlso(context, actions).row(
+                    SettingsColorsRow.row(viewModel, rows), R.string.launcher_settings, R.string.settings_look,
+                    R.drawable.ic_settings_launcher
+                ) +
                 SettingItem.Row(
                     R.string.reset_colors,
                     subtitle = { context.getString(R.string.reset_colors_own_summary) },

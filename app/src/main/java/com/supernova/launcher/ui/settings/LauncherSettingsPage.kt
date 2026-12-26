@@ -46,16 +46,19 @@ object LauncherSettingsPage {
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(R.string.group_animations, AnimationRows(context, viewModel, actions).all())
 
+    // Every surface's removals follow it (UndoBar.afterRemove). Home screen's
+    // Editing leads here too (SeeAlso).
+    internal fun undo(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.undo_offer,
+        get = { it.undoRemove },
+        set = { viewModel.set(Pref.undoRemove, it) },
+        subtitle = R.string.undo_offer_summary
+    )
+
     private fun behavior(context: Context, viewModel: LauncherViewModel) =
         listOf(
             SettingItem.Header(R.string.group_app_behavior),
-            // Every surface's removals follow it (UndoBar.afterRemove).
-            SettingItem.Toggle(
-                R.string.undo_offer,
-                get = { it.undoRemove },
-                set = { viewModel.set(Pref.undoRemove, it) },
-                subtitle = R.string.undo_offer_summary
-            ),
+            undo(viewModel),
             // This and the next are kept with Settings' own state, not the
             // launcher's (PreviewFold, ResultsKeyboard).
             SettingItem.Toggle(

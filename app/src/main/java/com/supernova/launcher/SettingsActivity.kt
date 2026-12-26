@@ -796,6 +796,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             openSection = { title -> navigateTo(title, 0) },
+            openRow = { page, row -> navigateTo(page, row) },
             openItem = { key -> openItemPage(key)?.let { navigateTo(it, 0, flash = false) } },
             showSurface = { page, row ->
                 // Lands on the surface's Colors row without flashing it.

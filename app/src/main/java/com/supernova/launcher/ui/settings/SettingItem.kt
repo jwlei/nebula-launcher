@@ -155,6 +155,9 @@ sealed class SettingItem {
     // under it in the settings search's results too, however it was found.
     var tells: Boolean = false
 
+    // Nebula: whether it only leads to a setting on another page (SeeAlso).
+    var elsewhere: Boolean = false
+
     // Nebula: how the row goes back to a value (RowReset): a page resets all of
     // its rows. Toggles and sliders have it from their get and set; a choice or
     // colour row is given it where it is built; null with nothing to reset.

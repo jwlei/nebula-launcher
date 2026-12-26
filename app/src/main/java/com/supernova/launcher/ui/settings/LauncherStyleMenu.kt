@@ -80,7 +80,7 @@ class LauncherStyleMenu(
             if (HomeScreens.of(viewModel.state.value.prefs).experimental) {
                 pick()
             } else {
-                actions.showSurface(R.string.labs, R.string.launcher_styles_use)
+                actions.openRow(R.string.labs, R.string.launcher_styles_use)
             }
         }
     )

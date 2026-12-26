@@ -60,10 +60,7 @@ internal class AnimationRows(
 
     private fun pagesAndDrawer(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_animations_pages),
-        motionRows.choice(
-            R.string.home_page_transition, ChoicePreview.PageEffect,
-            { it.scrollEffect }, { EnumLabels.of(it) }
-        ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
+        homePageTransition(),
         // Nebula: the drawer's swipes, between its pages and its tabs,
         // right under the home screen's they follow until set apart.
         motionRows.choice(
@@ -72,13 +69,22 @@ internal class AnimationRows(
             { effect -> effect.own?.let { EnumLabels.of(it) } ?: R.string.drawer_effect_same_as_home }
         ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
             .searchableBy(R.string.drawer_swipe_keywords),
-        motionRows.choice(
-            R.string.drawer_opening, ChoicePreview.Drawer,
-            { it.drawerTransition }, { EnumLabels.of(it) }
-        ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
-            .blockedWhen(phoneAnimationsOff),
+        drawerOpening(),
         drawerClosing()
     )
+
+    // Home screen's Pages leads here too (SeeAlso), and App drawer's Opening
+    // and search to the next.
+    fun homePageTransition(): SettingItem = motionRows.choice(
+        R.string.home_page_transition, ChoicePreview.PageEffect,
+        { it.scrollEffect }, { EnumLabels.of(it) }
+    ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations)
+
+    fun drawerOpening(): SettingItem = motionRows.choice(
+        R.string.drawer_opening, ChoicePreview.Drawer,
+        { it.drawerTransition }, { EnumLabels.of(it) }
+    ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
+        .blockedWhen(phoneAnimationsOff)
 
     private fun searchFoldersMenus(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_animations_windows),
