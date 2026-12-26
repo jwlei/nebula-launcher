@@ -68,6 +68,17 @@ class SearchPreviewPageTest {
     }
 
     @Test
+    fun theTopResultsSwitchesAreAboutItAndNotTheOtherFinds() {
+        fun after(finds: SearchFinds): SearchPart? = SearchPreviewPage().apply {
+            follow(start)
+            follow(start.copy(searchBarConfig = SearchBarConfig(finds = finds).encode()))
+        }.about
+        assertEquals(SearchPart.TOP_HIT, after(SearchFinds(topCard = false)))
+        assertEquals(SearchPart.TOP_HIT, after(SearchFinds(topShortcuts = false)))
+        assertEquals(SearchPart.FINDS, after(SearchFinds(actions = false)))
+    }
+
+    @Test
     fun atRestTheFirstResultsOrTheRowsOwn() {
         val app = LaunchableApp(packageName = "a", className = "", label = "a", userSerial = 0)
         val apps = List(9) { SearchResult.App(app.copy(packageName = "$it")) }

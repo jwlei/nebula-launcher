@@ -13,6 +13,10 @@ object SearchTopHit {
 
     fun takes(label: String, query: String): Boolean = query.length >= MIN_CHARS && AccentFold.startsWith(label, query)
 
+    // Off, the best match leads the other apps' tiles, and its shortcuts are
+    // found as any app's are.
+    fun showsCard(prefs: LauncherPrefs): Boolean = SearchBarConfig.decode(prefs.searchBarConfig).finds.topCard
+
     // Whether the card carries them: not while Search app shortcuts is off,
     // as in the rest of the list, nor with the card's own switch off.
     fun showsShortcuts(prefs: LauncherPrefs): Boolean =

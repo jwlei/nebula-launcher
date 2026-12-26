@@ -8,6 +8,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.ListWords
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchFinds
+import com.supernova.launcher.ui.SearchTopHit
 
 // Nebula: the Search page's switches for what it added to search (SearchFinds).
 object SearchFindsRows {
@@ -24,6 +25,12 @@ object SearchFindsRows {
     fun topShortcuts(viewModel: LauncherViewModel) = finds(
         viewModel, R.string.search_top_shortcuts, R.string.search_top_shortcuts_summary, { it.topShortcuts }
     ) { copy(topShortcuts = it) }.hiddenWhen { needsOn(R.string.search_shortcuts, !it.searchShortcuts) }
+        .hiddenWhen { needsOn(R.string.search_top_card, !SearchTopHit.showsCard(it)) }
+
+    // Off, the best match is a tile like the others.
+    fun topCard(viewModel: LauncherViewModel) = finds(
+        viewModel, R.string.search_top_card, R.string.search_top_card_summary, { it.topCard }
+    ) { copy(topCard = it) }
 
     // Nebula (I2): the Also finds fold's value: the kinds that are on, or Off.
     fun summary(context: Context, prefs: LauncherPrefs): String =

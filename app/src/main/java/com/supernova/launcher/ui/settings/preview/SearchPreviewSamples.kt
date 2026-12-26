@@ -79,8 +79,8 @@ internal object SearchPreviewSamples {
         } else {
             emptyList()
         }
-        val topHit = SearchResultsAdapter.TopHit(hit, own)
-        return Typed(query, results, topHit.takeIf { SearchTopHit.takes(hit.label, query) })
+        val carded = SearchTopHit.takes(hit.label, query) && SearchTopHit.showsCard(prefs)
+        return Typed(query, results, SearchResultsAdapter.TopHit(hit, own).takeIf { carded })
     }
 
     // The empty window's lists, each as its switch has it. The sample

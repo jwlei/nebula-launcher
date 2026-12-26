@@ -73,6 +73,8 @@
     <string name="search_contacts_note">Ber om tilgang til kontaktene dine</string>
     <string name="search_apps_one_row_note">Bare de beste treffene, så mange som får plass på én rad</string>
     <string name="search_shortcuts_note">Handlinger i apper, som Ny melding. Foreslås også før du skriver.</string>
+    <string name="search_top_card">Kort for øverste treff</string>
+    <string name="search_top_card_summary">Ikonet er større, med appinfo og snarveiene til appen. Når dette er av, vises det som de andre appene.</string>
     <string name="search_top_shortcuts">Snarveier på det øverste treffet</string>
     <string name="search_top_shortcuts_summary">Når valget er av, viser kortet for det beste treffet bare appen</string>
     <string name="search_cards_note">Kort i feeden, etter navnet</string>

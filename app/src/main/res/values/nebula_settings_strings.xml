@@ -102,6 +102,8 @@
     <string name="search_apps_one_row_note">Only the best matches, as many as fit in one row</string>
     <string name="search_shortcuts_note">Actions inside apps, such as New message. Also suggested before you type.</string>
     <!-- Under Search app shortcuts: the card at the top of the results, for the app that matches best. -->
+    <string name="search_top_card">Card for the top result</string>
+    <string name="search_top_card_summary">Its icon is larger, with App info and the app\'s shortcuts. Off, it is shown like the other apps.</string>
     <string name="search_top_shortcuts">Shortcuts on the top result</string>
     <string name="search_top_shortcuts_summary">When off, the card for the best match shows only the app</string>
     <string name="search_cards_note">Cards in your Feed, by their name</string>

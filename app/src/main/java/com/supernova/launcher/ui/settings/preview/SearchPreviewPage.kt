@@ -47,7 +47,7 @@ class SearchPreviewPage {
     private fun ofTyping(prefs: LauncherPrefs): List<Any?> = listOf(
         prefs.searchCalculator, prefs.searchContacts, prefs.searchContactCards, prefs.searchFolders,
         prefs.searchCards, prefs.searchAppsOneRow, prefs.searchWeb, prefs.searchWebProvider, prefs.searchChips,
-        SearchBarConfig.decode(prefs.searchBarConfig).finds
+        finds(prefs)
     )
 
     private fun ofEmpty(prefs: LauncherPrefs): List<Any?> =
@@ -61,12 +61,15 @@ class SearchPreviewPage {
             SearchPart.CARD to { it.searchCards },
             SearchPart.APPS to { it.searchAppsOneRow },
             SearchPart.WEB to { listOf(it.searchWeb, it.searchWebProvider, it.searchChips) },
-            SearchPart.FINDS to { SearchBarConfig.decode(it.searchBarConfig).finds },
+            SearchPart.FINDS to { finds(it).let { of -> listOf(of.actions, of.phoneSettings) } },
+            SearchPart.TOP_HIT to { finds(it).let { of -> listOf(of.topCard, of.topShortcuts) } },
             SearchPart.SHORTCUT to { it.searchShortcuts },
             SearchPart.RECENT to { RecentSearches.kept(it) }
         )
+
+        fun finds(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.searchBarConfig).finds
     }
 }
 
 // Nebula: what one of the page's settings puts in the search window.
-internal enum class SearchPart { CALCULATION, CONTACT, FOLDER, CARD, APPS, WEB, FINDS, SHORTCUT, RECENT }
+internal enum class SearchPart { CALCULATION, CONTACT, FOLDER, CARD, APPS, WEB, FINDS, TOP_HIT, SHORTCUT, RECENT }

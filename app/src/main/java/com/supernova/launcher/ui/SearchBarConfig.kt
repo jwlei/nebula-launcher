@@ -184,7 +184,10 @@ data class SearchFinds(
     // PhoneSettingsProvider.
     val phoneSettings: Boolean = true,
     // The top result's own shortcuts on its card (SearchTopHit.showsShortcuts).
-    val topShortcuts: Boolean = true
+    val topShortcuts: Boolean = true,
+    // The top result as a card at all; off, it is a tile like the others
+    // (SearchTopHit.showsCard).
+    val topCard: Boolean = true
 )
 
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to

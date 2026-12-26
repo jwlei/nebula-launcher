@@ -666,7 +666,7 @@ class SearchController(
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
         // Nebula: accents aside, as the search itself matches (SearchTopHit).
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-            ?.takeIf { SearchTopHit.takes(it.label, query) }
+            ?.takeIf { SearchTopHit.takes(it.label, query) && SearchTopHit.showsCard(viewModel.state.value.prefs) }
         // Nebula: none while they are switched off (SearchTopHit).
         val withShortcuts = SearchTopHit.showsShortcuts(viewModel.state.value.prefs)
         val shortcuts = surface.topHitShortcuts.forApp(app?.takeIf { withShortcuts }) {

@@ -128,6 +128,7 @@ additions.
   thumb, with tabs for frequent, recent and new or updated apps.
 - Search ignores accents and finds Chinese and Japanese app names by their
   sound.
+- The top result as a card with the app's shortcuts, which can be turned off.
 
 **Look**
 - Seven presets: ready-made looks, from pure black to glass and blur.

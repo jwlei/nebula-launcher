@@ -37,4 +37,11 @@ class SearchTopHitTest {
 
         assertTrue(SearchTopHit.showsShortcuts(older))
     }
+
+    @Test
+    fun theCardShowsUntilItsSwitchIsOff() {
+        val off = SearchBarConfig(finds = SearchFinds(topCard = false)).encode()
+        assertTrue(SearchTopHit.showsCard(LauncherPrefs()))
+        assertFalse(SearchTopHit.showsCard(LauncherPrefs(searchBarConfig = off)))
+    }
 }
