@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
@@ -29,6 +30,6 @@ object RecentSearches {
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.searchHistory, prefs.searchHistory),
         PrefWrite(Pref.searchPrivateKeyboard, prefs.searchPrivateKeyboard),
-        PrefWrite(Pref.drawerExtras, prefs.drawerExtras)
+        PartWrite.extras(prefs) { copy(searchHistoryApart = true) }
     )
 }
