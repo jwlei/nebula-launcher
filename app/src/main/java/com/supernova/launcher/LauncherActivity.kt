@@ -187,6 +187,8 @@ import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.theme.ThemeEngine
+import com.supernova.launcher.ui.allTabHidden
+import com.supernova.launcher.ui.newApps
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -2520,6 +2522,7 @@ class LauncherActivity :
         drawer.badgeCount = { itemIcons.badgeCount(it.packageName, it.className, it.userSerial) }
         drawer.appActions = { drawerAppActions(it) }
         drawer.allTabIcon = itemIcons::allTabIcon
+        drawer.onNewTabMenu = ::showNewTabMenu
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
@@ -4830,7 +4833,8 @@ class LauncherActivity :
             menu.add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) { existing.pick(app) }
         }
         addTabRow(menu, app, inList)
-        if (!inList) return
+        // Nebula: nor from New while All is hidden: no tab would show the folder.
+        if (!inList || (drawer.newTabShown && viewModel.allTabHidden())) return
         menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
             newFolder.inDrawer(drawer.groupShown, app)
         }
@@ -4842,8 +4846,9 @@ class LauncherActivity :
     private fun addTabRow(menu: SupernovaPopupMenu.Fold, app: LaunchableApp, inList: Boolean) {
         if (viewModel.drawerTabGroups().isEmpty()) return
         val shown = if (inList) drawer.groupShown else null
+        val fromNew = inList && drawer.newTabShown
         menu.add(getString(R.string.tab_short), R.drawable.ic_menu_add, getString(R.string.move_to_tab)) {
-            drawer.tabMove.pick(app, shown)
+            if (fromNew) drawer.tabMove.pickFromNew(app) else drawer.tabMove.pick(app, shown)
         }
     }
 
@@ -5205,6 +5210,7 @@ class LauncherActivity :
             addDrawerFolderRow(this, app, inFolder = source != null)
             addDrawerGroupsRow(this, extras, app)
         }
+        if (source == null) addRemoveFromNewRow(menu, app)
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             openAppInfo(app.packageName, app.className, app.userSerial)
         }
@@ -7025,6 +7031,31 @@ class LauncherActivity :
         drag.activeItemPopup = menu
         menu.show(anchor)
         return menu
+    }
+
+    // Nebula: an app on the New tab taken off it, without a place of its own.
+    private fun addRemoveFromNewRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
+        if (!drawer.newTabShown || app !in viewModel.newApps()) return
+        menu.addRow(getString(R.string.new_apps_remove), R.drawable.ic_menu_remove_item) {
+            drawer.tabMove.clearNew(listOf(app), getString(R.string.new_apps_removed))
+        }
+    }
+
+    // Nebula: the drawer's New tab, held (NewApps).
+    private fun showNewTabMenu(anchor: View) {
+        drawer.hideKeyboardIfShowing()
+        val menu = newItemPopup()
+        menu.addRow(getString(R.string.new_apps_clear), R.drawable.ic_menu_remove_item) {
+            drawer.tabMove.clearNew(viewModel.newApps(), getString(R.string.new_apps_cleared))
+        }
+        menu.addRow(getString(R.string.new_apps_to), R.drawable.ic_menu_add) {
+            com.supernova.launcher.ui.NewAppsPick.show(this, viewModel)
+        }
+        menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
+            openDrawerGroupSettings(null)
+        }
+        drag.activeItemPopup = menu
+        menu.show(anchor)
     }
 
     // Nebula: a drawer dock's shortcuts and widgets (DrawerController.DockItems).

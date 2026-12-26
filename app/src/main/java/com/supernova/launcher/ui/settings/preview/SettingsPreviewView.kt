@@ -20,6 +20,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerTabSlot
+import com.supernova.launcher.ui.newApps
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.IconFitRoom
@@ -2265,7 +2266,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val sets = com.supernova.launcher.ui.DrawerTabSet
         val groups = viewModel.drawerTabGroups()
         val has = com.supernova.launcher.ui.DrawerTabSet.Has(
-            groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace())
+            groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace()),
+            new = viewModel.newApps().isNotEmpty()
         )
         val set = sets.of(prefs, has, prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.PAGED_GRID)
             ?: return null
@@ -2279,7 +2281,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabGroups = if (set.groups) groups else emptyList()
         val allTab = com.supernova.launcher.data.DrawerExtras.of(prefs).allTab
         val allAt = allTab.placeAmong(tabGroups.map { it.id })
-        val slots = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private, allAt)
+        val slots = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private, allAt) +
+            listOfNotNull(DrawerTabSlot.New.takeIf { set.new })
         val entries = slots.map { slot ->
             when (slot) {
                 DrawerTabSlot.All -> Pair(sets.allName(context, prefs)) { icons.allTabIcon(allTab) }
@@ -2288,6 +2291,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                     Pair(context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
                 DrawerTabSlot.Private ->
                     Pair(context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) }
+                DrawerTabSlot.New ->
+                    Pair(context.getString(R.string.drawer_new)) { glyph.glyph(context, glyph.NEW) }
             }
         }
         val content = prefs.drawerTabContent

@@ -627,7 +627,6 @@
     <string name="permission_accessibility_used_for">gestures that lock the screen, take a screenshot or open Recent apps, Quick settings or the power menu, and the wallpaper\'s picture for blur</string>
     <string name="state_on_with">On · %1$s</string>
     <string name="drawer_dock_per_tab_state">one per tab</string>
-    <string name="drawer_hide_all_tab_summary">Apps and folders that are in no other tab are then not listed in the drawer, newly installed apps included</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">First tab</string>
     <!-- In a drawer tab's long-press menu: the drawer then opens on that tab. -->
@@ -1818,4 +1817,13 @@
     <!-- The card on top of Settings after an update. -->
     <string name="whats_new_card_hint">Tap to see what changed</string>
     <string name="whats_new_dismiss">Dismiss</string>
+    <!-- The drawer's New tab, and where newly installed apps go. -->
+    <string name="drawer_hide_all_tab_about">Apps and folders that are in no other tab are then not listed in the drawer. New apps are in a tab named New until you move them.</string>
+    <string name="drawer_new">New</string>
+    <string name="new_apps_to">New apps go to</string>
+    <string name="new_apps_tab_option">Tab named New, until moved or cleared</string>
+    <string name="new_apps_clear">Clear New</string>
+    <string name="new_apps_cleared">New is cleared</string>
+    <string name="new_apps_remove">Remove from New</string>
+    <string name="new_apps_removed">Removed from New</string>
 </resources>

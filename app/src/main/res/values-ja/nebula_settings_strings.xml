@@ -456,7 +456,6 @@
     <string name="permission_accessibility_used_for">画面のロック、スクリーンショットの撮影、最近使ったアプリ・クイック設定・電源メニューの表示を行うジェスチャーと、ぼかし用の壁紙画像の取得</string>
     <string name="state_on_with">オン · %1$s</string>
     <string name="drawer_dock_per_tab_state">タブごとに1つ</string>
-    <string name="drawer_hide_all_tab_summary">他のタブに入っていないアプリとフォルダは、新しくインストールしたアプリも含めてドロワーに表示されなくなります</string>
     <string name="drawer_first_tab">最初のタブ</string>
     <string name="drawer_tabs_swipe">スワイプでタブを切り替え</string>
     <string name="drawer_tabs_swipe_summary">一覧を横にスワイプしてタブを切り替えます</string>

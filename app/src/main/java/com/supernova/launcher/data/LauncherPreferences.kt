@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 class LauncherPreferences(private val context: Context) {
 
@@ -309,6 +310,47 @@ class LauncherPreferences(private val context: Context) {
 
     suspend fun setWhatsNewSeen(versionCode: Long) {
         context.supernovaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
+    }
+
+    // Nebula: the drawer's New tab (NewApps). Empty first: the screen doesn't
+    // wait for this store.
+    val newAppsFlow: Flow<Set<String>> = context.supernovaUsageStore.data
+        .map { it[UsageKeys.newApps].orEmpty() }
+        .onStart { emit(emptySet()) }
+        .distinctUntilChanged()
+
+    suspend fun editNewApps(change: (Set<String>) -> Set<String>) {
+        context.supernovaUsageStore.edit { prefs ->
+            val before = prefs[UsageKeys.newApps].orEmpty()
+            val after = change(before)
+            if (after != before) prefs[UsageKeys.newApps] = after
+        }
+    }
+
+    // The apps installed since the last scan, put where new apps go. Two
+    // screens scan at once: whichever takes them first has them.
+    suspend fun placeNewApps(apps: List<LaunchableApp>) {
+        val prefs = snapshot()
+        val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        val tabs = groups.filter { it.type == DrawerGroupType.TAB }.map { it.id }
+        val target = NewApps.target(prefs, tabs)
+        val placed = NewApps.placed(groups, com.supernova.launcher.ui.DrawerTabSet.hidesAll(prefs, tabs.isNotEmpty()))
+        var fresh = emptySet<String>()
+        context.supernovaUsageStore.edit { usage ->
+            val until = usage[UsageKeys.newAppsUntil]
+            fresh = NewApps.since(until, apps)
+                .filterNot { it.privateSpace || (it.work && prefs.drawerWorkTab) }
+                .mapTo(HashSet()) { "${it.userSerial}/${it.packageName}/${it.className}" }
+            val latest = NewApps.latest(until, apps)
+            if (latest != until) usage[UsageKeys.newAppsUntil] = latest
+            // Those placed since have left New for good.
+            val before = usage[UsageKeys.newApps].orEmpty()
+            val after = before - placed + if (target == NewApps.NEW_TAB) fresh else emptySet()
+            if (after != before) usage[UsageKeys.newApps] = after
+        }
+        if (target in tabs && fresh.isNotEmpty()) {
+            updateDrawerGroups { all -> all.map { if (it.id == target) it.copy(members = it.members + fresh) else it } }
+        }
     }
 
     suspend fun setDockPageState(value: Int) {

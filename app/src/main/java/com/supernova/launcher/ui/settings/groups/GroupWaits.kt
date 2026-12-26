@@ -39,7 +39,7 @@ internal fun PageGroupEditBinding.bindWaits(prefs: LauncherPrefs, tab: Boolean) 
 // All's page (AllTabPage), while there is a group tab.
 internal fun PageGroupEditBinding.bindAllWaits(prefs: LauncherPrefs) {
     groupDefault.waitFor(GroupWaits.defaultAll(prefs, groups = true), R.string.group_default_tab_summary)
-    groupHideAll.waitFor(GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_summary)
+    groupHideAll.waitFor(GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_about)
 }
 
 // As a list page greys a row (SettingsAdapter), the reason as its summary.

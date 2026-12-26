@@ -456,7 +456,6 @@
     <string name="permission_accessibility_used_for">用于锁定屏幕、截取屏幕或打开“最近用过的应用”、“快捷设置”或电源菜单的手势，以及用于模糊的壁纸图片</string>
     <string name="state_on_with">已开启 · %1$s</string>
     <string name="drawer_dock_per_tab_state">每个标签页一个</string>
-    <string name="drawer_hide_all_tab_summary">不在其他标签页中的应用和文件夹将不会列在抽屉中，包括新安装的应用</string>
     <string name="drawer_first_tab">第一个标签页</string>
     <string name="drawer_tabs_swipe">滑动切换标签页</string>
     <string name="drawer_tabs_swipe_summary">在列表中左右滑动即可切换标签页</string>

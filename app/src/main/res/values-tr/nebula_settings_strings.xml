@@ -459,7 +459,6 @@
     <string name="permission_accessibility_used_for">ekranı kilitleyen, ekran görüntüsü alan veya Son uygulamalar\'ı, Hızlı Ayarlar\'ı ya da güç menüsünü açan hareketler ve bulanıklık için duvar kağıdının resmi</string>
     <string name="state_on_with">Açık · %1$s</string>
     <string name="drawer_dock_per_tab_state">her sekmeye ayrı</string>
-    <string name="drawer_hide_all_tab_summary">Başka bir sekmede olmayan uygulamalar ve klasörler, yeni yüklenenler dahil, çekmecede listelenmez</string>
     <string name="drawer_first_tab">İlk sekme</string>
     <string name="drawer_tabs_swipe">Sekmeler arasında kaydır</string>
     <string name="drawer_tabs_swipe_summary">Sekme değiştirmek için listede yana kaydırın</string>

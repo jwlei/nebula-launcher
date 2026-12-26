@@ -112,6 +112,8 @@ additions.
   move it there, and drag the apps inside a drawer folder to reorder them.
 - The All tab can be moved, renamed and given a different icon.
 - Each tab can remember scroll position.
+- New apps can go to a tab named New, until you move or clear them, or
+  straight to a tab you pick. With the All tab hidden, New shows by itself.
 - Apps at the top or, for easier reach, the bottom of the drawer while they
   don't fill it.
 - An alphabet bar to jump through your apps, on the left or the right, as
@@ -289,6 +291,8 @@ additions.
   packs you used last on top, or make it transparent.
 - **Icons on the home screen.** Give the apps on the home screen, in the dock
   or in folders another icon pack in one go, or reset them.
+- **New apps in the drawer.** New apps can wait in a tab named New until you
+  move or clear them, or go straight to a tab you pick.
 - **Icon gestures.** Give any icon an action for swipe left, swipe right and
   double tap, beside swipe up and down.
 - **More gesture actions.** Flashlight, screenshot, camera, media, volume.

@@ -459,7 +459,6 @@
     <string name="permission_accessibility_used_for">χειρονομίες που κλειδώνουν την οθόνη, λαμβάνουν στιγμιότυπο οθόνης ή ανοίγουν τις Πρόσφατες εφαρμογές, τις Γρήγορες ρυθμίσεις ή το μενού λειτουργίας, και η εικόνα της ταπετσαρίας για το θόλωμα</string>
     <string name="state_on_with">Ενεργό · %1$s</string>
     <string name="drawer_dock_per_tab_state">ένα ανά καρτέλα</string>
-    <string name="drawer_hide_all_tab_summary">Οι εφαρμογές και οι φάκελοι που δεν ανήκουν σε άλλη καρτέλα δεν εμφανίζονται τότε στο συρτάρι, ούτε οι νέες εφαρμογές που εγκαθιστάτε</string>
     <string name="drawer_first_tab">Πρώτη καρτέλα</string>
     <string name="drawer_tabs_swipe">Σύρση μεταξύ καρτελών</string>
     <string name="drawer_tabs_swipe_summary">Πλάγια σύρση στη λίστα για αλλαγή καρτέλας</string>

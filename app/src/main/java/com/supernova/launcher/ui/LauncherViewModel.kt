@@ -42,6 +42,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.NewApps
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
@@ -166,8 +167,8 @@ class LauncherViewModel(
         preferences.flow,
         combine(appsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
-        combine(iconGeneration, iconChanges, ::Pair)
-    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes) ->
+        combine(iconGeneration, iconChanges, preferences.newAppsFlow, ::Triple)
+    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes, newApps) ->
         LauncherUiState(
             model = model,
             prefs = onScreen(prefs, model.screen),
@@ -177,6 +178,7 @@ class LauncherViewModel(
             currentPage = page,
             iconGeneration = generation,
             iconChanges = changes,
+            newApps = newApps,
             loaded = true,
             // 0 means the icon configuration has not been applied yet, so
             // nothing has been warmed; see the startup scan in init.
@@ -448,6 +450,7 @@ class LauncherViewModel(
                     persist { repository.removeItemsForPackage(change.packageName, change.userSerial) }
                     // Nebula: and out of the drawer dock, whose cell would stay blank.
                     dropFromDrawerDock(change.packageName, change.userSerial)
+                    editNewApps { NewApps.without(it, change.packageName, change.userSerial) }
                 }
                 is AppChange.Added -> {
                     maybeAutoAddToHome(change.packageName, change.userSerial)
@@ -565,6 +568,7 @@ class LauncherViewModel(
         appsFlow.value = apps
         if (followed) appListCache.save(apps)
         runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
+        runLogged("place new apps") { preferences.placeNewApps(apps) }
         catalog.warmIcons(apps)
     }
 
@@ -748,6 +752,7 @@ class LauncherViewModel(
         appsFlow.value = apps
         if (followed) appListCache.save(apps)
         runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
+        runLogged("place new apps") { preferences.placeNewApps(apps) }
         // Pre-warm off the main thread so binds become cache hits; the
         // render lock keeps this safe alongside main-thread misses. The home
         // screen's icons first, after a redraw (#288); all hits otherwise.
@@ -2047,6 +2052,9 @@ class LauncherViewModel(
             }
         }
     }
+
+    // Nebula: the keys on the drawer's New tab (newApps).
+    fun editNewApps(change: (Set<String>) -> Set<String>) = persist { preferences.editNewApps(change) }
 
     fun appsInGroup(group: DrawerGroup?): List<LaunchableApp> {
         if (group == null) return visibleApps()

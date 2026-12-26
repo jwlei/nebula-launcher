@@ -30,6 +30,13 @@ class DrawerTabSetTest {
     }
 
     @Test
+    fun newAppsBringUpTheBarWithAllBesideThem() {
+        val has = DrawerTabSet.Has(groups = false, work = false, private = false, new = true)
+        assertEquals(true, tabs(has)?.let { it.new && it.all })
+        assertNull(tabs(has, prefs = prefs.copy(drawerTabBar = DrawerTabBar.NONE)))
+    }
+
+    @Test
     fun aLonePrivateSpaceIsASectionNotATab() {
         val has = DrawerTabSet.Has(groups = false, work = false, private = true)
         assertNull(tabs(has))

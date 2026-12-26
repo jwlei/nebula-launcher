@@ -492,7 +492,6 @@
     <string name="permission_accessibility_used_for">bevegelser som låser skjermen, tar skjermbilde eller åpner Nylige apper, Hurtiginnstillinger eller Av/på-menyen, og bildet av bakgrunnen til uskarphet</string>
     <string name="state_on_with">På · %1$s</string>
     <string name="drawer_dock_per_tab_state">én per fane</string>
-    <string name="drawer_hide_all_tab_summary">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Det gjelder også nye apper du installerer.</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">Første fane</string>
     <string name="drawer_tab_set_default">Bruk som standardfane</string>
@@ -1493,4 +1492,13 @@
     <string name="placed_icons_keywords">bruk ikonpakke, dokkikoner, mappeikoner, egne ikoner</string>
     <string name="whats_new_card_hint">Trykk for å se hva som er endret</string>
     <string name="whats_new_dismiss">Lukk</string>
+    <!-- The drawer's New tab, and where newly installed apps go. -->
+    <string name="drawer_hide_all_tab_about">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Nye apper får fanen Nye til du flytter dem.</string>
+    <string name="drawer_new">Nye</string>
+    <string name="new_apps_to">Nye apper legges i</string>
+    <string name="new_apps_tab_option">Fanen Nye, til de flyttes eller tømmes</string>
+    <string name="new_apps_clear">Tøm Nye</string>
+    <string name="new_apps_cleared">Nye er tømt</string>
+    <string name="new_apps_remove">Fjern fra Nye</string>
+    <string name="new_apps_removed">Fjernet fra Nye</string>
 </resources>

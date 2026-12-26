@@ -465,7 +465,6 @@
     <string name="permission_accessibility_used_for">gesty, które blokują ekran, robią zrzut ekranu albo otwierają ostatnie aplikacje, szybkie ustawienia lub menu zasilania, oraz zdjęcie tapety do rozmycia</string>
     <string name="state_on_with">Wł. · %1$s</string>
     <string name="drawer_dock_per_tab_state">osobny w każdej zakładce</string>
-    <string name="drawer_hide_all_tab_summary">Aplikacje i foldery, których nie ma w żadnej innej zakładce, nie będą wtedy widoczne w menu aplikacji, także te nowo zainstalowane</string>
     <string name="drawer_first_tab">Pierwsza zakładka</string>
     <string name="drawer_tabs_swipe">Zmieniaj zakładki przesunięciem</string>
     <string name="drawer_tabs_swipe_summary">Przesuń listę w bok, aby zmienić zakładkę</string>

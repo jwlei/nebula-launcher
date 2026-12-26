@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 22 December 2026. Applies to the Nebula Launcher app
+Effective 26 December 2026. Applies to the Nebula Launcher app
 (`com.jwlei.nebula`), as released at
 https://github.com/jwlei/nebula-launcher. Nebula is an independent fork of
 [Supernova](https://github.com/tanujnotes/Supernova); this policy covers
@@ -19,7 +19,7 @@ most are off until you turn the feature on.
 
 | Access | Used for | When it is asked for |
 | --- | --- | --- |
-| Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, the App screens picker, which app opens a web address you type in search, and when an app was installed or last updated, for the New/Updated tab in search | Granted at install; a launcher needs it to work |
+| Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, the App screens picker, which app opens a web address you type in search, and when an app was installed or last updated, for the New/Updated tab in search and to find newly installed apps for the drawer | Granted at install; a launcher needs it to work |
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card, and a contact you place on the home screen from search, whose name, picture and link are then kept in your layout and its backups | Only when you turn on contact search or that card |
 | Calendar (`READ_CALENDAR`) | The feed's upcoming events card, and the Calendar and At a glance widgets | Only when you add that card, tap the Calendar widget to show your events, or switch on events for At a glance |
 | Notification access | Notification badges, notifications in an app's long-press menu, the feed's media card, and what is playing in the Media player and At a glance widgets; the Media player remembers which app played last, to resume it | Only when you turn on one of these |
@@ -55,7 +55,7 @@ it. That copy stays in memory, is never saved, and goes with the menu.
 
 Your layout, settings, icons, folders, drawer groups, Blur panel widget
 settings, your other widgets' settings, the shrunk copies of the photos you
-picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the app that last played media, which gesture tips you have seen, the wallpaper picture for
+picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the icon packs you picked from last, the apps on the drawer's New tab and the install time of the newest app, the release whose What's new you have seen, the app that last played media, which gesture tips you have seen, the wallpaper picture for
 blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app
 storage on your phone. Uninstalling Nebula, or clearing its storage,
 deletes them. If you pick a folder under Copy automatic backups to a folder, Nebula also

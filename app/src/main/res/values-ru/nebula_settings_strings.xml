@@ -465,7 +465,6 @@
     <string name="permission_accessibility_used_for">жесты, которые блокируют экран, делают скриншот или открывают недавние приложения, быстрые настройки или меню кнопки питания, и снимок обоев для размытия</string>
     <string name="state_on_with">Вкл. · %1$s</string>
     <string name="drawer_dock_per_tab_state">своя у каждой вкладки</string>
-    <string name="drawer_hide_all_tab_summary">Приложения и папки, которых нет на других вкладках, не будут видны в меню приложений, в том числе недавно установленные</string>
     <string name="drawer_first_tab">Первая вкладка</string>
     <string name="drawer_tabs_swipe">Переключать вкладки свайпом</string>
     <string name="drawer_tabs_swipe_summary">Свайп вбок по списку переключает вкладку</string>

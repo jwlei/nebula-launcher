@@ -101,6 +101,13 @@ class DrawerController(
     // drawer, and its bar locks, unlocks and opens its settings.
     private object PrivateTab
 
+    // Nebula: the apps just installed (NewApps), while there are any.
+    private object NewTab
+
+    // Its menu, as onTabMenu is the others'.
+    var onNewTabMenu: (View) -> Unit = {}
+    val newTabShown: Boolean get() = selectedTab === NewTab
+
     val adapter = newCellAdapter()
 
     // The selected tab's indicator colour, which a tab drag hides meanwhile.
@@ -2030,6 +2037,7 @@ class DrawerController(
         null -> DrawerTabSlot.All
         is DrawerGroup -> DrawerTabSlot.Group(tag)
         WorkTab -> DrawerTabSlot.Work
+        NewTab -> DrawerTabSlot.New
         else -> DrawerTabSlot.Private
     }
 
@@ -2986,7 +2994,9 @@ class DrawerController(
     // Nebula: what there is to put on tabs, and whether the private space
     // is a section of the list rather than a tab (DrawerTabSet).
     private fun tabsHave(groups: List<DrawerGroup> = viewModel.drawerTabGroups()) =
-        DrawerTabSet.Has(groups.isNotEmpty(), workTabActive(), privateTabActive())
+        DrawerTabSet.Has(
+            groups.isNotEmpty(), workTabActive(), privateTabActive(), new = viewModel.newApps().isNotEmpty()
+        )
 
     private fun privateSectionActive(prefs: LauncherPrefs): Boolean =
         DrawerTabSet.privateSection(prefs, tabsHave(), currentStyle == DrawerStyle.PAGED_GRID)
@@ -3073,6 +3083,7 @@ class DrawerController(
         // Paused work apps give way to the card that turns them back on.
         WorkTab -> if (viewModel.workPaused()) emptyList() else viewModel.workApps()
         PrivateTab -> viewModel.privateApps()
+        NewTab -> viewModel.newApps()
         is DrawerGroup -> viewModel.appsInGroup(storedTab(tab))
         else -> viewModel.visibleApps()
     }
@@ -3232,10 +3243,10 @@ class DrawerController(
     }
 
     // The tab bar to a drag in the list (DrawerReorderDrag.Tabs): All and
-    // the group tabs, which an app moves between.
+    // the group tabs, which an app moves between. Nebula: and out of New.
     private val reorderTabs = object : DrawerReorderDrag.Tabs {
         override fun at(rawX: Float, rawY: Float): DrawerReorderDrag.TabSpot? =
-            tabAt(rawX, rawY)?.let { (tag, _) -> spot(tag.takeUnless { it == Unit }) }
+            tabAt(rawX, rawY)?.first?.takeIf { it !== NewTab }?.let { tag -> spot(tag.takeUnless { it == Unit }) }
 
         override fun covers(rawX: Float, rawY: Float): Boolean = tabAt(rawX, rawY) != null
 
@@ -3251,7 +3262,7 @@ class DrawerController(
             val tabs = binding.drawerTabs
             val index = (0 until tabs.tabCount).firstOrNull { sameTab(tabs.getTabAt(it)?.tag, tag) }
             val view = index?.let { tabs.getTabAt(it)?.view }
-            val movable = tag == null || tag is DrawerGroup
+            val movable = tag == null || tag is DrawerGroup || tag === NewTab
             return if (index == null || view == null || !movable) null
             else DrawerReorderDrag.TabSpot(view, index, (tag as? DrawerGroup)?.let(::storedTab))
         }
@@ -3399,6 +3410,7 @@ class DrawerController(
         null -> null
         WorkTab -> DOCK_WORK
         PrivateTab -> DOCK_PRIVATE
+        NewTab -> com.supernova.launcher.data.NewApps.NEW_TAB
         is DrawerGroup -> tab.id
         else -> null
     }
@@ -3871,13 +3883,13 @@ class DrawerController(
     // one showing first, so the list under the menu is the one it edits.
     private fun openTabMenu(tab: TabLayout.Tab): Boolean {
         val tag = tab.tag
-        if (tag != null && tag !is DrawerGroup) return false
+        if (tag != null && tag !is DrawerGroup && tag !== NewTab) return false
         if (!tab.isSelected) tab.select()
         // The tab holds its group as it was when the bar was built.
         val group = (tag as? DrawerGroup)?.let { held ->
             viewModel.drawerTabGroups().firstOrNull { it.id == held.id } ?: held
         }
-        val menu = onTabMenu(tab.view, group)
+        val menu = if (tag === NewTab) null.also { onNewTabMenu(tab.view) } else onTabMenu(tab.view, group)
         // Moved while still held, the tab leaves its menu to be dragged.
         if (menu != null) tabReorder.arm(tab.view) { menu.dismiss() }
         return true
@@ -3947,9 +3959,7 @@ class DrawerController(
     private fun addTabs(
         groups: List<DrawerGroup>,
         prefs: LauncherPrefs,
-        all: Boolean,
-        work: Boolean,
-        private: Boolean
+        set: DrawerTabSet.Tabs
     ) {
         val tabs = binding.drawerTabs
         val context = binding.root.context
@@ -3961,7 +3971,10 @@ class DrawerController(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
-        DrawerTabSlot.order(all, groups, work, private, allTab.placeAmong(groups.map { it.id })).forEach { slot ->
+        val allAt = allTab.placeAmong(groups.map { it.id })
+        val slots = DrawerTabSlot.order(set.all, groups, set.work, set.private, allAt) +
+            listOfNotNull(DrawerTabSlot.New.takeIf { set.new })
+        slots.forEach { slot ->
             when (slot) {
                 DrawerTabSlot.All -> add(null, allTabLabel(prefs), allTabSpoken(prefs)) { allTabIcon(allTab) }
                 is DrawerTabSlot.Group -> add(slot.group, slot.group.name) {
@@ -3973,6 +3986,8 @@ class DrawerController(
                     add(PrivateTab, context.getString(R.string.drawer_private)) {
                         TabIcons.glyph(context, TabIcons.PRIVATE)
                     }
+                DrawerTabSlot.New ->
+                    add(NewTab, context.getString(R.string.drawer_new)) { TabIcons.glyph(context, TabIcons.NEW) }
             }
         }
         pressTabs(prefs)
@@ -3990,7 +4005,7 @@ class DrawerController(
         val privateTab = tabSet?.private == true
         val hideAll = tabSet?.all == false
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
-            "$workTab|$privateTab|$hideAll|${allKey(prefs, groups)}|" +
+            "$workTab|$privateTab|$hideAll|${tabSet?.new}|${allKey(prefs, groups)}|" +
             "${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
         if (key == renderedTabsKey) return
         renderedTabsKey = key
@@ -4024,8 +4039,7 @@ class DrawerController(
         // it adds, and the listener then overwrote selectedTab mid-rebuild,
         // so every rebuild landed on the default tab.
         addTabs(
-            if (tabSet.groups) groups else emptyList(), prefs,
-            all = tabSet.all, work = tabSet.work, private = tabSet.private
+            if (tabSet.groups) groups else emptyList(), prefs, tabSet
         )
         showTabsRow(prefs)
         applyInsetPadding()
@@ -4038,6 +4052,7 @@ class DrawerController(
             is DrawerGroup -> indexOf { it is DrawerGroup && it.id == previous.id }
             WorkTab -> indexOf { it === WorkTab }
             PrivateTab -> indexOf { it === PrivateTab }
+            NewTab -> indexOf { it === NewTab }
             else -> indexOf { it == null }
         }
         val target = kept ?: startTab(prefs)

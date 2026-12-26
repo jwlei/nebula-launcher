@@ -462,7 +462,6 @@
     <string name="permission_accessibility_used_for">gesti che bloccano lo schermo, acquisiscono uno screenshot o aprono le app recenti, le impostazioni rapide o il menu di accensione, e l’immagine dello sfondo per la sfocatura</string>
     <string name="state_on_with">On · %1$s</string>
     <string name="drawer_dock_per_tab_state">uno per scheda</string>
-    <string name="drawer_hide_all_tab_summary">Le app e le cartelle che non sono in nessun’altra scheda non compaiono più nel cassetto, comprese le app appena installate</string>
     <string name="drawer_first_tab">Prima scheda</string>
     <string name="drawer_tabs_swipe">Scorri tra le schede</string>
     <string name="drawer_tabs_swipe_summary">Scorri di lato nell’elenco per cambiare scheda</string>

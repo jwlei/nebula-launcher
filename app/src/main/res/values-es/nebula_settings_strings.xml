@@ -462,7 +462,6 @@
     <string name="permission_accessibility_used_for">gestos que bloquean la pantalla, hacen capturas de pantalla o abren las aplicaciones recientes, los ajustes rápidos o el menú de encendido, y la imagen del fondo de pantalla para el desenfoque</string>
     <string name="state_on_with">Activado · %1$s</string>
     <string name="drawer_dock_per_tab_state">uno por pestaña</string>
-    <string name="drawer_hide_all_tab_summary">Las apps y carpetas que no estén en ninguna otra pestaña dejan de aparecer en el cajón, incluidas las apps recién instaladas</string>
     <string name="drawer_first_tab">Primera pestaña</string>
     <string name="drawer_tabs_swipe">Deslizar entre pestañas</string>
     <string name="drawer_tabs_swipe_summary">Desliza hacia los lados en la lista para cambiar de pestaña</string>

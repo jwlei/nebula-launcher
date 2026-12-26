@@ -1272,8 +1272,9 @@ object SettingsCatalogue {
                     R.string.drawer_hide_all_tab,
                     get = { it.drawerHideAllTab },
                     set = { viewModel.set(Pref.drawerHideAllTab, it) },
-                    subtitle = R.string.drawer_hide_all_tab_summary
-                ).hiddenWhen(tabRows.noOwnTabs).waitsOn(R.string.drawer_tab_bar_shown, tabsOff)
+                    subtitle = R.string.drawer_hide_all_tab_about
+                ).hiddenWhen(tabRows.noOwnTabs).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+                NewAppsRow.of(context, viewModel, rows).waitsOn(R.string.drawer_tab_bar_shown, tabsOff)
                 // Swipe between tabs, and past the last. Whether a tab's apps also
                 // stay in All is the tab's own choice (Keep apps in main app tab).
             ) + tabRows.swiping() + listOf(

@@ -64,6 +64,11 @@ object UsageKeys {
     val recentIconPacks: Preferences.Key<String> = stringPreferencesKey("recent_icon_packs")
     val whatsNewSeen: Preferences.Key<Long> = longPreferencesKey("whats_new_seen")
 
+    // Nebula: the apps on the drawer's New tab, by key, and the latest install
+    // time a scan has seen (NewApps).
+    val newApps: Preferences.Key<Set<String>> = stringSetPreferencesKey("new_apps")
+    val newAppsUntil: Preferences.Key<Long> = longPreferencesKey("new_apps_until")
+
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }
 

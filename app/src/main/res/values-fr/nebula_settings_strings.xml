@@ -462,7 +462,6 @@
     <string name="permission_accessibility_used_for">les gestes qui verrouillent l’écran, font une capture d’écran ou ouvrent les applis récentes, les réglages rapides ou le menu Marche/Arrêt, et l’image du fond d’écran pour le flou</string>
     <string name="state_on_with">Activé · %1$s</string>
     <string name="drawer_dock_per_tab_state">un par onglet</string>
-    <string name="drawer_hide_all_tab_summary">Les applis et dossiers qui ne sont dans aucun autre onglet ne figurent alors plus dans le tiroir, y compris les applis nouvellement installées</string>
     <string name="drawer_first_tab">Premier onglet</string>
     <string name="drawer_tabs_swipe">Balayer entre les onglets</string>
     <string name="drawer_tabs_swipe_summary">Balayez latéralement dans la liste pour changer d’onglet</string>

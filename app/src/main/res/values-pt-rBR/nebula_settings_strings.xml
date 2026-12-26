@@ -462,7 +462,6 @@
     <string name="permission_accessibility_used_for">gestos que bloqueiam a tela, fazem uma captura de tela ou abrem os Apps recentes, as Configurações rápidas ou o menu liga/desliga, e a imagem do papel de parede para o desfoque</string>
     <string name="state_on_with">Ativado · %1$s</string>
     <string name="drawer_dock_per_tab_state">um por aba</string>
-    <string name="drawer_hide_all_tab_summary">Os apps e pastas que não estão em outra aba deixam de aparecer na gaveta, inclusive os apps recém-instalados</string>
     <string name="drawer_first_tab">Primeira aba</string>
     <string name="drawer_tabs_swipe">Deslizar entre abas</string>
     <string name="drawer_tabs_swipe_summary">Deslize para os lados na lista para mudar de aba</string>
