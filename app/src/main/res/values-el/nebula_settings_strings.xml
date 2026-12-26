@@ -864,10 +864,6 @@
     <string name="auto_backup_colors">Πριν από την Επαναφορά όλων των χρωμάτων</string>
     <string name="auto_backup_preset">Πριν από έτοιμο στυλ</string>
     <string name="auto_backup_theme">Πριν από θέμα</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d στην αρχική οθόνη και το Dock, κάθε φάκελος ως ένα</item>
-        <item quantity="other">%1$d στην αρχική οθόνη και το Dock, κάθε φάκελος ως ένα</item>
-    </plurals>
     <string name="backup_folder">Αντιγραφή αυτόματων αντιγράφων σε φάκελο</string>
     <string name="backup_folder_off">Τα αυτόματα αντίγραφα ασφαλείας διαγράφονται μαζί με το Nebula. Όσα αντιγράφονται σε φάκελο του τηλεφώνου παραμένουν.</string>
     <string name="backup_folder_failed">%1$s. Η τελευταία αντιγραφή απέτυχε.</string>

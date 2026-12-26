@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: one automatic backup (ui/settings/AutoBackupCard): when and why it
-     was taken, a picture of its home page beside what it holds (over it where
-     the window is narrow), how it compares to the setup now, and Restore. -->
+     was taken, a picture of its home page beside what a restore would change
+     (over it where the window is narrow), and Restore. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

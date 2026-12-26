@@ -23,10 +23,9 @@ object SetupChanges {
     }
 
     private fun home(setup: Setup): List<Any?> {
-        val docked = docked(setup).mapTo(HashSet()) { it.id }
         val prefs = setup.prefs
         return listOf(
-            setup.model.items.filterNot { it.id in docked }.toSet(),
+            compared(onPages(setup)),
             setup.model.pageCount, setup.model.defaultPage, setup.mode, prefs.gridCols, prefs.gridRows
         )
     }
@@ -34,12 +33,27 @@ object SetupChanges {
     private fun dock(setup: Setup): List<Any?> {
         val prefs = setup.prefs
         return listOf(
-            docked(setup).toSet(), prefs.dockEnabled, prefs.dockCount, DockRows.rows(prefs), prefs.dockPages
+            compared(docked(setup)), prefs.dockEnabled, prefs.dockCount, DockRows.rows(prefs), prefs.dockPages
         )
     }
 
+    // Without the names that follow the phone's language, an app's own and a
+    // smart folder's: with another language no setup would be as it was.
+    internal fun compared(items: List<LauncherItem>): Set<LauncherItem> =
+        items.mapTo(HashSet()) { if (it.itemType == ItemType.APP) it.copy(label = "") else it }
+
+    internal fun compared(prefs: LauncherPrefs): Set<DrawerGroup> =
+        prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+            .mapTo(HashSet()) { if (it.smart) it.copy(name = "", id = "", order = 0) else it }
+
+    // All that isn't the dock's.
+    internal fun onPages(setup: Setup): List<LauncherItem> {
+        val docked = docked(setup).mapTo(HashSet()) { it.id }
+        return setup.model.items.filterNot { it.id in docked }
+    }
+
     // The dock's items, and all its folders hold.
-    private fun docked(setup: Setup): List<LauncherItem> {
+    internal fun docked(setup: Setup): List<LauncherItem> {
         val items = setup.model.items
         return items.filter { it.container == ContainerType.DOCK }
             .flatMap { listOf(it) + NestedFolders.contents(items, it.id) }
@@ -49,7 +63,7 @@ object SetupChanges {
     private fun drawer(setup: Setup): List<Any?> {
         val extras = DrawerExtras.of(setup.prefs)
         return listOf(
-            setup.prefs.drawerGroups, extras.orders, extras.allTab, extras.dock.enabled, extras.dock.perTab,
+            compared(setup.prefs), extras.orders, extras.allTab, extras.dock.enabled, extras.dock.perTab,
             extras.dock.entries
         )
     }

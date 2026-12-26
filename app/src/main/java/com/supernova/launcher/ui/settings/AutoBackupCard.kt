@@ -2,12 +2,10 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.AbsoluteSizeSpan
 import android.text.style.ForegroundColorSpan
-import android.text.style.ImageSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,7 +22,7 @@ import com.supernova.launcher.ui.settings.preview.BackupHomeView
 
 // Nebula: one automatic backup's card (AutoBackupsSheet). When and why it was
 // taken, which its file's name says, is there at once; a picture of its home
-// page and what it holds come once it is read (show), or a line that it can't
+// page and what a restore would change come once it is read (show), or a line that it can't
 // be (showUnreadable).
 internal class AutoBackupCard(
     private val look: PickerLook,
@@ -65,8 +63,22 @@ internal class AutoBackupCard(
     fun show(details: AutoBackupFacts.Details) {
         home.picture = details.picture
         binding.autoBackupHome.isVisible = details.picture != null
-        details.facts.forEach { binding.autoBackupFacts.addView(fact(it)) }
-        line(binding.autoBackupNote, details.changes?.let { AutoBackupFacts.comparison(context, it) }.orEmpty())
+        line(binding.autoBackupNote, "")
+        val changes = details.changes ?: return
+        if (changes.isEmpty()) {
+            binding.autoBackupFacts.addView(fact("", listOf(context.getString(R.string.auto_backup_same))))
+        }
+        // Too many to read at a glance: the first few, and how many more.
+        var room = SHOWN
+        for (group in changes) {
+            val lines = group.lines.take(room)
+            if (lines.isNotEmpty()) binding.autoBackupFacts.addView(fact(group.title, lines))
+            room -= lines.size
+        }
+        val more = changes.sumOf { it.lines.size } - SHOWN
+        if (more > 0) {
+            binding.autoBackupFacts.addView(fact(context.getString(R.string.auto_backup_more, more), emptyList()))
+        }
     }
 
     // Its file is damaged, or from a build this one can't read: a restore
@@ -74,9 +86,7 @@ internal class AutoBackupCard(
     fun showUnreadable() {
         binding.autoBackupBody.isVisible = false
         binding.autoBackupRestore.isVisible = false
-        val unread = context.getString(R.string.auto_backup_unreadable)
-        val items = AutoBackupLabels.homeItems(context, name)
-        line(binding.autoBackupNote, listOfNotNull(items, unread).joinToString("\n"))
+        line(binding.autoBackupNote, context.getString(R.string.auto_backup_unreadable))
     }
 
     private fun ago(): String? =
@@ -90,32 +100,19 @@ internal class AutoBackupCard(
         view.isVisible = text.isNotEmpty()
     }
 
-    // What it is, small, and under it what the backup has there: one text, so
-    // a screen reader reads the two together.
-    private fun fact(fact: AutoBackupFacts.Fact) = TextView(context).apply {
-        val label = context.getString(fact.label)
+    // Where, small, and under it what changes there: one text, so a screen
+    // reader reads the two together.
+    private fun fact(label: String, lines: List<String>) = TextView(context).apply {
         val caption = resources.getDimensionPixelSize(R.dimen.text_caption)
         text = SpannableStringBuilder(label).apply {
             setSpan(AbsoluteSizeSpan(caption), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(ForegroundColorSpan(look.muted), 0, label.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append("\n")
-            fact.dot?.let { color ->
-                append(" ", ImageSpan(dot(color), ImageSpan.ALIGN_BASELINE), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                append(" ")
-            }
-            append(fact.text)
+            if (label.isNotEmpty() && lines.isNotEmpty()) append("\n")
+            append(lines.joinToString("\n"))
         }
         setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_secondary))
         setTextColor(look.ink)
         setPadding(0, 0, 0, context.dp(FACT_GAP_DP))
-    }
-
-    // Ringed, as an accent can be the card's own colour.
-    private fun dot(color: Int) = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
-        setColor(color)
-        setStroke(context.dp(1), look.muted)
-        setBounds(0, 0, context.dp(DOT_DP), context.dp(DOT_DP))
     }
 
     // Too little room beside the picture for the facts, in a narrow window or
@@ -138,7 +135,7 @@ internal class AutoBackupCard(
         const val SHAPE_MAX = 2.1f
         const val BESIDE_MIN_DP = 320
         const val FACT_GAP_DP = 8
-        const val DOT_DP = 11
+        const val SHOWN = 8
         const val ASKING_MS = 1000L
     }
 }

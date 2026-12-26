@@ -43,6 +43,10 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             dividerPaint.color = value
         }
 
+    // Whether the list starts right under the toolbar, with no preview between:
+    // a label first on it stands as near its title as to its own card.
+    var underToolbar = false
+
     // The settings accent, which tints an open block toward it.
     var accentColor: Int = 0
 
@@ -53,6 +57,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     // rest of the 24dp between it and the first card; a section page's list
     // starts under its toolbar or its preview card.
     private val tiledFirstGap = context.dp(GROUP_GAP_DP - SEARCH_PADDING_DP)
+    private val labelGap = context.dp(LABEL_GAP_DP)
     private val radius = context.resources.getDimension(R.dimen.radius_card)
     private val density = context.dp(1f)
     private val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -93,7 +98,11 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             outRect.top = if (adapter.startsCard(position)) inset + gapAbove(position, firstGap) else 0
             outRect.bottom = if (adapter.endsCard(position)) inset else 0
         } else {
-            outRect.top = if (position == 0) firstGap else groupGap
+            outRect.top = when {
+                position != 0 -> groupGap
+                underToolbar && adapter.isLabel(position) -> labelGap
+                else -> firstGap
+            }
         }
         offsets[view] = Rect(outRect)
     }
@@ -204,6 +213,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         private const val STRIP_DP = 4
         private const val GROUP_GAP_DP = 24
         private const val SEARCH_PADDING_DP = 8
+        private const val LABEL_GAP_DP = 8
         private const val RADII_TOP_END = 4
         private const val RADII_SIZE = 8
     }

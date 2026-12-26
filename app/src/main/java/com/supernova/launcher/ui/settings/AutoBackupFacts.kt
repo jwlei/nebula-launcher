@@ -1,132 +1,164 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import androidx.annotation.ColorInt
+import androidx.annotation.PluralsRes
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
-import com.supernova.launcher.data.AutoBackupSummary
 import com.supernova.launcher.data.BackupHomePage
 import com.supernova.launcher.data.BackupPayload
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PlacedDiff
+import com.supernova.launcher.data.PrivateKeys
 import com.supernova.launcher.data.Setup
 import com.supernova.launcher.data.SetupChanges
 import com.supernova.launcher.data.SkippedApps
+import com.supernova.launcher.data.isIn
 import com.supernova.launcher.modes.HomePieceLabels
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.ListWords
 import com.supernova.launcher.ui.settings.preview.BackupHomeView
 import com.supernova.launcher.ui.settings.preview.BackupIcons
-import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.PresetName
 import com.supernova.launcher.ui.theme.ThemeFile
 import com.supernova.launcher.ui.theme.ThemeFiles
 
-// Nebula: what a backup holds, in the words its card says it in, beside what
-// is in use now. Reads and renders, so off the main thread.
-internal class AutoBackupFacts(private val context: Context, viewModel: LauncherViewModel, private val now: Setup) {
+// Nebula: what a restore of a backup would change in the setup in use, in
+// short lines for its card. Reads and renders, so off the main thread.
+internal class AutoBackupFacts(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val index: SettingsSearchIndex,
+    private val now: Setup
+) {
 
-    // dot: a colour shown before the text.
-    class Fact(@param:StringRes val label: Int, val text: String, @param:ColorInt val dot: Int? = null)
+    // A part of the launcher, by its settings page's name, and what changes there.
+    class Group(val title: String, val lines: List<String>)
 
-    // changes: where it differs from the setup now; null when that couldn't
-    // be told.
-    class Details(
-        val facts: List<Fact>,
-        val changes: List<SetupChanges.Part>?,
-        val picture: BackupHomeView.Picture?
-    )
+    // changes: none for the same setup as now; null when that couldn't be told.
+    class Details(val changes: List<Group>?, val picture: BackupHomeView.Picture?)
 
-    private val catalog = viewModel.appCatalog()
     private val icons = BackupIcons(context, viewModel)
 
     fun of(payload: BackupPayload): Details {
-        val setup = Setup(payload.model, payload.prefs)
+        val then = Setup(payload.model, payload.prefs)
         // An app that is private or hidden, then or now, is never named or
         // drawn: this page asks for no lock.
-        val unnamed = SkippedApps.unnamed(setup.prefs) + SkippedApps.unnamed(now.prefs)
-        val summary = AutoBackupSummary.of(setup, unnamed)
+        val unnamed = SkippedApps.unnamed(then.prefs) + SkippedApps.unnamed(now.prefs)
         return Details(
-            facts = listOf(
-                Fact(R.string.settings_section_home, home(summary)),
-                Fact(R.string.settings_section_dock, dock(summary)),
-                Fact(R.string.settings_section_drawer, drawer(summary)),
-                Fact(R.string.launcher_style, context.getString(HomePieceLabels.of(summary.mode))),
-                Fact(R.string.style_tab, look(setup.prefs, payload.themes), AccentTheme.color(context, setup.prefs)),
-                Fact(R.string.icon_pack, iconPack(setup.prefs))
-            ),
-            changes = runLogged("compare a backup") { SetupChanges.between(setup, now) }.getOrNull(),
+            changes = runLogged("compare a backup") { changes(then, payload.themes, unnamed) }.getOrNull(),
             picture = runLogged("draw a backup's home page") {
-                BackupHomePage.of(setup, unnamed).let { BackupHomeView.Picture(it, icons.of(it)) }
+                BackupHomePage.of(then, unnamed).let { BackupHomeView.Picture(it, icons.of(it)) }
             }.getOrNull()
         )
     }
 
-    private fun home(summary: AutoBackupSummary): String {
-        val pages = context.resources.getQuantityString(R.plurals.auto_backup_pages, summary.pages, summary.pages)
-        val grid = summary.grid?.let { (cols, rows) -> context.getString(R.string.onboarding_grid_size, cols, rows) }
-        val items = joined(
-            counted(R.plurals.custom_icon_apps, summary.apps),
-            counted(R.plurals.custom_icon_folders, summary.folders),
-            counted(R.plurals.widget_count, summary.widgets)
-        )
-        return joined(pages, grid) + "\n" + items.ifEmpty { context.getString(R.string.group_empty) }
+    // The home screen, dock and drawer first, then the look, then every other
+    // setting in the order of its page.
+    private fun changes(then: Setup, themes: List<ThemeFile>, unnamed: Set<String>): List<Group> {
+        val parts = SetupChanges.between(then, now)
+        if (parts.isEmpty()) return emptyList()
+        val lines = LinkedHashMap<String, MutableList<String>>()
+        fun add(@StringRes title: Int, texts: List<String>) {
+            if (texts.isNotEmpty()) lines.getOrPut(context.getString(title)) { mutableListOf() } += texts
+        }
+        if (then.mode != now.mode) {
+            val (from, to) = listOf(now, then).map { context.getString(HomePieceLabels.of(it.mode)) }
+            add(R.string.launcher_style, listOf(change(from, to)))
+        }
+        add(R.string.settings_section_home, placed(PlacedDiff.home(then, now), unnamed) + pages(then))
+        add(R.string.settings_section_dock, placed(PlacedDiff.dock(then, now), unnamed))
+        add(R.string.settings_section_drawer, drawer(then.prefs))
+        val look = look(now.prefs, themes) to look(then.prefs, themes)
+        val renamed = look.first != look.second
+        if (renamed) add(R.string.style_tab, listOf(change(look.first, look.second)))
+        // A theme that goes by another name is one line, not one for each of
+        // its colours: the rest is compared with that theme already on.
+        val like = if (renamed) dressed(now.prefs, then.prefs) else now.prefs
+        SettingsDiff(context, index, namesOf(viewModel.state.value.apps, unnamed)).lines(like, then.prefs).forEach {
+            lines.getOrPut(it.page) { mutableListOf() } += it.text
+        }
+        if (then.model.appOverrides != now.model.appOverrides) {
+            add(R.string.auto_backup_other, listOf(context.getString(R.string.auto_backup_app_edits)))
+        }
+        // What differs has no row of its own.
+        if (lines.isEmpty()) add(R.string.auto_backup_other, listOf(context.getString(R.string.auto_backup_unlisted)))
+        return lines.map { (title, texts) -> Group(title, texts) }
     }
 
-    private fun dock(summary: AutoBackupSummary): String = when {
-        !summary.dockEnabled -> context.getString(R.string.mode_off)
-        summary.dock.isEmpty() -> context.getString(R.string.group_empty)
-        else -> summary.dockLine.ifEmpty { counted(R.plurals.drawer_dock_entries_count, summary.dock.size).orEmpty() }
+    private fun placed(diff: PlacedDiff, unnamed: Set<String>): List<String> = listOfNotNull(
+        named(diff.added, unnamed)?.let { context.getString(R.string.auto_backup_adds, it) },
+        named(diff.removed, unnamed)?.let { context.getString(R.string.auto_backup_removes, it) },
+        context.getString(R.string.auto_backup_moves).takeIf { diff.moved },
+        context.getString(R.string.auto_backup_edits).takeIf { diff.edited }
+    )
+
+    // "Maps, Mail +2, 1 widget"; null for none.
+    private fun named(items: List<LauncherItem>, unnamed: Set<String>): String? {
+        val (widgets, rest) = items.partition { it.itemType == ItemType.WIDGET }
+        val names = rest.mapNotNull { item ->
+            item.givenName.trim().takeUnless { it.isEmpty() || item.isIn(unnamed) }
+        }.take(NAMED)
+        val more = rest.size - names.size
+        val apps = when {
+            names.isEmpty() -> counted(R.plurals.custom_icon_apps, more)
+            more > 0 -> names.joinToString(", ") + " +$more"
+            else -> names.joinToString(", ")
+        }
+        return listOfNotNull(apps, counted(R.plurals.widget_count, widgets.size)).joinToString(", ").ifEmpty { null }
     }
 
-    private fun drawer(summary: AutoBackupSummary): String = joined(
-        counted(R.plurals.auto_backup_tabs, summary.tabs),
-        counted(R.plurals.custom_icon_folders, summary.drawerFolders)
-    ).ifEmpty { context.getString(R.string.auto_backup_drawer_plain) }
+    private fun pages(then: Setup): List<String> =
+        listOfNotNull(count(R.plurals.auto_backup_pages, now.model.pageCount, then.model.pageCount))
 
-    // The saved theme or the preset worn, as the Theme page names it, and
-    // light or dark.
+    private fun drawer(then: LauncherPrefs): List<String> {
+        if (SetupChanges.compared(then) == SetupChanges.compared(now.prefs)) return emptyList()
+        val (from, to) = listOf(now.prefs, then).map { prefs ->
+            prefs.drawerGroups.mapNotNull(DrawerGroup::decode).groupingBy { it.type }.eachCount()
+        }
+        fun count(@PluralsRes text: Int, type: DrawerGroupType) = count(text, from[type] ?: 0, to[type] ?: 0)
+        return listOfNotNull(
+            count(R.plurals.auto_backup_tabs, DrawerGroupType.TAB),
+            count(R.plurals.custom_icon_folders, DrawerGroupType.FOLDER)
+        ).ifEmpty { listOf(context.getString(R.string.auto_backup_groups)) }
+    }
+
+    // The saved theme or the preset worn, as the Theme page names it.
     private fun look(prefs: LauncherPrefs, themes: List<ThemeFile>): String {
         val worn = ThemeFiles.of(prefs, "")
         val theme = themes.firstOrNull { ThemeFiles.sameLook(it, worn) }?.name
         val preset = PresetName.of(prefs)
-        val name = if (theme == null || PresetRow.namesPreset(preset, theme)) {
-            PresetRow.subtitle(context, preset)
-        } else {
-            theme
-        }
-        return joined(name, context.getString(EnumLabels.of(prefs.themeMode)))
+        return if (theme == null || PresetRow.namesPreset(preset, theme)) PresetRow.subtitle(context, preset) else theme
     }
 
-    private fun iconPack(prefs: LauncherPrefs): String =
-        prefs.iconPack.ifEmpty { null }?.let(catalog::iconPackLabel) ?: context.getString(R.string.icon_pack_system)
+    // "2 → 3 pages"; null for as many as now.
+    private fun count(@PluralsRes text: Int, from: Int, to: Int): String? =
+        if (from == to) null else change("$from", context.resources.getQuantityString(text, to, to))
+
+    private fun change(from: String, to: String) = context.getString(R.string.auto_backup_change, from, to)
 
     // Null for none of them.
-    private fun counted(@androidx.annotation.PluralsRes text: Int, count: Int): String? =
+    private fun counted(@PluralsRes text: Int, count: Int): String? =
         if (count > 0) context.resources.getQuantityString(text, count, count) else null
 
-    private fun joined(vararg parts: String?): String =
-        parts.filterNotNull().joinToString(context.getString(R.string.separator))
-
     companion object {
-        val NONE = Details(emptyList(), changes = null, picture = null)
-
-        // How it compares to the setup now, for the foot of its card.
-        fun comparison(context: Context, changes: List<SetupChanges.Part>): String =
-            if (changes.isEmpty()) {
-                context.getString(R.string.auto_backup_same)
-            } else {
-                val parts = changes.map { context.getString(name(it)) }
-                context.getString(R.string.auto_backup_differs, ListWords.join(context, parts))
-            }
-
-        @StringRes
-        private fun name(part: SetupChanges.Part): Int = when (part) {
-            SetupChanges.Part.HOME -> R.string.auto_backup_part_home
-            SetupChanges.Part.DOCK -> R.string.auto_backup_part_dock
-            SetupChanges.Part.DRAWER -> R.string.auto_backup_part_drawer
-            SetupChanges.Part.LOOK -> R.string.auto_backup_part_look
-            SetupChanges.Part.OTHER -> R.string.auto_backup_part_other
-        }
+        private const val NAMED = 3
+        val NONE = Details(changes = null, picture = null)
     }
 }
+
+// Whether a text says the name of one of these apps.
+private fun namesOf(apps: List<LaunchableApp>, unnamed: Set<String>): (CharSequence) -> Boolean {
+    val labels = apps.filter { PrivateKeys.covers(unnamed, "${it.userSerial}/${it.packageName}/") }
+        .map { it.label }.filter { it.isNotBlank() }
+    return { text -> labels.any { text.contains(it, ignoreCase = true) } }
+}
+
+// The prefs with the theme of `like` put on.
+private fun dressed(prefs: LauncherPrefs, like: LauncherPrefs): LauncherPrefs =
+    LauncherPreferences.applied(prefs, ThemeFiles.writes(prefs, ThemeFiles.of(like, "")))

@@ -857,9 +857,6 @@
     <string name="auto_backup_colors">「すべての色をリセット」の前</string>
     <string name="auto_backup_preset">プリセットの適用前</string>
     <string name="auto_backup_theme">テーマの適用前</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="other">ホーム画面とドックに%1$d個（フォルダは1個と数えます）</item>
-    </plurals>
     <string name="backup_folder">自動バックアップをフォルダにコピー</string>
     <string name="backup_folder_off">自動バックアップはNebulaと一緒に削除されます。端末のフォルダにコピーしておけば残ります。</string>
     <string name="backup_folder_failed">%1$s。前回のコピーに失敗しました。</string>

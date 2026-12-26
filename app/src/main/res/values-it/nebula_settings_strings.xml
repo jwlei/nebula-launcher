@@ -871,11 +871,6 @@
     <string name="auto_backup_colors">Prima di “Reimposta tutti i colori”</string>
     <string name="auto_backup_preset">Prima di un preset</string>
     <string name="auto_backup_theme">Prima di un tema</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d nella Home e nel dock, ogni cartella vale uno</item>
-        <item quantity="many">%1$d nella Home e nel dock, ogni cartella vale uno</item>
-        <item quantity="other">%1$d nella Home e nel dock, ogni cartella vale uno</item>
-    </plurals>
     <string name="backup_folder">Copia i backup automatici in una cartella</string>
     <string name="backup_folder_off">I backup automatici vengono eliminati insieme a Nebula. Le copie in una cartella del telefono restano.</string>
     <string name="backup_folder_failed">%1$s. L’ultima copia non è riuscita.</string>

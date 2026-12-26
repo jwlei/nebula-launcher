@@ -1269,18 +1269,18 @@ class LauncherRepository(private val context: Context) {
         val droppedMissingApps: Int get() = droppedApps.size
 
         // What an import tells the user, a sentence for each count:
-        // "Restored 12 items. Skipped 1 missing app." Before it is
-        // confirmed, the first says what it will restore. Nebula: and the
+        // "Restored 12 items. Skipped 1 missing app." Nebula: before it is
+        // confirmed, not the first, which helps no one choose; and the
         // missing apps are named on a line under their sentence; not after
         // it, in a toast, which Android 12 and later cut at two lines.
         fun summary(res: Resources, preview: Boolean = false): String {
-            val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
+            val total = R.plurals.backup_imported_count
             val counts = listOf(
                 total to restored,
                 R.plurals.backup_dropped_apps to droppedMissingApps,
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
-            ).filter { (text, count) -> if (text == total) home else count > 0 }
+            ).filter { (text, count) -> if (text == total) home && !preview else count > 0 }
                 .map { (text, count) ->
                     val sentence = res.getQuantityString(text, count, count)
                     val names = if (preview && text == R.plurals.backup_dropped_apps) {

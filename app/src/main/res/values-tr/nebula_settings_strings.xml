@@ -864,10 +864,6 @@
     <string name="auto_backup_colors">Tüm renkleri sıfırla\'dan önce</string>
     <string name="auto_backup_preset">Hazır stilden önce</string>
     <string name="auto_backup_theme">Temadan önce</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">Ana ekranda ve dock\'ta %1$d öğe, klasörler tek sayılır</item>
-        <item quantity="other">Ana ekranda ve dock\'ta %1$d öğe, klasörler tek sayılır</item>
-    </plurals>
     <string name="backup_folder">Otomatik yedekleri bir klasöre kopyala</string>
     <string name="backup_folder_off">Otomatik yedekler Nebula ile birlikte silinir. Telefondaki bir klasörde bulunan kopyalar kalır.</string>
     <string name="backup_folder_failed">%1$s. Son kopyalama başarısız oldu.</string>

@@ -205,7 +205,7 @@ additions.
   and Smart Launcher.
 - Automatic backups before big changes, such as a preset or a reset, which
   can also be copied to a folder you pick. Each shows a picture of its home
-  page, what it holds and what differs from now.
+  page and what a restore would change.
 - Check for updates in Settings, which opens the latest release.
 - What's new as a page, with a card on top of Settings after an update.
 
@@ -314,7 +314,7 @@ additions.
   sound.
 - Automatic backups before every big change, copied to a folder you pick
   if you want them to outlive an uninstall, each with a picture of its home
-  page and what differs from now.
+  page and what a restore would change.
 - Check for updates from Settings.
 - Copy the colors, opacity and blur of one part of the launcher to another.
 - Open search, the drawer and more from apps such as Tasker, through intent

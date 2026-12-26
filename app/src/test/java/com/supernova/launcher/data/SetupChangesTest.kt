@@ -40,6 +40,15 @@ class SetupChangesTest {
     }
 
     @Test
+    fun namesThatFollowThePhonesLanguageAreNoChange() {
+        assertEquals(emptyList<Part>(), changes(model.copy(items = listOf(home.copy(label = "Kart"), docked, inDock))))
+        fun smart(name: String) = Setup(
+            model, prefs.copy(drawerGroups = setOf(DrawerGroup(name, setOf("0/a/b"), smart = true).encode()))
+        )
+        assertEquals(emptyList<Part>(), SetupChanges.between(smart("Games"), smart("Spill")))
+    }
+
+    @Test
     fun drawerTabsAreTheDrawer() {
         val groups = setOf(DrawerGroup("Work", emptySet()).encode())
         assertEquals(listOf(Part.DRAWER), changes(prefs = prefs.copy(drawerGroups = groups)))

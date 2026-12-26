@@ -878,12 +878,6 @@
     <string name="auto_backup_colors">Перед сбросом всех цветов</string>
     <string name="auto_backup_preset">Перед применением пресета</string>
     <string name="auto_backup_theme">Перед применением темы</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d элемент на главном экране и в док-панели, папка считается за один</item>
-        <item quantity="few">%1$d элемента на главном экране и в док-панели, папка считается за один</item>
-        <item quantity="many">%1$d элементов на главном экране и в док-панели, папка считается за один</item>
-        <item quantity="other">%1$d элемента на главном экране и в док-панели, папка считается за один</item>
-    </plurals>
     <string name="backup_folder">Копировать автоматические копии в папку</string>
     <string name="backup_folder_off">Автоматические копии удаляются вместе с Nebula. Копии в папке на телефоне остаются.</string>
     <string name="backup_folder_failed">%1$s. Последнее копирование не удалось.</string>

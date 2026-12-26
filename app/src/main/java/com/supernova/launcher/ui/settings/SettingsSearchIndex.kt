@@ -164,6 +164,17 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             .map { Hit(it, byDescription = false) }
     }
 
+    // Nebula: every row that reads differently in two setups, each once, but for
+    // one that a setting hides in both. A row that keeps its value for its
+    // own page (a surface's style) is asked as it is for a reset.
+    fun differing(a: LauncherPrefs, b: LauncherPrefs): List<Entry> {
+        val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<SettingItem, Boolean>())
+        return entries.filter { entry ->
+            seen.add(entry.row) && RowReset.pending(listOf(entry.row), a, b).isNotEmpty() &&
+                (entry.hiddenBy(a) == null || entry.hiddenBy(b) == null)
+        }
+    }
+
     companion object {
 
         private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")

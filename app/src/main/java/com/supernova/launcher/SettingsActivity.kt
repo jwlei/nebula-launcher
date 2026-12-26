@@ -253,7 +253,8 @@ class SettingsActivity : AppCompatActivity() {
     private val backup: com.supernova.launcher.ui.BackupTransfer =
         com.supernova.launcher.ui.BackupTransfer(this, { viewModel }, onImported = { autoBackups.close() })
     private val autoBackups: com.supernova.launcher.ui.settings.AutoBackupsSheet by lazy {
-        com.supernova.launcher.ui.settings.AutoBackupsSheet(this, viewModel, backup::pickAutomaticBackup)
+        com.supernova.launcher.ui.settings
+            .AutoBackupsSheet(this, viewModel, { searchIndex }, backup::pickAutomaticBackup)
     }
     private val backupFolder =
         com.supernova.launcher.ui.BackupFolderPicker(this, { viewModel }, onChanged = { render() })
@@ -1344,6 +1345,7 @@ class SettingsActivity : AppCompatActivity() {
             section.items.filterNot { it is SettingItem.Preview }
         }
         if (section == null) bindPreviewPane(null)
+        groupCards.underToolbar = section != null && section.items.none { it is SettingItem.Preview }
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
 

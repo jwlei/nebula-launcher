@@ -24,7 +24,7 @@
     <string name="group_search_bars">Search bars</string>
 
     <!-- The Backup page's groups. -->
-    <string name="group_backup_save">Back up</string>
+    <string name="group_backup_save">Backup</string>
     <string name="group_backup_restore">Restore</string>
     <string name="group_backup_start_over">Start over</string>
     <!-- The Backup page's rows. -->
@@ -1269,24 +1269,23 @@
     <string name="auto_backup_colors">Before Reset all colors</string>
     <string name="auto_backup_preset">Before a preset</string>
     <string name="auto_backup_theme">Before a theme</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d on the home screen and dock, a folder as one</item>
-        <item quantity="other">%1$d on the home screen and dock, a folder as one</item>
-    </plurals>
-    <!-- Nebula: the page of automatic backups, a card each (AutoBackupCard).
-         The parts end the sentence in auto_backup_differs. -->
-    <string name="auto_backups_about">Nebula takes these on its own. Restore shows what comes back and asks first.</string>
+    <!-- Nebula: the page of automatic backups, a card each (AutoBackupCard). -->
+    <string name="auto_backups_about">Nebula takes these on its own. Each card shows what a restore would change.</string>
     <string name="auto_backup_reading">Reading…</string>
     <string name="auto_backup_unreadable">This backup can\'t be read, so there is nothing to show or restore.</string>
     <string name="auto_backup_restore_from">Restore the backup from %1$s</string>
     <string name="auto_backup_same">The same as your setup now</string>
-    <string name="auto_backup_differs">Different from your setup now: %1$s</string>
-    <string name="auto_backup_part_home">home screen</string>
-    <string name="auto_backup_part_dock">dock</string>
-    <string name="auto_backup_part_drawer">app drawer</string>
-    <string name="auto_backup_part_look">colors and icons</string>
-    <string name="auto_backup_part_other">other settings</string>
-    <string name="auto_backup_drawer_plain">No tabs or folders</string>
+    <string name="auto_backup_change">%1$s → %2$s</string>
+    <string name="auto_backup_setting">%1$s: %2$s</string>
+    <string name="auto_backup_adds">Adds %1$s</string>
+    <string name="auto_backup_removes">Removes %1$s</string>
+    <string name="auto_backup_moves">Moves apps or widgets</string>
+    <string name="auto_backup_edits">Changes the look of apps, folders or widgets</string>
+    <string name="auto_backup_groups">Changes tabs or folders</string>
+    <string name="auto_backup_other">Other</string>
+    <string name="auto_backup_app_edits">App names or icons</string>
+    <string name="auto_backup_unlisted">Smaller settings</string>
+    <string name="auto_backup_more">+%1$d more</string>
     <plurals name="auto_backup_pages">
         <item quantity="one">%1$d page</item>
         <item quantity="other">%1$d pages</item>

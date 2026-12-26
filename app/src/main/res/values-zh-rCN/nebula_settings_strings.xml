@@ -857,9 +857,6 @@
     <string name="auto_backup_colors">“重置所有颜色”之前</string>
     <string name="auto_backup_preset">应用预设之前</string>
     <string name="auto_backup_theme">应用主题之前</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="other">主屏幕和 Dock 栏上有 %1$d 个项目，文件夹算作一个</item>
-    </plurals>
     <string name="backup_folder">将自动备份复制到文件夹</string>
     <string name="backup_folder_off">自动备份会随 Nebula 一起删除。手机文件夹中的副本会保留。</string>
     <string name="backup_folder_failed">%1$s。上次复制失败。</string>

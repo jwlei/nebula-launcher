@@ -19,13 +19,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 // Nebula: Settings > Backup > Automatic backups: a page with a card for each,
-// newest first, saying what it holds (AutoBackupCard). It opens at once and
+// newest first, saying what it would change (AutoBackupCard). It opens at once and
 // the files are read behind it, one after another. Restore asks as it always
 // has (BackupTransfer.pickAutomaticBackup), over this page, so a Cancel comes
 // back to the cards.
 internal class AutoBackupsSheet(
     private val activity: ComponentActivity,
     private val viewModel: LauncherViewModel,
+    private val index: () -> SettingsSearchIndex,
     private val restore: (file: File, label: String) -> Unit
 ) {
     private var sheet: BottomSheetDialog? = null
@@ -64,7 +65,7 @@ internal class AutoBackupsSheet(
 
     private suspend fun read(cards: List<Pair<File, AutoBackupCard>>) {
         val state = viewModel.state.first { it.loaded }
-        val facts = AutoBackupFacts(activity, viewModel, Setup(state.model, state.prefs))
+        val facts = AutoBackupFacts(activity, viewModel, index(), Setup(state.model, state.prefs))
         cards.forEach { (file, card) ->
             val held = runLogged("read automatic backup") { viewModel.backupSetup(file) }.getOrNull()
             if (held == null) {
@@ -72,7 +73,7 @@ internal class AutoBackupsSheet(
             } else {
                 // Without them it can still be restored, by its date.
                 val details = withContext(Dispatchers.Default) {
-                    runLogged("tell what a backup holds") { facts.of(held) }
+                    runLogged("tell what a backup changes") { facts.of(held) }
                 }
                 card.show(details.getOrDefault(AutoBackupFacts.NONE))
             }

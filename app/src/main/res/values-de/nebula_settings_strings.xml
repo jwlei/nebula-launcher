@@ -864,10 +864,6 @@
     <string name="auto_backup_colors">Vor „Alle Farben zurücksetzen“</string>
     <string name="auto_backup_preset">Vor einer Vorlage</string>
     <string name="auto_backup_theme">Vor einem Design</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d Element auf Startbildschirm und Dock, ein Ordner zählt als eins</item>
-        <item quantity="other">%1$d Elemente auf Startbildschirm und Dock, ein Ordner zählt als eins</item>
-    </plurals>
     <string name="backup_folder">Automatische Sicherungen in einen Ordner kopieren</string>
     <string name="backup_folder_off">Automatische Sicherungen werden mit Nebula gelöscht. Kopien in einem Ordner auf dem Gerät bleiben.</string>
     <string name="backup_folder_failed">%1$s. Das letzte Kopieren ist fehlgeschlagen.</string>

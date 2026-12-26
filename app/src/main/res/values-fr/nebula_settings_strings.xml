@@ -871,11 +871,6 @@
     <string name="auto_backup_colors">Avant Réinitialiser toutes les couleurs</string>
     <string name="auto_backup_preset">Avant un préréglage</string>
     <string name="auto_backup_theme">Avant un thème</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d sur l’écran d’accueil et le dock, un dossier comptant pour un</item>
-        <item quantity="many">%1$d sur l’écran d’accueil et le dock, un dossier comptant pour un</item>
-        <item quantity="other">%1$d sur l’écran d’accueil et le dock, un dossier comptant pour un</item>
-    </plurals>
     <string name="backup_folder">Copier les sauvegardes automatiques dans un dossier</string>
     <string name="backup_folder_off">Les sauvegardes automatiques sont supprimées avec Nebula. Les copies dans un dossier du téléphone restent.</string>
     <string name="backup_folder_failed">%1$s. La dernière copie a échoué.</string>

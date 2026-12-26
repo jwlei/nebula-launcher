@@ -878,12 +878,6 @@
     <string name="auto_backup_colors">Przed zresetowaniem wszystkich kolorów</string>
     <string name="auto_backup_preset">Przed zastosowaniem szablonu</string>
     <string name="auto_backup_theme">Przed zastosowaniem motywu</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d element na ekranie głównym i w docku, folder liczony jako jeden</item>
-        <item quantity="few">%1$d elementy na ekranie głównym i w docku, folder liczony jako jeden</item>
-        <item quantity="many">%1$d elementów na ekranie głównym i w docku, folder liczony jako jeden</item>
-        <item quantity="other">%1$d elementu na ekranie głównym i w docku, folder liczony jako jeden</item>
-    </plurals>
     <string name="backup_folder">Kopiuj automatyczne kopie zapasowe do folderu</string>
     <string name="backup_folder_off">Automatyczne kopie zapasowe są usuwane razem z aplikacją Nebula. Kopie w folderze na telefonie zostają.</string>
     <string name="backup_folder_failed">%1$s. Ostatnie kopiowanie się nie powiodło.</string>

@@ -16,7 +16,8 @@ import com.supernova.launcher.ui.dp
 
 // Nebula: a backup's home page in small, on its card under Automatic backups:
 // each app and folder at its cell, each widget as a plate of its size with its
-// app's icon, and the dock on a strip under them. The icons are drawn as the
+// app's icon, and the dock on a strip under them, on the wallpaper in use, as a
+// backup holds none (CardWallpaper). The icons are drawn as the
 // launcher draws them now (BackupIcons), not in the backup's own look, and
 // without names, which could not be read at this size. A home screen that
 // isn't the grid is its pieces, plates too.
@@ -35,7 +36,7 @@ internal class BackupHomeView(context: Context, look: PickerLook) : View(context
 
     private val screen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.tinted }
     private val plate = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ColorUtils.setAlphaComponent(look.ink, PLATE_ALPHA)
+        color = ColorUtils.setAlphaComponent(look.card, PLATE_ALPHA)
     }
     private val area = RectF()
     private val spot = RectF()
@@ -43,6 +44,10 @@ internal class BackupHomeView(context: Context, look: PickerLook) : View(context
     init {
         // The card says in words what it shows.
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (w > 0 && h > 0) screen.shader = CardWallpaper.shader(context, w, h)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -100,7 +105,7 @@ internal class BackupHomeView(context: Context, look: PickerLook) : View(context
         const val DOCK_ROW_DP = 26
         const val GAP_DP = 1
         const val WIDGET_RADIUS_DP = 5
-        const val PLATE_ALPHA = 0x24
+        const val PLATE_ALPHA = 0x8C
         const val ICON_SHARE = 0.82f
     }
 }
