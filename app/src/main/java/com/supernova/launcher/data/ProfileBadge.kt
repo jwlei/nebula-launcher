@@ -24,8 +24,10 @@ import com.supernova.launcher.runLogged
 class ProfileBadge(private val context: Context) {
 
     // The icon as it is for this profile's own apps, or if badging fails.
+    // Nebula: a transparent icon too (BlankIcon). A badge on it would show, and
+    // the system would make a picture of it, with its mark as it was just then.
     fun on(icon: Drawable, user: UserHandle): Drawable {
-        if (user == Process.myUserHandle()) return icon
+        if (user == Process.myUserHandle() || BlankIcon.isIn(icon)) return icon
         return runLogged("badge icon for its profile") {
             when (icon) {
                 is ShadowedIconDrawable ->

@@ -4,12 +4,15 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.os.Parcel
+import android.os.UserHandle
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.supernova.launcher.data.BlankIcon
+import com.supernova.launcher.data.ProfileBadge
 import com.supernova.launcher.ui.BadgeDrawable
 import com.supernova.launcher.ui.BadgeSpec
 import com.supernova.launcher.ui.BadgeStyle
@@ -17,12 +20,13 @@ import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.PausedIcon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Nebula: a transparent icon's mark coming and going draws only the icons that
-// have one again.
+// Nebula: a transparent icon stays one for a work app, and its mark coming and
+// going draws only the icons that have one again.
 @RunWith(AndroidJUnit4::class)
 class BlankIconTest {
 
@@ -30,6 +34,13 @@ class BlankIconTest {
     private val context: Context get() = instrumentation.targetContext
     private val blank: Drawable get() = BlankIcon.drawable(context)
     private val plain: Drawable = ColorDrawable(Color.BLUE)
+
+    // A profile other than ours, whether or not the device has one.
+    private val otherUser: UserHandle = Parcel.obtain().run {
+        writeInt(OTHER_USER)
+        setDataPosition(0)
+        UserHandle.readFromParcel(this).also { recycle() }
+    }
 
     private class Counted(context: Context, icon: Drawable) : ImageView(context) {
         var redraws = 0
@@ -43,6 +54,12 @@ class BlankIconTest {
             super.invalidate()
             redraws++
         }
+    }
+
+    @Test
+    fun aWorkAppsTransparentIconHasNoBadge() {
+        val icon = blank
+        assertSame(icon, ProfileBadge(context).on(icon, otherUser))
     }
 
     @Test
@@ -70,5 +87,6 @@ class BlankIconTest {
 
     private companion object {
         const val SIZE = 48
+        const val OTHER_USER = 10
     }
 }
