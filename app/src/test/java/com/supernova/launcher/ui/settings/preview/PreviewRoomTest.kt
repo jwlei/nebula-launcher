@@ -10,26 +10,19 @@ import kotlin.test.assertTrue
 // How tall the preview over a settings page may be.
 class PreviewRoomTest {
 
-    private fun restDp(screenDp: Int, density: Float = 1f): Float =
-        PreviewRoom.rest((screenDp * density).toInt(), density) / density
+    private fun assertRest(expectedDp: Int, screenDp: Int, density: Int, screen: String) =
+        assertEquals(expectedDp * density, PreviewRoom.rest(screenDp * density, density.toFloat()), screen)
 
     @Test
-    fun aTallPhoneGivesIt200Dp() {
-        assertEquals(200f, restDp(780))
-        assertEquals(200f, restDp(780, density = 3f))
+    fun itTakesThreeTenthsOfTheScreenWithinItsLimits() {
+        assertRest(200, screenDp = 780, density = 1, screen = "a tall phone")
+        assertRest(200, screenDp = 780, density = 3, screen = "a tall phone, three pixels to a dp")
+        assertRest(180, screenDp = 600, density = 1, screen = "a short screen")
+        // Room for a row of icons.
+        assertRest(108, screenDp = 360, density = 1, screen = "a phone on its side")
+        assertRest(104, screenDp = 320, density = 1, screen = "a small phone on its side")
+        assertRest(200, screenDp = 1280, density = 1, screen = "a tablet")
     }
-
-    @Test
-    fun aShortScreenGivesItThreeTenths() = assertEquals(180f, restDp(600))
-
-    @Test
-    fun aPhoneOnItsSideKeepsRoomForARowOfIcons() {
-        assertEquals(108f, restDp(360))
-        assertEquals(104f, restDp(320))
-    }
-
-    @Test
-    fun aTabletGivesItNoMoreThanAPhone() = assertEquals(200f, restDp(1280))
 
     @Test
     fun enlargedItTakesUpToTwoFifthsOfTheScreen() {

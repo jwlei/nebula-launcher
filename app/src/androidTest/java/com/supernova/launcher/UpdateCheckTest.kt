@@ -31,7 +31,7 @@ class UpdateCheckTest {
     fun letLinksThrough() = instrumentation.removeMonitor(browser)
 
     @Test
-    fun theRowOpensTheLatestReleaseOnGitHub() {
+    fun theRowOpensTheLatestReleaseOnGitHubAndSearchFindsIt() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { it.rows().scrollToPosition(it.updateRow()) }
             instrumentation.waitForIdleSync()
@@ -40,12 +40,8 @@ class UpdateCheckTest {
                 requireNotNull(row).itemView.performClick()
             }
             assertEquals(listOf("https://github.com/jwlei/nebula-launcher/releases/latest"), browser.opened)
-        }
-    }
 
-    @Test
-    fun searchFindsItByItsNameAndByWhatPeopleCallIt() {
-        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            // By its name, and by what people call it.
             for (query in listOf("update", "new version", "obtainium")) {
                 scenario.onActivity { activity ->
                     activity.findViewById<EditText>(R.id.rootSearchInput).setText(query)

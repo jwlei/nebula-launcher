@@ -35,15 +35,11 @@ class DrawerStyleKeyTest {
         assertEquals(DrawerStyleKey.of(blurred, 1f), DrawerStyleKey.of(blurred.copy(), 1f))
     }
 
-    // Nebula: the effect between tabs goes and comes with Disable animations.
-    @Test
-    fun animationsTurnedOffIsNewStyle() {
-        assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
-    }
-
     // Nebula: each of its own settings the style pass draws from.
     @Test
     fun eachNebulaSettingIsNewStyle() {
+        // The effect between tabs goes and comes with Disable animations.
+        assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
         assertNewStyle("index button") { it.copy(drawerIndexButton = other(it.drawerIndexButton)) }
         assertNewStyle("search field") { it.copy(drawerSearchShow = other(it.drawerSearchShow)) }
         assertNewStyle("letters") { it.copy(drawerScrollStyle = other(it.drawerScrollStyle)) }

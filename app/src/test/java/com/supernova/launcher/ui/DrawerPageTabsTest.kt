@@ -95,13 +95,4 @@ class DrawerPageTabsTest {
         assertTrue(DrawerPageTabs.pagesLoop(both, hasTabs = false))
         assertFalse(DrawerPageTabs.pagesLoop(both.copy(drawerInfiniteScroll = false), hasTabs = false))
     }
-
-    @Test
-    fun `it is off until turned on, and off in what an older version stored`() {
-        assertFalse(DrawerPageTabs.on(LauncherPrefs()))
-        assertFalse(DrawerPageTabs.on(LauncherPrefs(drawerExtras = """{"locked":true}""")))
-        val stored = DrawerExtras(drawerPagesSwipeTabs = true).encode()
-        assertTrue(DrawerPageTabs.on(LauncherPrefs(drawerExtras = stored)))
-        assertEquals("", DrawerExtras.decode(stored).copy(drawerPagesSwipeTabs = false).encode())
-    }
 }

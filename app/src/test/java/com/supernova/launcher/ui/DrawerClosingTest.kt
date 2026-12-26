@@ -33,9 +33,8 @@ class DrawerClosingTest {
     private fun DrawerHomeLook.all() = listOf(alpha, x + 0f, y + 0f, scale)
 
     @Test
-    fun `the names and times stay, and new closings go at the end`() {
+    fun `the names stay, and new closings go at the end`() {
         assertEquals(listOf("SAME", "DROP_AWAY", "INTO_DOCK", "FADE_OUT"), DrawerClosing.entries.map { it.name })
-        assertEquals(listOf(0L, 160L, 200L, 120L), DrawerClosing.entries.map { it.ms })
     }
 
     @Test

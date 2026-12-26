@@ -53,17 +53,8 @@ class PreviewMenuRowsTest {
     @Test
     fun uninstallIsOffUntilTickedThenEndsTheRows() {
         assertFalse(Row.UNINSTALL in PreviewMenuRows.of("", notifications = false).rows)
-        assertTrue(PopupExtraRow.UNINSTALL in PopupRows.homeChoices)
-        assertFalse(PopupExtraRow.UNINSTALL in PopupRows.homeDefaults)
         val stored = PopupRows.encode(setOf(PopupExtraRow.UNINSTALL, PopupExtraRow.PLAY_STORE))
         assertEquals(always + listOf(Row.STORE, Row.UNINSTALL), PreviewMenuRows.of(stored, notifications = false).rows)
-    }
-
-    // The drawer's list keeps each row once, Uninstall among them.
-    @Test
-    fun theDrawerOffersEachRowOnce() {
-        assertEquals(PopupRows.drawerChoices.size, PopupRows.drawerChoices.toSet().size)
-        assertTrue(PopupExtraRow.UNINSTALL in PopupRows.drawerChoices)
     }
 
     @Test

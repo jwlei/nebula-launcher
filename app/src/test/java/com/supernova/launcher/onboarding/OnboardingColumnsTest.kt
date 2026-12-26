@@ -1,45 +1,31 @@
 package com.supernova.launcher.onboarding
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OnboardingColumnsTest {
 
     @Test
-    fun `a phone turned sideways shows the preview beside the choices`() {
-        assertTrue(OnboardingColumns.twoColumns(widthDp = 800, heightDp = 360))
+    fun `the preview is beside the choices where the window is wide enough, else above them`() {
+        fun check(window: String, widthDp: Int, heightDp: Int, beside: Boolean) =
+            assertEquals(window, beside, OnboardingColumns.twoColumns(widthDp, heightDp))
+
+        check("a phone turned sideways", 800, 360, beside = true)
+        check("a tablet in landscape", 1280, 800, beside = true)
+        check("a phone held upright", 411, 860, beside = false)
+        check("a tablet held upright", 800, 1280, beside = false)
+        check("wider than tall, but too narrow for the choices", 500, 300, beside = false)
     }
 
+    // A phone's home stays upright when the phone is turned; a wide screen's
+    // turns with it.
     @Test
-    fun `a tablet in landscape shows the preview beside the choices`() {
-        assertTrue(OnboardingColumns.twoColumns(widthDp = 1280, heightDp = 800))
-    }
+    fun `the preview has the shape the home screen will have`() {
+        fun check(window: String, width: Int, height: Int, wide: Boolean, home: Pair<Int, Int>) =
+            assertEquals(window, home, OnboardingColumns.homeSize(width, height, wide))
 
-    @Test
-    fun `a phone or tablet held upright keeps one column`() {
-        assertFalse(OnboardingColumns.twoColumns(widthDp = 411, heightDp = 860))
-        assertFalse(OnboardingColumns.twoColumns(widthDp = 800, heightDp = 1280))
-    }
-
-    @Test
-    fun `a narrow window wider than tall keeps one column, the choices need the width`() {
-        assertFalse(OnboardingColumns.twoColumns(widthDp = 500, heightDp = 300))
-    }
-
-    @Test
-    fun `a phone turned sideways previews its home upright, as the home stays`() {
-        assertEquals(1080 to 2340, OnboardingColumns.homeSize(width = 2340, height = 1080, wide = false))
-    }
-
-    @Test
-    fun `a wide screen previews its home in the window's own shape`() {
-        assertEquals(2560 to 1600, OnboardingColumns.homeSize(width = 2560, height = 1600, wide = true))
-    }
-
-    @Test
-    fun `an upright phone previews the window as it is`() {
-        assertEquals(1080 to 2340, OnboardingColumns.homeSize(width = 1080, height = 2340, wide = false))
+        check("a phone turned sideways", 2340, 1080, wide = false, home = 1080 to 2340)
+        check("a phone held upright", 1080, 2340, wide = false, home = 1080 to 2340)
+        check("a wide screen", 2560, 1600, wide = true, home = 2560 to 1600)
     }
 }

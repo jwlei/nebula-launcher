@@ -133,12 +133,14 @@ class FolderLooksTest {
     }
 
     @Test
-    fun aLookStoredWithTheOldBottomEdgeFollowsUnlessStatic() {
+    fun aLookStoredWithTheOldBottomEdgeFollowsUnlessItsWayHasAnEdge() {
         // Stored before the edge could follow: always written, bottom.
         assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
         assertTrue(FolderLook.of(FolderLook(grow = FolderGrow.BOTTOM)).isDefault)
         val static = FolderLook(open = FolderOpen.STATIC, grow = FolderGrow.BOTTOM)
         assertEquals(FolderGrow.BOTTOM, FolderLook.of(static).grow)
+        val immersive = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
+        assertEquals("an immersive folder's own bottom", FolderGrow.BOTTOM, FolderLook.of(immersive).grow)
     }
 
     @Test
@@ -265,15 +267,6 @@ class FolderLooksTest {
         assertEquals(FolderGrow.BOTTOM, FolderLook(open = FolderOpen.STATIC).growEdge)
         assertEquals(FolderGrow.TOP, FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.TOP).growEdge)
         assertTrue(FolderLook(open = FolderOpen.IMMERSIVE).grows && !FolderLook(open = FolderOpen.WINDOW).grows)
-    }
-
-    // The old reading that drops a stored bottom edge from a card that is
-    // not static must keep an immersive folder's own bottom.
-    @Test
-    fun anImmersiveFoldersOwnBottomEdgeIsKept() {
-        val own = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
-        assertEquals(FolderGrow.BOTTOM, FolderLook.of(own).grow)
-        assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
     }
 
     // A swipe-to-open folder's icon: the first app until set, then the
@@ -408,13 +401,8 @@ class FolderLooksTest {
         assertEquals(HeaderAt.BOTTOM_START, FolderLooks.opening(prefs, own).nameAt)
     }
 
-    // Large title is off until set, and kept once it is.
     @Test
-    fun largeTitleIsOffUntilSetAndKept() {
-        assertTrue(!DrawerExtras.of(page).folderLargeTitle)
-        val on = page.copy(drawerExtras = DrawerExtras.of(page).copy(folderLargeTitle = true).encode())
-        assertTrue(DrawerExtras.of(on).folderLargeTitle)
-    }
+    fun largeTitleIsOffUntilSet() = assertFalse(DrawerExtras.of(page).folderLargeTitle)
 
     @Test
     fun aFolderOfItsOwnImmersiveOpensFullScreenOverAWindowPage() {

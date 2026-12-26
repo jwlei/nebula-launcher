@@ -9,19 +9,6 @@ import org.junit.Test
 class AutoBackupNameTest {
 
     @Test
-    fun `the time is read past the id that follows it`() {
-        assertEquals(
-            1_765_700_000_000,
-            AutoBackupName.time("layout-1765700000000-3f2a9c1e-0b7d-4c55-9e21-aa10bb20cc30.json")
-        )
-    }
-
-    @Test
-    fun `an older name without an id has its time too`() {
-        assertEquals(1_765_700_000_000, AutoBackupName.time("layout-1765700000000.json"))
-    }
-
-    @Test
     fun `another file has no time`() {
         assertNull(AutoBackupName.time("unreadable_model.json"))
     }
@@ -40,11 +27,12 @@ class AutoBackupNameTest {
     }
 
     @Test
-    fun `older names still list, with no cause and no count`() {
+    fun `older names still list with their time, with no cause and no count`() {
         for (name in listOf("layout-1765700000000-$id.json", "layout-1765700000000.json")) {
-            assertTrue(AutoBackupName.PATTERN.matches(name))
-            assertNull(AutoBackupName.cause(name))
-            assertNull(AutoBackupName.homeItems(name))
+            assertTrue(name, AutoBackupName.PATTERN.matches(name))
+            assertEquals(name, 1_765_700_000_000, AutoBackupName.time(name))
+            assertNull(name, AutoBackupName.cause(name))
+            assertNull(name, AutoBackupName.homeItems(name))
         }
     }
 

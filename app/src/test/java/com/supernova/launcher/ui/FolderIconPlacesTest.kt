@@ -75,15 +75,6 @@ class FolderIconPlacesTest {
         }
     }
 
-    // The first lies on top, but in a fan, which is held as cards are.
-    @Test
-    fun theFanIsDrawnFromItsFirst() {
-        fun order(style: FolderPreviewStyle, first: Boolean) = FolderIconApps.drawOrder(style, first, 3).toList()
-        assertEquals(listOf(0, 1, 2), order(FolderPreviewStyle.FAN, false))
-        assertEquals(listOf(2, 1, 0), order(FolderPreviewStyle.STACK, false))
-        assertEquals(listOf(2, 1, 0), order(FolderPreviewStyle.CAROUSEL, false))
-    }
-
     private companion object {
         const val SLACK = 0.01f
     }

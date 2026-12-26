@@ -12,28 +12,14 @@ class PrivateKeysTest {
     private val locked = setOf("0/com.google.android.googlequicksearchbox/SearchActivity")
 
     @Test
-    fun thePickedEntryIsCovered() {
-        assertTrue(PrivateKeys.covers(locked, "0/com.google.android.googlequicksearchbox/SearchActivity"))
-    }
-
-    @Test
-    fun anotherEntryOfTheSamePackageAndUserIsCovered() {
-        assertTrue(PrivateKeys.covers(locked, "0/com.google.android.googlequicksearchbox/VoiceSearchActivity"))
-    }
-
-    @Test
-    fun theSamePackageInAnotherProfileIsNot() {
-        assertFalse(PrivateKeys.covers(locked, "10/com.google.android.googlequicksearchbox/SearchActivity"))
-    }
-
-    @Test
-    fun aPackageWhoseNameOnlyStartsTheSameIsNot() {
-        assertFalse(PrivateKeys.covers(locked, "0/com.google.android.googlequicksearchboxlite/Main"))
-    }
-
-    @Test
-    fun nothingIsCoveredByAnEmptySet() {
-        assertFalse(PrivateKeys.covers(emptySet(), "0/org.mail/Main"))
+    fun aPickedEntryCoversItsWholeAppForThatUser() {
+        listOf(
+            Triple("the picked entry", "0/com.google.android.googlequicksearchbox/SearchActivity", true),
+            Triple("another entry of the app", "0/com.google.android.googlequicksearchbox/VoiceSearchActivity", true),
+            Triple("the app in another profile", "10/com.google.android.googlequicksearchbox/SearchActivity", false),
+            Triple("a package that starts the same", "0/com.google.android.googlequicksearchboxlite/Main", false)
+        ).forEach { (case, key, covered) -> assertEquals(case, covered, PrivateKeys.covers(locked, key)) }
+        assertFalse("nothing is private", PrivateKeys.covers(emptySet(), "0/org.mail/Main"))
     }
 
     @Test
@@ -43,23 +29,13 @@ class PrivateKeysTest {
     }
 
     @Test
-    fun theFirstPrivateAppTurnsOnPrivateAppsInSearch() {
-        assertTrue(PrivateKeys.turnsOnSearch(emptySet(), setOf("0/org.mail/Main"), inSearch = false))
-    }
-
-    @Test
-    fun aSecondPrivateAppLeavesTheSwitchAsItIs() {
-        val after = setOf("0/org.mail/Main", "0/org.maps/Main")
-        assertFalse(PrivateKeys.turnsOnSearch(setOf("0/org.mail/Main"), after, inSearch = false))
-    }
-
-    @Test
-    fun aSwitchAlreadyOnIsNotTurnedOnAgain() {
-        assertFalse(PrivateKeys.turnsOnSearch(emptySet(), setOf("0/org.mail/Main"), inSearch = true))
-    }
-
-    @Test
-    fun takingTheLastPrivateAppOutTurnsNothingOn() {
-        assertFalse(PrivateKeys.turnsOnSearch(setOf("0/org.mail/Main"), emptySet(), inSearch = false))
+    fun onlyTheFirstPrivateAppTurnsOnPrivateAppsInSearch() {
+        val none = emptySet<String>()
+        val one = setOf("0/org.mail/Main")
+        val two = setOf("0/org.mail/Main", "0/org.maps/Main")
+        assertTrue("the first one", PrivateKeys.turnsOnSearch(none, one, inSearch = false))
+        assertFalse("a second one", PrivateKeys.turnsOnSearch(one, two, inSearch = false))
+        assertFalse("on already", PrivateKeys.turnsOnSearch(none, one, inSearch = true))
+        assertFalse("the last one taken out", PrivateKeys.turnsOnSearch(one, none, inSearch = false))
     }
 }

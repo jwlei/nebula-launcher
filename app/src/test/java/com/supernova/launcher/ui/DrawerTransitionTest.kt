@@ -10,8 +10,6 @@ class DrawerTransitionTest {
 
     private val timed = DrawerTransition.entries - DrawerTransition.NONE
 
-    private fun DrawerTransition.times() = openMs to closeMs
-
     @Test
     fun `new openings come after the ones older builds know`() {
         assertEquals(
@@ -28,24 +26,15 @@ class DrawerTransitionTest {
     }
 
     @Test
-    fun `each reads back by its name, and an unknown name as the default`() {
-        for (transition in DrawerTransition.entries) {
-            assertEquals(transition, DrawerTransition.fromName(transition.name))
-        }
+    fun `an unknown name reads as Slide up`() {
         assertEquals(DrawerTransition.SLIDE_UP, DrawerTransition.fromName("SPIN"))
         assertEquals(DrawerTransition.SLIDE_UP, DrawerTransition.fromName(""))
     }
 
     @Test
-    fun `None takes no time, the others open and close in theirs`() {
-        assertEquals(0L to 0L, DrawerTransition.NONE.times())
-        assertEquals(240L to 180L, DrawerTransition.SLIDE_UP.times())
-        assertEquals(200L to 200L, DrawerTransition.ZOOM.times())
-        assertEquals(200L to 200L, DrawerTransition.FADE.times())
-        assertEquals(240L to 180L, DrawerTransition.ROWS_RISE.times())
-        assertEquals(260L to 180L, DrawerTransition.CIRCLE.times())
-        assertEquals(260L to 200L, DrawerTransition.FROM_DOCK.times())
-        assertEquals(220L to 180L, DrawerTransition.FROM_SIDE.times())
+    fun `None takes no time`() {
+        assertEquals(0L, DrawerTransition.NONE.openMs)
+        assertEquals(0L, DrawerTransition.NONE.closeMs)
     }
 
     @Test

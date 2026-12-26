@@ -77,12 +77,15 @@ class HiddenSheetTest {
                 home = home(activity, shown, behavior)
                 activity.addContentView(home, FrameLayout.LayoutParams(SIDE, SIDE))
             }
-            instrumentation.waitForIdleSync()
-            SystemClock.sleep(SETTLE_MS)
-            scenario.onActivity {
-                assertTrue("laid out", home.isLaidOut && shown.childCount > 0)
-                swipeUp(home)
+            val deadline = SystemClock.uptimeMillis() + TIMEOUT_MS
+            var laidOut = false
+            while (!laidOut && SystemClock.uptimeMillis() < deadline) {
+                instrumentation.waitForIdleSync()
+                scenario.onActivity { laidOut = home.isLaidOut && shown.childCount > 0 }
+                if (!laidOut) SystemClock.sleep(POLL_MS)
             }
+            assertTrue("laid out", laidOut)
+            scenario.onActivity { swipeUp(home) }
             SystemClock.sleep(SETTLE_MS)
             scenario.onActivity {
                 assertEquals(BottomSheetBehavior.STATE_HIDDEN, behavior.state)
@@ -119,5 +122,7 @@ class HiddenSheetTest {
         const val STEP = 50f
         const val STEP_MS = 10L
         const val SETTLE_MS = 600L
+        const val TIMEOUT_MS = 5_000L
+        const val POLL_MS = 50L
     }
 }

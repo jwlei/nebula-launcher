@@ -102,6 +102,60 @@ class FolderPreviewStylesTest {
         val others = setOf(FolderPreviewStyle.FIRST_BADGE, FolderPreviewStyle.GRID_NESTED)
         for (style in later - others) assertSpots(style, 1, Spot(0.19f, 0.19f, 0.62f))
         assertSpots(FolderPreviewStyle.FIRST_BADGE, 1, Spot(0.07f, 0.07f, 0.86f))
+        assertSpots(FolderPreviewStyle.FIRST_IN_FRONT, 1, Spot(0.08f, 0.08f, 0.84f))
+        assertSpots(FolderPreviewStyle.FIRST_ABOVE, 1, Spot(0.19f, 0.19f, 0.62f))
+        assertSpots(FolderPreviewStyle.RING_FIVE, 1, Spot(0.25f, 0.25f, 0.5f))
+    }
+
+    @Test
+    fun theSecondShowsOverTheFirstsTopRightCorner() {
+        for (count in 2..9) {
+            assertSpots(FolderPreviewStyle.FIRST_IN_FRONT, count, Spot(0f, 0.16f, 0.84f), Spot(0.36f, 0f, 0.64f))
+        }
+    }
+
+    @Test
+    fun oneOrTwoSmallAppsStandUnderTheLargeOne() {
+        val large = Spot(0.24f, 0.07f, 0.52f)
+        assertSpots(FolderPreviewStyle.FIRST_ABOVE, 2, large, Spot(0.36f, 0.63f, 0.28f))
+        for (count in 3..9) {
+            assertSpots(
+                FolderPreviewStyle.FIRST_ABOVE, count, large, Spot(0.2f, 0.63f, 0.28f), Spot(0.52f, 0.63f, 0.28f)
+            )
+        }
+    }
+
+    // Clockwise from the top, none in the middle: two at the sides a little
+    // higher than the middle, two at the foot.
+    @Test
+    fun fiveAppsStandOnARing() {
+        for (count in 5..9) {
+            assertSpots(
+                FolderPreviewStyle.RING_FIVE, count,
+                Spot(0.34f, 0.03f, 0.32f), Spot(0.6348f, 0.2442f, 0.32f), Spot(0.5222f, 0.5908f, 0.32f),
+                Spot(0.1578f, 0.5908f, 0.32f), Spot(0.0452f, 0.2442f, 0.32f)
+            )
+        }
+    }
+
+    @Test
+    fun fewerThanFiveSpreadOnTheSameRing() {
+        val style = FolderPreviewStyle.RING_FIVE
+        assertSpots(style, 2, Spot(0.03f, 0.34f, 0.32f), Spot(0.65f, 0.34f, 0.32f))
+        // A triangle and a diamond, both from the top.
+        assertSpot(0.34f, 0.03f, spots(style, 3).first())
+        val tops = spots(style, 4).map { it.top }
+        listOf(0.03f, 0.34f, 0.65f, 0.34f).zip(tops).forEach { (want, top) -> assertEquals(want, top, SLACK) }
+    }
+
+    @Test
+    fun theRingsAppsDontTouch() {
+        for (count in 2..5) {
+            val ring = spots(FolderPreviewStyle.RING_FIVE, count)
+            for (a in ring) for (b in ring) if (a !== b) {
+                assertTrue(hypot(a.left - b.left, a.top - b.top) > a.size, "$count: $a $b")
+            }
+        }
     }
 
     @Test

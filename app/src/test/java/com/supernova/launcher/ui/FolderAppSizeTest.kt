@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderAppSize.Place
-import com.supernova.launcher.ui.FolderPreviewLayout.Spot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -17,22 +16,9 @@ class FolderAppSizeTest {
     private fun prefs(size: Int, style: FolderPreviewStyle = FolderPreviewStyle.GRID) =
         LauncherPrefs(folderPreviewStyle = style, drawerExtras = DrawerExtras(folderAppSize = size).encode())
 
-    // As FolderIconDrawable scales what it draws, about the icon's middle.
-    private fun Spot.at(percent: Int): Spot {
-        val scale = percent / 100f
-        return Spot(0.5f + (left - 0.5f) * scale, 0.5f + (top - 0.5f) * scale, size * scale)
-    }
-
-    private fun assertSpot(left: Float, top: Float, size: Float, spot: Spot) {
-        assertEquals(left, spot.left, SLACK)
-        assertEquals(top, spot.top, SLACK)
-        assertEquals(size, spot.size, SLACK)
-    }
-
     @Test
-    fun theUsualSizeIsStoredAsNothing() {
+    fun itIsTheUsualUntilSetAndHeldToItsRange() {
         assertEquals(100, FolderAppSize.of(LauncherPrefs()))
-        assertEquals("", DrawerExtras(folderAppSize = 100).encode())
         assertEquals(130, FolderAppSize.of(prefs(130)))
         assertEquals(FolderAppSize.MAX, FolderAppSize.of(prefs(900)))
         assertEquals(FolderAppSize.MIN, FolderAppSize.of(prefs(0)))
@@ -70,14 +56,6 @@ class FolderAppSizeTest {
         assertEquals(143, FolderAppSize.drawn(150, FolderPreviewStyle.RADIAL, prioritizeFirst = true))
     }
 
-    @Test
-    fun noStyleReachesPastTheRoomRoundTheIcon() {
-        for (style in FolderPreviewStyle.entries) for (first in listOf(true, false)) {
-            val reach = FolderAppSize.reach(style, first) * FolderAppSize.drawn(150, style, first) / 100
-            assertTrue("$style reaches $reach", reach <= FolderAppSize.EDGE_REACH + ROUNDING)
-        }
-    }
-
     // A normal icon, 60dp in its 100dp cell with the 4dp gap to its label:
     // the gap is a little less than a tenth.
     @Test
@@ -106,11 +84,13 @@ class FolderAppSizeTest {
 
     @Test
     fun noStyleReachesPastTheRoomOfItsTile() {
-        for (style in FolderPreviewStyle.entries) for (room in listOf(-1f, 0f, 0.02f, 0.07f, 1f)) {
-            val drawn = FolderAppSize.drawn(150, style, false, room)
+        val rooms = listOf(-1f, 0f, 0.02f, 0.07f, 1f)
+        for (style in FolderPreviewStyle.entries) for (first in listOf(true, false)) for (room in rooms) {
+            val drawn = FolderAppSize.drawn(150, style, first, room)
             val most = 0.5f + room.coerceIn(0f, FolderAppSize.EDGE_REACH - 0.5f)
-            assertTrue("$style in $room", FolderAppSize.reach(style, false) * drawn / 100 <= most + ROUNDING)
-            assertTrue("$style in $room", drawn >= 100)
+            val what = "$style, first larger $first, in $room"
+            assertTrue(what, FolderAppSize.reach(style, first) * drawn / 100 <= most + ROUNDING)
+            assertTrue(what, drawn >= 100)
         }
     }
 
@@ -135,24 +115,6 @@ class FolderAppSizeTest {
             assertFalse(FolderAppSize.plateless(prioritized))
             assertEquals(130, FolderAppSize.drawn(prioritized))
         }
-    }
-
-    // The ring's first app, at the top: 0.03 in from the edge at 100, over it
-    // at 128, where the ring stops, whatever more is asked for.
-    @Test
-    fun aRingGrowsOverTheEdge() {
-        val top = FolderPreviewLayout.ringOfFive(5).first()
-        assertSpot(0.34f, 0.03f, 0.32f, top.at(100))
-        assertSpot(0.3f, -0.0875f, 0.4f, top.at(125))
-        assertSpot(0.2952f, -0.1016f, 0.4096f, top.at(FolderAppSize.drawn(prefs(150, FolderPreviewStyle.RING_FIVE))))
-    }
-
-    @Test
-    fun largerAppsKeepTheirDistance() {
-        val (_, second, third) = FolderPreviewLayout.firstAbove(3).map { it.at(130) }
-        assertSpot(0.11f, 0.669f, 0.364f, second)
-        assertSpot(0.526f, 0.669f, 0.364f, third)
-        assertTrue(third.left > second.right)
     }
 
     // The measures it holds for the drawable's own turned and round styles.

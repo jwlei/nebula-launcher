@@ -148,6 +148,9 @@ internal object OldNames {
         R.string.undo_offer to R.string.undo_remove
     )
 
+    // The titles that have an old name, for the tests.
+    val titles: Set<Int> get() = byTitle.keys
+
     @StringRes
     fun of(@StringRes title: Int): Int? = byTitle[title]
 }

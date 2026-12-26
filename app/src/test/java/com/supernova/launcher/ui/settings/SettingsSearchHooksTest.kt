@@ -11,7 +11,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Nebula: the small rules around the settings search and the rows it lists
-// (ChangedPage, SearchOpens, SameAsTitles, SurfaceRows.followedLabel).
+// (ChangedPage, SearchOpens, SameAsTitles, SurfaceRows.followedLabel), and the
+// words a row gives it.
 class SettingsSearchHooksTest {
 
     @Test
@@ -86,5 +87,23 @@ class SettingsSearchHooksTest {
         assertEquals(EnumLabels.of(SurfaceId.DRAWER), SurfaceRows.followedLabel(SurfaceId.DRAWER_DOCK))
         // "Cards" alone says too little away from the feed's own page.
         assertEquals(R.string.surface_feed_cards, SurfaceRows.followedLabel(SurfaceId.WIDGETS))
+    }
+
+    // Each call adds to a row's own words.
+    @Test
+    fun searchWordsAddUp() {
+        val row = SettingItem.Toggle(R.string.themed_icons, get = { false }, set = {})
+            .searchableBy(R.string.glass_keywords).searchableBy(R.string.index_place_keywords)
+
+        assertEquals(listOf(R.string.glass_keywords, R.string.index_place_keywords), row.keywords)
+    }
+
+    // K1: a dialog's settings are found by their own names, at its row.
+    @Test
+    fun aDialogsSettingsAreFoundAtItsRow() {
+        val row = SettingItem.Row(R.string.folder_icon_appearance, onClick = {})
+            .findsInside(R.string.folder_icon_shape, R.string.folder_plate_color)
+
+        assertEquals(listOf(R.string.folder_icon_shape, R.string.folder_plate_color), row.searchTitles)
     }
 }

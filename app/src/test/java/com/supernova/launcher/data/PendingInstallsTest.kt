@@ -15,18 +15,12 @@ class PendingInstallsTest {
         assertTrue(pending.keeps("a", 0L, installed))
         assertTrue(pending.keeps("b", 0L, installed))
         assertFalse(pending.keeps("c", 0L, installed))
+        assertFalse("none under way", PendingInstalls(emptySet()).keeps("b", 0L, installed))
     }
 
     @Test
     fun anInstallForOneProfileKeepsNoPlaceInAnother() {
         assertFalse(pending.keeps("b", 10L, installed))
-    }
-
-    @Test
-    fun withNoInstallUnderWayOnlyInstalledAppsKeepTheirPlace() {
-        val none = PendingInstalls(emptySet())
-        assertTrue(none.keeps("a", 0L, installed))
-        assertFalse(none.keeps("b", 0L, installed))
     }
 
     // A restore with an app installed, one being installed and one neither.

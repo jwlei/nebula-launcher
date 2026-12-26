@@ -44,7 +44,9 @@ class EditLayoutTest {
 
     @Test
     fun `nothing overlaps or leaves the window on any screen`() {
-        val open = listOf(phone, room(320, 568), room(840, 900), room(1280, 800), room(412, 915, navigationButtons))
+        val open = listOf(
+            phone, room(390, 500), room(320, 568), room(840, 900), room(1280, 800), room(412, 915, navigationButtons)
+        )
         open.forEach { assertFits(it, this.open) }
         listOf(room(844, 390), room(412, 400), room(700, 360, sideBar)).forEach { assertFits(it, low) }
     }
@@ -79,15 +81,6 @@ class EditLayoutTest {
         assertTrue(layout.card.scale in 0.55f..0.72f)
         assertEquals("centred", (390 - 390 * layout.card.scale) / 2, layout.card.left, 0.5f)
         assertNull(layout.panel)
-    }
-
-    @Test
-    fun `a lower window shrinks the page and no control`() {
-        val tall = EditArrange.of(room(390, 844), open)
-        val short = EditArrange.of(room(390, 500), open)
-        assertTrue(500 * short.card.scale < 844 * tall.card.scale)
-        assertEquals(tall.row.height, short.row.height)
-        assertEquals(tall.actions.height, short.actions.height)
     }
 
     @Test

@@ -71,22 +71,14 @@ class FolderPreviewPickTest {
         apps.take(count), windowColumns, FolderPreviewStyle.GRID_AUTO, prioritizeFirst = false, limit = 9
     )
 
+    // How many each draws: FolderPreviewStylesTest.
     @Test
     fun aStyleTakesNoMoreThanItDraws() {
         fun shown(style: FolderPreviewStyle) =
             FolderPreviewPick.shown(apps, 4, style, prioritizeFirst = false, limit = 9)
         assertEquals(listOf("a", "b"), shown(FolderPreviewStyle.FIRST_IN_FRONT))
-        assertEquals(listOf("a", "b", "c"), shown(FolderPreviewStyle.FIRST_ABOVE))
-        assertEquals(apps.take(5), shown(FolderPreviewStyle.RING_FIVE))
-        assertEquals(apps.take(4), shown(FolderPreviewStyle.FIRST_BESIDE))
-        assertEquals(apps.take(6), shown(FolderPreviewStyle.FIRST_CORNER))
-        assertEquals(apps.take(6), shown(FolderPreviewStyle.FIRST_ARC))
+        assertEquals(listOf("a", "b", "c", "d", "e"), shown(FolderPreviewStyle.RING_FIVE))
         assertEquals(apps.take(9), shown(FolderPreviewStyle.HALO))
-        assertEquals(apps.take(2), shown(FolderPreviewStyle.FIRST_BADGE))
-        assertEquals(apps.take(5), shown(FolderPreviewStyle.TWO_OVER_THREE))
-        assertEquals(apps.take(3), shown(FolderPreviewStyle.CAROUSEL))
-        assertEquals(apps.take(4), shown(FolderPreviewStyle.PILE))
-        assertEquals(apps.take(5), shown(FolderPreviewStyle.TRAIL))
     }
 
     // Nine for every arrangement but the one that draws more, each app in

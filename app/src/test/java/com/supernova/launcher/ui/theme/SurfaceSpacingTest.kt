@@ -27,27 +27,19 @@ class SurfaceSpacingTest {
         assertEquals(8, SurfaceSpacing.dockBottomPadding(moved))
     }
 
+    // Its Side and Bottom margin rows (SurfaceTemplate) read what it draws
+    // until they are set, and one set leaves the others.
     @Test
     fun theIndexKeepsItsSpacingUntilItIsSet() {
-        val before = SurfaceSpacing.index(LauncherPrefs())
-        assertEquals(listOf(24, 16, 12, 16), listOf(before.side, before.foot, before.gap, before.rowGap))
+        fun spacing(change: (Spacing) -> Spacing) =
+            SurfaceSpacing.index(SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX, change))
+                .let { listOf(it.side, it.foot, it.gap, it.rowGap) }
 
-        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(gap = 4) }
-        val after = SurfaceSpacing.index(set)
-        assertEquals(listOf(24, 16, 4, 4), listOf(after.side, after.foot, after.gap, after.rowGap))
-    }
-
-    // Its Side and Bottom margin rows (SurfaceTemplate) read what it draws
-    // until they are set, and one set leaves the other.
-    @Test
-    fun theIndexsMarginRowsReadWhatItDrawsUntilSet() {
-        val before = SurfaceSpacing.index(LauncherPrefs())
-        val unset = SurfaceSpacing.INDEX_UNSET
-        assertEquals(before.side to before.foot, unset.marginSide to unset.marginBottom)
-
-        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(marginBottom = 40) }
-        val after = SurfaceSpacing.index(set)
-        assertEquals(24 to 40, after.side to after.foot)
+        assertEquals(listOf(24, 16, 12, 16), spacing { it }, "unset")
+        assertEquals(listOf(24, 16, 4, 4), spacing { it.copy(gap = 4) }, "gap")
+        assertEquals(listOf(24, 40, 12, 16), spacing { it.copy(marginBottom = 40) }, "bottom margin")
+        val rows = SurfaceSpacing.INDEX_UNSET
+        assertEquals(listOf<Int?>(24, 16), listOf(rows.marginSide, rows.marginBottom), "its rows")
     }
 
     // The home bar's Side margin row reads what it draws until it is set.
@@ -68,13 +60,6 @@ class SurfaceSpacingTest {
         }
         val after = SurfaceSpacing.index(set)
         assertEquals(false to IndexFill.CENTER, after.fixedSize to after.fill)
-    }
-
-    @Test
-    fun theIndexHasAButtonForEachNumberUntilTheyAreSetTogether() {
-        assertEquals(false, SurfaceSpacing.numbersTogether(LauncherPrefs()))
-        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(numbersTogether = true) }
-        assertEquals(true, SurfaceSpacing.numbersTogether(set))
     }
 
     @Test

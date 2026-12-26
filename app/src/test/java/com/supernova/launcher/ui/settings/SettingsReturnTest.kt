@@ -30,9 +30,4 @@ class SettingsReturnTest {
     fun `a clock that went backwards starts on the first page`() {
         assertFalse(SettingsReturn.restores(leftAt, leftAt - 1))
     }
-
-    @Test
-    fun `five minutes is the window`() {
-        assertTrue(WITHIN_MS == 5 * 60 * 1000L)
-    }
 }

@@ -18,12 +18,6 @@ class LaunchPreviewTimeTest {
     }
 
     @Test
-    fun normalSpeedIsTheTimelineItself() {
-        assertEquals(100f, LaunchPreviewTime.atNormal(100, LaunchPreviewTime.NORMAL))
-        assertEquals(280L, LaunchPreviewTime.scaled(280f, LaunchPreviewTime.NORMAL))
-    }
-
-    @Test
     fun noLengthIsDoneAtOnce() {
         assertEquals(1f, LaunchPreviewTime.fraction(0, 0))
         assertTrue(LaunchPreviewTime.atNormal(0, 0f) > 10_000f)

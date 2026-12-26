@@ -25,12 +25,18 @@ class GlassReadableTest {
     private fun alphaOf(plate: Int?): Int = (plate ?: 0) ushr 24
 
     @Test
-    fun aWhiteGlyphKeepsSomeOfItsGreenPlate() {
-        // Phone: a white handset on green, the green cleared away.
-        val plate = GlassReadable.plate(layer(white, white, clear, clear), null, green, clearPane)
-        assertNotNull(plate)
-        assertEquals(green and 0xFFFFFF, plate!! and 0xFFFFFF)
-        assertTrue("some glass is left", alphaOf(plate) < 255)
+    fun whiteArtKeepsSomeOfItsColouredPlate() {
+        fun check(icon: String, backing: Int, front: IntArray) {
+            val plate = GlassReadable.plate(front, null, backing, clearPane)
+            assertNotNull(icon, plate)
+            assertEquals(icon, backing and 0xFFFFFF, plate!! and 0xFFFFFF)
+            assertTrue("$icon: some glass is left", alphaOf(plate) in 1..254)
+        }
+        check("Phone, a white handset on green", green, layer(white, white, clear, clear))
+        // One picture (LegacyGlass), read as a front alone: a white mountain
+        // and a pale blue cloud, the blue disc cleared away.
+        val cloud = 0xFFAECBFA.toInt()
+        check("Wallpapers, an old-style icon", 0xFF4285F4.toInt(), layer(white, white, cloud, clear))
     }
 
     @Test
@@ -60,17 +66,6 @@ class GlassReadableTest {
         // White on a pale plate: nothing short of the whole plate helps.
         val plate = GlassReadable.plate(layer(white, clear, clear, clear), null, pale, clearPane)
         assertEquals(255, alphaOf(plate))
-    }
-
-    @Test
-    fun aLegacyIconsWhiteArtKeepsSomeOfItsBlueDisc() {
-        // Wallpapers (one picture, LegacyGlass): a white mountain and a pale
-        // blue cloud, the blue disc cleared away; read as a front alone.
-        val cloud = 0xFFAECBFA.toInt()
-        val disc = 0xFF4285F4.toInt()
-        val plate = GlassReadable.plate(layer(white, white, cloud, clear), null, disc, clearPane)
-        assertEquals(disc and 0xFFFFFF, plate!! and 0xFFFFFF)
-        assertTrue(alphaOf(plate) in 1..254)
     }
 
     @Test

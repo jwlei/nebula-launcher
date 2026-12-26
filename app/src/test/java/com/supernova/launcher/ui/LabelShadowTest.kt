@@ -25,6 +25,7 @@ class LabelShadowTest {
         assertFalse(shows(lightWallpaper = false))
     }
 
+    // On a light wallpaper too, unless the shadow is turned on.
     @Test
     fun darkLabelsAreLeftPlain() {
         assertFalse(shows(lightText = false))

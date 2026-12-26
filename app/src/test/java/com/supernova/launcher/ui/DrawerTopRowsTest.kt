@@ -17,9 +17,8 @@ class DrawerTopRowsTest {
         TopRows.cut((1..recent).take(TopRows.slots(prefs(set), columns)), columns).map { it.size }
 
     @Test
-    fun `one row unless told otherwise, and one stores nothing`() {
+    fun `one row unless told otherwise`() {
         assertEquals(1, TopRows.of(LauncherPrefs()))
-        assertEquals("", DrawerExtras(drawerTopRows = 1).encode())
         assertEquals(4, TopRows.of(prefs(4)))
     }
 

@@ -6,7 +6,6 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 // What the menu of Search by index's app drawer button has a row for.
 class IndexRevealTest {
@@ -28,11 +27,5 @@ class IndexRevealTest {
     fun hiddenAppsThatAlwaysShowHaveNoneAndPrivateOnesKeepTheirs() {
         assertFalse(IndexReveal.offered(always(hidden)).any)
         assertEquals(IndexReveal(locked = true), IndexReveal.offered(always(both)))
-    }
-
-    @Test
-    fun hiddenAppsDoNotAlwaysShowUnlessAskedFor() {
-        assertFalse(SurfaceSpacing.alwaysFindsHidden(hidden))
-        assertTrue(SurfaceSpacing.alwaysFindsHidden(always(hidden)))
     }
 }

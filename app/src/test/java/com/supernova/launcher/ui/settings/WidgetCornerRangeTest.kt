@@ -11,11 +11,6 @@ class WidgetCornerRangeTest {
     @Test
     fun bothPagesGoAsFarAsASurfaceCorner() {
         assertEquals(SurfaceTemplate.CORNER_MAX, Pref.WIDGET_RADIUS_MAX)
-    }
-
-    @Test
-    fun theSettingKeepsTheBarsEnd() {
-        assertEquals(Pref.WIDGET_RADIUS_MAX, Pref.widgetCornerRadius.clamped(Pref.WIDGET_RADIUS_MAX))
-        assertEquals(Pref.WIDGET_RADIUS_MAX, Pref.widgetCornerRadius.clamped(Pref.WIDGET_RADIUS_MAX + 1))
+        assertEquals(SurfaceTemplate.CORNER_MAX, Pref.widgetCornerRadius.clamped(Int.MAX_VALUE))
     }
 }

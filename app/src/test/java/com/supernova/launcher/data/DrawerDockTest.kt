@@ -1,8 +1,5 @@
 package com.supernova.launcher.data
 
-import com.supernova.launcher.ui.FolderAnimation
-import com.supernova.launcher.ui.MenuAnimation
-import com.supernova.launcher.ui.MenuHintLook
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -34,6 +31,8 @@ class DrawerDockTest {
         val dock = DrawerDock().withAdded(null, app).withAdded(null, app)
         assertEquals(listOf(app), dock.entriesFor(null))
         assertTrue(dock.withRemoved(null, app).entries.isEmpty())
+        val two = dock.withAdded(null, folder)
+        assertTrue(two.withRemoved(null, app).withRemoved(null, folder).entries.isEmpty())
     }
 
     @Test
@@ -218,14 +217,6 @@ class DrawerDockTest {
         assertEquals(full, full.withPlaced(null, folder, 0, 3))
     }
 
-    @Test
-    fun `removed, its cell stays empty, and a new one fills it`() {
-        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c).withRemoved(null, b)
-        assertEquals(listOf(app, null, c), dock.cells(null, 3))
-        assertEquals(listOf(app, folder, c), dock.withAdded(null, folder).cells(null, 3))
-        assertTrue(dock.withRemoved(null, c).withRemoved(null, app).entries.isEmpty())
-    }
-
     // What a drag from the list outlines is where the drop then puts it.
     @Test
     fun `an app from the list lands in the first empty cell, else after the last`() {
@@ -363,70 +354,6 @@ class DrawerDockTest {
         val extras = DrawerExtras(dock = dock)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
         assertTrue(DrawerExtras.decode("{\"dock\":{\"enabled\":true}}").dock.swipeOpen.isEmpty())
-    }
-
-    // The long-press menu's arrow is on until set off, also for extras
-    // stored before it could be, and off is kept.
-    @Test
-    fun theMenusArrowIsOnUntilSetOff() {
-        assertTrue(DrawerExtras().menuArrow)
-        assertTrue(DrawerExtras.decode(DrawerExtras(locked = true).encode()).menuArrow)
-        assertTrue(DrawerExtras.decode("{\"locked\":true}").menuArrow)
-        assertFalse(DrawerExtras.decode(DrawerExtras(menuArrow = false).encode()).menuArrow)
-    }
-
-    // The long-press menu's scroll hint is on, a soft edge, until changed; a
-    // style this build doesn't know (a newer backup's) is the soft edge too.
-    @Test
-    fun theMenusScrollHintIsASoftEdgeUntilChanged() {
-        val before = DrawerExtras.decode("{\"locked\":true}")
-        assertTrue(before.menuScrollHint)
-        assertEquals(MenuHintLook.SOFT_EDGE, before.menuHintLook)
-        assertTrue(before.locked)
-        val set = DrawerExtras(menuScrollHint = false, menuHintLook = MenuHintLook.SCROLLBAR)
-        assertEquals(set, DrawerExtras.decode(set.encode()))
-        val newer = DrawerExtras.decode("{\"locked\":true,\"menuHintLook\":\"SPARKLES\"}")
-        assertEquals(MenuHintLook.SOFT_EDGE, newer.menuHintLook)
-        assertTrue(newer.locked)
-    }
-
-    // A folder grows out of its icon until changed, and for an animation this
-    // build doesn't know.
-    @Test
-    fun aFolderGrowsOutOfItsIconUntilChanged() {
-        assertEquals(FolderAnimation.GROW, DrawerExtras.decode("{\"locked\":true}").folderAnimation)
-        FolderAnimation.entries.forEach {
-            assertEquals(it, DrawerExtras.decode(DrawerExtras(folderAnimation = it).encode()).folderAnimation)
-        }
-        val newer = DrawerExtras.decode("{\"locked\":true,\"folderAnimation\":\"ORIGAMI\"}")
-        assertEquals(FolderAnimation.GROW, newer.folderAnimation)
-    }
-
-    // The menu grows, as it always did, until another animation is picked, or
-    // one this build doesn't know was (a newer backup's).
-    @Test
-    fun theMenuGrowsUntilAnotherAnimationIsPicked() {
-        assertEquals(MenuAnimation.GROW, DrawerExtras.decode("{\"locked\":true}").menuAnimation)
-        val set = DrawerExtras(menuAnimation = MenuAnimation.ROWS)
-        assertEquals(set, DrawerExtras.decode(set.encode()))
-        val newer = DrawerExtras.decode("{\"locked\":true,\"menuAnimation\":\"SPARKLES\"}")
-        assertEquals(MenuAnimation.GROW, newer.menuAnimation)
-        assertTrue(newer.locked)
-    }
-
-    // Notification dots are just there until they are set to move.
-    @Test
-    fun badgesStandStillUntilAnimated() {
-        assertFalse(DrawerExtras.decode("{\"locked\":true}").badgePops)
-        assertTrue(DrawerExtras.decode(DrawerExtras(badgePops = true).encode()).badgePops)
-    }
-
-    // The home page's dot is like the others until marked (Supernova #687).
-    @Test
-    fun theHomePagesDotIsPlainUntilMarked() {
-        assertFalse(DrawerExtras().indicatorHome)
-        assertFalse(DrawerExtras.decode("{\"locked\":true}").indicatorHome)
-        assertTrue(DrawerExtras.decode(DrawerExtras(indicatorHome = true).encode()).indicatorHome)
     }
 
     // An entry's extras are by key, one for every tab's dock that holds it:

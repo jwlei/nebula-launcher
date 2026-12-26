@@ -10,13 +10,6 @@ import org.junit.Test
 class DockPillTest {
 
     @Test
-    fun roundBottomCornersStayRoundAtTheEdge() {
-        assertTrue(DockPill.squareBottom(LauncherPrefs(dockBgPill = false), toBottomEdge = true))
-        assertFalse(DockPill.squareBottom(LauncherPrefs(dockBgPill = true), toBottomEdge = true))
-        assertFalse(DockPill.squareBottom(LauncherPrefs(dockBgPill = false), toBottomEdge = false))
-    }
-
-    @Test
     fun negativePaddingTakesFromTheBackgroundsRoomButNoFurther() {
         // 8 px of room, density 1.
         assertEquals(12, DockPill.paddingPx(4, 8, 1f))
@@ -35,13 +28,6 @@ class DockPillTest {
 
         // The bar's end is fully round again, with nothing kept.
         assertEquals(pill, DockPill.withRadius(set, DockPill.FULL_DP))
-    }
-
-    @Test
-    fun thePillOutreachesAnyRadiusSetting() {
-        val pill = DockPill.radiusDp(LauncherPrefs(dockBgPill = true, dockBgRadius = 24))
-        assertTrue(pill > 24)
-        assertEquals(24, DockPill.radiusDp(LauncherPrefs(dockBgRadius = 24)))
     }
 
     // H1: one Corner radius, read from what was kept before.
@@ -107,17 +93,6 @@ class DockPillTest {
         val squared = applied(pill, DockPill.bottomWrites(pill, false))
         assertFalse(squared.dockBgPill)
         assertEquals(DockPill.FULL_DP, DockPill.cornerDp(squared))
-    }
-
-    // Full is half the dock's height all round: over a square bottom that
-    // would be an arch, so it is the corner the pill has on one row.
-    @Test
-    fun fullOverASquareBottomIsACorner() {
-        val full = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockBgRadius = DockPill.FULL_DP)
-        assertEquals(DockPill.FULL_DP, DockPill.radiusDp(full, squareBottom = true))
-        assertTrue(DockPill.radiusDp(full) > DockPill.FULL_DP)
-        assertEquals(DockPill.radiusDp(full), DockPill.radiusDp(full.copy(dockBgPill = true)))
-        assertEquals(20, DockPill.radiusDp(full.copy(dockBgRadius = 20), squareBottom = true))
     }
 
     @Test

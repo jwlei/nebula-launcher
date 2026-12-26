@@ -55,21 +55,14 @@ class AutoAddAppTest {
 
     // Nebula: private and hidden apps installed again stay out.
     @Test
-    fun aPrivateAppInstalledAgainIsNotAdded() {
+    fun aPrivateOrHiddenAppInstalledAgainIsNotAdded() {
         // Private by another entry of the same app, as the set covers it whole.
-        val prefs = LauncherPrefs(lockedApps = setOf("0/p.new/c.other"))
-        assertFalse(AutoAdd.mayShow(prefs, "0/p.new/c.new"))
-        assertTrue(AutoAdd.mayShow(prefs, "10/p.new/c.new"))
-    }
-
-    @Test
-    fun aHiddenAppInstalledAgainIsNotAdded() {
-        assertFalse(AutoAdd.mayShow(LauncherPrefs(hiddenApps = setOf("0/p.new/c.new")), "0/p.new/c.new"))
-    }
-
-    @Test
-    fun anyOtherAppMayBeAdded() {
-        val prefs = LauncherPrefs(hiddenApps = setOf("0/p.x/c.x"), lockedApps = setOf("0/p.y/c.y"))
-        assertTrue(AutoAdd.mayShow(prefs, "0/p.new/c.new"))
+        val locked = LauncherPrefs(lockedApps = setOf("0/p.new/c.other"))
+        val hidden = LauncherPrefs(hiddenApps = setOf("0/p.new/c.new"))
+        val others = LauncherPrefs(hiddenApps = setOf("0/p.x/c.x"), lockedApps = setOf("0/p.y/c.y"))
+        assertFalse("private", AutoAdd.mayShow(locked, "0/p.new/c.new"))
+        assertTrue("private in another profile", AutoAdd.mayShow(locked, "10/p.new/c.new"))
+        assertFalse("hidden", AutoAdd.mayShow(hidden, "0/p.new/c.new"))
+        assertTrue("any other app", AutoAdd.mayShow(others, "0/p.new/c.new"))
     }
 }

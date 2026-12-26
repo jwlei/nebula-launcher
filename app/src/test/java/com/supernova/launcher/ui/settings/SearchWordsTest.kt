@@ -142,7 +142,7 @@ class SearchWordsTest {
         R.string.list_page_behavior to listOf(R.string.list_letter_scroll)
     )
 
-    private fun index(texts: Map<String, String>): SettingsSearchIndex {
+    private fun index(texts: Map<String, String>, pages: Map<Int, List<Int>> = this.pages): SettingsSearchIndex {
         fun text(id: Int) = texts.getValue(names.getValue(id))
         return SettingsSearchIndex(
             pages.flatMap { (page, titles) ->
@@ -187,7 +187,10 @@ class SearchWordsTest {
         R.string.drawer_style to listOf("horizontal pages"),
         R.string.drawer_sort to listOf("most opened", "newest installed"),
         R.string.drawer_frequent_row to listOf("recent apps", "frequent apps", "suggested apps"),
-        R.string.drawer_tabs_folders to listOf("new folder", "new tab", "tab", "folder", "category", "categories"),
+        R.string.drawer_tabs_folders to listOf(
+            "new folder", "new tab", "tab", "folder", "category", "categories",
+            "also show its apps in all", "put it in"
+        ),
         R.string.scroller_style to listOf("a-z", "alphabet", "alphabet list", "letter bar"),
         R.string.scroller_hide to listOf("hide scrollbar"),
         R.string.letter_place to listOf("jump to letter"),
@@ -200,6 +203,7 @@ class SearchWordsTest {
         R.string.search_bar_chip_voice to listOf("microphone"),
         R.string.index_in_drawer to listOf("a-z", "alphabet"),
         R.string.feed_show to listOf("discover", "news", "minus one"),
+        R.string.cards_own_style to listOf("custom style"),
         R.string.cards_media_title to listOf("music"),
         R.string.feed_calendar_title to listOf("agenda"),
         R.string.feed_contacts_title to listOf("favorites"),
@@ -209,7 +213,7 @@ class SearchWordsTest {
         R.string.folder_scroll to listOf("swipe folder pages"),
         R.string.folder_icon_apps to listOf(
             "folder icon style", "stack", "prioritize first icon", "layout", "content layout", "folder content",
-            "arrangement"
+            "arrangement", "apps in the folder icon"
         ),
         R.string.folder_app_size to listOf(
             "overspill", "overflow", "over the edge", "larger than the folder", "outside"
@@ -261,7 +265,8 @@ class SearchWordsTest {
         R.string.about_whats_new to listOf("changelog", "release notes"),
         R.string.about_report_issue to listOf("bug", "feedback"),
         R.string.launcher_styles_use to listOf("a-z", "alphabet"),
-        R.string.redraw_icons to listOf("broken icons", "refresh icons")
+        R.string.redraw_icons to listOf("broken icons", "refresh icons"),
+        R.string.list_container_border to listOf("app container border")
     )
 
     @Test
@@ -283,9 +288,15 @@ class SearchWordsTest {
         R.string.dock_columns to listOf("kolonner", "antall ikoner"),
         R.string.dock_overlay to listOf("vis oppå"),
         R.string.dock_enabled to listOf("skjul dokken", "deaktiver dokken"),
+        R.string.dock_padding_top to listOf("avstand øverst"),
+        R.string.dock_padding_bottom to listOf("avstand nederst"),
+        R.string.dock_bg_padding_top to listOf("avstand øverst i bakgrunnen"),
+        R.string.dock_bg_padding_bottom to listOf("avstand nederst i bakgrunnen"),
         R.string.drawer_sort to listOf("mest åpnet"),
         R.string.drawer_frequent_row to listOf("nylig", "nylige apper"),
-        R.string.drawer_tabs_folders to listOf("ny mappe", "ny fane", "fane", "mappe", "kategori"),
+        R.string.drawer_tabs_folders to listOf(
+            "ny mappe", "ny fane", "fane", "mappe", "kategori", "vis appene også i alle"
+        ),
         R.string.drawer_swipe_vibrate to listOf("vibrasjon", "vibrering"),
         R.string.scroller_style to listOf("a-å", "a-z", "alfabet", "bokstavrad"),
         R.string.scroller_hide to listOf("skjul rullefelt"),
@@ -295,7 +306,7 @@ class SearchWordsTest {
         R.string.search_recent_searches to listOf("søkehistorikk", "historikk"),
         R.string.search_bar_show to listOf("fjern søkefelt", "skjul søkefelt"),
         R.string.search_bar_chip_voice to listOf("mikrofon"),
-        R.string.index_in_drawer to listOf("a-å", "alfabet", "bokstaver"),
+        R.string.index_in_drawer to listOf("a-å", "alfabet", "bokstaver", "registerknapp i appskuffen"),
         R.string.feed_show to listOf("nyheter", "discover"),
         R.string.cards_media_title to listOf("musikk"),
         R.string.feed_calendar_title to listOf("avtaler"),
@@ -304,7 +315,8 @@ class SearchWordsTest {
         R.string.folder_mode to listOf("fullskjerm"),
         R.string.folder_card_across to listOf("midtstilt"),
         R.string.folder_icon_apps to listOf(
-            "fremhev det første", "layout", "oppsett av innholdet", "mappeinnhold", "innhold i mappen"
+            "fremhev det første", "layout", "oppsett av innholdet", "mappeinnhold", "innhold i mappen",
+            "appene i mappeikonet"
         ),
         R.string.folder_app_size to listOf(
             "over kanten", "utenfor", "større enn mappen", "stikker ut", "overspill"
@@ -346,150 +358,63 @@ class SearchWordsTest {
         R.string.about_whats_new to listOf("endringslogg"),
         R.string.about_report_issue to listOf("feil", "tilbakemelding"),
         R.string.launcher_styles_use to listOf("a-å", "alfabet"),
-        R.string.redraw_icons to listOf("ødelagte ikoner")
+        R.string.redraw_icons to listOf("ødelagte ikoner"),
+        R.string.list_page_behavior to listOf("listens oppførsel"),
+        R.string.list_container_border to listOf("kantlinje for appbeholderen")
     )
 
     @Test
     fun plainNorwegianWordsFindTheirRows() = assertEachFinds(index(norwegian), norwegianWords)
 
-    // A row given a new name is still found by the one it had (OldNames), in
-    // the language it had it in.
+    // A row given a new name is still found by each one it had (OldNames), in
+    // the language it had it in. A text with several has them after commas.
     @Test
-    fun oldNamesFindTheirRows() = assertEachFinds(index(english), oldNames)
+    fun everyOldNameFindsItsRow() = assertOldNamesFind(english)
 
     @Test
-    fun oldNorwegianNamesFindTheirRows() = assertEachFinds(index(norwegian), oldNorwegianNames)
+    fun everyOldNorwegianNameFindsItsRow() = assertOldNamesFind(norwegian)
 
-    private val oldNames = mapOf(
-        R.string.lock_home_layout to listOf("lock home", "lock home screen layout"),
-        R.string.lock_how to listOf("screen lock method"),
-        R.string.letter_place to listOf("position of the picked letter"),
-        R.string.list_letter_scroll to listOf("scrolling between letters", "snap"),
-        R.string.list_grow to listOf("favorites start from"),
-        R.string.list_apps_layout to listOf("apps under each letter"),
-        R.string.list_container_border to listOf("app container border"),
-        R.string.list_letter_color to listOf("text color"),
-        R.string.lock_drawer_order to listOf("lock drawer", "lock drawer order"),
-        R.string.drop_overlap to listOf("allow overlap when placing", "allow placing items over widgets"),
-        R.string.home_tint to listOf("colors and background"),
-        R.string.status_dock_shade to listOf("status bar and dock shade", "show shadow"),
-        R.string.home_room_sides to listOf("horizontal page padding"),
-        R.string.home_room_ends to listOf("vertical page padding"),
-        R.string.home_steps_back to listOf("home steps back"),
-        R.string.drag_actions to listOf("drag drop targets"),
-        R.string.previews_open to listOf("remember previews layout"),
-        R.string.drawer_tabs_folders to listOf("drawer groups", "also show its apps in all", "put it in"),
-        R.string.folder_card_side to listOf("window opens", "one row offset"),
-        R.string.folder_card_across to listOf("across the screen"),
-        R.string.folder_look_grow to listOf("grows from"),
-        R.string.folder_behind to listOf("behind an open folder"),
-        R.string.folder_behind_dim to listOf("darken behind the folder"),
-        R.string.folder_behind_blur to listOf("blur behind the folder"),
-        R.string.folder_icon_apps to listOf("folder preview", "apps in the folder icon"),
-        R.string.folder_gap_side to listOf("horizontal padding"),
-        R.string.folder_gap_ends to listOf("vertical padding"),
-        R.string.index_apps_padding_h to listOf("horizontal padding"),
-        R.string.index_apps_padding_v to listOf("vertical padding"),
-        R.string.folder_own_styles_reset to listOf("reset all", "custom style"),
-        R.string.scroller_height to listOf("scrollbar height"),
-        R.string.scroller_width to listOf("scrollbar width"),
-        R.string.home_infinite_scroll to listOf("infinite scroll", "infinite scroll on home"),
-        R.string.search_with_sites to listOf("search provider chips"),
-        R.string.index_in_drawer to listOf("index button in app drawer"),
-        R.string.index_button_side to listOf("index button placement"),
-        R.string.index_fixed_size to listOf("keep one size"),
-        R.string.index_fill to listOf("apps start from"),
-        R.string.index_apps_match to listOf("a letter's apps"),
-        R.string.feed_show to listOf("show before the first page"),
-        R.string.feed_open_every_page to listOf("left-edge swipe"),
-        R.string.cards_own_style to listOf("custom style", "own style"),
-        R.string.dock_infinite to listOf("infinite scroll in the dock"),
-        R.string.dock_columns to listOf("dock slots"),
-        R.string.widget_precision to listOf("widget precision"),
-        R.string.dock_padding_side to listOf("horizontal padding", "side margin"),
-        R.string.dock_remember_page to listOf("remember position"),
-        R.string.drawer_infinite to listOf("infinite scroll in the drawer"),
-        R.string.drawer_opening to listOf("transition animation"),
-        R.string.drawer_close_on_launch to listOf("automatically close"),
-        R.string.drawer_bg_dim to listOf("background dim"),
-        R.string.drawer_remember_position to listOf("remember tab position"),
-        R.string.drawer_sort_button to listOf("sort buttons"),
-        R.string.drawer_tabs_swipe to listOf("isolate tabs"),
-        R.string.letter_first to listOf("rows to put first"),
-        R.string.letter_line to listOf("show separator after"),
-        R.string.letters_room to listOf("keep the letters' space"),
-        R.string.letters_marks to listOf("folder and private space icons"),
-        R.string.dock_hide_on_launch to listOf("automatically close"),
-        R.string.redraw_icons to listOf("clear icon cache"),
-        R.string.backup_folder to listOf("copy to a folder"),
-        R.string.screen_landscape_restart to listOf("landscape: start again"),
-        R.string.undo_offer to listOf("undo bar", "undo bar after removing")
-    )
+    private fun assertOldNamesFind(texts: Map<String, String>) {
+        val index = oldNamesIndex(texts)
+        val missed = OldNames.titles.flatMap { title ->
+            val old = names.getValue(requireNotNull(OldNames.of(title)))
+            texts.getValue(old).split(", ").filter { it.isBlank() || names.getValue(title) !in index.rows(it) }
+                .map { "$old, \"$it\": ${names.getValue(title)}" }
+        }
+        assertEquals(emptyList(), missed)
+    }
 
-    private val oldNorwegianNames = mapOf(
-        R.string.widget_precision to listOf("modulpresisjon"),
-        R.string.lock_home_layout to listOf("lås startskjermen"),
-        R.string.lock_how to listOf("metode for skjermlås"),
-        R.string.letter_place to listOf("plassering av valgt bokstav"),
-        R.string.list_letter_scroll to listOf("rulling mellom bokstaver"),
-        R.string.list_grow to listOf("favorittene begynner fra"),
-        R.string.list_apps_layout to listOf("apper under hver bokstav"),
-        R.string.list_page_behavior to listOf("listens oppførsel"),
-        R.string.list_container_border to listOf("kantlinje for appbeholderen"),
-        R.string.list_letter_color to listOf("tekstfarge"),
-        R.string.lock_drawer_order to listOf("lås skuffen", "lås rekkefølgen i skuffen"),
-        R.string.drop_overlap to listOf("tillat overlapp ved plassering", "tillat elementer oppå moduler"),
-        R.string.home_tint to listOf("farger og bakgrunn"),
-        R.string.status_dock_shade to listOf("toning bak statusfeltet og dokken"),
-        R.string.home_room_sides to listOf("vannrett sideavstand"),
-        R.string.home_room_ends to listOf("loddrett sideavstand"),
-        R.string.home_steps_back to listOf("startskjermen trekker seg tilbake"),
-        R.string.drag_actions to listOf("slippmål ved dra"),
-        R.string.previews_open to listOf("husk visningen av sideoversikten"),
-        R.string.drawer_tabs_folders to listOf("grupper i skuffen", "vis appene også i alle"),
-        R.string.index_in_drawer to listOf("registerknapp i appskuffen"),
-        R.string.search_with_sites to listOf("søkeknapper"),
-        R.string.index_rows to listOf("rader"),
-        R.string.index_fixed_size to listOf("behold én størrelse"),
-        R.string.index_fill to listOf("appene begynner fra"),
-        R.string.folder_card_side to listOf("vinduet åpnes"),
-        R.string.folder_card_across to listOf("bortover skjermen"),
-        R.string.folder_look_grow to listOf("vokser fra"),
-        R.string.folder_behind to listOf("bak en åpen mappe"),
-        R.string.folder_behind_dim to listOf("gjør mørkere bak mappen"),
-        R.string.folder_behind_blur to listOf("uskarphet bak mappen"),
-        R.string.folder_icon_apps to listOf("mappeforhåndsvisning", "appene i mappeikonet"),
-        R.string.folder_gap_side to listOf("vannrett avstand"),
-        R.string.folder_gap_ends to listOf("loddrett avstand"),
-        R.string.index_apps_padding_h to listOf("vannrett avstand"),
-        R.string.index_apps_padding_v to listOf("loddrett avstand"),
-        R.string.folder_own_styles_reset to listOf("tilbakestill alle"),
-        R.string.scroller_height to listOf("høyde på rullefeltet"),
-        R.string.scroller_width to listOf("bredde på rullefeltet"),
-        R.string.home_infinite_scroll to listOf("uendelig rulling", "infinite scroll"),
-        R.string.feed_show to listOf("vis før den første siden"),
-        R.string.feed_open_every_page to listOf("sveip fra venstre kant"),
-        R.string.dock_infinite to listOf("uendelig rulling i dokken"),
-        R.string.dock_columns to listOf("plasser i dokken"),
-        R.string.dock_padding_side to listOf("vannrett avstand", "sidemarg"),
-        R.string.dock_padding_top to listOf("avstand øverst"),
-        R.string.dock_padding_bottom to listOf("avstand nederst"),
-        R.string.dock_bg_padding_top to listOf("avstand øverst i bakgrunnen"),
-        R.string.dock_bg_padding_bottom to listOf("avstand nederst i bakgrunnen"),
-        R.string.dock_remember_page to listOf("husk posisjonen"),
-        R.string.drawer_infinite to listOf("uendelig rulling i skuffen"),
-        R.string.drawer_opening to listOf("overgangsanimasjon"),
-        R.string.drawer_close_on_launch to listOf("lukk automatisk"),
-        R.string.drawer_bg_dim to listOf("dempet bakgrunn"),
-        R.string.drawer_remember_position to listOf("husk fanen"),
-        R.string.drawer_tabs_swipe to listOf("lås fanene"),
-        R.string.letter_first to listOf("rader som kommer først"),
-        R.string.letters_room to listOf("behold plassen til bokstavene"),
-        R.string.dock_hide_on_launch to listOf("lukk automatisk"),
-        R.string.redraw_icons to listOf("tøm ikonbufferen"),
-        R.string.backup_folder to listOf("kopier til en mappe"),
-        R.string.screen_landscape_restart to listOf("liggende: start på nytt"),
-        R.string.undo_offer to listOf("angre-felt", "angre-felt etter fjerning")
+    private fun oldNamesIndex(texts: Map<String, String>) =
+        index(texts, mapOf(R.string.about to OldNames.titles.toList()))
+
+    // A row that lost its old name leaves the name's text behind, read by nothing.
+    @Test
+    fun noOldNameIsLeftWithoutItsRow() {
+        val read = OldNames.titles.map { names.getValue(requireNotNull(OldNames.of(it))) }.toSet() + usedInCode
+
+        assertEquals(emptyList(), english.keys.filter { it.startsWith("was_") && it !in read })
+    }
+
+    // The old names whose text something else reads too, another row or
+    // Supernova: losing one of these leaves no text behind.
+    @Test
+    fun aRowThatSharesItsOldNamesTextKeepsIt() = assertEachFinds(
+        oldNamesIndex(english),
+        mapOf(
+            R.string.launcher_palette to listOf("color palette"),
+            R.string.lock_how to listOf("screen lock method"),
+            R.string.list_container_border to listOf("app container"),
+            R.string.folder_icon_apps to listOf("folder preview"),
+            R.string.folder_gap_side to listOf("horizontal padding"),
+            R.string.folder_gap_ends to listOf("vertical padding"),
+            R.string.index_apps_padding_h to listOf("horizontal padding"),
+            R.string.index_apps_padding_v to listOf("vertical padding"),
+            R.string.cards_own_style to listOf("own style"),
+            R.string.drawer_sort_button to listOf("sort buttons"),
+            R.string.drawer_tabs_swipe to listOf("isolate tabs"),
+            R.string.redraw_icons to listOf("clear icon cache"),
+            R.string.undo_offer to listOf("undo bar", "undo bar after removing")
+        )
     )
 
     // Both places have a Darken and a Blur: a hit says whose it is, and with
@@ -511,15 +436,6 @@ class SearchWordsTest {
         val nb = index(norwegian)
         assertEquals("Mørkere på startskjermen", nb.names("mørkere startskjerm").first())
         assertEquals("Uskarpt i appskuffen", nb.names("uskarpt skuffen").first())
-    }
-
-    // The undo switch moved from the Home screen page.
-    @Test
-    fun theUndoBarIsFoundOnLanguageAndApp() {
-        val hit = index(english).search("undo bar", LauncherPrefs()).single()
-
-        assertEquals(R.string.undo_offer, hit.entry.itemTitleRes)
-        assertEquals("Language and app", hit.entry.sectionLabel)
     }
 
     // A word finds the few rows about it: the rest of a page stays out.
@@ -573,15 +489,20 @@ class SearchWordsTest {
         assertTrue(hit.leads)
     }
 
-    // The words go by a row's title: a row given a new one would lose them
-    // without a sign.
+    // The words, and the old names, go by a row's title: a row given a new one
+    // would lose them without a sign.
     @Test
     fun everyTitleWithWordsIsStillARowsTitle() {
+        val titles = (SearchWords.titles + OldNames.titles).map(names::getValue)
+
+        assertEquals(emptyList(), titles.filter { it !in usedInCode })
+    }
+
+    // The texts the app reads, but for those that are only searched for.
+    private val usedInCode: Set<String> by lazy {
         val sources = File(main, "java/com/supernova/launcher").walk()
             .filter { it.extension == "kt" && it.name !in setOf("SearchWords.kt", "OldNames.kt") }
             .joinToString("\n") { it.readText() }
-        val used = Regex("""R\.string\.(\w+)""").findAll(sources).map { it.groupValues[1] }.toSet()
-
-        assertEquals(emptyList(), SearchWords.titles.map(names::getValue).filter { it !in used })
+        Regex("""R\.string\.(\w+)""").findAll(sources).map { it.groupValues[1] }.toSet()
     }
 }

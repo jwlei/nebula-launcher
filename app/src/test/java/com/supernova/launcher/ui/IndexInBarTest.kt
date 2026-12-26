@@ -1,53 +1,43 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerIndexButton.END
+import com.supernova.launcher.ui.DrawerIndexButton.OFF
+import com.supernova.launcher.ui.DrawerIndexButton.START
+import com.supernova.launcher.ui.DrawerSearchShow.BAR
+import com.supernova.launcher.ui.DrawerSearchShow.BOTH
+import com.supernova.launcher.ui.DrawerSearchShow.INDEX
+import com.supernova.launcher.ui.IndexButtonPlace.BAR_END
+import com.supernova.launcher.ui.IndexButtonPlace.BAR_START
+import com.supernova.launcher.ui.IndexButtonPlace.TABS_END
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 // Nebula: the Search by index button at the search bar's right end is drawn
 // inside the bar; at its left or by the tabs it stays where it was.
 class IndexInBarTest {
 
-    private fun placed(place: IndexButtonPlace, show: DrawerSearchShow = DrawerSearchShow.BOTH): LauncherPrefs =
+    private fun placed(place: IndexButtonPlace, show: DrawerSearchShow): LauncherPrefs =
         IndexButtonPlace.with(LauncherPrefs(drawerSearchShow = show), place)
 
-    @Test
-    fun atTheBarsRightEndItIsInsideTheBar() {
-        val prefs = placed(IndexButtonPlace.BAR_END)
-        assertTrue(IndexInBar.inside(prefs))
-        assertEquals(DrawerIndexButton.OFF, IndexInBar.beside(prefs))
-        assertEquals(DrawerIndexButton.OFF, DrawerSearchRow.besideTabs(prefs))
+    private fun LauncherPrefs.has(
+        why: String,
+        inside: Boolean,
+        beside: DrawerIndexButton,
+        byTheTabs: DrawerIndexButton
+    ) {
+        assertEquals(inside, IndexInBar.inside(this), "$why: inside the bar")
+        assertEquals(beside, IndexInBar.beside(this), "$why: beside the bar")
+        assertEquals(byTheTabs, DrawerSearchRow.besideTabs(this), "$why: by the tabs")
     }
 
     @Test
-    fun atTheBarsLeftItStaysBesideTheBar() {
-        val prefs = placed(IndexButtonPlace.BAR_START)
-        assertFalse(IndexInBar.inside(prefs))
-        assertEquals(DrawerIndexButton.START, IndexInBar.beside(prefs))
-    }
-
-    @Test
-    fun byTheTabsItIsNotInTheBar() {
-        val prefs = placed(IndexButtonPlace.TABS_END)
-        assertFalse(IndexInBar.inside(prefs))
-        assertEquals(DrawerIndexButton.OFF, IndexInBar.beside(prefs))
-        assertEquals(DrawerIndexButton.END, DrawerSearchRow.besideTabs(prefs))
-    }
-
-    // With the search bar off there is no bar to be inside: it goes by the tabs.
-    @Test
-    fun withoutTheSearchBarItGoesByTheTabs() {
-        val prefs = placed(IndexButtonPlace.BAR_END, DrawerSearchShow.INDEX)
-        assertFalse(IndexInBar.inside(prefs))
-        assertEquals(DrawerIndexButton.END, DrawerSearchRow.besideTabs(prefs))
-    }
-
-    @Test
-    fun turnedOffItIsNowhere() {
-        val prefs = placed(IndexButtonPlace.BAR_END, DrawerSearchShow.BAR)
-        assertFalse(IndexInBar.inside(prefs))
-        assertEquals(DrawerIndexButton.OFF, DrawerSearchRow.besideTabs(prefs))
+    fun itIsInOnePlaceAtMost() {
+        placed(BAR_END, BOTH).has("at the bar's right end", inside = true, beside = OFF, byTheTabs = OFF)
+        placed(BAR_START, BOTH).has("at the bar's left", inside = false, beside = START, byTheTabs = OFF)
+        placed(TABS_END, BOTH).has("by the tabs", inside = false, beside = OFF, byTheTabs = END)
+        // No bar to be inside: it goes by the tabs.
+        placed(BAR_END, INDEX).has("without the search bar", inside = false, beside = OFF, byTheTabs = END)
+        placed(BAR_END, BAR).has("turned off", inside = false, beside = OFF, byTheTabs = OFF)
     }
 }

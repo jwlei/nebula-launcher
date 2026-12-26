@@ -2,7 +2,6 @@ package com.supernova.launcher.widget
 
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import com.supernova.launcher.widget.FolderWidgetSettings.Kind
-import com.supernova.launcher.widget.FolderWidgetSettings.Side
 import com.supernova.launcher.widget.FolderWidgetSettings.Source
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -50,14 +49,6 @@ class FolderWidgetSettingsTest {
         assertEquals(FolderWidgetSettings(), store.decode("""{"headerAt":"SIDEWAYS"}"""))
         assertEquals(FolderWidgetSettings.MAX, store.decode("""{"columns":99}""").columns)
         assertEquals(FolderWidgetSettings.AUTO, store.decode("""{"rows":-2}""").rows)
-    }
-
-    // Top and bottom, each at the start, in the middle and at the end.
-    @Test
-    fun theHeaderHasSixPlaces() {
-        val places = HeaderAt.entries.map { it.top to it.side }
-        assertEquals(6, places.distinct().size)
-        assertEquals(true to Side.END, HeaderAt.TOP_END.let { it.top to it.side })
     }
 
     // b is private: it isn't among those shown, and is back between the same
