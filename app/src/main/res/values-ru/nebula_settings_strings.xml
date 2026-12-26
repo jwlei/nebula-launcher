@@ -77,7 +77,6 @@
     <string name="search_keyboard_learns">Клавиатура запоминает запросы</string>
     <string name="search_keyboard_learns_summary">Если отключить, клавиатура получит просьбу не запоминать, что вы ищете</string>
     <string name="search_recent_searches_summary">Хранятся на этом телефоне и показываются до ввода текста</string>
-    <string name="search_recent_searches_waits">Сначала включите «Клавиатура запоминает запросы»</string>
     <string name="search_keyboard_learns_keywords">приватный инкогнито клавиатура режим история</string>
     <string name="index_shown_summary">В меню приложений. Открывает сетку букв: нажмите на букву, чтобы увидеть приложения на неё. Жест или свайп за конец списка тоже могут его открыть, даже если здесь отключено.</string>
     <string name="launcher_styles">Стили лаунчера</string>

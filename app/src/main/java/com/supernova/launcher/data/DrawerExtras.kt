@@ -107,7 +107,10 @@ data class DrawerExtras(
     // New apps go to: a group tab's id, or as NewApps has it.
     val newAppsTo: String = NewApps.DEFAULT,
     // Separate order for other tabs (ui/DrawerTabOrder); null until it was on.
-    val tabOrder: com.supernova.launcher.ui.DrawerTabOrder? = null
+    val tabOrder: com.supernova.launcher.ui.DrawerTabOrder? = null,
+    // Search's Recent searches goes by its own switch alone, and not by
+    // whether the keyboard may learn too (ui/RecentSearches).
+    val searchHistoryApart: Boolean = false
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

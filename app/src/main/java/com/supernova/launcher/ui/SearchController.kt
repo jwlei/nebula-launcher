@@ -38,7 +38,7 @@ private const val WINDOW_HISTORY_LIMIT = 3
 // window (#662). Keep the full newest-first list for Clear all.
 // Nebula: in either floating window, the one on the keyboard too.
 internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<String> = when {
-    !searchHistory -> emptyList()
+    !RecentSearches.kept(this) -> emptyList()
     searchWindowMode.floats -> queries.take(WINDOW_HISTORY_LIMIT)
     else -> queries
 }
@@ -246,7 +246,7 @@ class SearchController(
     // The WINDOW card's picked tab (#590).
     private val appTab = SearchAppTabs.Choice(scope, viewModel)
 
-    // Not while the keyboard is in private mode: nothing typed is kept then.
+    // Only while Recent searches is on (RecentSearches).
     private fun rememberQuery(query: String) {
         val trimmed = query.trim()
         val prefs = viewModel.state.value.prefs
@@ -774,7 +774,7 @@ class SearchController(
         // Suggested apps covers the tabs too.
         val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
         val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
-        val queries = if (RecentSearches.kept(prefs)) prefs.visibleRecentQueries(recentQueries) else emptyList()
+        val queries = prefs.visibleRecentQueries(recentQueries)
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
         val shortcuts = if (prefs.searchShortcuts) {

@@ -75,7 +75,6 @@
     <string name="search_keyboard_learns">Το πληκτρολόγιο μαθαίνει από τις αναζητήσεις</string>
     <string name="search_keyboard_learns_summary">Όταν είναι ανενεργό, ζητείται από το πληκτρολόγιο να μη θυμάται τι αναζητάτε</string>
     <string name="search_recent_searches_summary">Διατηρούνται σε αυτό το τηλέφωνο και εμφανίζονται πριν πληκτρολογήσετε</string>
-    <string name="search_recent_searches_waits">Ενεργοποιήστε πρώτα το «Το πληκτρολόγιο μαθαίνει από τις αναζητήσεις»</string>
     <string name="search_keyboard_learns_keywords">ιδιωτικό ανώνυμη incognito πληκτρολόγιο λειτουργία ιστορικό</string>
     <string name="index_shown_summary">Στο συρτάρι εφαρμογών. Ανοίγει ένα πλέγμα γραμμάτων: πατήστε ένα για τις εφαρμογές που αρχίζουν από αυτό. Μπορεί να το ανοίξει και μια χειρονομία ή το Τράβηγμα για αναζήτηση, ακόμα και όταν αυτό είναι ανενεργό.</string>
     <string name="launcher_styles">Στυλ αρχικής οθόνης</string>

@@ -76,7 +76,6 @@
     <string name="search_keyboard_learns">La tastiera impara dalle ricerche</string>
     <string name="search_keyboard_learns_summary">Se è disattivata, alla tastiera viene chiesto di non ricordare ciò che cerchi</string>
     <string name="search_recent_searches_summary">Restano su questo telefono e vengono mostrate prima di digitare</string>
-    <string name="search_recent_searches_waits">Attiva prima “La tastiera impara dalle ricerche”</string>
     <string name="search_keyboard_learns_keywords">privata incognito tastiera modalità cronologia</string>
     <string name="index_shown_summary">Nel cassetto delle app. Apre una griglia di lettere: toccane una per vedere le app che iniziano così. Possono aprirla anche un gesto o “Trascina oltre la fine per cercare”, persino se questa opzione è disattivata.</string>
     <string name="launcher_styles">Stili del launcher</string>

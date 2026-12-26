@@ -1,12 +1,12 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.RecentSearches
 
 object SearchRows {
 
@@ -37,31 +37,24 @@ object SearchRows {
     ).searchableBy(R.string.index_in_drawer_keywords)
 
     // Private keyboard mode said the other way round, as what it allows: on,
-    // the keyboard learns from searches and Nebula may keep them
-    // (RecentSearches), which is the row under it. Stored as it was.
+    // the keyboard learns from searches. Stored as it was.
     fun keyboardLearns(viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_keyboard_learns,
         get = { !it.searchPrivateKeyboard },
-        set = { viewModel.set(Pref.searchPrivateKeyboard, !it) },
+        set = { on -> viewModel.write(RecentSearches.learning(viewModel.state.value.prefs, on)) },
         subtitle = R.string.search_keyboard_learns_summary
     ).searchableBy(R.string.search_keyboard_learns_keywords)
 
-    // While it waits on that, its line says so.
-    fun recentSearches(context: Context, viewModel: LauncherViewModel) = SettingItem.Toggle(
+    // What Nebula itself keeps, on the phone: a choice of its own, off until
+    // it is turned on.
+    fun recentSearches(viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_recent_searches,
-        get = { it.searchHistory },
-        set = { viewModel.set(Pref.searchHistory, it) },
-        subtitleText = {
-            context.getString(
-                if (it.searchPrivateKeyboard) {
-                    R.string.search_recent_searches_waits
-                } else {
-                    R.string.search_recent_searches_summary
-                }
-            )
-        }
-    ).describedBy(R.string.search_recent_searches_summary)
-        .waitsOn(R.string.search_keyboard_learns) { it.searchPrivateKeyboard }.nested()
+        get = RecentSearches::kept,
+        set = { on -> viewModel.write(RecentSearches.keeping(viewModel.state.value.prefs, on)) },
+        subtitle = R.string.search_recent_searches_summary
+    )
+
+    private fun LauncherViewModel.write(prefs: LauncherPrefs) = setAll(RecentSearches.writes(prefs))
 
     private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
         listOf(

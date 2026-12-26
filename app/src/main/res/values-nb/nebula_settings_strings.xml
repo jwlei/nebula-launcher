@@ -83,7 +83,6 @@
     <string name="search_keyboard_learns">Tastaturet lærer av søk</string>
     <string name="search_keyboard_learns_summary">Når dette er av, blir tastaturet bedt om å ikke huske det du søker etter</string>
     <string name="search_recent_searches_summary">Lagres på telefonen og vises før du skriver</string>
-    <string name="search_recent_searches_waits">Slå på Tastaturet lærer av søk først</string>
     <string name="search_keyboard_learns_keywords">privat inkognito tastatur modus historikk private incognito keyboard history</string>
     <string name="index_shown_summary">I appskuffen. Åpner et rutenett med bokstaver: Trykk på en av dem for å se appene som begynner på den. En bevegelse eller Dra for å søke kan også åpne det, selv om dette er av.</string>
     <string name="launcher_styles">Startskjermstiler</string>

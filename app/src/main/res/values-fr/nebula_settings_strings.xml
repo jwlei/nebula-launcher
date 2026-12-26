@@ -76,7 +76,6 @@
     <string name="search_keyboard_learns">Le clavier apprend des recherches</string>
     <string name="search_keyboard_learns_summary">Si désactivé, votre clavier est prié de ne pas retenir ce que vous recherchez</string>
     <string name="search_recent_searches_summary">Conservées sur ce téléphone et affichées avant la saisie</string>
-    <string name="search_recent_searches_waits">Activez d’abord Le clavier apprend des recherches</string>
     <string name="search_keyboard_learns_keywords">privé incognito navigation privée clavier mode historique</string>
     <string name="index_shown_summary">Dans le tiroir d’applications. Ouvre une grille de lettres : appuyez sur l’une d’elles pour voir les applis qui commencent par elle. Un geste ou Tirer pour rechercher peut aussi l’ouvrir, même si cette option est désactivée.</string>
     <string name="launcher_styles">Styles du lanceur</string>

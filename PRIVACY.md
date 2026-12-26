@@ -55,7 +55,7 @@ it. That copy stays in memory, is never saved, and goes with the menu.
 
 Your layout, settings, icons, folders, drawer groups, Blur panel widget
 settings, your other widgets' settings, the shrunk copies of the photos you
-picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the icon packs you picked from last, the apps on the drawer's New tab and the install time of the newest app, the release whose What's new you have seen, the app that last played media, which gesture tips you have seen, the wallpaper picture for
+picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the icon packs you picked from last, the apps on the drawer's New tab and the install time of the newest app, the release whose What's new you have seen, the app that last played media, which gesture tips you have seen, your recent searches (only while Recent searches is on, which it is not until you turn it on), the wallpaper picture for
 blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app
 storage on your phone. Uninstalling Nebula, or clearing its storage,
 deletes them. If you pick a folder under Copy automatic backups to a folder, Nebula also

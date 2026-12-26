@@ -74,7 +74,6 @@
     <string name="search_keyboard_learns">键盘从搜索中学习</string>
     <string name="search_keyboard_learns_summary">关闭后，会请求键盘不要记住你搜索的内容</string>
     <string name="search_recent_searches_summary">保存在这部手机上，在你输入前显示</string>
-    <string name="search_recent_searches_waits">请先开启“键盘从搜索中学习”</string>
     <string name="search_keyboard_learns_keywords">隐私 无痕 隐身 键盘 输入法 模式 历史记录</string>
     <string name="index_shown_summary">在应用抽屉中打开字母网格：点按字母即可查看以它开头的应用。即使关闭此项，也可通过手势或“在列表末尾上拉以搜索”打开。</string>
     <string name="launcher_styles">启动器样式</string>

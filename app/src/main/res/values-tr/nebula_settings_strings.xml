@@ -75,7 +75,6 @@
     <string name="search_keyboard_learns">Klavye aramalardan öğrensin</string>
     <string name="search_keyboard_learns_summary">Kapalıyken klavyenizden aradıklarınızı hatırlamaması istenir</string>
     <string name="search_recent_searches_summary">Bu telefonda saklanır ve siz yazmadan önce gösterilir</string>
-    <string name="search_recent_searches_waits">Önce Klavye aramalardan öğrensin\'i açın</string>
     <string name="search_keyboard_learns_keywords">gizli özel klavye modu geçmiş incognito</string>
     <string name="index_shown_summary">Uygulama çekmecesinde. Harflerden oluşan bir ızgara açar: o harfle başlayan uygulamalar için bir harfe dokunun. Bu kapalıyken bile bir hareket veya Çekerek ara ile açılabilir.</string>
     <string name="launcher_styles">Başlatıcı stilleri</string>

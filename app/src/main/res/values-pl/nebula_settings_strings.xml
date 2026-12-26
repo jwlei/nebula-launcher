@@ -77,7 +77,6 @@
     <string name="search_keyboard_learns">Klawiatura uczy się z wyszukiwań</string>
     <string name="search_keyboard_learns_summary">Po wyłączeniu klawiatura dostaje prośbę, aby nie zapamiętywała wyszukiwanych fraz</string>
     <string name="search_recent_searches_summary">Przechowywane na tym telefonie i widoczne, zanim zaczniesz pisać</string>
-    <string name="search_recent_searches_waits">Najpierw włącz „Klawiatura uczy się z wyszukiwań”</string>
     <string name="search_keyboard_learns_keywords">prywatny incognito klawiatura tryb historia</string>
     <string name="index_shown_summary">W menu aplikacji. Otwiera siatkę liter: dotknij jednej, aby zobaczyć aplikacje na tę literę. Może je też otworzyć gest lub „Przeciągnij, aby wyszukać”, nawet po wyłączeniu tej opcji.</string>
     <string name="launcher_styles">Style launchera</string>

@@ -76,7 +76,6 @@
     <string name="search_keyboard_learns">El teclado aprende de las búsquedas</string>
     <string name="search_keyboard_learns_summary">Si se desactiva, se pide al teclado que no recuerde lo que buscas</string>
     <string name="search_recent_searches_summary">Se guardan en este teléfono y se muestran antes de escribir</string>
-    <string name="search_recent_searches_waits">Primero activa “El teclado aprende de las búsquedas”</string>
     <string name="search_keyboard_learns_keywords">privado incógnito teclado modo historial</string>
     <string name="index_shown_summary">En el cajón de aplicaciones. Abre una cuadrícula de letras: toca una para ver las apps que empiezan por ella. También se puede abrir con un gesto o con “Buscar al pasar el final de la lista”, aunque esto esté desactivado.</string>
     <string name="launcher_styles">Estilos de launcher</string>

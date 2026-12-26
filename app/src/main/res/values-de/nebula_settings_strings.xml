@@ -75,7 +75,6 @@
     <string name="search_keyboard_learns">Tastatur lernt aus Suchanfragen</string>
     <string name="search_keyboard_learns_summary">Wenn aus, wird deine Tastatur gebeten, sich deine Suchanfragen nicht zu merken</string>
     <string name="search_recent_searches_summary">Bleiben auf diesem Gerät und werden vor dem Tippen angezeigt</string>
-    <string name="search_recent_searches_waits">Aktiviere zuerst „Tastatur lernt aus Suchanfragen“</string>
     <string name="search_keyboard_learns_keywords">privat inkognito tastatur modus verlauf</string>
     <string name="index_shown_summary">Im App-Drawer. Öffnet ein Raster aus Buchstaben: Tippe auf einen, um die Apps zu sehen, die damit anfangen. Auch eine Geste oder „Am Listenende zum Suchen ziehen“ kann sie öffnen, selbst wenn dies aus ist.</string>
     <string name="launcher_styles">Launcher-Stile</string>

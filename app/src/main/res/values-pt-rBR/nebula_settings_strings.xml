@@ -76,7 +76,6 @@
     <string name="search_keyboard_learns">O teclado aprende com as pesquisas</string>
     <string name="search_keyboard_learns_summary">Quando desativado, o teclado recebe o pedido de não memorizar o que você pesquisa</string>
     <string name="search_recent_searches_summary">Guardadas neste celular e mostradas antes de você digitar</string>
-    <string name="search_recent_searches_waits">Primeiro, ative O teclado aprende com as pesquisas</string>
     <string name="search_keyboard_learns_keywords">privado anônimo incógnito teclado modo histórico</string>
     <string name="index_shown_summary">Na gaveta de apps. Abre uma grade de letras: toque em uma para ver os apps que começam com ela. Um gesto ou Puxar para pesquisar também pode abri-la, mesmo com isto desativado.</string>
     <string name="launcher_styles">Estilos do launcher</string>

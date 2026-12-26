@@ -1359,8 +1359,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.searchRecentApps, it) },
                     subtitle = R.string.search_suggested_apps_note
                 ),
-                SearchRows.keyboardLearns(viewModel),
-                SearchRows.recentSearches(context, viewModel)
+                SearchRows.recentSearches(viewModel),
+                SearchRows.keyboardLearns(viewModel)
             )
         ),
         // The Drawer groups page, opened from the App drawer page's row;

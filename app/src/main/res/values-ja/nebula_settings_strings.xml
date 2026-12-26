@@ -74,7 +74,6 @@
     <string name="search_keyboard_learns">キーボードに検索語句を学習させる</string>
     <string name="search_keyboard_learns_summary">オフにすると、検索語句を記憶しないようキーボードに求めます</string>
     <string name="search_recent_searches_summary">この端末に保存し、入力前に表示します</string>
-    <string name="search_recent_searches_waits">先に「キーボードに検索語句を学習させる」をオンにしてください</string>
     <string name="search_keyboard_learns_keywords">プライベート シークレット キーボード モード 履歴 学習</string>
     <string name="index_shown_summary">アプリドロワーに表示します。文字の一覧が開き、文字をタップするとその文字で始まるアプリが表示されます。オフの場合でも、ジェスチャーや「引っ張って検索」から開けます。</string>
     <string name="launcher_styles">ランチャースタイル</string>

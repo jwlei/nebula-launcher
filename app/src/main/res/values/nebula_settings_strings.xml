@@ -112,7 +112,6 @@
     <string name="search_keyboard_learns">Keyboard learns from searches</string>
     <string name="search_keyboard_learns_summary">When off, your keyboard is asked not to remember what you search for</string>
     <string name="search_recent_searches_summary">Kept on this phone and shown before you type</string>
-    <string name="search_recent_searches_waits">Turn on Keyboard learns from searches first</string>
     <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
     <!-- First on each search bar's page: the bar on or off. -->
     <!-- Search by index's page: first its switch, then where its button is. -->
