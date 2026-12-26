@@ -1524,4 +1524,27 @@
         <item quantity="one">%d ikon</item>
         <item quantity="other">%d ikoner</item>
     </plurals>
+    <!-- What is set on the home screen itself (HowToRow): its name, how to get there, and the words people type for it. The how-to names menu rows: write each as the menu has it (Edit, Icon, Name, Hide label, Double tap, Style, Resize, Stack another widget, Widgets &amp; shortcuts, Folder style, All pages, Make home page) and Your widgets as the group on the Widgets page. -->
+    <string name="how_app">Eget ikon, navn og etikett for én app</string>
+    <string name="how_app_line">Hold på appen og trykk Rediger, og så Ikon, Navn eller Skjul etiketten</string>
+    <string name="how_app_keywords">bytt ikon, endre ikon, ikonvelger, eget ikon, endre navn, nytt navn, per app, enkelt app, change icon</string>
+    <string name="how_gestures">Bevegelser på ett ikon</string>
+    <string name="how_gestures_line">Hold på et ikon på startskjermen og trykk Rediger, og velg så et sveip eller Dobbelttrykk</string>
+    <string name="how_gestures_keywords">sveip på ikon, appbevegelse, dobbelttrykk på ikon, ikonhandling</string>
+    <string name="how_widget">Utseende og størrelse på én modul</string>
+    <string name="how_widget_line">Velg den under Modulene dine, eller hold på den og trykk Stil. Endre størrelse er i samme meny.</string>
+    <string name="how_widget_keywords">widget, modulstil, modulinnstillinger, større modul, klokke, bilderamme, batteri, mediespiller, skjermtid</string>
+    <string name="how_stack_line">Hold på en modul på startskjermen og trykk Stable en modul til</string>
+    <string name="how_stack_keywords">widget stack, stable moduler, flere moduler på ett sted</string>
+    <string name="how_add_widget">Legg til en modul</string>
+    <string name="how_add_widget_line">Hold på et tomt sted på startskjermen og trykk Moduler og snarveier</string>
+    <string name="how_add_widget_keywords">ny modul, widget, klokke, kalender, batteri, mediespiller, bilderamme, vær</string>
+    <string name="how_folder">Egen stil for én mappe</string>
+    <string name="how_folder_line">Hold på mappen og trykk Mappestil</string>
+    <string name="how_home_page">Velg startsiden</string>
+    <string name="how_home_page_line">Hold på et tomt sted på startskjermen og trykk Alle sider. Trykk Gjør til startside i menyen til en side.</string>
+    <string name="how_home_page_keywords">standardside, hovedside, home page</string>
+    <!-- Widgets page: its first group, a row for each widget on the home screen, and what it says with none. Widgets &amp; shortcuts is the button in edit mode. -->
+    <string name="your_widgets">Modulene dine</string>
+    <string name="your_widgets_none">Ingen moduler ennå. Hold på et tomt sted på startskjermen og trykk Moduler og snarveier.</string>
 </resources>

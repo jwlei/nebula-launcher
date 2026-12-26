@@ -151,6 +151,10 @@ sealed class SettingItem {
 
     fun describedBy(@StringRes text: Int): SettingItem = apply { description = text }
 
+    // Nebula: whether its description is all there is to it (HowToRow): said
+    // under it in the settings search's results too, however it was found.
+    var tells: Boolean = false
+
     // Nebula: how the row goes back to a value (RowReset): a page resets all of
     // its rows. Toggles and sliders have it from their get and set; a choice or
     // colour row is given it where it is built; null with nothing to reset.

@@ -1853,4 +1853,27 @@
         <item quantity="one">%d icon</item>
         <item quantity="other">%d icons</item>
     </plurals>
+    <!-- What is set on the home screen itself (HowToRow): its name, how to get there, and the words people type for it. The how-to names menu rows: write each as the menu has it (Edit, Icon, Name, Hide label, Double tap, Style, Resize, Stack another widget, Widgets &amp; shortcuts, Folder style, All pages, Make home page) and Your widgets as the group on the Widgets page. -->
+    <string name="how_app">One app\'s own icon, name and label</string>
+    <string name="how_app_line">Hold the app and tap Edit, then Icon, Name or Hide label</string>
+    <string name="how_app_keywords">change icon, icon picker, icon selector, custom icon, rename app, change name, per app, single app</string>
+    <string name="how_gestures">Gestures on one icon</string>
+    <string name="how_gestures_line">Hold an icon on the home screen and tap Edit, then pick a swipe or Double tap</string>
+    <string name="how_gestures_keywords">icon swipe, swipe on icon, app gesture, double tap icon, icon action</string>
+    <string name="how_widget">One widget\'s look and size</string>
+    <string name="how_widget_line">Pick it under Your widgets, or hold it and tap Style. Resize is in the same menu.</string>
+    <string name="how_widget_keywords">widget style, widget settings, resize widget, bigger widget, clock, photo frame, battery, media player, at a glance, screen time, open folder</string>
+    <string name="how_stack_line">Hold a widget on the home screen and tap Stack another widget</string>
+    <string name="how_stack_keywords">stack widgets, smart stack, several widgets in one place</string>
+    <string name="how_add_widget">Add a widget</string>
+    <string name="how_add_widget_line">Hold an empty spot on the home screen and tap Widgets &amp; shortcuts</string>
+    <string name="how_add_widget_keywords">new widget, clock, calendar, battery, at a glance, media player, photo frame, weather</string>
+    <string name="how_folder">One folder\'s own style</string>
+    <string name="how_folder_line">Hold the folder and tap Folder style</string>
+    <string name="how_home_page">Choose the home page</string>
+    <string name="how_home_page_line">Hold an empty spot on the home screen and tap All pages. In a page\'s menu, tap Make home page.</string>
+    <string name="how_home_page_keywords">default page, main page, start page</string>
+    <!-- Widgets page: its first group, a row for each widget on the home screen, and what it says with none. Widgets &amp; shortcuts is the button in edit mode. -->
+    <string name="your_widgets">Your widgets</string>
+    <string name="your_widgets_none">No widgets yet. Hold an empty spot on the home screen and tap Widgets &amp; shortcuts.</string>
 </resources>

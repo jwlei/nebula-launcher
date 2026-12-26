@@ -199,6 +199,8 @@ object SettingsCatalogue {
         // Opens a section by title (a built-in card's own settings page,
         // the Desktop search bar page).
         val openSection: (Int) -> Unit = {},
+        // Nebula: one widget's own page, by its key (WidgetTarget).
+        val openItem: (String) -> Unit = {},
         // Blur: take the wallpaper's picture now (ui/backdrop).
         val captureWallpaper: () -> Unit = {}
     )
@@ -553,7 +555,7 @@ object SettingsCatalogue {
         val letterRows = DrawerLetterSettings(context, viewModel, actions)
         val tabRows = DrawerTabRows(context, viewModel)
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
-        val widgetsPage = WidgetsPage(context, viewModel, rows, template)
+        val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
         val searchBars = SearchBarRooms(context, rows)
         val folderWindow = FolderWindowRows(context, viewModel)
@@ -743,6 +745,8 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editDrawerExtras { copy(keepEmptyPage = on) } },
                     subtitle = R.string.keep_empty_page_summary
                 ).waitsOn(R.string.remove_empty_pages) { !it.removeEmptyPages }.nested(),
+                // Nebula: which page is the home page is picked in edit mode.
+                HowToRow.row(context, HowToRow.HowTo.HOME_PAGE),
                 SettingItem.Header(R.string.group_system),
                 // Notification bar / system chrome group (Part E), one fold (I2).
                 SettingsFold.head(R.string.system_bars_fold) {
@@ -1850,6 +1854,8 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.placed_icons_summary) },
                     onClick = actions.showPlacedIcons
                 ).describedBy(R.string.placed_icons_summary),
+                // Nebula: and one app's alone, which is not set in Settings.
+                HowToRow.row(context, HowToRow.HowTo.APP),
                 SettingItem.Row(
                     R.string.icon_shape,
                     subtitle = { context.getString(EnumLabels.of(it.iconShape)) },
@@ -2170,6 +2176,8 @@ object SettingsCatalogue {
                 rows.gestureRow(Gesture.DOUBLE_TAP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_UP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_DOWN),
+                // Nebula: an icon's own, set in its Edit.
+                HowToRow.row(context, HowToRow.HowTo.ICON_GESTURES),
                 // Nebula: the two-finger gestures, a group in view as One
                 // finger is: folded, pinch went unfound.
                 SettingItem.Header(R.string.group_two_fingers),

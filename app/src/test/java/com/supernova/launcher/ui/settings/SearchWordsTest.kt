@@ -32,7 +32,8 @@ class SearchWordsTest {
     private val english = texts("values")
     private val norwegian = english + texts("values-nb")
 
-    private fun row(title: Int): SettingItem = when (title) {
+    private fun row(title: Int): SettingItem = HowToRow.HowTo.entries.firstOrNull { it.title == title }
+        ?.let { SettingItem.Row(title, onClick = {}).searchableBy(it.words) } ?: when (title) {
         R.string.drawer_tabs_folders -> SettingItem.SectionLink(title, icon = 0, onClick = {})
             .findsInside(
                 R.string.new_tab, R.string.new_folder_group, R.string.group_keep_in_list, R.string.group_shown_in
@@ -66,7 +67,8 @@ class SearchWordsTest {
             R.string.desktop_grid, R.string.wallpaper_scroll, R.string.hide_status_bar, R.string.nav_bar_buttons,
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
-            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.home_labels
+            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.home_labels,
+            R.string.how_home_page
         ),
         R.string.edit_mode to listOf(R.string.previews_open),
         R.string.settings_section_dock to listOf(
@@ -106,13 +108,14 @@ class SearchWordsTest {
             R.string.folder_own_styles_reset, R.string.folder_card_side, R.string.folder_look_grow,
             R.string.folder_gap_side, R.string.folder_gap_ends, R.string.folder_app_size,
             R.string.folder_icon_plate, R.string.folder_behind, R.string.folder_behind_dim,
-            R.string.folder_behind_blur
+            R.string.folder_behind_blur, R.string.how_folder
         ),
         R.string.settings_section_icons to listOf(
             R.string.icon_size, R.string.label_size, R.string.label_font, R.string.label_color,
             R.string.icon_shape, R.string.placed_icons, R.string.themed_icons, R.string.badges,
             R.string.badge_number_color,
-            R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons, R.string.icon_pack
+            R.string.badge_pops, R.string.badge_outline_named, R.string.redraw_icons, R.string.icon_pack,
+            R.string.how_app
         ),
         R.string.group_popup to listOf(
             R.string.popup_menu_rows, R.string.popup_arrow, R.string.menu_hint, R.string.menu_hint_look,
@@ -120,9 +123,11 @@ class SearchWordsTest {
         ),
         R.string.gestures to listOf(
             R.string.gesture_double_tap, R.string.gesture_swipe_down, R.string.gesture_pinch_in, R.string.lock_how,
-            R.string.gestures_vibrate
+            R.string.gestures_vibrate, R.string.how_gestures
         ),
-        R.string.widgets_page to listOf(R.string.widget_precision),
+        R.string.widgets_page to listOf(
+            R.string.widget_precision, R.string.how_widget, R.string.widget_stack_title, R.string.how_add_widget
+        ),
         R.string.group_animations to listOf(
             R.string.disable_animations, R.string.drawer_opening, R.string.drawer_closing,
             R.string.home_page_transition, R.string.drawer_page_transition,
@@ -269,7 +274,15 @@ class SearchWordsTest {
         R.string.about_report_issue to listOf("bug", "feedback"),
         R.string.launcher_styles_use to listOf("a-z", "alphabet"),
         R.string.redraw_icons to listOf("broken icons", "refresh icons"),
-        R.string.list_container_border to listOf("app container border")
+        R.string.list_container_border to listOf("app container border"),
+        // Set on the home screen, not here (HowToRow).
+        R.string.how_app to listOf("change icon", "icon picker", "rename app"),
+        R.string.how_gestures to listOf("swipe on icon", "app gesture"),
+        R.string.how_widget to listOf("resize widget", "bigger widget", "widget style", "photo frame"),
+        R.string.widget_stack_title to listOf("widget stack", "stack widgets"),
+        R.string.how_add_widget to listOf("clock", "add widget", "at a glance"),
+        R.string.how_folder to listOf("one folder", "folder style"),
+        R.string.how_home_page to listOf("home page", "default page")
     )
 
     @Test

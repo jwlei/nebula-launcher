@@ -222,7 +222,6 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                 SettingsCatalogue.styleSection(context, viewModel, actions)
             val entries = buildList {
                 for (section in sections) {
-                    val sectionLabel = context.getString(section.title)
                     val cards = RowSpot.cards(section.items)
                     for (item in section.items) {
                         // Preview headers carry no title and aren't rows;
@@ -230,29 +229,42 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         if (item.title == 0) continue
                         if (item is SettingItem.Header || item is SettingItem.Accordion) continue
                         if (item is SettingItem.Row && item.look.label) continue
-                        // A row's inner controls are listed under their own
-                        // names but lead to the row that holds them; the
-                        // row's description is the row's own, not theirs.
-                        val description = item.searchDescription.takeIf { it != 0 }?.let(context::getString).orEmpty()
                         for (titleRes in listOf(item.title) + item.searchTitles) {
-                            val itemLabel = context.getString(nameOf(item, titleRes))
-                            val keywords = wordsOf(item, titleRes)
-                                .joinToString(" ") { context.getString(it).lowercase() }
                             add(
-                                Entry(
-                                    sectionTitleRes = section.title,
-                                    row = item,
-                                    sectionLabel = sectionLabel,
-                                    itemLabel = itemLabel,
-                                    haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
-                                    description = if (titleRes == item.title) description else ""
-                                ).at(RowSpot.of(item, section.items), cards[item]?.let(context::getString).orEmpty())
+                                entry(context, section.title, item, titleRes).at(
+                                    RowSpot.of(item, section.items), cards[item]?.let(context::getString).orEmpty()
+                                )
                             )
                         }
                     }
                 }
+                // Nebula: what is set on the home screen, on no page here: a
+                // hit opens the nearest one, at its top.
+                HowToRow.POINTERS.forEach {
+                    add(entry(context, it.page, HowToRow.row(context, it.what), it.what.title).at(RowSpot(0), ""))
+                }
             }
             return SettingsSearchIndex(entries)
+        }
+
+        // A row's inner controls are listed under their own names but lead to
+        // the row that holds them; the row's description is the row's own,
+        // not theirs.
+        private fun entry(
+            context: Context, @StringRes page: Int, item: SettingItem, @StringRes titleRes: Int
+        ): Entry {
+            val itemLabel = context.getString(nameOf(item, titleRes))
+            val sectionLabel = context.getString(page)
+            val keywords = wordsOf(item, titleRes).joinToString(" ") { context.getString(it).lowercase() }
+            val description = item.searchDescription.takeIf { it != 0 && titleRes == item.title }
+            return Entry(
+                sectionTitleRes = page,
+                row = item,
+                sectionLabel = sectionLabel,
+                itemLabel = itemLabel,
+                haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
+                description = description?.let(context::getString).orEmpty()
+            )
         }
     }
 }

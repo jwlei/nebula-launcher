@@ -142,6 +142,7 @@ class SettingsActivity : AppCompatActivity() {
     // The card list the catalogue was last built from; a change rebuilds the
     // Cards section (its rows are the cards).
     // Nebula: in the feed's order, so a card moved there moves its row here.
+    private var renderedWidgets: List<com.supernova.launcher.ui.settings.YourWidgets.Placed> = emptyList()
     private var renderedFeedCards: List<com.supernova.launcher.feed.FeedOrder.Entry>? = null
 
     // Held as a field rather than threaded through SettingsCatalogue.Actions:
@@ -795,6 +796,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             openSection = { title -> navigateTo(title, 0) },
+            openItem = { key -> openItemPage(key)?.let { navigateTo(it, 0, flash = false) } },
             showSurface = { page, row ->
                 // Lands on the surface's Colors row without flashing it.
                 navigateTo(page, row, flash = false)
@@ -810,6 +812,7 @@ class SettingsActivity : AppCompatActivity() {
         sections = catalogue()
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = com.supernova.launcher.feed.FeedOrder.listed(viewModel.feedOrder(), viewModel.feedCards())
+        renderedWidgets = com.supernova.launcher.ui.settings.YourWidgets.placed(viewModel.state.value.model.items)
         // A recreate (a theme or accent change) stays on the same page.
         savedInstanceState?.let { state ->
             currentTab = if (state.getString(STATE_TAB) == Tab.STYLE.name) Tab.STYLE else Tab.SETTINGS
@@ -940,8 +943,11 @@ class SettingsActivity : AppCompatActivity() {
                     // list under the sheet is current when it closes.
                     val cards = com.supernova.launcher.feed.FeedOrder
                         .listed(state.model.feedOrder, state.model.feedCards)
-                    if (cards != renderedFeedCards) {
+                    // Nebula: as are the Widgets page's first rows (YourWidgets).
+                    val widgets = com.supernova.launcher.ui.settings.YourWidgets.placed(state.model.items)
+                    if (cards != renderedFeedCards || widgets != renderedWidgets) {
                         renderedFeedCards = cards
+                        renderedWidgets = widgets
                         val shownTitle = currentSection?.title
                         sections = catalogue()
                         if (shownTitle != null) {
@@ -1160,6 +1166,14 @@ class SettingsActivity : AppCompatActivity() {
                 bindPreviewPane(currentSection)
             }
         )
+
+    // One folder's or widget's page made ready to show, by its title; null for none.
+    private fun openItemPage(key: String?): Int? {
+        val item = itemPageFor(key) ?: return null
+        itemPage = item
+        sections = catalogue()
+        return item.section.title
+    }
 
     private fun showTitle(@androidx.annotation.StringRes section: Int) {
         binding.settingsTitle.setText(section)
@@ -1915,7 +1929,8 @@ class SettingsActivity : AppCompatActivity() {
             SettingItem.HiddenBy.Needs.OTHER -> R.string.settings_search_depends_on
         }
         val detail = if (hidden == null) {
-            entry.description.takeIf { hit.byDescription }
+            // Nebula: a row that only says how says it here too (HowToRow).
+            entry.description.takeIf { hit.byDescription || entry.row.tells }
         } else {
             getString(reason, getString(hidden.setting))
         }
@@ -1985,13 +2000,9 @@ class SettingsActivity : AppCompatActivity() {
         // group's own page when it gives one's id (AllTab.ID is All's, "" the
         // list).
         val group = intent.getStringExtra(EXTRA_DRAWER_GROUP)
-        val item = itemPageFor(intent.getStringExtra(EXTRA_FOLDER) ?: intent.getStringExtra(EXTRA_WIDGET))
-        if (item != null) {
-            itemPage = item
-            sections = catalogue()
-        }
+        val item = openItemPage(intent.getStringExtra(EXTRA_FOLDER) ?: intent.getStringExtra(EXTRA_WIDGET))
         val page = when {
-            item != null -> item.section.title
+            item != null -> item
             intent.getBooleanExtra(EXTRA_OPEN_SEARCH_BAR, false) -> R.string.desktop_search_bar
             group != null -> R.string.drawer_tabs_folders
             else -> intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
