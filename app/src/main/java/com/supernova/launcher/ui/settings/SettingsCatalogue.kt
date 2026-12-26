@@ -1627,95 +1627,10 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_folders,
             listOf(
-                SettingItem.Preview(PreviewKind.FOLDER)
-            ) + template.whose(SurfaceId.FOLDER) + listOf(
-                SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
-                folderWindow.corner
-                // After the window's shape, then its shadow, as on the other
-                // pages (SurfaceTemplate.look).
-            ) + template.border(SurfaceId.FOLDER, borderColor) + listOf(
-                // Glass has no shadow (FolderPopup).
-                SettingItem.Toggle(
-                    R.string.folder_shadow,
-                    get = { it.folderShadow },
-                    set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { dependsOn(R.string.surface_colors, it.folderGlass != IconGlass.OFF) },
-                // The open folder, in the groups one folder's own page has
-                // them in (FolderStylePage): how it opens first, as that
-                // decides which of the rows after it there are.
-                SettingItem.Header(R.string.group_folder_window)
-            ) + FolderOpenRows.page(
-                context, viewModel, rows,
-                animation = FolderAnimationRow.of(context, viewModel, actions.pickChoice)
-                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
-                columns = SettingItem.Slider(
-                    R.string.folder_columns_named,
-                    min = 0, max = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS,
-                    bigGridMax = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS_BIG,
-                    get = { it.folderColumns },
-                    set = { viewModel.set(Pref.folderColumns, it) },
-                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
-                    preview = { p, v -> p.copy(folderColumns = v) }
-                )
-            ) + listOf(
-                rows.choice(
-                    R.string.folder_scroll, FolderScroll.entries,
-                    { it.folderScroll }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderScroll, it) }
-                // Nebula (I1): the card's room, folded: its padding on the
-                // template, then the gap between its icons.
-            ) + template.room(SurfaceId.FOLDER, folderWindow.own) +
-                FolderBehindRows(context, viewModel, rows).all() + listOf(
-                SettingItem.Header(R.string.group_size_labels),
-                SettingItem.Toggle(
-                    R.string.icon_size_own,
-                    get = { !it.folderMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.FOLDER, !it) },
-                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.folderMatchDesktop) }
-                ),
-                SettingItem.Slider(
-                    R.string.folder_icon_scale,
-                    min = Pref.ICON_PERCENT_MIN, max = 200,
-                    get = { (it.folderIconScale * 100f).roundToInt() },
-                    set = { viewModel.set(Pref.folderIconScale, it / 100f) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(folderIconScale = v / 100f) }
-                ).waitsOn(R.string.icon_size_own) { it.folderMatchDesktop }.nested(),
-                SettingItem.Toggle(
-                    R.string.folder_labels,
-                    get = { it.folderLabels },
-                    set = { viewModel.set(Pref.folderLabels, it) },
-                    subtitle = R.string.folder_labels_summary
-                )
-            ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
-                needsOn(R.string.folder_labels, !it.folderLabels)
-            } + listOf(
-                evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
-                SettingItem.Header(R.string.group_folder_behavior),
-                SettingItem.Toggle(
-                    R.string.folder_close_on_launch,
-                    get = { it.folderCloseOnLaunch },
-                    set = { viewModel.set(Pref.folderCloseOnLaunch, it) }
-                ),
-                SettingItem.Toggle(
-                    R.string.folder_show_name,
-                    get = { it.folderShowName },
-                    set = { viewModel.set(Pref.folderShowName, it) },
-                    subtitle = R.string.folder_show_name_summary
-                ),
-                // Nebula: in the places a Folder widget's header has.
-                rows.choice(
-                    R.string.folder_name_at, com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt.entries,
-                    { com.supernova.launcher.data.DrawerExtras.of(it).folderNameAt }, { EnumLabels.of(it) }
-                ) { at -> viewModel.editDrawerExtras { copy(folderNameAt = at) } }
-                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
-                // It sits in the name's row, which goes with the name.
-                SettingItem.Toggle(
-                    R.string.folder_show_count,
-                    get = { it.folderShowCount },
-                    set = { viewModel.setFolderShowCount(it) }
-                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
+                SettingItem.Preview(PreviewKind.FOLDER),
+                // Nebula: what is seen all day first, the closed folder's icon;
+                // then the open one, in the groups one folder's own page has
+                // them in (FolderStylePage), each named for which it is about.
                 SettingItem.Header(R.string.group_folder_icon),
                 FolderIconRows.page(context, viewModel, actions.pickChoice),
                 FolderAppSizeRow.row(context, viewModel),
@@ -1751,6 +1666,93 @@ object SettingsCatalogue {
                     get = { it.folderBadges },
                     set = { viewModel.set(Pref.folderBadges, it) }
                 ).blockedWhen { R.string.needs_badges.takeUnless { _ -> it.badges } },
+                // How it opens first, as that decides which of the rows after
+                // it there are.
+                SettingItem.Header(R.string.group_open_folder)
+            ) + FolderOpenRows.page(
+                context, viewModel, rows,
+                animation = FolderAnimationRow.of(context, viewModel, actions.pickChoice)
+                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
+                columns = SettingItem.Slider(
+                    R.string.folder_columns_named,
+                    min = 0, max = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS,
+                    bigGridMax = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS_BIG,
+                    get = { it.folderColumns },
+                    set = { viewModel.set(Pref.folderColumns, it) },
+                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
+                    preview = { p, v -> p.copy(folderColumns = v) }
+                )
+            ) + listOf(
+                rows.choice(
+                    R.string.folder_scroll, FolderScroll.entries,
+                    { it.folderScroll }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.folderScroll, it) }
+                // Nebula (I1): the card's room, folded: its padding on the
+                // template, then the gap between its icons.
+            ) + template.room(SurfaceId.FOLDER, folderWindow.own) +
+                FolderBehindRows(context, viewModel, rows).all() +
+                SettingItem.Header(R.string.group_open_folder_look) + template.whose(SurfaceId.FOLDER) + listOf(
+                SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
+                folderWindow.corner
+                // After the window's shape, then its shadow, as on the other
+                // pages (SurfaceTemplate.look).
+            ) + template.border(SurfaceId.FOLDER, borderColor) + listOf(
+                // Glass has no shadow (FolderPopup).
+                SettingItem.Toggle(
+                    R.string.folder_shadow,
+                    get = { it.folderShadow },
+                    set = { viewModel.set(Pref.folderShadow, it) }
+                ).hiddenWhen { dependsOn(R.string.surface_colors, it.folderGlass != IconGlass.OFF) }
+            ) + listOf(
+                SettingItem.Header(R.string.group_open_folder_apps),
+                SettingItem.Toggle(
+                    R.string.icon_size_own,
+                    get = { !it.folderMatchDesktop },
+                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.FOLDER, !it) },
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.folderMatchDesktop) }
+                ),
+                SettingItem.Slider(
+                    R.string.folder_icon_scale,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
+                    get = { (it.folderIconScale * 100f).roundToInt() },
+                    set = { viewModel.set(Pref.folderIconScale, it / 100f) },
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> p.copy(folderIconScale = v / 100f) }
+                ).waitsOn(R.string.icon_size_own) { it.folderMatchDesktop }.nested(),
+                SettingItem.Toggle(
+                    R.string.folder_labels,
+                    get = { it.folderLabels },
+                    set = { viewModel.set(Pref.folderLabels, it) },
+                    subtitle = R.string.folder_labels_summary
+                )
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
+                needsOn(R.string.folder_labels, !it.folderLabels)
+            } + listOf(
+                evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
+                SettingItem.Header(R.string.group_open_folder_behavior),
+                SettingItem.Toggle(
+                    R.string.folder_close_on_launch,
+                    get = { it.folderCloseOnLaunch },
+                    set = { viewModel.set(Pref.folderCloseOnLaunch, it) }
+                ),
+                SettingItem.Toggle(
+                    R.string.folder_show_name,
+                    get = { it.folderShowName },
+                    set = { viewModel.set(Pref.folderShowName, it) },
+                    subtitle = R.string.folder_show_name_summary
+                ),
+                // Nebula: in the places a Folder widget's header has.
+                rows.choice(
+                    R.string.folder_name_at, com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt.entries,
+                    { com.supernova.launcher.data.DrawerExtras.of(it).folderNameAt }, { EnumLabels.of(it) }
+                ) { at -> viewModel.editDrawerExtras { copy(folderNameAt = at) } }
+                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
+                // It sits in the name's row, which goes with the name.
+                SettingItem.Toggle(
+                    R.string.folder_show_count,
+                    get = { it.folderShowCount },
+                    set = { viewModel.setFolderShowCount(it) }
+                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
                 FolderOpenRows.ownStyles(context, viewModel, actions)
             )
         ),

@@ -546,7 +546,6 @@
     <string name="folder_style_reset">Resetuj styl tego folderu</string>
     <string name="folder_style_reset_nothing">Ten folder ma już ustawienia ze strony „Foldery”</string>
     <string name="padding_margins">Marginesy</string>
-    <string name="group_folder_behavior">Zachowanie</string>
     <string name="folder_card_side">Pozycja okna</string>
     <string name="folder_card_across">Wyśrodkuj okno względem</string>
     <string name="folder_across_icon">Ikony folderu</string>

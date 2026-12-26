@@ -540,7 +540,6 @@
     <string name="folder_style_reset">Επαναφορά στυλ αυτού του φακέλου</string>
     <string name="folder_style_reset_nothing">Αυτός ο φάκελος ακολουθεί ήδη τη σελίδα Φάκελοι</string>
     <string name="padding_margins">Εσωτερικά και εξωτερικά περιθώρια</string>
-    <string name="group_folder_behavior">Συμπεριφορά</string>
     <string name="folder_card_side">Θέση παραθύρου</string>
     <string name="folder_card_across">Κεντράρισμα παραθύρου ως προς</string>
     <string name="folder_across_icon">Το εικονίδιο του φακέλου</string>

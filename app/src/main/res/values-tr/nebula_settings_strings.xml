@@ -540,7 +540,6 @@
     <string name="folder_style_reset">Bu klasörün stilini sıfırla</string>
     <string name="folder_style_reset_nothing">Bu klasör zaten Klasörler sayfasını izliyor</string>
     <string name="padding_margins">Dolgu ve kenar boşlukları</string>
-    <string name="group_folder_behavior">Davranış</string>
     <string name="folder_card_side">Pencere konumu</string>
     <string name="folder_card_across">Pencerenin ortalanacağı yer</string>
     <string name="folder_across_icon">Klasörün simgesi</string>

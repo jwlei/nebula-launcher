@@ -546,7 +546,6 @@
     <string name="folder_style_reset">Сбросить стиль этой папки</string>
     <string name="folder_style_reset_nothing">Эта папка и так следует странице «Папки»</string>
     <string name="padding_margins">Внутренние и внешние отступы</string>
-    <string name="group_folder_behavior">Поведение</string>
     <string name="folder_card_side">Положение окна</string>
     <string name="folder_card_across">Центрировать окно по</string>
     <string name="folder_across_icon">Иконка папки</string>

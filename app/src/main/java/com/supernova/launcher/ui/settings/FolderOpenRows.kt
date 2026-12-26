@@ -43,7 +43,7 @@ internal object FolderOpenRows {
         // How it opens with the page's way in its place.
         val opens: (LauncherPrefs) -> FolderOpen = { pageOpen(rows.look().over(FolderLooks.page(it)), it) }
         return listOf(
-            SettingItem.Header(R.string.group_folder_window),
+            SettingItem.Header(R.string.group_open_folder),
             rows.choice(R.string.folder_look_open, OPENS, { name(openLabel(it)) }, open) {
                 name(openLabel(pageOpen(FolderLooks.page(it), it)))
             },

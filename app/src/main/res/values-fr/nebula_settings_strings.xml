@@ -543,7 +543,6 @@
     <string name="folder_style_reset">Réinitialiser le style de ce dossier</string>
     <string name="folder_style_reset_nothing">Ce dossier suit déjà la page Dossiers</string>
     <string name="padding_margins">Marges intérieures et extérieures</string>
-    <string name="group_folder_behavior">Comportement</string>
     <string name="folder_card_side">Position de la fenêtre</string>
     <string name="folder_card_across">Centrer la fenêtre sur</string>
     <string name="folder_across_icon">L’icône du dossier</string>

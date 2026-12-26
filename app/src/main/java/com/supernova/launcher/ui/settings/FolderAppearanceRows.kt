@@ -36,7 +36,7 @@ internal class FolderAppearanceRows(
     // Nebula: in the order and with the rows of the Folders page's
     // Appearance (SurfaceTemplate).
     fun rows(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.group_appearance),
+        SettingItem.Header(R.string.group_open_folder_look),
         rows.owned(
             SettingItem.StyleTarget(
                 R.string.surface_colors, SurfaceId.FOLDER, ::editColors,

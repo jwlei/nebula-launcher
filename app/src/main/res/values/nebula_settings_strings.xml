@@ -687,7 +687,6 @@
     <string name="folder_style_reset">Reset this folder\'s style</string>
     <string name="folder_style_reset_nothing">This folder already follows the Folders page</string>
     <string name="padding_margins">Padding and margins</string>
-    <string name="group_folder_behavior">Behavior</string>
     <string name="folder_card_side">Window position</string>
     <string name="folder_card_across">Center the window on</string>
     <string name="folder_across_icon">The folder\'s icon</string>
@@ -1893,4 +1892,9 @@
     <string name="home_style_keywords">home screen style, home style, home layout</string>
     <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
     <string name="section_labs_summary">Home screen styles, screen layouts and other experiments</string>
+    <!-- The groups of the Folders page, and of one folder's own page, after Folder icon: they are about the open folder, not its icon. -->
+    <string name="group_open_folder">Open folder</string>
+    <string name="group_open_folder_look">Open folder colors and border</string>
+    <string name="group_open_folder_apps">Apps in the open folder</string>
+    <string name="group_open_folder_behavior">Open folder behavior</string>
 </resources>

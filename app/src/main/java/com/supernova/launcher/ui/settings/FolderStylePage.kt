@@ -38,9 +38,11 @@ internal class FolderStylePage(
         SettingsSection(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
+                // Nebula: the icon, then the open folder, as the Folders page.
+                FolderIconRows.own(context, viewModel, target, rows) +
+                FolderOpenRows.own(context, rows) + spacing() +
                 FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
-                FolderOpenRows.own(context, rows) + spacing() + icons() + labels() +
-                FolderIconRows.own(context, viewModel, target, rows) + behavior() +
+                icons() + labels() + behavior() +
                 // Nebula: in the list too, as one widget's page has its Reset.
                 SettingItem.Row(
                     R.string.folder_style_reset, onClick = ::reset, look = SettingItem.RowLook(end = 0)
@@ -102,7 +104,7 @@ internal class FolderStylePage(
     }
 
     private fun icons(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.group_size_labels),
+        SettingItem.Header(R.string.group_open_folder_apps),
         // On, the folder has a size of its own; the look stores whether it
         // matches the home screen's, the other way round.
         rows.toggle(R.string.icon_size_own, own({ it.matchIcons?.not() }) { l, v -> l.copy(matchIcons = v?.not()) }) {
@@ -152,7 +154,7 @@ internal class FolderStylePage(
         }
         val placeName: (HeaderAt) -> String = { context.getString(EnumLabels.of(it)) }
         return listOf(
-            SettingItem.Header(R.string.group_folder_behavior),
+            SettingItem.Header(R.string.group_open_folder_behavior),
             rows.toggle(
                 R.string.folder_close_on_launch, own({ it.closeOnLaunch }) { l, v -> l.copy(closeOnLaunch = v) }
             ) { it.folderCloseOnLaunch },

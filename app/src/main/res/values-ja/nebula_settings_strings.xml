@@ -537,7 +537,6 @@
     <string name="folder_style_reset">このフォルダのスタイルをリセット</string>
     <string name="folder_style_reset_nothing">このフォルダはすでに「フォルダ」ページの設定に従っています</string>
     <string name="padding_margins">内側と外側の余白</string>
-    <string name="group_folder_behavior">動作</string>
     <string name="folder_card_side">ウィンドウの位置</string>
     <string name="folder_card_across">ウィンドウの中央揃えの基準</string>
     <string name="folder_across_icon">フォルダのアイコン</string>

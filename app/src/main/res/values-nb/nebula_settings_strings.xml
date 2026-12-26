@@ -542,7 +542,6 @@
     <string name="folder_style_reset">Tilbakestill stilen på denne mappen</string>
     <string name="folder_style_reset_nothing">Denne mappen følger allerede Mapper-siden</string>
     <string name="padding_margins">Innvendig avstand og marger</string>
-    <string name="group_folder_behavior">Oppførsel</string>
     <string name="folder_card_side">Plassering av vinduet</string>
     <string name="folder_card_across">Midtstill vinduet på</string>
     <string name="folder_across_icon">Mappens ikon</string>
@@ -1564,4 +1563,9 @@
     <string name="home_style_keywords">stil for startskjermen, liste som startskjerm</string>
     <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
     <string name="section_labs_summary">Startskjermstiler, skjermoppsett og andre eksperimenter</string>
+    <!-- The groups of the Folders page, and of one folder's own page, after Folder icon: they are about the open folder, not its icon. -->
+    <string name="group_open_folder">Åpen mappe</string>
+    <string name="group_open_folder_look">Farger og kantlinje på åpen mappe</string>
+    <string name="group_open_folder_apps">Appene i åpen mappe</string>
+    <string name="group_open_folder_behavior">Oppførsel for åpen mappe</string>
 </resources>

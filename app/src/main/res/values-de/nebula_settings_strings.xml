@@ -540,7 +540,6 @@
     <string name="folder_style_reset">Stil dieses Ordners zurücksetzen</string>
     <string name="folder_style_reset_nothing">Dieser Ordner folgt bereits der Seite „Ordner“</string>
     <string name="padding_margins">Abstände und Ränder</string>
-    <string name="group_folder_behavior">Verhalten</string>
     <string name="folder_card_side">Position des Fensters</string>
     <string name="folder_card_across">Fenster zentrieren auf</string>
     <string name="folder_across_icon">Ordner-Icon</string>
