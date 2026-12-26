@@ -3,8 +3,10 @@ package com.supernova.launcher.data
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.children
 import com.supernova.launcher.R
@@ -22,7 +24,20 @@ object BlankIcon {
 
     fun isBlank(pack: String?): Boolean = pack == PACK
 
-    fun drawable(context: Context): Drawable = Blank(context.applicationContext)
+    // Whether one was ever made: most home screens have none, and then there
+    // is nothing for the marks to look for.
+    @Volatile
+    private var made = false
+
+    fun drawable(context: Context): Drawable = Blank(context.applicationContext).also { made = true }
+
+    // Whether it is one, or draws one: in a folder's icon, under a badge.
+    fun isIn(icon: Drawable?): Boolean = when (icon) {
+        is Blank -> true
+        is IconHolder -> icon.held.any(::isIn)
+        is DrawableWrapper -> isIn(icon.drawable)
+        else -> false
+    }
 
     // Whether a faint checkerboard stands where each one is, to find it by
     // (#20): while Show transparent icons is on, and during a drag, which could
@@ -33,7 +48,9 @@ object BlankIcon {
 
         val shown: Boolean get() = on || dragging
 
-        // root: what the icons are in, drawn again when it changes.
+        // root: what the icons are in. When it changes, the views that show a
+        // transparent one are drawn again, and no others: this comes as a drag
+        // starts and ends.
         fun show(on: Boolean, root: View) = change(root) { this.on = on }
 
         fun duringDrag(dragging: Boolean, root: View) = change(root) { this.dragging = dragging }
@@ -41,11 +58,11 @@ object BlankIcon {
         private fun change(root: View, set: () -> Unit) {
             val before = shown
             set()
-            if (shown != before) redraw(root)
+            if (shown != before && made) redraw(root)
         }
 
         private fun redraw(view: View) {
-            view.invalidate()
+            if (view is ImageView && isIn(view.drawable)) view.invalidate()
             (view as? ViewGroup)?.children?.forEach(::redraw)
         }
     }
@@ -72,6 +89,11 @@ object BlankIcon {
 
             override fun getChangingConfigurations(): Int = 0
         }
+    }
+
+    // A drawable that draws other icons than its own.
+    interface IconHolder {
+        val held: List<Drawable>
     }
 
     private const val SIZE_PX = 48

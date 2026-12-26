@@ -764,7 +764,7 @@
     <ID>TooManyFunctions:EnumLabels.kt$EnumLabels</ID>
     <ID>TooManyFunctions:FastScrollerView.kt$FastScrollerView : View</ID>
     <ID>TooManyFunctions:FeedController.kt$FeedController</ID>
-    <ID>TooManyFunctions:FolderIconDrawable.kt$FolderIconDrawable : Drawable</ID>
+    <ID>TooManyFunctions:FolderIconDrawable.kt$FolderIconDrawable : DrawableIconHolder</ID>
     <ID>TooManyFunctions:HomeEditController.kt$HomeEditController$Host</ID>
     <ID>TooManyFunctions:IconPackRepository.kt$IconPackRepository</ID>
     <ID>TooManyFunctions:IconRenderer.kt$IconRenderer</ID>

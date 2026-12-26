@@ -11,6 +11,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.min
 
@@ -75,7 +76,9 @@ class BadgeDrawable(
     private val density: Float,
     // DYNAMIC only: the square picture to show in the circle.
     face: Bitmap? = null
-) : Drawable() {
+) : Drawable(), BlankIcon.IconHolder {
+
+    override val held: List<Drawable> get() = listOf(icon)
 
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = spec.color }
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = OUTLINE_COLOR }

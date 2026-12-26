@@ -17,6 +17,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.GlassPainter
@@ -90,7 +91,9 @@ class FolderIconDrawable(
     private val glass: PaneGlass? = null,
     // The icons' drop shadow, cast by the plate's outline.
     private val shadow: Boolean = false
-) : Drawable() {
+) : Drawable(), BlankIcon.IconHolder {
+
+    override val held: List<Drawable> get() = members
 
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = plateColor
