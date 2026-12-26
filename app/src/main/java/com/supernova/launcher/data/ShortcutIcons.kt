@@ -40,6 +40,7 @@ internal class ShortcutIcons(
         return when {
             photo != null -> pickedPicture(photo, shape)
             icon == null -> null
+            BlankIcon.isBlank(pack) -> icon
             AppIconSource.isAppIcon(pack) -> renderer.renderOwnIcon(icon, shape, customShape, glass)
             else -> renderer.renderPackArt(icon, shape, customShape, pack)
         }

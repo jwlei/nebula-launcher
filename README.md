@@ -145,6 +145,7 @@ additions.
   presets have separate colors for light and dark mode.
 - Icon packs, icon shapes and sizes, glass icons, and your own font for
   labels.
+- A transparent icon, for an app you want to tap but not see.
 - App opening animation: with Adaptive icon, an app opens out of the icon you
   tap and settles back on it.
 - Themed icons in your wallpaper's colors or ones you choose, with or

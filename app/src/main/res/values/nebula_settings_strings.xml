@@ -1784,6 +1784,7 @@
     <string name="about_egg_title">Well, look who is curious</string>
     <string name="about_egg_message">Five taps on an icon that does nothing. You were hoping for a secret menu, weren\'t you? This is all there is.\n\nSince you made it here: thank you for using Nebula. Sincerely.</string>
     <string name="about_egg_close">Close</string>
+    <string name="icon_transparent">Transparent</string>
     <!-- The card on top of Settings after an update. -->
     <string name="whats_new_card_hint">Tap to see what changed</string>
     <string name="whats_new_dismiss">Dismiss</string>

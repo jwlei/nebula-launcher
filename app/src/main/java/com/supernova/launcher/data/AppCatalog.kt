@@ -361,6 +361,7 @@ class AppCatalog(
     // The app's icon drawn with an edit's icon, style and shape, before the
     // profile badge. Called under renderLock.
     private fun drawEdited(app: LaunchableApp, user: UserHandle, override: AppOverride?): Drawable? {
+        if (BlankIcon.isBlank(override?.iconPackPackage)) return packDrawable(BlankIcon.PACK, BlankIcon.NAME)
         val variant = override?.iconVariant
         // Keys the pack's iconback choice, so an app keeps the same plate
         // between launches instead of shuffling on every cache rebuild.
@@ -738,12 +739,12 @@ class AppCatalog(
     // global shape; used for custom folder icons.
     fun renderPackDrawable(packPackage: String, drawableName: String): Drawable? {
         val source = packDrawable(packPackage, drawableName) ?: return null
-        return if (AppIconSource.isAppIcon(packPackage)) {
-            renderPickedAppIcon(source)
-        } else {
+        return when {
+            AppIconSource.isAppIcon(packPackage) -> renderPickedAppIcon(source)
+            BlankIcon.isBlank(packPackage) -> source
             // Under the render lock, as every other render is: one outside
             // it could draw at a Large icon's resolution, swapped in meanwhile.
-            rendered("render pack drawable") {
+            else -> rendered("render pack drawable") {
                 iconRenderer.renderPackArt(source, iconShape, customShapeSpec, packPackage)
             }
         }
@@ -794,9 +795,8 @@ class AppCatalog(
         rendered("render raw icon") { iconRenderer.renderRaw(source) } ?: source
 
     fun renderFolderPack(packPackage: String, drawableName: String): Drawable? = synchronized(renderLock) {
-        if (iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage)) {
-            return renderPackDrawable(packPackage, drawableName)
-        }
+        val plain = iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage) || BlankIcon.isBlank(packPackage)
+        if (plain) return renderPackDrawable(packPackage, drawableName)
         val source = packDrawable(packPackage, drawableName) ?: return null
         runLogged("render folder art") { iconRenderer.renderFolderArt(source, iconShape, customShapeSpec) }.getOrNull()
     }
