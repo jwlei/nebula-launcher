@@ -3371,13 +3371,13 @@ class DrawerController(
             }
             is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)
             is DrawerReorderDrag.Drop.IntoFolder -> folderDrop.into(drop.held, drop.folder)
-            is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras, tab, drop)
+            is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras.dock, tab, drop)
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the
                 // tab's sort places it.
                 if (sort == DrawerSort.CUSTOM) {
                     draggedOrder = tab to drop.keys
-                    viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
+                    viewModel.editDrawerExtras { withOrder(tab, drop.keys) }
                 }
                 tabMove.move(drop.app, drop.from, drop.to)
             }
@@ -3394,16 +3394,15 @@ class DrawerController(
     }
 
     private fun dropOnDock(
-        extras: com.supernova.launcher.data.DrawerExtras,
+        dock: com.supernova.launcher.data.DrawerDock,
         tab: String?,
         drop: DrawerReorderDrag.Drop.ToDock
     ) {
-        val dock = extras.dock
         val key = dockKeyOf(drop)
         // Nebula: a full dock says so while the item is held over it, and
         // takes no drop (DrawerReorderDrag.overDock).
         if (key == null || dock.holds(tab, key) || dock.isFull(tab, dockColumns())) return
-        viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock.withAdded(tab, key)).encode())
+        viewModel.addToDrawerDock(tab, key, dockColumns())
     }
 
     private fun dockKeyOf(drop: DrawerReorderDrag.Drop.ToDock): String? =

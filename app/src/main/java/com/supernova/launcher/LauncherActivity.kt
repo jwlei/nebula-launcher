@@ -7104,8 +7104,9 @@ class LauncherActivity :
             val menu = newItemPopup()
             menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item) {
                 val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                val dock = extras.dock.withRemoved(drawer.dockTab, key)
-                viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
+                val tab = drawer.dockTab
+                val dock = extras.dock.withRemoved(tab, key)
+                viewModel.editDrawerDock { withRemoved(tab, key) }
                 // Its id is kept while another tab's dock, or the shared one, has it.
                 val widget = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.takeIf { it !in dock.widgetIds() }
                 offerDrawerDockUndo(extras.dock, widget)
@@ -7189,22 +7190,22 @@ class LauncherActivity :
 
     private fun addToDrawerDock(tab: String?, columns: Int, pick: com.supernova.launcher.ui.ActionPick) {
         val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-        val dock = extras.dock
-        val next = when (pick) {
-            is com.supernova.launcher.ui.ActionPick.App -> pick.app.let {
-                dock.withAdded(tab, DrawerDock.appKey(it.userSerial, it.packageName, it.className))
-            }
-            is com.supernova.launcher.ui.ActionPick.Shortcut -> pick.app.let {
-                val key = DrawerDock.shortcutKey(it.userSerial, it.packageName, pick.shortcutId)
-                dock.withShortcut(tab, key, pick.label)
-            }
+        val key = when (pick) {
+            is com.supernova.launcher.ui.ActionPick.App ->
+                pick.app.let { DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
+            is com.supernova.launcher.ui.ActionPick.Shortcut ->
+                pick.app.let { DrawerDock.shortcutKey(it.userSerial, it.packageName, pick.shortcutId) }
             else -> return
         }
-        if (!dock.fits(tab, columns, 1)) {
+        val name = (pick as? com.supernova.launcher.ui.ActionPick.Shortcut)?.label
+        if (!extras.dock.fits(tab, columns, 1)) {
             Toast.makeText(this, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
             return
         }
-        viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = next).encode())
+        viewModel.editDrawerDock {
+            val added = if (name == null) withAdded(tab, key) else withShortcut(tab, key, name)
+            if (fits(tab, columns, 1)) added else this
+        }
     }
 
     // Nebula: the Private apps (AppLock), in every tab's menu and the drawer

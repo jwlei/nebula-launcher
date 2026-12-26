@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.ui.LabelConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -63,7 +64,15 @@ class LauncherPreferences(private val context: Context) {
         // Nebula: the same for what DrawerExtras holds.
         internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
             val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
-            prefs[Pref.drawerExtras.key] = transform(stored).encode()
+            val next = transform(stored)
+            if (next != stored) prefs[Pref.drawerExtras.key] = next.encode()
+        }
+
+        // Nebula: and for what LabelConfig holds.
+        internal fun editLabelConfig(prefs: MutablePreferences, transform: (LabelConfig) -> LabelConfig) {
+            val stored = LabelConfig.decode(prefs[Pref.labelConfig.key].orEmpty())
+            val next = transform(stored)
+            if (next != stored) prefs[Pref.labelConfig.key] = next.encode()
         }
 
         // Nebula: what Jump to page opens from the settings, as the pages of
@@ -185,6 +194,11 @@ class LauncherPreferences(private val context: Context) {
     // Nebula: what DrawerExtras holds alone, read and written in one edit.
     suspend fun updateDrawerExtras(transform: (DrawerExtras) -> DrawerExtras) {
         context.supernovaStore.edit { prefs -> editDrawerExtras(prefs, transform) }
+    }
+
+    // Nebula: the same for the labels' own settings by place (LabelConfig).
+    suspend fun updateLabelConfig(transform: (LabelConfig) -> LabelConfig) {
+        context.supernovaStore.edit { prefs -> editLabelConfig(prefs, transform) }
     }
 
     suspend fun setGestureBinding(gesture: String, encoded: String) {

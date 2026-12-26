@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.modes.HomeScreens
@@ -59,10 +60,7 @@ internal object CustomFont {
     fun withoutOwn(prefs: LauncherPrefs): LauncherPrefs {
         val own = LabelFont.OWN.name
         val labels = LabelConfig.decode(prefs.labelConfig)
-        val cleared = LabelContext.entries.fold(labels) { config, context ->
-            val stored = config.stored(context)
-            if (stored.font.equals(own, ignoreCase = true)) config.with(context, stored.copy(font = null)) else config
-        }
+        val cleared = labels.withoutOwn()
         val screens = HomeScreens.decode(prefs.homeScreens)
         val list = screens.list.takeIf { it.font.equals(own, ignoreCase = true) }?.copy(font = "") ?: screens.list
         return prefs.copy(
@@ -72,11 +70,17 @@ internal object CustomFont {
         )
     }
 
+    private fun LabelConfig.withoutOwn(): LabelConfig = LabelContext.entries.fold(this) { config, context ->
+        val stored = config.stored(context)
+        val own = stored.font.equals(LabelFont.OWN.name, ignoreCase = true)
+        if (own) config.with(context, stored.copy(font = null)) else config
+    }
+
     fun resetWrites(prefs: LauncherPrefs): List<PrefWrite<*>> {
         val reset = withoutOwn(prefs)
         return listOfNotNull(
             PrefWrite(Pref.labelFont, reset.labelFont).takeIf { reset.labelFont != prefs.labelFont },
-            PrefWrite(Pref.labelConfig, reset.labelConfig).takeIf { reset.labelConfig != prefs.labelConfig },
+            PartWrite.labels(prefs) { withoutOwn() }.takeIf { reset.labelConfig != prefs.labelConfig },
             PrefWrite(Pref.homeScreens, reset.homeScreens).takeIf { reset.homeScreens != prefs.homeScreens }
         )
     }

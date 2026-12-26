@@ -8,6 +8,7 @@ import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.FolderLooks
@@ -128,11 +129,12 @@ internal object FolderOpenRows {
     fun opensWrites(
         prefs: LauncherPrefs,
         open: FolderOpen,
-        grow: FolderGrow? = FolderLooks.page(prefs).grow
+        grow: (FolderLook) -> FolderGrow? = { it.grow }
     ): List<PrefWrite<*>> {
-        val extras = DrawerExtras.of(prefs)
-        val page = extras.folderPage.copy(open = open.takeIf { it in PAGE_LOOK_OPENS }, grow = grow)
-        val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.drawerExtras, extras.copy(folderPage = page).encode()))
+        val look = open.takeIf { it in PAGE_LOOK_OPENS }
+        val writes = mutableListOf<PrefWrite<*>>(
+            PartWrite.extras(prefs) { copy(folderPage = folderPage.copy(open = look, grow = grow(folderPage))) }
+        )
         if (open != FolderOpen.STATIC) {
             val fullScreen = open == FolderOpen.FULL_SCREEN || open == FolderOpen.IMMERSIVE
             writes += PrefWrite(Pref.folderMode, if (fullScreen) FolderMode.IMMERSIVE else FolderMode.WINDOW)

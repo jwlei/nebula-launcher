@@ -3,12 +3,12 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerTabOrder
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editDrawerExtras
 
 // Nebula: Separate order for other tabs, in Order on the App drawer page
 // (DrawerTabOrder). The rows of the same names above, in the same order, are then
@@ -64,5 +64,5 @@ internal class DrawerTabOrderRows(
         follows(prefs) ?: dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
 
     private fun edit(change: DrawerTabOrder.() -> DrawerTabOrder) =
-        viewModel.set(Pref.drawerExtras, DrawerTabOrder.with(viewModel.state.value.prefs, change).drawerExtras)
+        viewModel.editDrawerExtras(DrawerTabOrder.edit(viewModel.state.value.prefs, change))
 }

@@ -7,7 +7,6 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.withPlaced
 
@@ -23,15 +22,11 @@ class DrawerDockDrop(
 
     // tab: the one whose dock it is (DrawerDock.entriesFor).
     fun made(drop: DrawerDockDrag.Drop, tab: String?, columns: Int) {
-        val extras = DrawerExtras.of(viewModel.state.value.prefs)
-        val before = extras.dock
+        val before = DrawerExtras.of(viewModel.state.value.prefs).dock
         val key = before.cells(tab, columns).getOrNull(drop.from) ?: return
-        val dock = if (drop is DrawerDockDrag.Drop.Place) {
-            before.withPlaced(tab, key, drop.to, columns)
-        } else {
-            before.withRemoved(tab, key)
+        viewModel.editDrawerDock {
+            if (drop is DrawerDockDrag.Drop.Place) withPlaced(tab, key, drop.to, columns) else withRemoved(tab, key)
         }
-        viewModel.set(Pref.drawerExtras, extras.copy(dock = dock).encode())
         when (drop) {
             is DrawerDockDrag.Drop.Place -> Unit
             is DrawerDockDrag.Drop.Off -> sayRemoved(before)

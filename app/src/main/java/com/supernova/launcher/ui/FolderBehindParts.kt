@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
@@ -34,7 +36,11 @@ enum class FolderBehindParts(val darkens: Boolean, val blurs: Boolean) {
         fun writes(changed: LauncherPrefs): List<PrefWrite<*>> = listOf(
             PrefWrite(Pref.folderDim, changed.folderDim),
             PrefWrite(Pref.folderBehindBlur, changed.folderBehindBlur),
-            PrefWrite(Pref.drawerExtras, changed.drawerExtras)
+            DrawerExtras.of(changed).let { now ->
+                PartWrite.extras(changed) {
+                    copy(folderDimBeside = now.folderDimBeside, folderBlurBeside = now.folderBlurBeside)
+                }
+            }
         )
     }
 }

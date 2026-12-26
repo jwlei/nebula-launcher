@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.ThemedIconLook
@@ -66,8 +67,8 @@ object ColorReset {
     // are no part of a theme (ThemeFile takes what is written here).
     private fun labelShadows(prefs: LauncherPrefs): List<PrefWrite<*>> {
         val labels = LabelConfig.decode(prefs.labelConfig)
-        val reset = labels.withoutShadowLooks()
-        return if (reset == labels) emptyList() else listOf(PrefWrite(Pref.labelConfig, reset.encode()))
+        val plain = labels.withoutShadowLooks() == labels
+        return if (plain) emptyList() else listOf(PartWrite.labels(prefs) { withoutShadowLooks() })
     }
 
     internal fun withoutTheme(bars: SearchBarConfig) = bars.copy(

@@ -9,6 +9,7 @@ import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
@@ -103,13 +104,15 @@ data class Corners(
         } else {
             set + PrefWrite(Pref.dockBgRadius, LauncherPrefs().dockBgRadius)
         }
-        val extras = DrawerExtras.of(prefs)
-        val drawer = extras.dock.copy(
-            radiusDp = drawerDock.coerceIn(0, DrawerDockSettings.RADIUS_MAX),
-            pill = drawerDockPill,
-            background = drawerDockPanel
-        )
-        return home + PrefWrite(Pref.drawerExtras, extras.copy(dock = drawer).encode())
+        return home + PartWrite.extras(prefs) {
+            copy(
+                dock = dock.copy(
+                    radiusDp = drawerDock.coerceIn(0, DrawerDockSettings.RADIUS_MAX),
+                    pill = drawerDockPill,
+                    background = drawerDockPanel
+                )
+            )
+        }
     }
 
     companion object {
@@ -287,7 +290,7 @@ object ThemeFiles {
             PrefWrite(Pref.homeScreens, listed.homeScreens),
             PrefWrite(Pref.themedIconLook, theme.themedIcons.on(ThemedIconLook.of(prefs)).encode())
         ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } } +
-            (corners?.writes(blurred) ?: DrawerFolderBlur.writes(prefs, blurred))
+            DrawerFolderBlur.writes(prefs, blurred) + corners?.writes(prefs).orEmpty()
     }
 
     // Whether two themes are one look, whatever they are called.

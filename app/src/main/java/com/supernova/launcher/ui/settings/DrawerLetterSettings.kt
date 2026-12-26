@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerFolderPlace
@@ -143,14 +144,15 @@ internal class DrawerLetterSettings(
     ).map { it.hiddenWhen(::noLetterColumn).nested(2) }
 
     private fun edit(change: DrawerLetters.() -> DrawerLetters) =
-        write(listOf(PrefWrite(Pref.drawerExtras, DrawerLetters.with(prefs(), change).drawerExtras)))
+        write(listOf(PartWrite.extras(prefs()) { copy(letters = letters.change()) }))
 
     private fun putFolders(place: DrawerFolderPlace) {
         val then = DrawerFolderPlace.with(prefs(), place)
+        val lead = DrawerLetters.of(then).foldersLead
         write(
             listOf(
                 PrefWrite(Pref.drawerFoldersFirst, then.drawerFoldersFirst),
-                PrefWrite(Pref.drawerExtras, then.drawerExtras)
+                PartWrite.extras(prefs()) { copy(letters = letters.copy(foldersLead = lead)) }
             )
         )
     }

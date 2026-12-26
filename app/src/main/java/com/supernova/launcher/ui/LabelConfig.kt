@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LastRead
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
@@ -98,20 +99,13 @@ data class LabelConfig(
         val EMPTY = LabelConfig()
         private val EMPTY_OVERRIDE = LabelOverride()
 
-        // Labels decode on every bind, so memoize on the raw string. Binds
-        // happen on the main thread only; a stale race would just re-decode.
-        private var lastRaw: String? = null
-        private var lastDecoded: LabelConfig = EMPTY
-
-        fun decode(raw: String): LabelConfig {
-            if (raw.isBlank()) return EMPTY
-            if (raw == lastRaw) return lastDecoded
-            val decoded = runLogged("read label settings") {
-                json.decodeFromString(serializer(), raw)
-            }.getOrDefault(EMPTY)
-            lastRaw = raw
-            lastDecoded = decoded
-            return decoded
+        // Labels decode on every bind, so the last one read is kept. Nebula:
+        // text and value as one (LastRead), as an edit in the store reads it
+        // off the main thread and must not be handed another text's.
+        private val last = LastRead(EMPTY) { raw ->
+            runLogged("read label settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
         }
+
+        fun decode(raw: String): LabelConfig = last.of(raw)
     }
 }

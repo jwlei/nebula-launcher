@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.IndexApps
+import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: rows that read and write one value of IndexApps, for IndexAppsRows.
@@ -16,13 +19,23 @@ internal class IndexAppItems(
     private val rows: SettingsCatalogue.Rows
 ) {
 
+    companion object {
+        // What stores the layout and labels of its own that changed has. The
+        // labels stand in one text with the other places', which stay as stored.
+        fun writes(changed: LauncherPrefs): List<PrefWrite<*>> {
+            val labels = LabelConfig.decode(changed.labelConfig).stored(LabelContext.INDEX)
+            return listOf(
+                PrefWrite(Pref.styleConfig, changed.styleConfig),
+                PartWrite.labels(changed) { with(LabelContext.INDEX, labels) }
+            )
+        }
+    }
+
     class Bar(val range: IntRange, @StringRes val note: Int? = null)
 
     fun edit(change: IndexApps.() -> IndexApps) = save(IndexApps.with(viewModel.state.value.prefs, change))
 
-    fun save(prefs: LauncherPrefs) = viewModel.setAll(
-        listOf(PrefWrite(Pref.styleConfig, prefs.styleConfig), PrefWrite(Pref.labelConfig, prefs.labelConfig))
-    )
+    fun save(prefs: LauncherPrefs) = viewModel.setAll(writes(prefs))
 
     fun <T> choice(
         @StringRes title: Int,

@@ -41,6 +41,14 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `the drawer's extras are changed where they are stored`() {
+        // They are one text for many settings: written whole from the prefs on
+        // screen, which trail the store, a change took back the one before it.
+        val whole = Regex("""(\bset|(?<!Part)Write)\(\s*(\w+\.)*Prefs?\.drawerExtras\b""")
+        assertEquals("use editDrawerExtras, or PartWrite.extras in a setAll", emptyList<String>(), filesMatching(whole))
+    }
+
+    @Test
     fun `editor sheets open through Sheets`() {
         // Sheets.open starts a sheet expanded; the widget picker tints its own plate.
         val allowed = listOf("ui/Dialogs.kt", "ui/WidgetPickerSheet.kt")

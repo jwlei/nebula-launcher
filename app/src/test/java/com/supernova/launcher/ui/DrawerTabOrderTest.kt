@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,22 +54,25 @@ class DrawerTabOrderTest {
         assertEquals(DrawerSort.MOST_USED, DrawerTabOrder.shown(again, "tab").drawerSort)
     }
 
+    private fun sorted(prefs: LauncherPrefs, tab: String?, sort: DrawerSort): LauncherPrefs =
+        LauncherPreferences.applied(prefs, DrawerTabOrder.sortWrites(prefs, tab, sort))
+
     @Test
     fun aSortPickedInATabStaysOnItsSide() {
         val on = DrawerTabOrder.with(LauncherPrefs()) { copy(own = true) }
 
-        val inTab = DrawerTabOrder.sorted(on, "tab", DrawerSort.CUSTOM)
+        val inTab = sorted(on, "tab", DrawerSort.CUSTOM)
         assertEquals(DrawerSort.ALPHA, inTab.drawerSort)
         assertEquals(DrawerSort.CUSTOM, DrawerTabOrder.shown(inTab, "other").drawerSort)
 
-        val inAll = DrawerTabOrder.sorted(on, null, DrawerSort.MOST_USED)
+        val inAll = sorted(on, null, DrawerSort.MOST_USED)
         assertEquals(DrawerSort.MOST_USED, inAll.drawerSort)
         assertEquals(DrawerSort.ALPHA, DrawerTabOrder.shown(inAll, "tab").drawerSort)
     }
 
     @Test
     fun aSortPickedInATabIsEveryTabsWhileItIsOff() {
-        val picked = DrawerTabOrder.sorted(LauncherPrefs(), "tab", DrawerSort.CUSTOM)
+        val picked = sorted(LauncherPrefs(), "tab", DrawerSort.CUSTOM)
         assertEquals(DrawerSort.CUSTOM, picked.drawerSort)
         assertEquals(null, DrawerExtras.of(picked).tabOrder)
     }

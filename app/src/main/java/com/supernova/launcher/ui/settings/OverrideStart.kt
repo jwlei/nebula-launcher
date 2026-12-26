@@ -1,11 +1,11 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.IndexApps
-import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -50,21 +50,22 @@ object OverrideStart {
     // A page's labels: the ones it had (stored, switched off), else from
     // the ones they inherit.
     fun labels(prefs: LauncherPrefs, context: LabelContext): Switch {
-        val config = LabelConfig.decode(prefs.labelConfig)
-        val kept = config.stored(context)
         val inherited = LabelOverride(
             prefs.labelSize, prefs.labelFont.name, prefs.labelShadow, prefs.labelSingleLine,
             prefs.labelShadowColor, prefs.labelShadowStrength
         )
-        val on = if (kept.isEmpty()) inherited else kept.copy(off = false)
-        return Switch(listOf(PrefWrite(Pref.labelConfig, config.with(context, on).encode())))
+        return Switch(
+            listOf(
+                PartWrite.labels(prefs) {
+                    val kept = stored(context)
+                    with(context, if (kept.isEmpty()) inherited else kept.copy(off = false))
+                }
+            )
+        )
     }
 
     // Search by index's own layout: the one it had, else from the drawer's.
-    fun index(prefs: LauncherPrefs): Switch {
-        val on = IndexApps.withOwn(prefs, on = true)
-        return Switch(listOf(PrefWrite(Pref.styleConfig, on.styleConfig), PrefWrite(Pref.labelConfig, on.labelConfig)))
-    }
+    fun index(prefs: LauncherPrefs): Switch = Switch(IndexAppItems.writes(IndexApps.withOwn(prefs, on = true)))
 
     // The pages whose icon size can match the home screen's.
     enum class Scale(

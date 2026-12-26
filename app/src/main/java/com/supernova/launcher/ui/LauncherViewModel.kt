@@ -25,6 +25,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupEdit
 import com.supernova.launcher.data.DrawerGroupOrder
@@ -196,6 +197,10 @@ class LauncherViewModel(
     // Any one setting: viewModel.set(Pref.gridRows, 7). The settings that
     // need more than their own key written keep a function of their own.
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
+
+    // Nebula: editDrawerExtras (DrawerExtrasEdits), which every caller uses.
+    internal fun changeDrawerExtras(change: (DrawerExtras) -> DrawerExtras) =
+        persist { preferences.updateDrawerExtras(change) }
 
     // Nebula: the dock's rows, its icons keeping their page, row and column
     // (DockRows.regrid) rather than flowing onto the new rows. Every screen's
@@ -1241,11 +1246,12 @@ class LauncherViewModel(
         if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
         // Nebula: the drawer dock's widgets too, which it keeps by id alone:
         // they follow the map where the new id is a widget of the launcher's.
-        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
-        val dock = com.supernova.launcher.data.DockWidgetRestore.applied(extras.dock) { id, _ ->
-            oldToNew[id]?.takeIf { it in held } ?: id
+        preferences.updateDrawerExtras { extras ->
+            val dock = com.supernova.launcher.data.DockWidgetRestore.applied(extras.dock) { id, _ ->
+                oldToNew[id]?.takeIf { it in held } ?: id
+            }
+            extras.copy(dock = dock)
         }
-        if (dock != extras.dock) preferences.set(Pref.drawerExtras, extras.copy(dock = dock).encode())
         return true
     }
 
@@ -1408,10 +1414,8 @@ class LauncherViewModel(
     // sees the stored override (values kept while switched off); an all-null
     // or switched-off one inherits the desktop labels.
     fun updateLabelOverride(context: LabelContext, transform: (LabelOverride) -> LabelOverride) {
-        val prefs = state.value.prefs
-        val config = LabelConfig.decode(prefs.labelConfig)
-        val updated = config.with(context, transform(config.stored(context)))
-        viewModelScope.launch { preferences.set(Pref.labelConfig, updated.encode()) }
+        // Nebula: from what the store holds, as changeDrawerExtras.
+        persist { preferences.updateLabelConfig { it.with(context, transform(it.stored(context))) } }
     }
 
     fun setFolderShowCount(value: Boolean) = persist { preferences.setFolderShowCount(value) }
