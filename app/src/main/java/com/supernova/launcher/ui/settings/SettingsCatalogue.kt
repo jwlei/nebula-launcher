@@ -1788,7 +1788,8 @@ object SettingsCatalogue {
                     singleLine = { it.labelSingleLine },
                     setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
                     previewSize = { p, v -> p.copy(labelSize = v) }
-                ).withoutSwitch().summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }.findsInside(
+                ).withoutSwitch().summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }
+                    .noting { ownLabelsNote(context, it) }.findsInside(
                     R.string.label_size, R.string.label_font, R.string.label_single_line
                 ).resettable(
                     RowReset({ a, b ->

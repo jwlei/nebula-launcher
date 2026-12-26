@@ -345,6 +345,12 @@ sealed class SettingItem {
 
         fun withoutSwitch(): LabelGroup = apply { hasSwitch = false }
 
+        // Nebula: a second line under the first, null for none.
+        var note: (LauncherPrefs) -> CharSequence? = { null }
+            private set
+
+        fun noting(note: (LauncherPrefs) -> CharSequence?): LabelGroup = apply { this.note = note }
+
         fun summedUpAs(font: (LauncherPrefs) -> CharSequence): LabelGroup = apply { fontInSummary = font }
     }
 

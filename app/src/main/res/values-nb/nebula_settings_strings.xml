@@ -1547,4 +1547,6 @@
     <!-- Widgets page: its first group, a row for each widget on the home screen, and what it says with none. Widgets &amp; shortcuts is the button in edit mode. -->
     <string name="your_widgets">Modulene dine</string>
     <string name="your_widgets_none">Ingen moduler ennå. Hold på et tomt sted på startskjermen og trykk Moduler og snarveier.</string>
+    <!-- Icons and labels: the pages with Custom labels on, whose labels these settings do not change. As icon_size_own_on. -->
+    <string name="labels_own_on">Har egne etiketter: %1$s</string>
 </resources>

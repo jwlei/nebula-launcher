@@ -33,7 +33,9 @@ internal class LabelShadowRows(
             prefs.copy(labelShadow = shadow.on, labelShadowColor = shadow.color, labelShadowStrength = shadow.strength)
         }
         return listOf(
-            switch(place, R.string.label_shadow_default_summary),
+            // Which pages it leaves out, once one has labels of its own.
+            switch(place) { ownLabelsNote(context, it) ?: context.getString(R.string.label_shadow_default_summary) }
+                .apply { describedBy(R.string.label_shadow_default_summary) },
             color(place),
             strength(place, min = 0, note = R.string.text_shadow_note)
         )
@@ -70,9 +72,11 @@ internal class LabelShadowRows(
         return listOf(switch(place)) + under.map { it.hiddenWhen(off).nested() }
     }
 
-    private fun switch(place: Place, subtitle: Int = 0): SettingItem = SettingItem.Toggle(
+    private fun switch(
+        place: Place, subtitle: ((LauncherPrefs) -> CharSequence?)? = null
+    ): SettingItem = SettingItem.Toggle(
         R.string.label_shadow,
-        subtitle = subtitle,
+        subtitleText = subtitle,
         get = { place.of(it).shown },
         set = { on -> place.edit { switched(on) } }
     )
