@@ -119,6 +119,7 @@ class DrawerController(
         binding.drawerTabs,
         indicatorColor = { tabIndicatorColor },
         animationMs = { Animations.duration(viewModel.state.value.prefs, it) },
+        mayMove = { !DrawerLock.refused(context, viewModel) },
         onMoved = viewModel::arrangeTabs
     )
 

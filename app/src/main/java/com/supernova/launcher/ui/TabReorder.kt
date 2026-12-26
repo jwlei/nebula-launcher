@@ -25,6 +25,8 @@ class TabReorder(
     private val indicatorColor: () -> Int,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
+    // Nebula: asked as a drag would begin; false says why itself (DrawerLock).
+    private val mayMove: () -> Boolean = { true },
     // The group tabs' ids in their new order, All's (AllTab.ID) among them
     // unless it is hidden.
     private val onMoved: (List<String>) -> Unit
@@ -104,7 +106,9 @@ class TabReorder(
                 closeMenu = null
             }
             MotionEvent.ACTION_MOVE -> {
-                if (dragging == null && armedView === view && abs(ev.rawX - downRawX) > slop) start(view)
+                if (dragging == null && armedView === view && abs(ev.rawX - downRawX) > slop) {
+                    if (mayMove()) start(view) else armedView = null
+                }
                 if (dragging === view) move(ev.rawX)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {

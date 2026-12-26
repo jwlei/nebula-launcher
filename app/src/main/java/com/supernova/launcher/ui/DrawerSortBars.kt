@@ -39,7 +39,10 @@ class DrawerSortBars(
     }
 
     init {
-        listButton.setOnClickListener { view -> pickListOrder(view) }
+        listButton.setOnClickListener { view ->
+            // Nebula: another sort moves every app.
+            if (!DrawerLock.refused(context, viewModel)) pickListOrder(view)
+        }
     }
 
     // topRow: the top row is showing; list: the list's button may show

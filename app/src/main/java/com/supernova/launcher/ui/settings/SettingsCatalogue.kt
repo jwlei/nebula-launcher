@@ -1024,7 +1024,7 @@ object SettingsCatalogue {
                 )
             ) + DrawerScrollbarRows(context, viewModel, rows, letterRows).items() + letterRows.order() +
                 DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs).items() + listOf(
-                // Nebula (K1): as the main list's Lock app order.
+                // Nebula (K1): as the main list's Lock app drawer.
                 LockRows.drawer(viewModel),
                 SettingItem.Header(R.string.group_drawer_opening),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).

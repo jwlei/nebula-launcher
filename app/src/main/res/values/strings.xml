@@ -1437,8 +1437,8 @@
     <string name="reset_order">Reset custom app order</string>
     <string name="lock_home">Lock layout</string>
     <string name="unlock_home">Unlock layout</string>
-    <string name="lock_drawer">Lock app order</string>
-    <string name="unlock_drawer">Unlock app order</string>
+    <string name="lock_drawer">Lock app drawer</string>
+    <string name="unlock_drawer">Unlock app drawer</string>
     <string name="reset_order_title">Reset custom app order?</string>
     <string name="reset_order_message">The apps go back to the sort order. The order you made by dragging is lost.</string>
     <string name="reset_order_confirm">Reset</string>

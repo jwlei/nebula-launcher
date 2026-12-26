@@ -1221,8 +1221,8 @@
     <string name="reset_order">Tilbakestill egen apprekkefølge</string>
     <string name="lock_home">Lås oppsettet</string>
     <string name="unlock_home">Lås opp oppsettet</string>
-    <string name="lock_drawer">Lås apprekkefølgen</string>
-    <string name="unlock_drawer">Lås opp apprekkefølgen</string>
+    <string name="lock_drawer">Lås appskuffen</string>
+    <string name="unlock_drawer">Lås opp appskuffen</string>
     <string name="reset_order_title">Vil du tilbakestille den egne apprekkefølgen?</string>
     <string name="reset_order_message">Appene går tilbake til sorteringsrekkefølgen. Rekkefølgen du laget ved å dra, går tapt.</string>
     <string name="reset_order_confirm">Tilbakestill</string>

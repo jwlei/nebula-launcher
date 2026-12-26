@@ -862,12 +862,13 @@
     <string name="lock_home_layout">Lås oppsettet</string>
     <string name="lock_home_layout_summary">Ikoner og moduler blir der de er. Lås opp ved å holde på et tomt sted på startskjermen og så på hengelåsen</string>
     <string name="lock_relock_summary">Når du har låst opp fra startskjermen, låses oppsettet igjen når du åpner en app eller skjermen slås av</string>
-    <string name="lock_drawer_order">Lås apprekkefølgen</string>
-    <string name="lock_drawer_order_summary">Å dra en app flytter den ikke lenger i skuffen</string>
+    <string name="lock_drawer_order">Lås appskuffen</string>
+    <string name="lock_drawer_order_summary">Apper, mapper, faner og skuffedokken blir der de er</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Ikoner og moduler blir der de er</string>
     <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
-    <string name="unlock_drawer_done">Appene kan flyttes i appskuffen</string>
+    <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i appskuffen</string>
+    <string name="drawer_locked_toast">Appskuffen er låst</string>
     <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst (lås det igjen i Innstillinger &gt; Startskjerm &gt; Lås oppsettet)</string>
     <string name="index_columns">Knappekolonner</string>
     <string name="color_name_red">Rød</string>
@@ -1322,7 +1323,7 @@
     <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
     <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås startskjermen</string>
-    <string name="was_lock_drawer_order">Lås rekkefølgen i skuffen, Lås skuffen</string>
+    <string name="was_lock_drawer_order">Lås apprekkefølgen, Lås rekkefølgen i skuffen, Lås skuffen</string>
     <string name="was_drawer_tabs_folders">Grupper i skuffen</string>
     <string name="was_status_dock_shade">Toning bak statusfeltet og dokken</string>
     <string name="was_home_tint">Farger og bakgrunn</string>

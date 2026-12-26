@@ -9,8 +9,8 @@ import com.supernova.launcher.ui.editDrawerExtras
 
 // Nebula (K1): the locks as rows, so search finds them: the home screen's
 // layout (desktopLocked) and its relock (desktopAutoRelock), which edit
-// mode's panel had alone (EditLockedPanel), and the drawer's order
-// (DrawerExtras.locked). The main list's two buttons of the same names
+// mode's panel had alone (EditLockedPanel), and the drawer
+// (DrawerExtras.locked, DrawerLock). The main list's two buttons of the same names
 // (LockButtons) stay as shortcuts to the same values.
 internal object LockRows {
 
