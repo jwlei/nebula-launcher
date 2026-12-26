@@ -10,6 +10,7 @@ import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.DrawerTabOrder
 import com.supernova.launcher.ui.LetterPlace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -84,6 +85,19 @@ class DrawerLetterSettingsTest {
         assertFalse(R.string.letter_line in shown(prefs(on.copy(first = 2))))
         // Pages have no headings.
         assertEquals(listOf(folders), shown(prefs(on, style = DrawerStyle.PAGED_GRID)))
+    }
+
+    // Grouped by letter in the other tabs alone, the headings are there to set.
+    @Test
+    fun theHeadingsRowsComeWithTheOtherTabsOwnOrderToo() {
+        val heading = R.string.letter_heading_size
+        fun others(sort: DrawerSort, own: Boolean = true) =
+            DrawerTabOrder.with(prefs()) { copy(own = own, sort = sort, grouped = true) }
+
+        assertFalse(heading in shown(others(DrawerSort.ALPHA, own = false)))
+        assertTrue(heading in shown(others(DrawerSort.ALPHA)))
+        assertFalse(R.string.letter_first in shown(others(DrawerSort.ALPHA)))
+        assertTrue(R.string.letter_first in shown(others(DrawerSort.MOST_USED)))
     }
 
     @Test

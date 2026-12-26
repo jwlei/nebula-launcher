@@ -28,19 +28,16 @@ internal class DrawerScrollbarRows(
         ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID) },
         rows.color(
             R.string.scroller_color, { it.drawerScrubberColor },
-            // As the scroller's own switch, none in the paged style.
-        ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen {
-            dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                // Nebula: the letters' is Selected letter color, below.
-                ?: dependsOn(R.string.scroller_style, noLetterColumn(it) == null)
-        }.resetsWhile { noLetterColumn(it) != null }.searchableBy(R.string.drawer_scrollbar).nested(),
-        // Nebula: the scrollbar or the letter column, and its side.
+            // The letters' is Selected letter color, below.
+        ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen(::noPlainBar)
+            .resetsWhile { noLetterColumn(it) != null }.searchableBy(R.string.drawer_scrollbar).nested(),
+        // Nebula: the scrollbar or the letter column: All's, the other tabs
+        // having a row of their own for it (DrawerTabOrderRows).
         rows.choice(
             R.string.scroller_style, DrawerScrollStyle.entries,
             { it.drawerScrollStyle }, { EnumLabels.of(it) },
             subtitle = { context.getString(DrawerRowValues.scrollStyle(it)) }
-        ) { viewModel.set(Pref.drawerScrollStyle, it) }.hiddenWhen(::noScrollbar)
+        ) { viewModel.set(Pref.drawerScrollStyle, it) }.hiddenWhen(::noBar)
             .searchableBy(R.string.drawer_scrollbar).nested()
     )
 
