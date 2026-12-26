@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,8 @@ import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.CastShadow
+import com.supernova.launcher.ui.backdrop.drawFaded
+import com.supernova.launcher.ui.backdrop.fadesItself
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -338,6 +341,11 @@ class DrawerDockRow(private val context: Context) {
     // its own height and foot margin, so the sheet lays it over the end of
     // the list above it (drawn after it, so on top).
     private class Overlay(context: Context) : FrameLayout(context) {
+        // Nebula: faded, it keeps its shadow (ShadowFade).
+        override fun onSetAlpha(alpha: Int): Boolean = fadesItself
+
+        override fun draw(canvas: Canvas) = drawFaded(canvas) { super.draw(it) }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
             (layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin = -(measuredHeight + it.bottomMargin) }

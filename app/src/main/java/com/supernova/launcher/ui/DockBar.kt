@@ -6,6 +6,8 @@ import android.graphics.Path
 import android.util.AttributeSet
 import android.widget.LinearLayout
 import androidx.core.graphics.withClip
+import com.supernova.launcher.ui.backdrop.drawFaded
+import com.supernova.launcher.ui.backdrop.fadesItself
 
 // The dock's bar. Its background (or blur) fills its bounds; the inset and
 // behind-nav options move and size the bar itself. While its pages move
@@ -70,6 +72,11 @@ open class DockBar @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         shape = null
     }
+
+    // Nebula: faded, it keeps its shadow (ShadowFade).
+    override fun onSetAlpha(alpha: Int): Boolean = fadesItself
+
+    override fun draw(canvas: Canvas) = drawFaded(canvas) { super.draw(it) }
 
     override fun dispatchDraw(canvas: Canvas) {
         if (clipping) canvas.withClip(slideClip()) { super.dispatchDraw(this) } else super.dispatchDraw(canvas)
