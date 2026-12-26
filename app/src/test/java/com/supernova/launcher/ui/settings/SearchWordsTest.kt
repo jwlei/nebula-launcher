@@ -162,7 +162,7 @@ class SearchWordsTest {
                         val name = text(SettingsSearchIndex.nameOf(row, title))
                         SettingsSearchIndex.Entry(
                             page, row, text(page), name, haystack = "$name ${text(page)} $words"
-                        ).apply { inside = title != row.title }
+                        ).apply { if (title != row.title) holder = text(SettingsSearchIndex.nameOf(row, row.title)) }
                     }
                 }
             }

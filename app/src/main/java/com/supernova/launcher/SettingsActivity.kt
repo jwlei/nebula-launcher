@@ -1612,7 +1612,7 @@ class SettingsActivity : AppCompatActivity() {
     // Leading icons for the root list.
     @androidx.annotation.DrawableRes
     private fun sectionIcon(@androidx.annotation.StringRes sectionTitle: Int): Int =
-        ROOT_SECTIONS[sectionTitle]?.first ?: 0
+        com.supernova.launcher.ui.settings.MainPages.ALL[sectionTitle]?.icon ?: 0
 
     // Blur where the preview shows the drawer's surface on the wallpaper:
     // the drawer itself, and the search window that wears it.
@@ -1712,7 +1712,7 @@ class SettingsActivity : AppCompatActivity() {
     // Root-row blurbs. Long on purpose so they render under the
     // title instead of as value pills.
     private fun sectionSubtitle(@androidx.annotation.StringRes sectionTitle: Int): CharSequence? =
-        ROOT_SECTIONS[sectionTitle]?.second?.let(::getString)
+        com.supernova.launcher.ui.settings.MainPages.ALL[sectionTitle]?.blurb?.let(::getString)
 
     // Nebula: what a new query found, for a screen reader: the list under
     // the field changes with every letter and nothing said so. The notice
@@ -1849,7 +1849,11 @@ class SettingsActivity : AppCompatActivity() {
         val title = marked(entry.itemLabel, words)
         val open: () -> Unit = {
             val hidden = entry.hiddenBy(viewModel.state.value.prefs)
-            if (hidden == null) {
+            // Nebula: a link opens where it leads, its results behind it.
+            val link = liveRow(entry) as? SettingItem.SectionLink
+            if (hidden == null && link != null) {
+                link.onClick()
+            } else if (hidden == null) {
                 navigateTo(entry.sectionTitleRes, entry.spot)
                 // Nebula: a picker's row opens it too (SearchOpens).
                 SearchOpens.pickerOf(liveRow(entry))?.invoke()
@@ -1919,21 +1923,22 @@ class SettingsActivity : AppCompatActivity() {
         underPage: Boolean = false
     ): CharSequence? {
         val entry = hit.entry
-        val reason = when (hidden?.needs) {
-            null -> 0
-            SettingItem.HiddenBy.Needs.ON -> R.string.settings_search_needs_on
-            SettingItem.HiddenBy.Needs.OFF -> R.string.settings_search_needs_off
-            SettingItem.HiddenBy.Needs.OTHER -> R.string.settings_search_depends_on
+        // Nebula: a row that only says how says it here too (HowToRow).
+        val told = entry.description.takeIf { hidden == null && (hit.byDescription || entry.row.tells) }
+        // A page's own hit is named by its title alone.
+        val page = entry.sectionLabel.takeUnless { underPage || entry.isPage }
+        val over = listOf(entry.card, entry.holder).filter { it.isNotEmpty() }
+        return (listOf(page) + over + told + hitNeeds(entry, hidden)).filterNotNull().distinct()
+            .joinToString(" · ").ifEmpty { null }
+    }
+
+    // Nebula: what a row hidden or greyed on its page needs, null for one that works.
+    private fun hitNeeds(entry: SettingsSearchIndex.Entry, hidden: SettingItem.HiddenBy?): String? {
+        val needs = com.supernova.launcher.ui.settings.HitNeeds
+        if (hidden != null) return needs.hidden(this, hidden)
+        return liveRow(entry)?.let {
+            needs.greyed(this, it, pageItems(entry.sectionTitleRes), viewModel.state.value.prefs)
         }
-        val detail = if (hidden == null) {
-            // Nebula: a row that only says how says it here too (HowToRow).
-            entry.description.takeIf { hit.byDescription || entry.row.tells }
-        } else {
-            getString(reason, getString(hidden.setting))
-        }
-        return listOfNotNull(
-            entry.sectionLabel.takeUnless { underPage }, entry.card.takeIf { it.isNotEmpty() }, detail
-        ).joinToString(" · ").ifEmpty { null }
     }
 
     // Nebula: keyboard is false for a search brought back, whose results are
@@ -3444,26 +3449,6 @@ class SettingsActivity : AppCompatActivity() {
         private const val TICK_LIST_GAP_DP = 8
         private const val TICK_ROW_MIN_DP = 48
         private const val BUTTON_BAR_EXTRA_DP = 12
-
-        // Each root section's icon and the blurb under its title.
-        private val ROOT_SECTIONS: Map<Int, Pair<Int, Int>> = mapOf(
-            R.string.settings_section_home to (R.drawable.ic_settings_home to R.string.section_home_summary),
-            R.string.settings_section_dock to (R.drawable.ic_settings_dock to R.string.section_dock_subtitle),
-            R.string.settings_section_drawer to (R.drawable.ic_settings_drawer to R.string.section_drawer_summary),
-            R.string.settings_section_search to (R.drawable.ic_settings_search to R.string.section_search_summary),
-            R.string.settings_section_feed to (R.drawable.ic_settings_feed to R.string.section_feed_subtitle),
-            R.string.settings_section_folders to (R.drawable.ic_settings_folders to R.string.section_folders_subtitle),
-            R.string.group_popup to (R.drawable.ic_settings_popup to R.string.section_popup_subtitle),
-            R.string.settings_section_icons to (R.drawable.ic_settings_icons to R.string.section_icons_subtitle),
-            R.string.gestures to (R.drawable.ic_settings_gestures to R.string.section_gestures_subtitle),
-            R.string.settings_section_backup to (R.drawable.ic_settings_backup to R.string.section_backup_subtitle),
-            R.string.about to (R.drawable.ic_settings_about to R.string.section_about_subtitle),
-            R.string.labs to (R.drawable.ic_settings_labs to R.string.section_labs_summary),
-            R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle),
-            R.string.launcher_settings to (R.drawable.ic_settings_launcher to R.string.section_launcher_subtitle),
-            R.string.group_animations to (R.drawable.ic_settings_animations to R.string.section_animations_subtitle),
-            R.string.hidden_private_apps to (R.drawable.ic_settings_private to R.string.section_hidden_private_subtitle)
-        )
 
         private const val STATE_TAB = "settings_tab"
 

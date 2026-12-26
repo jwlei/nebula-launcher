@@ -31,6 +31,29 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         internal val title: String = fold(itemLabel)
         internal val page: String = fold(sectionLabel)
 
+        // Nebula: the words given it besides, an older name among them, for
+        // the ranking. Not a color sheet's: they name what many pages have.
+        internal val ownWords: String =
+            if (row is SettingItem.StyleTarget) "" else this.haystack.removePrefix("$title $page")
+
+        // Nebula: a page of the main list, not a row (MainPages).
+        var isPage: Boolean = false
+            private set
+
+        fun asPage(): Entry = apply { isPage = true }
+
+        private val lead: SearchMatch.Lead get() = when {
+            isPage -> SearchMatch.Lead.PAGE
+            row is SettingItem.SectionLink -> SearchMatch.Lead.LINK
+            else -> SearchMatch.Lead.NONE
+        }
+
+        internal fun rank(words: List<List<String>>, byDescription: Boolean, prefs: LauncherPrefs): Int {
+            val greyed = row.waitingOn(prefs) != null || row.blockedBy(prefs) != null
+            val found = SearchMatch.Found(words, byDescription, greyed)
+            return SearchMatch.rank(title, page, ownWords, found, lead)
+        }
+
         @get:StringRes
         val itemTitleRes: Int get() = row.title
 
@@ -44,8 +67,10 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             private set
 
         // Nebula: a control in the row's sheet or dialog, listed by its own
-        // name (SettingItem.searchTitles).
-        internal var inside: Boolean = false
+        // name (SettingItem.searchTitles): the row's name, which its line
+        // says, as every part's colours have a Gradient. "" for a row itself.
+        internal var holder: String = ""
+        internal val inside: Boolean get() = holder.isNotEmpty()
 
         fun at(spot: RowSpot, card: String): Entry = apply {
             this.spot = spot
@@ -67,8 +92,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
     // A found entry; byDescription when its description line was needed
     // to match, so the hit can show that line.
-    // Nebula: leads for a link to a page the query names, which the results
-    // list before any page's rows (SearchMatch.rank).
+    // Nebula: leads for a page the query names, or a link to one, which the
+    // results list before any page's rows (SearchMatch.rank).
     class Hit(val entry: Entry, val byDescription: Boolean, val leads: Boolean = false)
 
     // Nebula: what a query found, and the query it was found by where that
@@ -149,12 +174,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             if (!entry.row.visibleIf(prefs)) continue
             val byTitle = words.all { forms -> forms.any(entry.haystack::contains) }
             if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
-                val rank = SearchMatch.rank(
-                    entry.title, entry.page, words, byDescription = !byTitle,
-                    // What is in a surface's color sheet names no page.
-                    link = entry.row is SettingItem.SectionLink ||
-                        (entry.row is SettingItem.StyleTarget && !entry.inside)
-                )
+                val rank = entry.rank(words, byDescription = !byTitle, prefs)
                 found += Hit(entry, byDescription = !byTitle, leads = rank < SearchMatch.LINKS) to rank
             }
         }
@@ -239,6 +259,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             val sections = SettingsCatalogue.sections(context, viewModel, actions) +
                 SettingsCatalogue.styleSection(context, viewModel, actions)
             val entries = buildList {
+                addAll(MainPages.entries(context))
                 for (section in sections) {
                     val cards = RowSpot.cards(section.items)
                     for (item in section.items) {
@@ -282,7 +303,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                 itemLabel = itemLabel,
                 haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
                 description = description?.let(context::getString).orEmpty()
-            ).apply { inside = titleRes != item.title }
+            ).apply { if (titleRes != item.title) holder = context.getString(nameOf(item, item.title)) }
         }
     }
 }

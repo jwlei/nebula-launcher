@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -348,6 +349,66 @@ class SettingsSearchIndexTest {
             listOf("Dock: Dock background", "Drawer dock: Dock background"),
             index.labels("transparent dock")
         )
+    }
+
+    // N2: the page itself, which a tap opens, before a link of the same words
+    // and every row; a part's row on Theme after the part's own page.
+    @Test
+    fun aPageOfTheMainListIsAHitOfItsOwnAndLeads() {
+        fun page(name: String, blurb: String) = SettingsSearchIndex.Entry(
+            sectionTitleRes = 1, row = MainPages.row(name.length, 9), sectionLabel = name, itemLabel = name,
+            haystack = name.lowercase(), description = blurb
+        ).asPage()
+        val part = SettingItem.StyleTarget(3, SurfaceId.DOCK, onClick = {})
+        val index = SettingsSearchIndex(
+            listOf(
+                page("Dock", "Icons, background and pages"), page("App drawer", "Layout, tabs and dock"),
+                SettingsSearchIndex.Entry(1, part, "Theme", "Dock", "dock theme"), on("Dock", "Dock background")
+            )
+        )
+        val hits = index.search("dock", LauncherPrefs())
+
+        assertEquals(listOf("Dock", "Dock background", "Dock", "App drawer"), hits.map { it.entry.itemLabel })
+        assertEquals(listOf("Dock", "Dock", "Theme", "App drawer"), hits.map { it.entry.sectionLabel })
+        assertEquals(listOf(true, false, false, false), hits.map { it.leads })
+        assertEquals("App drawer", index.search("drawer", LauncherPrefs()).first { it.leads }.entry.itemLabel)
+        assertTrue(index.search("background", LauncherPrefs()).first { it.entry.isPage }.byDescription)
+    }
+
+    // N4: by its own words or older name, a row comes before one that only
+    // holds a word of the query and owes the rest to its page.
+    @Test
+    fun aRowFoundByItsOwnWordsComesRightAfterTheTitlesThatHoldTheQuery() {
+        val index = SettingsSearchIndex(
+            listOf(
+                on("Home screen", "Navigation bar button color"),
+                on("Gestures", "When you press Home on the home screen", keywords = "home button action"),
+                on("Gestures", "The home button")
+            )
+        )
+        assertEquals(
+            listOf(
+                "Gestures: The home button", "Gestures: When you press Home on the home screen",
+                "Home screen: Navigation bar button color"
+            ),
+            index.labels("home button")
+        )
+    }
+
+    @Test
+    fun aRowGreyedNowComesAfterTheOnesThatWork() {
+        fun font(page: String, row: SettingItem) =
+            SettingsSearchIndex.Entry(1, row, page, "Label font", "label font ${page.lowercase()}")
+        val index = SettingsSearchIndex(
+            listOf(
+                font("Dock", toggle().waitsOn(5) { !it.dockLabels }), font("Folders", toggle().blockedWhen { 6 }),
+                font("Icons", toggle()), on("Dock", "Label font size of the dock")
+            )
+        )
+        val off = index.search("label font", LauncherPrefs(dockLabels = false)).map { it.entry.sectionLabel }
+        assertEquals(listOf("Icons", "Dock", "Dock", "Folders"), off)
+        val on = index.search("label font", LauncherPrefs(dockLabels = true)).map { it.entry.sectionLabel }
+        assertEquals(listOf("Dock", "Icons", "Dock", "Folders"), on)
     }
 
     @Test
