@@ -659,8 +659,6 @@
     <string name="index_place_keywords">côté du bouton index, à côté de la barre de recherche, à côté des onglets</string>
     <string name="index_in_drawer">Bouton Rechercher par index</string>
     <string name="system_bars_fold">Barres d’état et de navigation</string>
-    <string name="status_bar_hidden">Barre d’état masquée</string>
-    <string name="status_bar_shown">Barre d’état affichée</string>
     <string name="bar_black_when_off">Si désactivé, la barre est noire</string>
     <string name="search_also_finds">Trouve aussi</string>
     <string name="list_app_look">Apparence des applis</string>

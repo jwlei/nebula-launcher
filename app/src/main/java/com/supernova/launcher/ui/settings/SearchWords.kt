@@ -34,6 +34,10 @@ internal object SearchWords {
         ),
         R.string.change_wallpaper_keywords to listOf(R.string.wallpaper_change),
         R.string.hide_status_bar_keywords to listOf(R.string.hide_status_bar),
+        // The fold these were in.
+        R.string.system_bars_fold to listOf(
+            R.string.hide_status_bar, R.string.transparent_status, R.string.transparent_nav
+        ),
         R.string.page_indicator_keywords to listOf(
             R.string.page_indicator, R.string.page_indicator_look, R.string.page_indicator_home
         ),

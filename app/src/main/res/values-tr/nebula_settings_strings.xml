@@ -654,8 +654,6 @@
     <string name="index_place_keywords">dizin düğmesi yeri, arama çubuğunun yanında, sekmelerin yanında</string>
     <string name="index_in_drawer">Dizinle ara düğmesi</string>
     <string name="system_bars_fold">Durum ve gezinme çubukları</string>
-    <string name="status_bar_hidden">Durum çubuğu gizli</string>
-    <string name="status_bar_shown">Durum çubuğu görünüyor</string>
     <string name="bar_black_when_off">Kapalıyken çubuk siyahtır</string>
     <string name="search_also_finds">Şunları da bulur</string>
     <string name="list_app_look">Uygulamaların görünümü</string>

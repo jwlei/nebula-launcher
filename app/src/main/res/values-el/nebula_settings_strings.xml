@@ -654,8 +654,6 @@
     <string name="index_place_keywords">πλευρά κουμπιού ευρετηρίου, δίπλα στη γραμμή αναζήτησης, δίπλα στις καρτέλες</string>
     <string name="index_in_drawer">Κουμπί αναζήτησης με ευρετήριο</string>
     <string name="system_bars_fold">Γραμμές κατάστασης και πλοήγησης</string>
-    <string name="status_bar_hidden">Γραμμή κατάστασης κρυφή</string>
-    <string name="status_bar_shown">Γραμμή κατάστασης ορατή</string>
     <string name="bar_black_when_off">Όταν είναι ανενεργό, η γραμμή είναι μαύρη</string>
     <string name="search_also_finds">Βρίσκει επίσης</string>
     <string name="list_app_look">Εμφάνιση εφαρμογών</string>

@@ -649,8 +649,6 @@
     <string name="index_place_keywords">索引ボタンの位置, 検索バーの横, タブの横</string>
     <string name="index_in_drawer">「索引で検索」ボタン</string>
     <string name="system_bars_fold">ステータスバーとナビゲーションバー</string>
-    <string name="status_bar_hidden">ステータスバーは非表示</string>
-    <string name="status_bar_shown">ステータスバーは表示中</string>
     <string name="bar_black_when_off">オフにすると、バーは黒になります</string>
     <string name="search_also_finds">その他の検索対象</string>
     <string name="list_app_look">アプリの外観</string>

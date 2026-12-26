@@ -649,8 +649,6 @@
     <string name="index_place_keywords">索引按钮位置, 搜索栏旁边, 标签页旁边</string>
     <string name="index_in_drawer">索引搜索按钮</string>
     <string name="system_bars_fold">状态栏和导航栏</string>
-    <string name="status_bar_hidden">状态栏已隐藏</string>
-    <string name="status_bar_shown">状态栏已显示</string>
     <string name="bar_black_when_off">关闭后，此栏为黑色</string>
     <string name="search_also_finds">同时搜索</string>
     <string name="list_app_look">应用外观</string>

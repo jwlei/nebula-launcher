@@ -605,27 +605,6 @@ object SettingsCatalogue {
                     onClick = { actions.openSection(R.string.settings_section_icons) }
                 ),
                 LauncherStyleMenu(context, viewModel, actions).homeLink(),
-                SettingItem.Header(R.string.group_appearance),
-                // Nebula: named for what it does here: the home screen has no
-                // surface of its own, only the wallpaper.
-                SurfaceRows.colors(context, actions, SurfaceId.HOME, R.string.home_tint)
-                    .searchableBy(R.string.surface_colors),
-                SettingItem.Toggle(
-                    R.string.status_dock_shade,
-                    get = { it.showScrims },
-                    set = { viewModel.set(Pref.showScrims, it) },
-                    subtitle = R.string.status_dock_shade_summary
-                ),
-                // Nebula: its labels, and their own look, as the dock, drawer
-                // and folders have them.
-                SettingItem.Toggle(
-                    R.string.home_labels,
-                    get = { it.showLabels },
-                    set = { viewModel.set(Pref.showLabels, it) }
-                )
-            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DESKTOP) {
-                needsOn(R.string.home_labels, !it.showLabels)
-            } + listOfNotNull(
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Row(
                     R.string.desktop_grid,
@@ -644,6 +623,16 @@ object SettingsCatalogue {
                         )
                     }
                 ),
+                // Nebula: its labels, and their own look, as the dock, drawer
+                // and folders have them.
+                SettingItem.Toggle(
+                    R.string.home_labels,
+                    get = { it.showLabels },
+                    set = { viewModel.set(Pref.showLabels, it) }
+                )
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DESKTOP) {
+                needsOn(R.string.home_labels, !it.showLabels)
+            } + listOfNotNull(
                 // Nebula (I1): the page's room, folded; its summary as every
                 // surface page's ("Padding 8 × 4", across by down).
                 SettingsFold.head(R.string.padding_margins) {
@@ -665,19 +654,6 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(desktopPaddingV = v) }
                 ).nested(),
-                rows.choice(
-                    R.string.home_orientation, com.supernova.launcher.ui.HomeOrientation.entries,
-                    { com.supernova.launcher.ui.HomeOrientation.fromPrefs(it) },
-                    // Default is portrait on a phone and rotates on a tablet.
-                    { EnumLabels.of(it, com.supernova.launcher.data.DeviceProfile.isWide(context)) }
-                ) { viewModel.set(Pref.homeOrientation, it.name) }.blockedWhen {
-                    // Android 16 turns a large screen with the system's
-                    // rotation and ignores what an app asks for.
-                    R.string.orientation_system_owned.takeIf { _ ->
-                        android.os.Build.VERSION.SDK_INT >= ANDROID_16 &&
-                            com.supernova.launcher.data.DeviceProfile.isWide(context)
-                    }
-                }.searchableBy(R.string.home_orientation_keywords),
                 // Nebula: over the wallpaper's effects, the same choices as edit
                 // mode's Wallpapers (WallpaperSources).
                 SettingItem.Header(R.string.group_wallpaper),
@@ -686,6 +662,16 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.wallpaper_change_summary) },
                     onClick = actions.pickWallpaper
                 ).describedBy(R.string.wallpaper_change_summary),
+                // Nebula: named for what it does here: the home screen has no
+                // surface of its own, only the wallpaper.
+                SurfaceRows.colors(context, actions, SurfaceId.HOME, R.string.home_tint)
+                    .searchableBy(R.string.surface_colors),
+                SettingItem.Toggle(
+                    R.string.status_dock_shade,
+                    get = { it.showScrims },
+                    set = { viewModel.set(Pref.showScrims, it) },
+                    subtitle = R.string.status_dock_shade_summary
+                ),
                 rows.choice(
                     R.string.wallpaper_scroll, com.supernova.launcher.ui.WallpaperScrollMode.entries,
                     { com.supernova.launcher.ui.WallpaperScrollMode.fromPrefs(it) }, { EnumLabels.of(it) }
@@ -748,22 +734,33 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.remove_empty_pages) { !it.removeEmptyPages }.nested(),
                 // Nebula: which page is the home page is picked in edit mode.
                 HowToRow.row(context, HowToRow.HowTo.HOME_PAGE),
+                // Nebula: which way up the home screen is, then the phone's bars
+                // (Part E), each row in view.
                 SettingItem.Header(R.string.group_system),
-                // Notification bar / system chrome group (Part E), one fold (I2).
-                SettingsFold.head(R.string.system_bars_fold) {
-                    context.getString(if (it.hideStatusBar) R.string.status_bar_hidden else R.string.status_bar_shown)
-                },
+                rows.choice(
+                    R.string.home_orientation, com.supernova.launcher.ui.HomeOrientation.entries,
+                    { com.supernova.launcher.ui.HomeOrientation.fromPrefs(it) },
+                    // Default is portrait on a phone and rotates on a tablet.
+                    { EnumLabels.of(it, com.supernova.launcher.data.DeviceProfile.isWide(context)) }
+                ) { viewModel.set(Pref.homeOrientation, it.name) }.blockedWhen {
+                    // Android 16 turns a large screen with the system's
+                    // rotation and ignores what an app asks for.
+                    R.string.orientation_system_owned.takeIf { _ ->
+                        android.os.Build.VERSION.SDK_INT >= ANDROID_16 &&
+                            com.supernova.launcher.data.DeviceProfile.isWide(context)
+                    }
+                }.searchableBy(R.string.home_orientation_keywords),
                 SettingItem.Toggle(
                     R.string.hide_status_bar,
                     get = { it.hideStatusBar },
                     set = { viewModel.set(Pref.hideStatusBar, it) }
-                ).nested(),
+                ),
                 SettingItem.Toggle(
                     R.string.transparent_status,
                     get = { it.transparentStatus },
                     set = { viewModel.set(Pref.transparentStatus, it) },
                     subtitle = R.string.bar_black_when_off
-                ).waitsOn(R.string.hide_status_bar, statusBarOff).nested(),
+                ).waitsOn(R.string.hide_status_bar, statusBarOff),
                 rows.choice(
                     R.string.status_bar_icons, StatusBarIcons.entries,
                     { it.darkStatusIcons }, { EnumLabels.of(it) }
@@ -776,7 +773,7 @@ object SettingsCatalogue {
                     get = { it.transparentNav },
                     set = { viewModel.set(Pref.transparentNav, it) },
                     subtitle = R.string.bar_black_when_off
-                ).nested(),
+                ),
                 rows.choice(
                     R.string.nav_bar_buttons, NavBarButtons.entries,
                     { it.navBarButtons }, { EnumLabels.of(it) }

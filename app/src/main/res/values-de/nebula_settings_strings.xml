@@ -654,8 +654,6 @@
     <string name="index_place_keywords">index taste seite, neben der suchleiste, neben den tabs</string>
     <string name="index_in_drawer">Taste für die Indexsuche</string>
     <string name="system_bars_fold">Status- und Navigationsleiste</string>
-    <string name="status_bar_hidden">Statusleiste ausgeblendet</string>
-    <string name="status_bar_shown">Statusleiste eingeblendet</string>
     <string name="bar_black_when_off">Wenn aus, ist die Leiste schwarz</string>
     <string name="search_also_finds">Findet auch</string>
     <string name="list_app_look">Aussehen der Apps</string>

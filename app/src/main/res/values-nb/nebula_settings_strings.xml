@@ -657,8 +657,6 @@
     <string name="index_in_drawer">Knapp for Søk etter forbokstav</string>
     <string name="index_place_keywords">plassering av registerknappen, ved siden av søkefeltet, ved siden av fanene</string>
     <string name="system_bars_fold">Status- og navigasjonsfelt</string>
-    <string name="status_bar_hidden">Statusfeltet er skjult</string>
-    <string name="status_bar_shown">Statusfeltet vises</string>
     <string name="bar_black_when_off">Når dette er av, er feltet svart</string>
     <string name="search_also_finds">Finner også</string>
     <string name="list_app_look">Slik ser appene ut</string>

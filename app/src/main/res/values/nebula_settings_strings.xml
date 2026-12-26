@@ -835,11 +835,9 @@
     <string name="index_place_keywords">index button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Search by index button</string>
     <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
-    <!-- I2: more folds. -->
+    <!-- Only searched for: the fold Hide status bar and the rows after it were in. -->
     <string name="system_bars_fold">Status and navigation bars</string>
     <!-- What the fold above says while closed. -->
-    <string name="status_bar_hidden">Status bar hidden</string>
-    <string name="status_bar_shown">Status bar shown</string>
     <!-- Under Transparent status bar and Transparent navigation bar. -->
     <string name="bar_black_when_off">When off, the bar is black</string>
     <string name="search_also_finds">Also finds</string>

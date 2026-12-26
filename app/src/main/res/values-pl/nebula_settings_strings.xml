@@ -664,8 +664,6 @@
     <string name="index_place_keywords">położenie przycisku indeksu, obok paska wyszukiwania, obok zakładek</string>
     <string name="index_in_drawer">Przycisk wyszukiwania w indeksie</string>
     <string name="system_bars_fold">Paski stanu i nawigacji</string>
-    <string name="status_bar_hidden">Pasek stanu ukryty</string>
-    <string name="status_bar_shown">Pasek stanu widoczny</string>
     <string name="bar_black_when_off">Po wyłączeniu pasek jest czarny</string>
     <string name="search_also_finds">Znajduje też</string>
     <string name="list_app_look">Wygląd aplikacji</string>

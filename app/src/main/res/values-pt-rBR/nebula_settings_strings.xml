@@ -659,8 +659,6 @@
     <string name="index_place_keywords">lado do botão de índice, ao lado da barra de pesquisa, ao lado das abas</string>
     <string name="index_in_drawer">Botão Pesquisar por índice</string>
     <string name="system_bars_fold">Barras de status e de navegação</string>
-    <string name="status_bar_hidden">Barra de status oculta</string>
-    <string name="status_bar_shown">Barra de status visível</string>
     <string name="bar_black_when_off">Quando desativado, a barra fica preta</string>
     <string name="search_also_finds">Também encontra</string>
     <string name="list_app_look">Aparência dos apps</string>

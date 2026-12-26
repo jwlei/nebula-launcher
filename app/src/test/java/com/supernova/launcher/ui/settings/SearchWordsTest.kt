@@ -192,7 +192,9 @@ class SearchWordsTest {
         R.string.wallpaper_scroll to listOf("wallpaper"),
         R.string.wallpaper_change to listOf("change wallpaper", "set wallpaper", "background picture"),
         R.string.home_tint to listOf("opacity", "blur"),
-        R.string.hide_status_bar to listOf("full screen", "fullscreen", "notification bar"),
+        R.string.hide_status_bar to listOf(
+            "full screen", "fullscreen", "notification bar", "status and navigation bars"
+        ),
         R.string.page_indicator to listOf("page dots"),
         R.string.dock_columns to listOf("columns", "number of icons", "icons per row"),
         R.string.dock_overlay to listOf("dock on top"),
