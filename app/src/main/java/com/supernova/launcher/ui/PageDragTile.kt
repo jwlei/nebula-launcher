@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -20,6 +21,7 @@ import com.supernova.launcher.R
 // Nebula: a page while edit mode's pages are put in order: its picture, and at
 // its top the place it would have if the page in the hand were let go now, as
 // pages can look alike. The one in the hand says it in full ("Page 2 of 5").
+@SuppressLint("ViewConstructor") // made in code only
 internal class PageDragTile private constructor(
     context: Context,
     private val picture: Bitmap?,
