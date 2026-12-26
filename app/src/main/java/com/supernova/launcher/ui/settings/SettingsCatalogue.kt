@@ -1001,7 +1001,8 @@ object SettingsCatalogue {
                 ),
                 DrawerTopRowsRow.row(context, viewModel),
                 // Nebula: what the list goes by, the button that changes it
-                // from the drawer, the letters, the folders, and the lock.
+                // from the drawer, its scrollbar, the letters, the folders, and
+                // the lock.
                 SettingItem.Header(R.string.group_drawer_order),
                 rows.choice(
                     R.string.drawer_sort, DrawerSort.entries,
@@ -1014,7 +1015,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
                     subtitle = R.string.drawer_sort_buttons_summary
                 )
-            ) + letterRows.order() + DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs).items() + listOf(
+            ) + DrawerScrollbarRows(context, viewModel, rows, letterRows).items() + letterRows.order() +
+                DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs).items() + listOf(
                 // Nebula (K1): as the main list's Lock app order.
                 LockRows.drawer(viewModel),
                 SettingItem.Header(R.string.group_drawer_opening),
@@ -1147,7 +1149,7 @@ object SettingsCatalogue {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
                         ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
                 },
-                // The paged style's pages, or the list's scrollbar.
+                // The paged style's pages; the list's scrollbar is in Order.
                 SettingItem.Header(R.string.group_scrolling),
                 // Horizontal Scroll group: paged style only.
                 SettingItem.Toggle(
@@ -1157,77 +1159,6 @@ object SettingsCatalogue {
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) }
                     // Nebula: a page swipe that goes on to the next tab wins.
                     .blockedWhen(tabRows.noPageLoop),
-                SettingItem.Toggle(
-                    R.string.drawer_scrollbar,
-                    get = { it.drawerFastScroller },
-                    set = { viewModel.set(Pref.drawerFastScroller, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID) },
-                rows.color(
-                    R.string.scroller_color, { it.drawerScrubberColor },
-                    // As the scroller's own switch, none in the paged style.
-                ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
-                        ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                        // Nebula: the letters' is Selected letter color, below.
-                        ?: dependsOn(R.string.scroller_style, noLetterColumn(it) == null)
-                }.resetsWhile { noLetterColumn(it) != null }.searchableBy(R.string.drawer_scrollbar).nested(),
-                // Nebula: the scrollbar or the letter column, and its side.
-                rows.choice(
-                    R.string.scroller_style, com.supernova.launcher.ui.DrawerScrollStyle.entries,
-                    { it.drawerScrollStyle }, { EnumLabels.of(it) },
-                    subtitle = { context.getString(DrawerRowValues.scrollStyle(it)) }
-                ) { viewModel.set(Pref.drawerScrollStyle, it) }.hiddenWhen(::noScrollbar)
-                    .searchableBy(R.string.drawer_scrollbar).nested(),
-                rows.color(
-                    R.string.drawer_alphabet_color, { it.drawerAlphabetColor },
-                ) { viewModel.set(Pref.drawerAlphabetColor, it) }.hiddenWhen(::noLetterColumn)
-                    .searchableBy(R.string.drawer_scrollbar).nested(2),
-                // Nebula: the same colour as the scrollbar's, which on the
-                // letters is the picked one's and its circle's.
-                rows.color(
-                    R.string.list_mark_color, { it.drawerScrubberColor }
-                ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen(::noLetterColumn)
-                    .resetsWhile { noLetterColumn(it) == null }
-                    .searchableBy(R.string.drawer_scrollbar).searchableBy(R.string.scroller_color).nested(2),
-                SettingItem.Slider(
-                    R.string.scroller_height,
-                    min = Pref.ALPHABET_HEIGHT_MIN, max = Pref.ALPHABET_HEIGHT_MAX,
-                    get = { it.drawerAlphabetHeight },
-                    set = { viewModel.set(Pref.drawerAlphabetHeight, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(drawerAlphabetHeight = v) }
-                ).hiddenWhen(::noLetterColumn).searchableBy(R.string.drawer_scrollbar).nested(2),
-                SettingItem.Slider(
-                    R.string.scroller_width,
-                    min = Pref.ALPHABET_WIDTH_MIN, max = Pref.ALPHABET_WIDTH_MAX,
-                    get = { it.drawerAlphabetWidth },
-                    set = { viewModel.set(Pref.drawerAlphabetWidth, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(drawerAlphabetWidth = v) },
-                    note = { context.getString(R.string.scroller_width_note) }
-                ).hiddenWhen(::noLetterColumn).searchableBy(R.string.scroller_width_keywords).nested(2)
-            ) + letterRows.column() + listOf(
-                // J1: the same order as the A-Z list's letters: the letter by
-                // the finger, vibrate, then the side. Hiding is the plain
-                // scrollbar's too, so it is out of the letters' own rows.
-                SettingItem.Toggle(
-                    R.string.letters_bubble,
-                    get = { it.drawerAlphabetBubble },
-                    set = { viewModel.set(Pref.drawerAlphabetBubble, it) }
-                ).hiddenWhen(::noLetterColumn).searchableBy(R.string.drawer_scrollbar).nested(2),
-                SettingItem.Toggle(
-                    R.string.letters_vibrate,
-                    get = { it.drawerAlphabetHaptic },
-                    set = { viewModel.set(Pref.drawerAlphabetHaptic, it) }
-                    // Nebula: the scrollbar's thumb ticks at each letter
-                    // too, so the switch shows for either style.
-                ).hiddenWhen(::noScrollbar).searchableBy(R.string.drawer_scrollbar).nested(2)
-            ) + letterRows.hiding() + listOf(
-                rows.choice(
-                    R.string.letters_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
-                    { it.drawerScrollSide }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerScrollSide, it) }.hiddenWhen(::noScrollbar)
-                    .searchableBy(R.string.drawer_scrollbar).nested(),
                 // Nebula: with the page tabs are made on first: until there is a
                 // tab, the rows about them are left out (DrawerTabRows).
                 SettingItem.Header(R.string.group_tab_bar),

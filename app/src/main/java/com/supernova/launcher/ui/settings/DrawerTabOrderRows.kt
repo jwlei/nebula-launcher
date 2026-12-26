@@ -11,8 +11,8 @@ import com.supernova.launcher.ui.DrawerTabOrder
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: Separate order for other tabs, in Order on the App drawer page
-// (DrawerTabOrder). The rows of the same names above and under Scrolling are
-// then All's alone, so these say in their names which tabs they are for.
+// (DrawerTabOrder). The rows of the same names above, in the same order, are then
+// All's alone, so these say in their names which tabs they are for.
 // noTabs: why there are none (DrawerTabRows).
 internal class DrawerTabOrderRows(
     private val context: Context,
@@ -34,13 +34,6 @@ internal class DrawerTabOrderRows(
             subtitle = { context.getString(DrawerRowValues.sort(theirs(it))) }
         ) { edit { copy(sort = it) } }.hiddenWhen(::follows).nested(),
         SettingItem.Toggle(
-            R.string.tab_order_letters,
-            get = { DrawerTabOrder.stored(it).grouped },
-            set = { on -> edit { copy(grouped = on) } }
-        ).hiddenWhen(::noList).nested().blockedWhen {
-            R.string.needs_sort_not_custom.takeIf { _ -> DrawerTabOrder.stored(it).sort == DrawerSort.CUSTOM }
-        },
-        SettingItem.Toggle(
             R.string.tab_order_scrollbar,
             get = { DrawerTabOrder.stored(it).scrollbar },
             set = { on -> edit { copy(scrollbar = on) } }
@@ -51,7 +44,14 @@ internal class DrawerTabOrderRows(
             subtitle = { context.getString(DrawerRowValues.scrollStyle(theirs(it))) }
         ) { edit { copy(scrollStyle = it) } }.hiddenWhen {
             noList(it) ?: needsOn(R.string.tab_order_scrollbar, !DrawerTabOrder.stored(it).scrollbar)
-        }.nested(2)
+        }.nested(2),
+        SettingItem.Toggle(
+            R.string.tab_order_letters,
+            get = { DrawerTabOrder.stored(it).grouped },
+            set = { on -> edit { copy(grouped = on) } }
+        ).hiddenWhen(::noList).nested().blockedWhen {
+            R.string.needs_sort_not_custom.takeIf { _ -> DrawerTabOrder.stored(it).sort == DrawerSort.CUSTOM }
+        }
     )
 
     private fun theirs(prefs: LauncherPrefs) = DrawerTabOrder.stored(prefs).over(prefs)
