@@ -63,16 +63,26 @@ class LauncherStyleMenu(
             link
         }
 
-    // The menu is on no page the search index reads, so the search is given
-    // the words it goes by, the styles' names too; null while it isn't offered.
-    fun searchName(): String? = (
-        listOf(context.getString(R.string.launcher_style)) + styleNames() +
-            context.getString(R.string.launcher_styles_keywords)
-        ).joinToString(" ").takeIf { HomeScreens.of(viewModel.state.value.prefs).experimental }
-
-    fun searchHit(open: () -> Unit): SettingItem.Row = SettingItem.Row(
-        R.string.launcher_style, subtitle = ::styleName, onClick = open,
-        titleText = context.getString(R.string.launcher_style)
+    // The same menu from the Home screen page, where a home screen of another
+    // kind is looked for. While Labs has the styles off, the row says so and
+    // leads to their switch there. The search finds the styles by it either way.
+    fun homeLink(): SettingItem = SettingItem.SectionLink(
+        R.string.launcher_style,
+        icon = R.drawable.ic_settings_style,
+        subtitle = { prefs ->
+            if (HomeScreens.of(prefs).experimental) {
+                styleName(prefs)
+            } else {
+                context.getString(R.string.launcher_style_in_labs)
+            }
+        },
+        onClick = {
+            if (HomeScreens.of(viewModel.state.value.prefs).experimental) {
+                pick()
+            } else {
+                actions.showSurface(R.string.labs, R.string.launcher_styles_use)
+            }
+        }
     )
 
     // Each style with what it is under its name: three bare words said little.

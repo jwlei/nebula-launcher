@@ -71,7 +71,7 @@ class SearchWordsTest {
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
             R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.home_labels,
-            R.string.how_home_page
+            R.string.how_home_page, R.string.launcher_style
         ),
         R.string.edit_mode to listOf(R.string.previews_open),
         R.string.settings_section_dock to listOf(
@@ -278,7 +278,10 @@ class SearchWordsTest {
         R.string.reset_to_default to listOf("factory", "start over"),
         R.string.about_whats_new to listOf("changelog", "release notes"),
         R.string.about_report_issue to listOf("bug", "feedback"),
-        R.string.launcher_styles_use to listOf("a-z", "alphabet"),
+        R.string.launcher_styles_use to listOf(
+            "a-z", "alphabet", "list", "index", "launcher style", "home screen style"
+        ),
+        R.string.launcher_style to listOf("list", "index", "launcher style", "home screen style"),
         R.string.redraw_icons to listOf("broken icons", "refresh icons"),
         R.string.list_container_border to listOf("app container border"),
         // Set on the home screen, not here (HowToRow).
@@ -381,7 +384,7 @@ class SearchWordsTest {
         R.string.import_backup to listOf("backup", "gjenopprett", "gjenoppretting", "nova"),
         R.string.about_whats_new to listOf("endringslogg"),
         R.string.about_report_issue to listOf("feil", "tilbakemelding"),
-        R.string.launcher_styles_use to listOf("a-å", "alfabet"),
+        R.string.launcher_styles_use to listOf("a-å", "alfabet", "liste", "forbokstav", "startskjermstil"),
         R.string.redraw_icons to listOf("ødelagte ikoner"),
         R.string.list_page_behavior to listOf("listens oppførsel"),
         R.string.list_container_border to listOf("kantlinje for appbeholderen")

@@ -59,7 +59,12 @@ internal object SearchWords {
         R.string.voice_search_keywords to listOf(R.string.search_bar_chip_voice),
         R.string.recent_searches_keywords to listOf(R.string.search_recent_searches),
         R.string.index_letters_keywords to listOf(R.string.index_in_drawer),
-        R.string.launcher_styles_keywords to listOf(R.string.launcher_styles_use),
+        // By the styles' names too, on the switch that brings them and on the
+        // Home screen page's way to them.
+        R.string.launcher_styles_keywords to listOf(R.string.launcher_styles_use, R.string.launcher_style),
+        R.string.home_style_keywords to listOf(R.string.launcher_styles_use, R.string.launcher_style),
+        R.string.mode_list to listOf(R.string.launcher_styles_use, R.string.launcher_style),
+        R.string.mode_index to listOf(R.string.launcher_styles_use, R.string.launcher_style),
         // Feed.
         R.string.feed_enabled_keywords to listOf(R.string.feed_show),
         R.string.media_controls_keywords to listOf(R.string.cards_media_title),

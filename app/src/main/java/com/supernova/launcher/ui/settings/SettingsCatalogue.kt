@@ -604,6 +604,7 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.icons_link_state, (it.iconScale * 100f).roundToInt()) },
                     onClick = { actions.openSection(R.string.settings_section_icons) }
                 ),
+                LauncherStyleMenu(context, viewModel, actions).homeLink(),
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: named for what it does here: the home screen has no
                 // surface of its own, only the wallpaper.

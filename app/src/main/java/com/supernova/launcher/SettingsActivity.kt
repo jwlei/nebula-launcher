@@ -1734,18 +1734,15 @@ class SettingsActivity : AppCompatActivity() {
         if (query.isBlank()) return changedItems()
         if (query != groupsQuery) openGroups.clear()
         groupsQuery = query
-        // Nebula: Launcher style is on the main list too, and Changed
-        // settings (U18) and Check for updates: none is a catalogue row.
-        val styleName = styleMenu.searchName()
+        // Nebula: Changed settings (U18) and Check for updates are on the main
+        // list too: neither is a catalogue row.
         val changedName = getString(R.string.changed_settings)
         val updateName = UpdateCheck.searchName(this)
         // Nebula: one typo is put right when the query finds nothing as typed.
-        val beside = listOfNotNull(styleName, changedName, updateName)
+        val beside = listOf(changedName, updateName)
         val found = searchIndex.find(query, viewModel.state.value.prefs, beside)
         val by = found.corrected ?: query
         val onMainList = listOfNotNull(
-            styleName?.takeIf { SearchMatch.finds(by, it) }
-                ?.let { styleMenu.searchHit { navigateTo(0, R.string.launcher_style) } },
             changedLink().takeIf { SearchMatch.finds(by, changedName) },
             UpdateCheck.link(this).takeIf { SearchMatch.finds(by, updateName) }
         )
@@ -3461,7 +3458,7 @@ class SettingsActivity : AppCompatActivity() {
             R.string.gestures to (R.drawable.ic_settings_gestures to R.string.section_gestures_subtitle),
             R.string.settings_section_backup to (R.drawable.ic_settings_backup to R.string.section_backup_subtitle),
             R.string.about to (R.drawable.ic_settings_about to R.string.section_about_subtitle),
-            R.string.labs to (R.drawable.ic_settings_labs to R.string.section_labs_subtitle),
+            R.string.labs to (R.drawable.ic_settings_labs to R.string.section_labs_summary),
             R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle),
             R.string.launcher_settings to (R.drawable.ic_settings_launcher to R.string.section_launcher_subtitle),
             R.string.group_animations to (R.drawable.ic_settings_animations to R.string.section_animations_subtitle),

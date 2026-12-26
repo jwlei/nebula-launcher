@@ -1887,4 +1887,10 @@
     <string name="kind_sheet_bare">Not changed here, without a background: %1$s</string>
     <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
     <string name="style_sheet_keywords">opacity, see-through, blur, gradient, contrast, text color, font color, accent, copy colors</string>
+    <!-- Home screen page, its link row Launcher style while Launcher styles (beta) in Labs is off: the style there is now, and where the others are. Grid, List and Index as mode_grid, mode_list and mode_index. -->
+    <string name="launcher_style_in_labs">Grid. List and Index are in Labs.</string>
+    <!-- Words settings search finds the launcher styles by, besides their names. -->
+    <string name="home_style_keywords">home screen style, home style, home layout</string>
+    <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
+    <string name="section_labs_summary">Home screen styles, screen layouts and other experiments</string>
 </resources>
