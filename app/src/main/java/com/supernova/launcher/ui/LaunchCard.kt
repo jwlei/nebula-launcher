@@ -56,6 +56,11 @@ internal enum class LaunchCard {
     companion object {
         // How long the card takes at normal speed, on Motion.OUT.
         const val FILL_MS = 240L
+
+        // How full the screen is when the app is asked for: about 90 ms before
+        // the end of a curve that ends slowly. What is left, at most a line of
+        // a hundredth of the screen, is gone before any app can show.
+        const val ASKS_AT = 0.99f
         const val ICON_DP = 96f
         const val RISING_CORNER_DP = 28f
 

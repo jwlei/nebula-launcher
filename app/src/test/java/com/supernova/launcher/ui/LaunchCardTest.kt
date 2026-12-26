@@ -84,6 +84,19 @@ class LaunchCardTest {
         assertEquals(1200f, end.iconY, 0f)
     }
 
+    // On the card's own curve: the rest of its 240 ms is a last sliver.
+    @Test
+    fun `the app is asked for by 160 ms, with a hundredth of the screen left to cover`() {
+        val asked = (0..LaunchCard.FILL_MS).first { outCurve(it.toFloat() / LaunchCard.FILL_MS) >= LaunchCard.ASKS_AT }
+        assertTrue("$asked ms", asked <= 160)
+        for (card in LaunchCard.entries) {
+            val place = card.at(LaunchCard.ASKS_AT)
+            val across = minOf(place.right, 1080f) - place.left
+            val down = minOf(place.bottom, 2400f) - place.top
+            assertTrue(card.name, across >= 1080f * 0.99f && down >= 2400f * 0.99f - 0.5f)
+        }
+    }
+
     @Test
     fun `a waiting app is started once, and never after it was called off`() {
         val filled = PendingLaunch()

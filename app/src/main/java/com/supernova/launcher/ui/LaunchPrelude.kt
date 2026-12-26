@@ -62,18 +62,20 @@ class LaunchPrelude(private val root: ViewGroup) {
     // The circle stays until the app covers the launcher (clear, on stop).
     fun circle(centerX: Float, centerY: Float, color: Int, durationMs: Long, onFilled: () -> Unit) {
         val drawable = CircleDrawable(centerX, centerY, color)
-        cover(drawable, durationMs, CIRCLE_EASE, { drawable.progress = it }, onFilled)
+        cover(drawable, Fill(durationMs, CIRCLE_EASE, asksAt = 1f), { drawable.progress = it }, onFilled)
     }
 
-    // Nebula: a card with the icon in it fills the screen (LaunchCard), then
-    // as with Circle.
+    // Nebula: a card with the icon in it fills the screen (LaunchCard), as
+    // with Circle, but the app is asked for while the last of it fills.
     internal fun card(card: LaunchCardDrawable, durationMs: Long, onFilled: () -> Unit) =
-        cover(card, durationMs, Motion.OUT, { card.progress = it }, onFilled)
+        cover(card, Fill(durationMs, Motion.OUT, LaunchCard.ASKS_AT), { card.progress = it }, onFilled)
+
+    // Nebula: asksAt: how much is covered, of 1, when the app is started.
+    private class Fill(val durationMs: Long, val ease: TimeInterpolator, val asksAt: Float)
 
     private fun cover(
         drawable: Drawable,
-        durationMs: Long,
-        ease: TimeInterpolator,
+        fill: Fill,
         show: (Float) -> Unit,
         onFilled: () -> Unit
     ) {
@@ -83,24 +85,30 @@ class LaunchPrelude(private val root: ViewGroup) {
         cover = drawable
         launched = false
         val pending = PendingLaunch()
+        fun ask() {
+            if (!pending.take()) return
+            launched = true
+            onFilled()
+            // An app that never hides the launcher (a translucent or
+            // floating one) mustn't leave it painted over. A launch that
+            // failed has cleared it already.
+            if (cover === drawable) root.postDelayed(clearLater, COVER_HOLD_MS)
+        }
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = durationMs
-            interpolator = ease
-            addUpdateListener { show(it.animatedValue as Float) }
+            duration = fill.durationMs
+            interpolator = fill.ease
+            addUpdateListener {
+                val shown = it.animatedValue as Float
+                show(shown)
+                if (shown >= fill.asksAt) ask()
+            }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationCancel(animation: Animator) = pending.callOff()
 
                 override fun onAnimationEnd(animation: Animator) {
                     animator = null
-                    if (!pending.take()) {
-                        clear()
-                        return
-                    }
-                    launched = true
-                    onFilled()
-                    // An app that never hides the launcher (a translucent or
-                    // floating one) mustn't leave it painted over.
-                    root.postDelayed(clearLater, COVER_HOLD_MS)
+                    ask()
+                    if (!launched) clear()
                 }
             })
             start()
