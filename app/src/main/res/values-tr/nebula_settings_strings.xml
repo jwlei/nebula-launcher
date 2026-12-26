@@ -1417,7 +1417,6 @@
     <string name="new_apps_remove">Yeni sekmesinden kaldır</string>
     <string name="new_apps_removed">Yeni sekmesinden kaldırıldı</string>
     <string name="tab_order">Diğer sekmeler için ayrı sıra</string>
-    <string name="tab_order_summary">Tümü dışındaki her sekme için sıralama düzeni, harfler ve kaydırma çubuğu</string>
     <string name="tab_order_sort">Diğer sekmelerde sıralama düzeni</string>
     <string name="tab_order_letters">Diğer sekmelerde harfe göre grupla</string>
     <string name="tab_order_scrollbar">Diğer sekmelerde kaydırma çubuğu</string>

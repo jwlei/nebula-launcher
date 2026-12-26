@@ -1436,7 +1436,6 @@
     <string name="new_apps_remove">Retirer de Nouvelles</string>
     <string name="new_apps_removed">Retirée de Nouvelles</string>
     <string name="tab_order">Ordre distinct pour les autres onglets</string>
-    <string name="tab_order_summary">Ordre de tri, lettres et barre de défilement de tous les onglets sauf Tout</string>
     <string name="tab_order_sort">Ordre de tri dans les autres onglets</string>
     <string name="tab_order_letters">Grouper par lettre dans les autres onglets</string>
     <string name="tab_order_scrollbar">Barre de défilement dans les autres onglets</string>

@@ -1436,7 +1436,6 @@
     <string name="new_apps_remove">Rimuovi da “Nuove”</string>
     <string name="new_apps_removed">Rimossa da “Nuove”</string>
     <string name="tab_order">Ordine separato per le altre schede</string>
-    <string name="tab_order_summary">Ordinamento, lettere e barra di scorrimento per ogni scheda tranne “Tutte”</string>
     <string name="tab_order_sort">Ordinamento nelle altre schede</string>
     <string name="tab_order_letters">Raggruppa per lettera nelle altre schede</string>
     <string name="tab_order_scrollbar">Barra di scorrimento nelle altre schede</string>

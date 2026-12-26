@@ -1501,7 +1501,6 @@
     <string name="new_apps_remove">Fjern fra Nye</string>
     <string name="new_apps_removed">Fjernet fra Nye</string>
     <string name="tab_order">Egen rekkefølge i andre faner</string>
-    <string name="tab_order_summary">Sorteringsrekkefølge, bokstaver og rullefelt i alle faner unntatt Alle</string>
     <string name="tab_order_sort">Sorteringsrekkefølge i andre faner</string>
     <string name="tab_order_letters">Grupper etter bokstav i andre faner</string>
     <string name="tab_order_scrollbar">Rullefelt i andre faner</string>
@@ -1579,4 +1578,8 @@
     <string name="needs_no_tab_swipe">Brukes ikke mens Sveip mellom faner, på Fanelinje-siden, er på</string>
     <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
     <string name="tab_bar_hidden_notice">Fanelinjen er skjult, så fanene vises ikke i skuffen. Slå på Fanelinje på Fanelinje-siden for å få dem tilbake.</string>
+    <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->
+    <string name="tab_order_about">Sorteringsrekkefølge og bokstaver i alle faner unntatt Alle</string>
+    <string name="tab_scrollbar">Eget rullefelt i andre faner</string>
+    <string name="tab_scrollbar_about">Rullefeltet og stilen på det i alle faner unntatt Alle</string>
 </resources>

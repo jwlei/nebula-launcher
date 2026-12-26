@@ -1417,7 +1417,6 @@
     <string name="new_apps_remove">Αφαίρεση από τις «Νέες»</string>
     <string name="new_apps_removed">Αφαιρέθηκε από τις «Νέες»</string>
     <string name="tab_order">Ξεχωριστή σειρά για τις άλλες καρτέλες</string>
-    <string name="tab_order_summary">Σειρά ταξινόμησης, γράμματα και γραμμή κύλισης για κάθε καρτέλα εκτός από την «Όλες»</string>
     <string name="tab_order_sort">Σειρά ταξινόμησης στις άλλες καρτέλες</string>
     <string name="tab_order_letters">Ομαδοποίηση ανά γράμμα στις άλλες καρτέλες</string>
     <string name="tab_order_scrollbar">Γραμμή κύλισης στις άλλες καρτέλες</string>

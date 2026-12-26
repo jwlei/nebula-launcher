@@ -1829,7 +1829,6 @@
     <string name="new_apps_removed">Removed from New</string>
     <!-- App drawer > Order: the lists of the tabs other than All. -->
     <string name="tab_order">Separate order for other tabs</string>
-    <string name="tab_order_summary">Sort order, letters and scrollbar for every tab except All</string>
     <string name="tab_order_sort">Sort order in other tabs</string>
     <string name="tab_order_letters">Group by letter in other tabs</string>
     <string name="tab_order_scrollbar">Scrollbar in other tabs</string>
@@ -1907,4 +1906,8 @@
     <string name="needs_no_tab_swipe">Not used while Swipe between tabs, on the Tab bar page, is on</string>
     <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
     <string name="tab_bar_hidden_notice">The tab bar is hidden, so tabs don\'t show in the drawer. Turn on Tab bar on the Tab bar page to bring them back.</string>
+    <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->
+    <string name="tab_order_about">Sort order and letters for every tab except All</string>
+    <string name="tab_scrollbar">Separate scrollbar for other tabs</string>
+    <string name="tab_scrollbar_about">The scrollbar and its style for every tab except All</string>
 </resources>

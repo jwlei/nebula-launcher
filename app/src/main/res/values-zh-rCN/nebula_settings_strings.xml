@@ -1398,7 +1398,6 @@
     <string name="new_apps_remove">从“新应用”中移除</string>
     <string name="new_apps_removed">已从“新应用”中移除</string>
     <string name="tab_order">其他标签页单独排序</string>
-    <string name="tab_order_summary">适用于除“全部”外所有标签页的排序方式、字母和滚动条</string>
     <string name="tab_order_sort">其他标签页的排序方式</string>
     <string name="tab_order_letters">其他标签页按字母分组</string>
     <string name="tab_order_scrollbar">其他标签页的滚动条</string>

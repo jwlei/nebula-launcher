@@ -299,6 +299,6 @@ class DrawerLetterSettingsTest {
     @Test
     fun eachRowIsNestedUnderTheSwitchItNeeds() {
         assertEquals(emptyList(), orphanNests(rows.order()))
-        assertEquals(listOf(1, 2), rows.hiding().map { it.nestLevel })
+        assertEquals(listOf(0, 1), rows.hiding().map { it.nestLevel })
     }
 }

@@ -1455,7 +1455,6 @@
     <string name="new_apps_remove">Usuń z „Nowe”</string>
     <string name="new_apps_removed">Usunięto z „Nowe”</string>
     <string name="tab_order">Osobna kolejność w innych zakładkach</string>
-    <string name="tab_order_summary">Kolejność sortowania, litery i pasek przewijania w każdej zakładce oprócz „Wszystkie”</string>
     <string name="tab_order_sort">Kolejność sortowania w innych zakładkach</string>
     <string name="tab_order_letters">Grupuj według liter w innych zakładkach</string>
     <string name="tab_order_scrollbar">Pasek przewijania w innych zakładkach</string>

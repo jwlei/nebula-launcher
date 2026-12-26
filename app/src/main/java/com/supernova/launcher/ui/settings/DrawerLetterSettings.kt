@@ -104,7 +104,7 @@ internal class DrawerLetterSettings(
             set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
             subtitle = R.string.scroller_hide_summary
             // What it was called before its last name.
-        ).searchableBy(R.string.was_letters_hide).hiddenWhen(::noScrollbar).nested(),
+        ).searchableBy(R.string.was_letters_hide).hiddenWhen(::noScrollbar),
         SettingItem.Toggle(
             R.string.letters_room,
             get = { DrawerLetters.of(it).keepRoom },
@@ -112,7 +112,7 @@ internal class DrawerLetterSettings(
             subtitle = R.string.letters_room_summary
         ).hiddenWhen {
             noLetterColumn(it) ?: needsOn(R.string.scroller_hide, !it.drawerAlphabetAutoHide)
-        }.nested(2)
+        }.nested()
     )
 
     // Among the letter column's own rows, which hide together.
@@ -142,7 +142,7 @@ internal class DrawerLetterSettings(
             set = { on -> edit { copy(fadeOthers = on) } },
             subtitle = R.string.letters_fade_summary
         )
-    ).map { it.hiddenWhen(::noLetterColumn).nested(2) }
+    ).map { it.hiddenWhen(::noLetterColumn).nested() }
 
     private fun edit(change: DrawerLetters.() -> DrawerLetters) =
         write(listOf(PartWrite.extras(prefs()) { copy(letters = letters.change()) }))
@@ -193,7 +193,7 @@ private fun everyList(
     keepsAway: (LauncherPrefs) -> SettingItem.HiddenBy?
 ): SettingItem.HiddenBy? {
     val tabs = DrawerTabOrder.stored(prefs)
-    return keepsAway(prefs)?.takeUnless { tabs.own && keepsAway(tabs.over(prefs)) == null }
+    return keepsAway(prefs)?.takeUnless { keepsAway(tabs.over(prefs)) == null }
 }
 
 // What keeps the rows about the scrollbar away, whichever its style.

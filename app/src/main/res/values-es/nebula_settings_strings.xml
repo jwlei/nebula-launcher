@@ -1436,7 +1436,6 @@
     <string name="new_apps_remove">Quitar de Nuevas</string>
     <string name="new_apps_removed">Se quitó de Nuevas</string>
     <string name="tab_order">Orden propio para las demás pestañas</string>
-    <string name="tab_order_summary">Orden, letras y barra de desplazamiento de todas las pestañas excepto Todas</string>
     <string name="tab_order_sort">Orden en las demás pestañas</string>
     <string name="tab_order_letters">Agrupar por letra en las demás pestañas</string>
     <string name="tab_order_scrollbar">Barra de desplazamiento en las demás pestañas</string>

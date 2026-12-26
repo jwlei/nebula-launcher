@@ -1455,7 +1455,6 @@
     <string name="new_apps_remove">Убрать из «Новых»</string>
     <string name="new_apps_removed">Убрано из «Новых»</string>
     <string name="tab_order">Отдельный порядок для других вкладок</string>
-    <string name="tab_order_summary">Порядок сортировки, буквы и полоса прокрутки для всех вкладок, кроме «Все»</string>
     <string name="tab_order_sort">Порядок сортировки в других вкладках</string>
     <string name="tab_order_letters">Группировать по буквам в других вкладках</string>
     <string name="tab_order_scrollbar">Полоса прокрутки в других вкладках</string>

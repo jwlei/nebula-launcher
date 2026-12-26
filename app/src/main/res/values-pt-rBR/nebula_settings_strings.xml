@@ -1436,7 +1436,6 @@
     <string name="new_apps_remove">Remover de Novos</string>
     <string name="new_apps_removed">Removido de Novos</string>
     <string name="tab_order">Ordem separada para as outras abas</string>
-    <string name="tab_order_summary">Ordem dos apps, letras e barra de rolagem de todas as abas, menos Todos</string>
     <string name="tab_order_sort">Ordem dos apps nas outras abas</string>
     <string name="tab_order_letters">Agrupar por letra nas outras abas</string>
     <string name="tab_order_scrollbar">Barra de rolagem nas outras abas</string>

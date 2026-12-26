@@ -176,6 +176,7 @@ DrawerExtras.grow String = "TOP"
 DrawerExtras.allTab AllTab = {}
 DrawerExtras.newAppsTo String = ""
 DrawerExtras.tabOrder DrawerTabOrder? = null
+DrawerExtras.searchHistoryApart Boolean = false
 
 DrawerDock.enabled Boolean = false
 DrawerDock.perTab Boolean = false
@@ -224,6 +225,9 @@ DrawerTabOrder.sort String = "ALPHA"
 DrawerTabOrder.grouped Boolean = false
 DrawerTabOrder.scrollbar Boolean = true
 DrawerTabOrder.scrollStyle String = "SCROLLBAR"
+DrawerTabOrder.ownBar Boolean? = null
+DrawerTabOrder.orderKept Boolean = false
+DrawerTabOrder.barKept Boolean = false
 
 HomeScreens.experimental Boolean = false
 HomeScreens.mode LauncherMode = "GRID"

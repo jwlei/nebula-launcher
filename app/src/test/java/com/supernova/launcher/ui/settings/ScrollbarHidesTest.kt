@@ -60,6 +60,15 @@ class ScrollbarHidesTest {
         assertEquals(R.string.drawer_scrollbar to Needs.ON, noBar(bar).named())
     }
 
+    // The scrollbar's own switch is enough, whatever the order's says.
+    @Test
+    fun theLettersShowWithOnlyTheScrollbarApart() {
+        val bar = list.others { copy(ownBar = true, scrollStyle = DrawerScrollStyle.ALPHABET) }
+        assertNull(noLetterColumn(bar))
+        val order = list.others { copy(own = true, ownBar = false, scrollStyle = DrawerScrollStyle.ALPHABET) }
+        assertEquals(R.string.scroller_style to Needs.OTHER, noLetterColumn(order).named())
+    }
+
     @Test
     fun anOrderKeptForTheNextTimeBringsNoRows() {
         val kept = list.others { copy(own = false, scrollStyle = DrawerScrollStyle.ALPHABET) }

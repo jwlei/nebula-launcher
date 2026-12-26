@@ -554,6 +554,7 @@ object SettingsCatalogue {
         val template = SurfaceTemplate(context, viewModel, actions)
         val letterRows = DrawerLetterSettings(context, viewModel, actions)
         val tabRows = DrawerTabRows(context, viewModel)
+        val tabOrder = DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs)
         val tabBar = TabBarPage(context, viewModel, actions, rows, tabRows)
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
@@ -1022,8 +1023,8 @@ object SettingsCatalogue {
                     subtitle = R.string.smart_folders_about
                 ),
                 // Nebula: what the list goes by, the button that changes it
-                // from the drawer, its scrollbar, the letters, the folders, and
-                // the lock.
+                // from the drawer, the letters and the folders, for All and
+                // then for the other tabs.
                 SettingItem.Header(R.string.group_drawer_order),
                 rows.choice(
                     R.string.drawer_sort, DrawerSort.entries,
@@ -1036,10 +1037,16 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
                     subtitle = R.string.drawer_sort_buttons_summary
                 )
-            ) + DrawerScrollbarRows(context, viewModel, rows, letterRows).items() + letterRows.order() +
-                DrawerTabOrderRows(context, viewModel, rows, tabRows.noTabs).items() + listOf(
+            ) + letterRows.order() + tabOrder.order() +
+                // Nebula: beside the order it scrolls through, and in its shape.
+                // Pages have none: the label goes too, over the lock it would
+                // have been left with.
+                SettingItem.Header(
+                    R.string.drawer_scrollbar, visibleIf = { it.drawerStyle != DrawerStyle.PAGED_GRID }
+                ) +
+                DrawerScrollbarRows(context, viewModel, rows, letterRows).items() + tabOrder.scrollbar() + listOf(
                 // Nebula (K1): as the main list's Lock app drawer.
-                LockRows.drawer(viewModel),
+                LockRows.drawer(viewModel).leadingCard(),
                 SettingItem.Header(R.string.group_drawer_opening),
                 seeAlso.row(animations.drawerOpening(), R.string.group_animations),
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).
@@ -1171,7 +1178,8 @@ object SettingsCatalogue {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
                         ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
                 },
-                // The paged style's pages; the list's scrollbar is in Order.
+                // The paged style's pages; the list's scrollbar has a group of
+                // its own, after Order.
                 SettingItem.Header(R.string.group_scrolling),
                 // Horizontal Scroll group: paged style only.
                 SettingItem.Toggle(

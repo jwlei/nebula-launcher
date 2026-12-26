@@ -1417,7 +1417,6 @@
     <string name="new_apps_remove">Aus „Neu“ entfernen</string>
     <string name="new_apps_removed">Aus „Neu“ entfernt</string>
     <string name="tab_order">Separate Reihenfolge für andere Tabs</string>
-    <string name="tab_order_summary">Sortierung, Buchstaben und Scrollleiste für alle Tabs außer „Alle“</string>
     <string name="tab_order_sort">Sortierung in anderen Tabs</string>
     <string name="tab_order_letters">In anderen Tabs nach Buchstaben gruppieren</string>
     <string name="tab_order_scrollbar">Scrollleiste in anderen Tabs</string>

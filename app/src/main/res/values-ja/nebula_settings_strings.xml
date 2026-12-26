@@ -1398,7 +1398,6 @@
     <string name="new_apps_remove">「新着」から削除</string>
     <string name="new_apps_removed">「新着」から削除しました</string>
     <string name="tab_order">他のタブの順序を個別に設定</string>
-    <string name="tab_order_summary">「すべて」以外のすべてのタブの並び順、文字、スクロールバー</string>
     <string name="tab_order_sort">他のタブの並び順</string>
     <string name="tab_order_letters">他のタブで文字ごとにグループ化</string>
     <string name="tab_order_scrollbar">他のタブのスクロールバー</string>
