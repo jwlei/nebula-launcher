@@ -7,97 +7,86 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
-import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.LabelShadow
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula: Label shadow, a switch with the shadow's colour and strength folded
-// under it while it is on, as a surface's own shadow has them (ShadowRows). The
-// default is on Icons and labels; the home screen, dock, drawer, folders and
-// Search by index have theirs on their own page, among Custom labels.
+// Nebula: Label shadow, a switch with the shadow's colour and strength, as a
+// surface's own shadow has them (ShadowRows). The default is on Icons and
+// labels, where the two always show: clocks and the List style take them too,
+// switch or not. The home screen, dock, drawer, folders and Search by index
+// have theirs on their own page, among Custom labels, folded under the switch.
 internal class LabelShadowRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val rows: SettingsCatalogue.Rows
 ) {
 
-    private data class Shadow(val on: Boolean, val color: String, val strength: Int)
-
-    // One place's shadow: what it is, how it is saved, and the settings with it.
+    // One place's shadow: what it is, how it is changed, and the settings with it.
     private class Place(
-        val of: (LauncherPrefs) -> Shadow,
-        val save: (Shadow) -> Unit,
-        val with: (LauncherPrefs, Shadow) -> LauncherPrefs
+        val of: (LauncherPrefs) -> ShadowPick,
+        val edit: (ShadowPick.() -> ShadowPick) -> Unit,
+        val with: (LauncherPrefs, ShadowPick) -> LauncherPrefs
     )
 
-    fun default(): List<SettingItem> = rows(
-        Place(
-            of = ::shared,
-            save = {
-                viewModel.setAll(
-                    listOf(
-                        PrefWrite(Pref.labelShadow, it.on),
-                        PrefWrite(Pref.labelShadowColor, it.color),
-                        PrefWrite(Pref.labelShadowStrength, it.strength)
-                    )
-                )
-            },
-            with = { prefs, shadow ->
-                prefs.copy(
-                    labelShadow = shadow.on, labelShadowColor = shadow.color, labelShadowStrength = shadow.strength
-                )
-            }
-        ),
-        subtitle = R.string.label_shadow_default_summary,
-        strengthNote = R.string.text_shadow_note
-    )
+    fun default(): List<SettingItem> {
+        val place = Place(ShadowPick::shared, ::editShared) { prefs, shadow ->
+            prefs.copy(labelShadow = shadow.on, labelShadowColor = shadow.color, labelShadowStrength = shadow.strength)
+        }
+        return listOf(
+            switch(place, R.string.label_shadow_default_summary),
+            color(place),
+            strength(place, min = 0, note = R.string.text_shadow_note)
+        )
+    }
 
-    fun own(place: LabelContext): List<SettingItem> {
-        fun LabelOverride.wearing(shadow: Shadow) =
-            copy(shadow = shadow.on, shadowColor = shadow.color, shadowStrength = shadow.strength)
-        return rows(
-            Place(
-                of = { prefs ->
-                    val own = LabelConfig.decode(prefs.labelConfig).stored(place)
-                    val shared = shared(prefs)
-                    Shadow(
-                        own.shadow ?: shared.on, own.shadowColor ?: shared.color, own.shadowStrength ?: shared.strength
-                    )
-                },
-                save = { shadow -> viewModel.updateLabelOverride(place) { it.wearing(shadow) } },
-                with = { prefs, shadow ->
-                    val config = LabelConfig.decode(prefs.labelConfig)
-                    prefs.copy(labelConfig = config.with(place, config.stored(place).wearing(shadow)).encode())
-                }
+    // Only what changed, so of two quick changes neither takes the other back.
+    private fun editShared(change: ShadowPick.() -> ShadowPick) {
+        val now = ShadowPick.shared(viewModel.state.value.prefs)
+        val then = now.change()
+        viewModel.setAll(
+            listOfNotNull(
+                PrefWrite(Pref.labelShadow, then.on).takeIf { then.on != now.on },
+                PrefWrite(Pref.labelShadowColor, then.color).takeIf { then.color != now.color },
+                PrefWrite(Pref.labelShadowStrength, then.strength).takeIf { then.strength != now.strength }
             )
         )
     }
 
-    private fun shared(prefs: LauncherPrefs) =
-        Shadow(prefs.labelShadow, prefs.labelShadowColor, prefs.labelShadowStrength)
-
-    private fun rows(place: Place, subtitle: Int = 0, strengthNote: Int = 0): List<SettingItem> {
-        val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { needsOn(R.string.label_shadow, !place.of(it).on) }
-        fun edit(change: Shadow.() -> Shadow) = place.save(place.of(viewModel.state.value.prefs).change())
-        return listOf(
-            SettingItem.Toggle(
-                R.string.label_shadow,
-                subtitle = subtitle,
-                get = { place.of(it).on },
-                set = { on -> edit { copy(on = on) } }
-            ),
-            rows.color(R.string.label_shadow_color, { place.of(it).color }) { edit { copy(color = it) } }
-                .hiddenWhen(off).nested(),
-            SettingItem.Slider(
-                R.string.text_shadow_strength,
-                // From 1: none at all is the switch's to say.
-                min = 1, max = LabelShadow.MAX_STRENGTH,
-                get = { place.of(it).strength },
-                set = { edit { copy(strength = it) } },
-                display = { context.getString(R.string.opacity_percent, it) },
-                preview = { prefs, v -> place.with(prefs, place.of(prefs).copy(strength = v)) },
-                note = { if (strengthNote == 0) null else context.getString(strengthNote) }
-            ).hiddenWhen(off).nested()
+    fun own(at: LabelContext): List<SettingItem> {
+        val place = Place(
+            of = { ShadowPick.of(LabelConfig.decode(it.labelConfig).stored(at), it) },
+            edit = { change ->
+                val prefs = viewModel.state.value.prefs
+                viewModel.updateLabelOverride(at) { it.wearing(ShadowPick.of(it, prefs).change()) }
+            },
+            with = { prefs, shadow ->
+                val config = LabelConfig.decode(prefs.labelConfig)
+                prefs.copy(labelConfig = config.with(at, config.stored(at).wearing(shadow)).encode())
+            }
         )
+        val off: (LauncherPrefs) -> SettingItem.HiddenBy? = { needsOn(R.string.label_shadow, !place.of(it).shown) }
+        // From 1: none at all is the switch's to say here.
+        val under = listOf(color(place), strength(place, min = 1))
+        return listOf(switch(place)) + under.map { it.hiddenWhen(off).nested() }
     }
+
+    private fun switch(place: Place, subtitle: Int = 0): SettingItem = SettingItem.Toggle(
+        R.string.label_shadow,
+        subtitle = subtitle,
+        get = { place.of(it).shown },
+        set = { on -> place.edit { switched(on) } }
+    )
+
+    private fun color(place: Place): SettingItem =
+        rows.color(R.string.label_shadow_color, { place.of(it).color }) { place.edit { copy(color = it) } }
+
+    private fun strength(place: Place, min: Int, note: Int = 0): SettingItem = SettingItem.Slider(
+        R.string.text_shadow_strength,
+        min = min, max = LabelShadow.MAX_STRENGTH,
+        get = { place.of(it).strength },
+        set = { place.edit { copy(strength = it) } },
+        display = { context.getString(R.string.opacity_percent, it) },
+        preview = { prefs, v -> place.with(prefs, place.of(prefs).copy(strength = v)) },
+        note = { if (note == 0) null else context.getString(note) }
+    ).resettable(RowReset.of({ place.of(it).strength }) { place.edit { strengthReset(it) } })
 }
