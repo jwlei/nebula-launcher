@@ -19,6 +19,14 @@ class IconSamplesTest {
         assertEquals(listOf("Clock", "Notes", "Mail", "Maps", "Google Calendar"), arrange(apps))
     }
 
+    @Test
+    fun theThemedIconStandsFirstAndOnce() {
+        val shown = IconSamples.arrange(apps, "Old game", themed = "Maps") { it }
+        assertEquals(listOf("Maps", "Clock", "Notes", "Google Calendar", "Old game"), shown)
+        val both = IconSamples.arrange(apps, "Maps", themed = "Maps") { it }
+        assertEquals(listOf("Maps", "Clock", "Notes", "Mail", "Google Calendar"), both)
+    }
+
     // One removed or hidden since it was found is not shown.
     @Test
     fun anOldStyleAppNoLongerListedIsLeftOut() {

@@ -226,7 +226,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var badgeIconColor: Int? = null
     private var swipeIcon: ImageView? = null
     // Nebula: the app whose icon shows what Old-style icons does, kept once found.
-    private val oldStyle = OldStyleApp()
+    private val sampleKinds = SampleKinds()
     // Nebula: the long-press menu, its room set again as the padding moves.
     private var popupMenu: com.supernova.launcher.ui.SupernovaPopupMenu? = null
     // Nebula: whether that menu is a short one, for its scroll hint to show.
@@ -1057,15 +1057,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // Nebula: the Icons and labels page's apps, one with an old-style icon
-    // among them once one is found (OldStyleApp).
+    // and one that Themed icons changes among them once found (SampleKinds).
     private fun pickSamples(viewModel: LauncherViewModel): List<LaunchableApp> {
         val apps = viewModel.visibleApps()
-        oldStyle.find(viewModel, apps) {
+        sampleKinds.find(viewModel, apps) {
             if (kind == PreviewKind.ICONS && isAttachedToWindow) {
                 bind(PreviewKind.ICONS, viewModel.state.value.prefs, viewModel)
             }
         }
-        return IconSamples.arrange(apps, oldStyle.app) { it.label }
+        return IconSamples.arrange(apps, sampleKinds.oldStyle, sampleKinds.themed) { it.label }
     }
 
     private fun markedIcons(viewModel: LauncherViewModel, apps: List<Pair<LaunchableApp, Drawable>>): LinearLayout {
