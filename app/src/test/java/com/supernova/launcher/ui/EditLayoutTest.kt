@@ -49,6 +49,20 @@ class EditLayoutTest {
         listOf(room(844, 390), room(412, 400), room(700, 360, sideBar)).forEach { assertFits(it, low) }
     }
 
+    // #14: the page takes the room of the title and Done, and stays centred in it.
+    @Test
+    fun `without the title the page is larger and has the same room over it as under it`() {
+        val bare = EditHeights(top = 0, row = 48, actions = 74)
+        assertFits(phone, bare)
+        val with = EditArrange.of(phone, open)
+        val without = EditArrange.of(phone, bare)
+        assertTrue(without.card.scale > with.card.scale)
+        assertEquals("the row stays", with.row.top, without.row.top)
+        val over = without.card.top - phone.bars.top - EditArrange.TOP_DP
+        val under = without.row.top - (without.card.top + phone.height * without.card.scale)
+        assertEquals(over, under, 1f)
+    }
+
     @Test
     fun `nothing overlaps with the layout locked`() {
         listOf(phone, room(320, 568), room(840, 900), room(1280, 800)).forEach { assertFits(it, locked) }

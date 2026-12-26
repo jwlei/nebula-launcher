@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -78,10 +79,14 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         bar.chip(EditAction.SETTINGS).onTap { taps.settings() }
     }
 
-    // look: the bar of actions as set on Settings' Edit mode page.
+    // look: the title, Done and the bar of actions as set on Settings' Edit
+    // mode page.
     fun show(accent: Int, look: EditBar, fadeMs: Long) {
         this.accent = accent
         bar.show(look)
+        // Without its title Done keeps its place at the end.
+        overlay.editTitles.isInvisible = !look.title
+        overlay.editTopBar.isVisible = look.showsDone(EdgeSwipe.exploring(root.context))
         overlay.editDone.background = overlay.editDone.disc(accent)
         overlay.editDone.setTextColor(PressScale.contrast(accent))
         // It fades in from where it is: clear, or part way through fading out.
@@ -150,7 +155,8 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         return layout.card
     }
 
-    private fun topHeight(room: EditRoom) = overlay.editTopBar.heightAt(room.width)
+    private fun topHeight(room: EditRoom) =
+        if (overlay.editTopBar.isVisible) overlay.editTopBar.heightAt(room.width) else 0
 
     private fun heights(room: EditRoom, panelWidth: Int) = EditHeights(
         top = topHeight(room),

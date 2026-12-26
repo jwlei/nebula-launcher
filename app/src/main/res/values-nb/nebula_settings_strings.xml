@@ -1121,6 +1121,8 @@
     <string name="edit_labels_summary">Når dette er av, vises bare ikonene. Hold på et ikon for å se navnet.</string>
     <string name="edit_order">Rekkefølge på knappene</string>
     <string name="edit_order_drag">Flytt %1$s</string>
+    <string name="edit_title">Tittel og Ferdig-knapp</string>
+    <string name="edit_title_summary">Når dette er av, går du ut med Tilbake eller et trykk på siden. En skjermleser beholder Ferdig.</string>
     <string name="edit_mode_keywords">redigere startskjermen, etiketter, tekst, verktøylinje, omorganisere, sortere, flytte</string>
     <string name="edit_layout_locked">Låst</string>
     <plurals name="a11y_badge_count">

@@ -28,6 +28,17 @@ class EditBarTest {
         assertEquals(false, EditBar.of(prefs).labels)
     }
 
+    // #14: a screen reader keeps Done, the labelled way out.
+    @Test
+    fun theTitleAndDoneCanBeHiddenButNotDoneFromAScreenReader() {
+        assertEquals(true, EditBar().title)
+        assertEquals(true, EditBar().showsDone(exploring = false))
+        val hidden = EditBar.of(EditBar.edited(LauncherPrefs()) { copy(title = false) })
+        assertEquals(false, hidden.title)
+        assertEquals(false, hidden.showsDone(exploring = false))
+        assertEquals(true, hidden.showsDone(exploring = true))
+    }
+
     // Some builds kept a switch for the grid's cells here (edit_cells): a setup
     // saved by one keeps its names and order, and loses that at the next change.
     @Test

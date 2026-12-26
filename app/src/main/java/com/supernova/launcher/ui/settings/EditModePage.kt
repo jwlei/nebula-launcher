@@ -10,8 +10,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editHomeScreens
 
 // Nebula: edit mode's page under Home screen (#11): its bar of buttons, with
-// or without their names and in what order, and what the page overview, its
-// All pages, opens as. All kept in HomeScreens, as LauncherPrefs has no room.
+// or without their names and in what order, whether the title and Done show
+// (#14), and what the page overview, its All pages, opens as. All kept in HomeScreens, as LauncherPrefs has no room.
 internal class EditModePage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -25,6 +25,7 @@ internal class EditModePage(
             SettingItem.Header(R.string.edit_buttons),
             labels(),
             order(),
+            title(),
             SettingItem.Header(R.string.page_overview),
             overview()
         )
@@ -56,6 +57,13 @@ internal class EditModePage(
         onClick = { EditOrderSheet.show(context, viewModel) }
     ).searchableBy(R.string.edit_mode_keywords)
         .resettable(RowReset.of<List<EditAction>>({ EditBar.of(it).actions }) { edit { withOrder(it) } })
+
+    private fun title(): SettingItem = SettingItem.Toggle(
+        R.string.edit_title,
+        get = { EditBar.of(it).title },
+        set = { on -> edit { copy(title = on) } },
+        subtitle = R.string.edit_title_summary
+    ).searchableBy(R.string.edit_mode_keywords)
 
     // Found by both names it had while it was a switch among the page settings.
     private fun overview(): SettingItem = rows.choice(

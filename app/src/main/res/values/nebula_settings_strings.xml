@@ -1407,6 +1407,8 @@
     <string name="edit_order">Button order</string>
     <!-- Said by a screen reader on a button's drag handle; %1$s is the button. -->
     <string name="edit_order_drag">Move %1$s</string>
+    <string name="edit_title">Title and Done button</string>
+    <string name="edit_title_summary">When off, use Back or tap the page to leave. A screen reader keeps Done.</string>
     <string name="edit_mode_keywords">edit home screen, icon names, text, toolbar, rearrange, reorder, move</string>
     <string name="edit_layout_locked">Locked</string>
     <plurals name="a11y_badge_count">

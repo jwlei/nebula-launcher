@@ -6,16 +6,23 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import kotlinx.serialization.Serializable
 
-// Nebula: the bar of buttons under the pages in edit mode, as Settings > Home
-// screen > Edit mode sets it: whether each has its name under it, and their
-// order (#11). Kept in HomeScreens.
+// Nebula: edit mode's controls as Settings > Home screen > Edit mode sets them:
+// for the bar of buttons under the pages, whether each has its name under it
+// and their order (#11), and whether the title and Done stand over the pages
+// (#14). Kept in HomeScreens.
 @Serializable
 data class EditBar(
     val labels: Boolean = true,
     // EditAction names. By name rather than as the enum, so one from another
     // version is passed over instead of failing the whole read.
-    val order: List<String> = emptyList()
+    val order: List<String> = emptyList(),
+    // A test build's version goes with the title.
+    val title: Boolean = true
 ) {
+    // For a screen reader Done stays: it hears nothing of the taps beside the
+    // pages that leave edit mode.
+    fun showsDone(exploring: Boolean): Boolean = title || exploring
+
     // Every button once: those in the kept order, then any it doesn't name.
     val actions: List<EditAction>
         get() = order.mapNotNull { name -> EditAction.entries.firstOrNull { it.name == name } }
