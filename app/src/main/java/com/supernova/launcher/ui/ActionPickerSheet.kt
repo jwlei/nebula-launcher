@@ -125,6 +125,7 @@ class ActionPickerSheet private constructor(
             setSelectedTabIndicatorColor(com.supernova.launcher.ui.theme.CustomAccent.of(this))
             TAB_NAMES.forEach { addTab(newTab().setText(it)) }
         }
+        TabSwipe.attach(list, tabs)
         val built = listOf(lazy(::launcherRows), lazy(::appRows), lazy(::shortcutRows))
         val refilter = showSearchable(root, search, list, tabs) { query ->
             tabs.isVisible = query.isEmpty()
