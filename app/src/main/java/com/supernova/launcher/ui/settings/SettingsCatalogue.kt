@@ -105,6 +105,8 @@ object SettingsCatalogue {
         val editThemeSchedule: () -> Unit = {},
         val showLicense: () -> Unit = {},
         val showWhatsNew: () -> Unit = {},
+        // Nebula: the settings off their default (ChangedPage).
+        val showChanged: () -> Unit = {},
         // Nebula: an icon pack for the apps in some places (PlacedIconsSheet).
         val showPlacedIcons: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
@@ -595,18 +597,10 @@ object SettingsCatalogue {
             R.string.settings_section_home,
             listOfNotNull(
                 SettingItem.Preview(PreviewKind.HOME),
-                // Nebula: its pages, first (A3).
+                // Nebula: its pages, first (A3): those about a part of it. What
+                // else leads away stands in the group it belongs to.
                 subPages.desktopBar(),
                 subPages.widgets(widgetsPage::summary),
-                editMode.link(actions),
-                // The icons' size and the default labels, on their page.
-                SettingItem.SectionLink(
-                    R.string.settings_section_icons,
-                    icon = R.drawable.ic_settings_icons,
-                    subtitle = { context.getString(R.string.icons_link_state, (it.iconScale * 100f).roundToInt()) },
-                    onClick = { actions.openSection(R.string.settings_section_icons) }
-                ),
-                LauncherStyleMenu(context, viewModel, actions).homeLink(),
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Row(
                     R.string.desktop_grid,
@@ -625,16 +619,6 @@ object SettingsCatalogue {
                         )
                     }
                 ),
-                // Nebula: its labels, and their own look, as the dock, drawer
-                // and folders have them.
-                SettingItem.Toggle(
-                    R.string.home_labels,
-                    get = { it.showLabels },
-                    set = { viewModel.set(Pref.showLabels, it) }
-                )
-            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DESKTOP) {
-                needsOn(R.string.home_labels, !it.showLabels)
-            } + listOfNotNull(
                 // Nebula (I1): the page's room, folded; its summary as every
                 // surface page's ("Padding 8 × 4", across by down).
                 SettingsFold.head(R.string.padding_margins) {
@@ -656,6 +640,26 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(desktopPaddingV = v) }
                 ).nested(),
+                // Nebula: which home screen it is, while Labs has the styles on.
+                LauncherStyleMenu(context, viewModel, actions).picker(),
+                SettingItem.Header(R.string.group_icons_labels),
+                // The icons' size and the default labels, on their page.
+                SettingItem.SectionLink(
+                    R.string.settings_section_icons,
+                    icon = R.drawable.ic_settings_icons,
+                    subtitle = { context.getString(R.string.icons_link_state, (it.iconScale * 100f).roundToInt()) },
+                    onClick = { actions.openSection(R.string.settings_section_icons) }
+                ),
+                // Nebula: its labels, and their own look, as the dock, drawer
+                // and folders have them.
+                SettingItem.Toggle(
+                    R.string.home_labels,
+                    get = { it.showLabels },
+                    set = { viewModel.set(Pref.showLabels, it) }
+                )
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DESKTOP) {
+                needsOn(R.string.home_labels, !it.showLabels)
+            } + listOfNotNull(
                 // Nebula: over the wallpaper's effects, the same choices as edit
                 // mode's Wallpapers (WallpaperSources).
                 SettingItem.Header(R.string.group_wallpaper),
@@ -716,12 +720,18 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.pageIndicatorAutoHide, it) },
                     subtitle = R.string.page_indicator_auto_hide_summary
                 ).waitsOn(R.string.page_indicator, indicatorOff).nested(),
+                // Nebula: how one turns to the next: what is set about it on
+                // another page stands here too.
+                seeAlso.row(animations.homePageTransition(), R.string.group_animations),
                 SettingItem.Toggle(
                     R.string.home_infinite_scroll,
                     get = { it.infiniteScroll },
                     set = { viewModel.set(Pref.infiniteScroll, it) },
                     subtitle = R.string.home_infinite_scroll_summary
                 ),
+                // Nebula: which page is the home page is picked in edit mode.
+                HowToRow.row(context, HowToRow.HowTo.HOME_PAGE)
+            ) + stylePage.returnHome().map { seeAlso.row(it, R.string.gestures) } + listOfNotNull(
                 SettingItem.Toggle(
                     R.string.remove_empty_pages,
                     get = { it.removeEmptyPages },
@@ -734,12 +744,34 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editDrawerExtras { copy(keepEmptyPage = on) } },
                     subtitle = R.string.keep_empty_page_summary
                 ).waitsOn(R.string.remove_empty_pages) { !it.removeEmptyPages }.nested(),
-                // Nebula: what else there is to set about the pages, on the
-                // pages it is on.
-                seeAlso.row(animations.homePageTransition(), R.string.group_animations)
-            ) + stylePage.returnHome().map { seeAlso.row(it, R.string.gestures) } + listOfNotNull(
-                // Nebula: which page is the home page is picked in edit mode.
-                HowToRow.row(context, HowToRow.HowTo.HOME_PAGE),
+                // Moving and removing things on the home screen: edit mode and the
+                // lock first, then what may land where.
+                SettingItem.Header(R.string.group_editing),
+                editMode.link(actions),
+                // Nebula (K1): the layout's lock, as edit mode's button and
+                // the main list's Lock layout have it, and its relock.
+                LockRows.home(viewModel),
+                LockRows.relock(viewModel),
+                SettingItem.Toggle(
+                    R.string.auto_add_apps,
+                    get = { it.autoAddApps },
+                    set = { viewModel.set(Pref.autoAddApps, it) }
+                ),
+                // Nebula: with the Widgets page's switch, which was the narrower
+                // of the two, as one choice (DropOverlap).
+                rows.choice(
+                    R.string.drop_overlap, DropOverlap.entries, { DropOverlap.of(it) }, { it.label }
+                ) { viewModel.setAll(it.writes()) }
+                    // Nothing is dropped on a locked layout.
+                    .waitsOn(R.string.lock_home_layout) { it.desktopLocked },
+                SettingItem.Toggle(
+                    R.string.drag_actions,
+                    get = { it.dropTargets },
+                    set = { viewModel.set(Pref.dropTargets, it) },
+                    subtitle = R.string.drop_targets_summary
+                ),
+                seeAlso.row(LauncherSettingsPage.undo(viewModel), R.string.launcher_settings),
+                LockRows.blankIcons(viewModel),
                 // Nebula: which way up the home screen is, then the phone's bars
                 // (Part E), each row in view.
                 SettingItem.Header(R.string.group_system),
@@ -784,33 +816,7 @@ object SettingsCatalogue {
                     R.string.nav_bar_buttons, NavBarButtons.entries,
                     { it.navBarButtons }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.navBarButtons, it) }
-                    .waitsOn(R.string.transparent_nav, SystemBarWaits::navOpaque).nested(),
-                // Moving and removing things on the home screen.
-                SettingItem.Header(R.string.group_editing),
-                // Nebula (K1): the layout's lock, as edit mode's button and
-                // the main list's Lock layout have it, and its relock.
-                LockRows.home(viewModel),
-                LockRows.relock(viewModel),
-                LockRows.blankIcons(viewModel),
-                SettingItem.Toggle(
-                    R.string.auto_add_apps,
-                    get = { it.autoAddApps },
-                    set = { viewModel.set(Pref.autoAddApps, it) }
-                ),
-                SettingItem.Toggle(
-                    R.string.drag_actions,
-                    get = { it.dropTargets },
-                    set = { viewModel.set(Pref.dropTargets, it) },
-                    subtitle = R.string.drop_targets_summary
-                ),
-                // Nebula: with the Widgets page's switch, which was the narrower
-                // of the two, as one choice (DropOverlap).
-                rows.choice(
-                    R.string.drop_overlap, DropOverlap.entries, { DropOverlap.of(it) }, { it.label }
-                ) { viewModel.setAll(it.writes()) }
-                    // Nothing is dropped on a locked layout.
-                    .waitsOn(R.string.lock_home_layout) { it.desktopLocked },
-                seeAlso.row(LauncherSettingsPage.undo(viewModel), R.string.launcher_settings)
+                    .waitsOn(R.string.transparent_nav, SystemBarWaits::navOpaque).nested()
             )
         ),
         SettingsSection(
@@ -830,7 +836,6 @@ object SettingsCatalogue {
                             .takeIf { barByDock(prefs) == SearchBarPlacement.DOCK_ABOVE }
                     }
                 ),
-            ) + template.whose(SurfaceId.DOCK) + listOf(
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: the background's switch first, as on the Drawer dock
                 // page: its colours, the text's too, show only with one.
@@ -838,7 +843,12 @@ object SettingsCatalogue {
                     R.string.dock_bg_style,
                     get = { it.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
-                ).waitsOn(R.string.dock_enabled, dockOff),
+                ).waitsOn(R.string.dock_enabled, dockOff)
+                // Nebula: whose style it wears, with what wears it: the
+                // background, and not without one.
+            ) + template.whose(SurfaceId.DOCK).map {
+                it.hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested()
+            } + listOf(
                 SurfaceRows.colors(context, actions, SurfaceId.DOCK).hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Nebula (H1): one Corner radius, ending at Full, and whether
@@ -880,6 +890,20 @@ object SettingsCatalogue {
                     DockGridRows.rows(context, viewModel) +
                         DockSpacingFold.rows(context, viewModel, dockBgHidden, barUnderDock)
                     ).map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
+                // Whether it takes room from the home screen at all.
+                SettingItem.Toggle(
+                    R.string.dock_overlay,
+                    get = { it.dockOverlay },
+                    set = { viewModel.set(Pref.dockOverlay, it) },
+                    subtitle = R.string.dock_overlay_room
+                ).waitsOn(R.string.dock_enabled, dockOff),
+                SettingItem.Toggle(
+                    R.string.dock_hide_on_launch,
+                    get = { it.dockAutoClose },
+                    set = { viewModel.set(Pref.dockAutoClose, it) },
+                    subtitle = R.string.dock_hide_on_launch_summary
+                ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Header(R.string.group_icons_labels),
                 // Size before labels, as the other pages have them (#269).
                 SettingItem.Toggle(
@@ -907,36 +931,20 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
                     needsOn(R.string.dock_labels, !it.dockLabels)
-                }.map { it.waitsOn(R.string.dock_enabled, dockOff) } +
-                listOf(
-                SettingItem.Accordion(R.string.advanced),
-                SettingItem.Toggle(
-                    R.string.dock_overlay,
-                    get = { it.dockOverlay },
-                    set = { viewModel.set(Pref.dockOverlay, it) },
-                    subtitle = R.string.dock_overlay_room
-                ).waitsOn(R.string.dock_enabled, dockOff),
-                SettingItem.Toggle(
-                    R.string.dock_hide_on_launch,
-                    get = { it.dockAutoClose },
-                    set = { viewModel.set(Pref.dockAutoClose, it) },
-                    subtitle = R.string.dock_hide_on_launch_summary
-                ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested()
-            )
+                }.map { it.waitsOn(R.string.dock_enabled, dockOff) }
         ),
         SettingsSection(
             R.string.settings_section_drawer,
             listOf(
                 SettingItem.Preview(PreviewKind.DRAWER),
                 // Nebula: its pages, first (A3).
-                subPages.drawerBar(),
-                subPages.index(),
-                subPages.drawerDock(),
                 subPages.drawerGroups(),
                 tabBar.link(),
-                hiddenApps.link()
-            ) + template.whose(SurfaceId.DRAWER) + SettingItem.Header(R.string.group_appearance) +
+                subPages.drawerBar(),
+                hiddenApps.link(),
+                subPages.drawerDock(),
+                subPages.index()
+            ) + SettingItem.Header(R.string.group_appearance) + template.whose(SurfaceId.DRAWER) +
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it. It
                 // fills the screen: no corner or room rows on the template;
@@ -960,8 +968,8 @@ object SettingsCatalogue {
                     }
                 ).searchableBy(R.string.drawer_bg_dim_keywords),
                 DrawerCornersRow.row(viewModel),
-                // Nebula: the layout in five groups (P1): what the drawer is, its
-                // order, how it opens, its icons and labels, and scrolling.
+                // Nebula: after its look, what it is (P1), its icons and labels, its
+                // order, what scrolls it or its pages, and how it opens.
                 SettingItem.Header(R.string.group_layout),
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
@@ -1022,6 +1030,58 @@ object SettingsCatalogue {
                     set = { viewModel.setSmartFolders(it) },
                     subtitle = R.string.smart_folders_about
                 ),
+                // Nebula (I1): the drawer's room, folded. Named as Search by
+                // index names the same room round a letter's apps.
+                SettingsFold.head(R.string.padding_margins) {
+                    SettingsFold.pair(context, R.string.padding, it.drawerPaddingH, it.drawerPaddingV)
+                },
+                SettingItem.Slider(
+                    R.string.index_apps_padding_h,
+                    min = 0, max = 48,
+                    get = { it.drawerPaddingH },
+                    set = { viewModel.set(Pref.drawerPaddingH, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(drawerPaddingH = v) }
+                ).nested(),
+                SettingItem.Slider(
+                    R.string.index_apps_padding_v,
+                    min = 0, max = 48,
+                    get = { it.drawerPaddingV },
+                    set = { viewModel.set(Pref.drawerPaddingV, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(drawerPaddingV = v) }
+                ).nested(),
+                SettingItem.Header(R.string.group_icons_labels),
+                SettingItem.Toggle(
+                    R.string.icon_size_own,
+                    get = { !it.drawerMatchDesktop },
+                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.DRAWER, !it) },
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.drawerMatchDesktop) }
+                ),
+                SettingItem.Slider(
+                    R.string.drawer_icon_scale,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
+                    get = { (it.drawerIconScale * 100f).roundToInt() },
+                    set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> p.copy(drawerIconScale = v / 100f) },
+                    note = { fitHint.drawer(it) }
+                ).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
+                SettingItem.Toggle(
+                    R.string.drawer_labels,
+                    get = { it.drawerLabels },
+                    set = { viewModel.set(Pref.drawerLabels, it) }
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                // The list style always shows its labels, and has no grid rows.
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
+                    needsOn(
+                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
+                    )
+                } + listOf(
+                evenRowsItem(viewModel, LabelContext.DRAWER) {
+                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
+                        ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
+                },
                 // Nebula: what the list goes by, the button that changes it
                 // from the drawer, the letters and the folders, for All and
                 // then for the other tabs.
@@ -1045,6 +1105,15 @@ object SettingsCatalogue {
                     R.string.drawer_scrollbar, visibleIf = { it.drawerStyle != DrawerStyle.PAGED_GRID }
                 ) +
                 DrawerScrollbarRows(context, viewModel, rows, letterRows).items() + tabOrder.scrollbar() + listOf(
+                // Pages in the scrollbar's place, for the style that has them.
+                SettingItem.Header(R.string.group_pages, visibleIf = { it.drawerStyle == DrawerStyle.PAGED_GRID }),
+                SettingItem.Toggle(
+                    R.string.drawer_infinite,
+                    get = { it.drawerInfiniteScroll },
+                    set = { viewModel.set(Pref.drawerInfiniteScroll, it) }
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) }
+                    // Nebula: a page swipe that goes on to the next tab wins.
+                    .blockedWhen(tabRows.noPageLoop),
                 // Nebula (K1): as the main list's Lock app drawer.
                 LockRows.drawer(viewModel).leadingCard(),
                 SettingItem.Header(R.string.group_drawer_opening),
@@ -1124,71 +1193,7 @@ object SettingsCatalogue {
                         context.getString(PULL_LABELS.getValue(it.drawerPullSearch)) +
                             context.getString(R.string.separator) + context.getString(R.string.drawer_pull_how)
                     }
-                ) { viewModel.set(Pref.drawerPullSearch, it) }.describedBy(R.string.drawer_pull_how),
-                SettingItem.Header(R.string.group_icons_labels),
-                SettingItem.Toggle(
-                    R.string.icon_size_own,
-                    get = { !it.drawerMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.DRAWER, !it) },
-                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.drawerMatchDesktop) }
-                ),
-                SettingItem.Slider(
-                    R.string.drawer_icon_scale,
-                    min = Pref.ICON_PERCENT_MIN, max = 200,
-                    get = { (it.drawerIconScale * 100f).roundToInt() },
-                    set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(drawerIconScale = v / 100f) },
-                    note = { fitHint.drawer(it) }
-                ).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
-                // Nebula (I1): the drawer's room, folded mid-group: the rows
-                // after it are the group's again. Named as Search by index
-                // names the same room round a letter's apps.
-                SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.pair(context, R.string.padding, it.drawerPaddingH, it.drawerPaddingV)
-                },
-                SettingItem.Slider(
-                    R.string.index_apps_padding_h,
-                    min = 0, max = 48,
-                    get = { it.drawerPaddingH },
-                    set = { viewModel.set(Pref.drawerPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(drawerPaddingH = v) }
-                ).nested(),
-                SettingItem.Slider(
-                    R.string.index_apps_padding_v,
-                    min = 0, max = 48,
-                    get = { it.drawerPaddingV },
-                    set = { viewModel.set(Pref.drawerPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(drawerPaddingV = v) }
-                ).nested(),
-                SettingItem.Toggle(
-                    R.string.drawer_labels,
-                    get = { it.drawerLabels },
-                    set = { viewModel.set(Pref.drawerLabels, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
-                // The list style always shows its labels, and has no grid rows.
-            ) + labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
-                    needsOn(
-                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
-                    )
-                } + listOf(
-                evenRowsItem(viewModel, LabelContext.DRAWER) {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
-                        ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
-                },
-                // The paged style's pages; the list's scrollbar has a group of
-                // its own, after Order.
-                SettingItem.Header(R.string.group_scrolling),
-                // Horizontal Scroll group: paged style only.
-                SettingItem.Toggle(
-                    R.string.drawer_infinite,
-                    get = { it.drawerInfiniteScroll },
-                    set = { viewModel.set(Pref.drawerInfiniteScroll, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) }
-                    // Nebula: a page swipe that goes on to the next tab wins.
-                    .blockedWhen(tabRows.noPageLoop),
+                ) { viewModel.set(Pref.drawerPullSearch, it) }.describedBy(R.string.drawer_pull_how)
             )
         ),
         // Nebula: the drawer's tab bar, opened from the App drawer's page and
@@ -1423,17 +1428,10 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.INDEX),
                 SearchRows.index(viewModel),
                 // Nebula (H3): one placement, by the tab bar or the search bar.
-                IndexPlaceRow.row(context, viewModel, actions.pickChoice)
-            ) + template.whose(SurfaceId.INDEX) + SettingItem.Header(R.string.group_appearance) +
-                template.look(SurfaceId.INDEX, borderColor, indexRoom) + listOf(
-                SettingItem.Toggle(
-                    R.string.index_show_title,
-                    get = { it.indexTitle },
-                    set = { viewModel.set(Pref.indexTitle, it) }
-                ),
+                IndexPlaceRow.row(context, viewModel, actions.pickChoice),
                 // The letters' buttons: coloured as Windows and menus until
                 // they have a style of their own.
-                SettingItem.Header(R.string.index_tiles),
+                SettingItem.Header(R.string.index_tiles_look),
                 rows.choice(
                     R.string.index_tile_style, com.supernova.launcher.ui.IndexTileStyle.entries,
                     { it.indexTileStyle }, { EnumLabels.of(it) }
@@ -1451,7 +1449,19 @@ object SettingsCatalogue {
                     R.string.index_button_shadow,
                     get = { it.indexTileShadow },
                     set = { viewModel.set(Pref.indexTileShadow, it) }
-                ),
+                )
+            ) + (
+                template.whose(SurfaceId.INDEX_TILE, R.string.surface_same_as_index_tiles) + template.look(
+                    SurfaceId.INDEX_TILE, borderColor, SurfaceTemplate.Own(parts = emptySet()),
+                    SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
+                )
+                ).map {
+                // Only a filled button has a colour and a border of its own.
+                it.waitsOn(R.string.index_tile_style) { prefs ->
+                    prefs.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
+                }
+                // Then how many there are, and how large.
+            } + SettingItem.Header(R.string.index_tiles) + listOf(
                 SettingItem.Slider(
                     R.string.index_tile_size,
                     min = com.supernova.launcher.data.IndexGrid.SIZE_MIN,
@@ -1484,19 +1494,9 @@ object SettingsCatalogue {
                     get = { SurfaceSpacing.numbersTogether(it) },
                     set = { on -> viewModel.editIndexRoom { it.copy(numbersTogether = on) } }
                 )
-            ) + (
-                template.whose(SurfaceId.INDEX_TILE, R.string.surface_same_as_index_tiles) + template.look(
-                    SurfaceId.INDEX_TILE, borderColor, SurfaceTemplate.Own(parts = emptySet()),
-                    SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
-                )
-                ).map {
-                // Only a filled button has a colour and a border of its own.
-                it.waitsOn(R.string.index_tile_style) { prefs ->
-                    prefs.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
-                }
                 // What a tap on a letter brings: the order of its apps, the
                 // room they have, then how they are set out.
-            } + SettingItem.Header(R.string.index_apps) + indexApps.letterOrder() + listOf(
+            ) + SettingItem.Header(R.string.index_apps) + indexApps.letterOrder() + listOf(
                 SettingItem.Toggle(
                     R.string.index_fixed_size,
                     subtitle = R.string.index_fixed_size_summary,
@@ -1510,12 +1510,22 @@ object SettingsCatalogue {
                     .waitsOn(R.string.index_fixed_size) { !SurfaceSpacing.index(it).fixedSize }.nested()
             ) + indexApps.layout(
                 labelOverrideItems(context, viewModel, actions, LabelContext.INDEX, indexApps::labelsHidden)
+                // The panel all of it is on, last: it is the drawer's until
+                // changed.
+            ) + SettingItem.Header(R.string.group_appearance) + template.whose(SurfaceId.INDEX) +
+                template.look(SurfaceId.INDEX, borderColor, indexRoom) + listOf(
+                SettingItem.Toggle(
+                    R.string.index_show_title,
+                    get = { it.indexTitle },
+                    set = { viewModel.set(Pref.indexTitle, it) }
+                )
             ) + SettingItem.Header(R.string.group_layout) + template.room(SurfaceId.INDEX, indexRoom)
         ),
-        // Feed: the page and how it opens, the search bar, then every card
+        // Feed: the page and how it opens, the search bar, every card
         // (the user's and the ready-made ones) with a switch each, in the
-        // feed's order (FeedCardRows). Rebuilt by SettingsActivity whenever
-        // the cards or their order change, since those rows are the cards.
+        // feed's order (FeedCardRows), then its look. Rebuilt by
+        // SettingsActivity whenever the cards or their order change, since
+        // those rows are the cards.
         SettingsSection(
             R.string.settings_section_feed,
             buildList {
@@ -1553,6 +1563,9 @@ object SettingsCatalogue {
                         SearchBarButtons.ROWS.map { feedBarButton(viewModel, it) }
                     ).map { it.underFeedBar().nested(it.nestLevel + 1) }
                 )
+                // Nebula: what is in it, which people come for, before its look.
+                add(SettingItem.Header(R.string.settings_section_cards))
+                addAll(FeedCardRows(context, viewModel, actions, rows).all())
                 // Nebula: one Appearance group (P4), as the other screen pages
                 // have: the shade and blur over the wallpaper, then the cards'.
                 add(SettingItem.Header(R.string.group_appearance))
@@ -1576,8 +1589,6 @@ object SettingsCatalogue {
                         SurfaceRows.colors(context, actions, SurfaceId.CARDS, R.string.feed_card_colors)
                     ).map { it.waitsOn(R.string.feed_show, feedOff) }
                 )
-                add(SettingItem.Header(R.string.settings_section_cards))
-                addAll(FeedCardRows(context, viewModel, actions, rows).all())
             }
         ),
         SettingsSection(
@@ -1626,27 +1637,16 @@ object SettingsCatalogue {
                 // it there are.
                 SettingItem.Header(R.string.group_open_folder)
             ) + FolderOpenRows.page(
-                context, viewModel, rows,
+                viewModel, rows,
                 animation = FolderAnimationRow.of(context, viewModel, actions.pickChoice)
-                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
-                columns = SettingItem.Slider(
-                    R.string.folder_columns_named,
-                    min = 0, max = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS,
-                    bigGridMax = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS_BIG,
-                    get = { it.folderColumns },
-                    set = { viewModel.set(Pref.folderColumns, it) },
-                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
-                    preview = { p, v -> p.copy(folderColumns = v) }
-                )
+                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) }
             ) + listOf(
-                rows.choice(
-                    R.string.folder_scroll, FolderScroll.entries,
-                    { it.folderScroll }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderScroll, it) }
-                // Nebula (I1): the card's room, folded: its padding on the
-                // template, then the gap between its icons.
-            ) + template.room(SurfaceId.FOLDER, folderWindow.own) +
-                FolderBehindRows(context, viewModel, rows).all() +
+                SettingItem.Toggle(
+                    R.string.folder_close_on_launch,
+                    get = { it.folderCloseOnLaunch },
+                    set = { viewModel.set(Pref.folderCloseOnLaunch, it) }
+                )
+            ) + FolderBehindRows(context, viewModel, rows).all() +
                 SettingItem.Header(R.string.group_open_folder_look) + template.whose(SurfaceId.FOLDER) + listOf(
                 SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
                 folderWindow.corner
@@ -1659,7 +1659,43 @@ object SettingsCatalogue {
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
                 ).hiddenWhen { dependsOn(R.string.surface_colors, it.folderGlass != IconGlass.OFF) }
-            ) + listOf(
+            ) + SettingItem.Header(R.string.group_open_folder_layout) + listOf(
+                SettingItem.Slider(
+                    R.string.folder_columns_named,
+                    min = 0, max = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS,
+                    bigGridMax = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS_BIG,
+                    get = { it.folderColumns },
+                    set = { viewModel.set(Pref.folderColumns, it) },
+                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
+                    preview = { p, v -> p.copy(folderColumns = v) }
+                ),
+                FolderGridRows.rows(context, viewModel),
+                rows.choice(
+                    R.string.folder_scroll, FolderScroll.entries,
+                    { it.folderScroll }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.folderScroll, it) },
+                SettingItem.Toggle(
+                    R.string.folder_show_name,
+                    get = { it.folderShowName },
+                    set = { viewModel.set(Pref.folderShowName, it) },
+                    subtitle = R.string.folder_show_name_summary
+                ),
+                FolderOpenRows.largeTitle(viewModel),
+                // Nebula: in the places a Folder widget's header has.
+                rows.choice(
+                    R.string.folder_name_at, com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt.entries,
+                    { com.supernova.launcher.data.DrawerExtras.of(it).folderNameAt }, { EnumLabels.of(it) }
+                ) { at -> viewModel.editDrawerExtras { copy(folderNameAt = at) } }
+                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
+                // It sits in the name's row, which goes with the name.
+                SettingItem.Toggle(
+                    R.string.folder_show_count,
+                    get = { it.folderShowCount },
+                    set = { viewModel.setFolderShowCount(it) }
+                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested()
+                // Nebula (I1): the card's room, folded: its padding on the
+                // template, then the gap between its icons.
+            ) + template.room(SurfaceId.FOLDER, folderWindow.own) + listOf(
                 SettingItem.Header(R.string.group_open_folder_apps),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
@@ -1685,30 +1721,6 @@ object SettingsCatalogue {
                 needsOn(R.string.folder_labels, !it.folderLabels)
             } + listOf(
                 evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
-                SettingItem.Header(R.string.group_open_folder_behavior),
-                SettingItem.Toggle(
-                    R.string.folder_close_on_launch,
-                    get = { it.folderCloseOnLaunch },
-                    set = { viewModel.set(Pref.folderCloseOnLaunch, it) }
-                ),
-                SettingItem.Toggle(
-                    R.string.folder_show_name,
-                    get = { it.folderShowName },
-                    set = { viewModel.set(Pref.folderShowName, it) },
-                    subtitle = R.string.folder_show_name_summary
-                ),
-                // Nebula: in the places a Folder widget's header has.
-                rows.choice(
-                    R.string.folder_name_at, com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt.entries,
-                    { com.supernova.launcher.data.DrawerExtras.of(it).folderNameAt }, { EnumLabels.of(it) }
-                ) { at -> viewModel.editDrawerExtras { copy(folderNameAt = at) } }
-                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
-                // It sits in the name's row, which goes with the name.
-                SettingItem.Toggle(
-                    R.string.folder_show_count,
-                    get = { it.folderShowCount },
-                    set = { viewModel.setFolderShowCount(it) }
-                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
                 FolderOpenRows.ownStyles(context, viewModel, actions)
             )
         ),
@@ -1716,9 +1728,29 @@ object SettingsCatalogue {
             R.string.settings_section_icons,
             listOf(
                 SettingItem.Preview(PreviewKind.ICONS),
-                // Nebula: the icons' size and the default labels, which every
-                // place follows unless given its own (B1).
-                SettingItem.Header(R.string.group_size_labels),
+                // What applies to every icon wherever it is: what it is drawn
+                // from first (a pack, a shape), its size, which every place
+                // follows unless given its own (B1), then how it is finished.
+                SettingItem.Header(R.string.group_icons),
+                SettingItem.Row(
+                    R.string.icon_pack,
+                    // The pack's own label, not the package name the pref
+                    // stores - "Simply Minimal Icons", not
+                    // "com.italiano.simplyminimal".
+                    subtitle = { prefs ->
+                        prefs.iconPack.ifEmpty { null }
+                            ?.let { viewModel.appCatalog().iconPackLabel(it) }
+                            ?: context.getString(R.string.icon_pack_system)
+                    },
+                    onClick = actions.pickIconPack
+                ).resettable(
+                    RowReset({ a, b -> a.iconPack != b.iconPack }) { viewModel.set(Pref.iconPack, it.iconPack) }
+                ),
+                SettingItem.Row(
+                    R.string.icon_shape,
+                    subtitle = { context.getString(EnumLabels.of(it.iconShape)) },
+                    onClick = actions.pickIconShape
+                ).resettable(RowReset({ a, b -> a.iconShape != b.iconShape }) { viewModel.setIconShape(it.iconShape) }),
                 SettingItem.Slider(
                     R.string.icon_size,
                     min = Pref.ICON_PERCENT_MIN, max = 200,
@@ -1728,6 +1760,94 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(iconScale = v / 100f) },
                     note = { fitHint.desktop(it) ?: fitHint.ownSizes(it) }
                 ),
+                SettingItem.Toggle(
+                    R.string.themed_icons,
+                    get = { it.themedIcons },
+                    set = { viewModel.set(Pref.themedIcons, it) },
+                    // System monochrome layers exist only on Android 13+.
+                    visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU },
+                    subtitleText = {
+                        packCovers(it) ?: context.getString(R.string.themed_icons_summary)
+                    }
+                ).describedBy(R.string.themed_icons_summary),
+                SettingItem.Toggle(
+                    R.string.themed_icons_all,
+                    get = { it.themedIconsAutogen },
+                    set = { viewModel.set(Pref.themedIconsAutogen, it) },
+                    visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU },
+                    subtitle = R.string.themed_icons_all_summary
+                ).hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested(),
+                // Nebula: the themed icons' colours and background.
+                ThemedIconRows.colors(context, viewModel, actions),
+                ThemedIconRows.plate(viewModel)
+            ) +
+                // Each icon's background as glass.
+                glassRows.rows(
+                    GlassRows.Pane(
+                        stored = GlassPrefs::iconStored,
+                        write = { viewModel.setAll(GlassPrefs.iconWrites(it)) },
+                        prefs = { viewModel.state.value.prefs },
+                        note = packCovers
+                    )
+                ) + listOf(
+                SettingItem.Toggle(
+                    R.string.icon_shadow,
+                    get = { it.iconShadow },
+                    set = { viewModel.set(Pref.iconShadow, it) }
+                ),
+                SettingItem.Toggle(
+                    R.string.icon_swipe_indicator,
+                    get = { it.iconSwipeIndicator },
+                    set = { viewModel.set(Pref.iconSwipeIndicator, it) },
+                    subtitle = R.string.icon_swipe_mark_summary
+                ).searchableBy(R.string.icon_swipe_indicator_keywords),
+                // Nebula: then what is about some of them alone.
+                // Nebula: another pack for the apps in some places alone.
+                SettingItem.Row(
+                    R.string.placed_icons,
+                    subtitle = { context.getString(R.string.placed_icons_summary) },
+                    onClick = actions.showPlacedIcons
+                ).describedBy(R.string.placed_icons_summary),
+                // Nebula: and one app's alone, which is not set in Settings.
+                HowToRow.row(context, HowToRow.HowTo.APP),
+                OldStyleIcons.row(viewModel, rows),
+                OldStyleIcons.fit(viewModel),
+                // Bulk undo for per-app and per-folder icon picks.
+                SettingItem.Row(
+                    R.string.reset_custom_icons,
+                    subtitle = { _ ->
+                        val count = viewModel.customIcons()
+                        if (count.total == 0) {
+                            context.getString(R.string.reset_custom_icons_none)
+                        } else {
+                            // Nebula: joined as the language joins a list (ListWords).
+                            listOfNotNull(
+                                // The drawer's and those given to home screen copies.
+                                (count.apps + count.placedApps).takeIf { it > 0 }?.let {
+                                    context.resources.getQuantityString(R.plurals.custom_icon_apps, it, it)
+                                },
+                                count.folders.takeIf { it > 0 }?.let {
+                                    context.resources.getQuantityString(R.plurals.custom_icon_folders, it, it)
+                                },
+                                count.shortcuts.takeIf { it > 0 }?.let {
+                                    context.resources.getQuantityString(R.plurals.custom_icon_shortcuts, it, it)
+                                }
+                            ).let { com.supernova.launcher.ui.ListWords.join(context, it) }
+                        }
+                    },
+                    onClick = actions.resetCustomIcons,
+                    // Nebula: it runs on the tap (after a question), so no chevron.
+                    look = SettingItem.RowLook(end = 0)
+                ),
+                // Nebula: what to try when an icon looks wrong. It runs on the tap too.
+                SettingItem.Row(
+                    R.string.redraw_icons,
+                    subtitle = { context.getString(R.string.redraw_icons_summary) },
+                    onClick = actions.clearIconCache,
+                    look = SettingItem.RowLook(end = 0)
+                ).describedBy(R.string.redraw_icons_summary),
+                // Nebula: the default labels, for every place without its own.
+                SettingItem.Header(R.string.group_label_rows),
                 SettingItem.LabelGroup(
                     R.string.label_group,
                     shown = { true },
@@ -1789,113 +1909,6 @@ object SettingsCatalogue {
                     onClick = actions.resetHiddenLabels,
                     look = SettingItem.RowLook(end = 0)
                 ),
-                // What applies to every icon wherever it is: what it is drawn
-                // from first (a pack, a shape, the theme), then how it is finished.
-                SettingItem.Header(R.string.group_icons),
-                SettingItem.Row(
-                    R.string.icon_pack,
-                    // The pack's own label, not the package name the pref
-                    // stores - "Simply Minimal Icons", not
-                    // "com.italiano.simplyminimal".
-                    subtitle = { prefs ->
-                        prefs.iconPack.ifEmpty { null }
-                            ?.let { viewModel.appCatalog().iconPackLabel(it) }
-                            ?: context.getString(R.string.icon_pack_system)
-                    },
-                    onClick = actions.pickIconPack
-                ).resettable(
-                    RowReset({ a, b -> a.iconPack != b.iconPack }) { viewModel.set(Pref.iconPack, it.iconPack) }
-                ),
-                // Nebula: another pack for the apps in some places alone.
-                SettingItem.Row(
-                    R.string.placed_icons,
-                    subtitle = { context.getString(R.string.placed_icons_summary) },
-                    onClick = actions.showPlacedIcons
-                ).describedBy(R.string.placed_icons_summary),
-                // Nebula: and one app's alone, which is not set in Settings.
-                HowToRow.row(context, HowToRow.HowTo.APP),
-                SettingItem.Row(
-                    R.string.icon_shape,
-                    subtitle = { context.getString(EnumLabels.of(it.iconShape)) },
-                    onClick = actions.pickIconShape
-                ).resettable(RowReset({ a, b -> a.iconShape != b.iconShape }) { viewModel.setIconShape(it.iconShape) }),
-                SettingItem.Toggle(
-                    R.string.themed_icons,
-                    get = { it.themedIcons },
-                    set = { viewModel.set(Pref.themedIcons, it) },
-                    // System monochrome layers exist only on Android 13+.
-                    visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU },
-                    subtitleText = {
-                        packCovers(it) ?: context.getString(R.string.themed_icons_summary)
-                    }
-                ).describedBy(R.string.themed_icons_summary),
-                SettingItem.Toggle(
-                    R.string.themed_icons_all,
-                    get = { it.themedIconsAutogen },
-                    set = { viewModel.set(Pref.themedIconsAutogen, it) },
-                    visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU },
-                    subtitle = R.string.themed_icons_all_summary
-                ).hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested(),
-                // Nebula: the themed icons' colours and background.
-                ThemedIconRows.colors(context, viewModel, actions),
-                ThemedIconRows.plate(viewModel)
-            ) +
-                // Each icon's background as glass.
-                glassRows.rows(
-                    GlassRows.Pane(
-                        stored = GlassPrefs::iconStored,
-                        write = { viewModel.setAll(GlassPrefs.iconWrites(it)) },
-                        prefs = { viewModel.state.value.prefs },
-                        note = packCovers
-                    )
-                ) + listOf(
-                SettingItem.Toggle(
-                    R.string.icon_shadow,
-                    get = { it.iconShadow },
-                    set = { viewModel.set(Pref.iconShadow, it) }
-                ),
-                OldStyleIcons.row(viewModel, rows),
-                OldStyleIcons.fit(viewModel),
-                SettingItem.Toggle(
-                    R.string.icon_swipe_indicator,
-                    get = { it.iconSwipeIndicator },
-                    set = { viewModel.set(Pref.iconSwipeIndicator, it) },
-                    subtitle = R.string.icon_swipe_mark_summary
-                ).searchableBy(R.string.icon_swipe_indicator_keywords),
-                // Bulk undo for per-app and per-folder icon picks.
-                SettingItem.Row(
-                    R.string.reset_custom_icons,
-                    subtitle = { _ ->
-                        val count = viewModel.customIcons()
-                        if (count.total == 0) {
-                            context.getString(R.string.reset_custom_icons_none)
-                        } else {
-                            // Nebula: joined as the language joins a list (ListWords).
-                            listOfNotNull(
-                                // The drawer's and those given to home screen copies.
-                                (count.apps + count.placedApps).takeIf { it > 0 }?.let {
-                                    context.resources.getQuantityString(R.plurals.custom_icon_apps, it, it)
-                                },
-                                count.folders.takeIf { it > 0 }?.let {
-                                    context.resources.getQuantityString(R.plurals.custom_icon_folders, it, it)
-                                },
-                                count.shortcuts.takeIf { it > 0 }?.let {
-                                    context.resources.getQuantityString(R.plurals.custom_icon_shortcuts, it, it)
-                                }
-                            ).let { com.supernova.launcher.ui.ListWords.join(context, it) }
-                        }
-                    },
-                    onClick = actions.resetCustomIcons,
-                    // Nebula: it runs on the tap (after a question), so no chevron.
-                    look = SettingItem.RowLook(end = 0)
-                ),
-                // Nebula: what to try when an icon looks wrong. It runs on the tap too.
-                SettingItem.Row(
-                    R.string.redraw_icons,
-                    subtitle = { context.getString(R.string.redraw_icons_summary) },
-                    onClick = actions.clearIconCache,
-                    look = SettingItem.RowLook(end = 0)
-                ).describedBy(R.string.redraw_icons_summary),
                 SettingItem.Header(R.string.group_badges),
                 SettingItem.Toggle(
                     R.string.badges,
@@ -2048,7 +2061,8 @@ object SettingsCatalogue {
                     subtitle = R.string.popup_action_icons_summary
                 ),
                 SettingItem.Header(R.string.group_appearance)
-            ) + template.whose(SurfaceId.POPUP) + listOf(
+            ) + template.whose(SurfaceId.POPUP) + template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
+                SettingItem.Header(R.string.group_layout),
                 // Nebula: first, as it decides which of the rows under it apply.
                 rows.choice(
                     R.string.popup_shape, com.supernova.launcher.ui.PopupMenuStyle.entries,
@@ -2089,11 +2103,10 @@ object SettingsCatalogue {
                 }.hiddenWhen {
                     needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
                 }.waitsOn(R.string.popup_menu_rows, PopupLookWaits::noShortcuts)
-            ) + template.look(SurfaceId.POPUP, borderColor, popupRoom) +
+            ) + template.room(SurfaceId.POPUP, popupRoom) +
                 SettingItem.Header(R.string.group_menu_opening) +
                 MenuHintRows.of(context, viewModel, rows) +
-                MenuAnimationRow.onMenuPage(context, viewModel, rows) +
-                template.spacing(SurfaceId.POPUP, popupRoom)
+                MenuAnimationRow.onMenuPage(context, viewModel, rows)
         ),
         SettingsSection(
             R.string.gestures,
@@ -2102,31 +2115,10 @@ object SettingsCatalogue {
                 // single "Gestures" row opening a list of
                 // "gesture - action" lines read as a menu, not settings.
                 GestureServiceRow.of(context, homePages, actions.explainAccessibility),
-                // Nebula: the tick of a gesture that runs its action, on the
-                // home screen or on an icon (GestureTick, #6). The swipe up
-                // to the drawer and the swipe down to the notifications keep
-                // the switches they had. Kept in DrawerExtras, as
-                // LauncherPrefs has no room.
-                SettingItem.Toggle(
-                    R.string.gestures_vibrate,
-                    get = { com.supernova.launcher.data.DrawerExtras.of(it).gestureHaptic },
-                    set = { on -> viewModel.editDrawerExtras { copy(gestureHaptic = on) } },
-                    subtitle = R.string.gestures_vibrate_summary
-                ),
                 SettingItem.Header(R.string.group_one_finger),
                 rows.gestureRow(Gesture.SWIPE_UP),
                 rows.gestureRow(Gesture.SWIPE_DOWN),
-                // Gear by Swipe down: shown while it opens the shade.
-                SettingItem.Toggle(
-                    R.string.swipe_down_vibrate,
-                    get = { it.swipeDownHaptic },
-                    set = { viewModel.set(Pref.swipeDownHaptic, it) },
-                    subtitle = R.string.swipe_down_haptic_summary
-                ).hiddenWhen {
-                    val bound = GestureDefaults.decode(HomeScreens.onHome(it).gestureBindings)
-                    val down = bound[Gesture.SWIPE_DOWN]?.action
-                    dependsOn(R.string.gesture_swipe_down, down != GestureAction.EXPAND_NOTIFICATIONS)
-                },
+                rows.gestureRow(Gesture.DOUBLE_TAP),
                 // Nebula: greyed, with the reason, while Loop home pages turns
                 // the page with every sideways swipe (#122), or the feed
                 // opens with this one. What they are set to stays.
@@ -2134,20 +2126,10 @@ object SettingsCatalogue {
                     .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_LEFT, homePages)),
                 rows.gestureRow(Gesture.SWIPE_RIGHT)
                     .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_RIGHT, homePages)),
-                rows.gestureRow(Gesture.DOUBLE_TAP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_UP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_DOWN),
                 // Nebula: an icon's own, set in its Edit.
                 HowToRow.row(context, HowToRow.HowTo.ICON_GESTURES),
-                // Nebula: the two-finger gestures, a group in view as One
-                // finger is: folded, pinch went unfound.
-                SettingItem.Header(R.string.group_two_fingers),
-                rows.gestureRow(Gesture.PINCH_IN),
-                rows.gestureRow(Gesture.PINCH_OUT),
-                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_UP),
-                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_DOWN),
-                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CW),
-                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW),
                 // The Home button pressed while home shows.
                 SettingItem.Header(R.string.group_home_button),
                 SettingItem.Row(
@@ -2163,6 +2145,39 @@ object SettingsCatalogue {
                     homeButton(it).action in setOf(GestureAction.NONE, GestureAction.DEFAULT_PAGE)
                 }.nested()
             } + stylePage.returnHome() + listOf(
+                // Nebula: the two-finger gestures, a group in view as One
+                // finger is: folded, pinch went unfound.
+                SettingItem.Header(R.string.group_two_fingers),
+                rows.gestureRow(Gesture.PINCH_IN),
+                rows.gestureRow(Gesture.PINCH_OUT),
+                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_UP),
+                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_DOWN),
+                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CW),
+                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW),
+                // Nebula: what ticks, after the gestures that do.
+                SettingItem.Header(R.string.group_vibration),
+                // Nebula: the tick of a gesture that runs its action, on the
+                // home screen or on an icon (GestureTick, #6). The swipe up
+                // to the drawer and the swipe down to the notifications keep
+                // the switches they had. Kept in DrawerExtras, as
+                // LauncherPrefs has no room.
+                SettingItem.Toggle(
+                    R.string.gestures_vibrate,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).gestureHaptic },
+                    set = { on -> viewModel.editDrawerExtras { copy(gestureHaptic = on) } },
+                    subtitle = R.string.gestures_vibrate_summary
+                ),
+                // Gear by Swipe down: shown while it opens the shade.
+                SettingItem.Toggle(
+                    R.string.swipe_down_vibrate,
+                    get = { it.swipeDownHaptic },
+                    set = { viewModel.set(Pref.swipeDownHaptic, it) },
+                    subtitle = R.string.swipe_down_haptic_summary
+                ).hiddenWhen {
+                    val bound = GestureDefaults.decode(HomeScreens.onHome(it).gestureBindings)
+                    val down = bound[Gesture.SWIPE_DOWN]?.action
+                    dependsOn(R.string.gesture_swipe_down, down != GestureAction.EXPAND_NOTIFICATIONS)
+                },
                 SettingItem.Header(R.string.action_lock_screen),
                 SettingItem.Row(
                     R.string.lock_how,
@@ -2234,6 +2249,14 @@ object SettingsCatalogue {
                     onClick = actions.importBackup
                 ).describedBy(R.string.import_backup_subtitle),
                 SettingItem.Header(R.string.group_backup_start_over),
+                // Nebula: what there is to start over from: every setting off
+                // its default. A list of its own (SettingsActivity.showChanged),
+                // which the settings search leads to by itself.
+                SettingItem.Row(
+                    R.string.changed_settings,
+                    subtitle = { context.getString(R.string.changed_settings_summary) },
+                    onClick = actions.showChanged
+                ).apply { elsewhere = true },
                 SettingItem.Row(
                     R.string.quick_start,
                     subtitle = { context.getString(R.string.quick_start_summary) },

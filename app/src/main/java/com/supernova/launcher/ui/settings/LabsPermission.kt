@@ -22,11 +22,17 @@ enum class LabsPermission(
     // granted on a system screen instead.
     val runtime: Array<String> = emptyArray()
 ) {
+    // Nebula: the two most of the launcher waits on first, then by how many
+    // things use each; the one a test badge alone needs last.
+    NOTIFICATIONS(R.string.permission_notifications, R.string.permission_notifications_use),
+    ACCESSIBILITY(R.string.permission_accessibility, R.string.permission_accessibility_used_for),
     CONTACTS(R.string.permission_contacts, R.string.permission_contacts_use, arrayOf(Manifest.permission.READ_CONTACTS)),
     CALENDAR(R.string.permission_calendar, R.string.permission_calendar_use, arrayOf(Manifest.permission.READ_CALENDAR)),
     // Nebula: asked for as a Direct dial shortcut is first tapped.
     PHONE(R.string.permission_phone, R.string.permission_phone_use, arrayOf(Manifest.permission.CALL_PHONE)),
-    NOTIFICATIONS(R.string.permission_notifications, R.string.permission_notifications_use),
+    // Nebula: the Screen time widget sends people to grant it.
+    USAGE_ACCESS(R.string.permission_usage_access, R.string.permission_usage_access_use),
+    DEVICE_ADMIN(R.string.permission_device_admin, R.string.permission_device_admin_use),
     // Posting one is a permission only from Android 13.
     POST_NOTIFICATIONS(
         R.string.permission_post_notifications, R.string.permission_post_notifications_use,
@@ -35,11 +41,7 @@ enum class LabsPermission(
         } else {
             emptyArray()
         }
-    ),
-    // Nebula: the Screen time widget sends people to grant it.
-    USAGE_ACCESS(R.string.permission_usage_access, R.string.permission_usage_access_use),
-    ACCESSIBILITY(R.string.permission_accessibility, R.string.permission_accessibility_used_for),
-    DEVICE_ADMIN(R.string.permission_device_admin, R.string.permission_device_admin_use);
+    );
 
     // Posting notifications is a permission only from Android 13; before
     // that, nothing is asked for.

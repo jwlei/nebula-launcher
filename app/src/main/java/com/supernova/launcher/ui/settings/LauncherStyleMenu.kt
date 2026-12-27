@@ -33,6 +33,8 @@ class LauncherStyleMenu(
     private val actions: SettingsCatalogue.Actions
 ) {
 
+    // On the Home screen page too, where a home screen of another kind is
+    // looked for. Neither shows until Labs has the styles on: they are a beta.
     fun picker(): SettingItem = SettingItem.SectionLink(
         R.string.launcher_style,
         icon = R.drawable.ic_settings_style,
@@ -62,28 +64,6 @@ class LauncherStyleMenu(
         } else {
             link
         }
-
-    // The same menu from the Home screen page, where a home screen of another
-    // kind is looked for. While Labs has the styles off, the row says so and
-    // leads to their switch there. The search finds the styles by it either way.
-    fun homeLink(): SettingItem = SettingItem.SectionLink(
-        R.string.launcher_style,
-        icon = R.drawable.ic_settings_style,
-        subtitle = { prefs ->
-            if (HomeScreens.of(prefs).experimental) {
-                styleName(prefs)
-            } else {
-                context.getString(R.string.launcher_style_in_labs)
-            }
-        },
-        onClick = {
-            if (HomeScreens.of(viewModel.state.value.prefs).experimental) {
-                pick()
-            } else {
-                actions.openRow(R.string.labs, R.string.launcher_styles_use)
-            }
-        }
-    )
 
     // Each style with what it is under its name: three bare words said little.
     private fun pick() {

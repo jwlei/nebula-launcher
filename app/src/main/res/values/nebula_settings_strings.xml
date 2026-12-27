@@ -11,7 +11,6 @@
     <string name="drawer_sort_drag">Custom · Drag apps in the drawer to arrange them</string>
     <string name="drawer_sort_no_drag">Custom · Arrange them in another drawer style</string>
     <string name="group_icons_labels">Icons and labels</string>
-    <string name="group_scrolling">Scrolling</string>
 
     <!-- Folders: the glass window's blur, named apart from the colour sheet's Blur. -->
     <string name="folder_glass_blur_title">Glass blur</string>
@@ -279,6 +278,7 @@
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
     <string name="index_tiles">Letter buttons</string>
+    <string name="index_tiles_look">Letter button look</string>
     <string name="index_tile_colors">Button colors</string>
     <string name="index_tile_border">Button border</string>
     <string name="index_tiles_own_style">Custom style for the buttons</string>
@@ -634,7 +634,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Swipe past a tab\'s last page to the next tab, or back from its first page</string>
     <string name="drawer_dock_shared_state">same in every tab</string>
     <string name="feed_search_bar">Feed search bar</string>
-    <string name="group_size_labels">Size and labels</string>
     <!-- The switch is the home screen's alone; the dock, drawer and folders have their own. -->
     <string name="home_labels">Home screen labels</string>
     <!-- Under Icon size: the pages whose icons it does not change (Dock, App drawer, Folders). -->
@@ -1205,7 +1204,7 @@
     <string name="translation_ai_title">Translated with the help of AI</string>
     <string name="translation_ai_summary">Parts of this language were translated with AI and may change. Tap to help improve it.</string>
 
-    <!-- Changed settings: on the main list, and what a search with nothing
+    <!-- Changed settings: on the Backup page, and what a search with nothing
          typed lists. -->
     <string name="changed_settings">Changed settings</string>
     <string name="changed_settings_summary">Every setting that differs from its default</string>
@@ -1892,7 +1891,6 @@
     <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
     <string name="style_sheet_keywords">opacity, see-through, blur, gradient, contrast, text color, font color, accent, copy colors</string>
     <!-- Home screen page, its link row Launcher style while Launcher styles (beta) in Labs is off: the style there is now, and where the others are. Grid, List and Index as mode_grid, mode_list and mode_index. -->
-    <string name="launcher_style_in_labs">Grid. List and Index are in Labs.</string>
     <!-- Words settings search finds the launcher styles by, besides their names. -->
     <string name="home_style_keywords">home screen style, home style, home layout</string>
     <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
@@ -1901,10 +1899,11 @@
     <string name="group_open_folder">Open folder</string>
     <string name="group_open_folder_look">Open folder colors and border</string>
     <string name="group_open_folder_apps">Apps in the open folder</string>
-    <string name="group_open_folder_behavior">Open folder behavior</string>
+    <string name="group_open_folder_layout">Open folder layout</string>
     <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
     <string name="group_menu_items">Menu items</string>
     <string name="group_menu_opening">Opening and scrolling</string>
+    <string name="group_vibration">Vibration</string>
     <!-- Both search bar pages: the group with Show Search in the bar and the bar's buttons. -->
     <string name="group_bar_contents">In the bar</string>
     <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->

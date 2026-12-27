@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Προσαρμοσμένη · Σύρετε τις εφαρμογές στο συρτάρι για να τις τακτοποιήσετε</string>
     <string name="drawer_sort_no_drag">Προσαρμοσμένη · Τακτοποιήστε τις σε άλλο στυλ συρταριού</string>
     <string name="group_icons_labels">Εικονίδια και ετικέτες</string>
-    <string name="group_scrolling">Κύλιση</string>
     <string name="folder_glass_blur_title">Θόλωμα γυαλιού</string>
     <string name="section_popup_subtitle">Εμφάνιση, στοιχεία και ειδοποιήσεις</string>
     <string name="group_search_bars">Γραμμές αναζήτησης</string>
@@ -219,6 +218,7 @@
     <string name="reset_colors_done">Τα χρώματα επαναφέρθηκαν</string>
     <string name="reset_colors_failed">Δεν έγινε επαναφορά: δεν ήταν δυνατή η αποθήκευση του στιγμιότυπου</string>
     <string name="index_tiles">Κουμπιά γραμμάτων</string>
+    <string name="index_tiles_look">Εμφάνιση κουμπιών γραμμάτων</string>
     <string name="index_tile_colors">Χρώματα κουμπιών</string>
     <string name="index_tile_border">Περίγραμμα κουμπιών</string>
     <string name="index_tiles_own_style">Προσαρμοσμένο στυλ για τα κουμπιά</string>
@@ -493,7 +493,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Σύρση μετά την τελευταία σελίδα μιας καρτέλας για την επόμενη ή πίσω από την πρώτη της σελίδα</string>
     <string name="drawer_dock_shared_state">ίδιο σε κάθε καρτέλα</string>
     <string name="feed_search_bar">Γραμμή αναζήτησης ροής</string>
-    <string name="group_size_labels">Μέγεθος και ετικέτες</string>
     <string name="home_labels">Ετικέτες αρχικής οθόνης</string>
     <string name="icon_size_own_on">Έχει δικό του μέγεθος εικονιδίων: %1$s</string>
     <string name="widgets_page">Γραφικά στοιχεία</string>
@@ -1481,15 +1480,15 @@
     <string name="kind_sheet_own">Δεν αλλάζει εδώ, έχει προσαρμοσμένο στυλ: %1$s</string>
     <string name="kind_sheet_bare">Δεν αλλάζει εδώ, δεν έχει φόντο: %1$s</string>
     <string name="style_sheet_keywords">αδιαφάνεια, διαφανές, θάμπωμα, διαβάθμιση, αντίθεση, χρώμα κειμένου, χρώμα γραμματοσειράς, τονισμός, αντιγραφή χρωμάτων</string>
-    <string name="launcher_style_in_labs">Πλέγμα. Τα «Λίστα» και «Ευρετήριο» είναι στο «Εργαστήριο (Labs)».</string>
     <string name="home_style_keywords">στυλ αρχικής οθόνης, στυλ home, διάταξη αρχικής οθόνης</string>
     <string name="section_labs_summary">Στυλ αρχικής οθόνης, διατάξεις οθόνης και άλλα πειράματα</string>
     <string name="group_open_folder">Ανοιχτός φάκελος</string>
     <string name="group_open_folder_look">Χρώματα και περίγραμμα ανοιχτού φακέλου</string>
+    <string name="group_open_folder_layout">Διάταξη ανοιχτού φακέλου</string>
     <string name="group_open_folder_apps">Εφαρμογές στον ανοιχτό φάκελο</string>
-    <string name="group_open_folder_behavior">Συμπεριφορά ανοιχτού φακέλου</string>
     <string name="group_menu_items">Στοιχεία μενού</string>
     <string name="group_menu_opening">Άνοιγμα και κύλιση</string>
+    <string name="group_vibration">Δόνηση</string>
     <string name="group_bar_contents">Μέσα στη γραμμή</string>
     <string name="kind_style">Στυλ: %1$s</string>
     <string name="kind_style_summary">Αλλάζει όλα όσα το ακολουθούν</string>

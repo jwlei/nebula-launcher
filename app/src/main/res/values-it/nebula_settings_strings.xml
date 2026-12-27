@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Personalizzato · Trascina le app nel cassetto per disporle</string>
     <string name="drawer_sort_no_drag">Personalizzato · Disponile in un altro stile del cassetto</string>
     <string name="group_icons_labels">Icone ed etichette</string>
-    <string name="group_scrolling">Scorrimento</string>
     <string name="folder_glass_blur_title">Sfocatura del vetro</string>
     <string name="section_popup_subtitle">Aspetto, voci e notifiche</string>
     <string name="group_search_bars">Barre di ricerca</string>
@@ -221,6 +220,7 @@
     <string name="reset_colors_done">Colori reimpostati</string>
     <string name="reset_colors_failed">Nulla è stato reimpostato: impossibile salvare l’istantanea</string>
     <string name="index_tiles">Pulsanti con le lettere</string>
+    <string name="index_tiles_look">Aspetto dei pulsanti con le lettere</string>
     <string name="index_tile_colors">Colori dei pulsanti</string>
     <string name="index_tile_border">Bordo dei pulsanti</string>
     <string name="index_tiles_own_style">Stile personalizzato per i pulsanti</string>
@@ -496,7 +496,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Scorri oltre l’ultima pagina di una scheda per passare alla successiva, o indietro dalla prima</string>
     <string name="drawer_dock_shared_state">lo stesso in ogni scheda</string>
     <string name="feed_search_bar">Barra di ricerca del feed</string>
-    <string name="group_size_labels">Dimensione ed etichette</string>
     <string name="home_labels">Etichette della schermata Home</string>
     <string name="icon_size_own_on">Con una propria dimensione delle icone: %1$s</string>
     <string name="widgets_page">Widget</string>
@@ -1501,15 +1500,15 @@
     <string name="kind_sheet_own">Non cambia qui, ha uno stile personalizzato: %1$s</string>
     <string name="kind_sheet_bare">Non cambia qui, è senza sfondo: %1$s</string>
     <string name="style_sheet_keywords">opacità, trasparente, sfocatura, sfumatura, contrasto, colore del testo, colore del carattere, accento, copia colori</string>
-    <string name="launcher_style_in_labs">Griglia. Elenco e Indice sono in “Laboratorio”.</string>
     <string name="home_style_keywords">stile schermata home, stile home, layout home</string>
     <string name="section_labs_summary">Stili della schermata Home, layout dello schermo e altri esperimenti</string>
     <string name="group_open_folder">Cartella aperta</string>
     <string name="group_open_folder_look">Colori e bordo della cartella aperta</string>
+    <string name="group_open_folder_layout">Layout della cartella aperta</string>
     <string name="group_open_folder_apps">App nella cartella aperta</string>
-    <string name="group_open_folder_behavior">Comportamento della cartella aperta</string>
     <string name="group_menu_items">Voci del menu</string>
     <string name="group_menu_opening">Apertura e scorrimento</string>
+    <string name="group_vibration">Vibrazione</string>
     <string name="group_bar_contents">Nella barra</string>
     <string name="kind_style">Stile: %1$s</string>
     <string name="kind_style_summary">Cambia tutto ciò che lo segue</string>

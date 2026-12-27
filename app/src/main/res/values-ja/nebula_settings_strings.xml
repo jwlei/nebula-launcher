@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">カスタム · ドロワーでアプリをドラッグして並べ替えます</string>
     <string name="drawer_sort_no_drag">カスタム · 並べ替えは他のドロワーのスタイルで行えます</string>
     <string name="group_icons_labels">アイコンとラベル</string>
-    <string name="group_scrolling">スクロール</string>
     <string name="folder_glass_blur_title">ガラスのぼかし</string>
     <string name="section_popup_subtitle">外観、項目、通知</string>
     <string name="group_search_bars">検索バー</string>
@@ -217,6 +216,7 @@
     <string name="reset_colors_done">色をリセットしました</string>
     <string name="reset_colors_failed">現在の状態を保存できなかったため、何もリセットしていません</string>
     <string name="index_tiles">文字ボタン</string>
+    <string name="index_tiles_look">文字ボタンの外観</string>
     <string name="index_tile_colors">ボタンの色</string>
     <string name="index_tile_border">ボタンの枠線</string>
     <string name="index_tiles_own_style">ボタンのカスタムスタイル</string>
@@ -490,7 +490,6 @@
     <string name="drawer_tabs_swipe_pages_summary">タブの最後のページからスワイプで次のタブに、最初のページからは前のタブに移動します</string>
     <string name="drawer_dock_shared_state">すべてのタブで共通</string>
     <string name="feed_search_bar">フィードの検索バー</string>
-    <string name="group_size_labels">サイズとラベル</string>
     <string name="home_labels">ホーム画面のラベル</string>
     <string name="icon_size_own_on">アイコンサイズを個別に設定: %1$s</string>
     <string name="widgets_page">ウィジェット</string>
@@ -1461,15 +1460,15 @@
     <string name="kind_sheet_own">カスタムスタイルのため、ここでは変わりません: %1$s</string>
     <string name="kind_sheet_bare">背景がないため、ここでは変わりません: %1$s</string>
     <string name="style_sheet_keywords">不透明度, 透明, ぼかし, グラデーション, コントラスト, 文字の色, フォントの色, アクセント, 色をコピー</string>
-    <string name="launcher_style_in_labs">グリッド。リストと索引は「ラボ」にあります。</string>
     <string name="home_style_keywords">ホーム画面のスタイル, ホームのスタイル, ホームのレイアウト</string>
     <string name="section_labs_summary">ホーム画面のスタイル、画面レイアウト、その他の試験運用機能</string>
     <string name="group_open_folder">開いたフォルダ</string>
     <string name="group_open_folder_look">開いたフォルダの色と枠線</string>
+    <string name="group_open_folder_layout">開いたフォルダのレイアウト</string>
     <string name="group_open_folder_apps">開いたフォルダ内のアプリ</string>
-    <string name="group_open_folder_behavior">開いたフォルダの動作</string>
     <string name="group_menu_items">メニューの項目</string>
     <string name="group_menu_opening">開き方とスクロール</string>
+    <string name="group_vibration">振動</string>
     <string name="group_bar_contents">バーの中</string>
     <string name="kind_style">%1$sのスタイル</string>
     <string name="kind_style_summary">従うものすべてが変わります</string>

@@ -66,16 +66,18 @@ internal class DrawerDockSettings(
     // corner and border are drawn with no background too, round the same
     // shape, its padding and its shadow are the background's.
     private fun rows(borderColor: BorderSettings.ColorRow): List<SettingItem> =
-        template.whose(SurfaceId.DRAWER_DOCK) + SettingItem.Header(R.string.group_appearance) +
-            toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) } +
+        listOf(
+            SettingItem.Header(R.string.group_appearance),
+            toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) }
+        ) + template.whose(SurfaceId.DRAWER_DOCK) +
             template.look(SurfaceId.DRAWER_DOCK, borderColor, own) +
             template.shadow.rows(SurfaceId.DRAWER_DOCK, borderColor, noBackground) +
             template.spacing(SurfaceId.DRAWER_DOCK, own).map {
                 if (it.title in PADDINGS) it.hiddenWhen(noBackground) else it
             }
 
-    // Its icons and labels, after its room in the Layout group.
     private fun others(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.group_icons_labels),
         SettingItem.Slider(
             R.string.drawer_dock_icon_scale,
             min = SCALE_MIN, max = SCALE_MAX,

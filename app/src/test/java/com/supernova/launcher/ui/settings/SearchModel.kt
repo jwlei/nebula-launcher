@@ -135,16 +135,16 @@ internal object SearchModel {
     private val home: List<SettingItem> = listOf(
         link(R.string.desktop_search_bar),
         link(R.string.widgets_page),
-        link(R.string.edit_mode),
-        link(R.string.settings_section_icons),
-        link(R.string.launcher_style),
         label(R.string.group_layout),
         row(R.string.desktop_grid).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.icons_between_cells),
-        toggle(R.string.home_labels)
-    ) + ownLabels() + listOf(
         row(R.string.padding_margins),
         row(R.string.home_room_sides).nested(),
         row(R.string.home_room_ends).nested(),
+        link(R.string.launcher_style),
+        label(R.string.group_icons_labels),
+        link(R.string.settings_section_icons),
+        toggle(R.string.home_labels)
+    ) + ownLabels() + listOf(
         label(R.string.group_wallpaper),
         row(R.string.wallpaper_change).describedBy(R.string.wallpaper_change_summary),
         colors(SurfaceId.HOME, R.string.home_tint).searchableBy(R.string.surface_colors),
@@ -161,10 +161,19 @@ internal object SearchModel {
         toggle(R.string.page_indicator_auto_hide, R.string.page_indicator_auto_hide_summary)
             .waitsOn(R.string.page_indicator) { false }.nested(),
         toggle(R.string.home_infinite_scroll, R.string.home_infinite_scroll_summary),
+        howTo(HowToRow.HowTo.HOME_PAGE),
         toggle(R.string.remove_empty_pages, R.string.remove_empty_pages_summary_short),
         toggle(R.string.keep_empty_page, R.string.keep_empty_page_summary)
             .waitsOn(R.string.remove_empty_pages) { false }.nested(),
-        howTo(HowToRow.HowTo.HOME_PAGE),
+        label(R.string.group_editing),
+        link(R.string.edit_mode),
+        toggle(R.string.lock_home_layout, R.string.lock_home_layout_summary),
+        toggle(R.string.desktop_auto_relock, R.string.lock_relock_summary).nested(),
+        toggle(R.string.auto_add_apps),
+        row(R.string.new_apps_to),
+        row(R.string.drop_overlap).waitsOn(R.string.lock_home_layout) { it.desktopLocked },
+        toggle(R.string.drag_actions, R.string.drop_targets_summary),
+        toggle(R.string.show_blank_icons, R.string.show_blank_icons_summary),
         label(R.string.group_system),
         row(R.string.home_orientation).searchableBy(R.string.home_orientation_keywords),
         toggle(R.string.hide_status_bar),
@@ -172,15 +181,7 @@ internal object SearchModel {
             .waitsOn(R.string.hide_status_bar) { false },
         row(R.string.status_bar_icons).waitsOn(R.string.transparent_status) { false }.nested(),
         toggle(R.string.transparent_nav, R.string.bar_black_when_off),
-        row(R.string.nav_bar_buttons).waitsOn(R.string.transparent_nav) { false }.nested(),
-        label(R.string.group_editing),
-        toggle(R.string.lock_home_layout, R.string.lock_home_layout_summary),
-        toggle(R.string.desktop_auto_relock, R.string.lock_relock_summary).nested(),
-        toggle(R.string.show_blank_icons, R.string.show_blank_icons_summary),
-        toggle(R.string.auto_add_apps),
-        row(R.string.new_apps_to),
-        toggle(R.string.drag_actions, R.string.drop_targets_summary),
-        row(R.string.drop_overlap).waitsOn(R.string.lock_home_layout) { it.desktopLocked }
+        row(R.string.nav_bar_buttons).waitsOn(R.string.transparent_nav) { false }.nested()
     )
 
     private val dockOff: (LauncherPrefs) -> Boolean = { !it.dockEnabled }
@@ -204,24 +205,24 @@ internal object SearchModel {
         row(R.string.dock_padding_side).nested(),
         row(R.string.dock_padding_top).nested(),
         row(R.string.dock_padding_bottom).nested(),
+        toggle(R.string.dock_overlay, R.string.dock_overlay_room),
+        toggle(R.string.dock_hide_on_launch, R.string.dock_hide_on_launch_summary).nested(),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
         row(R.string.dock_icon_scale).waitsOn(R.string.icon_size_own) { it.dockMatchDesktop }.nested(),
         toggle(R.string.dock_labels),
-        *ownLabels().toTypedArray(),
-        toggle(R.string.dock_overlay, R.string.dock_overlay_room),
-        toggle(R.string.dock_hide_on_launch, R.string.dock_hide_on_launch_summary).nested()
+        *ownLabels().toTypedArray()
     ).map { it.waitsOn(R.string.dock_enabled, dockOff) }
 
     private val drawer: List<SettingItem> = listOf(
-        link(R.string.drawer_search_bar),
-        link(R.string.action_index_search),
-        link(R.string.drawer_dock),
         link(R.string.drawer_tabs_folders).findsInside(
             R.string.new_tab, R.string.new_folder_group, R.string.group_keep_in_list, R.string.group_shown_in
         ),
         link(R.string.group_tab_bar),
+        link(R.string.drawer_search_bar),
         link(R.string.hidden_private_apps),
+        link(R.string.drawer_dock),
+        link(R.string.action_index_search),
         label(R.string.group_appearance),
         colors(SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
         row(R.string.drawer_bg_dim).searchableBy(R.string.drawer_bg_dim_keywords),
@@ -236,6 +237,14 @@ internal object SearchModel {
         toggle(R.string.drawer_frequent_row, R.string.drawer_frequent_row_summary),
         row(R.string.drawer_top_rows).searchableBy(R.string.drawer_frequent_row).nested(),
         toggle(R.string.smart_folders, R.string.smart_folders_about),
+        row(R.string.padding_margins),
+        row(R.string.index_apps_padding_h).nested(),
+        row(R.string.index_apps_padding_v).nested(),
+        label(R.string.group_icons_labels),
+        toggle(R.string.icon_size_own),
+        row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
+        toggle(R.string.drawer_labels)
+    ) + ownLabels() + listOf(
         label(R.string.group_drawer_order),
         row(R.string.drawer_sort),
         toggle(R.string.drawer_sort_button, R.string.drawer_sort_buttons_summary),
@@ -253,6 +262,8 @@ internal object SearchModel {
         toggle(R.string.letters_vibrate).searchableBy(R.string.drawer_scrollbar).nested(),
         toggle(R.string.scroller_hide, R.string.scroller_hide_summary).searchableBy(R.string.was_letters_hide),
         row(R.string.letter_place),
+        label(R.string.group_pages),
+        toggle(R.string.drawer_infinite),
         toggle(R.string.lock_drawer_order, R.string.lock_drawer_order_summary),
         label(R.string.group_drawer_opening),
         toggle(R.string.drawer_remember_position, R.string.drawer_remember_tab_summary),
@@ -261,17 +272,7 @@ internal object SearchModel {
         toggle(R.string.drawer_auto_keyboard),
         toggle(R.string.drawer_swipe_indicator, R.string.drawer_swipe_indicator_summary),
         toggle(R.string.drawer_swipe_vibrate, R.string.drawer_swipe_haptic_summary),
-        row(R.string.drawer_pull_to_search).describedBy(R.string.drawer_pull_how),
-        label(R.string.group_icons_labels),
-        toggle(R.string.icon_size_own),
-        row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
-        row(R.string.padding_margins),
-        row(R.string.index_apps_padding_h).nested(),
-        row(R.string.index_apps_padding_v).nested(),
-        toggle(R.string.drawer_labels)
-    ) + ownLabels() + listOf(
-        label(R.string.group_scrolling),
-        toggle(R.string.drawer_infinite)
+        row(R.string.drawer_pull_to_search).describedBy(R.string.drawer_pull_how)
     )
 
     private val tabBar: List<SettingItem> = listOf(
@@ -279,12 +280,14 @@ internal object SearchModel {
             R.string.new_tab, R.string.new_folder_group, R.string.group_keep_in_list, R.string.group_shown_in
         ),
         toggle(R.string.drawer_tab_bar_shown),
-        row(R.string.drawer_tab_bar).waitsOn(R.string.drawer_tab_bar_shown) { false }.nested(),
-        row(R.string.drawer_tab_style).waitsOn(R.string.drawer_tab_bar_shown) { false }.nested(),
-        row(R.string.drawer_tab_content).waitsOn(R.string.drawer_tab_bar_shown) { false }.nested(),
-        row(R.string.drawer_tab_align).waitsOn(R.string.drawer_tab_bar_shown) { false }.nested(),
+        label(R.string.group_appearance),
+        row(R.string.drawer_tab_bar).waitsOn(R.string.drawer_tab_bar_shown) { false },
+        row(R.string.drawer_tab_style).waitsOn(R.string.drawer_tab_bar_shown) { false },
+        row(R.string.drawer_tab_content).waitsOn(R.string.drawer_tab_bar_shown) { false },
+        row(R.string.drawer_tab_align).waitsOn(R.string.drawer_tab_bar_shown) { false },
         row(R.string.drawer_tab_fit).waitsOn(R.string.drawer_tab_bar_shown) { false }
-            .searchableBy(R.string.drawer_tab_fit_keywords).nested(),
+            .searchableBy(R.string.drawer_tab_fit_keywords),
+        label(R.string.group_tabs_header),
         toggle(R.string.drawer_work_tab),
         row(R.string.drawer_default_tab),
         toggle(R.string.drawer_hide_all_tab, R.string.drawer_hide_all_tab_about),
@@ -334,14 +337,14 @@ internal object SearchModel {
         toggle(R.string.feed_show, R.string.feed_show_summary),
         toggle(R.string.feed_open_every_page, R.string.feed_edge_swipe_summary).waitsOn(R.string.feed_show) { false },
         toggle(R.string.feed_search_show, R.string.feed_search_show_summary).waitsOn(R.string.feed_show) { false },
-        label(R.string.group_appearance),
-        row(R.string.feed_background).searchableBy(R.string.feed_background_keywords),
-        colors(SurfaceId.CARDS, R.string.feed_card_colors),
         label(R.string.settings_section_cards),
         toggle(R.string.cards_media_title, R.string.feed_show_media),
         toggle(R.string.feed_calendar_title, R.string.feed_show_calendar),
         toggle(R.string.feed_contacts_title, R.string.feed_show_contacts),
-        row(R.string.cards_add).describedBy(R.string.cards_add_summary)
+        row(R.string.cards_add).describedBy(R.string.cards_add_summary),
+        label(R.string.group_appearance),
+        row(R.string.feed_background).searchableBy(R.string.feed_background_keywords),
+        colors(SurfaceId.CARDS, R.string.feed_card_colors)
     )
 
     private val folders: List<SettingItem> = listOf(
@@ -360,53 +363,53 @@ internal object SearchModel {
         row(R.string.folder_mode),
         row(R.string.folder_card_side),
         row(R.string.folder_card_across),
+        toggle(R.string.folder_close_on_launch),
+        row(R.string.folder_behind).searchableBy(R.string.folder_behind_keywords),
+        label(R.string.group_open_folder_look),
+        colors(SurfaceId.FOLDER),
+        toggle(R.string.folder_shadow),
+        label(R.string.group_open_folder_layout),
         row(R.string.folder_columns_named),
         row(R.string.folder_scroll),
+        toggle(R.string.folder_show_name, R.string.folder_show_name_summary),
         row(R.string.padding_margins),
         row(R.string.folder_gap_side).nested(),
         row(R.string.folder_gap_ends).nested(),
-        label(R.string.group_open_folder_look),
-        colors(SurfaceId.FOLDER),
-        row(R.string.folder_behind).searchableBy(R.string.folder_behind_keywords),
-        toggle(R.string.folder_shadow),
         label(R.string.group_open_folder_apps),
         toggle(R.string.icon_size_own),
         row(R.string.folder_icon_scale).waitsOn(R.string.icon_size_own) { it.folderMatchDesktop }.nested(),
         toggle(R.string.folder_labels, R.string.folder_labels_summary)
     ) + ownLabels() + listOf(
-        label(R.string.group_open_folder_behavior),
-        toggle(R.string.folder_close_on_launch),
-        toggle(R.string.folder_show_name, R.string.folder_show_name_summary),
         row(R.string.folder_own_styles_reset).searchableBy(R.string.folder_own_styles_keywords)
     )
 
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
 
     private val icons: List<SettingItem> = listOf(
-        label(R.string.group_size_labels),
-        row(R.string.icon_size),
-        row(R.string.label_group).findsInside(R.string.label_size, R.string.label_font, R.string.label_single_line),
-        row(R.string.label_color),
-        toggle(R.string.label_shadow),
-        row(R.string.label_shadow_color).nested(),
-        row(R.string.reset_hidden_labels),
         label(R.string.group_icons),
         row(R.string.icon_pack),
-        row(R.string.placed_icons).describedBy(R.string.placed_icons_summary),
-        howTo(HowToRow.HowTo.APP),
         row(R.string.icon_shape),
+        row(R.string.icon_size),
         toggle(R.string.themed_icons).describedBy(R.string.themed_icons_summary),
         toggle(R.string.themed_icons_all, R.string.themed_icons_all_summary).nested(),
         row(R.string.themed_icon_colors).nested(),
         toggle(R.string.themed_icon_plate, R.string.themed_icon_plate_summary).nested(),
         toggle(R.string.icon_glass),
         toggle(R.string.icon_shadow),
-        row(R.string.old_style_icons),
-        toggle(R.string.fit_large_icons, R.string.fit_large_icons_summary),
         toggle(R.string.icon_swipe_indicator, R.string.icon_swipe_mark_summary)
             .searchableBy(R.string.icon_swipe_indicator_keywords),
+        row(R.string.placed_icons).describedBy(R.string.placed_icons_summary),
+        howTo(HowToRow.HowTo.APP),
+        row(R.string.old_style_icons),
+        toggle(R.string.fit_large_icons, R.string.fit_large_icons_summary),
         row(R.string.reset_custom_icons),
         row(R.string.redraw_icons).describedBy(R.string.redraw_icons_summary),
+        label(R.string.group_label_rows),
+        row(R.string.label_group).findsInside(R.string.label_size, R.string.label_font, R.string.label_single_line),
+        row(R.string.label_color),
+        toggle(R.string.label_shadow),
+        row(R.string.label_shadow_color).nested(),
+        row(R.string.reset_hidden_labels),
         label(R.string.group_badges),
         toggle(R.string.badges),
         row(R.string.badge_style).waitsOn(R.string.badges, badgesOff).nested(),
@@ -429,33 +432,36 @@ internal object SearchModel {
         toggle(R.string.popup_notifications),
         toggle(R.string.popup_action_icons, R.string.popup_action_icons_summary),
         label(R.string.group_appearance),
+        colors(SurfaceId.POPUP),
+        label(R.string.group_layout),
         row(R.string.popup_shape),
         toggle(R.string.popup_arrow, R.string.popup_arrow_summary),
+        label(R.string.group_menu_opening),
         toggle(R.string.menu_hint, R.string.menu_hint_summary),
         row(R.string.menu_hint_look).nested(),
-        label(R.string.group_menu_opening),
         row(R.string.menu_animation)
     )
 
     private val gestures: List<SettingItem> = listOf(
-        toggle(R.string.gestures_vibrate, R.string.gestures_vibrate_summary),
         label(R.string.group_one_finger),
         row(R.string.gesture_swipe_up),
         row(R.string.gesture_swipe_down),
-        toggle(R.string.swipe_down_vibrate, R.string.swipe_down_haptic_summary),
+        row(R.string.gesture_double_tap),
         row(R.string.gesture_swipe_left_last_page),
         row(R.string.gesture_swipe_right_first_page),
-        row(R.string.gesture_double_tap),
         row(R.string.gesture_double_tap_swipe_up),
         row(R.string.gesture_double_tap_swipe_down),
         howTo(HowToRow.HowTo.ICON_GESTURES),
+        label(R.string.group_home_button),
+        row(R.string.home_press_action),
         label(R.string.group_two_fingers),
         row(R.string.gesture_pinch_in),
         row(R.string.gesture_pinch_out),
         row(R.string.gesture_two_finger_swipe_up),
         row(R.string.gesture_two_finger_swipe_down),
-        label(R.string.group_home_button),
-        row(R.string.home_press_action),
+        label(R.string.group_vibration),
+        toggle(R.string.gestures_vibrate, R.string.gestures_vibrate_summary),
+        toggle(R.string.swipe_down_vibrate, R.string.swipe_down_haptic_summary),
         label(R.string.action_lock_screen),
         row(R.string.lock_how),
         toggle(R.string.lock_with_root, R.string.lock_with_root_summary)

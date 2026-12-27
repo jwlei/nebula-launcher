@@ -7,11 +7,10 @@ import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 
 // Nebula: one widget's page, opened from its long-press menu's Style: first
-// what its kind has (a Folder widget's folder, a Clock's date and font, the
+// the stack it is in, if any, then what its kind has (a Folder widget's folder, a Clock's date and font, the
 // settings of Nebula's other widgets), then the rows every surface page has,
-// in their order, for this widget alone, then what only a widget has (scale
-// and precision, its content's blur, its shadows), and last the stack it is
-// in. Each change is the widget's at once; Reset to default takes them all
+// in their order, for this widget alone, and last what only its content has (a
+// blur and a shadow). Each change is the widget's at once; Reset to default takes them all
 // back but the folder, with Undo. Its preview is this widget as the home
 // screen draws it (WidgetPagePreview).
 internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTarget) : ItemPage {
@@ -20,28 +19,23 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     private val rows = HeldRows(host.context, host.actions.pickChoice, held)
     private val clock = ClockRows(held, rows)
     private val stack = StackRows(held, rows)
+    private val effects = WidgetEffectRows(held, rows, host.actions)
     private val own = OwnWidgetRows(held, rows, host.actions)
     private val folderRows = FolderWidgetRows(held, rows)
 
     override val section: SettingsSection by lazy {
         SettingsSection(
             TITLE,
-            listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
-                folderRows.rows() + clock.rows() + own.rows() + look() +
-                WidgetRoomRows(held, rows).rows() +
-                WidgetEffectRows(held, rows, host.actions).rows() +
-                stack.rows() +
+            listOf(SettingItem.Preview(PreviewKind.WIDGETS)) + stack.rows() +
+                folderRows.rows() + clock.rows() + own.rows() +
+                WidgetLookRows(held, rows, host.actions).rows() + effects.backShadow() +
+                WidgetRoomRows(held, rows).rows() + effects.rows() +
                 // Nebula: it runs on the tap, so no chevron (RowLook.end).
                 SettingItem.Row(
                     R.string.reset_to_default, onClick = ::reset, look = SettingItem.RowLook(end = 0)
                 ).leadingCard()
         )
     }
-
-    // Its first row has no label over it, so after the kind's rows it
-    // starts a card of its own.
-    private fun look(): List<SettingItem> =
-        WidgetLookRows(held, rows, host.actions).rows().also { it.first().leadingCard() }
 
     // "Widgets · Clock"; the widget gone, the page's own name.
     override fun title(): String {

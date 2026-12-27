@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Własna · Przeciągaj aplikacje w menu, aby je ułożyć</string>
     <string name="drawer_sort_no_drag">Własna · Ułożysz je w innym stylu menu aplikacji</string>
     <string name="group_icons_labels">Ikony i etykiety</string>
-    <string name="group_scrolling">Przewijanie</string>
     <string name="folder_glass_blur_title">Rozmycie szkła</string>
     <string name="section_popup_subtitle">Wygląd, elementy i powiadomienia</string>
     <string name="group_search_bars">Paski wyszukiwania</string>
@@ -223,6 +222,7 @@
     <string name="reset_colors_done">Zresetowano kolory</string>
     <string name="reset_colors_failed">Nic nie zresetowano: nie udało się zapisać bieżącego stanu</string>
     <string name="index_tiles">Przyciski liter</string>
+    <string name="index_tiles_look">Wygląd przycisków liter</string>
     <string name="index_tile_colors">Kolory przycisków</string>
     <string name="index_tile_border">Obramowanie przycisków</string>
     <string name="index_tiles_own_style">Własny styl przycisków</string>
@@ -499,7 +499,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Przesuń za ostatnią stronę zakładki, aby przejść do następnej, lub przed pierwszą, aby wrócić do poprzedniej</string>
     <string name="drawer_dock_shared_state">wspólny dla wszystkich zakładek</string>
     <string name="feed_search_bar">Pasek wyszukiwania w kanale informacji</string>
-    <string name="group_size_labels">Rozmiar i etykiety</string>
     <string name="home_labels">Etykiety na ekranie głównym</string>
     <string name="icon_size_own_on">Własny rozmiar ikon ma: %1$s</string>
     <string name="widgets_page">Widżety</string>
@@ -1521,15 +1520,15 @@
     <string name="kind_sheet_own">Nie zmienia się tutaj, ma własny styl: %1$s</string>
     <string name="kind_sheet_bare">Nie zmienia się tutaj, nie ma tła: %1$s</string>
     <string name="style_sheet_keywords">krycie, przezroczystość, rozmycie, gradient, kontrast, kolor tekstu, kolor czcionki, akcent, kopiuj kolory</string>
-    <string name="launcher_style_in_labs">Siatka. Lista i Indeks są w sekcji „Laboratorium”.</string>
     <string name="home_style_keywords">styl ekranu głównego, styl ekranu, układ ekranu głównego</string>
     <string name="section_labs_summary">Style ekranu głównego, układy ekranu i inne eksperymenty</string>
     <string name="group_open_folder">Otwarty folder</string>
     <string name="group_open_folder_look">Kolory i obramowanie otwartego folderu</string>
+    <string name="group_open_folder_layout">Układ otwartego folderu</string>
     <string name="group_open_folder_apps">Aplikacje w otwartym folderze</string>
-    <string name="group_open_folder_behavior">Działanie otwartego folderu</string>
     <string name="group_menu_items">Elementy menu</string>
     <string name="group_menu_opening">Otwieranie i przewijanie</string>
+    <string name="group_vibration">Wibracje</string>
     <string name="group_bar_contents">Na pasku</string>
     <string name="kind_style">Styl: %1$s</string>
     <string name="kind_style_summary">Zmienia wszystko, co z niego korzysta</string>

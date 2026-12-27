@@ -10,8 +10,8 @@ import com.supernova.launcher.widget.WidgetBorder
 import com.supernova.launcher.widget.own.BuiltInPanel
 
 // Nebula: one widget's own look on its page, in a surface page's order:
-// where its colours come from (Colors from, in place of Custom style), then
-// Appearance: its colours through the Style sheet every surface uses, the
+// in Appearance: where its colours come from (Colors from, in place of Custom
+// style), its colours through the Style sheet every surface uses, the
 // built-in panel of Nebula's own widgets, which stands over them, its corner
 // radius and its border (WidgetBorder), each as drawn.
 internal class WidgetLookRows(
@@ -26,12 +26,12 @@ internal class WidgetLookRows(
     private val sources = if (held.folder) listOf(FOLDER) + SOURCES else SOURCES
 
     fun rows(): List<SettingItem> = listOfNotNull(
+        SettingItem.Header(R.string.group_appearance),
         // Away from the folder's card, it starts from the look it wore: what
         // is stored of it may be nothing at all, which would leave it clear.
         rows.choice(R.string.widget_look_colors_from, sources, { held.look().source }) { source ->
             held.edit { (if (it.source == LookSource.FOLDER) held.worn() else it).from(source) }
         },
-        SettingItem.Header(R.string.group_appearance),
         colors(),
         builtInPanel(),
         rows.slider(

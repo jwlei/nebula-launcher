@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Egendefinert · Dra appene i skuffen for å ordne dem</string>
     <string name="drawer_sort_no_drag">Egendefinert · Ordne dem i en annen skuffestil</string>
     <string name="group_icons_labels">Ikoner og etiketter</string>
-    <string name="group_scrolling">Rulling</string>
 
     <string name="folder_glass_blur_title">Uskarphet i glasset</string>
 
@@ -230,6 +229,7 @@
     <string name="reset_colors_done">Fargene er tilbakestilt</string>
     <string name="reset_colors_failed">Ingenting ble tilbakestilt: øyeblikksbildet kunne ikke lagres</string>
     <string name="index_tiles">Bokstavknapper</string>
+    <string name="index_tiles_look">Utseende på bokstavknappene</string>
     <string name="index_tile_colors">Knappefarger</string>
     <string name="index_tile_border">Kantlinje for knappene</string>
     <string name="index_tiles_own_style">Egendefinert stil for knappene</string>
@@ -496,7 +496,6 @@
     <string name="drawer_tabs_swipe_summary">Sveip til siden i listen for å bytte fane</string>
     <string name="drawer_dock_shared_state">lik i alle faner</string>
     <string name="feed_search_bar">Søkefelt i feeden</string>
-    <string name="group_size_labels">Størrelse og etiketter</string>
     <string name="home_labels">Etiketter på startskjermen</string>
     <string name="icon_size_own_on">Har egen ikonstørrelse: %1$s</string>
     <string name="widgets_page">Moduler</string>
@@ -1564,7 +1563,6 @@
     <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
     <string name="style_sheet_keywords">opasitet, gjennomsiktighet, uskarphet, blur, fargeovergang, kontrast, tekstfarge, skriftfarge, aksentfarge, kopier farger</string>
     <!-- Home screen page, its link row Launcher style while Launcher styles (beta) in Labs is off: the style there is now, and where the others are. Grid, List and Index as mode_grid, mode_list and mode_index. -->
-    <string name="launcher_style_in_labs">Rutenett. Liste og Forbokstav er i Labs.</string>
     <!-- Words settings search finds the launcher styles by, besides their names. -->
     <string name="home_style_keywords">stil for startskjermen, liste som startskjerm</string>
     <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
@@ -1573,10 +1571,11 @@
     <string name="group_open_folder">Åpen mappe</string>
     <string name="group_open_folder_look">Farger og kantlinje på åpen mappe</string>
     <string name="group_open_folder_apps">Appene i åpen mappe</string>
-    <string name="group_open_folder_behavior">Oppførsel for åpen mappe</string>
+    <string name="group_open_folder_layout">Oppsett for åpen mappe</string>
     <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
     <string name="group_menu_items">Menyelementer</string>
     <string name="group_menu_opening">Åpning og rulling</string>
+    <string name="group_vibration">Vibrasjon</string>
     <!-- Both search bar pages: the group with Show Search in the bar and the bar's buttons. -->
     <string name="group_bar_contents">I søkefeltet</string>
     <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->

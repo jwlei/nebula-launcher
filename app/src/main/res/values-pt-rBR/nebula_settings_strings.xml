@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Personalizada · Arraste os apps na gaveta para organizá-los</string>
     <string name="drawer_sort_no_drag">Personalizada · Organize em outro estilo de gaveta</string>
     <string name="group_icons_labels">Ícones e rótulos</string>
-    <string name="group_scrolling">Rolagem</string>
     <string name="folder_glass_blur_title">Desfoque do vidro</string>
     <string name="section_popup_subtitle">Visual, itens e notificações</string>
     <string name="group_search_bars">Barras de pesquisa</string>
@@ -221,6 +220,7 @@
     <string name="reset_colors_done">Cores redefinidas</string>
     <string name="reset_colors_failed">Nada foi redefinido: não foi possível salvar a cópia</string>
     <string name="index_tiles">Botões de letras</string>
+    <string name="index_tiles_look">Aparência dos botões de letras</string>
     <string name="index_tile_colors">Cores dos botões</string>
     <string name="index_tile_border">Borda dos botões</string>
     <string name="index_tiles_own_style">Estilo próprio para os botões</string>
@@ -496,7 +496,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Deslize além da última página de uma aba para ir à próxima, ou para trás na primeira página</string>
     <string name="drawer_dock_shared_state">o mesmo em todas as abas</string>
     <string name="feed_search_bar">Barra de pesquisa do feed</string>
-    <string name="group_size_labels">Tamanho e rótulos</string>
     <string name="home_labels">Rótulos da tela inicial</string>
     <string name="icon_size_own_on">Com tamanho de ícones próprio: %1$s</string>
     <string name="widgets_page">Widgets</string>
@@ -1501,15 +1500,15 @@
     <string name="kind_sheet_own">Não muda aqui, tem estilo personalizado: %1$s</string>
     <string name="kind_sheet_bare">Não muda aqui, está sem fundo: %1$s</string>
     <string name="style_sheet_keywords">opacidade, transparente, desfoque, gradiente, contraste, cor do texto, cor da fonte, destaque, copiar cores</string>
-    <string name="launcher_style_in_labs">Grade. Lista e Índice ficam em “Laboratório”.</string>
     <string name="home_style_keywords">estilo da tela inicial, estilo de início, layout da tela inicial</string>
     <string name="section_labs_summary">Estilos da tela inicial, layouts de tela e outros experimentos</string>
     <string name="group_open_folder">Pasta aberta</string>
     <string name="group_open_folder_look">Cores e borda da pasta aberta</string>
+    <string name="group_open_folder_layout">Layout da pasta aberta</string>
     <string name="group_open_folder_apps">Apps na pasta aberta</string>
-    <string name="group_open_folder_behavior">Comportamento da pasta aberta</string>
     <string name="group_menu_items">Itens do menu</string>
     <string name="group_menu_opening">Abertura e rolagem</string>
+    <string name="group_vibration">Vibração</string>
     <string name="group_bar_contents">Na barra</string>
     <string name="kind_style">Estilo: %1$s</string>
     <string name="kind_style_summary">Muda tudo o que o segue</string>

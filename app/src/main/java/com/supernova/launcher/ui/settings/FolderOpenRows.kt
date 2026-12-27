@@ -13,7 +13,6 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
-import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 
@@ -57,24 +56,20 @@ internal object FolderOpenRows {
                 R.string.folder_card_side, SIDES, { name(sideLabel(it)) },
                 FolderStyleRows.Own({ it.direction }) { look, v -> look.copy(direction = v) }
             ) { name(sideLabel(FolderLooks.page(it).direction)) }
-                .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested()
-        ) + FolderGridRows.own(context, rows) + listOf(
-            rows.choice(
-                R.string.folder_scroll, FolderScroll.entries, { name(EnumLabels.of(it)) },
-                FolderStyleRows.Own({ it.scroll }) { look, v -> look.copy(scroll = v) }
-            ) { name(EnumLabels.of(it.folderScroll)) }
+                .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested(),
+            rows.toggle(
+                R.string.folder_close_on_launch,
+                FolderStyleRows.Own({ it.closeOnLaunch }) { look, v -> look.copy(closeOnLaunch = v) }
+            ) { it.folderCloseOnLaunch }
         )
     }
 
     // The Folders page's: Opens as, then the rows that go with its way, and
-    // its animation and the grid it shows: columns (the page's own rows, both)
-    // over the rows.
+    // its animation (the page's own row).
     fun page(
-        context: Context,
         viewModel: LauncherViewModel,
         rows: SettingsCatalogue.Rows,
-        animation: SettingItem,
-        columns: SettingItem
+        animation: SettingItem
     ): List<SettingItem> {
         fun edit(change: (FolderLook) -> FolderLook) =
             viewModel.editDrawerExtras { copy(folderPage = change(folderPage)) }
@@ -102,21 +97,20 @@ internal object FolderOpenRows {
                 set = { on -> viewModel.editDrawerExtras { copy(folderArrow = on) } },
                 subtitle = R.string.folder_arrow_summary
             ).windowOnly(),
-            SettingItem.Toggle(
-                R.string.folder_large_title,
-                get = { DrawerExtras.of(it).folderLargeTitle },
-                set = { on -> viewModel.editDrawerExtras { copy(folderLargeTitle = on) } },
-                subtitle = R.string.folder_large_title_summary
-            ).hiddenWhen {
-                // It enlarges the name, so there must be one.
-                dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
-                    ?: needsOn(R.string.folder_show_name, !it.folderShowName)
-            }.nested(),
-            animation,
-            columns,
-            FolderGridRows.rows(context, viewModel)
+            animation
         )
     }
+
+    // Under the name's switch: it enlarges the name, full screen.
+    fun largeTitle(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.folder_large_title,
+        get = { DrawerExtras.of(it).folderLargeTitle },
+        set = { on -> viewModel.editDrawerExtras { copy(folderLargeTitle = on) } },
+        subtitle = R.string.folder_large_title_summary
+    ).hiddenWhen {
+        needsOn(R.string.folder_show_name, !it.folderShowName)
+            ?: dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
+    }.nested()
 
     private fun SettingItem.windowOnly(): SettingItem =
         hiddenWhen { dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.WINDOW) }

@@ -7,6 +7,7 @@ import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.GridLimits
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderLooks
+import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 import com.supernova.launcher.ui.settings.FolderStyleLenses.own
@@ -19,7 +20,8 @@ internal object FolderGridRows {
     private val COLUMNS = FolderLook.AUTO..GridLimits.FOLDER_COLUMNS_BIG
     private val ROWS = FolderLook.AUTO..FolderLook.ROWS_MAX
 
-    // A folder's own columns and rows; following, the row says the page's too.
+    // A folder's own columns, rows and scrolling; following, the row says the
+    // page's too.
     fun own(context: Context, rows: FolderStyleRows): List<SettingItem> {
         val count = { value: Int -> countLabel(context, value) }
         val followed = { value: Int -> context.getString(R.string.folder_style_follow_value, count(value)) }
@@ -33,7 +35,11 @@ internal object FolderGridRows {
                 R.string.folder_look_rows, ROWS,
                 own({ it.rowsSet }, FolderLook::withRows).saying(followed).noted { _, _ -> rowsNote(context) },
                 ::pageRows, count
-            )
+            ),
+            rows.choice(
+                R.string.folder_scroll, FolderScroll.entries, { context.getString(EnumLabels.of(it)) },
+                own({ it.scroll }) { look, v -> look.copy(scroll = v) }
+            ) { context.getString(EnumLabels.of(it.folderScroll)) }
         )
     }
 

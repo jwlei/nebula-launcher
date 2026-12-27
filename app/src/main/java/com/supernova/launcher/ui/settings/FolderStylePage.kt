@@ -40,9 +40,10 @@ internal class FolderStylePage(
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
                 // Nebula: the icon, then the open folder, as the Folders page.
                 FolderIconRows.own(context, viewModel, target, rows) +
-                FolderOpenRows.own(context, rows) + spacing() +
+                FolderOpenRows.own(context, rows) +
                 FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
-                icons() + labels() + behavior() +
+                SettingItem.Header(R.string.group_open_folder_layout) +
+                FolderGridRows.own(context, rows) + naming() + spacing() + icons() + labels() +
                 // Nebula: in the list too, as one widget's page has its Reset.
                 SettingItem.Row(
                     R.string.folder_style_reset, onClick = ::reset, look = SettingItem.RowLook(end = 0)
@@ -73,7 +74,7 @@ internal class FolderStylePage(
         }
     }
 
-    // Nebula: the window's room as the Folders page has it, in the Window
+    // Nebula: the window's room as the Folders page has it, last in the Layout
     // group (FolderWindowRows on the template): one fold, its padding in from
     // the card's edge, then the gap between its icons. A folder keeps top and
     // bottom as one value (FolderLook.marginV), so they are one row here.
@@ -148,16 +149,12 @@ internal class FolderStylePage(
         ).onEach { it.hiddenWhen(labelsOff).nested() }
     }
 
-    private fun behavior(): List<SettingItem> {
+    private fun naming(): List<SettingItem> {
         val nameOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
             needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folderShowName))
         }
         val placeName: (HeaderAt) -> String = { context.getString(EnumLabels.of(it)) }
         return listOf(
-            SettingItem.Header(R.string.group_open_folder_behavior),
-            rows.toggle(
-                R.string.folder_close_on_launch, own({ it.closeOnLaunch }) { l, v -> l.copy(closeOnLaunch = v) }
-            ) { it.folderCloseOnLaunch },
             rows.toggle(
                 R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) },
                 R.string.folder_show_name_summary

@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Personnalisé · Faites glisser les applis dans le tiroir pour les ranger</string>
     <string name="drawer_sort_no_drag">Personnalisé · Rangez-les dans un autre style de tiroir</string>
     <string name="group_icons_labels">Icônes et libellés</string>
-    <string name="group_scrolling">Défilement</string>
     <string name="folder_glass_blur_title">Flou du verre</string>
     <string name="section_popup_subtitle">Apparence, éléments et notifications</string>
     <string name="group_search_bars">Barres de recherche</string>
@@ -221,6 +220,7 @@
     <string name="reset_colors_done">Couleurs réinitialisées</string>
     <string name="reset_colors_failed">Rien n’a été réinitialisé : la copie n’a pas pu être enregistrée</string>
     <string name="index_tiles">Boutons de lettres</string>
+    <string name="index_tiles_look">Apparence des boutons de lettres</string>
     <string name="index_tile_colors">Couleurs des boutons</string>
     <string name="index_tile_border">Bordure des boutons</string>
     <string name="index_tiles_own_style">Style personnalisé pour les boutons</string>
@@ -496,7 +496,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Balayez au-delà de la dernière page d’un onglet pour passer au suivant, ou en arrière depuis sa première page</string>
     <string name="drawer_dock_shared_state">le même dans tous les onglets</string>
     <string name="feed_search_bar">Barre de recherche du flux</string>
-    <string name="group_size_labels">Taille et libellés</string>
     <string name="home_labels">Libellés de l’écran d’accueil</string>
     <string name="icon_size_own_on">A sa propre taille d’icônes : %1$s</string>
     <string name="widgets_page">Widgets</string>
@@ -1501,15 +1500,15 @@
     <string name="kind_sheet_own">Inchangé ici, avec un style personnalisé : %1$s</string>
     <string name="kind_sheet_bare">Inchangé ici, sans arrière-plan : %1$s</string>
     <string name="style_sheet_keywords">opacité, transparent, flou, dégradé, contraste, couleur du texte, couleur de police, accent, copier les couleurs</string>
-    <string name="launcher_style_in_labs">Grille. Liste et Index sont dans « Labo ».</string>
     <string name="home_style_keywords">style de l’écran d’accueil, style d’accueil, disposition de l’accueil</string>
     <string name="section_labs_summary">Styles d’écran d’accueil, dispositions d’écran et autres expériences</string>
     <string name="group_open_folder">Dossier ouvert</string>
     <string name="group_open_folder_look">Couleurs et bordure du dossier ouvert</string>
+    <string name="group_open_folder_layout">Disposition du dossier ouvert</string>
     <string name="group_open_folder_apps">Applis dans le dossier ouvert</string>
-    <string name="group_open_folder_behavior">Comportement du dossier ouvert</string>
     <string name="group_menu_items">Éléments du menu</string>
     <string name="group_menu_opening">Ouverture et défilement</string>
+    <string name="group_vibration">Vibration</string>
     <string name="group_bar_contents">Dans la barre</string>
     <string name="kind_style">Style : %1$s</string>
     <string name="kind_style_summary">Modifie tout ce qui le suit</string>

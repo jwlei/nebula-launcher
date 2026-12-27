@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Özel · Dizmek için uygulamaları çekmecede sürükleyin</string>
     <string name="drawer_sort_no_drag">Özel · Başka bir çekmece stilinde dizin</string>
     <string name="group_icons_labels">Simgeler ve etiketler</string>
-    <string name="group_scrolling">Kaydırma</string>
     <string name="folder_glass_blur_title">Cam bulanıklığı</string>
     <string name="section_popup_subtitle">Görünüm, öğeler ve bildirimler</string>
     <string name="group_search_bars">Arama çubukları</string>
@@ -219,6 +218,7 @@
     <string name="reset_colors_done">Renkler sıfırlandı</string>
     <string name="reset_colors_failed">Hiçbir şey sıfırlanmadı: yedek kopya kaydedilemedi</string>
     <string name="index_tiles">Harf düğmeleri</string>
+    <string name="index_tiles_look">Harf düğmelerinin görünümü</string>
     <string name="index_tile_colors">Düğme renkleri</string>
     <string name="index_tile_border">Düğme kenarlığı</string>
     <string name="index_tiles_own_style">Düğmeler için özel stil</string>
@@ -493,7 +493,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Sekmenin son sayfasından sonraki sekmeye, ilk sayfasından öncekine kaydırın</string>
     <string name="drawer_dock_shared_state">her sekmede aynı</string>
     <string name="feed_search_bar">Akış arama çubuğu</string>
-    <string name="group_size_labels">Boyut ve etiketler</string>
     <string name="home_labels">Ana ekran etiketleri</string>
     <string name="icon_size_own_on">Kendi simge boyutu var: %1$s</string>
     <string name="widgets_page">Widget\'lar</string>
@@ -1481,15 +1480,15 @@
     <string name="kind_sheet_own">Burada değişmez, özel stili var: %1$s</string>
     <string name="kind_sheet_bare">Burada değişmez, arka planı yok: %1$s</string>
     <string name="style_sheet_keywords">opaklık, saydam, bulanıklık, gradyan, kontrast, metin rengi, yazı tipi rengi, vurgu, renkleri kopyala</string>
-    <string name="launcher_style_in_labs">Izgara. Liste ve Dizin, “Laboratuvar” sayfasında.</string>
     <string name="home_style_keywords">ana ekran stili, ana ekran görünümü, ana ekran düzeni</string>
     <string name="section_labs_summary">Ana ekran stilleri, ekran düzenleri ve diğer deneyler</string>
     <string name="group_open_folder">Açık klasör</string>
     <string name="group_open_folder_look">Açık klasörün renkleri ve kenarlığı</string>
+    <string name="group_open_folder_layout">Açık klasörün düzeni</string>
     <string name="group_open_folder_apps">Açık klasördeki uygulamalar</string>
-    <string name="group_open_folder_behavior">Açık klasörün davranışı</string>
     <string name="group_menu_items">Menü öğeleri</string>
     <string name="group_menu_opening">Açılma ve kaydırma</string>
+    <string name="group_vibration">Titreşim</string>
     <string name="group_bar_contents">Çubukta</string>
     <string name="kind_style">Stil: %1$s</string>
     <string name="kind_style_summary">Onu izleyen her şeyi değiştirir</string>

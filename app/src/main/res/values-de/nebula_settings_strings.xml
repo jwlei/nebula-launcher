@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Eigene · Zum Anordnen die Apps im Drawer ziehen</string>
     <string name="drawer_sort_no_drag">Eigene · Anordnen geht in einem anderen Drawer-Stil</string>
     <string name="group_icons_labels">Icons und Beschriftungen</string>
-    <string name="group_scrolling">Scrollen</string>
     <string name="folder_glass_blur_title">Unschärfe des Glases</string>
     <string name="section_popup_subtitle">Aussehen, Einträge und Benachrichtigungen</string>
     <string name="group_search_bars">Suchleisten</string>
@@ -219,6 +218,7 @@
     <string name="reset_colors_done">Farben zurückgesetzt</string>
     <string name="reset_colors_failed">Nichts wurde zurückgesetzt: Der aktuelle Stand konnte nicht gespeichert werden</string>
     <string name="index_tiles">Buchstabentasten</string>
+    <string name="index_tiles_look">Aussehen der Buchstabentasten</string>
     <string name="index_tile_colors">Tastenfarben</string>
     <string name="index_tile_border">Tastenrahmen</string>
     <string name="index_tiles_own_style">Eigener Stil für die Tasten</string>
@@ -493,7 +493,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Von der letzten Seite eines Tabs weiter zum nächsten Tab wischen oder von der ersten zurück</string>
     <string name="drawer_dock_shared_state">in jedem Tab gleich</string>
     <string name="feed_search_bar">Suchleiste im Feed</string>
-    <string name="group_size_labels">Größe und Beschriftungen</string>
     <string name="home_labels">Beschriftungen auf dem Startbildschirm</string>
     <string name="icon_size_own_on">Mit eigener Icon-Größe: %1$s</string>
     <string name="widgets_page">Widgets</string>
@@ -1481,15 +1480,15 @@
     <string name="kind_sheet_own">Hier nicht geändert, da mit eigenem Stil: %1$s</string>
     <string name="kind_sheet_bare">Hier nicht geändert, da ohne Hintergrund: %1$s</string>
     <string name="style_sheet_keywords">deckkraft, durchsichtig, unschärfe, verlauf, kontrast, textfarbe, schriftfarbe, akzent, farben kopieren</string>
-    <string name="launcher_style_in_labs">Raster. Liste und Index sind unter „Labor“.</string>
     <string name="home_style_keywords">startbildschirm-stil, home-stil, startbildschirm-layout</string>
     <string name="section_labs_summary">Startbildschirm-Stile, Bildschirmlayouts und weitere Experimente</string>
     <string name="group_open_folder">Offener Ordner</string>
     <string name="group_open_folder_look">Farben und Rahmen des offenen Ordners</string>
+    <string name="group_open_folder_layout">Layout des offenen Ordners</string>
     <string name="group_open_folder_apps">Apps im offenen Ordner</string>
-    <string name="group_open_folder_behavior">Verhalten des offenen Ordners</string>
     <string name="group_menu_items">Menüeinträge</string>
     <string name="group_menu_opening">Öffnen und Scrollen</string>
+    <string name="group_vibration">Vibration</string>
     <string name="group_bar_contents">In der Leiste</string>
     <string name="kind_style">Stil: %1$s</string>
     <string name="kind_style_summary">Ändert alles, was ihm folgt</string>

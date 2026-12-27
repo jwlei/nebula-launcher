@@ -8,7 +8,6 @@
     <string name="drawer_sort_drag">Свой порядок · расставьте приложения перетаскиванием</string>
     <string name="drawer_sort_no_drag">Свой порядок · расставить можно в другом стиле меню</string>
     <string name="group_icons_labels">Иконки и подписи</string>
-    <string name="group_scrolling">Прокрутка</string>
     <string name="folder_glass_blur_title">Размытие стекла</string>
     <string name="section_popup_subtitle">Вид, пункты и уведомления</string>
     <string name="group_search_bars">Строки поиска</string>
@@ -223,6 +222,7 @@
     <string name="reset_colors_done">Цвета сброшены</string>
     <string name="reset_colors_failed">Ничего не сброшено: не удалось сохранить текущее состояние</string>
     <string name="index_tiles">Кнопки с буквами</string>
+    <string name="index_tiles_look">Вид кнопок с буквами</string>
     <string name="index_tile_colors">Цвета кнопок</string>
     <string name="index_tile_border">Рамка кнопок</string>
     <string name="index_tiles_own_style">Свой стиль для кнопок</string>
@@ -499,7 +499,6 @@
     <string name="drawer_tabs_swipe_pages_summary">Свайп за последнюю страницу вкладки открывает следующую вкладку, а назад с первой — предыдущую</string>
     <string name="drawer_dock_shared_state">одна на всех вкладках</string>
     <string name="feed_search_bar">Строка поиска в ленте</string>
-    <string name="group_size_labels">Размер и подписи</string>
     <string name="home_labels">Подписи на главном экране</string>
     <string name="icon_size_own_on">Свой размер иконок: %1$s</string>
     <string name="widgets_page">Виджеты</string>
@@ -1521,15 +1520,15 @@
     <string name="kind_sheet_own">Здесь не меняется, свой стиль: %1$s</string>
     <string name="kind_sheet_bare">Здесь не меняется, нет фона: %1$s</string>
     <string name="style_sheet_keywords">непрозрачность, прозрачный, размытие, градиент, контраст, цвет текста, цвет шрифта, акцент, копировать цвета</string>
-    <string name="launcher_style_in_labs">Сетка. «Список» и «Алфавит» — в разделе «Лаборатория».</string>
     <string name="home_style_keywords">стиль главного экрана, стиль домашнего экрана, вид главного экрана</string>
     <string name="section_labs_summary">Стили главного экрана, макеты экрана и другие эксперименты</string>
     <string name="group_open_folder">Открытая папка</string>
     <string name="group_open_folder_look">Цвета и граница открытой папки</string>
+    <string name="group_open_folder_layout">Макет открытой папки</string>
     <string name="group_open_folder_apps">Приложения в открытой папке</string>
-    <string name="group_open_folder_behavior">Поведение открытой папки</string>
     <string name="group_menu_items">Пункты меню</string>
     <string name="group_menu_opening">Открытие и прокрутка</string>
+    <string name="group_vibration">Вибрация</string>
     <string name="group_bar_contents">В строке</string>
     <string name="kind_style">Стиль: %1$s</string>
     <string name="kind_style_summary">Меняет всё, где используется</string>

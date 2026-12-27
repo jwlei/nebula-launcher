@@ -479,7 +479,12 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun leaveFor() {
         when {
-            searchActive -> setSearchActive(false)
+            searchActive -> {
+                val changed = ChangedPage.asPage(true, binding.rootSearchInput.text, currentSection != null)
+                setSearchActive(false)
+                // Nebula: from Changed settings to what led to it (showChanged).
+                if (changed && currentTab == Tab.SETTINGS) trail.back()?.let(::returnTo)
+            }
             // From a group's own page back to the groups.
             onGroupsPage() && groupsPane?.handleBack() == true -> Unit
             else -> trail.back()?.let(::returnTo) ?: finish()
@@ -674,6 +679,7 @@ class SettingsActivity : AppCompatActivity() {
                     .show()
             },
             showWhatsNew = ::showWhatsNew,
+            showChanged = ::showChanged,
             showPlacedIcons = {
                 afterAppsLoad {
                     com.supernova.launcher.ui.settings
@@ -1417,11 +1423,12 @@ class SettingsActivity : AppCompatActivity() {
         val groups = listOf(
             R.string.settings_group_surfaces to listOf(
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
-                R.string.settings_section_folders, R.string.settings_section_feed, R.string.group_popup
+                R.string.settings_section_search, R.string.settings_section_folders, R.string.settings_section_feed,
+                R.string.group_popup
             ),
             R.string.settings_group_customize to listOf(
-                R.string.settings_section_icons, R.string.gestures, R.string.group_animations,
-                R.string.settings_section_search, R.string.hidden_private_apps
+                R.string.settings_section_icons, R.string.gestures, R.string.hidden_private_apps,
+                R.string.group_animations
             ),
             R.string.settings_group_app to listOf(
                 R.string.launcher_settings, R.string.settings_section_backup, R.string.permissions, R.string.labs,
@@ -1472,22 +1479,27 @@ class SettingsActivity : AppCompatActivity() {
                 members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
             add(UpdateCheck.link(this@SettingsActivity))
-            add(changedLink())
         }
     }
 
-    // Nebula: every setting off its default, listed as search results.
+    // Nebula: every setting off its default, listed as search results. Its
+    // row is on the Backup page; this one is the settings search's.
     private fun changedLink() = SettingItem.SectionLink(
         R.string.changed_settings,
         icon = R.drawable.ic_settings_changed,
         subtitle = { getString(R.string.changed_settings_summary) },
-        // From a search's results too: the list is a search with nothing typed.
-        onClick = {
-            binding.rootSearchInput.text?.clear()
-            binding.settingsSearchInput.text?.clear()
-            setSearchActive(true)
-        }
+        onClick = ::showChanged
     )
+
+    // The list is a search with nothing typed over the main list, whatever
+    // led to it, a page or a search's results: Back returns there (leaveFor).
+    private fun showChanged() {
+        val root = com.supernova.launcher.ui.settings.PageTrail.ROOT
+        if (here != root || searchActive) navigateTo(root, RowSpot(0), flash = false)
+        binding.rootSearchInput.text?.clear()
+        binding.settingsSearchInput.text?.clear()
+        setSearchActive(true)
+    }
 
     private fun openDefaultLauncher() {
         if (isHomeRoleNeeded()) requestHomeRole() else openHomeSettings()
@@ -1738,8 +1750,8 @@ class SettingsActivity : AppCompatActivity() {
         if (query.isBlank()) return changedItems()
         if (query != groupsQuery) openGroups.clear()
         groupsQuery = query
-        // Nebula: Changed settings (U18) and Check for updates are on the main
-        // list too: neither is a catalogue row.
+        // Nebula: nor are Changed settings (U18), a row of Backup's, and Check
+        // for updates, on the main list, catalogue rows it finds by itself.
         val changedName = getString(R.string.changed_settings)
         val updateName = UpdateCheck.searchName(this)
         // Nebula: one typo is put right when the query finds nothing as typed.

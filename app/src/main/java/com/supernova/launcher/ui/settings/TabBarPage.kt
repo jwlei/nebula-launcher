@@ -45,34 +45,37 @@ internal class TabBarPage(
         OffSwitch.TAB_BAR.row(context, viewModel, R.string.drawer_tab_bar_shown) { prefs ->
             context.getString(R.string.drawer_tab_bar_hidden_note).takeIf { tabsOff(prefs) }
         },
+        // Not under the switch: they are what the page is opened for.
+        SettingItem.Header(R.string.group_appearance),
         rows.choice(
             R.string.drawer_tab_bar, DrawerTabBar.entries - DrawerTabBar.NONE,
             { it.drawerTabBar }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabBar, it) }.hiddenWhen(tabRows.noBar)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_style, DrawerTabStyle.entries,
             { it.drawerTabStyle }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabStyle, it) }.hiddenWhen(tabRows.noTabs)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_content, DrawerTabContent.entries,
             { it.drawerTabContent }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabContent, it) }.hiddenWhen(tabRows.noTabs)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_align, DrawerTabAlign.entries,
             { it.drawerTabAlign }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabAlign, it) }.hiddenWhen(tabRows.noTabs)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_fit, DrawerTabFit.entries,
             { DrawerExtras.of(it).tabFit }, { EnumLabels.of(it) }
         ) { viewModel.editDrawerExtras { copy(tabFit = it) } }.hiddenWhen(tabRows.noTabs)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested().searchableBy(R.string.drawer_tab_fit_keywords)
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).searchableBy(R.string.drawer_tab_fit_keywords)
     )
 
     private fun tabs(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.group_tabs_header),
         SettingItem.Toggle(
             R.string.drawer_work_tab,
             get = { it.drawerWorkTab },
