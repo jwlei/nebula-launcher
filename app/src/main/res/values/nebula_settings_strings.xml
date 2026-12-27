@@ -827,9 +827,11 @@
     <string name="index_place_tabs_start">Left of the tab bar</string>
     <string name="index_place_tabs_end">Right of the tab bar</string>
     <string name="index_place_bar_start">Left of the search bar</string>
+    <string name="index_place_bar_beside_end">Right of the search bar</string>
     <string name="index_place_bar_end">In the search bar, at the right</string>
     <string name="index_place_needs_bar">Needs the drawer search bar</string>
     <string name="index_place_keywords">index button side, beside search bar, beside tabs</string>
+    <string name="sort_place_keywords">sort button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Search by index button</string>
     <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
     <!-- Only searched for: the fold Hide status bar and the rows after it were in. -->

@@ -114,7 +114,7 @@ data class DrawerExtras(
     // Tab bar's Tabs that don't fit (ui/DrawerTabs).
     val tabFit: com.supernova.launcher.ui.DrawerTabFit = com.supernova.launcher.ui.DrawerTabFit.SWIPE,
     // Under Sort button, Button placement: its side of the tab bar
-    // (ui/DrawerSortPlace). Right, where it was over the list.
+    // (ui/DrawerSortPlace). Right of the tabs, as it was over the list.
     val sortSide: com.supernova.launcher.ui.DrawerSortSide = com.supernova.launcher.ui.DrawerSortSide.END
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.

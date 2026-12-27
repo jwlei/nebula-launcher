@@ -330,13 +330,6 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTabFit.ROWS -> R.string.tab_fit_rows
     }
 
-    // As Search by index's Button placement names the same places.
-    @StringRes
-    fun of(side: com.supernova.launcher.ui.DrawerSortSide): Int = when (side) {
-        com.supernova.launcher.ui.DrawerSortSide.START -> R.string.index_place_tabs_start
-        com.supernova.launcher.ui.DrawerSortSide.END -> R.string.index_place_tabs_end
-    }
-
     @StringRes
     fun of(style: com.supernova.launcher.ui.DrawerScrollStyle): Int = when (style) {
         com.supernova.launcher.ui.DrawerScrollStyle.SCROLLBAR -> R.string.scroll_style_bar

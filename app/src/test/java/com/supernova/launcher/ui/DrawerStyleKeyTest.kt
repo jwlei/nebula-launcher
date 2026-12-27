@@ -42,6 +42,10 @@ class DrawerStyleKeyTest {
         assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
         assertNewStyle("index button") { it.copy(drawerIndexButton = other(it.drawerIndexButton)) }
         assertNewStyle("search field") { it.copy(drawerSearchShow = other(it.drawerSearchShow)) }
+        // The Sort button may be one of the search bar's.
+        assertNewStyle("sort button") { it.copy(drawerSortButtons = !it.drawerSortButtons) }
+        val sortInBar = DrawerExtras(sortSide = DrawerSortSide.BAR_END).encode()
+        assertNewStyle("sort button's place") { it.copy(drawerExtras = sortInBar) }
         assertNewStyle("letters") { it.copy(drawerScrollStyle = other(it.drawerScrollStyle)) }
         assertNewStyle("letters' side") { it.copy(drawerScrollSide = other(it.drawerScrollSide)) }
         assertNewStyle("letters' color") { it.copy(drawerAlphabetColor = "#FF123456") }

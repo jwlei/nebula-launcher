@@ -35,6 +35,8 @@ object DrawerStyleKey {
     // the remembered scroll and how folders open.
     private fun nebulas(prefs: LauncherPrefs): List<Any?> = listOf(
         prefs.drawerIndexButton, prefs.drawerSearchShow,
+        // Whether the Sort button is one of the search bar's (paintFieldButtons).
+        prefs.drawerSortButtons, DrawerExtras.of(prefs).sortSide,
         prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
         prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
         prefs.drawerAlphabetBubble, prefs.drawerAlphabetWidth,

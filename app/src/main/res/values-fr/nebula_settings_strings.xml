@@ -651,9 +651,11 @@
     <string name="index_place_tabs_start">À gauche de la barre d’onglets</string>
     <string name="index_place_tabs_end">À droite de la barre d’onglets</string>
     <string name="index_place_bar_start">À gauche de la barre de recherche</string>
+    <string name="index_place_bar_beside_end">À droite de la barre de recherche</string>
     <string name="index_place_bar_end">Dans la barre de recherche, à droite</string>
     <string name="index_place_needs_bar">Nécessite la barre de recherche du tiroir</string>
     <string name="index_place_keywords">côté du bouton index, à côté de la barre de recherche, à côté des onglets</string>
+    <string name="sort_place_keywords">côté du bouton de tri, à côté de la barre de recherche, à côté des onglets</string>
     <string name="index_in_drawer">Bouton Rechercher par index</string>
     <string name="system_bars_fold">Barres d’état et de navigation</string>
     <string name="bar_black_when_off">Si désactivé, la barre est noire</string>

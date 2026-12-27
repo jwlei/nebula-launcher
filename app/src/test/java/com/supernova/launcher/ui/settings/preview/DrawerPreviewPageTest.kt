@@ -56,6 +56,9 @@ class DrawerPreviewPageTest {
         val page = on(R.string.settings_section_drawer)
         page.follow(DrawerExtras.with(start) { copy(sortSide = DrawerSortSide.START) })
         assertEquals(SORT, page.about)
+        // By the search bar it brings up that instead of the tabs.
+        val inBar = DrawerExtras.with(start.copy(drawerSortButtons = true)) { copy(sortSide = DrawerSortSide.BAR_END) }
+        assertEquals(setOf(SORT, SEARCH), page.needed(inBar))
     }
 
     // The defaults stand in until the stored settings are read.

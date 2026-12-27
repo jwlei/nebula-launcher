@@ -641,9 +641,11 @@
     <string name="index_place_tabs_start">标签栏左侧</string>
     <string name="index_place_tabs_end">标签栏右侧</string>
     <string name="index_place_bar_start">搜索栏左侧</string>
+    <string name="index_place_bar_beside_end">搜索栏右侧</string>
     <string name="index_place_bar_end">搜索栏内右侧</string>
     <string name="index_place_needs_bar">需要显示抽屉搜索栏</string>
     <string name="index_place_keywords">索引按钮位置, 搜索栏旁边, 标签页旁边</string>
+    <string name="sort_place_keywords">排序按钮位置, 搜索栏旁边, 标签页旁边</string>
     <string name="index_in_drawer">索引搜索按钮</string>
     <string name="system_bars_fold">状态栏和导航栏</string>
     <string name="bar_black_when_off">关闭后，此栏为黑色</string>

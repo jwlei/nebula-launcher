@@ -646,9 +646,11 @@
     <string name="index_place_tabs_start">Links von der Tab-Leiste</string>
     <string name="index_place_tabs_end">Rechts von der Tab-Leiste</string>
     <string name="index_place_bar_start">Links von der Suchleiste</string>
+    <string name="index_place_bar_beside_end">Rechts von der Suchleiste</string>
     <string name="index_place_bar_end">In der Suchleiste, rechts</string>
     <string name="index_place_needs_bar">Erfordert die Drawer-Suchleiste</string>
     <string name="index_place_keywords">index taste seite, neben der suchleiste, neben den tabs</string>
+    <string name="sort_place_keywords">sortiertaste seite, neben der suchleiste, neben den tabs</string>
     <string name="index_in_drawer">Taste für die Indexsuche</string>
     <string name="system_bars_fold">Status- und Navigationsleiste</string>
     <string name="bar_black_when_off">Wenn aus, ist die Leiste schwarz</string>

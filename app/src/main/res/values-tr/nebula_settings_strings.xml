@@ -646,9 +646,11 @@
     <string name="index_place_tabs_start">Sekme çubuğunun solunda</string>
     <string name="index_place_tabs_end">Sekme çubuğunun sağında</string>
     <string name="index_place_bar_start">Arama çubuğunun solunda</string>
+    <string name="index_place_bar_beside_end">Arama çubuğunun sağında</string>
     <string name="index_place_bar_end">Arama çubuğunun içinde, sağda</string>
     <string name="index_place_needs_bar">Çekmece arama çubuğu gerekir</string>
     <string name="index_place_keywords">dizin düğmesi yeri, arama çubuğunun yanında, sekmelerin yanında</string>
+    <string name="sort_place_keywords">sıralama düğmesi yeri, arama çubuğunun yanında, sekmelerin yanında</string>
     <string name="index_in_drawer">Dizinle ara düğmesi</string>
     <string name="system_bars_fold">Durum ve gezinme çubukları</string>
     <string name="bar_black_when_off">Kapalıyken çubuk siyahtır</string>

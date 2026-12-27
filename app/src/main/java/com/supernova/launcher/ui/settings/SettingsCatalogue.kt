@@ -1097,14 +1097,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
                     subtitle = R.string.drawer_sort_buttons_summary
                 ),
-                // Nebula: as Search by index's, by the tab bar (#32).
-                rows.choice(
-                    R.string.index_button_side, com.supernova.launcher.ui.DrawerSortSide.entries,
-                    { com.supernova.launcher.data.DrawerExtras.of(it).sortSide }, { EnumLabels.of(it) }
-                ) { viewModel.editDrawerExtras { copy(sortSide = it) } }
-                    .hiddenWhen(tabRows.noTabsRow)
-                    .waitsOn(R.string.drawer_sort_button) { !it.drawerSortButtons }
-                    .searchableBy(R.string.drawer_sort_button).nested()
+                // Nebula: with the same places as Search by index's (#32).
+                IndexPlaceRow.sort(context, viewModel, actions.pickChoice)
             ) + letterRows.order() + tabOrder.order() +
                 // Nebula: beside the order it scrolls through, and in its shape.
                 // Pages have none: the label goes too, over the lock it would

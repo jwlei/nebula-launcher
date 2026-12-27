@@ -641,9 +641,11 @@
     <string name="index_place_tabs_start">タブバーの左</string>
     <string name="index_place_tabs_end">タブバーの右</string>
     <string name="index_place_bar_start">検索バーの左</string>
+    <string name="index_place_bar_beside_end">検索バーの右</string>
     <string name="index_place_bar_end">検索バーの中の右側</string>
     <string name="index_place_needs_bar">ドロワーの検索バーが必要です</string>
     <string name="index_place_keywords">索引ボタンの位置, 検索バーの横, タブの横</string>
+    <string name="sort_place_keywords">並べ替えボタンの位置, 検索バーの横, タブの横</string>
     <string name="index_in_drawer">「索引で検索」ボタン</string>
     <string name="system_bars_fold">ステータスバーとナビゲーションバー</string>
     <string name="bar_black_when_off">オフにすると、バーは黒になります</string>

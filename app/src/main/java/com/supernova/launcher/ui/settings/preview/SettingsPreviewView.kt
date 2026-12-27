@@ -1230,7 +1230,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchBarSurface = surface
         val pill = com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.DRAWER_SEARCH_BAR)
             .also { blurs += it to SurfaceId.DRAWER_SEARCH_BAR }
-        val field = LinearLayout(context).apply {
+        val field = com.supernova.launcher.ui.SearchPill(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(SEARCH_BAR_INSET_DP), 0, dp(SEARCH_BAR_INSET_DP), 0)
@@ -1255,15 +1255,17 @@ class SettingsPreviewView @JvmOverloads constructor(
                 LinearLayout.LayoutParams(width, dp(DRAWER_BUTTON_DP))
             )
         }
-        // Nebula: Search by index, last, as the drawer has it (IndexInBar).
-        val index = com.supernova.launcher.ui.IndexInBar.inside(prefs)
-        if (index) {
-            field.addView(
-                com.supernova.launcher.ui.IndexInBar.view(context, surface.text, onClick = null),
-                LinearLayout.LayoutParams(dp(DRAWER_BUTTON_DP), dp(DRAWER_BUTTON_DP))
-            )
-        }
-        if (buttons.isNotEmpty() || index) {
+        // Nebula: then Search by index and Sort, as the drawer has them
+        // (IndexInBar, DrawerSortPlace).
+        val bar = com.supernova.launcher.ui.IndexInBar
+        val nebulas = listOfNotNull(
+            if (bar.inside(prefs)) bar.view(context, surface.text, onClick = null) else null,
+            bar.glyph(context, R.drawable.glyph_sort).also { bar.tint(it, surface.text) }.takeIf {
+                sortInSearchRow(prefs) == com.supernova.launcher.ui.DrawerSortPlace.BAR_END
+            }
+        )
+        nebulas.forEach { field.addView(it, LinearLayout.LayoutParams(dp(DRAWER_BUTTON_DP), dp(DRAWER_BUTTON_DP))) }
+        if (buttons.isNotEmpty() || nebulas.isNotEmpty()) {
             field.setPaddingRelative(dp(SEARCH_BAR_INSET_DP), 0, dp(DRAWER_BUTTON_END_DP), 0)
         }
         alignSearchBarDate(field, dp(DRAWER_ICON_DP))
@@ -2237,7 +2239,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The drawer's search row (activity_launcher.xml's drawerSearchRow): the
     // field, styled as the Drawer search bar page sets it, and Nebula's
-    // Search by index button on its side of it.
+    // Search by index and Sort buttons on their sides of it.
     private fun drawerSearchRow(prefs: LauncherPrefs, text: Int): View {
         // Nebula: 16dp over the field and 12dp under it, at the top or the
         // foot alike (activity_launcher.xml, DrawerController.padFoot).
@@ -2253,10 +2255,29 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipToPadding = false
             addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
-        // Nebula: at the bar's right end it is drawn inside the field.
-        addIndexButton(row, com.supernova.launcher.ui.IndexInBar.beside(prefs), text)
+        // Nebula: one inside the bar is drawn with the field.
+        fun add(button: View, start: Boolean) = row.addView(
+            button, if (start) 0 else row.childCount,
+            LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
+        )
+        val index = com.supernova.launcher.ui.IndexInBar.beside(prefs)
+        if (index != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
+            val start = index == com.supernova.launcher.ui.DrawerIndexButton.START
+            add(indexButton(text, INDEX_BUTTON_PADDING_DP), start)
+        }
+        // Outside the other where they share a side.
+        when (sortInSearchRow(prefs)) {
+            com.supernova.launcher.ui.DrawerSortPlace.BAR_START -> add(sortButton(text), start = true)
+            com.supernova.launcher.ui.DrawerSortPlace.BAR_BESIDE_END -> add(sortButton(text), start = false)
+            else -> Unit
+        }
         return row
     }
+
+    // The Sort button's place if it is by the search bar, which the tabs have
+    // no say in; null for any other.
+    private fun sortInSearchRow(prefs: LauncherPrefs) =
+        com.supernova.launcher.ui.DrawerSortPlace.of(prefs, hasTabs = false).takeIf { it.searchRow }
 
     // The tabs' row: the tabs, if any, and the Search by index and Sort
     // buttons on their sides of them, in the order activity_launcher.xml has
@@ -2281,16 +2302,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         scaleType = ImageView.ScaleType.CENTER
         imageTintList = android.content.res.ColorStateList.valueOf(
             androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
-        )
-    }
-
-    // Into a row of one, before or after it.
-    private fun addIndexButton(row: LinearLayout, side: com.supernova.launcher.ui.DrawerIndexButton, text: Int) {
-        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return
-        row.addView(
-            indexButton(text, INDEX_BUTTON_PADDING_DP),
-            if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1,
-            LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
         )
     }
 
@@ -2392,7 +2403,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // grid's columns, pulled in by the drawer's side padding as the grid is;
     // null with the row off.
     // The strip over the list (DrawerSortBars): the sort button at its end,
-    // or nothing when it is off. Nebula: or in the tabs' row (drawerTabsRow).
+    // or nothing when it is off. Nebula: or in the tabs' row or the
+    // search bar's (drawerTabsRow, drawerSearchRow).
     private fun drawerSortBar(
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,

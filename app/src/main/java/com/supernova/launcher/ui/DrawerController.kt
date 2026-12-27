@@ -1425,12 +1425,14 @@ class DrawerController(
     // inside the sheet's view-state restore and crash it.
     // The sort picker rides in the same header, with the hairline, over the
     // list.
-    // Nebula: or in the tabs' row (DrawerSortPlace).
+    // Nebula: or in the tabs' row or the search row (DrawerSortPlace).
     private val sortBars = DrawerSortBars(
         context, binding.drawerFrequentDivider, viewModel,
         mapOf(
             DrawerSortPlace.TABS_START to binding.drawerTabsSortStart,
-            DrawerSortPlace.TABS_END to binding.drawerTabsSortEnd
+            DrawerSortPlace.TABS_END to binding.drawerTabsSortEnd,
+            DrawerSortPlace.BAR_START to binding.drawerSortButtonStart,
+            DrawerSortPlace.BAR_BESIDE_END to binding.drawerSortButtonEnd
         )
     ) { dockTab }
 
@@ -3915,6 +3917,8 @@ class DrawerController(
     private fun showSortButton() {
         val prefs = prefsOf(selectedTab)
         sortBars.show(prefs, sortPlace(prefs), topRow = topRowVisible, list = sortsList)
+        // The bar's last button, which its date is lined up by, may have changed.
+        alignSearchBarDate(binding.drawerSearchField, binding.drawerSearchIcon.layoutParams.width)
         headerVisible = topRowVisible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
@@ -4359,7 +4363,7 @@ class DrawerController(
 
     // The one that shows, and the row it may have to itself.
     private fun placeIndexButtons(prefs: LauncherPrefs) {
-        // Nebula: at the bar's right end it is inside the bar (IndexInBar).
+        // Nebula: apart from inside the bar (IndexInBar, paintFieldButtons).
         val field = IndexInBar.beside(prefs)
         val tabs = DrawerSearchRow.besideTabs(prefs)
         val shown = listOf(
@@ -4481,12 +4485,18 @@ class DrawerController(
             if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
         }
         val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
-        // Nebula: Search by index, last, inside the bar (IndexInBar).
-        val index = IndexInBar.inside(prefs)
+        // Nebula: then Search by index, inside the bar (IndexInBar), and the
+        // Sort button, whichever tab shows (DrawerSortPlace).
+        val nebulas = listOfNotNull(
+            if (IndexInBar.inside(prefs)) IndexInBar.view(context, color) { showIndexSearch() } else null,
+            sortBars.barButton.takeIf { sortPlace(prefs) == DrawerSortPlace.BAR_END }
+                ?.also { IndexInBar.tint(it, color) }
+        )
         // Buttons carry their own touch padding, so the field's end inset shrinks.
+        val endDp = if (actionButtons.isEmpty() && nebulas.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP
         field.setPaddingRelative(
             field.paddingStart, field.paddingTop,
-            ((if (actionButtons.isEmpty() && !index) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
+            (endDp * density).toInt(),
             field.paddingBottom
         )
         dateButton = null
@@ -4501,9 +4511,8 @@ class DrawerController(
             field.addView(view, LinearLayout.LayoutParams(width, size))
             if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
         }
-        if (index) {
+        nebulas.forEach { view ->
             val size = (SearchBarButtons.BUTTON_DP * density).toInt()
-            val view = IndexInBar.view(context, color) { showIndexSearch() }
             view.tag = actionTag
             field.addView(view, LinearLayout.LayoutParams(size, size))
         }

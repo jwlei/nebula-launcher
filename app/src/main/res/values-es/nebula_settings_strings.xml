@@ -651,9 +651,11 @@
     <string name="index_place_tabs_start">A la izquierda de la barra de pestañas</string>
     <string name="index_place_tabs_end">A la derecha de la barra de pestañas</string>
     <string name="index_place_bar_start">A la izquierda de la barra de búsqueda</string>
+    <string name="index_place_bar_beside_end">A la derecha de la barra de búsqueda</string>
     <string name="index_place_bar_end">En la barra de búsqueda, a la derecha</string>
     <string name="index_place_needs_bar">Requiere la barra de búsqueda del cajón</string>
     <string name="index_place_keywords">lado del botón de índice, junto a la barra de búsqueda, junto a las pestañas</string>
+    <string name="sort_place_keywords">lado del botón de ordenar, junto a la barra de búsqueda, junto a las pestañas</string>
     <string name="index_in_drawer">Botón Buscar por índice</string>
     <string name="system_bars_fold">Barras de estado y de navegación</string>
     <string name="bar_black_when_off">Si se desactiva, la barra es negra</string>

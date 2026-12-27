@@ -178,7 +178,7 @@
     <string name="drawer_frequent_row">Øverste rad</string>
     <string name="drawer_frequent_row_summary">Vis nylig åpnede apper over den sorterte listen</string>
     <string name="drawer_sort_buttons">Sorteringsknapper</string>
-    <string name="drawer_sort_buttons_summary">Endre rekkefølgen fra fanelinjen, eller øverst i applisten når den ikke vises</string>
+    <string name="drawer_sort_buttons_summary">Endre rekkefølgen på appene fra skuffen</string>
     <string name="drawer_sort_apps_desc">Apprekkefølge: %1$s</string>
     <string name="drawer_remember_position">Husk hvor du var</string>
     <string name="drawer_auto_close">Lukk automatisk</string>

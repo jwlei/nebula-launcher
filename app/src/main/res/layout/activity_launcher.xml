@@ -143,7 +143,12 @@
             android:paddingBottom="@dimen/space_ms">
 
             <!-- Nebula's Search by index button, on either side of the field
-                 or of the tabs below (DrawerSearchRow). -->
+                 or of the tabs below (DrawerSearchRow); the Sort button may
+                 have either side too, outside it (DrawerSortPlace). -->
+            <ImageView
+                android:id="@+id/drawerSortButtonStart"
+                style="@style/DrawerIndexButton.Sort" />
+
             <ImageView
                 android:id="@+id/drawerIndexButtonStart"
                 style="@style/DrawerIndexButton"
@@ -153,7 +158,7 @@
                  wants a full-radius background with no floating label or
                  underline, and the controller paints it from the resolved
                  DRAWER surface. -->
-            <LinearLayout
+            <com.supernova.launcher.ui.SearchPill
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
@@ -207,12 +212,16 @@
                         android:singleLine="true"
                         android:textSize="@dimen/text_body" />
                 </FrameLayout>
-            </LinearLayout>
+            </com.supernova.launcher.ui.SearchPill>
 
             <ImageView
                 android:id="@+id/drawerIndexButtonEnd"
                 style="@style/DrawerIndexButton"
                 android:contentDescription="@string/action_index_search" />
+
+            <ImageView
+                android:id="@+id/drawerSortButtonEnd"
+                style="@style/DrawerIndexButton.Sort" />
         </LinearLayout>
 
         <!-- The tab bar's row. The row is what DrawerController moves,

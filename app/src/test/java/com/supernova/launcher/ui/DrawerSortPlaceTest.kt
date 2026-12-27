@@ -6,10 +6,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 // Nebula: the Sort button is in the tab bar's row while there is one, on the
-// side picked, and in a strip over the apps without one (#32).
+// side picked, by the search bar if that is picked and shown, and in a strip
+// over the apps without either (#32).
 class DrawerSortPlaceTest {
 
     private val on = DrawerSearchRow.withIndex(LauncherPrefs(drawerSortButtons = true), false)
+    private val noBar = DrawerSearchRow.withField(on, false)
 
     private fun LauncherPrefs.side(side: DrawerSortSide) = DrawerExtras.with(this) { copy(sortSide = side) }
 
@@ -39,9 +41,34 @@ class DrawerSortPlaceTest {
     }
 
     @Test
+    fun itHasThePlacesSearchByIndexHas() {
+        assertEquals(IndexButtonPlace.entries.toList(), DrawerSortSide.entries.map { it.place })
+        for (place in IndexButtonPlace.entries) assertEquals(place, DrawerSortSide.at(place).place)
+    }
+
+    @Test
+    fun withASearchBarItIsWhereItIsSetByIt() {
+        for (tabs in listOf(true, false)) {
+            assertEquals(DrawerSortPlace.BAR_START, on.side(DrawerSortSide.BAR_START).placed(tabs))
+            assertEquals(DrawerSortPlace.BAR_BESIDE_END, on.side(DrawerSortSide.BAR_BESIDE_END).placed(tabs))
+            assertEquals(DrawerSortPlace.BAR_END, on.side(DrawerSortSide.BAR_END).placed(tabs))
+        }
+    }
+
+    // As Search by index's button does; that one has a row without tabs.
+    @Test
+    fun withoutTheSearchBarItKeepsItsSideByTheTabs() {
+        assertEquals(DrawerSortPlace.TABS_START, noBar.side(DrawerSortSide.BAR_START).placed(tabs = true))
+        assertEquals(DrawerSortPlace.TABS_END, noBar.side(DrawerSortSide.BAR_BESIDE_END).placed(tabs = true))
+        assertEquals(DrawerSortPlace.TABS_END, noBar.side(DrawerSortSide.BAR_END).placed(tabs = true))
+        assertEquals(DrawerSortPlace.LIST, noBar.side(DrawerSortSide.BAR_END).placed(tabs = false))
+    }
+
+    @Test
     fun offItIsNowhere() {
         val off = on.copy(drawerSortButtons = false)
         assertEquals(DrawerSortPlace.OFF, off.placed(tabs = true))
         assertEquals(DrawerSortPlace.OFF, off.placed(tabs = false))
+        assertEquals(DrawerSortPlace.OFF, off.side(DrawerSortSide.BAR_END).placed(tabs = true))
     }
 }

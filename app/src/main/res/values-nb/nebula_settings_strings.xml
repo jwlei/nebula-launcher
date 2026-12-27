@@ -650,10 +650,12 @@
     <string name="index_place_tabs_start">Til venstre for fanelinjen</string>
     <string name="index_place_tabs_end">Til høyre for fanelinjen</string>
     <string name="index_place_bar_start">Til venstre for søkefeltet</string>
+    <string name="index_place_bar_beside_end">Til høyre for søkefeltet</string>
     <string name="index_place_bar_end">I søkefeltet, til høyre</string>
     <string name="index_place_needs_bar">Trenger søkefeltet i skuffen</string>
     <string name="index_in_drawer">Knapp for Søk etter forbokstav</string>
     <string name="index_place_keywords">plassering av registerknappen, ved siden av søkefeltet, ved siden av fanene</string>
+    <string name="sort_place_keywords">plassering av sorteringsknappen, ved siden av søkefeltet, ved siden av fanene</string>
     <string name="system_bars_fold">Status- og navigasjonsfelt</string>
     <string name="bar_black_when_off">Når dette er av, er feltet svart</string>
     <string name="search_also_finds">Finner også</string>

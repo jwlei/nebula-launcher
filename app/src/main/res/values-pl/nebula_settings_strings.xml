@@ -656,9 +656,11 @@
     <string name="index_place_tabs_start">Po lewej stronie paska zakładek</string>
     <string name="index_place_tabs_end">Po prawej stronie paska zakładek</string>
     <string name="index_place_bar_start">Po lewej stronie paska wyszukiwania</string>
+    <string name="index_place_bar_beside_end">Po prawej stronie paska wyszukiwania</string>
     <string name="index_place_bar_end">W pasku wyszukiwania, po prawej</string>
     <string name="index_place_needs_bar">Wymaga paska wyszukiwania w menu</string>
     <string name="index_place_keywords">położenie przycisku indeksu, obok paska wyszukiwania, obok zakładek</string>
+    <string name="sort_place_keywords">położenie przycisku sortowania, obok paska wyszukiwania, obok zakładek</string>
     <string name="index_in_drawer">Przycisk wyszukiwania w indeksie</string>
     <string name="system_bars_fold">Paski stanu i nawigacji</string>
     <string name="bar_black_when_off">Po wyłączeniu pasek jest czarny</string>

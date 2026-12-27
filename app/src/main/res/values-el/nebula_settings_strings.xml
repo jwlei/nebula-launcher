@@ -646,9 +646,11 @@
     <string name="index_place_tabs_start">Αριστερά από τη γραμμή καρτελών</string>
     <string name="index_place_tabs_end">Δεξιά από τη γραμμή καρτελών</string>
     <string name="index_place_bar_start">Αριστερά από τη γραμμή αναζήτησης</string>
+    <string name="index_place_bar_beside_end">Δεξιά από τη γραμμή αναζήτησης</string>
     <string name="index_place_bar_end">Μέσα στη γραμμή αναζήτησης, δεξιά</string>
     <string name="index_place_needs_bar">Απαιτείται η γραμμή αναζήτησης συρταριού</string>
     <string name="index_place_keywords">πλευρά κουμπιού ευρετηρίου, δίπλα στη γραμμή αναζήτησης, δίπλα στις καρτέλες</string>
+    <string name="sort_place_keywords">πλευρά κουμπιού ταξινόμησης, δίπλα στη γραμμή αναζήτησης, δίπλα στις καρτέλες</string>
     <string name="index_in_drawer">Κουμπί αναζήτησης με ευρετήριο</string>
     <string name="system_bars_fold">Γραμμές κατάστασης και πλοήγησης</string>
     <string name="bar_black_when_off">Όταν είναι ανενεργό, η γραμμή είναι μαύρη</string>

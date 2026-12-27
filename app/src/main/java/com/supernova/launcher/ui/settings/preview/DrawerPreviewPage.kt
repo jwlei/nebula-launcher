@@ -4,6 +4,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerSortPlace
 import com.supernova.launcher.ui.SearchBarConfig
 
 // Nebula: what the drawer's preview shows beside its apps, in the order they
@@ -66,8 +67,12 @@ internal class DrawerPreviewPage {
         } else {
             setOf(part)
         }
-        // In the tabs' row, or a strip of its own without one (DrawerSortPlace).
-        DrawerPart.SORT -> setOf(part, DrawerPart.TABS)
+        // By the search bar, in the tabs' row, or a strip of its own without
+        // either (DrawerSortPlace).
+        DrawerPart.SORT -> {
+            val bySearch = DrawerSortPlace.of(prefs, hasTabs = false).searchRow
+            setOf(part, if (bySearch) DrawerPart.SEARCH else DrawerPart.TABS)
+        }
         else -> setOf(part)
     }
 

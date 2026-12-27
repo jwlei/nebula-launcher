@@ -249,7 +249,7 @@ internal object SearchModel {
         row(R.string.drawer_sort),
         toggle(R.string.drawer_sort_button, R.string.drawer_sort_buttons_summary),
         row(R.string.index_button_side).waitsOn(R.string.drawer_sort_button) { false }
-            .searchableBy(R.string.drawer_sort_button).nested(),
+            .searchableBy(R.string.drawer_sort_button).searchableBy(R.string.sort_place_keywords).nested(),
         toggle(R.string.drawer_group_letters, R.string.drawer_group_letters_summary),
         row(R.string.folder_place),
         toggle(R.string.tab_order, R.string.tab_order_about),

@@ -193,7 +193,7 @@
     <string name="drawer_frequent_row">Górny rząd</string>
     <string name="drawer_frequent_row_summary">Pokazuj ostatnio otwierane aplikacje nad posortowaną listą</string>
     <string name="drawer_sort_buttons">Przyciski sortowania</string>
-    <string name="drawer_sort_buttons_summary">Zmieniaj kolejność na pasku zakładek, a bez niego u góry listy aplikacji</string>
+    <string name="drawer_sort_buttons_summary">Zmieniaj kolejność aplikacji w menu</string>
     <string name="drawer_sort_apps_desc">Kolejność aplikacji: %1$s</string>
     <string name="drawer_remember_position">Zapamiętaj pozycję</string>
     <string name="drawer_auto_close">Automatyczne zamykanie</string>

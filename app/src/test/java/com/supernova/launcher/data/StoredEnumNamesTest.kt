@@ -88,7 +88,7 @@ class StoredEnumNamesTest {
         DrawerClosing.entries to "SAME DROP_AWAY INTO_DOCK FADE_OUT",
         DrawerGrow.entries to "TOP BOTTOM",
         DrawerTabFit.entries to "SWIPE ROWS",
-        DrawerSortSide.entries to "START END",
+        DrawerSortSide.entries to "START END BAR_START BAR_BESIDE_END BAR_END",
         LetterPlace.entries to "TOP CENTER BOTTOM",
         MenuAnimation.entries to "GROW ROWS UNROLL",
         MenuHintLook.entries to "SOFT_EDGE SOFT_ARROW ARROW_STRIP SCROLLBAR CUT_ROW",
@@ -114,7 +114,7 @@ class StoredEnumNamesTest {
         SearchBarPlacement.entries to "NONE DOCK_ABOVE DOCK_BELOW PERSISTENT TOP WIDGET",
         SearchBarChip.entries to "VOICE ASSISTANT DATE PLAY_STORE SETTINGS",
         DrawerBarPlacement.entries to "TOP BOTTOM HIDDEN",
-        IndexButtonPlace.entries to "TABS_START TABS_END BAR_START BAR_END",
+        IndexButtonPlace.entries to "TABS_START TABS_END BAR_START BAR_BESIDE_END BAR_END",
         SearchWindowAnimation.entries to "FADE BAR",
         // StyleConfig, which a saved theme holds too
         SurfaceId.entries to

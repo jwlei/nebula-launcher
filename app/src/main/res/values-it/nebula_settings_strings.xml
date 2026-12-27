@@ -651,9 +651,11 @@
     <string name="index_place_tabs_start">A sinistra della barra delle schede</string>
     <string name="index_place_tabs_end">A destra della barra delle schede</string>
     <string name="index_place_bar_start">A sinistra della barra di ricerca</string>
+    <string name="index_place_bar_beside_end">A destra della barra di ricerca</string>
     <string name="index_place_bar_end">Nella barra di ricerca, a destra</string>
     <string name="index_place_needs_bar">Richiede “Barra di ricerca del cassetto”</string>
     <string name="index_place_keywords">lato pulsante indice iniziale, accanto alla barra di ricerca, accanto alle schede</string>
+    <string name="sort_place_keywords">lato pulsante di ordinamento, accanto alla barra di ricerca, accanto alle schede</string>
     <string name="index_in_drawer">Pulsante “Cerca per iniziale”</string>
     <string name="system_bars_fold">Barre di stato e di navigazione</string>
     <string name="bar_black_when_off">Se è disattivata, la barra è nera</string>

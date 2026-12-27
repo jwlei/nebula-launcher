@@ -57,14 +57,6 @@ internal class DrawerTabRows(
         noTabs(prefs).takeUnless { button || privateTab(prefs) }
     }
 
-    // The Sort button's side of the bar is none without the tabs' row, where it
-    // is over the list (DrawerSortPlace).
-    val noTabsRow: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-        val button = DrawerSearchRow.besideTabs(prefs) != DrawerIndexButton.OFF
-        val off = !OffSwitch.TAB_BAR.isOn(prefs) && !button && !privateTab(prefs)
-        noBar(prefs) ?: needsOn(R.string.drawer_tab_bar_shown, off, TabBarPage.TITLE)
-    }
-
     // Why Loop drawer pages does nothing: pages that go on to the next tab
     // have no end of their own to loop from. As the drawer decides it
     // (DrawerPageTabs.pagesLoop), from the tabs it would have.

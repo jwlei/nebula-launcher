@@ -656,9 +656,11 @@
     <string name="index_place_tabs_start">Слева от панели вкладок</string>
     <string name="index_place_tabs_end">Справа от панели вкладок</string>
     <string name="index_place_bar_start">Слева от строки поиска</string>
+    <string name="index_place_bar_beside_end">Справа от строки поиска</string>
     <string name="index_place_bar_end">В строке поиска, справа</string>
     <string name="index_place_needs_bar">Нужна строка поиска в меню приложений</string>
     <string name="index_place_keywords">сторона кнопки алфавит, рядом со строкой поиска, рядом с вкладками</string>
+    <string name="sort_place_keywords">сторона кнопки сортировки, рядом со строкой поиска, рядом с вкладками</string>
     <string name="index_in_drawer">Кнопка поиска по алфавиту</string>
     <string name="system_bars_fold">Строка состояния и панель навигации</string>
     <string name="bar_black_when_off">Если отключить, панель будет чёрной</string>
