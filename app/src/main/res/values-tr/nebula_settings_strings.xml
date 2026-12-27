@@ -1485,6 +1485,10 @@
     <string name="needs_tab_bar_on">“Sekme çubuğu” sayfasındaki “Sekme çubuğu” gerekir</string>
     <string name="needs_no_remembered_tab">“Uygulama çekmecesi” sayfasındaki “Konumu hatırla” açıkken kullanılmaz</string>
     <string name="needs_no_tab_swipe">“Sekme çubuğu” sayfasındaki “Sekmeler arasında kaydır” açıkken kullanılmaz</string>
+    <string name="drawer_tab_fit">Sığmayan sekmeler</string>
+    <string name="tab_fit_swipe">Yana kaydırma</string>
+    <string name="tab_fit_rows">Birden çok satır</string>
+    <string name="drawer_tab_fit_keywords">satıra böl, iki satır, birden fazla satır, çok satırlı, sekmeleri kaydır, tüm sekmeler görünür</string>
     <string name="tab_bar_hidden_notice">Sekme çubuğu gizli olduğundan sekmeler çekmecede görünmez. Geri getirmek için “Sekme çubuğu” sayfasında “Sekme çubuğu” ayarını açın.</string>
     <string name="tab_order_about">“Tümü” dışındaki tüm sekmeler için sıralama ve harfler</string>
     <string name="tab_scrollbar">Diğer sekmeler için ayrı kaydırma çubuğu</string>

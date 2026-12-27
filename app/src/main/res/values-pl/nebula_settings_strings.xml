@@ -1525,6 +1525,10 @@
     <string name="needs_tab_bar_on">Wymaga opcji „Pasek zakładek” na stronie „Pasek zakładek”</string>
     <string name="needs_no_remembered_tab">Nieużywane, gdy opcja „Zapamiętaj pozycję” na stronie „Menu aplikacji” jest włączona</string>
     <string name="needs_no_tab_swipe">Nieużywane, gdy opcja „Zmieniaj zakładki przesunięciem” na stronie „Pasek zakładek” jest włączona</string>
+    <string name="drawer_tab_fit">Zakładki, które się nie mieszczą</string>
+    <string name="tab_fit_swipe">Przesuwanie w bok</string>
+    <string name="tab_fit_rows">Kilka rzędów</string>
+    <string name="drawer_tab_fit_keywords">zawijanie, dwa rzędy, kilka wierszy, więcej niż jeden rząd, przewijanie zakładek, wszystkie zakładki widoczne</string>
     <string name="tab_bar_hidden_notice">Pasek zakładek jest ukryty, więc zakładki nie są widoczne w menu aplikacji. Włącz „Pasek zakładek” na stronie „Pasek zakładek”, aby je przywrócić.</string>
     <string name="tab_order_about">Kolejność i litery we wszystkich zakładkach oprócz „Wszystkie”</string>
     <string name="tab_scrollbar">Osobny pasek przewijania w innych zakładkach</string>

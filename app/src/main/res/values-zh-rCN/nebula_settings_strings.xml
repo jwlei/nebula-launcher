@@ -1465,6 +1465,10 @@
     <string name="needs_tab_bar_on">需要开启“标签栏”页面上的“标签栏”</string>
     <string name="needs_no_remembered_tab">“应用抽屉”页面上的“记住位置”开启时不使用</string>
     <string name="needs_no_tab_swipe">“标签栏”页面上的“滑动切换标签页”开启时不使用</string>
+    <string name="drawer_tab_fit">放不下的标签页</string>
+    <string name="tab_fit_swipe">左右滑动</string>
+    <string name="tab_fit_rows">多行显示</string>
+    <string name="drawer_tab_fit_keywords">换行, 两行, 多行, 多于一行, 滚动标签页, 显示所有标签页</string>
     <string name="tab_bar_hidden_notice">标签栏已隐藏，因此抽屉中不显示标签页。在“标签栏”页面开启“标签栏”即可恢复。</string>
     <string name="tab_order_about">除“全部”外所有标签页的排序和字母</string>
     <string name="tab_scrollbar">其他标签页使用单独的滚动条</string>

@@ -1465,6 +1465,10 @@
     <string name="needs_tab_bar_on">「タブバー」ページの「タブバー」が必要です</string>
     <string name="needs_no_remembered_tab">「アプリドロワー」ページの「位置を記憶」がオンの間は使われません</string>
     <string name="needs_no_tab_swipe">「タブバー」ページの「スワイプでタブを切り替え」がオンの間は使われません</string>
+    <string name="drawer_tab_fit">収まりきらないタブ</string>
+    <string name="tab_fit_swipe">横にスワイプ</string>
+    <string name="tab_fit_rows">複数の行</string>
+    <string name="drawer_tab_fit_keywords">折り返し, 2行, 複数行, 2段, タブをスクロール, すべてのタブを表示</string>
     <string name="tab_bar_hidden_notice">タブバーが非表示のため、ドロワーにタブが表示されません。「タブバー」ページの「タブバー」をオンにすると元に戻ります。</string>
     <string name="tab_order_about">「すべて」以外のすべてのタブの並び順と文字</string>
     <string name="tab_scrollbar">他のタブのスクロールバーを個別に設定</string>

@@ -1485,6 +1485,10 @@
     <string name="needs_tab_bar_on">Benötigt „Tab-Leiste“ auf der Seite „Tab-Leiste“</string>
     <string name="needs_no_remembered_tab">Nicht verwendet, solange „Position merken“ auf der Seite „App-Drawer“ an ist</string>
     <string name="needs_no_tab_swipe">Nicht verwendet, solange „Zwischen Tabs wischen“ auf der Seite „Tab-Leiste“ an ist</string>
+    <string name="drawer_tab_fit">Tabs, die nicht passen</string>
+    <string name="tab_fit_swipe">Seitlich wischen</string>
+    <string name="tab_fit_rows">Mehrere Reihen</string>
+    <string name="drawer_tab_fit_keywords">umbrechen, zwei Reihen, mehrere Zeilen, mehr als eine Reihe, Tabs scrollen, alle Tabs sichtbar</string>
     <string name="tab_bar_hidden_notice">Die Tab-Leiste ist ausgeblendet, daher erscheinen im Drawer keine Tabs. Schalte „Tab-Leiste“ auf der Seite „Tab-Leiste“ ein, um sie wieder anzuzeigen.</string>
     <string name="tab_order_about">Sortierung und Buchstaben für alle Tabs außer „Alle“</string>
     <string name="tab_scrollbar">Separate Scrollleiste für andere Tabs</string>

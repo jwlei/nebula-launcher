@@ -1525,6 +1525,10 @@
     <string name="needs_tab_bar_on">Нужен параметр «Панель вкладок» на странице «Панель вкладок»</string>
     <string name="needs_no_remembered_tab">Не используется, пока включён параметр «Запоминать позицию» на странице «Меню приложений»</string>
     <string name="needs_no_tab_swipe">Не используется, пока включён параметр «Переключать вкладки свайпом» на странице «Панель вкладок»</string>
+    <string name="drawer_tab_fit">Вкладки, которые не помещаются</string>
+    <string name="tab_fit_swipe">Листать вбок</string>
+    <string name="tab_fit_rows">Несколько рядов</string>
+    <string name="drawer_tab_fit_keywords">перенос, два ряда, несколько строк, больше одного ряда, прокрутка вкладок, все вкладки видны</string>
     <string name="tab_bar_hidden_notice">Панель вкладок скрыта, поэтому вкладок нет в меню приложений. Включите «Панель вкладок» на странице «Панель вкладок», чтобы вернуть их.</string>
     <string name="tab_order_about">Сортировка и буквы для всех вкладок, кроме «Все»</string>
     <string name="tab_scrollbar">Отдельная полоса прокрутки для других вкладок</string>

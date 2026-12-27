@@ -1505,6 +1505,10 @@
     <string name="needs_tab_bar_on">Nécessite « Barre d’onglets », sur la page « Barre d’onglets »</string>
     <string name="needs_no_remembered_tab">Non utilisé tant que « Mémoriser la position », sur la page « Tiroir d’applications », est activé</string>
     <string name="needs_no_tab_swipe">Non utilisé tant que « Balayer entre les onglets », sur la page « Barre d’onglets », est activé</string>
+    <string name="drawer_tab_fit">Onglets qui ne tiennent pas</string>
+    <string name="tab_fit_swipe">Balayer sur le côté</string>
+    <string name="tab_fit_rows">Plusieurs rangées</string>
+    <string name="drawer_tab_fit_keywords">retour à la ligne, deux rangées, plusieurs lignes, plus d’une rangée, faire défiler les onglets, tous les onglets visibles</string>
     <string name="tab_bar_hidden_notice">La barre d’onglets est masquée, les onglets n’apparaissent donc pas dans le tiroir. Activez « Barre d’onglets » sur la page « Barre d’onglets » pour les retrouver.</string>
     <string name="tab_order_about">Tri et lettres pour tous les onglets sauf « Tout »</string>
     <string name="tab_scrollbar">Barre de défilement distincte pour les autres onglets</string>

@@ -1505,6 +1505,10 @@
     <string name="needs_tab_bar_on">Richiede “Barra delle schede”, nella pagina “Barra delle schede”</string>
     <string name="needs_no_remembered_tab">Non usato finché “Ricorda la posizione”, nella pagina “Cassetto delle app”, è attivo</string>
     <string name="needs_no_tab_swipe">Non usato finché “Scorri tra le schede”, nella pagina “Barra delle schede”, è attivo</string>
+    <string name="drawer_tab_fit">Schede che non ci stanno</string>
+    <string name="tab_fit_swipe">Scorri di lato</string>
+    <string name="tab_fit_rows">Più righe</string>
+    <string name="drawer_tab_fit_keywords">a capo, due righe, più righe, più di una riga, scorrere le schede, tutte le schede visibili</string>
     <string name="tab_bar_hidden_notice">La barra delle schede è nascosta, quindi le schede non appaiono nel cassetto. Attiva “Barra delle schede” nella pagina “Barra delle schede” per farle tornare.</string>
     <string name="tab_order_about">Ordinamento e lettere per tutte le schede tranne “Tutte”</string>
     <string name="tab_scrollbar">Barra di scorrimento separata per le altre schede</string>

@@ -1505,6 +1505,10 @@
     <string name="needs_tab_bar_on">Requiere «Barra de pestañas», en la página «Barra de pestañas»</string>
     <string name="needs_no_remembered_tab">No se usa mientras «Recordar posición», en la página «Cajón de aplicaciones», está activado</string>
     <string name="needs_no_tab_swipe">No se usa mientras «Deslizar entre pestañas», en la página «Barra de pestañas», está activado</string>
+    <string name="drawer_tab_fit">Pestañas que no caben</string>
+    <string name="tab_fit_swipe">Deslizar hacia los lados</string>
+    <string name="tab_fit_rows">Varias filas</string>
+    <string name="drawer_tab_fit_keywords">ajustar, dos filas, varias filas, más de una fila, desplazar pestañas, todas las pestañas visibles</string>
     <string name="tab_bar_hidden_notice">La barra de pestañas está oculta, así que las pestañas no aparecen en el cajón. Activa «Barra de pestañas» en la página «Barra de pestañas» para recuperarlas.</string>
     <string name="tab_order_about">Orden y letras de todas las pestañas excepto «Todas»</string>
     <string name="tab_scrollbar">Barra de desplazamiento propia para las demás pestañas</string>
