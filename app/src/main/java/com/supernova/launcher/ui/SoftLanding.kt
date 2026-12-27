@@ -68,13 +68,25 @@ internal class SoftLanding(private val layer: ViewGroup) {
 
     private fun neighbours(canvas: ViewGroup, cells: CellRect, before: Set<View>): List<Pushed> =
         canvas.children.filter { it !in before && isAtRest(it) }.mapNotNull { icon ->
-            val place = icon.layoutParams as? WorkspaceCanvas.IconParams ?: return@mapNotNull null
-            if (place.cols <= 0 || place.rows <= 0) return@mapNotNull null
-            LandingMotion.away(
-                cells, LandingMotion.Icon(place.centerX * place.cols, place.centerY * place.rows, place.span),
-                canvas.width / place.cols.toFloat(), canvas.height / place.rows.toFloat()
-            )?.let { (x, y) -> Pushed(icon, x, y) }
+            val (cols, rows, place) = placeOf(icon) ?: return@mapNotNull null
+            if (cols <= 0 || rows <= 0) return@mapNotNull null
+            LandingMotion.away(cells, place, canvas.width / cols.toFloat(), canvas.height / rows.toFloat())
+                ?.let { (x, y) -> Pushed(icon, x, y) }
         }.toList()
+
+    // An icon's place on its grid; null for a widget, which stays put.
+    private fun placeOf(icon: View): Triple<Int, Int, LandingMotion.Icon>? {
+        val at = icon.layoutParams
+        return when {
+            at is WorkspaceCanvas.IconParams ->
+                Triple(at.cols, at.rows, LandingMotion.Icon(at.centerX * at.cols, at.centerY * at.rows, 1f))
+            at is WorkspaceCanvas.WidgetParams && icon is IconTileLayout -> Triple(
+                at.cols, at.rows,
+                LandingMotion.Icon(at.cellX + at.spanX / 2f, at.cellY + at.spanY / 2f, at.spanX, at.spanY)
+            )
+            else -> null
+        }
+    }
 
     // Not moved aside for a drag (WorkspaceDrops.previewReorder).
     private fun isAtRest(icon: View): Boolean =
@@ -105,16 +117,17 @@ internal object LandingMotion {
     // Out and back over the way, 0 to 1.
     fun push(at: Float): Float = if (at <= 0f || at >= 1f) 0f else sin(PI * at).toFloat()
 
-    // Its middle, in cells, and how many cells it has a side.
-    class Icon(val x: Float, val y: Float, val span: Int)
+    // Its middle, in cells, and how many cells it has across and down.
+    class Icon(val x: Float, val y: Float, val spanX: Float, val spanY: Float = spanX)
 
     // Which way an icon gives way to what landed: from the nearest point of
     // the landed cells, as a direction of length 1 on the screen. Null for one
     // that isn't next to them, or lies on them.
     fun away(landed: CellRect, icon: Icon, cellW: Float, cellH: Float): Pair<Float, Float>? {
-        val half = icon.span / 2f
-        val gapX = max(landed.left - (icon.x + half), (icon.x - half) - landed.right)
-        val gapY = max(landed.top - (icon.y + half), (icon.y - half) - landed.bottom)
+        val halfX = icon.spanX / 2f
+        val halfY = icon.spanY / 2f
+        val gapX = max(landed.left - (icon.x + halfX), (icon.x - halfX) - landed.right)
+        val gapY = max(landed.top - (icon.y + halfY), (icon.y - halfY) - landed.bottom)
         if (max(gapX, gapY) > NEAR_CELLS) return null
         val dx = (icon.x - icon.x.coerceIn(landed.left, landed.right)) * cellW
         val dy = (icon.y - icon.y.coerceIn(landed.top, landed.bottom)) * cellH

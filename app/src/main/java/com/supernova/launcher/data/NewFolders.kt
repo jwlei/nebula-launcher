@@ -47,7 +47,8 @@ object NewFolders {
         val placed = LauncherItem(
             id = folderId, itemType = ItemType.FOLDER, container = item.container, page = item.page,
             cellX = item.cellX, cellY = item.cellY, workspaceX = item.workspaceX, workspaceY = item.workspaceY,
-            spanX = item.spanX, spanY = item.spanY, rank = item.rank, label = name
+            spanX = item.spanX, spanY = item.spanY, tileBackground = item.tileBackground,
+            rank = item.rank, label = name
         )
         val member = item.copy(
             container = ContainerType.FOLDER, folderId = folderId, workspaceX = null, workspaceY = null, rank = 0

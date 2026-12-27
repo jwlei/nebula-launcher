@@ -249,7 +249,7 @@ class BackupRoundTripTest {
                 cellX = 0,
                 cellY = 0,
                 label = "Games",
-                swipeToOpen = true, folderLook = ownFolderLook
+                swipeToOpen = true, folderLook = ownFolderLook, tileBackground = true
             ),
             LauncherItem(
                 id = "widget",

@@ -618,7 +618,9 @@ class LauncherRepository(private val context: Context) {
         var saved = false
         mutateFitted(cols, rows) { current ->
             val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
-                ?: return@mutateFitted current
+                // Nebula: an icon or a folder, whose neighbours move aside.
+                ?: return@mutateFitted LargeIcons.withCells(current, itemId, rect, LargeIcons.Grid(cols, rows))
+                    ?.also { saved = true } ?: current
             val width = (rect.right - rect.left).coerceIn(WidgetUnits.MIN_SPAN, cols.toFloat())
             val height = (rect.bottom - rect.top).coerceIn(WidgetUnits.MIN_SPAN, rows.toFloat())
             // Nebula: one hanging over the grid's edge (Fine positioning)
@@ -698,11 +700,10 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    // Long-press > Large icon / Normal icon. Nothing changes where the
-    // page has no room for it (the caller says so first).
-    suspend fun setIconSize(itemId: String, large: Boolean, grid: LargeIcons.Grid) {
-        mutateFitted(grid.cols, grid.rows) { current ->
-            LargeIcons.withIconSize(current, itemId, large, grid) ?: current
+    // Nebula: Tile background in an icon's or a folder's Edit.
+    suspend fun setTileBackground(itemId: String, on: Boolean) {
+        mutate { current ->
+            current.copy(items = current.items.map { if (it.id == itemId) it.copy(tileBackground = on) else it })
         }
     }
 
@@ -2068,11 +2069,11 @@ class LauncherRepository(private val context: Context) {
                                 cellX = moving.cellX,
                                 cellY = moving.cellY,
                                 // A Large icon's own spot is the middle of its
-                                // four cells: the icon taking its place sits
+                                // cells: the icon taking its place sits
                                 // on the first whole one it held
                                 // (LargeIcons.cellOf), not between them.
-                                workspaceX = moving.workspaceX.takeIf { moving.spanX <= 1 },
-                                workspaceY = moving.workspaceY.takeIf { moving.spanX <= 1 },
+                                workspaceX = moving.workspaceX.takeIf { !moving.isLargeIcon },
+                                workspaceY = moving.workspaceY.takeIf { !moving.isLargeIcon },
                                 rank = 0,
                                 folderId = null
                             )
@@ -2110,6 +2111,7 @@ class LauncherRepository(private val context: Context) {
                 // A large folder's last app is as large.
                 spanX = folder.spanX,
                 spanY = folder.spanY,
+                tileBackground = folder.tileBackground,
                 rank = folder.rank,
                 // Into the folder that held this one, if one did (#369).
                 folderId = folder.folderId

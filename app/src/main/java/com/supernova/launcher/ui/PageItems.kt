@@ -167,8 +167,7 @@ internal class WorkspaceItems(canvas: WorkspaceCanvas) : PageItems(canvas) {
     override fun locate(item: View, into: ItemPlace) {
         when (val at = item.layoutParams) {
             is WorkspaceCanvas.IconParams -> {
-                val span = at.span.toFloat()
-                into.set(at.centerX * at.cols - span / 2f, span, at.cols.coerceAtLeast(1), large = false)
+                into.set(at.centerX * at.cols - WorkspaceCanvas.HALF_CELL, 1f, at.cols.coerceAtLeast(1), large = false)
             }
             is WorkspaceCanvas.WidgetParams ->
                 into.set(at.cellX, at.spanX, at.cols.coerceAtLeast(1), large = at.spanX > 1f || at.spanY > 1f)

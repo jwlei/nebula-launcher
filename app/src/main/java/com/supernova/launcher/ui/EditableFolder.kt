@@ -25,6 +25,9 @@ internal interface EditableFolder {
     // Hide label; null where the sheet has no such row.
     val hideLabel: Boolean?
 
+    // Tile background; null where the sheet has no such row.
+    val tile: TileBackgroundRow? get() = null
+
     // Where its preview shows it; null for none, the Icon row then shows
     // the icon and the sheet has its title.
     val place: EditPreviewLook.Place?

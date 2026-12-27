@@ -1848,6 +1848,9 @@
     <string name="how_app">One app\'s own icon, name and label</string>
     <string name="how_app_line">Hold the app and tap Edit, then Icon, Name or Hide label</string>
     <string name="how_app_keywords">change icon, icon picker, icon selector, custom icon, rename app, change name, per app, single app</string>
+    <string name="how_icon_size">Size and shape of one icon or folder</string>
+    <string name="how_icon_size_line">Hold it on the home screen, tap Resize and drag an edge. Once it is larger, Edit has Tile background.</string>
+    <string name="how_icon_size_keywords">large icon, big icon, bigger icon, wide icon, tall icon, resize icon, resize folder, big folder, tile, free form</string>
     <string name="how_gestures">Gestures on one icon</string>
     <string name="how_gestures_line">Hold an icon on the home screen and tap Edit, then pick a swipe or Double tap</string>
     <string name="how_gestures_keywords">icon swipe, swipe on icon, app gesture, double tap icon, icon action</string>
@@ -1915,4 +1918,8 @@
     <string name="tab_order_about">Sort order and letters for every tab except All</string>
     <string name="tab_scrollbar">Separate scrollbar for other tabs</string>
     <string name="tab_scrollbar_about">The scrollbar and its style for every tab except All</string>
+
+    <!-- Edit of a home screen icon or folder resized to more than one cell. -->
+    <string name="tile_background">Tile background</string>
+    <string name="tile_background_note">A plate behind the icon and its name, in the widgets\' style</string>
 </resources>

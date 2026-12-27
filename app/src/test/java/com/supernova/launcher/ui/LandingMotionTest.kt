@@ -13,7 +13,7 @@ class LandingMotionTest {
     // An icon landed in column 2, row 2.
     private val icon = CellRect(2f, 2f, 3f, 3f)
 
-    private fun away(landed: CellRect, x: Float, y: Float, span: Int = 1) =
+    private fun away(landed: CellRect, x: Float, y: Float, span: Float = 1f) =
         LandingMotion.away(landed, LandingMotion.Icon(x, y, span), 100f, 100f)
 
     @Test
@@ -64,7 +64,7 @@ class LandingMotionTest {
         val large = CellRect(0.5f, 1.5f, 2.5f, 3.5f)
         assertEquals(1f to 0f, away(large, 3f, 2.5f))
         assertNull(away(large, 4f, 2.5f))
-        assertEquals(1f to 0f, away(icon, 4f, 2.5f, span = 2))
+        assertEquals(1f to 0f, away(icon, 4f, 2.5f, span = 2f))
     }
 
     private companion object {

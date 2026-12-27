@@ -91,6 +91,9 @@ additions.
 - Pages with a grid you size, widgets, folders and a search bar on top,
   above the dock, at the bottom, off, or placed freely on a page and moved
   and resized like a widget.
+- Icons and folders resized like widgets: drag an edge from one cell up to
+  the whole grid. A wide one has its name beside the icon, and a larger one
+  can have a background in the widgets' style.
 - Empty pages removed when you leave them, all of them or all but one.
 - A dock of up to three rows, as a pill, rounded or square, with adjustable
   margins and padding, and round or square bottom corners.
@@ -303,6 +306,8 @@ additions.
   double tap, beside swipe up and down.
 - **More gesture actions.** Flashlight, screenshot, camera, media, volume.
 - **More ways to shape it.** Pill-shaped dock, borders, padding and margins.
+- **Icons and folders of any size.** Resize one on the home screen like a
+  widget, wide, tall or large, with a background if you want one.
 
 ### Small but useful
 

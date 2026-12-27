@@ -70,6 +70,7 @@ LauncherItem.shortcutEdit AppOverride? = null
 LauncherItem.appEdit AppOverride? = null
 LauncherItem.hideLabel Boolean = false
 LauncherItem.folderLook FolderLook? = null
+LauncherItem.tileBackground Boolean = false
 
 AppOverride.customLabel String? = null
 AppOverride.hideLabel Boolean = false

@@ -1520,6 +1520,9 @@
     <string name="how_app">Eget ikon, navn og etikett for én app</string>
     <string name="how_app_line">Hold på appen og trykk Rediger, og så Ikon, Navn eller Skjul etiketten</string>
     <string name="how_app_keywords">bytt ikon, endre ikon, ikonvelger, eget ikon, endre navn, nytt navn, per app, enkelt app, change icon</string>
+    <string name="how_icon_size">Størrelse og form på ett ikon eller én mappe</string>
+    <string name="how_icon_size_line">Hold på det på hjemskjermen, trykk Endre størrelse og dra i en kant. Når det er større, har Rediger valget Bakgrunn på flisen.</string>
+    <string name="how_icon_size_keywords">stort ikon, større ikon, bredt ikon, høyt ikon, endre størrelse, stor mappe, flis, fri form, large icon</string>
     <string name="how_gestures">Bevegelser på ett ikon</string>
     <string name="how_gestures_line">Hold på et ikon på startskjermen og trykk Rediger, og velg så et sveip eller Dobbelttrykk</string>
     <string name="how_gestures_keywords">sveip på ikon, appbevegelse, dobbelttrykk på ikon, ikonhandling</string>
@@ -1586,4 +1589,8 @@
     <string name="tab_order_about">Sorteringsrekkefølge og bokstaver i alle faner unntatt Alle</string>
     <string name="tab_scrollbar">Eget rullefelt i andre faner</string>
     <string name="tab_scrollbar_about">Rullefeltet og stilen på det i alle faner unntatt Alle</string>
+
+    <!-- Edit of a home screen icon or folder resized to more than one cell. -->
+    <string name="tile_background">Bakgrunn på flisen</string>
+    <string name="tile_background_note">En plate bak ikonet og navnet, i samme stil som widgetene</string>
 </resources>

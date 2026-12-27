@@ -3,8 +3,14 @@ package com.supernova.launcher.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import com.supernova.launcher.R
 
 // An app's or a folder's tile. It shows its press as the finger lands.
 //
@@ -25,6 +31,45 @@ class IconTileLayout @JvmOverloads constructor(
     // A folder's: true as a finger lands on it, false as it lifts or a
     // scroll takes the touch. It gets the card's views ready (FolderParts).
     var onTouched: ((down: Boolean) -> Unit)? = null
+
+    // Nebula: how it is set in its cells while it fills them, an item larger
+    // than one or one being resized (WorkspaceCanvas.asCells); null while it
+    // wraps its icon and label.
+    private var arranged: TileArrangement? = null
+
+    // Its icon and label for the cells it now has. From the canvas's measure,
+    // ahead of its own.
+    internal fun arrange(tile: TileArrangement.Tile, cell: TileArrangement.Cell, fit: WorkspaceCanvas.IconFit) {
+        val label = findViewById<TextView>(R.id.label)
+        val next = TileArrangement.of(tile, cell, labelled = label.isVisible)
+        if (next == arranged) return
+        arranged = next
+        fit.apply(next.iconPx, cell.iconPx, next.labelRoomPx)
+        orientation = if (next.beside) HORIZONTAL else VERTICAL
+        gravity = if (next.beside) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
+        val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
+        findViewById<View>(R.id.icon).updateLayoutParams<LayoutParams> {
+            marginStart = if (next.beside) next.startPx - paddingStart else 0
+        }
+        label.gravity = if (next.beside) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
+        label.updateLayoutParams<LayoutParams> {
+            width = if (next.beside) 0 else LayoutParams.MATCH_PARENT
+            weight = if (next.beside) 1f else 0f
+            topMargin = if (next.beside) 0 else gap
+            marginStart = if (next.beside) resources.getDimensionPixelSize(R.dimen.space_sm) else 0
+        }
+    }
+
+    // In its cells a second label line hangs below, as it does under an icon
+    // of one cell (iconAnchorHeight), so the icons of a row share a line.
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        if (arranged?.beside != false) return
+        val hang = (measuredHeight - labelAnchorHeight(this, measuredHeight)) / 2
+        if (hang > 0) for (i in 0 until childCount) getChildAt(i).offsetTopAndBottom(hang)
+    }
+
+    val fillsCells: Boolean get() = arranged != null
 
     // The click stays View's own.
     @SuppressLint("ClickableViewAccessibility")

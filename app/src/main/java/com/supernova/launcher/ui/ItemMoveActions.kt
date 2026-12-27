@@ -40,8 +40,9 @@ class ItemMoveActions(private val host: Host) {
     // leads its menu's everyday rows (#615).
     fun attach(view: View, itemId: String) = IconActions.attach(view) { actions(view.context, itemId) }
 
-    // Resize from the right and bottom edges, one cell at a time.
-    fun attachWidget(view: View, itemId: String) {
+    // Resize from the right and bottom edges, one cell at a time. Nebula: for
+    // the home screen's icons and folders as for its widgets.
+    fun attachSized(view: View, itemId: String) {
         ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)

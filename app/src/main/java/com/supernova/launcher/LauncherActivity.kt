@@ -102,7 +102,6 @@ import com.supernova.launcher.data.FolderToDrawer
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.StillLaunch
@@ -3640,10 +3639,6 @@ class LauncherActivity :
     // big icon's item may be larger than its cell.
     override fun desktopIconBoxPx(prefs: LauncherPrefs): Int = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
 
-    // How many cells a side a desktop icon takes, and how many times the
-    // desktop size its icon is drawn: 2 for a large icon.
-    private fun iconSpan(item: LauncherItem): Int = if (item.isLargeIcon) LARGE_ICON_SPAN else 1
-
     // Dock visibility, background, scrims, the desktop search bar, and the
     // workspace/indicator insets that depend on them; guarded so repeat
     // emissions don't rebuild drawables.
@@ -5479,7 +5474,7 @@ class LauncherActivity :
                     menu.addRow(getString(R.string.sort), R.drawable.ic_menu_sort) {
                         sortFolderWithUndo(item.id)
                     }
-                    addIconSizeRow(menu, item)
+                    addResizeRow(menu, item, anchor)
                 }
                 addMoveToDrawerRow(menu, item)
                 // Folder Edit: name, icon, Swipe to open folder and the swipe
@@ -5580,7 +5575,7 @@ class LauncherActivity :
                         newFolder.around(item)
                     }
                 }
-                if (!locked) addIconSizeRow(menu, item)
+                if (!locked) addResizeRow(menu, item, anchor)
                 // A launcher action or a picked activity has no package, and
                 // the row did nothing for it.
                 item.packageName?.let { pkg ->
@@ -5620,20 +5615,20 @@ class LauncherActivity :
     private fun widgetAppOf(item: LauncherItem): ComponentName? =
         item.widgetProvider?.takeIf { item.homePiece == null }?.let(ComponentName::unflattenFromString)
 
-    // Large icon / Normal icon, for an icon or folder on the desktop: a large
-    // one takes 2x2 cells and draws its icon twice the size. A grid too
-    // small for one has no row; a page with no room says so.
-    private fun addIconSizeRow(menu: SupernovaPopupMenu, item: LauncherItem) {
+    // Resize, for an icon or folder on the desktop: the widgets' frame, from
+    // one cell to the whole grid.
+    private fun addResizeRow(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View) {
         if (item.container != ContainerType.WORKSPACE) return
-        val prefs = viewModel.state.value.prefs
-        val large = item.isLargeIcon
-        if (!large && (prefs.gridCols < LARGE_ICON_SPAN || prefs.gridRows < LARGE_ICON_SPAN)) return
-        menu.addRow(getString(if (large) R.string.normal_icon else R.string.large_icon), R.drawable.ic_menu_resize) {
-            if (!viewModel.setIconSize(item.id, !large)) {
-                Toast.makeText(this, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-            }
+        menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+            widgets.showResizeFrame(item, anchor)
         }
     }
+
+    override fun previewResize(
+        canvas: ViewGroup,
+        itemId: String,
+        rect: com.supernova.launcher.data.WorkspaceGeometry.CellRect?
+    ) = workspaceDrops.previewResize(canvas, itemId, rect)
 
     // Edit for a placed workspace item: the app-level fields (label, icon)
     // plus per-item swipe gestures, so the popup menu stays minimal.
@@ -5670,6 +5665,7 @@ class LauncherActivity :
         val placed = item.takeIf { shortcut == null }
         // Nebula: its preview stands where the item does, a shortcut's too.
         AppEditSheet.place = com.supernova.launcher.ui.EditPreviewLook.Place.of(item)
+        AppEditSheet.tile = com.supernova.launcher.ui.TileBackgroundRow.of(item, viewModel)
         if (!allowSwipe) {
             AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed)
             return
@@ -7507,7 +7503,7 @@ class LauncherActivity :
             // Nebula: on the bar itself where it is the piece: a screen
             // reader lands on the bar, not on the frame round it.
             val handle = (view as? com.supernova.launcher.modes.BarPiece)?.handle ?: view
-            itemMoves.attachWidget(handle, item.id)
+            itemMoves.attachSized(handle, item.id)
             return view
         }
 
@@ -7526,6 +7522,7 @@ class LauncherActivity :
         // The dock keeps its own: an app's goes, a folder's stays blank.
         val ownHidden = override?.hideLabel == true
         val hiddenHere = ownHidden || item.hideLabel
+        val onPlate = com.supernova.launcher.ui.TileBackground.shown(item)
         if (inDock) {
             // The dock splits a fixed width dockCount ways, so scaleX/scaleY
             // here drew outside the slot and was clipped by it. Sizing the box
@@ -7544,9 +7541,9 @@ class LauncherActivity :
             // item now measures what it draws, so the label sits below the
             // icon at any size. The label fills the item, which the page's
             // canvas widens to its cell (WorkspaceCanvas), so it runs the
-            // cell's width, whatever the icon's size. A large icon's box is
-            // twice the size, over its 2x2 cells.
-            val box = desktopIconBoxPx(prefs) * iconSpan(item)
+            // cell's width, whatever the icon's size. One of more cells is
+            // sized there too (IconTileLayout).
+            val box = desktopIconBoxPx(prefs)
             iconBinding.icon.updateLayoutParams { width = box; height = box }
         }
         val displayLabel = override?.customLabel ?: item.label
@@ -7559,9 +7556,11 @@ class LauncherActivity :
         iconBinding.label.visibility = when {
             !labelsOn -> View.GONE
             inDock -> if (ownHidden) View.GONE else View.VISIBLE
-            hiddenHere -> View.INVISIBLE
+            // Nebula: a tile on its own plate has its icon in the middle of it.
+            hiddenHere -> if (onPlate) View.GONE else View.INVISIBLE
             else -> View.VISIBLE
         }
+        if (onPlate) com.supernova.launcher.ui.TileBackground.dress(iconBinding.root, iconBinding.label, prefs)
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
         describeItem(iconBinding, item)
         iconBinding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -7595,7 +7594,7 @@ class LauncherActivity :
             iconBinding.root.onTouched = { down -> onFolderTouched(item, down) }
         }
         attachIconSwipe(iconBinding.root, item)
-        itemMoves.attach(iconBinding.root, item.id)
+        if (inDock) itemMoves.attach(iconBinding.root, item.id) else itemMoves.attachSized(iconBinding.root, item.id)
         if (swipeToOpen) {
             // A tap no longer opens it, so a screen reader gets the swipe as
             // an action of its own.

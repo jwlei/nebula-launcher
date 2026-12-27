@@ -174,6 +174,34 @@
                     android:contentDescription="@string/hide_label" />
             </LinearLayout>
 
+            <!-- Nebula: of an item larger than one cell (TileBackgroundRow). -->
+            <LinearLayout
+                android:id="@+id/tileBackgroundRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SheetRowText">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/tile_background"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        style="@style/SheetRowSubtitle"
+                        android:text="@string/tile_background_note" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/tileBackgroundSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/tile_background" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/iconRow"
                 style="@style/SheetRow"

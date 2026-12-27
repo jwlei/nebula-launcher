@@ -26,6 +26,7 @@ import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.feed.FeaturedType
@@ -84,6 +85,10 @@ class WidgetController(
         // folder it is to show.
         fun folderContent(widget: SupernovaWidgetHostView): com.supernova.launcher.widget.HostedContent
         fun chooseFolder(widgetId: Int)
+
+        // Nebula: what is in the way of an icon being resized to these cells
+        // slides aside, as it does under a drag; null slides it back.
+        fun previewResize(canvas: ViewGroup, itemId: String, rect: WorkspaceGeometry.CellRect?)
 
         // The picker's shortcut rows (create, action, activities).
         fun pickShortcutTarget(target: ShortcutTarget)
@@ -614,14 +619,19 @@ class WidgetController(
             cellX / units.x.toFloat(), cellY / units.y.toFloat(),
             (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
         )
-        resizeSteps = units.takeIf { it.fine }
+        val isWidget = saved.itemType == ItemType.WIDGET
+        resizeSteps = units.takeIf { it.fine && isWidget }
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,
             // Growth stops at the first neighbouring item, not just the grid edge.
+            // Nebula: an icon's moves its neighbours aside (LargeIcons.room).
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
-                WorkspaceGeometry.resizeRoom(
+                if (!isWidget) {
+                    val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows)
+                    LargeIcons.room(state.model, saved, rect(cellX, cellY, spanX, spanY), grid)
+                } else WorkspaceGeometry.resizeRoom(
                     state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), steps.snaps,
                     state.prefs.gridCols, state.prefs.gridRows
                 )
@@ -639,13 +649,21 @@ class WidgetController(
                         // Nothing was saved, so no rebind is coming: the page
                         // is rebuilt to put the widget, and the frame with it
                         // (onPageBound), back at the size it has.
+                        frameCanvas()?.takeIf { !isWidget }?.let { host.previewResize(it, item.id, null) }
                         host.workspaceAdapter.invalidatePagesWith { it.id == item.id }
                     })
                 }
             }
         )
+        // By the frame's own canvas: a resize binds the page, and with it a
+        // new view for the icon.
+        if (!isWidget) {
+            frame.onSnap = { cells -> (frame.parent as? ViewGroup)?.let { host.previewResize(it, item.id, cells) } }
+        }
         if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
     }
+
+    private fun frameCanvas(): ViewGroup? = activeResizeFrame?.parent as? ViewGroup
 
     // Puts the frame around the widget's host view, on top of its canvas.
     private fun anchorResizeFrame(frame: WidgetResizeFrame, widgetView: View): Boolean {

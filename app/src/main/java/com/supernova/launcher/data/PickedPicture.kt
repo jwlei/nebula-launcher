@@ -14,8 +14,9 @@ import java.io.ByteArrayOutputStream
 // reads these.
 object PickedPicture {
 
-    // The most pixels an icon is rendered at: 48dp, on the densest screens
-    // (640dpi, 4px a dp), for a Large icon (LARGE_ICON_RESOLUTION, 2.5).
+    // What an icon two cells wide is rendered at, 48dp two and a half times
+    // over, on the densest screens (640dpi, 4px a dp). A wider one enlarges
+    // it: a picture stored for the widest would make every backup larger.
     const val SIZE = 480
 
     // Every picture was stored this large before: a smaller one is still

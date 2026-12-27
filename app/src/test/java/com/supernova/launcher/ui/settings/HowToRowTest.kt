@@ -25,6 +25,7 @@ class HowToRowTest {
     // Each text, and the menu rows, buttons and groups it names.
     private val named = mapOf(
         HowTo.APP.how to listOf(R.string.edit, R.string.icon_row, R.string.edit_name, R.string.hide_label),
+        HowTo.ICON_SIZE.how to listOf(R.string.widget_resize, R.string.edit, R.string.tile_background),
         HowTo.ICON_GESTURES.how to listOf(R.string.edit, R.string.gesture_double_tap),
         HowTo.WIDGET.how to listOf(R.string.your_widgets, R.string.widget_style, R.string.widget_resize),
         HowTo.STACK.how to listOf(R.string.stack_add),

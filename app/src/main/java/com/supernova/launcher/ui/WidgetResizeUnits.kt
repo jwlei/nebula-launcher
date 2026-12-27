@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WidgetUnits
@@ -26,7 +27,12 @@ object WidgetResizeUnits {
         val strideY: Int get() = (units.y / snaps.y).coerceAtLeast(1)
     }
 
+    // An icon or a folder is whole cells wide and tall, from half a cell in
+    // where Subgrid positioning has put it.
+    private val ICON = Frame(WidgetUnits.Steps(2, 2), WidgetUnits.Steps(1, 1))
+
     fun frame(item: LauncherItem, prefs: LauncherPrefs, cellWidth: Float, cellHeight: Float): Frame {
+        if (item.itemType != ItemType.WIDGET) return ICON
         val units = of(item, prefs, cellWidth, cellHeight)
         val drag = WidgetDrag.steps(item, prefs, cellWidth, cellHeight)
         fun axis(units: Int, drag: Int) = if (units % drag == 0) drag else units

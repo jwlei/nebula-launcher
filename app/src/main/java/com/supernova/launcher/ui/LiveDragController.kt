@@ -930,7 +930,7 @@ class LiveDragController(
         dragOriginOutline.clear()
         val page = anchor.parent as? WorkspaceCanvas ?: return
         if (dragSourcePage == null) return
-        val seen = anchor.findViewById<View>(R.id.icon)?.takeIf { anchor.layoutParams is WorkspaceCanvas.IconParams }
+        val seen = anchor.findViewById<View>(R.id.icon)?.takeIf { anchor is IconTileLayout }
             ?: anchor
         val place = Rect(0, 0, seen.width, seen.height)
         page.offsetDescendantRectToMyCoords(seen, place)
@@ -1642,28 +1642,34 @@ class LiveDragController(
         // icon's item, taller or wider than a cell, does in the outer rows
         // and columns; the icon sits at the top of the item. In a cell too
         // small for it the icon is shrunk to fit, and lands at that size.
-        // A large icon lands on the 2x2 cells the hover outlined, at its
-        // own size: it brings its own view.
-        val (span, cells) = largeIconCells(payload, p)
+        // A large icon lands on the cells the hover outlined, at its own
+        // size: it brings its own view.
+        return largeIconRect(canvas, payload, p, prefs) ?: iconRect(canvas, p, prefs)
+    }
+
+    private fun iconRect(canvas: View, p: FloatArray, prefs: LauncherPrefs): RectF {
         val iconCellW = cellSize(canvas.width, prefs.gridCols)
         val iconCellH = cellSize(canvas.height, prefs.gridRows)
         val padPx = context.dp(ICON_ITEM_PADDING_DP)
-        val fitted = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
-        val box = largeIconBoxPx(span, iconCellW, iconCellH, fitted, padPx)
+        val box = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
         val item = desktopItemFrame(prefs, box)
-        val centerX = cells?.let { (it.left + it.right) / 2f / prefs.gridCols } ?: p[2]
-        val centerY = cells?.let { (it.top + it.bottom) / 2f / prefs.gridRows } ?: p[3]
-        val left = iconOrigin(centerX, canvas.width, item.width) + item.iconLeft
-        val top = iconOrigin(centerY, canvas.height, item.height, item.anchor) + item.iconTop
+        val left = iconOrigin(p[2], canvas.width, item.width) + item.iconLeft
+        val top = iconOrigin(p[3], canvas.height, item.height, item.anchor) + item.iconTop
         return RectF(left.toFloat(), top.toFloat(), (left + box).toFloat(), (top + box).toFloat())
     }
 
-    // A dragged large icon's span and the cells it lands on; 1 and none for
-    // anything else.
-    private fun largeIconCells(payload: DragPayload, p: FloatArray): Pair<Int, WorkspaceGeometry.CellRect?> {
-        val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.takeIf { it.isLargeIcon }
-            ?: return 1 to null
-        return item.spanX to drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
+    // Where a dragged large icon's picture lands: its icon's place in its own
+    // tile, on the cells the drop takes. Null for anything else.
+    private fun largeIconRect(canvas: View, payload: DragPayload, p: FloatArray, prefs: LauncherPrefs): RectF? {
+        val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
+        val tile = (dragSourceView as? IconTileLayout)?.takeIf { item?.isLargeIcon == true }
+        val room = tile?.layoutParams as? WorkspaceCanvas.WidgetParams
+        val icon = tile?.findViewById<View>(R.id.icon)
+        val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
+        if (room == null || icon == null || cells == null) return null
+        val left = widgetOrigin(cells.left, prefs.gridCols, canvas.width, room.inset) + icon.left.toFloat()
+        val top = widgetOrigin(cells.top, prefs.gridRows, canvas.height, room.insetTop) + icon.top.toFloat()
+        return RectF(left, top, left + icon.width, top + icon.height)
     }
 
     // A desktop item's size, and where its icon box sits inside it.

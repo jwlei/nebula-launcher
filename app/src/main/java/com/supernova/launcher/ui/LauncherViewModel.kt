@@ -426,6 +426,7 @@ class LauncherViewModel(
             if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
             translateSmartFolders()
         }
+        viewModelScope.launch(Dispatchers.Default) { followLargestIcon() }
         viewModelScope.launch(Dispatchers.Default) {
             var edits = emptyMap<String, AppOverride>()
             repository.modelFlow.map { it.appOverrides }.distinctUntilChanged().collect { overrides ->
@@ -832,12 +833,34 @@ class LauncherViewModel(
         return kotlin.math.ceil(largest * 5f - 0.001f) / 5f
     }
 
-    // A Large icon fills its 2x2 block, about two and a half times the
-    // desktop size, rounded up to a fifth as iconResolution is.
+    // A Large icon fills its block, as wide as the largest on the home screen
+    // is on this grid, rounded up to a fifth as iconResolution is.
     fun largeIconResolution(prefs: com.supernova.launcher.data.LauncherPrefs, normal: Float): Float {
-        val large = (prefs.iconScale * LARGE_ICON_RESOLUTION).coerceIn(1f, LARGE_ICON_RESOLUTION)
+        val screenDp = getApplication<Application>().resources.configuration.smallestScreenWidthDp
+        val blockDp = screenDp / prefs.gridCols.coerceAtLeast(1).toFloat() * largestSide.coerceAtLeast(2)
+        val large = (blockDp / ICON_BASE_DP).coerceIn(1f, LARGE_ICON_RESOLUTION)
         return maxOf(normal, kotlin.math.ceil(large * 5f - 0.001f) / 5f)
     }
+
+    // The most cells the shorter side of a home screen icon has.
+    @Volatile
+    private var largestSide = 1
+
+    // A resize can need the large copies sharper than they were drawn.
+    private suspend fun followLargestIcon() =
+        repository.modelFlow.map(LargeIcons::largestSide).distinctUntilChanged().collect { side ->
+            lookRefresh.withLock {
+                largestSide = side
+                // Before the first settings are in, they apply it themselves.
+                if (!prefsApplied) return@withLock
+                val prefs = state.value.prefs
+                val next = largeIconResolution(prefs, iconResolution(prefs))
+                if (next == appliedLargeResolution) return@withLock
+                appliedLargeResolution = next
+                catalog.applyLargeIconResolution(next)
+                iconGeneration.update { it + 1 }
+            }
+        }
 
     // Called as the launcher's activity is created: a Display size change
     // recreates it (the view model survives), and icons rendered for the
@@ -975,16 +998,8 @@ class LauncherViewModel(
 
     fun restackItem(itemId: String, toFront: Boolean) = persist { repository.restackItem(itemId, toFront) }
 
-    // Long-press > Large icon / Normal icon. False, and nothing written,
-    // when the page has no room for a large one.
-    fun setIconSize(itemId: String, large: Boolean): Boolean {
-        val current = state.value
-        val grid = LargeIcons.Grid(current.prefs.gridCols, current.prefs.gridRows, current.prefs.subgrid)
-        val shown = WorkspaceGeometry.fitted(current.model, grid.cols, grid.rows)
-        if (LargeIcons.withIconSize(shown, itemId, large, grid) == null) return false
-        persist { repository.setIconSize(itemId, large, grid) }
-        return true
-    }
+    // Nebula: the plate under an icon or a folder of more than one cell.
+    fun setTileBackground(itemId: String, on: Boolean) = persist { repository.setTileBackground(itemId, on) }
 
     // Nebula: a widget's own margins; null goes back to the Widgets surface's.
     fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =
@@ -2605,10 +2620,12 @@ class LauncherViewModel(
         const val AUTO_BACKUP_TRIES = 2
         // The icon size settings' top.
         const val MAX_ICON_RESOLUTION = 2f
-        // A large icon fills its 2x2 block (largeIconBoxPx), about two and a
-        // half to three times the desktop size: rendered at 2.5, it stays
-        // sharp without every icon in the cache growing past that.
-        const val LARGE_ICON_RESOLUTION = 2.5f
+        // The most a large icon is rendered at, however many cells it fills:
+        // past it the copies cost more memory than the sharpness is worth.
+        const val LARGE_ICON_RESOLUTION = 5f
+
+        // An icon's own size, which the resolutions are times of.
+        private const val ICON_BASE_DP = 48f
         // How long a package-callback rescan waits for its burst to settle.
         const val REFRESH_COALESCE_MS = 300L
         // How long the first frame may wait for the startup warm before the

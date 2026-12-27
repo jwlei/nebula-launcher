@@ -1,21 +1,19 @@
 package com.supernova.launcher.data
 
 import kotlin.math.ceil
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
-// A home screen icon made large (its long-press menu's Large icon): it takes
-// LARGE_ICON_SPAN x LARGE_ICON_SPAN cells, its spanX/spanY, and its icon is
-// drawn that many times the desktop size. Only on the desktop: the dock and
-// folders have one size, and an icon moved there is made small again
+// A home screen icon or folder larger than one cell (Resize in its
+// long-press menu, the widgets' frame): it takes spanX x spanY cells, from
+// 1 x 1 to the whole grid, and its icon is drawn as large as the shorter side
+// allows (TileArrangement). Only on the desktop: the dock and folders have
+// one size, and an icon moved there is made small again
 // (LargeIcons.withSmallIconsOffDesktop).
-const val LARGE_ICON_SPAN = 2
-
 val LauncherItem.isLargeIcon: Boolean
-    get() = itemType != ItemType.WIDGET && container == ContainerType.WORKSPACE && spanX > 1
+    get() = itemType != ItemType.WIDGET && container == ContainerType.WORKSPACE && (spanX > 1 || spanY > 1)
 
-// The layout changes that make an icon large or small: pure, for tests, and
-// run by LauncherRepository.
+// The layout changes that resize an icon: pure, for tests, and run by
+// LauncherRepository.
 object LargeIcons {
 
     // The grid in use, and whether an icon may stand on its half cells
@@ -52,108 +50,83 @@ object LargeIcons {
         return model.copy(items = model.items.map { if (shrinks(it)) it.copy(spanX = 1, spanY = 1) else it })
     }
 
-    // setIconSize's model change, pure for tests, on the layout as
-    // shown: null when it can't be made. Large takes the 2x2 from the
-    // icon's cell (or the nearest 2x2 holding that cell) when it is free,
-    // else pushes the neighbours aside as a drop there would, else moves
-    // to the nearest free 2x2 on the page. With half cells on, an icon
-    // between two cells grows over both, so its middle stays put. Normal
-    // keeps the first whole cell the large one holds (cellOf): its top-left
-    // one, or on half cells the one in its middle.
-    internal fun withIconSize(
+    // The layout with the desktop icon or folder on `rect`, in cells: the
+    // items in the way move aside as they do for a drop there (what lay under
+    // it already stays). Null when there is no room, or no such icon.
+    internal fun withCells(
         current: LauncherModel,
         itemId: String,
-        large: Boolean,
+        rect: WorkspaceGeometry.CellRect,
         grid: Grid
     ): LauncherModel? {
         val item = current.items.firstOrNull {
             it.id == itemId && it.container == ContainerType.WORKSPACE && it.itemType != ItemType.WIDGET
         }
-        return when {
-            item == null -> null
-            item.isLargeIcon == large -> current
-            large -> largePlacement(current, item, grid)?.let { resized(it, itemId, LARGE_ICON_SPAN, grid) }
-            else -> {
-                val (x, y) = cellOf(WorkspaceGeometry.itemRect(item, grid.cols, grid.rows))
-                resized(Triple(current, x, y), itemId, 1, grid)
-            }
-        }
-    }
-
-    // The layout with the icon `span` cells a side from the cell it was given.
-    private fun resized(
-        placement: Triple<LauncherModel, Int, Int>,
-        itemId: String,
-        span: Int,
-        grid: Grid
-    ): LauncherModel {
-        val (model, cellX, cellY) = placement
-        val (wx, wy) = WorkspaceGeometry.cellCenteredPosition(cellX, cellY, grid.cols, grid.rows, span to span)
-        return model.copy(
-            items = model.items.map {
+        val moved = item?.let { cleared(current, it, rect, grid) } ?: return null
+        val (cellX, cellY) = cellOf(rect)
+        return moved.copy(
+            items = moved.items.map {
                 if (it.id != itemId) {
                     it
                 } else {
                     it.copy(
-                        cellX = cellX, cellY = cellY, spanX = span, spanY = span, workspaceX = wx, workspaceY = wy
+                        cellX = cellX, cellY = cellY,
+                        spanX = (rect.right - rect.left).roundToInt().coerceAtLeast(1),
+                        spanY = (rect.bottom - rect.top).roundToInt().coerceAtLeast(1),
+                        workspaceX = (rect.left + rect.right) / 2f / grid.cols,
+                        workspaceY = (rect.top + rect.bottom) / 2f / grid.rows
                     )
                 }
             }
         )
     }
 
-    // Where a large `item` goes, and the layout with its neighbours moved
-    // aside for it if they had to be.
-    private fun largePlacement(
-        current: LauncherModel,
+    // How many cells each edge of an icon on `rect` can move out, the items
+    // in the way moved aside. A widget's edge stops at its neighbour
+    // (WorkspaceGeometry.resizeRoom); on a full row an icon would then have
+    // no size but its own.
+    fun room(
+        model: LauncherModel,
         item: LauncherItem,
+        rect: WorkspaceGeometry.CellRect,
         grid: Grid
-    ): Triple<LauncherModel, Int, Int>? {
-        val (cols, rows) = grid
-        val span = LARGE_ICON_SPAN
-        if (cols < span || rows < span) return null
-        val exclude = setOf(item.id)
-        val shown = WorkspaceGeometry.itemRect(item, cols, rows)
-        val lefts = starts(item.cellX, shown.left, cols, grid.halfCells)
-        val tops = starts(item.cellY, shown.top, rows, grid.halfCells)
-        // The 2x2 squares holding the icon's cell, the one it heads first.
-        val origins = tops.flatMap { top -> lefts.map { left -> left to top } }
-        fun square(origin: Pair<Int, Int>) = WorkspaceGeometry.cellRect(origin.first, origin.second, span, span)
-        val free = origins.firstOrNull {
-            WorkspaceGeometry.isAreaFree(current, item.page, square(it), cols, rows, exclude)
-        }
-        val pushed = if (free != null) {
-            null
-        } else {
-            WorkspaceGeometry.solveReorder(current, item.page, square(origins.first()), cols, rows, exclude)
-                ?.let { moves -> LauncherRepository.applyDisplacement(current, moves, item.id, cols, rows) }
-        }
-        val nearest = if (free != null || pushed != null) {
-            null
-        } else {
-            WorkspaceGeometry.nearestFreeCell(
-                current, item.page, (shown.left + shown.right) / 2f, (shown.top + shown.bottom) / 2f,
-                span, span, cols, rows, exclude
-            )
-        }
-        return when {
-            free != null -> Triple(current, free.first, free.second)
-            pushed != null -> Triple(pushed, origins.first().first, origins.first().second)
-            nearest != null -> Triple(current, nearest.first, nearest.second)
-            else -> null
-        }
+    ): WorkspaceGeometry.ResizeRoom {
+        fun count(next: (Int) -> WorkspaceGeometry.CellRect): Int =
+            generateSequence(1) { it + 1 }.takeWhile { moves(model, item, next(it), grid) != null }.count()
+        return WorkspaceGeometry.ResizeRoom(
+            left = count { rect.copy(left = rect.left - it) },
+            top = count { rect.copy(top = rect.top - it) },
+            right = count { rect.copy(right = rect.right + it) },
+            bottom = count { rect.copy(bottom = rect.bottom + it) }
+        )
     }
 
-    // Where along one side the two cells of a large icon can start for an
-    // icon of `cell` shown from `start`: at its cell or the one before. An
-    // icon between two cells has only those two, where half cells are on.
-    private fun starts(cell: Int, start: Float, count: Int, halfCells: Boolean): List<Int> {
-        val last = count - LARGE_ICON_SPAN
-        val between = halfCells && (start * 2).roundToInt() % 2 != 0
-        if (between) return listOf(floor(start).toInt().coerceIn(0, last))
-        val own = cell.coerceIn(0, count - 1)
-        return listOf(own, own - 1).map { it.coerceIn(0, last) }.distinct()
+    // What moves aside for the icon on `rect`, and where; null for no room.
+    fun moves(
+        model: LauncherModel,
+        item: LauncherItem,
+        rect: WorkspaceGeometry.CellRect,
+        grid: Grid
+    ): List<WorkspaceGeometry.ReorderMove>? {
+        val (cols, rows) = grid
+        val own = WorkspaceGeometry.itemRect(item, cols, rows)
+        val underneath = WorkspaceGeometry.idsOverlapping(model, item.page, own, cols, rows)
+        return WorkspaceGeometry.solveReorder(model, item.page, rect, cols, rows, underneath + item.id)
     }
+
+    private fun cleared(
+        current: LauncherModel,
+        item: LauncherItem,
+        rect: WorkspaceGeometry.CellRect,
+        grid: Grid
+    ): LauncherModel? = moves(current, item, rect, grid)?.let {
+        LauncherRepository.applyDisplacement(current, it, item.id, grid.cols, grid.rows)
+    }
+
+    // The most cells the shorter side of an icon on the desktop takes: how
+    // sharp the large copies of icons have to be.
+    fun largestSide(model: LauncherModel): Int =
+        model.items.filter { it.isLargeIcon }.maxOfOrNull { minOf(it.spanX, it.spanY) } ?: 1
 
     // In cells: a spot stored as a part of the page comes back a hair off.
     private const val TOLERANCE = 0.1f

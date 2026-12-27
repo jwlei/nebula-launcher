@@ -14,6 +14,7 @@ internal object HowToRow {
 
     enum class HowTo(@StringRes val title: Int, @StringRes val how: Int, @StringRes val words: Int) {
         APP(R.string.how_app, R.string.how_app_line, R.string.how_app_keywords),
+        ICON_SIZE(R.string.how_icon_size, R.string.how_icon_size_line, R.string.how_icon_size_keywords),
         ICON_GESTURES(R.string.how_gestures, R.string.how_gestures_line, R.string.how_gestures_keywords),
         WIDGET(R.string.how_widget, R.string.how_widget_line, R.string.how_widget_keywords),
         STACK(R.string.widget_stack_title, R.string.how_stack_line, R.string.how_stack_keywords),
@@ -26,6 +27,7 @@ internal object HowToRow {
     class Pointer(val what: HowTo, @StringRes val page: Int)
 
     val POINTERS = listOf(
+        Pointer(HowTo.ICON_SIZE, R.string.settings_section_icons),
         Pointer(HowTo.WIDGET, R.string.widgets_page),
         Pointer(HowTo.STACK, R.string.widgets_page),
         Pointer(HowTo.ADD_WIDGET, R.string.widgets_page),

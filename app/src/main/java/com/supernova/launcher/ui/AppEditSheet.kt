@@ -61,6 +61,12 @@ object AppEditSheet {
     // place is.
     var saveGestures: ((Map<IconGesture, GesturePick>) -> Unit)? = null
 
+    // Nebula: the next sheet's Tile background row, for a home screen item
+    // that can have one. One-shot, as place is.
+    var tile: TileBackgroundRow? = null
+
+    private fun takeTile(): TileBackgroundRow? = tile.also { tile = null }
+
     private fun takeSaveGestures(): (Map<IconGesture, GesturePick>) -> Unit {
         val save: (Map<IconGesture, GesturePick>) -> Unit = saveGestures ?: {}
         saveGestures = null
@@ -93,7 +99,7 @@ object AppEditSheet {
         placed: com.supernova.launcher.data.LauncherItem? = null
     ) {
         val place = takePlace(placed)
-        val saveGestures = takeSaveGestures()
+        val (saveGestures, tile) = takeSaveGestures() to takeTile()
         if (app == null && shortcut == null) return
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
@@ -117,6 +123,7 @@ object AppEditSheet {
         binding.hideLabelSwitch.isChecked = current.hideLabel
         // The whole row toggles it, as the sheet's other switch rows do.
         binding.hideLabelRow.setOnClickListener { binding.hideLabelSwitch.toggle() }
+        tile?.bind(binding)
 
         // The name with no edit: shown when the field is cleared, and saved
         // when it's left empty or matches.
@@ -136,13 +143,14 @@ object AppEditSheet {
             rows.show(true)
             draft.gestures = rows
         }
+        val saveRest = { saveGestures(draft.gestures?.changes().orEmpty()).also { tile?.commit() } }
 
         if (shortcut != null) {
             binding.resetButton.setOnClickListener { draft.reset(AppOverride()) }
             binding.saveButton.setOnClickListener {
                 // A shortcut's name is saved on the item, not in the edit.
                 shortcut.onSave(draft.typedLabel.ifEmpty { defaultLabel }, draft.edit().copy(customLabel = null))
-                saveGestures(draft.gestures?.changes().orEmpty())
+                saveRest()
                 dialog.dismiss()
             }
             dialog.show()
@@ -163,7 +171,7 @@ object AppEditSheet {
 
         binding.saveButton.setOnClickListener {
             save(viewModel, app, placed, draft.edit().takeUnless { it.isEmpty() })
-            saveGestures(draft.gestures?.changes().orEmpty())
+            saveRest()
             groups?.save()
             dialog.dismiss()
         }

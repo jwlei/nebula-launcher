@@ -152,7 +152,10 @@ data class LauncherItem(
     val hideLabel: Boolean = false,
     // Nebula, folders only: how this folder opens, over the Folder
     // settings (FolderLook). Null follows them.
-    val folderLook: FolderLook? = null
+    val folderLook: FolderLook? = null,
+    // Nebula, icons and folders larger than one cell (isLargeIcon): a plate
+    // in the Widgets look under the tile (TileBackground), from its Edit.
+    val tileBackground: Boolean = false
 ) {
     // The label as drawn under the icon. A folder's hidden one is blank, not
     // gone, so it keeps its line and the icon stays level with its row.

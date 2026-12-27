@@ -117,9 +117,10 @@ object WorkspaceGeometry {
     private fun refit(item: LauncherItem, taken: List<CellRect>, cols: Int, rows: Int): LauncherItem {
         val rect = itemRect(item, cols, rows)
         val widget = item.itemType == ItemType.WIDGET
-        // An icon keeps its span: a large icon stays large on a new grid.
-        val spanX = if (widget) ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols) else item.spanX
-        val spanY = if (widget) ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows) else item.spanY
+        // An icon keeps its span too, up to the new grid's size: a large icon
+        // stays large.
+        val spanX = ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols)
+        val spanY = ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows)
         fun free(cell: Pair<Int, Int>): Boolean {
             val area = cellRect(cell.first, cell.second, spanX, spanY)
             return inBounds(area, cols, rows) && taken.none { overlaps(it, area) }
@@ -141,12 +142,15 @@ object WorkspaceGeometry {
     private fun placedOn(item: LauncherItem, area: CellRect, cols: Int, rows: Int): LauncherItem {
         val x = area.left.roundToInt()
         val y = area.top.roundToInt()
+        val spanX = (area.right - area.left).roundToInt()
+        val spanY = (area.bottom - area.top).roundToInt()
         return when {
             item.itemType == ItemType.WIDGET -> widgetOn(item, area)
-            item.workspaceX == null || item.workspaceY == null -> item.copy(cellX = x, cellY = y)
+            item.workspaceX == null || item.workspaceY == null ->
+                item.copy(cellX = x, cellY = y, spanX = spanX, spanY = spanY)
             else -> {
-                val (wx, wy) = cellCenteredPosition(x, y, cols, rows, item.spanX to item.spanY)
-                item.copy(cellX = x, cellY = y, workspaceX = wx, workspaceY = wy)
+                val (wx, wy) = cellCenteredPosition(x, y, cols, rows, spanX to spanY)
+                item.copy(cellX = x, cellY = y, spanX = spanX, spanY = spanY, workspaceX = wx, workspaceY = wy)
             }
         }
     }

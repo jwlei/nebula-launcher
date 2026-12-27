@@ -71,6 +71,9 @@ class WidgetResizeFrame(
             (cellX + spanX) / unitsX.toFloat(), (cellY + spanY) / unitsY.toFloat()
         )
 
+    // Nebula: told each step a drag snaps to, as the cells it covers then.
+    var onSnap: (WorkspaceGeometry.CellRect) -> Unit = {}
+
     // The widget's host view, resized live under the frame.
     private var widgetView: View? = null
 
@@ -107,7 +110,7 @@ class WidgetResizeFrame(
     // commits, and the rebind after it anchors the frame again.
     // False if the view isn't a widget laid out in cells.
     fun anchor(widgetView: View): Boolean {
-        val cells = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams ?: return false
+        val cells = WorkspaceCanvas.asCells(widgetView) ?: return false
         this.widgetView = widgetView
         if (dragging) {
             placeWidget()
@@ -235,6 +238,7 @@ class WidgetResizeFrame(
         // Nebula: a tick for each step it snaps to, as a page drag's flip has.
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         snapTo(cellX, cellY, spanX, spanY)
+        onSnap(cellRect)
     }
 
     // Animates the frame (and the widget under it) from wherever the last

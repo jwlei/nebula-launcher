@@ -17,7 +17,6 @@ import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.gestureKey
 import com.supernova.launcher.data.isBlurPanel
 import com.supernova.launcher.data.ItemType
-import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
@@ -402,7 +401,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     "${it.workspaceX},${it.workspaceY},${it.label},${it.hideLabel}," +
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
-                    "${it.gestureKey},${it.widgetPadding},${it.widgetMargins}," +
+                    "${it.gestureKey},${it.widgetPadding},${it.widgetMargins},${it.tileBackground}," +
                     // Nebula: what a tap opens. A Jump to page named by hand
                     // keeps its name as its page gets another number
                     // (PageTargets), and the icon went on opening the old one.
@@ -633,16 +632,18 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                         addWidget(child, item, state)
                         boundWidgets += item to child
                     }
-                    else -> {
+                    // Nebula: one of more cells fills them, as a widget does.
+                    else -> if (item.isLargeIcon) {
+                        addTile(child, item, state)
+                    } else {
                         // The canvas lays the icon out on this centre at every
                         // layout, against the size it has then: it is on its
                         // point before the first draw, and stays on it when
                         // the canvas resizes after this bind.
-                        val span = if (item.isLargeIcon) LARGE_ICON_SPAN else 1
-                        val centerX = item.workspaceX ?: ((item.cellX + span / 2f) / max(1, cols))
-                        val centerY = item.workspaceY ?: ((item.cellY + span / 2f) / max(1, rows))
+                        val centerX = item.workspaceX ?: ((item.cellX + WorkspaceCanvas.HALF_CELL) / max(1, cols))
+                        val centerY = item.workspaceY ?: ((item.cellY + WorkspaceCanvas.HALF_CELL) / max(1, rows))
                         val fit = child.getTag(R.id.tag_icon_fit) as? WorkspaceCanvas.IconFit
-                        canvas.addView(child, WorkspaceCanvas.IconParams(centerX, centerY, cols, rows, fit, span))
+                        canvas.addView(child, WorkspaceCanvas.IconParams(centerX, centerY, cols, rows, fit))
                     }
                 }
             }
@@ -723,6 +724,20 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             child.scaleY = 1f
             child.setTag(R.id.tag_item_id, item.id)
             child.setTag(R.id.tag_preview_base, null)
+        }
+
+        // Nebula: an icon or a folder of more than one cell. With a
+        // background it keeps the margin the widgets beside it keep.
+        private fun addTile(child: View, item: LauncherItem, state: LauncherUiState) {
+            val cols = state.prefs.gridCols
+            val rows = state.prefs.gridRows
+            val rect = WorkspaceGeometry.itemRect(item, cols, rows)
+            val params = WorkspaceCanvas.WidgetParams(0, 0, item.spanX, item.spanY, cols, rows, 0)
+            params.cellX = rect.left
+            params.cellY = rect.top
+            val density = itemView.resources.displayMetrics.density
+            if (item.tileBackground) TileBackground.margin(params, state.prefs, density)
+            binding.workspaceCanvas.addView(child, params)
         }
 
         // Out of the copy that has it, onto this one. index: its place in the

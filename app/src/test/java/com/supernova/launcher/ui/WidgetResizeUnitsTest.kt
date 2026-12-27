@@ -74,6 +74,16 @@ class WidgetResizeUnitsTest {
         assertEquals(1, frame.strideX)
     }
 
+    // From half a cell in, too, where Subgrid positioning put it.
+    @Test
+    fun anIconIsResizedByWholeCells() {
+        val icon = widget.copy(itemType = com.supernova.launcher.data.ItemType.APP)
+        val frame = WidgetResizeUnits.frame(icon, LauncherPrefs(widgetPrecision = 3), 90f, 90f)
+        assertEquals(WidgetUnits.Steps(1, 1), frame.snaps)
+        assertEquals(2, frame.strideX)
+        assertEquals(2, WidgetResizeUnits.leastSpan(8, frame.strideX))
+    }
+
     // Shrunk, a span keeps its part of a snap over and never goes below a snap.
     @Test
     fun theLeastSpanKeepsTheOffset() {

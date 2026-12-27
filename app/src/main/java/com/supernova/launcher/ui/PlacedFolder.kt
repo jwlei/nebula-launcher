@@ -34,6 +34,8 @@ internal class PlacedFolder(
     override val icon get() = IconChoice(item.customIconPack, item.customIconName, item.iconBase64, item.iconRaw)
     override val hideLabel: Boolean? get() = item.hideLabel.takeIf { isFolder }
 
+    override val tile: TileBackgroundRow? get() = TileBackgroundRow.of(item, viewModel)
+
     // As it sits, on its dock's panel or not.
     override val place: EditPreviewLook.Place get() = EditPreviewLook.Place.of(item)
 

@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import android.widget.AdapterView
 import androidx.core.view.children
 import com.supernova.launcher.modes.HomePieceFrame
+import com.supernova.launcher.ui.IconTileLayout
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.screenRect
 
@@ -18,7 +19,8 @@ internal object WidgetTaps {
 
     // A widget of the page is there, and nothing in it takes the tap.
     fun bareAt(page: ViewGroup?, x: Int, y: Int): Boolean = page?.children.orEmpty().any {
-        it.layoutParams is WorkspaceCanvas.WidgetParams && it !is WidgetResizeFrame && it.isShown &&
+        it.layoutParams is WorkspaceCanvas.WidgetParams && it !is WidgetResizeFrame && it !is IconTileLayout &&
+            it.isShown &&
             it.screenRect().contains(x, y) && !takes(it, x, y)
     }
 

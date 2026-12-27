@@ -121,6 +121,7 @@ object FolderEditSheet {
         hideAppRows(binding)
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
         folder.hideLabel?.let { bindHideLabel(binding, it) }
+        val tile = folder.tile?.also { it.bind(binding) }
         fun edit() = EditableFolder.Edit(
             folder.named(binding.editLabel.text?.toString().orEmpty().trim()),
             folder.hideLabel != null && binding.hideLabelSwitch.isChecked,
@@ -162,6 +163,7 @@ object FolderEditSheet {
 
         val save = {
             folder.save(edit())
+            tile?.commit()
             dialog.dismiss()
         }
         binding.saveButton.setOnClickListener { save() }

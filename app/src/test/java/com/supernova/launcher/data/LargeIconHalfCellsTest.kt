@@ -168,60 +168,22 @@ class LargeIconHalfCellsTest {
     }
 
     @Test
-    fun `made large between two cells an icon grows over both, its middle staying`() {
-        val m = model(icon("a", 1.5f, 2.5f))
-        val next = LargeIcons.withIconSize(m, "a", large = true, halves)!!
-        assertRect(1f, 2f, 2, rect(next, "a"))
-        assertEquals(m.item("a").workspaceX!!, next.item("a").workspaceX!!, 0.0001f)
-        assertEquals(m.item("a").workspaceY!!, next.item("a").workspaceY!!, 0.0001f)
-    }
-
-    // Between two columns but on a row: over both columns, and from its row
-    // as an icon on whole cells.
-    @Test
-    fun `each way goes by where the icon stands that way`() {
-        val m = model(icon("a", 1.5f, 2f))
-        assertRect(1f, 2f, 2, rect(LargeIcons.withIconSize(m, "a", large = true, halves)!!, "a"))
-        val blocked = model(icon("a", 1.5f, 2f), icon("b", 1f, 3f))
-        assertRect(1f, 1f, 2, rect(LargeIcons.withIconSize(blocked, "a", large = true, halves)!!, "a"))
-    }
-
-    @Test
-    fun `made large with its cells taken it pushes the neighbours aside`() {
-        val m = model(icon("a", 1.5f, 2.5f), icon("b", 2.5f, 2.5f), icon("c", 0.5f, 2.5f))
-        val next = LargeIcons.withIconSize(m, "a", large = true, halves)!!
-        assertRect(1f, 2f, 2, rect(next, "a"))
+    fun `resized from half a cell in it stays there`() {
+        val m = model(icon("a", 1.5f, 2.5f), icon("b", 2.5f, 2.5f))
+        val next = LargeIcons.withCells(m, "a", CellRect(1.5f, 2.5f, 3.5f, 4.5f), halves)!!
+        assertRect(1.5f, 2.5f, 2, rect(next, "a"))
+        assertEquals(LargeIcons.cellOf(rect(next, "a")), next.item("a").let { it.cellX to it.cellY })
         assertNoOverlaps(next)
+        assertSame(next, WorkspaceGeometry.fitted(next, cols, rows))
     }
 
     @Test
-    fun `an icon on whole cells is made large the same with the subgrid`() {
-        val m = model(icon("a", 1f, 1f), icon("b", 2f, 1f), icon("c", 4f, 5f))
-        listOf("a", "c").forEach { id ->
-            assertEquals(
-                LargeIcons.withIconSize(m, id, large = true, whole),
-                LargeIcons.withIconSize(m, id, large = true, halves)
-            )
-        }
-    }
-
-    // One left between cells by a subgrid since turned off grows from its
-    // stored cell, as it did.
-    @Test
-    fun `without the subgrid an icon is made large from its cell`() {
-        val m = model(icon("a", 1.5f, 2.5f))
-        assertRect(2f, 3f, 2, rect(LargeIcons.withIconSize(m, "a", large = true, whole)!!, "a"))
-    }
-
-    @Test
-    fun `made normal on half cells it stands on the cell in its middle`() {
-        listOf(whole, halves).forEach { grid ->
-            val m = model(icon("a", 1.5f, 2.5f, span = 2), icon("b", 0.5f, 2.5f))
-            val next = LargeIcons.withIconSize(m, "a", large = false, grid)!!
-            assertRect(2f, 3f, 1, rect(next, "a"))
-            assertEquals(m.item("a").workspaceX!!, next.item("a").workspaceX!!, 0.0001f)
-            assertNoOverlaps(next)
-        }
+    fun `from half a cell in, the last half cell is no room`() {
+        val m = model(icon("a", 1.5f, 2f))
+        assertEquals(
+            WorkspaceGeometry.ResizeRoom(left = 1, top = 2, right = 2, bottom = 3),
+            LargeIcons.room(m, m.item("a"), rect(m, "a"), halves)
+        )
     }
 
     @Test

@@ -496,6 +496,19 @@ class WorkspaceDrops(
         reorderCanvas = null
     }
 
+    // Nebula: the same for an icon whose edge is dragged (WidgetResizeFrame),
+    // at each step: what is in the way of its new cells slides aside, as the
+    // resize will move it.
+    fun previewResize(canvas: ViewGroup, itemId: String, rect: WorkspaceGeometry.CellRect?) {
+        val (model, prefs) = viewModel.state.value.let { it.model to it.prefs }
+        val item = model.items.firstOrNull { it.id == itemId } ?: return
+        reorderCanvas = canvas
+        reorderCellW = cellSize(canvas.width, prefs.gridCols)
+        reorderCellH = cellSize(canvas.height, prefs.gridRows)
+        val moves = rect?.let { LargeIcons.moves(model, item, it, LargeIcons.Grid(prefs.gridCols, prefs.gridRows)) }
+        previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
+    }
+
     // Shifts the hovered page's children by cell deltas (empty map reverts).
     // Only the translation moves; the model stays untouched until the drop.
     // Deltas are applied RELATIVE to each child's resting translation, the
