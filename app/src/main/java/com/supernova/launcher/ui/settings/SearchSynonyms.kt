@@ -14,7 +14,7 @@ internal object SearchSynonyms {
         // See-through is the opacity, or no background at all.
         "transparent" to listOf("opacity", "background", "opasitet"),
         "see-through" to listOf("opacity", "background"),
-        "transparency" to listOf("opacity", "opasitet"),
+        "transparency" to listOf("opacity", "background", "opasitet"),
         "opacity" to listOf("opasitet"),
         "translucent" to listOf("opacity", "blur"),
         "opaque" to listOf("opacity"),
@@ -29,8 +29,10 @@ internal object SearchSynonyms {
         // Hiding: the hidden and private apps, and the labels' switches.
         "hide" to listOf("hidden", "private", "show"),
         "lock" to listOf("private"),
-        // A switch off, as the row that says Show or Turn off.
+        // A switch off, as the row that says Show or Turn off. What is removed
+        // is no longer shown, or is hidden.
         "disable" to listOf("turn off", "show"),
+        "remove" to listOf("show", "hide"),
         // An app's name is its label.
         "name" to listOf("label"),
         "names" to listOf("labels"),
@@ -63,6 +65,13 @@ internal object SearchSynonyms {
         // Notification dots.
         "dot" to listOf("badge"),
         "unread" to listOf("badge"),
+        // Where a thing is, and the home screen by its other names.
+        "position" to listOf("placement", "plassering"),
+        "homescreen" to listOf("home screen", "startskjerm"),
+        "desktop" to listOf("home screen", "startskjerm"),
+        // Pages that scroll, and go round without end.
+        "scrolling" to listOf("scroll"),
+        "endless" to listOf("loop", "infinite"),
         // The rest.
         "typeface" to listOf("font"),
         "rotate" to listOf("orientation"),
@@ -78,6 +87,12 @@ internal object SearchSynonyms {
         "statuslinje" to listOf("statusfelt"),
         "navigasjonslinje" to listOf("navigasjonsfelt"),
         "skjul" to listOf("vis "),
+        "fjern" to listOf("vis ", "skjul"),
+        "fjerne" to listOf("vis ", "skjul"),
+        "posisjon" to listOf("plassering"),
+        "hjemskjerm" to listOf("startskjerm"),
+        "rulling" to listOf("rull"),
+        "endeløs" to listOf("uendelig"),
         "deaktiver" to listOf("slå av", "vis "),
         "større" to listOf("størrelse"),
         "mindre" to listOf("størrelse"),

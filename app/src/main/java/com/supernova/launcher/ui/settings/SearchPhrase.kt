@@ -17,7 +17,7 @@ internal object SearchPhrase {
     private val SMALL = setOf(
         "a", "an", "the", "my", "your", "to", "in", "on", "of", "at", "by", "for", "from", "with", "and", "or", "is",
         "are", "it", "its", "this", "that", "which", "i", "me", "how", "do", "does", "can",
-        // Norwegian. Not "av", which is also the off of "slå av".
+        // Norwegian. Not "av", which is the off of "slå av" more often than an of.
         "en", "ei", "et", "den", "det", "min", "mitt", "mine", "til", "på", "og", "eller", "med", "fra", "er", "som",
         "jeg", "meg", "hvordan", "kan"
     )
@@ -26,9 +26,9 @@ internal object SearchPhrase {
     private val FILLERS = SMALL + setOf(
         "want", "where", "what", "when", "please", "all", "every",
         "change", "set", "make", "turn", "get", "use", "put", "add", "give", "choose", "pick", "edit", "adjust",
-        // Norwegian.
-        "av", "vil", "hvor", "alle", "endre", "bytt", "bytte", "sett", "sette", "gjør", "gjøre", "få", "bruk", "bruke",
-        "velg", "velge", "legg", "legge"
+        // Norwegian. "slå" and "skru" are the turn of "slå av", as "turn" above.
+        "vil", "hvor", "alle", "endre", "bytt", "bytte", "sett", "sette", "gjør", "gjøre", "få", "bruk", "bruke",
+        "velg", "velge", "legg", "legge", "slå", "skru"
     )
 
     // The words a query is searched by, folded: all but the small ones, so
@@ -43,8 +43,7 @@ internal object SearchPhrase {
     // said, but the row is named by the thing.
     private val SWITCHES = setOf(
         "show", "hide", "remove", "delete", "enable", "disable", "stop", "off", "no", "without",
-        "vis", "vise", "skjul", "skjule", "fjern", "fjerne", "slett", "slå", "skru", "deaktiver", "stopp", "uten",
-        "ingen"
+        "vis", "vise", "skjul", "skjule", "fjern", "fjerne", "slett", "av", "deaktiver", "stopp", "uten", "ingen"
     )
 
     // Shorter and shorter forms of the query: without the words that find

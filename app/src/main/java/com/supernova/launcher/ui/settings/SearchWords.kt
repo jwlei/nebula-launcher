@@ -29,6 +29,8 @@ internal object SearchWords {
         R.string.theme_mode_keywords to listOf(R.string.theme_mode, R.string.theme_schedule_times),
         // Home screen and dock.
         R.string.grid_size_keywords to listOf(R.string.desktop_grid, R.string.drawer_grid),
+        R.string.home_room_keywords to listOf(R.string.home_room_sides, R.string.home_room_ends),
+        R.string.lock_layout_keywords to listOf(R.string.lock_home_layout),
         R.string.wallpaper_keywords to listOf(
             R.string.wallpaper_scroll, R.string.wallpaper_zoom, R.string.drawer_bg_dim
         ),
@@ -48,6 +50,9 @@ internal object SearchWords {
         R.string.tab_bar_bottom to listOf(R.string.dock_padding_bottom, R.string.dock_bg_padding_bottom),
         // App drawer.
         R.string.drawer_frequent_row_keywords to listOf(R.string.drawer_frequent_row),
+        R.string.smart_folders_keywords to listOf(R.string.smart_folders),
+        R.string.drawer_sort_keywords to listOf(R.string.drawer_sort),
+        R.string.drawer_keyboard_keywords to listOf(R.string.drawer_auto_keyboard),
         R.string.scroller_style_keywords to listOf(R.string.scroller_style),
         R.string.letter_place_keywords to listOf(R.string.letter_place),
         R.string.letter_scroll_keywords to listOf(R.string.list_letter_scroll),
@@ -59,6 +64,7 @@ internal object SearchWords {
         R.string.private_apps_keywords to listOf(R.string.choose_private_apps),
         // Search.
         R.string.search_bar_show_keywords to listOf(R.string.search_bar_show),
+        R.string.search_bar_place_keywords to listOf(R.string.search_bar_place),
         R.string.web_engine_keywords to listOf(R.string.search_web_provider),
         R.string.voice_search_keywords to listOf(R.string.search_bar_chip_voice),
         R.string.recent_searches_keywords to listOf(R.string.search_recent_searches),
@@ -88,8 +94,11 @@ internal object SearchWords {
         R.string.folder_app_size_keywords to listOf(R.string.folder_app_size),
         R.string.folder_icon_plate_keywords to listOf(R.string.folder_icon_plate),
         R.string.one_folder_keywords to listOf(R.string.folder_own_styles_reset),
-        // Icons, labels and badges.
-        R.string.show_labels_keywords to listOf(R.string.home_labels),
+        // Icons, labels and badges. Each page's switch for its labels, by the
+        // same words: with them on one alone, "hide app names" led to that one.
+        R.string.show_labels_keywords to listOf(
+            R.string.home_labels, R.string.dock_labels, R.string.drawer_labels, R.string.folder_labels
+        ),
         R.string.label_size_keywords to listOf(R.string.label_size, R.string.list_name_size),
         R.string.label_font_keywords to listOf(R.string.label_font),
         R.string.label_color_keywords to listOf(R.string.label_color),
@@ -108,9 +117,14 @@ internal object SearchWords {
         R.string.menu_animation_keywords to listOf(R.string.menu_animation),
         R.string.double_tap_keywords to listOf(R.string.gesture_double_tap),
         R.string.swipe_down_keywords to listOf(R.string.gesture_swipe_down),
+        R.string.home_button_keywords to listOf(R.string.home_press_action),
         R.string.pinch_keywords to listOf(R.string.gesture_pinch_in, R.string.gesture_pinch_out),
         // The system's name for what the row calls Vibrate.
         R.string.gestures_vibrate_keywords to listOf(R.string.gestures_vibrate),
+        // Theme, animations and the launcher itself.
+        R.string.theme_colors_keywords to listOf(R.string.accent_color, R.string.launcher_palette),
+        R.string.home_page_transition_keywords to listOf(R.string.home_page_transition),
+        R.string.default_launcher_keywords to listOf(R.string.default_launcher),
         // Backup, About and Labs.
         R.string.export_backup_keywords to listOf(R.string.export_backup, R.string.share_backup),
         R.string.auto_backups_keywords to listOf(R.string.auto_backups),

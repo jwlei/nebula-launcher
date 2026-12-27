@@ -55,6 +55,10 @@ class SearchPhraseTest {
             listOf("remove dock", "dock"),
             SearchPhrase.shorter(listOf("remove", "zebra", "dock")) { it != "zebra" }
         )
+        // In Norwegian too: "slå" is the turn and "av" the off.
+        assertEquals(
+            listOf("av etiketter", "etiketter"), SearchPhrase.shorter(listOf("slå", "av", "etiketter")) { true }
+        )
         // The small words go with the fillers, where one is all there is to leave out.
         assertEquals(listOf("font"), SearchPhrase.shorter(listOf("the", "font")) { true })
         // Nothing left that names a thing.

@@ -238,7 +238,10 @@ class SearchWordsTest {
         R.string.folder_behind_dim to listOf("darken", "dim", "behind the folder", "dim drawer folder"),
         R.string.folder_behind_blur to listOf("blur", "behind the folder", "blur drawer folder"),
         R.string.folder_own_styles_reset to listOf("one folder", "single folder"),
-        R.string.home_labels to listOf("app names"),
+        R.string.home_labels to listOf("app names", "hide labels", "no labels"),
+        // Every page's switch for its labels has the words, not the home screen's alone.
+        R.string.dock_labels to listOf("hide dock labels", "dock app names"),
+        R.string.drawer_labels to listOf("hide names", "text under icons"),
         R.string.label_size to listOf("font size", "text size"),
         R.string.label_font to listOf("custom font"),
         R.string.label_color to listOf("text color"),
@@ -277,7 +280,7 @@ class SearchWordsTest {
         R.string.backup_folder to listOf("sync", "cloud"),
         R.string.import_backup to listOf("restore", "nova", "transfer", "migrate"),
         R.string.quick_start to listOf("wizard", "setup"),
-        R.string.reset_to_default to listOf("factory", "start over"),
+        R.string.reset_to_default to listOf("factory", "start over", "reset everything"),
         R.string.about_whats_new to listOf("changelog", "release notes"),
         R.string.about_report_issue to listOf("bug", "feedback"),
         R.string.launcher_styles_use to listOf(
@@ -507,8 +510,6 @@ class SearchWordsTest {
             Triple("change font", "font", R.string.label_font),
             Triple("make icons bigger", "icons bigger", R.string.icon_size),
             Triple("turn off feed", "feed", R.string.feed_show),
-            Triple("hide dock labels", "dock labels", R.string.dock_labels),
-            Triple("reset everything", "reset", R.string.reset_to_default),
             Triple("work profile", "work", R.string.drawer_work_tab),
             Triple("change icon pack", "icon pack", R.string.icon_pack),
             Triple("how do I change the font", "font", R.string.label_font)

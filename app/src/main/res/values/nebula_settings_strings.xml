@@ -1714,19 +1714,19 @@
          they need not match the English ones. -->
     <string name="colors_keywords">opacity, see-through, blur</string>
     <string name="theme_mode_keywords">sunset, sunrise, automatic, night</string>
-    <string name="grid_size_keywords">grid size, layout size, icons per row</string>
+    <string name="grid_size_keywords">grid size, layout size, icons per row, more columns, more rows, fewer columns, icon spacing, space between icons</string>
     <string name="wallpaper_keywords">wallpaper</string>
     <string name="change_wallpaper_keywords">change wallpaper, set wallpaper, background picture</string>
     <string name="hide_status_bar_keywords">full screen, fullscreen, notification bar, immersive</string>
     <string name="page_indicator_keywords">page dots</string>
-    <string name="dock_count_keywords">columns, number of icons</string>
+    <string name="dock_count_keywords">columns, number of icons, dock icons, more apps, more icons</string>
     <string name="dock_overlay_keywords">on top, over the home screen</string>
     <string name="drawer_frequent_row_keywords">recent apps, frequent apps, suggested apps</string>
     <string name="scroller_style_keywords">alphabet list, a-z, letter bar, index bar, fast scroller, jump to letter</string>
     <string name="letter_place_keywords">jump to letter, scroll to letter, snap, center</string>
     <string name="letter_scroll_keywords">jump to letter, snap, smooth scroll</string>
     <string name="list_behavior_keywords">scroll, swipe, gestures</string>
-    <string name="drawer_groups_keywords">tabs, folders, category, categories, organize apps, group apps</string>
+    <string name="drawer_groups_keywords">tabs, folders, category, categories, organize apps, group apps, add a tab, new tab</string>
     <string name="private_apps_keywords">password, pin code, fingerprint, app lock, lock apps</string>
     <string name="search_bar_show_keywords">google bar, google search bar, remove</string>
     <string name="web_engine_keywords">google, duckduckgo, brave, bing, ecosia, startpage, qwant, yahoo, yandex, kagi, browser</string>
@@ -1734,7 +1734,7 @@
     <string name="recent_searches_keywords">search history</string>
     <string name="index_letters_keywords">a-z, alphabet, letter grid, first letter</string>
     <string name="launcher_styles_keywords">a-z, alphabet, minimal</string>
-    <string name="feed_enabled_keywords">discover, news, minus one, left page</string>
+    <string name="feed_enabled_keywords">discover, google discover, google feed, news, minus one, left page</string>
     <string name="media_controls_keywords">music, song, player, spotify, podcast</string>
     <string name="feed_calendar_keywords">agenda, appointments</string>
     <string name="feed_contacts_keywords">favorites, favourites, people</string>
@@ -1747,7 +1747,7 @@
     <string name="folder_app_size_keywords">overspill, spill over, overflow, over the edge, larger than the folder, outside</string>
     <string name="folder_icon_plate_keywords">plate, transparent, hide background, no background, remove background</string>
     <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>
-    <string name="show_labels_keywords">app names, hide names</string>
+    <string name="show_labels_keywords">app names, hide names, hide labels, labels off, no labels, text under icons</string>
     <string name="label_size_keywords">font size, text size</string>
     <string name="label_font_keywords">custom font, text font</string>
     <string name="label_color_keywords">text color, font color, name color</string>
@@ -1759,20 +1759,30 @@
     <string name="menu_hint_keywords">more rows, overflow, scrollbar, scroll arrow, fade, fading edge</string>
     <string name="menu_animation_keywords">long-press menu, popup, opening, motion, transition, cascade, grow, unroll, roll</string>
     <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>
-    <string name="swipe_down_keywords">notification shade, quick settings</string>
+    <string name="swipe_down_keywords">notification shade, notification panel, open notifications, quick settings</string>
     <string name="pinch_keywords">zoom, fingers</string>
     <!-- For App drawer opening's None. -->
     <string name="drawer_opening_keywords">none, instant, instantly, at once, no animation, without animation</string>
     <string name="gestures_vibrate_keywords">haptic feedback, haptics</string>
-    <string name="export_backup_keywords">save, file, transfer, new phone</string>
-    <string name="auto_backups_keywords">restore, undo, go back, history</string>
+    <string name="export_backup_keywords">save, file, transfer, new phone, back up, save my layout</string>
+    <string name="auto_backups_keywords">restore, restore layout, undo, go back, history</string>
     <string name="backup_folder_keywords">backup folder, sync, cloud</string>
-    <string name="import_backup_keywords">restore, transfer, migrate, nova, new phone</string>
+    <string name="import_backup_keywords">restore, restore layout, transfer, migrate, nova, new phone</string>
     <string name="quick_start_keywords">wizard, setup, onboarding</string>
-    <string name="reset_to_default_keywords">factory reset, erase, start over</string>
+    <string name="reset_to_default_keywords">factory reset, erase, start over, reset everything, reset all</string>
     <string name="whats_new_keywords">changelog, release notes</string>
     <string name="report_issue_keywords">bug, feedback, contact, problem</string>
     <string name="redraw_icons_keywords">refresh icons, broken icons, wrong icons</string>
+    <string name="home_room_keywords">icon spacing, space between icons, screen edge</string>
+    <string name="search_bar_place_keywords">position, location, top, bottom, move search bar</string>
+    <string name="lock_layout_keywords">stop icons moving, keep icons in place, rearrange, freeze</string>
+    <string name="drawer_sort_keywords">most used, app order, order of apps</string>
+    <string name="drawer_keyboard_keywords">stop keyboard opening, keyboard opens automatically, pops up, popping up</string>
+    <string name="default_launcher_keywords">home app, default home app, set as default</string>
+    <string name="smart_folders_keywords">automatic folders, auto folders, folders made by itself, app categories</string>
+    <string name="home_button_keywords">home button, home key</string>
+    <string name="theme_colors_keywords">change colors, color scheme</string>
+    <string name="home_page_transition_keywords">swipe animation, slide between pages</string>
     <!-- The sheet edit mode's button opens lists both. The button's own
          text is the short form: it has a fifth of the screen and two lines. -->
     <string name="edit_widgets_shortcuts">Widgets and shortcuts</string>
@@ -1850,7 +1860,7 @@
     <string name="how_app_keywords">change icon, icon picker, icon selector, custom icon, rename app, change name, per app, single app</string>
     <string name="how_icon_size">Size and shape of one icon or folder</string>
     <string name="how_icon_size_line">Hold it on the home screen, tap Resize and drag an edge. Once it is larger, Edit has Tile background.</string>
-    <string name="how_icon_size_keywords">large icon, big icon, bigger icon, wide icon, tall icon, resize icon, resize folder, big folder, tile, free form</string>
+    <string name="how_icon_size_keywords">large icon, big icon, bigger icon, wide icon, tall icon, resize icon, resize app icon, resize folder, big folder, tile, free form</string>
     <string name="how_gestures">Gestures on one icon</string>
     <string name="how_gestures_line">Hold an icon on the home screen and tap Edit, then pick a swipe or Double tap</string>
     <string name="how_gestures_keywords">icon swipe, swipe on icon, app gesture, double tap icon, icon action</string>
