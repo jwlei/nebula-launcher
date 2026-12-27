@@ -624,8 +624,8 @@ class WidgetController(
         viewModel.setSearchBarWidget(0, "", expectedId = id)
     }
 
-    // The open frame's steps, for the grid's fine lines; null on whole cells.
-    private var resizeSteps: WidgetUnits.Steps? = null
+    // The open frame's steps, for the grid's lines.
+    private var resizeSteps: WidgetUnits.Steps = WidgetUnits.WHOLES
 
     // Overlays a draggable resize frame on top of the widget's host view; the
     // frame snaps to whole cells and commits the span on release. It stays up
@@ -647,7 +647,7 @@ class WidgetController(
             (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
         )
         val isWidget = saved.itemType == ItemType.WIDGET
-        resizeSteps = (if (isWidget) units else steps.snaps).takeIf { it.fine }
+        resizeSteps = if (isWidget) units else steps.snaps
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,

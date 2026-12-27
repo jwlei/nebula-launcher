@@ -17,14 +17,13 @@ import kotlin.math.min
 // Nebula: what the grid is to show at one moment of a gesture. itemId: the
 // item moved or resized, never lined up with itself; null for a new one.
 // outcome: what letting go here does, null for no frame. moves: what the page
-// shows pushed aside. steps: the parts of a cell the item moves in; whole
-// cells for null. guides: what of it is shown lined up with others. frame: how
-// a landing is drawn.
+// shows pushed aside. steps: the parts of a cell the item moves in. guides:
+// what of it is shown lined up with others. frame: how a landing is drawn.
 internal class DragScene(
     val itemId: String?,
     val outcome: DropOutcome?,
     val moves: List<WorkspaceGeometry.ReorderMove> = emptyList(),
-    steps: WidgetUnits.Steps? = null,
+    val steps: WidgetUnits.Steps = WidgetUnits.WHOLES,
     val guides: AlignmentGuides.Rule = AlignmentGuides.Rule.None,
     val frame: Frame = Frame.FILLED
 ) {
@@ -34,12 +33,12 @@ internal class DragScene(
     enum class Frame { FILLED, OUTLINED, OWN }
 
     val filled: Boolean get() = frame == Frame.FILLED
-    val steps: WidgetUnits.Steps = steps ?: WidgetUnits.WHOLES
 
-    // The parts of a cell the grid's lines mark, null for no lines: its
-    // steps, unless they are whole cells; set for a plain icon, and where they
-    // are too fine to draw (FinePositioning).
-    var lines: WidgetUnits.Steps? = steps?.takeIf { it.fine }
+    // The parts of a cell the grid's lines mark: its steps, the cells' edges
+    // for whole ones. Set where the lines are not the steps: for a plain icon
+    // on half cells, which has no even room (LiveDragController), and where
+    // the steps are too fine to draw (FinePositioning).
+    var lines: WidgetUnits.Steps = steps
 
     // A plain icon's frame has no lines in it, which would cross behind it.
     val clearLanding: Boolean get() = guides == AlignmentGuides.Rule.None

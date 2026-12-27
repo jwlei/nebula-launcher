@@ -1,8 +1,10 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WidgetUnits
+import com.supernova.launcher.data.isLargeIcon
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -29,10 +31,23 @@ object WidgetDrag {
         return WidgetUnits.Steps(axis(set.x, own.x), axis(set.y, own.y))
     }
 
-    // The steps an icon or folder of one cell is put down in: whole cells, or
-    // with Icons between cells (`between`) the halves too.
-    fun iconSteps(between: Boolean): WidgetUnits.Steps =
-        WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, between, 0f, 0f)
+    // The steps an item moved on a page can land on, which the drag grid's
+    // lines mark. item: null for one that is new to it. A new widget
+    // (`newWidget`) is put on whole cells, whatever the settings; an icon or
+    // folder of one cell on whole ones, or with Icons between cells on their
+    // halves too.
+    fun landingSteps(
+        item: LauncherItem?,
+        newWidget: Boolean,
+        prefs: LauncherPrefs,
+        cellWidth: Float,
+        cellHeight: Float
+    ): WidgetUnits.Steps = when {
+        newWidget -> WidgetUnits.WHOLES
+        item != null && (item.itemType == ItemType.WIDGET || item.isLargeIcon) ->
+            steps(item, prefs, cellWidth, cellHeight)
+        else -> WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, prefs.subgrid, cellWidth, cellHeight)
+    }
 
     // origin: where the widget starts now; size: its span; count: the
     // cells along the axis; units: the steps per cell it moves in.

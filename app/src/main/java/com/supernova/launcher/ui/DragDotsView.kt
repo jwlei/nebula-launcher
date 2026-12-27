@@ -69,15 +69,15 @@ class DragDotsView @JvmOverloads constructor(
         invalidate()
     }
 
-    // steps: the parts of a cell its lines mark, null for no lines.
-    fun show(layout: GridLayout, steps: WidgetUnits.Steps?, fadeMs: Long) {
-        val acrossLines = steps?.let { GridShape.lines(it.x, layout.cellWidth, density) } ?: 0
-        val downLines = steps?.let { GridShape.lines(it.y, layout.cellHeight, density) } ?: 0
+    // steps: the parts of a cell its lines mark.
+    fun show(layout: GridLayout, steps: WidgetUnits.Steps, fadeMs: Long) {
+        val acrossLines = GridShape.lines(steps.x, layout.cellWidth, density)
+        val downLines = GridShape.lines(steps.y, layout.cellHeight, density)
         if (layout != this.layout || acrossLines != linesX || downLines != linesY) {
             this.layout = layout
             linesX = acrossLines
             linesY = downLines
-            lines = if (steps == null) FloatArray(0) else layout.stepLines(linesX, linesY)
+            lines = layout.stepLines(linesX, linesY)
             invalidate()
         }
         appear(fadeMs)
@@ -85,7 +85,7 @@ class DragDotsView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val grid = layout ?: return
-        if (lines.isNotEmpty()) drawLines(canvas, grid)
+        drawLines(canvas, grid)
         dot.ink = ink
         val reach = GridShape.REACH_DIAGONALS * hypot(grid.cellWidth, grid.cellHeight)
         for (row in grid.dotRows) {

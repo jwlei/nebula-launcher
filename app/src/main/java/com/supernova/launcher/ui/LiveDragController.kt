@@ -1005,25 +1005,22 @@ class LiveDragController(
     private fun itemById(id: String): LauncherItem? =
         viewModel.state.value.model.items.firstOrNull { it.id == id }
 
-    // A widget from the add sheet or one already placed: carried at full
-    // size, aimed by its top-left cell, and never given a dock slot.
-    // A placed widget's or large icon's steps, for the grid's fine lines;
-    // null for anything else, a new widget included (it lands on whole cells).
-    private fun draggedWidgetSteps(payload: DragPayload, prefs: LauncherPrefs): WidgetUnits.Steps? {
+    // Nebula: what the drag grid shows of a hover that would end in `outcome`.
+    private fun sceneOf(payload: DragPayload, outcome: DropOutcome?, prefs: LauncherPrefs): DragScene {
         val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-            ?.takeIf { it.itemType == ItemType.WIDGET || it.isLargeIcon } ?: return null
+        val newWidget = payload is DragPayload.NewWidget
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        // Nebula: the steps it moves in (WidgetDrag.steps).
-        return WidgetDrag.steps(item, prefs, cellWidth.toFloat(), cellHeight.toFloat())
-            .takeIf { it.fine }
+        val steps = WidgetDrag.landingSteps(item, newWidget, prefs, cellWidth.toFloat(), cellHeight.toFloat())
+        val guides = if (newWidget) AlignmentGuides.Rule.Moved else AlignmentGuides.moving(item)
+        // A plain icon has the lines, and nothing else of a finer move.
+        val plain = guides == AlignmentGuides.Rule.None
+        val itemId = (payload as? DragPayload.ExistingItem)?.itemId
+        return DragScene(itemId, outcome, drops.previewMoves, if (plain) WidgetUnits.WHOLES else steps, guides)
+            .also { it.lines = steps }
     }
 
-    // Nebula: an icon or folder of one cell, a new one too: its grid has lines
-    // where it can land, and nothing else of a finer move (DragScene.steps).
-    private fun plainIcon(payload: DragPayload): Boolean =
-        !isWidgetPayload(payload) &&
-            (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.isLargeIcon != true
-
+    // A widget from the add sheet or one already placed: carried at full
+    // size, aimed by its top-left cell, and never given a dock slot.
     private fun isWidgetPayload(payload: DragPayload): Boolean =
         payload is DragPayload.NewWidget ||
             (payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET)
@@ -1356,14 +1353,11 @@ class LiveDragController(
         // After the preview: the guides go by where the neighbours moved to.
         dragGrid.show(
             target.canvas,
-            DragScene(
-                (payload as? DragPayload.ExistingItem)?.itemId,
+            sceneOf(
+                payload,
                 drops.hoverOutcome(payload, target.page, HoverCell(p[0].toInt(), p[1].toInt(), p[4], p[5])),
-                drops.previewMoves, draggedWidgetSteps(payload, prefs),
-                if (payload is DragPayload.NewWidget) AlignmentGuides.Rule.Moved else AlignmentGuides.moving(
-                    (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-                )
-            ).also { if (plainIcon(payload)) it.lines = WidgetDrag.iconSteps(prefs.subgrid) },
+                prefs
+            ),
             PointF((rawX - hoveredPageLocation[0]) / scale.x, (rawY - hoveredPageLocation[1]) / scale.y)
         )
     }
