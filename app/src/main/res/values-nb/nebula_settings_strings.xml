@@ -1568,7 +1568,7 @@
     <string name="group_bar_contents">I søkefeltet</string>
     <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->
     <string name="kind_style">Stilen til %1$s</string>
-    <string name="kind_style_summary">Følges her. En endring vises på alt som følger den.</string>
+    <string name="kind_style_summary">Endrer alle delene som følger den</string>
     <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
     <string name="set_on_page">%1$s · siden %2$s</string>
     <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->

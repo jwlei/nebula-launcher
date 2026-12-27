@@ -36,7 +36,8 @@ class HowToRowTest {
 
     @Test
     fun everyHowToNamesItsRowsAsTheMenusDo() {
-        for (texts in listOf(texts("values"), texts("values") + texts("values-nb"))) {
+        val languages = File(main, "res").list().orEmpty().filter { it.startsWith("values-") }
+        for (texts in listOf(texts("values")) + languages.map { texts("values") + texts(it) }) {
             fun text(id: Int) = texts.getValue(names.getValue(id))
             val wrong = named.flatMap { (how, rows) ->
                 rows.map(::text).filter { it !in text(how) }.map { "$it: ${text(how)}" }

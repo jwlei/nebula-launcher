@@ -1896,7 +1896,7 @@
     <string name="group_bar_contents">In the bar</string>
     <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->
     <string name="kind_style">%1$s style</string>
-    <string name="kind_style_summary">Followed here. A change shows on all that follow it.</string>
+    <string name="kind_style_summary">Changes every part that follows it</string>
     <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
     <string name="set_on_page">%1$s · %2$s page</string>
     <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
