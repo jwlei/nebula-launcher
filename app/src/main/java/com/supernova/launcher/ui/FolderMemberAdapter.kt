@@ -49,7 +49,7 @@ class FolderMemberAdapter(
     var cellWidthPx: Int = 0
 
     // Nebula's folder padding, per side of each tile (FolderPopup.cellPadPx),
-    // horizontal to vertical, on top of item_icon's own padding.
+    // horizontal to vertical, on top of a member tile's own padding.
     var cellPaddingPx: Pair<Int, Int> = 0 to 0
 
     // Nebula: a cell with a height of its own (a Folder widget's grid): the

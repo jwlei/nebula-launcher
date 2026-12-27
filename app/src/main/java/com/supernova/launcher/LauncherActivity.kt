@@ -8190,11 +8190,11 @@ class LauncherActivity :
         // Above the Desktop previews scrim (24dp).
         private const val OVER_PREVIEWS_ELEVATION_DP = 26f
 
-        // The icon box and item padding item_icon declares, and the padding a
-        // dock icon column keeps around it instead. Kept here because the
-        // dock derives its own height from them rather than from a fixed bar
-        // height, and a drop's settle works out where a desktop item's icon
-        // will sit from them.
+        // The icon box item_icon declares, the padding a desktop icon keeps to
+        // its cell, and what a dock icon column keeps around it instead. Kept
+        // here because the dock derives its own height from them rather than
+        // from a fixed bar height, and a drop's settle works out where a
+        // desktop item's icon will sit from them.
         private const val ICON_BASE_DP = IconFitRoom.BASE_DP
 
         // Nebula: a contact with several numbers has a chat and two calls for

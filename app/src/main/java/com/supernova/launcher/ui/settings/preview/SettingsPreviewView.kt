@@ -1839,7 +1839,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 // Two lines, as item_icon.xml has them, so single-line and
                 // even rows show (LabelStyler).
                 val column = iconColumn(icon ?: 0.toDrawable(), label, labelLines = 2, keepInsideSlot = true)
-                // A member tile's own padding (item_icon.xml), which its
+                // A member tile's own padding (FolderMemberAdapter), which its
                 // icon stays inside.
                 val inset = dp(HOME_ITEM_PADDING_DP)
                 column.setPadding(inset, inset, inset, inset)
@@ -2781,7 +2781,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DOCK_WALLPAPER_ABOVE_DP = 12
         const val HOME_MIN_COLS = 3
         const val HOME_MAX_COLS = 7
-        // A desktop icon's padding (item_icon.xml).
+        // What a desktop icon keeps to its cell's edges (IconFitRoom).
         const val HOME_ITEM_PADDING_DP = 4
         // The Home strip's edge scrims and page indicator, and the pages
         // the indicator counts.
