@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.app.Activity
+import android.graphics.PointF
 import android.graphics.Rect
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -118,12 +119,14 @@ class FinePositioning(
     private fun showGrid(open: Session) {
         val canvas = open.view.parent as? ViewGroup ?: return
         val outcome = DropOutcome.Place(open.rect)
+        val view = open.view
         grid.show(
             canvas,
             DragScene(
                 open.itemId, outcome, steps = FINE,
                 guides = AlignmentGuides.Rule.Moved, frame = DragScene.Frame.OUTLINED
-            )
+            ),
+            PointF(view.left + view.width / 2f, view.top + view.height / 2f)
         )
     }
 

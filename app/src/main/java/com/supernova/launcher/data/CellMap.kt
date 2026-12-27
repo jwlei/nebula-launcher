@@ -3,8 +3,8 @@ package com.supernova.launcher.data
 import kotlin.math.ceil
 import kotlin.math.floor
 
-// Nebula: which cells of a page are taken, for the drag grid's plates
-// (ui/DragPlates): what a free-cell search counts as taken
+// Nebula: which cells of a page are taken, for the drag grid's step
+// lines (ui/DragDotsView): what a free-cell search counts as taken
 // (WorkspaceGeometry.takesCells), in one pass over the page's items. A cell
 // an item covers only a part of is taken. Filled again in place, so a drag
 // makes one array and not one for every change.

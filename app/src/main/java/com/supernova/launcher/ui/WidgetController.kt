@@ -9,6 +9,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.PointF
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
@@ -467,14 +468,18 @@ class WidgetController(
     }
 
     // The grid on the page under the framed widget, around its canvas's
-    // cells: its free ones, and what the dragged edge is in line with. The
+    // cells: its dots, strongest by the dragged edge's handle, its free cells'
+    // steps, and what that edge is in line with. The
     // resize frame is the drop's too, and its sides show the even room.
     private fun showResizeGrid(frame: WidgetResizeFrame) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
         val outcome = DropOutcome.Place(frame.cellRect)
         val guides = AlignmentGuides.Rule.Resized(frame.draggedEdges)
+        val prefs = viewModel.state.value.prefs
+        val (heldX, heldY) = GridShape.handle(frame.cellRect, frame.draggedEdges)
         resizeGrid.show(
-            canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, DragScene.Frame.OWN)
+            canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, DragScene.Frame.OWN),
+            PointF(heldX * canvas.width / prefs.gridCols, heldY * canvas.height / prefs.gridRows)
         )
         frame.even = resizeGrid.hints
         frame.ink = resizeGrid.ink

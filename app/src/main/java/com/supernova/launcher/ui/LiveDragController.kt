@@ -1159,7 +1159,7 @@ class LiveDragController(
             dragTarget = target
             enterDragTarget(target)
         }
-        if (target is DragTarget.Workspace) hoverWorkspace(target)
+        if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
         showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
         trackEdgeFlip(rawX, rawY)
     }
@@ -1321,7 +1321,7 @@ class LiveDragController(
         }
     }
 
-    private fun hoverWorkspace(target: DragTarget.Workspace) {
+    private fun hoverWorkspace(target: DragTarget.Workspace, rawX: Float, rawY: Float) {
         // A page mid-flip has no stable cells; the next move after it settles
         // previews again.
         if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
@@ -1346,6 +1346,7 @@ class LiveDragController(
             max(1, target.canvas.height / max(1, prefs.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
         )
+        val scale = target.canvas.screenScale()
         // After the preview, whose neighbours moved aside free their cells.
         dragGrid.show(
             target.canvas,
@@ -1356,7 +1357,8 @@ class LiveDragController(
                 if (payload is DragPayload.NewWidget) AlignmentGuides.Rule.Moved else AlignmentGuides.moving(
                     (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
                 )
-            )
+            ),
+            PointF((rawX - hoveredPageLocation[0]) / scale.x, (rawY - hoveredPageLocation[1]) / scale.y)
         )
     }
 

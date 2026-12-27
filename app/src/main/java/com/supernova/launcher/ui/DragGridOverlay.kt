@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.graphics.PointF
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
@@ -35,9 +36,16 @@ internal class DragScene(
 
     val filled: Boolean get() = frame == Frame.FILLED
     val steps: WidgetUnits.Steps = steps ?: WidgetUnits.WHOLES
+
+    // The cells the item will take; null where it lands nowhere of its own.
+    val landing: WorkspaceGeometry.CellRect? = when (outcome) {
+        is DropOutcome.Place -> outcome.rect
+        is DropOutcome.Elsewhere -> outcome.rect
+        else -> null
+    }
 }
 
-// The placement grid on a workspace page: its free cells under the page's
+// The placement grid on a workspace page: its dots under the page's
 // items and the drop's frame over them, the two DragGridViews the page's
 // layout carries (view_workspace_page.xml). One of these drives the grid for
 // one kind of gesture and remembers the page it is up on, so it can be taken
@@ -66,8 +74,9 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
 
     // One frame of the gesture: the grid on the page holding `canvas`, over
     // that canvas's cells. The grid lives in the page, around the canvas, so
-    // it slides away with the page on a flip.
-    fun show(canvas: ViewGroup, scene: DragScene) {
+    // it slides away with the page on a flip. finger: what the dots are
+    // brightest by, in the canvas's pixels.
+    fun show(canvas: ViewGroup, scene: DragScene, finger: PointF) {
         val page = canvas.parent as? ViewGroup ?: return hide(animate = true)
         if (page !== this.page) hide(animate = true)
         this.page = page
@@ -85,8 +94,9 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         )
         fill(state.model, Filled(canvas.getTag(R.id.tag_page) as? Int ?: 0, layout, scene))
         readInk(page, prefs)
-        page.findViewById<DragPlatesView>(R.id.dragPlates)?.let {
+        page.findViewById<DragDotsView>(R.id.dragDots)?.let {
             it.ink = ink
+            it.aim(PointF(layout.left + finger.x, layout.top + finger.y), scene.landing)
             it.show(layout, cells, scene.steps, timing.fadeMs)
         }
         page.findViewById<DropFrameView>(R.id.dropFrame)?.let {
@@ -99,7 +109,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         val page = page ?: return
         this.page = null
         val fadeMs = if (animate) Animations.duration(currentState().prefs, FADE_MS) else 0L
-        page.findViewById<DragGridView>(R.id.dragPlates)?.dismiss(fadeMs)
+        page.findViewById<DragGridView>(R.id.dragDots)?.dismiss(fadeMs)
         page.findViewById<DragGridView>(R.id.dropFrame)?.dismiss(fadeMs)
     }
 
@@ -146,11 +156,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
     // even room is an axis's whose steps are finer than whole cells: on whole
     // ones the grid alone decides it.
     private fun hints(layout: GridLayout, scene: DragScene): LandingHints {
-        val landing = when (val outcome = scene.outcome) {
-            is DropOutcome.Place -> outcome.rect
-            is DropOutcome.Elsewhere -> outcome.rect
-            else -> null
-        }
+        val landing = scene.landing
         val wanted = Triple(landing, scene.steps, scene.guides)
         if (wanted != hintsFor) hints = if (landing == null) LandingHints() else hintsAt(layout, landing, scene)
         hintsFor = wanted
@@ -183,7 +189,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
             is DropOutcome.Join -> ring(canvas, page, layout, outcome)
         }
 
-    // Round the cells as the plates are. No more than a quarter of it is
+    // A little inside the cells. No more than a quarter of it is
     // taken in, for a widget narrower than a cell.
     private fun framed(
         layout: GridLayout,

@@ -5,8 +5,8 @@ import android.util.AttributeSet
 import android.view.View
 
 // The drag grid: what a page shows while an item is moved or resized over it.
-// A page carries two of these, fed together (DragGridOverlay): the free cells
-// under the page's items (DragPlatesView), and over them the frame of what
+// A page carries two of these, fed together (DragGridOverlay): the grid's dots
+// under the page's items (DragDotsView), and over them the frame of what
 // the drop will do (DropFrameView). Both span the whole page rather than just
 // the canvas, so nothing is cut off at the grid's outer edge. The dragged
 // picture floats above both in DragLayer. This is what the two share: a layer
