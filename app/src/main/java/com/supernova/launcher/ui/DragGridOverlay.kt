@@ -18,16 +18,22 @@ import kotlin.math.min
 // item moved or resized, whose own cells are free to it; null for a new one.
 // outcome: what letting go here does, null for no frame. moves: what the page
 // shows pushed aside. steps: the parts of a cell the item moves in; whole
-// cells for null. guides: what of it is shown lined up with others. inPlace:
-// the item itself stands in the frame, as it does while it is resized.
+// cells for null. guides: what of it is shown lined up with others. frame: how
+// a landing is drawn.
 internal class DragScene(
     val itemId: String?,
     val outcome: DropOutcome?,
     val moves: List<WorkspaceGeometry.ReorderMove> = emptyList(),
     steps: WidgetUnits.Steps? = null,
     val guides: AlignmentGuides.Rule = AlignmentGuides.Rule.None,
-    val inPlace: Boolean = false
+    val frame: Frame = Frame.FILLED
 ) {
+    // OUTLINED: round the item itself, which stands there already. OWN: not
+    // drawn, the item having a frame of its own, which is told of the even
+    // room (WidgetResizeFrame.even).
+    enum class Frame { FILLED, OUTLINED, OWN }
+
+    val filled: Boolean get() = frame == Frame.FILLED
     val steps: WidgetUnits.Steps = steps ?: WidgetUnits.WHOLES
 }
 
@@ -48,7 +54,8 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
     // The page's other items, and the last landing's hints among them.
     private var others: List<AlignmentGuides.Box> = emptyList()
     private var hintsFor: Triple<WorkspaceGeometry.CellRect?, WidgetUnits.Steps, AlignmentGuides.Rule>? = null
-    private var hints = LandingHints()
+    var hints = LandingHints()
+        private set
     private val iconBounds = Rect()
 
     // Nebula: the accent for a folder's ring, worked out again only when the
@@ -164,10 +171,10 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
     }
 
     private fun mark(canvas: ViewGroup, page: ViewGroup, layout: GridLayout, scene: DragScene): DropFrameView.Mark? =
-        when (val outcome = scene.outcome) {
+        when (val outcome = scene.outcome.takeIf { scene.frame != DragScene.Frame.OWN }) {
             null, DropOutcome.GoesBack -> null
-            is DropOutcome.Place -> framed(layout, outcome.rect, DropFrameView.Look.LANDS, !scene.inPlace)
-            is DropOutcome.Elsewhere -> framed(layout, outcome.rect, DropFrameView.Look.LANDS, !scene.inPlace)
+            is DropOutcome.Place -> framed(layout, outcome.rect, DropFrameView.Look.LANDS, scene.filled)
+            is DropOutcome.Elsewhere -> framed(layout, outcome.rect, DropFrameView.Look.LANDS, scene.filled)
             is DropOutcome.Refused -> framed(layout, outcome.rect, DropFrameView.Look.REFUSED, filled = true)
             is DropOutcome.Join -> ring(canvas, page, layout, outcome)
         }
@@ -217,8 +224,6 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
     private companion object {
         const val FADE_MS = 150L
 
-        // A resize snaps to each new cell in the same time (RESIZE_SNAP_MS),
-        // so the frame and the resize handles on it move as one.
         const val SLIDE_MS = 120L
 
         // A guide fading in, and the frame's one beat as the room is even.

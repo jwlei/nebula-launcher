@@ -4,9 +4,12 @@ import android.content.Context
 import android.graphics.Canvas
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.animation.AnimationUtils
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.ui.AlignmentGuides
+import com.supernova.launcher.ui.EvenBeat
+import com.supernova.launcher.ui.LandingHints
 import com.supernova.launcher.ui.WidgetResizeUnits
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
@@ -97,6 +100,17 @@ class WidgetResizeFrame(
             AlignmentGuides.Edge.LEFT.takeIf { dragLeft }, AlignmentGuides.Edge.RIGHT.takeIf { dragRight },
             AlignmentGuides.Edge.TOP.takeIf { dragTop }, AlignmentGuides.Edge.BOTTOM.takeIf { dragBottom }
         )
+
+    // Nebula: the even room beside it, which its sides show in green, with a
+    // beat as long as a snap.
+    private val beat = EvenBeat()
+    var even = LandingHints()
+        set(value) {
+            if (value == field) return
+            field = value
+            beat.show(value, AnimationUtils.currentAnimationTimeMillis())
+            invalidate()
+        }
     private var dragScale = 1f
     private var dragStartX = 0f
     private var dragStartY = 0f
@@ -209,7 +223,10 @@ class WidgetResizeFrame(
 
     override fun onDraw(canvas: Canvas) {
         val inset = look.inset
+        val now = AnimationUtils.currentAnimationTimeMillis()
         look.drawOutline(canvas, inset, inset, width - inset, height - inset)
+        look.drawEven(canvas, width - inset, height - inset, even, beat.widerDp(now, snapDurationMs))
+        if (beat.beating(now, snapDurationMs)) postInvalidateOnAnimation()
         look.drawHandle(canvas, inset, height / 2f)
         look.drawHandle(canvas, width - inset, height / 2f)
         look.drawHandle(canvas, width / 2f, inset)

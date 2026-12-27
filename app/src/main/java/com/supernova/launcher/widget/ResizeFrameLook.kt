@@ -2,13 +2,16 @@ package com.supernova.launcher.widget
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
+import com.supernova.launcher.ui.GuideLines
+import com.supernova.launcher.ui.LandingHints
 
 // Nebula: how a widget's resize frame is drawn, one look on the home screen
 // (WidgetResizeFrame) and on a feed card (ui/FeedWidgetResize): a white
 // outline over a dark edge, and white handles each over a dark disc, so the
 // frame shows on a light wallpaper, a white widget or anything between.
 // Where the handles go is each frame's own.
-class ResizeFrameLook(density: Float) {
+class ResizeFrameLook(private val density: Float) {
 
     val handleRadius = HANDLE_RADIUS_DP * density
     val corner = CORNER_DP * density
@@ -18,6 +21,8 @@ class ResizeFrameLook(density: Float) {
         strokeWidth = OUTLINE_DP * density
         color = OUTLINE_COLOR
     }
+    private val evenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val evenAt = RectF()
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = outlinePaint.strokeWidth + 2f * EDGE_DP * density
@@ -34,6 +39,14 @@ class ResizeFrameLook(density: Float) {
     fun drawOutline(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float) {
         canvas.drawRoundRect(left, top, right, bottom, corner, corner, edgePaint)
         canvas.drawRoundRect(left, top, right, bottom, corner, corner, outlinePaint)
+    }
+
+    // The outline from `inset` to right and bottom, green where `hints` has
+    // even room beside it.
+    fun drawEven(canvas: Canvas, right: Float, bottom: Float, hints: LandingHints, widerDp: Float) {
+        evenAt.set(inset, inset, right, bottom)
+        evenPaint.strokeWidth = outlinePaint.strokeWidth + widerDp * density
+        GuideLines.drawEvenSides(canvas, evenAt, corner, hints, evenPaint)
     }
 
     fun drawHandle(canvas: Canvas, x: Float, y: Float) {

@@ -10,9 +10,6 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.animation.AnimationUtils
 import androidx.core.graphics.ColorUtils
-import kotlin.math.PI
-import kotlin.math.min
-import kotlin.math.sin
 
 // Nebula: the one frame that shows what the drop will do (DropOutcome), over
 // the page's items. White on the cells the item will take, also when those
@@ -57,7 +54,7 @@ class DropFrameView @JvmOverloads constructor(
     private var mark: Mark? = null
     private var hints = LandingHints()
     private val guideLines = GuideLines(density)
-    private var pulseStart = 0L
+    private val beat = EvenBeat()
     private var timing = Timing(0L, 0L, 0L, 0L)
 
     // The frame as drawn, mid-slide while slideAnimator runs.
@@ -67,8 +64,8 @@ class DropFrameView @JvmOverloads constructor(
     private var fromRadius = 0f
     private var slideAnimator: ValueAnimator? = null
 
-    // mark: null for no frame. It slides there, or stands there at once when
-    // none was shown.
+    // mark: null for no frame, only the lines. It slides there, or stands
+    // there at once when none was shown.
     fun show(layout: GridLayout, mark: Mark?, hints: LandingHints, timing: Timing) {
         this.timing = timing
         if (hints != this.hints) take(hints)
@@ -87,9 +84,7 @@ class DropFrameView @JvmOverloads constructor(
     private fun take(next: LandingHints) {
         val now = AnimationUtils.currentAnimationTimeMillis()
         guideLines.show(next, now)
-        val locksAcross = next.evenAcross && !hints.evenAcross
-        val locksDown = next.evenDown && !hints.evenDown
-        if (locksAcross || locksDown) pulseStart = now
+        beat.show(next, now)
         hints = next
         invalidate()
     }
@@ -127,31 +122,18 @@ class DropFrameView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val mark = mark ?: return
         val now = AnimationUtils.currentAnimationTimeMillis()
         val fading = layout?.let { guideLines.draw(canvas, it, accent, now, timing.guideMs) } ?: false
-        val pulse = GuideLines.partOf(now - pulseStart, timing.pulseMs)
-        drawFrame(canvas, mark, PULSE_DP * sin(PI.toFloat() * pulse))
-        if (hints.evenAcross != hints.evenDown) drawEvenSides(canvas)
-        if (fading || pulse < 1f) postInvalidateOnAnimation()
-    }
-
-    // The two straight sides with even room beside them, over the white.
-    private fun drawEvenSides(canvas: Canvas) {
-        edge.color = GuideLines.EVEN_COLOR
-        val corner = min(atRadius, min(at.width(), at.height()) / 2f)
-        if (hints.evenAcross) {
-            canvas.drawLine(at.left, at.top + corner, at.left, at.bottom - corner, edge)
-            canvas.drawLine(at.right, at.top + corner, at.right, at.bottom - corner, edge)
-        } else {
-            canvas.drawLine(at.left + corner, at.top, at.right - corner, at.top, edge)
-            canvas.drawLine(at.left + corner, at.bottom, at.right - corner, at.bottom, edge)
+        mark?.let {
+            drawFrame(canvas, it, beat.widerDp(now, timing.pulseMs))
+            if (it.look == Look.LANDS) GuideLines.drawEvenSides(canvas, at, atRadius, hints, edge)
         }
+        if (fading || beat.beating(now, timing.pulseMs)) postInvalidateOnAnimation()
     }
 
     private fun drawFrame(canvas: Canvas, mark: Mark, widerDp: Float) {
         val tint = when (mark.look) {
-            Look.LANDS -> if (hints.evenAcross && hints.evenDown) GuideLines.EVEN_COLOR else Color.WHITE
+            Look.LANDS -> Color.WHITE
             Look.JOINS -> accent
             Look.REFUSED -> REFUSED_COLOR
         }
@@ -177,9 +159,6 @@ class DropFrameView @JvmOverloads constructor(
 
     private companion object {
         const val EDGE_DP = 2f
-
-        // How much wider the edge gets as the room comes out even.
-        const val PULSE_DP = 1f
         const val RING_DP = 3f
         // Black under the edge, 1dp past it on each side.
         const val CASING_DP = 2f

@@ -4,7 +4,11 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
+import android.graphics.RectF
 import androidx.core.graphics.ColorUtils
+import kotlin.math.PI
+import kotlin.math.min
+import kotlin.math.sin
 
 // Nebula: what a landing is in line with (AlignmentGuides). evenAcross and
 // evenDown: it has as much room on its left as on its right, or above as
@@ -14,6 +18,30 @@ data class LandingHints(
     val evenAcross: Boolean = false,
     val evenDown: Boolean = false
 )
+
+// Nebula: the one beat a frame gives as the room beside the item comes out
+// even: how much wider its line is, in dp, `ofMs` for the whole of it.
+internal class EvenBeat {
+
+    private var start = 0L
+    private var hints = LandingHints()
+
+    fun show(next: LandingHints, now: Long) {
+        val locksAcross = next.evenAcross && !hints.evenAcross
+        val locksDown = next.evenDown && !hints.evenDown
+        if (locksAcross || locksDown) start = now
+        hints = next
+    }
+
+    fun widerDp(now: Long, ofMs: Long): Float =
+        WIDER_DP * sin(PI.toFloat() * GuideLines.partOf(now - start, ofMs))
+
+    fun beating(now: Long, ofMs: Long): Boolean = GuideLines.partOf(now - start, ofMs) < 1f
+
+    private companion object {
+        const val WIDER_DP = 1f
+    }
+}
 
 // Nebula: how those lines are drawn, for DropFrameView: a guide in the
 // accent, dashed through a centre, and the page's middle in green where the
@@ -99,6 +127,22 @@ internal class GuideLines(private val density: Float) {
         private const val PAST_DP = 8f
         private const val DASH_ON_DP = 4f
         private const val DASH_OFF_DP = 3f
+
+        // The straight sides of a frame with even room beside them, over its
+        // own line; all of it when the room is even both ways.
+        fun drawEvenSides(canvas: Canvas, at: RectF, radius: Float, hints: LandingHints, line: Paint) {
+            line.color = EVEN_COLOR
+            val corner = min(radius, min(at.width(), at.height()) / 2f)
+            if (hints.evenAcross && hints.evenDown) {
+                canvas.drawRoundRect(at, corner, corner, line)
+            } else if (hints.evenAcross) {
+                canvas.drawLine(at.left, at.top + corner, at.left, at.bottom - corner, line)
+                canvas.drawLine(at.right, at.top + corner, at.right, at.bottom - corner, line)
+            } else if (hints.evenDown) {
+                canvas.drawLine(at.left + corner, at.top, at.right - corner, at.top, line)
+                canvas.drawLine(at.left + corner, at.bottom, at.right - corner, at.bottom, line)
+            }
+        }
 
         // How much of `ofMs` has passed; all of it when there is none.
         fun partOf(passedMs: Long, ofMs: Long): Float =

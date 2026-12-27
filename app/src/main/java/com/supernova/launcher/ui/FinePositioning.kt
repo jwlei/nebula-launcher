@@ -120,7 +120,10 @@ class FinePositioning(
         val outcome = DropOutcome.Place(open.rect)
         grid.show(
             canvas,
-            DragScene(open.itemId, outcome, steps = FINE, guides = AlignmentGuides.Rule.Moved, inPlace = true)
+            DragScene(
+                open.itemId, outcome, steps = FINE,
+                guides = AlignmentGuides.Rule.Moved, frame = DragScene.Frame.OUTLINED
+            )
         )
     }
 

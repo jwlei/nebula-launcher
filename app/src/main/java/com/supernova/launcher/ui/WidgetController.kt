@@ -443,6 +443,7 @@ class WidgetController(
                 val ended = resizeDragActive
                 resizeDragActive = false
                 resizeGrid.hide(animate = true)
+                frame?.even = LandingHints()
                 if (ended) frame?.endDrag()
                 return ended
             }
@@ -466,14 +467,16 @@ class WidgetController(
     }
 
     // The grid on the page under the framed widget, around its canvas's
-    // cells: its free ones, and the drop's frame on those the resize has
-    // snapped to. Both frames slide to each snap in the same time, so they
-    // move as one.
+    // cells: its free ones, and what the dragged edge is in line with. The
+    // resize frame is the drop's too, and its sides show the even room.
     private fun showResizeGrid(frame: WidgetResizeFrame) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
         val outcome = DropOutcome.Place(frame.cellRect)
         val guides = AlignmentGuides.Rule.Resized(frame.draggedEdges)
-        resizeGrid.show(canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, inPlace = true))
+        resizeGrid.show(
+            canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, DragScene.Frame.OWN)
+        )
+        frame.even = resizeGrid.hints
     }
 
     // True while the widget under the finger is handling this gesture itself:
