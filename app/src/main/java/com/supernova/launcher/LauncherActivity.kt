@@ -7524,6 +7524,7 @@ class LauncherActivity :
 
         val iconBinding = ItemIconBinding.inflate(LayoutInflater.from(this))
         com.supernova.launcher.ui.PressScale.attachIcon(iconBinding.icon)
+        iconBinding.root.marksCells = item.itemType != ItemType.FOLDER
         // Icons not rendered yet draw in once they are, off the main thread.
         iconBinding.icon.setImageDrawable(itemIcon(item) { redrawItemIcon(iconBinding, item) })
 

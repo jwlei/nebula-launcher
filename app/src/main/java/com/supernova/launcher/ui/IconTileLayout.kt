@@ -2,15 +2,18 @@ package com.supernova.launcher.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.supernova.launcher.R
+import com.supernova.launcher.data.BlankIcon
 
 // An app's or a folder's tile. It shows its press as the finger lands.
 //
@@ -70,6 +73,23 @@ class IconTileLayout @JvmOverloads constructor(
     }
 
     val fillsCells: Boolean get() = arranged != null
+
+    // Nebula: an app's or a shortcut's, not a folder's: its transparent icon
+    // is marked over all the cells it fills, not in its icon's place alone
+    // (BlankCells, #19).
+    var marksCells = false
+    private val blankCells by lazy { BlankCells(this) }
+
+    override fun dispatchDraw(canvas: Canvas) {
+        val icon = findViewById<ImageView>(R.id.icon)
+        val drawn = icon?.drawable
+        if (icon != null && BlankIcon.isIn(drawn)) {
+            val cells = marksCells && fillsCells
+            BlankIcon.quiet(drawn, cells)
+            if (cells && BlankIcon.Marks.shown) blankCells.draw(canvas, icon.width / BlankCells.SQUARES_ACROSS)
+        }
+        super.dispatchDraw(canvas)
+    }
 
     // The click stays View's own.
     @SuppressLint("ClickableViewAccessibility")

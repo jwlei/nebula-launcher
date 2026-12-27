@@ -39,6 +39,17 @@ object BlankIcon {
         else -> false
     }
 
+    // Its own mark left out, or drawn again: what it is on draws one over all
+    // the cells it takes instead (ui/BlankCells).
+    fun quiet(icon: Drawable?, quiet: Boolean) {
+        when (icon) {
+            is Blank -> icon.quiet = quiet
+            is IconHolder -> icon.held.forEach { quiet(it, quiet) }
+            is DrawableWrapper -> quiet(icon.drawable, quiet)
+            else -> Unit
+        }
+    }
+
     // Whether a faint checkerboard stands where each one is, to find it by
     // (#20): while Show transparent icons is on, and during a drag, which could
     // else let go over one nobody sees.
@@ -62,7 +73,11 @@ object BlankIcon {
         }
 
         private fun redraw(view: View) {
-            if (view is ImageView && isIn(view.drawable)) view.invalidate()
+            if (view is ImageView && isIn(view.drawable)) {
+                view.invalidate()
+                // Its tile may draw the mark for it (ui/BlankCells).
+                (view.parent as? View)?.invalidate()
+            }
             (view as? ViewGroup)?.children?.forEach(::redraw)
         }
     }
@@ -77,8 +92,10 @@ object BlankIcon {
 
         override fun getIntrinsicHeight(): Int = SIZE_PX
 
+        var quiet = false
+
         override fun draw(canvas: Canvas) {
-            if (!Marks.shown) return
+            if (!Marks.shown || quiet) return
             mark?.bounds = bounds
             mark?.draw(canvas)
         }
@@ -97,5 +114,5 @@ object BlankIcon {
     }
 
     private const val SIZE_PX = 48
-    private const val FAINT = 150
+    const val FAINT = 150
 }
