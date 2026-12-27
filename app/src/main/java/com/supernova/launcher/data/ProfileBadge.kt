@@ -8,6 +8,7 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.os.Process
 import android.os.UserHandle
+import android.util.DisplayMetrics
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.graphics.drawable.toDrawable
@@ -66,5 +67,27 @@ class ProfileBadge(private val context: Context) {
 // asked for, One UI hands over a dual app's flattened with its badge on: it
 // was drawn as a legacy icon, small on a plate, and badged again. Asked for
 // at one, it is the app's own.
-fun LauncherActivityInfo.unbadgedIcon(context: Context): Drawable? =
-    getIcon(if (user == Process.myUserHandle()) 0 else context.resources.displayMetrics.densityDpi)
+//
+// Nebula: `scale`, how many times its own size it is rendered at (a large
+// icon, or the icon size settings). Its art is then asked for at the density
+// that size needs, up to the densest apps ship: a picture drawn for this
+// screen and stretched is soft, where the app has a larger one.
+fun LauncherActivityInfo.unbadgedIcon(context: Context, scale: Float = 1f): Drawable? {
+    val screen = context.resources.displayMetrics.densityDpi
+    val sharper = IconDensity.forScale(screen, scale)
+    return getIcon(sharper ?: if (user == Process.myUserHandle()) 0 else screen)
+}
+
+// Nebula: the density an icon enlarged `scale` times is asked for at; null
+// where the screen's own is enough.
+object IconDensity {
+    private val SHIPPED = listOf(
+        DisplayMetrics.DENSITY_XHIGH, DisplayMetrics.DENSITY_XXHIGH, DisplayMetrics.DENSITY_XXXHIGH
+    )
+
+    fun forScale(screenDpi: Int, scale: Float): Int? {
+        if (scale <= 1f) return null
+        val needed = screenDpi * scale
+        return (SHIPPED.firstOrNull { it >= needed } ?: SHIPPED.last()).takeIf { it > screenDpi }
+    }
+}

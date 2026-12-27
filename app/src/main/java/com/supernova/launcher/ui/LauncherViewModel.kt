@@ -281,6 +281,12 @@ class LauncherViewModel(
     // Held so onCleared can remove exactly this view model's listener from
     // the shared catalog.
     private val appChangeListener: (AppChange) -> Unit
+    // The most cells the shorter side of a home screen icon has, and how
+    // many are larger than a cell. Above the init that starts the settings'
+    // collector, which reads it from another thread before a property
+    // declared further down has its value.
+    @Volatile
+    private var largest = LargeIcons.Largest(1, 0)
 
     init {
         // The one place the app list is enumerated. A single collector makes
@@ -837,20 +843,20 @@ class LauncherViewModel(
     // is on this grid, rounded up to a fifth as iconResolution is.
     fun largeIconResolution(prefs: com.supernova.launcher.data.LauncherPrefs, normal: Float): Float {
         val screenDp = getApplication<Application>().resources.configuration.smallestScreenWidthDp
-        val blockDp = screenDp / prefs.gridCols.coerceAtLeast(1).toFloat() * largestSide.coerceAtLeast(2)
-        val large = (blockDp / ICON_BASE_DP).coerceIn(1f, LARGE_ICON_RESOLUTION)
+        val blockDp = screenDp / prefs.gridCols.coerceAtLeast(1).toFloat() * largest.side.coerceAtLeast(2)
+        val density = getApplication<Application>().resources.displayMetrics.density
+        val large = LargeIcons.Sharpness.resolution(
+            blockDp * density, ICON_BASE_DP * density, largest.count,
+            LargeIcons.Sharpness.budgetBytes(catalog.iconCacheKb)
+        )
         return maxOf(normal, kotlin.math.ceil(large * 5f - 0.001f) / 5f)
     }
 
-    // The most cells the shorter side of a home screen icon has.
-    @Volatile
-    private var largestSide = 1
-
     // A resize can need the large copies sharper than they were drawn.
     private suspend fun followLargestIcon() =
-        repository.modelFlow.map(LargeIcons::largestSide).distinctUntilChanged().collect { side ->
+        repository.modelFlow.map(LargeIcons::largest).distinctUntilChanged().collect { now ->
             lookRefresh.withLock {
-                largestSide = side
+                largest = now
                 // Before the first settings are in, they apply it themselves.
                 if (!prefsApplied) return@withLock
                 val prefs = state.value.prefs
@@ -2621,10 +2627,6 @@ class LauncherViewModel(
         const val AUTO_BACKUP_TRIES = 2
         // The icon size settings' top.
         const val MAX_ICON_RESOLUTION = 2f
-        // The most a large icon is rendered at, however many cells it fills:
-        // past it the copies cost more memory than the sharpness is worth.
-        const val LARGE_ICON_RESOLUTION = 5f
-
         // An icon's own size, which the resolutions are times of.
         private const val ICON_BASE_DP = 48f
         // How long a package-callback rescan waits for its burst to settle.

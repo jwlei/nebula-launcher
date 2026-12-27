@@ -123,10 +123,37 @@ object LargeIcons {
         LauncherRepository.applyDisplacement(current, it, item.id, grid.cols, grid.rows)
     }
 
-    // The most cells the shorter side of an icon on the desktop takes: how
-    // sharp the large copies of icons have to be.
-    fun largestSide(model: LauncherModel): Int =
-        model.items.filter { it.isLargeIcon }.maxOfOrNull { minOf(it.spanX, it.spanY) } ?: 1
+    // The most cells the shorter side of an icon on the desktop takes, and
+    // how many large ones there are: how sharp their copies have to be, and
+    // among how many the memory for that is shared (Sharpness).
+    data class Largest(val side: Int, val count: Int)
+
+    fun largest(model: LauncherModel): Largest {
+        val large = model.items.filter { it.isLargeIcon }
+        return Largest(large.maxOfOrNull { minOf(it.spanX, it.spanY) } ?: 1, large.size)
+    }
+
+    // What the large copies are rendered at, in times an icon's own size: as
+    // large as the largest is drawn, where the memory set aside for them
+    // (`budgetBytes`) holds that many so large, and never softer than a
+    // 2 x 2 used to be.
+    object Sharpness {
+        const val LEAST = 2.5f
+        private const val BYTES_A_PIXEL = 4
+        private const val BYTES_A_KB = 1024L
+        private const val SHARE = 4
+
+        // What the large copies may take together: a quarter of the icon
+        // cache (AppCatalog.iconCacheKb).
+        fun budgetBytes(cacheKb: Int): Long = cacheKb * BYTES_A_KB / SHARE
+
+        // drawnPx: the largest's side on the screen; iconPx: an icon's own.
+        fun resolution(drawnPx: Float, iconPx: Float, count: Int, budgetBytes: Long): Float {
+            val each = budgetBytes.toDouble() / count.coerceAtLeast(1) / BYTES_A_PIXEL
+            val most = (kotlin.math.sqrt(each) / iconPx).toFloat().coerceAtLeast(LEAST)
+            return (drawnPx / iconPx).coerceIn(1f, most)
+        }
+    }
 
     // In cells: a spot stored as a part of the page comes back a hair off.
     private const val TOLERANCE = 0.1f

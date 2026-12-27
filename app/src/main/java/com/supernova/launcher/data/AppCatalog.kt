@@ -57,7 +57,7 @@ class AppCatalog(
     private var themedTint = ThemedTint(plate = 0, glyph = 0)
     // An eighth of the heap holds every icon of a large app list; the old
     // fixed 4 MB thrashed at ~55 icons and turned scrolling into re-renders.
-    private val iconCacheKb =
+    val iconCacheKb =
         ((Runtime.getRuntime().maxMemory() / 8) / 1024).toInt().coerceIn(8 * 1024, 64 * 1024)
     private val iconCache = object : LruCache<String, Drawable>(iconCacheKb) {
         override fun sizeOf(key: String, value: Drawable): Int {
@@ -589,7 +589,7 @@ class AppCatalog(
     private fun appOwnIcon(packageName: String, className: String, user: UserHandle): Drawable? {
         val info = resolveActivity(packageName, className, user)
             ?: return OwnSettings.icon(context, packageName, className, user)
-        return dynamicIcons.forDay(info, today()) ?: info.unbadgedIcon(context)
+        return dynamicIcons.forDay(info, today()) ?: info.unbadgedIcon(context, iconRenderer.resolutionScale)
     }
 
     private fun today(): Int = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)

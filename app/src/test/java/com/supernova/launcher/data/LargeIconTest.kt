@@ -125,10 +125,51 @@ class LargeIconTest {
     fun aWidgetIsNotResizedAsAnIcon() =
         assertNull(resized(model(icon("w", 0, 0, type = ItemType.WIDGET)), "w", 0 to 0, 2 to 2))
 
+    // Dropping onto other items, Over widgets only: the widget stays where
+    // it is, under or over the tile.
+    @Test
+    fun withDroppingOverWidgetsOnATileStretchesOverOne() {
+        val m = model(icon("a", 0, 0), icon("w", 1, 0, type = ItemType.WIDGET), icon("b", 0, 1))
+        assertNotNull(resized(m, "a", 0 to 0, 2 to 1))
+        WorkspaceGeometry.allowWidgetOverlap = true
+        try {
+            val next = resized(m, "a", 0 to 0, 2 to 2)!!
+            assertEquals(WorkspaceGeometry.cellRect(0, 0, 2, 2), rect(next, "a"))
+            assertEquals(rect(m, "w"), rect(next, "w"))
+            // An icon in the way still moves aside.
+            assertFalse(rect(m, "b") == rect(next, "b"))
+        } finally {
+            WorkspaceGeometry.allowWidgetOverlap = false
+        }
+    }
+
     @Test
     fun theLargestSideIsTheShorterOne() {
-        assertEquals(1, LargeIcons.largestSide(model(icon("a", 0, 0), icon("b", 0, 1).copy(spanX = 4))))
-        assertEquals(3, LargeIcons.largestSide(model(icon("a", 0, 0, span = 3), icon("b", 3, 0).copy(spanY = 4))))
+        val wide = LargeIcons.largest(model(icon("a", 0, 0), icon("b", 0, 1).copy(spanX = 4)))
+        assertEquals(LargeIcons.Largest(side = 1, count = 1), wide)
+        val two = LargeIcons.largest(model(icon("a", 0, 0, span = 3), icon("b", 3, 0).copy(spanY = 4)))
+        assertEquals(LargeIcons.Largest(side = 3, count = 2), two)
+    }
+
+    // 126px: a 48dp icon on a 420dpi screen, 1080px wide.
+    @Test
+    fun oneIconOverTheScreenIsRenderedAsLargeAsItIsDrawn() =
+        assertEquals(1080f / 126, LargeIcons.Sharpness.resolution(1080f, 126f, 1, 16L shl 20), 0.001f)
+
+    @Test
+    fun manyLargeIconsShareTheMemory() {
+        val ten = LargeIcons.Sharpness.resolution(1080f, 126f, 10, 16L shl 20)
+        assertTrue(ten < 1080f / 126 && ten > 5f)
+        // Each is a square of ten's side, four bytes a pixel: together within the budget.
+        val bytes = 10 * (ten * 126).let { it * it * 4 }
+        assertTrue(bytes <= (16L shl 20) + 1)
+    }
+
+    @Test
+    fun aLargeIconIsNeverSofterThanATwoByTwoWas() {
+        assertEquals(LargeIcons.Sharpness.LEAST, LargeIcons.Sharpness.resolution(1080f, 126f, 50, 4L shl 20), 0f)
+        // One no larger than that is rendered as it is drawn.
+        assertEquals(2f, LargeIcons.Sharpness.resolution(252f, 126f, 50, 4L shl 20), 0f)
     }
 
     @Test
