@@ -4,10 +4,11 @@ import com.supernova.launcher.ui.PlateContent.Box
 
 // Nebula: what stands for the way home while an icon is held in the drawer
 // (HomeDropMark), and where. A plate, where the drawer keeps a strip clear
-// above its first row (the status bar's and the camera's room, and the
-// drawer's own padding); where that strip is too low for one, a thin bar
-// along the list's top with a chip on it. Nothing here moves the list: both
-// are fitted to it. All in px, in one view's coordinates.
+// (the status bar's and the camera's room, and the drawer's own padding):
+// above a search bar or tabs at the top, or else above the list's first row.
+// Where neither is high enough for one, a thin bar along the list's top with
+// a chip on it. Nothing here moves the drawer: both are fitted to it. All in
+// px, in one view's coordinates.
 internal sealed interface HomeDropPlace {
 
     // The top of the free strip. Nothing is drawn above it.
@@ -29,11 +30,12 @@ internal sealed interface HomeDropPlace {
     }
 
     companion object {
-        // list: from the drawer list's top, which is the screen's or the
-        // lower edge of what is above it, to its first row's top at rest.
-        // dp: px to a dp.
-        fun of(list: Box, cutouts: List<Box>, dp: Float): HomeDropPlace =
-            if (list.bottom - list.top < LEAST_STRIP * dp) edgeBar(list, cutouts, dp) else plate(list, dp)
+        // above: from the drawer's top to the first thing in it, a search
+        // bar, tabs or the list. list: from the list's top to its first row's
+        // at rest. dp: px to a dp.
+        fun of(above: Box, list: Box, cutouts: List<Box>, dp: Float): HomeDropPlace =
+            listOf(above, list).firstOrNull { it.bottom - it.top >= LEAST_STRIP * dp }?.let { plate(it, dp) }
+                ?: edgeBar(list, cutouts, dp)
 
         private fun plate(strip: Box, dp: Float): Plate {
             val box = Box(

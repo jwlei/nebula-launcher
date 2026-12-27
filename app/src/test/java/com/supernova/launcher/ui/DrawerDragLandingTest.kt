@@ -46,6 +46,18 @@ class DrawerDragLandingTest {
         assertEquals(DrawerDragLanding.BACK, landing(Over.LIST))
     }
 
+    // The list scrolling up under a finger near its top went back and forth
+    // between two rows.
+    @Test
+    fun whileTheListScrollsTheRowOnlyGoesThatWay() {
+        assertTrue(DrawerDragLanding.follows(from = 5, to = 4, scrolling = -30))
+        assertFalse(DrawerDragLanding.follows(from = 4, to = 5, scrolling = -30))
+        assertTrue(DrawerDragLanding.follows(from = 4, to = 5, scrolling = 30))
+        assertFalse(DrawerDragLanding.follows(from = 5, to = 4, scrolling = 30))
+        assertTrue(DrawerDragLanding.follows(from = 4, to = 5, scrolling = 0))
+        assertTrue(DrawerDragLanding.follows(from = 5, to = 4, scrolling = 0))
+    }
+
     // A folder made in the Work tab, or with a private space app, was stored
     // and never shown.
     @Test

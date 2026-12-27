@@ -7,14 +7,17 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
+import androidx.core.view.isVisible
 
 // Nebula: while an icon is held in the drawer, a plate with a house and "Home
-// screen" on it lies in the strip the drawer keeps clear above its first row
-// (HomeDropPlace): holding the icon there takes it on to the home screen. It
-// covers no icon and moves nothing, so its place comes from the list's own
-// padding. A status bar in that strip is hidden meanwhile (Look.hideBar). With
-// no such strip, as under a search bar or tabs at the top, a thin bar along
-// the list's top and a small chip stand for it. What shows is what works: the
+// screen" on it lies in the strip the drawer keeps clear at its top, above
+// the first row or the search bar or tabs over it (HomeDropPlace): holding the
+// icon there takes it on to the home screen. It covers nothing and moves
+// nothing, so its place comes from how the drawer is laid out. A status bar in
+// that strip is hidden meanwhile (Look.hideBar). With no such strip, as with
+// neither a status bar nor a camera there, a thin bar along the list's top
+// and a small chip stand for it. What shows is what works: the
 // plate, or the chip's height, and anywhere above it (holds). While the finger
 // is there a fill spreads from the house and words for as long as the hold
 // takes (the controller's exit delay), so the wait reads as a wait. They are
@@ -23,6 +26,8 @@ import androidx.core.view.WindowInsetsCompat
 // home screen (a locked desktop): no plate, nowhere counts.
 class HomeDropMark(
     private val host: ViewGroup,
+    // The drawer, and the list in it.
+    private val sheet: ViewGroup,
     private val list: View,
     private val look: Look,
     private val open: Boolean = true
@@ -60,14 +65,18 @@ class HomeDropMark(
         entering = play(ENTER_MS) { shown.entered = it }
     }
 
-    // From the list's top to where its first row rests, in the host.
+    // Where the drawer keeps clear, in the host: down to the first thing
+    // shown in it, and from the list's top to where its first row rests.
     private fun measure(): HomeDropPlace {
         val hostAt = IntArray(2).also(host::getLocationOnScreen)
         val listAt = IntArray(2).also(list::getLocationOnScreen)
         val left = (listAt[0] - hostAt[0]).toFloat()
         val top = (listAt[1] - hostAt[1]).toFloat()
         val strip = PlateContent.Box(left, top, left + list.width, top + list.paddingTop)
-        return HomeDropPlace.of(strip, cutouts(), host.context.dp(1f))
+        val sheetTop = (IntArray(2).also(sheet::getLocationOnScreen)[1] - hostAt[1]).toFloat()
+        val first = sheet.children.filter { it.isVisible }.minOfOrNull { it.y } ?: 0f
+        val above = strip.copy(top = sheetTop, bottom = sheetTop + first)
+        return HomeDropPlace.of(above, strip, cutouts(), host.context.dp(1f))
     }
 
     // Whether the plate lies where the system draws the clock and icons.

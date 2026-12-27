@@ -21,7 +21,7 @@ class DrawerDockDrag(
 
     // row: the dock's cells; host: where the picture is drawn; tabAt: the
     // tab bar's tab under a point on the screen, with its bounds there;
-    // home: the way on to the home screen, above the drawer's first row.
+    // home: the way on to the home screen, at the drawer's top.
     class Parts(
         val row: View,
         val host: ViewGroup,
@@ -70,8 +70,8 @@ class DrawerDockDrag(
 
     override fun move(rawX: Float, rawY: Float): Boolean {
         place(rawX, rawY)
-        // A tab bar at the top lies above the list, where the way home is:
-        // a tab under the finger is a place to drop on first.
+        // A tab bar at the top can lie where the way home is: a tab under
+        // the finger is a place to drop on first.
         val tab = parts.tabAt(rawX, rawY)
         val atTop = tab == null && home.holds(rawY)
         home.armed(atTop)

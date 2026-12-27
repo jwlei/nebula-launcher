@@ -52,7 +52,7 @@ class HomeDropPlaceTest {
     @Test
     fun aPlateIsClearOfTheFirstRowAndOfWhatIsAbove() {
         for (height in 24..90) {
-            // Under a tab bar that ends 100dp down, over a drawer padded so.
+            // Under a bar that ends 100dp down, over a drawer padded so.
             val plate = plate(strip(height.toFloat(), top = 100f))
             assertEquals(dp(104f), plate.box.top, NEAR)
             assertEquals(dp(96f + height), plate.lower, NEAR)
@@ -71,9 +71,38 @@ class HomeDropPlaceTest {
     fun aStripTooLowForAPlateHasTheBarToo() = assertEquals(dp(24f), edgeBar(strip(23.9f)).lower, NEAR)
 
     @Test
-    fun underASearchBarOrTabsTheBarIsAtTheListsTop() {
-        // The camera is above them: the bar is whole.
-        val bar = edgeBar(strip(0f, top = 100f), camera)
+    fun overASearchBarThePlateIsInTheStatusBarsStrip() {
+        val plate = plate(strip(0f, top = 96f), above = 28f)
+        assertBox(box(12f, 4f, 351.4f, 24f), plate.box)
+        assertEquals(dp(24f), plate.lower, NEAR)
+    }
+
+    @Test
+    fun overTabsThePlateIsBesideTheCamera() {
+        val plate = plate(strip(0f, top = 88.3f), camera, above = 40.3f)
+        assertBox(box(12f, 4f, 351.4f, 36.3f), plate.box)
+        assertTrue(plate.lower < dp(40.3f))
+        assertTrue(camera.meets(plate.box))
+    }
+
+    @Test
+    fun overBothItIsTheSameHoweverFarDownTheListIs() {
+        for (cutouts in listOf(emptyArray(), arrayOf(camera))) {
+            val over = plate(strip(0f, top = 88.3f), *cutouts, above = 40.3f)
+            assertEquals(over, plate(strip(0f, top = 160.3f), *cutouts, above = 40.3f))
+        }
+    }
+
+    @Test
+    fun theDrawersTopIsTakenBeforeThePaddingOverTheFirstRow() {
+        assertEquals(dp(24f), plate(strip(30f, top = 100f), above = 28f).lower, NEAR)
+        // With none there, the padding is.
+        assertEquals(dp(126f), plate(strip(30f, top = 100f), above = 0f).lower, NEAR)
+    }
+
+    @Test
+    fun underASearchBarOrTabsAtTheScreensTopTheBarIsAtTheListsTop() {
+        val bar = edgeBar(strip(0f, top = 100f), above = 0f)
         assertBox(box(24f, 101f, 339.4f, 104f), bar.line.single())
         assertEquals(dp(124f), bar.lower, NEAR)
     }
@@ -111,11 +140,12 @@ class HomeDropPlaceTest {
         assertEquals(dp((200.9f + 345.4f) / 2), end.centre, NEAR)
     }
 
-    private fun plate(strip: Box, vararg cutouts: Box) =
-        HomeDropPlace.of(strip, cutouts.toList(), DP) as HomeDropPlace.Plate
+    // above: how far down the first thing in the drawer is.
+    private fun plate(list: Box, vararg cutouts: Box, above: Float = 0f) =
+        HomeDropPlace.of(strip(above), list, cutouts.toList(), DP) as HomeDropPlace.Plate
 
-    private fun edgeBar(strip: Box, vararg cutouts: Box) =
-        HomeDropPlace.of(strip, cutouts.toList(), DP) as HomeDropPlace.EdgeBar
+    private fun edgeBar(list: Box, vararg cutouts: Box, above: Float = 0f) =
+        HomeDropPlace.of(strip(above), list, cutouts.toList(), DP) as HomeDropPlace.EdgeBar
 
     private fun strip(height: Float, top: Float = 0f) = box(0f, top, 363.4f, top + height)
 

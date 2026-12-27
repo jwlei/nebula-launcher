@@ -3262,7 +3262,9 @@ class DrawerController(
         )
         // Under a locked desktop the drawer still rearranges, but nothing
         // goes on to the home screen: no way there is shown or taken.
-        val home = HomeDropMark(root, list, look, open = !viewModel.state.value.prefs.desktopLocked)
+        val home = HomeDropMark(
+            root, binding.drawerSheet, list, look, open = !viewModel.state.value.prefs.desktopLocked
+        )
         val dock = DrawerReorderDrag.Dock({ dockRow.view }, ::dockCellFor)
         return when {
             !canReorder() -> null

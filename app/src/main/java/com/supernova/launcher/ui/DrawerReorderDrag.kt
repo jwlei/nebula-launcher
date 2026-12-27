@@ -20,8 +20,8 @@ import kotlin.math.abs
 // Nebula: an app or folder held in the drawer's list and moved there
 // (LiveDragController.WindowDrag). The rows make room under the finger. Held
 // over the middle of an app, the two make a folder; over a folder, the app
-// goes in; let go over the drawer dock, the item goes on it. Held above the
-// first row (HomeDropMark), the drag leaves for the home screen; held as
+// goes in; let go over the drawer dock, the item goes on it. Held at the
+// drawer's top (HomeDropMark), the drag leaves for the home screen; held as
 // long over another tab, an app goes to that tab's list (TabMove). What a drop
 // does is the drawer's (onDrop).
 // Under letters (AppDrawerAdapter.headed) every row has its place already:
@@ -37,7 +37,7 @@ class DrawerReorderDrag(
 ) : LiveDragController.WindowDrag {
 
     // Where a held item goes besides along the list: the drawer dock, the home
-    // screen (above the first row), or another tab; tabs is null where it can't.
+    // screen (at the drawer's top), or another tab; tabs is null where it can't.
     class Ways(val dock: Dock, val home: HomeDropMark, val tabs: Tabs?)
 
     // view: the dock while it shows. cellFor: the cell a drop on it takes,
@@ -179,8 +179,7 @@ class DrawerReorderDrag(
     override fun move(rawX: Float, rawY: Float): Boolean {
         place(rawX, rawY)
         // A tab the held item can't go to (a folder's, or Work) is no way
-        // home either: a tab bar at the top lies above the list's top edge,
-        // where a hold counts.
+        // home either: a tab bar at the top can lie where a hold counts.
         val overTab = overTab(rawX, rawY) || tabs?.covers(rawX, rawY) == true
         val listAt = IntArray(2).also(list::getLocationOnScreen)
         // At the drawer's top: once held there, it leaves for the home screen.
@@ -193,11 +192,12 @@ class DrawerReorderDrag(
             return !atTop
         }
         lastX = rawX - listAt[0]
-        lastY = rawY - listAt[1]
+        // Over a search bar at the top, as at the list's top edge.
+        lastY = (rawY - listAt[1]).coerceAtLeast(0f)
         val edge = context.dp(SCROLL_EDGE_DP)
         val wanted = when {
             lastY > list.height - cut() - edge -> context.dp(SCROLL_STEP_DP)
-            rawY < home.bottom() + edge -> -context.dp(SCROLL_STEP_DP)
+            rawY < maxOf(home.bottom(), listAt[1]) + edge -> -context.dp(SCROLL_STEP_DP)
             else -> 0
         }
         if (wanted != scrollBy) {
@@ -243,10 +243,16 @@ class DrawerReorderDrag(
             isMiddle(under, x, y) && joins(at, position) && !changedTab() -> aimMerge(position)
             else -> {
                 clearMerge()
-                // The private space's apps stay in their section, and the others out of it.
-                if (!adapter.headed && isPrivate(at) == isPrivate(position)) moveHeld(at, position)
+                if (takesPlaceOf(at, position)) moveHeld(at, position)
             }
         }
+    }
+
+    // The private space's apps stay in their section, and the others out of it.
+    private fun takesPlaceOf(at: Int, position: Int): Boolean {
+        val scrolling = scrollBy.takeIf(list::canScrollVertically) ?: 0
+        return !adapter.headed && isPrivate(at) == isPrivate(position) &&
+            DrawerDragLanding.follows(at, position, scrolling)
     }
 
     private fun joins(at: Int, position: Int): Boolean =
