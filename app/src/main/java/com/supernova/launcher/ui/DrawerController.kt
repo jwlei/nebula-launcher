@@ -27,6 +27,7 @@ import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.SnapHelper
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
@@ -504,31 +505,11 @@ class DrawerController(
     // hurried and the press held until the list has landed, then played back
     // through the window, so it reaches the tab that shows. The next swipe
     // starts from there, and a tap opens the app under it.
-    private val heldTouch = mutableListOf<MotionEvent>()
-    private var holdingTouch = false
+    private val heldTouch = HeldTouch()
 
     // Every touch event, before it reaches a view; true while it is held.
-    fun holdTouch(ev: MotionEvent, replay: (MotionEvent) -> Unit): Boolean {
-        val hold = holdingTouch || (
-            ev.actionMasked == MotionEvent.ACTION_DOWN &&
-                tabSwipe?.settle?.hurry(TAB_HURRY_MS) { replayHeldTouch(replay) } == true
-            )
-        if (hold) {
-            holdingTouch = true
-            heldTouch += MotionEvent.obtain(ev)
-        }
-        return hold
-    }
-
-    private fun replayHeldTouch(replay: (MotionEvent) -> Unit) {
-        holdingTouch = false
-        val events = heldTouch.toList()
-        heldTouch.clear()
-        events.forEach {
-            replay(it)
-            it.recycle()
-        }
-    }
+    fun holdTouch(ev: MotionEvent, replay: (MotionEvent) -> Unit): Boolean =
+        heldTouch.take(ev) { tabSwipe?.settle?.hurry(TAB_HURRY_MS) { heldTouch.replay(replay) } == true }
 
     private fun tabSwipeable(): Boolean =
         currentStyle != DrawerStyle.PAGED_GRID &&
@@ -1593,6 +1574,11 @@ class DrawerController(
                 override fun onChildViewDetachedFromWindow(view: View) = Unit
             }
         )
+        // Nebula: with animations on, a page settles as the pager has it.
+        (binding.drawerPager.getChildAt(0) as? RecyclerView)?.let { pages ->
+            val snap = pages.onFlingListener as? SnapHelper ?: return@let
+            PageLanding.attach(pages, snap, { Animations.enabled(viewModel.state.value.prefs) }, snap::onFling)
+        }
         // Paging is the paged style's scrolling, so it does the same.
         binding.drawerPager.registerOnPageChangeCallback(
             object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {

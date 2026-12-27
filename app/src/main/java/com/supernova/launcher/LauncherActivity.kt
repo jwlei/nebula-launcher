@@ -194,7 +194,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -270,10 +269,12 @@ class LauncherActivity :
     }
     // A home swipe turns the page or swipes up or down, never both (#82).
     private val pageSwipeGuard by lazy {
-        PageSwipeGuard(binding.workspacePager) {
-            ::drawer.isInitialized && !drawer.isVisible && !search.isOpen && !feed.isOpen &&
-                !editMode.isOpen && !desktopPreviews.isShowing && !moveMode.isActive && !drag.isActive
-        }.also { it.iconClaims = ::iconClaimsSideways }
+        PageSwipeGuard(binding.workspacePager, inFront = ::homePagesInFront)
+            .also { it.iconClaims = ::iconClaimsSideways }
+    }
+    // A press while a home page settles waits for it to land (#29).
+    private val pageSettleHold by lazy {
+        com.supernova.launcher.ui.PageSettleHold(binding.workspacePager) { dispatchTouchEvent(it) }
     }
     // A tap on a page indicator dot goes to its page (#453).
     private val indicatorTaps by lazy {
@@ -1893,18 +1894,33 @@ class LauncherActivity :
         Log.i("Super Launcher", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
     }
 
-    // First of all: a drawer tab swipe still settling holds the touch until
-    // it lands, then plays it back through here (DrawerController.holdTouch).
+    // First of all: a drawer tab or home page swipe still settling holds the
+    // touch until it lands, then plays it back through here
+    // (DrawerController.holdTouch, PageSettleHold).
     // Then the page swipe guards, ahead of every route: they have to see each
-    // stream's lift. True while the drawer holds it.
+    // stream's lift. True while the touch is held.
     private fun holdOrGuardTouch(ev: MotionEvent): Boolean {
-        if (::drawer.isInitialized && drawer.holdTouch(ev, ::dispatchTouchEvent)) return true
+        val held = (::drawer.isInitialized && drawer.holdTouch(ev, ::dispatchTouchEvent)) ||
+            (::binding.isInitialized && pageSettleHold.onTouch(ev, ::pressesHomePages))
+        if (held) return true
         if (::binding.isInitialized) {
             pageSwipeGuard.onTouch(ev, openingDrawer = drawerPullArmed)
             if (::drawer.isInitialized) drawer.onPageTouch(ev)
         }
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) onPress()
         return false
+    }
+
+    private fun homePagesInFront(): Boolean =
+        ::drawer.isInitialized && !drawer.isVisible && !search.isOpen && !feed.isOpen &&
+            !editMode.isOpen && !desktopPreviews.isShowing && !moveMode.isActive && !drag.isActive
+
+    // Not one on the dock, which stands still as the pages turn.
+    private fun pressesHomePages(ev: MotionEvent): Boolean {
+        val pager = binding.workspacePager
+        val dock = binding.dockBar
+        val onDock = dock.isShown && ev.y >= dock.top
+        return homePagesInFront() && !onDock && ev.y >= pager.top && ev.y < pager.bottom
     }
 
     // Every press, before it finds its view.
@@ -2092,29 +2108,13 @@ class LauncherActivity :
     private var swipeOwnsStream = false
 
     // The rest of a stream a home swipe ran in is the swipe's: true to drop
-    // the event. A new press also finishes a nearly settled page first.
+    // the event.
     private fun heldBySwipe(ev: MotionEvent): Boolean {
         val held = swipeOwnsStream && ev.actionMasked != MotionEvent.ACTION_DOWN
         if (!held || ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
             swipeOwnsStream = false
         }
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) finishPageSettleForPress()
         return held
-    }
-
-    // A press while a page swipe is still settling: the pager would take it
-    // as a new drag, so a tap on an icon as the page came to rest did
-    // nothing. Close to rest, the page is put there and the press is a
-    // press, as Launcher3 does.
-    private fun finishPageSettleForPress() {
-        val pager = binding.workspacePager
-        val pages = pager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
-        val nearRest = pages != null &&
-            pager.scrollState == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_SETTLING &&
-            abs(pages.computeHorizontalScrollOffset() - pager.currentItem * pages.width) <= dp(SETTLE_TAP_THROUGH_DP)
-        if (!nearRest) return
-        pages?.stopScroll()
-        pager.turnTo(pager.currentItem, false)
     }
 
     // A quick horizontal flick across the dock switches dock pages. Observed,
@@ -2385,7 +2385,9 @@ class LauncherActivity :
             // the whole home screen until the drawer next opened. The
             // settings root's reason (8dc7642).
             defaultFocusHighlightEnabled = false
-            com.supernova.launcher.ui.PageFlingSettle.attach(this)
+            com.supernova.launcher.ui.PageFlingSettle.attach(this) {
+                Animations.enabled(viewModel.state.value.prefs)
+            }
             // A scroll effect leaves every page out of view see-through, and
             // a page that has slid out of the list keeps that look in its
             // cache. Turned off (None, or Disable animations), the effect
@@ -2401,6 +2403,7 @@ class LauncherActivity :
                 override fun onChildViewDetachedFromWindow(view: View) = Unit
             })
         }
+        binding.workspacePager.registerOnPageChangeCallback(pageSettleHold)
         binding.workspacePager.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 if (::editMode.isInitialized && editMode.isOpen) editMode.onPageChanged()
@@ -8186,8 +8189,6 @@ class LauncherActivity :
         private const val OVER_OVERLAYS_ELEVATION_DP = com.supernova.launcher.ui.UndoBar.OVER_OVERLAYS_DP
         // Above the Desktop previews scrim (24dp).
         private const val OVER_PREVIEWS_ELEVATION_DP = 26f
-        // How close to rest a settling page lets a press through as a press.
-        private const val SETTLE_TAP_THROUGH_DP = 48
 
         // The icon box and item padding item_icon declares, and the padding a
         // dock icon column keeps around it instead. Kept here because the
