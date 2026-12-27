@@ -6,11 +6,16 @@ import kotlin.math.abs
 // arithmetic: each row takes the tabs that fit it, in the bar's order.
 // room: the bar's width; height: a row's.
 internal class TabRows(
-    private val room: Int,
-    private val height: Int,
+    val room: Int,
+    val height: Int,
     private val centered: Boolean,
     private val rtl: Boolean
 ) {
+    // Whether a bar measured so has these rows: they are kept from one
+    // measure to the next (DrawerTabs.rowsIn).
+    fun isFor(room: Int, height: Int, centered: Boolean, rtl: Boolean): Boolean =
+        room == this.room && height == this.height && centered == this.centered && rtl == this.rtl
+
     data class Spot(val left: Int, val top: Int)
 
     // The indexes in each row. A tab wider than the bar has a row to itself.

@@ -83,16 +83,22 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val room = MeasureSpec.getSize(widthMeasureSpec)
         val bounded = MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED
-        val placed = if (fit == DrawerTabFit.ROWS && bounded) {
-            TabRows(room, measuredHeight, tabGravity == GRAVITY_CENTER, layoutDirection == LAYOUT_DIRECTION_RTL)
-        } else {
-            null
-        }
+        val placed = if (fit == DrawerTabFit.ROWS && bounded) rowsIn(room, measuredHeight) else null
         val count = placed?.rows(widths)?.size ?: 1
         val was = rows
         rows = placed?.takeIf { count > 1 }
         if (rows != null) setMeasuredDimension(room, measuredHeight * count)
         if ((was == null) != (rows == null)) showMarks()
+    }
+
+    // A bar is measured many times at one size: the same rows serve them all.
+    private var measured: TabRows? = null
+
+    private fun rowsIn(room: Int, rowHeight: Int): TabRows {
+        val centered = tabGravity == GRAVITY_CENTER
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        return measured?.takeIf { it.isFor(room, rowHeight, centered, rtl) }
+            ?: TabRows(room, rowHeight, centered, rtl).also { measured = it }
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
