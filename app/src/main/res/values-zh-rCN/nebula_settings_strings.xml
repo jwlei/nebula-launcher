@@ -767,6 +767,10 @@
     <string name="dock_hide_on_launch_summary">返回主屏幕时，Dock 栏会重新显示</string>
     <string name="search_bar_hint">在主屏幕搜索栏中显示“搜索”</string>
     <string name="drawer_bar_hint">在抽屉搜索栏中显示“搜索”</string>
+    <string name="drawer_bar_results">最佳结果</string>
+    <string name="drawer_bar_results_top">顶部</string>
+    <string name="drawer_bar_results_near">搜索栏旁边</string>
+    <string name="drawer_bar_results_keywords">搜索结果顺序, 结果在底部, 反转结果, 结果在搜索栏上方, search results</string>
     <string name="search_bar_place_free">自由放置</string>
     <string name="search_bar_place_fixed">恢复到固定位置</string>
     <string name="search_bar_free">自由放置，仅在一个页面上</string>

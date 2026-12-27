@@ -767,6 +767,10 @@
     <string name="dock_hide_on_launch_summary">ホーム画面に戻るとドックが再び表示されます</string>
     <string name="search_bar_hint">ホーム画面の検索バーに「検索」と表示</string>
     <string name="drawer_bar_hint">ドロワーの検索バーに「検索」と表示</string>
+    <string name="drawer_bar_results">上位の結果</string>
+    <string name="drawer_bar_results_top">上</string>
+    <string name="drawer_bar_results_near">検索バーの隣</string>
+    <string name="drawer_bar_results_keywords">検索結果の順序, 結果を下に, 結果を逆順, バーの上に結果, search results</string>
     <string name="search_bar_place_free">自由に配置</string>
     <string name="search_bar_place_fixed">固定位置に戻す</string>
     <string name="search_bar_free">1つのページに自由に配置</string>

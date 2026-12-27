@@ -774,6 +774,10 @@
     <string name="dock_hide_on_launch_summary">Ana ekrana döndüğünüzde dock geri gelir</string>
     <string name="search_bar_hint">Ana ekran çubuğunda “Ara” yazısını göster</string>
     <string name="drawer_bar_hint">Çekmece çubuğunda “Ara” yazısını göster</string>
+    <string name="drawer_bar_results">En iyi sonuçlar</string>
+    <string name="drawer_bar_results_top">Üstte</string>
+    <string name="drawer_bar_results_near">Arama çubuğunun yanında</string>
+    <string name="drawer_bar_results_keywords">sonuç sırası, sonuçlar altta, sonuçları ters çevir, çubuğun üstünde sonuçlar, search results</string>
     <string name="search_bar_place_free">Serbest yerleştir</string>
     <string name="search_bar_place_fixed">Sabit yerine döndür</string>
     <string name="search_bar_free">Serbest yerleştirilmiş, tek sayfada</string>

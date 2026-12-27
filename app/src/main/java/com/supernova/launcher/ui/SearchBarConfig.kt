@@ -149,7 +149,10 @@ data class DrawerSearchBarConfig(
     val indexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     // Nebula (H3): the button's one place, beside the tabs or this bar; null
     // until set, read from indexButton and drawerIndexButton (DrawerSearchRow).
-    val indexPlace: IndexButtonPlace? = null
+    val indexPlace: IndexButtonPlace? = null,
+    // Nebula: with the bar at the bottom, its results are laid out from it
+    // up, the best one nearest (SearchGrowUp.inDrawer).
+    val resultsUp: Boolean = false
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 

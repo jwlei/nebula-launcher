@@ -788,6 +788,10 @@
     <string name="dock_hide_on_launch_summary">Dock pojawia się znowu po powrocie na ekran główny</string>
     <string name="search_bar_hint">Pokazuj „Szukaj” w pasku na ekranie głównym</string>
     <string name="drawer_bar_hint">Pokazuj „Szukaj” w pasku w menu aplikacji</string>
+    <string name="drawer_bar_results">Najlepsze wyniki</string>
+    <string name="drawer_bar_results_top">Na górze</string>
+    <string name="drawer_bar_results_near">Obok paska wyszukiwania</string>
+    <string name="drawer_bar_results_keywords">kolejność wyników, wyniki na dole, odwróć wyniki, wyniki nad paskiem, search results</string>
     <string name="search_bar_place_free">Umieść dowolnie</string>
     <string name="search_bar_place_fixed">Wróć na stałe miejsce</string>
     <string name="search_bar_free">Umieszczony dowolnie, na jednej stronie</string>

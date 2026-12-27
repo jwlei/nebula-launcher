@@ -9,6 +9,20 @@ import kotlin.test.assertTrue
 // The drawer's search bar and its Search by index button are switched apart.
 class DrawerSearchRowTest {
 
+    @Test
+    fun resultsStandOnTheBarOnlyWhereItIsAtTheBottom() {
+        fun up(placement: String, picked: Boolean) = SearchGrowUp.inDrawer(
+            LauncherPrefs(
+                searchBarConfig = SearchBarConfig(
+                    drawer = DrawerSearchBarConfig(placement = placement, resultsUp = picked)
+                ).encode()
+            )
+        )
+        assertTrue(up("BOTTOM", picked = true))
+        assertFalse(up("BOTTOM", picked = false))
+        assertFalse(up("TOP", picked = true))
+    }
+
     private fun prefs(field: Boolean, index: Boolean): LauncherPrefs =
         DrawerSearchRow.withIndex(DrawerSearchRow.withField(LauncherPrefs(), field), index)
 

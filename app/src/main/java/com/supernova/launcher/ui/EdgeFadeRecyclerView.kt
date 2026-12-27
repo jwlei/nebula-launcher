@@ -14,6 +14,7 @@ import android.view.MotionEvent
 import androidx.core.graphics.withClip
 import androidx.core.view.children
 import androidx.core.view.isEmpty
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 // A list whose rows fade out towards its top and bottom edges rather than
@@ -138,10 +139,15 @@ open class EdgeFadeRecyclerView @JvmOverloads constructor(
         canvas.restoreToCount(layer)
     }
 
-    // How much of the list is out of sight past the top: the first item's
+    // Nebula: laid out from the bottom up, its last item is the top one.
+    private val fromBottom: Boolean get() = (layoutManager as? LinearLayoutManager)?.reverseLayout == true
+
+    private fun shown(position: Int) = children.firstOrNull { getChildAdapterPosition(it) == position }
+
+    // How much of the list is out of sight past the top: the top item's
     // travel above its resting place, or more than any fade once it has gone.
     private fun hiddenAbove(): Int {
-        val first = children.firstOrNull { getChildAdapterPosition(it) == 0 }
+        val first = shown(if (fromBottom) (adapter?.itemCount ?: 0) - 1 else 0)
         return when {
             first != null -> paddingTop - (layoutManager?.getDecoratedTop(first) ?: paddingTop)
             isEmpty() -> 0
@@ -152,8 +158,7 @@ open class EdgeFadeRecyclerView @JvmOverloads constructor(
     // The same past the bottom, where the list comes to rest above its
     // padding.
     private fun hiddenBelow(): Int {
-        val lastPosition = (adapter?.itemCount ?: 0) - 1
-        val last = children.lastOrNull { getChildAdapterPosition(it) == lastPosition }
+        val last = shown(if (fromBottom) 0 else (adapter?.itemCount ?: 0) - 1)
         val rest = height - paddingBottom
         return when {
             last != null -> (layoutManager?.getDecoratedBottom(last) ?: rest) - rest

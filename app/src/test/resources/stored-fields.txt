@@ -370,6 +370,7 @@ DrawerSearchBarConfig.glassFrost Int = 0
 DrawerSearchBarConfig.glassTint String = ""
 DrawerSearchBarConfig.indexButton String = "OFF"
 DrawerSearchBarConfig.indexPlace String? = null
+DrawerSearchBarConfig.resultsUp Boolean = false
 
 SearchFinds.actions Boolean = true
 SearchFinds.phoneSettings Boolean = true

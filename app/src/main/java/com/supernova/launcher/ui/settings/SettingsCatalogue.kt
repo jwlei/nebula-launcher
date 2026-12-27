@@ -1391,6 +1391,16 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
+                // Nebula: which end the results start from (#27): only over a bar
+                // at the bottom are there two.
+                rows.choice(
+                    R.string.drawer_bar_results, listOf(false, true),
+                    { SearchBarPrefs.drawerBar(it).resultsUp },
+                    { up -> if (up) R.string.drawer_bar_results_near else R.string.drawer_bar_results_top }
+                ) { up -> rows.editDrawerBar { it.copy(resultsUp = up) } }.hiddenWhen {
+                    val bottom = SearchBarPrefs.drawerBar(it).place == DrawerBarPlacement.BOTTOM
+                    dependsOn(R.string.search_bar_place, !bottom)
+                }.waitsOnDrawerField().searchableBy(R.string.drawer_bar_results_keywords),
                 SettingItem.Header(R.string.group_bar_contents),
                 SettingItem.Toggle(
                     R.string.drawer_bar_hint,

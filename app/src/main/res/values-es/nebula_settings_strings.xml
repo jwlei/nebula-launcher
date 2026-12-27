@@ -781,6 +781,10 @@
     <string name="dock_hide_on_launch_summary">El dock reaparece al volver a la pantalla de inicio</string>
     <string name="search_bar_hint">Mostrar “Buscar” en la barra de inicio</string>
     <string name="drawer_bar_hint">Mostrar “Buscar” en la barra del cajón</string>
+    <string name="drawer_bar_results">Mejores resultados</string>
+    <string name="drawer_bar_results_top">Arriba</string>
+    <string name="drawer_bar_results_near">Junto a la barra de búsqueda</string>
+    <string name="drawer_bar_results_keywords">orden de los resultados, resultados abajo, invertir resultados, resultados sobre la barra, search results</string>
     <string name="search_bar_place_free">Colocar libremente</string>
     <string name="search_bar_place_fixed">Volver a la posición fija</string>
     <string name="search_bar_free">Colocada libremente, en una página</string>

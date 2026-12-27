@@ -131,6 +131,8 @@ additions.
   to the home screen, and call or message a phone number you type.
 - Set a timer or an alarm, create an event or open a web address from the
   search bar. Web results can be turned off.
+- With the drawer's search bar at the bottom, the best results can stand right
+  above it.
 - Search by index: tap a letter to see only the apps that start with it.
 - A search window that can sit right above the keyboard, in reach of your
   thumb, with tabs for frequent, recent and new or updated apps.

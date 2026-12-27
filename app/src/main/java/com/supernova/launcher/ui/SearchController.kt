@@ -172,6 +172,13 @@ class SearchController(
             head = adapterOn(list)
         }
 
+        // Nebula: the rows from the field up, or from the top down.
+        fun layOut(up: Boolean): Boolean {
+            adapter.growsUp = up
+            (results.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout = up
+            return up
+        }
+
         // Both, for what is set on every row whichever list it is in.
         val adapters: List<SearchResultsAdapter> get() = listOfNotNull(adapter, head)
 
@@ -214,13 +221,17 @@ class SearchController(
                 // The drawer hides its recent apps immediately after the first
                 // query. Keep their icon position through subsequent keystrokes.
                 val row = binding.drawerFrequentRow
-                if (text.isBlank()) {
+                val up = surface.layOut(up = SearchGrowUp.inDrawer(viewModel.state.value.prefs))
+                if (text.isBlank() || up) {
                     surface.adapter.drawerIconTop = null
                 } else if (row.isVisible && row.isLaidOut) {
                     val cell = row.getChildAt(0)
                     surface.adapter.drawerIconTop = cell?.let { row.top + it.top + it.paddingTop }
                 }
                 surface.pendingDrawerSwap = onReady.takeIf { text.isNotBlank() }
+                // Nebula: another query's best result is in sight, however far
+                // the last one's were scrolled.
+                surface.results.scrollToPosition(0)
                 onQueryChanged(surface, text)
             }
 
@@ -938,11 +949,10 @@ class SearchController(
         val windowMode = windowMode()
         val up = growsUp()
         SearchWindowLook.arrange(ui, up)
-        (ui.searchResults.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout = up
         SearchWindowCard.place(ui, windowMode, up, windowFootPx)
         SearchWindowLook.paint(ui, prefs, styles, windowMode)
         overlaySurface?.let { surface ->
-            surface.adapter.growsUp = up
+            surface.layOut(up)
             surface.appliedStyle = null
             styleSurface(surface)
         }

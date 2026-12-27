@@ -774,6 +774,10 @@
     <string name="dock_hide_on_launch_summary">Το Dock επανέρχεται όταν επιστρέφετε στην αρχική οθόνη</string>
     <string name="search_bar_hint">Εμφάνιση του «Αναζήτηση» στη γραμμή της αρχικής οθόνης</string>
     <string name="drawer_bar_hint">Εμφάνιση του «Αναζήτηση» στη γραμμή του συρταριού</string>
+    <string name="drawer_bar_results">Καλύτερα αποτελέσματα</string>
+    <string name="drawer_bar_results_top">Επάνω</string>
+    <string name="drawer_bar_results_near">Δίπλα στη γραμμή αναζήτησης</string>
+    <string name="drawer_bar_results_keywords">σειρά αποτελεσμάτων, αποτελέσματα κάτω, αντιστροφή αποτελεσμάτων, αποτελέσματα πάνω από τη γραμμή, search results</string>
     <string name="search_bar_place_free">Ελεύθερη τοποθέτηση</string>
     <string name="search_bar_place_fixed">Επιστροφή σε σταθερή θέση</string>
     <string name="search_bar_free">Ελεύθερα τοποθετημένη, σε μία σελίδα</string>
