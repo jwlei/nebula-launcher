@@ -19,8 +19,11 @@ import kotlin.math.abs
 // reused), so the moved views keep their offsets until then: reset() clears
 // them as the rebuild starts, and a lift that changed nothing clears them at
 // once.
+//
+// Nebula: in a bar of several rows (DrawerTabs) the tab goes up and down too,
+// and the others move to where they will be with it let go there (TabRows).
 class TabReorder(
-    private val tabs: TabLayout,
+    private val tabs: DrawerTabs,
     // The bar's indicator colour, put back when a drag ends.
     private val indicatorColor: () -> Int,
     // A duration under the launcher's animation settings (Animations.duration).
@@ -35,6 +38,7 @@ class TabReorder(
 
     // The press under way on a tab view.
     private var downRawX = 0f
+    private var downRawY = 0f
     private var armedView: View? = null
     private var closeMenu: (() -> Unit)? = null
 
@@ -47,13 +51,14 @@ class TabReorder(
     private var startScrollX = 0
     private var indicatorHidden = false
     private var lastRawX = 0f
+    private var lastRawY = 0f
     private var edgeStep = 0
     private val edgeScroll = object : Runnable {
         override fun run() {
             if (dragging == null || edgeStep == 0) return
             val before = tabs.scrollX
             tabs.scrollBy(edgeStep, 0)
-            if (tabs.scrollX != before) follow(lastRawX)
+            if (tabs.scrollX != before) follow(lastRawX, lastRawY)
             tabs.postOnAnimation(this)
         }
     }
@@ -85,6 +90,7 @@ class TabReorder(
             tabs.getTabAt(i)?.view?.apply {
                 animate().cancel()
                 translationX = 0f
+                translationY = 0f
                 translationZ = 0f
             }
         }
@@ -102,14 +108,17 @@ class TabReorder(
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downRawX = ev.rawX
+                downRawY = ev.rawY
                 armedView = null
                 closeMenu = null
             }
             MotionEvent.ACTION_MOVE -> {
-                if (dragging == null && armedView === view && abs(ev.rawX - downRawX) > slop) {
+                val down = if (tabs.rows == null) 0f else abs(ev.rawY - downRawY)
+                val travel = maxOf(abs(ev.rawX - downRawX), down)
+                if (dragging == null && armedView === view && travel > slop) {
                     if (mayMove()) start(view) else armedView = null
                 }
-                if (dragging === view) move(ev.rawX)
+                if (dragging === view) move(ev.rawX, ev.rawY)
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 armedView = null
@@ -123,9 +132,10 @@ class TabReorder(
         return dragging === view
     }
 
-    private fun move(rawX: Float) {
+    private fun move(rawX: Float, rawY: Float) {
         lastRawX = rawX
-        follow(rawX)
+        lastRawY = rawY
+        follow(rawX, rawY)
         edgeStep = edgeStepAt(rawX)
         tabs.removeCallbacks(edgeScroll)
         if (edgeStep != 0) tabs.postOnAnimation(edgeScroll)
@@ -156,8 +166,15 @@ class TabReorder(
 
     // The held tab under the finger, kept within the movable tabs' span, and
     // the tabs between its old and new place moved over by its width.
-    private fun follow(rawX: Float) {
+    private fun follow(rawX: Float, rawY: Float) {
         val view = dragging?.takeIf { from in movableViews.indices } ?: return
+        if (tabs.rows != null) {
+            tabs.carry(view, rawX - downRawX, rawY - downRawY, movableViews, from)?.let { move ->
+                if (move.slot != target) tabs.makeRoom(move, view, animationMs(SHIFT_MS))
+                target = move.slot
+            }
+            return
+        }
         // Nebula: worked out from the bar's start, so a mirrored
         // (right-to-left) bar moves the right way and its span never turns
         // inside out, which crashed the drag.
@@ -186,6 +203,7 @@ class TabReorder(
     }
 
     private fun edgeStepAt(rawX: Float): Int {
+        if (tabs.rows != null) return 0
         val location = IntArray(2)
         tabs.getLocationOnScreen(location)
         val zone = tabs.resources.displayMetrics.density * EDGE_ZONE_DP

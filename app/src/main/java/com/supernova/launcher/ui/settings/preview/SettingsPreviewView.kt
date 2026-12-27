@@ -2312,7 +2312,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val set = sets.of(prefs, has, prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.PAGED_GRID)
             ?: return null
         val tabs = android.view.LayoutInflater.from(context)
-            .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
+            .inflate(R.layout.preview_drawer_tabs, this, false) as com.supernova.launcher.ui.DrawerTabs
         styleTabs(tabs, prefs, resolved)
         // All and the group tabs with their picked icons, Work and Private,
         // in the drawer's order (DrawerTabSlot).
@@ -2342,6 +2342,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
+        tabs.press(resolved.text)
         tabs.getTabAt(sets.opensOn(slots, prefs.drawerDefaultTab) { it.id })?.select()
         return tabs
     }
@@ -2359,7 +2360,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The bar's colours, alignment and selected-tab mark, as
     // DrawerController.applyStyle sets them.
     private fun styleTabs(
-        tabs: com.google.android.material.tabs.TabLayout,
+        tabs: com.supernova.launcher.ui.DrawerTabs,
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface
     ) {
@@ -2374,16 +2375,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.DrawerTabAlign.START -> com.google.android.material.tabs.TabLayout.GRAVITY_START
             com.supernova.launcher.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
-        if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.BUBBLE) {
-            tabs.setSelectedTabIndicator(com.supernova.launcher.ui.TabPill.shape(resources.displayMetrics.density))
-            tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)
-            tabs.isTabIndicatorFullWidth = true
-            tabs.setSelectedTabIndicatorColor(
-                androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, TAB_BUBBLE_ALPHA)
-            )
-        } else {
-            tabs.setSelectedTabIndicatorColor(resolved.accent)
-        }
+        tabs.fit = com.supernova.launcher.data.DrawerExtras.of(prefs).tabFit
+        tabs.mark(prefs.drawerTabStyle, resolved.accent)
     }
 
     // The top row of apps over the list (FrequentAppsRowView), at the
@@ -2754,7 +2747,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).
         const val TAB_TEXT_ALPHA = 0xB3
-        const val TAB_BUBBLE_ALPHA = 0x3D
         const val DRAWER_SORT_BUTTON_DP = 48
 
         // The Search by index button beside the search bar, and beside the

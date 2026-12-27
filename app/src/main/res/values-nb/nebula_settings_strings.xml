@@ -1573,6 +1573,10 @@
     <string name="set_on_page">%1$s · siden %2$s</string>
     <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
     <string name="tab_bar_empty">Ingen faner ennå</string>
+    <string name="drawer_tab_fit">Faner det ikke er plass til</string>
+    <string name="tab_fit_swipe">Sveip sidelengs</string>
+    <string name="tab_fit_rows">Flere rader</string>
+    <string name="drawer_tab_fit_keywords">bryt, to rader, flere rader, mer enn én rad, rull faner, alle faner synlige</string>
     <string name="needs_tab_bar_on">Trenger Fanelinje, på Fanelinje-siden</string>
     <string name="needs_no_remembered_tab">Brukes ikke mens Husk posisjonen, på Appskuff-siden, er på</string>
     <string name="needs_no_tab_swipe">Brukes ikke mens Sveip mellom faner, på Fanelinje-siden, er på</string>

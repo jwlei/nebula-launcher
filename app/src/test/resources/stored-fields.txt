@@ -177,6 +177,7 @@ DrawerExtras.allTab AllTab = {}
 DrawerExtras.newAppsTo String = ""
 DrawerExtras.tabOrder DrawerTabOrder? = null
 DrawerExtras.searchHistoryApart Boolean = false
+DrawerExtras.tabFit String = "SWIPE"
 
 DrawerDock.enabled Boolean = false
 DrawerDock.perTab Boolean = false

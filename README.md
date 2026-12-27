@@ -111,6 +111,7 @@ additions.
   drag into place, and grouped by letter if you like.
 - Tabs and folders, and a dock over the tab bar. Hold an app over a tab to
   move it there, and drag the apps inside a drawer folder to reorder them.
+- Tabs that don't fit on the bar are a swipe to the side, or in several rows.
 - The All tab can be moved, renamed and given a different icon.
 - Each tab can remember scroll position.
 - New apps can go to a tab named New, until you move or clear them, or

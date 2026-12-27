@@ -1904,6 +1904,11 @@
     <string name="needs_tab_bar_on">Needs Tab bar, on the Tab bar page</string>
     <string name="needs_no_remembered_tab">Not used while Remember position, on the App drawer page, is on</string>
     <string name="needs_no_tab_swipe">Not used while Swipe between tabs, on the Tab bar page, is on</string>
+    <!-- A tab bar with more tabs than the screen is wide, and its two choices. -->
+    <string name="drawer_tab_fit">Tabs that don\'t fit</string>
+    <string name="tab_fit_swipe">Swipe sideways</string>
+    <string name="tab_fit_rows">Several rows</string>
+    <string name="drawer_tab_fit_keywords">wrap, two rows, multiple rows, more than one row, scroll tabs, all tabs visible</string>
     <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
     <string name="tab_bar_hidden_notice">The tab bar is hidden, so tabs don\'t show in the drawer. Turn on Tab bar on the Tab bar page to bring them back.</string>
     <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->

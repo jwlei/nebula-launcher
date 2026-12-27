@@ -232,7 +232,7 @@
         <!-- No press ripple on a tab: the indicator (underline or bubble)
              already marks the tab picked (#588). DrawerController gives each
              tab a keyboard focus and hover highlight instead (tabFocus). -->
-        <com.google.android.material.tabs.TabLayout
+        <com.supernova.launcher.ui.DrawerTabs
             android:id="@+id/drawerTabs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

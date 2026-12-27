@@ -325,6 +325,12 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(fit: com.supernova.launcher.ui.DrawerTabFit): Int = when (fit) {
+        com.supernova.launcher.ui.DrawerTabFit.SWIPE -> R.string.tab_fit_swipe
+        com.supernova.launcher.ui.DrawerTabFit.ROWS -> R.string.tab_fit_rows
+    }
+
+    @StringRes
     fun of(style: com.supernova.launcher.ui.DrawerScrollStyle): Int = when (style) {
         com.supernova.launcher.ui.DrawerScrollStyle.SCROLLBAR -> R.string.scroll_style_bar
         com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET -> R.string.scroll_style_alphabet

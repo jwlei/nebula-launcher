@@ -97,6 +97,18 @@ enum class DrawerTabAlign {
     object Names : SettingEnumSerializer<DrawerTabAlign>("DrawerTabAlign", entries, START)
 }
 
+// Nebula: what the drawer's tab bar does with tabs it has no room for
+// (DrawerExtras.tabFit): it scrolls sideways, or goes on in more rows
+// (DrawerTabs).
+@kotlinx.serialization.Serializable(with = DrawerTabFit.Names::class)
+enum class DrawerTabFit {
+    SWIPE,
+    ROWS;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerTabFit>("DrawerTabFit", entries, SWIPE)
+}
+
 // Nebula: which side of the drawer's tab bar the Search by index button sits
 // on (it shows while drawerSearchShow has it); OFF, never set, reads as END.
 // In the search bar's config, the side of that, OFF for not beside it

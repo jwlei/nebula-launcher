@@ -110,7 +110,9 @@ data class DrawerExtras(
     val tabOrder: com.supernova.launcher.ui.DrawerTabOrder? = null,
     // Search's Recent searches goes by its own switch alone, and not by
     // whether the keyboard may learn too (ui/RecentSearches).
-    val searchHistoryApart: Boolean = false
+    val searchHistoryApart: Boolean = false,
+    // Tab bar's Tabs that don't fit (ui/DrawerTabs).
+    val tabFit: com.supernova.launcher.ui.DrawerTabFit = com.supernova.launcher.ui.DrawerTabFit.SWIPE
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

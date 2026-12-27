@@ -50,6 +50,7 @@ object DrawerStyleKey {
         DrawerExtras.of(prefs).drawerScreenCorners,
         // Which Loop drawer pages gives way to (syncPages).
         DrawerPageTabs.on(prefs),
-        DrawerGrow.of(prefs)
+        DrawerGrow.of(prefs),
+        DrawerExtras.of(prefs).tabFit
     )
 }

@@ -4217,6 +4217,8 @@ class DrawerController(
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
         }
         tabBar.centered = prefs.drawerTabAlign == DrawerTabAlign.CENTER
+        tabs.fit = DrawerExtras.of(prefs).tabFit
+        tabIndicatorColor = tabs.mark(prefs.drawerTabStyle, resolvedForBar.accent)
         pressTabs(prefs)
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)
@@ -4231,20 +4233,6 @@ class DrawerController(
         binding.drawerPrivateInstall.setTextColor(resolvedForBar.text)
         binding.drawerPrivateSettings.setTextColor(resolvedForBar.text)
         binding.drawerPrivateLock.setTextColor(resolvedForBar.text)
-        if (prefs.drawerTabStyle == DrawerTabStyle.BUBBLE) {
-            tabs.setSelectedTabIndicator(TabPill.shape(density))
-            tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
-            tabs.isTabIndicatorFullWidth = true
-            tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
-            tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
-        } else {
-            tabs.setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
-            tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_BOTTOM)
-            tabs.isTabIndicatorFullWidth = false
-            tabIndicatorColor = resolvedForBar.accent
-            tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
-        }
-
         applyInsetPadding()
 
         currentStyle = prefs.drawerStyle
@@ -4331,8 +4319,8 @@ class DrawerController(
     // Nebula: a press on a tab, or the button beside them, fills its pill.
     private fun pressTabs(prefs: LauncherPrefs) {
         val color = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
-        val tabs = (0 until binding.drawerTabs.tabCount).mapNotNull { binding.drawerTabs.getTabAt(it)?.view }
-        (tabs + binding.drawerTabsIndexStart + binding.drawerTabsIndexEnd).forEach { TabPill.press(it, color) }
+        binding.drawerTabs.press(color)
+        listOf(binding.drawerTabsIndexStart, binding.drawerTabsIndexEnd).forEach { TabPill.press(it, color) }
     }
 
     // The one that shows, and the row it may have to itself.
@@ -5104,14 +5092,13 @@ class DrawerController(
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
         const val PERCENT = 100f
-        // An unselected tab's label, and the Bubble pill's fill (TabPill).
+        // An unselected tab's label.
         const val TAB_TEXT_ALPHA = 0xB3
         // The drawer dock's keys for the Work and private space tabs.
         const val DOCK_WORK = DrawerDockTabs.WORK
         const val DOCK_PRIVATE = DrawerDockTabs.PRIVATE
         // The panel put up empty for a swipe from a tab with no dock.
         const val EMPTY_DOCK = "empty"
-        const val TAB_BUBBLE_ALPHA = 0x3D
         // A drawer-dock widget whose app is gone: its words in place.
         const val MISSING_WIDGET_TEXT_SP = 12f
 

@@ -77,7 +77,7 @@ internal class DrawerPreviewPage {
             DrawerPart.TABS to {
                 listOf(
                     it.drawerTabBar, it.drawerTabStyle, it.drawerTabContent, it.drawerTabAlign,
-                    it.drawerWorkTab, it.drawerDefaultTab, it.drawerHideAllTab
+                    it.drawerWorkTab, it.drawerDefaultTab, it.drawerHideAllTab, DrawerExtras.of(it).tabFit
                 )
             },
             DrawerPart.HEADINGS to { prefs ->

@@ -2,13 +2,16 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
+import com.supernova.launcher.ui.DrawerTabFit
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editDrawerExtras
 
 // Nebula: the drawer's tab bar, a page of its own under App drawer: the bar,
 // which tabs are on it and the one it opens on, and the swipe between them.
@@ -61,7 +64,12 @@ internal class TabBarPage(
             R.string.drawer_tab_align, DrawerTabAlign.entries,
             { it.drawerTabAlign }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabAlign, it) }.hiddenWhen(tabRows.noTabs)
-            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested()
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
+        rows.choice(
+            R.string.drawer_tab_fit, DrawerTabFit.entries,
+            { DrawerExtras.of(it).tabFit }, { EnumLabels.of(it) }
+        ) { viewModel.editDrawerExtras { copy(tabFit = it) } }.hiddenWhen(tabRows.noTabs)
+            .waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested().searchableBy(R.string.drawer_tab_fit_keywords)
     )
 
     private fun tabs(): List<SettingItem> = listOf(

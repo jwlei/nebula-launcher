@@ -14,6 +14,7 @@ import com.supernova.launcher.ui.BadgeStyle
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerClosing
 import com.supernova.launcher.ui.DrawerGrow
+import com.supernova.launcher.ui.DrawerTabFit
 import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.IndexButtonPlace
@@ -85,6 +86,7 @@ class StoredEnumNamesTest {
         SwipeIcon.entries to "FIRST_APP PREVIEW",
         DrawerClosing.entries to "SAME DROP_AWAY INTO_DOCK FADE_OUT",
         DrawerGrow.entries to "TOP BOTTOM",
+        DrawerTabFit.entries to "SWIPE ROWS",
         LetterPlace.entries to "TOP CENTER BOTTOM",
         MenuAnimation.entries to "GROW ROWS UNROLL",
         MenuHintLook.entries to "SOFT_EDGE SOFT_ARROW ARROW_STRIP SCROLLBAR CUT_ROW",
