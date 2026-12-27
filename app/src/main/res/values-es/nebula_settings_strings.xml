@@ -1501,6 +1501,10 @@
     <string name="page_labels_here">Etiquetas como aquí</string>
     <string name="page_labels_own">Etiquetas personalizadas</string>
     <string name="page_labels_off">Sin etiquetas</string>
+    <string name="drawer_labels_in_search">Los resultados de búsqueda también usan estas etiquetas</string>
+    <string name="label_even_rows_drawer_summary">Las filas reservan espacio para etiquetas de dos líneas, también en los resultados de búsqueda</string>
+    <string name="search_result_labels">Etiquetas de los resultados de aplicaciones</string>
+    <string name="search_result_labels_summary">Como en el cajón de aplicaciones, se ajustan en su página</string>
     <string name="kind_followed">Lo siguen: %1$s</string>
     <string name="kind_own">Estilo propio: %1$s</string>
     <string name="kind_bare">Sin fondo: %1$s</string>

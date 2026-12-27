@@ -1889,6 +1889,13 @@
     <string name="page_labels_here">Labels as set here</string>
     <string name="page_labels_own">Custom labels</string>
     <string name="page_labels_off">Labels off</string>
+    <!-- After "Follows Icons and labels" under the App drawer page's Custom labels: where else they show. -->
+    <string name="drawer_labels_in_search">Search results use these labels too</string>
+    <!-- Under Even row spacing on the App drawer page. -->
+    <string name="label_even_rows_drawer_summary">Rows keep room for two-line labels, in search results too</string>
+    <!-- A row on the Search page that leads to the App drawer page's Custom labels. -->
+    <string name="search_result_labels">Labels of app results</string>
+    <string name="search_result_labels_summary">Same as the app drawer\'s, set on its page</string>
     <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
     <string name="kind_followed">Followed by: %1$s</string>
     <string name="kind_own">Custom style: %1$s</string>

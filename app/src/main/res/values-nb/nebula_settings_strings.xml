@@ -1560,6 +1560,10 @@
     <string name="page_labels_here">Etiketter som valgt her</string>
     <string name="page_labels_own">Egendefinerte etiketter</string>
     <string name="page_labels_off">Etiketter av</string>
+    <string name="drawer_labels_in_search">Søkeresultater bruker også disse etikettene</string>
+    <string name="label_even_rows_drawer_summary">Radene holder av plass til etiketter på to linjer, også i søkeresultater</string>
+    <string name="search_result_labels">Etiketter på appresultater</string>
+    <string name="search_result_labels_summary">Som i appskuffen, satt på siden dens</string>
     <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
     <string name="kind_followed">Følges av: %1$s</string>
     <string name="kind_own">Egendefinert stil: %1$s</string>

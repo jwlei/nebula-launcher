@@ -1521,6 +1521,10 @@
     <string name="page_labels_here">Подписи как здесь</string>
     <string name="page_labels_own">Свои подписи</string>
     <string name="page_labels_off">Подписи выключены</string>
+    <string name="drawer_labels_in_search">В результатах поиска подписи такие же</string>
+    <string name="label_even_rows_drawer_summary">В рядах остаётся место для подписей в две строки, в результатах поиска тоже</string>
+    <string name="search_result_labels">Подписи приложений в результатах</string>
+    <string name="search_result_labels_summary">Как в меню приложений, настраиваются на его странице</string>
     <string name="kind_followed">Следуют этому стилю: %1$s</string>
     <string name="kind_own">Свой стиль: %1$s</string>
     <string name="kind_bare">Без фона: %1$s</string>

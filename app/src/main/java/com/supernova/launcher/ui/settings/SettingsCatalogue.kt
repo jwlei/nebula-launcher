@@ -1078,7 +1078,7 @@ object SettingsCatalogue {
                         R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
                     )
                 } + listOf(
-                evenRowsItem(viewModel, LabelContext.DRAWER) {
+                evenRowsItem(viewModel, LabelContext.DRAWER, R.string.label_even_rows_drawer_summary) {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
                         ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
                 },
@@ -1296,6 +1296,12 @@ object SettingsCatalogue {
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 HomeBarNotes.opensDrawer(context),
+                // Nebula: the results' labels are the app drawer's, set there.
+                SettingItem.SectionLink(
+                    R.string.search_result_labels, icon = R.drawable.ic_settings_drawer,
+                    subtitle = { context.getString(R.string.search_result_labels_summary) },
+                    onClick = { actions.openRow(R.string.settings_section_drawer, R.string.labels_own) }
+                ).apply { elsewhere = true },
                 rows.choice(
                     R.string.search_window_mode, com.supernova.launcher.ui.SearchWindowLook.modes(),
                     { com.supernova.launcher.ui.SearchWindowLook.mode(it) },
@@ -2502,7 +2508,7 @@ object SettingsCatalogue {
                         viewModel.updateLabelOverride(labelContext) { it.copy(off = true) }
                     }
                 },
-                subtitleText = { SurfaceRows.followsIcons(context, own = customized(it)) }
+                subtitleText = { SurfaceRows.followsIcons(context, own = customized(it), labels = labelContext) }
             ).hiddenWhen(sectionHidden).nested(),
             SettingItem.Slider(
                 R.string.label_size,
@@ -2612,6 +2618,7 @@ private val desktopBarOff: (LauncherPrefs) -> Boolean = {
 private fun evenRowsItem(
     viewModel: LauncherViewModel,
     labelContext: LabelContext,
+    @androidx.annotation.StringRes summary: Int = R.string.label_even_rows_summary,
     sectionHidden: (LauncherPrefs) -> SettingItem.HiddenBy?
 ): SettingItem {
     fun customized(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(labelContext).active()
@@ -2621,7 +2628,7 @@ private fun evenRowsItem(
         set = { on ->
             viewModel.setAll(LabelStyler.evenRowsWrites(labelContext, on, viewModel.state.value.prefs))
         },
-        subtitle = R.string.label_even_rows_summary
+        subtitle = summary
     ).hiddenWhen(sectionHidden).nested().waitsOn(R.string.label_single_line) {
         customized(it) && LabelStyler.singleLineFor(labelContext, it)
     }.blockedWhen {

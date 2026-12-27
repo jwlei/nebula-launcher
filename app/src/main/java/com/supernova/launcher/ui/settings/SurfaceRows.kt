@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -148,13 +149,18 @@ object SurfaceRows {
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 
     // Under a switch that sets a size or the labels here in place of Icons
-    // and labels' own: which of the two holds, as Custom style says it.
-    fun followsIcons(context: Context, own: Boolean): String =
-        if (own) {
+    // and labels' own: which of the two holds, as Custom style says it. For
+    // the App drawer's labels also that Search draws its results with them,
+    // which no row on Search's own page sets.
+    fun followsIcons(context: Context, own: Boolean, labels: LabelContext? = null): String {
+        val follows = if (own) {
             context.getString(R.string.surface_own_style_on)
         } else {
             context.getString(R.string.general_follows, context.getString(R.string.settings_section_icons))
         }
+        if (labels != LabelContext.DRAWER) return follows
+        return follows + context.getString(R.string.separator) + context.getString(R.string.drawer_labels_in_search)
+    }
 }
 
 // Nebula: a row that sets the surface's own style: greyed while it follows

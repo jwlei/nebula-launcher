@@ -1481,6 +1481,10 @@
     <string name="page_labels_here">Beschriftungen wie hier</string>
     <string name="page_labels_own">Eigene Beschriftungen</string>
     <string name="page_labels_off">Beschriftungen aus</string>
+    <string name="drawer_labels_in_search">Suchergebnisse nutzen diese Beschriftungen auch</string>
+    <string name="label_even_rows_drawer_summary">Jede Zeile lässt Platz für zweizeilige Beschriftungen, auch in den Suchergebnissen</string>
+    <string name="search_result_labels">Beschriftungen der App-Ergebnisse</string>
+    <string name="search_result_labels_summary">Wie im App-Drawer, auf dessen Seite eingestellt</string>
     <string name="kind_followed">Folgen: %1$s</string>
     <string name="kind_own">Eigener Stil: %1$s</string>
     <string name="kind_bare">Kein Hintergrund: %1$s</string>

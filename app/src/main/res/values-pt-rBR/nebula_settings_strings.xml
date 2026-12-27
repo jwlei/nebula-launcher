@@ -1501,6 +1501,10 @@
     <string name="page_labels_here">Rótulos como aqui</string>
     <string name="page_labels_own">Rótulos personalizados</string>
     <string name="page_labels_off">Rótulos desativados</string>
+    <string name="drawer_labels_in_search">Os resultados da busca também usam estes rótulos</string>
+    <string name="label_even_rows_drawer_summary">Cada linha da grade reserva espaço para rótulos de duas linhas, também nos resultados da busca</string>
+    <string name="search_result_labels">Rótulos dos resultados de apps</string>
+    <string name="search_result_labels_summary">Como na gaveta de apps, definidos na página dela</string>
     <string name="kind_followed">Seguido por: %1$s</string>
     <string name="kind_own">Estilo próprio: %1$s</string>
     <string name="kind_bare">Sem fundo: %1$s</string>

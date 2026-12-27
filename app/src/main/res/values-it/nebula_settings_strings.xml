@@ -1501,6 +1501,10 @@
     <string name="page_labels_here">Etichette come qui</string>
     <string name="page_labels_own">Etichette personalizzate</string>
     <string name="page_labels_off">Etichette disattivate</string>
+    <string name="drawer_labels_in_search">Anche i risultati di ricerca usano queste etichette</string>
+    <string name="label_even_rows_drawer_summary">Ogni fila riserva spazio per etichette su due righe, anche nei risultati di ricerca</string>
+    <string name="search_result_labels">Etichette dei risultati delle app</string>
+    <string name="search_result_labels_summary">Come nel cassetto delle app, si impostano nella sua pagina</string>
     <string name="kind_followed">Lo seguono: %1$s</string>
     <string name="kind_own">Stile personalizzato: %1$s</string>
     <string name="kind_bare">Senza sfondo: %1$s</string>

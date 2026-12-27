@@ -1501,6 +1501,10 @@
     <string name="page_labels_here">Libellés comme ici</string>
     <string name="page_labels_own">Libellés personnalisés</string>
     <string name="page_labels_off">Libellés désactivés</string>
+    <string name="drawer_labels_in_search">Les résultats de recherche utilisent aussi ces libellés</string>
+    <string name="label_even_rows_drawer_summary">Les lignes gardent la place pour des libellés sur deux lignes, aussi dans les résultats de recherche</string>
+    <string name="search_result_labels">Libellés des résultats d’applications</string>
+    <string name="search_result_labels_summary">Comme dans le tiroir d’applications, à régler sur sa page</string>
     <string name="kind_followed">Suivi par : %1$s</string>
     <string name="kind_own">Style personnalisé : %1$s</string>
     <string name="kind_bare">Sans arrière-plan : %1$s</string>

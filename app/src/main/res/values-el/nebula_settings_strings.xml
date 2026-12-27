@@ -1481,6 +1481,10 @@
     <string name="page_labels_here">Ετικέτες όπως εδώ</string>
     <string name="page_labels_own">Προσαρμοσμένες ετικέτες</string>
     <string name="page_labels_off">Ετικέτες ανενεργές</string>
+    <string name="drawer_labels_in_search">Τα αποτελέσματα αναζήτησης χρησιμοποιούν επίσης αυτές τις ετικέτες</string>
+    <string name="label_even_rows_drawer_summary">Οι γραμμές διατηρούν χώρο για ετικέτες δύο γραμμών, και στα αποτελέσματα αναζήτησης</string>
+    <string name="search_result_labels">Ετικέτες αποτελεσμάτων εφαρμογών</string>
+    <string name="search_result_labels_summary">Όπως στο συρτάρι εφαρμογών, ορίζονται στη σελίδα του</string>
     <string name="kind_followed">Ακολουθούν: %1$s</string>
     <string name="kind_own">Προσαρμοσμένο στυλ: %1$s</string>
     <string name="kind_bare">Χωρίς φόντο: %1$s</string>

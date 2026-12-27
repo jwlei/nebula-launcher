@@ -1521,6 +1521,10 @@
     <string name="page_labels_here">Etykiety jak tutaj</string>
     <string name="page_labels_own">Własne etykiety</string>
     <string name="page_labels_off">Etykiety wyłączone</string>
+    <string name="drawer_labels_in_search">Wyniki wyszukiwania też używają tych etykiet</string>
+    <string name="label_even_rows_drawer_summary">W każdym rzędzie jest miejsce na dwuwierszowe etykiety, także w wynikach wyszukiwania</string>
+    <string name="search_result_labels">Etykiety wyników z aplikacjami</string>
+    <string name="search_result_labels_summary">Jak w menu aplikacji, ustawiane na jego stronie</string>
     <string name="kind_followed">Korzysta z tego: %1$s</string>
     <string name="kind_own">Własny styl: %1$s</string>
     <string name="kind_bare">Bez tła: %1$s</string>

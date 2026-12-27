@@ -1461,6 +1461,10 @@
     <string name="page_labels_here">ラベルはここの設定どおり</string>
     <string name="page_labels_own">カスタムラベル</string>
     <string name="page_labels_off">ラベルなし</string>
+    <string name="drawer_labels_in_search">検索結果にもこのラベルが使われます</string>
+    <string name="label_even_rows_drawer_summary">各行に2行分のラベルの高さを確保します（検索結果でも同様）</string>
+    <string name="search_result_labels">アプリの検索結果のラベル</string>
+    <string name="search_result_labels_summary">アプリドロワーと同じです。アプリドロワーのページで設定します</string>
     <string name="kind_followed">従うもの: %1$s</string>
     <string name="kind_own">カスタムスタイル: %1$s</string>
     <string name="kind_bare">背景なし: %1$s</string>
