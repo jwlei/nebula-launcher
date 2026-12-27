@@ -604,7 +604,12 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    A dev release adds nothing to them: its changelog, also of everything
    since the last public release and in the same parts, is on its
    GitHub release page and in its APK as What's new, brought up to date with
-   each build, and not in the repo.
+   each build, and not in the repo. Over it, the page alone lists what each
+   build changed since the one before, newest on top, under
+   `### <version>-dev.<n> (<date>)`: at most twelve `- ` lines a build, no
+   parts, with the fixes to what is itself new since the last public release,
+   which the list below leaves out. They are carried from page to page, and
+   start again after a public release.
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
      release's notes, which the APK carries: `Highlights:`, then up to three
      parts, `Added:`, `Fixed:` and `Adjusted:`, each a line of its own over its
