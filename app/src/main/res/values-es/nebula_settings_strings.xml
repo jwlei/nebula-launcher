@@ -1494,6 +1494,10 @@
     <string name="your_widgets">Tus widgets</string>
     <string name="your_widgets_none">Aún no hay widgets. Mantén pulsado un hueco vacío de la pantalla de inicio y toca «Widgets y accesos».</string>
     <string name="labels_own_on">Con sus propias etiquetas: %1$s</string>
+    <string name="on_each_page">En cada página</string>
+    <string name="page_labels_here">Etiquetas como aquí</string>
+    <string name="page_labels_own">Etiquetas personalizadas</string>
+    <string name="page_labels_off">Sin etiquetas</string>
     <string name="kind_followed">Lo siguen: %1$s</string>
     <string name="kind_own">Estilo propio: %1$s</string>
     <string name="kind_bare">Sin fondo: %1$s</string>

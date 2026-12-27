@@ -1474,6 +1474,10 @@
     <string name="your_widgets">Deine Widgets</string>
     <string name="your_widgets_none">Noch keine Widgets. Halte eine leere Stelle auf dem Startbildschirm gedrückt und tippe auf „Widgets &amp; Verknüpfungen“.</string>
     <string name="labels_own_on">Mit eigenen Beschriftungen: %1$s</string>
+    <string name="on_each_page">Auf jeder Seite</string>
+    <string name="page_labels_here">Beschriftungen wie hier</string>
+    <string name="page_labels_own">Eigene Beschriftungen</string>
+    <string name="page_labels_off">Beschriftungen aus</string>
     <string name="kind_followed">Folgen: %1$s</string>
     <string name="kind_own">Eigener Stil: %1$s</string>
     <string name="kind_bare">Kein Hintergrund: %1$s</string>

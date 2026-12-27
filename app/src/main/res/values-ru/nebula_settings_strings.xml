@@ -1514,6 +1514,10 @@
     <string name="your_widgets">Ваши виджеты</string>
     <string name="your_widgets_none">Виджетов пока нет. Удерживайте пустое место на главном экране и нажмите «Виджеты и ярлыки».</string>
     <string name="labels_own_on">Свои подписи: %1$s</string>
+    <string name="on_each_page">На каждой странице</string>
+    <string name="page_labels_here">Подписи как здесь</string>
+    <string name="page_labels_own">Свои подписи</string>
+    <string name="page_labels_off">Подписи выключены</string>
     <string name="kind_followed">Следуют этому стилю: %1$s</string>
     <string name="kind_own">Свой стиль: %1$s</string>
     <string name="kind_bare">Без фона: %1$s</string>

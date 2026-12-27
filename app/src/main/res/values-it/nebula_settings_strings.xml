@@ -1494,6 +1494,10 @@
     <string name="your_widgets">I tuoi widget</string>
     <string name="your_widgets_none">Ancora nessun widget. Tieni premuto un punto vuoto della schermata Home e tocca “Widget e scorciatoie”.</string>
     <string name="labels_own_on">Con etichette proprie: %1$s</string>
+    <string name="on_each_page">In ogni pagina</string>
+    <string name="page_labels_here">Etichette come qui</string>
+    <string name="page_labels_own">Etichette personalizzate</string>
+    <string name="page_labels_off">Etichette disattivate</string>
     <string name="kind_followed">Lo seguono: %1$s</string>
     <string name="kind_own">Stile personalizzato: %1$s</string>
     <string name="kind_bare">Senza sfondo: %1$s</string>

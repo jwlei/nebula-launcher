@@ -1454,6 +1454,10 @@
     <string name="your_widgets">あなたのウィジェット</string>
     <string name="your_widgets_none">ウィジェットはまだありません。ホーム画面の空いている場所を長押しして「ウィジェット/ショートカット」をタップしてください。</string>
     <string name="labels_own_on">ラベルを個別に設定: %1$s</string>
+    <string name="on_each_page">各ページ</string>
+    <string name="page_labels_here">ラベルはここの設定どおり</string>
+    <string name="page_labels_own">カスタムラベル</string>
+    <string name="page_labels_off">ラベルなし</string>
     <string name="kind_followed">従うもの: %1$s</string>
     <string name="kind_own">カスタムスタイル: %1$s</string>
     <string name="kind_bare">背景なし: %1$s</string>

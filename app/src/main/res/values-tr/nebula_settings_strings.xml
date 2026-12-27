@@ -1474,6 +1474,10 @@
     <string name="your_widgets">Widget\'larınız</string>
     <string name="your_widgets_none">Henüz widget yok. Ana ekranda boş bir yeri basılı tutup “Widget\'lar &amp; kısayollar” seçeneğine dokunun.</string>
     <string name="labels_own_on">Kendi etiketleri var: %1$s</string>
+    <string name="on_each_page">Her sayfada</string>
+    <string name="page_labels_here">Etiketler buradaki gibi</string>
+    <string name="page_labels_own">Özel etiketler</string>
+    <string name="page_labels_off">Etiketler kapalı</string>
     <string name="kind_followed">Bunu izleyenler: %1$s</string>
     <string name="kind_own">Özel stil: %1$s</string>
     <string name="kind_bare">Arka plansız: %1$s</string>

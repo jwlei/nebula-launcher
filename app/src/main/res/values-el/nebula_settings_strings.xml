@@ -1474,6 +1474,10 @@
     <string name="your_widgets">Τα γραφικά σας στοιχεία</string>
     <string name="your_widgets_none">Δεν υπάρχουν ακόμη γραφικά στοιχεία. Κρατήστε πατημένο ένα κενό σημείο στην αρχική οθόνη και πατήστε «Γραφικά &amp; συντομεύσεις».</string>
     <string name="labels_own_on">Έχει δικές του ετικέτες: %1$s</string>
+    <string name="on_each_page">Σε κάθε σελίδα</string>
+    <string name="page_labels_here">Ετικέτες όπως εδώ</string>
+    <string name="page_labels_own">Προσαρμοσμένες ετικέτες</string>
+    <string name="page_labels_off">Ετικέτες ανενεργές</string>
     <string name="kind_followed">Ακολουθούν: %1$s</string>
     <string name="kind_own">Προσαρμοσμένο στυλ: %1$s</string>
     <string name="kind_bare">Χωρίς φόντο: %1$s</string>

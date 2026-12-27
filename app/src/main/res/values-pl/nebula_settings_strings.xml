@@ -1514,6 +1514,10 @@
     <string name="your_widgets">Twoje widżety</string>
     <string name="your_widgets_none">Nie ma jeszcze widżetów. Przytrzymaj puste miejsce na ekranie głównym i dotknij „Widżety i skróty”.</string>
     <string name="labels_own_on">Własne etykiety ma: %1$s</string>
+    <string name="on_each_page">Na każdej stronie</string>
+    <string name="page_labels_here">Etykiety jak tutaj</string>
+    <string name="page_labels_own">Własne etykiety</string>
+    <string name="page_labels_off">Etykiety wyłączone</string>
     <string name="kind_followed">Korzysta z tego: %1$s</string>
     <string name="kind_own">Własny styl: %1$s</string>
     <string name="kind_bare">Bez tła: %1$s</string>

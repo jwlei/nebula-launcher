@@ -102,8 +102,8 @@ class EverydayPhrasesTest {
         "make one icon bigger" to R.string.how_icon_size,
         "one icon bigger" to R.string.how_icon_size,
         // Label font and Label size are in the Icon labels card.
-        "change the font" to R.string.label_group,
-        "bigger text" to R.string.label_group,
+        "change the font" to R.string.label_font,
+        "bigger text" to R.string.label_size,
         "home button" to R.string.home_press_action,
         "home key" to R.string.home_press_action,
         "add tabs" to R.string.drawer_tabs_folders,

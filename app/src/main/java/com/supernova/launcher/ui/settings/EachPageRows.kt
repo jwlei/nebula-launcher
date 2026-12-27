@@ -38,7 +38,9 @@ internal class EachPageRows(private val context: Context, private val actions: S
     }
 
     companion object {
-        private fun percent(scale: Float): Int = (scale * 100f).roundToInt()
+        private const val WHOLE = 100f
+
+        private fun percent(scale: Float): Int = (scale * WHOLE).roundToInt()
 
         val PAGES = listOf(
             Page(

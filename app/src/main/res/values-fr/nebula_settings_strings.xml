@@ -1494,6 +1494,10 @@
     <string name="your_widgets">Vos widgets</string>
     <string name="your_widgets_none">Aucun widget pour l’instant. Appuyez longuement sur un emplacement vide de l’écran d’accueil et touchez « Widgets et raccourcis ».</string>
     <string name="labels_own_on">Avec leurs propres libellés : %1$s</string>
+    <string name="on_each_page">Sur chaque page</string>
+    <string name="page_labels_here">Libellés comme ici</string>
+    <string name="page_labels_own">Libellés personnalisés</string>
+    <string name="page_labels_off">Libellés désactivés</string>
     <string name="kind_followed">Suivi par : %1$s</string>
     <string name="kind_own">Style personnalisé : %1$s</string>
     <string name="kind_bare">Sans arrière-plan : %1$s</string>

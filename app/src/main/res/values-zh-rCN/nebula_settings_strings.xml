@@ -1454,6 +1454,10 @@
     <string name="your_widgets">您的微件</string>
     <string name="your_widgets_none">还没有微件。长按主屏幕的空白处并点按“微件和快捷方式”。</string>
     <string name="labels_own_on">单独设置了标签：%1$s</string>
+    <string name="on_each_page">各个页面</string>
+    <string name="page_labels_here">名称按此处设置</string>
+    <string name="page_labels_own">自定义名称样式</string>
+    <string name="page_labels_off">不显示名称</string>
     <string name="kind_followed">跟随此样式：%1$s</string>
     <string name="kind_own">自定义样式：%1$s</string>
     <string name="kind_bare">无背景：%1$s</string>
