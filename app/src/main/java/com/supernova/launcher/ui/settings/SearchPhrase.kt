@@ -1,24 +1,43 @@
 package com.supernova.launcher.ui.settings
 
 // Nebula: a settings search typed as a sentence ("change font", "make icons
-// bigger", "turn off feed"), where one word no setting has emptied the
-// results. Read only once the query finds nothing, as typed and with its
-// typos put right (SettingsSearchIndex.find), so these words still count
-// wherever they lead somewhere: "turn off animations" is a row. As in
-// SearchSynonyms, every language's words are in the one list, lowercase and
-// without accents.
+// bigger", "turn off the feed"), where one word no setting has emptied the
+// results. The small words are never searched for (typed). The rest is
+// read only once the query finds no row by its name or its words, as typed
+// and with its typos put right (SettingsSearchIndex.find), so those words
+// still count wherever they lead somewhere: "turn off animations" is a row.
+// As in SearchSynonyms, every language's words are in the one list, lowercase
+// and without accents.
 internal object SearchPhrase {
 
-    // Words that say something is to be changed, or only hold the sentence together.
-    private val FILLERS = setOf(
-        "a", "an", "the", "my", "to", "in", "on", "of", "for", "from", "with", "and", "is", "are", "it", "its",
-        "i", "me", "how", "do", "does", "can", "want", "where", "what", "when", "please", "all", "every",
+    // Words that only hold a sentence together. As plain letters they are in
+    // half the rows ("the" in Theme, "in" in Icons, "how" in Show), so a query
+    // with one found the rows that happen to hold it: "hide the dock" was the
+    // drawer dock's switch alone, once named Show the drawer dock.
+    private val SMALL = setOf(
+        "a", "an", "the", "my", "your", "to", "in", "on", "of", "at", "by", "for", "from", "with", "and", "or", "is",
+        "are", "it", "its", "this", "that", "which", "i", "me", "how", "do", "does", "can",
+        // Norwegian. Not "av", which is also the off of "slå av".
+        "en", "ei", "et", "den", "det", "min", "mitt", "mine", "til", "på", "og", "eller", "med", "fra", "er", "som",
+        "jeg", "meg", "hvordan", "kan"
+    )
+
+    // Words that say something is to be changed.
+    private val FILLERS = SMALL + setOf(
+        "want", "where", "what", "when", "please", "all", "every",
         "change", "set", "make", "turn", "get", "use", "put", "add", "give", "choose", "pick", "edit", "adjust",
         // Norwegian.
-        "en", "ei", "et", "min", "mitt", "mine", "til", "på", "av", "og", "med", "jeg", "meg", "hvordan", "kan",
-        "vil", "hvor", "alle", "endre", "bytt", "bytte", "sett", "sette", "gjør", "gjøre", "få", "bruk", "bruke",
+        "av", "vil", "hvor", "alle", "endre", "bytt", "bytte", "sett", "sette", "gjør", "gjøre", "få", "bruk", "bruke",
         "velg", "velge", "legg", "legge"
     )
+
+    // The words a query is searched by, folded: all but the small ones, so
+    // "hide the dock" is looked for as "hide dock". A query of nothing else
+    // stays as typed, since "a" and "in" are also how a word being typed begins.
+    fun typed(query: String): List<String> {
+        val words = SettingsSearchIndex.fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        return words.filter { it !in SMALL }.ifEmpty { words }
+    }
 
     // Words for a thing on or off. They go last: which way to turn it is
     // said, but the row is named by the thing.

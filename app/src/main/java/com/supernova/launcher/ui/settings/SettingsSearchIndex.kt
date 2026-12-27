@@ -98,27 +98,37 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
     // Nebula: what a query found, and the query it was found by where that
     // isn't the one typed (a typo put right, words left out), else null.
-    class Found(val hits: List<Hit>, val corrected: String?)
+    class Found(val hits: List<Hit>, val corrected: String?) {
+        // Whether a row was found by its name or its words, not only by a
+        // word in its description.
+        internal val byName: Boolean get() = hits.any { !it.byDescription }
+    }
 
     // Nebula: search, forgiving one typo a word, and only when the query as
-    // typed finds nothing: looser matching on every query would lengthen lists
-    // that are long already. A word that finds nothing on its own becomes the
-    // index's word it is one typo off (SearchMatch.oneTypoOff), a whole word
-    // before one still being typed, then the shorter, then the commoner one.
-    // Nothing found that way either, the words that find nothing and those
-    // that only make it a sentence are left out (SearchPhrase).
+    // typed finds no row by its name or its words: looser matching on every
+    // query would lengthen lists that are long already. A word that finds
+    // nothing on its own becomes the index's word it is one typo off
+    // (SearchMatch.oneTypoOff), a whole word before one still being typed,
+    // then the shorter, then the commoner one. Nothing found that way either,
+    // the words that find nothing and those that only make it a sentence are
+    // left out (SearchPhrase). A query that finds rows by their descriptions
+    // alone goes the same way, to the first form that finds one by name
+    // ("turn off labels" is two rows that say "off" in passing, "labels" the
+    // rows meant), and keeps what it found where none does.
     // beside: the names of rows the results list that are on no page here
     // (Changed settings, Launcher style). One found is something found, and
     // their words are put right too, though one can still be a typo for a
     // page's row, where it finds nothing with the rest ("changed dock").
     fun find(query: String, prefs: LauncherPrefs, beside: List<String> = emptyList()): Found {
-        val exact = search(query, prefs)
-        if (exact.isNotEmpty() || named(query, beside)) return Found(exact, null)
-        val typed = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        val exact = Found(search(query, prefs), null)
+        if (exact.byName || named(query, beside)) return exact
+        val typed = SearchPhrase.typed(query)
         val righted = listOf(righted(typed, prefs, beside), righted(typed, prefs, emptyList()))
         val loosened = righted.map { it.joinToString(" ") } +
             (righted + listOf(typed)).flatMap { words -> SearchPhrase.shorter(words) { known(it, prefs, beside) } }
-        return loosened.distinct().firstNotNullOfOrNull { found(it, prefs, beside) } ?: Found(exact, null)
+        val others = loosened.distinct().asSequence().mapNotNull { found(it, prefs, beside) }
+        return others.firstOrNull { it.byName || named(it.corrected.orEmpty(), beside) }
+            ?: exact.takeIf { it.hits.isNotEmpty() } ?: others.firstOrNull() ?: exact
     }
 
     private fun named(words: String, beside: List<String>) = beside.any { SearchMatch.finds(words, it) }

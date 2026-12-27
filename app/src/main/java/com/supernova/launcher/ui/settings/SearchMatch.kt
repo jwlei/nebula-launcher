@@ -17,8 +17,8 @@ package com.supernova.launcher.ui.settings
 internal object SearchMatch {
 
     // The query's words, each as the forms it is looked for in.
-    fun words(query: String): List<List<String>> =
-        SettingsSearchIndex.fold(query.trim()).split(' ').filter { it.isNotEmpty() }.map(::forms)
+    // Without the ones that only hold a sentence together (SearchPhrase.typed).
+    fun words(query: String): List<List<String>> = SearchPhrase.typed(query).map(::forms)
 
     // A word, its singular, and the words listed for either. A word still
     // being typed takes the synonyms of the words it starts, once it is
