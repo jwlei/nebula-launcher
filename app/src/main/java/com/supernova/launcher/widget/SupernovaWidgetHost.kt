@@ -456,6 +456,18 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         if (waiting && hosted?.holdsPress != true) longPressFired = performLongClick()
     }
 
+    // Nebula: on the home screen, a tap on an empty spot waits for a second
+    // while two do something there; null off it.
+    var tapHold: WidgetTapHold? = null
+        private set
+
+    fun holdTaps(where: (x: Int, y: Int) -> Boolean) {
+        if (tapHold == null) tapHold = WidgetTapHold(this, { super.dispatchTouchEvent(it) }, where)
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean =
+        tapHold?.onTouch(ev) ?: super.dispatchTouchEvent(ev)
+
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

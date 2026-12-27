@@ -41,7 +41,11 @@ import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.FavoriteWidgets
 import com.supernova.launcher.modes.HomePieces
+import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.homePiece
+import com.supernova.launcher.gesture.Gesture
+import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.widget.SupernovaWidgetHostView
@@ -49,6 +53,7 @@ import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetHostRestore
 import com.supernova.launcher.widget.WidgetResizeFrame
 import com.supernova.launcher.widget.WidgetSizing
+import com.supernova.launcher.widget.WidgetTaps
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
@@ -833,8 +838,15 @@ class WidgetController(
         }
         if (hostView is com.supernova.launcher.widget.SupernovaWidgetHostView && widgetId != null) {
             setScale(hostView, widgetId, WidgetScale.percent(item))
+            hostView.holdTaps { x, y -> doubleTapBound() && WidgetTaps.emptyThough(hostView, x, y) }
         }
         return hostView
+    }
+
+    // Nebula: two taps on the home screen do something, or a swipe after them.
+    private fun doubleTapBound(): Boolean {
+        val bound = GestureDefaults.decode(HomeScreens.onHome(viewModel.state.value.prefs).gestureBindings)
+        return DOUBLE_TAPS.any { (bound[it]?.action ?: GestureAction.NONE) != GestureAction.NONE }
     }
 
     // Nebula: the widget's zoom, and its new box told to it.
@@ -1407,6 +1419,8 @@ class WidgetController(
     }
 
     companion object {
+        private val DOUBLE_TAPS =
+            listOf(Gesture.DOUBLE_TAP, Gesture.DOUBLE_TAP_SWIPE_UP, Gesture.DOUBLE_TAP_SWIPE_DOWN)
         private const val REQUEST_CONFIGURE_WIDGET = 4001
         private const val REQUEST_RECONFIGURE_WIDGET = 4002
         private const val PENDING_WIDGET_STATE = "supernova:pending_widget"

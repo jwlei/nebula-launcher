@@ -1790,6 +1790,7 @@ class LauncherActivity :
         // Nebula: nor does an icon's tap still waiting on a double tap open
         // its app once the home screen is gone.
         IconDoubleTap.cancelPending()
+        com.supernova.launcher.widget.WidgetTapHold.cancelPending()
         homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage)
         if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
@@ -4195,6 +4196,7 @@ class LauncherActivity :
         // Nebula: an icon's tap still waiting on its double tap is off: the
         // press (Home, an action) came after it.
         IconDoubleTap.cancelPending()
+        com.supernova.launcher.widget.WidgetTapHold.cancelPending()
         // Another app's action (#591) is not a home press.
         if (takeExternalAction(intent)) return
         onHomeIntent(intent)
