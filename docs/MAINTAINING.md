@@ -699,9 +699,13 @@ What goes in which part:
   feature, none for its own options.
 - `Fixed:` what went wrong, as the user saw it, in the past tense. Never the
   cause. Several faults of one kind are one line.
-- `Adjusted:` what was there and changed: improved, extended, renamed, removed.
+- `Adjusted:` what was there and changed: improved, extended, replaced, removed.
+  A rename has a line only when what the setting does changed with it, or it
+  became something else (a switch that is now one choice of a setting), and
+  the line says that.
 - Left out: a change too small to look for, a fix to something itself new in
-  this release, documents and tests. Nothing is worded as what Nebula has in
+  this release, documents and tests, and a setting that only has a new name:
+  the settings search finds it by the old one (`OldNames`). Nothing is worded as what Nebula has in
   place of Supernova's.
 
 Before publishing, someone who has not worked on the release reads the list
