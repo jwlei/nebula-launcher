@@ -2547,6 +2547,7 @@ class LauncherActivity :
             drawerOverBars = open
             applyBarIcons(viewModel.state.value.prefs)
         }
+        drawer.dragHidesStatusBar = ::hideStatusBarForDrag
         drawer.onIndexMenu = ::showIndexMenu
         drawer.onSurfaceChanged = { applyBarIcons(viewModel.state.value.prefs) }
     }
@@ -2873,7 +2874,7 @@ class LauncherActivity :
         feed.setStatusBarHidden = { hidden ->
             if (feedHidesStatusBar != hidden) {
                 feedHidesStatusBar = hidden
-                applyStatusBarVisibility(hidden || viewModel.state.value.prefs.hideStatusBar)
+                syncStatusBar(viewModel.state.value.prefs)
             }
         }
         // Edge swipes flip pages rather than run system Back, while nothing
@@ -3195,7 +3196,7 @@ class LauncherActivity :
         if (appliedSystemChrome == key) return
         appliedSystemChrome = key
 
-        applyStatusBarVisibility(prefs.hideStatusBar || feedHidesStatusBar)
+        syncStatusBar(prefs)
 
         window.statusBarColor =
             if (prefs.transparentStatus) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
@@ -3262,6 +3263,26 @@ class LauncherActivity :
     // The feed page asks for the status bar while a full-page card has the
     // screen; it is ORed with the user's own "Hide status bar".
     private var feedHidesStatusBar = false
+
+    // Nebula: so does a drag in the drawer, which keeps the bar's room.
+    private val dragStatusBar = com.supernova.launcher.ui.DragStatusBar()
+
+    private fun hideStatusBarForDrag(hide: Boolean) {
+        if (hide) {
+            val insets = ViewCompat.getRootWindowInsets(binding.root)
+            dragStatusBar.hide(insets?.isVisible(WindowInsetsCompat.Type.statusBars()) == true)
+        } else {
+            if (!dragStatusBar.hidden) return
+            dragStatusBar.show()
+        }
+        syncStatusBar(viewModel.state.value.prefs)
+    }
+
+    private fun syncStatusBar(prefs: LauncherPrefs) {
+        val hide = prefs.hideStatusBar || feedHidesStatusBar
+        if (hide) dragStatusBar.letGo()
+        applyStatusBarVisibility(hide || dragStatusBar.hidden)
+    }
 
     private fun applyStatusBarVisibility(hide: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -3659,7 +3680,8 @@ class LauncherActivity :
             layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, now ->
+            val insets = dragStatusBar.insets(now)
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )

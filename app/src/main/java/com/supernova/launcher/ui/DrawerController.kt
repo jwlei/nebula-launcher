@@ -92,6 +92,10 @@ class DrawerController(
     // An app's menu rows a screen reader also gets as actions on it.
     var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
 
+    // Nebula: a drag in the drawer takes the status bar's place, or gives it
+    // back (HomeDropMark); its room stays as it is.
+    var dragHidesStatusBar: (Boolean) -> Unit = {}
+
     // Nebula: the All tab's icon (ItemIcons.allTabIcon).
     var allTabIcon: (AllTab) -> Drawable = { TabIcons.glyph(context, TabIcons.ALL) }
 
@@ -3251,10 +3255,14 @@ class DrawerController(
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
         val list = binding.drawerRecycler
         val root = binding.root as ViewGroup
-        val motion = { Animations.enabled(viewModel.state.value.prefs) }
+        val look = HomeDropMark.Look(
+            motion = { Animations.enabled(viewModel.state.value.prefs) },
+            accent = { Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER).accent },
+            hideBar = { dragHidesStatusBar(it) }
+        )
         // Under a locked desktop the drawer still rearranges, but nothing
         // goes on to the home screen: no way there is shown or taken.
-        val home = HomeDropMark(root, list, motion, open = !viewModel.state.value.prefs.desktopLocked)
+        val home = HomeDropMark(root, list, look, open = !viewModel.state.value.prefs.desktopLocked)
         val dock = DrawerReorderDrag.Dock({ dockRow.view }, ::dockCellFor)
         return when {
             !canReorder() -> null

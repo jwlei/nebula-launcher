@@ -21,7 +21,7 @@ class DrawerDockDrag(
 
     // row: the dock's cells; host: where the picture is drawn; tabAt: the
     // tab bar's tab under a point on the screen, with its bounds there;
-    // home: the way on to the home screen, at the drawer list's top.
+    // home: the way on to the home screen, above the drawer's first row.
     class Parts(
         val row: View,
         val host: ViewGroup,
