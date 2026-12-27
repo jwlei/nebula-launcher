@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.FinePlacement
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WidgetUnits
@@ -35,7 +36,7 @@ class FinePositioning(
     )
 
     private var session: Session? = null
-    private val grid = DragGridOverlay { viewModel.state.value.prefs }
+    private val grid = DragGridOverlay { viewModel.state.value }
     private val windowRect = Rect()
 
     fun show(item: LauncherItem, anchor: View) {
@@ -116,8 +117,11 @@ class FinePositioning(
 
     private fun showGrid(open: Session) {
         val canvas = open.view.parent as? ViewGroup ?: return
-        val at = rectOf(open.view)
-        grid.show(canvas, open.rect, at.exactCenterX(), at.exactCenterY(), FINE)
+        val outcome = DropOutcome.Place(open.rect)
+        grid.show(
+            canvas,
+            DragScene(open.itemId, outcome, steps = FINE, guides = AlignmentGuides.Rule.Moved, inPlace = true)
+        )
     }
 
     private fun close(open: Session) {

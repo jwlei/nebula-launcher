@@ -32,9 +32,11 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.SystemApps
@@ -113,7 +115,18 @@ class LiveDragController(
         // Nebula: the centre of the icon a drop here would join into a
         // folder, in the page's 0..1 coordinates; null when it lands on its own.
         fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF?
+
+        // Nebula: what a drop here would do, for the frame; null for none.
+        fun hoverOutcome(payload: DragPayload, page: Int, cell: HoverCell): DropOutcome?
+
+        // Nebula: what the page shows moved aside, and called when a preview
+        // starts under a finger held still.
+        val previewMoves: List<WorkspaceGeometry.ReorderMove>
+        var onPreview: () -> Unit
     }
+
+    // A hover's cell, and its exact place in cells (workspacePlacement).
+    class HoverCell(val x: Int, val y: Int, val rawX: Float, val rawY: Float)
 
     interface Host {
         val workspaceAdapter: WorkspacePagerAdapter
@@ -343,9 +356,9 @@ class LiveDragController(
     private var dragTarget: DragTarget = DragTarget.None
     var settlingItemId: String? = null
         private set
-    // The drag grid on the hovered page: sparkles on the cell corners around
-    // the finger, and an outline on the cells the drop would take.
-    private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
+    // The drag grid on the hovered page: its free cells, and a frame showing
+    // what the drop would do.
+    private val dragGrid = DragGridOverlay { viewModel.state.value }
     // Nebula: the ring and the nudge of a landing, and the outline in the
     // place an item is dragged from.
     private val softLanding = SoftLanding(dragLayer)
@@ -356,6 +369,8 @@ class LiveDragController(
     private var lastDragRawY = 0f
     private val hoveredPageLocation = IntArray(2)
     private val pageLocationNow = IntArray(2)
+    // Nebula: and the layout the hover read, for one changed under it.
+    private var hoveredModel: LauncherModel? = null
     private val edgeFlipHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var edgeFlipDirection = 0
     private var edgeFlipPending: Runnable? = null
@@ -1100,6 +1115,14 @@ class LiveDragController(
         return DragPicture(bitmap, rect, outset)
     }
 
+    // Nebula: neighbours moving aside under a finger held still free cells the
+    // grid is to show.
+    init {
+        drops.onPreview = {
+            if (dragTarget is DragTarget.Workspace && dragLayer.isDragging) onLiveDragMove(lastDragRawX, lastDragRawY)
+        }
+    }
+
     // The page can move under a finger that holds still: the desktop drifts
     // back into place as the drawer closes behind a drag out of it, and edit
     // mode zooms out behind a widget from the add sheet. The hover reads the
@@ -1110,7 +1133,8 @@ class LiveDragController(
         val target = dragTarget as? DragTarget.Workspace
         if (target != null && dragLayer.isDragging) {
             target.canvas.getLocationOnScreen(pageLocationNow)
-            if (!pageLocationNow.contentEquals(hoveredPageLocation)) onLiveDragMove(lastDragRawX, lastDragRawY)
+            val moved = !pageLocationNow.contentEquals(hoveredPageLocation)
+            if (moved || viewModel.state.value.model !== hoveredModel) onLiveDragMove(lastDragRawX, lastDragRawY)
         }
         followOrigin()
         true
@@ -1133,7 +1157,7 @@ class LiveDragController(
             dragTarget = target
             enterDragTarget(target)
         }
-        if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
+        if (target is DragTarget.Workspace) hoverWorkspace(target)
         showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
         trackEdgeFlip(rawX, rawY)
     }
@@ -1295,8 +1319,7 @@ class LiveDragController(
         }
     }
 
-    private fun hoverWorkspace(target: DragTarget.Workspace, rawX: Float, rawY: Float) {
-        val payload = activeDragPayload ?: return
+    private fun hoverWorkspace(target: DragTarget.Workspace) {
         // A page mid-flip has no stable cells; the next move after it settles
         // previews again.
         if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
@@ -1309,19 +1332,29 @@ class LiveDragController(
             target.canvas.postInvalidateOnAnimation()
             return
         }
-        val point = dropPointOnCanvas(target.canvas, payload) ?: return
+        val (payload, point) = activeDragPayload
+            ?.let { payload -> dropPointOnCanvas(target.canvas, payload)?.let { payload to it } } ?: return
         target.canvas.getLocationOnScreen(hoveredPageLocation)
+        hoveredModel = viewModel.state.value.model
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
-        dragGrid.show(
-            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY,
-            fine = draggedWidgetSteps(payload, prefs)
-        )
         drops.onDragOverWorkspace(
             payload, target.page, target.canvas,
             max(1, target.canvas.width / max(1, prefs.gridCols)),
             max(1, target.canvas.height / max(1, prefs.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
+        )
+        // After the preview, whose neighbours moved aside free their cells.
+        dragGrid.show(
+            target.canvas,
+            DragScene(
+                (payload as? DragPayload.ExistingItem)?.itemId,
+                drops.hoverOutcome(payload, target.page, HoverCell(p[0].toInt(), p[1].toInt(), p[4], p[5])),
+                drops.previewMoves, draggedWidgetSteps(payload, prefs),
+                if (payload is DragPayload.NewWidget) AlignmentGuides.Rule.Moved else AlignmentGuides.moving(
+                    (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
+                )
+            )
         )
     }
 

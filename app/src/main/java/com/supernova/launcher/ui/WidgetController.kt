@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LauncherItem
@@ -92,8 +93,13 @@ class WidgetController(
         fun chooseFolder(widgetId: Int)
 
         // Nebula: what is in the way of an icon being resized to these cells
-        // slides aside, as it does under a drag; null slides it back.
-        fun previewResize(canvas: ViewGroup, itemId: String, rect: WorkspaceGeometry.CellRect?)
+        // slides aside, as it does under a drag; null slides it back. Returns
+        // what slid aside.
+        fun previewResize(
+            canvas: ViewGroup,
+            itemId: String,
+            rect: WorkspaceGeometry.CellRect?
+        ): List<WorkspaceGeometry.ReorderMove>
 
         // The picker's shortcut rows (create, action, activities).
         fun pickShortcutTarget(target: ShortcutTarget)
@@ -280,10 +286,12 @@ class WidgetController(
 
     // From a press on that frame's edge to its lift. See trackResizeDrag.
     private var resizeDragActive = false
-    // The placement grid while a handle is dragged (#377): the same cell
-    // sparkles and target outline a live drag shows, on the framed widget's
-    // page, with the outline on the cells the resize has snapped to.
-    private val resizeGrid = DragGridOverlay { viewModel.state.value.prefs }
+    // The placement grid while a handle is dragged (#377): the same free
+    // cells and frame a live drag shows, on the framed widget's page, with
+    // the frame on the cells the resize has snapped to.
+    private val resizeGrid = DragGridOverlay { viewModel.state.value }
+    // Nebula: what a resized icon has pushed aside so far (previewResize).
+    private var resizeMoves: List<WorkspaceGeometry.ReorderMove> = emptyList()
     // A press on the framed widget, until it moves or lifts.
     private var pressOnFramedWidget = false
     private var pressStartX = 0f
@@ -420,12 +428,12 @@ class WidgetController(
                 resizeDragActive = false
                 pressOnFramedWidget = false
                 if (frame != null && !host.feedOpen) onFramePress(frame, ev, keepOnPress)
-                if (resizeDragActive && frame != null) showResizeGrid(frame, ev)
+                if (resizeDragActive && frame != null) showResizeGrid(frame)
             }
             MotionEvent.ACTION_MOVE ->
                 if (resizeDragActive) {
                     frame?.dragTo(ev.rawX, ev.rawY)
-                    frame?.let { showResizeGrid(it, ev) }
+                    frame?.let { showResizeGrid(it) }
                 } else if (pressOnFramedWidget && hypot(ev.rawX - pressStartX, ev.rawY - pressStartY) > touchSlop) {
                     pressOnFramedWidget = false
                     dismissResizeFrame()
@@ -444,7 +452,10 @@ class WidgetController(
 
     private fun onFramePress(frame: WidgetResizeFrame, ev: MotionEvent, keepOnPress: Boolean) {
         when (frame.press(ev.rawX, ev.rawY)) {
-            WidgetResizeFrame.Press.EDGE -> resizeDragActive = true
+            WidgetResizeFrame.Press.EDGE -> {
+                resizeDragActive = true
+                resizeMoves = emptyList()
+            }
             WidgetResizeFrame.Press.WIDGET -> {
                 pressOnFramedWidget = true
                 pressStartX = ev.rawX
@@ -455,12 +466,14 @@ class WidgetController(
     }
 
     // The grid on the page under the framed widget, around its canvas's
-    // cells: the sparkles brightest at the finger, the outline on the cells
-    // the frame has snapped to. Both slide to each snap in the same time, so
-    // the outline and the frame standing on it move as one.
-    private fun showResizeGrid(frame: WidgetResizeFrame, ev: MotionEvent) {
+    // cells: its free ones, and the drop's frame on those the resize has
+    // snapped to. Both frames slide to each snap in the same time, so they
+    // move as one.
+    private fun showResizeGrid(frame: WidgetResizeFrame) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
-        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY, resizeSteps)
+        val outcome = DropOutcome.Place(frame.cellRect)
+        val guides = AlignmentGuides.Rule.Resized(frame.draggedEdges)
+        resizeGrid.show(canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, inPlace = true))
     }
 
     // True while the widget under the finger is handling this gesture itself:
@@ -663,7 +676,9 @@ class WidgetController(
         // By the frame's own canvas: a resize binds the page, and with it a
         // new view for the icon.
         if (!isWidget) {
-            frame.onSnap = { cells -> (frame.parent as? ViewGroup)?.let { host.previewResize(it, item.id, cells) } }
+            frame.onSnap = { cells ->
+                resizeMoves = (frame.parent as? ViewGroup)?.let { host.previewResize(it, item.id, cells) }.orEmpty()
+            }
         }
         if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
     }

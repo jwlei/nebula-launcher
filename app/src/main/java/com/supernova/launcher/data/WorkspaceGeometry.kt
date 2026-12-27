@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 // intersect - the shrink lets snapped neighbours share an edge exactly.
 object WorkspaceGeometry {
 
-    private const val EPSILON = 0.08f
+    internal const val EPSILON = 0.08f
     // In half cells: 0.1 is a twentieth of a cell either way.
     private const val ALIGN_TOLERANCE = 0.1f
 
@@ -185,6 +185,12 @@ object WorkspaceGeometry {
         (placing && allowPlacementOverlap) ||
             excludeIds.isNotEmpty() && model.items.any { it.id in excludeIds && it.isBlurPanel }
 
+    // Nebula: whether an item keeps others off the cells it takes on `page`:
+    // not a Blur panel, nor a widget while Widget overlap is on.
+    fun takesCells(item: LauncherItem, page: Int): Boolean =
+        item.container == ContainerType.WORKSPACE && item.page == page &&
+            !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) && !item.isBlurPanel
+
     // The items on a page lying over an area.
     fun idsOverlapping(model: LauncherModel, page: Int, area: CellRect, cols: Int, rows: Int): Set<String> =
         fitted(model, cols, rows).items.filter { item ->
@@ -209,11 +215,7 @@ object WorkspaceGeometry {
         }
         if (ignoreItems || overlapsFreely(model, excludeIds, placing = false)) return true
         return fitted(model, cols, rows).items.none { item ->
-            item.container == ContainerType.WORKSPACE && item.page == page &&
-                item.id !in excludeIds &&
-                !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) &&
-                !item.isBlurPanel &&
-                overlaps(area, itemRect(item, cols, rows))
+            takesCells(item, page) && item.id !in excludeIds && overlaps(area, itemRect(item, cols, rows))
         }
     }
 
@@ -463,10 +465,7 @@ object WorkspaceGeometry {
         // nothing needs to move.
         if (overlapsFreely(model, excludeIds, placing = true)) return emptyList()
         val statics = fitted(model, cols, rows).items.filter {
-            it.container == ContainerType.WORKSPACE && it.page == page &&
-                it.id !in excludeIds &&
-                !(allowWidgetOverlap && it.itemType == ItemType.WIDGET) &&
-                !it.isBlurPanel
+            takesCells(it, page) && it.id !in excludeIds
         }
         val rects = statics.associate { it.id to itemRect(it, cols, rows) }
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }

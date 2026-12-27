@@ -606,7 +606,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val padH = (state.prefs.desktopPaddingH * density).toInt()
             val padV = pagePaddingVPx(state.prefs.desktopPaddingV, density, landscape)
             // Margins, not page padding: the drag grid's views around the
-            // canvas span the whole page, so the sparkles on the grid's outer
+            // canvas span the whole page, so the marks on the grid's outer
             // edge are not clipped at the padding.
             val margins = canvas.layoutParams as ViewGroup.MarginLayoutParams
             if (margins.leftMargin != padH || margins.topMargin != padV ||

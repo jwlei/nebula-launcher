@@ -6,6 +6,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.AlignmentGuides
 import com.supernova.launcher.ui.WidgetResizeUnits
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
@@ -89,6 +90,13 @@ class WidgetResizeFrame(
     private var dragTop = false
     private var dragBottom = false
     private val dragging get() = dragLeft || dragRight || dragTop || dragBottom
+
+    // Nebula: the same, for the grid's guides.
+    val draggedEdges: Set<AlignmentGuides.Edge>
+        get() = setOfNotNull(
+            AlignmentGuides.Edge.LEFT.takeIf { dragLeft }, AlignmentGuides.Edge.RIGHT.takeIf { dragRight },
+            AlignmentGuides.Edge.TOP.takeIf { dragTop }, AlignmentGuides.Edge.BOTTOM.takeIf { dragBottom }
+        )
     private var dragScale = 1f
     private var dragStartX = 0f
     private var dragStartY = 0f

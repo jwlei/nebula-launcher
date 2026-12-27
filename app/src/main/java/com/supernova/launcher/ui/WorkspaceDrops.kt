@@ -11,12 +11,12 @@ import android.widget.Toast
 import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
-import com.supernova.launcher.data.FinePlacement
+import com.supernova.launcher.data.DropAim
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
-import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.NestedFolders
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
@@ -55,7 +55,7 @@ class WorkspaceDrops(
     // Reorder preview ("make space"): while a drag hovers over an
     // occupied spot, the blocking items animate aside after a short pause to
     // show the layout a drop would produce, and animate back if the drag
-    // moves on. The solved arrangement itself is recomputed at drop time.
+    // moves on. The drop makes the moves of the same answer (outcomeOf).
     private val reorderHandler = Handler(Looper.getMainLooper())
     private var pendingReorder: Runnable? = null
     private var reorderHoverKey: ReorderHoverKey? = null
@@ -96,147 +96,177 @@ class WorkspaceDrops(
             payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         mergeHover.show(null, viewModel.state.value.prefs)
         if (keepPreview) reorderHoverKey = null else cancelReorderPreview(animate = false)
+        previewMoves = emptyList()
         if (viewModel.state.value.prefs.desktopLocked) return false
-        val model = viewModel.state.value.model
-        val prefs = viewModel.state.value.prefs
-        when (payload) {
-            is DragPayload.ExistingItem -> {
-                val movingItem = model.items.firstOrNull { it.id == payload.itemId } ?: return false
-                val widget = movingItem.itemType == ItemType.WIDGET
-                if (folderHover(payload, page, rawCellX, rawCellY)) {
-                    // Centre-of-icon drop: the classic merge path, with the
-                    // icon the hover showed, not whatever is stored at the
-                    // drop cell.
-                    val mergeTarget = folderTargetId(page, rawCellX, rawCellY, movingItem.id)
-                    // A folder's app dropped back on its folder stays where
-                    // it was, and flies back in.
-                    if (mergeTarget != null && mergeTarget == movingItem.folderId) return false
-                    viewModel.moveItemToWorkspace(
-                        payload.itemId, page, cellX, cellY, workspaceX, workspaceY, mergeTargetId = mergeTarget
-                    )
-                    pulseFolderTarget(page, rawCellX, rawCellY, movingItem.id)
-                    return true
-                }
-                val large = movingItem.isLargeIcon
-                val target = when {
-                    widget -> widgetDropRect(movingItem, rawCellX, rawCellY)
-                    large -> largeIconRect(movingItem, rawCellX, rawCellY)
-                    else -> iconRectAt(workspaceX, workspaceY, prefs.gridCols, prefs.gridRows)
-                }
-                val (spanX, spanY) = if (widget || large) WorkspaceGeometry.wholeSpans(target) else 1 to 1
-                // Nebula: on its part on the grid, for a widget let go where
-                // it hangs over the edge (FinePlacement).
-                val moves = WorkspaceGeometry.solveReorder(
-                    model, page, FinePlacement.onGrid(target, prefs.gridCols, prefs.gridRows),
-                    prefs.gridCols, prefs.gridRows, setOf(movingItem.id)
-                )
-                if (moves == null && !pageHasRoom(model, page, target, spanX, spanY, setOf(movingItem.id))) {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-                    return false
-                }
-                if (widget) {
-                    viewModel.moveWidget(payload.itemId, page, target, moves.orEmpty())
-                } else if (large) {
-                    // On the 2x2 the hover outlined, centred on it.
-                    val (firstX, firstY) = LargeIcons.cellOf(target)
-                    viewModel.moveItemToWorkspace(
-                        payload.itemId, page, firstX, firstY,
-                        (target.left + target.right) / 2f / prefs.gridCols,
-                        (target.top + target.bottom) / 2f / prefs.gridRows,
-                        moves.orEmpty(), mergeFolders = false
-                    )
-                } else {
-                    viewModel.moveItemToWorkspace(
-                        payload.itemId, page, cellX, cellY, workspaceX, workspaceY,
-                        moves.orEmpty(), mergeFolders = false
-                    )
-                }
-                return true
+        val middle = workspaceX to workspaceY
+        val aim = dropAim(payload, page, LiveDragController.HoverCell(cellX, cellY, rawCellX, rawCellY), middle)
+            ?: return false
+        return when (val outcome = outcomeOf(payload, aim)) {
+            null, DropOutcome.GoesBack -> false
+            is DropOutcome.Refused -> {
+                Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+                false
             }
-            is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder -> {
-                if (payload is DragPayload.DrawerFolder && !viewModel.drawerFolderHasContent(payload.group)) {
-                    return false
-                }
-                // Only an app or a shortcut merges; folderHover is false for
-                // a folder.
-                if (folderHover(payload, page, rawCellX, rawCellY)) {
-                    val mergeTargetId = folderTargetId(page, rawCellX, rawCellY, excludeId = null)
-                    when (payload) {
-                        is DragPayload.DrawerApp -> viewModel.addAppToWorkspace(
-                            payload.app, page, cellX, cellY, workspaceX, workspaceY, mergeTargetId = mergeTargetId
-                        )
-                        is DragPayload.DrawerShortcut -> {
-                            val item = host.shortcutItem(payload)
-                            viewModel.addShortcutToWorkspace(
-                                item.owner, payload.shortcutId, payload.label, page, cellX, cellY,
-                                workspaceX, workspaceY, item.iconBase64, mergeTargetId = mergeTargetId
-                            )
-                        }
-                        else -> return false
-                    }
-                    pulseFolderTarget(page, rawCellX, rawCellY, excludeId = null)
-                    return true
-                }
-                val target = iconRectAt(workspaceX, workspaceY, prefs.gridCols, prefs.gridRows)
-                val moves = WorkspaceGeometry.solveReorder(
-                    model, page, target, prefs.gridCols, prefs.gridRows, emptySet()
-                )
-                if (moves == null && !pageHasRoom(model, page, target, 1, 1, emptySet())) {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-                    return false
-                }
-                val displace = moves.orEmpty()
-                when (payload) {
-                    is DragPayload.DrawerApp -> viewModel.addAppToWorkspace(
-                        payload.app, page, cellX, cellY, workspaceX, workspaceY, displace, mergeFolders = false
-                    )
-                    is DragPayload.DrawerShortcut -> {
-                        val item = host.shortcutItem(payload)
-                        viewModel.addShortcutToWorkspace(
-                            item.owner, payload.shortcutId, payload.label, page, cellX, cellY,
-                            workspaceX, workspaceY, item.iconBase64, displace, mergeFolders = false
-                        )
-                    }
-                    is DragPayload.DrawerFolder -> viewModel.addFolderToWorkspace(
-                        payload.group, payload.apps, page, cellX, cellY, workspaceX, workspaceY, displace
-                    )
-                    else -> Unit
-                }
-                return true
+            is DropOutcome.Join -> {
+                // The icon the hover showed, not whatever is stored at the
+                // drop cell.
+                val landing = Landing(page, cellX to cellY, middle, mergeTargetId = outcome.itemId)
+                put(payload, landing, null).also { if (it) pulseFolderTarget(outcome.itemId) }
             }
-            is DragPayload.NewWidget -> {
-                val anchorX = clampAnchor(cellX, payload.spanX, prefs.gridCols)
-                val anchorY = clampAnchor(cellY, payload.spanY, prefs.gridRows)
-                val target = WorkspaceGeometry.cellRect(anchorX, anchorY, payload.spanX, payload.spanY)
-                // No arrangement makes room: the drop is refused before any
-                // widget id is allocated, so cancelling costs nothing.
-                val moves = WorkspaceGeometry.solveReorder(
-                    model, page, target, prefs.gridCols, prefs.gridRows, emptySet()
-                ) ?: run {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-                    return false
-                }
-                host.bindWidget(payload.info, WidgetController.Target.Workspace(page, anchorX, anchorY, moves))
-                return true
-            }
-            is DragPayload.NewShortcut -> {
-                // As a widget from the sheet: the neighbours in the way move
-                // aside once the row's result lands, nothing is added if its
-                // flow is cancelled, and with no room the flow never starts.
-                val target = iconRectAt(workspaceX, workspaceY, prefs.gridCols, prefs.gridRows)
-                val moves = WorkspaceGeometry.solveReorder(
-                    model, page, target, prefs.gridCols, prefs.gridRows, emptySet()
-                ) ?: run {
-                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
-                    return false
-                }
-                host.placeShortcut(
-                    payload.target, ShortcutPlacer.DropCell(page, cellX, cellY, workspaceX, workspaceY, moves)
-                )
-                return true
+            is DropOutcome.Place ->
+                put(payload, Landing(page, cellX to cellY, middle, outcome.moves), outcome.rect)
+            is DropOutcome.Elsewhere -> {
+                // An item of parts of a cell, whole ones there, is sized as
+                // it is put on them (LauncherRepository.resolvePlacement).
+                val cells = if (sameSize(outcome.rect, aim.target)) outcome.rect else aim.target
+                put(payload, landingOn(page, cells), cells)
             }
         }
     }
+
+    // Where an accepted drop is written: its cell, its middle as a part of the
+    // page, and what steps aside or is joined.
+    private class Landing(
+        val page: Int,
+        cell: Pair<Int, Int>,
+        middle: Pair<Float, Float>,
+        val moves: List<WorkspaceGeometry.ReorderMove> = emptyList(),
+        val mergeTargetId: String? = null
+    ) {
+        val cellX = cell.first
+        val cellY = cell.second
+        val workspaceX = middle.first
+        val workspaceY = middle.second
+        val merges: Boolean get() = mergeTargetId != null
+    }
+
+    private fun sameSize(a: WorkspaceGeometry.CellRect, b: WorkspaceGeometry.CellRect): Boolean =
+        abs((a.right - a.left) - (b.right - b.left)) < SAME_SIZE &&
+            abs((a.bottom - a.top) - (b.bottom - b.top)) < SAME_SIZE
+
+    private fun landingOn(page: Int, rect: WorkspaceGeometry.CellRect): Landing {
+        val prefs = viewModel.state.value.prefs
+        return Landing(
+            page, rect.left.toInt() to rect.top.toInt(),
+            (rect.left + rect.right) / 2f / prefs.gridCols to (rect.top + rect.bottom) / 2f / prefs.gridRows
+        )
+    }
+
+    // Writes the drop. rect: the cells it takes; null when it joins a folder.
+    private fun put(payload: DragPayload, at: Landing, rect: WorkspaceGeometry.CellRect?): Boolean {
+        when (payload) {
+            is DragPayload.ExistingItem -> putExisting(payload.itemId, at, rect)
+            is DragPayload.DrawerApp -> viewModel.addAppToWorkspace(
+                payload.app, at.page, at.cellX, at.cellY, at.workspaceX, at.workspaceY,
+                at.moves, mergeFolders = at.merges, mergeTargetId = at.mergeTargetId
+            )
+            is DragPayload.DrawerShortcut -> {
+                val item = host.shortcutItem(payload)
+                viewModel.addShortcutToWorkspace(
+                    item.owner, payload.shortcutId, payload.label, at.page, at.cellX, at.cellY,
+                    at.workspaceX, at.workspaceY, item.iconBase64,
+                    at.moves, mergeFolders = at.merges, mergeTargetId = at.mergeTargetId
+                )
+            }
+            is DragPayload.DrawerFolder -> viewModel.addFolderToWorkspace(
+                payload.group, payload.apps, at.page, at.cellX, at.cellY, at.workspaceX, at.workspaceY, at.moves
+            )
+            is DragPayload.NewWidget -> {
+                val cells = rect ?: return false
+                host.bindWidget(
+                    payload.info,
+                    WidgetController.Target.Workspace(at.page, cells.left.toInt(), cells.top.toInt(), at.moves)
+                )
+            }
+            // As a widget from the sheet: the neighbours in the way move
+            // aside once the row's result lands, nothing is added if its
+            // flow is cancelled, and with no room the flow never starts.
+            is DragPayload.NewShortcut -> host.placeShortcut(
+                payload.target,
+                ShortcutPlacer.DropCell(at.page, at.cellX, at.cellY, at.workspaceX, at.workspaceY, at.moves)
+            )
+        }
+        return true
+    }
+
+    private fun putExisting(itemId: String, at: Landing, rect: WorkspaceGeometry.CellRect?) {
+        val prefs = viewModel.state.value.prefs
+        val item = viewModel.state.value.model.items.firstOrNull { it.id == itemId } ?: return
+        if (rect != null && item.itemType == ItemType.WIDGET) {
+            viewModel.moveWidget(itemId, at.page, rect, at.moves)
+        } else if (rect != null && item.isLargeIcon) {
+            // On the cells the hover framed, centred on them.
+            val (firstX, firstY) = LargeIcons.cellOf(rect)
+            viewModel.moveItemToWorkspace(
+                itemId, at.page, firstX, firstY,
+                (rect.left + rect.right) / 2f / prefs.gridCols, (rect.top + rect.bottom) / 2f / prefs.gridRows,
+                at.moves, mergeFolders = false
+            )
+        } else {
+            viewModel.moveItemToWorkspace(
+                itemId, at.page, at.cellX, at.cellY, at.workspaceX, at.workspaceY,
+                at.moves, mergeFolders = at.merges, mergeTargetId = at.mergeTargetId
+            )
+        }
+    }
+
+    // A drop's aim: an icon's by its middle on the page, which the settling
+    // picture flies to, and the rest as the hover has it (hoverTargetRect).
+    private fun dropAim(
+        payload: DragPayload,
+        page: Int,
+        cell: LiveDragController.HoverCell,
+        middle: Pair<Float, Float>
+    ): DropAim? {
+        val prefs = viewModel.state.value.prefs
+        val aim = hoverAim(payload, page, cell)
+        val moving = viewModel.state.value.model.items.firstOrNull { it.id == aim?.movingId }
+        val byCells = payload is DragPayload.NewWidget || moving?.itemType == ItemType.WIDGET ||
+            moving?.isLargeIcon == true
+        val target = iconRectAt(middle.first, middle.second, prefs.gridCols, prefs.gridRows)
+        return if (byCells) aim else aim?.copy(target = target)
+    }
+
+    private fun hoverAim(payload: DragPayload, page: Int, cell: LiveDragController.HoverCell): DropAim? {
+        val (target, _) = hoverTargetRect(payload, cell.x, cell.y, cell.rawX, cell.rawY) ?: return null
+        return DropAim(
+            page, target, (payload as? DragPayload.ExistingItem)?.itemId, joinedId(payload, page, cell.rawX, cell.rawY),
+            onlyThere = payload is DragPayload.NewWidget || payload is DragPayload.NewShortcut
+        )
+    }
+
+    // The last answer, kept while the drag stays over one target: the hover
+    // asks at every move, and a full page takes a search to say no.
+    private class Reckoned(
+        val state: LauncherUiState,
+        val payload: DragPayload,
+        val aim: DropAim,
+        val outcome: DropOutcome
+    ) {
+        fun answers(state: LauncherUiState, payload: DragPayload, aim: DropAim): Boolean =
+            this.state.model === state.model && this.state.prefs === state.prefs &&
+                this.payload == payload && this.aim == aim
+    }
+
+    private var reckoned: Reckoned? = null
+
+    private fun outcomeOf(payload: DragPayload, aim: DropAim?): DropOutcome? {
+        val state = viewModel.state.value
+        if (aim == null || state.prefs.desktopLocked) return null
+        val known = reckoned?.takeIf { it.answers(state, payload, aim) }
+            ?: Reckoned(state, payload, aim, reckon(state, payload, aim)).also { reckoned = it }
+        return known.outcome
+    }
+
+    private fun reckon(state: LauncherUiState, payload: DragPayload, aim: DropAim): DropOutcome =
+        if (payload is DragPayload.DrawerFolder && !viewModel.drawerFolderHasContent(payload.group)) {
+            DropOutcome.GoesBack
+        } else {
+            DropOutcome.of(state.model, aim, state.prefs.gridCols to state.prefs.gridRows)
+        }
+
+    override fun hoverOutcome(payload: DragPayload, page: Int, cell: LiveDragController.HoverCell): DropOutcome? =
+        outcomeOf(payload, hoverAim(payload, page, cell))
 
     // Where a placed widget dropped here lands, in cells, keeping its size:
     // its top-left on the hovered cell, or with a widget precision finer
@@ -266,27 +296,6 @@ class WorkspaceDrops(
     fun widgetSteps(item: LauncherItem): com.supernova.launcher.data.WidgetUnits.Steps {
         val (cellWidth, cellHeight) = host.cellSizePx()
         return WidgetDrag.steps(item, viewModel.state.value.prefs, cellWidth.toFloat(), cellHeight.toFloat())
-    }
-
-    // Whether a drop that can't push its neighbours aside still has a free
-    // spot on the page: the repository then places it at the nearest one,
-    // and refuses it only when there is none. Refused, the picture used to
-    // settle into the occupied cell and vanish - a drawer app never added,
-    // a moved icon popping back to where it was.
-    private fun pageHasRoom(
-        model: LauncherModel,
-        page: Int,
-        target: WorkspaceGeometry.CellRect,
-        spanX: Int,
-        spanY: Int,
-        excludeIds: Set<String>
-    ): Boolean {
-        if (WorkspaceGeometry.allowPlacementOverlap) return true
-        val prefs = viewModel.state.value.prefs
-        return WorkspaceGeometry.nearestFreeCell(
-            model, page, (target.left + target.right) / 2f, (target.top + target.bottom) / 2f,
-            spanX, spanY, prefs.gridCols, prefs.gridRows, excludeIds
-        ) != null
     }
 
     // Nebula: the item a drop here joins, as folderHover and folderTargetId
@@ -322,10 +331,9 @@ class WorkspaceDrops(
     }
 
     // Folder merge feedback: the icon the drop landed on swells for a beat.
-    private fun pulseFolderTarget(page: Int, rawCellX: Float, rawCellY: Float, excludeId: String?) {
+    private fun pulseFolderTarget(targetId: String) {
         val prefs = viewModel.state.value.prefs
         if (!Animations.enabled(prefs)) return
-        val targetId = folderTargetId(page, rawCellX, rawCellY, excludeId) ?: return
         host.forEachWorkspaceIcon { _, view ->
             if (view.getTag(R.id.tag_item_id) != targetId) return@forEachWorkspaceIcon
             val duration = Animations.duration(prefs, FOLDER_PULSE_MS)
@@ -453,34 +461,29 @@ class WorkspaceDrops(
         rawCellY: Float
     ) {
         if (viewModel.state.value.prefs.desktopLocked) return
-        val (target, exclude) = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY) ?: return
-        val joins = joinedId(payload, page, rawCellX, rawCellY)
+        val aim = hoverAim(payload, page, LiveDragController.HoverCell(cellX, cellY, rawCellX, rawCellY)) ?: return
+        val (target, joins) = aim.target to aim.joins
         val key = ReorderHoverKey(canvas, page, target.left, target.top, joins)
         if (key == reorderHoverKey) return
         markJoined(canvas, payload, joins)
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
-        if (reorderCanvas !== canvas) previewReorder(emptyMap())
+        if (reorderCanvas !== canvas) previewReorder(emptyList())
         reorderHoverKey = key
         reorderCanvas = canvas
         reorderCellW = cellWidth
         reorderCellH = cellHeight
         if (joins != null) {
-            previewReorder(emptyMap())
+            previewReorder(emptyList())
             return
         }
         val run = Runnable {
             // Left set, the drop took the preview for one still to come and put
             // the neighbours back before moving them (keepPreview).
             pendingReorder = null
-            val prefs = viewModel.state.value.prefs
-            // Nebula: a widget hanging over the grid's edge makes room on its
-            // part on the grid, as the drop does (FinePlacement).
-            val moves = WorkspaceGeometry.solveReorder(
-                viewModel.state.value.model, page, FinePlacement.onGrid(target, prefs.gridCols, prefs.gridRows),
-                prefs.gridCols, prefs.gridRows, exclude
-            )
-            previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
+            val outcome = outcomeOf(payload, aim)
+            previewReorder((outcome as? DropOutcome.Place)?.moves.orEmpty())
+            onPreview()
         }
         pendingReorder = run
         reorderHandler.postDelayed(run, REORDER_HOVER_DELAY_MS)
@@ -491,22 +494,41 @@ class WorkspaceDrops(
         pendingReorder = null
         reorderHoverKey = null
         mergeHover.show(null, viewModel.state.value.prefs.takeIf { animate })
-        previewReorder(emptyMap(), animate)
+        previewReorder(emptyList(), animate)
         reorderCanvas = null
     }
 
     // Nebula: the same for an icon whose edge is dragged (WidgetResizeFrame),
     // at each step: what is in the way of its new cells slides aside, as the
     // resize will move it.
-    fun previewResize(canvas: ViewGroup, itemId: String, rect: WorkspaceGeometry.CellRect?) {
+    // Returns what slid aside, for the grid's free cells.
+    fun previewResize(
+        canvas: ViewGroup,
+        itemId: String,
+        rect: WorkspaceGeometry.CellRect?
+    ): List<WorkspaceGeometry.ReorderMove> {
         val (model, prefs) = viewModel.state.value.let { it.model to it.prefs }
-        val item = model.items.firstOrNull { it.id == itemId } ?: return
+        val item = model.items.firstOrNull { it.id == itemId } ?: return emptyList()
         reorderCanvas = canvas
         reorderCellW = cellSize(canvas.width, prefs.gridCols)
         reorderCellH = cellSize(canvas.height, prefs.gridRows)
         val moves = rect?.let { LargeIcons.moves(model, item, it, LargeIcons.Grid(prefs.gridCols, prefs.gridRows)) }
-        previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
+        return moves.orEmpty().also { previewReorder(offsets(it), animate = true) }
     }
+
+    // What the hovered page shows moved aside, and who is told as that comes
+    // after a pause, with no move of the finger (LiveDragController's grid).
+    override var previewMoves: List<WorkspaceGeometry.ReorderMove> = emptyList()
+        private set
+    override var onPreview: () -> Unit = {}
+
+    private fun previewReorder(moves: List<WorkspaceGeometry.ReorderMove>, animate: Boolean = true) {
+        previewMoves = moves
+        previewReorder(offsets(moves), animate)
+    }
+
+    private fun offsets(moves: List<WorkspaceGeometry.ReorderMove>): Map<String, Pair<Int, Int>> =
+        moves.associate { it.itemId to (it.dCellX to it.dCellY) }
 
     // Shifts the hovered page's children by cell deltas (empty map reverts).
     // Only the translation moves; the model stays untouched until the drop.
@@ -556,6 +578,9 @@ class WorkspaceDrops(
 
         // An icon's point is its centre, half a cell in from its cell's edge.
         const val HALF_CELL = 0.5f
+
+        // In cells, far below a step.
+        const val SAME_SIZE = 0.01f
 
         // What an icon dropped on its middle joins, or makes a folder with.
         val FOLDER_TARGETS = setOf(ItemType.APP, ItemType.SHORTCUT, ItemType.FOLDER)

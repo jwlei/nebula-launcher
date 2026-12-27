@@ -1,0 +1,107 @@
+package com.supernova.launcher.ui
+
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.DashPathEffect
+import android.graphics.Paint
+import androidx.core.graphics.ColorUtils
+
+// Nebula: what a landing is in line with (AlignmentGuides). evenAcross and
+// evenDown: it has as much room on its left as on its right, or above as
+// below (EvenRoom).
+data class LandingHints(
+    val guides: List<AlignmentGuides.Guide> = emptyList(),
+    val evenAcross: Boolean = false,
+    val evenDown: Boolean = false
+)
+
+// Nebula: how those lines are drawn, for DropFrameView: a guide in the
+// accent, dashed through a centre, and the page's middle in green where the
+// room is even. Each over a wider black one, for a pale wallpaper.
+internal class GuideLines(private val density: Float) {
+
+    private class Shown(val guide: AlignmentGuides.Guide, val since: Long)
+
+    private val dash = DashPathEffect(floatArrayOf(DASH_ON_DP * density, DASH_OFF_DP * density), 0f)
+    private val casing = stroke()
+    private val line = stroke()
+    private var shown: List<Shown> = emptyList()
+    private var hints = LandingHints()
+
+    private fun stroke() = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    // A guide that was up already doesn't fade in again.
+    fun show(next: LandingHints, now: Long) {
+        hints = next
+        shown = next.guides.map { guide ->
+            val before = shown.firstOrNull { it.guide.vertical == guide.vertical && it.guide.at == guide.at }
+            Shown(guide, before?.since ?: now)
+        }
+    }
+
+    // Whether a guide is still fading in, over `fadeMs`.
+    fun draw(canvas: Canvas, grid: GridLayout, accent: Int, now: Long, fadeMs: Long): Boolean {
+        drawEven(canvas, grid)
+        var fading = false
+        for (i in shown.indices) {
+            val part = partOf(now - shown[i].since, fadeMs)
+            drawGuide(canvas, shown[i].guide, accent, part)
+            fading = fading || part < 1f
+        }
+        return fading
+    }
+
+    private fun drawEven(canvas: Canvas, grid: GridLayout) {
+        if (!hints.evenAcross && !hints.evenDown) return
+        style(EVEN_DP, null, EVEN_COLOR, 1f)
+        if (hints.evenAcross) drawLine(canvas, true, (grid.left + grid.right) / 2f, grid.top, grid.bottom)
+        if (hints.evenDown) drawLine(canvas, false, (grid.top + grid.bottom) / 2f, grid.left, grid.right)
+    }
+
+    private fun drawGuide(canvas: Canvas, guide: AlignmentGuides.Guide, accent: Int, part: Float) {
+        val past = PAST_DP * density
+        style(GUIDE_DP, dash.takeIf { guide.centre }, ColorUtils.setAlphaComponent(accent, GUIDE_ALPHA), part)
+        drawLine(canvas, guide.vertical, guide.at, guide.from - past, guide.to + past)
+    }
+
+    private fun style(widthDp: Float, dashes: DashPathEffect?, tint: Int, part: Float) {
+        line.strokeWidth = widthDp * density
+        casing.strokeWidth = (widthDp + CASING_DP) * density
+        line.pathEffect = dashes
+        casing.pathEffect = dashes
+        line.color = tint
+        line.alpha = (line.alpha * part).toInt()
+        casing.color = Color.BLACK
+        casing.alpha = (CASING_ALPHA * part).toInt()
+    }
+
+    private fun drawLine(canvas: Canvas, vertical: Boolean, at: Float, from: Float, to: Float) {
+        if (vertical) {
+            canvas.drawLine(at, from, at, to, casing)
+            canvas.drawLine(at, from, at, to, line)
+        } else {
+            canvas.drawLine(from, at, to, at, casing)
+            canvas.drawLine(from, at, to, at, line)
+        }
+    }
+
+    companion object {
+        const val EVEN_COLOR = 0xFF7DDC9A.toInt()
+        private const val EVEN_DP = 1.5f
+        private const val GUIDE_DP = 1f
+        private const val GUIDE_ALPHA = 230 // 0.9
+
+        // The black under a line, 1dp past it on each side.
+        private const val CASING_DP = 2f
+        private const val CASING_ALPHA = 41 // 0.16
+
+        // How far a guide runs on past what it lines up.
+        private const val PAST_DP = 8f
+        private const val DASH_ON_DP = 4f
+        private const val DASH_OFF_DP = 3f
+
+        // How much of `ofMs` has passed; all of it when there is none.
+        fun partOf(passedMs: Long, ofMs: Long): Float =
+            if (ofMs <= 0L) 1f else (passedMs / ofMs.toFloat()).coerceIn(0f, 1f)
+    }
+}

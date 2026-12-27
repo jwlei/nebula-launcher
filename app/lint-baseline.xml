@@ -1147,17 +1147,6 @@
 
     <issue
         id="UseKtx"
-        message="Use the KTX extension function `Canvas.withTranslation` instead?"
-        errorLine1="                canvas.save()"
-        errorLine2="                ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/supernova/launcher/ui/DragGridView.kt"
-            line="198"
-            column="17"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
         message="Use the KTX extension function `ViewGroup.isNotEmpty` instead?"
         errorLine1="            if (recycler.childCount > 0) recycler.swapAdapter(pageAdapter, true)"
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~">
