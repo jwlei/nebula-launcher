@@ -774,10 +774,8 @@
     <string name="dock_hide_on_launch_summary">Das Dock erscheint wieder, wenn du zum Startbildschirm zurückkehrst</string>
     <string name="search_bar_hint">„Suchen“ in der Leiste auf dem Startbildschirm anzeigen</string>
     <string name="drawer_bar_hint">„Suchen“ in der Drawer-Leiste anzeigen</string>
-    <string name="drawer_bar_results">Beste Treffer</string>
-    <string name="drawer_bar_results_top">Oben</string>
-    <string name="drawer_bar_results_near">Neben der Suchleiste</string>
-    <string name="drawer_bar_results_keywords">reihenfolge der suchergebnisse, ergebnisse unten, ergebnisse umkehren, ergebnisse über der leiste, search results</string>
+    <string name="drawer_bar_results">Ergebnisse beginnen</string>
+    <string name="drawer_bar_results_keywords">beste treffer, reihenfolge der suchergebnisse, ergebnisse unten, ergebnisse umkehren, ergebnisse über der leiste, search results</string>
     <string name="search_bar_place_free">Frei platzieren</string>
     <string name="search_bar_place_fixed">Zurück an den festen Platz</string>
     <string name="search_bar_free">Frei platziert, auf einer Seite</string>

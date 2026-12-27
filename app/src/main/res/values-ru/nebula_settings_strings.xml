@@ -788,10 +788,8 @@
     <string name="dock_hide_on_launch_summary">Док-панель вернётся вместе с главным экраном</string>
     <string name="search_bar_hint">Надпись «Поиск» в строке на главном экране</string>
     <string name="drawer_bar_hint">Надпись «Поиск» в строке меню приложений</string>
-    <string name="drawer_bar_results">Лучшие результаты</string>
-    <string name="drawer_bar_results_top">Сверху</string>
-    <string name="drawer_bar_results_near">Рядом со строкой поиска</string>
-    <string name="drawer_bar_results_keywords">порядок результатов, результаты внизу, результаты в обратном порядке, результаты над строкой, search results</string>
+    <string name="drawer_bar_results">Результаты начинаются</string>
+    <string name="drawer_bar_results_keywords">лучшие результаты, порядок результатов, результаты внизу, результаты в обратном порядке, результаты над строкой, search results</string>
     <string name="search_bar_place_free">Разместить свободно</string>
     <string name="search_bar_place_fixed">Вернуть на постоянное место</string>
     <string name="search_bar_free">Свободно, на одной странице</string>

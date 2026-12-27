@@ -792,10 +792,8 @@
     <string name="dock_hide_on_launch_summary">Dokken kommer tilbake når du går til startskjermen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>
     <string name="drawer_bar_hint">Vis «Søk» i feltet i skuffen</string>
-    <string name="drawer_bar_results">Beste treff</string>
-    <string name="drawer_bar_results_top">Øverst</string>
-    <string name="drawer_bar_results_near">Ved siden av søkefeltet</string>
-    <string name="drawer_bar_results_keywords">rekkefølge på treff, treff nederst, snu treffene, treff over søkefeltet, search results</string>
+    <string name="drawer_bar_results">Treffene starter</string>
+    <string name="drawer_bar_results_keywords">beste treff, rekkefølge på treff, treff nederst, snu treffene, treff over søkefeltet, search results</string>
     <string name="search_bar_place_free">Plasser fritt</string>
     <string name="search_bar_place_fixed">Tilbake til fast plass</string>
     <string name="search_bar_free">Plassert fritt, på én side</string>

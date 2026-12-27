@@ -781,10 +781,8 @@
     <string name="dock_hide_on_launch_summary">Il dock riappare quando torni alla schermata Home</string>
     <string name="search_bar_hint">Mostra “Cerca” nella barra della Home</string>
     <string name="drawer_bar_hint">Mostra “Cerca” nella barra del cassetto</string>
-    <string name="drawer_bar_results">Risultati migliori</string>
-    <string name="drawer_bar_results_top">In alto</string>
-    <string name="drawer_bar_results_near">Accanto alla barra di ricerca</string>
-    <string name="drawer_bar_results_keywords">ordine dei risultati, risultati in basso, inverti risultati, risultati sopra la barra, search results</string>
+    <string name="drawer_bar_results">Inizio dei risultati</string>
+    <string name="drawer_bar_results_keywords">risultati migliori, ordine dei risultati, risultati in basso, inverti risultati, risultati sopra la barra, search results</string>
     <string name="search_bar_place_free">Posiziona liberamente</string>
     <string name="search_bar_place_fixed">Torna alla posizione fissa</string>
     <string name="search_bar_free">In posizione libera, in una pagina</string>
