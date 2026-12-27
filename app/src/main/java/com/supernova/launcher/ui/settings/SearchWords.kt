@@ -81,6 +81,8 @@ internal object SearchWords {
         R.string.feed_calendar_keywords to listOf(R.string.feed_calendar_title),
         R.string.feed_contacts_keywords to listOf(R.string.feed_contacts_title),
         R.string.cards_add_keywords to listOf(R.string.cards_add),
+        // On a widget's page, which search has no rows of.
+        R.string.fine_position to listOf(R.string.how_widget),
         // Folders.
         R.string.folder_mode_keywords to listOf(R.string.folder_mode),
         R.string.folder_side_keywords to listOf(R.string.folder_card_side, R.string.folder_card_across),

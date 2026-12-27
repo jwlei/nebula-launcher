@@ -292,7 +292,9 @@ class SearchWordsTest {
         // Set on the home screen, not here (HowToRow).
         R.string.how_app to listOf("change icon", "icon picker", "rename app"),
         R.string.how_gestures to listOf("swipe on icon", "app gesture"),
-        R.string.how_widget to listOf("resize widget", "bigger widget", "widget style", "photo frame"),
+        R.string.how_widget to listOf(
+            "resize widget", "bigger widget", "widget style", "photo frame", "fine positioning"
+        ),
         R.string.widget_stack_title to listOf("widget stack", "stack widgets"),
         R.string.how_add_widget to listOf("clock", "add widget", "at a glance"),
         R.string.how_folder to listOf("one folder", "folder style"),

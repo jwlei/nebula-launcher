@@ -402,6 +402,26 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: the same, asked for on the widget's page in Settings.
+    private val finePositionAsk by lazy {
+        com.supernova.launcher.ui.FinePositionAsk(
+            binding.workspacePager,
+            object : com.supernova.launcher.ui.FinePositionAsk.Host {
+                override fun ready(): Boolean {
+                    val state = viewModel.state.value
+                    return state.loaded && state.iconsReady && hasWindowFocus() && homePagesInFront()
+                }
+                override fun widget(itemId: String): LauncherItem? = viewModel.state.value.model.items
+                    .firstOrNull { it.id == itemId }?.takeIf { it.takesFinePositioning }
+                override fun showPage(page: Int) = landOnPage(page)
+                override fun open(item: LauncherItem, view: View) {
+                    if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                    finePositioning.show(item, view)
+                }
+            }
+        )
+    }
+
     // Nebula: the Private apps card (ui/AppLock), the private space's kind.
     private val lockedAppsCard by lazy {
         com.supernova.launcher.ui.LockedAppsCard(this, viewModel, folderPopup, privateSpaceCard.host)
@@ -1301,7 +1321,8 @@ class LauncherActivity :
     // Started by another app's action. A re-create (a theme change) carries
     // the same intent, and doesn't run it again.
     private fun takeLaunchAction(savedInstanceState: Bundle?) {
-        if (savedInstanceState == null) takeExternalAction(intent)
+        if (savedInstanceState != null || takeExternalAction(intent)) return
+        com.supernova.launcher.ui.FinePositionAsk.take(this, intent)?.let(finePositionAsk::ask)
     }
 
     // Short-and-wide window. Read from the live configuration rather than
@@ -3198,6 +3219,7 @@ class LauncherActivity :
                     renderDock(state)
                     redrawChangedIcons(state)
                     runExternalAction()
+                    finePositionAsk.run()
                 }
             }
         }
@@ -3404,6 +3426,7 @@ class LauncherActivity :
             syncWallpaperToPage()
             waitingAction.focusBack()
             runExternalAction()
+            if (::binding.isInitialized) finePositionAsk.run()
         }
         if (!hasFocus) dialogDims.onFocusLost()
         // A launched app can restore the status bar; re-hide on return.
@@ -4273,6 +4296,14 @@ class LauncherActivity :
         // calls off another app's action that has not run yet.
         moveMode.cancel()
         waitingAction.drop()
+        finePositionAsk.drop()
+        // Nebula: a widget's Fine positioning, from its page in Settings.
+        com.supernova.launcher.ui.FinePositionAsk.take(this, intent)?.let { itemId ->
+            com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
+            resetToHome(animate = false, keepDrawer = false, keepPage = true)
+            finePositionAsk.ask(itemId)
+            return
+        }
         // Settings' Add card chose a widget: the feed opens and the picker
         // comes up over it (only the launcher can bind one).
         // Nebula: signed by Settings (OwnIntents), as any app can start this.
