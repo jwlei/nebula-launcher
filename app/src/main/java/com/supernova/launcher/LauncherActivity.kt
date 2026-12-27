@@ -6,6 +6,7 @@ import com.supernova.launcher.data.gestureOf
 import com.supernova.launcher.data.withGestures
 import com.supernova.launcher.data.fits
 import com.supernova.launcher.data.withShortcut
+import com.supernova.launcher.data.takesFinePositioning
 import android.annotation.SuppressLint
 import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomePlace
@@ -283,6 +284,24 @@ class LauncherActivity :
             replay = { dispatchTouchEvent(it) },
             goTo = ::showPageFromIndicator,
             onItem = ::pressOnItem
+        )
+    }
+
+    // Nebula: a hold on what Fine positioning put past the page's cells, where
+    // the widget itself gets no touch, opens its menu as one on the page does.
+    private val overhangHold by lazy {
+        com.supernova.launcher.ui.OverhangHold(
+            binding.workspacePager,
+            free = {
+                homePagesInFront() && !desktopLocked && !drag.isArmed && drag.activeItemPopup == null &&
+                    widgets.activeResizeFrame == null
+            },
+            widget = { id ->
+                viewModel.state.value.model.items.firstOrNull { it.id == id }
+                    ?.takeIf { it.takesFinePositioning }
+            },
+            bars = ::barsOverPage,
+            hold = ::holdOverhang
         )
     }
 
@@ -1915,6 +1934,26 @@ class LauncherActivity :
         ::drawer.isInitialized && !drawer.isVisible && !search.isOpen && !feed.isOpen &&
             !editMode.isOpen && !desktopPreviews.isShowing && !moveMode.isActive && !drag.isActive
 
+    // Nebula: what takes its own holds beside the page's cells, from the dock
+    // down to the screen's edge.
+    private fun barsOverPage(): List<com.supernova.launcher.ui.OverhangHit.Box> {
+        val bars = listOf(binding.desktopSearchBar, binding.desktopSearchWidget, binding.pageIndicator)
+            .filter { it.isShown }.map(com.supernova.launcher.ui.OverhangHit.Box::of)
+        val dock = binding.dockBar.takeIf { it.isShown }?.let(com.supernova.launcher.ui.OverhangHit.Box::of)
+        return bars + listOfNotNull(dock?.copy(left = 0, right = Int.MAX_VALUE, bottom = Int.MAX_VALUE))
+    }
+
+    // Nebula: the press is the menu's from here, or the drag's: what was under
+    // it (the pager, a swipe about to be read) lets go, as with a drag.
+    private fun holdOverhang(item: LauncherItem, view: View) {
+        val now = SystemClock.uptimeMillis()
+        val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+        cancelTouchesBelow(cancel)
+        cancel.recycle()
+        view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+        onWidgetLongPress(widgets.viewOf(item) ?: view, item)
+    }
+
     // Not one on the dock, which stands still as the pages turn.
     private fun pressesHomePages(ev: MotionEvent): Boolean {
         val pager = binding.workspacePager
@@ -1938,6 +1977,7 @@ class LauncherActivity :
         // A press's icon claims its swipes left and right anew (claimHomeSwipe).
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) iconSideways = emptySet()
         if (holdOrGuardTouch(ev)) return true
+        if (::binding.isInitialized) overhangHold.onTouch(ev)
         // Move item's layer owns the swipe, including at a page edge
         // where a home gesture or the feed could otherwise take it.
         if (::binding.isInitialized && moveMode.isActive) return super.dispatchTouchEvent(ev)

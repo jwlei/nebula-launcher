@@ -6,6 +6,11 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
+// Nebula: what Fine positioning is for: a widget, or a stack, on a home page.
+// One in the dock has no cells to be nudged across.
+val LauncherItem.takesFinePositioning: Boolean
+    get() = itemType == ItemType.WIDGET && container == ContainerType.WORKSPACE
+
 // Nebula: Fine positioning (ui/FinePositioning), all in cells. A widget nudged
 // in small steps may hang over the grid's edge, so a clock can sit above the
 // first row. At least half its width and height stay on the grid, so it is

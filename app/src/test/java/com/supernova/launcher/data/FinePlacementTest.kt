@@ -201,4 +201,15 @@ class FinePlacementTest {
         assertTrue(pushed!!.overhangs)
         assertRect(rect(-0.5f, 1f, 2f, 2f), WorkspaceGeometry.itemRect(pushed, cols, rows))
     }
+
+    // A stack is one item, and is nudged whole.
+    @Test
+    fun itIsForAWidgetOnAHomePageAlone() {
+        assertTrue(widget().takesFinePositioning)
+        assertTrue(widget().copy(stacked = listOf(StackedWidget(8))).takesFinePositioning)
+        assertFalse(widget().copy(container = ContainerType.DOCK).takesFinePositioning)
+        assertFalse(widget().copy(container = ContainerType.FOLDER).takesFinePositioning)
+        assertFalse(widget().copy(itemType = ItemType.APP).takesFinePositioning)
+        assertFalse(widget().copy(itemType = ItemType.FOLDER).takesFinePositioning)
+    }
 }
