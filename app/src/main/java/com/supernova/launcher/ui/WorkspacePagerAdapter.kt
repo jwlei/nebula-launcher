@@ -733,9 +733,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val cols = state.prefs.gridCols
             val rows = state.prefs.gridRows
             val rect = WorkspaceGeometry.itemRect(item, cols, rows)
-            val params = WorkspaceCanvas.WidgetParams(0, 0, item.spanX, item.spanY, cols, rows, 0)
+            val params = WorkspaceCanvas.WidgetParams(0, 0, 1, 1, cols, rows, 0)
             params.cellX = rect.left
             params.cellY = rect.top
+            params.spanX = rect.right - rect.left
+            params.spanY = rect.bottom - rect.top
             val density = itemView.resources.displayMetrics.density
             if (item.tileBackground) TileBackground.margin(params, state.prefs, density)
             binding.workspaceCanvas.addView(child, params)

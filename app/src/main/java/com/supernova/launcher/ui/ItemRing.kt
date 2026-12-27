@@ -15,6 +15,8 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.cellsTall
+import com.supernova.launcher.data.cellsWide
 import com.supernova.launcher.data.isLargeIcon
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -87,7 +89,7 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
         // other than a square, whose icon stands in a part of them, and one
         // on a Tile background, which fills them.
         fun leavesCells(item: LauncherItem?): Boolean =
-            item != null && item.isLargeIcon && (item.spanX != item.spanY || item.tileBackground)
+            item != null && item.isLargeIcon && (item.cellsWide != item.cellsTall || item.tileBackground)
 
         // Round the cells box covers, as a widget's are outlined.
         fun ofCells(prefs: LauncherPrefs, box: RectF, density: Float): ItemRing =

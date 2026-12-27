@@ -662,15 +662,14 @@
     <string name="private_space_note">Android\'s private space is separate: it has its own lock, and its settings are in Android\'s settings.</string>
     <!-- Widget precision (B3) -->
     <string name="icons_between_cells">Icons between cells</string>
-    <string name="widget_precision">Widgets snap to</string>
-    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap resize move align</string>
-    <string name="widget_precision_own">Snaps to</string>
+    <string name="widget_precision">Grid precision</string>
+    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap resize move align widgets snap to icon size</string>
     <string name="widget_precision_default">Default (%1$s)</string>
     <string name="widget_precision_same_as_icons">Same as icons (%1$s)</string>
     <string name="widget_precision_whole_cells">whole cells</string>
     <string name="widget_precision_of_a_cell">%1$s of a cell</string>
-    <string name="widget_precision_summary">Widgets snap to %1$s</string>
-    <string name="widget_precision_summary_icons">Widgets snap to %1$s, like icons</string>
+    <string name="widget_precision_summary">Widgets and resized icons snap to %1$s</string>
+    <string name="widget_precision_summary_icons">Widgets and resized icons snap to %1$s, like other icons</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
     <string name="folder_style_menu">Folder style</string>

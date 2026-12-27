@@ -51,7 +51,7 @@ class PlacedDiff private constructor(
         private fun places(items: List<LauncherItem>): Set<List<Any?>> = items.mapTo(HashSet()) {
             listOf(
                 what(it), it.container, it.folderId, it.page, it.cellX, it.cellY, it.workspaceX, it.workspaceY,
-                it.spanX, it.spanY, it.rank
+                it.spanX, it.spanY, it.unitsX, it.unitsY, it.rank
             )
         }
     }

@@ -990,11 +990,11 @@ class LiveDragController(
 
     // A widget from the add sheet or one already placed: carried at full
     // size, aimed by its top-left cell, and never given a dock slot.
-    // A placed widget's steps, for the grid's fine lines; null for anything
-    // else, a new widget included (it lands on whole cells).
+    // A placed widget's or large icon's steps, for the grid's fine lines;
+    // null for anything else, a new widget included (it lands on whole cells).
     private fun draggedWidgetSteps(payload: DragPayload, prefs: LauncherPrefs): WidgetUnits.Steps? {
         val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-            ?.takeIf { it.itemType == ItemType.WIDGET } ?: return null
+            ?.takeIf { it.itemType == ItemType.WIDGET || it.isLargeIcon } ?: return null
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         // Nebula: the steps it moves in (WidgetDrag.steps).
         return WidgetDrag.steps(item, prefs, cellWidth.toFloat(), cellHeight.toFloat())

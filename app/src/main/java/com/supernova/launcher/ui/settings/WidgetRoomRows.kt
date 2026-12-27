@@ -95,11 +95,11 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     }
 
     // Its own steps for moves and resizes (WidgetUnits); Default follows
-    // Widgets snap to, its step in brackets. One for a stack.
+    // Grid precision, its step in brackets. One for a stack.
     private fun precision(): SettingItem {
         val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
         val row = rows.choiceText(
-            R.string.widget_precision_own, levels,
+            R.string.widget_precision, levels,
             { level ->
                 val prefs = held.prefs()
                 if (level == null) {

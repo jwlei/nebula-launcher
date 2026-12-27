@@ -116,7 +116,8 @@ object WorkspaceGeometry {
 
     private fun refit(item: LauncherItem, taken: List<CellRect>, cols: Int, rows: Int): LauncherItem {
         val rect = itemRect(item, cols, rows)
-        val widget = item.itemType == ItemType.WIDGET
+        // Counted in steps, a large icon is placed as a widget is (LargeIcons).
+        val widget = item.itemType == ItemType.WIDGET || WidgetUnits.fine(item)
         // An icon keeps its span too, up to the new grid's size: a large icon
         // stays large.
         val spanX = ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols)
@@ -145,7 +146,7 @@ object WorkspaceGeometry {
         val spanX = (area.right - area.left).roundToInt()
         val spanY = (area.bottom - area.top).roundToInt()
         return when {
-            item.itemType == ItemType.WIDGET -> widgetOn(item, area)
+            item.itemType == ItemType.WIDGET || WidgetUnits.fine(item) -> widgetOn(item, area)
             item.workspaceX == null || item.workspaceY == null ->
                 item.copy(cellX = x, cellY = y, spanX = spanX, spanY = spanY)
             else -> {

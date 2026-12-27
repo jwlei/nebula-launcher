@@ -182,7 +182,7 @@ class LargeIconHalfCellsTest {
         val m = model(icon("a", 1.5f, 2f))
         assertEquals(
             WorkspaceGeometry.ResizeRoom(left = 1, top = 2, right = 2, bottom = 3),
-            LargeIcons.room(m, m.item("a"), rect(m, "a"), halves)
+            LargeIcons.room(m, m.item("a"), rect(m, "a"), whole)
         )
     }
 

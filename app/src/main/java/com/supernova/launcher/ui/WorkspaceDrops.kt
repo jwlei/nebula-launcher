@@ -261,7 +261,7 @@ class WorkspaceDrops(
         return WorkspaceGeometry.CellRect(left, top, left + width, top + height)
     }
 
-    // The steps a widget moves in, on the cells as they are now. Nebula:
+    // The steps a widget, or an icon larger than a cell, moves in, on the cells as they are now. Nebula:
     // its precision's, not Fine positioning's (WidgetDrag.steps).
     fun widgetSteps(item: LauncherItem): com.supernova.launcher.data.WidgetUnits.Steps {
         val (cellWidth, cellHeight) = host.cellSizePx()
@@ -338,11 +338,10 @@ class WorkspaceDrops(
     }
 
     // The cells a large icon dropped here takes, by the picture's centre
-    // (`rawCellX`, `rawCellY`): on half cells too with the subgrid, as an
-    // icon of one cell.
+    // (`rawCellX`, `rawCellY`): on Grid precision's steps, as a widget.
     private fun largeIconRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
-        val grid = LargeIcons.Grid(prefs.gridCols, prefs.gridRows, prefs.subgrid)
+        val grid = LargeIcons.Grid(prefs.gridCols, prefs.gridRows, steps = widgetSteps(item))
         return LargeIcons.dropRect(item, rawCellX, rawCellY, grid)
     }
 

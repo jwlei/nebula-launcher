@@ -625,7 +625,7 @@ class WidgetController(
             (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
         )
         val isWidget = saved.itemType == ItemType.WIDGET
-        resizeSteps = units.takeIf { it.fine && isWidget }
+        resizeSteps = (if (isWidget) units else steps.snaps).takeIf { it.fine }
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,
@@ -634,7 +634,7 @@ class WidgetController(
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
                 if (!isWidget) {
-                    val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows)
+                    val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows, steps = steps.snaps)
                     LargeIcons.room(state.model, saved, rect(cellX, cellY, spanX, spanY), grid)
                 } else WorkspaceGeometry.resizeRoom(
                     state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), steps.snaps,

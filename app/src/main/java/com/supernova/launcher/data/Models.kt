@@ -102,7 +102,7 @@ data class LauncherItem(
     // widget lays itself out in its box divided by this, then is drawn
     // enlarged to fill it. Null: 100.
     val widgetScale: Int? = null,
-    // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
+    // Widgets and large icons: what cellX/cellY/spanX/spanY count, in steps per cell
     // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
     // 8, and 600 for one placed with Fine positioning (WidgetUnits.FINE;
     // 24 from an earlier build, still read as it is).
@@ -116,7 +116,7 @@ data class LauncherItem(
     // grid's edge (FinePlacement). Fitting keeps it there instead of pulling
     // it back onto the grid, which it does for one a smaller grid cut off.
     val overhangs: Boolean = false,
-    // Nebula, widgets only: its own Widget precision, steps per cell across;
+    // Nebula, widgets only: its own Grid precision, steps per cell across;
     // null follows the setting.
     val widgetPrecision: Int? = null,
     // Custom icon override for folders: a drawable inside an icon pack.
@@ -316,7 +316,7 @@ data class LauncherPrefs(
     val overlapWhenPlacing: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = 0,
-    // Nebula: Widget precision, steps per cell across for widgets
+    // Nebula: Grid precision, steps per cell across for widgets
     // (WidgetUnits); 0 is Same as icons.
     val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,

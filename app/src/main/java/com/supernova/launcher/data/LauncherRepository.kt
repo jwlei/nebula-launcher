@@ -376,7 +376,14 @@ class LauncherRepository(private val context: Context) {
                         workspaceY = workspaceY?.coerceIn(0f, 1f),
                         folderId = null,
                         rank = 0
-                    )
+                    ).let {
+                        // A large icon in Grid precision's steps (#19).
+                        if (moving.isLargeIcon && workspaceX != null && workspaceY != null) {
+                            LargeIconSteps.droppedAt(it, workspaceX, workspaceY, LargeIcons.Grid(cols, rows))
+                        } else {
+                            it
+                        }
+                    }
                     // Occupied destination: relocate to the nearest free
                     // cell, or bounce the drop entirely (with any
                     // displacement undone) when the page is full.
@@ -682,7 +689,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun setWidgetScale(itemId: String, percent: Int?) =
         editWidget(itemId) { it.copy(widgetScale = WidgetScale.stored(percent)) }
 
-    // Nebula: a widget's own precision, null to follow Widget precision.
+    // Nebula: a widget's own precision, null to follow Grid precision.
     suspend fun setWidgetPrecision(itemId: String, level: Int?) =
         editWidget(itemId) { it.copy(widgetPrecision = level?.takeIf { l -> l in WidgetUnits.LEVELS && l > 1 }) }
 
@@ -1674,7 +1681,8 @@ class LauncherRepository(private val context: Context) {
         }
     } else {
         current.items.firstOrNull {
-            it.container == ContainerType.WORKSPACE && it.page == page && it.cellX == cellX && it.cellY == cellY &&
+            it.container == ContainerType.WORKSPACE && it.page == page &&
+                LargeIconSteps.firstCell(it) == cellX to cellY &&
                 it.id != excludeId
         }
     }
@@ -1696,11 +1704,9 @@ class LauncherRepository(private val context: Context) {
             cellY = target.cellY,
             workspaceX = target.workspaceX,
             workspaceY = target.workspaceY,
-            // A folder made on a large icon is as large.
-            spanX = target.spanX,
-            spanY = target.spanY,
             label = context.getString(R.string.folder)
-        )
+            // A folder made on a large icon is as large.
+        ).sizedAs(target)
 
         val itemsWithoutTarget = current.items.filterNot { it.id == target.id }
         val itemsWithMoving = if (itemsWithoutTarget.any { it.id == moving.id }) {
@@ -1953,21 +1959,22 @@ class LauncherRepository(private val context: Context) {
             if (FinePlacement.hasRoom(current, item, rect, cols to rows, exclude)) return item
 
             // A widget on half cells settles on whole ones when it has to
-            // move somewhere else.
+            // move somewhere else, and so does a large icon counted in steps.
+            val stepped = item.itemType == ItemType.WIDGET || WidgetUnits.fine(item)
             val (spanX, spanY) = WorkspaceGeometry.wholeSpans(rect)
             val cell = WorkspaceGeometry.nearestFreeCell(
                 model = current,
                 page = item.page,
                 nearCellX = (rect.left + rect.right) / 2f,
                 nearCellY = (rect.top + rect.bottom) / 2f,
-                spanX = if (item.itemType == ItemType.WIDGET) spanX else item.spanX,
-                spanY = if (item.itemType == ItemType.WIDGET) spanY else item.spanY,
+                spanX = if (stepped) spanX else item.spanX,
+                spanY = if (stepped) spanY else item.spanY,
                 cols = cols,
                 rows = rows,
                 excludeIds = exclude
             ) ?: return null
 
-            return if (item.itemType == ItemType.WIDGET) {
+            return if (stepped) {
                 WorkspaceGeometry.widgetOn(item, WorkspaceGeometry.cellRect(cell.first, cell.second, spanX, spanY))
             } else if (item.workspaceX == null || item.workspaceY == null) {
                 item.copy(cellX = cell.first, cellY = cell.second)
@@ -2049,6 +2056,7 @@ class LauncherRepository(private val context: Context) {
                 // itself): leave both where they are.
                 return current
             }
+            val freed = LargeIconSteps.firstCell(moving)
             val moved = current.copy(
                 items = current.items.map {
                     when {
@@ -2071,8 +2079,8 @@ class LauncherRepository(private val context: Context) {
                             else -> it.copy(
                                 container = ContainerType.WORKSPACE,
                                 page = moving.page,
-                                cellX = moving.cellX,
-                                cellY = moving.cellY,
+                                cellX = freed.first,
+                                cellY = freed.second,
                                 // A Large icon's own spot is the middle of its
                                 // cells: the icon taking its place sits
                                 // on the first whole one it held
@@ -2113,15 +2121,13 @@ class LauncherRepository(private val context: Context) {
                 cellY = folder.cellY,
                 workspaceX = folder.workspaceX,
                 workspaceY = folder.workspaceY,
-                // A large folder's last app is as large.
-                spanX = folder.spanX,
-                spanY = folder.spanY,
                 tileBackground = folder.tileBackground,
                 tileStyle = folder.tileStyle,
                 rank = folder.rank,
                 // Into the folder that held this one, if one did (#369).
                 folderId = folder.folderId
-            )
+                // A large folder's last app is as large.
+            )?.sizedAs(folder)
             // In the folder's place in the list too, which is its place in
             // the page's stacking.
             val next = current.copy(

@@ -74,14 +74,26 @@ class WidgetResizeUnitsTest {
         assertEquals(1, frame.strideX)
     }
 
-    // From half a cell in, too, where Subgrid positioning put it.
+    // Counted in steps that hold half a cell in as well, where Icons between
+    // cells may have put it.
     @Test
-    fun anIconIsResizedByWholeCells() {
-        val icon = widget.copy(itemType = com.supernova.launcher.data.ItemType.APP)
-        val frame = WidgetResizeUnits.frame(icon, LauncherPrefs(widgetPrecision = 3), 90f, 90f)
-        assertEquals(WidgetUnits.Steps(1, 1), frame.snaps)
-        assertEquals(2, frame.strideX)
-        assertEquals(2, WidgetResizeUnits.leastSpan(8, frame.strideX))
+    fun anIconSnapsToGridPrecisionToo() {
+        val icon = widget.copy(itemType = ItemType.APP)
+        val whole = WidgetResizeUnits.frame(icon, LauncherPrefs(), 90f, 90f)
+        assertEquals(WidgetUnits.Steps(1, 1), whole.snaps)
+        assertEquals(2, whole.strideX)
+        val thirds = WidgetResizeUnits.frame(icon, LauncherPrefs(widgetPrecision = 3), 90f, 90f)
+        assertEquals(WidgetUnits.Steps(3, 3), thirds.snaps)
+        assertEquals(WidgetUnits.Steps(6, 6), thirds.units)
+    }
+
+    // Two and a quarter cells shrink to one and a quarter by whole cells, and
+    // to one by quarters.
+    @Test
+    fun anIconIsNeverLessThanACell() {
+        assertEquals(5, WidgetResizeUnits.leastSpan(9, 4, floor = 4))
+        assertEquals(4, WidgetResizeUnits.leastSpan(9, 1, floor = 4))
+        assertEquals(4, WidgetResizeUnits.leastSpan(4, 1, floor = 4))
     }
 
     // Shrunk, a span keeps its part of a snap over and never goes below a snap.

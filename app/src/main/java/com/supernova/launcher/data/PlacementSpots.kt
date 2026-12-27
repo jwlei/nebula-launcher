@@ -20,7 +20,7 @@ object PlacementSpots {
         // The point in cells a drag of `moving` would let go at to land
         // here: a large icon's middle, for anything else its first cell's.
         fun aimOf(moving: LauncherItem): Pair<Float, Float> {
-            val (spanX, spanY) = if (moving.isLargeIcon) moving.spanX to moving.spanY else 1 to 1
+            val (spanX, spanY) = if (moving.isLargeIcon) moving.cellsWide to moving.cellsTall else 1f to 1f
             return cellX + spanX / 2f to cellY + spanY / 2f
         }
     }

@@ -92,7 +92,8 @@ additions.
   above the dock, at the bottom, off, or placed freely on a page and moved
   and resized like a widget.
 - Icons and folders resized like widgets: drag an edge from one cell up to
-  the whole grid. A wide one has its name beside the icon, and a larger one
+  the whole grid, in whole cells or parts of one, as Grid precision is set.
+  A wide one has its name beside the icon, and a larger one
   can have a background in the widgets' style or in colors, an opacity and
   a blur of its own.
 - Empty pages removed when you leave them, all of them or all but one.

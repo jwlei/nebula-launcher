@@ -51,6 +51,8 @@ class WidgetResizeFrame(
     private val snapsY = steps.snaps.y
     private val strideX = steps.strideX
     private val strideY = steps.strideY
+    private val floorX = steps.least * unitsX
+    private val floorY = steps.least * unitsY
 
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
@@ -209,8 +211,8 @@ class WidgetResizeFrame(
     private fun applyDrag(dx: Float, dy: Float) {
         val cellsX = (dx / cellWidthPx).roundToInt() * strideX
         val cellsY = (dy / cellHeightPx).roundToInt() * strideY
-        val leastX = WidgetResizeUnits.leastSpan(startSpanX, strideX)
-        val leastY = WidgetResizeUnits.leastSpan(startSpanY, strideY)
+        val leastX = WidgetResizeUnits.leastSpan(startSpanX, strideX, floorX)
+        val leastY = WidgetResizeUnits.leastSpan(startSpanY, strideY, floorY)
 
         var newCellX = cellX
         var newSpanX = spanX
