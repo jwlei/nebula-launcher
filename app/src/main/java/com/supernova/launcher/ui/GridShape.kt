@@ -15,10 +15,10 @@ object GridShape {
     // How far from the finger a dot is down to the faintest, in cell
     // diagonals, and how faint that is: every dot of the page is seen.
     const val REACH_DIAGONALS = 3f
-    const val FLOOR = 0.3f
+    const val FLOOR = 0.4f
 
-    private const val DOT_DP = 5f
-    private const val FAR_DOT_DP = 4f
+    private const val DOT_DP = 6f
+    private const val FAR_DOT_DP = 5f
     private const val CORNER_TOLERANCE = 0.01f
 
     private const val INSET_DP = 3f
@@ -26,7 +26,7 @@ object GridShape {
     private const val RADIUS_DP = 14f
     private const val RADIUS_PART = 0.24f
 
-    // Step lines closer than this only grey a cell.
+    // Step lines closer than this only grey the page.
     private const val LEAST_STEP_DP = 4f
 
     // How strong a dot is, 0 to 1, `distance` from the finger. lit: on a
@@ -93,4 +93,15 @@ data class GridLayout(
 
     fun x(cells: Float): Float = left + cells * cellWidth
     fun y(cells: Float): Float = top + cells * cellHeight
+
+    // One line for every part of a cell, and the cells' own edges with them,
+    // each from one side of the grid to the other: the two ends of each, as
+    // Canvas.drawLines takes them. None where an item moves in whole cells.
+    fun stepLines(partsX: Int, partsY: Int): FloatArray {
+        if (partsX <= 1 && partsY <= 1) return FloatArray(0)
+        val across = (0..cols * partsX).map { x(it / partsX.toFloat()) }
+        val down = (0..rows * partsY).map { y(it / partsY.toFloat()) }
+        return (across.flatMap { listOf(it, top, it, bottom) } + down.flatMap { listOf(left, it, right, it) })
+            .toFloatArray()
+    }
 }

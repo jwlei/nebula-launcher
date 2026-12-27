@@ -44,13 +44,15 @@ internal class EvenBeat {
 }
 
 // Nebula: how those lines are drawn, for DropFrameView: a guide in the
-// accent, dashed through a centre, and the page's middle in green where the
-// room is even. Each over a wider casing (GridInk).
+// accent, dashed through a centre, from one dot to another; the page's middle
+// from edge to edge, in green where the room is even. Each over a wider
+// casing (GridInk).
 internal class GuideLines(private val density: Float) {
 
     private class Shown(val guide: AlignmentGuides.Guide, val since: Long)
 
     private val dash = DashPathEffect(floatArrayOf(DASH_ON_DP * density, DASH_OFF_DP * density), 0f)
+    private val dot = GridDot(density)
     private val casing = stroke()
     private val line = stroke()
     private var casingColor = Color.BLACK
@@ -71,6 +73,7 @@ internal class GuideLines(private val density: Float) {
     // Whether a guide is still fading in, over `fadeMs`.
     fun draw(canvas: Canvas, grid: GridLayout, ink: GridInk, now: Long, fadeMs: Long): Boolean {
         casingColor = ink.casing
+        dot.ink = ink
         drawEven(canvas, grid, ink.even)
         var fading = false
         for (i in shown.indices) {
@@ -78,6 +81,8 @@ internal class GuideLines(private val density: Float) {
             drawGuide(canvas, shown[i].guide, ink.accent, part)
             fading = fading || part < 1f
         }
+        // Over every line, so that each ends in its dots.
+        for (i in shown.indices) drawEnds(canvas, shown[i].guide, partOf(now - shown[i].since, fadeMs))
         return fading
     }
 
@@ -89,9 +94,16 @@ internal class GuideLines(private val density: Float) {
     }
 
     private fun drawGuide(canvas: Canvas, guide: AlignmentGuides.Guide, accent: Int, part: Float) {
-        val past = PAST_DP * density
         style(GUIDE_DP, dash.takeIf { guide.centre }, ColorUtils.setAlphaComponent(accent, GUIDE_ALPHA), part)
-        drawLine(canvas, guide.vertical, guide.at, guide.from - past, guide.to + past)
+        drawLine(canvas, guide.vertical, guide.at, guide.from, guide.to)
+    }
+
+    private fun drawEnds(canvas: Canvas, guide: AlignmentGuides.Guide, part: Float) {
+        if (guide.wholePage) return
+        for (end in floatArrayOf(guide.from, guide.to)) {
+            val (x, y) = if (guide.vertical) guide.at to end else end to guide.at
+            dot.draw(canvas, x, y, 1f, part)
+        }
     }
 
     private fun style(widthDp: Float, dashes: DashPathEffect?, tint: Int, part: Float) {
@@ -124,8 +136,6 @@ internal class GuideLines(private val density: Float) {
         private const val CASING_DP = 2f
         private const val CASING_ALPHA = 115 // 0.45
 
-        // How far a guide runs on past what it lines up.
-        private const val PAST_DP = 8f
         private const val DASH_ON_DP = 4f
         private const val DASH_OFF_DP = 3f
 

@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.children
 import com.supernova.launcher.R
-import com.supernova.launcher.data.CellMap
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.LauncherModel
@@ -16,7 +15,7 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import kotlin.math.min
 
 // Nebula: what the grid is to show at one moment of a gesture. itemId: the
-// item moved or resized, whose own cells are free to it; null for a new one.
+// item moved or resized, never lined up with itself; null for a new one.
 // outcome: what letting go here does, null for no frame. moves: what the page
 // shows pushed aside. steps: the parts of a cell the item moves in; whole
 // cells for null. guides: what of it is shown lined up with others. frame: how
@@ -56,7 +55,6 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
 
     // The page showing the grid, if any; the grid's two halves are its views.
     private var page: ViewGroup? = null
-    private val cells = CellMap()
     private var filled: Filled? = null
 
     // The page's other items, and the last landing's hints among them.
@@ -97,7 +95,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         page.findViewById<DragDotsView>(R.id.dragDots)?.let {
             it.ink = ink
             it.aim(PointF(layout.left + finger.x, layout.top + finger.y), scene.landing)
-            it.show(layout, cells, scene.steps, timing.fadeMs)
+            it.show(layout, scene.steps, timing.fadeMs)
         }
         page.findViewById<DropFrameView>(R.id.dropFrame)?.let {
             it.ink = ink
@@ -120,8 +118,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         ink = GridInk.on(page.context, prefs)
     }
 
-    // What `cells` and `others` were filled from: the finger moving changes
-    // none of it.
+    // What `others` was filled from: the finger moving changes none of it.
     private class Filled(val page: Int, val layout: GridLayout, scene: DragScene) {
         val leaveOut: Set<String> = setOfNotNull(scene.itemId)
         val moves = scene.moves
@@ -134,7 +131,6 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
     private fun fill(model: LauncherModel, wanted: Filled) {
         if (filled?.let { it.model === model && it.sameAs(wanted) } == true) return
         val layout = wanted.layout
-        cells.fill(model, wanted.page, layout.cols to layout.rows, wanted.leaveOut, wanted.moves)
         others = WorkspaceGeometry.fitted(model, layout.cols, layout.rows).items
             .filter {
                 it.container == ContainerType.WORKSPACE && it.page == wanted.page && it.id !in wanted.leaveOut

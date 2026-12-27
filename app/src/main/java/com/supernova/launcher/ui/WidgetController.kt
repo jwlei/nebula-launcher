@@ -468,9 +468,9 @@ class WidgetController(
     }
 
     // The grid on the page under the framed widget, around its canvas's
-    // cells: its dots, strongest by the dragged edge's handle, its free cells'
-    // steps, and what that edge is in line with. The
-    // resize frame is the drop's too, and its sides show the even room.
+    // cells: its dots, strongest by the dragged edge's handle, its step
+    // lines, and what that edge is in line with. The resize frame is the
+    // drop's too, and its sides show the even room.
     private fun showResizeGrid(frame: WidgetResizeFrame) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
         val outcome = DropOutcome.Place(frame.cellRect)

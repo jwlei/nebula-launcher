@@ -47,8 +47,8 @@ class GridShapeTest {
 
     @Test
     fun aDotIsSmallestAtTheFloor() {
-        assertEquals(5f, GridShape.dotSizeDp(1f), 0f)
-        assertEquals(4f, GridShape.dotSizeDp(GridShape.FLOOR), 0f)
+        assertEquals(6f, GridShape.dotSizeDp(1f), 0f)
+        assertEquals(5f, GridShape.dotSizeDp(GridShape.FLOOR), 0f)
     }
 
     @Test
@@ -87,6 +87,27 @@ class GridShapeTest {
         assertEquals(4, GridShape.lines(8, 17f, 1f))
         assertEquals(2, GridShape.lines(6, 11f, 1f))
         assertEquals(1, GridShape.lines(8, 7f, 1f))
+    }
+
+    // Two cells by one, in halves down and across: every line runs from one
+    // side of the grid to the other, the cells' own edges among them.
+    @Test
+    fun theLinesRunAcrossTheWholeGrid() {
+        val lines = GridLayout(10f, 20f, 40f, 60f, 2, 1, 1f).stepLines(2, 2).toList().chunked(4)
+        val across = listOf(10f, 30f, 50f, 70f, 90f).map { listOf(it, 20f, it, 80f) }
+        val down = listOf(20f, 50f, 80f).map { listOf(10f, it, 90f, it) }
+        assertEquals(across + down, lines)
+    }
+
+    // A side too short for parts still has its cells' edges.
+    @Test
+    fun oneAxisInPartsHasBothItsLinesAndTheCellsOfTheOther() {
+        assertEquals(3 + 3, GridLayout(0f, 0f, 40f, 60f, 2, 1, 1f).stepLines(1, 2).size / 4)
+    }
+
+    @Test
+    fun wholeCellsHaveNoLines() {
+        assertEquals(0, GridLayout(0f, 0f, 40f, 60f, 2, 1, 1f).stepLines(1, 1).size)
     }
 
     // Fine positioning's 600ths have none.

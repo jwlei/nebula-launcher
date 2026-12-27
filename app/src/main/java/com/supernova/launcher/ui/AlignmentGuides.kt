@@ -25,10 +25,11 @@ object AlignmentGuides {
         data object None : Rule
 
         // All of it, as it is moved: one line for each item and way, the best
-        // two each way, each as far as the nearest item it meets.
+        // two each way, each to the near end of the nearest item it meets.
         data object Moved : Rule
 
-        // The edges being dragged: a line for each, as far as the furthest.
+        // The edges being dragged: a line for each, to the far end of the
+        // furthest item.
         data class Resized(val edges: Set<Edge>) : Rule
     }
 
@@ -52,8 +53,16 @@ object AlignmentGuides {
     )
 
     // vertical: down the page at x `at`, `from` one y `to` another; else
-    // across it at y `at`. centre: it runs through a centre.
-    data class Guide(val vertical: Boolean, val at: Float, val from: Float, val to: Float, val centre: Boolean)
+    // across it at y `at`. centre: it runs through a centre. wholePage: it is
+    // the page's middle, and runs from edge to edge.
+    data class Guide(
+        val vertical: Boolean,
+        val at: Float,
+        val from: Float,
+        val to: Float,
+        val centre: Boolean,
+        val wholePage: Boolean = false
+    )
 
     // An item seen along one axis: the lines it has there, and the stretch
     // it takes along them.
@@ -65,8 +74,14 @@ object AlignmentGuides {
     private enum class Kind { CENTRES, EDGES, EDGE_TO_CENTRE }
 
     // One of the moved item's lines on one of another's. gap: how far apart
-    // the two are along it.
-    private class Meeting(val at: Float, val kind: Kind, val other: Lines, val gap: Float)
+    // the two are along it. wholePage: the other is the page.
+    private class Meeting(
+        val at: Float,
+        val kind: Kind,
+        val other: Lines,
+        val gap: Float,
+        val wholePage: Boolean = false
+    )
 
     fun of(item: Box, others: List<Box>, page: Page, rule: Rule): List<Guide> = when (rule) {
         Rule.None -> emptyList()
@@ -81,12 +96,13 @@ object AlignmentGuides {
         fun near(line: Float) = abs(line - at) <= page.tolerance
         val lines = others.map { if (vertical) across(it) else down(it) }
         val edges = lines.filter { near(it.start) || near(it.end) }
-        val centres = (lines + if (vertical) across(page.box) else down(page.box)).filter { near(it.middle) }
+        val pageLines = if (vertical) across(page.box) else down(page.box)
+        val centres = (lines + pageLines).filter { near(it.middle) }
         val met = edges + centres
         if (met.isEmpty()) return null
         return Guide(
             vertical, at, min(own.from, met.minOf { it.from }), max(own.to, met.maxOf { it.to }),
-            centre = edges.isEmpty()
+            centre = edges.isEmpty(), wholePage = pageLines in centres
         )
     }
 
@@ -104,16 +120,19 @@ object AlignmentGuides {
         val kind: Kind = meetings.minOf { it.kind }
         val gap: Float = meetings.minOf { it.gap }
 
-        // As far as the nearest item it meets on each side, that item
-        // included.
+        // From the moved item to the near end of the nearest item it meets on
+        // each side; the page's middle all the way.
         fun guide(vertical: Boolean): Guide {
+            val centre = kind != Kind.EDGES
+            meetings.firstOrNull { it.wholePage }
+                ?.let { return Guide(vertical, at, it.other.from, it.other.to, centre, wholePage = true) }
             val before = meetings.filter { it.other.from < moved.from }
                 .minByOrNull { max(0f, moved.from - it.other.to) }
             val after = meetings.filter { it.other.to > moved.to }
                 .minByOrNull { max(0f, it.other.from - moved.to) }
             return Guide(
-                vertical, at, before?.other?.from ?: moved.from, after?.other?.to ?: moved.to,
-                centre = kind != Kind.EDGES
+                vertical, at, min(moved.from, before?.other?.to ?: moved.from),
+                max(moved.to, after?.other?.from ?: moved.to), centre
             )
         }
     }
@@ -156,6 +175,8 @@ object AlignmentGuides {
     // The page has one line, its middle, which runs its whole length.
     private fun pageMiddle(moved: Lines, page: Lines, tolerance: Float): Meeting? {
         val at = listOf(moved.middle, moved.start, moved.end).firstOrNull { abs(it - page.middle) <= tolerance }
-        return at?.let { Meeting(it, if (it == moved.middle) Kind.CENTRES else Kind.EDGE_TO_CENTRE, page, 0f) }
+        return at?.let {
+            Meeting(it, if (it == moved.middle) Kind.CENTRES else Kind.EDGE_TO_CENTRE, page, 0f, wholePage = true)
+        }
     }
 }

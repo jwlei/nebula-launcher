@@ -30,7 +30,7 @@ class AlignmentGuidesTest {
     @Test
     fun theSameWidthInLineIsOneCentreLine() {
         assertEquals(
-            listOf(Guide(vertical = true, at = 150f, from = 100f, to = 700f, centre = true)),
+            listOf(Guide(vertical = true, at = 150f, from = 200f, to = 700f, centre = true)),
             vertical(Box(100f, 600f, 200f, 700f), Box(100f, 100f, 200f, 200f))
         )
     }
@@ -38,7 +38,7 @@ class AlignmentGuidesTest {
     @Test
     fun centresOfDifferentWidthsMeet() {
         assertEquals(
-            listOf(Guide(vertical = true, at = 150f, from = 100f, to = 700f, centre = true)),
+            listOf(Guide(vertical = true, at = 150f, from = 200f, to = 700f, centre = true)),
             vertical(Box(100f, 600f, 200f, 700f), Box(50f, 100f, 250f, 200f))
         )
     }
@@ -46,7 +46,7 @@ class AlignmentGuidesTest {
     @Test
     fun oneSharedEdgeIsASolidLine() {
         assertEquals(
-            listOf(Guide(vertical = true, at = 100f, from = 100f, to = 700f, centre = false)),
+            listOf(Guide(vertical = true, at = 100f, from = 200f, to = 700f, centre = false)),
             vertical(Box(100f, 600f, 200f, 700f), Box(100f, 100f, 330f, 200f))
         )
     }
@@ -54,7 +54,7 @@ class AlignmentGuidesTest {
     @Test
     fun soIsOneItemsEndAtTheOthersStart() {
         assertEquals(
-            listOf(Guide(vertical = true, at = 200f, from = 100f, to = 700f, centre = false)),
+            listOf(Guide(vertical = true, at = 200f, from = 200f, to = 700f, centre = false)),
             vertical(Box(100f, 600f, 200f, 700f), Box(200f, 100f, 330f, 200f))
         )
     }
@@ -62,7 +62,7 @@ class AlignmentGuidesTest {
     @Test
     fun anEdgeAtAnothersCentreIsDashed() {
         assertEquals(
-            listOf(Guide(vertical = true, at = 200f, from = 100f, to = 700f, centre = true)),
+            listOf(Guide(vertical = true, at = 200f, from = 200f, to = 700f, centre = true)),
             vertical(Box(100f, 600f, 200f, 700f), Box(130f, 100f, 270f, 200f))
         )
     }
@@ -70,17 +70,25 @@ class AlignmentGuidesTest {
     @Test
     fun acrossThePageItWorksTheSame() {
         assertEquals(
-            listOf(Guide(vertical = false, at = 650f, from = 100f, to = 400f, centre = true)),
+            listOf(Guide(vertical = false, at = 650f, from = 100f, to = 270f, centre = true)),
             guides(Box(100f, 600f, 200f, 700f), Box(270f, 600f, 400f, 700f))
         )
     }
 
-    // To the nearest item each way, and not on to the ones behind it.
+    // From end to end: to the near end of the nearest item each way, not along
+    // it or on to the ones behind it.
     @Test
     fun aLineStopsAtTheNearestItemEachWay() {
         val column = listOf(100f, 300f, 900f, 1200f).map { Box(100f, it, 200f, it + 100f) }
         val line = vertical(Box(100f, 600f, 200f, 700f), *column.toTypedArray()).single()
-        assertEquals(300f to 1000f, line.from to line.to)
+        assertEquals(400f to 900f, line.from to line.to)
+    }
+
+    // With nothing between them there is only the moved item to run along.
+    @Test
+    fun besideATouchingItemItIsAsLongAsTheMoved() {
+        val line = vertical(Box(100f, 600f, 200f, 700f), Box(100f, 700f, 330f, 800f)).single()
+        assertEquals(600f to 700f, line.from to line.to)
     }
 
     // Centres first, then the nearest: two at most.
@@ -103,7 +111,8 @@ class AlignmentGuidesTest {
     @Test
     fun thePagesMiddleIsALineToo() {
         val centred = Box(400f, 100f, 600f, 300f)
-        assertEquals(listOf(Guide(vertical = true, at = 500f, from = 0f, to = 2000f, centre = true)), guides(centred))
+        val middle = Guide(vertical = true, at = 500f, from = 0f, to = 2000f, centre = true, wholePage = true)
+        assertEquals(listOf(middle), guides(centred))
         assertTrue(AlignmentGuides.of(centred, emptyList(), page.copy(evenAcross = true), Rule.Moved).isEmpty())
     }
 
@@ -144,6 +153,15 @@ class AlignmentGuidesTest {
             AlignmentGuides.of(moved, column, page, Rule.Resized(setOf(Edge.RIGHT)))
         )
         assertTrue(AlignmentGuides.of(moved, column, page, Rule.Resized(setOf(Edge.LEFT))).isEmpty())
+    }
+
+    // On the page's middle the edge's line is the page's.
+    @Test
+    fun aResizedEdgeOnThePagesMiddleRunsAcrossThePage() {
+        assertEquals(
+            listOf(Guide(vertical = true, at = 500f, from = 0f, to = 2000f, centre = true, wholePage = true)),
+            AlignmentGuides.of(Box(100f, 600f, 500f, 700f), emptyList(), page, Rule.Resized(setOf(Edge.RIGHT)))
+        )
     }
 
     // Its own centre in line with another's says nothing about the edge.

@@ -356,8 +356,8 @@ class LiveDragController(
     private var dragTarget: DragTarget = DragTarget.None
     var settlingItemId: String? = null
         private set
-    // The drag grid on the hovered page: its free cells, and a frame showing
-    // what the drop would do.
+    // The drag grid on the hovered page: its dots and step lines, and a frame
+    // showing what the drop would do.
     private val dragGrid = DragGridOverlay { viewModel.state.value }
     // Nebula: the ring and the nudge of a landing, and the outline in the
     // place an item is dragged from.
@@ -1117,8 +1117,8 @@ class LiveDragController(
         return DragPicture(bitmap, rect, outset)
     }
 
-    // Nebula: neighbours moving aside under a finger held still free cells the
-    // grid is to show.
+    // Nebula: neighbours that move aside under a finger held still are
+    // elsewhere for the grid's guides too.
     init {
         drops.onPreview = {
             if (dragTarget is DragTarget.Workspace && dragLayer.isDragging) onLiveDragMove(lastDragRawX, lastDragRawY)
@@ -1347,7 +1347,7 @@ class LiveDragController(
             p[0].toInt(), p[1].toInt(), p[4], p[5]
         )
         val scale = target.canvas.screenScale()
-        // After the preview, whose neighbours moved aside free their cells.
+        // After the preview: the guides go by where the neighbours moved to.
         dragGrid.show(
             target.canvas,
             DragScene(
