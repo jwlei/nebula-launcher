@@ -1483,6 +1483,9 @@
     <string name="how_app">Своя иконка, название и подпись приложения</string>
     <string name="how_app_line">Удерживайте приложение и нажмите «Изменить», затем «Иконка», «Название» или «Скрыть подпись»</string>
     <string name="how_app_keywords">сменить иконку, выбор иконки, своя иконка, переименовать приложение, изменить название, для приложения, одно приложение</string>
+    <string name="how_icon_size">Размер и форма одной иконки или папки</string>
+    <string name="how_icon_size_line">Удерживайте её на главном экране, нажмите «Изменить размер» и потяните за край. У увеличенной в меню «Изменить» есть «Фон плитки».</string>
+    <string name="how_icon_size_keywords">большая иконка, крупная иконка, широкая иконка, высокая иконка, изменить размер иконки, большая папка, плитка, свободная форма, large icon</string>
     <string name="how_gestures">Жесты на одной иконке</string>
     <string name="how_gestures_line">Удерживайте иконку на главном экране и нажмите «Изменить», затем выберите свайп или «Двойное нажатие»</string>
     <string name="how_gestures_keywords">свайп по иконке, жест приложения, двойное нажатие на иконку, действие иконки</string>
@@ -1533,4 +1536,6 @@
     <string name="tab_order_about">Сортировка и буквы для всех вкладок, кроме «Все»</string>
     <string name="tab_scrollbar">Отдельная полоса прокрутки для других вкладок</string>
     <string name="tab_scrollbar_about">Полоса прокрутки и её стиль для всех вкладок, кроме «Все»</string>
+    <string name="tile_background">Фон плитки</string>
+    <string name="tile_background_note">Подложка под иконкой и её названием в стиле виджетов</string>
 </resources>

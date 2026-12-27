@@ -1423,6 +1423,9 @@
     <string name="how_app">单个应用的图标、名称和标签</string>
     <string name="how_app_line">长按应用并点按“编辑”，然后选择“图标”“名称”或“隐藏名称”</string>
     <string name="how_app_keywords">更换图标, 图标选择, 自定义图标, 重命名应用, 更改名称, 每个应用, 单个应用</string>
+    <string name="how_icon_size">单个图标或文件夹的大小和形状</string>
+    <string name="how_icon_size_line">在主屏幕上长按它，点按“调整大小”，然后拖动边缘。变大后，“编辑”中会有“磁贴背景”。</string>
+    <string name="how_icon_size_keywords">大图标, 更大的图标, 宽图标, 高图标, 调整图标大小, 大文件夹, 磁贴, 自由形状, large icon</string>
     <string name="how_gestures">单个图标上的手势</string>
     <string name="how_gestures_line">长按主屏幕上的图标并点按“编辑”，然后选择滑动或“双击”</string>
     <string name="how_gestures_keywords">图标滑动, 在图标上滑动, 应用手势, 双击图标, 图标操作</string>
@@ -1473,4 +1476,6 @@
     <string name="tab_order_about">除“全部”外所有标签页的排序和字母</string>
     <string name="tab_scrollbar">其他标签页使用单独的滚动条</string>
     <string name="tab_scrollbar_about">除“全部”外所有标签页的滚动条及其样式</string>
+    <string name="tile_background">磁贴背景</string>
+    <string name="tile_background_note">图标及其名称后面的底板，采用微件的样式</string>
 </resources>

@@ -1463,6 +1463,9 @@
     <string name="how_app">Ícone, nome e rótulo próprios de um app</string>
     <string name="how_app_line">Toque no app e mantenha pressionado, toque em “Editar” e depois em “Ícone”, “Nome” ou “Ocultar rótulo”</string>
     <string name="how_app_keywords">mudar ícone, seletor de ícones, ícone personalizado, renomear app, mudar nome, por app, um único app</string>
+    <string name="how_icon_size">Tamanho e forma de um ícone ou uma pasta</string>
+    <string name="how_icon_size_line">Mantenha o item pressionado na tela inicial, toque em “Redimensionar” e arraste uma borda. Quando ele fica maior, “Editar” tem “Fundo do bloco”.</string>
+    <string name="how_icon_size_keywords">ícone grande, ícone maior, ícone largo, ícone alto, redimensionar ícone, pasta grande, bloco, forma livre, large icon</string>
     <string name="how_gestures">Gestos em um ícone</string>
     <string name="how_gestures_line">Mantenha um ícone da tela inicial pressionado e toque em “Editar”, depois escolha um deslize ou “Tocar duas vezes”</string>
     <string name="how_gestures_keywords">deslizar ícone, deslizar sobre o ícone, gesto de app, toque duplo no ícone, ação do ícone</string>
@@ -1513,4 +1516,6 @@
     <string name="tab_order_about">Ordem e letras de todas as abas, exceto “Todos”</string>
     <string name="tab_scrollbar">Barra de rolagem separada para as outras abas</string>
     <string name="tab_scrollbar_about">A barra de rolagem e o estilo dela em todas as abas, exceto “Todos”</string>
+    <string name="tile_background">Fundo do bloco</string>
+    <string name="tile_background_note">Uma superfície atrás do ícone e do nome, no estilo dos widgets</string>
 </resources>

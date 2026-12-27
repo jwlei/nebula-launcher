@@ -1463,6 +1463,9 @@
     <string name="how_app">Icono, nombre y etiqueta propios de una app</string>
     <string name="how_app_line">Mantén pulsada la app y toca «Editar»; después, «Icono», «Nombre» u «Ocultar etiqueta»</string>
     <string name="how_app_keywords">cambiar icono, selector de iconos, icono personalizado, renombrar app, cambiar nombre, por app, una sola app</string>
+    <string name="how_icon_size">Tamaño y forma de un icono o una carpeta</string>
+    <string name="how_icon_size_line">Mantenlo pulsado en la pantalla de inicio, toca «Cambiar tamaño» y arrastra un borde. Cuando es más grande, «Editar» tiene «Fondo del mosaico».</string>
+    <string name="how_icon_size_keywords">icono grande, icono más grande, icono ancho, icono alto, cambiar tamaño del icono, carpeta grande, mosaico, forma libre, large icon</string>
     <string name="how_gestures">Gestos en un icono</string>
     <string name="how_gestures_line">Mantén pulsado un icono de la pantalla de inicio y toca «Editar»; después, elige un deslizamiento o «Doble toque»</string>
     <string name="how_gestures_keywords">deslizar icono, deslizar sobre un icono, gesto de app, doble toque en icono, acción del icono</string>
@@ -1513,4 +1516,6 @@
     <string name="tab_order_about">Orden y letras de todas las pestañas excepto «Todas»</string>
     <string name="tab_scrollbar">Barra de desplazamiento propia para las demás pestañas</string>
     <string name="tab_scrollbar_about">La barra de desplazamiento y su estilo en todas las pestañas excepto «Todas»</string>
+    <string name="tile_background">Fondo del mosaico</string>
+    <string name="tile_background_note">Una superficie detrás del icono y su nombre, con el estilo de los widgets</string>
 </resources>

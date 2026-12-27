@@ -1423,6 +1423,9 @@
     <string name="how_app">1つのアプリのアイコン、名前、ラベル</string>
     <string name="how_app_line">アプリを長押しして「編集」をタップし、「アイコン」「名前」「ラベルを非表示」を選びます</string>
     <string name="how_app_keywords">アイコンを変更, アイコン選択, カスタムアイコン, アプリ名を変更, 名前を変更, アプリごと, 1つのアプリ</string>
+    <string name="how_icon_size">1つのアイコンまたはフォルダのサイズと形</string>
+    <string name="how_icon_size_line">ホーム画面で長押しして「サイズを変更」をタップし、端をドラッグします。大きくすると、「編集」に「タイルの背景」が表示されます。</string>
+    <string name="how_icon_size_keywords">大きいアイコン, アイコンを大きく, 横長アイコン, 縦長アイコン, アイコンのサイズ変更, 大きいフォルダ, タイル, 自由な形, large icon</string>
     <string name="how_gestures">1つのアイコンのジェスチャー</string>
     <string name="how_gestures_line">ホーム画面のアイコンを長押しして「編集」をタップし、スワイプまたは「ダブルタップ」を選びます</string>
     <string name="how_gestures_keywords">アイコンをスワイプ, アプリのジェスチャー, アイコンをダブルタップ, アイコンの操作</string>
@@ -1473,4 +1476,6 @@
     <string name="tab_order_about">「すべて」以外のすべてのタブの並び順と文字</string>
     <string name="tab_scrollbar">他のタブのスクロールバーを個別に設定</string>
     <string name="tab_scrollbar_about">「すべて」以外のすべてのタブのスクロールバーとそのスタイル</string>
+    <string name="tile_background">タイルの背景</string>
+    <string name="tile_background_note">アイコンと名前の後ろに敷く背景。ウィジェットのスタイルに合わせます</string>
 </resources>

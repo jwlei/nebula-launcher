@@ -1443,6 +1443,9 @@
     <string name="how_app">Bir uygulamanın kendi simgesi, adı ve etiketi</string>
     <string name="how_app_line">Uygulamayı basılı tutup “Düzenle” seçeneğine, ardından “Simge”, “Ad” veya “Etiketi gizle” seçeneğine dokunun</string>
     <string name="how_app_keywords">simge değiştir, simge seçici, özel simge, uygulamayı yeniden adlandır, ad değiştir, uygulama başına, tek uygulama</string>
+    <string name="how_icon_size">Bir simgenin veya klasörün boyutu ve şekli</string>
+    <string name="how_icon_size_line">Ana ekranda basılı tutun, “Yeniden boyutlandır” seçeneğine dokunun ve bir kenarı sürükleyin. Büyüdüğünde “Düzenle” içinde “Kutu arka planı” bulunur.</string>
+    <string name="how_icon_size_keywords">büyük simge, daha büyük simge, geniş simge, uzun simge, simgeyi boyutlandır, büyük klasör, kutu, serbest biçim, large icon</string>
     <string name="how_gestures">Bir simgedeki hareketler</string>
     <string name="how_gestures_line">Ana ekrandaki bir simgeyi basılı tutup “Düzenle” seçeneğine dokunun, ardından bir kaydırma veya “Çift dokunma” seçin</string>
     <string name="how_gestures_keywords">simge kaydırma, simgede kaydır, uygulama hareketi, simgeye çift dokunma, simge eylemi</string>
@@ -1493,4 +1496,6 @@
     <string name="tab_order_about">“Tümü” dışındaki tüm sekmeler için sıralama ve harfler</string>
     <string name="tab_scrollbar">Diğer sekmeler için ayrı kaydırma çubuğu</string>
     <string name="tab_scrollbar_about">“Tümü” dışındaki tüm sekmeler için kaydırma çubuğu ve stili</string>
+    <string name="tile_background">Kutu arka planı</string>
+    <string name="tile_background_note">Simgenin ve adının arkasında, widget\'ların stilinde bir yüzey</string>
 </resources>

@@ -1443,6 +1443,9 @@
     <string name="how_app">Eigenes Icon, eigener Name und eigene Beschriftung einer App</string>
     <string name="how_app_line">App gedrückt halten und auf „Bearbeiten“ tippen, dann „Icon“, „Name“ oder „Beschriftung ausblenden“</string>
     <string name="how_app_keywords">icon ändern, icon-auswahl, symbol ändern, eigenes icon, app umbenennen, namen ändern, pro app, einzelne app</string>
+    <string name="how_icon_size">Größe und Form eines Icons oder Ordners</string>
+    <string name="how_icon_size_line">Auf dem Startbildschirm gedrückt halten, auf „Größe ändern“ tippen und an einer Kante ziehen. Ist es größer, gibt es unter „Bearbeiten“ den „Kachelhintergrund“.</string>
+    <string name="how_icon_size_keywords">großes Icon, größeres Icon, breites Icon, hohes Icon, Icongröße ändern, Ordnergröße ändern, großer Ordner, Kachel, freie Form, large icon</string>
     <string name="how_gestures">Gesten auf einem Icon</string>
     <string name="how_gestures_line">Ein Icon auf dem Startbildschirm gedrückt halten und auf „Bearbeiten“ tippen, dann eine Wischgeste oder „Doppeltippen“ wählen</string>
     <string name="how_gestures_keywords">icon wischen, auf icon wischen, app-geste, doppeltippen auf icon, icon-aktion</string>
@@ -1493,4 +1496,6 @@
     <string name="tab_order_about">Sortierung und Buchstaben für alle Tabs außer „Alle“</string>
     <string name="tab_scrollbar">Separate Scrollleiste für andere Tabs</string>
     <string name="tab_scrollbar_about">Die Scrollleiste und ihr Stil für alle Tabs außer „Alle“</string>
+    <string name="tile_background">Kachelhintergrund</string>
+    <string name="tile_background_note">Eine Fläche hinter dem Icon und seinem Namen, im Stil der Widgets</string>
 </resources>

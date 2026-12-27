@@ -1463,6 +1463,9 @@
     <string name="how_app">Icône, nom et libellé propres à une appli</string>
     <string name="how_app_line">Appuyez longuement sur l’appli et touchez « Modifier », puis « Icône », « Nom » ou « Masquer le libellé »</string>
     <string name="how_app_keywords">changer l’icône, choix d’icône, icône personnalisée, renommer une appli, changer le nom, par appli, une seule appli</string>
+    <string name="how_icon_size">Taille et forme d’une icône ou d’un dossier</string>
+    <string name="how_icon_size_line">Appuyez longuement dessus sur l’écran d’accueil, touchez « Redimensionner » et faites glisser un bord. Une fois l’élément agrandi, « Modifier » propose « Fond de la tuile ».</string>
+    <string name="how_icon_size_keywords">grande icône, icône plus grande, icône large, icône haute, redimensionner une icône, grand dossier, tuile, forme libre, large icon</string>
     <string name="how_gestures">Gestes sur une icône</string>
     <string name="how_gestures_line">Appuyez longuement sur une icône de l’écran d’accueil et touchez « Modifier », puis choisissez un balayage ou « Double appui »</string>
     <string name="how_gestures_keywords">balayer une icône, balayage sur une icône, geste d’appli, double appui sur une icône, action d’icône</string>
@@ -1513,4 +1516,6 @@
     <string name="tab_order_about">Tri et lettres pour tous les onglets sauf « Tout »</string>
     <string name="tab_scrollbar">Barre de défilement distincte pour les autres onglets</string>
     <string name="tab_scrollbar_about">La barre de défilement et son style pour tous les onglets sauf « Tout »</string>
+    <string name="tile_background">Fond de la tuile</string>
+    <string name="tile_background_note">Une surface derrière l’icône et son nom, dans le style des widgets</string>
 </resources>
