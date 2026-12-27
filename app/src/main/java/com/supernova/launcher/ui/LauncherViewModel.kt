@@ -999,7 +999,8 @@ class LauncherViewModel(
     fun restackItem(itemId: String, toFront: Boolean) = persist { repository.restackItem(itemId, toFront) }
 
     // Nebula: the plate under an icon or a folder of more than one cell.
-    fun setTileBackground(itemId: String, on: Boolean) = persist { repository.setTileBackground(itemId, on) }
+    fun setTileBackground(itemId: String, on: Boolean, style: com.supernova.launcher.ui.theme.SurfaceStyle?) =
+        persist { repository.setTileBackground(itemId, on, style) }
 
     // Nebula: a widget's own margins; null goes back to the Widgets surface's.
     fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =

@@ -71,6 +71,7 @@ LauncherItem.appEdit AppOverride? = null
 LauncherItem.hideLabel Boolean = false
 LauncherItem.folderLook FolderLook? = null
 LauncherItem.tileBackground Boolean = false
+LauncherItem.tileStyle SurfaceStyle? = null
 
 AppOverride.customLabel String? = null
 AppOverride.hideLabel Boolean = false

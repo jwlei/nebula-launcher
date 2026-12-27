@@ -93,7 +93,8 @@ additions.
   and resized like a widget.
 - Icons and folders resized like widgets: drag an edge from one cell up to
   the whole grid. A wide one has its name beside the icon, and a larger one
-  can have a background in the widgets' style.
+  can have a background in the widgets' style or in colors, an opacity and
+  a blur of its own.
 - Empty pages removed when you leave them, all of them or all but one.
 - A dock of up to three rows, as a pill, rounded or square, with adjustable
   margins and padding, and round or square bottom corners.

@@ -202,6 +202,35 @@
                     android:contentDescription="@string/tile_background" />
             </LinearLayout>
 
+            <!-- Nebula: the plate's colours, while it is on: the Widgets look,
+                 or its own from the Style sheet, with Reset back to the look. -->
+            <LinearLayout
+                android:id="@+id/tileColorsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/surface_colors" />
+
+                <TextView
+                    android:id="@+id/tileColorsReset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_ms"
+                    android:text="@string/reset"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="@dimen/text_body"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tileColorsValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/iconRow"
                 style="@style/SheetRow"

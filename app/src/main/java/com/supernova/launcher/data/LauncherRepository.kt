@@ -701,9 +701,14 @@ class LauncherRepository(private val context: Context) {
     }
 
     // Nebula: Tile background in an icon's or a folder's Edit.
-    suspend fun setTileBackground(itemId: String, on: Boolean) {
+    // style: its own colours, null for the Widgets look.
+    suspend fun setTileBackground(itemId: String, on: Boolean, style: com.supernova.launcher.ui.theme.SurfaceStyle?) {
         mutate { current ->
-            current.copy(items = current.items.map { if (it.id == itemId) it.copy(tileBackground = on) else it })
+            current.copy(
+                items = current.items.map {
+                    if (it.id == itemId) it.copy(tileBackground = on, tileStyle = style) else it
+                }
+            )
         }
     }
 
@@ -2112,6 +2117,7 @@ class LauncherRepository(private val context: Context) {
                 spanX = folder.spanX,
                 spanY = folder.spanY,
                 tileBackground = folder.tileBackground,
+                tileStyle = folder.tileStyle,
                 rank = folder.rank,
                 // Into the folder that held this one, if one did (#369).
                 folderId = folder.folderId

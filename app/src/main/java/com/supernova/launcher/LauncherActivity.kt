@@ -7560,7 +7560,9 @@ class LauncherActivity :
             hiddenHere -> if (onPlate) View.GONE else View.INVISIBLE
             else -> View.VISIBLE
         }
-        if (onPlate) com.supernova.launcher.ui.TileBackground.dress(iconBinding.root, iconBinding.label, prefs)
+        if (onPlate) {
+            com.supernova.launcher.ui.TileBackground.dress(iconBinding.root, iconBinding.label, prefs, item.tileStyle)
+        }
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
         describeItem(iconBinding, item)
         iconBinding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO

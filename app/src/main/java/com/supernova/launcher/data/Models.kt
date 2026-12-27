@@ -155,7 +155,10 @@ data class LauncherItem(
     val folderLook: FolderLook? = null,
     // Nebula, icons and folders larger than one cell (isLargeIcon): a plate
     // in the Widgets look under the tile (TileBackground), from its Edit.
-    val tileBackground: Boolean = false
+    val tileBackground: Boolean = false,
+    // Nebula: the plate's own colours, opacity and blur, picked on the Style
+    // sheet from its Edit; null wears the Widgets look.
+    val tileStyle: com.supernova.launcher.ui.theme.SurfaceStyle? = null
 ) {
     // The label as drawn under the icon. A folder's hidden one is blank, not
     // gone, so it keeps its line and the icon stays level with its row.
