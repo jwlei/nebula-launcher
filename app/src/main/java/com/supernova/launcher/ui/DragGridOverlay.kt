@@ -37,8 +37,12 @@ internal class DragScene(
     val steps: WidgetUnits.Steps = steps ?: WidgetUnits.WHOLES
 
     // The parts of a cell the grid's lines mark, null for no lines: its
-    // steps, unless they are whole cells or too fine to draw (FinePositioning).
+    // steps, unless they are whole cells; set for a plain icon, and where they
+    // are too fine to draw (FinePositioning).
     var lines: WidgetUnits.Steps? = steps?.takeIf { it.fine }
+
+    // A plain icon's frame has no lines in it, which would cross behind it.
+    val clearLanding: Boolean get() = guides == AlignmentGuides.Rule.None
 
     // The cells the item will take; null where it lands nowhere of its own.
     val landing: WorkspaceGeometry.CellRect? = when (outcome) {
@@ -98,6 +102,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         readInk(page, prefs)
         page.findViewById<DragDotsView>(R.id.dragDots)?.let {
             it.ink = ink
+            it.clearLanding = scene.clearLanding
             it.aim(PointF(layout.left + finger.x, layout.top + finger.y), scene.landing)
             it.show(layout, scene.lines, timing.fadeMs)
         }

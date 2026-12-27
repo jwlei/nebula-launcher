@@ -1018,6 +1018,12 @@ class LiveDragController(
             .takeIf { it.fine }
     }
 
+    // Nebula: an icon or folder of one cell, a new one too: its grid has lines
+    // where it can land, and nothing else of a finer move (DragScene.steps).
+    private fun plainIcon(payload: DragPayload): Boolean =
+        !isWidgetPayload(payload) &&
+            (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.isLargeIcon != true
+
     private fun isWidgetPayload(payload: DragPayload): Boolean =
         payload is DragPayload.NewWidget ||
             (payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET)
@@ -1357,7 +1363,7 @@ class LiveDragController(
                 if (payload is DragPayload.NewWidget) AlignmentGuides.Rule.Moved else AlignmentGuides.moving(
                     (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
                 )
-            ),
+            ).also { if (plainIcon(payload)) it.lines = WidgetDrag.iconSteps(prefs.subgrid) },
             PointF((rawX - hoveredPageLocation[0]) / scale.x, (rawY - hoveredPageLocation[1]) / scale.y)
         )
     }

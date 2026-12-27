@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.WidgetUnits
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -8,6 +9,13 @@ class WidgetDragTest {
 
     // A tap of Fine positioning.
     private val fine = 0.01f
+
+    // What the drag grid has lines for while an icon of one cell is moved.
+    @Test
+    fun anIconsStepsGoByIconsBetweenCells() {
+        assertEquals(WidgetUnits.Steps(1, 1), WidgetDrag.iconSteps(between = false))
+        assertEquals(WidgetUnits.Steps(2, 2), WidgetDrag.iconSteps(between = true))
+    }
 
     // On its steps, a drag lands where it always did: on the nearest step.
     @Test

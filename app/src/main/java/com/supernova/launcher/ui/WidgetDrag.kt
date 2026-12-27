@@ -29,6 +29,11 @@ object WidgetDrag {
         return WidgetUnits.Steps(axis(set.x, own.x), axis(set.y, own.y))
     }
 
+    // The steps an icon or folder of one cell is put down in: whole cells, or
+    // with Icons between cells (`between`) the halves too.
+    fun iconSteps(between: Boolean): WidgetUnits.Steps =
+        WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, between, 0f, 0f)
+
     // origin: where the widget starts now; size: its span; count: the
     // cells along the axis; units: the steps per cell it moves in.
     class Axis(private val origin: Float, private val size: Float, private val count: Int, private val units: Int) {

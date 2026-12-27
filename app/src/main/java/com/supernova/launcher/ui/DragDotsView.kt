@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PointF
 import android.util.AttributeSet
+import androidx.core.graphics.withSave
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import kotlin.math.hypot
@@ -12,12 +13,12 @@ import kotlin.math.roundToInt
 
 // Nebula: the page's grid, under its items: a dot on every corner of its
 // cells, strongest by the finger and faint far from it (GridShape.strength),
-// and at full strength on the corners of the cells the item will take. For an
-// item that moves in parts of a cell, faint lines mark its steps. All of it
-// goes on past the page to the screen's edges (GridLayout.screen), which it
-// can as nothing from the page up to the root cuts what it holds; the dock
-// lies over the pages, and so over the grid. The dots are drawn again as the
-// finger moves; the lines are only worked out again when the grid changes.
+// and at full strength on the corners of the cells the item will take. Faint
+// lines mark the steps the item moves in. All of it goes on past the page to
+// the screen's edges (GridLayout.screen), which it can as nothing from the
+// page up to the root cuts what it holds; the dock lies over the pages, and
+// so over the grid. The dots are drawn again as the finger moves; the lines
+// are only worked out again when the grid changes.
 class DragDotsView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -29,6 +30,13 @@ class DragDotsView @JvmOverloads constructor(
 
     // Set by whoever shows the grid.
     internal var ink: GridInk = GridInk.LIGHT
+        set(value) {
+            if (value != field) invalidate()
+            field = value
+        }
+
+    // Whether the frame on the landing has no lines in it.
+    var clearLanding = false
         set(value) {
             if (value != field) invalidate()
             field = value
@@ -77,12 +85,7 @@ class DragDotsView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val grid = layout ?: return
-        if (lines.isNotEmpty()) {
-            stepCasing.color = ink.casing(STEP_CASING_ALPHA)
-            step.color = ink.mark(STEP_ALPHA)
-            canvas.drawLines(lines, stepCasing)
-            canvas.drawLines(lines, step)
-        }
+        if (lines.isNotEmpty()) drawLines(canvas, grid)
         dot.ink = ink
         val reach = GridShape.REACH_DIAGONALS * hypot(grid.cellWidth, grid.cellHeight)
         for (row in grid.dotRows) {
@@ -92,6 +95,21 @@ class DragDotsView @JvmOverloads constructor(
                 val lit = landing?.let { GridShape.isCorner(it, col, row) } ?: false
                 dot.draw(canvas, x, y, GridShape.strength(hypot(x - fingerX, y - fingerY), reach, lit))
             }
+        }
+    }
+
+    private fun drawLines(canvas: Canvas, grid: GridLayout) {
+        stepCasing.color = ink.casing(STEP_CASING_ALPHA)
+        step.color = ink.mark(STEP_ALPHA)
+        canvas.withSave {
+            landing?.takeIf { clearLanding }?.let {
+                clipOutRect(
+                    grid.x(it.left) + grid.inset, grid.y(it.top) + grid.inset,
+                    grid.x(it.right) - grid.inset, grid.y(it.bottom) - grid.inset
+                )
+            }
+            drawLines(lines, stepCasing)
+            drawLines(lines, step)
         }
     }
 
