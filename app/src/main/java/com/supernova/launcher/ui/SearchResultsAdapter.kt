@@ -110,6 +110,7 @@ class SearchResultsAdapter(
         // An app's menu rows a screen reader also gets as actions on it.
         var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
         var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
+        var onContactInApp: (SearchResult.Contact.InApp) -> Unit = {}
     }
 
     // The best match, shown as a card with the app's own shortcuts.
@@ -882,23 +883,42 @@ class SearchResultsAdapter(
                     callbacks.onContactMessage(number)
                 }
             }
+            // Nebula: a chat in another app, under that app's icon.
+            contact.chats.forEach { entry ->
+                val context = binding.root.context
+                addActionButton(
+                    R.drawable.ic_action_message, context.getString(R.string.search_open_in_app, entry.app.label)
+                ) { callbacks.onContactInApp(entry) }.apply {
+                    imageTintList = null
+                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    val inset = context.dp(IN_APP_INSET_DP)
+                    setPadding(inset, inset, inset, inset)
+                    setImageDrawable(null)
+                    bindIcon(this, entry.app)
+                }
+            }
         }
 
         // Appends a tinted, borderless action to the row's end; reset() must
         // remove these before the holder is reused.
         private fun addActionButton(iconRes: Int, labelRes: Int, onClick: () -> Unit) {
+            addActionButton(iconRes, binding.root.context.getString(labelRes), onClick)
+        }
+
+        private fun addActionButton(iconRes: Int, label: String, onClick: () -> Unit): android.widget.ImageButton {
             val context = binding.root.context
             val button = android.widget.ImageButton(context).apply {
                 tag = ACTION_TAG
                 setImageResource(iconRes)
                 background = PressScale.borderlessRipple(context)
                 PressScale.attach(this)
-                contentDescription = context.getString(labelRes)
+                contentDescription = label
                 imageTintList = ColorStateList.valueOf(accentColor)
                 setOnClickListener { onClick() }
             }
             val size = (40 * context.resources.displayMetrics.density).toInt()
             (binding.root as ViewGroup).addView(button, ViewGroup.LayoutParams(size, size))
+            return button
         }
 
         fun bindRecent(query: String) {
@@ -1072,6 +1092,10 @@ class SearchResultsAdapter(
 
     private companion object {
         const val ACTION_TAG = "contact-action"
+
+        // An app's icon in the room of a contact's button, near the size of the
+        // two glyphs beside it.
+        const val IN_APP_INSET_DP = 7
         const val TYPE_ROW = 0
         const val TYPE_CALC = 1
         const val TYPE_HEADER = 3

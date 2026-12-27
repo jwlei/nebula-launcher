@@ -128,7 +128,8 @@ additions.
 
 **Finding things**
 - Search for apps, contacts and phone settings. Drag a contact from search
-  to the home screen, and call or message a phone number you type.
+  to the home screen, and call or message a phone number you type. A contact
+  opens in your messaging apps too, such as WhatsApp or Signal.
 - Set a timer or an alarm, create an event or open a web address from the
   search bar. Web results can be turned off.
 - With the drawer's search bar at the bottom, the best results can stand right

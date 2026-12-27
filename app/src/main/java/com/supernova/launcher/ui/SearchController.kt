@@ -583,8 +583,8 @@ class SearchController(
             PhoneSettingsProvider(context),
             // Nebula: "Open in <app>" for a site an installed app handles.
             com.supernova.launcher.search.SiteAppProvider(context),
-            ContactSearchProvider(context.applicationContext) {
-                viewModel.state.value.prefs.searchContactCards
+            ContactSearchProvider(context.applicationContext, { viewModel.state.value.prefs.searchContactCards }) {
+                ContactInApp.app(viewModel, it)
             }
         )
         return SearchOrchestrator(
@@ -769,6 +769,10 @@ class SearchController(
     ).also {
         it.appActions = { app -> appActions(app) }
         it.onContactLongPress = { view, contact -> onContactLongPress(view, contact) }
+        it.onContactInApp = { entry ->
+            ContactInApp.open(binding.root.context, entry)
+            surface.dismiss()
+        }
     }
 
     // The empty search window: recent searches, suggested shortcuts, the

@@ -5430,14 +5430,27 @@ class LauncherActivity :
     }
 
     private fun longPressContact(view: View, contact: com.supernova.launcher.search.SearchResult.Contact) {
-        if (com.supernova.launcher.ui.DesktopLock.refused(this, viewModel)) return
+        // Nebula: what other apps offer for them past the row's buttons.
+        val more = contact.inApps - contact.chats.toSet()
+        val locked = desktopLocked
+        if (more.isEmpty() && com.supernova.launcher.ui.DesktopLock.refused(this, viewModel)) return
         drawer.hideKeyboardIfShowing()
         val target = com.supernova.launcher.ui.ShortcutTarget.Contact(contact)
-        drag.arm(view, DragPayload.NewShortcut(target)) {
+        drag.arm(view, DragPayload.NewShortcut(target), draggable = !locked) {
             val menu = newItemPopup()
-            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
-                shortcutPlacer.pick(target)
-                closeItemSources()
+            more.take(CONTACT_MENU_ROWS).forEach { entry ->
+                val label = listOfNotNull(entry.app.label, entry.label).joinToString(getString(R.string.separator))
+                val icon = if (entry.call) R.drawable.ic_action_phone else R.drawable.ic_action_message
+                menu.addRow(label, icon) {
+                    com.supernova.launcher.ui.ContactInApp.open(this, entry)
+                    closeItemSources()
+                }
+            }
+            if (!locked) {
+                menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+                    shortcutPlacer.pick(target)
+                    closeItemSources()
+                }
             }
             menu.show(view, menuTouchX)
             menu
@@ -8179,6 +8192,10 @@ class LauncherActivity :
         // height, and a drop's settle works out where a desktop item's icon
         // will sit from them.
         private const val ICON_BASE_DP = IconFitRoom.BASE_DP
+
+        // Nebula: a contact with several numbers has a chat and two calls for
+        // each in one app alone.
+        private const val CONTACT_MENU_ROWS = 6
         // The dock keeps item_icon's vertical padding only.
         private const val ICON_ITEM_PADDING_DP = IconFitRoom.PADDING_DP
         private const val DOCK_ITEM_PADDING_V_DP = IconFitRoom.PADDING_DP
