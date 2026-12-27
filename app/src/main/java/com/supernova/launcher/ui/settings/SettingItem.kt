@@ -58,7 +58,13 @@ sealed class SettingItem {
     fun waitsOn(@StringRes row: Int, waiting: (LauncherPrefs) -> Boolean): SettingItem = apply {
         val before = waitingOn
         waitingOn = { prefs -> row.takeIf { waiting(prefs) } ?: before(prefs) }
+        waitsFor = waitsFor + row
     }
+
+    // Nebula: every row it can wait on, whether it does now or not: the
+    // settings search lists such a row before this one (SearchHeads).
+    var waitsFor: List<Int> = emptyList()
+        private set
 
     // The setting that hides the row while it is set one way, or null while
     // the row shows: the page leaves the row out, and the settings search

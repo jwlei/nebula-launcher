@@ -77,6 +77,12 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             this.card = card
         }
 
+        // Nebula: the rows it hangs under on its page (SearchHeads.over).
+        internal var under: List<SettingItem> = emptyList()
+            private set
+
+        internal fun under(rows: List<SettingItem>): Entry = apply { under = rows }
+
         // The description's lowercased words, matched from their start.
         internal val descriptionWords: List<String> =
             fold(description).split(WORD_BREAK).filter { it.isNotEmpty() }
@@ -174,7 +180,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
         // Each word on its own, so "dock labels" finds the Dock page's
         // Icon labels: a row's title doesn't repeat its page's name.
-        // Nebula: each in any of its forms, and the hits ranked (SearchMatch).
+        // Nebula: each in any of its forms, and the hits ranked (SearchMatch),
+        // a row that others hang under before them (SearchHeads).
         val words = SearchMatch.words(query)
         if (words.isEmpty()) return emptyList()
         val found = ArrayList<Pair<Hit, Int>>()
@@ -190,7 +197,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         }
         // Nebula: a page linked from two pages is one hit, the first (U12).
         val links = HashSet<Int>()
-        return found.sortedBy { it.second }.map { it.first }.withoutRepeats(words)
+        return SearchHeads.first(found.sortedBy { it.second }.map { it.first }, words).withoutRepeats(words)
             .filter { it.entry.row !is SettingItem.SectionLink || links.add(it.entry.row.title) }
             .take(limit)
     }
@@ -269,42 +276,48 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             val sections = SettingsCatalogue.sections(context, viewModel, actions) +
                 SettingsCatalogue.styleSection(context, viewModel, actions)
             val entries = buildList {
-                addAll(MainPages.entries(context))
-                for (section in sections) {
-                    val cards = RowSpot.cards(section.items)
-                    for (item in section.items) {
-                        // Preview headers carry no title and aren't rows;
-                        // group labels and accordion toggles aren't settings.
-                        if (item.title == 0) continue
-                        if (item is SettingItem.Header || item is SettingItem.Accordion) continue
-                        if (item is SettingItem.Row && (item.look.label || item.elsewhere)) continue
-                        for (titleRes in listOf(item.title) + item.searchTitles) {
-                            add(
-                                entry(context, section.title, item, titleRes).at(
-                                    RowSpot.of(item, section.items), cards[item]?.let(context::getString).orEmpty()
-                                )
-                            )
-                        }
-                    }
-                }
+                addAll(MainPages.entries(context::getString))
+                sections.forEach { addAll(rows(it.title, it.items, context::getString)) }
                 // Nebula: what is set on the home screen, on no page here: a
                 // hit opens the nearest one, at its top.
                 HowToRow.POINTERS.forEach {
-                    add(entry(context, it.page, HowToRow.row(context, it.what), it.what.title).at(RowSpot(0), ""))
+                    val row = HowToRow.row(context, it.what)
+                    add(entry(context::getString, it.page, row, it.what.title).at(RowSpot(0), ""))
                 }
             }
             return SettingsSearchIndex(entries)
         }
 
+        // Nebula: a page's rows as entries, in the texts that text gives. Apart
+        // from build, which needs a phone, so that the tests make their index
+        // the same way from the texts the app ships.
+        internal fun rows(@StringRes page: Int, items: List<SettingItem>, text: (Int) -> String): List<Entry> {
+            val cards = RowSpot.cards(items)
+            val over = SearchHeads.over(items)
+            return items.filter(::isListed).flatMap { item ->
+                (listOf(item.title) + item.searchTitles).map { titleRes ->
+                    entry(text, page, item, titleRes)
+                        .at(RowSpot.of(item, items), cards[item]?.let(text).orEmpty())
+                        .under(over[item].orEmpty())
+                }
+            }
+        }
+
+        // Preview headers carry no title and aren't rows; group labels and
+        // accordion toggles aren't settings.
+        private fun isListed(item: SettingItem): Boolean = item.title != 0 &&
+            item !is SettingItem.Header && item !is SettingItem.Accordion &&
+            !(item is SettingItem.Row && (item.look.label || item.elsewhere))
+
         // A row's inner controls are listed under their own names but lead to
         // the row that holds them; the row's description is the row's own,
         // not theirs.
         private fun entry(
-            context: Context, @StringRes page: Int, item: SettingItem, @StringRes titleRes: Int
+            text: (Int) -> String, @StringRes page: Int, item: SettingItem, @StringRes titleRes: Int
         ): Entry {
-            val itemLabel = context.getString(nameOf(item, titleRes))
-            val sectionLabel = context.getString(page)
-            val keywords = wordsOf(item, titleRes).joinToString(" ") { context.getString(it).lowercase() }
+            val itemLabel = text(nameOf(item, titleRes))
+            val sectionLabel = text(page)
+            val keywords = wordsOf(item, titleRes).joinToString(" ") { text(it).lowercase() }
             val description = item.searchDescription.takeIf { it != 0 && titleRes == item.title }
             return Entry(
                 sectionTitleRes = page,
@@ -312,8 +325,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                 sectionLabel = sectionLabel,
                 itemLabel = itemLabel,
                 haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
-                description = description?.let(context::getString).orEmpty()
-            ).apply { if (titleRes != item.title) holder = context.getString(nameOf(item, item.title)) }
+                description = description?.let(text).orEmpty()
+            ).apply { if (titleRes != item.title) holder = text(nameOf(item, item.title)) }
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
@@ -36,12 +35,13 @@ internal object MainPages {
     fun row(@StringRes title: Int, @StringRes blurb: Int): SettingItem =
         SettingItem.SectionLink(title, icon = 0, onClick = {}).describedBy(blurb).apply { tells = true }
 
-    fun entries(context: Context): List<SettingsSearchIndex.Entry> = ALL.map { (title, page) ->
-        val name = context.getString(title)
+    // In the texts that text gives: a Context's, or the tests' from the files.
+    fun entries(text: (Int) -> String): List<SettingsSearchIndex.Entry> = ALL.map { (title, page) ->
+        val name = text(title)
         val row = row(title, page.blurb)
-        val words = SettingsSearchIndex.wordsOf(row, title).joinToString(" ") { context.getString(it) }
+        val words = SettingsSearchIndex.wordsOf(row, title).joinToString(" ", transform = text)
         SettingsSearchIndex.Entry(
-            title, row, name, name, haystack = "$name $words", description = context.getString(page.blurb)
+            title, row, name, name, haystack = "$name $words", description = text(page.blurb)
         ).at(RowSpot(0), "").asPage()
     }
 }
