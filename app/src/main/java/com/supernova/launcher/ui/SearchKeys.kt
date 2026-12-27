@@ -26,11 +26,15 @@ internal object SearchKeys {
             keyCode == into && event.action == KeyEvent.ACTION_DOWN &&
                 (pinned?.let(::focusFirst) == true || focusFirst(results))
         }
-        // Only keys no result took: letters, digits, Delete.
+        // Only keys no result took: letters, digits, Delete. Asked of every
+        // such list in the window, whatever has the focus: only the one that
+        // has it answers. Delete in an empty field is taken by nothing, and
+        // the closed drawer's list sent it, and the focus, to the drawer's
+        // own field, behind the search window (#26).
         for (list in listOfNotNull(pinned, results)) {
             ViewCompat.addOnUnhandledKeyEventListener(list) { _, event ->
                 val typing = event.isPrintingKey || event.keyCode == KeyEvent.KEYCODE_DEL
-                typing && event.action == KeyEvent.ACTION_DOWN && !input.hasFocus() && retype(input, event)
+                typing && event.action == KeyEvent.ACTION_DOWN && list.hasFocus() && retype(input, event)
             }
         }
     }
