@@ -248,6 +248,8 @@ internal object SearchModel {
         label(R.string.group_drawer_order),
         row(R.string.drawer_sort),
         toggle(R.string.drawer_sort_button, R.string.drawer_sort_buttons_summary),
+        row(R.string.index_button_side).waitsOn(R.string.drawer_sort_button) { false }
+            .searchableBy(R.string.drawer_sort_button).nested(),
         toggle(R.string.drawer_group_letters, R.string.drawer_group_letters_summary),
         row(R.string.folder_place),
         toggle(R.string.tab_order, R.string.tab_order_about),

@@ -6,6 +6,7 @@ import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerClosing
+import com.supernova.launcher.ui.DrawerSortSide
 import com.supernova.launcher.ui.DrawerTabFit
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.FolderAnimation
@@ -104,6 +105,7 @@ class BackupRoundTripTest {
             menuHintLook = MenuHintLook.ARROW_STRIP,
             drawerClosing = DrawerClosing.INTO_DOCK,
             tabFit = DrawerTabFit.ROWS,
+            sortSide = DrawerSortSide.START,
             menuAnimation = MenuAnimation.UNROLL,
             folderAppSize = 130,
             folderIconPlate = false,

@@ -184,7 +184,7 @@
     <string name="drawer_frequent_row">Riga superiore</string>
     <string name="drawer_frequent_row_summary">Mostra le app aperte di recente sopra l’elenco ordinato</string>
     <string name="drawer_sort_buttons">Pulsanti di ordinamento</string>
-    <string name="drawer_sort_buttons_summary">Cambia l’ordine dalla parte superiore dell’elenco delle app</string>
+    <string name="drawer_sort_buttons_summary">Cambia l’ordine dalla barra delle schede o, se non c’è, dalla parte superiore dell’elenco delle app</string>
     <string name="drawer_sort_apps_desc">Ordine delle app: %1$s</string>
     <string name="drawer_remember_position">Ricorda la posizione</string>
     <string name="drawer_auto_close">Chiudi automaticamente</string>

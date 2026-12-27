@@ -5,6 +5,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.DrawerSortSide
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.settings.preview.DrawerPart.DOCK
 import com.supernova.launcher.ui.settings.preview.DrawerPart.HEADINGS
@@ -45,6 +46,15 @@ class DrawerPreviewPageTest {
         page.follow(tabs.copy(drawerIconScale = 1.5f))
         assertEquals(TABS, page.about)
         page.follow(tabs.copy(drawerIconScale = 1.5f, drawerSortButtons = !start.drawerSortButtons))
+        assertEquals(SORT, page.about)
+        // The tabs too, whose row has the button while there is one.
+        assertEquals(setOf(SORT, TABS), page.needed(tabs))
+    }
+
+    @Test
+    fun theSortButtonsSideIsAboutTheSortButton() {
+        val page = on(R.string.settings_section_drawer)
+        page.follow(DrawerExtras.with(start) { copy(sortSide = DrawerSortSide.START) })
         assertEquals(SORT, page.about)
     }
 

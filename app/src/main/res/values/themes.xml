@@ -151,6 +151,14 @@
         <item name="android:padding">12dp</item>
     </style>
 
+    <!-- The Sort button there, its icon as large as over the list. Named with
+         the order it stands at by DrawerSortBars. -->
+    <style name="DrawerIndexButton.Tabs.Sort">
+        <item name="android:padding">10dp</item>
+        <item name="android:src">@drawable/glyph_sort</item>
+        <item name="android:contentDescription">@string/drawer_sort_button</item>
+    </style>
+
 
     <style name="ThemeOverlay.Supernova.Blue" parent="">
         <item name="colorPrimary">@color/accentBlue</item>

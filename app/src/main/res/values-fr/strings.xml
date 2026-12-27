@@ -184,7 +184,7 @@
     <string name="drawer_frequent_row">Ligne du haut</string>
     <string name="drawer_frequent_row_summary">Afficher les applis ouvertes récemment au-dessus de la liste triée</string>
     <string name="drawer_sort_buttons">Boutons de tri</string>
-    <string name="drawer_sort_buttons_summary">Modifier l’ordre depuis le haut de la liste des applis</string>
+    <string name="drawer_sort_buttons_summary">Modifier l’ordre depuis la barre d’onglets ou, sans elle, depuis le haut de la liste des applis</string>
     <string name="drawer_sort_apps_desc">Ordre des applis : %1$s</string>
     <string name="drawer_remember_position">Mémoriser la position</string>
     <string name="drawer_auto_close">Fermer automatiquement</string>

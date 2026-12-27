@@ -17,15 +17,22 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // The drawer's in-place sort picker: a sort icon at the end of the strip
 // over the app list, which also carries the hairline under the top row. It
 // opens the order menu and writes the same setting the App drawer page
-// shows.
+// shows. Nebula: in the tab bar's row instead while that shows
+// (DrawerSortPlace); the strip alone put an empty band under the tabs (#32).
 class DrawerSortBars(
     private val context: Context,
     private val divider: View,
     private val viewModel: LauncherViewModel,
+    // Nebula: the ones in the tab bar's row; none for a tab swiped in.
+    private val inTabs: Map<DrawerSortPlace, ImageView> = emptyMap(),
     // Nebula: the key of the tab showing, whose sort it is (DrawerTabOrder).
     private val tab: () -> String? = { null }
 ) {
     private val listButton = button()
+
+    // Nebula: where the button is now.
+    var place = DrawerSortPlace.OFF
+        private set
 
     // Over the app list: the hairline centred, the button at the end.
     val listBar: FrameLayout = FrameLayout(context).apply {
@@ -39,28 +46,35 @@ class DrawerSortBars(
     }
 
     init {
-        listButton.setOnClickListener { view ->
-            // Nebula: another sort moves every app.
-            if (!DrawerLock.refused(context, viewModel)) pickListOrder(view)
+        (inTabs.values + listButton).forEach {
+            it.setOnClickListener { view ->
+                // Nebula: another sort moves every app.
+                if (!DrawerLock.refused(context, viewModel)) pickListOrder(view)
+            }
         }
     }
 
     // topRow: the top row is showing; list: the list's button may show
     // (no query is filtering it). prefs: as the tab's list goes by them.
-    fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean) {
-        val buttons = prefs.drawerSortButtons
-        listButton.contentDescription = context.getString(
+    fun show(prefs: LauncherPrefs, place: DrawerSortPlace, topRow: Boolean, list: Boolean) {
+        this.place = place
+        val name = context.getString(
             R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawerSort))
         )
+        (inTabs.values + listButton).forEach { it.contentDescription = name }
+        // Nebula: a query leaves its room in the row, so the tabs stay put.
+        val inRow = if (list) View.VISIBLE else View.INVISIBLE
+        inTabs.forEach { (at, button) -> button.visibility = if (at == place) inRow else View.GONE }
+        val inList = list && place == DrawerSortPlace.LIST
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
-        listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
-        listBar.visibility = if (topRow || (list && buttons)) View.VISIBLE else View.GONE
+        listButton.visibility = if (inList) View.VISIBLE else View.GONE
+        listBar.visibility = if (topRow || inList) View.VISIBLE else View.GONE
     }
 
     // The drawer's text colour, a step down as the unselected tabs are.
     fun applyColors(text: Int) {
         val color = androidx.core.graphics.ColorUtils.setAlphaComponent(text, ICON_ALPHA)
-        listButton.imageTintList = ColorStateList.valueOf(color)
+        (inTabs.values + listButton).forEach { it.imageTintList = ColorStateList.valueOf(color) }
         listButton.background = RippleDrawable(
             ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(text, RIPPLE_ALPHA)),
             null,

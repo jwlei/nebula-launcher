@@ -172,4 +172,17 @@ class DrawerTabRowsTest {
         assertNull(rows.noBar(noButton.copy(drawerStyle = DrawerStyle.PAGED_GRID)))
         assertNotNull(rows.noBar(noButton.copy(drawerStyle = DrawerStyle.VERTICAL_GRID)))
     }
+
+    // The Sort button's side is left out where it isn't in that row.
+    @Test
+    fun theSortButtonsSideNeedsTheTabsRow() {
+        val off = noButton.copy(drawerTabBar = DrawerTabBar.NONE)
+        assertNull(rows.noTabsRow(noButton))
+        assertEquals(R.string.drawer_tab_bar_shown, rows.noTabsRow(off)?.setting)
+        assertEquals(TabBarPage.TITLE, rows.noTabsRow(off)?.page)
+        assertNull(rows.noTabsRow(DrawerSearchRow.withIndex(off, true)))
+
+        has = none
+        assertEquals(R.string.drawer_tabs_folders, rows.noTabsRow(noButton)?.setting)
+    }
 }

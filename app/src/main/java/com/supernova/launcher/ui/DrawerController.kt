@@ -729,8 +729,10 @@ class DrawerController(
     // The header a tab's list shows when it is at most the sort strip: any
     // group tab, and the All tab without its top row. Null for no strip.
     private fun peekStrip(prefs: LauncherPrefs): View? {
-        if (!prefs.drawerSortButtons || !binding.drawerSearch.text.isNullOrBlank()) return null
-        peekSortBars.show(prefs, topRow = false, list = true)
+        // Nebula: only where the drawer's own has one (DrawerSortPlace).
+        val place = sortPlace(prefs)
+        if (place != DrawerSortPlace.LIST || !binding.drawerSearch.text.isNullOrBlank()) return null
+        peekSortBars.show(prefs, place, topRow = false, list = true)
         peekSortBars.applyColors(Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text)
         return peekSortBars.listBar
     }
@@ -1423,7 +1425,14 @@ class DrawerController(
     // inside the sheet's view-state restore and crash it.
     // The sort picker rides in the same header, with the hairline, over the
     // list.
-    private val sortBars = DrawerSortBars(context, binding.drawerFrequentDivider, viewModel) { dockTab }
+    // Nebula: or in the tabs' row (DrawerSortPlace).
+    private val sortBars = DrawerSortBars(
+        context, binding.drawerFrequentDivider, viewModel,
+        mapOf(
+            DrawerSortPlace.TABS_START to binding.drawerTabsSortStart,
+            DrawerSortPlace.TABS_END to binding.drawerTabsSortEnd
+        )
+    ) { dockTab }
 
     // Nebula: the top row and the ones under it, all in that header.
     private val topRows = DrawerTopRows(context, binding.drawerFrequentRow)
@@ -3897,11 +3906,24 @@ class DrawerController(
 
     private fun setFrequentRowVisible(visible: Boolean, list: Boolean) {
         topRows.show(visible)
-        sortBars.show(prefsOf(selectedTab), topRow = visible, list = list)
-        headerVisible = visible || sortBars.listBar.visibility == View.VISIBLE
+        topRowVisible = visible
+        sortsList = list
+        showSortButton()
+    }
+
+    // Nebula: where it goes now, and the list's header with or without it.
+    private fun showSortButton() {
+        val prefs = prefsOf(selectedTab)
+        sortBars.show(prefs, sortPlace(prefs), topRow = topRowVisible, list = sortsList)
+        headerVisible = topRowVisible || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
 
+    private fun sortPlace(prefs: LauncherPrefs): DrawerSortPlace =
+        DrawerSortPlace.of(prefs, hasTabs = binding.drawerTabs.tabCount > 0)
+
+    private var topRowVisible = false
+    private var sortsList = false
     private var headerVisible = false
 
     private fun placeListHeader() {
@@ -4325,11 +4347,14 @@ class DrawerController(
         updateFastScrollerVisibility()
     }
 
-    // Nebula: a press on a tab, or the button beside them, fills its pill.
+    // Nebula: a press on a tab, or a button beside them, fills its pill.
     private fun pressTabs(prefs: LauncherPrefs) {
         val color = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
         binding.drawerTabs.press(color)
-        listOf(binding.drawerTabsIndexStart, binding.drawerTabsIndexEnd).forEach { TabPill.press(it, color) }
+        listOf(
+            binding.drawerTabsIndexStart, binding.drawerTabsIndexEnd,
+            binding.drawerTabsSortStart, binding.drawerTabsSortEnd
+        ).forEach { TabPill.press(it, color) }
     }
 
     // The one that shows, and the row it may have to itself.
@@ -4348,9 +4373,11 @@ class DrawerController(
     // The tabs' row, while it has tabs or the Search by index button. Search
     // keeps it away until it is done (showSearchResults).
     private fun showTabsRow(prefs: LauncherPrefs) {
-        val filled = binding.drawerTabs.tabCount > 0 || DrawerSearchRow.besideTabs(prefs) != DrawerIndexButton.OFF
+        val filled = DrawerTabsRow.shows(prefs, hasTabs = binding.drawerTabs.tabCount > 0)
         if (searchingExternally) tabsHiddenForSearch = filled
         binding.drawerTabsRow.visibility = if (filled && !searchingExternally) View.VISIBLE else View.GONE
+        // The Sort button comes into the row and leaves it with the row.
+        if (populated && sortBars.place != sortPlace(prefs)) showSortButton()
     }
 
     // Nebula: the sheet's background, border and blur, and the search row's

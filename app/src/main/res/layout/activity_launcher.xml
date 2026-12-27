@@ -216,13 +216,19 @@
         </LinearLayout>
 
         <!-- The tab bar's row. The row is what DrawerController moves,
-             spaces and hides; it places the tabs, then the button beside
-             them. -->
+             spaces and hides; it places the tabs, then the buttons beside
+             them: Search by index next to the tabs, the Sort button
+             outside it. -->
         <com.supernova.launcher.ui.DrawerTabsRow
             android:id="@+id/drawerTabsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/drawerTabsSortStart"
+            style="@style/DrawerIndexButton.Tabs.Sort"
+            android:contentDescription="@string/drawer_sort_button" />
 
         <ImageView
             android:id="@+id/drawerTabsIndexStart"
@@ -255,6 +261,11 @@
             android:id="@+id/drawerTabsIndexEnd"
             style="@style/DrawerIndexButton.Tabs"
             android:contentDescription="@string/action_index_search" />
+
+        <ImageView
+            android:id="@+id/drawerTabsSortEnd"
+            style="@style/DrawerIndexButton.Tabs.Sort"
+            android:contentDescription="@string/drawer_sort_button" />
         </com.supernova.launcher.ui.DrawerTabsRow>
 
         <!-- The private space tab's controls; DrawerController shows it

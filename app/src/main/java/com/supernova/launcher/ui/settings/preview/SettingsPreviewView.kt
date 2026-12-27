@@ -2031,11 +2031,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerSearchOnTop = searchTop
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
-        val tabs = drawerTabsRow(prefs, drawerTabs(prefs, viewModel, resolved), resolved.text)
+        val tabBar = drawerTabs(prefs, viewModel, resolved)
+        val tabs = drawerTabsRow(prefs, tabBar, resolved.text)
         val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs)
         drawerTabsView = tabs
         drawerTabsBelow = tabsBottom
-        val sortBar = drawerSortBar(prefs, resolved)
+        val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
         val parts = listOfNotNull(
             searchRow.takeIf { searchTop },
             tabs.takeIf { !tabsBottom },
@@ -2257,22 +2258,30 @@ class SettingsPreviewView @JvmOverloads constructor(
         return row
     }
 
-    // The tabs' row: the tabs, if any, and the Search by index button on its
-    // side of them; null with neither.
+    // The tabs' row: the tabs, if any, and the Search by index and Sort
+    // buttons on their sides of them, in the order activity_launcher.xml has
+    // them; null while the drawer has no such row.
     private fun drawerTabsRow(prefs: LauncherPrefs, tabs: View?, text: Int): View? {
-        val side = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
-        if (tabs == null && side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return null
+        if (!com.supernova.launcher.ui.DrawerTabsRow.shows(prefs, tabs != null)) return null
+        val index = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
+        val sort = com.supernova.launcher.ui.DrawerSortPlace.of(prefs, tabs != null)
         val row = com.supernova.launcher.ui.DrawerTabsRow(context)
         row.centered = prefs.drawerTabAlign == com.supernova.launcher.ui.DrawerTabAlign.CENTER
+        fun add(button: View) = row.addView(button, LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP)))
+        if (sort == com.supernova.launcher.ui.DrawerSortPlace.TABS_START) add(sortButton(text))
+        if (index == com.supernova.launcher.ui.DrawerIndexButton.START) add(indexButton(text, TABS_INDEX_PADDING_DP))
         row.addView(tabs ?: FrameLayout(context), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        if (side != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
-            val place = if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1
-            row.addView(
-                indexButton(text, TABS_INDEX_PADDING_DP), place,
-                LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP))
-            )
-        }
+        if (index == com.supernova.launcher.ui.DrawerIndexButton.END) add(indexButton(text, TABS_INDEX_PADDING_DP))
+        if (sort == com.supernova.launcher.ui.DrawerSortPlace.TABS_END) add(sortButton(text))
         return row
+    }
+
+    private fun sortButton(text: Int) = ImageView(context).apply {
+        setImageResource(R.drawable.glyph_sort)
+        scaleType = ImageView.ScaleType.CENTER
+        imageTintList = android.content.res.ColorStateList.valueOf(
+            androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
+        )
     }
 
     // Into a row of one, before or after it.
@@ -2383,21 +2392,17 @@ class SettingsPreviewView @JvmOverloads constructor(
     // grid's columns, pulled in by the drawer's side padding as the grid is;
     // null with the row off.
     // The strip over the list (DrawerSortBars): the sort button at its end,
-    // or nothing when it is off.
+    // or nothing when it is off. Nebula: or in the tabs' row (drawerTabsRow).
     private fun drawerSortBar(
         prefs: LauncherPrefs,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        hasTabs: Boolean
     ): View? {
-        if (!prefs.drawerSortButtons) return null
+        val place = com.supernova.launcher.ui.DrawerSortPlace.of(prefs, hasTabs)
+        if (place != com.supernova.launcher.ui.DrawerSortPlace.LIST) return null
         val bar = FrameLayout(context)
         bar.addView(
-            ImageView(context).apply {
-                setImageResource(R.drawable.glyph_sort)
-                scaleType = ImageView.ScaleType.CENTER
-                imageTintList = android.content.res.ColorStateList.valueOf(
-                    androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.text, TAB_TEXT_ALPHA)
-                )
-            },
+            sortButton(resolved.text),
             LayoutParams(
                 dp(DRAWER_SORT_BUTTON_DP), dp(DRAWER_SORT_BUTTON_DP), Gravity.END or Gravity.CENTER_VERTICAL
             ).apply { marginEnd = dp(1) }

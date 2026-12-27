@@ -66,6 +66,8 @@ internal class DrawerPreviewPage {
         } else {
             setOf(part)
         }
+        // In the tabs' row, or a strip of its own without one (DrawerSortPlace).
+        DrawerPart.SORT -> setOf(part, DrawerPart.TABS)
         else -> setOf(part)
     }
 
@@ -83,7 +85,7 @@ internal class DrawerPreviewPage {
             DrawerPart.HEADINGS to { prefs ->
                 DrawerLetters.of(prefs).let { listOf(it.grouped, it.first, it.line, it.headingSp) }
             },
-            DrawerPart.SORT to { listOf(it.drawerSortButtons) },
+            DrawerPart.SORT to { listOf(it.drawerSortButtons, DrawerExtras.of(it).sortSide) },
             DrawerPart.DOCK to { listOf(DrawerExtras.of(it).dock) }
         )
 

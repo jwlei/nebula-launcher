@@ -166,7 +166,7 @@
     <string name="drawer_frequent_row">顶部应用行</string>
     <string name="drawer_frequent_row_summary">在排序的应用列表上方显示最近打开的应用</string>
     <string name="drawer_sort_buttons">排序按钮</string>
-    <string name="drawer_sort_buttons_summary">在应用列表顶部更改排序方式</string>
+    <string name="drawer_sort_buttons_summary">在标签栏更改排序方式；没有标签栏时，在应用列表顶部更改</string>
     <string name="drawer_sort_apps_desc">应用排序方式：%1$s</string>
     <string name="drawer_remember_position">记住位置</string>
     <string name="drawer_auto_close">自动关闭</string>
