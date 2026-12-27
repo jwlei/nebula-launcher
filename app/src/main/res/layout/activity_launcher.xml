@@ -147,7 +147,8 @@
                  have either side too, outside it (DrawerSortPlace). -->
             <ImageView
                 android:id="@+id/drawerSortButtonStart"
-                style="@style/DrawerIndexButton.Sort" />
+                style="@style/DrawerIndexButton.Sort"
+                android:contentDescription="@string/drawer_sort_button" />
 
             <ImageView
                 android:id="@+id/drawerIndexButtonStart"
@@ -221,7 +222,8 @@
 
             <ImageView
                 android:id="@+id/drawerSortButtonEnd"
-                style="@style/DrawerIndexButton.Sort" />
+                style="@style/DrawerIndexButton.Sort"
+                android:contentDescription="@string/drawer_sort_button" />
         </LinearLayout>
 
         <!-- The tab bar's row. The row is what DrawerController moves,
