@@ -395,6 +395,37 @@ class SettingsSearchIndexTest {
         )
     }
 
+    // Nebula: "home button" is what people call the Gestures row, and it says so
+    // among its words. Edit mode's rows have the two words apart, "button" in
+    // their titles and "home" in their words, and were listed before it.
+    @Test
+    fun aRowWithTheQueryAsTypedAmongItsWordsComesBeforeOneWithTheWordsApart() {
+        val index = SettingsSearchIndex(
+            listOf(
+                on("Edit mode", "Button labels", keywords = "edit home screen, toolbar"),
+                on("Gestures", "When you press Home on the home screen", keywords = "home button, home key"),
+                on("Gestures", "The home button")
+            )
+        )
+        assertEquals(
+            listOf(
+                "Gestures: The home button", "Gestures: When you press Home on the home screen",
+                "Edit mode: Button labels"
+            ),
+            index.labels("home button")
+        )
+        // As typed, small words apart: "the home button" is the same search.
+        assertEquals(index.labels("home button"), index.labels("the home button"))
+        // The other way round it is in neither's words: as the pages are ordered.
+        assertEquals(
+            listOf(
+                "Gestures: The home button", "Edit mode: Button labels",
+                "Gestures: When you press Home on the home screen"
+            ),
+            index.labels("button home")
+        )
+    }
+
     @Test
     fun aRowGreyedNowComesAfterTheOnesThatWork() {
         fun font(page: String, row: SettingItem) =

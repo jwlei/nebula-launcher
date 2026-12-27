@@ -8,8 +8,9 @@ package com.supernova.launcher.ui.settings
 //   title starts with it (#37: "dock" lists the Dock page first; the Drawer
 //   dock link, which only holds the word, comes after the Dock page's rows);
 // - by title: starts with the query's first word, starts with its letters,
-//   holds every word, holds them with the row's own words (an older name, or
-//   those people type for it), holds some, the rest;
+//   holds every word, has the query as typed among the row's own words (an
+//   older name, or those people type for it: "home button"), holds every word
+//   with the help of those, holds some, the rest;
 // - within those, the rows that work now before those another setting greys;
 // - then found without the description before found by it;
 // - then by the page's name: is one of the words, starts with the first,
@@ -67,6 +68,7 @@ internal object SearchMatch {
             inTitle == words.size && words.first().any { startsAsWord(title, it) } -> TITLE_STARTS_WORD
             inTitle == words.size && words.first().any(title::startsWith) -> TITLE_STARTS
             inTitle == words.size -> TITLE_HOLDS
+            words.joinToString(" ") { it.first() } in own -> TITLE_AS_SAID
             words.all { forms -> forms.any { it in title || it in own } } -> TITLE_WITH_OWN
             inTitle > 0 -> TITLE_SOME
             else -> TITLE_NONE
@@ -132,9 +134,10 @@ internal object SearchMatch {
     private const val TITLE_STARTS_WORD = 0
     private const val TITLE_STARTS = 1
     private const val TITLE_HOLDS = 2
-    private const val TITLE_WITH_OWN = 3
-    private const val TITLE_SOME = 4
-    private const val TITLE_NONE = 5
+    private const val TITLE_AS_SAID = 3
+    private const val TITLE_WITH_OWN = 4
+    private const val TITLE_SOME = 5
+    private const val TITLE_NONE = 6
     private const val TITLE_STEP = 20
     private const val GREYED = 10
     private const val DESCRIPTION = 5
