@@ -1496,6 +1496,8 @@
     <string name="tab_order_about">除“全部”外所有标签页的排序和字母</string>
     <string name="tab_scrollbar">其他标签页使用单独的滚动条</string>
     <string name="tab_scrollbar_about">除“全部”外所有标签页的滚动条及其样式</string>
+    <string name="icon_size_original">原始大小</string>
+    <string name="icon_size_cells">%1$d × %1$d 格</string>
     <string name="tile_background">磁贴背景</string>
     <string name="tile_background_note">图标及其名称后面的底板，采用微件的样式</string>
 </resources>

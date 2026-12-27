@@ -1536,6 +1536,8 @@
     <string name="tab_order_about">Ordem e letras de todas as abas, exceto “Todos”</string>
     <string name="tab_scrollbar">Barra de rolagem separada para as outras abas</string>
     <string name="tab_scrollbar_about">A barra de rolagem e o estilo dela em todas as abas, exceto “Todos”</string>
+    <string name="icon_size_original">Tamanho original</string>
+    <string name="icon_size_cells">%1$d × %1$d células</string>
     <string name="tile_background">Fundo do bloco</string>
     <string name="tile_background_note">Uma superfície atrás do ícone e do nome, no estilo dos widgets</string>
 </resources>

@@ -1556,6 +1556,8 @@
     <string name="tab_order_about">Kolejność i litery we wszystkich zakładkach oprócz „Wszystkie”</string>
     <string name="tab_scrollbar">Osobny pasek przewijania w innych zakładkach</string>
     <string name="tab_scrollbar_about">Pasek przewijania i jego styl we wszystkich zakładkach oprócz „Wszystkie”</string>
+    <string name="icon_size_original">Rozmiar pierwotny</string>
+    <string name="icon_size_cells">%1$d × %1$d komórek</string>
     <string name="tile_background">Tło kafelka</string>
     <string name="tile_background_note">Powierzchnia za ikoną i jej nazwą, w stylu widżetów</string>
 </resources>

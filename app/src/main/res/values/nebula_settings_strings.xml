@@ -1943,6 +1943,10 @@
     <string name="tab_scrollbar">Separate scrollbar for other tabs</string>
     <string name="tab_scrollbar_about">The scrollbar and its style for every tab except All</string>
 
+    <!-- The sizes at a tap beside a home screen icon or folder being resized, read out by a screen reader. -->
+    <string name="icon_size_original">Original size</string>
+    <string name="icon_size_cells">%1$d × %1$d cells</string>
+    <string name="icon_size_times" translatable="false">%1$d×</string>
     <!-- Edit of a home screen icon or folder resized to more than one cell. -->
     <string name="tile_background">Tile background</string>
     <string name="tile_background_note">A plate behind the icon and its name, in the widgets\' style</string>

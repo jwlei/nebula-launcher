@@ -293,6 +293,8 @@ class WidgetController(
     private val resizeGrid = DragGridOverlay { viewModel.state.value }
     // Nebula: what a resized icon has pushed aside so far (previewResize).
     private var resizeMoves: List<WorkspaceGeometry.ReorderMove> = emptyList()
+    // Nebula: the sizes at a tap, beside a framed icon or folder.
+    private val iconSizes = IconSizeChoice(activity, viewModel)
     // A press on the framed widget, until it moves or lifts.
     private var pressOnFramedWidget = false
     private var pressStartX = 0f
@@ -457,6 +459,7 @@ class WidgetController(
             WidgetResizeFrame.Press.EDGE -> {
                 resizeDragActive = true
                 resizeMoves = emptyList()
+                iconSizes.dismiss()
             }
             WidgetResizeFrame.Press.WIDGET -> {
                 pressOnFramedWidget = true
@@ -690,7 +693,10 @@ class WidgetController(
                 resizeMoves = (frame.parent as? ViewGroup)?.let { host.previewResize(it, item.id, cells) }.orEmpty()
             }
         }
-        if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
+        if (anchorResizeFrame(frame, widgetView)) {
+            activeResizeFrame = frame
+            if (!isWidget) iconSizes.show(saved, widgetView)
+        }
     }
 
     private fun frameCanvas(): ViewGroup? = activeResizeFrame?.parent as? ViewGroup
@@ -720,7 +726,9 @@ class WidgetController(
             it !is WidgetResizeFrame && it.getTag(R.id.tag_item_id) == frame.itemId
         }
         val item = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }
-        if (widgetView != null && item != null && anchorResizeFrame(frame, widgetView)) return
+        if (widgetView != null && item != null && anchorResizeFrame(frame, widgetView)) {
+            return iconSizes.follow(widgetView)
+        }
         if (frame.parent === canvas) dismissResizeFrame()
     }
 
@@ -728,6 +736,7 @@ class WidgetController(
     fun dismissResizeFrame(): Boolean {
         val frame = activeResizeFrame ?: return false
         activeResizeFrame = null
+        iconSizes.dismiss()
         resizeGrid.hide(animate = true)
         (frame.parent as? ViewGroup)?.removeView(frame)
         return true

@@ -1536,6 +1536,8 @@
     <string name="tab_order_about">Ordinamento e lettere per tutte le schede tranne “Tutte”</string>
     <string name="tab_scrollbar">Barra di scorrimento separata per le altre schede</string>
     <string name="tab_scrollbar_about">La barra di scorrimento e il suo stile per tutte le schede tranne “Tutte”</string>
+    <string name="icon_size_original">Dimensione originale</string>
+    <string name="icon_size_cells">%1$d × %1$d celle</string>
     <string name="tile_background">Sfondo del riquadro</string>
     <string name="tile_background_note">Una superficie dietro l’icona e il suo nome, nello stile dei widget</string>
 </resources>

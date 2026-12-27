@@ -1516,6 +1516,8 @@
     <string name="tab_order_about">“Tümü” dışındaki tüm sekmeler için sıralama ve harfler</string>
     <string name="tab_scrollbar">Diğer sekmeler için ayrı kaydırma çubuğu</string>
     <string name="tab_scrollbar_about">“Tümü” dışındaki tüm sekmeler için kaydırma çubuğu ve stili</string>
+    <string name="icon_size_original">Özgün boyut</string>
+    <string name="icon_size_cells">%1$d × %1$d hücre</string>
     <string name="tile_background">Kutu arka planı</string>
     <string name="tile_background_note">Simgenin ve adının arkasında, widget\'ların stilinde bir yüzey</string>
 </resources>

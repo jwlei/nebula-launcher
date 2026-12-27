@@ -1610,6 +1610,8 @@
     <string name="tab_scrollbar">Eget rullefelt i andre faner</string>
     <string name="tab_scrollbar_about">Rullefeltet og stilen på det i alle faner unntatt Alle</string>
 
+    <string name="icon_size_original">Opprinnelig størrelse</string>
+    <string name="icon_size_cells">%1$d × %1$d celler</string>
     <!-- Edit of a home screen icon or folder resized to more than one cell. -->
     <string name="tile_background">Bakgrunn på flisen</string>
     <string name="tile_background_note">En plate bak ikonet og navnet, i samme stil som widgetene</string>
