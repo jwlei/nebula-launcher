@@ -3,6 +3,8 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
@@ -13,7 +15,7 @@ import kotlin.math.min
 object GridShape {
 
     // How far from the finger a dot is down to the faintest, in cell
-    // diagonals, and how faint that is: every dot of the page is seen.
+    // diagonals, and how faint that is: every dot is seen.
     const val REACH_DIAGONALS = 3f
     const val FLOOR = 0.4f
 
@@ -68,8 +70,8 @@ object GridShape {
 
     // How many parts the lines cut a cell of `cell` pixels into: every step,
     // or where those are too close, every second or third, so a line is
-    // always a place the item can land on. 1 for none, as for Fine
-    // positioning's steps (WidgetUnits.Steps.lines).
+    // always a place the item can land on. 1 for the cell's edges alone, as
+    // for Fine positioning's steps.
     fun lines(steps: Int, cell: Float, density: Float): Int {
         if (steps !in WidgetUnits.LEVELS) return 1
         return (steps downTo 1).first { it == 1 || steps % it == 0 && cell / it >= LEAST_STEP_DP * density }
@@ -77,6 +79,9 @@ object GridShape {
 }
 
 // Where the page's cells are in the drag grid's views, in their pixels.
+// screen: the whole screen in the same pixels, which the dots and lines go on
+// to at the cells' own pitch, past the grid's edge: behind the status bar, the
+// dock and the page's margins.
 data class GridLayout(
     val left: Float,
     val top: Float,
@@ -84,24 +89,45 @@ data class GridLayout(
     val cellHeight: Float,
     val cols: Int,
     val rows: Int,
-    val density: Float
+    val density: Float,
+    val screen: AlignmentGuides.Box =
+        AlignmentGuides.Box(left, top, left + cols * cellWidth, top + rows * cellHeight)
 ) {
     val inset: Float = GridShape.inset(cellWidth, cellHeight, density)
     val radius: Float = GridShape.radius(cellWidth, cellHeight, density)
     val right: Float get() = left + cols * cellWidth
     val bottom: Float get() = top + rows * cellHeight
 
+    // The cell edges on the screen, counted from the grid's own first: those
+    // before it are below 0.
+    val dotCols: IntRange = across(1)
+    val dotRows: IntRange = down(1)
+
     fun x(cells: Float): Float = left + cells * cellWidth
     fun y(cells: Float): Float = top + cells * cellHeight
 
+    private fun across(parts: Int) = marks((screen.left - left) / cellWidth, (screen.right - left) / cellWidth, parts)
+
+    private fun down(parts: Int) = marks((screen.top - top) / cellHeight, (screen.bottom - top) / cellHeight, parts)
+
+    // The marks from one place to another, both in cells, `parts` to a cell.
+    private fun marks(from: Float, to: Float, parts: Int): IntRange =
+        ceil(from * parts - ON_EDGE).toInt()..floor(to * parts + ON_EDGE).toInt()
+
     // One line for every part of a cell, and the cells' own edges with them,
-    // each from one side of the grid to the other: the two ends of each, as
-    // Canvas.drawLines takes them. None where an item moves in whole cells.
+    // each from one side of the screen to the other: the two ends of each, as
+    // Canvas.drawLines takes them.
     fun stepLines(partsX: Int, partsY: Int): FloatArray {
-        if (partsX <= 1 && partsY <= 1) return FloatArray(0)
-        val across = (0..cols * partsX).map { x(it / partsX.toFloat()) }
-        val down = (0..rows * partsY).map { y(it / partsY.toFloat()) }
-        return (across.flatMap { listOf(it, top, it, bottom) } + down.flatMap { listOf(left, it, right, it) })
-            .toFloatArray()
+        val upright = across(partsX).map { x(it / partsX.toFloat()) }
+        val level = down(partsY).map { y(it / partsY.toFloat()) }
+        return (
+            upright.flatMap { listOf(it, screen.top, it, screen.bottom) } +
+                level.flatMap { listOf(screen.left, it, screen.right, it) }
+            ).toFloatArray()
+    }
+
+    private companion object {
+        // A mark this near the screen's edge is on it.
+        const val ON_EDGE = 0.01f
     }
 }

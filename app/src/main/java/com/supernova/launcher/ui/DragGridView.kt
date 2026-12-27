@@ -53,6 +53,10 @@ abstract class DragGridView(context: Context, attrs: AttributeSet?) : View(conte
         }
     }
 
+    // Faded as it is drawn, not through a layer: a layer is cut at the view's
+    // bounds, and the grid goes on past them to the screen's edges.
+    override fun hasOverlappingRendering() = false
+
     protected open fun clear() {
         visibility = INVISIBLE
     }

@@ -123,9 +123,9 @@ class FinePositioning(
         grid.show(
             canvas,
             DragScene(
-                open.itemId, outcome, steps = FINE,
-                guides = AlignmentGuides.Rule.Moved, frame = DragScene.Frame.OUTLINED
-            ),
+                open.itemId, outcome, steps = FINE, guides = AlignmentGuides.Rule.Moved,
+                frame = DragScene.Frame.OUTLINED
+            ).also { it.lines = precision(viewModel.state.value, open.itemId, canvas) },
             PointF(view.left + view.width / 2f, view.top + view.height / 2f)
         )
     }
@@ -153,8 +153,8 @@ class FinePositioning(
     }
 
     private companion object {
-        // Fine positioning's steps, for the grid: too fine to draw as lines
-        // (DragGridView), they mark it as a fine move.
+        // Fine positioning's steps, for the grid, which marks the even room by
+        // them; too fine to draw as lines (precision).
         val FINE = WidgetUnits.Steps(WidgetUnits.FINE, WidgetUnits.FINE)
     }
 }
@@ -168,4 +168,12 @@ private fun screenAbove(widget: View, rows: Int): Float {
     val top = IntArray(2).also(canvas::getLocationOnScreen)[1]
     val margin = (widget.layoutParams as? WorkspaceCanvas.WidgetParams)?.insetTop ?: 0
     return ((top + margin) / cell).coerceAtLeast(0f)
+}
+
+// Nebula: what the grid's lines mark: the steps the widget is dragged in, the
+// cells themselves where those are whole.
+private fun precision(state: LauncherUiState, itemId: String, canvas: View): WidgetUnits.Steps {
+    val item = state.model.items.firstOrNull { it.id == itemId } ?: return WidgetUnits.WHOLES
+    val (cols, rows) = state.prefs.gridCols.toFloat() to state.prefs.gridRows.toFloat()
+    return WidgetDrag.steps(item, state.prefs, canvas.width / cols, canvas.height / rows)
 }

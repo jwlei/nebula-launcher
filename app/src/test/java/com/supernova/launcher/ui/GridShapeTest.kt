@@ -105,14 +105,39 @@ class GridShapeTest {
         assertEquals(3 + 3, GridLayout(0f, 0f, 40f, 60f, 2, 1, 1f).stepLines(1, 2).size / 4)
     }
 
+    // Two cells by one at 10, 20, on a screen of 100 by 200: past the grid the
+    // lines go on at its pitch and phase, and run from edge to edge.
+    private val onScreen = GridLayout(10f, 20f, 40f, 60f, 2, 1, 1f, AlignmentGuides.Box(0f, 0f, 100f, 200f))
+
     @Test
-    fun wholeCellsHaveNoLines() {
-        assertEquals(0, GridLayout(0f, 0f, 40f, 60f, 2, 1, 1f).stepLines(1, 1).size)
+    fun theLinesGoOnToTheScreensEdges() {
+        val lines = onScreen.stepLines(2, 1).toList().chunked(4)
+        val across = listOf(10f, 30f, 50f, 70f, 90f).map { listOf(it, 0f, it, 200f) }
+        val down = listOf(20f, 80f, 140f, 200f).map { listOf(0f, it, 100f, it) }
+        assertEquals(across + down, lines)
     }
 
-    // Fine positioning's 600ths have none.
     @Test
-    fun finePositioningHasNoLines() {
+    fun soDoTheDots() {
+        assertEquals(0..2, onScreen.dotCols)
+        assertEquals(0..3, onScreen.dotRows)
+        // A cell and a half of room before the grid: one more dot there.
+        val lower = onScreen.copy(top = 90f)
+        assertEquals(-1..1, lower.dotRows)
+        assertEquals(30f, lower.y(lower.dotRows.first.toFloat()), 0f)
+    }
+
+    // Rounding keeps none off that is right on the screen's edge.
+    @Test
+    fun theScreensOwnEdgesHaveThem() {
+        val wide = GridLayout(0f, 0f, 1080f / 7, 100f, 7, 1, 1f, AlignmentGuides.Box(0f, 0f, 1080f, 100f))
+        assertEquals(0..7, wide.dotCols)
+        assertEquals(7 * 6 + 1 + 2, wide.stepLines(6, 1).size / 4)
+    }
+
+    // Fine positioning's 600ths have none but the cells' edges.
+    @Test
+    fun finePositioningsStepsAreTheCells() {
         assertEquals(1, GridShape.lines(600, 80f, 1f))
     }
 }

@@ -45,8 +45,8 @@ internal class EvenBeat {
 
 // Nebula: how those lines are drawn, for DropFrameView: a guide in the
 // accent, dashed through a centre, from one dot to another; the page's middle
-// from edge to edge, in green where the room is even. Each over a wider
-// casing (GridInk).
+// from one edge of the screen to the other, in green where the room is even.
+// Each over a wider casing (GridInk).
 internal class GuideLines(private val density: Float) {
 
     private class Shown(val guide: AlignmentGuides.Guide, val since: Long)
@@ -89,8 +89,8 @@ internal class GuideLines(private val density: Float) {
     private fun drawEven(canvas: Canvas, grid: GridLayout, tint: Int) {
         if (!hints.evenAcross && !hints.evenDown) return
         style(EVEN_DP, null, tint, 1f)
-        if (hints.evenAcross) drawLine(canvas, true, (grid.left + grid.right) / 2f, grid.top, grid.bottom)
-        if (hints.evenDown) drawLine(canvas, false, (grid.top + grid.bottom) / 2f, grid.left, grid.right)
+        if (hints.evenAcross) drawLine(canvas, true, (grid.left + grid.right) / 2f, grid.screen.top, grid.screen.bottom)
+        if (hints.evenDown) drawLine(canvas, false, (grid.top + grid.bottom) / 2f, grid.screen.left, grid.screen.right)
     }
 
     private fun drawGuide(canvas: Canvas, guide: AlignmentGuides.Guide, accent: Int, part: Float) {

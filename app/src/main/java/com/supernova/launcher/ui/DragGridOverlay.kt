@@ -36,6 +36,10 @@ internal class DragScene(
     val filled: Boolean get() = frame == Frame.FILLED
     val steps: WidgetUnits.Steps = steps ?: WidgetUnits.WHOLES
 
+    // The parts of a cell the grid's lines mark, null for no lines: its
+    // steps, unless they are whole cells or too fine to draw (FinePositioning).
+    var lines: WidgetUnits.Steps? = steps?.takeIf { it.fine }
+
     // The cells the item will take; null where it lands nowhere of its own.
     val landing: WorkspaceGeometry.CellRect? = when (outcome) {
         is DropOutcome.Place -> outcome.rect
@@ -84,7 +88,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         val layout = GridLayout(
             canvas.left.toFloat(), canvas.top.toFloat(),
             canvas.width / prefs.gridCols.toFloat(), canvas.height / prefs.gridRows.toFloat(),
-            prefs.gridCols, prefs.gridRows, page.resources.displayMetrics.density
+            prefs.gridCols, prefs.gridRows, page.resources.displayMetrics.density, screenAround(page)
         )
         val timing = DropFrameView.Timing(
             Animations.duration(prefs, SLIDE_MS), Animations.duration(prefs, FADE_MS),
@@ -95,7 +99,7 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         page.findViewById<DragDotsView>(R.id.dragDots)?.let {
             it.ink = ink
             it.aim(PointF(layout.left + finger.x, layout.top + finger.y), scene.landing)
-            it.show(layout, scene.steps, timing.fadeMs)
+            it.show(layout, scene.lines, timing.fadeMs)
         }
         page.findViewById<DropFrameView>(R.id.dropFrame)?.let {
             it.ink = ink
@@ -173,7 +177,14 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
             AlignmentGuides.Box(layout.left, layout.top, layout.right, layout.bottom),
             AlignmentGuides.TOLERANCE_DP * layout.density, across, down
         )
-        return LandingHints(AlignmentGuides.of(item, others, page, scene.guides), across, down)
+        val guides = AlignmentGuides.of(item, others, page, scene.guides).map {
+            when {
+                !it.wholePage -> it
+                it.vertical -> it.copy(from = layout.screen.top, to = layout.screen.bottom)
+                else -> it.copy(from = layout.screen.left, to = layout.screen.right)
+            }
+        }
+        return LandingHints(guides, across, down)
     }
 
     private fun mark(canvas: ViewGroup, page: ViewGroup, layout: GridLayout, scene: DragScene): DropFrameView.Mark? =
@@ -242,4 +253,18 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         // A ring's width, of its icon's.
         const val RING_PART = 1.35f
     }
+}
+
+// Nebula: the screen in the page's pixels, the page standing where it was laid
+// out: one still zooming or drifting back into place takes its grid along.
+private fun screenAround(page: View): AlignmentGuides.Box {
+    var (left, top) = 0f to 0f
+    var view = page
+    while (true) {
+        val parent = view.parent as? View ?: break
+        left -= view.left - parent.scrollX
+        top -= view.top - parent.scrollY
+        view = parent
+    }
+    return AlignmentGuides.Box(left, top, left + view.width, top + view.height)
 }

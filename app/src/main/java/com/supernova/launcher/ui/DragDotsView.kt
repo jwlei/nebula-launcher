@@ -13,9 +13,11 @@ import kotlin.math.roundToInt
 // Nebula: the page's grid, under its items: a dot on every corner of its
 // cells, strongest by the finger and faint far from it (GridShape.strength),
 // and at full strength on the corners of the cells the item will take. For an
-// item that moves in parts of a cell, faint lines across the whole grid mark
-// its steps. The dots are drawn again as the finger moves; the lines are only
-// worked out again when the grid changes.
+// item that moves in parts of a cell, faint lines mark its steps. All of it
+// goes on past the page to the screen's edges (GridLayout.screen), which it
+// can as nothing from the page up to the root cuts what it holds; the dock
+// lies over the pages, and so over the grid. The dots are drawn again as the
+// finger moves; the lines are only worked out again when the grid changes.
 class DragDotsView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -38,10 +40,10 @@ class DragDotsView @JvmOverloads constructor(
     private var landing: WorkspaceGeometry.CellRect? = null
 
     // Each line's two ends (GridLayout.stepLines), and the parts of a cell
-    // they stand for.
+    // they stand for; 0 for no lines.
     private var lines = FloatArray(0)
-    private var linesX = 1
-    private var linesY = 1
+    private var linesX = 0
+    private var linesY = 0
 
     private fun stroke(widthDp: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -59,14 +61,15 @@ class DragDotsView @JvmOverloads constructor(
         invalidate()
     }
 
-    fun show(layout: GridLayout, steps: WidgetUnits.Steps, fadeMs: Long) {
-        val acrossLines = GridShape.lines(steps.x, layout.cellWidth, density)
-        val downLines = GridShape.lines(steps.y, layout.cellHeight, density)
+    // steps: the parts of a cell its lines mark, null for no lines.
+    fun show(layout: GridLayout, steps: WidgetUnits.Steps?, fadeMs: Long) {
+        val acrossLines = steps?.let { GridShape.lines(it.x, layout.cellWidth, density) } ?: 0
+        val downLines = steps?.let { GridShape.lines(it.y, layout.cellHeight, density) } ?: 0
         if (layout != this.layout || acrossLines != linesX || downLines != linesY) {
             this.layout = layout
             linesX = acrossLines
             linesY = downLines
-            lines = layout.stepLines(linesX, linesY)
+            lines = if (steps == null) FloatArray(0) else layout.stepLines(linesX, linesY)
             invalidate()
         }
         appear(fadeMs)
@@ -82,8 +85,8 @@ class DragDotsView @JvmOverloads constructor(
         }
         dot.ink = ink
         val reach = GridShape.REACH_DIAGONALS * hypot(grid.cellWidth, grid.cellHeight)
-        for (row in 0..grid.rows) {
-            for (col in 0..grid.cols) {
+        for (row in grid.dotRows) {
+            for (col in grid.dotCols) {
                 val x = grid.x(col.toFloat())
                 val y = grid.y(row.toFloat())
                 val lit = landing?.let { GridShape.isCorner(it, col, row) } ?: false
