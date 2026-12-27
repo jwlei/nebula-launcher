@@ -1290,7 +1290,7 @@ class DrawerController(
         // bottom already sits the sheet above it.
         val resultsInset = if (sheetOverKeyboard) listInset else maxOf(listInset, keyboardHeight)
         val listTop = topPad + listTopInset
-        binding.drawerSearchResults.setPadding(0, listTop, 0, context.dp(18) + resultsInset)
+        padResults(listTop, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         // A dock over the list's foot adds its room there (DrawerDockRow.space).
@@ -1313,6 +1313,19 @@ class DrawerController(
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
         coverFoot(keyboardHeight - keyboardInset - listInset)
+    }
+
+    // Nebula: results at their start stay there. The tabs over them go as
+    // they show, and the room for the status bar moves from the sheet to the
+    // list: its rows kept their place on the screen, the first ones behind the
+    // status bar where there were more than fit (#27).
+    private fun padResults(top: Int, bottom: Int) {
+        val list = binding.drawerSearchResults
+        if (list.paddingTop == top && list.paddingBottom == bottom) return
+        val up = (list.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout == true
+        val atStart = !list.canScrollVertically(if (up) 1 else -1)
+        list.setPadding(0, top, 0, bottom)
+        if (atStart) list.scrollToPosition(0)
     }
 
     // Nebula: how much of the list's foot an open keyboard is over, past the
