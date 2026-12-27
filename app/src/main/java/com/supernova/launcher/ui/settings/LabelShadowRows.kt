@@ -36,8 +36,8 @@ internal class LabelShadowRows(
             // Which pages it leaves out, once one has labels of its own.
             switch(place) { ownLabelsNote(context, it) ?: context.getString(R.string.label_shadow_default_summary) }
                 .apply { describedBy(R.string.label_shadow_default_summary) },
-            color(place),
-            strength(place, min = 0, note = R.string.text_shadow_note)
+            color(place).nested(),
+            strength(place, min = 0, note = R.string.text_shadow_note).nested()
         )
     }
 

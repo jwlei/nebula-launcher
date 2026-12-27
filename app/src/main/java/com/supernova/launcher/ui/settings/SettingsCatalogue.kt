@@ -1848,42 +1848,28 @@ object SettingsCatalogue {
                 ).describedBy(R.string.redraw_icons_summary),
                 // Nebula: the default labels, for every place without its own.
                 SettingItem.Header(R.string.group_label_rows),
-                SettingItem.LabelGroup(
-                    R.string.label_group,
-                    shown = { true },
-                    setShown = {},
-                    sizeMin = 9, sizeMax = 18,
-                    size = { it.labelSize },
-                    setSize = { viewModel.set(Pref.labelSize, it) },
-                    sizeDisplay = { context.getString(R.string.label_size_value, it) },
-                    font = { CustomFont.label(context, it.labelFont) },
-                    pickFont = {
-                        rows.fontPick(viewModel.state.value.prefs.labelFont) {
-                            viewModel.set(Pref.labelFont, it)
-                        }
-                    },
-                    singleLine = { it.labelSingleLine },
-                    setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
-                    previewSize = { p, v -> p.copy(labelSize = v) }
-                ).withoutSwitch().summedUpAs { context.getString(EnumLabels.of(it.labelFont)) }
-                    .noting { ownLabelsNote(context, it) }.findsInside(
-                    R.string.label_size, R.string.label_font, R.string.label_single_line
-                ).resettable(
-                    RowReset({ a, b ->
-                        a.labelSize != b.labelSize || a.labelFont != b.labelFont ||
-                            a.labelSingleLine != b.labelSingleLine
-                    }) {
-                        viewModel.setAll(
-                            listOf(
-                                PrefWrite(Pref.labelSize, it.labelSize),
-                                PrefWrite(Pref.labelFont, it.labelFont),
-                                PrefWrite(Pref.labelSingleLine, it.labelSingleLine)
-                            )
-                        )
-                    }
+                SettingItem.Slider(
+                    R.string.label_size,
+                    min = 9, max = 18,
+                    get = { it.labelSize },
+                    set = { viewModel.set(Pref.labelSize, it) },
+                    display = { context.getString(R.string.label_size_value, it) },
+                    preview = { p, v -> p.copy(labelSize = v) }
                 ),
+                SettingItem.Row(
+                    R.string.label_font,
+                    subtitle = { CustomFont.label(context, it.labelFont) },
+                    onClick = {
+                        rows.fontPick(viewModel.state.value.prefs.labelFont) { viewModel.set(Pref.labelFont, it) }
+                    }
+                ).resettable(RowReset.of({ it.labelFont }) { viewModel.set(Pref.labelFont, it) }),
                 rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) }
             ) + LabelShadowRows(context, viewModel, rows).default() + listOf(
+                SettingItem.Toggle(
+                    R.string.label_single_line,
+                    get = { it.labelSingleLine },
+                    set = { viewModel.set(Pref.labelSingleLine, it) }
+                ),
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
                     R.string.reset_hidden_labels,
@@ -1908,7 +1894,10 @@ object SettingsCatalogue {
                     },
                     onClick = actions.resetHiddenLabels,
                     look = SettingItem.RowLook(end = 0)
-                ),
+                )
+                // Nebula: where the labels are turned on or off, and which pages go
+                // by the rows above.
+            ) + EachPageRows(context, actions).rows() + listOf(
                 SettingItem.Header(R.string.group_badges),
                 SettingItem.Toggle(
                     R.string.badges,
