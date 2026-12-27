@@ -13,11 +13,23 @@ class TileArrangementTest {
 
     private val cell = Cell(width = 216, height = 243, iconPx = 147, padPx = 11)
 
-    private fun of(spanX: Int, spanY: Int, cell: Cell = this.cell, labelled: Boolean = true, margin: Int = 0) =
-        TileArrangement.of(
-            Tile(spanX * cell.width - 2 * margin, spanY * cell.height - 2 * margin, spanX.toFloat(), spanY.toFloat()),
-            cell, labelled
-        )
+    // A plate's margin out to its cells, and its padding in to its icon.
+    private class Plate(val margin: Int, val pad: Int)
+
+    private fun of(
+        spanX: Int, spanY: Int, cell: Cell = this.cell, labelled: Boolean = true, plate: Plate = Plate(0, cell.padPx)
+    ) = TileArrangement.of(
+        Tile(
+            spanX * cell.width - 2 * plate.margin, spanY * cell.height - 2 * plate.margin,
+            spanX.toFloat(), spanY.toFloat(), plate.pad
+        ),
+        cell, labelled
+    )
+
+    private val thin = Plate(margin = 8, pad = 11)
+
+    private fun onPlate(spanX: Int, spanY: Int, cell: Cell = this.cell, labelled: Boolean = true) =
+        of(spanX, spanY, cell, labelled, Plate(margin = 11, pad = 33))
 
     @Test
     fun `one cell is the grid's own icon`() = assertEquals(147, of(1, 1).iconPx)
@@ -63,11 +75,30 @@ class TileArrangementTest {
     @Test
     fun `a wide tile's icon stands in line with its column`() {
         assertEquals((216 - 147) / 2, of(4, 1).startPx, 1)
-        assertEquals((216 - 147) / 2 - 8, of(4, 1, margin = 8).startPx, 1)
+        assertEquals((216 - 147) / 2 - 8, of(4, 1, plate = thin).startPx, 1)
     }
 
     @Test
-    fun `on its plate a row's icon keeps the grid's size`() = assertEquals(147, of(4, 1, margin = 8).iconPx)
+    fun `on its plate a row's icon keeps the grid's size`() = assertEquals(147, of(4, 1, plate = thin).iconPx)
+
+    @Test
+    fun `a plate doesn't shrink an icon it has room for`() {
+        val narrow = Cell(width = 135, height = 250, iconPx = 113, padPx = 11)
+        for ((spanX, spanY) in listOf(2 to 1, 4 to 1, 5 to 1, 4 to 2, 6 to 2)) {
+            assertEquals(of(spanX, spanY).iconPx, onPlate(spanX, spanY).iconPx)
+            assertEquals(of(spanX, spanY, narrow).iconPx, onPlate(spanX, spanY, narrow).iconPx)
+        }
+        assertEquals(of(3, 2, labelled = false).iconPx, onPlate(3, 2, labelled = false).iconPx)
+    }
+
+    // A row no taller than its icon: as near the plate's edge as in a cell.
+    @Test
+    fun `on a low plate the icon gives up no more than it has to`() =
+        assertEquals(135 - 22 - 22, onPlate(4, 1, Cell(216, 135, 113, 11)).iconPx)
+
+    @Test
+    fun `an icon that fills its plate keeps the plate's padding`() =
+        assertEquals(2 * 216 - 22 - 66, onPlate(2, 2).iconPx)
 
     private fun assertEquals(expected: Int, actual: Int, off: Int) =
         assertEquals(expected.toFloat(), actual.toFloat(), off.toFloat())

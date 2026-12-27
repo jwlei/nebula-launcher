@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
@@ -9,9 +10,10 @@ import kotlin.math.roundToInt
 // as it is tall. `startPx`: the icon's gap to the tile's side, beside a label.
 internal data class TileArrangement(val beside: Boolean, val iconPx: Int, val labelRoomPx: Int, val startPx: Int) {
 
-    // The tile as it is laid out: its size, and how many cells that is, in
-    // parts of one while it is being resized.
-    data class Tile(val width: Int, val height: Int, val spanX: Float, val spanY: Float)
+    // The tile as it is laid out: its size, how many cells that is, in parts
+    // of one while it is being resized, and the padding it keeps inside,
+    // wider on a plate (TileBackground) than the cell's.
+    data class Tile(val width: Int, val height: Int, val spanX: Float, val spanY: Float, val padPx: Int)
 
     // The page's one-cell icon: its cell, its box fitted into that, and the
     // padding it keeps to it.
@@ -26,17 +28,21 @@ internal data class TileArrangement(val beside: Boolean, val iconPx: Int, val la
         fun of(tile: Tile, cell: Cell, labelled: Boolean): TileArrangement {
             // An icon in one row is the grid's own size. Each row more adds a
             // cell, so its top is on the first row's icon line and its label
-            // on the last row's label line. A plate's margins take from the
-            // rows, not from an icon there is room for.
-            val rowsFill = (tile.height - cell.height + cell.iconPx)
-                .coerceAtLeast(min(cell.iconPx, tile.height - cell.padPx * 2))
+            // on the last row's label line. A plate's margins take from an
+            // icon only where they have to: for the label under it.
             val beside = labelled && tile.spanX >= WIDE * tile.spanY
-            val room = if (beside) (tile.width * MAX_SHARE_BESIDE).toInt() else tile.width - cell.padPx * 2
-            val icon = min(rowsFill, room).coerceAtLeast(1)
-            val under = tile.height - icon - cell.padPx * 2
+            val rows = if (labelled && !beside) tile.height else (tile.spanY * cell.height).toInt()
+            val share = if (beside) (tile.spanX * cell.width * MAX_SHARE_BESIDE).toInt() else tile.width
+            val side = min(tile.width, tile.height)
+            // The plate's own padding holds back what the icon grows by. The
+            // grid's size it keeps as near the edge as in a cell of its own.
+            val grown = min(rows - cell.height + cell.iconPx, side - tile.padPx * 2)
+            val own = min(cell.iconPx, side - cell.padPx * 2)
+            val icon = min(max(grown, own), share).coerceAtLeast(1)
+            val under = tile.height - icon - tile.padPx * 2
             return TileArrangement(
                 beside, icon,
-                labelRoomPx = (if (beside) tile.height - cell.padPx * 2 else under).coerceAtLeast(0),
+                labelRoomPx = (if (beside) tile.height - tile.padPx * 2 else under).coerceAtLeast(0),
                 startPx = start(tile, cell, icon)
             )
         }
@@ -46,7 +52,7 @@ internal data class TileArrangement(val beside: Boolean, val iconPx: Int, val la
         private fun start(tile: Tile, cell: Cell, icon: Int): Int {
             val margin = (tile.spanX * cell.width - tile.width) / 2f
             val column = (cell.width - cell.iconPx) / 2f - margin
-            return min(column, (tile.height - icon) / 2f).roundToInt().coerceAtLeast(cell.padPx)
+            return min(column, (tile.height - icon) / 2f).roundToInt().coerceAtLeast(tile.padPx)
         }
     }
 }

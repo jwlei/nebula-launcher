@@ -7632,7 +7632,9 @@ class LauncherActivity :
         val textPx = iconBinding.label.textSize
         val linePx = iconBinding.label.lineHeight
         val lines = iconBinding.label.maxLines
-        val pad = iconBinding.root.paddingTop
+        // Nebula: the cell's padding, not the view's, which is wider on a plate
+        // (TileBackground) and shrank the icon in a grid of small cells.
+        val pad = resources.getDimensionPixelSize(R.dimen.space_xs)
         val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
         val box = desktopIconBoxPx(prefs)
         return WorkspaceCanvas.IconFit(box, pad) { size, cellIcon, room ->

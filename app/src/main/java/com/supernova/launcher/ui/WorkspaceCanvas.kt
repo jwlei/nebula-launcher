@@ -307,7 +307,7 @@ class WorkspaceCanvas @JvmOverloads constructor(
         val cellH = cellSize(height, params.rows)
         val fitted = fittedIconPx(cellW, cellH, fit.boxPx, fit.padPx)
         tile.arrange(
-            TileArrangement.Tile(params.width, params.height, params.spanX, params.spanY),
+            TileArrangement.Tile(params.width, params.height, params.spanX, params.spanY, tile.paddingTop),
             TileArrangement.Cell(cellW, cellH, fitted, fit.padPx), fit
         )
     }
