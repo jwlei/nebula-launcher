@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
@@ -12,7 +11,7 @@ import android.view.animation.AnimationUtils
 import androidx.core.graphics.ColorUtils
 
 // Nebula: the one frame that shows what the drop will do (DropOutcome), over
-// the page's items. White on the cells the item will take, also when those
+// the page's items. Plain on the cells the item will take, also when those
 // aren't the ones under the finger; a ring in the accent round an icon it
 // makes a folder with; dashed and red where the page has no room. It slides
 // from one target to the next. With it go the lines the item is in line with
@@ -41,14 +40,15 @@ class DropFrameView @JvmOverloads constructor(
 
     private val dash = DashPathEffect(floatArrayOf(DASH_ON_DP * density, DASH_OFF_DP * density), 0f)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val casing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        color = Color.argb(CASING_ALPHA, 0, 0, 0)
-    }
+    private val casing = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
-    // The theme's accent (AccentTheme), set by whoever shows the grid.
-    var accent: Int = Color.WHITE
+    // Set by whoever shows the grid.
+    internal var ink: GridInk = GridInk.LIGHT
+        set(value) {
+            if (value != field) invalidate()
+            field = value
+        }
 
     private var layout: GridLayout? = null
     private var mark: Mark? = null
@@ -123,19 +123,22 @@ class DropFrameView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         val now = AnimationUtils.currentAnimationTimeMillis()
-        val fading = layout?.let { guideLines.draw(canvas, it, accent, now, timing.guideMs) } ?: false
+        val fading = layout?.let { guideLines.draw(canvas, it, ink, now, timing.guideMs) } ?: false
         mark?.let {
             drawFrame(canvas, it, beat.widerDp(now, timing.pulseMs))
-            if (it.look == Look.LANDS) GuideLines.drawEvenSides(canvas, at, atRadius, hints, edge)
+            if (it.look == Look.LANDS) {
+                edge.color = ink.even
+                GuideLines.drawEvenSides(canvas, at, atRadius, hints, edge)
+            }
         }
         if (fading || beat.beating(now, timing.pulseMs)) postInvalidateOnAnimation()
     }
 
     private fun drawFrame(canvas: Canvas, mark: Mark, widerDp: Float) {
         val tint = when (mark.look) {
-            Look.LANDS -> Color.WHITE
-            Look.JOINS -> accent
-            Look.REFUSED -> REFUSED_COLOR
+            Look.LANDS -> ink.mark
+            Look.JOINS -> ink.accent
+            Look.REFUSED -> ink.refused
         }
         val fillAlpha = when (mark.look) {
             Look.LANDS -> LANDS_FILL
@@ -145,12 +148,13 @@ class DropFrameView @JvmOverloads constructor(
         val width = ((if (mark.look == Look.JOINS) RING_DP else EDGE_DP) + widerDp) * density
         edge.color = tint
         edge.strokeWidth = width
+        casing.color = ink.casing(CASING_ALPHA)
         casing.strokeWidth = width + CASING_DP * density
         val dashes = dash.takeIf { mark.look == Look.REFUSED }
         edge.pathEffect = dashes
         casing.pathEffect = dashes
         if (mark.filled) {
-            fill.color = ColorUtils.setAlphaComponent(if (mark.look == Look.LANDS) Color.WHITE else tint, fillAlpha)
+            fill.color = ColorUtils.setAlphaComponent(tint, fillAlpha)
             canvas.drawRoundRect(at, atRadius, atRadius, fill)
         }
         canvas.drawRoundRect(at, atRadius, atRadius, casing)
@@ -160,13 +164,12 @@ class DropFrameView @JvmOverloads constructor(
     private companion object {
         const val EDGE_DP = 2f
         const val RING_DP = 3f
-        // Black under the edge, 1dp past it on each side.
-        const val CASING_DP = 2f
-        const val CASING_ALPHA = 61 // 0.24
+        // Under the edge, 1.5dp past it on each side.
+        const val CASING_DP = 3f
+        const val CASING_ALPHA = 204 // 0.80
         const val LANDS_FILL = 51 // 0.20
         const val JOINS_FILL = 56 // 0.22
         const val REFUSED_FILL = 36 // 0.14
-        const val REFUSED_COLOR = 0xFFFF6B5E.toInt()
         const val DASH_ON_DP = 6f
         const val DASH_OFF_DP = 4f
 

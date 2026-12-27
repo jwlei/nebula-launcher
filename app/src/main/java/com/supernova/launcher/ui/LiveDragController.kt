@@ -952,12 +952,14 @@ class LiveDragController(
         val place = Rect(0, 0, seen.width, seen.height)
         page.offsetDescendantRectToMyCoords(seen, place)
         val density = context.resources.displayMetrics.density
+        val ink = GridInk.on(context, prefs)
         dragOriginOutline.show(Animations.duration(prefs, DRAG_PICKUP_MS)) {
-            if (cells) {
+            val ring = if (cells) {
                 ItemRing.ofCells(prefs, RectF(place), density)
             } else {
                 ItemRing.of(payload, viewModel.state.value.model, prefs, RectF(place), density)
             }
+            ring.also { it.ink = ink }
         }
         followOrigin()
     }

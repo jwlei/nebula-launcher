@@ -3,13 +3,15 @@ package com.supernova.launcher.widget
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
+import com.supernova.launcher.ui.GridInk
 import com.supernova.launcher.ui.GuideLines
 import com.supernova.launcher.ui.LandingHints
 
 // Nebula: how a widget's resize frame is drawn, one look on the home screen
-// (WidgetResizeFrame) and on a feed card (ui/FeedWidgetResize): a white
-// outline over a dark edge, and white handles each over a dark disc, so the
-// frame shows on a light wallpaper, a white widget or anything between.
+// (WidgetResizeFrame) and on a feed card (ui/FeedWidgetResize): an
+// outline over an edge of the other lightness, and handles each over such a
+// disc, so the frame shows on any wallpaper or widget: white on dark, or on
+// the home screen as its labels are (GridInk).
 // Where the handles go is each frame's own.
 class ResizeFrameLook(private val density: Float) {
 
@@ -19,20 +21,36 @@ class ResizeFrameLook(private val density: Float) {
     private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = OUTLINE_DP * density
-        color = OUTLINE_COLOR
     }
     private val evenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val evenAt = RectF()
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = outlinePaint.strokeWidth + 2f * EDGE_DP * density
-        color = EDGE_COLOR
     }
-    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HANDLE_COLOR }
-    private val handleEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = EDGE_COLOR }
+    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val handleEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val handleEdgeRadius = handleRadius + EDGE_DP * density
 
-    // How far inside its bounds the outline runs, so its dark edge is not
+    internal var ink = GridInk.LIGHT
+        set(value) {
+            field = value
+            wear(value)
+        }
+
+    init {
+        wear(ink)
+    }
+
+    private fun wear(ink: GridInk) {
+        outlinePaint.color = ink.mark(OUTLINE_ALPHA)
+        edgePaint.color = ink.casing(EDGE_ALPHA)
+        handlePaint.color = ink.mark
+        handleEdgePaint.color = ink.casing(EDGE_ALPHA)
+        evenPaint.color = ink.even
+    }
+
+    // How far inside its bounds the outline runs, so its edge is not
     // cut off by them.
     val inset: Float = edgePaint.strokeWidth / 2f
 
@@ -57,11 +75,10 @@ class ResizeFrameLook(private val density: Float) {
     private companion object {
         const val HANDLE_RADIUS_DP = 9.5f
         const val OUTLINE_DP = 2f
-        // How far the dark edge shows past the white, each side.
+        // How far the edge shows past the outline, each side.
         const val EDGE_DP = 1f
         const val CORNER_DP = 8f
-        const val OUTLINE_COLOR = 0xCCFFFFFF.toInt()
-        const val HANDLE_COLOR = 0xFFFFFFFF.toInt()
-        const val EDGE_COLOR = 0x66000000
+        const val OUTLINE_ALPHA = 204 // 0.80
+        const val EDGE_ALPHA = 140 // 0.55
     }
 }

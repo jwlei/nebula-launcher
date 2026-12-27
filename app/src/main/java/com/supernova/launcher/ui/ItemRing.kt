@@ -23,7 +23,7 @@ import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-// Nebula: a white line in a home screen item's own shape round box, in the
+// Nebula: a line in a home screen item's own shape round box, in the
 // px of the view it is drawn on: the ring of a landing (SoftLanding), and
 // what stays in the place an item is dragged from (DragOrigin). shape: the
 // outline at box's size, from 0,0.
@@ -34,6 +34,15 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
         strokeWidth = LINE_DP * density
         color = Color.WHITE
     }
+
+    // Light or dark, and its shadow the other: the origin's follows the
+    // labels as the drag grid does.
+    var ink = GridInk.LIGHT
+        set(value) {
+            field = value
+            line.color = value.mark
+        }
+
     private val drawn = Path()
     private val place = Matrix()
     private var growth = 0f
@@ -65,9 +74,9 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
         place.postTranslate(box.centerX() - width / 2f, box.centerY() - height / 2f)
         shape.transform(place, drawn)
         line.alpha = alpha
-        // For a pale wallpaper, as the drag grid has it. A shadow that is see-
+        // For the other half of a wallpaper, as the drag grid has it. A shadow that is see-
         // through itself doesn't fade with the line.
-        line.setShadowLayer(SHADOW_DP * density, 0f, 0f, Color.argb((SHADOW * opacity).roundToInt(), 0, 0, 0))
+        line.setShadowLayer(SHADOW_DP * density, 0f, 0f, ink.casing((SHADOW * opacity).roundToInt()))
         canvas.drawPath(drawn, line)
     }
 

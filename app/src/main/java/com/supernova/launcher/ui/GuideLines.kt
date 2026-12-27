@@ -45,7 +45,7 @@ internal class EvenBeat {
 
 // Nebula: how those lines are drawn, for DropFrameView: a guide in the
 // accent, dashed through a centre, and the page's middle in green where the
-// room is even. Each over a wider black one, for a pale wallpaper.
+// room is even. Each over a wider casing (GridInk).
 internal class GuideLines(private val density: Float) {
 
     private class Shown(val guide: AlignmentGuides.Guide, val since: Long)
@@ -53,6 +53,7 @@ internal class GuideLines(private val density: Float) {
     private val dash = DashPathEffect(floatArrayOf(DASH_ON_DP * density, DASH_OFF_DP * density), 0f)
     private val casing = stroke()
     private val line = stroke()
+    private var casingColor = Color.BLACK
     private var shown: List<Shown> = emptyList()
     private var hints = LandingHints()
 
@@ -68,20 +69,21 @@ internal class GuideLines(private val density: Float) {
     }
 
     // Whether a guide is still fading in, over `fadeMs`.
-    fun draw(canvas: Canvas, grid: GridLayout, accent: Int, now: Long, fadeMs: Long): Boolean {
-        drawEven(canvas, grid)
+    fun draw(canvas: Canvas, grid: GridLayout, ink: GridInk, now: Long, fadeMs: Long): Boolean {
+        casingColor = ink.casing
+        drawEven(canvas, grid, ink.even)
         var fading = false
         for (i in shown.indices) {
             val part = partOf(now - shown[i].since, fadeMs)
-            drawGuide(canvas, shown[i].guide, accent, part)
+            drawGuide(canvas, shown[i].guide, ink.accent, part)
             fading = fading || part < 1f
         }
         return fading
     }
 
-    private fun drawEven(canvas: Canvas, grid: GridLayout) {
+    private fun drawEven(canvas: Canvas, grid: GridLayout, tint: Int) {
         if (!hints.evenAcross && !hints.evenDown) return
-        style(EVEN_DP, null, EVEN_COLOR, 1f)
+        style(EVEN_DP, null, tint, 1f)
         if (hints.evenAcross) drawLine(canvas, true, (grid.left + grid.right) / 2f, grid.top, grid.bottom)
         if (hints.evenDown) drawLine(canvas, false, (grid.top + grid.bottom) / 2f, grid.left, grid.right)
     }
@@ -99,7 +101,7 @@ internal class GuideLines(private val density: Float) {
         casing.pathEffect = dashes
         line.color = tint
         line.alpha = (line.alpha * part).toInt()
-        casing.color = Color.BLACK
+        casing.color = casingColor
         casing.alpha = (CASING_ALPHA * part).toInt()
     }
 
@@ -114,14 +116,13 @@ internal class GuideLines(private val density: Float) {
     }
 
     companion object {
-        const val EVEN_COLOR = 0xFF7DDC9A.toInt()
         private const val EVEN_DP = 1.5f
         private const val GUIDE_DP = 1f
         private const val GUIDE_ALPHA = 230 // 0.9
 
-        // The black under a line, 1dp past it on each side.
+        // The casing under a line, 1dp past it on each side.
         private const val CASING_DP = 2f
-        private const val CASING_ALPHA = 41 // 0.16
+        private const val CASING_ALPHA = 115 // 0.45
 
         // How far a guide runs on past what it lines up.
         private const val PAST_DP = 8f
@@ -129,9 +130,8 @@ internal class GuideLines(private val density: Float) {
         private const val DASH_OFF_DP = 3f
 
         // The straight sides of a frame with even room beside them, over its
-        // own line; all of it when the room is even both ways.
+        // own line, in `line`'s colour; all of it when it is even both ways.
         fun drawEvenSides(canvas: Canvas, at: RectF, radius: Float, hints: LandingHints, line: Paint) {
-            line.color = EVEN_COLOR
             val corner = min(radius, min(at.width(), at.height()) / 2f)
             if (hints.evenAcross && hints.evenDown) {
                 canvas.drawRoundRect(at, corner, corner, line)

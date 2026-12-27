@@ -58,10 +58,11 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         private set
     private val iconBounds = Rect()
 
-    // Nebula: the accent for a folder's ring, worked out again only when the
-    // prefs change.
-    private var accentOf: LauncherPrefs? = null
-    private var accent = 0
+    // What it is drawn in, worked out again only when the prefs or the
+    // wallpaper's lightness change.
+    private var inkFor: Pair<LauncherPrefs, Boolean>? = null
+    var ink = GridInk.LIGHT
+        private set
 
     // One frame of the gesture: the grid on the page holding `canvas`, over
     // that canvas's cells. The grid lives in the page, around the canvas, so
@@ -83,9 +84,13 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
             Animations.duration(prefs, GUIDE_MS), Animations.duration(prefs, PULSE_MS)
         )
         fill(state.model, Filled(canvas.getTag(R.id.tag_page) as? Int ?: 0, layout, scene))
-        page.findViewById<DragPlatesView>(R.id.dragPlates)?.show(layout, cells, scene.steps, timing.fadeMs)
+        readInk(page, prefs)
+        page.findViewById<DragPlatesView>(R.id.dragPlates)?.let {
+            it.ink = ink
+            it.show(layout, cells, scene.steps, timing.fadeMs)
+        }
         page.findViewById<DropFrameView>(R.id.dropFrame)?.let {
-            it.accent = accent(page, prefs)
+            it.ink = ink
             it.show(layout, mark(canvas, page, layout, scene), hints(layout, scene), timing)
         }
     }
@@ -98,12 +103,11 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         page.findViewById<DragGridView>(R.id.dropFrame)?.dismiss(fadeMs)
     }
 
-    private fun accent(page: View, prefs: LauncherPrefs): Int {
-        if (prefs !== accentOf) {
-            accentOf = prefs
-            accent = com.supernova.launcher.ui.theme.AccentTheme.color(page.context, prefs)
-        }
-        return accent
+    private fun readInk(page: View, prefs: LauncherPrefs) {
+        val light = LabelShadow.lightWallpaper(page.context)
+        if (inkFor?.let { it.first === prefs && it.second == light } == true) return
+        inkFor = prefs to light
+        ink = GridInk.on(page.context, prefs)
     }
 
     // What `cells` and `others` were filled from: the finger moving changes

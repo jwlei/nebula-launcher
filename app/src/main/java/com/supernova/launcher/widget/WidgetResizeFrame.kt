@@ -9,6 +9,7 @@ import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.ui.AlignmentGuides
 import com.supernova.launcher.ui.EvenBeat
+import com.supernova.launcher.ui.GridInk
 import com.supernova.launcher.ui.LandingHints
 import com.supernova.launcher.ui.WidgetResizeUnits
 import com.supernova.launcher.ui.WorkspaceCanvas
@@ -100,6 +101,14 @@ class WidgetResizeFrame(
             AlignmentGuides.Edge.LEFT.takeIf { dragLeft }, AlignmentGuides.Edge.RIGHT.takeIf { dragRight },
             AlignmentGuides.Edge.TOP.takeIf { dragTop }, AlignmentGuides.Edge.BOTTOM.takeIf { dragBottom }
         )
+
+    // Nebula: light or dark, as the labels on the wallpaper are.
+    internal var ink: GridInk
+        get() = look.ink
+        set(value) {
+            if (value != look.ink) invalidate()
+            look.ink = value
+        }
 
     // Nebula: the even room beside it, which its sides show in green, with a
     // beat as long as a snap.

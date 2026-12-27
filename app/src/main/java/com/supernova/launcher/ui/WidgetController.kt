@@ -477,6 +477,7 @@ class WidgetController(
             canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, DragScene.Frame.OWN)
         )
         frame.even = resizeGrid.hints
+        frame.ink = resizeGrid.ink
     }
 
     // True while the widget under the finger is handling this gesture itself:
@@ -676,6 +677,7 @@ class WidgetController(
                 }
             }
         )
+        frame.ink = GridInk.on(activity, shown.prefs)
         // By the frame's own canvas: a resize binds the page, and with it a
         // new view for the icon.
         if (!isWidget) {
