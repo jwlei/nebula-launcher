@@ -15,6 +15,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.isLargeIcon
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
@@ -81,14 +82,29 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
         private const val SHADOW = 70
         private const val OPAQUE = 255f
 
+        // Whether the place an icon or folder leaves is the cells it takes, as
+        // a widget's is, and not its icon's own shape (#19): one resized to
+        // other than a square, whose icon stands in a part of them, and one
+        // on a Tile background, which fills them.
+        fun leavesCells(item: LauncherItem?): Boolean =
+            item != null && item.isLargeIcon && (item.spanX != item.spanY || item.tileBackground)
+
+        // Round the cells box covers, as a widget's are outlined.
+        fun ofCells(prefs: LauncherPrefs, box: RectF, density: Float): ItemRing =
+            ItemRing(cellsShape(prefs, box, density), box, density)
+
+        private fun cellsShape(prefs: LauncherPrefs, box: RectF, density: Float): Path {
+            val round = prefs.widgetCornerRadius * density
+            return Path().apply { addRoundRect(0f, 0f, box.width(), box.height(), round, round, Path.Direction.CW) }
+        }
+
         // payload's item, over box.
         fun of(payload: DragPayload, model: LauncherModel, prefs: LauncherPrefs, box: RectF, density: Float): ItemRing {
             val item = (payload as? DragPayload.ExistingItem)?.let { dragged ->
                 model.items.firstOrNull { it.id == dragged.itemId }
             }
             val shape = if (item?.itemType == ItemType.WIDGET) {
-                val round = prefs.widgetCornerRadius * density
-                Path().apply { addRoundRect(0f, 0f, box.width(), box.height(), round, round, Path.Direction.CW) }
+                cellsShape(prefs, box, density)
             } else {
                 val folder = item?.itemType == ItemType.FOLDER || payload is DragPayload.DrawerFolder
                 val own = if (folder) {

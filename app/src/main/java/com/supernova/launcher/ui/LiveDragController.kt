@@ -930,13 +930,19 @@ class LiveDragController(
         dragOriginOutline.clear()
         val page = anchor.parent as? WorkspaceCanvas ?: return
         if (dragSourcePage == null) return
-        val seen = anchor.findViewById<View>(R.id.icon)?.takeIf { anchor is IconTileLayout }
+        // The whole of one that takes its cells, else its icon.
+        val cells = ItemRing.leavesCells((payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) })
+        val seen = anchor.findViewById<View>(R.id.icon)?.takeIf { anchor is IconTileLayout && !cells }
             ?: anchor
         val place = Rect(0, 0, seen.width, seen.height)
         page.offsetDescendantRectToMyCoords(seen, place)
         val density = context.resources.displayMetrics.density
         dragOriginOutline.show(Animations.duration(prefs, DRAG_PICKUP_MS)) {
-            ItemRing.of(payload, viewModel.state.value.model, prefs, RectF(place), density)
+            if (cells) {
+                ItemRing.ofCells(prefs, RectF(place), density)
+            } else {
+                ItemRing.of(payload, viewModel.state.value.model, prefs, RectF(place), density)
+            }
         }
         followOrigin()
     }
