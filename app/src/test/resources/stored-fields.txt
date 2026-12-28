@@ -201,6 +201,7 @@ DrawerDock.spans Map<String,Int> = {}
 DrawerDock.gestures Map<String,Map<String,DockGesture>> = {}
 DrawerDock.swipeOpen List<String> = []
 DrawerDock.providers Map<String,String> = {}
+DrawerDock.places Map<String,Map<String,Int>> = {}
 
 DockGesture.target String required
 DockGesture.label String? = null

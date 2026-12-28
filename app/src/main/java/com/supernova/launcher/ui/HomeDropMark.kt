@@ -30,7 +30,7 @@ class HomeDropMark(
     private val sheet: ViewGroup,
     private val list: View,
     private val look: Look,
-    private val open: Boolean = true
+    val open: Boolean = true
 ) {
 
     // motion: whether the launcher animates now. accent: the bar's fill.

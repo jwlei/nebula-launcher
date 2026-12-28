@@ -1,8 +1,7 @@
 package com.supernova.launcher.ui.settings.groups
 
-import com.supernova.launcher.data.fits
 import com.supernova.launcher.data.withMoved
-import com.supernova.launcher.data.withShortcut
+import com.supernova.launcher.data.listed
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.view.Gravity
@@ -19,9 +18,11 @@ import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.ui.ActionPick
 import com.supernova.launcher.ui.ActionPickerSheet
+import com.supernova.launcher.ui.DrawerDockPanels
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.MoveActions
 import com.supernova.launcher.ui.PressScale
+import com.supernova.launcher.ui.addPickToDrawerDock
 import com.supernova.launcher.ui.boundedRipple
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.editDrawerDock
@@ -48,7 +49,7 @@ internal class DockEntriesCard(
     // tab: whose dock (DrawerDock.scopeOf), null for All's; hints: what is
     // said over its entries.
     fun bind(tab: String?, hints: List<Int>) {
-        val keys = DrawerExtras.of(viewModel.state.value.prefs).dock.entriesFor(tab)
+        val keys = DrawerExtras.of(viewModel.state.value.prefs).dock.listed(tab)
         card.removeAllViews()
         hints.forEach { card.addView(views.hint(it)) }
         val rows = keys.map { key -> entryRow(tab, key) }
@@ -115,29 +116,20 @@ internal class DockEntriesCard(
             context.getString(R.string.drawer_dock_app_unshown) to sign(R.drawable.ic_menu_hide)
         }
 
-    private fun move(tab: String?, key: String, to: Int) = viewModel.editDrawerDock { withMoved(tab, key, to) }
+    private fun move(tab: String?, key: String, to: Int) = rules().let { rules ->
+        viewModel.editDrawerDock { withMoved(tab, key, to, rules) }
+    }
+
+    private fun rules() = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
 
     private fun remove(tab: String?, key: String) = viewModel.editDrawerDock { withRemoved(tab, key) }
 
     private fun add(tab: String?, pick: ActionPick) {
-        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
         // The drawer's own count when set; an automatic one is left to the
         // drawer, which shows what fits.
         val columns = viewModel.state.value.prefs.drawerColumns.takeIf { it > 0 } ?: Int.MAX_VALUE
-        if (!dock.fits(tab, columns, 1)) {
+        if (!viewModel.addPickToDrawerDock(context, tab, columns, pick)) {
             Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
-            return
-        }
-        when (pick) {
-            is ActionPick.App -> viewModel.editDrawerDock {
-                withAdded(tab, DrawerDock.appKey(pick.app.userSerial, pick.app.packageName, pick.app.className))
-            }
-            is ActionPick.Shortcut -> viewModel.editDrawerDock {
-                withShortcut(
-                    tab, DrawerDock.shortcutKey(pick.app.userSerial, pick.app.packageName, pick.shortcutId), pick.label
-                )
-            }
-            else -> Unit
         }
     }
 }

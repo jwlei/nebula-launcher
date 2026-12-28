@@ -1081,7 +1081,7 @@
     <string name="drop_overlap_widgets">Over widgets only</string>
     <string name="drop_overlap_anything">Over anything</string>
     <!-- Under that row: the choice, then where it applies. -->
-    <string name="drop_overlap_where">%1$s · Home screen pages and dock</string>
+    <string name="drop_overlap_where">%1$s · Home screen pages, dock and drawer dock</string>
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>
     <string name="settings_palette">Settings palette</string>

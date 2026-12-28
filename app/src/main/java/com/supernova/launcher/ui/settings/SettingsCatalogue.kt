@@ -594,7 +594,13 @@ object SettingsCatalogue {
         // Nebula: edit mode's page, opened from Home screen's.
         editMode.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.
-        drawerDock.section(borderColor),
+        drawerDock.section(
+            borderColor,
+            seeAlso.row(
+                DropOverlap.row(rows, viewModel) { context.getString(DropOverlap.of(it).label) },
+                R.string.settings_section_home
+            )
+        ),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
@@ -906,7 +912,7 @@ object SettingsCatalogue {
                     subtitle = R.string.dock_hide_on_launch_summary
                 ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Nebula: one choice for pages and the dock, on the page of the first.
+                // Nebula: one choice for pages and both docks, on the page of the first.
                 seeAlso.row(
                     DropOverlap.row(rows, viewModel) { context.getString(DropOverlap.of(it).label) },
                     R.string.settings_section_home

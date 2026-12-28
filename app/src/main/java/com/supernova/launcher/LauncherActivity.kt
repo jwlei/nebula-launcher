@@ -4,8 +4,8 @@ import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.gestureItem
 import com.supernova.launcher.data.gestureOf
 import com.supernova.launcher.data.withGestures
-import com.supernova.launcher.data.fits
-import com.supernova.launcher.data.withShortcut
+import com.supernova.launcher.data.restacked
+import com.supernova.launcher.data.stacking
 import com.supernova.launcher.data.takesFinePositioning
 import android.annotation.SuppressLint
 import com.supernova.launcher.modes.HomePiece
@@ -151,6 +151,7 @@ import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderTileSwipeHold
 import com.supernova.launcher.ui.drawFolderTiles
 import com.supernova.launcher.ui.drawerFolderTiles
+import com.supernova.launcher.ui.addPickToDrawerDock
 import com.supernova.launcher.ui.editDrawerDock
 import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.IconDoubleTap
@@ -7308,21 +7309,52 @@ class LauncherActivity :
         override fun widgetView(appWidgetId: Int): View? = widgets.drawerDockWidget(appWidgetId)
 
         override fun entryMenu(view: View, key: String) {
-            // Its one row takes the entry off the dock.
             if (com.supernova.launcher.ui.DrawerLock.refused(this@LauncherActivity, viewModel)) return
+            showEntryMenu(view, key).makeModal()
+        }
+
+        override fun entryHeld(view: View, key: String) {
+            if (com.supernova.launcher.ui.DrawerLock.refused(this@LauncherActivity, viewModel)) return
+            val along = drawer.reorderDrag(view)
+            val held = DragPayload.ExistingItem(com.supernova.launcher.data.DockGesture.itemId(key))
+            drag.arm(view, held, draggable = along != null) { showEntryMenu(view, key) }
+            along?.let(drag::armInPlaceDrag)
+        }
+
+        // A widget's order among the ones it shares cells with, and the
+        // entry off the dock.
+        private fun showEntryMenu(view: View, key: String): SupernovaPopupMenu {
             val menu = newItemPopup()
-            menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item) {
-                val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                val tab = drawer.dockTab
-                val dock = extras.dock.withRemoved(tab, key)
-                viewModel.editDrawerDock { withRemoved(tab, key) }
-                // Its id is kept while another tab's dock, or the shared one, has it.
-                val widget = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.takeIf { it !in dock.widgetIds() }
-                offerDrawerDockUndo(extras.dock, widget)
-            }
+            if (DrawerDock.widgetOf(key) != null) addDockOrderRows(menu, key)
+            menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item) { takeOff(key) }
             drag.activeItemPopup = menu
             menu.show(view, menuTouchX)
-            menu.makeModal()
+            return menu
+        }
+
+        private fun addDockOrderRows(menu: SupernovaPopupMenu, key: String) {
+            val tab = drawer.dockTab
+            val order = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock.stacking(tab, key)
+            if (order.above) {
+                menu.addRow(getString(R.string.bring_to_front), R.drawable.ic_menu_to_front) {
+                    viewModel.editDrawerDock { restacked(tab, key, toFront = true) }
+                }
+            }
+            if (order.below) {
+                menu.addRow(getString(R.string.send_to_back), R.drawable.ic_menu_to_back) {
+                    viewModel.editDrawerDock { restacked(tab, key, toFront = false) }
+                }
+            }
+        }
+
+        override fun takeOff(key: String) {
+            val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+            val tab = drawer.dockTab
+            val dock = extras.dock.withRemoved(tab, key)
+            viewModel.editDrawerDock { withRemoved(tab, key) }
+            // Its id is kept while another tab's dock, or the shared one, has it.
+            val widget = DrawerDock.widgetOf(key)?.takeIf { it !in dock.widgetIds() }
+            offerDrawerDockUndo(extras.dock, widget)
         }
 
         override fun addMenu(view: View) = showDrawerDockAddMenu(view)
@@ -7398,23 +7430,8 @@ class LauncherActivity :
     }
 
     private fun addToDrawerDock(tab: String?, columns: Int, pick: com.supernova.launcher.ui.ActionPick) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-        val key = when (pick) {
-            is com.supernova.launcher.ui.ActionPick.App ->
-                pick.app.let { DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
-            is com.supernova.launcher.ui.ActionPick.Shortcut ->
-                pick.app.let { DrawerDock.shortcutKey(it.userSerial, it.packageName, pick.shortcutId) }
-            else -> return
-        }
-        val name = (pick as? com.supernova.launcher.ui.ActionPick.Shortcut)?.label
-        if (!extras.dock.fits(tab, columns, 1)) {
-            Toast.makeText(this, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
-            return
-        }
-        viewModel.editDrawerDock {
-            val added = if (name == null) withAdded(tab, key) else withShortcut(tab, key, name)
-            if (fits(tab, columns, 1)) added else this
-        }
+        if (viewModel.addPickToDrawerDock(this, tab, columns, pick)) return
+        Toast.makeText(this, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
     }
 
     // Nebula: the Private apps (AppLock), in every tab's menu and the drawer

@@ -782,7 +782,10 @@ class LiveDragController(
             pendingDragPointerId = -1
             pendingStays = true
         }
-        if (pendingDrag != null && pendingDragWindow == null) pendingWindowDrag = drag
+        if (pendingDrag == null || pendingDragWindow != null) return
+        pendingWindowDrag = drag
+        // A drawer dock widget has no way to the home screen.
+        if (!drag.leavesWindow) pendingStays = true
     }
 
     // The pointer on the view, or the one nearest it: the finger that

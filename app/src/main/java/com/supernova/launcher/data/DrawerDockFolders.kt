@@ -18,10 +18,12 @@ fun DrawerDock.withoutFolders(ids: Set<String>): DrawerDock = without(ids.mapTo(
 // cell empty.
 internal fun DrawerDock.without(gone: Set<String>): DrawerDock {
     if (entries.values.none { keys -> keys.any(gone::contains) }) return this
-    val kept = entries
+    // Nebula: where some lie over each other, the rest keep their columns.
+    val layered = withLayeredKeys { key -> key.takeIf { it !in gone } }
+    val kept = layered.entries
         .mapValues { (_, keys) -> gapsNumbered(keys.map { if (it in gone) DrawerDock.gapKey(0) else it }) }
         .filterValues { it.isNotEmpty() }
-    return copy(
+    return layered.copy(
         entries = kept, names = names - gone, spans = spans - gone, gestures = gestures - gone,
         swipeOpen = swipeOpen - gone, providers = providers - gone
     )
@@ -32,13 +34,32 @@ internal fun DrawerDock.without(gone: Set<String>): DrawerDock {
 // swipes and double tap.
 fun DrawerDock.withFolderBack(before: DrawerDock, id: String): DrawerDock {
     val key = DrawerDock.folderKey(id)
-    val back = before.entries.filterValues { key in it }
+    val held = before.entries.filterValues { key in it }
+    val (layered, apart) = held.entries.partition { it.key in before.places || it.key in places }
+    val laid = layered.fold(this) { dock, (scope, _) -> dock.withSpotBack(before, scope, key) }
+    val back = apart.associate { it.key to it.value }
         .mapValues { (scope, keys) -> putBack(entries[scope].orEmpty(), key, keys.indexOf(key)) }
-    return copy(
-        entries = entries + back,
+    return laid.copy(
+        entries = laid.entries + back,
         gestures = gestures + before.gestures.filterKeys { it == key },
         swipeOpen = swipeOpen + before.swipeOpen.filter { it == key }
     )
+}
+
+// Nebula: the same where some lie over each other: in its column, over and
+// under what it was, unless something else has come there since.
+private fun DrawerDock.withSpotBack(before: DrawerDock, scope: String, key: String): DrawerDock {
+    val then = before.spotsIn(scope)
+    val at = then.indexOfFirst { it.key == key }
+    val spot = then[at]
+    val shared = then.filter { it.shares(spot) }.map { it.key }
+    val now = spotsIn(scope)
+    val taken = now.any { it.shares(spot) && it.key !in shared }
+    val column = if (taken) firstBare(now) else spot.column
+    val under = then.take(at).map { it.key }
+    val place = now.indexOfLast { it.key in under } + 1
+    return if (now.any { it.key == key }) this
+    else withSpots(scope, now.take(place) + spot.copy(column = column) + now.drop(place))
 }
 
 private fun putBack(keys: List<String>, key: String, at: Int): List<String> {

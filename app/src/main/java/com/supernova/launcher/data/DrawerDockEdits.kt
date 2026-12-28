@@ -4,7 +4,10 @@ package com.supernova.launcher.data
 // widget's width, a shortcut's name, an entry moved to a place.
 
 // The cells a tab's entries take, less the empty ones between them.
-fun DrawerDock.used(tab: String?): Int = entriesFor(tab).filterNot(DrawerDock::isGap).sumOf { spanOf(it) }
+// Nebula: a cell two share is one.
+fun DrawerDock.used(tab: String?): Int =
+    if (layered(tab)) spots(tab).flatMapTo(HashSet()) { it.column until it.end }.size
+    else entriesFor(tab).filterNot(DrawerDock::isGap).sumOf { spanOf(it) }
 
 fun DrawerDock.spanOf(key: String): Int = spans[key] ?: 1
 
@@ -14,10 +17,16 @@ fun DrawerDock.spanOf(key: String): Int = spans[key] ?: 1
 fun DrawerDock.fits(tab: String?, columns: Int, span: Int): Boolean = used(tab) + span <= columns
 
 // Moved to index among the tab's entries (a drag in the dock, or on its
-// Drawer groups page).
-fun DrawerDock.withMoved(tab: String?, key: String, index: Int): DrawerDock {
+// Drawer groups page). Nebula: among its rows there (listed) where some lie
+// over each other.
+fun DrawerDock.withMoved(
+    tab: String?,
+    key: String,
+    index: Int,
+    rules: DrawerDockRules = DrawerDockRules()
+): DrawerDock {
     val keys = entriesFor(tab)
-    if (key !in keys) return this
+    if (layered(tab) || key !in keys) return if (layered(tab)) withRowMoved(tab, key, index, rules) else this
     val rest = keys - key
     return with(tab, rest.toMutableList().apply { add(index.coerceIn(0, rest.size), key) })
 }
@@ -34,21 +43,32 @@ fun DrawerDock.withShortcut(tab: String?, key: String, name: String): DrawerDock
 fun DrawerDock.withPerTab(on: Boolean, tabs: List<String?>): DrawerDock {
     if (on == perTab) return this
     val scopes = tabs.map { it ?: DrawerDock.MAIN }
-    return copy(perTab = on, entries = if (on) handedOut(scopes) else handedBack(scopes))
+    return (if (on) handedOut(scopes) else handedBack(scopes)).copy(perTab = on)
 }
 
-private fun DrawerDock.handedOut(scopes: List<String>): Map<String, List<String>> {
+private fun DrawerDock.handedOut(scopes: List<String>): DrawerDock {
     val shared = entries[DrawerDock.SHARED].orEmpty()
     val held = scopes.flatMap { entries[it].orEmpty() }.toSet()
-    val filled = scopes.filter { it !in entries }.mapIndexed { index, scope ->
-        scope to gapsNumbered(shared.filter { DrawerDock.widgetOf(it) == null || (index == 0 && it !in held) })
+    val given = { index: Int, key: String -> DrawerDock.widgetOf(key) == null || (index == 0 && key !in held) }
+    val empty = scopes.filter { it !in entries }
+    // Nebula: where some lie over each other, each keeps its column.
+    if (DrawerDock.SHARED in places) {
+        val spots = spotsIn(DrawerDock.SHARED)
+        return empty.foldIndexed(this) { index, dock, scope ->
+            dock.withSpots(scope, spots.filter { given(index, it.key) })
+        }
     }
-    return entries + filled.filter { (_, keys) -> keys.isNotEmpty() }
+    val filled = empty.mapIndexed { index, scope -> scope to gapsNumbered(shared.filter { given(index, it) }) }
+    return copy(entries = entries + filled.filter { (_, keys) -> keys.isNotEmpty() })
 }
 
-private fun DrawerDock.handedBack(scopes: List<String>): Map<String, List<String>> {
-    val first = scopes.firstNotNullOfOrNull { entries[it] }
-    return if (DrawerDock.SHARED in entries || first == null) entries else entries + (DrawerDock.SHARED to first)
+private fun DrawerDock.handedBack(scopes: List<String>): DrawerDock {
+    val first = scopes.firstOrNull { it in entries }
+    return if (DrawerDock.SHARED in entries || first == null) this
+    else copy(
+        entries = entries + (DrawerDock.SHARED to entries.getValue(first)),
+        places = places[first]?.let { places + (DrawerDock.SHARED to it) } ?: places
+    )
 }
 
 // A widget that fits (fits), in the first empty cells side by side that are

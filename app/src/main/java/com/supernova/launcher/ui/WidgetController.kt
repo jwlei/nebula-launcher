@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
-import com.supernova.launcher.data.fits
-import com.supernova.launcher.data.withWidget
+import com.supernova.launcher.data.adding
 import android.app.Activity
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -1202,15 +1201,14 @@ class WidgetController(
         val span = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
             .first.coerceIn(1, target.columns.coerceAtLeast(1))
         val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
-        if (!extras.dock.fits(target.tab, target.columns, span)) {
+        val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
+        val rules = DrawerDockPanels.rules(activity, prefs, adding = widgetId)
+        if (extras.dock.adding(target.tab, key, target.columns, rules, span) == null) {
             appWidgetHost.deleteAppWidgetId(widgetId)
             Toast.makeText(activity, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
             return
         }
-        val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
-        viewModel.editDrawerDock {
-            if (fits(target.tab, target.columns, span)) withWidget(target.tab, key, span, target.columns) else this
-        }
+        viewModel.editDrawerDock { adding(target.tab, key, target.columns, rules, span) ?: this }
     }
 
     // Nebula: a drawer dock widget's view, made once and kept.

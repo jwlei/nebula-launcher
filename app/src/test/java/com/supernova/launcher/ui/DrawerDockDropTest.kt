@@ -39,4 +39,12 @@ class DrawerDockDropTest {
         assertNull(pickOf(DrawerDock.appKey(0L, "com.gone", "com.gone.Main")))
         assertNull(pickOf(DrawerDock.widgetKey(7)))
     }
+
+    // Two wide in four columns: with the finger between two, on those two.
+    @Test
+    fun `a wide widget lands with its middle nearest the finger`() {
+        assertEquals(listOf(0, 0, 1, 1, 2, 2), listOf(0f, 0.25f, 0.4f, 0.5f, 0.7f, 1f).map { dockStart(it, 4, 2) })
+        assertEquals(listOf(0, 1, 3, 3), listOf(0f, 0.3f, 0.9f, 1f).map { dockStart(it, 4, 1) })
+        assertEquals(0, dockStart(1f, 4, 5))
+    }
 }

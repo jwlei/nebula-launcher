@@ -50,6 +50,11 @@ class FrequentAppsRowView @JvmOverloads constructor(
         // Nebula: handed the cell once it is built, for what a tap and a
         // long-press don't cover (a drawer dock icon's swipes).
         var onBound: ((View) -> Unit)? = null
+
+        // Nebula: a drawer dock entry's key, which its cell is tagged with,
+        // and the column it starts in where some lie over each other.
+        var key: String? = null
+        var column: Int? = null
     }
 
     fun bind(
@@ -149,10 +154,22 @@ class FrequentAppsRowView @JvmOverloads constructor(
         val vertical = dp(LABELED_ROW_VERTICAL_DP)
         setPadding(dp(sidePaddingDp), vertical, dp(sidePaddingDp), vertical)
         val iconSize = look?.iconSizePx ?: dp(if (gridAligned) APP_ICON_DP else LABELED_ICON_DP)
+        // Nebula: some of them over each other: each on its own columns.
+        if (gridAligned && entries.any { it.column != null }) {
+            val layers = ColumnLayers(context, columns)
+            entries.forEach { entry ->
+                val cell = entry.content?.let { contentCell(it, entry, iconSize) }
+                    ?: labeledCell(entry, textColor, iconSize, look)
+                layers.addView(cell, ColumnLayers.Cell(entry.column ?: 0, entry.span))
+            }
+            addView(layers, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+            return
+        }
         val shown = if (gridAligned) fitting(entries, columns) else entries.take(MAX_LABELED)
         shown.forEach { entry ->
             entry.content?.let { content ->
-                addContent(content, entry, iconSize)
+                val cell = contentCell(content, entry, iconSize)
+                addView(cell, LayoutParams(0, LayoutParams.WRAP_CONTENT, entry.span.toFloat()))
                 return@forEach
             }
             val cell = labeledCell(entry, textColor, iconSize, look)
@@ -178,6 +195,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
             clipChildren = false
             clipToPadding = false
             contentDescription = context.iconDescription(entry.label, false, BadgeDrawable.countOf(entry.icon))
+            setTag(R.id.tag_dock_entry, entry.key)
             foreground = context.getDrawable(R.drawable.focus_icon)
             setOnClickListener { entry.onTap(it) }
             entry.onLongPress?.let { onLongPress ->
@@ -224,16 +242,17 @@ class FrequentAppsRowView @JvmOverloads constructor(
         }
     }
 
-    // A widget's cell: as tall as an icon and its label, span columns wide.
-    private fun addContent(content: View, entry: Entry, iconSize: Int) {
+    // A widget's cell: as tall as an icon and its label.
+    private fun contentCell(content: View, entry: Entry, iconSize: Int): View {
         (content.parent as? android.view.ViewGroup)?.removeView(content)
         val label = resources.getDimensionPixelSize(R.dimen.icon_label_gap) + dp(WIDGET_LABEL_ROOM_DP)
         val cell = android.widget.FrameLayout(context).apply {
             setPadding(dp(4), dp(6), dp(4), dp(6))
             contentDescription = entry.label
+            setTag(R.id.tag_dock_entry, entry.key)
         }
         cell.addView(content, android.widget.FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, iconSize + label))
-        addView(cell, LayoutParams(0, LayoutParams.WRAP_CONTENT, entry.span.toFloat()))
+        return cell
     }
 
 

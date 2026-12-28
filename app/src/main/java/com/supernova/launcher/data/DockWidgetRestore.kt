@@ -30,10 +30,18 @@ object DockWidgetRestore {
         return if (moves.all { (old, new) -> old == new }) dock else moved(dock, moves)
     }
 
-    private fun moved(dock: DrawerDock, moves: Map<String, String?>): DrawerDock = dock.copy(
-        entries = dock.entries.mapValues { (_, keys) ->
+    private fun moved(dock: DrawerDock, moves: Map<String, String?>): DrawerDock {
+        // Nebula: those that lie over each other with their columns, which
+        // leaves such a dock done.
+        val layered = dock.withLayeredKeys { if (it in moves) moves[it] else it }
+        val apart = dock.entries.filterKeys { it !in dock.places }.mapValues { (_, keys) ->
             gapsNumbered(keys.map { if (it in moves) moves[it] ?: DrawerDock.gapKey(0) else it })
-        }.filterValues { it.isNotEmpty() },
+        }
+        return layered.copy(entries = (layered.entries + apart).filterValues { it.isNotEmpty() }).tied(dock, moves)
+    }
+
+    // What the dock keeps by key, each under its widget's new one.
+    private fun DrawerDock.tied(dock: DrawerDock, moves: Map<String, String?>): DrawerDock = copy(
         names = dock.names.moved(moves),
         spans = dock.spans.moved(moves),
         gestures = dock.gestures.moved(moves),

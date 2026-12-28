@@ -5,9 +5,11 @@ import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.data.fitting
+import com.supernova.launcher.data.layered
 import com.supernova.launcher.data.opensOnSwipe
-import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
+import com.supernova.launcher.data.spots
+import com.supernova.launcher.data.waiting
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
@@ -27,12 +29,21 @@ internal object PreviewDockCells {
     class Shown(val cells: List<Cell>, val more: Int)
 
     fun of(context: Context, viewModel: LauncherViewModel, dock: DrawerDock, tab: String?, columns: Int): Shown? {
-        val keys = dock.entriesFor(tab)
-        if (keys.isEmpty()) return null
+        val keys = dock.entriesFor(tab).ifEmpty { return null }
         val look = Look(context, viewModel, dock)
         // Widgets have no row in its list, so none in the count.
-        val more = dock.overflow(keys, columns).count { DrawerDock.widgetOf(it) == null }
-        return Shown(keys.take(dock.fitting(keys, columns)).map(look::cell), more)
+        val more = dock.waiting(tab, columns).count { DrawerDock.widgetOf(it) == null }
+        val shown = if (dock.layered(tab)) onTop(dock, tab, columns) else keys.take(dock.fitting(keys, columns))
+        return Shown(shown.map { key -> key?.let(look::cell) ?: EMPTY }, more)
+    }
+
+    private val EMPTY = Cell("", null)
+
+    // Where some lie over each other, the top one with an icon in each
+    // column: a widget isn't drawn here, so what is under it shows.
+    private fun onTop(dock: DrawerDock, tab: String?, columns: Int): List<String?> {
+        val icons = dock.spots(tab).filter { it.end <= columns && DrawerDock.widgetOf(it.key) == null }
+        return List(columns) { column -> icons.lastOrNull { column in it.column until it.end }?.key }
     }
 
     private class Look(context: Context, private val viewModel: LauncherViewModel, private val dock: DrawerDock) {

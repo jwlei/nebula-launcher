@@ -64,7 +64,7 @@ object SetupChanges {
         val extras = DrawerExtras.of(setup.prefs)
         return listOf(
             compared(setup.prefs), extras.orders, extras.allTab, extras.dock.enabled, extras.dock.perTab,
-            extras.dock.entries
+            extras.dock.entries, extras.dock.places
         )
     }
 
@@ -91,7 +91,7 @@ object SetupChanges {
             iconShape = none.iconShape, iconShapeCustom = none.iconShapeCustom, themedIcons = none.themedIcons
         )
         val dock = extras.dock.copy(
-            enabled = false, perTab = false, entries = emptyMap(), providers = emptyMap()
+            enabled = false, perTab = false, entries = emptyMap(), places = emptyMap(), providers = emptyMap()
         )
         val model = setup.model
         return listOf(

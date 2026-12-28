@@ -4,9 +4,15 @@ package com.supernova.launcher.data
 // empty ("x x o x"), and an entry put at one of them (a drag along the dock).
 
 // The tab's cells, column by column: the key in each (a wide one in every
-// column it spans), null where the cell is empty.
+// column it spans), null where the cell is empty. Nebula: the top one's where
+// some lie over each other (DrawerDockLayers).
 fun DrawerDock.cells(tab: String?, columns: Int): List<String?> {
     val out = MutableList<String?>(columns) { null }
+    if (layered(tab)) {
+        spots(tab).filter { it.end <= columns }
+            .forEach { spot -> for (column in spot.column until spot.end) out[column] = spot.key }
+        return out
+    }
     var at = 0
     for (key in entriesFor(tab).take(fitting(tab, columns))) {
         val span = spanOf(key)
@@ -16,11 +22,16 @@ fun DrawerDock.cells(tab: String?, columns: Int): List<String?> {
     return out
 }
 
-// The column an app or folder let go on the dock goes in: the one withAdded
+// The column an app or folder let go on the dock goes in: the one dropped
 // gives it, or its own when it is there already. null with no room for it.
-fun DrawerDock.landingColumn(tab: String?, key: String, columns: Int): Int? =
-    if (!holds(tab, key) && isFull(tab, columns)) null
-    else withAdded(tab, key).cells(tab, columns).indexOf(key).takeIf { it >= 0 }
+// at: the column the finger is over.
+fun DrawerDock.landingColumn(
+    tab: String?,
+    key: String,
+    columns: Int,
+    rules: DrawerDockRules = DrawerDockRules(),
+    at: Int? = null
+): Int? = dropped(tab, key, columns, rules, at)?.spots(tab)?.firstOrNull { it.key == key && it.end <= columns }?.column
 
 // How many of the tab's entries fit in columns, from the first. The rest are
 // kept, unshown, for a wider drawer (more columns, landscape, smaller icons).
@@ -46,9 +57,19 @@ fun DrawerDock.overflow(keys: List<String>, columns: Int): List<String> =
 // it trades places with one of its size there; else what is there moves right
 // into the empty cells, the rest staying put. With no room for it, as it was.
 // The entries that don't fit in columns stay after the ones placed.
-fun DrawerDock.withPlaced(tab: String?, key: String, column: Int, columns: Int): DrawerDock {
+// Nebula: over what the rules let it lie over, which stays (placedOver).
+fun DrawerDock.withPlaced(
+    tab: String?,
+    key: String,
+    column: Int,
+    columns: Int,
+    rules: DrawerDockRules = DrawerDockRules()
+): DrawerDock {
     val span = spanOf(key)
     val start = column.coerceIn(0, (columns - span).coerceAtLeast(0))
+    if (layered(tab) || liesOver(tab, DockSpot(key, start, span), rules)) {
+        return placedOver(tab, key, start, columns, rules) ?: this
+    }
     val cells = cells(tab, columns)
     val placed = swapped(cells, key, start, span) ?: pushed(cells, key, start, span, columns)
     val waiting = entriesFor(tab).drop(fitting(tab, columns)).filter { it != key }
@@ -92,14 +113,5 @@ private fun placedExcept(cells: List<String?>, vararg keys: String): Map<Int, St
         .distinctBy { it.second }.toMap()
 
 // Keys at their columns, as the stored list: an empty cell a gap.
-private fun DrawerDock.laidOut(placed: Map<Int, String>): List<String> {
-    val sorted = placed.toSortedMap()
-    val keys = mutableListOf<String>()
-    var column = 0
-    sorted.forEach { (at, key) ->
-        while (column < at) keys += DrawerDock.gapKey(column++)
-        keys += key
-        column += spanOf(key)
-    }
-    return keys
-}
+private fun DrawerDock.laidOut(placed: Map<Int, String>): List<String> =
+    sideBySide(placed.map { (at, key) -> DockSpot(key, at, spanOf(key)) })

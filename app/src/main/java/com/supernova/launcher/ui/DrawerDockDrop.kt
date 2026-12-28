@@ -7,25 +7,29 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
-import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.withPlaced
 
 // Nebula: what letting go of a drawer dock icon does (DrawerDockDrag.Drop):
 // it takes another cell, comes off the dock, or goes into a group's tab. The
 // last two are said with Undo, as Remove in its menu and TabMove do; undoing
-// a move to a tab takes it out of the tab again too.
+// a move to a tab takes it out of the tab again too. takeOff: a widget or
+// shortcut off the dock, which its menu's Remove does too.
 class DrawerDockDrop(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    private val undo: DrawerUndo
+    private val undo: DrawerUndo,
+    private val takeOff: (String) -> Unit
 ) {
 
     // tab: the one whose dock it is (DrawerDock.entriesFor).
     fun made(drop: DrawerDockDrag.Drop, tab: String?, columns: Int) {
         val before = DrawerExtras.of(viewModel.state.value.prefs).dock
-        val key = before.cells(tab, columns).getOrNull(drop.from) ?: return
+        val key = drop.key.takeIf { before.holds(tab, it) } ?: return
+        if (drop !is DrawerDockDrag.Drop.Place && !DrawerDockDrag.goesFurther(key)) return takeOff(key)
+        val rules = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
         viewModel.editDrawerDock {
-            if (drop is DrawerDockDrag.Drop.Place) withPlaced(tab, key, drop.to, columns) else withRemoved(tab, key)
+            if (drop is DrawerDockDrag.Drop.Place) withPlaced(tab, key, drop.to, columns, rules)
+            else withRemoved(tab, key)
         }
         when (drop) {
             is DrawerDockDrag.Drop.Place -> Unit

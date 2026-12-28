@@ -7,6 +7,7 @@ import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.adding
 
 // Nebula: the drawer dock's rows in a drawer app's or folder's menu, while the
 // drawer is open and its dock on; for the tab showing, when each tab has its
@@ -54,10 +55,11 @@ class DrawerDockRows(
         } else {
             val onAdd = {
                 val columns = drawer.dockColumns()
-                if (dock.isFull(tab, columns)) {
+                val rules = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
+                if (dock.adding(tab, key, columns, rules) == null) {
                     Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
                 } else {
-                    viewModel.addToDrawerDock(tab, key, columns)
+                    viewModel.addToDrawerDock(tab, key, columns, rules)
                 }
             }
             if (fold != null) {

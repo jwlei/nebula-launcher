@@ -7,9 +7,12 @@ package com.supernova.launcher.data
 // (a folder's, a widget's) stays.
 fun DrawerExtras.withKeysMoved(app: (String) -> String, shortcut: (String) -> String = { it }): DrawerExtras {
     val entry = { key: String -> movedEntry(key, app, shortcut) }
+    // Nebula: where some lie over each other, each with its column.
+    val layered = dock.withLayeredKeys(entry)
+    val apart = dock.entries.filterKeys { it !in dock.places }.mapValues { (_, keys) -> movedEntries(keys, entry) }
     return copy(
-        dock = dock.copy(
-            entries = dock.entries.mapValues { (_, keys) -> movedEntries(keys, entry) },
+        dock = layered.copy(
+            entries = layered.entries + apart,
             names = dock.names.mapKeys { entry(it.key) },
             gestures = dock.gestures.mapKeys { entry(it.key) }
         ),

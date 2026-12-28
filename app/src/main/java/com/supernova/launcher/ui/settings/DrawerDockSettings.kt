@@ -31,7 +31,8 @@ internal class DrawerDockSettings(
         needsOn(R.string.dock_bg_style, !dock(it).background)
     }
 
-    fun section(borderColor: BorderSettings.ColorRow) = SettingsSection(
+    // overlap: Dropping onto other items, on the Home screen page (SeeAlso).
+    fun section(borderColor: BorderSettings.ColorRow, overlap: SettingItem) = SettingsSection(
         R.string.drawer_dock,
         listOf(
             SettingItem.Preview(PreviewKind.DRAWER),
@@ -39,7 +40,8 @@ internal class DrawerDockSettings(
             entries().waitsOn(R.string.drawer_dock_show, off),
             toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
                 withPerTab(it, DrawerDockTabs.of(viewModel))
-            }.waitsOn(R.string.drawer_dock_show, off)
+            }.waitsOn(R.string.drawer_dock_show, off),
+            overlap.waitsOn(R.string.drawer_dock_show, off)
         ) + (rows(borderColor) + others()).map { it.waitsOn(R.string.drawer_dock_show, off) }
     )
 

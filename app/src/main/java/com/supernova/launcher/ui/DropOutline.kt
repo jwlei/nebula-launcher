@@ -35,12 +35,12 @@ class DropOutline(private val host: ViewGroup) {
         private const val COLOR = 0x99FFFFFF.toInt()
         private const val FILL = 0x22FFFFFF
 
-        // A column of the dock's row of cells, on the screen.
-        fun columnRect(row: View, columns: Int, column: Int): Rect {
+        // A column of the dock's row of cells, or span of them, on the screen.
+        fun columnRect(row: View, columns: Int, column: Int, span: Int = 1): Rect {
             val rowAt = IntArray(2).also(row::getLocationOnScreen)
             val width = (row.width - row.paddingLeft - row.paddingRight) / columns
             val left = rowAt[0] + row.paddingLeft + column * width
-            return Rect(left, rowAt[1], left + width, rowAt[1] + row.height)
+            return Rect(left, rowAt[1], left + width * span, rowAt[1] + row.height)
         }
     }
 }

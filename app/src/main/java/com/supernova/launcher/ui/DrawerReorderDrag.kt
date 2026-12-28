@@ -82,8 +82,10 @@ class DrawerReorderDrag(
         class Reordered(val keys: List<String>) : Drop()
         class NewFolder(val held: LaunchableApp, val onto: LaunchableApp) : Drop()
         class IntoFolder(val held: LaunchableApp, val folder: DrawerGroup) : Drop()
-        // The app held, or else the folder.
-        class ToDock(val app: LaunchableApp?, val folder: DrawerGroup?) : Drop()
+        // The app held, or else the folder; rawX: where on the screen.
+        class ToDock(val app: LaunchableApp?, val folder: DrawerGroup?, val rawX: Float = 0f) : Drop() {
+            fun at(rawX: Float) = ToDock(app, folder, rawX)
+        }
         // Pinned to the top row, at that place among its pins.
         class ToTopRow(val app: LaunchableApp, val index: Int) : Drop()
         // Taken to another tab: from and to are groups, null for All; keys
@@ -184,7 +186,7 @@ class DrawerReorderDrag(
         home.armed(atTop)
         toTopRow = null
         val pinning = !atTop && !overTab && overTopRow(rawX, rawY)
-        if (!pinning) over = overNow(overTab, onDock = !atTop && dockHit(rawX, rawY))
+        if (!pinning) over = overNow(overTab, onDock = !atTop && dockHit(rawX, rawY), rawX)
         if (pinning || atTop || over != DrawerDragLanding.Over.LIST) {
             rows.still()
             clearMerge()
@@ -211,15 +213,16 @@ class DrawerReorderDrag(
         return landing != null
     }
 
-    private fun overNow(overTab: Boolean, onDock: Boolean): DrawerDragLanding.Over {
-        if (onDock && !overTab) return overDock()
+    private fun overNow(overTab: Boolean, onDock: Boolean, rawX: Float): DrawerDragLanding.Over {
+        if (onDock && !overTab) return overDock(rawX)
         outline.hide()
         return if (overTab) DrawerDragLanding.Over.TAB else DrawerDragLanding.Over.LIST
     }
 
     // Over the dock: the cell the item would take is outlined. With none for
     // it that is said, once each time the finger comes over the dock.
-    private fun overDock(): DrawerDragLanding.Over {
+    private fun overDock(rawX: Float): DrawerDragLanding.Over {
+        toDock = toDock?.at(rawX)
         val cell = toDock?.let(dock.cellFor)
         if (cell != null) {
             outline.show(cell, picture)

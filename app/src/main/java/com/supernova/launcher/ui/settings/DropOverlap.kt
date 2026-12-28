@@ -7,8 +7,8 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula: what an item may be dropped on top of, on a page and in the home
-// screen's dock (DockSpans.Overlap): one choice over two stored
+// Nebula: what an item may be dropped on top of, on a page, in the home
+// screen's dock (DockSpans.Overlap) and in the drawer's (DrawerDockRules): one choice over two stored
 // switches, over widgets (widgetOverlap) and over anything (overlapWhenPlacing),
 // so an older layout or backup reads the same. Over anything wins, so both on
 // reads as that, and stays stored as it is until something is picked.
@@ -33,7 +33,7 @@ internal enum class DropOverlap(
             else -> NOT_ALLOWED
         }
 
-        // The row, for the pages and the dock alike.
+        // The row, for the pages and both docks alike.
         fun row(
             rows: SettingsCatalogue.Rows,
             viewModel: LauncherViewModel,

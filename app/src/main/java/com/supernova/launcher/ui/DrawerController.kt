@@ -3,7 +3,10 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.fitting
 import com.supernova.launcher.data.landingColumn
 import com.supernova.launcher.data.opensOnSwipe
-import com.supernova.launcher.data.overflow
+import com.supernova.launcher.data.layered
+import com.supernova.launcher.data.spots
+import com.supernova.launcher.data.waiting
+import com.supernova.launcher.data.withPlaced
 import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.data.Pref as Prefs
 import android.content.Context
@@ -3394,7 +3397,11 @@ class DrawerController(
         val home = HomeDropMark(
             root, binding.drawerSheet, rows.area, look, open = !viewModel.state.value.prefs.desktopLocked
         )
-        val dock = DrawerReorderDrag.Dock({ dockRow.view }, ::dockCellFor)
+        // Nebula: asked once for the drag, not at each step of it.
+        val dockRules by lazy(LazyThreadSafetyMode.NONE) {
+            DrawerDockPanels.rules(context, viewModel.state.value.prefs)
+        }
+        val dock = DrawerReorderDrag.Dock({ dockRow.view }) { dockCellFor(it, dockRules) }
         return when {
             !canReorder() -> null
             // Nebula: a pinned app moves among the top rows' pins. First: in
@@ -3405,10 +3412,16 @@ class DrawerController(
                     rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs, topRowCells::landing),
                     ::onReorderDrop
                 )
-            anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
-                DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
-                ::onDockDrop
-            )
+            anchor.isDescendantOf(dockRow.cellsRow) -> {
+                val stays = DrawerDockDrag.keyOf(dockRow.cellsRow, anchor)?.let(DrawerDockDrag::goesFurther) == false
+                val way = if (stays) HomeDropMark(root, binding.drawerSheet, rows.area, look, open = false) else home
+                DrawerDockDrag(
+                    DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, way) { key, column ->
+                        dockTakes(key, column, dockRules)
+                    },
+                    ::onDockDrop
+                )
+            }
             else -> null
         }
     }
@@ -3467,11 +3480,17 @@ class DrawerController(
     // Add to > Tab and a drag held over a tab both move an app this way.
     val tabMove = TabMove(context, viewModel, undo)
 
-    private val dockDrop = DrawerDockDrop(context, viewModel, undo)
+    private val dockDrop = DrawerDockDrop(context, viewModel, undo) { dockItems?.takeOff(it) }
 
     private val folderDrop = DrawerFolderDrop(context, viewModel, undo)
 
     private fun onDockDrop(drop: DrawerDockDrag.Drop) = dockDrop.made(drop, dockTab, dockColumns())
+
+    // Nebula: whether an entry of the dock let go at a column goes there.
+    private fun dockTakes(key: String, column: Int, rules: com.supernova.launcher.data.DrawerDockRules): Boolean {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        return dock.withPlaced(dockTab, key, column, dockColumns(), rules) != dock
+    }
 
     // An app's or folder's key, while the drawer's order may be changed:
     // under letters it isn't, since an order of its own would end them.
@@ -3561,8 +3580,9 @@ class DrawerController(
         val key = dockKeyOf(drop)
         // Nebula: a full dock says so while the item is held over it, and
         // takes no drop (DrawerReorderDrag.overDock).
-        if (key == null || dock.holds(tab, key) || dock.isFull(tab, dockColumns())) return
-        viewModel.addToDrawerDock(tab, key, dockColumns())
+        if (key == null || dock.holds(tab, key)) return
+        val rules = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
+        viewModel.addToDrawerDock(tab, key, dockColumns(), rules, dockColumnAt(drop))
     }
 
     private fun dockKeyOf(drop: DrawerReorderDrag.Drop.ToDock): String? =
@@ -3571,11 +3591,20 @@ class DrawerController(
 
     // The cell of the dock dropOnDock puts it in, on the screen, for the
     // drag to outline; null with no room.
-    private fun dockCellFor(drop: DrawerReorderDrag.Drop.ToDock): android.graphics.Rect? {
+    private fun dockCellFor(
+        drop: DrawerReorderDrag.Drop.ToDock,
+        rules: com.supernova.launcher.data.DrawerDockRules
+    ): android.graphics.Rect? {
         val columns = dockColumns()
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
-        return dockKeyOf(drop)?.let { dock.landingColumn(dockTab, it, columns) }
+        return dockKeyOf(drop)?.let { dock.landingColumn(dockTab, it, columns, rules, dockColumnAt(drop)) }
             ?.let { DropOutline.columnRect(dockRow.cellsRow, columns, it) }
+    }
+
+    // The dock's column under the finger.
+    private fun dockColumnAt(drop: DrawerReorderDrag.Drop.ToDock): Int {
+        val row = dockRow.cellsRow
+        return columnAt(row, dockColumns(), drop.rawX - IntArray(2).also(row::getLocationOnScreen)[0])
     }
 
     private fun listOrder(prefs: LauncherPrefs): AppDrawerAdapter.Order =
@@ -3638,18 +3667,19 @@ class DrawerController(
         // once, so it can't ask again: as the top row's (updateFrequentRow).
         val late = ItemIcons.LateIcons().takeUnless { dockLate }
         dockLate = false
-        val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
+        val key = keys.joinToString() + "|${dock.places.hashCode()}" +
+            "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}" +
             "|${dock.gestures.hashCode()}|${dock.swipeOpen.hashCode()}" +
             "|${DrawerDockKey.of(viewModel.state.value, AppLock.unlocked())}|$dockLateRounds"
-        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns, late).also { startDockLate(late) } }, cells, key)
+        val entries = { dockEntries(dockTab, cells.columns, late).also { startDockLate(late) } }
+        dockRow.show(prefs, dock, entries, cells, key)
         clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
-        val waiting = dock.overflow(keys, cells.columns)
+        val waiting = dock.waiting(dockTab, cells.columns)
             .filter { com.supernova.launcher.data.DrawerDock.widgetOf(it) == null }
         dockRow.showOverflow(waiting.size) { anchor ->
-            // All of them: no columns to cut them to here.
-            dockMore.show(anchor, dockEntries(waiting, Int.MAX_VALUE))
+            dockMore.show(anchor, dockEntries(waiting))
         }
     }
 
@@ -3682,20 +3712,34 @@ class DrawerController(
         return DrawerDockRow.Cells(columns, look, sidePaddingPx())
     }
 
+    // Nebula: a tab's cells, as many as the columns hold: side by side with
+    // its empty ones, or each at its column, the lowest first, where some lie
+    // over each other (DrawerDockLayers).
+    private fun dockEntries(
+        tab: String?,
+        columns: Int,
+        late: ItemIcons.LateIcons? = null
+    ): List<FrequentAppsRowView.Entry> {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        if (!dock.layered(tab)) {
+            return dockEntries(dock.entriesFor(tab).take(dock.fitting(tab, columns)), late)
+        }
+        val spots = dock.spots(tab).filter { it.end <= columns }
+        return dockEntries(spots.map { it.key }, late)
+            .onEachIndexed { index, entry -> entry.column = spots[index].column }
+    }
+
     // Its cells for the keys given: apps and the drawer's folders, each
     // acting as it does in the list. late: takes the icons not rendered yet,
     // their places left empty; without it they are drawn at once.
     private fun dockEntries(
         keys: List<String>,
-        columns: Int,
         late: ItemIcons.LateIcons? = null
     ): List<FrequentAppsRowView.Entry> {
         val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
         val folders = viewModel.drawerFolderGroups().associateBy { it.id }
-        // As many as the cells hold (cells), a wide widget taking its width.
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
-        val shown = keys.take(dock.fitting(keys, columns))
-        return shown.map { key ->
+        return keys.map { key ->
             com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
                 FrequentAppsRowView.Entry(
                     app.label,
@@ -3726,7 +3770,7 @@ class DrawerController(
                     }
                 }
             } ?: otherDockEntry(key) ?: emptyDockCell()
-        }
+        }.onEachIndexed { index, entry -> entry.key = keys[index] }
     }
 
     // An app's icon from the cache; one not there yet goes to late, or is
@@ -3772,8 +3816,15 @@ class DrawerController(
         fun openShortcut(view: View, serial: Long, packageName: String, shortcutId: String)
         fun widgetView(appWidgetId: Int): View?
 
-        // Held: its menu (Remove from drawer dock).
+        // Its menu (Remove from drawer dock).
         fun entryMenu(view: View, key: String)
+
+        // Nebula: held: that menu, and a drag along the dock once the finger
+        // moves (DrawerDockDrag).
+        fun entryHeld(view: View, key: String)
+
+        // Off the dock, with its Undo.
+        fun takeOff(key: String)
 
         // The dock's empty part held: add a shortcut or a widget.
         fun addMenu(view: View)
@@ -3812,7 +3863,7 @@ class DrawerController(
             FrequentAppsRowView.Entry(
                 dock.names[key].orEmpty(),
                 items.shortcutIcon(serial, pkg, id),
-                onLongPress = { view -> items.entryMenu(view, key) }
+                onLongPress = { view -> items.entryHeld(view, key) }
             ) { view -> items.openShortcut(view, serial, pkg, id) }
         } ?: widgetEntry(items, dock, key)
     }
@@ -3827,7 +3878,7 @@ class DrawerController(
         // out, and says so: a press opens its menu, to take it off.
         val content = items.widgetView(id) ?: missingWidget().apply { setOnClickListener { items.entryMenu(it, key) } }
         content.setOnLongClickListener { view ->
-            items.entryMenu(view, key)
+            items.entryHeld(view, key)
             true
         }
         return FrequentAppsRowView.Entry(
@@ -3870,8 +3921,8 @@ class DrawerController(
             keys.isEmpty() -> DrawerDockRow.Passing.TO_EMPTY
             else -> DrawerDockRow.Passing.DOCK_TO_DOCK
         }
-        dockRow.follow(offset, pageWidth, passing, "$tab|${keys.joinToString()}") {
-            dockEntries(keys, columnCount(prefs))
+        dockRow.follow(offset, pageWidth, passing, "$tab|${keys.joinToString()}|${dock.places[dock.scopeOf(tab)]}") {
+            dockEntries(tab, columnCount(prefs))
         }
     }
 

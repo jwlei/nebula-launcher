@@ -208,7 +208,12 @@ data class DrawerDock(
     // A widget's provider, by its key: written into a backup only
     // (LauncherRepository.encodeBackup). Its id alone means nothing to the
     // install that restores the backup, or names another widget there.
-    val providers: Map<String, String> = emptyMap()
+    val providers: Map<String, String> = emptyMap(),
+    // By scope, the column each entry starts in, by its key, in a dock where
+    // some lie over each other (DrawerDockLayers): its entries are then in
+    // the order they are drawn, with no empty cells among them. A scope not
+    // here has its entries side by side in their order.
+    val places: Map<String, Map<String, Int>> = emptyMap()
 ) {
 
 
@@ -228,7 +233,7 @@ data class DrawerDock(
 
     // In the first empty cell, else at the end; already there, as it was.
     fun withAdded(tab: String?, key: String): DrawerDock {
-        if (holds(tab, key)) return this
+        if (holds(tab, key) || layered(tab)) return if (holds(tab, key)) this else withBareTaken(tab, key)
         val keys = entriesFor(tab)
         val gap = keys.indexOfFirst(::isGap)
         return with(tab, if (gap < 0) keys + key else keys.toMutableList().apply { set(gap, key) })
@@ -237,7 +242,7 @@ data class DrawerDock(
     // Its cell is left empty, so the rest stay where they are ("x x o x");
     // an empty cell at the end goes.
     fun withRemoved(tab: String?, key: String): DrawerDock =
-        with(tab, emptied(entriesFor(tab), key)).let {
+        taken(tab, key).let {
             // Kept while another tab's dock still holds it: they are by key.
             if (it.entries.values.any { keys -> key in keys }) {
                 it
@@ -248,6 +253,10 @@ data class DrawerDock(
                 )
             }
         }
+
+    private fun taken(tab: String?, key: String): DrawerDock =
+        if (layered(tab)) withSpots(scopeOf(tab), spots(tab).filter { it.key != key })
+        else with(tab, emptied(entriesFor(tab), key))
 
     private fun emptied(keys: List<String>, key: String): List<String> =
         gapsNumbered(keys.map { if (it == key) gapKey(0) else it })
