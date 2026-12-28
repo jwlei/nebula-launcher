@@ -17,6 +17,7 @@ import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.annotation.DrawableRes
+import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -1115,7 +1116,7 @@ class SupernovaPopupMenu(
 // takes, centred; null for all but its margins.
 private fun divider(context: Context, color: Int, share: Float? = null): View = View(context).apply {
     val side = share?.let { (1f - it) / 2 } ?: 0f
-    background = InsetDrawable(ColorDrawable(color), side, 0f, side, 0f)
+    background = InsetDrawable(color.toDrawable(), side, 0f, side, 0f)
     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)).apply {
         topMargin = context.dp(DIVIDER_MARGIN_DP)
         bottomMargin = context.dp(DIVIDER_MARGIN_DP)
