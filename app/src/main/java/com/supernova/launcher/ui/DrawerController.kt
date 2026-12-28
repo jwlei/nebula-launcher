@@ -1824,6 +1824,7 @@ class DrawerController(
         // brought no keyboard (#169). The whole pill answers like the field.
         // The pill's buttons take their own taps.
         binding.drawerSearchField.setOnClickListener { showKeyboard() }
+        watchFieldTaps()
         // A long press on the pill, or on the field while it is empty, opens
         // the bar's menu (#217). With text in the field the press stays the
         // system's: word selection, copy, cut.
@@ -2802,6 +2803,21 @@ class DrawerController(
                 .withEndAction(finish)
                 .start()
         }
+    }
+
+    // Nebula: a tap on the field's text asks for the keyboard as one on the
+    // pill does, retries and all (showKeyboard), where it had Android's one
+    // request (upstream #695). Not a click listener: the tap that gives the
+    // field its focus is no click. Only watched, the tap stays the field's.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun watchFieldTaps() {
+        val taps = android.view.GestureDetector(
+            context,
+            object : android.view.GestureDetector.SimpleOnGestureListener() {
+                override fun onSingleTapUp(e: MotionEvent): Boolean = false.also { showKeyboard() }
+            }
+        )
+        binding.drawerSearch.setOnTouchListener { _, event -> false.also { taps.onTouchEvent(event) } }
     }
 
     // Moves the closed sheet between the two parking schemes when the pref
