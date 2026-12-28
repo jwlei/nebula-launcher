@@ -296,6 +296,42 @@ class LayoutEditTest {
         }
     }
 
+    // Nebula: with Close after launching off a drawer stays open behind an app
+    // for Back, but Home closes it, whatever Remember position says (#673).
+    @Test
+    fun homeFromAnAppClosesTheDrawerThatBackComesBackTo() {
+        for (remember in listOf(true, false)) {
+            runBlocking {
+                graph.preferences.set(Pref.drawerAutoClose, false)
+                graph.preferences.set(Pref.drawerRememberPosition, remember)
+                graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            }
+            device.waitForIdle()
+            context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+            assertTrue(shows("drawerSheet"))
+            openAnotherApp()
+            device.pressBack()
+            assertTrue("Back lost the drawer, remember $remember", shows("drawerSheet"))
+            openAnotherApp()
+            context.startActivity(
+                Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            assertTrue(shows("workspacePager"))
+            device.waitForIdle()
+            assertFalse("Home kept the drawer, remember $remember", device.hasObject(By.res(appId, "drawerSheet")))
+        }
+    }
+
+    private fun openAnotherApp() {
+        context.startActivity(
+            Intent(android.provider.Settings.ACTION_SETTINGS)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        )
+        assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
+        device.waitForIdle()
+    }
+
     @Test
     fun rememberingDrawerPositionRestoresTheRowAfterATabSwitch() {
         runBlocking {

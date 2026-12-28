@@ -784,7 +784,6 @@
     <string name="drawer_closing_dock">收回 Dock 栏</string>
     <string name="drawer_closing_fade">淡出</string>
     <string name="drawer_close_on_launch">打开应用后关闭</string>
-    <string name="drawer_close_on_launch_summary">关闭后，返回时抽屉仍处于打开状态。按主屏幕按钮返回时，仅在开启“记住位置”后才如此。</string>
     <string name="dock_hide_on_launch">打开应用后隐藏</string>
     <string name="dock_hide_on_launch_summary">返回主屏幕时，Dock 栏会重新显示</string>
     <string name="search_bar_hint">在主屏幕搜索栏中显示“搜索”</string>

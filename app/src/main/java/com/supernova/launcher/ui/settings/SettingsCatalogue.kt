@@ -1157,8 +1157,6 @@ object SettingsCatalogue {
                     dependsOn(R.string.drawer_remember_position, !it.drawerRememberPosition)
                         ?: dependsOn(R.string.drawer_remember_scroll, !scroll)
                 }.nested(2),
-                // Beside them, as Remember position decides what Home does
-                // to a drawer left open.
                 SettingItem.Toggle(
                     R.string.drawer_close_on_launch,
                     get = { it.drawerAutoClose },

@@ -798,7 +798,6 @@
     <string name="drawer_closing_dock">Nel dock</string>
     <string name="drawer_closing_fade">Dissolvenza</string>
     <string name="drawer_close_on_launch">Chiudi dopo l’avvio di un’app</string>
-    <string name="drawer_close_on_launch_summary">Se è disattivata, torni al cassetto aperto. Con il pulsante Home, solo se è attiva “Ricorda la posizione”.</string>
     <string name="dock_hide_on_launch">Nascondi dopo l’avvio di un’app</string>
     <string name="dock_hide_on_launch_summary">Il dock riappare quando torni alla schermata Home</string>
     <string name="search_bar_hint">Mostra “Cerca” nella barra della Home</string>

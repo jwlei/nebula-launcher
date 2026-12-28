@@ -805,7 +805,6 @@
     <string name="drawer_closing_dock">В док-панель</string>
     <string name="drawer_closing_fade">Затухание</string>
     <string name="drawer_close_on_launch">Закрывать после запуска</string>
-    <string name="drawer_close_on_launch_summary">Если отключить, вы вернётесь в открытое меню. По кнопке «Главный экран» — только если включено «Запоминать позицию».</string>
     <string name="dock_hide_on_launch">Скрывать после запуска</string>
     <string name="dock_hide_on_launch_summary">Док-панель вернётся вместе с главным экраном</string>
     <string name="search_bar_hint">Надпись «Поиск» в строке на главном экране</string>

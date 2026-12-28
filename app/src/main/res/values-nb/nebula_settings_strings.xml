@@ -808,7 +808,6 @@
     <string name="drawer_closing_dock">Inn i dokken</string>
     <string name="drawer_closing_fade">Ton ut</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
-    <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>
     <string name="dock_hide_on_launch_summary">Dokken kommer tilbake når du går til startskjermen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>

@@ -1021,7 +1021,7 @@
     <string name="drawer_closing_dock">Into the dock</string>
     <string name="drawer_closing_fade">Fade out</string>
     <string name="drawer_close_on_launch">Close after launching</string>
-    <string name="drawer_close_on_launch_summary">When off, you come back to the open drawer. With the Home button, only if Remember position is on.</string>
+    <string name="drawer_close_on_launch_summary">When off, the drawer is still open when you go back or close the app. The Home button always closes it.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>
     <string name="dock_hide_on_launch_summary">The dock comes back when you return to the home screen</string>
     <string name="search_bar_hint">Show “Search” in the home screen bar</string>

@@ -791,7 +791,6 @@
     <string name="drawer_closing_dock">Ins Dock</string>
     <string name="drawer_closing_fade">Ausblenden</string>
     <string name="drawer_close_on_launch">Nach App-Start schließen</string>
-    <string name="drawer_close_on_launch_summary">Wenn aus, kommst du zum geöffneten Drawer zurück. Mit der Home-Taste nur, wenn „Position merken“ an ist.</string>
     <string name="dock_hide_on_launch">Nach App-Start ausblenden</string>
     <string name="dock_hide_on_launch_summary">Das Dock erscheint wieder, wenn du zum Startbildschirm zurückkehrst</string>
     <string name="search_bar_hint">„Suchen“ in der Leiste auf dem Startbildschirm anzeigen</string>

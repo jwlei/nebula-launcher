@@ -791,7 +791,6 @@
     <string name="drawer_closing_dock">Μέσα στο Dock</string>
     <string name="drawer_closing_fade">Σταδιακό σβήσιμο</string>
     <string name="drawer_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
-    <string name="drawer_close_on_launch_summary">Όταν είναι ανενεργό, επιστρέφετε στο ανοιχτό συρτάρι. Με το κουμπί αρχικής, μόνο αν η Απομνημόνευση θέσης είναι ενεργή.</string>
     <string name="dock_hide_on_launch">Απόκρυψη μετά την εκκίνηση</string>
     <string name="dock_hide_on_launch_summary">Το Dock επανέρχεται όταν επιστρέφετε στην αρχική οθόνη</string>
     <string name="search_bar_hint">Εμφάνιση του «Αναζήτηση» στη γραμμή της αρχικής οθόνης</string>

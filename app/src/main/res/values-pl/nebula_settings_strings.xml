@@ -805,7 +805,6 @@
     <string name="drawer_closing_dock">Do docku</string>
     <string name="drawer_closing_fade">Zanikanie</string>
     <string name="drawer_close_on_launch">Zamykaj po uruchomieniu</string>
-    <string name="drawer_close_on_launch_summary">Po wyłączeniu wracasz do otwartego menu aplikacji. Przyciskiem ekranu głównego – tylko gdy włączone jest „Zapamiętaj pozycję”.</string>
     <string name="dock_hide_on_launch">Ukrywaj po uruchomieniu</string>
     <string name="dock_hide_on_launch_summary">Dock pojawia się znowu po powrocie na ekran główny</string>
     <string name="search_bar_hint">Pokazuj „Szukaj” w pasku na ekranie głównym</string>

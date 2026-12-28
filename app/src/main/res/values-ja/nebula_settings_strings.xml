@@ -784,7 +784,6 @@
     <string name="drawer_closing_dock">ドックに戻る</string>
     <string name="drawer_closing_fade">フェードアウト</string>
     <string name="drawer_close_on_launch">アプリの起動後に閉じる</string>
-    <string name="drawer_close_on_launch_summary">オフにすると、開いたままのドロワーに戻ります。ホームボタンで戻る場合は、「位置を記憶」がオンのときだけです。</string>
     <string name="dock_hide_on_launch">アプリの起動後に隠す</string>
     <string name="dock_hide_on_launch_summary">ホーム画面に戻るとドックが再び表示されます</string>
     <string name="search_bar_hint">ホーム画面の検索バーに「検索」と表示</string>

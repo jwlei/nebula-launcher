@@ -798,7 +798,6 @@
     <string name="drawer_closing_dock">Voltar para o dock</string>
     <string name="drawer_closing_fade">Esmaecer</string>
     <string name="drawer_close_on_launch">Fechar ao abrir um app</string>
-    <string name="drawer_close_on_launch_summary">Quando desativado, você volta para a gaveta aberta. Com o botão Início, somente se Lembrar posição estiver ativado.</string>
     <string name="dock_hide_on_launch">Ocultar ao abrir um app</string>
     <string name="dock_hide_on_launch_summary">O dock reaparece quando você volta à tela inicial</string>
     <string name="search_bar_hint">Mostrar “Pesquisar” na barra da tela inicial</string>
