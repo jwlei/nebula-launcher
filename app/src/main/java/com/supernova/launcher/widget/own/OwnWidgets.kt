@@ -19,6 +19,7 @@ import com.supernova.launcher.LauncherActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.HostedBox
 import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetTheme
 import java.time.LocalDate
@@ -225,11 +226,13 @@ internal object OwnViews {
     class Size(val widthDp: Int, val heightDp: Int)
 
     // The widget's box, portrait: the narrowest it gets and the tallest.
-    fun size(manager: AppWidgetManager, widgetId: Int): Size {
+    // On Nebula's home screen less Android's widget padding (HostedBox).
+    fun size(context: Context, manager: AppWidgetManager, widgetId: Int): Size {
         val options = manager.getAppWidgetOptions(widgetId)
-        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_DP
-        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_DP
-        return Size(width, height)
+        val room = HostedBox.room(context, widgetId)
+        val width = HostedBox.inside(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH), room.acrossDp)
+        val height = HostedBox.inside(options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT), room.downDp)
+        return Size(width ?: DEFAULT_DP, height ?: DEFAULT_DP)
     }
 
     // On the widgets' panel, or straight on the wallpaper: the background,

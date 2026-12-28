@@ -61,7 +61,7 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
 
         fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val settings = OwnSettings.battery.of(context, widgetId)
-            val size = OwnViews.size(manager, widgetId)
+            val size = OwnViews.size(context, manager, widgetId)
             val level = Level.now(context)
             val views = RemoteViews(context.packageName, R.layout.widget_battery)
             val text = OwnViews.ground(context, views, R.id.widgetBatteryRoot, settings.panel, widgetId)

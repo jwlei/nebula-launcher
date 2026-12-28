@@ -43,7 +43,7 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
             MediaWatch.ensure(context)
             val settings = OwnSettings.media.of(context, widgetId)
-            val size = OwnViews.size(manager, widgetId)
+            val size = OwnViews.size(context, manager, widgetId)
             val allowed = SupernovaNotificationListener.isEnabled(context)
             val now = MediaWatch.now.takeIf { allowed }
             // Nebula: with nothing playing, the player last heard, to resume.

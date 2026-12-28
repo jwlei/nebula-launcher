@@ -47,7 +47,7 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
 
         fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
             val settings = OwnSettings.screenTime.of(context, widgetId)
-            val size = OwnViews.size(manager, widgetId)
+            val size = OwnViews.size(context, manager, widgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_screen_time)
             val text = OwnViews.ground(context, views, R.id.widgetScreenTimeRoot, settings.panel, widgetId)
             views.setTextColor(R.id.widgetScreenTimeLabel, text.secondary)

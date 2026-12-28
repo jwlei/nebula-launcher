@@ -53,7 +53,7 @@ internal object SystemLook {
 
     // Nebula's home screen holds the widget: its id is one of Nebula's host's.
     // Unsure, it is taken as Nebula's, which keeps the look it had.
-    private fun inNebula(context: Context, widgetId: Int): Boolean = runCatching {
+    fun inNebula(context: Context, widgetId: Int): Boolean = runCatching {
         widgetId in AppWidgetHost(context, SupernovaWidgetHost.HOST_ID).appWidgetIds
     }.getOrDefault(true)
 }

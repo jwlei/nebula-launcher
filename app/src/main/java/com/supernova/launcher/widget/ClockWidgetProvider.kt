@@ -91,8 +91,11 @@ open class ClockWidgetProvider : AppWidgetProvider() {
             }
 
             val options = manager.getAppWidgetOptions(appWidgetId)
-            val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).takeIf { it > 0 } ?: DEFAULT_DP
-            val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_DP
+            val room = HostedBox.room(context, appWidgetId)
+            val toldHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+            val toldWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            val height = HostedBox.inside(toldHeight, room.downDp) ?: DEFAULT_DP
+            val width = HostedBox.inside(toldWidth, room.acrossDp) ?: DEFAULT_DP
             val sizes = ClockLayouts.sizes(kind, width, height, style.size)
             views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_DIP, sizes.timeDp)
             dates.values.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, sizes.dateDp) }
