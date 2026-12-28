@@ -3,12 +3,16 @@ package com.supernova.launcher
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.LockSupport
 
 // Notes a frozen main thread in the crash log: how long it froze, how long
 // after the process started, and where the main thread was a second in.
 // "Home took ten seconds" came with nothing to go on; this is the evidence a
 // shared log brings. It runs only while the launcher is in front (started),
-// so it never wakes the phone in the background.
+// so it never wakes the phone in the background. Nebula: closely for a while
+// after it starts and after each touch, when a freeze is felt, and else with a
+// look now and then, or it kept a phone left on the home screen from resting.
 object MainStallWatch {
     private const val STALL_MS = 1_000L
     private const val GIVE_UP_MS = 30_000L
@@ -22,12 +26,17 @@ object MainStallWatch {
 
     @Volatile
     private var answeredAt = 0L
+
+    // The last start or touch, which the main thread was awake for.
+    @Volatile
+    private var stirredAt = 0L
     private var watcher: Thread? = null
 
     // Main thread only, from onStart and onStop.
     fun start() {
         if (running) return
         running = true
+        stirredAt = SystemClock.uptimeMillis()
         watcher = Thread(::watch, "stall-watch").apply {
             isDaemon = true
             start()
@@ -38,6 +47,14 @@ object MainStallWatch {
         running = false
         watcher?.interrupt()
         watcher = null
+    }
+
+    // Main thread only, as a finger comes down on the launcher.
+    fun touched() {
+        val now = SystemClock.uptimeMillis()
+        val rested = stallRestMs(now, stirredAt) > 0L
+        stirredAt = now
+        if (rested) watcher?.let(LockSupport::unpark)
     }
 
     // The main thread answers a ping a second. One unanswered after a
@@ -53,6 +70,9 @@ object MainStallWatch {
                 Thread.sleep(STALL_MS)
                 if (answeredAt == 0L && running) awaitAndReport(askedAt, lastAnswer)
                 if (answeredAt != 0L) lastAnswer = answeredAt
+                val rest = stallRestMs(SystemClock.uptimeMillis(), stirredAt)
+                if (rest > 0L) LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(rest))
+                lastAnswer = maxOf(lastAnswer, stirredAt)
             }
         } catch (_: InterruptedException) {
             // Stopped.
@@ -86,3 +106,10 @@ object MainStallWatch {
         Diagnostics.note("main thread froze", detail)
     }
 }
+
+// Nebula: how long the watch waits before the next ping, beyond the second it
+// is given. stirredAt: the last start or touch.
+internal fun stallRestMs(now: Long, stirredAt: Long): Long = if (now - stirredAt < CLOSE_MS) 0L else REST_MS
+
+private const val CLOSE_MS = 15_000L
+private const val REST_MS = 10_000L

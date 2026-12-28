@@ -2006,6 +2006,7 @@ class LauncherActivity :
             launchPrelude.finishReturn()
             homeMotion.touched()
         }
+        MainStallWatch.touched()
         // A press on the home screen: a home press after it is the user's
         // own, not the close of an unlock prompt that just went (#135).
         privateSpaceCard.prompt.onHomeTouched()
