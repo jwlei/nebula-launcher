@@ -6,15 +6,18 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.TopRowPlace
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.TopRowExcludedPicker
 import com.supernova.launcher.ui.editTopRow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// Nebula: App drawer > Layout, under Favorites row: which tabs have it,
-// whether recently opened apps fill the places the pinned apps leave (off, the
-// row is the pins alone), and the apps Don't suggest keeps out of them (data/TopRowPins).
+// Nebula: App drawer > Layout, under Favorites row: which tabs have it, which
+// end of the drawer it is at, whether recently opened apps fill the places the
+// pinned apps leave (off, the row is the pins alone), and the apps Don't
+// suggest keeps out of them (data/TopRowPins).
 internal object DrawerTopRowPinsRows {
 
     // On the All tab alone, or a row of its own on every tab.
@@ -32,6 +35,22 @@ internal object DrawerTopRowPinsRows {
     ) { viewModel.editTopRow { copy(perTab = it) } }
         .describedBy(R.string.drawer_top_row_every_tab_how).searchableBy(R.string.drawer_favorites_row)
         .hiddenWhen { rowOff(it) }.nested()
+
+    // Over the app list, or at the drawer's foot (data/TopRowPlace).
+    fun place(context: Context, viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem = rows.choice(
+        R.string.drawer_top_row_position, TopRowPlace.entries, { DrawerExtras.of(it).topRow.place }, ::label,
+        subtitle = { prefs ->
+            val low = TopRowPlace.atBottom(prefs)
+            context.getString(if (low) R.string.tab_bar_bottom else R.string.tab_bar_top) +
+                context.getString(R.string.separator) +
+                context.getString(if (low) R.string.drawer_top_row_bottom_how else R.string.drawer_top_row_top_how)
+        }
+    ) { viewModel.editTopRow { copy(place = it) } }
+        .describedBy(R.string.drawer_top_row_bottom_how).searchableBy(R.string.drawer_favorites_row)
+        .hiddenWhen { rowOff(it) }.nested()
+
+    private fun label(place: TopRowPlace): Int =
+        if (place == TopRowPlace.BOTTOM) R.string.tab_bar_bottom else R.string.tab_bar_top
 
     fun fill(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.drawer_top_row_fill,

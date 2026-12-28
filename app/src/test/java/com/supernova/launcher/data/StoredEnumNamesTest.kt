@@ -87,6 +87,7 @@ class StoredEnumNamesTest {
         SwipeIcon.entries to "FIRST_APP PREVIEW",
         DrawerClosing.entries to "SAME DROP_AWAY INTO_DOCK FADE_OUT",
         DrawerGrow.entries to "TOP BOTTOM",
+        TopRowPlace.entries to "TOP BOTTOM",
         DrawerTabFit.entries to "SWIPE ROWS",
         DrawerSortSide.entries to "START END BAR_START BAR_BESIDE_END BAR_END",
         LetterPlace.entries to "TOP CENTER BOTTOM",

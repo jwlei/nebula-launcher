@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerTabSlot
 import com.supernova.launcher.ui.newApps
+import com.supernova.launcher.ui.topRowApps
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.IconFitRoom
@@ -1998,7 +1999,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Square: the pinned card rounds it.
         background = surfaceDrawable(resolved, 0f, SurfaceId.DRAWER)
 
-        val screen = resources.displayMetrics.widthPixels
         val content = DrawerPreviewStack(context).also { drawerStack = it }
         if (!showsAll) content.rest = ::restInside
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
@@ -2011,48 +2011,59 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerItems = items
         content.list = items
         val shown = if (list) DRAWER_LIST_ROWS else columns
+        val add = { from: List<Pair<LaunchableApp, Drawable>> -> addDrawerApps(items, from, list, columns) }
         // Nebula: under their letters while the list is by letter.
         val headings = PreviewLetters.of(context, prefs, resolved.text).also { drawerHeadings = it }
         if (headings == null) {
-            addDrawerApps(items, apps.take(shown), list, columns)
+            add(apps.take(shown))
             content.leaveOut(items.children.drop(DRAWER_LEAST_ROWS).toList())
         } else {
             addDrawerLetters(content, headings, headings.sample(viewModel.visibleApps(), shown)) { under ->
-                addDrawerApps(items, sampleApps(viewModel, shown, under), list, columns)
+                add(sampleApps(viewModel, shown, under))
             }
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
         val dock = drawerDockRow(prefs, viewModel, apps, columns)
+        val favorites = drawerFavoritesRow(prefs, viewModel, columns)
+        val favoritesLow = favorites?.takeIf { com.supernova.launcher.data.TopRowPlace.atBottom(prefs) }
 
         // Top to bottom as DrawerController stacks the sheet: the search row
         // and the tabs at whichever end they are set to, the sort button over
-        // the list. One row of icons only: the top row stays out (it would be
-        // a second row of the same icons).
+        // the list, the favorites row over that or under the list. That row
+        // shows while it is what is being changed (DrawerPart.FAVORITES): else
+        // it would be a second row of the same icons.
         val placement = com.supernova.launcher.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.supernova.launcher.ui.DrawerBarPlacement.TOP
         drawerSearchOnTop = searchTop
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
         val tabBar = drawerTabs(prefs, viewModel, resolved)
-        val tabs = drawerTabsRow(prefs, tabBar, resolved.text)
-        val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs)
-        drawerTabsView = tabs
-        drawerTabsBelow = tabsBottom
+        val tabs = drawerTabsRow(prefs, tabBar, resolved.text).also { drawerTabsView = it }
+        val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs).also { drawerTabsBelow = it }
         val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
         val parts = listOfNotNull(
             searchRow.takeIf { searchTop },
             tabs.takeIf { !tabsBottom },
+            favorites.takeIf { favoritesLow == null },
             sortBar,
             listFrame,
+            favoritesLow,
             dock,
             tabs.takeIf { tabsBottom },
             searchRow.takeIf { !searchTop }
         )
         parts.forEach { content.addView(it, matchWidth()) }
         listOf(
-            DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar, DrawerPart.DOCK to dock
+            DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar,
+            DrawerPart.DOCK to dock, DrawerPart.FAVORITES to favorites
         ).forEach { (part, row) -> row?.let { content.parts[part] = listOf(it) } }
         applyDrawerPadding(prefs)
+        addScreenWide(content)
+    }
+
+    // As wide as the screen, drawn smaller to fit the card.
+    private fun addScreenWide(content: View) {
+        val screen = resources.displayMetrics.widthPixels
         addView(
             FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
@@ -2109,6 +2120,21 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         repeat(columns - apps.size) { row.addView(android.widget.Space(context), slotParams()) }
         items.addView(row, matchWidth())
+    }
+
+    // Nebula: the first of the favorites rows, the All tab's, while the row is
+    // on: the pinned apps and the recent ones that fill it.
+    private fun drawerFavoritesRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, columns: Int): View? {
+        val from = if (!prefs.drawerFrequentRow) emptyList() else
+            viewModel.topRowApps(prefs, columns, null, viewModel::visibleApps)
+        val apps = sampleApps(viewModel, columns, from).ifEmpty { return null }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            clipChildren = false
+            val side = this@SettingsPreviewView.dp(prefs.drawerPaddingH)
+            setPadding(side, 0, side, 0)
+            addDrawerApps(this, apps, list = false, columns)
+        }
     }
 
     // Nebula: the drawer dock, while it is on: the entries put in it for

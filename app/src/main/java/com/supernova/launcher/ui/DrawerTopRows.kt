@@ -12,9 +12,10 @@ import com.supernova.launcher.data.LauncherPrefs
 // (DrawerExtras.drawerTopRows, Supernova #736). The first is the row there
 // always was; the others are rows of the same kind right under it, in the same
 // header, so all of it that goes by the header's height goes by theirs too.
+// Or they are at the drawer's foot, the others over the first (DrawerFootRow).
 internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
 
-    // Under the first row in the drawer's header.
+    // Under the first row in the drawer's header, over it at the foot.
     val more: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         visibility = View.GONE
@@ -30,12 +31,23 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
     // Whether there is more than one to fit.
     val several: Boolean get() = heights.size > 1
 
-    // At the head of the header, or of a neighbouring tab's.
-    fun putIn(header: ViewGroup) {
-        listOf(first, more).forEachIndexed { index, view ->
-            (view.parent as? ViewGroup)?.removeView(view)
-            header.addView(view, index)
+    // At the drawer's bottom (DrawerFootRow): the first row is the lowest, the
+    // nearest to the thumb, and the others stand on it.
+    private var upward = false
+
+    // From that place in the list's header, a neighbouring tab's, or the row
+    // at the foot.
+    fun putIn(holder: ViewGroup, at: Int = 0, upward: Boolean = false) {
+        if (first.parent === holder && this.upward == upward) return
+        if (this.upward != upward) {
+            this.upward = upward
+            more.removeAllViews()
+            rows.drop(1).let { if (upward) it.reversed() else it }.forEach(more::addView)
+            place(shown)
         }
+        val order = if (upward) listOf(more, first) else listOf(first, more)
+        order.forEach { view -> (view.parent as? ViewGroup)?.removeView(view) }
+        order.forEachIndexed { index, view -> holder.addView(view, at + index) }
     }
 
     // What the rows past the first add to the header's height.
@@ -65,7 +77,7 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
         place(cut.size)
     }
 
-    // The rows showing, top down (TopRowCells).
+    // The rows showing, the first pins' first (TopRowCells).
     fun shownRows(): List<View> = rows.take(shown).filter { it.isShown }
 
     // As many of the rows as fit in that height; true when that is another
@@ -84,10 +96,10 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
     // below stays only outside them all.
     private fun place(count: Int) {
         shown = count
+        val top = if (upward) count - 1 else 0
+        val bottom = if (upward) 0 else count - 1
         rows.forEachIndexed { index, row ->
-            row.setPadding(
-                0, if (index == 0) roomPx / 2 else 0, 0, if (index == count - 1) roomPx / 2 else 0
-            )
+            row.setPadding(0, if (index == top) roomPx / 2 else 0, 0, if (index == bottom) roomPx / 2 else 0)
             if (index > 0) row.isVisible = index < count
         }
         more.isVisible = first.isVisible && count > 1

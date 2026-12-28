@@ -222,7 +222,9 @@ class SearchController(
                 // query. Keep their icon position through subsequent keystrokes.
                 val row = binding.drawerFrequentRow
                 val up = surface.layOut(up = SearchGrowUp.inDrawer(viewModel.state.value.prefs))
-                if (text.isBlank() || up) {
+                // Nebula: a row at the drawer's bottom has no place for them.
+                val low = com.supernova.launcher.data.TopRowPlace.atBottom(viewModel.state.value.prefs)
+                if (text.isBlank() || up || low) {
                     surface.adapter.drawerIconTop = null
                 } else if (row.isVisible && row.isLaidOut) {
                     val cell = row.getChildAt(0)

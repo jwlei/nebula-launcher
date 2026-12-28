@@ -753,11 +753,15 @@
     <string name="drawer_top_row_every_tab">Every tab</string>
     <string name="drawer_top_row_all_how">one row, on the drawer\'s All tab</string>
     <string name="drawer_top_row_every_tab_how">each tab has its own pinned apps and fills up with its own recent apps</string>
+    <!-- Under Favorites row: which end of the drawer it is at, Top or Bottom (tab_bar_top, tab_bar_bottom), each followed by its _how. -->
+    <string name="drawer_top_row_position">Position</string>
+    <string name="drawer_top_row_top_how">above the app list</string>
+    <string name="drawer_top_row_bottom_how">below the app list, above any dock, tabs or search bar there</string>
     <!-- Under Favorites row: how many rows of pinned and recently opened apps, 1 to 5; the note shows from 2 up. -->
     <string name="drawer_top_rows">Number of rows</string>
-    <string name="drawer_top_rows_note">Fewer show on a short screen, so the app list keeps some room</string>
+    <string name="drawer_top_rows_note">Fewer show when your pinned and recent apps don\'t fill them all, or on a short screen</string>
     <!-- App drawer's Favorites row, the switch's own line: what the row shows. -->
-    <string name="drawer_top_row_about">Show your pinned apps, then recently opened apps, above the app list</string>
+    <string name="drawer_top_row_about">Your pinned apps, then recently opened apps, above or below the app list</string>
     <!-- Under Favorites row: off, the row holds only the apps pinned to it. -->
     <string name="drawer_top_row_fill">Fill with recent apps</string>
     <string name="drawer_top_row_fill_summary">Recently opened apps take the places in the favorites row that your pinned apps leave. Off, the row shows only pinned apps.</string>

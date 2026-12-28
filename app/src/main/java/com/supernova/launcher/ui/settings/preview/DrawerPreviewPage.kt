@@ -16,7 +16,7 @@ internal enum class DrawerPart {
     MORE_APPS,
 
     // Only where it is what the page or the row being changed is about.
-    DOCK
+    DOCK, FAVORITES
 }
 
 // Nebula: which part of the drawer its preview is about: the page's own (the
@@ -91,7 +91,10 @@ internal class DrawerPreviewPage {
                 DrawerLetters.of(prefs).let { listOf(it.grouped, it.first, it.line, it.headingSp) }
             },
             DrawerPart.SORT to { listOf(it.drawerSortButtons, DrawerExtras.of(it).sortSide) },
-            DrawerPart.DOCK to { listOf(DrawerExtras.of(it).dock) }
+            DrawerPart.DOCK to { listOf(DrawerExtras.of(it).dock) },
+            DrawerPart.FAVORITES to {
+                listOf(it.drawerFrequentRow, DrawerExtras.of(it).topRow, DrawerExtras.of(it).drawerTopRows)
+            }
         )
 
         // What shows of the parts there are (tall: how tall each is), in the
@@ -99,7 +102,7 @@ internal class DrawerPreviewPage {
         fun shown(tall: Map<DrawerPart, Int>, needed: Set<DrawerPart>, room: Int): Set<DrawerPart> {
             val shown = needed.filterTo(mutableSetOf()) { it in tall }
             var left = room - shown.sumOf(tall::getValue)
-            for (part in DrawerPart.entries - DrawerPart.DOCK - shown) {
+            for (part in DrawerPart.entries - setOf(DrawerPart.DOCK, DrawerPart.FAVORITES) - shown) {
                 val height = tall[part]?.takeIf { it <= left } ?: continue
                 shown += part
                 left -= height

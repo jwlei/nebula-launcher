@@ -293,4 +293,32 @@ class TopRowPinsTest {
         assertEquals(everyTab.tabs, gone.withTabBack(everyTab, "games").tabs)
         assertEquals(gone, gone.withTabBack(everyTab, "never pinned to"))
     }
+
+    @Test
+    fun `the row is at the top until it is moved, and stays where it is through an edit`() {
+        val before = DrawerExtras.decode("""{"topRow":{"pins":["0/a/Main"]}}""").topRow
+        assertEquals(TopRowPlace.TOP, before.place)
+        val moved = before.copy(place = TopRowPlace.BOTTOM, perTab = true).edited("games") { withPin("0/b/Main") }
+        assertEquals(TopRowPlace.BOTTOM, moved.place)
+        assertEquals(TopRowPlace.BOTTOM, DrawerExtras.decode(DrawerExtras(topRow = moved).encode()).topRow.place)
+        // One this version doesn't know is the default, not a lost setting.
+        assertEquals(TopRowPlace.TOP, DrawerExtras.decode("""{"topRow":{"place":"SIDE"}}""").topRow.place)
+    }
+
+    @Test
+    fun `at the bottom the first pins' row is the lowest`() {
+        // Each row's top and height, the first pins' first.
+        val atTop = listOf(100 to 50, 150 to 50, 200 to 50)
+        val atBottom = atTop.reversed()
+        assertEquals(0, TopRowPlace.lineAt(atTop, 110f, 0))
+        assertEquals(2, TopRowPlace.lineAt(atBottom, 110f, 0))
+        assertEquals(0, TopRowPlace.lineAt(atBottom, 249f, 0))
+        assertEquals(1, TopRowPlace.lineAt(atBottom, 150f, 0))
+        // A little off either end is still the row there; further is none.
+        assertEquals(2, TopRowPlace.lineAt(atBottom, 90f, 16))
+        assertEquals(0, TopRowPlace.lineAt(atBottom, 260f, 16))
+        assertEquals(null, TopRowPlace.lineAt(atBottom, 80f, 16))
+        assertEquals(null, TopRowPlace.lineAt(atBottom, 270f, 16))
+        assertEquals(null, TopRowPlace.lineAt(emptyList(), 0f, 16))
+    }
 }

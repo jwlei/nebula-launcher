@@ -33,6 +33,7 @@ import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.TopRowPlace
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
@@ -607,6 +608,7 @@ class DrawerController(
         tabEffect.follow(binding.drawerRecycler, peek, offset, delta)
         cutPeekAtDock(peek, next)
         followDock(offset, next)
+        footRow.follow(offset, container.width)
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
     }
 
@@ -619,11 +621,14 @@ class DrawerController(
     private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
-        val cut = if (docked) dockRow.reach else 0
+        // Nebula: over that dock, a favorites row at the bottom.
+        footRow.placePeek(footEdges(peek.paddingLeft, peek.paddingRight, if (docked) dockRow.reach else 0))
+        val cut = maxOf(if (docked) dockRow.reach else 0, footRow.peekCover)
         peek.bottomCut = cut
         peek.fadeBottom = context.dp(LIST_FADE_DP) + if (cut > 0) 0 else listInsetPx
         if (peek !== binding.drawerRecycler) {
-            val end = binding.drawerRecycler.paddingBottom - dockRow.space + if (docked) dockRow.room else 0
+            val end = binding.drawerRecycler.paddingBottom - dockRow.space - footRow.space +
+                footRow.peekSpace + if (docked) dockRow.room else 0
             if (peek.paddingBottom != end) peek.setPadding(peek.paddingLeft, peek.paddingTop, peek.paddingRight, end)
         }
     }
@@ -648,6 +653,7 @@ class DrawerController(
         tabIndicatorPoint = null
         binding.drawerSheet.clipChildren = !sheetShadowed
         dockRow.settle()
+        footRow.settle()
         // The bar's indicator back under the selected tab.
         val tabs = binding.drawerTabs
         if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, true)
@@ -758,7 +764,7 @@ class DrawerController(
         peekSortBars.show(prefs, place, topRow = true, list = true)
         val header = peekRowsHeader
         val under = peekSortBars.listBar
-        if (peekRows.more.parent !== header) peekRows.putIn(header)
+        peekRows.putIn(header)
         if (under.parent !== header) {
             (under.parent as? ViewGroup)?.removeView(under)
             header.addView(under)
@@ -788,9 +794,12 @@ class DrawerController(
     // header from its snapshot, else room for its top row; otherwise the
     // sort strip, drawn.
     private fun bindPeekHeader(adapter: AppDrawerAdapter, tab: Any?, prefs: LauncherPrefs): Int {
-        // Nebula: drawn anew, whichever tab it is.
-        if (DrawerExtras.of(prefs).topRow.perTab) {
-            adapter.setHeader(peekRowsHeader(tab, prefs))
+        // Nebula: a favorites row at the bottom is no part of any header, and
+        // a tab's own at the top is drawn anew, whichever tab it is.
+        val low = TopRowPlace.atBottom(prefs)
+        if (low) footRow.showPeek(bindPeekRows(tab, prefs))
+        if (low || DrawerExtras.of(prefs).topRow.perTab) {
+            adapter.setHeader(if (low) peekStrip(prefs) else peekRowsHeader(tab, prefs))
             return 0
         }
         val snapshot = allHeaderSnapshot.takeIf { tab == null && allHeaderPx > 0 && it?.height == allHeaderPx }
@@ -940,6 +949,7 @@ class DrawerController(
         list.translationX = direction * list.width * TAB_SLIDE_FRACTION
         list.alpha = 0f
         slideInDock(direction, Animations.duration(prefs, TAB_SLIDE_MS))
+        footRow.slideIn(direction, TAB_SLIDE_FRACTION, Animations.duration(prefs, TAB_SLIDE_MS))
         list.animate().setDuration(Animations.duration(prefs, TAB_SLIDE_MS))
             .setInterpolator(Motion.OUT)
             .translationX(0f).alpha(1f)
@@ -1282,7 +1292,8 @@ class DrawerController(
     private fun clipListAtDock(listInset: Int) {
         listInsetPx = listInset
         val list = binding.drawerRecycler
-        val cover = dockRow.cover
+        // Nebula: or under a favorites row at the bottom, over that dock.
+        val cover = maxOf(dockRow.cover, footRow.cover)
         list.bottomCut = cover
         list.fadeBottom = context.dp(LIST_FADE_DP) + if (cover > 0) 0 else listInset
     }
@@ -1333,7 +1344,9 @@ class DrawerController(
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         // A dock over the list's foot adds its room there (DrawerDockRow.space).
-        val listEnd = context.dp(DrawerPageDots.ROOM_DP) + listInset + bottomPad + dockRow.space
+        // So does a favorites row at the bottom (DrawerFootRow.space).
+        val footRoom = dockRow.space + footRow.space
+        val listEnd = context.dp(DrawerPageDots.ROOM_DP) + listInset + bottomPad + footRoom
         binding.drawerRecycler.setPadding(sidePad + roomLeft, listTop, sidePad + roomRight, listEnd)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
@@ -1347,7 +1360,7 @@ class DrawerController(
             list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
-        padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
+        padScrollers(topPad + listTopInset, listInset + bottomPad + footRoom)
         padFoot(rowOnNavBar, footOverKeyboard)
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
@@ -1411,26 +1424,53 @@ class DrawerController(
         val navUnder = if (footOverKeyboard) 0 else barInsets.bottom
         binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) navUnder else 0)
         placeDockInset(navUnder)
+        placeFootRow(navUnder)
+    }
+
+    // Nebula: the favorites row at the bottom, on the dock, or without one
+    // clear of the navigation bar.
+    private fun placeFootRow(navUnder: Int) {
+        val list = binding.drawerRecycler
+        val under = dockRow.cover.takeIf { it > 0 } ?: if (atFoot(footRow.view)) navUnder else 0
+        footUnder = if (atFoot(footRow.view)) navUnder else 0
+        footRow.place(footEdges(list.paddingLeft, list.paddingRight, under))
+    }
+
+    // What is under that row on a tab with no dock.
+    private var footUnder = 0
+
+    // dock: that tab's, with what is under it. The pages have no letter column,
+    // and their dots are rule enough.
+    private fun footEdges(left: Int, right: Int, dock: Int): DrawerFootRow.Edges {
+        val paged = currentStyle == DrawerStyle.PAGED_GRID
+        return DrawerFootRow.Edges(
+            if (paged) sidePaddingPx() else left, if (paged) sidePaddingPx() else right,
+            under = dock.takeIf { it > 0 } ?: footUnder, ruled = !paged
+        )
     }
 
     // Nebula: the drawer dock at the foot, clear of the navigation bar. A tab
     // bar at the bottom with no tabs in it comes after the dock in the sheet
     // and shows nothing there; one a search put away is coming back.
     private fun placeDockInset(navUnder: Int) {
-        val sheet = binding.drawerSheet
-        val dockAtBottom = (sheet.indexOfChild(dockRow.view) + 1 until sheet.childCount).none {
-            val below = sheet.getChildAt(it)
-            below.visibility == View.VISIBLE || (below === binding.drawerTabsRow && tabsHiddenForSearch)
-        }
-        dockRow.footInset = if (dockAtBottom) navUnder else 0
+        dockRow.footInset = if (atFoot(dockRow.view)) navUnder else 0
     }
 
-    // Nebula: whether the dock or the tab bar shows below the list, at the
-    // sheet's foot, where an open keyboard would cover it.
+    // Whether nothing shows under it in the sheet but the dock.
+    private fun atFoot(view: View): Boolean {
+        val sheet = binding.drawerSheet
+        return (sheet.indexOfChild(view) + 1 until sheet.childCount).map(sheet::getChildAt).none { below ->
+            val shows = below.visibility == View.VISIBLE && below !== dockRow.view
+            shows || (below === binding.drawerTabsRow && tabsHiddenForSearch)
+        }
+    }
+
+    // Nebula: whether the dock, the favorites row or the tab bar shows below
+    // the list, at the sheet's foot, where an open keyboard would cover it.
     private fun barBelowList(): Boolean {
         val sheet = binding.drawerSheet
         val list = sheet.indexOfChild(binding.drawerListContainer)
-        return listOf(dockRow.view, binding.drawerTabsRow).any {
+        return listOf(dockRow.view, footRow.view, binding.drawerTabsRow).any {
             it.visibility == View.VISIBLE && sheet.indexOfChild(it) > list
         }
     }
@@ -1463,7 +1503,8 @@ class DrawerController(
     private fun spaceTopRow(underTabs: Boolean) {
         val row = binding.drawerFrequentRow
         val lp = row.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val top = if (underTabs) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
+        val inHeader = !TopRowPlace.atBottom(viewModel.state.value.prefs)
+        val top = if (underTabs && inHeader) context.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
         if (lp.topMargin == top) return
         lp.topMargin = top
         row.layoutParams = lp
@@ -1518,7 +1559,8 @@ class DrawerController(
     // Nebula: null with no top row over pages: nothing to move.
     private fun pageStand(): PageStand? {
         val pager = binding.drawerPager
-        val shown = pager.visibility == View.VISIBLE && binding.drawerFrequentRow.visibility == View.VISIBLE
+        val inHeader = topRowVisible && !TopRowPlace.atBottom(viewModel.state.value.prefs)
+        val shown = pager.visibility == View.VISIBLE && inHeader
         if (currentStyle != DrawerStyle.PAGED_GRID || !shown) return null
         return PageStand(
             DrawerGrow.shown(viewModel.state.value.prefs),
@@ -1569,6 +1611,20 @@ class DrawerController(
             dockItems?.addMenu(panel)
             dockItems != null
         }
+    }
+
+    // Nebula: a pull down on those rows, as the pages have it.
+    private val footPull = newPageSwipeClose()
+
+    // Nebula: the favorites row with its Position at Bottom.
+    private val footRow = DrawerFootRow(
+        context, topRows, peekRows,
+        DrawerFootRow.Gestures(binding.drawerRecycler) {
+            listOfNotNull(footPull, tabSwipe.takeIf { currentStyle != DrawerStyle.PAGED_GRID })
+        }
+    ).apply {
+        onSpaceChanged = { if (view.isInLayout) view.post { applyInsetPadding() } else applyInsetPadding() }
+        binding.drawerSheet.addView(view, binding.drawerSheet.indexOfChild(binding.drawerListContainer) + 1)
     }
 
     init {
@@ -3868,7 +3924,8 @@ class DrawerController(
         // column, so the row's icons match the list's at any size.
         val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
         val key = apps.joinToString { "${it.userSerial}/${it.packageName}/${it.className}" } +
-            "|$columns|$textColor|$lastIconGeneration|$iconSizePx|$labelScale|${styleKey(prefs)}"
+            "|$columns|$textColor|$lastIconGeneration|$iconSizePx|$labelScale|${styleKey(prefs)}" +
+            "|${TopRowPlace.atBottom(prefs)}"
         if (key == frequentRowKey) return
         frequentRowKey = key
         // Long-pressed, each is a drawer icon like any other: its menu, and a
@@ -3890,6 +3947,7 @@ class DrawerController(
         // ask again (#289).
         topRows.bind(rowEntries(apps, draw = lateRound), textColor, columns, rowLook(prefs, columns), gridWidthPx())
         fitTopRows()
+        footRow.refresh()
     }
 
     // draw: an icon not rendered yet is, now; else its place is empty.
@@ -3954,16 +4012,20 @@ class DrawerController(
 
     // Nebula: as many top rows as leave the list the room of two of its own
     // under them; true when that is another number than showed.
-    private fun fitTopRows(): Boolean = topRows.fit(topRowsAllowance())
+    private fun fitTopRows(): Boolean = topRows.fit(topRowsAllowance()).also { if (it) footRow.refresh() }
 
     private fun topRowsAllowance(): Int {
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         val list = if (paged) binding.drawerPager else binding.drawerRecycler
         // The pages are cut to the height a keyboard leaves them, and the rows
         // over them with it; a list keeps its rows and scrolls.
-        val keyboardUp = !paged && (imeVisible || keyboardHeight > 0 || searchRowLifted)
+        // At the bottom they stand on the keyboard, over what it leaves.
+        val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
+        val keyboardUp = !paged && !low && (imeVisible || keyboardHeight > 0 || searchRowLifted)
+        // The list's padding has their own room in it there.
         val shared = topRowsRoom.of(
-            headerAndListHeight() - list.paddingTop - list.paddingBottom, binding.drawerSheet.width, keyboardUp
+            headerAndListHeight() - list.paddingTop - list.paddingBottom + footRow.space,
+            binding.drawerSheet.width, keyboardUp
         )
         val listRow = minTileHeightPx(viewModel.state.value.prefs)
         return TopRows.allowance(shared, sortBars.listBar.height, listRow)
@@ -4021,7 +4083,10 @@ class DrawerController(
     }
 
     private fun setFrequentRowVisible(visible: Boolean, list: Boolean) {
+        val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
+        if (!low) topRows.putIn(listHeader)
         topRows.show(visible)
+        footRow.show(visible && low)
         topRowVisible = visible
         sortsList = list
         showSortButton()
@@ -4030,10 +4095,11 @@ class DrawerController(
     // Nebula: where it goes now, and the list's header with or without it.
     private fun showSortButton() {
         val prefs = prefsOf(selectedTab)
-        sortBars.show(prefs, sortPlace(prefs), topRow = topRowVisible, list = sortsList)
+        val rowInHeader = topRowVisible && !TopRowPlace.atBottom(prefs)
+        sortBars.show(prefs, sortPlace(prefs), topRow = rowInHeader, list = sortsList)
         // The bar's last button, which its date is lined up by, may have changed.
         alignSearchBarDate(binding.drawerSearchField, binding.drawerSearchIcon.layoutParams.width)
-        headerVisible = topRowVisible || sortBars.listBar.visibility == View.VISIBLE
+        headerVisible = rowInHeader || sortBars.listBar.visibility == View.VISIBLE
         placeListHeader()
     }
 
@@ -5135,8 +5201,11 @@ class DrawerController(
     // (#268): the rows take the height the list has without it.
     private fun gridRowsHeight(): Int {
         val recycler = binding.drawerRecycler
-        val laidOut = recycler.height - recycler.paddingTop - recycler.paddingBottom
-        gridInnerHeightPx = laidOut
+        gridInnerHeightPx = recycler.height - recycler.paddingTop - recycler.paddingBottom
+        // Nebula: with the room of a favorites row at the bottom, which stands
+        // in the way of the rows as one at the top does: that row takes its
+        // icons' size from the tiles, which would take theirs from its height.
+        val laidOut = gridInnerHeightPx + footRow.space
         val keyboardUp = imeVisible || keyboardHeight > 0 || searchRowLifted
         // The height kept is one screen's: turned with the keyboard up, the
         // rows took the other orientation's height.

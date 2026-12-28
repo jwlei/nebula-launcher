@@ -18,7 +18,9 @@ data class TopRowPins(
     // each tab has its own, filled from the tab's apps: pins is the All tab's
     // and tabs the others', by the key their docks go by (DrawerDock.scopeOf).
     val perTab: Boolean = false,
-    val tabs: Map<String, List<String>> = emptyMap()
+    val tabs: Map<String, List<String>> = emptyMap(),
+    // Its Position.
+    val place: TopRowPlace = TopRowPlace.TOP
 ) {
     // As one tab has it, null for All: pins is that tab's.
     fun forTab(tab: String?): TopRowPins =

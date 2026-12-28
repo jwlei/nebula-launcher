@@ -11,6 +11,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.TopRowPins
+import com.supernova.launcher.data.TopRowPlace
 
 // Nebula: where an app let go now would be pinned in the drawer's top rows:
 // the place among the pinned apps showing, and its cell on the screen. over:
@@ -18,7 +19,8 @@ import com.supernova.launcher.data.TopRowPins
 class TopRowLanding(val index: Int, val cell: Rect, val over: Int)
 
 // Nebula: the top rows' cells, counted along the rows from the first, as the
-// apps in them are. rows: the rows showing, top down.
+// apps in them are. rows: the rows showing, the first pins' first: the top
+// one, or at the drawer's bottom the lowest.
 internal class TopRowGrid(private val rows: () -> List<View>, private val columns: () -> Int) {
 
     // The rows' cell a view is, or is in; null for any other view.
@@ -39,11 +41,9 @@ internal class TopRowGrid(private val rows: () -> List<View>, private val column
     fun cellAt(rawX: Float, rawY: Float, slackPx: Int): Int? {
         val shown = rows().filter { it.isShown && it.width > 0 }
         val count = columns()
-        val tops = shown.map { IntArray(2).also(it::getLocationOnScreen)[1] }
-        val off = shown.isEmpty() || count <= 0 ||
-            rawY < tops.first() - slackPx || rawY > tops.last() + shown.last().height + slackPx
-        if (off) return null
-        val line = tops.indexOfLast { rawY >= it }.coerceAtLeast(0)
+        val heights = shown.map { IntArray(2).also(it::getLocationOnScreen)[1] to it.height }
+        val line = TopRowPlace.lineAt(heights, rawY, slackPx)
+        if (line == null || count <= 0) return null
         val row = shown[line]
         val inner = row.width - row.paddingLeft - row.paddingRight
         val x = rawX - IntArray(2).also(row::getLocationOnScreen)[0] - row.paddingLeft
@@ -83,6 +83,8 @@ internal class TopRowCells(
         val pins = pins()
         return apps().map(TopRowPins::keyOf).takeWhile(pins::holds)
     }
+
+    val atBottom: Boolean get() = pins().place == TopRowPlace.BOTTOM
 
     fun keyAt(cell: Int): String? = apps().getOrNull(cell)?.let(TopRowPins::keyOf)
 
@@ -132,8 +134,8 @@ internal class TopRowCells(
 // Nebula: an app held in the drawer's top rows and moved, as one held in the
 // drawer dock is (DrawerDockDrag): its picture lifts, and the place it would
 // take among the pinned apps is outlined. Let go there, a pinned app moves to
-// that place and any other is pinned at it; a pinned app let go below the
-// rows, over the list, is unpinned. Held at the drawer's top it leaves for the
+// that place and any other is pinned at it; a pinned app let go over the list,
+// which is below the rows or, with them at the bottom, above, is unpinned. Held at the drawer's top it leaves for the
 // home screen (the controller's hand-off).
 internal class TopRowDrag(
     private val cells: TopRowCells,
@@ -184,12 +186,19 @@ internal class TopRowDrag(
             ?.takeUnless { from < 0 && it.over == start }
         to = when {
             landing != null -> landing.index.also { outline.show(landing.cell, picture) }
-            // Below the rows, not above them where the way home is.
-            !atTop && from >= 0 && held?.let { rawY > IntArray(2).also(it::getLocationOnScreen)[1] } == true -> OFF
+            !atTop && from >= 0 && overList(rawY) -> OFF
             else -> null
         }
         if (landing == null) outline.hide()
         return !atTop
+    }
+
+    // On the list's side of the rows, not past them: over them is the way
+    // home at the top, under them the dock or the bars at the bottom.
+    private fun overList(rawY: Float): Boolean {
+        val view = held ?: return false
+        val top = IntArray(2).also(view::getLocationOnScreen)[1]
+        return if (cells.atBottom) rawY < top + view.height else rawY > top
     }
 
     override fun drop() {

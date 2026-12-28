@@ -616,3 +616,4 @@ TopRowPins.excluded List<String> = []
 TopRowPins.fill Boolean = true
 TopRowPins.perTab Boolean = false
 TopRowPins.tabs Map<String,List<String>> = {}
+TopRowPins.place String = "TOP"

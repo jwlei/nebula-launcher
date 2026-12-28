@@ -61,7 +61,8 @@ data class DrawerExtras(
     // (ui/DrawerTopRows). One as it always was.
     val drawerTopRows: Int = 1,
     // The apps pinned to the favorites row, the ones never suggested there, and
-    // whether recent apps fill the rest, on the All tab or on each (TopRowPins).
+    // whether recent apps fill the rest, on the All tab or on each,
+    // and whether they are at the drawer's top or bottom (TopRowPins).
     val topRow: TopRowPins = TopRowPins(),
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
     val drawerScreenCorners: Boolean = false,

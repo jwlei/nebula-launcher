@@ -1026,6 +1026,7 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_top_row_about
                 ),
                 DrawerTopRowPinsRows.showOn(context, viewModel, rows),
+                DrawerTopRowPinsRows.place(context, viewModel, rows),
                 DrawerTopRowsRow.row(context, viewModel),
                 DrawerTopRowPinsRows.fill(viewModel),
                 DrawerTopRowPinsRows.excluded(context, viewModel),

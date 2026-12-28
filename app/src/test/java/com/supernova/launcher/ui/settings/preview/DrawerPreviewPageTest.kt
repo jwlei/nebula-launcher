@@ -3,11 +3,13 @@ package com.supernova.launcher.ui.settings.preview
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.TopRowPlace
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerSortSide
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.settings.preview.DrawerPart.DOCK
+import com.supernova.launcher.ui.settings.preview.DrawerPart.FAVORITES
 import com.supernova.launcher.ui.settings.preview.DrawerPart.HEADINGS
 import com.supernova.launcher.ui.settings.preview.DrawerPart.MORE_APPS
 import com.supernova.launcher.ui.settings.preview.DrawerPart.SEARCH
@@ -96,6 +98,16 @@ class DrawerPreviewPageTest {
         val page = on(R.string.settings_section_drawer)
         page.follow(DrawerExtras.with(start) { copy(dock = dock.copy(enabled = !dock.enabled)) })
         assertEquals(DOCK, page.about)
+    }
+
+    @Test
+    fun theFavoritesRowShowsOnlyWhileItIsWhatIsChanged() {
+        val page = on(R.string.settings_section_drawer)
+        page.follow(DrawerExtras.with(start) { copy(topRow = topRow.copy(place = TopRowPlace.BOTTOM)) })
+        assertEquals(FAVORITES, page.about)
+        val tall = mapOf(SEARCH to 84, FAVORITES to 90)
+        assertEquals(setOf(SEARCH), DrawerPreviewPage.shown(tall, emptySet(), room = 500))
+        assertEquals(setOf(FAVORITES), DrawerPreviewPage.shown(tall, setOf(FAVORITES), room = 100))
     }
 
     @Test
