@@ -257,9 +257,10 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private val idle: Boolean get() = !swiping && settling == null
 
     // Nebula: nor behind an open menu or another window: "Take this one out"
-    // is about the widget that can be seen.
+    // is about the widget that can be seen. Nor on a page beside the one in
+    // view, nor behind the drawer.
     private fun turnByItself() {
-        val seen = isShown && hasWindowFocus()
+        val seen = hasWindowFocus() && isSeen()
         if (idle && seen && pages.size > 1) {
             offset = NEXT
             finish(turn = true)
