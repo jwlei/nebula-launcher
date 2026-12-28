@@ -30,9 +30,12 @@ internal object StackSwipe {
     // A swipe left brings the next one, as a page turn does. Round and round.
     fun neighbour(shown: Int, count: Int, dx: Float): Int = (shown + if (dx < 0f) 1 else -1).mod(count)
 
-    // Far enough, or fast enough that way; a flick back leaves it.
+    // Far enough, or fast enough that way; a flick back leaves it. A third is
+    // enough: at half, a slow swipe over most of a widget sprang back.
     fun turns(dx: Float, velocity: Float, width: Int, fling: Int): Boolean =
-        if (abs(velocity) >= fling) sign(velocity) == sign(dx) else abs(dx) > width / 2f
+        if (abs(velocity) >= fling) sign(velocity) == sign(dx) else abs(dx) > width / FAR_PART
+
+    private const val FAR_PART = 3f
 }
 
 // Nebula: the widgets of a stack (WidgetStacks), one showing, the others a

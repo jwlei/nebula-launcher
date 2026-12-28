@@ -17,7 +17,8 @@ class StackSwipeTest {
     @Test
     fun farOrFastTurnsAndAFlickBackDoesNot() {
         assertTrue(StackSwipe.turns(dx = -60f, velocity = 0f, width = 100, fling = 200))
-        assertFalse(StackSwipe.turns(dx = -40f, velocity = 0f, width = 100, fling = 200))
+        assertTrue(StackSwipe.turns(dx = -40f, velocity = 0f, width = 100, fling = 200))
+        assertFalse(StackSwipe.turns(dx = -30f, velocity = 0f, width = 100, fling = 200))
         assertTrue(StackSwipe.turns(dx = -10f, velocity = -300f, width = 100, fling = 200))
         assertFalse(StackSwipe.turns(dx = -60f, velocity = 300f, width = 100, fling = 200))
     }
