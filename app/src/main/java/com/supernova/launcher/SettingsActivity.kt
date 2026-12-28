@@ -1057,6 +1057,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        viewModel.onShown(true)
         returning.shown()
         // The default-home row depends on role state that can change while
         // the activity is backgrounded.
@@ -1092,6 +1093,7 @@ class SettingsActivity : AppCompatActivity() {
         windowEntered = false
         updatePreviewBlur()
         super.onStop()
+        viewModel.onShown(false)
         returning.left()
         // What is open stays so the next time Settings opens.
         com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)

@@ -1837,6 +1837,7 @@ class LauncherActivity :
         AppLanguage.keepPhoneDefault(this)
         MainStallWatch.start()
         SupernovaNotificationListener.homeShown(true)
+        viewModel.onShown(true)
         startedSinceResume = true
         wearUnseenColors()
         widgets.startListening()
@@ -1885,6 +1886,7 @@ class LauncherActivity :
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
         SupernovaNotificationListener.homeShown(false)
+        viewModel.onShown(false)
         super.onStop()
         wearLiveColors()
     }

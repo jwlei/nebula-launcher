@@ -118,7 +118,9 @@ class LauncherViewModel(
     // Above init: the startup scan reads it from a background thread that can
     // get there before the constructor reaches a later line.
     private val appListCache by lazy { com.supernova.launcher.data.AppListCache(getApplication()) }
-    // Nebula: and so does a rescan: the packages updated since the last one.
+    // Nebula: and so does a rescan: which reports of a package are worth one, and
+    // the packages updated since the last.
+    private val rescans = PackageRescans(home) { serial, name -> catalog.stamps.of(serial, name) }
     private val updatedPackages = java.util.concurrent.atomic.AtomicReference(emptySet<String>())
     // Launch counts for most-used sort; device-local, collected eagerly.
     private var launchCounts: Map<String, Int> = emptyMap()
@@ -454,7 +456,8 @@ class LauncherViewModel(
             // immediate: an uninstall has to clear its items now, and a new
             // install's auto-add and smart-folder placement both run their
             // own fresh lookups rather than waiting on appsFlow.
-            requestRefresh(immediate = false)
+            // Nebula: an update only where it changed something (PackageRescans).
+            if (change !is AppChange.Updated) requestRefresh(immediate = false)
             SearchMarks.forget()
             when (change) {
                 is AppChange.Removed -> {
@@ -477,7 +480,9 @@ class LauncherViewModel(
                     // Nebula: a restored shortcut of it had nothing to pin yet.
                     shortcutsRepinned = false
                 }
-                is AppChange.Updated -> redrawIconsOf(change.packageNames)
+                is AppChange.Updated -> viewModelScope.launch(Dispatchers.Default) {
+                    rescans.updated(change.userSerial, change.packageNames)?.let { redrawIconsOf(it) }
+                }
                 // Only how its icons look: the rescan above finds it.
                 AppChange.Suspension -> Unit
                 // Nebula: the rescan above gives up the place kept for it.
@@ -574,7 +579,7 @@ class LauncherViewModel(
 
         // Behind the drawn frame: the list the drawer needs, and every other
         // icon. The first-frame icons are cache hits here.
-        val apps = catalog.listLaunchableApps()
+        val apps = scanApps()
         val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()
@@ -752,8 +757,19 @@ class LauncherViewModel(
 
     // Ask for a rescan; the collector in init decides when it runs.
     private fun requestRefresh(immediate: Boolean) {
-        refreshRequests.tryEmit(immediate)
+        if (rescans.mayScan()) refreshRequests.tryEmit(immediate)
     }
+
+    // Nebula: the screen comes in sight or leaves it: what the phone reported
+    // of its apps meanwhile is caught up on then, in one scan.
+    fun onShown(shown: Boolean) {
+        val waited = rescans.shown(shown) ?: return
+        if (waited.scan) requestRefresh(immediate = false)
+        viewModelScope.launch(Dispatchers.Default) { rescans.redraws(waited)?.let { redrawIconsOf(it) } }
+    }
+
+    private fun scanApps(): List<LaunchableApp> =
+        catalog.listLaunchableApps { stamps -> rescans.scanned(stamps)?.let { redrawIconsOf(it) } }
 
     // The enumeration itself. Only ever called from the single collector, so
     // two scans can never be in flight at once and a slow one can't finish
@@ -762,7 +778,7 @@ class LauncherViewModel(
         val stale = iconsStale
         iconsStale = false
         val updated = updatedPackages.getAndSet(emptySet())
-        val apps = catalog.listLaunchableApps()
+        val apps = scanApps()
         val followed = followApps(apps)
         privateSpaceFlow.value = catalog.privateSpace()
         pausedAppsFlow.value = catalog.pausedApps()

@@ -65,17 +65,6 @@ class AppCatalog(
             return (bitmap.byteCount / 1024).coerceAtLeast(1)
         }
     }
-
-    // A badged icon may come back wrapped, its bitmap out of reach: it is
-    // charged by its own size. That has to stay the same for as long as the
-    // entry is cached - LruCache throws when sizeOf changes its answer - so
-    // it can't follow the render size, which the icon size and the display
-    // density now move.
-    private fun estimatedKb(value: Drawable): Int {
-        val width = value.intrinsicWidth.takeIf { it > 0 } ?: FALLBACK_ICON_PX
-        val height = value.intrinsicHeight.takeIf { it > 0 } ?: FALLBACK_ICON_PX
-        return (width * height * 4 / 1024).coerceAtLeast(1)
-    }
     // Dominant icon colors for DYNAMIC badges, filled at render time and
     // evicted in lockstep with the icon cache. Ints only, so no LRU needed.
     private val dominantColors = java.util.concurrent.ConcurrentHashMap<String, Int>()
@@ -89,11 +78,13 @@ class AppCatalog(
     private val renderLock = Any()
     private val waiters = IconWaiters()
     private val scanGuard = AppScanGuard()
+    val stamps = StampReader(pm, launcherApps, ::userForSerial, ::serialFor)
     private val appChanges = AppChanges(context, launcherApps, ::serialFor)
     private val profiles = ProfileState(launcherApps, userManager, ::serialFor)
     private val diskIcons = IconDiskCache(context)
 
-    fun listLaunchableApps(): List<LaunchableApp> {
+    // Nebula: onStamps: what each package was as it was read (AppStamps).
+    fun listLaunchableApps(onStamps: (Map<String, String>) -> Unit = {}): List<LaunchableApp> {
         val scan = scanGuard.begin<LauncherActivityInfo>()
         val privateUser = privateSpaceUser()
         val self = android.os.Process.myUserHandle()
@@ -119,7 +110,7 @@ class AppCatalog(
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
         // Without what an app updated meanwhile was read as (AppScanGuard).
         activityInfoByKey = synchronized(renderLock) { scanGuard.end(scan, iconCache) }
-        return pm.withUpdateTimes(apps).also(iconPacks::keepMatchesFor)
+        return stamps.withUpdateTimes(apps, scan.read.values, onStamps).also(iconPacks::keepMatchesFor)
     }
 
     // Per-app overrides pushed from the model; cache keys stay pure identity
@@ -1012,17 +1003,20 @@ class AppCatalog(
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"
-
-        // The size charged for a cached icon that reports none of its own.
-        private const val FALLBACK_ICON_PX = 192
     }
 }
 
-// Each app with its package's last update, read in one call: LauncherActivityInfo
-// has only the install time. Read in the launcher's own profile, so an app only
-// in the work profile or the private space keeps its install time.
-private fun android.content.pm.PackageManager.withUpdateTimes(apps: List<LaunchableApp>): List<LaunchableApp> {
-    val updated = runCatching { getInstalledPackages(0).associate { it.packageName to it.lastUpdateTime } }
-        .getOrDefault(emptyMap())
-    return apps.map { it.copy(updateTime = maxOf(it.installTime, updated[it.packageName] ?: 0L)) }
+// The size charged for a cached icon that reports none of its own.
+private const val FALLBACK_ICON_PX = 192
+private const val BYTES_PER_KB = 1024
+
+// A badged icon may come back wrapped, its bitmap out of reach: it is
+// charged by its own size. That has to stay the same for as long as the
+// entry is cached - LruCache throws when sizeOf changes its answer - so
+// it can't follow the render size, which the icon size and the display
+// density now move.
+private fun estimatedKb(value: Drawable): Int {
+    val width = value.intrinsicWidth.takeIf { it > 0 } ?: FALLBACK_ICON_PX
+    val height = value.intrinsicHeight.takeIf { it > 0 } ?: FALLBACK_ICON_PX
+    return (width * height * Int.SIZE_BYTES / BYTES_PER_KB).coerceAtLeast(1)
 }
