@@ -695,7 +695,7 @@ class WidgetController(
         }
         if (anchorResizeFrame(frame, widgetView)) {
             activeResizeFrame = frame
-            if (!isWidget) iconSizes.show(saved, widgetView)
+            if (!isWidget) iconSizes.show(saved, frame)
         }
     }
 
@@ -727,7 +727,7 @@ class WidgetController(
         }
         val item = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }
         if (widgetView != null && item != null && anchorResizeFrame(frame, widgetView)) {
-            return iconSizes.follow(widgetView)
+            return iconSizes.follow(frame)
         }
         if (frame.parent === canvas) dismissResizeFrame()
     }

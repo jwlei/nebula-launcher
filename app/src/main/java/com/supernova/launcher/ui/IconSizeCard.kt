@@ -192,8 +192,14 @@ class IconSizeChoice(private val activity: Activity, private val viewModel: Laun
         follow(view)
     }
 
-    // After a bind: the size the icon has now, beside where it is now.
+    // After a bind: the size the icon has now, beside where its frame is now.
+    // The frame has its new place only once it is laid out.
     fun follow(view: View) {
+        if (view.isLayoutRequested) return view.post { place(view) }.let { }
+        place(view)
+    }
+
+    private fun place(view: View) {
         val open = card ?: return
         val state = viewModel.state.value
         val item = state.model.items.firstOrNull { it.id == itemId } ?: return dismiss()
