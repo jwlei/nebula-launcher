@@ -7,31 +7,29 @@ import kotlin.test.assertTrue
 
 class SettingsTabTitlesTest {
 
-    // Titles of so many letters, each half as wide as the text is tall.
-    private fun pair(first: Int, second: Int, room: Int) =
-        TitlePair.of(room, GAP, FULL, LEAST) { size -> listOf(first, second).map { (it * size / 2).toInt() } }
+    // The longer title has so many letters, each half as wide as it is tall.
+    private fun pair(letters: Int, room: Int) =
+        TitlePair.of(room, GAP, FULL, LEAST) { size -> (letters * size / 2).toInt() }
 
     @Test
-    fun theSecondStandsAGapAfterTheFirst() {
-        assertEquals(TitlePair(FULL, 8 * 16 + GAP), pair(first = 8, second = 5, room = 328))
+    fun titlesThatFitAHalfEachStandSideBySide() {
+        assertEquals(TitlePair(FULL, sideBySide = true), pair(letters = 8, room = 328))
     }
 
     @Test
-    fun aLongPairShrinksUntilItFitsOneLine() {
-        val (size, second) = pair(first = 13, second = 8, room = 300)
-        assertEquals(27f, size)
-        assertEquals((13 * 27f / 2).toInt() + GAP, second)
+    fun aLongTitleShrinksBothUntilItFitsItsHalf() {
+        assertEquals(TitlePair(26f, sideBySide = true), pair(letters = 12, room = 328))
     }
 
     @Test
-    fun aPairTooLongForOneLineStandsInTwoAtTheFullSize() {
-        assertEquals(TitlePair(FULL, null), pair(first = 18, second = 12, room = 300))
+    fun titlesTooLongForAHalfStandInTwoLinesAtTheFullSize() {
+        assertEquals(TitlePair(FULL, sideBySide = false), pair(letters = 14, room = 328))
     }
 
     @Test
     fun aTitleTooLongForALineOfItsOwnShrinks() {
-        assertEquals(TitlePair(30f, null), pair(first = 20, second = 12, room = 300))
-        assertEquals(TitlePair(LEAST, null), pair(first = 40, second = 12, room = 300))
+        assertEquals(TitlePair(25f, sideBySide = false), pair(letters = 24, room = 300))
+        assertEquals(TitlePair(LEAST, sideBySide = false), pair(letters = 40, room = 300))
     }
 
     // Nebula's light and dark, a pale and a strong page.
@@ -49,8 +47,8 @@ class SettingsTabTitlesTest {
     }
 
     private companion object {
-        const val GAP = 16
-        const val FULL = 32f
+        const val GAP = 8
+        const val FULL = 28f
         const val LEAST = 24f
     }
 }

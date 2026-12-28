@@ -1,5 +1,6 @@
 package com.supernova.launcher
 
+import android.graphics.Color
 import android.graphics.Rect
 import android.view.View
 import android.widget.TextView
@@ -138,30 +139,48 @@ class SettingsTabsTest {
         }
     }
 
-    // In the accent, under the middle of the title showing, and halfway
-    // between the two halfway through a swipe.
+    // In a tint of the accent, behind the title showing, and halfway between the two
+    // halfway through a swipe.
     @Test
-    fun theDotIsUnderTheTitleShowing() {
+    fun theMarkIsBehindTheTitleShowing() {
         val accent = AccentTheme.settingsColor(context, runBlocking { context.appGraph.preferences.snapshot() })
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
                 val middles = listOf(R.id.tabSettings, R.id.tabStyle)
                     .map { id -> activity.findViewById<View>(id).run { (left + right) / 2 } }
-                val y = activity.findViewById<View>(R.id.tabSettings).run { bottom - paddingBottom / 2 }
+                // Over the letters.
+                val y = activity.findViewById<View>(R.id.tabSettings).paddingTop
                 listOf(0f to middles[0], 0.5f to middles.sum() / 2, 1f to middles[1]).forEach { (at, x) ->
                     tabs.follow(at)
                     val shown = tabs.drawToBitmap()
-                    assertEquals("at $at", accent, shown.getPixel(x, y))
-                    (middles - x).forEach { assertNotEquals("at $at", accent, shown.getPixel(it, y)) }
+                    val tint = shown.getPixel(x, y)
+                    assertTrue("at $at", Color.alpha(tint) in 1 until OPAQUE)
+                    // As near as so faint a colour is kept.
+                    listOf(Color::red, Color::green, Color::blue).forEach { part ->
+                        assertEquals("at $at", part(accent).toFloat(), part(tint).toFloat(), TINT_ROUNDING)
+                    }
+                    (middles - x).forEach { assertEquals("at $at", 0, Color.alpha(shown.getPixel(it, y))) }
                 }
             }
         }
     }
 
-    // Without animations the dot is there at once.
+    // Each half of the row takes its title's taps.
     @Test
-    fun aTapMovesTheDotInTheTimeAnimationsHave() {
+    fun eachTitleHasItsHalf() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val (first, second) = listOf(R.id.tabSettings, R.id.tabStyle).map { activity.findViewById<View>(it) }
+                assertEquals(first.width, second.width)
+                assertTrue(first.width + second.width > activity.findViewById<View>(R.id.settingsTabs).width * 4 / 5)
+            }
+        }
+    }
+
+    // Without animations the mark is there at once.
+    @Test
+    fun aTapMovesTheMarkInTheTimeAnimationsHave() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
@@ -217,7 +236,7 @@ class SettingsTabsTest {
     private fun SettingsActivity.assertHas(row: Int) =
         assertTrue((rows().adapter as SettingsAdapter).positionOf(RowSpot(row)) >= 0)
 
-    // A tab's title tapped, its dot there without a move to wait for.
+    // A tab's title tapped, its mark there without a move to wait for.
     private fun SettingsActivity.tapAtOnce(title: Int) {
         findViewById<SettingsTabTitles>(R.id.settingsTabs).moveMs = { 0L }
         findViewById<View>(title).performClick()
@@ -245,5 +264,7 @@ class SettingsTabsTest {
         const val ROW_DOWN = 10
         const val TOUCH_DP = 48
         const val SLOW_MS = 5000L
+        const val OPAQUE = 255
+        const val TINT_ROUNDING = 5f
     }
 }

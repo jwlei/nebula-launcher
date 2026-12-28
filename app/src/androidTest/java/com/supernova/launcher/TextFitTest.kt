@@ -30,7 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.xmlpull.v1.XmlPullParser
 import java.util.Locale
-import kotlin.math.roundToInt
+import kotlin.math.abs
 
 // Nebula (#38): the app's texts on the narrowest usual phone, in every
 // language of AppLanguage.LANGUAGES and so in one added later. Every layout is
@@ -80,26 +80,34 @@ class TextFitTest {
         faults(context, FrameLayout(context).apply { addView(bar) })
     }
 
-    // Whatever the second title needs, the first keeps the start and the line it
-    // has alone, where the pages' own titles are.
+    // Side by side in halves or one under the other, on the narrowest phones
+    // too, and the first on the same line however small the two get.
     @Test
-    fun theSettingsTitlesStandApartAndTheFirstStaysPut() = eachLanguage { context ->
+    fun theSettingsTitlesStandWholeInTheMiddleOfTheirHalves() = eachLanguage(TITLE_SCALES) { context ->
+        TITLE_WIDTHS_DP.flatMap { width -> titleFaults(context, width).map { "$it at $width dp" } }
+    }
+
+    private fun titleFaults(context: Context, widthDp: Int): List<String> {
         val views = ActivitySettingsBinding.inflate(LayoutInflater.from(context))
         val alone = TextView(context, null, 0, R.style.Widget_Supernova_SettingsTitle)
         alone.text = views.tabSettings.text
         alone.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-        val faults = faults(context, views.root).filter { it in titlesOf(views) }
-        val density = context.resources.displayMetrics.density
+        val cut = faults(context, views.root, widthDp = widthDp).filter { it in titlesOf(views) }
+        val row = views.settingsTabs
         val first = views.tabSettings
         val second = views.tabStyle
-        val apart = second.left >= first.right + (TITLE_GAP_DP * density).toInt() || second.top >= first.bottom
-        val start = (TITLE_GAP_DP * density).roundToInt()
-        val top = (TITLE_TOP_DP * density).roundToInt()
-        faults + listOfNotNull(
+        val sideBySide = first.top + first.baseline == second.top + second.baseline
+        val apart = if (sideBySide) second.left > first.right else second.top >= first.bottom
+        // Each a half of the width, or all of it.
+        val middles = listOf(first, second).map { (it.left + it.right) / 2f }
+        val wanted = if (sideBySide) row.width - middles[0] else row.width / 2f
+        return cut + listOfNotNull(
             "the titles touch".takeUnless { apart },
-            "the first title moved".takeUnless {
-                first.left == start && first.top + first.baseline == top + alone.baseline
-            }
+            "the titles are not in the middle".takeUnless { abs(middles[1] - wanted) <= 1 },
+            "a title is wider than its place".takeIf {
+                listOf(first, second).any { it.paint.measureText(it.text.toString()) > it.width }
+            },
+            "the first title's line moved".takeUnless { first.top + first.baseline == alone.baseline }
         )
     }
 
@@ -119,10 +127,10 @@ class TextFitTest {
 
     // Each language at the usual font size and at a large one, on two of the
     // usual screens: sizes round differently on each.
-    private fun eachLanguage(faultsIn: (Context) -> List<String>) {
+    private fun eachLanguage(scales: List<Float> = FONT_SCALES, faultsIn: (Context) -> List<String>) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val found = mutableListOf<String>()
-        for (language in AppLanguage.LANGUAGES) for (scale in FONT_SCALES) for (dpi in DENSITIES) {
+        for (language in AppLanguage.LANGUAGES) for (scale in scales) for (dpi in DENSITIES) {
             instrumentation.runOnMainSync {
                 val context = contextIn(instrumentation.targetContext, language.tag, scale, dpi)
                 found += faultsIn(context).map { "${language.tag} at $scale and $dpi dpi, $it" }
@@ -154,19 +162,24 @@ class TextFitTest {
         return xml.name
     }
 
-    private fun faults(context: Context, root: View, fittedInCode: Set<Int> = FITTED_IN_CODE): List<String> {
+    private fun faults(
+        context: Context,
+        root: View,
+        fittedInCode: Set<Int> = FITTED_IN_CODE,
+        widthDp: Int = WIDTH_DP
+    ): List<String> {
         val group = root as? ViewGroup ?: return emptyList()
         val texts = group.descendants.filterIsInstance<TextView>()
             .filter { it.text.isNotEmpty() && it.id !in fittedInCode }.toList()
         // Many wait hidden for their case.
         texts.forEach { show(it, root) }
-        layOut(context, root)
+        layOut(context, root, widthDp)
         return texts.filter { cut(it) || outside(it, group) }.map { "\"${it.text}\"" }
     }
 
-    private fun layOut(context: Context, root: View) {
+    private fun layOut(context: Context, root: View, widthDp: Int = WIDTH_DP) {
         val density = context.resources.displayMetrics.density
-        val width = (WIDTH_DP * density).toInt()
+        val width = (widthDp * density).toInt()
         val height = (HEIGHT_DP * density).toInt()
         root.measure(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
@@ -206,10 +219,10 @@ class TextFitTest {
         const val CHANGES = 25
         const val COLUMNS = 4
         const val SIDE_DP = 16
-        const val TITLE_GAP_DP = 16
-        const val TITLE_TOP_DP = 24
         const val FIRST_CJK = '\u2E80'
         val FONT_SCALES = listOf(1f, 1.3f)
+        val TITLE_SCALES = listOf(1f, 1.3f, 2f)
+        val TITLE_WIDTHS_DP = listOf(320, 360)
         val DENSITIES = listOf(420, 480)
 
         // The picture of the Media widget: its song is cut as a real one is.

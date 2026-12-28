@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
@@ -25,9 +24,11 @@ import kotlin.math.ceil
 
 // Nebula: the Settings and Theme tabs as the large title over the two main
 // lists (activity_settings): the names side by side, the one showing in the
-// title's colour with a dot in the accent under it, the other dimmed. They
-// scroll away with the list. A sideways swipe over the rows goes between them
-// too (SettingsTabSwipe), the dot and the colours following the finger.
+// title's colour with a mark in the accent (TitleMark), the other dimmed. Each
+// is centred in its own half of the width, over the two lock buttons, and the
+// half takes its taps. They scroll away with the list. A sideways swipe over
+// the rows goes between them too (SettingsTabSwipe), the mark and the colours
+// following the finger.
 class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(context, attrs) {
 
     // A tab tapped, the one showing included, or swiped to: its place.
@@ -44,29 +45,29 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
             if (another) goTo(value)
         }
 
-    // How long the dot takes from one title to the other after a tap, 0 to
+    // How long the mark takes from one title to the other after a tap, 0 to
     // jump: the launcher's animation settings (SettingsActivity).
     var moveMs: () -> Long = { 0L }
 
-    // Where the dot is, from the first title (0) to the second (1).
+    // Where the mark is, from the first title (0) to the second (1).
     private var shownAt = 0f
     private var move: ValueAnimator? = null
 
-    private val dotRadius = resources.getDimension(R.dimen.settings_title_dot) / 2
-    private val dot = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val mark = TitleMark.PILL
+    private val look = resources.run { TitleMark.Look(displayMetrics.density, getDimensionPixelSize(R.dimen.space_sm)) }
 
     private lateinit var titles: List<TextView>
-    private val gap = resources.getDimensionPixelSize(R.dimen.space_md)
+    private val gap = resources.getDimensionPixelSize(R.dimen.space_sm)
     private val leastSize = resources.getDimension(R.dimen.text_headline)
     private val ink = context.getColor(R.color.settingsText)
     private var dimmed = ink
 
     // The first title as it stands at its full size, whose line both keep in
-    // any size, so it is where a page's title would be in every language.
+    // any size, so it is the same one in every language.
     private class Line(val size: Float, val height: Int, val baseline: Int)
 
     private var line: Line? = null
-    private var pair = TitlePair(0f, 0)
+    private var pair = TitlePair(0f, sideBySide = true)
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -82,7 +83,7 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     }
 
     // The next tab's page slides in beside the one showing: at is how far
-    // from the first tab to the second that is, and the dot and the colours
+    // from the first tab to the second that is, and the mark and the colours
     // go along.
     fun follow(at: Float) {
         move?.cancel()
@@ -110,35 +111,35 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     }
 
     // The page's colour, which the title of the other tab is dimmed toward,
-    // and the accent, the dot's.
+    // and the accent, the mark's.
     fun wear(@ColorInt page: Int, @ColorInt accent: Int) {
         dimmed = DimTitle.of(ink, page)
-        dot.color = accent
+        look.wear(accent)
         show(shownAt)
     }
 
-    // Under the middle of a title, in the room it has under its letters, so
-    // it takes none of its own.
     override fun onDraw(canvas: Canvas) {
-        val (first, second) = titles
-        fun between(of: (TextView) -> Float) = of(first) + (of(second) - of(first)) * shownAt
-        val y = between { it.bottom - it.paddingBottom / 2f }
-        canvas.drawCircle(between { (it.left + it.right) / 2f }, y, dotRadius, dot)
+        val (first, second) = titles.map { title ->
+            val half = widthOf(title, title.textSize) / 2f
+            TitleMark.Spot((title.left + title.right) / 2f, half, title.top.toFloat(), title.bottom.toFloat())
+        }
+        mark.draw(canvas, first, second, shownAt, look)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val room = (width - paddingLeft - paddingRight).coerceAtLeast(0)
-        val inRoom = MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST)
         val anyHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         val full = line ?: titles.first().let { first ->
             first.measure(anyHeight, anyHeight)
             Line(first.textSize, first.measuredHeight, first.baseline).also { line = it }
         }
-        pair = TitlePair.of(room, gap, full.size, leastSize) { size -> titles.map { widthOf(it, size) } }
+        pair = TitlePair.of(room, gap, full.size, leastSize) { size -> titles.maxOf { widthOf(it, size) } }
+        val wide = if (pair.sideBySide) TitlePair.half(room, gap) else room
+        val itsWidth = MeasureSpec.makeMeasureSpec(wide, MeasureSpec.EXACTLY)
         for (title in titles) {
             if (title.textSize != pair.size) title.setTextSize(TypedValue.COMPLEX_UNIT_PX, pair.size)
-            title.measure(inRoom, anyHeight)
+            title.measure(itsWidth, anyHeight)
         }
         val height = titles.indices.maxOf { topOf(it, full) + titles[it].measuredHeight }.coerceAtLeast(full.height)
         setMeasuredDimension(width, resolveSize(paddingTop + height + paddingBottom, heightMeasureSpec))
@@ -147,7 +148,7 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val full = line ?: return
         titles.forEachIndexed { place, title ->
-            val start = paddingStart + if (place == 0) 0 else pair.second ?: 0
+            val start = paddingStart + if (pair.sideBySide) place * (title.measuredWidth + gap) else 0
             val left = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - start - title.measuredWidth else start
             val top = paddingTop + topOf(place, full)
             title.layout(left, top, left + title.measuredWidth, top + title.measuredHeight)
@@ -156,7 +157,7 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
 
     // On the first title's line, or on one of its own under it.
     private fun topOf(place: Int, full: Line): Int {
-        val under = place > 0 && pair.second == null
+        val under = place > 0 && !pair.sideBySide
         val first = titles.first()
         return if (under) {
             full.baseline - first.baseline + first.measuredHeight
@@ -192,22 +193,19 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     }
 }
 
-// The two titles in a width, in px: the size they take, and where the second
-// starts from the first's start, null for on a line of its own under it.
-internal data class TitlePair(val size: Float, val second: Int?) {
+// The two titles in a width, in px: the size they take, and whether each has a
+// half of it or a line of its own.
+internal data class TitlePair(val size: Float, val sideBySide: Boolean) {
     companion object {
+        fun half(room: Int, gap: Int): Int = (room - gap) / 2
+
         // Side by side at the full size, else smaller, down to the size a
-        // page's title has (least), else one under the other.
-        fun of(room: Int, gap: Int, full: Float, least: Float, widthsAt: (Float) -> List<Int>): TitlePair {
+        // page's title has (least), so neither leaves its half; else one under
+        // the other. widestAt: the longer title's width at a size.
+        fun of(room: Int, gap: Int, full: Float, least: Float, widestAt: (Float) -> Int): TitlePair {
             val sizes = generateSequence(full) { it - 1 }.takeWhile { it > least } + least
-            for (size in sizes) {
-                val (first, second) = widthsAt(size)
-                // The spacing of the two: as far apart as the first is from
-                // the screen's edge.
-                val start = first + gap
-                if (start + second <= room) return TitlePair(size, start)
-            }
-            return TitlePair(sizes.firstOrNull { widthsAt(it).max() <= room } ?: least, null)
+            sizes.firstOrNull { widestAt(it) <= half(room, gap) }?.let { return TitlePair(it, sideBySide = true) }
+            return TitlePair(sizes.firstOrNull { widestAt(it) <= room } ?: least, sideBySide = false)
         }
     }
 }

@@ -128,17 +128,15 @@
             <!-- Padding, not margins: a hidden child's margins still count
                  toward the bar's scroll range. The two main lists share one
                  grid (item_setting_section): a 16dp gutter holds the titles,
-                 the search bar and the cards; the titles sit 32dp under the
-                 status bar (24dp here, 8dp in their own padding, which a
-                 finger can hit) and 14dp over the bar (8dp theirs, where
-                 the dot is, 6dp the bar's own, which it keeps once
-                 pinned). -->
+                 the search bar and the cards; the titles sit 8dp under the
+                 status bar and 14dp over the bar (8dp above and under them
+                 is their own padding, where their mark is, and 6dp the
+                 bar's own, which it keeps once pinned). -->
             <com.supernova.launcher.ui.settings.SettingsTabTitles
                 android:id="@+id/settingsTabs"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/space_md"
-                android:paddingTop="@dimen/space_lg"
                 android:visibility="gone"
                 app:layout_scrollFlags="scroll">
 
