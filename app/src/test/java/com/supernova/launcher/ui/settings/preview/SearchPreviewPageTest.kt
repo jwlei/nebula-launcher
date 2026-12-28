@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.preview
 
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchFinds
@@ -40,6 +41,16 @@ class SearchPreviewPageTest {
         page.pick(typing = false)
         page.follow(start.copy(searchBarConfig = SearchBarConfig(finds = SearchFinds(actions = false)).encode()))
         assertTrue(page.typing)
+    }
+
+    // So are the user's own providers, which are the web's.
+    @Test
+    fun anOwnProviderBringsUpTheResults() {
+        page.pick(typing = false)
+        val own = listOf(CustomSearchChip("Books", "https://example.org/?q=%s"))
+        page.follow(start.copy(searchBarConfig = SearchBarConfig(providers = own).encode()))
+        assertTrue(page.typing)
+        assertEquals(SearchPart.WEB, page.about)
     }
 
     @Test

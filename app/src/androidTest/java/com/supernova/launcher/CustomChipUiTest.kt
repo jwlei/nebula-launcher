@@ -10,7 +10,9 @@ import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.search.CustomSearchChip
+import com.supernova.launcher.ui.SearchBarConfig
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
@@ -36,7 +38,7 @@ class CustomChipUiTest {
         }.click()
         val field = By.clazz("android.widget.EditText")
         try {
-            store.set(Pref.customSearchChips, "")
+            store.set(Pref.searchBarConfig, SearchBarConfig.decode(before.searchBarConfig).copy(providers = emptyList()).encode())
             val chip = CustomSearchChip("Library", "https://example.org/search?q=%s")
             ActivityScenario.launch<SettingsActivity>(intent).use {
                 tap(R.string.search_with_sites)
@@ -47,8 +49,10 @@ class CustomChipUiTest {
                 fields[1].text = chip.template
                 tap(R.string.ok)
                 tap(R.string.save)
-                val saved = withTimeout(5000L) { store.flow.first { it.customSearchChips.isNotEmpty() } }
-                assertEquals(listOf(chip), CustomSearchChip.decode(saved.customSearchChips))
+                val saved = withTimeout(5000L) {
+                    store.flow.map { SearchBarConfig.decode(it.searchBarConfig).providers }.first { it.isNotEmpty() }
+                }
+                assertEquals(listOf(chip), saved)
             }
             ActivityScenario.launch<SettingsActivity>(intent).use {
                 tap(R.string.search_with_sites)
@@ -59,7 +63,7 @@ class CustomChipUiTest {
             }
         } finally {
             store.setAll(
-                listOf(PrefWrite(Pref.customSearchChips, before.customSearchChips), PrefWrite(Pref.searchChips, before.searchChips))
+                listOf(PrefWrite(Pref.searchBarConfig, before.searchBarConfig), PrefWrite(Pref.searchChips, before.searchChips))
             )
         }
     }

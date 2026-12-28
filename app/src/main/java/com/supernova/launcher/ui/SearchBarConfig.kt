@@ -7,6 +7,8 @@ import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.search.CustomSearchChip
+import com.supernova.launcher.search.ReadableChips
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -205,7 +207,12 @@ data class SearchBarConfig(
     // Nebula: here as LauncherPrefs takes no more fields.
     val finds: SearchFinds = SearchFinds(),
     // Nebula: how a floating search window comes.
-    val windowAnimation: SearchWindowAnimation = SearchWindowAnimation.FADE
+    val windowAnimation: SearchWindowAnimation = SearchWindowAnimation.FADE,
+    // Nebula: the user's own "Search with" providers, unticked ones too, in
+    // their order. Supernova keeps them in a setting of their own, which a
+    // backup of its brings here (OwnProviders).
+    @Serializable(with = ReadableChips::class)
+    val providers: List<CustomSearchChip> = emptyList()
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

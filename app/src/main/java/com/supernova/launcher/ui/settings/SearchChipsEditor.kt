@@ -14,17 +14,19 @@ import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.ui.DialogField
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.dp
 
 // Keep both lists local until Save so Cancel also undoes additions, edits and removals.
-internal class SearchChipsEditor(private val context: Context, prefs: LauncherPrefs) {
+internal class SearchChipsEditor(private val context: Context, private val prefs: LauncherPrefs) {
     private val selected = SearchChip.decode(prefs.searchChips).toMutableSet()
-    private val custom = CustomSearchChip.decode(prefs.customSearchChips).toMutableList()
+    private val custom = SearchBarConfig.decode(prefs.searchBarConfig).providers.toMutableList()
     private val rows = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         setPaddingRelative(dp(SIDE_DP), dp(TOP_DP), dp(SIDE_DP), 0)
@@ -42,7 +44,7 @@ internal class SearchChipsEditor(private val context: Context, prefs: LauncherPr
                 save(
                     listOf(
                         PrefWrite(Pref.searchChips, SearchChip.encode(SearchChip.entries.filter { it in selected })),
-                        PrefWrite(Pref.customSearchChips, CustomSearchChip.encode(custom))
+                        PartWrite.searchBars(prefs) { copy(providers = custom.toList()) }
                     )
                 )
             }

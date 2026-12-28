@@ -669,8 +669,6 @@ data class LauncherPrefs(
     // Which alternate-target chips the results row offers, in order
     // (SearchChip names); "" = the built-in four, "NONE" = no presets.
     val searchChips: String = "",
-    // User-defined targets, including unchecked ones, as a JSON list.
-    val customSearchChips: String = "",
     // Home re-press action (HomeButtonAction); "" = nothing.
     // The app drawer by default.
     val homeButtonAction: String = "OPEN_DRAWER",

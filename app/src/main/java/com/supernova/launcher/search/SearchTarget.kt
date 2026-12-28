@@ -1,10 +1,16 @@
 package com.supernova.launcher.search
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.SearchBarConfig
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
 import java.net.URI
 
 sealed interface SearchTarget {
@@ -14,7 +20,8 @@ sealed interface SearchTarget {
     companion object {
         fun configured(prefs: LauncherPrefs?): List<SearchTarget> {
             val presets = SearchChip.decode(prefs?.searchChips.orEmpty())
-            val custom = CustomSearchChip.decode(prefs?.customSearchChips.orEmpty())
+            // Nebula: kept with the search bars' setup.
+            val custom = SearchBarConfig.decode(prefs?.searchBarConfig.orEmpty()).providers
             return presets + custom.filter { it.enabled }
         }
     }
@@ -43,23 +50,27 @@ data class CustomSearchChip(val name: String, val template: String, val enabled:
                 mark >= "https://".length + uri.rawAuthority.length
         }
 
-        fun encode(chips: List<CustomSearchChip>): String =
-            if (chips.isEmpty()) "" else json.encodeToString(chips)
+        // Nebula: the list as Supernova stores it, text of its own.
+        fun decode(raw: String): List<CustomSearchChip> =
+            ReadableChips.of(runCatching { json.parseToJsonElement(raw) }.getOrNull())
+    }
+}
 
-        // Results and their icons read the same list on every keystroke.
-        @Volatile private var cached: Pair<String, List<CustomSearchChip>>? = null
+// Nebula: the providers read one at a time: an invalid entry in a backup must
+// not discard the others, nor the search bars' setup they are kept in.
+object ReadableChips : KSerializer<List<CustomSearchChip>> {
 
-        fun decode(raw: String): List<CustomSearchChip> {
-            if (raw.isBlank()) return emptyList()
-            return cached?.takeIf { it.first == raw }?.second ?: parse(raw).also { cached = raw to it }
-        }
+    private val list = ListSerializer(CustomSearchChip.serializer())
+    private val json = Json { ignoreUnknownKeys = true }
 
-        private fun parse(raw: String): List<CustomSearchChip> {
-            val items = runCatching { json.parseToJsonElement(raw) as? JsonArray }.getOrNull()
-            // An invalid entry in a backup must not discard the others.
-            return items.orEmpty().mapNotNull {
-                runCatching { json.decodeFromJsonElement<CustomSearchChip>(it) }.getOrNull()
-            }
-        }
+    override val descriptor = list.descriptor
+
+    override fun serialize(encoder: Encoder, value: List<CustomSearchChip>) = list.serialize(encoder, value)
+
+    override fun deserialize(decoder: Decoder): List<CustomSearchChip> =
+        if (decoder is JsonDecoder) of(decoder.decodeJsonElement()) else list.deserialize(decoder)
+
+    fun of(stored: JsonElement?): List<CustomSearchChip> = (stored as? JsonArray).orEmpty().mapNotNull {
+        runCatching { json.decodeFromJsonElement(CustomSearchChip.serializer(), it) }.getOrNull()
     }
 }
