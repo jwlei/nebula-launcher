@@ -389,23 +389,18 @@ class SupernovaPopupMenu(
     // clears it and takes the line out of the open menu (#424).
     // SwipeAwayTouch hands every touch that isn't a swipe to the row's own
     // onTouchEvent, so a tap still clicks it, accessibility included.
-    fun addNotification(title: String, text: String, onSwipeAway: (() -> Unit)? = null, onClick: () -> Unit) {
+    fun addNotification(title: String, text: String, onSwipeAway: (() -> Unit)? = null, onClick: () -> Unit) =
+        addNotification(NotificationLine(title, text, onSwipeAway, onClick))
+
+    fun addNotification(line: NotificationLine) {
         beginGroup(Group.NOTIFICATION)
-        val icon = MenuIcon.Glyph(R.drawable.ic_menu_notification, NOTIFICATION_ICON_DP)
-        val row = buildRow(notificationLabel(title, text), icon, sub = true, onClick)
+        val row = buildRow(line.label, line.icon, sub = true, line.onClick)
+        row.contentDescription = line.spoken(context)
         addGroupRow(row, content)
         notificationRows.add(row)
-        swipeAway(row, onSwipeAway)
+        swipeAway(row, line.onSwipeAway)
         rowCount++
     }
-
-    // A notification line the menu has not shown yet.
-    class NotificationLine(
-        val title: String,
-        val text: String,
-        val onSwipeAway: (() -> Unit)?,
-        val onClick: () -> Unit
-    )
 
     // The line that takes a swiped one's place: the app's next notification
     // not shown yet, as Launcher3's popup brings up its next one, so each
@@ -440,7 +435,10 @@ class SupernovaPopupMenu(
     // the swipe left it; with none waiting, the line leaves the menu.
     private fun replaceNotificationRow(row: LinearLayout) {
         val next = nextNotification?.invoke() ?: return removeNotificationRow(row)
-        (row.getChildAt(1) as TextView).text = notificationLabel(next.title, next.text)
+        (row.getChildAt(1) as TextView).text = next.label
+        row.contentDescription = next.spoken(context)
+        // Another app's, in a folder's menu.
+        MenuIcon.replace(row, next.icon, textColor)
         row.setOnClickListener(rowClick(next.onClick))
         swipeAway(row, next.onSwipeAway)
         row.translationX = 0f
@@ -1104,7 +1102,6 @@ class SupernovaPopupMenu(
         private const val ACTION_ICON_DP = 48
         private const val ACTION_ICON_PAD_DP = 14
         private const val ACTION_ICONS_PER_ROW = 5
-        private const val NOTIFICATION_ICON_DP = 18
         private const val REFILL_MS = 150L
         private const val DIMMED_ALPHA = 0.38f
         // Nebula: the least room beside its anchor a menu opens in, scrolling;

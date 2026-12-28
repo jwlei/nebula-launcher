@@ -4,8 +4,10 @@ import android.content.Context
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.FolderLook
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.widget.FolderWidgetProvider
 import com.supernova.launcher.widget.FolderWidgetSettings
 import com.supernova.launcher.widget.FolderWidgetSettings.Kind
 import com.supernova.launcher.widget.FolderWidgetSettings.Source
@@ -53,6 +55,23 @@ class FolderWidgetContents(private val context: Context, private val viewModel: 
         return FolderWidgetContent(
             FolderWidgetContent.State.SHOWN, group.name, tiles, viewModel.groupFolderLook(id), folders
         )
+    }
+
+    // The apps in the folder it shows, the folders inside it too, for its menu's
+    // notifications (#39). None for any other widget.
+    internal fun notificationSources(provider: String?, widgetId: Int?): List<MenuNotifications.Source> {
+        if (widgetId == null || !FolderWidgetProvider.isFolder(provider)) return emptyList()
+        val content = of(widgetId)
+        return content.items.flatMap { item ->
+            val inside = content.folders[item.id]
+            when {
+                inside != null -> viewModel.drawerFolderBadgeApps(inside, viewModel.drawerFolderApps(inside))
+                    .map(MenuNotifications.Source::of)
+                item.itemType == ItemType.FOLDER ->
+                    viewModel.folderLeaves(item.id).mapNotNull(MenuNotifications.Source::of)
+                else -> listOfNotNull(MenuNotifications.Source.of(item))
+            }
+        }
     }
 
     companion object {

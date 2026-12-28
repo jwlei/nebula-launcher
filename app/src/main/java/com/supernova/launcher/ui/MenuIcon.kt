@@ -54,6 +54,17 @@ sealed interface MenuIcon {
             }
         }
 
+        // Nebula: another icon at the start of a row that is up.
+        fun replace(row: LinearLayout, icon: MenuIcon, tint: Int) {
+            val before = row.getChildAt(0) as ImageView
+            val view = view(row.context, icon, tint)
+            // The row's padding may have an inset of its own taken off.
+            val start = row.paddingStart + rowStart(view) - rowStart(before)
+            row.setPaddingRelative(start, row.paddingTop, row.paddingEnd, row.paddingBottom)
+            row.removeViewAt(0)
+            row.addView(view, 0)
+        }
+
         // A row's start padding, which puts its icon (from view) on the line.
         fun rowStart(icon: ImageView): Int = icon.context.dp(CENTER_DP) - icon.layoutParams.width / 2
     }
