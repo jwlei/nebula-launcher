@@ -1821,7 +1821,7 @@ class LauncherActivity :
         if (java.time.LocalDate.now() != iconsDrawnFor) redrawForNewDay()
         // Nebula: a feed left open behind an app or the system's settings
         // catches up with what changed there, access granted among it.
-        if (::feed.isInitialized) feed.refreshSources()
+        if (::feed.isInitialized) feed.setInFront(true)
         // A listener with access but no connection a while after start is
         // one the system dropped: no badge would ever come (#344).
         if (viewModel.state.value.prefs.badges) {
@@ -1851,6 +1851,7 @@ class LauncherActivity :
         homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage)
         if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
+        if (::feed.isInitialized) feed.setInFront(false)
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
         SupernovaNotificationListener.homeShown(false)

@@ -133,6 +133,7 @@ class FeedController(
     private val mediaSource = MediaCardSource(context.applicationContext)
     private val calendarSource = CalendarCardSource(context.applicationContext, scope)
     private val contactsSource = ContactsCardSource(context.applicationContext, scope)
+    private val sources = FeedSources(mediaSource, calendarSource, contactsSource)
     private var collectJob: Job? = null
 
     // Swipe state. The drag path mutates translationX only - no allocations
@@ -468,7 +469,7 @@ class FeedController(
         onPaneShown()
         applyStyle()
         configureHeader()
-        runSources(viewModel.state.value.prefs)
+        sources.run(viewModel.state.value.prefs)
         collectJob = scope.launch {
             launch {
                 combine(
@@ -495,16 +496,6 @@ class FeedController(
         ui?.feedRecycler?.post { fillPages?.showFillPage() }
     }
 
-    // Nebula: a source runs only while its card is on, or each opening read
-    // the calendar and the starred contacts for cards nobody has.
-    private fun runSources(prefs: LauncherPrefs) {
-        listOf(
-            mediaSource to prefs.feedShowMedia,
-            calendarSource to prefs.feedShowCalendar,
-            contactsSource to prefs.feedShowContacts
-        ).forEach { (source, on) -> if (on) source.onShown() else source.onHidden() }
-    }
-
     // The activity is being destroyed with the pane open: let go of every
     // source, or their system listeners keep the old activity alive.
     fun release() = endShown()
@@ -516,9 +507,7 @@ class FeedController(
         applyStatusBar()
         collectJob?.cancel()
         collectJob = null
-        mediaSource.onHidden()
-        calendarSource.onHidden()
-        contactsSource.onHidden()
+        sources.stop()
     }
 
     // In-card permission grants land while the pane is open; re-pull both
@@ -542,9 +531,13 @@ class FeedController(
         if (!shown) return
         // Private apps drawn while unlocked: leaving the home screen locked them.
         if (drawnFrom?.unlocked == true && !AppLock.unlocked()) rebuild()
-        mediaSource.refresh()
-        if (calendarSource.state.value == CalendarCardSource.CalendarState.NeedsPermission) calendarSource.refresh()
-        if (contactsSource.state.value == ContactsCardSource.ContactsState.NeedsPermission) contactsSource.refresh()
+        sources.refresh()
+    }
+
+    // Nebula: the home screen went away, or is back, with the feed left open.
+    fun setInFront(front: Boolean) {
+        if (shown) sources.setInFront(front)
+        if (front) refreshSources()
     }
 
     private fun rebuild() {
@@ -723,7 +716,7 @@ class FeedController(
         val rows = listOf(prefs.feedShowMedia, prefs.feedShowCalendar, prefs.feedShowContacts)
         if (rows != appliedRows) {
             appliedRows = rows
-            runSources(prefs)
+            sources.run(prefs)
             rebindCards()
         }
     }

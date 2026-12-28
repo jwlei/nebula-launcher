@@ -73,6 +73,18 @@ class CalendarCardSource(
         state.value = null
     }
 
+    // Nebula: the home screen away with the feed open, and back: the events are
+    // read again then, and the same ones are no news.
+    fun pause() {
+        if (!observerRegistered) return
+        observerRegistered = false
+        runCatching { context.contentResolver.unregisterContentObserver(observer) }
+    }
+
+    fun resume() {
+        if (shown && !observerRegistered && granted()) refresh()
+    }
+
     // Re-check after an in-card grant: the permission result arrives while
     // the feed is still open, so shown-state must be able to upgrade itself.
     fun refresh() {

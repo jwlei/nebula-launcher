@@ -10,6 +10,7 @@ import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.widget.own.ArtPrint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -93,6 +94,31 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
         teardown()
     }
 
+    // Nebula: the home screen away with the feed open (FeedController): nothing
+    // is heard meanwhile, and what is shown stays. Back, it is read again.
+    private var paused = false
+
+    fun pause() {
+        val sessionManager = manager?.takeIf { shown && !paused } ?: return
+        paused = true
+        runCatching { sessionManager.removeOnActiveSessionsChangedListener(sessionsListener) }
+        controller?.let { runCatching { it.unregisterCallback(controllerCallback) } }
+    }
+
+    fun resume() {
+        val sessionManager = manager?.takeIf { shown && paused } ?: return
+        paused = false
+        // The same player keeps its controller, so the same card is no news.
+        runCatching { controller?.registerCallback(controllerCallback, handler) }
+        try {
+            sessionManager.addOnActiveSessionsChangedListener(sessionsListener, listenerComponent, handler)
+            adoptController(sessionManager.getActiveSessions(listenerComponent))
+        } catch (_: SecurityException) {
+            teardown()
+            state.value = MediaState.NeedsAccess
+        }
+    }
+
     // Nebula: notification access is granted (or taken back) in the system's
     // settings, with the feed still open behind them: on the way back the source
     // restarts if access changed, so the card shows without reopening the feed.
@@ -108,6 +134,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
             runCatching { it.removeOnActiveSessionsChangedListener(sessionsListener) }
         }
         manager = null
+        paused = false
         detachController()
         state.value = null
     }
@@ -168,40 +195,27 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
     private var artCopy: Bitmap? = null
 
     private fun artworkFor(source: Bitmap): Bitmap {
-        val fingerprint = fingerprint(source)
+        val fingerprint = ArtPrint.of(source)
         artCopy?.let { if (fingerprint == artFingerprint) return it }
         return bounded(source).also {
             artFingerprint = fingerprint
             artCopy = it
         }
     }
-
-    // Size and a sparse sample of pixels: enough to tell album covers apart.
-    private fun fingerprint(bitmap: Bitmap): Long {
-        var hash = bitmap.width * 31L + bitmap.height
-        for (i in 0 until 16) {
-            val x = (bitmap.width - 1) * (i % 4) / 3
-            val y = (bitmap.height - 1) * (i / 4) / 3
-            hash = hash * 31 + runCatching { bitmap.getPixel(x, y) }.getOrDefault(0)
-        }
-        return hash
-    }
-
-    // Session artwork can be full-resolution album art; the card draws it at
-    // 56dp, so cap the copy we hold.
-    private fun bounded(source: Bitmap): Bitmap {
-        val longEdge = maxOf(source.width, source.height)
-        if (longEdge <= ART_MAX_PX) return source
-        val scale = ART_MAX_PX.toFloat() / longEdge
-        return Bitmap.createScaledBitmap(
-            source,
-            (source.width * scale).toInt().coerceAtLeast(1),
-            (source.height * scale).toInt().coerceAtLeast(1),
-            true
-        )
-    }
-
-    private companion object {
-        const val ART_MAX_PX = 256
-    }
 }
+
+// Session artwork can be full-resolution album art; the card draws it at
+// 56dp, so cap the copy we hold.
+private fun bounded(source: Bitmap): Bitmap {
+    val longEdge = maxOf(source.width, source.height)
+    if (longEdge <= ART_MAX_PX) return source
+    val scale = ART_MAX_PX.toFloat() / longEdge
+    return Bitmap.createScaledBitmap(
+        source,
+        (source.width * scale).toInt().coerceAtLeast(1),
+        (source.height * scale).toInt().coerceAtLeast(1),
+        true
+    )
+}
+
+private const val ART_MAX_PX = 256
