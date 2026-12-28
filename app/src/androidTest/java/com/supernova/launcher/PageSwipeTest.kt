@@ -1,7 +1,9 @@
 package com.supernova.launcher
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
@@ -24,6 +26,7 @@ import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.ExternalActions
+import com.supernova.launcher.ui.currentWorkspaceCanvas
 import com.supernova.launcher.ui.turnTo
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -31,6 +34,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -212,6 +216,41 @@ class PageSwipeTest {
         device.pressBack()
     }
 
+    // The stretch at the last page's edge drew the pages cut at the pager's
+    // own top, so a widget reaching up behind the status bar lost that part.
+    @Test
+    fun aWidgetBehindTheStatusBarStaysWholeAtTheLastPagesEdge() {
+        animations(on = true)
+        startOn(PAGES - 1)
+        val pagerTop = onMain { IntArray(2).also(pager::getLocationOnScreen)[1] }
+        assumeTrue("no status bar to reach behind", pagerTop > 0)
+        val widget = onMain {
+            val canvas = checkNotNull(pager.currentWorkspaceCanvas())
+            View(context).apply { setBackgroundColor(Color.MAGENTA) }.also {
+                val params = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, pagerTop * 2, Gravity.TOP)
+                params.topMargin = -canvas.top - pagerTop
+                canvas.addView(it, params)
+            }
+        }
+        try {
+            await("the widget isn't laid out") { widget.height > 0 && !widget.isLayoutRequested }
+            SystemClock.sleep(REST_MS)
+            assertEquals("not behind the status bar", Color.MAGENTA, colorAt(pagerTop / 2))
+            var held = 0
+            drag(FAR, SLOW_MS, restMs = REST_MS) { held = colorAt(pagerTop / 2) }
+            assertEquals("cut while the finger pulls", Color.MAGENTA, held)
+        } finally {
+            onMain { (widget.parent as? ViewGroup)?.removeView(widget) }
+        }
+    }
+
+    // What the screen shows at this height, clear of the bar's clock, icons
+    // and camera.
+    private fun colorAt(y: Int): Int {
+        val shot = checkNotNull(instrumentation.uiAutomation.takeScreenshot())
+        return shot.getPixel((shot.width * CLEAR_X).toInt(), y).also { shot.recycle() }
+    }
+
     private fun shows(viewId: String, waitMs: Long = WAIT_MS): Boolean =
         device.wait(Until.hasObject(By.res(context.packageName, viewId)), waitMs) == true
 
@@ -233,7 +272,7 @@ class PageSwipeTest {
     // before it lifts. The events carry the times they were due, not when they
     // got sent: a busy emulator sends them late, and a flick with a gap before
     // its lift is a finger that stopped, which rightly turns no page.
-    private fun drag(part: Float, ms: Long, restMs: Long = 0L, up: Float = 0f) {
+    private fun drag(part: Float, ms: Long, restMs: Long = 0L, up: Float = 0f, beforeLift: () -> Unit = {}) {
         val (left, width, y) = onMain {
             val at = IntArray(2).also(pager::getLocationOnScreen)
             Triple(at[0], pager.width, at[1] + pager.height * PRESS_Y)
@@ -258,6 +297,7 @@ class PageSwipeTest {
             SystemClock.sleep(restMs)
             send(MotionEvent.ACTION_MOVE, 1f, ms + restMs)
         }
+        beforeLift()
         send(MotionEvent.ACTION_UP, 1f, ms + restMs)
     }
 
@@ -308,6 +348,7 @@ class PageSwipeTest {
         const val REST_MS = 300L
         const val TAP_MS = 24L
         const val HALF = 0.5f
+        const val CLEAR_X = 0.35f
         // Low on the page, off a new layout's icons.
         const val PRESS_Y = 0.6f
     }

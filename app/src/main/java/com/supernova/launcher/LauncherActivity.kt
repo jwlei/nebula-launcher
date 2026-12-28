@@ -3017,25 +3017,8 @@ class LauncherActivity :
             }
         }
 
-        // Page 0's left edge draws no overscroll glow: a clearly horizontal
-        // drag there is the feed pull (FeedController.onTouch takes the
-        // stream before the pager can), and anything less horizontal is a
-        // vertical gesture that merely drifted - which must NOT open the
-        // feed. The old snap-open on overscroll fired on exactly that drift.
         (binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView)
-            ?.edgeEffectFactory = object : androidx.recyclerview.widget.RecyclerView.EdgeEffectFactory() {
-            override fun createEdgeEffect(
-                view: androidx.recyclerview.widget.RecyclerView,
-                direction: Int
-            ): android.widget.EdgeEffect {
-                if (direction != DIRECTION_LEFT) return super.createEdgeEffect(view, direction)
-                return object : android.widget.EdgeEffect(view.context) {
-                    override fun onPull(deltaDistance: Float) = Unit
-
-                    override fun onPull(deltaDistance: Float, displacement: Float) = Unit
-                }
-            }
-        }
+            ?.edgeEffectFactory = com.supernova.launcher.ui.PageEdges()
     }
 
     // Search targets (web engines, chips) launch without probing for a
