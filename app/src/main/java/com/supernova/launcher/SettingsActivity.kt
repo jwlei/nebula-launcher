@@ -937,6 +937,9 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: a tab tapped or swiped to, the one showing included, is a
         // way in (tapTab); one that only follows the page (applyHeader) isn't.
         binding.settingsTabs.onPick = { tapTab(Tab.entries[it]) }
+        binding.settingsTabs.moveMs = {
+            Animations.duration(viewModel.state.value.prefs, com.supernova.launcher.ui.Motion.MEDIUM_MS)
+        }
 
         applySettingsSurface(pagePrefs)
         render()
@@ -1057,7 +1060,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
-        binding.settingsTabs.wear(surface)
+        binding.settingsTabs.wear(surface, appliedAccent)
     }
 
     override fun onResume() {

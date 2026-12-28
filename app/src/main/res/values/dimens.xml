@@ -12,6 +12,10 @@
     <dimen name="text_title">20sp</dimen>
     <dimen name="text_headline">24sp</dimen>
     <dimen name="text_display">32sp</dimen>
+    <!-- Nebula: the titles of Settings' two main lists (SettingsTabTitles),
+         between a page's title and a display text, and the dot under them. -->
+    <dimen name="text_settings_titles">28sp</dimen>
+    <dimen name="settings_title_dot">6dp</dimen>
 
     <!-- Nebula: the snackbar pill (PillBar), in the system launcher's sizes:
          at its narrowest it leaves this room at each side, and it is never

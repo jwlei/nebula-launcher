@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.drawToBitmap
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -18,8 +19,11 @@ import com.google.android.material.appbar.AppBarLayout
 import com.supernova.launcher.ui.settings.RowSpot
 import com.supernova.launcher.ui.settings.SettingsAdapter
 import com.supernova.launcher.ui.settings.SettingsTabTitles
+import com.supernova.launcher.ui.theme.AccentTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,7 +44,7 @@ class SettingsTabsTest {
             scenario.onActivity { it.assertShows(1) }
 
             swipe(toNext = false)
-            assertTrue(shows(R.string.default_launcher))
+            assertTrue(shows(R.string.settings_section_home))
             scenario.onActivity { it.assertShows(0) }
         }
     }
@@ -134,6 +138,44 @@ class SettingsTabsTest {
         }
     }
 
+    // In the accent, under the middle of the title showing, and halfway
+    // between the two halfway through a swipe.
+    @Test
+    fun theDotIsUnderTheTitleShowing() {
+        val accent = AccentTheme.settingsColor(context, runBlocking { context.appGraph.preferences.snapshot() })
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
+                val middles = listOf(R.id.tabSettings, R.id.tabStyle)
+                    .map { id -> activity.findViewById<View>(id).run { (left + right) / 2 } }
+                val y = activity.findViewById<View>(R.id.tabSettings).run { bottom - paddingBottom / 2 }
+                listOf(0f to middles[0], 0.5f to middles.sum() / 2, 1f to middles[1]).forEach { (at, x) ->
+                    tabs.follow(at)
+                    val shown = tabs.drawToBitmap()
+                    assertEquals("at $at", accent, shown.getPixel(x, y))
+                    (middles - x).forEach { assertNotEquals("at $at", accent, shown.getPixel(it, y)) }
+                }
+            }
+        }
+    }
+
+    // Without animations the dot is there at once.
+    @Test
+    fun aTapMovesTheDotInTheTimeAnimationsHave() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
+                val ink = activity.getColor(R.color.settingsText)
+                tabs.moveMs = { SLOW_MS }
+                activity.findViewById<View>(R.id.tabStyle).performClick()
+                assertNotEquals(ink, activity.titleColors().second)
+                tabs.moveMs = { 0L }
+                activity.findViewById<View>(R.id.tabSettings).performClick()
+                activity.assertShows(0)
+            }
+        }
+    }
+
     @Test
     fun themeOpensFromItsTitleAndSurvivesRecreation() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
@@ -141,7 +183,7 @@ class SettingsTabsTest {
                 activity.assertHas(R.string.settings_section_icons)
                 // Theme keeps its row in the main list beside its tab.
                 activity.assertHas(R.string.style_tab)
-                activity.findViewById<View>(R.id.tabStyle).performClick()
+                activity.tapAtOnce(R.id.tabStyle)
                 activity.assertShows(1)
                 activity.assertHas(R.string.launcher_palette)
             }
@@ -149,9 +191,9 @@ class SettingsTabsTest {
             scenario.onActivity { activity ->
                 activity.assertShows(1)
                 activity.assertHas(R.string.launcher_palette)
-                activity.findViewById<View>(R.id.tabSettings).performClick()
+                activity.tapAtOnce(R.id.tabSettings)
                 activity.assertShows(0)
-                activity.assertHas(R.string.default_launcher)
+                activity.assertHas(R.string.settings_section_home)
             }
         }
     }
@@ -175,6 +217,12 @@ class SettingsTabsTest {
     private fun SettingsActivity.assertHas(row: Int) =
         assertTrue((rows().adapter as SettingsAdapter).positionOf(RowSpot(row)) >= 0)
 
+    // A tab's title tapped, its dot there without a move to wait for.
+    private fun SettingsActivity.tapAtOnce(title: Int) {
+        findViewById<SettingsTabTitles>(R.id.settingsTabs).moveMs = { 0L }
+        findViewById<View>(title).performClick()
+    }
+
     // That tab's title the strong one, which a screen reader calls selected.
     private fun SettingsActivity.assertShows(tab: Int) {
         assertEquals(tab, findViewById<SettingsTabTitles>(R.id.settingsTabs).current)
@@ -196,5 +244,6 @@ class SettingsTabsTest {
         const val EDGE_PART = 5
         const val ROW_DOWN = 10
         const val TOUCH_DP = 48
+        const val SLOW_MS = 5000L
     }
 }

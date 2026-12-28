@@ -577,10 +577,10 @@
     <style name="Widget.Supernova.SettingsTitle" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:lineHeight">38sp</item>
+        <item name="android:lineHeight">34sp</item>
         <item name="android:paddingVertical">@dimen/space_sm</item>
         <item name="android:textColor">@color/settingsText</item>
-        <item name="android:textSize">@dimen/text_display</item>
+        <item name="android:textSize">@dimen/text_settings_titles</item>
         <item name="android:textStyle">bold</item>
     </style>
 
