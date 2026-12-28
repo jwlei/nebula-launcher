@@ -635,7 +635,7 @@
     <string name="popup_shape_pills">個別のピル</string>
     <string name="popup_shape_roomy">丸みとゆとりのある形</string>
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
-    <string name="popup_items_note">アプリのメニューには常に「編集」と「アプリ情報」が表示されます。その他の項目は、長押しした対象によって変わります。</string>
+    <string name="popup_items_note">アプリのメニューには常に「編集」と「アプリ情報」が表示されます。その他の項目は、長押しした対象によって変わります。お気に入りの行にあるアプリには「お気に入りの行に固定」が常に表示されます。</string>
     <string name="was_popup_shape">長押しメニューのスタイル</string>
     <string name="was_popup_card_bg">ショートカットをカードにまとめる</string>
     <string name="was_popup_group_shortcuts">ショートカットを分けて表示</string>

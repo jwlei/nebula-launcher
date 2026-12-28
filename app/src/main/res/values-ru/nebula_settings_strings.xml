@@ -647,7 +647,7 @@
     <string name="popup_shape_pills">Отдельные капсулы</string>
     <string name="popup_shape_roomy">Скруглённое и просторное</string>
     <string name="popup_items_summary">Необязательные: %1$d на главном экране · %2$d в меню приложений</string>
-    <string name="popup_items_note">В меню приложения всегда есть «Изменить» и «О приложении». Остальные пункты зависят от того, что вы удерживаете.</string>
+    <string name="popup_items_note">В меню приложения всегда есть «Изменить» и «О приложении». Остальные пункты зависят от того, что вы удерживаете. Пункт «Закрепить в ряду избранного» всегда есть у приложений в этом ряду.</string>
     <string name="was_popup_shape">Стиль контекстного меню</string>
     <string name="was_popup_card_bg">Ярлыки на общей подложке</string>
     <string name="was_popup_group_shortcuts">Визуально группировать ярлыки</string>

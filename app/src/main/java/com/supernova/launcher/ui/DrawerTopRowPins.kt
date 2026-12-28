@@ -42,8 +42,10 @@ internal fun LauncherViewModel.dropFromTopRow(packageName: String, userSerial: L
 }
 
 // Nebula: the top row's rows in a drawer app's menu, and the same as a screen
-// reader's actions on the app: Pin to favorites row or Unpin from favorites row wherever
-// the app is long-pressed, and Don't suggest on an app the row shows unpinned.
+// reader's actions on the app: Unpin from favorites row wherever a pinned app
+// is long-pressed, Pin to favorites row on any other, and Don't suggest on an
+// app the row shows unpinned. Outside the row, Pin goes by the menu's own list
+// (PopupExtraRow.FAVORITES_ROW); in it, Pin is always there.
 // None while the row is off or the drawer is locked, nor for a private space app, which it never
 // shows. With a row on every tab it is the row of the tab showing, and an app
 // that tab doesn't list has no such rows (DrawerController.rowTakes).
@@ -54,40 +56,42 @@ class TopRowMenu(
     private val drawer: DrawerController
 ) {
 
-    // In the menu's Add to, as "Favorites row".
-    fun pin(fold: SupernovaPopupMenu.Fold, app: LaunchableApp) {
-        if (!offered(app) || pins().holds(TopRowPins.keyOf(app))) return
-        val context = host.context
-        fold.add(
-            context.getString(R.string.drawer_favorites_row), R.drawable.ic_menu_add,
-            context.getString(R.string.top_row_pin)
-        ) { setPinned(app, true) }
-    }
-
     // anchor: the icon held, which says whether it is one of the row's.
     fun rows(menu: SupernovaPopupMenu, app: LaunchableApp, anchor: View) {
         if (!offered(app)) return
         val context = host.context
+        val inRow = drawer.inTopRow(anchor)
         if (pins().holds(TopRowPins.keyOf(app))) {
             menu.addRow(context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item) {
                 setPinned(app, false)
             }
-        } else if (drawer.inTopRow(anchor)) {
+            return
+        }
+        if (inRow || pinsAnywhere()) {
+            menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add) { setPinned(app, true) }
+        }
+        if (inRow) {
             menu.addRow(context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide) {
                 dontSuggest(host, viewModel, app)
             }
         }
     }
 
-    // Pin or Unpin, for an app anywhere in the drawer.
+    // Pin or Unpin, for an app anywhere in the drawer; the row's own have
+    // their Pin from suggestedActions.
     fun actions(app: LaunchableApp): List<IconAction> {
         if (!offered(app)) return emptyList()
         return if (pins().holds(TopRowPins.keyOf(app))) {
             listOf(IconAction(R.id.a11y_top_row_unpin, R.string.top_row_unpin) { setPinned(app, false) })
-        } else {
+        } else if (pinsAnywhere()) {
             listOf(IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) { setPinned(app, true) })
+        } else {
+            emptyList()
         }
     }
+
+    private fun pinsAnywhere(): Boolean = PopupExtraRow.FAVORITES_ROW in
+        PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
 
     private fun offered(app: LaunchableApp): Boolean =
         viewModel.state.value.prefs.let { it.drawerFrequentRow && !DrawerLock.on(it) } &&
@@ -112,11 +116,19 @@ class TopRowMenu(
             }.show()
         }
 
-        // Don't suggest as a screen reader's action on one of the row's own
-        // apps that isn't pinned (DrawerController.rowEntries).
-        // None while the drawer is locked.
-        internal fun suggestedActions(host: View, viewModel: LauncherViewModel, app: LaunchableApp): List<IconAction> =
+        // Pin and Don't suggest as a screen reader's actions on one of the
+        // row's own apps that isn't pinned (DrawerController.rowEntries).
+        // tab: whose row it is. None while the drawer is locked.
+        internal fun suggestedActions(
+            host: View,
+            viewModel: LauncherViewModel,
+            app: LaunchableApp,
+            tab: String?
+        ): List<IconAction> =
             if (DrawerLock.on(viewModel.state.value.prefs)) emptyList() else listOf(
+                IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) {
+                    viewModel.editTopRow(tab) { withPin(TopRowPins.keyOf(app)) }
+                },
                 IconAction(R.id.a11y_top_row_dont_suggest, R.string.top_row_dont_suggest) {
                     dontSuggest(host, viewModel, app)
                 }

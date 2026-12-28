@@ -647,7 +647,7 @@
     <string name="popup_shape_pills">Osobne pigułki</string>
     <string name="popup_shape_roomy">Zaokrąglone i przestronne</string>
     <string name="popup_items_summary">Opcjonalne: %1$d na ekranie głównym · %2$d w menu aplikacji</string>
-    <string name="popup_items_note">Menu ikony aplikacji zawsze zawiera „Edytuj” i „O aplikacji”. Pozostałe pozycje zależą od przytrzymanego elementu.</string>
+    <string name="popup_items_note">Menu ikony aplikacji zawsze zawiera „Edytuj” i „O aplikacji”. Pozostałe pozycje zależą od przytrzymanego elementu. „Przypnij do rzędu ulubionych” jest zawsze dostępne dla aplikacji w tym rzędzie.</string>
     <string name="was_popup_shape">Styl menu podręcznego</string>
     <string name="was_popup_card_bg">Grupuj skróty na karcie</string>
     <string name="was_popup_group_shortcuts">Wizualnie grupuj skróty</string>

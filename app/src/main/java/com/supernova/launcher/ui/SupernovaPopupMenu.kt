@@ -60,7 +60,10 @@ enum class PopupExtraRow {
 
     // Nebula: the app's own shortcuts, and Make private (LaterPopupRows).
     SHORTCUTS,
-    LOCK;
+    LOCK,
+
+    // Nebula: Pin to favorites row, on an app outside that row (TopRowMenu).
+    FAVORITES_ROW;
 
     companion object {
         fun fromName(name: String): PopupExtraRow? =
@@ -84,7 +87,9 @@ object PopupRows {
         PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS
     )
     // Drawer groups is in Add to, the menu's first row.
-    val drawerChoices = listOf(PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK) + homeChoices
+    val drawerChoices = listOf(
+        PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.FAVORITES_ROW, PopupExtraRow.HIDE, PopupExtraRow.LOCK
+    ) + homeChoices
 
     // Nebula: the rows that work on this Android. From 14 on it ends no other
     // app's processes, so Close app would do nothing and Relaunch be a plain
@@ -101,12 +106,15 @@ object PopupRows {
     // Uninstall was an unconditional row before it became configurable, so it
     // has to be in the defaults for the menu to look unchanged.
     val drawerDefaults: Set<PopupExtraRow> =
-        setOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK)
+        setOf(
+            PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK,
+            PopupExtraRow.FAVORITES_ROW
+        )
 
     fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> {
         if (stored.isEmpty()) return defaults
         val tokens = stored.split(',').map { it.trim().uppercase() }
-        return LaterPopupRows.read(tokens, tokens.mapNotNull(PopupExtraRow::fromName).toSet())
+        return LaterPopupRows.read(tokens, tokens.mapNotNull(PopupExtraRow::fromName).toSet(), defaults)
     }
 
     fun encode(rows: Set<PopupExtraRow>): String {

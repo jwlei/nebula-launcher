@@ -746,7 +746,7 @@
     <string name="drawer_remember_scroll_summary">Reopens where you left the list</string>
     <string name="drawer_remember_every_tab">For every tab</string>
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
-    <!-- App drawer > Layout: rows of apps over or under the drawer's app list, the pinned ones first. The List launcher style calls its pinned apps Favorites too. Also under Add to in an app's menu. -->
+    <!-- App drawer > Layout: rows of apps over or under the drawer's app list, the pinned ones first. The List launcher style calls its pinned apps Favorites too. -->
     <string name="drawer_favorites_row">Favorites row</string>
     <!-- Under Favorites row: the drawer tabs that have it, All apps (badged_apps_all, the All tab alone) or Every tab, each followed by its _how. -->
     <string name="drawer_top_row_show_on">Show on</string>
@@ -814,7 +814,7 @@
     <string name="popup_shape_roomy">Rounded and roomy</string>
     <!-- How many of the rows that can be left out are ticked, not all the rows of the menu. -->
     <string name="popup_items_summary">Optional: %1$d on Home · %2$d in the drawer</string>
-    <string name="popup_items_note">An app\'s menu always has Edit and App info. The rest of its rows depend on what you press.</string>
+    <string name="popup_items_note">An app\'s menu always has Edit and App info. The rest of its rows depend on what you press. Pin to favorites row is always there on apps in that row.</string>
     <string name="was_popup_shape">Long-press menu style</string>
     <string name="was_popup_card_bg">Group shortcuts in a card</string>
     <string name="was_popup_group_shortcuts">Visually group shortcuts</string>

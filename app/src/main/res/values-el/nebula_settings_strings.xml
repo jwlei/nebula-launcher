@@ -639,7 +639,7 @@
     <string name="popup_shape_pills">Ξεχωριστές κάψουλες</string>
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
-    <string name="popup_items_note">Το μενού μιας εφαρμογής έχει πάντα Επεξεργασία και Πληροφορίες εφαρμογής. Τα υπόλοιπα στοιχεία εξαρτώνται από το τι πατάτε.</string>
+    <string name="popup_items_note">Το μενού μιας εφαρμογής έχει πάντα Επεξεργασία και Πληροφορίες εφαρμογής. Τα υπόλοιπα στοιχεία εξαρτώνται από το τι πατάτε. Το «Καρφίτσωμα στη σειρά αγαπημένων» υπάρχει πάντα στις εφαρμογές αυτής της σειράς.</string>
     <string name="was_popup_shape">Στυλ μενού παρατεταμένου πατήματος</string>
     <string name="was_popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
     <string name="was_popup_group_shortcuts">Οπτική ομαδοποίηση συντομεύσεων</string>

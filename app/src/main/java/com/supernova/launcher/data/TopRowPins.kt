@@ -50,12 +50,6 @@ data class TopRowPins(
     fun withPin(key: String): TopRowPins =
         if (holds(key)) this else copy(pins = pins + key, excluded = excluded - key)
 
-    // Where among the pinned apps showing (shownPins of them) an app let go on
-    // that cell of the row goes: a pinned one to another pin's place, any
-    // other to a pin's place or the one after the last, and never further.
-    fun landing(key: String, cell: Int, shownPins: Int): Int =
-        cell.coerceIn(0, (if (holds(key)) shownPins - 1 else shownPins).coerceAtLeast(0))
-
     // Pinned at that place among the pins showing (shown, in order), or moved
     // there when it is one of them. A pin that doesn't show (a hidden app's,
     // or one more than the row holds) keeps its place beside its neighbours.
@@ -142,6 +136,10 @@ data class TopRowPins(
     )
 
     companion object {
+        // Where among the pinned apps showing (shownPins of them) one of them
+        // let go on that cell of the row goes: a pin's place, the last at most.
+        fun landing(cell: Int, shownPins: Int): Int = cell.coerceIn(0, (shownPins - 1).coerceAtLeast(0))
+
         fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
 
         // The tabs an edit of the groups deletes. One made a folder is not

@@ -3422,8 +3422,7 @@ class DrawerController(
             inTopRow(anchor) -> TopRowDrag(topRowCells, root, home, ::offerUndoUnpin)
             anchor.isDescendantOf(rows.area) ->
                 DrawerReorderDrag(
-                    rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs, topRowCells::landing),
-                    ::onReorderDrop
+                    rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
                 )
             anchor.isDescendantOf(dockRow.cellsRow) -> {
                 val stays = DrawerDockDrag.keyOf(dockRow.cellsRow, anchor)?.let(DrawerDockDrag::goesFurther) == false
@@ -3558,7 +3557,6 @@ class DrawerController(
             is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)
             is DrawerReorderDrag.Drop.IntoFolder -> folderDrop.into(drop.held, drop.folder)
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras.dock, tab, drop)
-            is DrawerReorderDrag.Drop.ToTopRow -> topRowCells.pin(drop.app, drop.index)
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the
                 // tab's sort places it.
@@ -4042,7 +4040,9 @@ class DrawerController(
             }.apply {
                 hideLabel = app.hideLabel
                 actions = {
-                    appActions(app) + topRowCells.suggestedActions(binding.root, app) + topRowCells.moveActions(app)
+                    // Pin is among the app's own too, while its menu has it.
+                    (appActions(app) + topRowCells.suggestedActions(binding.root, app) + topRowCells.moveActions(app))
+                        .distinctBy { it.id }
                 }
             }
         }

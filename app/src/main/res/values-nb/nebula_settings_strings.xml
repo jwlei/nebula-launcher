@@ -640,7 +640,7 @@
     <string name="popup_shape_pills">Egne piller</string>
     <string name="popup_shape_roomy">Avrundet og luftig</string>
     <string name="popup_items_summary">Valgfrie: %1$d på startskjermen · %2$d i skuffen</string>
-    <string name="popup_items_note">Menyen til en app har alltid Rediger og Appinfo. Resten av valgene avhenger av hva du trykker på.</string>
+    <string name="popup_items_note">Menyen til en app har alltid Rediger og Appinfo. Resten av valgene avhenger av hva du trykker på. Fest til favorittraden er alltid der på apper i den raden.</string>
     <string name="was_popup_shape">Stil på hurtigmenyen</string>
     <string name="was_popup_card_bg">Samle snarveier i et kort</string>
     <string name="was_popup_group_shortcuts">Grupper snarveier visuelt</string>

@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.PopupExtraRow.CLOSE_APP
 import com.supernova.launcher.ui.PopupExtraRow.DRAWER_GROUPS
+import com.supernova.launcher.ui.PopupExtraRow.FAVORITES_ROW
 import com.supernova.launcher.ui.PopupExtraRow.HIDE
 import com.supernova.launcher.ui.PopupExtraRow.LOCK
 import com.supernova.launcher.ui.PopupExtraRow.PLAY_STORE
@@ -19,9 +20,16 @@ class PopupRowsTest {
 
     @Test
     fun aListSavedBeforeTheseRowsKeepsTheMenuItHad() {
-        assertEquals(setOf(HIDE, UNINSTALL, LOCK, SHORTCUTS), drawer("HIDE,UNINSTALL"))
-        assertEquals(setOf(UNINSTALL, SHORTCUTS), drawer("UNINSTALL"))
-        assertEquals(setOf(SHORTCUTS), drawer("NONE"))
+        assertEquals(setOf(HIDE, UNINSTALL, LOCK, SHORTCUTS, FAVORITES_ROW), drawer("HIDE,UNINSTALL"))
+        assertEquals(setOf(UNINSTALL, SHORTCUTS, FAVORITES_ROW), drawer("UNINSTALL"))
+        assertEquals(setOf(SHORTCUTS, FAVORITES_ROW), drawer("NONE"))
+    }
+
+    @Test
+    fun pinToFavoritesRowCanBeOffAndIsTheDrawersAlone() {
+        val off = PopupRows.drawerDefaults - FAVORITES_ROW
+        assertEquals(off, drawer(PopupRows.encode(off)))
+        assertEquals(setOf(PLAY_STORE, SHORTCUTS), PopupRows.decode("PLAY_STORE", PopupRows.homeDefaults))
     }
 
     @Test
@@ -45,7 +53,7 @@ class PopupRowsTest {
         val home = listOf(PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, UNINSTALL, SHORTCUTS)
 
         assertEquals(home, PopupRows.homeChoices)
-        assertEquals(listOf(DRAWER_GROUPS, HIDE, LOCK) + home, PopupRows.drawerChoices)
+        assertEquals(listOf(DRAWER_GROUPS, FAVORITES_ROW, HIDE, LOCK) + home, PopupRows.drawerChoices)
     }
 
     // Android 14 (34) ended a launcher's say over other apps' processes.

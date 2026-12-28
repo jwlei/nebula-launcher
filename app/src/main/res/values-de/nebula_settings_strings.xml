@@ -639,7 +639,7 @@
     <string name="popup_shape_pills">Einzelne Pillen</string>
     <string name="popup_shape_roomy">Rund und luftig</string>
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
-    <string name="popup_items_note">Das Menü einer App enthält immer „Bearbeiten“ und „App-Info“. Die übrigen Einträge hängen davon ab, was du gedrückt hältst.</string>
+    <string name="popup_items_note">Das Menü einer App enthält immer „Bearbeiten“ und „App-Info“. Die übrigen Einträge hängen davon ab, was du gedrückt hältst. „An Favoritenreihe anheften“ ist bei Apps in dieser Reihe immer da.</string>
     <string name="was_popup_shape">Stil des Kontextmenüs</string>
     <string name="was_popup_card_bg">Verknüpfungen in einer Karte gruppieren</string>
     <string name="was_popup_group_shortcuts">Verknüpfungen optisch gruppieren</string>

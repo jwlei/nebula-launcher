@@ -5437,7 +5437,6 @@ class LauncherActivity :
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
                 .app(menu, app, this, offerAdd = false)
-            topRowMenu.pin(this, app)
             if (!homeClosed) {
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
                     addDrawerAppToHome(app, source)

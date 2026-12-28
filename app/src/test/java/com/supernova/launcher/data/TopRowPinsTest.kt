@@ -192,14 +192,10 @@ class TopRowPinsTest {
 
     @Test
     fun `a drop past the last pin lands at the end of the pins`() {
-        val pins = TopRowPins(pins = listOf("a", "b", "c"))
         // A pinned app takes a pin's place, the last at most.
-        assertEquals(2, pins.landing("a", 7, shownPins = 3))
-        assertEquals(1, pins.landing("a", 1, shownPins = 3))
-        // Any other goes to a pin's place or right after the last.
-        assertEquals(3, pins.landing("x", 7, shownPins = 3))
-        assertEquals(0, pins.landing("x", 0, shownPins = 3))
-        assertEquals(0, TopRowPins().landing("x", 5, shownPins = 0))
+        assertEquals(2, TopRowPins.landing(7, shownPins = 3))
+        assertEquals(1, TopRowPins.landing(1, shownPins = 3))
+        assertEquals(0, TopRowPins.landing(5, shownPins = 0))
     }
 
     // Show on, Every tab.

@@ -13,10 +13,9 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.TopRowPins
 import com.supernova.launcher.data.TopRowPlace
 
-// Nebula: where an app let go now would be pinned in the drawer's top rows:
-// the place among the pinned apps showing, and its cell on the screen. over:
-// the cell the finger is on, which is that one or a later one.
-class TopRowLanding(val index: Int, val cell: Rect, val over: Int)
+// Nebula: where a pinned app let go now would go in the drawer's top rows: the
+// place among the pinned apps showing, and its cell on the screen.
+class TopRowLanding(val index: Int, val cell: Rect)
 
 // Nebula: the top rows' cells, counted along the rows from the first, as the
 // apps in them are. rows: the rows showing, the first pins' first: the top
@@ -68,7 +67,7 @@ internal class TopRowGrid(private val rows: () -> List<View>, private val column
 }
 
 // Nebula: the top rows' cells as places among the pinned apps, for a drag
-// (TopRowDrag, and the list's DrawerReorderDrag) and for a screen reader's
+// (TopRowDrag) and for a screen reader's
 // Move earlier and Move later. A cell is counted along the rows from the
 // first, as the apps are (DrawerController.topRowApps); the pinned apps are
 // the first of them, so a place past the last pin is the end of the pins.
@@ -96,25 +95,18 @@ internal class TopRowCells(
 
     fun isPinned(key: String): Boolean = pins().holds(key)
 
-    // Where the app held at that point would be pinned; null off the rows.
-    fun landing(key: String, rawX: Float, rawY: Float, slackPx: Int = 0): TopRowLanding? {
+    // Where the pinned app held at that point would go; null off the rows.
+    fun landing(rawX: Float, rawY: Float, slackPx: Int = 0): TopRowLanding? {
         val cell = grid.cellAt(rawX, rawY, slackPx) ?: return null
-        val index = pins().landing(key, cell, shownPins().size)
-        return grid.rectOf(index)?.let { TopRowLanding(index, it, cell) }
+        val index = TopRowPins.landing(cell, shownPins().size)
+        return grid.rectOf(index)?.let { TopRowLanding(index, it) }
     }
 
-    // For an app held in the list: not one of the private space, which the
-    // rows never show.
-    fun landing(app: LaunchableApp, rawX: Float, rawY: Float): TopRowLanding? =
-        if (app.privateSpace) null else landing(TopRowPins.keyOf(app), rawX, rawY)
-
-    // Pinned at that place among the pins showing, or moved there.
+    // Moved to that place among the pins showing.
     fun pin(key: String, index: Int) {
         val shown = shownPins()
         viewModel.editTopRow(tab()) { withPinAt(key, index, shown) }
     }
-
-    fun pin(app: LaunchableApp, index: Int) = pin(TopRowPins.keyOf(app), index)
 
     // Off the rows; what it returns puts it back where it was, on that tab.
     fun unpin(key: String): () -> Unit {
@@ -124,9 +116,9 @@ internal class TopRowCells(
         return { viewModel.editTopRow(from) { withPinBack(before, key) } }
     }
 
-    // Don't suggest, on an app that fills the rows.
+    // Pin and Don't suggest, on an app that fills the rows.
     fun suggestedActions(host: View, app: LaunchableApp): List<IconAction> =
-        if (isPinned(TopRowPins.keyOf(app))) emptyList() else TopRowMenu.suggestedActions(host, viewModel, app)
+        if (isPinned(TopRowPins.keyOf(app))) emptyList() else TopRowMenu.suggestedActions(host, viewModel, app, tab())
 
     // A pinned app's Move earlier and Move later, for a screen reader; none
     // at an end, nor while the drawer is locked.
@@ -144,11 +136,12 @@ internal class TopRowCells(
 }
 
 // Nebula: an app held in the drawer's top rows and moved, as one held in the
-// drawer dock is (DrawerDockDrag): its picture lifts, and the place it would
-// take among the pinned apps is outlined. Let go there, a pinned app moves to
-// that place and any other is pinned at it; a pinned app let go over the list,
-// which is below the rows or, with them at the bottom, above, is unpinned. Held at the drawer's top it leaves for the
-// home screen (the controller's hand-off).
+// drawer dock is (DrawerDockDrag): its picture lifts, and the place a pinned
+// app would take among the pinned ones is outlined. Let go there, it moves to
+// that place; let go over the list, which is below the rows or, with them at
+// the bottom, above, it is unpinned. No drag pins an app: the rows fade as the
+// list scrolls, so that is the menu's (TopRowMenu). Held at the drawer's top,
+// any of the apps leaves for the home screen (the controller's hand-off).
 internal class TopRowDrag(
     private val cells: TopRowCells,
     // Where the picture is drawn: the drawer's root.
@@ -163,8 +156,8 @@ internal class TopRowDrag(
     private var picture: BitmapDrawable? = null
     private var held: View? = null
     private var key: String? = null
+    // Its place among the pins; -1 for an app that isn't pinned.
     private var from = -1
-    private var start = -1
     private var grabX = 0f
     private var grabY = 0f
 
@@ -179,7 +172,6 @@ internal class TopRowDrag(
         val app = cell?.let(cells::keyAt)
         if (view == null || cell == null || app == null) return false
         key = app
-        start = cell
         from = if (cells.isPinned(app)) cell else -1
         val at = IntArray(2).also(view::getLocationOnScreen)
         grabX = grabRawX - at[0]
@@ -195,9 +187,7 @@ internal class TopRowDrag(
         place(rawX, rawY)
         val atTop = home.holds(rawY)
         home.armed(atTop)
-        val landing = key?.takeUnless { atTop }?.let { cells.landing(it, rawX, rawY, context.dp(ROW_SLACK_DP)) }
-            // An app that isn't pinned, back on its own cell, stays as it is.
-            ?.takeUnless { from < 0 && it.over == start }
+        val landing = if (atTop || from < 0) null else cells.landing(rawX, rawY, context.dp(ROW_SLACK_DP))
         to = when {
             landing != null -> landing.index.also { outline.show(landing.cell, picture) }
             !atTop && from >= 0 && overList(rawY) -> OFF

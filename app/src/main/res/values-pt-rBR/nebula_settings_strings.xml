@@ -643,7 +643,7 @@
     <string name="popup_shape_pills">Pílulas separadas</string>
     <string name="popup_shape_roomy">Arredondado e espaçoso</string>
     <string name="popup_items_summary">Opcionais: %1$d na tela inicial · %2$d na gaveta</string>
-    <string name="popup_items_note">O menu de um app sempre tem Editar e Informações do app. Os outros itens dependem do que você pressiona.</string>
+    <string name="popup_items_note">O menu de um app sempre tem Editar e Informações do app. Os outros itens dependem do que você pressiona. “Fixar na linha de favoritos” sempre aparece nos apps dessa linha.</string>
     <string name="was_popup_shape">Estilo do menu de contexto</string>
     <string name="was_popup_card_bg">Agrupar atalhos em um cartão</string>
     <string name="was_popup_group_shortcuts">Agrupar atalhos visualmente</string>
