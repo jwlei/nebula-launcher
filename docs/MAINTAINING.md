@@ -495,17 +495,18 @@ same fix:
 - When the first test build with the fix is out. The test build's page
   (`nebula-dev`) is replaced with every build, so the comment names the build
   that first had the fix and links the page, which always holds the newest.
-  The issue stays open and gets the label `fixed on dev`, which is also what
-  keeps the next test build from saying it again.
-- When a public release brings it, the issue is closed and the label comes
-  off, with no new comment. Only an issue no test build's comment has answered
-  gets one then, with a link to the release.
+  The issue is closed with it and gets the label `fixed on dev`, which is also
+  what keeps the next test build from saying it again. It stays open only when
+  the fix is not settled: in part, or when the reporter's answer decides.
+- When a public release brings it, there is no new comment. An issue still open
+  that the release settles is closed, and only one no test build's comment has
+  answered gets a comment then, with a link to the release.
 
-So the open issues without `fixed on dev` are what is still wrong.
+So the open issues are what is still wrong or still to be decided.
 
 | Label | Means |
 |---|---|
-| `fixed on dev` | A test build has the fix, or the feature asked for. Closed when a public release brings it |
+| `fixed on dev` | A test build has the fix, or the feature asked for, and the reporter was told. The issue is closed, unless something is left to settle |
 | `needs info` | A question to the reporter waits for its answer |
 | `upstream` | The fault is in code that came from Supernova. It is fixed here all the same |
 | `sync` | A Supernova release to take in, opened and closed by the weekly watch ("Taking in a Supernova release") |
