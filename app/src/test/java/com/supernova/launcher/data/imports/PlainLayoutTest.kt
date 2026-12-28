@@ -2,6 +2,7 @@ package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -125,14 +126,17 @@ class PlainLayoutTest {
     }
 
     @Test
-    fun aWidgetInTheDockGoesOntoTheHomePage() {
-        val widget = app(
-            9, DOCK, 1, "itemType" to 4L, "spanX" to 3L, "spanY" to 1L, "appWidgetProvider" to "com.w/com.w.P"
-        )
-        val result = convert(layout(*threePages, widget, settings = whole("default_home_page", 1)))
-        val placed = result.items.single { it.itemType == ItemType.WIDGET }
-        assertEquals(ContainerType.WORKSPACE to 1, placed.container to placed.page)
-        assertEquals(0, result.skipped)
+    fun aWidgetTooTallForTheDockGoesOntoTheHomePage() {
+        fun placed(tall: Long): LauncherItem {
+            val widget = app(
+                9, DOCK, 1, "itemType" to 4L, "spanX" to 3L, "spanY" to tall, "appWidgetProvider" to "com.w/com.w.P"
+            )
+            val result = convert(layout(*threePages, widget, settings = whole("default_home_page", 1)))
+            assertEquals(0, result.skipped)
+            return result.items.single { it.itemType == ItemType.WIDGET }
+        }
+        assertEquals(ContainerType.WORKSPACE to 1, placed(tall = 2).let { it.container to it.page })
+        assertEquals(ContainerType.DOCK to 1, placed(tall = 1).let { it.container to it.rank })
     }
 
     // --- Names

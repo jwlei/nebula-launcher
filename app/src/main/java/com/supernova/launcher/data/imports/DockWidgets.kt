@@ -1,28 +1,64 @@
 package com.supernova.launcher.data.imports
 
+import com.supernova.launcher.data.Pref
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// Nebula: the widgets another launcher kept in its dock. The dock here holds
-// icons and folders only, so each goes onto a home page, as wide a share of
-// it as it was of the dock: on the page Home lands on, in the lowest row with
-// the room and as near its place in the dock as that row has; on the nearest
-// page with room where that one has none; and on a page of its own after the
-// last where no page has any.
+// Nebula: the widgets another launcher kept in its dock. One a single row
+// tall stays in the dock (DockSpans) where its page has the slots side by
+// side. Any other goes onto a home page, as wide a share of it as it was of
+// the dock: on the page Home lands on, in the lowest row with the room and as
+// near its place in the dock as that row has; on the nearest page with room
+// where that one has none; and on a page of its own after the last where no
+// page has any.
 internal object DockWidgets {
 
     private data class Cell(val x: Int, val y: Int)
 
     private class Size(val cols: Int, val rows: Int)
 
-    // The dock's widgets as items of the home screen, on a grid of [cols]
-    // by [rows].
-    fun onPages(layout: ForeignLayout, cols: Int, rows: Int): List<ForeignItem> {
+    // How many dock slots an item takes: one, but for a widget that may stay.
+    fun width(item: ForeignItem): Int =
+        if (item.kind == ForeignKind.WIDGET && oneRow(item)) ceil(item.spanX - EDGE).toInt().coerceAtLeast(1) else 1
+
+    fun slot(item: ForeignItem): Int = item.x.roundToInt().coerceAtLeast(0)
+
+    private fun oneRow(item: ForeignItem): Boolean = item.spanY <= 1f + EDGE
+
+    // The widgets that stay in a dock of [count] slots a page, by the rank
+    // of their first one: as near their place as the page's icons leave them
+    // room. An icon always keeps its slot, and there is one left for each.
+    fun inDock(layout: ForeignLayout, count: Int): Map<ForeignItem, Int> {
+        val (widgets, icons) = layout.items.filter { it.place == ForeignPlace.DOCK }
+            .partition { it.kind == ForeignKind.WIDGET }
+        val iconsOn = icons.groupBy { it.page.coerceAtLeast(0) }
+        val taken = icons.mapTo(HashSet()) { it.page.coerceAtLeast(0) * count + slot(it) }
+        val widths = HashMap<Int, Int>()
+        val stay = LinkedHashMap<ForeignItem, Int>()
+        widgets.sortedWith(compareBy({ it.page }, { it.x })).forEach { widget ->
+            val page = widget.page
+            val wide = width(widget)
+            fun ranks(start: Int) = page * count + start until page * count + start + wide
+            val used = iconsOn[page].orEmpty().size + (widths[page] ?: 0)
+            val fits = oneRow(widget) && page in 0 until Pref.dockPages.clamped(page + 1) && used + wide <= count
+            val start = if (fits) (0..count - wide).sortedBy { abs(it - slot(widget)) } else emptyList()
+            start.firstOrNull { ranks(it).none(taken::contains) }?.let {
+                taken += ranks(it)
+                widths[page] = (widths[page] ?: 0) + wide
+                stay[widget] = ranks(it).first
+            }
+        }
+        return stay
+    }
+
+    // The dock's other widgets, all but those that [stay], as items of the
+    // home screen, on a grid of [cols] by [rows].
+    fun onPages(layout: ForeignLayout, cols: Int, rows: Int, stay: Set<ForeignItem>): List<ForeignItem> {
         val docked = layout.items.filter { it.place == ForeignPlace.DOCK }
-        val widgets = docked.filter { it.kind == ForeignKind.WIDGET }
+        val widgets = docked.filter { it.kind == ForeignKind.WIDGET && it !in stay }
         if (widgets.isEmpty()) return emptyList()
         val grid = Size(cols, rows)
         val slots = max(layout.grid.dockSlots ?: 1, ceil(docked.maxOf { it.x + it.spanX } - EDGE).toInt())

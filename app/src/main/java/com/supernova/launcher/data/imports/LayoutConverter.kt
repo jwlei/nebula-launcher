@@ -32,8 +32,7 @@ internal object LayoutConverter {
         val prefs: LauncherPrefs,
         // Things Super Launcher has no place for: a widget in a folder, an
         // action it doesn't have. Nebula: also a widget not there yet, of an
-        // app that is still installing; and no longer a folder in a folder,
-        // nor a widget in the dock (DockWidgets).
+        // app that is still installing; and no longer a folder in a folder.
         val skipped: Int,
         // The app of each thing left out because it is not on this phone.
         val missing: List<SkippedApp>
@@ -89,11 +88,16 @@ internal object LayoutConverter {
         val cols = gridSize(layout.grid.cols ?: base.gridCols, onPages.maxOfOrNull { it.x + it.spanX })
         val rows = gridSize(layout.grid.rows ?: base.gridRows, onPages.maxOfOrNull { it.y + it.spanY })
         val dockCount = Pref.dockCount.clamped(
-            max(layout.grid.dockSlots ?: base.dockCount, (dock.maxOfOrNull { slot(it) } ?: 0) + 1)
+            max(
+                layout.grid.dockSlots ?: base.dockCount,
+                dock.maxOfOrNull { DockWidgets.slot(it) + DockWidgets.width(it) } ?: 1
+            )
         )
 
-        // Nebula: with the dock's widgets, which sit on a page here.
-        val desktop = onPages + DockWidgets.onPages(layout, cols, rows)
+        // Nebula: the dock's widgets that fit it, by rank, and the pages'
+        // items with those that don't.
+        val dockWidgets = DockWidgets.inDock(layout, dockCount)
+        val desktop = onPages + DockWidgets.onPages(layout, cols, rows, dockWidgets.keys)
         val pages = pageNumbers()
 
         fun result(): Result {
@@ -176,8 +180,6 @@ internal object LayoutConverter {
         private fun gridSize(stated: Int, reach: Float?): Int =
             Pref.gridCols.clamped(max(stated, ceil((reach ?: 0f) - EDGE).toInt()))
 
-        private fun slot(item: ForeignItem): Int = item.x.roundToInt().coerceAtLeast(0)
-
         // The item where the given copy puts it, with what a folder holds;
         // no copy, and it and they are left out. Nebula: a folder inside
         // comes with its own in turn (NestedFolders); [holders] are the
@@ -237,17 +239,26 @@ internal object LayoutConverter {
 
         // Each dock item in its slot, the first to claim one keeping it and
         // the next taking the nearest free slot on the page; returns the
-        // number of dock pages used. Nebula: but its widgets, which are on
-        // the pages (DockWidgets).
+        // number of dock pages used. Nebula: its widgets first, on the slots
+        // the icons leave them (DockWidgets.inDock).
         private fun placeDock(): Int {
             val taken = HashSet<Int>()
             var lastPage = 0
+            dockWidgets.forEach { (item, rank) ->
+                val wide = DockWidgets.width(item)
+                val made = maker.make(item)?.copy(container = ContainerType.DOCK, rank = rank, spanX = wide)
+                if (made != null) {
+                    taken += rank until rank + wide
+                    lastPage = max(lastPage, rank / dockCount)
+                }
+                place(item, made)
+            }
             val icons = dock.filter { it.kind != ForeignKind.WIDGET }
-            icons.sortedWith(compareBy({ it.page }, { slot(it) })).forEach { item ->
+            icons.sortedWith(compareBy({ it.page }, { DockWidgets.slot(it) })).forEach { item ->
                 val page = item.page.coerceAtLeast(0)
                 val free = (0 until dockCount)
                     .filter { page * dockCount + it !in taken }
-                    .minByOrNull { abs(it - slot(item)) }
+                    .minByOrNull { abs(it - DockWidgets.slot(item)) }
                 val docks = page < Pref.dockPages.clamped(page + 1)
                 val made = item.takeIf { docks && free != null }?.let(maker::make)
                 if (made != null && free != null) {

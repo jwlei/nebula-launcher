@@ -1,5 +1,6 @@
 package com.supernova.launcher.data
 
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -16,6 +17,22 @@ class RestoredLayoutTest {
     private val gone = item("gone")
     private val alone = item("alone", folder = "box")
     private val widget = item("widget", ItemType.WIDGET).copy(appWidgetId = 7, widgetProvider = "com.w/.W")
+
+    // Supernova 0.4.0 stores a dock widget at its first slot's rank, as wide
+    // as the slots it takes, and knows nothing of units or dock rows.
+    @Test
+    fun aSupernovaDockWidgetKeepsItsSlots() {
+        val stored = """{"version":6,"items":[
+            {"id":"a","itemType":"APP","container":"DOCK","rank":5,"label":"a","packageName":"com.a","className":"M"},
+            {"id":"w","itemType":"WIDGET","container":"DOCK","rank":6,"spanX":3,"spanY":1,"halfCells":false,
+             "appWidgetId":7,"widgetProvider":"com.w/.W"}]}"""
+        val model = ModelMigrations.migrate(Json.decodeFromString<LauncherModel>(stored))
+        val restored = RestoredLayout.of(model, { _, _ -> true }, { _, _ -> false }).model
+        val prefs = LauncherPrefs(dockCount = 5, dockPages = 2)
+        val widget = DockSpans.shown(restored.items, DockSpans.Grid.of(prefs)).single { it.isWidget }
+        assertEquals(listOf(6, 3, 1), listOf(widget.rank, widget.spanX, widget.spanY))
+        assertEquals(5, restored.items.single { it.id == "a" }.rank)
+    }
 
     @Test
     fun appsNotHereAndTheFoldersTheyEmptyAreLeftOutOnEveryHomeScreen() {
