@@ -471,7 +471,6 @@
     <string name="group_animations_apps">打开应用</string>
     <string name="group_animations_pages">页面和应用抽屉</string>
     <string name="group_animations_windows">搜索、文件夹和菜单</string>
-    <string name="needs_two_line_labels_icons">已在“图标与名称”页面中开启名称单行显示</string>
     <string name="needs_feed_off_swipe">用于打开信息流。要使用此滑动手势，请在“信息流”页面中关闭信息流</string>
     <string name="permission_asks_reset">再次显示权限说明</string>
     <string name="permission_asks_reset_summary">下次请求各项权限前，会再次显示说明</string>
@@ -1461,10 +1460,8 @@
     <string name="page_labels_here">名称按此处设置</string>
     <string name="page_labels_own">自定义名称样式</string>
     <string name="page_labels_off">不显示名称</string>
-    <string name="drawer_labels_in_search">搜索结果也使用这些名称</string>
-    <string name="label_even_rows_drawer_summary">每一行都为两行的名称预留空间，搜索结果中也一样</string>
-    <string name="search_result_labels">应用搜索结果的名称</string>
-    <string name="search_result_labels_summary">与应用抽屉相同，在应用抽屉页面设置</string>
+    <string name="label_even_rows_all_summary">每一行都为两行的名称预留空间：应用抽屉、文件夹、搜索结果和索引搜索</string>
+    <string name="needs_two_line_labels">此页面已开启“名称单行显示”</string>
     <string name="kind_followed">跟随此样式：%1$s</string>
     <string name="kind_own">自定义样式：%1$s</string>
     <string name="kind_bare">无背景：%1$s</string>

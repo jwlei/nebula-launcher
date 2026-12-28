@@ -50,13 +50,17 @@ object OverrideStart {
     // A page's labels: the ones it had (stored, switched off), else from
     // the ones they inherit.
     fun labels(prefs: LauncherPrefs, context: LabelContext): Switch {
-        val inherited = LabelOverride(
-            prefs.labelSize, prefs.labelFont.name, prefs.labelShadow, prefs.labelSingleLine,
-            prefs.labelShadowColor, prefs.labelShadowStrength
-        )
         return Switch(
             listOf(
                 PartWrite.labels(prefs) {
+                    // The results of a search were the app drawer's so far.
+                    val was = if (context == LabelContext.SEARCH) of(LabelContext.DRAWER) else LabelOverride()
+                    val inherited = LabelOverride(
+                        was.size ?: prefs.labelSize, was.font ?: prefs.labelFont.name,
+                        was.shadow ?: prefs.labelShadow, was.singleLine ?: prefs.labelSingleLine,
+                        was.shadowColor ?: prefs.labelShadowColor, was.shadowStrength ?: prefs.labelShadowStrength,
+                        was.evenRows
+                    )
                     val kept = stored(context)
                     with(context, if (kept.isEmpty()) inherited else kept.copy(off = false))
                 }

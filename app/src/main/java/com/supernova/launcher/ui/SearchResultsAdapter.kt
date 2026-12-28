@@ -290,7 +290,7 @@ class SearchResultsAdapter(
             ?: (AppDrawerAdapter.TILE_ICON_DP * density).roundToInt()
         val labelScale = look?.fit?.labelScale ?: 1f
         return FrequentAppsRowView.CellLook(iconPx.coerceAtLeast(1)) { label ->
-            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.SEARCH)
             label.setTextColor(tileLabelColor())
             if (labelScale != 1f) {
                 label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
@@ -620,7 +620,7 @@ class SearchResultsAdapter(
                     tile.appIcon.setImageResource(R.drawable.ic_folder)
                 }
                 prefs?.let {
-                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
                 }
                 tile.appLabel.text = folder.label
                 tile.appLabel.setTextColor(tileLabelColor())
@@ -641,7 +641,7 @@ class SearchResultsAdapter(
                 tile.root.alpha = 1f
                 bindIcon(tile.appIcon, app)
                 prefs?.let {
-                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
                 }
                 tile.appLabel.text = highlighted(app.label, result.highlight)
                 // Shown whatever the drawer's Labels or the app's Hide label
@@ -831,7 +831,7 @@ class SearchResultsAdapter(
             binding.resultLabel.text = shortcut.label
             // The drawer's labels, as the app tiles beside it have.
             prefs?.let {
-                LabelStyler.apply(binding.resultLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                LabelStyler.apply(binding.resultLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
             }
             binding.resultLabel.setTextColor(textColor)
             // Its app under the label: the same chat often comes from

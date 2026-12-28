@@ -67,6 +67,11 @@ internal class EachPageRows(private val context: Context, private val actions: S
                     if (own == null) prefs.drawerLabels else own.labels || own.style == DrawerStyle.VERTICAL_LIST
                 },
                 { IndexApps.of(it)?.iconSize }
+            ),
+            // Its results: the app drawer's labels until it has Custom labels.
+            Page(
+                R.string.settings_section_search, R.drawable.ic_settings_search, R.string.labels_own,
+                { true }, { null }
             )
         )
 

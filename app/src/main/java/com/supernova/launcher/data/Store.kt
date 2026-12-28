@@ -17,7 +17,7 @@ val Context.supernovaStore by preferencesDataStore(
     produceMigrations = {
         listOf(
             BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration,
-            FolderBehindMove.Migration
+            FolderBehindMove.Migration, EvenRowsMove.Migration
         )
     },
     corruptionHandler = ReplaceFileCorruptionHandler { failure ->

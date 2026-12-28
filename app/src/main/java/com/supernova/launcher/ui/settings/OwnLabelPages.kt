@@ -26,6 +26,10 @@ internal fun ownLabelPages(prefs: LauncherPrefs): List<Int> {
         // Set out as the drawer, its labels are the drawer's.
         R.string.action_index_search.takeIf {
             index != null && own(LabelContext.INDEX, index.labels || index.style == DrawerStyle.VERTICAL_LIST)
+        },
+        // The app drawer's until it has its own: neither is Icons and labels'.
+        R.string.settings_section_search.takeIf {
+            own(LabelContext.SEARCH, true) || own(LabelContext.DRAWER, true)
         }
     )
 }

@@ -24,6 +24,8 @@ data class IndexApps(
     val paddingH: Int = 0,
     val paddingV: Int = 0,
     val labels: Boolean = true,
+    // Before Even row spacing was Icons and labels' with a page's Custom
+    // labels over it: read once more by EvenRowsMove, and no longer set.
     val evenRows: Boolean = false,
     // The order of the apps under a letter, own layout or not; null until it is
     // picked (letterOrder). first: how many rows go first where it is by use or
@@ -47,8 +49,6 @@ data class IndexApps(
             drawerPaddingH = paddingH.coerceIn(0, PADDING_MAX),
             drawerPaddingV = paddingV.coerceIn(0, PADDING_MAX),
             drawerLabels = labels,
-            drawerEvenRows = evenRows,
-            labelEvenRows = false,
             labelConfig = looks.with(LabelContext.DRAWER, looks.stored(LabelContext.INDEX)).encode()
         )
     }
@@ -118,8 +118,7 @@ data class IndexApps(
             iconSize = ((if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale) * PERCENT)
                 .roundToInt(),
             paddingH = prefs.drawerPaddingH,
-            labels = prefs.drawerLabels,
-            evenRows = LabelStyler.evenRows(LabelContext.DRAWER, prefs)
+            labels = prefs.drawerLabels
         )
 
         // The columns for a list `width` wide, as the drawer counts its own:

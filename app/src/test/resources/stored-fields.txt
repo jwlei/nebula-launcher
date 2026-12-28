@@ -180,6 +180,7 @@ DrawerExtras.newAppsTo String = ""
 DrawerExtras.tabOrder DrawerTabOrder? = null
 DrawerExtras.searchHistoryApart Boolean = false
 DrawerExtras.tabFit String = "SWIPE"
+DrawerExtras.sortSide String = "END"
 
 DrawerDock.enabled Boolean = false
 DrawerDock.perTab Boolean = false
@@ -328,6 +329,7 @@ LabelConfig.drawer LabelOverride = {}
 LabelConfig.folder LabelOverride = {}
 LabelConfig.index LabelOverride = {}
 LabelConfig.home LabelOverride = {}
+LabelConfig.search LabelOverride = {}
 
 LabelOverride.size Int? = null
 LabelOverride.font String? = null
@@ -335,6 +337,7 @@ LabelOverride.shadow Boolean? = null
 LabelOverride.singleLine Boolean? = null
 LabelOverride.shadowColor String? = null
 LabelOverride.shadowStrength Int? = null
+LabelOverride.evenRows Boolean? = null
 LabelOverride.off Boolean = false
 
 SearchBarConfig.desktop DesktopSearchBarConfig = {}

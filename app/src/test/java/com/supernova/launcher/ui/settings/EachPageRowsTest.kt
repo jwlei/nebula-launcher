@@ -29,6 +29,17 @@ class EachPageRowsTest {
         assertEquals(R.string.page_labels_here, state(R.string.settings_section_home, own))
     }
 
+    // Search's results are the app drawer's until Search has Custom labels.
+    @Test
+    fun searchGoesByTheDrawerUntilItHasItsOwn() {
+        val search = R.string.settings_section_search
+        assertEquals(R.string.page_labels_here, state(search, shown))
+        val drawer = shown.copy(labelConfig = LabelConfig(drawer = LabelOverride(size = 14)).encode())
+        assertEquals(R.string.page_labels_own, state(search, drawer))
+        val own = shown.copy(labelConfig = LabelConfig(search = LabelOverride(size = 14)).encode())
+        assertEquals(R.string.page_labels_own, state(search, own))
+    }
+
     @Test
     fun anIconSizeIsNamedOnlyWhereItIsThePagesOwn() {
         val dock = page(R.string.settings_section_dock)

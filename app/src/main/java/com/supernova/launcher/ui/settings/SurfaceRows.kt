@@ -149,17 +149,16 @@ object SurfaceRows {
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 
     // Under a switch that sets a size or the labels here in place of Icons
-    // and labels' own: which of the two holds, as Custom style says it. For
-    // the App drawer's labels also that Search draws its results with them,
-    // which no row on Search's own page sets.
+    // and labels' own: which of the two holds, as Custom style says it. The
+    // results of a search follow the app drawer's labels, whatever those are.
     fun followsIcons(context: Context, own: Boolean, labels: LabelContext? = null): String {
-        val follows = if (own) {
+        val followed =
+            if (labels == LabelContext.SEARCH) R.string.settings_section_drawer else R.string.settings_section_icons
+        return if (own) {
             context.getString(R.string.surface_own_style_on)
         } else {
-            context.getString(R.string.general_follows, context.getString(R.string.settings_section_icons))
+            context.getString(R.string.general_follows, context.getString(followed))
         }
-        if (labels != LabelContext.DRAWER) return follows
-        return follows + context.getString(R.string.separator) + context.getString(R.string.drawer_labels_in_search)
     }
 }
 

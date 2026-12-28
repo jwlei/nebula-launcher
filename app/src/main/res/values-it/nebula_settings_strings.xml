@@ -477,7 +477,6 @@
     <string name="group_animations_apps">Apertura delle app</string>
     <string name="group_animations_pages">Pagine e cassetto delle app</string>
     <string name="group_animations_windows">Ricerca, cartelle e menu</string>
-    <string name="needs_two_line_labels_icons">“Etichette su una riga” è attiva, nella pagina “Icone ed etichette”</string>
     <string name="needs_feed_off_swipe">Apre il feed. Per usare questo gesto, disattiva il feed nella pagina “Feed”</string>
     <string name="permission_asks_reset">Mostra di nuovo le spiegazioni delle autorizzazioni</string>
     <string name="permission_asks_reset_summary">Ogni spiegazione verrà mostrata di nuovo prima della prossima richiesta</string>
@@ -1501,10 +1500,8 @@
     <string name="page_labels_here">Etichette come qui</string>
     <string name="page_labels_own">Etichette personalizzate</string>
     <string name="page_labels_off">Etichette disattivate</string>
-    <string name="drawer_labels_in_search">Anche i risultati di ricerca usano queste etichette</string>
-    <string name="label_even_rows_drawer_summary">Ogni fila riserva spazio per etichette su due righe, anche nei risultati di ricerca</string>
-    <string name="search_result_labels">Etichette dei risultati delle app</string>
-    <string name="search_result_labels_summary">Come nel cassetto delle app, si impostano nella sua pagina</string>
+    <string name="label_even_rows_all_summary">Ogni fila riserva spazio per etichette su due righe: cassetto delle app, cartelle, risultati di ricerca e Cerca per iniziale</string>
+    <string name="needs_two_line_labels">Etichette su una riga è attivo per questa pagina</string>
     <string name="kind_followed">Lo seguono: %1$s</string>
     <string name="kind_own">Stile personalizzato: %1$s</string>
     <string name="kind_bare">Senza sfondo: %1$s</string>

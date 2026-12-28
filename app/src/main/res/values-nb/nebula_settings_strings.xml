@@ -477,7 +477,6 @@
     <string name="section_drawer_summary">Oppsett, søkefelt, faner, mapper og dokk</string>
     <string name="section_search_summary">Hva søket finner, søkemotor og søkefelt</string>
     <string name="launcher_settings">Språk og app</string>
-    <string name="needs_two_line_labels_icons">Etiketter på én linje er på, under Ikoner og etiketter</string>
     <string name="needs_feed_off_swipe">Åpner feeden. Slå av feeden under Feed for å bruke dette sveipet</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
@@ -1560,10 +1559,8 @@
     <string name="page_labels_here">Etiketter som valgt her</string>
     <string name="page_labels_own">Egendefinerte etiketter</string>
     <string name="page_labels_off">Etiketter av</string>
-    <string name="drawer_labels_in_search">Søkeresultater bruker også disse etikettene</string>
-    <string name="label_even_rows_drawer_summary">Radene holder av plass til etiketter på to linjer, også i søkeresultater</string>
-    <string name="search_result_labels">Etiketter på appresultater</string>
-    <string name="search_result_labels_summary">Som i appskuffen, satt på siden dens</string>
+    <string name="label_even_rows_all_summary">Radene holder av plass til etiketter på to linjer: appskuff, mapper, søkeresultater og Søk etter forbokstav</string>
+    <string name="needs_two_line_labels">Etiketter på én linje er på for denne siden</string>
     <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
     <string name="kind_followed">Følges av: %1$s</string>
     <string name="kind_own">Egendefinert stil: %1$s</string>

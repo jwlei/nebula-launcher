@@ -8,8 +8,10 @@ import kotlinx.serialization.json.Json
 
 // Which surface a label is being drawn on. The global label prefs are every
 // one's default, and each can override them per field. Nebula: DESKTOP too.
-// Nebula: INDEX, a letter's apps in Search by index (IndexApps).
-enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER, INDEX }
+// Nebula: INDEX, a letter's apps in Search by index (IndexApps). SEARCH, the
+// results of a search, which are the drawer's until Search has Custom labels
+// (LabelConfig.place).
+enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER, INDEX, SEARCH }
 
 // One context's overrides. Every null field inherits the default, so an
 // all-null override renders exactly like before this pref existed.
@@ -25,13 +27,16 @@ data class LabelOverride(
     // null inherits labelShadowColor and labelShadowStrength.
     val shadowColor: String? = null,
     val shadowStrength: Int? = null,
+    // Nebula: Even row spacing, where labels stand in rows (the drawer,
+    // folders, Search by index, search); null inherits labelEvenRows.
+    val evenRows: Boolean? = null,
     // Customize labels switched off: the values stay for the next time it
     // goes on, but the labels inherit the default meanwhile (#254).
     val off: Boolean = false
 ) {
     // No values kept, whether or not it is switched on.
     fun isEmpty(): Boolean = size == null && font == null && shadow == null && singleLine == null &&
-        shadowColor == null && shadowStrength == null
+        shadowColor == null && shadowStrength == null && evenRows == null
 
     // Whether it changes how labels draw.
     fun active(): Boolean = !off && !isEmpty()
@@ -46,11 +51,21 @@ data class LabelConfig(
     val folder: LabelOverride = LabelOverride(),
     val index: LabelOverride = LabelOverride(),
     // Nebula: the home screen's own.
-    val home: LabelOverride = LabelOverride()
+    val home: LabelOverride = LabelOverride(),
+    // Nebula: the results of a search.
+    val search: LabelOverride = LabelOverride()
 ) {
 
     // The override labels draw with: an empty one while switched off.
     fun of(context: LabelContext): LabelOverride = stored(context).takeIf { it.active() } ?: EMPTY_OVERRIDE
+
+    // Nebula: whose labels a place draws. The results of a search are the app
+    // drawer's, until Search has Custom labels.
+    fun place(context: LabelContext): LabelContext =
+        if (context == LabelContext.SEARCH && !search.active()) LabelContext.DRAWER else context
+
+    // What a place's labels have of their own; the rest is Icons and labels'.
+    fun drawn(context: LabelContext): LabelOverride = of(place(context))
 
     // The override as kept, values and off flag both: for the settings rows.
     fun stored(context: LabelContext): LabelOverride = when (context) {
@@ -59,6 +74,7 @@ data class LabelConfig(
         LabelContext.DRAWER -> drawer
         LabelContext.FOLDER -> folder
         LabelContext.INDEX -> index
+        LabelContext.SEARCH -> search
     }
 
     fun with(context: LabelContext, override: LabelOverride): LabelConfig = when (context) {
@@ -67,16 +83,17 @@ data class LabelConfig(
         LabelContext.DRAWER -> copy(drawer = override)
         LabelContext.FOLDER -> copy(folder = override)
         LabelContext.INDEX -> copy(index = override)
+        LabelContext.SEARCH -> copy(search = override)
     }
 
     // Nebula: every place's shadow in the default colour and strength.
     fun withoutShadowLooks(): LabelConfig {
         fun LabelOverride.plain() = copy(shadowColor = null, shadowStrength = null)
-        return LabelConfig(dock.plain(), drawer.plain(), folder.plain(), index.plain(), home.plain())
+        return LabelConfig(dock.plain(), drawer.plain(), folder.plain(), index.plain(), home.plain(), search.plain())
     }
 
     fun encode(): String =
-        if (listOf(dock, drawer, folder, index, home).all(LabelOverride::isEmpty)) {
+        if (listOf(dock, drawer, folder, index, home, search).all(LabelOverride::isEmpty)) {
             ""
         } else {
             json.encodeToString(serializer(), this)

@@ -46,7 +46,9 @@ object LabelStyler {
 
     // The font a surface's labels are in (its own, else the desktop's).
     fun typeface(prefs: LauncherPrefs, context: LabelContext): Typeface =
-        typefaceFor(LabelConfig.decode(prefs.labelConfig).of(context).font?.let(LabelFont::fromName) ?: prefs.labelFont)
+        typefaceFor(
+            LabelConfig.decode(prefs.labelConfig).drawn(context).font?.let(LabelFont::fromName) ?: prefs.labelFont
+        )
 
     // Labels drawn over the wallpaper stay light in both themes; labels on an
     // app surface read like the rest of that surface's text, its style's
@@ -65,9 +67,9 @@ object LabelStyler {
         // A tile in a grid of rows (drawer, folder), not a list row.
         inGrid: Boolean = true
     ) {
-        val override = LabelConfig.decode(prefs.labelConfig).of(context)
+        val override = LabelConfig.decode(prefs.labelConfig).drawn(context)
         val surface = when (context) {
-            LabelContext.DRAWER -> SurfaceId.DRAWER
+            LabelContext.DRAWER, LabelContext.SEARCH -> SurfaceId.DRAWER
             LabelContext.FOLDER -> SurfaceId.FOLDER
             LabelContext.INDEX -> SurfaceId.INDEX
             LabelContext.DOCK ->
@@ -115,31 +117,20 @@ object LabelStyler {
     // switch away. Settings reads the same function, so the toggle it shows is
     // the value the dock actually renders with.
     fun singleLineFor(context: LabelContext, prefs: LauncherPrefs): Boolean =
-        LabelConfig.decode(prefs.labelConfig).of(context).singleLine
+        LabelConfig.decode(prefs.labelConfig).drawn(context).singleLine
             ?: (context == LabelContext.DOCK || prefs.labelSingleLine)
 
     // Whether a surface's grid rows keep room for every label line it allows
     // (#347): rows of short names otherwise sit closer together than rows
-    // with a wrapped one. Only the drawer and folders lay labels out in rows
-    // of varying height; the desktop and dock place icons by cell.
-    // Each page has its own switch, under its labels.
+    // with a wrapped one. Only the drawer, folders, Search by index and
+    // search lay labels out in rows of varying height; the desktop and dock
+    // place icons by cell. Nebula: one switch on Icons and labels
+    // (labelEvenRows), which a page's Custom labels can set otherwise, as
+    // Single-line labels is. The switch each page had is carried into that
+    // (EvenRowsMove).
     fun evenRows(context: LabelContext, prefs: LauncherPrefs): Boolean = when (context) {
-        LabelContext.DRAWER -> prefs.drawerEvenRows || prefs.labelEvenRows
-        LabelContext.FOLDER -> prefs.folderEvenRows || prefs.labelEvenRows
-        LabelContext.INDEX -> IndexApps.stored(prefs).evenRows
-        else -> false
-    }
-
-    // One page's switch set to `on`. The old shared switch goes, and the
-    // other page keeps what it showed.
-    fun evenRowsWrites(context: LabelContext, on: Boolean, prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val drawer = if (context == LabelContext.DRAWER) on else evenRows(LabelContext.DRAWER, prefs)
-        val folder = if (context == LabelContext.FOLDER) on else evenRows(LabelContext.FOLDER, prefs)
-        return listOf(
-            PrefWrite(Pref.labelEvenRows, false),
-            PrefWrite(Pref.drawerEvenRows, drawer),
-            PrefWrite(Pref.folderEvenRows, folder)
-        )
+        LabelContext.DESKTOP, LabelContext.DOCK -> false
+        else -> LabelConfig.decode(prefs.labelConfig).drawn(context).evenRows ?: prefs.labelEvenRows
     }
 
     // Holds a label at `lines` lines tall, 0 for its text's own height. A

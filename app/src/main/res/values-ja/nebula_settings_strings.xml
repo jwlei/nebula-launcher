@@ -471,7 +471,6 @@
     <string name="group_animations_apps">アプリの起動</string>
     <string name="group_animations_pages">ページとアプリドロワー</string>
     <string name="group_animations_windows">検索、フォルダ、メニュー</string>
-    <string name="needs_two_line_labels_icons">「アイコンとラベル」ページで「ラベルを1行で表示」がオンになっています</string>
     <string name="needs_feed_off_swipe">フィードを開きます。このスワイプを使うには、「フィード」ページでフィードをオフにしてください</string>
     <string name="permission_asks_reset">権限の説明をもう一度表示</string>
     <string name="permission_asks_reset_summary">次に権限をリクエストする前に、それぞれの説明を再び表示します</string>
@@ -1461,10 +1460,8 @@
     <string name="page_labels_here">ラベルはここの設定どおり</string>
     <string name="page_labels_own">カスタムラベル</string>
     <string name="page_labels_off">ラベルなし</string>
-    <string name="drawer_labels_in_search">検索結果にもこのラベルが使われます</string>
-    <string name="label_even_rows_drawer_summary">各行に2行分のラベルの高さを確保します（検索結果でも同様）</string>
-    <string name="search_result_labels">アプリの検索結果のラベル</string>
-    <string name="search_result_labels_summary">アプリドロワーと同じです。アプリドロワーのページで設定します</string>
+    <string name="label_even_rows_all_summary">各行に2行分のラベルの高さを確保します：アプリドロワー、フォルダ、検索結果、索引で検索</string>
+    <string name="needs_two_line_labels">このページでは「ラベルを1行で表示」がオンです</string>
     <string name="kind_followed">従うもの: %1$s</string>
     <string name="kind_own">カスタムスタイル: %1$s</string>
     <string name="kind_bare">背景なし: %1$s</string>

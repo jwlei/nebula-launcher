@@ -477,7 +477,6 @@
     <string name="group_animations_apps">Abertura de apps</string>
     <string name="group_animations_pages">Páginas e gaveta de apps</string>
     <string name="group_animations_windows">Pesquisa, pastas e menus</string>
-    <string name="needs_two_line_labels_icons">Rótulos em uma linha está ativado, na página Ícones e rótulos</string>
     <string name="needs_feed_off_swipe">Abre o feed. Para usar este gesto, desative o feed na página Feed</string>
     <string name="permission_asks_reset">Mostrar de novo as explicações das permissões</string>
     <string name="permission_asks_reset_summary">Cada explicação aparece mais uma vez antes do próximo pedido</string>
@@ -1501,10 +1500,8 @@
     <string name="page_labels_here">Rótulos como aqui</string>
     <string name="page_labels_own">Rótulos personalizados</string>
     <string name="page_labels_off">Rótulos desativados</string>
-    <string name="drawer_labels_in_search">Os resultados da busca também usam estes rótulos</string>
-    <string name="label_even_rows_drawer_summary">Cada linha da grade reserva espaço para rótulos de duas linhas, também nos resultados da busca</string>
-    <string name="search_result_labels">Rótulos dos resultados de apps</string>
-    <string name="search_result_labels_summary">Como na gaveta de apps, definidos na página dela</string>
+    <string name="label_even_rows_all_summary">Cada linha da grade reserva espaço para rótulos de duas linhas: gaveta de apps, pastas, resultados da busca e Pesquisar por índice</string>
+    <string name="needs_two_line_labels">Rótulos em uma linha está ativado nesta página</string>
     <string name="kind_followed">Seguido por: %1$s</string>
     <string name="kind_own">Estilo próprio: %1$s</string>
     <string name="kind_bare">Sem fundo: %1$s</string>

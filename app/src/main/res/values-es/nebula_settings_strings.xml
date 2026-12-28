@@ -477,7 +477,6 @@
     <string name="group_animations_apps">Apertura de apps</string>
     <string name="group_animations_pages">Páginas y cajón de aplicaciones</string>
     <string name="group_animations_windows">Búsqueda, carpetas y menús</string>
-    <string name="needs_two_line_labels_icons">Las etiquetas en una sola línea están activadas, en la página Iconos y etiquetas</string>
     <string name="needs_feed_off_swipe">Abre el feed. Para usar este gesto, desactiva el feed en la página Feed</string>
     <string name="permission_asks_reset">Volver a mostrar las explicaciones de los permisos</string>
     <string name="permission_asks_reset_summary">Cada explicación se muestra de nuevo antes de la próxima solicitud</string>
@@ -1501,10 +1500,8 @@
     <string name="page_labels_here">Etiquetas como aquí</string>
     <string name="page_labels_own">Etiquetas personalizadas</string>
     <string name="page_labels_off">Sin etiquetas</string>
-    <string name="drawer_labels_in_search">Los resultados de búsqueda también usan estas etiquetas</string>
-    <string name="label_even_rows_drawer_summary">Las filas reservan espacio para etiquetas de dos líneas, también en los resultados de búsqueda</string>
-    <string name="search_result_labels">Etiquetas de los resultados de aplicaciones</string>
-    <string name="search_result_labels_summary">Como en el cajón de aplicaciones, se ajustan en su página</string>
+    <string name="label_even_rows_all_summary">Las filas reservan espacio para etiquetas de dos líneas: cajón de aplicaciones, carpetas, resultados de búsqueda y Buscar por índice</string>
+    <string name="needs_two_line_labels">Etiquetas en una sola línea está activado en esta página</string>
     <string name="kind_followed">Lo siguen: %1$s</string>
     <string name="kind_own">Estilo propio: %1$s</string>
     <string name="kind_bare">Sin fondo: %1$s</string>

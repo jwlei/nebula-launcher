@@ -608,7 +608,6 @@
     <string name="group_animations_apps">Opening apps</string>
     <string name="group_animations_pages">Pages and app drawer</string>
     <string name="group_animations_windows">Search, folders and menus</string>
-    <string name="needs_two_line_labels_icons">Single-line labels are on, on the Icons and labels page</string>
     <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
     <string name="needs_feed_off_swipe">Opens the feed. To use this swipe, turn the feed off on the Feed page</string>
     <string name="app_language_keywords" translatable="false">language</string>
@@ -1889,13 +1888,10 @@
     <string name="page_labels_here">Labels as set here</string>
     <string name="page_labels_own">Custom labels</string>
     <string name="page_labels_off">Labels off</string>
-    <!-- After "Follows Icons and labels" under the App drawer page's Custom labels: where else they show. -->
-    <string name="drawer_labels_in_search">Search results use these labels too</string>
-    <!-- Under Even row spacing on the App drawer page. -->
-    <string name="label_even_rows_drawer_summary">Rows keep room for two-line labels, in search results too</string>
-    <!-- A row on the Search page that leads to the App drawer page's Custom labels. -->
-    <string name="search_result_labels">Labels of app results</string>
-    <string name="search_result_labels_summary">Same as the app drawer\'s, set on its page</string>
+    <!-- Under Even row spacing on the Icons and labels page: where it applies. -->
+    <string name="label_even_rows_all_summary">Rows keep room for two-line labels: app drawer, folders, search results and Search by index</string>
+    <!-- Why a page\'s own Even row spacing is greyed. -->
+    <string name="needs_two_line_labels">Single-line labels is on for this page</string>
     <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
     <string name="kind_followed">Followed by: %1$s</string>
     <string name="kind_own">Custom style: %1$s</string>

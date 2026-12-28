@@ -474,7 +474,6 @@
     <string name="group_animations_apps">Άνοιγμα εφαρμογών</string>
     <string name="group_animations_pages">Σελίδες και συρτάρι εφαρμογών</string>
     <string name="group_animations_windows">Αναζήτηση, φάκελοι και μενού</string>
-    <string name="needs_two_line_labels_icons">Οι Ετικέτες μίας γραμμής είναι ενεργές, στη σελίδα Εικονίδια και ετικέτες</string>
     <string name="needs_feed_off_swipe">Ανοίγει τη ροή. Για να χρησιμοποιήσετε αυτή τη σύρση, απενεργοποιήστε τη ροή στη σελίδα Ροή</string>
     <string name="permission_asks_reset">Εμφάνιση των επεξηγήσεων δικαιωμάτων ξανά</string>
     <string name="permission_asks_reset_summary">Κάθε επεξήγηση εμφανίζεται ξανά πριν από το επόμενο αίτημα</string>
@@ -1481,10 +1480,8 @@
     <string name="page_labels_here">Ετικέτες όπως εδώ</string>
     <string name="page_labels_own">Προσαρμοσμένες ετικέτες</string>
     <string name="page_labels_off">Ετικέτες ανενεργές</string>
-    <string name="drawer_labels_in_search">Τα αποτελέσματα αναζήτησης χρησιμοποιούν επίσης αυτές τις ετικέτες</string>
-    <string name="label_even_rows_drawer_summary">Οι γραμμές διατηρούν χώρο για ετικέτες δύο γραμμών, και στα αποτελέσματα αναζήτησης</string>
-    <string name="search_result_labels">Ετικέτες αποτελεσμάτων εφαρμογών</string>
-    <string name="search_result_labels_summary">Όπως στο συρτάρι εφαρμογών, ορίζονται στη σελίδα του</string>
+    <string name="label_even_rows_all_summary">Οι γραμμές διατηρούν χώρο για ετικέτες δύο γραμμών: συρτάρι εφαρμογών, φάκελοι, αποτελέσματα αναζήτησης και Αναζήτηση με ευρετήριο</string>
+    <string name="needs_two_line_labels">Οι ετικέτες μίας γραμμής είναι ενεργές για αυτή τη σελίδα</string>
     <string name="kind_followed">Ακολουθούν: %1$s</string>
     <string name="kind_own">Προσαρμοσμένο στυλ: %1$s</string>
     <string name="kind_bare">Χωρίς φόντο: %1$s</string>

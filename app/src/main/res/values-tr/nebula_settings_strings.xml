@@ -474,7 +474,6 @@
     <string name="group_animations_apps">Uygulama açılışı</string>
     <string name="group_animations_pages">Sayfalar ve uygulama çekmecesi</string>
     <string name="group_animations_windows">Arama, klasörler ve menüler</string>
-    <string name="needs_two_line_labels_icons">Simgeler ve etiketler sayfasında tek satırlık etiketler açık</string>
     <string name="needs_feed_off_swipe">Akışı açar. Bu kaydırmayı kullanmak için Akış sayfasından akışı kapatın</string>
     <string name="permission_asks_reset">İzin açıklamalarını yeniden göster</string>
     <string name="permission_asks_reset_summary">Her açıklama, bir sonraki izin isteğinden önce yeniden gösterilir</string>
@@ -1481,10 +1480,8 @@
     <string name="page_labels_here">Etiketler buradaki gibi</string>
     <string name="page_labels_own">Özel etiketler</string>
     <string name="page_labels_off">Etiketler kapalı</string>
-    <string name="drawer_labels_in_search">Arama sonuçları da bu etiketleri kullanır</string>
-    <string name="label_even_rows_drawer_summary">Satırlar iki satırlık etiketlere yer bırakır, arama sonuçlarında da</string>
-    <string name="search_result_labels">Uygulama sonuçlarının etiketleri</string>
-    <string name="search_result_labels_summary">Uygulama çekmecesiyle aynı, onun sayfasında ayarlanır</string>
+    <string name="label_even_rows_all_summary">Satırlar iki satırlık etiketlere yer bırakır: uygulama çekmecesi, klasörler, arama sonuçları ve Dizinle ara</string>
+    <string name="needs_two_line_labels">Bu sayfada Tek satırlık etiketler açık</string>
     <string name="kind_followed">Bunu izleyenler: %1$s</string>
     <string name="kind_own">Özel stil: %1$s</string>
     <string name="kind_bare">Arka plansız: %1$s</string>

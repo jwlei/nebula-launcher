@@ -480,7 +480,6 @@
     <string name="group_animations_apps">Otwieranie aplikacji</string>
     <string name="group_animations_pages">Strony i menu aplikacji</string>
     <string name="group_animations_windows">Wyszukiwanie, foldery i menu</string>
-    <string name="needs_two_line_labels_icons">Etykiety jednowierszowe są włączone (strona „Ikony i etykiety”)</string>
     <string name="needs_feed_off_swipe">Otwiera kanał informacji. Aby użyć tego przesunięcia, wyłącz go na stronie „Kanał informacji”</string>
     <string name="permission_asks_reset">Pokazuj ponownie wyjaśnienia uprawnień</string>
     <string name="permission_asks_reset_summary">Każde wyjaśnienie pojawi się znowu przed kolejną prośbą</string>
@@ -1521,10 +1520,8 @@
     <string name="page_labels_here">Etykiety jak tutaj</string>
     <string name="page_labels_own">Własne etykiety</string>
     <string name="page_labels_off">Etykiety wyłączone</string>
-    <string name="drawer_labels_in_search">Wyniki wyszukiwania też używają tych etykiet</string>
-    <string name="label_even_rows_drawer_summary">W każdym rzędzie jest miejsce na dwuwierszowe etykiety, także w wynikach wyszukiwania</string>
-    <string name="search_result_labels">Etykiety wyników z aplikacjami</string>
-    <string name="search_result_labels_summary">Jak w menu aplikacji, ustawiane na jego stronie</string>
+    <string name="label_even_rows_all_summary">W każdym rzędzie jest miejsce na dwuwierszowe etykiety: menu aplikacji, foldery, wyniki wyszukiwania i Wyszukiwanie w indeksie</string>
+    <string name="needs_two_line_labels">Etykiety jednowierszowe są włączone na tej stronie</string>
     <string name="kind_followed">Korzysta z tego: %1$s</string>
     <string name="kind_own">Własny styl: %1$s</string>
     <string name="kind_bare">Bez tła: %1$s</string>

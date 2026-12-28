@@ -31,9 +31,19 @@ class OwnLabelPagesTest {
         assertEquals(
             listOf(
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
-                R.string.settings_section_folders
+                R.string.settings_section_folders, R.string.settings_section_search
             ),
             ownLabelPages(shown.with(LabelConfig(own, own, own, own, own)))
+        )
+    }
+
+    // Its results are the app drawer's until it has labels of its own.
+    @Test
+    fun searchIsNamedWithItsOwnOrTheDrawersOwn() {
+        assertEquals(listOf(R.string.settings_section_search), ownLabelPages(shown.with(LabelConfig(search = own))))
+        assertEquals(
+            listOf(R.string.settings_section_drawer, R.string.settings_section_search),
+            ownLabelPages(shown.with(LabelConfig(drawer = own)))
         )
     }
 

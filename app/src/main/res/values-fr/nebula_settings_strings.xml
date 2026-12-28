@@ -477,7 +477,6 @@
     <string name="group_animations_apps">Ouverture des applis</string>
     <string name="group_animations_pages">Pages et tiroir d’applications</string>
     <string name="group_animations_windows">Recherche, dossiers et menus</string>
-    <string name="needs_two_line_labels_icons">Libellés sur une seule ligne est activé, sur la page Icônes et libellés</string>
     <string name="needs_feed_off_swipe">Ouvre le flux. Pour utiliser ce balayage, désactivez le flux sur la page Flux</string>
     <string name="permission_asks_reset">Réafficher les explications des autorisations</string>
     <string name="permission_asks_reset_summary">Chaque explication s’affiche à nouveau avant la prochaine demande</string>
@@ -1501,10 +1500,8 @@
     <string name="page_labels_here">Libellés comme ici</string>
     <string name="page_labels_own">Libellés personnalisés</string>
     <string name="page_labels_off">Libellés désactivés</string>
-    <string name="drawer_labels_in_search">Les résultats de recherche utilisent aussi ces libellés</string>
-    <string name="label_even_rows_drawer_summary">Les lignes gardent la place pour des libellés sur deux lignes, aussi dans les résultats de recherche</string>
-    <string name="search_result_labels">Libellés des résultats d’applications</string>
-    <string name="search_result_labels_summary">Comme dans le tiroir d’applications, à régler sur sa page</string>
+    <string name="label_even_rows_all_summary">Les lignes gardent la place pour des libellés sur deux lignes : tiroir d’applications, dossiers, résultats de recherche et Rechercher par index</string>
+    <string name="needs_two_line_labels">Libellés sur une seule ligne est activé pour cette page</string>
     <string name="kind_followed">Suivi par : %1$s</string>
     <string name="kind_own">Style personnalisé : %1$s</string>
     <string name="kind_bare">Sans arrière-plan : %1$s</string>

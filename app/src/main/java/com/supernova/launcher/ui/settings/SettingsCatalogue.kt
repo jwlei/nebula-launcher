@@ -1078,10 +1078,6 @@ object SettingsCatalogue {
                         R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
                     )
                 } + listOf(
-                evenRowsItem(viewModel, LabelContext.DRAWER, R.string.label_even_rows_drawer_summary) {
-                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
-                        ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
-                },
                 // Nebula: what the list goes by, the button that changes it
                 // from the drawer, the letters and the folders, for All and
                 // then for the other tabs.
@@ -1295,13 +1291,8 @@ object SettingsCatalogue {
                 hiddenApps.link(),
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
-                HomeBarNotes.opensDrawer(context),
-                // Nebula: the results' labels are the app drawer's, set there.
-                SettingItem.SectionLink(
-                    R.string.search_result_labels, icon = R.drawable.ic_settings_drawer,
-                    subtitle = { context.getString(R.string.search_result_labels_summary) },
-                    onClick = { actions.openRow(R.string.settings_section_drawer, R.string.labels_own) }
-                ).apply { elsewhere = true },
+                HomeBarNotes.opensDrawer(context)
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.SEARCH) { null } + listOf(
                 rows.choice(
                     R.string.search_window_mode, com.supernova.launcher.ui.SearchWindowLook.modes(),
                     { com.supernova.launcher.ui.SearchWindowLook.mode(it) },
@@ -1738,7 +1729,6 @@ object SettingsCatalogue {
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
                 needsOn(R.string.folder_labels, !it.folderLabels)
             } + listOf(
-                evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
                 FolderOpenRows.ownStyles(context, viewModel, actions)
             )
         ),
@@ -1888,6 +1878,14 @@ object SettingsCatalogue {
                     get = { it.labelSingleLine },
                     set = { viewModel.set(Pref.labelSingleLine, it) }
                 ),
+                // Nebula: for every page with rows, as Single-line labels is
+                // for every page; a page's Custom labels can set it otherwise.
+                SettingItem.Toggle(
+                    R.string.label_even_rows,
+                    get = { it.labelEvenRows },
+                    set = { viewModel.set(Pref.labelEvenRows, it) },
+                    subtitle = R.string.label_even_rows_all_summary
+                ).waitsOn(R.string.label_single_line) { it.labelSingleLine },
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
                     R.string.reset_hidden_labels,
@@ -2542,13 +2540,10 @@ object SettingsCatalogue {
         ) + LabelShadowRows(context, viewModel, rows).own(labelContext).map { row ->
             val depth = row.nestLevel
             row.ofOwnLabels().nested(OWN_LABELS_DEPTH + depth)
-        } + listOf(
-            SettingItem.Toggle(
-                R.string.label_single_line,
-                get = { LabelStyler.singleLineFor(labelContext, it) },
-                set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(singleLine = v) } }
-            ).ofOwnLabels()
-        )
+        } + LabelLineRows.of(viewModel, labelContext).map { row ->
+            row.ofOwnLabels().takeIf { row.title == R.string.label_single_line }
+                ?: row.ofOwnLabels().hiddenWhen { sectionHidden(it) ?: LabelLineRows.inList(labelContext, it) }
+        }
     }
 
     private const val OWN_LABELS_DEPTH = 2
@@ -2609,33 +2604,6 @@ private val drawerFieldOff: (LauncherPrefs) -> Boolean = { !DrawerSearchRow.hasF
 // Nebula: a launcher style without the home bar has no switch for it either.
 private val desktopBarOff: (LauncherPrefs) -> Boolean = {
     HomeBarNotes.hasPlace(it) && !SearchBarPrefs.desktopBar(it).isShown
-}
-
-// The page's even row spacing (#347), under its labels: it only does
-// something where labels may take two lines, so it greys while they are
-// single-line - led to this page's own switch when its labels are
-// customized, else told it's set on Icons and labels.
-private fun evenRowsItem(
-    viewModel: LauncherViewModel,
-    labelContext: LabelContext,
-    @androidx.annotation.StringRes summary: Int = R.string.label_even_rows_summary,
-    sectionHidden: (LauncherPrefs) -> SettingItem.HiddenBy?
-): SettingItem {
-    fun customized(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(labelContext).active()
-    return SettingItem.Toggle(
-        R.string.label_even_rows,
-        get = { LabelStyler.evenRows(labelContext, it) },
-        set = { on ->
-            viewModel.setAll(LabelStyler.evenRowsWrites(labelContext, on, viewModel.state.value.prefs))
-        },
-        subtitle = summary
-    ).hiddenWhen(sectionHidden).nested().waitsOn(R.string.label_single_line) {
-        customized(it) && LabelStyler.singleLineFor(labelContext, it)
-    }.blockedWhen {
-        R.string.needs_two_line_labels_icons.takeIf { _ ->
-            !customized(it) && LabelStyler.singleLineFor(labelContext, it)
-        }
-    }
 }
 
 private fun SettingItem.waitsOnDrawerField() = waitsOn(R.string.search_bar_show, drawerFieldOff)

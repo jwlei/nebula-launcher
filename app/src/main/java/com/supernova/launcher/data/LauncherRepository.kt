@@ -1371,7 +1371,9 @@ class LauncherRepository(private val context: Context) {
         val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current.copy(model = named)))
         // Each bar's own search behaviour, folded into one (SearchUnify).
         // A folder's shade and blur, an amount for each place (FolderBehindMove).
-        val carried = retired.copy(prefs = FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+        // Even row spacing, Icons and labels' with a page's own over it (EvenRowsMove).
+        val prefs = EvenRowsMove.carried(FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+        val carried = retired.copy(prefs = prefs)
         // Nebula: before anything is looked up here by its profile.
         val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
         val now = LauncherPreferences.decode(context.supernovaStore.data.first())
