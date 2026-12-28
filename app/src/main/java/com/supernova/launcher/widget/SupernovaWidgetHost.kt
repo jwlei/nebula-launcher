@@ -130,6 +130,9 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
 @Suppress("TooManyFunctions")
 class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
+    // Nebula: the marquees (4 below) scroll while the widget can be seen.
+    private val marquees by lazy { WidgetMarquees(this, marqueeHolders) }
+
     init {
         // The framework insets widget content with a default padding, which
         // parks the drawn card well inside the host - the corner clip at the
@@ -150,7 +153,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         setOnHierarchyChangeListener(object : OnHierarchyChangeListener {
             override fun onChildViewAdded(parent: View?, child: View?) {
                 post {
-                    WidgetMarquees.select(this@SupernovaWidgetHostView, marqueeHolders, restart = false)
+                    marquees.select(restart = false)
                     decorateClock()
                 }
             }
@@ -159,10 +162,11 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         })
         addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                post { WidgetMarquees.select(v, marqueeHolders, restart = true) }
+                marquees.watch(true)
+                post { marquees.select(restart = true) }
             }
 
-            override fun onViewDetachedFromWindow(v: View) = Unit
+            override fun onViewDetachedFromWindow(v: View) = marquees.watch(false)
         })
     }
 
@@ -184,6 +188,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     override fun requestChildFocus(child: View?, focused: View?) {
         if (focused is TextView && focused.ellipsize == TextUtils.TruncateAt.MARQUEE) {
             marqueeHolders.add(focused)
+            marquees.watch(isAttachedToWindow)
         }
         super.requestChildFocus(child, focused)
     }
@@ -546,19 +551,3 @@ internal fun scrollsVertically(view: View): Boolean =
             val child = view.getChildAt(i)
             child.visibility == View.VISIBLE && scrollsVertically(child)
         }
-
-// Keeps the marquees of a widget's focus-taking TextViews running by
-// selecting them.
-private object WidgetMarquees {
-    fun select(view: View, holders: Set<TextView>, restart: Boolean) {
-        if (view is TextView) {
-            if (view in holders && view.ellipsize == TextUtils.TruncateAt.MARQUEE) {
-                if (restart && view.isSelected) view.isSelected = false
-                view.isSelected = true
-            }
-            return
-        }
-        if (view !is ViewGroup) return
-        for (i in 0 until view.childCount) select(view.getChildAt(i), holders, restart)
-    }
-}
