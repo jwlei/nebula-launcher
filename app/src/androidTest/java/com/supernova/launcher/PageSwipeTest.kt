@@ -62,7 +62,7 @@ class PageSwipeTest {
             Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        assertTrue(shows("workspacePager"))
+        assertTrue("the home screen didn't come", shows("workspacePager", START_MS))
         device.waitForIdle()
         pager = onMain {
             ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
@@ -230,7 +230,9 @@ class PageSwipeTest {
 
     // A finger that goes the part of a page's width to the left (or right,
     // below 0) and the part `up` of its height, then lies still for restMs
-    // before it lifts.
+    // before it lifts. The events carry the times they were due, not when they
+    // got sent: a busy emulator sends them late, and a flick with a gap before
+    // its lift is a finger that stopped, which rightly turns no page.
     private fun drag(part: Float, ms: Long, restMs: Long = 0L, up: Float = 0f) {
         val (left, width, y) = onMain {
             val at = IntArray(2).also(pager::getLocationOnScreen)
@@ -238,25 +240,25 @@ class PageSwipeTest {
         }
         val from = left + width * (HALF + part / 2)
         val down = SystemClock.uptimeMillis()
-        fun send(action: Int, moved: Float) {
+        fun send(action: Int, moved: Float, atMs: Long) {
             val x = from - width * part * moved
-            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y - pager.height * up * moved, 0)
+            val event = MotionEvent.obtain(down, down + atMs, action, x, y - pager.height * up * moved, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             // The lift waits until the launcher is done with it.
             instrumentation.uiAutomation.injectInputEvent(event, action == MotionEvent.ACTION_UP)
             event.recycle()
         }
-        send(MotionEvent.ACTION_DOWN, 0f)
+        send(MotionEvent.ACTION_DOWN, 0f, atMs = 0)
         val steps = (ms / STEP_MS).toInt()
         for (step in 1..steps) {
             SystemClock.sleep(STEP_MS)
-            if (part != 0f || up != 0f) send(MotionEvent.ACTION_MOVE, step / steps.toFloat())
+            if (part != 0f || up != 0f) send(MotionEvent.ACTION_MOVE, step / steps.toFloat(), step * STEP_MS)
         }
         if (restMs > 0) {
             SystemClock.sleep(restMs)
-            send(MotionEvent.ACTION_MOVE, 1f)
+            send(MotionEvent.ACTION_MOVE, 1f, ms + restMs)
         }
-        send(MotionEvent.ACTION_UP, 1f)
+        send(MotionEvent.ACTION_UP, 1f, ms + restMs)
     }
 
     private fun restsOn(position: Int): Boolean {
@@ -296,6 +298,8 @@ class PageSwipeTest {
         const val PAGES = 4
         const val COPIES = 3
         const val WAIT_MS = 5_000L
+        // The first test starts the launcher cold, on an emulator still busy.
+        const val START_MS = 20_000L
         const val STEP_MS = 8L
         const val FLICK = 0.15f
         const val FLICK_MS = 48L
