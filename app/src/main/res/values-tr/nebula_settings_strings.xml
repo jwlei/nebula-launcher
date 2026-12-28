@@ -415,7 +415,7 @@
     <string name="import_change_labels">simge etiketleri</string>
     <string name="import_change_icon_pack">simge paketi</string>
     <string name="import_change_search_bar">arama çubuğunun yeri</string>
-    <string name="import_change_overlap">öğelerin üzerine bırakma</string>
+    <string name="import_change_overlap">üst üste binen uygulamalar ve widget\'lar</string>
     <string name="import_count_tabs">Çekmece sekmeleri: %1$d.</string>
     <string name="import_count_folders">Çekmece klasörleri: %1$d.</string>
     <string name="import_count_names">Uygulama adları: %1$d.</string>
@@ -840,7 +840,7 @@
     <string name="home_room_sides">Yanlardaki boşluk</string>
     <string name="home_room_ends">Üstteki ve alttaki boşluk</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
-    <string name="drop_overlap">Öğelerin üzerine bırakma</string>
+    <string name="drop_overlap">Üst üste binen uygulamalar ve widget\'lar</string>
     <string name="drop_overlap_none">İzin verilmez</string>
     <string name="drop_overlap_widgets">Yalnızca widget\'ların üzerine</string>
     <string name="drop_overlap_anything">Her şeyin üzerine</string>
@@ -1322,7 +1322,7 @@
     <string name="was_home_room_ends">Dikey sayfa dolgusu</string>
     <string name="was_home_steps_back">Ana ekran geri çekilir</string>
     <string name="was_drag_actions">Sürükle-bırak hedefleri</string>
-    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver</string>
+    <string name="was_drop_overlap">Yerleştirirken çakışmaya izin ver, Öğeleri widget\'ların üzerine yerleştirmeye izin ver, Öğelerin üzerine bırakma</string>
     <string name="was_previews_remember">Önizleme düzenini hatırla</string>
     <string name="was_folder_card_side">Pencerenin açıldığı yer, Klasörün satırında, Bir satır kaydırılmış</string>
     <string name="was_folder_card_across">Ekran boyunca, Simgede</string>

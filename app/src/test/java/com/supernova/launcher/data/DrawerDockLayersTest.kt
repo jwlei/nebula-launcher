@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Entries of the drawer dock over each other, by Dropping onto other items'
+// Entries of the drawer dock over each other, by Overlapping apps and widgets'
 // three choices.
 class DrawerDockLayersTest {
     private fun app(name: String) = DrawerDock.appKey(0, "com.$name", "com.$name.Main")

@@ -417,7 +417,7 @@
     <string name="import_change_labels">os rótulos dos ícones</string>
     <string name="import_change_icon_pack">o pacote de ícones</string>
     <string name="import_change_search_bar">o lugar da barra de pesquisa</string>
-    <string name="import_change_overlap">soltar sobre outros itens</string>
+    <string name="import_change_overlap">a sobreposição de apps e widgets</string>
     <string name="import_count_tabs">Abas da gaveta: %1$d.</string>
     <string name="import_count_folders">Pastas da gaveta: %1$d.</string>
     <string name="import_count_names">Nomes dos apps: %1$d.</string>
@@ -847,7 +847,7 @@
     <string name="home_room_sides">Espaço nas laterais</string>
     <string name="home_room_ends">Espaço em cima e embaixo</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
-    <string name="drop_overlap">Soltar sobre outros itens</string>
+    <string name="drop_overlap">Sobreposição de apps e widgets</string>
     <string name="drop_overlap_none">Não permitido</string>
     <string name="drop_overlap_widgets">Somente sobre widgets</string>
     <string name="drop_overlap_anything">Sobre qualquer item</string>
@@ -1337,7 +1337,7 @@
     <string name="was_home_room_ends">Margem vertical da página</string>
     <string name="was_home_steps_back">Tela inicial recua</string>
     <string name="was_drag_actions">Opções ao arrastar itens</string>
-    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets</string>
+    <string name="was_drop_overlap">Permitir sobreposição ao posicionar, Permitir itens sobre widgets, Soltar sobre outros itens</string>
     <string name="was_previews_remember">Lembrar layout da visão geral</string>
     <string name="was_folder_card_side">Abertura da janela, Na linha da pasta, Uma linha de distância</string>
     <string name="was_folder_card_across">Na largura da tela, No ícone</string>

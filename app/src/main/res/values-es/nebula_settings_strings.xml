@@ -417,7 +417,7 @@
     <string name="import_change_labels">las etiquetas de los iconos</string>
     <string name="import_change_icon_pack">el paquete de iconos</string>
     <string name="import_change_search_bar">la posición de la barra de búsqueda</string>
-    <string name="import_change_overlap">soltar sobre otros elementos</string>
+    <string name="import_change_overlap">la superposición de apps y widgets</string>
     <string name="import_count_tabs">Pestañas del cajón: %1$d.</string>
     <string name="import_count_folders">Carpetas del cajón: %1$d.</string>
     <string name="import_count_names">Nombres de apps: %1$d.</string>
@@ -847,7 +847,7 @@
     <string name="home_room_sides">Espacio a los lados</string>
     <string name="home_room_ends">Espacio arriba y abajo</string>
     <string name="drag_actions">Mostrar acciones al arrastrar</string>
-    <string name="drop_overlap">Soltar sobre otros elementos</string>
+    <string name="drop_overlap">Superposición de apps y widgets</string>
     <string name="drop_overlap_none">No permitido</string>
     <string name="drop_overlap_widgets">Solo sobre widgets</string>
     <string name="drop_overlap_anything">Sobre cualquier elemento</string>
@@ -1337,7 +1337,7 @@
     <string name="was_home_room_ends">Margen vertical de las páginas</string>
     <string name="was_home_steps_back">La pantalla de inicio retrocede</string>
     <string name="was_drag_actions">Zonas para soltar al arrastrar</string>
-    <string name="was_drop_overlap">Permitir superponer al colocar, Permitir colocar elementos sobre los widgets</string>
+    <string name="was_drop_overlap">Permitir superponer al colocar, Permitir colocar elementos sobre los widgets, Soltar sobre otros elementos</string>
     <string name="was_previews_remember">Recordar el diseño de la vista previa</string>
     <string name="was_folder_card_side">La ventana se abre, En la fila de la carpeta, Desplazada una fila</string>
     <string name="was_folder_card_across">A lo ancho de la pantalla, En el icono</string>

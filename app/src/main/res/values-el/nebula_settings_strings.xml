@@ -415,7 +415,7 @@
     <string name="import_change_labels">οι ετικέτες εικονιδίων</string>
     <string name="import_change_icon_pack">το πακέτο εικονιδίων</string>
     <string name="import_change_search_bar">η θέση της γραμμής αναζήτησης</string>
-    <string name="import_change_overlap">η απόθεση πάνω σε άλλα στοιχεία</string>
+    <string name="import_change_overlap">η επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
     <string name="import_count_tabs">Καρτέλες συρταριού: %1$d.</string>
     <string name="import_count_folders">Φάκελοι συρταριού: %1$d.</string>
     <string name="import_count_names">Ονόματα εφαρμογών: %1$d.</string>
@@ -840,7 +840,7 @@
     <string name="home_room_sides">Χώρος στα πλάγια</string>
     <string name="home_room_ends">Χώρος επάνω και κάτω</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
-    <string name="drop_overlap">Απόθεση πάνω σε άλλα στοιχεία</string>
+    <string name="drop_overlap">Επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
     <string name="drop_overlap_none">Δεν επιτρέπεται</string>
     <string name="drop_overlap_widgets">Μόνο πάνω σε γραφικά στοιχεία</string>
     <string name="drop_overlap_anything">Πάνω σε οτιδήποτε</string>
@@ -1322,7 +1322,7 @@
     <string name="was_home_room_ends">Κατακόρυφο περιθώριο σελίδας</string>
     <string name="was_home_steps_back">Η αρχική οθόνη υποχωρεί</string>
     <string name="was_drag_actions">Στόχοι απόθεσης κατά τη μεταφορά</string>
-    <string name="was_drop_overlap">Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση, Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία</string>
+    <string name="was_drop_overlap">Να επιτρέπεται η επικάλυψη κατά την τοποθέτηση, Να επιτρέπεται η τοποθέτηση στοιχείων πάνω από γραφικά στοιχεία, Απόθεση πάνω σε άλλα στοιχεία</string>
     <string name="was_previews_remember">Απομνημόνευση διάταξης προεπισκοπήσεων</string>
     <string name="was_folder_card_side">Το παράθυρο ανοίγει, Στη γραμμή του φακέλου, Μετατόπιση μίας γραμμής</string>
     <string name="was_folder_card_across">Κατά πλάτος της οθόνης, Στο εικονίδιο</string>

@@ -413,7 +413,7 @@
     <string name="import_change_labels">アイコンのラベル</string>
     <string name="import_change_icon_pack">アイコンパック</string>
     <string name="import_change_search_bar">検索バーの位置</string>
-    <string name="import_change_overlap">他のアイテムに重ねる配置</string>
+    <string name="import_change_overlap">アプリとウィジェットの重なり</string>
     <string name="import_count_tabs">ドロワーのタブ: %1$d個。</string>
     <string name="import_count_folders">ドロワーのフォルダ: %1$d個。</string>
     <string name="import_count_names">アプリ名: %1$d件。</string>
@@ -833,7 +833,7 @@
     <string name="home_room_sides">左右の余白</string>
     <string name="home_room_ends">上下の余白</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
-    <string name="drop_overlap">他のアイテムの上への配置</string>
+    <string name="drop_overlap">アプリとウィジェットの重なり</string>
     <string name="drop_overlap_none">許可しない</string>
     <string name="drop_overlap_widgets">ウィジェットの上のみ</string>
     <string name="drop_overlap_anything">すべてのアイテムの上</string>
@@ -1307,7 +1307,7 @@
     <string name="was_home_room_ends">ページの上下の余白</string>
     <string name="was_home_steps_back">ホームが後ろに下がる</string>
     <string name="was_drag_actions">ドラッグ時の操作エリア</string>
-    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可</string>
+    <string name="was_drop_overlap">配置時に重なりを許可, ウィジェットの上への配置を許可, 他のアイテムの上への配置</string>
     <string name="was_previews_remember">プレビューのレイアウトを記憶</string>
     <string name="was_folder_card_side">ウィンドウの開く位置, フォルダの行に重ねる, 1行ずらす</string>
     <string name="was_folder_card_across">画面の中央, アイコンの位置</string>

@@ -415,7 +415,7 @@
     <string name="import_change_labels">die Icon-Beschriftungen</string>
     <string name="import_change_icon_pack">das Icon-Paket</string>
     <string name="import_change_search_bar">die Position der Suchleiste</string>
-    <string name="import_change_overlap">das Ablegen auf anderen Elementen</string>
+    <string name="import_change_overlap">überlappende Apps und Widgets</string>
     <string name="import_count_tabs">Drawer-Tabs: %1$d.</string>
     <string name="import_count_folders">Drawer-Ordner: %1$d.</string>
     <string name="import_count_names">App-Namen: %1$d.</string>
@@ -840,7 +840,7 @@
     <string name="home_room_sides">Abstand an den Seiten</string>
     <string name="home_room_ends">Abstand oben und unten</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
-    <string name="drop_overlap">Ablegen auf anderen Elementen</string>
+    <string name="drop_overlap">Überlappende Apps und Widgets</string>
     <string name="drop_overlap_none">Nicht erlaubt</string>
     <string name="drop_overlap_widgets">Nur über Widgets</string>
     <string name="drop_overlap_anything">Über allem</string>
@@ -1322,7 +1322,7 @@
     <string name="was_home_room_ends">Vertikaler Abstand der Seiten</string>
     <string name="was_home_steps_back">Startbildschirm tritt zurück</string>
     <string name="was_drag_actions">Ablageziele beim Ziehen</string>
-    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren</string>
+    <string name="was_drop_overlap">Überlappen beim Ablegen zulassen, Elemente über Widgets platzieren, Ablegen auf anderen Elementen</string>
     <string name="was_previews_remember">Layout der Seitenübersicht merken</string>
     <string name="was_folder_card_side">Fenster öffnet sich, Auf der Zeile des Ordners, Eine Zeile versetzt</string>
     <string name="was_folder_card_across">Über den Bildschirm, Beim Icon</string>

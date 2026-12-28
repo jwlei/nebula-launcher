@@ -413,7 +413,7 @@
     <string name="import_change_labels">图标名称</string>
     <string name="import_change_icon_pack">图标包</string>
     <string name="import_change_search_bar">搜索栏位置</string>
-    <string name="import_change_overlap">拖放时与其他项目重叠</string>
+    <string name="import_change_overlap">应用和微件重叠</string>
     <string name="import_count_tabs">抽屉标签页：%1$d 个。</string>
     <string name="import_count_folders">抽屉文件夹：%1$d 个。</string>
     <string name="import_count_names">应用名称：%1$d 个。</string>
@@ -833,7 +833,7 @@
     <string name="home_room_sides">左右两侧的边距</string>
     <string name="home_room_ends">顶部和底部的边距</string>
     <string name="drag_actions">拖动时显示操作</string>
-    <string name="drop_overlap">放到其他项目上</string>
+    <string name="drop_overlap">应用和微件重叠</string>
     <string name="drop_overlap_none">不允许</string>
     <string name="drop_overlap_widgets">仅限微件上</string>
     <string name="drop_overlap_anything">任何项目上</string>
@@ -1307,7 +1307,7 @@
     <string name="was_home_room_ends">页面垂直边距</string>
     <string name="was_home_steps_back">主屏幕后退</string>
     <string name="was_drag_actions">拖动时的操作区</string>
-    <string name="was_drop_overlap">放置时允许重叠, 允许将项目放在微件上</string>
+    <string name="was_drop_overlap">放置时允许重叠, 允许将项目放在微件上, 放到其他项目上</string>
     <string name="was_previews_remember">记住预览布局</string>
     <string name="was_folder_card_side">窗口打开位置, 在文件夹所在行, 偏移一行</string>
     <string name="was_folder_card_across">屏幕居中, 在图标处</string>

@@ -417,7 +417,7 @@
     <string name="import_change_labels">le etichette delle icone</string>
     <string name="import_change_icon_pack">il pacchetto di icone</string>
     <string name="import_change_search_bar">la posizione della barra di ricerca</string>
-    <string name="import_change_overlap">il rilascio sopra altri elementi</string>
+    <string name="import_change_overlap">la sovrapposizione di app e widget</string>
     <string name="import_count_tabs">Schede del cassetto: %1$d.</string>
     <string name="import_count_folders">Cartelle del cassetto: %1$d.</string>
     <string name="import_count_names">Nomi delle app: %1$d.</string>
@@ -847,7 +847,7 @@
     <string name="home_room_sides">Spazio ai lati</string>
     <string name="home_room_ends">Spazio in alto e in basso</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
-    <string name="drop_overlap">Rilascio sopra altri elementi</string>
+    <string name="drop_overlap">Sovrapposizione di app e widget</string>
     <string name="drop_overlap_none">Non consentito</string>
     <string name="drop_overlap_widgets">Solo sopra i widget</string>
     <string name="drop_overlap_anything">Sopra qualsiasi elemento</string>
@@ -1337,7 +1337,7 @@
     <string name="was_home_room_ends">Spaziatura verticale della pagina</string>
     <string name="was_home_steps_back">La Home arretra</string>
     <string name="was_drag_actions">Aree di rilascio</string>
-    <string name="was_drop_overlap">Consenti sovrapposizione al rilascio, Consenti elementi sopra i widget</string>
+    <string name="was_drop_overlap">Consenti sovrapposizione al rilascio, Consenti elementi sopra i widget, Rilascio sopra altri elementi</string>
     <string name="was_previews_remember">Ricorda il layout delle anteprime</string>
     <string name="was_folder_card_side">Apertura della finestra, Sulla riga della cartella, A una riga di distanza</string>
     <string name="was_folder_card_across">Per tutto lo schermo, Accanto all’icona</string>

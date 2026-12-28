@@ -125,7 +125,7 @@ class LargeIconTest {
     fun aWidgetIsNotResizedAsAnIcon() =
         assertNull(resized(model(icon("w", 0, 0, type = ItemType.WIDGET)), "w", 0 to 0, 2 to 2))
 
-    // Dropping onto other items, Over widgets only: the widget stays where
+    // Overlapping apps and widgets, Over widgets only: the widget stays where
     // it is, under or over the tile.
     @Test
     fun withDroppingOverWidgetsOnATileStretchesOverOne() {

@@ -419,7 +419,7 @@
     <string name="import_change_labels">etykiety ikon</string>
     <string name="import_change_icon_pack">paczka ikon</string>
     <string name="import_change_search_bar">położenie paska wyszukiwania</string>
-    <string name="import_change_overlap">upuszczanie na inne elementy</string>
+    <string name="import_change_overlap">nakładanie się aplikacji i widżetów</string>
     <string name="import_count_tabs">Zakładki menu aplikacji: %1$d.</string>
     <string name="import_count_folders">Foldery w menu aplikacji: %1$d.</string>
     <string name="import_count_names">Nazwy aplikacji: %1$d.</string>
@@ -854,7 +854,7 @@
     <string name="home_room_sides">Odstęp po bokach</string>
     <string name="home_room_ends">Odstęp u góry i u dołu</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
-    <string name="drop_overlap">Upuszczanie na inne elementy</string>
+    <string name="drop_overlap">Nakładanie się aplikacji i widżetów</string>
     <string name="drop_overlap_none">Niedozwolone</string>
     <string name="drop_overlap_widgets">Tylko na widżety</string>
     <string name="drop_overlap_anything">Na wszystko</string>
@@ -1352,7 +1352,7 @@
     <string name="was_home_room_ends">Pionowy margines strony</string>
     <string name="was_home_steps_back">Ekran główny się cofa</string>
     <string name="was_drag_actions">Cele przeciągania i upuszczania</string>
-    <string name="was_drop_overlap">Zezwalaj na nakładanie podczas rozmieszczania, Zezwalaj na nakładanie elementów na widżety</string>
+    <string name="was_drop_overlap">Zezwalaj na nakładanie podczas rozmieszczania, Zezwalaj na nakładanie elementów na widżety, Upuszczanie na inne elementy</string>
     <string name="was_previews_remember">Zapamiętaj układ podglądów</string>
     <string name="was_folder_card_side">Okno otwiera się, W rzędzie folderu, O jeden rząd dalej</string>
     <string name="was_folder_card_across">Na szerokość ekranu, Przy ikonie</string>

@@ -417,7 +417,7 @@
     <string name="import_change_labels">les libellés des icônes</string>
     <string name="import_change_icon_pack">le pack d’icônes</string>
     <string name="import_change_search_bar">l’emplacement de la barre de recherche</string>
-    <string name="import_change_overlap">le dépôt sur d’autres éléments</string>
+    <string name="import_change_overlap">le chevauchement des applis et widgets</string>
     <string name="import_count_tabs">Onglets du tiroir : %1$d.</string>
     <string name="import_count_folders">Dossiers du tiroir : %1$d.</string>
     <string name="import_count_names">Noms d’applis : %1$d.</string>
@@ -847,7 +847,7 @@
     <string name="home_room_sides">Espace sur les côtés</string>
     <string name="home_room_ends">Espace en haut et en bas</string>
     <string name="drag_actions">Afficher les actions pendant le glissement</string>
-    <string name="drop_overlap">Dépôt sur d’autres éléments</string>
+    <string name="drop_overlap">Chevauchement des applis et widgets</string>
     <string name="drop_overlap_none">Non autorisé</string>
     <string name="drop_overlap_widgets">Sur les widgets uniquement</string>
     <string name="drop_overlap_anything">Sur tous les éléments</string>
@@ -1337,7 +1337,7 @@
     <string name="was_home_room_ends">Marge verticale des pages</string>
     <string name="was_home_steps_back">Recul de l’écran d’accueil</string>
     <string name="was_drag_actions">Cibles de dépôt</string>
-    <string name="was_drop_overlap">Autoriser le chevauchement lors du placement, Autoriser les éléments au-dessus des widgets</string>
+    <string name="was_drop_overlap">Autoriser le chevauchement lors du placement, Autoriser les éléments au-dessus des widgets, Dépôt sur d’autres éléments</string>
     <string name="was_previews_remember">Mémoriser la disposition des aperçus</string>
     <string name="was_folder_card_side">Ouverture de la fenêtre, Sur la ligne du dossier, Décalée d’une ligne</string>
     <string name="was_folder_card_across">Sur la largeur de l’écran, À l’icône</string>

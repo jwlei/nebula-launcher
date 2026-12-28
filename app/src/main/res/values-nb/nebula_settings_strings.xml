@@ -435,7 +435,7 @@
     <string name="import_change_labels">ikonetikettene</string>
     <string name="import_change_icon_pack">ikonpakken</string>
     <string name="import_change_search_bar">plasseringen av søkefeltet</string>
-    <string name="import_change_overlap">slipp oppå andre elementer</string>
+    <string name="import_change_overlap">overlappende apper og moduler</string>
     <string name="import_count_tabs">Faner i skuffen: %1$d.</string>
     <string name="import_count_folders">Mapper i skuffen: %1$d.</string>
     <string name="import_count_names">Appnavn: %1$d.</string>
@@ -864,7 +864,7 @@
     <string name="home_room_sides">Avstand til venstre og høyre</string>
     <string name="home_room_ends">Avstand oppe og nede</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
-    <string name="drop_overlap">Slippe oppå andre elementer</string>
+    <string name="drop_overlap">Overlappende apper og moduler</string>
     <string name="drop_overlap_none">Ikke tillatt</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
     <string name="drop_overlap_anything">Oppå alt</string>
@@ -1362,7 +1362,7 @@
     <string name="was_home_room_ends">Loddrett sideavstand</string>
     <string name="was_home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="was_drag_actions">Slippmål ved dra</string>
-    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler</string>
+    <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler, Slippe oppå andre elementer</string>
     <string name="was_previews_remember">Husk visningen av sideoversikten</string>
     <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
     <string name="was_folder_card_across">Bortover skjermen, Ved ikonet</string>

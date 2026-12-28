@@ -27,7 +27,7 @@ import kotlin.math.roundToInt
 // (DockSpans.placed): the dock is drawn again with the widget on its new
 // cells and the icons in the way moved aside, and they come back as it is
 // made smaller in the same drag. An edge stops where the dock has no room,
-// and goes over what may be lain over (Dropping onto other items).
+// and goes over what may be lain over (Overlapping apps and widgets).
 // The activity hands it every touch first (track), as it does the page's.
 class DockResize(private val bar: DockGridLayout, private val viewModel: LauncherViewModel) {
 

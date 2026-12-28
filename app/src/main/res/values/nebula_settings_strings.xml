@@ -534,7 +534,7 @@
     <string name="import_change_labels">icon labels</string>
     <string name="import_change_icon_pack">the icon pack</string>
     <string name="import_change_search_bar">the place of the search bar</string>
-    <string name="import_change_overlap">dropping onto other items</string>
+    <string name="import_change_overlap">overlapping apps and widgets</string>
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
@@ -1080,8 +1080,8 @@
     <string name="home_room_sides">Space at the sides</string>
     <string name="home_room_ends">Space at the top and bottom</string>
     <string name="drag_actions">Show actions while dragging</string>
-    <!-- What an item may be dropped on top of, and the three choices. -->
-    <string name="drop_overlap">Dropping onto other items</string>
+    <!-- Language and app: what an app or widget may lie over when it is dropped or resized, and the three choices. -->
+    <string name="drop_overlap">Overlapping apps and widgets</string>
     <string name="drop_overlap_none">Not allowed</string>
     <string name="drop_overlap_widgets">Over widgets only</string>
     <string name="drop_overlap_anything">Over anything</string>
@@ -1726,7 +1726,7 @@
     <string name="was_home_room_ends">Vertical page padding</string>
     <string name="was_home_steps_back">Home steps back</string>
     <string name="was_drag_actions">Drag drop targets</string>
-    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets</string>
+    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets, Dropping onto other items</string>
     <string name="was_previews_remember">Remember previews layout</string>
     <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
     <string name="was_folder_card_across">Across the screen, At the icon</string>

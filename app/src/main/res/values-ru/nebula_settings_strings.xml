@@ -419,7 +419,7 @@
     <string name="import_change_labels">подписи иконок</string>
     <string name="import_change_icon_pack">набор иконок</string>
     <string name="import_change_search_bar">место строки поиска</string>
-    <string name="import_change_overlap">размещение поверх других элементов</string>
+    <string name="import_change_overlap">наложение приложений и виджетов</string>
     <string name="import_count_tabs">Вкладки меню приложений: %1$d.</string>
     <string name="import_count_folders">Папки меню приложений: %1$d.</string>
     <string name="import_count_names">Названия приложений: %1$d.</string>
@@ -854,7 +854,7 @@
     <string name="home_room_sides">Место по бокам</string>
     <string name="home_room_ends">Место сверху и снизу</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
-    <string name="drop_overlap">Размещение поверх других элементов</string>
+    <string name="drop_overlap">Наложение приложений и виджетов</string>
     <string name="drop_overlap_none">Запрещено</string>
     <string name="drop_overlap_widgets">Только поверх виджетов</string>
     <string name="drop_overlap_anything">Поверх чего угодно</string>
@@ -1352,7 +1352,7 @@
     <string name="was_home_room_ends">Отступы страниц по вертикали</string>
     <string name="was_home_steps_back">Главный экран отступает назад</string>
     <string name="was_drag_actions">Кнопки при перетаскивании</string>
-    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов</string>
+    <string name="was_drop_overlap">Разрешить наложение при размещении, Разрешить размещать элементы поверх виджетов, Размещение поверх других элементов</string>
     <string name="was_previews_remember">Запоминать макет обзора страниц</string>
     <string name="was_folder_card_side">Где открывается окно, В ряду папки, Со сдвигом на ряд</string>
     <string name="was_folder_card_across">По ширине экрана, У иконки</string>

@@ -237,7 +237,7 @@ class DockSpansTest {
         assertEquals(10, docked.item("a").rank)
     }
 
-    // --- Dropping onto other items, as on a page.
+    // --- Overlapping apps and widgets, as on a page.
 
     private val widgets = row.copy(overlap = DockSpans.Overlap.WIDGETS)
     private val anything = row.copy(overlap = DockSpans.Overlap.ANYTHING)

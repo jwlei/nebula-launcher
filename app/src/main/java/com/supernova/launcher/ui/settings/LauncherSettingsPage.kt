@@ -38,7 +38,7 @@ object LauncherSettingsPage {
             // The page's old name finds its rows, as the one it has does: it
             // has no row of its own that OldNames could give it to.
             listOf(SettingItem.Preview(PreviewKind.SETTINGS)) +
-                (app(context, actions) + behavior(context, viewModel) + look(context, viewModel, actions))
+                (app(context, actions) + behavior(context, viewModel, actions) + look(context, viewModel, actions))
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 
@@ -55,10 +55,11 @@ object LauncherSettingsPage {
         subtitle = R.string.undo_offer_summary
     )
 
-    private fun behavior(context: Context, viewModel: LauncherViewModel) =
+    private fun behavior(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         listOf(
             SettingItem.Header(R.string.group_app_behavior),
             undo(viewModel),
+            DropOverlap.row(context, SettingsCatalogue.Rows(context, viewModel, actions), viewModel),
             // This and the next are kept with Settings' own state, not the
             // launcher's (PreviewFold, ResultsKeyboard).
             SettingItem.Toggle(
