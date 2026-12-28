@@ -50,7 +50,8 @@ object ReleaseNotes {
     // name: empty for lines that stand under no part.
     data class Part(val name: String, val lines: List<Line>)
 
-    // closing: a line of its own under the parts, a greeting say.
+    // closing: a line of its own under the parts: that the full changelog
+    // lists more than these notes do, or a greeting.
     data class Page(val parts: List<Part>, val closing: String?)
 
     // notes: versionCode to the file's text. code: the installed version's

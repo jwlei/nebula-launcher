@@ -28,3 +28,5 @@ Adjusted:
 - Improved settings search: finds whole phrases and says why a row is greyed
 - Settings pages in a new order, so that settings are easier to find
 - Improved automatic backups: each has a picture and a list of what a restore changes
+
+And many other improvements and fixes that didn't fit here. See the full changelog.
