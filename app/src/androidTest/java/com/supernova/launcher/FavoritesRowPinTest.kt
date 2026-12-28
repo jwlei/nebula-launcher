@@ -1,7 +1,9 @@
 package com.supernova.launcher
 
 import android.content.Intent
+import android.content.pm.LauncherApps
 import android.graphics.Point
+import android.os.Process
 import android.os.SystemClock
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -14,6 +16,7 @@ import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.supernovaStore
+import com.supernova.launcher.data.supernovaUsageStore
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerStyle
@@ -42,11 +45,14 @@ class FavoritesRowPinTest {
     private val context = instrumentation.targetContext
     private val preferences = context.appGraph.preferences
     private lateinit var storeBefore: Preferences
+    private lateinit var usageBefore: Preferences
 
     @Before
     fun openADrawerWithTheRow() {
         runBlocking {
             storeBefore = context.supernovaStore.data.first()
+            usageBefore = context.supernovaUsageStore.data.first()
+            openSomeApps()
             preferences.set(Pref.drawerStyle, DrawerStyle.entries.first { it != DrawerStyle.PAGED_GRID })
             preferences.set(Pref.drawerFrequentRow, true)
             preferences.set(Pref.drawerAutoKeyboard, false)
@@ -73,7 +79,19 @@ class FavoritesRowPinTest {
                 store.clear()
                 store += storeBefore
             }
+            context.supernovaUsageStore.edit { usage ->
+                usage.clear()
+                usage += usageBefore
+            }
         }
+    }
+
+    // The row shows the apps opened last: on a new emulator there are none,
+    // and no row.
+    private suspend fun openSomeApps() {
+        context.getSystemService(LauncherApps::class.java).getActivityList(null, Process.myUserHandle())
+            .take(OPENED)
+            .forEach { preferences.recordLaunch("0/${it.componentName.packageName}/${it.componentName.className}") }
     }
 
     @Test
@@ -146,5 +164,6 @@ class FavoritesRowPinTest {
         const val HOLD_STEPS = 120
         const val HOLD_ALONE_STEPS = 200
         const val LOW = 0.8f
+        const val OPENED = 5
     }
 }

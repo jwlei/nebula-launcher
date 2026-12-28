@@ -19,6 +19,7 @@ import com.supernova.launcher.data.DrawerShortcuts
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.supernovaStore
+import com.supernova.launcher.fixture.HomeApp
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerSort
@@ -32,6 +33,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -47,6 +49,9 @@ class DrawerShortcutTest {
     private val context = instrumentation.targetContext
     private val preferences = context.appGraph.preferences
     private lateinit var storeBefore: Preferences
+
+    @get:Rule
+    val homeApp = HomeApp()
 
     @Before
     fun askToAddOne() {
