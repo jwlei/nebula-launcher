@@ -26,6 +26,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
+import kotlin.math.ceil
 
 // Nebula: the bar at the foot of Desktop previews: row or grid, the one on
 // show filled with the accent, and a new page. Opened from edit mode it runs
@@ -99,6 +100,29 @@ internal class PreviewBar(
             }
         )
         done?.let(::addView)
+    }
+
+    // Add page is its "+" alone where its name has no room between the others (#38).
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (add is TextView && done is TextView) {
+            val others = 2 * dp(SIDE_DP) + 2 * dp(PART_DP) + widthOf(done, done.text)
+            val name = context.getString(R.string.add_page)
+            val wanted = widthOf(add, name) + dp(PLUS_DP) + dp(PLUS_GAP_DP)
+            nameAdd(add, name.takeIf { wanted <= MeasureSpec.getSize(widthMeasureSpec) - others }.orEmpty())
+        }
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    private fun widthOf(part: TextView, text: CharSequence): Int =
+        ceil(part.paint.measureText(text.toString())).toInt() + 2 * dp(TEXT_SIDE_DP)
+
+    private fun nameAdd(add: TextView, shown: String) {
+        if (add.text.toString() == shown) return
+        add.text = shown
+        add.contentDescription = context.getString(R.string.add_page)
+        val side = if (shown.isEmpty()) (dp(PART_DP) - dp(PLUS_DP)) / 2 else dp(TEXT_SIDE_DP)
+        add.setPadding(side, 0, side, 0)
+        add.compoundDrawablePadding = if (shown.isEmpty()) 0 else dp(PLUS_GAP_DP)
     }
 
     // At the foot of a screen that wide, clear of the navigation bar.

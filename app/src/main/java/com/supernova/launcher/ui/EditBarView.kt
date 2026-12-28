@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.graphics.Color
+import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
 import android.widget.TextView
@@ -8,7 +9,6 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewEditBarBinding
 import com.supernova.launcher.modes.EditAction
 import com.supernova.launcher.modes.EditBar
-import kotlin.math.min
 
 // Nebula: edit mode's bar of actions as the person has set it (EditBar): in
 // their order, with or without the names under the icons. Without, a screen
@@ -80,26 +80,31 @@ internal class EditBarView(private val bar: ViewEditBarBinding) {
         }
     }
 
-    // One size for the bar's labels: the largest, up to their own, at which no
-    // word of any of them is broken in two ("Innstillinge-r" on a narrow phone,
-    // or with a large font). The words may still stand on two lines.
-    private fun fitLabels() {
+    // One size for the bar's labels: the largest, up to their own, at which each
+    // stands whole on its two lines with no word broken in two ("Innstillinge-r"
+    // on a narrow phone, or with a large font).
+    fun fitLabels() {
         if (!labels) return
-        val room = all.minOf { it.width - it.paddingLeft - it.paddingRight }
-        if (room <= 0) return
-        val full = root.resources.getDimension(R.dimen.text_caption)
-        val widest = all.maxOf { label ->
-            val paint = TextPaint(label.paint).apply { textSize = full }
-            label.text.split(' ', '\n').maxOf { paint.measureText(it) }
-        }
         // A little to spare: at a size that just fits, the last letter of a
         // long word still went to a line of its own.
-        val size = (full * min(1f, room * FILL / widest)).coerceAtLeast(full * SMALLEST_LABEL)
+        val room = (all.minOf { it.width - it.paddingLeft - it.paddingRight } * FILL).toInt()
+        if (room <= 0) return
+        val full = root.resources.getDimension(R.dimen.text_caption)
+        val size = generateSequence(1f) { it - STEP }.takeWhile { it > SMALLEST_LABEL }.map { full * it }
+            .firstOrNull { size -> all.all { fits(it, size, room) } } ?: (full * SMALLEST_LABEL)
         all.filter { it.textSize != size }.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size) }
     }
 
+    private fun fits(label: TextView, size: Float, room: Int): Boolean {
+        val text = label.text
+        val paint = TextPaint(label.paint).apply { textSize = size }
+        return text.split(' ', '\n').all { paint.measureText(it) <= room } &&
+            StaticLayout.Builder.obtain(text, 0, text.length, paint, room).build().lineCount <= label.maxLines
+    }
+
     private companion object {
-        const val SMALLEST_LABEL = 0.6f
+        const val SMALLEST_LABEL = 0.45f
+        const val STEP = 0.02f
         const val FILL = 0.96f
     }
 }

@@ -35,7 +35,7 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
 
     init {
         orientation = VERTICAL
-        val strip = LinearLayout(context).apply { orientation = HORIZONTAL }
+        val strip = LabelRow(context).apply { orientation = HORIZONTAL }
         val built = tabs.map(::tab)
         labels = built.map { it.first }
         underlines = built.map { it.second }
@@ -94,7 +94,7 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
             gravity = Gravity.CENTER
             maxLines = 1
-            setPadding(0, dp(LABEL_PAD_DP), 0, dp(LABEL_PAD_DP))
+            setPadding(dp(LABEL_SIDE_DP), dp(LABEL_PAD_DP), dp(LABEL_SIDE_DP), dp(LABEL_PAD_DP))
         }
         val underline = View(context)
         val cell = LinearLayout(context).apply {
@@ -157,6 +157,7 @@ class SearchAppTabsView(context: Context) : LinearLayout(context) {
     private companion object {
         const val LABEL_SP = 14f
         const val LABEL_PAD_DP = 14
+        const val LABEL_SIDE_DP = 3
         const val UNDERLINE_DP = 3
         const val SWIPE_SLOPS = 3
         // The tabs not picked, a step back from the picked one.

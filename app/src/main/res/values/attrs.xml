@@ -6,4 +6,10 @@
     <!-- Set on a dialog theme whose window asks Android for no dim
          because the activity draws it instead (ui/DialogDims). -->
     <attr name="drawnDialogDim" format="boolean" />
+
+    <!-- A sheet's buttons (ui/SheetButtonRow): whether the first one stands
+         apart, at the start. -->
+    <declare-styleable name="SheetButtonRow">
+        <attr name="firstApart" format="boolean" />
+    </declare-styleable>
 </resources>

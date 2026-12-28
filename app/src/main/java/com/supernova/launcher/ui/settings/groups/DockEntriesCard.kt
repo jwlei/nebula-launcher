@@ -158,7 +158,6 @@ internal class DockCardViews(private val context: android.content.Context, priva
         addView(
             TextView(context).apply {
                 text = label
-                maxLines = 1
                 setTextColor(context.getColor(inks.text))
                 textSize = BODY_SP
             },

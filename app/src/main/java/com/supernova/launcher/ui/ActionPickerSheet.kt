@@ -347,7 +347,7 @@ class ActionPickerSheet private constructor(
             val label = TextView(context).apply {
                 textSize = LABEL_SP
                 setTextColor(textColor)
-                maxLines = 1
+                maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
             }
             val note = TextView(context, null, 0, R.style.SheetRowSubtitle)

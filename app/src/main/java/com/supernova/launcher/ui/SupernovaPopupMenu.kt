@@ -1040,7 +1040,8 @@ class SupernovaPopupMenu(
         row.addView(
             FadingTextView(context).apply {
                 text = label
-                maxLines = 1
+                // Nebula: a translation too long for one line takes two (#38).
+                maxLines = if (sub) 1 else 2
                 maxWidth = context.dp(220)
                 setTextColor(if (sub) subTextColor else textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, if (sub) 13f else 14f)

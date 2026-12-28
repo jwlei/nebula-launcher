@@ -445,8 +445,10 @@
         <item name="android:insetBottom">8dp</item>
         <item name="android:paddingTop">0dp</item>
         <item name="android:paddingBottom">0dp</item>
-        <item name="android:paddingStart">@dimen/space_md</item>
-        <item name="android:paddingEnd">@dimen/space_md</item>
+        <!-- Nebula: less at the sides than Material's, for the label
+             (ui/SegmentGroup). -->
+        <item name="android:paddingStart">@dimen/space_sm</item>
+        <item name="android:paddingEnd">@dimen/space_sm</item>
         <item name="android:maxLines">1</item>
         <!-- Half the height whatever it is: a fixed radius past half drew
              stray stubs of outline at the group's ends. -->
@@ -508,6 +510,8 @@
 
     <!-- Both texts at the app's own spacing, not Material's wider one. -->
     <style name="Widget.Supernova.Snackbar.Text" parent="Widget.MaterialComponents.Snackbar.TextView">
+        <!-- Material's two cut the longer translations (#38). -->
+        <item name="android:maxLines">6</item>
         <item name="android:textColor">@color/dialogText</item>
         <item name="android:alpha">1</item>
         <item name="android:letterSpacing">0</item>

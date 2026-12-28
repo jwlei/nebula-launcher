@@ -86,7 +86,7 @@
         android:layout_marginTop="0dp"
         android:hint="@string/search_apps" />
 
-    <LinearLayout
+    <com.supernova.launcher.ui.LabelRow
         android:id="@+id/appTrayChoice"
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -118,7 +118,7 @@
             android:maxLines="1"
             android:text="@string/badged_apps_all"
             android:textSize="@dimen/text_secondary" />
-    </LinearLayout>
+    </com.supernova.launcher.ui.LabelRow>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -149,11 +149,9 @@
     </FrameLayout>
 
     <!-- The Edit sheets' button bar: Cancel, then the one filled button. -->
-    <LinearLayout
+    <com.supernova.launcher.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
         android:paddingVertical="@dimen/space_sm">
 
@@ -168,7 +166,6 @@
             android:id="@+id/appTraySave"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:text="@string/save" />
-    </LinearLayout>
+    </com.supernova.launcher.ui.SheetButtonRow>
 </LinearLayout>

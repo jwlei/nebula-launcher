@@ -276,7 +276,7 @@
                         android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
+                <com.supernova.launcher.ui.SegmentGroup
                     android:id="@+id/variantGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -307,7 +307,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/variant_original" />
-                </com.google.android.material.button.MaterialButtonToggleGroup>
+                </com.supernova.launcher.ui.SegmentGroup>
 
                 <TextView
                     android:id="@+id/variantHint"
@@ -520,7 +520,7 @@
                     android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
+                <com.supernova.launcher.ui.SegmentGroup
                     android:id="@+id/swipeIconGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -543,7 +543,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/swipe_icon_preview" />
-                </com.google.android.material.button.MaterialButtonToggleGroup>
+                </com.supernova.launcher.ui.SegmentGroup>
 
                 <TextView
                     android:id="@+id/swipeIconHint"
@@ -652,13 +652,12 @@
 
     <!-- Reset stands apart on the left, as it undoes every edit; Cancel
          still comes before Save, which is what ButtonOrder asks for. -->
-    <LinearLayout
+    <com.supernova.launcher.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml"
+        app:firstApart="true"
         tools:ignore="ButtonOrder">
 
         <Button
@@ -667,11 +666,6 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/reset" />
-
-        <Space
-            android:layout_width="0dp"
-            android:layout_height="0dp"
-            android:layout_weight="1" />
 
         <Button
             android:id="@+id/cancelButton"
@@ -684,7 +678,6 @@
             android:id="@+id/saveButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:text="@string/save" />
-    </LinearLayout>
+    </com.supernova.launcher.ui.SheetButtonRow>
 </LinearLayout>

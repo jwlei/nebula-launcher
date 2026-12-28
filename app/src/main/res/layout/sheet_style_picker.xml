@@ -108,7 +108,7 @@
                 android:layout_gravity="end|center_vertical" />
         </FrameLayout>
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
+        <com.supernova.launcher.ui.SegmentGroup
             android:id="@+id/slotGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -140,7 +140,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/style_slot_accent" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+        </com.supernova.launcher.ui.SegmentGroup>
         </LinearLayout>
     </LinearLayout>
 
@@ -246,7 +246,7 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
+            <com.supernova.launcher.ui.SegmentGroup
                 android:id="@+id/glassGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -268,7 +268,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/style_background_glass" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+            </com.supernova.launcher.ui.SegmentGroup>
 
             <LinearLayout
                 android:id="@+id/glassOptions"

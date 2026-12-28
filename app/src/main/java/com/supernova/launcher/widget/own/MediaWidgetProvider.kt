@@ -66,6 +66,8 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
             views.setTextViewText(R.id.widgetMediaTitle, now?.title ?: context.getString(R.string.widget_media_nothing))
             val under = under(context, allowed, now, last?.first)
             views.setTextViewText(R.id.widgetMediaArtist, under)
+            // The access to ask for is a sentence, longer than an artist (#38).
+            views.setInt(R.id.widgetMediaArtist, "setMaxLines", if (allowed) ARTIST_LINES else ASK_LINES)
             OwnViews.show(views, R.id.widgetMediaArtist, under.isNotEmpty())
             views.setTextColor(R.id.widgetMediaTitle, text.main)
             views.setTextColor(R.id.widgetMediaArtist, text.secondary)
@@ -189,6 +191,8 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         private const val ACTION_LOOK = "com.jwlei.nebula.widget.MEDIA_LOOK"
 
 
+        private const val ARTIST_LINES = 2
+        private const val ASK_LINES = 5
         private const val THUMB_DP = 56
         private const val THUMB_ROUND = 0.18f
         private const val SKIP_FROM_DP = 200

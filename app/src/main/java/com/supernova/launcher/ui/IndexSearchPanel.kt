@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.graphics.Typeface
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -232,7 +233,12 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         shownKey = null
         val prefs = host.prefs()
         val title = if (prefs.indexTitle) {
-            views.title(IndexSearchViews.TITLE_SP).apply { text = context.getString(R.string.action_index_search) }
+            views.title(IndexSearchViews.TITLE_SP).apply {
+                text = context.getString(R.string.action_index_search)
+                setAutoSizeTextTypeUniformWithConfiguration(
+                    TITLE_LEAST_SP, IndexSearchViews.TITLE_SP.toInt(), 1, TypedValue.COMPLEX_UNIT_SP
+                )
+            }
         } else {
             View(context)
         }
@@ -314,6 +320,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
         private const val HEADER_DP = 64
+        private const val TITLE_LEAST_SP = 14
         private const val SWAP_MS = 120L
     }
 }

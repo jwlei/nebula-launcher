@@ -36,7 +36,7 @@
         android:textColor="@color/textSecondary"
         android:textSize="@dimen/text_secondary" />
 
-    <com.google.android.material.button.MaterialButtonToggleGroup
+    <com.supernova.launcher.ui.SegmentGroup
         android:id="@+id/smartKind"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -60,7 +60,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/group_tabs_header" />
-    </com.google.android.material.button.MaterialButtonToggleGroup>
+    </com.supernova.launcher.ui.SegmentGroup>
 
     <!-- What the kind chosen does with its apps, or that tabs don't show. -->
     <TextView
@@ -106,12 +106,10 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <LinearLayout
+    <com.supernova.launcher.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_sm"
-        android:gravity="end"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_ml">
 
         <Button
@@ -126,7 +124,6 @@
             android:id="@+id/smartConfirm"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             tools:ignore="ButtonStyle" />
-    </LinearLayout>
+    </com.supernova.launcher.ui.SheetButtonRow>
 </LinearLayout>

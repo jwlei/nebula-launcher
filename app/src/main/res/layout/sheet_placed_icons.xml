@@ -9,7 +9,8 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="64dp"
+        android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_sm">
@@ -27,8 +28,6 @@
             style="@style/SheetTitle"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
             android:text="@string/placed_icons" />
     </LinearLayout>
 
@@ -85,11 +84,9 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <LinearLayout
+    <com.supernova.launcher.ui.SheetButtonRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="end|center_vertical"
-        android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_md"
         android:paddingVertical="@dimen/space_sm">
 
@@ -105,8 +102,7 @@
             android:id="@+id/placedApply"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_sm"
             android:minHeight="48dp"
             android:text="@string/icon_pack_apply" />
-    </LinearLayout>
+    </com.supernova.launcher.ui.SheetButtonRow>
 </LinearLayout>
