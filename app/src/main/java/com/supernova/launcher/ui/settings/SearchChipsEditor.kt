@@ -1,145 +1,124 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import android.content.DialogInterface
-import android.text.InputType
-import android.view.Gravity
+import android.content.res.ColorStateList
+import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.EditText
-import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ScrollView
-import com.google.android.material.checkbox.MaterialCheckBox
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
+import androidx.core.widget.NestedScrollView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.databinding.SheetPickBinding
 import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.search.SearchChip
-import com.supernova.launcher.ui.DialogField
+import com.supernova.launcher.ui.MoveActions
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.groups.RowDrag
 
 // Keep both lists local until Save so Cancel also undoes additions, edits and removals.
+// Nebula: a sheet like the other lists of ticks (PickSheet) instead of a plain
+// dialog: the launcher's own providers on one card, the user's on another,
+// which are dragged into order by their handles.
 internal class SearchChipsEditor(private val context: Context, private val prefs: LauncherPrefs) {
     private val selected = SearchChip.decode(prefs.searchChips).toMutableSet()
     private val custom = SearchBarConfig.decode(prefs.searchBarConfig).providers.toMutableList()
-    private val rows = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        setPaddingRelative(dp(SIDE_DP), dp(TOP_DP), dp(SIDE_DP), 0)
-    }
-    private val scroll = ScrollView(context).apply { addView(rows) }
+    private val look = PickerLook.of(context, prefs)
+    private val views = SheetPickBinding.inflate(LayoutInflater.from(context))
+    private val rows = SearchChipRows(look, views.pickList)
 
     fun show(save: (List<PrefWrite<*>>) -> Unit) {
-        refresh()
-        val dialog = MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.search_with_sites)
-            .setView(scroll)
-            .setNeutralButton(R.string.search_chip_add, null)
-            .setNegativeButton(R.string.cancel, null)
-            .setPositiveButton(R.string.save) { _, _ ->
-                save(
-                    listOf(
-                        PrefWrite(Pref.searchChips, SearchChip.encode(SearchChip.entries.filter { it in selected })),
-                        PartWrite.searchBars(prefs) { copy(providers = custom.toList()) }
-                    )
+        val sheet = Sheets.open(context)
+        views.pickTitle.setText(R.string.search_with_sites)
+        views.pickTitle.setTextColor(look.ink)
+        views.pickButtons.isVisible = true
+        views.pickCancel.setTextColor(look.accent)
+        views.pickCancel.setOnClickListener { sheet.dismiss() }
+        views.pickSave.setTextColor(look.onAccent)
+        views.pickSave.backgroundTintList = ColorStateList.valueOf(look.accent)
+        views.pickSave.setOnClickListener {
+            sheet.dismiss()
+            save(
+                listOf(
+                    PrefWrite(Pref.searchChips, SearchChip.encode(SearchChip.entries.filter { it in selected })),
+                    PartWrite.searchBars(prefs) { copy(providers = custom.toList()) }
                 )
-            }
-            .show()
-        dialog.getButton(DialogInterface.BUTTON_NEUTRAL).setOnClickListener { edit(null) }
+            )
+        }
+        draw()
+        sheet.setContentView(views.root)
+        look.sheet(sheet)
+        sheet.show()
+        Sheets.guardEdits(sheet)
     }
 
-    private fun refresh() {
-        rows.removeAllViews()
-        SearchChip.entries.forEach { chip ->
-            rows.addView(checkBox(context.getString(EnumLabels.of(chip)), chip in selected) { checked ->
-                if (checked) selected.add(chip) else selected.remove(chip)
-            })
+    private fun draw() {
+        views.pickList.removeAllViews()
+        SearchChip.entries.forEachIndexed { index, chip ->
+            val last = index == SearchChip.entries.lastIndex
+            val row = rows.add(context.getString(EnumLabels.of(chip)), first = index == 0, last = last)
+            rows.tick(row, chip in selected) { checked -> if (checked) selected.add(chip) else selected.remove(chip) }
         }
-        custom.forEachIndexed { index, chip ->
-            val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-            val check = checkBox(chip.name, chip.enabled) { custom[index] = chip.copy(enabled = it) }
-            row.addView(check, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            val button = ImageButton(context).apply {
-                setImageResource(R.drawable.ic_menu_edit)
-                setColorFilter(context.getColor(R.color.textPrimary))
-                setBackgroundResource(R.drawable.ripple_icon)
-                contentDescription = context.getString(R.string.search_chip_edit, chip.name)
-                setOnClickListener { edit(index) }
+        val own = custom.mapIndexed(::ownRow)
+        own.forEachIndexed { index, row ->
+            val handle = row.getChildAt(0)
+            RowDrag(row, own, index, look.card) { to -> move(index, to) }.attach(handle)
+            // The same moves for a screen reader, which cannot drag.
+            MoveActions.set(handle) { delta ->
+                val to = index + delta
+                (to in custom.indices).also { moves -> if (moves) move(index, to) }
             }
-            row.addView(button, context.dp(TOUCH_DP), context.dp(TOUCH_DP))
-            rows.addView(row)
         }
+        val add = addRow()
+        // The user's own start a card of their own.
+        (own.firstOrNull() ?: add).updateLayoutParams<LinearLayout.LayoutParams> { topMargin = context.dp(GAP_DP) }
     }
 
-    private fun checkBox(label: String, checked: Boolean, change: (Boolean) -> Unit) =
-        MaterialCheckBox(context).apply {
-            text = label
-            minHeight = dp(TOUCH_DP)
-            isChecked = checked
-            addOnCheckedStateChangedListener { box, _ -> change(box.isChecked) }
-        }
-
-    private fun edit(index: Int?) {
-        val chip = index?.let { custom[it] }
-        val name = EditText(context).apply {
-            setHint(R.string.edit_name)
-            setSingleLine()
-            setText(chip?.name)
-        }
-        val url = EditText(context).apply {
-            setHint(R.string.search_web_custom_url)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setSingleLine()
-            setText(chip?.template ?: "https://")
-            setSelection(length())
-        }
-        val fields = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(DialogField.wrap(name))
-            addView(DialogField.wrap(url))
-        }
-        val builder = MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.search_web_custom_title)
-            .setMessage(R.string.search_web_custom_message)
-            .setView(ScrollView(context).apply { addView(fields) })
-            .setPositiveButton(R.string.ok, null)
-            .setNegativeButton(R.string.cancel, null)
-        if (index != null) {
-            builder.setNeutralButton(R.string.remove) { _, _ ->
-                custom.removeAt(index)
-                refresh()
-            }
-        }
-        val dialog = builder.show()
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
-            val label = name.text.toString().trim()
-            val template = url.text.toString().trim()
-            when {
-                label.isEmpty() -> name.showError(R.string.group_name_required)
-                !CustomSearchChip.isValidTemplate(template) -> url.showError(R.string.search_chip_invalid)
-                else -> {
-                    val target = CustomSearchChip(label, template, chip?.enabled ?: true)
-                    if (index == null) custom.add(target) else custom[index] = target
-                    refresh()
-                    if (index == null) scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
-                    dialog.dismiss()
-                }
-            }
-        }
+    private fun ownRow(index: Int, chip: CustomSearchChip): LinearLayout {
+        val row = rows.add(chip.name, first = index == 0, last = false)
+        rows.tick(row, chip.enabled) { custom[index] = custom[index].copy(enabled = it) }
+        rows.handle(row, context.getString(R.string.edit_order_drag, chip.name))
+        rows.editButton(row, context.getString(R.string.search_chip_edit, chip.name)) { edit(index) }
+        return row
     }
 
-    private fun EditText.showError(message: Int) {
-        requestFocus()
-        error = context.getString(message)
+    private fun addRow(): View {
+        val row = rows.add(context.getString(R.string.search_chip_add), first = custom.isEmpty(), last = true)
+        rows.action(row, R.drawable.ic_menu_add) { edit(null) }
+        return row
+    }
+
+    private fun move(from: Int, to: Int) {
+        custom.add(to, custom.removeAt(from))
+        draw()
+    }
+
+    // A new provider goes last, which a long list has out of sight.
+    private fun showEnd() {
+        val scroll = views.pickList.parent as NestedScrollView
+        scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun edit(index: Int?) = SearchChipDialog.show(
+        context, index?.let(custom::get),
+        onRemove = {
+            index?.let(custom::removeAt)
+            draw()
+        }
+    ) { chip ->
+        if (index == null) custom.add(chip) else custom[index] = chip
+        draw()
+        if (index == null) showEnd()
     }
 
     private companion object {
-        const val SIDE_DP = 16
-        const val TOP_DP = 8
-        const val TOUCH_DP = 48
+        const val GAP_DP = 12
     }
 }

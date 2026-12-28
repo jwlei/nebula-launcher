@@ -60,6 +60,14 @@ class CustomChipUiTest {
                 requireNotNull(device.wait(Until.findObject(edit), 5000L)).click()
                 device.wait(Until.hasObject(field), 5000L)
                 assertEquals(setOf(chip.name, chip.template), device.findObjects(field).map { it.text }.toSet())
+                tap(R.string.ok)
+                // Nebula: a tap on its row in the sheet unticks it, and Save keeps it there.
+                requireNotNull(device.wait(Until.findObject(By.text(chip.name)), 5000L)).click()
+                tap(R.string.save)
+                withTimeout(5000L) {
+                    store.flow.map { SearchBarConfig.decode(it.searchBarConfig).providers }
+                        .first { it == listOf(chip.copy(enabled = false)) }
+                }
             }
         } finally {
             store.setAll(
