@@ -398,6 +398,7 @@
     <string name="tray_take_out">Убрать «%1$s»</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Ярлыки приложения</string>
+    <string name="popup_more_shortcuts">Другие ярлыки</string>
     <string name="edit_scope_home">Меняется только эта иконка. В меню приложений название и иконка останутся прежними.</string>
     <string name="edit_scope_drawer">Меняется приложение в меню. Иконки на главном экране сохранят название, но получат новую иконку, если у них нет своей.</string>
     <string name="labels_off_here">Подписи здесь отключены</string>
@@ -482,6 +483,7 @@
     <string name="group_animations_apps">Открытие приложений</string>
     <string name="group_animations_pages">Страницы и меню приложений</string>
     <string name="group_animations_windows">Поиск, папки и меню</string>
+    <string name="gesture_past_open_feed">Первый свайп открывает ленту. Следующий, в открытой ленте, выполняет это действие.</string>
     <string name="permission_asks_reset">Снова показывать пояснения к разрешениям</string>
     <string name="permission_asks_reset_summary">Каждое пояснение появится снова перед следующим запросом</string>
     <string name="permission_asks_reset_done">Пояснения будут показаны снова</string>
@@ -805,6 +807,7 @@
     <string name="drawer_closing_dock">В док-панель</string>
     <string name="drawer_closing_fade">Затухание</string>
     <string name="drawer_close_on_launch">Закрывать после запуска</string>
+    <string name="drawer_close_on_launch_summary">Если отключить, меню приложений останется открытым, когда вы вернётесь назад или закроете приложение. Кнопка «Главный экран» всегда закрывает его.</string>
     <string name="dock_hide_on_launch">Скрывать после запуска</string>
     <string name="dock_hide_on_launch_summary">Док-панель вернётся вместе с главным экраном</string>
     <string name="search_bar_hint">Надпись «Поиск» в строке на главном экране</string>

@@ -396,6 +396,7 @@
     <string name="tray_take_out">Quitar %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Accesos directos de la app</string>
+    <string name="popup_more_shortcuts">Más accesos directos</string>
     <string name="edit_scope_home">Cambia solo este icono. El cajón de aplicaciones conserva su propio nombre e icono.</string>
     <string name="edit_scope_drawer">Cambia la app en el cajón. Los iconos de la pantalla de inicio conservan su nombre, pero usan el nuevo icono salvo que tengan uno propio.</string>
     <string name="labels_off_here">Aquí las etiquetas están desactivadas</string>
@@ -479,6 +480,7 @@
     <string name="group_animations_apps">Apertura de apps</string>
     <string name="group_animations_pages">Páginas y cajón de aplicaciones</string>
     <string name="group_animations_windows">Búsqueda, carpetas y menús</string>
+    <string name="gesture_past_open_feed">El primer deslizamiento abre el feed. El siguiente, con el feed abierto, hace esto.</string>
     <string name="permission_asks_reset">Volver a mostrar las explicaciones de los permisos</string>
     <string name="permission_asks_reset_summary">Cada explicación se muestra de nuevo antes de la próxima solicitud</string>
     <string name="permission_asks_reset_done">Las explicaciones se volverán a mostrar</string>
@@ -798,6 +800,7 @@
     <string name="drawer_closing_dock">Hacia el dock</string>
     <string name="drawer_closing_fade">Desvanecer</string>
     <string name="drawer_close_on_launch">Cerrar al abrir una app</string>
+    <string name="drawer_close_on_launch_summary">Si se desactiva, el cajón sigue abierto cuando vuelves atrás o cierras la app. El botón de inicio siempre lo cierra.</string>
     <string name="dock_hide_on_launch">Ocultar al abrir una app</string>
     <string name="dock_hide_on_launch_summary">El dock reaparece al volver a la pantalla de inicio</string>
     <string name="search_bar_hint">Mostrar “Buscar” en la barra de inicio</string>

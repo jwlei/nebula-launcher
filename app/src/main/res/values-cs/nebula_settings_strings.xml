@@ -397,6 +397,7 @@
     <string name="tray_take_out">Vyjmout %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Zástupci aplikace</string>
+    <string name="popup_more_shortcuts">Další zástupci</string>
     <string name="edit_scope_home">Změní jen tuto ikonu. V nabídce aplikací zůstane její vlastní název a ikona.</string>
     <string name="edit_scope_drawer">Změní aplikaci v nabídce. Ikony na ploše si ponechají název, ale převezmou novou ikonu, pokud nemají vlastní.</string>
     <string name="labels_off_here">Popisky jsou zde vypnuté</string>
@@ -481,7 +482,7 @@
     <string name="group_animations_apps">Otevírání aplikací</string>
     <string name="group_animations_pages">Stránky a nabídka aplikací</string>
     <string name="group_animations_windows">Vyhledávání, složky a nabídky</string>
-    <string name="needs_feed_off_swipe">Otevírá informační stránku. Chcete-li toto přejetí použít, vypněte ji na stránce Informační stránka</string>
+    <string name="gesture_past_open_feed">První přejetí otevře informační stránku. Další, na otevřené informační stránce, provede tuto akci.</string>
     <string name="permission_asks_reset">Znovu zobrazovat vysvětlení oprávnění</string>
     <string name="permission_asks_reset_summary">Každé vysvětlení se znovu zobrazí před příští žádostí</string>
     <string name="permission_asks_reset_done">Vysvětlení se budou znovu zobrazovat</string>
@@ -805,7 +806,7 @@
     <string name="drawer_closing_dock">Do doku</string>
     <string name="drawer_closing_fade">Zmizet do ztracena</string>
     <string name="drawer_close_on_launch">Zavřít po spuštění</string>
-    <string name="drawer_close_on_launch_summary">Po vypnutí se vrátíte do otevřené nabídky. S tlačítkem plochy jen při zapnuté možnosti Zapamatovat pozici.</string>
+    <string name="drawer_close_on_launch_summary">Po vypnutí je nabídka aplikací stále otevřená, když se vrátíte zpět nebo aplikaci zavřete. Tlačítko plochy ji vždy zavře.</string>
     <string name="dock_hide_on_launch">Skrýt po spuštění</string>
     <string name="dock_hide_on_launch_summary">Dok se vrátí, když se vrátíte na plochu</string>
     <string name="search_bar_hint">Zobrazit „Hledat“ v poli na ploše</string>

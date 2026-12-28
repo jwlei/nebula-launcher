@@ -394,6 +394,7 @@
     <string name="tray_take_out">Çıkar: %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Uygulama kısayolları</string>
+    <string name="popup_more_shortcuts">Diğer kısayollar</string>
     <string name="edit_scope_home">Yalnızca bu simgeyi değiştirir. Uygulama çekmecesi kendi adını ve simgesini korur.</string>
     <string name="edit_scope_drawer">Çekmecedeki uygulamayı değiştirir. Ana ekrandaki simgeler adlarını korur, ancak kendi simgeleri yoksa yeni simgeyi alır.</string>
     <string name="labels_off_here">Etiketler burada kapalı</string>
@@ -476,6 +477,7 @@
     <string name="group_animations_apps">Uygulama açılışı</string>
     <string name="group_animations_pages">Sayfalar ve uygulama çekmecesi</string>
     <string name="group_animations_windows">Arama, klasörler ve menüler</string>
+    <string name="gesture_past_open_feed">İlk kaydırma akışı açar. Açık akıştaki bir sonraki kaydırma bunu yapar.</string>
     <string name="permission_asks_reset">İzin açıklamalarını yeniden göster</string>
     <string name="permission_asks_reset_summary">Her açıklama, bir sonraki izin isteğinden önce yeniden gösterilir</string>
     <string name="permission_asks_reset_done">Açıklamalar yeniden gösterilecek</string>
@@ -791,6 +793,7 @@
     <string name="drawer_closing_dock">Dock\'un içine</string>
     <string name="drawer_closing_fade">Solarak kaybolma</string>
     <string name="drawer_close_on_launch">Başlattıktan sonra kapat</string>
+    <string name="drawer_close_on_launch_summary">Kapalıyken, geri döndüğünüzde veya uygulamayı kapattığınızda çekmece hâlâ açıktır. Ana ekran düğmesi onu her zaman kapatır.</string>
     <string name="dock_hide_on_launch">Başlattıktan sonra gizle</string>
     <string name="dock_hide_on_launch_summary">Ana ekrana döndüğünüzde dock geri gelir</string>
     <string name="search_bar_hint">Ana ekran çubuğunda “Ara” yazısını göster</string>

@@ -393,6 +393,7 @@
     <string name="tray_take_out">%1$s eruit halen</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">App-snelkoppelingen</string>
+    <string name="popup_more_shortcuts">Meer snelkoppelingen</string>
     <string name="edit_scope_home">Wijzigt alleen dit icoon. De app-lade houdt een eigen naam en icoon.</string>
     <string name="edit_scope_drawer">Wijzigt de app in de app-lade. Iconen op het startscherm houden hun naam, maar krijgen het nieuwe icoon, tenzij ze een eigen icoon hebben.</string>
     <string name="labels_off_here">Labels staan hier uit</string>
@@ -475,7 +476,7 @@
     <string name="group_animations_apps">Apps openen</string>
     <string name="group_animations_pages">Pagina\'s en app-lade</string>
     <string name="group_animations_windows">Zoeken, mappen en menu\'s</string>
-    <string name="needs_feed_off_swipe">Opent de feed. Zet de feed uit op de pagina Feed om dit gebaar te gebruiken</string>
+    <string name="gesture_past_open_feed">De eerste veeg opent de feed. De volgende, in de geopende feed, doet dit.</string>
     <string name="permission_asks_reset">Uitleg over rechten opnieuw tonen</string>
     <string name="permission_asks_reset_summary">Elke uitleg verschijnt weer voordat er opnieuw om wordt gevraagd</string>
     <string name="permission_asks_reset_done">De uitleg wordt weer getoond</string>
@@ -791,7 +792,7 @@
     <string name="drawer_closing_dock">In het dock</string>
     <string name="drawer_closing_fade">Uitfaden</string>
     <string name="drawer_close_on_launch">Sluiten na openen van app</string>
-    <string name="drawer_close_on_launch_summary">Als dit uitstaat, kom je terug in de geopende app-lade. Met de startknop alleen als Positie onthouden aanstaat.</string>
+    <string name="drawer_close_on_launch_summary">Als dit uitstaat, is de app-lade nog open wanneer je teruggaat of de app sluit. De startknop sluit de app-lade altijd.</string>
     <string name="dock_hide_on_launch">Verbergen na openen van app</string>
     <string name="dock_hide_on_launch_summary">Het dock komt terug als je teruggaat naar het startscherm</string>
     <string name="search_bar_hint">“Zoeken” tonen in de balk op het startscherm</string>

@@ -394,6 +394,7 @@
     <string name="tray_take_out">%1$s herausnehmen</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">App-Verknüpfungen</string>
+    <string name="popup_more_shortcuts">Weitere Verknüpfungen</string>
     <string name="edit_scope_home">Ändert nur dieses Icon. Der App-Drawer behält seinen eigenen Namen und sein eigenes Icon.</string>
     <string name="edit_scope_drawer">Ändert die App im Drawer. Icons auf dem Startbildschirm behalten ihren Namen, übernehmen aber das neue Icon, wenn sie kein eigenes haben.</string>
     <string name="labels_off_here">Beschriftungen sind hier ausgeschaltet</string>
@@ -476,6 +477,7 @@
     <string name="group_animations_apps">Öffnen von Apps</string>
     <string name="group_animations_pages">Seiten und App-Drawer</string>
     <string name="group_animations_windows">Suche, Ordner und Menüs</string>
+    <string name="gesture_past_open_feed">Das erste Wischen öffnet den Feed. Das nächste, im geöffneten Feed, führt diese Aktion aus.</string>
     <string name="permission_asks_reset">Erklärungen zu Berechtigungen wieder anzeigen</string>
     <string name="permission_asks_reset_summary">Jede Erklärung erscheint vor der nächsten Anfrage noch einmal</string>
     <string name="permission_asks_reset_done">Die Erklärungen werden wieder angezeigt</string>
@@ -791,6 +793,7 @@
     <string name="drawer_closing_dock">Ins Dock</string>
     <string name="drawer_closing_fade">Ausblenden</string>
     <string name="drawer_close_on_launch">Nach App-Start schließen</string>
+    <string name="drawer_close_on_launch_summary">Wenn aus, ist der Drawer noch geöffnet, wenn du zurückgehst oder die App schließt. Die Home-Taste schließt ihn immer.</string>
     <string name="dock_hide_on_launch">Nach App-Start ausblenden</string>
     <string name="dock_hide_on_launch_summary">Das Dock erscheint wieder, wenn du zum Startbildschirm zurückkehrst</string>
     <string name="search_bar_hint">„Suchen“ in der Leiste auf dem Startbildschirm anzeigen</string>

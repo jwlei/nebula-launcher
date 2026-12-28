@@ -393,6 +393,7 @@
     <string name="tray_take_out">%1$s kivétele</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Alkalmazás-parancsikonok</string>
+    <string name="popup_more_shortcuts">További parancsikonok</string>
     <string name="edit_scope_home">Csak ezt az ikont módosítja. Az alkalmazásfiók megtartja a saját nevét és ikonját.</string>
     <string name="edit_scope_drawer">Az alkalmazást a fiókban módosítja. A kezdőképernyő ikonjai megtartják a nevüket, de átveszik az új ikont, ha nincs sajátjuk.</string>
     <string name="labels_off_here">A feliratok itt ki vannak kapcsolva</string>
@@ -475,7 +476,7 @@
     <string name="group_animations_apps">Alkalmazások megnyitása</string>
     <string name="group_animations_pages">Oldalak és alkalmazásfiók</string>
     <string name="group_animations_windows">Keresés, mappák és menük</string>
-    <string name="needs_feed_off_swipe">A hírfolyamot nyitja meg. Ha mást rendelne ehhez a húzáshoz, kapcsolja ki a hírfolyamot a Hírfolyam oldalon</string>
+    <string name="gesture_past_open_feed">Az első húzás megnyitja a hírfolyamot. A következő, a megnyitott hírfolyamon, ezt a műveletet hajtja végre.</string>
     <string name="permission_asks_reset">Engedélyek magyarázatának újbóli megjelenítése</string>
     <string name="permission_asks_reset_summary">Minden magyarázat újra megjelenik a következő engedélykérés előtt</string>
     <string name="permission_asks_reset_done">A magyarázatok újra megjelennek</string>
@@ -791,7 +792,7 @@
     <string name="drawer_closing_dock">Vissza a dokkolóba</string>
     <string name="drawer_closing_fade">Elhalványulás</string>
     <string name="drawer_close_on_launch">Bezárás indítás után</string>
-    <string name="drawer_close_on_launch_summary">Kikapcsolva a megnyitott fiókhoz tér vissza. A kezdőgombbal csak akkor, ha a Pozíció megjegyzése be van kapcsolva.</string>
+    <string name="drawer_close_on_launch_summary">Kikapcsolva a fiók még nyitva van, amikor visszalép vagy bezárja az alkalmazást. A kezdőgomb mindig bezárja.</string>
     <string name="dock_hide_on_launch">Elrejtés indítás után</string>
     <string name="dock_hide_on_launch_summary">A dokkoló újra megjelenik, amikor visszatér a kezdőképernyőre</string>
     <string name="search_bar_hint">„Keresés” felirat a kezdőképernyő sávjában</string>

@@ -392,6 +392,7 @@
     <string name="tray_take_out">取出“%1$s”</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">应用快捷方式</string>
+    <string name="popup_more_shortcuts">更多快捷方式</string>
     <string name="edit_scope_home">仅更改此图标。应用抽屉保留自己的名称和图标。</string>
     <string name="edit_scope_drawer">更改抽屉中的应用。主屏幕上的图标会保留名称，但会使用新图标，除非已单独设置图标。</string>
     <string name="labels_off_here">此处已关闭名称显示</string>
@@ -473,6 +474,7 @@
     <string name="group_animations_apps">打开应用</string>
     <string name="group_animations_pages">页面和应用抽屉</string>
     <string name="group_animations_windows">搜索、文件夹和菜单</string>
+    <string name="gesture_past_open_feed">第一次滑动会打开信息流。在打开的信息流中再次滑动，才会执行此操作。</string>
     <string name="permission_asks_reset">再次显示权限说明</string>
     <string name="permission_asks_reset_summary">下次请求各项权限前，会再次显示说明</string>
     <string name="permission_asks_reset_done">将再次显示说明</string>
@@ -784,6 +786,7 @@
     <string name="drawer_closing_dock">收回 Dock 栏</string>
     <string name="drawer_closing_fade">淡出</string>
     <string name="drawer_close_on_launch">打开应用后关闭</string>
+    <string name="drawer_close_on_launch_summary">关闭后，返回或关闭应用时，抽屉仍处于打开状态。按主屏幕按钮始终会关闭抽屉。</string>
     <string name="dock_hide_on_launch">打开应用后隐藏</string>
     <string name="dock_hide_on_launch_summary">返回主屏幕时，Dock 栏会重新显示</string>
     <string name="search_bar_hint">在主屏幕搜索栏中显示“搜索”</string>

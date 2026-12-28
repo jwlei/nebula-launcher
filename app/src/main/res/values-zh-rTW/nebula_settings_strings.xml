@@ -391,6 +391,7 @@
     <string name="tray_take_out">移出「%1$s」</string>
     <string name="tray_save">%1$s（%2$d）</string>
     <string name="popup_row_shortcuts">應用程式捷徑</string>
+    <string name="popup_more_shortcuts">更多捷徑</string>
     <string name="edit_scope_home">只變更這個圖示。應用程式抽屜會保留自己的名稱和圖示。</string>
     <string name="edit_scope_drawer">變更抽屜中的應用程式。主畫面上的圖示會保留名稱，但會採用新圖示，已有專屬圖示者除外。</string>
     <string name="labels_off_here">這裡已關閉名稱顯示</string>
@@ -472,7 +473,7 @@
     <string name="group_animations_apps">開啟應用程式</string>
     <string name="group_animations_pages">頁面和應用程式抽屜</string>
     <string name="group_animations_windows">搜尋、資料夾和選單</string>
-    <string name="needs_feed_off_swipe">用來開啟資訊頁。如要使用這個滑動手勢，請在「資訊頁」頁面關閉資訊頁</string>
+    <string name="gesture_past_open_feed">第一次滑動會開啟資訊頁。在開啟的資訊頁上再次滑動，才會執行這個動作。</string>
     <string name="permission_asks_reset">再次顯示權限說明</string>
     <string name="permission_asks_reset_summary">下次要求各項權限前，會再次顯示說明</string>
     <string name="permission_asks_reset_done">之後會再次顯示說明</string>
@@ -784,7 +785,7 @@
     <string name="drawer_closing_dock">收進 Dock</string>
     <string name="drawer_closing_fade">淡出</string>
     <string name="drawer_close_on_launch">開啟應用程式後關閉</string>
-    <string name="drawer_close_on_launch_summary">關閉時，返回後抽屜仍保持開啟。使用主畫面按鈕返回時，則需開啟「記住位置」。</string>
+    <string name="drawer_close_on_launch_summary">關閉時，返回或關閉應用程式後，抽屜仍保持開啟。按主畫面按鈕一律會關閉抽屜。</string>
     <string name="dock_hide_on_launch">開啟應用程式後隱藏</string>
     <string name="dock_hide_on_launch_summary">返回主畫面時，Dock 會再次顯示</string>
     <string name="search_bar_hint">在主畫面搜尋列中顯示「搜尋」</string>

@@ -396,6 +396,7 @@
     <string name="tray_take_out">Togli %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Scorciatoie delle app</string>
+    <string name="popup_more_shortcuts">Altre scorciatoie</string>
     <string name="edit_scope_home">Cambia solo questa icona. Il cassetto delle app mantiene il proprio nome e la propria icona.</string>
     <string name="edit_scope_drawer">Cambia l’app nel cassetto. Le icone nella Home mantengono il nome, ma prendono la nuova icona, a meno che non ne abbiano una propria.</string>
     <string name="labels_off_here">Qui le etichette sono disattivate</string>
@@ -479,6 +480,7 @@
     <string name="group_animations_apps">Apertura delle app</string>
     <string name="group_animations_pages">Pagine e cassetto delle app</string>
     <string name="group_animations_windows">Ricerca, cartelle e menu</string>
+    <string name="gesture_past_open_feed">Il primo scorrimento apre il feed. Il successivo, con il feed aperto, esegue questa azione.</string>
     <string name="permission_asks_reset">Mostra di nuovo le spiegazioni delle autorizzazioni</string>
     <string name="permission_asks_reset_summary">Ogni spiegazione verrà mostrata di nuovo prima della prossima richiesta</string>
     <string name="permission_asks_reset_done">Le spiegazioni verranno mostrate di nuovo</string>
@@ -798,6 +800,7 @@
     <string name="drawer_closing_dock">Nel dock</string>
     <string name="drawer_closing_fade">Dissolvenza</string>
     <string name="drawer_close_on_launch">Chiudi dopo l’avvio di un’app</string>
+    <string name="drawer_close_on_launch_summary">Se è disattivata, il cassetto è ancora aperto quando torni indietro o chiudi l’app. Il pulsante Home lo chiude sempre.</string>
     <string name="dock_hide_on_launch">Nascondi dopo l’avvio di un’app</string>
     <string name="dock_hide_on_launch_summary">Il dock riappare quando torni alla schermata Home</string>
     <string name="search_bar_hint">Mostra “Cerca” nella barra della Home</string>

@@ -392,6 +392,7 @@
     <string name="tray_take_out">%1$sを外す</string>
     <string name="tray_save">%1$s（%2$d）</string>
     <string name="popup_row_shortcuts">アプリのショートカット</string>
+    <string name="popup_more_shortcuts">その他のショートカット</string>
     <string name="edit_scope_home">このアイコンだけを変更します。アプリドロワーの名前とアイコンは変わりません。</string>
     <string name="edit_scope_drawer">ドロワーのアプリを変更します。ホームのアイコンの名前は変わりませんが、個別に設定していなければアイコンは新しいものになります。</string>
     <string name="labels_off_here">ここではラベルがオフになっています</string>
@@ -473,6 +474,7 @@
     <string name="group_animations_apps">アプリの起動</string>
     <string name="group_animations_pages">ページとアプリドロワー</string>
     <string name="group_animations_windows">検索、フォルダ、メニュー</string>
+    <string name="gesture_past_open_feed">1回目のスワイプでフィードが開きます。開いたフィードでもう一度スワイプすると、この操作が実行されます。</string>
     <string name="permission_asks_reset">権限の説明をもう一度表示</string>
     <string name="permission_asks_reset_summary">次に権限をリクエストする前に、それぞれの説明を再び表示します</string>
     <string name="permission_asks_reset_done">説明が再び表示されます</string>
@@ -784,6 +786,7 @@
     <string name="drawer_closing_dock">ドックに戻る</string>
     <string name="drawer_closing_fade">フェードアウト</string>
     <string name="drawer_close_on_launch">アプリの起動後に閉じる</string>
+    <string name="drawer_close_on_launch_summary">オフにすると、前の画面に戻ったときやアプリを閉じたときも、ドロワーは開いたままです。ホームボタンを押すと常に閉じます。</string>
     <string name="dock_hide_on_launch">アプリの起動後に隠す</string>
     <string name="dock_hide_on_launch_summary">ホーム画面に戻るとドックが再び表示されます</string>
     <string name="search_bar_hint">ホーム画面の検索バーに「検索」と表示</string>

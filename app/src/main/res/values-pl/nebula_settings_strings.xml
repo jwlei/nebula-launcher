@@ -398,6 +398,7 @@
     <string name="tray_take_out">Wyjmij: %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Skróty aplikacji</string>
+    <string name="popup_more_shortcuts">Więcej skrótów</string>
     <string name="edit_scope_home">Zmienia tylko tę ikonę. W menu aplikacji pozostają osobna nazwa i ikona.</string>
     <string name="edit_scope_drawer">Zmienia aplikację w menu aplikacji. Ikony na ekranie głównym zachowują nazwę, ale przejmują nową ikonę, chyba że mają własną.</string>
     <string name="labels_off_here">Etykiety są tu wyłączone</string>
@@ -482,6 +483,7 @@
     <string name="group_animations_apps">Otwieranie aplikacji</string>
     <string name="group_animations_pages">Strony i menu aplikacji</string>
     <string name="group_animations_windows">Wyszukiwanie, foldery i menu</string>
+    <string name="gesture_past_open_feed">Pierwsze przesunięcie otwiera kanał informacji. Następne, w otwartym kanale, wykonuje tę akcję.</string>
     <string name="permission_asks_reset">Pokazuj ponownie wyjaśnienia uprawnień</string>
     <string name="permission_asks_reset_summary">Każde wyjaśnienie pojawi się znowu przed kolejną prośbą</string>
     <string name="permission_asks_reset_done">Wyjaśnienia znów będą się pojawiać</string>
@@ -805,6 +807,7 @@
     <string name="drawer_closing_dock">Do docku</string>
     <string name="drawer_closing_fade">Zanikanie</string>
     <string name="drawer_close_on_launch">Zamykaj po uruchomieniu</string>
+    <string name="drawer_close_on_launch_summary">Po wyłączeniu menu aplikacji jest nadal otwarte, gdy wracasz lub zamykasz aplikację. Przycisk ekranu głównego zawsze je zamyka.</string>
     <string name="dock_hide_on_launch">Ukrywaj po uruchomieniu</string>
     <string name="dock_hide_on_launch_summary">Dock pojawia się znowu po powrocie na ekran główny</string>
     <string name="search_bar_hint">Pokazuj „Szukaj” w pasku na ekranie głównym</string>
