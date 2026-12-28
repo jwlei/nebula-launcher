@@ -605,8 +605,8 @@
     <string name="drawer_top_row_fill">最近使ったアプリで埋める</string>
     <string name="drawer_top_row_fill_summary">固定したアプリで埋まらないお気に入りの行の場所に、最近開いたアプリが入ります。オフにすると、固定したアプリだけを表示します。</string>
     <string name="drawer_top_row_excluded">お気に入りの行でおすすめしないアプリ</string>
-    <string name="top_row_pin">お気に入りの行に固定</string>
-    <string name="top_row_unpin">お気に入りの行から固定を解除</string>
+    <string name="top_row_pin">お気に入りに固定</string>
+    <string name="top_row_unpin">お気に入りの固定を解除</string>
     <string name="top_row_unpinned">%1$s をお気に入りの行から固定解除しました</string>
     <string name="top_row_dont_suggest">おすすめしない</string>
     <string name="top_row_not_suggested">%1$s はお気に入りの行でおすすめされなくなります</string>
@@ -638,7 +638,7 @@
     <string name="popup_shape_pills">個別のピル</string>
     <string name="popup_shape_roomy">丸みとゆとりのある形</string>
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
-    <string name="popup_items_note">アプリのメニューには常に「編集」と「アプリ情報」が表示されます。その他の項目は、長押しした対象によって変わります。お気に入りの行にあるアプリには「お気に入りの行に固定」が常に表示されます。</string>
+    <string name="popup_items_note">アプリのメニューには常に「編集」と「アプリ情報」が表示されます。その他の項目は、長押しした対象と場所によって変わります。「お気に入りに固定」は、お気に入りの行があるタブで表示され、その行にあるアプリには常に表示されます。</string>
     <string name="was_popup_shape">長押しメニューのスタイル</string>
     <string name="was_popup_card_bg">ショートカットをカードにまとめる</string>
     <string name="was_popup_group_shortcuts">ショートカットを分けて表示</string>

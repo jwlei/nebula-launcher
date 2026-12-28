@@ -2,7 +2,7 @@ package com.supernova.launcher.ui
 
 // Nebula: the popup rows that became a choice after lists of them were
 // already saved. Such a list doesn't name them, so it reads as the menu was
-// then: shortcuts shown, Pin to favorites row in the drawer's menu (the one
+// then: shortcuts shown, Pin to favorites in the drawer's menu (the one
 // whose defaults have it), and Make private where Hide from drawer was. Only
 // an answer that differs from that is saved, as "NO_" and the row's name.
 object LaterPopupRows {

@@ -617,8 +617,8 @@
     <string name="drawer_top_row_fill">Заполнять недавними приложениями</string>
     <string name="drawer_top_row_fill_summary">Недавно открытые приложения занимают в ряду избранного места, которые не заняты закреплёнными. Если выключено, в ряду только закреплённые приложения.</string>
     <string name="drawer_top_row_excluded">Не предлагать в ряду избранного</string>
-    <string name="top_row_pin">Закрепить в ряду избранного</string>
-    <string name="top_row_unpin">Открепить от ряда избранного</string>
+    <string name="top_row_pin">Закрепить в избранном</string>
+    <string name="top_row_unpin">Открепить от избранного</string>
     <string name="top_row_unpinned">Приложение «%1$s» откреплено от ряда избранного</string>
     <string name="top_row_dont_suggest">Не предлагать</string>
     <string name="top_row_not_suggested">Приложение «%1$s» не будет предлагаться в ряду избранного</string>
@@ -650,7 +650,7 @@
     <string name="popup_shape_pills">Отдельные капсулы</string>
     <string name="popup_shape_roomy">Скруглённое и просторное</string>
     <string name="popup_items_summary">Необязательные: %1$d на главном экране · %2$d в меню приложений</string>
-    <string name="popup_items_note">В меню приложения всегда есть «Изменить» и «О приложении». Остальные пункты зависят от того, что вы удерживаете. Пункт «Закрепить в ряду избранного» всегда есть у приложений в этом ряду.</string>
+    <string name="popup_items_note">В меню приложения всегда есть «Изменить» и «О приложении». Остальные пункты зависят от того, что и где вы удерживаете. Пункт «Закрепить в избранном» есть на вкладках с рядом избранного и всегда у приложений в этом ряду.</string>
     <string name="was_popup_shape">Стиль контекстного меню</string>
     <string name="was_popup_card_bg">Ярлыки на общей подложке</string>
     <string name="was_popup_group_shortcuts">Визуально группировать ярлыки</string>

@@ -609,8 +609,8 @@
     <string name="drawer_top_row_fill">Mit zuletzt geöffneten Apps auffüllen</string>
     <string name="drawer_top_row_fill_summary">Zuletzt geöffnete Apps nehmen die Plätze in der Favoritenreihe ein, die deine angehefteten Apps frei lassen. Aus: Die Reihe zeigt nur angeheftete Apps.</string>
     <string name="drawer_top_row_excluded">In der Favoritenreihe nicht vorschlagen</string>
-    <string name="top_row_pin">An Favoritenreihe anheften</string>
-    <string name="top_row_unpin">Von Favoritenreihe lösen</string>
+    <string name="top_row_pin">An Favoriten anheften</string>
+    <string name="top_row_unpin">Von Favoriten lösen</string>
     <string name="top_row_unpinned">%1$s von der Favoritenreihe gelöst</string>
     <string name="top_row_dont_suggest">Nicht vorschlagen</string>
     <string name="top_row_not_suggested">%1$s wird in der Favoritenreihe nicht mehr vorgeschlagen</string>
@@ -642,7 +642,7 @@
     <string name="popup_shape_pills">Einzelne Pillen</string>
     <string name="popup_shape_roomy">Rund und luftig</string>
     <string name="popup_items_summary">Optional: %1$d auf dem Startbildschirm · %2$d im Drawer</string>
-    <string name="popup_items_note">Das Menü einer App enthält immer „Bearbeiten“ und „App-Info“. Die übrigen Einträge hängen davon ab, was du gedrückt hältst. „An Favoritenreihe anheften“ ist bei Apps in dieser Reihe immer da.</string>
+    <string name="popup_items_note">Das Menü einer App enthält immer „Bearbeiten“ und „App-Info“. Die übrigen Einträge hängen davon ab, was du wo gedrückt hältst. „An Favoriten anheften“ erscheint in Tabs mit der Favoritenreihe und bei Apps in dieser Reihe immer.</string>
     <string name="was_popup_shape">Stil des Kontextmenüs</string>
     <string name="was_popup_card_bg">Verknüpfungen in einer Karte gruppieren</string>
     <string name="was_popup_group_shortcuts">Verknüpfungen optisch gruppieren</string>

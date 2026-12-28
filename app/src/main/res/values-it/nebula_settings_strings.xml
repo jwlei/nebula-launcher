@@ -613,8 +613,8 @@
     <string name="drawer_top_row_fill">Riempi con le app recenti</string>
     <string name="drawer_top_row_fill_summary">Le app aperte di recente occupano i posti della riga dei preferiti lasciati liberi dalle app fissate. Se disattivato, la riga mostra solo le app fissate.</string>
     <string name="drawer_top_row_excluded">Non suggerire nella riga dei preferiti</string>
-    <string name="top_row_pin">Fissa nella riga dei preferiti</string>
-    <string name="top_row_unpin">Rimuovi dalla riga dei preferiti</string>
+    <string name="top_row_pin">Fissa nei preferiti</string>
+    <string name="top_row_unpin">Non fissare più nei preferiti</string>
     <string name="top_row_unpinned">%1$s rimossa dalla riga dei preferiti</string>
     <string name="top_row_dont_suggest">Non suggerire</string>
     <string name="top_row_not_suggested">%1$s non verrà suggerita nella riga dei preferiti</string>
@@ -646,7 +646,7 @@
     <string name="popup_shape_pills">Pillole separate</string>
     <string name="popup_shape_roomy">Arrotondato e spazioso</string>
     <string name="popup_items_summary">Facoltative: %1$d nella Home · %2$d nel cassetto</string>
-    <string name="popup_items_note">Il menu di un’app contiene sempre “Modifica” e “Informazioni app”. Le altre voci dipendono da cosa tieni premuto. “Fissa nella riga dei preferiti” c’è sempre per le app di quella riga.</string>
+    <string name="popup_items_note">Il menu di un’app contiene sempre “Modifica” e “Informazioni app”. Le altre voci dipendono da cosa tieni premuto e dove. “Fissa nei preferiti” compare nelle schede che hanno la riga dei preferiti e sempre per le app di quella riga.</string>
     <string name="was_popup_shape">Stile del menu contestuale</string>
     <string name="was_popup_card_bg">Raggruppa le scorciatoie in un riquadro</string>
     <string name="was_popup_group_shortcuts">Raggruppa visivamente le scorciatoie</string>

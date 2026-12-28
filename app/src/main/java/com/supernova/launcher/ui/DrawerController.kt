@@ -4087,10 +4087,12 @@ class DrawerController(
     // showing, or All with the drawer closed.
     val rowTab: String? get() = dockTab.takeIf { isVisible }
 
-    // Nebula: whether the app is one that row can show.
+    // Nebula: whether the tab showing has the row, and the app is one it can
+    // show. Never with the drawer closed, as for an app held on the home screen.
     fun rowTakes(app: LaunchableApp): Boolean {
-        val perTab = DrawerExtras.of(viewModel.state.value.prefs).topRow.perTab
-        return !perTab || app in rowAppsOf(selectedTab.takeIf { isVisible })
+        val prefs = viewModel.state.value.prefs
+        if (!isVisible || !tabHasRow(selectedTab, prefs)) return false
+        return !DrawerExtras.of(prefs).topRow.perTab || app in rowAppsOf(selectedTab)
     }
 
     // Nebula: whether the view is one of the top rows' cells (TopRowMenu).

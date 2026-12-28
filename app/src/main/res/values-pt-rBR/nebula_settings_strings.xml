@@ -613,8 +613,8 @@
     <string name="drawer_top_row_fill">Preencher com apps recentes</string>
     <string name="drawer_top_row_fill_summary">Os apps abertos recentemente ocupam os lugares da linha de favoritos que seus apps fixados deixam livres. Desativado, a linha mostra só os apps fixados.</string>
     <string name="drawer_top_row_excluded">Não sugerir na linha de favoritos</string>
-    <string name="top_row_pin">Fixar na linha de favoritos</string>
-    <string name="top_row_unpin">Desafixar da linha de favoritos</string>
+    <string name="top_row_pin">Fixar nos favoritos</string>
+    <string name="top_row_unpin">Desafixar dos favoritos</string>
     <string name="top_row_unpinned">%1$s desafixado da linha de favoritos</string>
     <string name="top_row_dont_suggest">Não sugerir</string>
     <string name="top_row_not_suggested">%1$s não será sugerido na linha de favoritos</string>
@@ -646,7 +646,7 @@
     <string name="popup_shape_pills">Pílulas separadas</string>
     <string name="popup_shape_roomy">Arredondado e espaçoso</string>
     <string name="popup_items_summary">Opcionais: %1$d na tela inicial · %2$d na gaveta</string>
-    <string name="popup_items_note">O menu de um app sempre tem Editar e Informações do app. Os outros itens dependem do que você pressiona. “Fixar na linha de favoritos” sempre aparece nos apps dessa linha.</string>
+    <string name="popup_items_note">O menu de um app sempre tem Editar e Informações do app. Os outros itens dependem do que você pressiona e de onde. “Fixar nos favoritos” aparece nas abas que têm a linha de favoritos e sempre nos apps dessa linha.</string>
     <string name="was_popup_shape">Estilo do menu de contexto</string>
     <string name="was_popup_card_bg">Agrupar atalhos em um cartão</string>
     <string name="was_popup_group_shortcuts">Agrupar atalhos visualmente</string>

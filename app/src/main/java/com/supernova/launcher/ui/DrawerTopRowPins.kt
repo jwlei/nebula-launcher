@@ -42,13 +42,15 @@ internal fun LauncherViewModel.dropFromTopRow(packageName: String, userSerial: L
 }
 
 // Nebula: the top row's rows in a drawer app's menu, and the same as a screen
-// reader's actions on the app: Unpin from favorites row wherever a pinned app
-// is long-pressed, Pin to favorites row on any other, and Don't suggest on an
+// reader's actions on the app: Unpin from favorites wherever a pinned app
+// is long-pressed, Pin to favorites on any other, and Don't suggest on an
 // app the row shows unpinned. Outside the row, Pin goes by the menu's own list
 // (PopupExtraRow.FAVORITES_ROW); in it, Pin is always there.
-// None while the row is off or the drawer is locked, nor for a private space app, which it never
+// None on a tab without the row (Show on, or the row off), nor outside the
+// drawer, while it is locked, or for a private space app, which it never
 // shows. With a row on every tab it is the row of the tab showing, and an app
 // that tab doesn't list has no such rows (DrawerController.rowTakes).
+// They top the menu (MenuPlace.CONTEXT).
 // host: a view of the window the Undo bar shows in.
 class TopRowMenu(
     private val host: View,
@@ -62,16 +64,18 @@ class TopRowMenu(
         val context = host.context
         val inRow = drawer.inTopRow(anchor)
         if (pins().holds(TopRowPins.keyOf(app))) {
-            menu.addRow(context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item) {
+            menu.addRow(context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item, MenuPlace.CONTEXT) {
                 setPinned(app, false)
             }
             return
         }
         if (inRow || pinsAnywhere()) {
-            menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add) { setPinned(app, true) }
+            menu.addRow(context.getString(R.string.top_row_pin), R.drawable.ic_menu_add, MenuPlace.CONTEXT) {
+                setPinned(app, true)
+            }
         }
         if (inRow) {
-            menu.addRow(context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide) {
+            menu.addRow(context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide, MenuPlace.CONTEXT) {
                 dontSuggest(host, viewModel, app)
             }
         }
@@ -94,8 +98,7 @@ class TopRowMenu(
         PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
 
     private fun offered(app: LaunchableApp): Boolean =
-        viewModel.state.value.prefs.let { it.drawerFrequentRow && !DrawerLock.on(it) } &&
-            !app.privateSpace && drawer.rowTakes(app)
+        !DrawerLock.on(viewModel.state.value.prefs) && !app.privateSpace && drawer.rowTakes(app)
 
     private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(drawer.rowTab)
 

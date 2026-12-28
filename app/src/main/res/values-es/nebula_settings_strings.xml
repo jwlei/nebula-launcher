@@ -613,8 +613,8 @@
     <string name="drawer_top_row_fill">Rellenar con apps recientes</string>
     <string name="drawer_top_row_fill_summary">Las apps abiertas recientemente ocupan los sitios de la fila de favoritos que dejan tus apps fijadas. Desactivado, la fila solo muestra las apps fijadas.</string>
     <string name="drawer_top_row_excluded">No sugerir en la fila de favoritos</string>
-    <string name="top_row_pin">Fijar en la fila de favoritos</string>
-    <string name="top_row_unpin">Quitar de la fila de favoritos</string>
+    <string name="top_row_pin">Fijar en favoritos</string>
+    <string name="top_row_unpin">Dejar de fijar en favoritos</string>
     <string name="top_row_unpinned">%1$s se quitó de la fila de favoritos</string>
     <string name="top_row_dont_suggest">No sugerir</string>
     <string name="top_row_not_suggested">%1$s no se sugerirá en la fila de favoritos</string>
@@ -646,7 +646,7 @@
     <string name="popup_shape_pills">Píldoras separadas</string>
     <string name="popup_shape_roomy">Redondeado y amplio</string>
     <string name="popup_items_summary">Opcionales: %1$d en inicio · %2$d en el cajón</string>
-    <string name="popup_items_note">El menú de una app siempre incluye Editar e Información de la app. El resto de las opciones depende de lo que mantengas pulsado. «Fijar en la fila de favoritos» siempre aparece en las apps de esa fila.</string>
+    <string name="popup_items_note">El menú de una app siempre incluye Editar e Información de la app. El resto de las opciones depende de lo que mantengas pulsado y de dónde. «Fijar en favoritos» aparece en las pestañas que tienen la fila de favoritos y siempre en las apps de esa fila.</string>
     <string name="was_popup_shape">Estilo del menú contextual</string>
     <string name="was_popup_card_bg">Agrupar accesos directos en una tarjeta</string>
     <string name="was_popup_group_shortcuts">Agrupar visualmente los accesos directos</string>

@@ -617,8 +617,8 @@
     <string name="drawer_top_row_fill">Uzupełniaj ostatnimi aplikacjami</string>
     <string name="drawer_top_row_fill_summary">Ostatnio otwierane aplikacje zajmują w rzędzie ulubionych miejsca, których nie zajęły przypięte aplikacje. Po wyłączeniu rząd pokazuje tylko przypięte aplikacje.</string>
     <string name="drawer_top_row_excluded">Nie proponuj w rzędzie ulubionych</string>
-    <string name="top_row_pin">Przypnij do rzędu ulubionych</string>
-    <string name="top_row_unpin">Odepnij od rzędu ulubionych</string>
+    <string name="top_row_pin">Przypnij do ulubionych</string>
+    <string name="top_row_unpin">Odepnij od ulubionych</string>
     <string name="top_row_unpinned">Aplikacja %1$s została odpięta od rzędu ulubionych</string>
     <string name="top_row_dont_suggest">Nie proponuj</string>
     <string name="top_row_not_suggested">Aplikacja %1$s nie będzie proponowana w rzędzie ulubionych</string>
@@ -650,7 +650,7 @@
     <string name="popup_shape_pills">Osobne pigułki</string>
     <string name="popup_shape_roomy">Zaokrąglone i przestronne</string>
     <string name="popup_items_summary">Opcjonalne: %1$d na ekranie głównym · %2$d w menu aplikacji</string>
-    <string name="popup_items_note">Menu ikony aplikacji zawsze zawiera „Edytuj” i „O aplikacji”. Pozostałe pozycje zależą od przytrzymanego elementu. „Przypnij do rzędu ulubionych” jest zawsze dostępne dla aplikacji w tym rzędzie.</string>
+    <string name="popup_items_note">Menu ikony aplikacji zawsze zawiera „Edytuj” i „O aplikacji”. Pozostałe pozycje zależą od przytrzymanego elementu i miejsca. „Przypnij do ulubionych” pojawia się w zakładkach, które mają rząd ulubionych, i zawsze przy aplikacjach w tym rzędzie.</string>
     <string name="was_popup_shape">Styl menu podręcznego</string>
     <string name="was_popup_card_bg">Grupuj skróty na karcie</string>
     <string name="was_popup_group_shortcuts">Wizualnie grupuj skróty</string>

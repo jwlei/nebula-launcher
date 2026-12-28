@@ -609,8 +609,8 @@
     <string name="drawer_top_row_fill">Συμπλήρωση με πρόσφατες εφαρμογές</string>
     <string name="drawer_top_row_fill_summary">Οι πρόσφατα ανοιγμένες εφαρμογές παίρνουν τις θέσεις της σειράς αγαπημένων που αφήνουν οι καρφιτσωμένες. Όταν είναι ανενεργό, η σειρά δείχνει μόνο τις καρφιτσωμένες εφαρμογές.</string>
     <string name="drawer_top_row_excluded">Να μην προτείνονται στη σειρά αγαπημένων</string>
-    <string name="top_row_pin">Καρφίτσωμα στη σειρά αγαπημένων</string>
-    <string name="top_row_unpin">Ξεκαρφίτσωμα από τη σειρά αγαπημένων</string>
+    <string name="top_row_pin">Καρφίτσωμα στα αγαπημένα</string>
+    <string name="top_row_unpin">Ξεκαρφίτσωμα από τα αγαπημένα</string>
     <string name="top_row_unpinned">Η εφαρμογή %1$s ξεκαρφιτσώθηκε από τη σειρά αγαπημένων</string>
     <string name="top_row_dont_suggest">Να μην προτείνεται</string>
     <string name="top_row_not_suggested">Η εφαρμογή %1$s δεν θα προτείνεται στη σειρά αγαπημένων</string>
@@ -642,7 +642,7 @@
     <string name="popup_shape_pills">Ξεχωριστές κάψουλες</string>
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
-    <string name="popup_items_note">Το μενού μιας εφαρμογής έχει πάντα Επεξεργασία και Πληροφορίες εφαρμογής. Τα υπόλοιπα στοιχεία εξαρτώνται από το τι πατάτε. Το «Καρφίτσωμα στη σειρά αγαπημένων» υπάρχει πάντα στις εφαρμογές αυτής της σειράς.</string>
+    <string name="popup_items_note">Το μενού μιας εφαρμογής έχει πάντα Επεξεργασία και Πληροφορίες εφαρμογής. Τα υπόλοιπα στοιχεία εξαρτώνται από το τι πατάτε και πού. Το «Καρφίτσωμα στα αγαπημένα» εμφανίζεται στις καρτέλες που έχουν τη σειρά αγαπημένων και πάντα στις εφαρμογές αυτής της σειράς.</string>
     <string name="was_popup_shape">Στυλ μενού παρατεταμένου πατήματος</string>
     <string name="was_popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
     <string name="was_popup_group_shortcuts">Οπτική ομαδοποίηση συντομεύσεων</string>

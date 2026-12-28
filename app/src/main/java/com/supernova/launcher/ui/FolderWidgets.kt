@@ -99,7 +99,7 @@ class FolderWidgets(
             }
         }
         if (widget == null) return
-        menu.addRow(context.getString(R.string.widget_folder_menu), R.drawable.ic_menu_settings) {
+        menu.addRow(context.getString(R.string.widget_folder_menu), R.drawable.ic_menu_settings, MenuPlace.CONTEXT) {
             host.openWidgetMenu(widget, from)
         }
     }

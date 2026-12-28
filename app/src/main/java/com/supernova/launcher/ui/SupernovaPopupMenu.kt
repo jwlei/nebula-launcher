@@ -6,6 +6,7 @@ import android.graphics.PointF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -62,7 +63,7 @@ enum class PopupExtraRow {
     SHORTCUTS,
     LOCK,
 
-    // Nebula: Pin to favorites row, on an app outside that row (TopRowMenu).
+    // Nebula: Pin to favorites, on an app outside that row (TopRowMenu).
     FAVORITES_ROW;
 
     companion object {
@@ -86,9 +87,10 @@ object PopupRows {
         PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
         PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS
     )
-    // Drawer groups is in Add to, the menu's first row.
+    // Pin to favorites tops the menu (MenuPlace.CONTEXT); Drawer groups is
+    // in Add to, the first row under it.
     val drawerChoices = listOf(
-        PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.FAVORITES_ROW, PopupExtraRow.HIDE, PopupExtraRow.LOCK
+        PopupExtraRow.FAVORITES_ROW, PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK
     ) + homeChoices
 
     // Nebula: the rows that work on this Android. From 14 on it ends no other
@@ -160,7 +162,10 @@ enum class PopupMenuStyle {
 // Where an action goes among a menu's actions, whatever order they are
 // added in: what takes the item away (Remove, Uninstall) always ends them,
 // with App info right before it.
-enum class MenuPlace { ACTION, APP_INFO, REMOVE }
+// Nebula: CONTEXT, over the others with a rule under them: the rows the item
+// has only for where it was held (a tab with the favorites row, the drawer's
+// dock, the New tab, a folder), not for what it is.
+enum class MenuPlace { CONTEXT, ACTION, APP_INFO, REMOVE }
 
 private const val FOLD_CHEVRON_DP = 18
 private const val FOLD_CHEVRON_GAP_DP = 12
@@ -169,6 +174,8 @@ private const val FOLD_TURN_MS = Motion.SHORT_MS
 private const val HALF_TURN = 180f
 private const val DIVIDER_MARGIN_DP = 6
 private const val DIVIDER_INSET_DP = 14
+// How much of the menu's width the rule under its CONTEXT rows takes.
+private const val CONTEXT_RULE = 0.7f
 
 class SupernovaPopupMenu(
     private val context: Context,
@@ -848,6 +855,7 @@ class SupernovaPopupMenu(
     // hintShown: with less room than its rows take, to show its scroll hint.
     fun previewView(hintShown: Boolean = false): View {
         balanceActionStrips()
+        ruleContext()
         scroller.still = true
         scroller.short = hintShown
         bubble?.takeIf { arrow }?.let { it.point(up = true, tipX = it.inset) }
@@ -859,6 +867,7 @@ class SupernovaPopupMenu(
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()
         balanceActionStrips()
+        ruleContext()
 
         // Placed absolutely rather than as a drop-down: showAsDropDown only
         // slides a too-tall popup, it doesn't flip it, so an anchor near the
@@ -986,16 +995,26 @@ class SupernovaPopupMenu(
         }
         if (lastGroup != null && lastGroup != group && !afterTiles) {
             // Android 12 spaces groups instead of ruling them apart.
-            if (style == PopupMenuStyle.ANDROID12) {
-                content.addView(
-                    View(context).apply { tag = SEPARATOR },
-                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
-                )
-            } else {
-                content.addView(divider(context, dividerColor).apply { tag = SEPARATOR })
-            }
+            val rule = if (style == PopupMenuStyle.BLOCK) divider(context, dividerColor) else gap()
+            content.addView(rule.apply { tag = SEPARATOR })
         }
         lastGroup = group
+    }
+
+    private fun gap(): View = View(context).apply {
+        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
+    }
+
+    // Nebula: the rule under the rows of where the item was held
+    // (MenuPlace.CONTEXT), once every row is in. Pills has no slab to draw it
+    // on and gets a gap. None under icons in a row, where they only come first.
+    // Shorter than the rule between groups, in the middle: these are still the
+    // item's own actions.
+    private fun ruleContext() {
+        if (actionIcons || MenuPlace.CONTEXT !in places.values) return
+        val next = places.entries.firstOrNull { it.value > MenuPlace.CONTEXT }?.key ?: return
+        val rule = if (style == PopupMenuStyle.PILLS) gap() else divider(context, dividerColor, CONTEXT_RULE)
+        content.addView(rule.apply { tag = SEPARATOR }, content.indexOfChild(next))
     }
 
     private fun buildRow(
@@ -1092,14 +1111,16 @@ class SupernovaPopupMenu(
     }
 }
 
-// The rule between two groups of rows.
-private fun divider(context: Context, color: Int): View = View(context).apply {
-    setBackgroundColor(color)
+// The rule between two groups of rows. share: how much of the menu's width it
+// takes, centred; null for all but its margins.
+private fun divider(context: Context, color: Int, share: Float? = null): View = View(context).apply {
+    val side = share?.let { (1f - it) / 2 } ?: 0f
+    background = InsetDrawable(ColorDrawable(color), side, 0f, side, 0f)
     layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)).apply {
         topMargin = context.dp(DIVIDER_MARGIN_DP)
         bottomMargin = context.dp(DIVIDER_MARGIN_DP)
-        marginStart = context.dp(DIVIDER_INSET_DP)
-        marginEnd = context.dp(DIVIDER_INSET_DP)
+        marginStart = if (share == null) context.dp(DIVIDER_INSET_DP) else 0
+        marginEnd = marginStart
     }
 }
 

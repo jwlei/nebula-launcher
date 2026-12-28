@@ -48,7 +48,7 @@ class DrawerDockRows(
         if (!dock.enabled || !drawer.isVisible || extras.locked) return
         val tab = drawer.dockTab
         if (dock.holds(tab, key)) {
-            menu.addRow(context.getString(remove), R.drawable.ic_menu_remove_item) {
+            menu.addRow(context.getString(remove), R.drawable.ic_menu_remove_item, MenuPlace.CONTEXT) {
                 viewModel.editDrawerDock { withRemoved(tab, key) }
                 onRemoved(dock)
             }

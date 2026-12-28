@@ -14,7 +14,9 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.TopRowPins
 import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.data.supernovaUsageStore
 import com.supernova.launcher.gesture.GestureAction
@@ -65,9 +67,7 @@ class FavoritesRowPinTest {
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
         find("workspacePager")
-        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
-        find("drawerSheet")
-        device.waitForIdle()
+        openDrawer()
     }
 
     @After
@@ -98,6 +98,8 @@ class FavoritesRowPinTest {
     fun theMenuPinsAnAppOfTheList() {
         hold(listApp())
         val pin = checkNotNull(menuRow(R.string.top_row_pin)) { "no Pin in the menu" }
+        val edit = checkNotNull(menuRow(R.string.edit)) { "no Edit in the menu" }
+        assertTrue("Pin isn't over the app's own rows", pin.visibleBounds.bottom < edit.visibleBounds.top)
         pin.click()
         assertEquals(1, stored { it.topRow.pins.isNotEmpty() }.topRow.pins.size)
     }
@@ -112,6 +114,47 @@ class FavoritesRowPinTest {
         device.pressBack()
         hold(rowApp())
         assertNotNull("no Pin on an app of the row", menuRow(R.string.top_row_pin))
+    }
+
+    // Show on, under Favorites row: All apps leaves a tab without the row, and
+    // its apps without Pin; Every tab gives it both.
+    @Test
+    fun aTabWithoutTheRowHasNoPin() {
+        openTheTab(rowOnEveryTab = false)
+        hold(listApp())
+        assertNotNull("no menu", menuRow(R.string.app_info))
+        assertNull("Pin in a tab without the row", device.findObject(By.text(context.getString(R.string.top_row_pin))))
+    }
+
+    @Test
+    fun aTabWithARowOfItsOwnHasPin() {
+        openTheTab(rowOnEveryTab = true)
+        hold(listApp())
+        checkNotNull(menuRow(R.string.top_row_pin)) { "no Pin in a tab with the row" }.click()
+        val topRow = stored { it.topRow.tabs.isNotEmpty() }.topRow
+        assertEquals("pinned to another tab's row", setOf(TAB), topRow.tabs.keys)
+        assertEquals(emptyList<String>(), topRow.pins)
+    }
+
+    // A tab with every app in it, which the drawer opens on.
+    private fun openTheTab(rowOnEveryTab: Boolean) {
+        device.pressHome()
+        assertTrue("the drawer stayed open", device.wait(Until.gone(By.res(context.packageName, "drawerSheet")), WAIT_MS))
+        runBlocking {
+            val apps = context.getSystemService(LauncherApps::class.java)
+                .getActivityList(null, Process.myUserHandle())
+                .map { "0/${it.componentName.packageName}/${it.componentName.className}" }
+            preferences.saveDrawerGroup(DrawerGroup(TAB, apps.toSet(), id = TAB))
+            preferences.set(Pref.drawerDefaultTab, TAB)
+            preferences.set(Pref.drawerExtras, DrawerExtras(topRow = TopRowPins(perTab = rowOnEveryTab)).encode())
+        }
+        openDrawer()
+    }
+
+    private fun openDrawer() {
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        find("drawerSheet")
+        device.waitForIdle()
     }
 
     @Test
@@ -165,5 +208,6 @@ class FavoritesRowPinTest {
         const val HOLD_ALONE_STEPS = 200
         const val LOW = 0.8f
         const val OPENED = 5
+        const val TAB = "Test tab"
     }
 }

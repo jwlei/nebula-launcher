@@ -613,8 +613,8 @@
     <string name="drawer_top_row_fill">Compléter avec les applis récentes</string>
     <string name="drawer_top_row_fill_summary">Les applis ouvertes récemment prennent les places de la ligne des favoris que vos applis épinglées laissent libres. Désactivé, la ligne n’affiche que les applis épinglées.</string>
     <string name="drawer_top_row_excluded">Ne pas suggérer dans la ligne des favoris</string>
-    <string name="top_row_pin">Épingler à la ligne des favoris</string>
-    <string name="top_row_unpin">Retirer de la ligne des favoris</string>
+    <string name="top_row_pin">Épingler aux favoris</string>
+    <string name="top_row_unpin">Désépingler des favoris</string>
     <string name="top_row_unpinned">%1$s retirée de la ligne des favoris</string>
     <string name="top_row_dont_suggest">Ne pas suggérer</string>
     <string name="top_row_not_suggested">%1$s ne sera plus suggérée dans la ligne des favoris</string>
@@ -646,7 +646,7 @@
     <string name="popup_shape_pills">Pilules séparées</string>
     <string name="popup_shape_roomy">Arrondi et spacieux</string>
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
-    <string name="popup_items_note">Le menu d’une appli contient toujours Modifier et Infos sur l’appli. Les autres lignes dépendent de l’élément sur lequel vous appuyez. « Épingler à la ligne des favoris » est toujours présent pour les applis de cette ligne.</string>
+    <string name="popup_items_note">Le menu d’une appli contient toujours Modifier et Infos sur l’appli. Les autres lignes dépendent de l’élément sur lequel vous appuyez et de l’endroit. « Épingler aux favoris » apparaît dans les onglets qui ont la ligne des favoris, et toujours pour les applis de cette ligne.</string>
     <string name="was_popup_shape">Style du menu d’appui long</string>
     <string name="was_popup_card_bg">Regrouper les raccourcis dans une carte</string>
     <string name="was_popup_group_shortcuts">Regrouper visuellement les raccourcis</string>

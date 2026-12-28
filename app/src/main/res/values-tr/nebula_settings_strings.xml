@@ -609,8 +609,8 @@
     <string name="drawer_top_row_fill">Son uygulamalarla doldur</string>
     <string name="drawer_top_row_fill_summary">Son açılan uygulamalar, favoriler satırında sabitlediğiniz uygulamaların boş bıraktığı yerleri alır. Kapalıyken satır yalnızca sabitlenen uygulamaları gösterir.</string>
     <string name="drawer_top_row_excluded">Favoriler satırında önerme</string>
-    <string name="top_row_pin">Favoriler satırına sabitle</string>
-    <string name="top_row_unpin">Favoriler satırından kaldır</string>
+    <string name="top_row_pin">Favorilere sabitle</string>
+    <string name="top_row_unpin">Favorilerden sabitlemeyi kaldır</string>
     <string name="top_row_unpinned">%1$s favoriler satırından kaldırıldı</string>
     <string name="top_row_dont_suggest">Önerme</string>
     <string name="top_row_not_suggested">%1$s favoriler satırında önerilmeyecek</string>
@@ -642,7 +642,7 @@
     <string name="popup_shape_pills">Ayrı kapsüller</string>
     <string name="popup_shape_roomy">Yuvarlak ve ferah</string>
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
-    <string name="popup_items_note">Bir uygulamanın menüsünde her zaman Düzenle ve Uygulama bilgileri bulunur. Diğer satırlar neye bastığınıza bağlıdır. “Favoriler satırına sabitle” o satırdaki uygulamalarda her zaman bulunur.</string>
+    <string name="popup_items_note">Bir uygulamanın menüsünde her zaman Düzenle ve Uygulama bilgileri bulunur. Diğer satırlar neye ve nerede bastığınıza bağlıdır. “Favorilere sabitle”, favoriler satırı olan sekmelerde görünür ve o satırdaki uygulamalarda her zaman bulunur.</string>
     <string name="was_popup_shape">Uzun basma menüsü stili</string>
     <string name="was_popup_card_bg">Kısayolları bir kartta topla</string>
     <string name="was_popup_group_shortcuts">Kısayolları görsel olarak grupla</string>

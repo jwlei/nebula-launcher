@@ -46,14 +46,14 @@ class PopupRowsTest {
         }
     }
 
-    // As the menu itself has them: Add to first, Uninstall last of the
-    // actions, the app's shortcuts at the end.
+    // As the menu itself has them: Pin to favorites over Add to, Uninstall
+    // last of the actions, the app's shortcuts at the end.
     @Test
     fun theRowsAreListedInTheMenusOrder() {
         val home = listOf(PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, UNINSTALL, SHORTCUTS)
 
         assertEquals(home, PopupRows.homeChoices)
-        assertEquals(listOf(DRAWER_GROUPS, FAVORITES_ROW, HIDE, LOCK) + home, PopupRows.drawerChoices)
+        assertEquals(listOf(FAVORITES_ROW, DRAWER_GROUPS, HIDE, LOCK) + home, PopupRows.drawerChoices)
     }
 
     // Android 14 (34) ended a launcher's say over other apps' processes.

@@ -5461,7 +5461,7 @@ class LauncherActivity :
             emptyList()
         }
 
-    // Nebula: Pin to favorites row, Unpin from favorites row and Don't suggest.
+    // Nebula: Pin to favorites, Unpin from favorites and Don't suggest.
     private val topRowMenu by lazy { com.supernova.launcher.ui.TopRowMenu(binding.root, viewModel, drawer) }
 
     // Nebula: with the A-Z list, on or off its favorites.
@@ -5470,7 +5470,8 @@ class LauncherActivity :
         val favorite = com.supernova.launcher.modes.FavoriteStore.holds(viewModel, app)
         menu.addRow(
             getString(if (favorite) R.string.list_favorite_drop else R.string.list_favorite_add),
-            if (favorite) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_add
+            if (favorite) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_add,
+            MenuPlace.CONTEXT
         ) { com.supernova.launcher.modes.FavoriteToggle.run(binding.root, viewModel, app, sayAdded = false) }
     }
 
@@ -6722,7 +6723,7 @@ class LauncherActivity :
         barHost: () -> View?,
         applied: (com.supernova.launcher.data.LauncherModel) -> Unit
     ) {
-        menu.addRow(getString(R.string.remove_from_folder), R.drawable.ic_menu_add) {
+        menu.addRow(getString(R.string.remove_from_folder), R.drawable.ic_menu_add, MenuPlace.CONTEXT) {
             val page = pageForFolderMembers(folder)
             val spot = com.supernova.launcher.ui.TappedPlacement.find(viewModel, page) ?: return@addRow
             val before = viewModel.state.value.model
@@ -7380,7 +7381,7 @@ class LauncherActivity :
     // Nebula: an app on the New tab taken off it, without a place of its own.
     private fun addRemoveFromNewRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
         if (!drawer.newTabShown || app !in viewModel.newApps()) return
-        menu.addRow(getString(R.string.new_apps_remove), R.drawable.ic_menu_remove_item) {
+        menu.addRow(getString(R.string.new_apps_remove), R.drawable.ic_menu_remove_item, MenuPlace.CONTEXT) {
             drawer.tabMove.clearNew(listOf(app), getString(R.string.new_apps_removed))
         }
     }
