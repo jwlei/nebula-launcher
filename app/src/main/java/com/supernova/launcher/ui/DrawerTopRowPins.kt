@@ -44,7 +44,7 @@ internal fun LauncherViewModel.dropFromTopRow(packageName: String, userSerial: L
 // Nebula: the top row's rows in a drawer app's menu, and the same as a screen
 // reader's actions on the app: Pin to favorites row or Unpin from favorites row wherever
 // the app is long-pressed, and Don't suggest on an app the row shows unpinned.
-// None while the row is off, nor for a private space app, which it never
+// None while the row is off or the drawer is locked, nor for a private space app, which it never
 // shows. With a row on every tab it is the row of the tab showing, and an app
 // that tab doesn't list has no such rows (DrawerController.rowTakes).
 // host: a view of the window the Undo bar shows in.
@@ -90,7 +90,8 @@ class TopRowMenu(
     }
 
     private fun offered(app: LaunchableApp): Boolean =
-        viewModel.state.value.prefs.drawerFrequentRow && !app.privateSpace && drawer.rowTakes(app)
+        viewModel.state.value.prefs.let { it.drawerFrequentRow && !DrawerLock.on(it) } &&
+            !app.privateSpace && drawer.rowTakes(app)
 
     private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(drawer.rowTab)
 
@@ -113,8 +114,9 @@ class TopRowMenu(
 
         // Don't suggest as a screen reader's action on one of the row's own
         // apps that isn't pinned (DrawerController.rowEntries).
+        // None while the drawer is locked.
         internal fun suggestedActions(host: View, viewModel: LauncherViewModel, app: LaunchableApp): List<IconAction> =
-            listOf(
+            if (DrawerLock.on(viewModel.state.value.prefs)) emptyList() else listOf(
                 IconAction(R.id.a11y_top_row_dont_suggest, R.string.top_row_dont_suggest) {
                     dontSuggest(host, viewModel, app)
                 }
@@ -122,9 +124,9 @@ class TopRowMenu(
     }
 }
 
-// Nebula: Settings' Don't suggest in the favorites row, under
-// Favorites row: the apps kept out of the ones that fill it, ticked. A tick applies at once, with Undo in a
-// bar, as in HiddenAppsPicker.
+// Nebula: Settings' Don't suggest in the favorites row, under Favorites row:
+// the apps kept out of the ones that fill it, ticked. A tick applies at once,
+// with Undo in a bar, as in HiddenAppsPicker.
 object TopRowExcludedPicker {
 
     fun show(activity: Activity, viewModel: LauncherViewModel) {

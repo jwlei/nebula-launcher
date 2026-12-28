@@ -751,7 +751,7 @@
     <!-- Under Favorites row: the drawer tabs that have it, All apps (badged_apps_all, the All tab alone) or Every tab, each followed by its _how. -->
     <string name="drawer_top_row_show_on">Show on</string>
     <string name="drawer_top_row_every_tab">Every tab</string>
-    <string name="drawer_top_row_all_how">one row, on the drawer\'s All tab</string>
+    <string name="drawer_top_row_all_how">on the drawer\'s All tab only</string>
     <string name="drawer_top_row_every_tab_how">each tab has its own pinned apps and fills up with its own recent apps</string>
     <!-- Under Favorites row: which end of the drawer it is at, Top or Bottom (tab_bar_top, tab_bar_bottom), each followed by its _how. -->
     <string name="drawer_top_row_position">Position</string>
@@ -770,6 +770,8 @@
     <!-- A drawer app's long-press menu, and a screen reader's actions on it. Don't suggest is on an app the row shows that isn't pinned. -->
     <string name="top_row_pin">Pin to favorites row</string>
     <string name="top_row_unpin">Unpin from favorites row</string>
+    <!-- In the Undo bar after a pinned app was dragged off the favorites row. -->
+    <string name="top_row_unpinned">%1$s unpinned from the favorites row</string>
     <string name="top_row_dont_suggest">Don\'t suggest</string>
     <!-- Said in a bar with Undo: %1$s is the app's name. -->
     <string name="top_row_not_suggested">%1$s won\'t be suggested in the favorites row</string>

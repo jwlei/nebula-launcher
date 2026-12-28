@@ -321,4 +321,17 @@ class TopRowPinsTest {
         assertEquals(null, TopRowPlace.lineAt(atBottom, 270f, 16))
         assertEquals(null, TopRowPlace.lineAt(emptyList(), 0f, 16))
     }
+
+    @Test
+    fun `an app dragged off the row comes back to its place`() {
+        val before = listOf("a", "b", "c", "d")
+        fun back(now: List<String>, key: String) = TopRowPins(pins = now).withPinBack(before, key).pins
+        assertEquals(before, back(listOf("a", "c", "d"), "b"))
+        assertEquals(before, back(listOf("b", "c", "d"), "a"))
+        assertEquals(before, back(listOf("a", "b", "c"), "d"))
+        // The row changed meanwhile: beside the pin it came after.
+        assertEquals(listOf("d", "a", "c"), back(listOf("d", "a"), "c"))
+        // Pinned again already, once is enough.
+        assertEquals(before, back(before, "b"))
+    }
 }

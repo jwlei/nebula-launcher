@@ -110,7 +110,13 @@ internal class TopRowCells(
 
     fun pin(app: LaunchableApp, index: Int) = pin(TopRowPins.keyOf(app), index)
 
-    fun unpin(key: String) = viewModel.editTopRow(tab()) { withoutPin(key) }
+    // Off the rows; what it returns puts it back where it was, on that tab.
+    fun unpin(key: String): () -> Unit {
+        val from = tab()
+        val before = pins().pins
+        viewModel.editTopRow(from) { withoutPin(key) }
+        return { viewModel.editTopRow(from) { withPinBack(before, key) } }
+    }
 
     // Don't suggest, on an app that fills the rows.
     fun suggestedActions(host: View, app: LaunchableApp): List<IconAction> =
@@ -141,7 +147,9 @@ internal class TopRowDrag(
     private val cells: TopRowCells,
     // Where the picture is drawn: the drawer's root.
     private val host: ViewGroup,
-    private val home: HomeDropMark
+    private val home: HomeDropMark,
+    // A pinned app was let go over the list: its key, and the way back.
+    private val onUnpinned: (String, () -> Unit) -> Unit
 ) : LiveDragController.WindowDrag {
 
     private val context get() = host.context
@@ -208,7 +216,7 @@ internal class TopRowDrag(
         end()
         when {
             app == null || made == null || made == from -> Unit
-            made == OFF -> cells.unpin(app)
+            made == OFF -> onUnpinned(app, cells.unpin(app))
             else -> cells.pin(app, made)
         }
     }

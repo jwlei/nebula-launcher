@@ -33,6 +33,7 @@ import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.TopRowPins
 import com.supernova.launcher.data.TopRowPlace
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
@@ -3398,7 +3399,7 @@ class DrawerController(
             !canReorder() -> null
             // Nebula: a pinned app moves among the top rows' pins. First: in
             // the list's styles the rows are in the list's own header.
-            inTopRow(anchor) -> TopRowDrag(topRowCells, root, home)
+            inTopRow(anchor) -> TopRowDrag(topRowCells, root, home, ::offerUndoUnpin)
             anchor.isDescendantOf(rows.area) ->
                 DrawerReorderDrag(
                     rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs, topRowCells::landing),
@@ -3539,6 +3540,12 @@ class DrawerController(
 
     // The drag made a custom order: said so, with Undo back to the sort
     // and the order there were before it.
+    // Nebula: an app dragged off the favorites row.
+    private fun offerUndoUnpin(key: String, back: () -> Unit) {
+        val app = viewModel.visibleApps().firstOrNull { TopRowPins.keyOf(it) == key } ?: return
+        undo.offer(context.getString(R.string.top_row_unpinned, app.label), onUndo = back)
+    }
+
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
         undo.offer(context.getString(R.string.custom_order_set)) {
             draggedOrder = null

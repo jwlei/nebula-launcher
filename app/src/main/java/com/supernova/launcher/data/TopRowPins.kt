@@ -69,6 +69,15 @@ data class TopRowPins(
 
     fun withoutPin(key: String): TopRowPins = copy(pins = pins - key)
 
+    // One taken off by a drag back (Undo), where it was among those before.
+    fun withPinBack(before: List<String>, key: String): TopRowPins {
+        val at = before.indexOf(key)
+        if (at < 0 || holds(key)) return this
+        // After the nearest pin before it that is still there.
+        val after = before.take(at).lastOrNull { it in pins }
+        return pins.indexOf(after).let { copy(pins = pins.take(it + 1) + key + pins.drop(it + 1)) }
+    }
+
     fun withExcluded(key: String, on: Boolean): TopRowPins =
         copy(excluded = if (on) excluded + key else excluded - key)
 
