@@ -473,7 +473,6 @@
     <string name="group_animations_apps">アプリの起動</string>
     <string name="group_animations_pages">ページとアプリドロワー</string>
     <string name="group_animations_windows">検索、フォルダ、メニュー</string>
-    <string name="needs_feed_off_swipe">フィードを開きます。このスワイプを使うには、「フィード」ページでフィードをオフにしてください</string>
     <string name="permission_asks_reset">権限の説明をもう一度表示</string>
     <string name="permission_asks_reset_summary">次に権限をリクエストする前に、それぞれの説明を再び表示します</string>
     <string name="permission_asks_reset_done">説明が再び表示されます</string>

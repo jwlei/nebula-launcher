@@ -476,7 +476,6 @@
     <string name="group_animations_apps">Άνοιγμα εφαρμογών</string>
     <string name="group_animations_pages">Σελίδες και συρτάρι εφαρμογών</string>
     <string name="group_animations_windows">Αναζήτηση, φάκελοι και μενού</string>
-    <string name="needs_feed_off_swipe">Ανοίγει τη ροή. Για να χρησιμοποιήσετε αυτή τη σύρση, απενεργοποιήστε τη ροή στη σελίδα Ροή</string>
     <string name="permission_asks_reset">Εμφάνιση των επεξηγήσεων δικαιωμάτων ξανά</string>
     <string name="permission_asks_reset_summary">Κάθε επεξήγηση εμφανίζεται ξανά πριν από το επόμενο αίτημα</string>
     <string name="permission_asks_reset_done">Οι επεξηγήσεις θα εμφανίζονται ξανά</string>

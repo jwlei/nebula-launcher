@@ -478,7 +478,6 @@
     <string name="section_drawer_summary">Oppsett, søkefelt, faner, mapper og dokk</string>
     <string name="section_search_summary">Hva søket finner, søkemotor og søkefelt</string>
     <string name="launcher_settings">Språk og app</string>
-    <string name="needs_feed_off_swipe">Åpner feeden. Slå av feeden under Feed for å bruke dette sveipet</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>

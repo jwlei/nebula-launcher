@@ -76,6 +76,9 @@ class FeedRightSwipeTest {
         val prefs = LauncherPrefs(gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, target)))
         assertEquals(target, FeedRightSwipe.binding(prefs))
         assertNull(FeedRightSwipe.binding(prefs.copy(infiniteScroll = true)))
+        // Nebula: one page alone doesn't loop, and a feed on the right goes by the swipe left.
+        assertEquals(target, FeedRightSwipe.binding(prefs.copy(infiniteScroll = true), pages = 1))
+        assertNull(FeedRightSwipe.binding(prefs, rtl = true))
         assertNull(FeedRightSwipe.binding(prefs.copy(feedEnabled = false)))
         assertNull(FeedRightSwipe.binding(LauncherPrefs()))
         assertNull(FeedRightSwipe.binding(LauncherPrefs(gestureBindings = setOf("SWIPE_RIGHT:OPEN_FEED"))))

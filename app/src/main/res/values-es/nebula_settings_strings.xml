@@ -479,7 +479,6 @@
     <string name="group_animations_apps">Apertura de apps</string>
     <string name="group_animations_pages">Páginas y cajón de aplicaciones</string>
     <string name="group_animations_windows">Búsqueda, carpetas y menús</string>
-    <string name="needs_feed_off_swipe">Abre el feed. Para usar este gesto, desactiva el feed en la página Feed</string>
     <string name="permission_asks_reset">Volver a mostrar las explicaciones de los permisos</string>
     <string name="permission_asks_reset_summary">Cada explicación se muestra de nuevo antes de la próxima solicitud</string>
     <string name="permission_asks_reset_done">Las explicaciones se volverán a mostrar</string>

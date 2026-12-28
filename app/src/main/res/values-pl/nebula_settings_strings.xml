@@ -482,7 +482,6 @@
     <string name="group_animations_apps">Otwieranie aplikacji</string>
     <string name="group_animations_pages">Strony i menu aplikacji</string>
     <string name="group_animations_windows">Wyszukiwanie, foldery i menu</string>
-    <string name="needs_feed_off_swipe">Otwiera kanał informacji. Aby użyć tego przesunięcia, wyłącz go na stronie „Kanał informacji”</string>
     <string name="permission_asks_reset">Pokazuj ponownie wyjaśnienia uprawnień</string>
     <string name="permission_asks_reset_summary">Każde wyjaśnienie pojawi się znowu przed kolejną prośbą</string>
     <string name="permission_asks_reset_done">Wyjaśnienia znów będą się pojawiać</string>

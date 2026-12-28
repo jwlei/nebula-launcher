@@ -612,8 +612,8 @@
     <string name="group_animations_apps">Opening apps</string>
     <string name="group_animations_pages">Pages and app drawer</string>
     <string name="group_animations_windows">Search, folders and menus</string>
-    <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
-    <string name="needs_feed_off_swipe">Opens the feed. To use this swipe, turn the feed off on the Feed page</string>
+    <!-- Nebula: under the action picked for the swipe the feed opens with (right, or left in a right-to-left language), while the feed is on (FeedSwipe). "this" is that action. -->
+    <string name="gesture_past_open_feed">The first swipe opens the feed. The next one, on the open feed, does this.</string>
     <string name="app_language_keywords" translatable="false">language</string>
     <string name="permission_asks_reset">Show permission explanations again</string>
     <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>

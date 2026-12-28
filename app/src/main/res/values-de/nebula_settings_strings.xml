@@ -476,7 +476,6 @@
     <string name="group_animations_apps">Öffnen von Apps</string>
     <string name="group_animations_pages">Seiten und App-Drawer</string>
     <string name="group_animations_windows">Suche, Ordner und Menüs</string>
-    <string name="needs_feed_off_swipe">Öffnet den Feed. Um diese Wischgeste zu verwenden, schalte den Feed auf der Seite „Feed“ aus</string>
     <string name="permission_asks_reset">Erklärungen zu Berechtigungen wieder anzeigen</string>
     <string name="permission_asks_reset_summary">Jede Erklärung erscheint vor der nächsten Anfrage noch einmal</string>
     <string name="permission_asks_reset_done">Die Erklärungen werden wieder angezeigt</string>

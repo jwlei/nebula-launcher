@@ -482,7 +482,6 @@
     <string name="group_animations_apps">Открытие приложений</string>
     <string name="group_animations_pages">Страницы и меню приложений</string>
     <string name="group_animations_windows">Поиск, папки и меню</string>
-    <string name="needs_feed_off_swipe">Открывает ленту. Чтобы использовать этот свайп, отключите ленту на странице «Лента»</string>
     <string name="permission_asks_reset">Снова показывать пояснения к разрешениям</string>
     <string name="permission_asks_reset_summary">Каждое пояснение появится снова перед следующим запросом</string>
     <string name="permission_asks_reset_done">Пояснения будут показаны снова</string>

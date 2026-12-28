@@ -42,7 +42,6 @@ data class NeededRow(
                 NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),
             R.string.needs_drawer_search_bar to NeededRow(R.string.search_bar_show, R.string.drawer_search_bar),
             R.string.needs_swipe_up_drawer to NeededRow(R.string.gesture_swipe_up, R.string.gestures),
-            R.string.needs_feed_off_swipe to NeededRow(R.string.feed_show, R.string.settings_section_feed),
             R.string.gesture_left_right_looping to
                 NeededRow(R.string.home_infinite_scroll, R.string.settings_section_home),
             R.string.needs_screen_rotation to NeededRow(R.string.home_orientation, R.string.settings_section_home),

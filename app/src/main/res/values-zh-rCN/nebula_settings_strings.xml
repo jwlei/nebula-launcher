@@ -473,7 +473,6 @@
     <string name="group_animations_apps">打开应用</string>
     <string name="group_animations_pages">页面和应用抽屉</string>
     <string name="group_animations_windows">搜索、文件夹和菜单</string>
-    <string name="needs_feed_off_swipe">用于打开信息流。要使用此滑动手势，请在“信息流”页面中关闭信息流</string>
     <string name="permission_asks_reset">再次显示权限说明</string>
     <string name="permission_asks_reset_summary">下次请求各项权限前，会再次显示说明</string>
     <string name="permission_asks_reset_done">将再次显示说明</string>

@@ -476,7 +476,6 @@
     <string name="group_animations_apps">Uygulama açılışı</string>
     <string name="group_animations_pages">Sayfalar ve uygulama çekmecesi</string>
     <string name="group_animations_windows">Arama, klasörler ve menüler</string>
-    <string name="needs_feed_off_swipe">Akışı açar. Bu kaydırmayı kullanmak için Akış sayfasından akışı kapatın</string>
     <string name="permission_asks_reset">İzin açıklamalarını yeniden göster</string>
     <string name="permission_asks_reset_summary">Her açıklama, bir sonraki izin isteğinden önce yeniden gösterilir</string>
     <string name="permission_asks_reset_done">Açıklamalar yeniden gösterilecek</string>

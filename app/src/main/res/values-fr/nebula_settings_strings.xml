@@ -479,7 +479,6 @@
     <string name="group_animations_apps">Ouverture des applis</string>
     <string name="group_animations_pages">Pages et tiroir d’applications</string>
     <string name="group_animations_windows">Recherche, dossiers et menus</string>
-    <string name="needs_feed_off_swipe">Ouvre le flux. Pour utiliser ce balayage, désactivez le flux sur la page Flux</string>
     <string name="permission_asks_reset">Réafficher les explications des autorisations</string>
     <string name="permission_asks_reset_summary">Chaque explication s’affiche à nouveau avant la prochaine demande</string>
     <string name="permission_asks_reset_done">Les explications s’afficheront à nouveau</string>

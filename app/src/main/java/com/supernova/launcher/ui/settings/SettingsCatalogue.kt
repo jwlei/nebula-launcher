@@ -288,13 +288,17 @@ object SettingsCatalogue {
 
         // A gesture's row: its name, what it does now (a launch shows its
         // target), and the action picker on tap.
-        fun gestureRow(gesture: Gesture): SettingItem.Row = SettingItem.Row(
+        // Nebula: note, a line under the action (FeedSwipe).
+        fun gestureRow(
+            gesture: Gesture,
+            note: (LauncherPrefs) -> CharSequence? = { null }
+        ): SettingItem.Row = SettingItem.Row(
             GestureTitles.of(gesture),
             subtitle = { prefs ->
                 // Nebula: the style's on the home screen, as the Gestures page's other rows.
                 val binding = GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings)[gesture]
                     ?: GestureBinding(GestureAction.NONE)
-                bindingLabel(context, binding, viewModel)
+                listOfNotNull(bindingLabel(context, binding, viewModel), note(prefs)).joinToString("\n")
             },
             onClick = { actions.editGesture(gesture) }
         ).apply {
@@ -2141,12 +2145,12 @@ object SettingsCatalogue {
                 rows.gestureRow(Gesture.SWIPE_DOWN),
                 rows.gestureRow(Gesture.DOUBLE_TAP),
                 // Nebula: greyed, with the reason, while Loop home pages turns
-                // the page with every sideways swipe (#122), or the feed
-                // opens with this one. What they are set to stays.
-                rows.gestureRow(Gesture.SWIPE_LEFT)
-                    .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_LEFT, homePages)),
-                rows.gestureRow(Gesture.SWIPE_RIGHT)
-                    .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_RIGHT, homePages)),
+                // the page with every sideways swipe (#122). What they are
+                // set to stays. The one the feed opens with says where it runs.
+                rows.gestureRow(Gesture.SWIPE_LEFT, FeedSwipe.note(context, Gesture.SWIPE_LEFT, homePages))
+                    .blockedWhen { FeedSwipe.looping(it, homePages()) },
+                rows.gestureRow(Gesture.SWIPE_RIGHT, FeedSwipe.note(context, Gesture.SWIPE_RIGHT, homePages))
+                    .blockedWhen { FeedSwipe.looping(it, homePages()) },
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_UP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_DOWN),
                 // Nebula: an icon's own, set in its Edit.
