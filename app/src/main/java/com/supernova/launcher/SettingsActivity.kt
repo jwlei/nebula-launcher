@@ -3067,7 +3067,7 @@ class SettingsActivity : AppCompatActivity() {
         if (posted) {
             val app = applicationContext
             window.decorView.postDelayed({
-                Diagnostics.note("badge test", SupernovaNotificationListener.report(app))
+                SupernovaNotificationListener.reportNow(app) { Diagnostics.note("badge test", it) }
             }, BADGE_REPORT_DELAY_MS)
         }
         if (!posted) Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()

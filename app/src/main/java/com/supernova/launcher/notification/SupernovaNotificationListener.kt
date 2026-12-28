@@ -68,6 +68,12 @@ data class BadgeState(
     // Nebula: the notifications were read: false until the listener connects.
     val read: Boolean = false
 ) {
+    // Nebula: read to catch up with what happened while the home screen was
+    // away, so its badges are drawn at rest. Not part of what makes two
+    // states equal.
+    var caughtUp: Boolean = false
+        internal set
+
     fun count(target: BadgeTarget): Int =
         (if (target.shortcutId == null) counts[target.appKey] else shortcutCounts[target]) ?: 0
 
@@ -91,8 +97,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         super.onListenerConnected()
         connected = true
         live = java.lang.ref.WeakReference(this)
-        handler.removeCallbacks(refreshRunnable)
-        handler.post(refreshRunnable)
+        schedule(plan.connected())
         // Nebula: the access was just given, or the app started: the widgets
         // that show what is playing follow it from here, and stop asking.
         com.supernova.launcher.widget.own.OwnWidgets.accessChanged(this)
@@ -125,14 +130,19 @@ class SupernovaNotificationListener : NotificationListenerService() {
     // of its own: on the main thread a stream of updates (a download, a
     // timer) took its time from the launcher's frames and touches.
     private val handler = android.os.Handler(refreshThread.looper)
-    private val refreshRunnable = Runnable { refresh() }
+    private val refreshRunnable = Runnable { plan.begin()?.let(::refresh) }
 
-    private fun scheduleRefresh() {
+    // Nebula: and not at all while the home screen is away or shows none of
+    // them (BadgeRefreshPlan).
+    private fun scheduleRefresh() = schedule(plan.changed())
+
+    // inMs: null for no read.
+    private fun schedule(inMs: Long?) {
         handler.removeCallbacks(refreshRunnable)
-        handler.postDelayed(refreshRunnable, REFRESH_DELAY_MS)
+        inMs?.let { handler.postDelayed(refreshRunnable, it) }
     }
 
-    private fun refresh() {
+    private fun refresh(caughtUp: Boolean) {
         val active = runCatching { activeNotifications }.getOrNull() ?: return
         val ranking = runCatching { currentRanking }.getOrNull()
         val scratch = NotificationListenerService.Ranking()
@@ -164,7 +174,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
                 .groupBy { BadgeTarget(appKey(it), it.notification.shortcutId) }
                 .mapValues { (_, group) -> faceOf(group.maxBy { it.postTime }) },
             read = true
-        )
+        ).also { it.caughtUp = caughtUp }
         // Every badged notification's title/text per app, newest first, for
         // the popup menu's preview lines: it shows two, and a swiped one's
         // place goes to the next, so each notification behind the badge can
@@ -246,7 +256,19 @@ class SupernovaNotificationListener : NotificationListenerService() {
     companion object {
         // How many notification lines the popup shows at once.
         const val PREVIEWS_SHOWN = 2
-        private const val REFRESH_DELAY_MS = 100L
+
+        // Nebula: one for the process, as the service may be bound again.
+        private val plan = BadgeRefreshPlan(android.os.SystemClock::elapsedRealtime)
+
+        // Nebula: from the launcher, main thread: it started or stopped.
+        fun homeShown(shown: Boolean) = replan(plan.shown(shown))
+
+        // Nebula: and whether anything on it shows notifications.
+        fun follow(wanted: Boolean) = replan(plan.wanted(wanted))
+
+        private fun replan(inMs: Long?) {
+            live?.get()?.schedule(inMs)
+        }
 
         @Volatile
         private var connected = false
@@ -286,8 +308,19 @@ class SupernovaNotificationListener : NotificationListenerService() {
             )
         }
 
+        // Nebula: the report from the notifications as they are now, which
+        // nothing may have read with the home screen away. On the listener's
+        // own thread.
+        fun reportNow(context: Context, take: (String) -> Unit) {
+            val service = live?.get() ?: return take(report(context))
+            service.handler.post {
+                plan.begin(forced = true)?.let(service::refresh)
+                take(report(context))
+            }
+        }
+
         // Why each app's notifications badge or not, for the crash log.
-        fun report(context: Context): String = BadgeReport.format(
+        private fun report(context: Context): String = BadgeReport.format(
             enabled = isEnabled(context),
             connected = connected,
             systemBadging = Settings.Secure.getInt(context.contentResolver, "notification_badging", -1),

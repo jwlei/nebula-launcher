@@ -1417,12 +1417,18 @@ class LauncherActivity :
     private fun observeBadges() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                // Nebula: nothing is read for a home screen that shows none.
+                launch {
+                    viewModel.state.map { it.loaded && (it.prefs.badges || it.prefs.popupNotifications) }
+                        .distinctUntilChanged().collect(SupernovaNotificationListener::follow)
+                }
                 // Nebula: the first after each start came while the launcher
-                // was away: drawn at rest (BadgePops).
+                // was away, as did what the listener then catches up with:
+                // drawn at rest (BadgePops).
                 var inView = false
                 SupernovaNotificationListener.badgeState.collect { badges ->
                     val previous = renderedBadges
-                    val seen = previous.takeIf { inView }
+                    val seen = previous.takeIf { inView && !badges.caughtUp }
                     inView = true
                     // Recorded even with badges off, so switching them on
                     // diffs against what is really on screen rather than
@@ -1801,6 +1807,7 @@ class LauncherActivity :
         // language the process default (#485; Android 9 has no post-start).
         AppLanguage.keepPhoneDefault(this)
         MainStallWatch.start()
+        SupernovaNotificationListener.homeShown(true)
         startedSinceResume = true
         widgets.startListening()
         val filter = android.content.IntentFilter().apply {
@@ -1846,6 +1853,7 @@ class LauncherActivity :
         widgets.stopListening()
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
+        SupernovaNotificationListener.homeShown(false)
         super.onStop()
         wearLiveColors()
     }
