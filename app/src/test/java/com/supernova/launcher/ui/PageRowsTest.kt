@@ -19,7 +19,7 @@ class PageRowsTest {
     fun `the row takes the place of the first page's rows it stands on`() {
         assertEquals(PageRows(5, 6), PageRows.of(rows = 6, pagePx = 1800, favoritesPx = 300))
         assertEquals("a little more is no row less", 5, PageRows.of(6, 1800, 340).first)
-        assertEquals("much more is", 4, PageRows.of(6, 1800, 400).first)
+        assertEquals("much more is", 4, PageRows.of(6, 1800, 420).first)
         assertEquals("two rows of them", 4, PageRows.of(6, 1800, 560).first)
     }
 

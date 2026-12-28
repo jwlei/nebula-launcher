@@ -1520,8 +1520,8 @@ class DrawerController(
 
     // The recents row scrolls away with the app list rather than sitting
     // fixed above it, so the row and its hairline ride as the list's first,
-    // full-width item. The paged style has no scrolling list; there they
-    // stay put above the pages. Built with the controller, before init: taken
+    // full-width item. Nebula: in the paged style as the first page's
+    // (pageRow), or with no row the strip alone above the pages. Built with the controller, before init: taken
     // out of the sheet on first use instead, as it once was, that could land
     // inside the sheet's view-state restore and crash it.
     // The sort picker rides in the same header, with the hairline, over the
@@ -1548,10 +1548,7 @@ class DrawerController(
     }
     private val topRowsRoom = TopRowsRoom()
 
-    // Nebula: closes the drawer by a pull down on it over the pages too.
-    private val listHeader: LinearLayout = DrawerHeaderRow(
-        context, binding.drawerPager.getChildAt(0) as RecyclerView, newPageSwipeClose()
-    ) { !isVisible || isClosing }.apply {
+    private val listHeader: LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = ViewGroup.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1559,25 +1556,6 @@ class DrawerController(
         binding.drawerSheet.removeView(binding.drawerFrequentRow)
         topRows.putIn(this)
         addView(sortBars.listBar)
-    }
-
-    // Nebula: over pages with their apps at the bottom, the row stands on them.
-    private val headerRide = DrawerHeaderRide(listHeader, binding.drawerPager, ::pageStand)
-
-    // Nebula: null with no top row over pages: nothing to move.
-    private fun pageStand(): PageStand? {
-        val pager = binding.drawerPager
-        val inHeader = topRowVisible && !TopRowPlace.atBottom(viewModel.state.value.prefs)
-        val shown = pager.visibility == View.VISIBLE && inHeader
-        if (currentStyle != DrawerStyle.PAGED_GRID || !shown) return null
-        return PageStand(
-            DrawerGrow.shown(viewModel.state.value.prefs),
-            room = pager.height - pager.paddingTop - pager.paddingBottom,
-            covered = footCovered,
-            rowHeight = pageTileHeightPx,
-            columns = pagerAdapter.columns,
-            items = pagerAdapter.pages.map { it.size }
-        )
     }
 
     // The private space's header at the end of the list while the tab bar
@@ -1720,8 +1698,8 @@ class DrawerController(
         // the list, before a frame shows too many.
         binding.drawerSheet.addOnLayoutChangeListener { sheet, _, _, _, _, _, _, _, _ ->
             topRowsRoom.onLaidOut()
-            val fits = topRows.several || TopRowPlace.atBottom(viewModel.state.value.prefs)
-            if (fits && topRowVisible) sheet.beforeDraw { fitTopRows() }
+            val shares = currentStyle == DrawerStyle.PAGED_GRID || TopRowPlace.atBottom(viewModel.state.value.prefs)
+            if ((topRows.several || shares) && topRowVisible) sheet.beforeDraw { fitTopRows() }
         }
         // A page effect leaves the pages out of view see-through, kept so in
         // the pager's cache; with the effect gone nothing put them back, and a
@@ -4111,24 +4089,28 @@ class DrawerController(
     // under them; true when that is another number than showed.
     private fun fitTopRows(): Boolean {
         val fitted = topRows.fit(topRowsAllowance()).also { if (it) footRow.refresh() }
+        val moved = placeTopRows().also { if (it) showSortButton() }
+        return recutForRow() || moved || fitted
+    }
+
+    // Nebula: the rows where they go: in the list's header, over its foot, or
+    // at either end of the first page. True when they came or went over the
+    // foot or in the page, which have to have room for them.
+    private fun placeTopRows(): Boolean {
         val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
-        val changed = low && showLowRow(topRowVisible && footHasRoom(topRows))
-        return recutForRow() || changed || fitted
-    }
-
-    // Nebula: the rows at the bottom: over the list's foot, or in the first
-    // page. True when they came or went.
-    private fun showLowRow(visible: Boolean): Boolean {
         val paged = currentStyle == DrawerStyle.PAGED_GRID
-        if (paged) topRows.putIn(pageFoot, upward = true)
-        val was = pageFootShows
-        pageFootShows = paged && visible
-        return footRow.show(visible && !paged) || was != pageFootShows
+        if (!low) topRows.putIn(listHeader) else if (paged) topRows.putIn(pageFoot, upward = true)
+        val shows = topRowVisible && (!(low || paged) || footHasRoom(topRows))
+        topRows.show(shows)
+        val was = pageRowShows
+        pageRowShows = paged && shows
+        return footRow.show(low && !paged && shows) || was != pageRowShows
     }
 
-    private var pageFootShows = false
+    private var pageRowShows = false
 
-    // Whether those rows at the bottom leave the list room at all.
+    // Whether those rows at the bottom, or in the first page, leave the list
+    // room at all.
     private fun footHasRoom(rows: DrawerTopRows): Boolean = TopRows.leavesList(
         sharedHeightPx(), rows.heightAtFoot(context), minTileHeightPx(viewModel.state.value.prefs)
     )
@@ -4206,11 +4188,8 @@ class DrawerController(
     }
 
     private fun setFrequentRowVisible(visible: Boolean, list: Boolean) {
-        val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
-        if (!low) topRows.putIn(listHeader)
-        topRows.show(visible)
-        showLowRow(visible && low && footHasRoom(topRows))
         topRowVisible = visible
+        placeTopRows()
         sortsList = list
         showSortButton()
     }
@@ -4218,7 +4197,8 @@ class DrawerController(
     // Nebula: where it goes now, and the list's header with or without it.
     private fun showSortButton() {
         val prefs = prefsOf(selectedTab)
-        val rowInHeader = topRowVisible && !TopRowPlace.atBottom(prefs)
+        val room = currentStyle != DrawerStyle.PAGED_GRID || pageRowShows
+        val rowInHeader = topRowVisible && room && !TopRowPlace.atBottom(prefs)
         sortBars.show(prefs, sortPlace(prefs), topRow = rowInHeader, list = sortsList)
         // The bar's last button, which its date is lined up by, may have changed.
         alignSearchBarDate(binding.drawerSearchField, binding.drawerSearchIcon.layoutParams.width)
@@ -4236,13 +4216,17 @@ class DrawerController(
     private fun placeListHeader() {
         val header = listHeader
         val sheet = binding.drawerSheet
-        // In the list it takes the list's side padding; over the pages it
-        // takes the same itself, so the row lines up with the columns.
-        val side = if (currentStyle == DrawerStyle.PAGED_GRID) sidePaddingPx() else 0
+        // In the list, and Nebula: in the first page, it takes the side padding
+        // there; over the pages it takes the same itself, so the sort button
+        // lines up with the columns.
+        val inPage = pageRow() === header
+        val side = if (currentStyle == DrawerStyle.PAGED_GRID && !inPage) sidePaddingPx() else 0
         header.setPadding(side, 0, side, 0)
         if (currentStyle == DrawerStyle.PAGED_GRID) {
             adapter.setHeader(null)
-            if (header.parent !== sheet) {
+            if (inPage) {
+                if (header.parent === sheet) sheet.removeView(header)
+            } else if (header.parent !== sheet) {
                 (header.parent as? ViewGroup)?.removeView(header)
                 sheet.addView(header, sheet.indexOfChild(binding.drawerListContainer))
             }
@@ -4251,8 +4235,6 @@ class DrawerController(
             adapter.setHeader(if (headerVisible) header else null)
             if (!headerVisible) recordHeaderHeight(0)
         }
-        // Nebula: down on the apps, or back where it is laid out.
-        headerRide.place()
     }
 
     // The All tab and the group tabs have a menu; the work and private tabs
@@ -5108,7 +5090,8 @@ class DrawerController(
             pageAdapter.tileContentPx = pageTileContentPx
             pageAdapter.tileCompactPx = pageTileCompactPx
             lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
-            val row = cutRow?.takeIf { page == 0 }?.let { AppDrawerAdapter.PageRow(it, cutRowPx) }
+            val row = cutRow?.takeIf { page == 0 }
+                ?.let { AppDrawerAdapter.PageRow(it, cutRowPx, atFoot = it === pageFoot) }
             pageAdapter.submitPage(pagerAdapter.pages[page], row)
         }
 
@@ -5127,8 +5110,13 @@ class DrawerController(
     private val pagerAdapter by lazy { DrawerPagerAdapter() }
 
     // Nebula: the favorites row as part of the first page, null while it isn't
-    // one: with another style, or a tab without it.
-    private fun pageRow(): View? = pageFoot.takeIf { pageFootShows && currentStyle == DrawerStyle.PAGED_GRID }
+    // one: with another style, or a tab without it. At the top it is the list's
+    // whole header, the strip under the row with it, as in the other styles.
+    private fun pageRow(): View? = when {
+        !pageRowShows || currentStyle != DrawerStyle.PAGED_GRID -> null
+        TopRowPlace.atBottom(viewModel.state.value.prefs) -> pageFoot
+        else -> listHeader
+    }
 
     private fun pageRowPx(): Int {
         val row = pageRow() ?: return 0
@@ -5301,8 +5289,6 @@ class DrawerController(
         val target = pagerAdapter.cut().positionAfter(was, position)
         if (pages.isNotEmpty() && target != pager.currentItem) pager.setCurrentItem(target, false)
         pageDots.show(prefs, pages.size)
-        // Nebula: the row over them, by the new pages.
-        headerRide.place()
         if (pages.size > 1) stockSparePages(rows.rest * columns)
     }
 
@@ -5414,13 +5400,10 @@ class DrawerController(
         // The pager's bottom padding keeps the navigation bar's strip.
         val inner = pager.height - pager.paddingTop - pager.paddingBottom
         val fits = (inner / rowHeight).coerceAtLeast(2)
-        // Nebula: more top rows than one stand in the place of some of them.
-        // At the bottom they are in the first page instead (PageRows).
-        val extra = if (TopRowPlace.atBottom(prefs)) 0 else topRows.extraPx
-        if (landRowsSet(prefs)) return minOf(TopRows.pageRows(prefs.drawerRowsLand, inner, extra), fits)
-        return prefs.drawerRows.takeIf { it > 0 }?.let { TopRows.pageRows(it, inner, extra) }
+        if (landRowsSet(prefs)) return minOf(prefs.drawerRowsLand, fits)
+        return prefs.drawerRows.takeIf { it > 0 }
             ?.let { if (isLandscape()) minOf(it, fits) else it }
-            ?: if (extra > 0) fits else fits.coerceAtLeast(3)
+            ?: fits.coerceAtLeast(3)
     }
 
     // The row height a page of `rows` shares out of the pager's height, and

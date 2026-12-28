@@ -13,7 +13,7 @@ internal data class PageRows(val first: Int, val rest: Int) {
     companion object {
         // How much of a row may be missing for one more to fit: all of the
         // page's rows are that little lower then.
-        private const val NEARLY = 0.25f
+        private const val NEARLY = 1f / 3
 
         // rows: a whole page's, pagePx tall; favoritesPx: what the favorites
         // row takes of the first, 0 for none. The others keep the height they

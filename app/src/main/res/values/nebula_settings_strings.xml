@@ -755,7 +755,7 @@
     <string name="drawer_top_row_every_tab_how">each tab has its own pinned apps and fills up with its own recent apps</string>
     <!-- Under Favorites row: which end of the drawer it is at, Top or Bottom (tab_bar_top, tab_bar_bottom), each followed by its _how. -->
     <string name="drawer_top_row_position">Position</string>
-    <string name="drawer_top_row_top_how">above the app list</string>
+    <string name="drawer_top_row_top_how">above the app list, and scrolls away with it</string>
     <string name="drawer_top_row_bottom_how">below the app list, above any dock, tabs or search bar there; it goes as you scroll and comes back at the start of the list</string>
     <!-- Under Favorites row: how many rows of pinned and recently opened apps, 1 to 5; the note shows from 2 up. -->
     <string name="drawer_top_rows">Number of rows</string>

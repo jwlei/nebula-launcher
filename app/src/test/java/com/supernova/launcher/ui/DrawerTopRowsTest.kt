@@ -65,16 +65,6 @@ class DrawerTopRowsTest {
         assertEquals(3, TopRows.fitting(listOf(80, 96, 80), 256))
     }
 
-    // Six rows in 600 are 100 each; two hundred of it to the top rows leaves
-    // four of those.
-    @Test
-    fun `top rows past the first take the place of a page's rows`() {
-        assertEquals(6, TopRows.pageRows(set = 6, heightPx = 600, extraPx = 0))
-        assertEquals(4, TopRows.pageRows(set = 6, heightPx = 400, extraPx = 200))
-        assertEquals(2, TopRows.pageRows(set = 6, heightPx = 280, extraPx = 320))
-        assertEquals(1, TopRows.pageRows(set = 2, heightPx = 200, extraPx = 320))
-    }
-
     @Test
     fun `an open keyboard leaves the rows the room they had without it`() {
         val room = TopRowsRoom().apply { onLaidOut() }

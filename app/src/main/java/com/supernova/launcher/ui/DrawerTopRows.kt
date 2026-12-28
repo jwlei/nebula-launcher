@@ -54,9 +54,6 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
         order.forEachIndexed { index, view -> holder.addView(view, at + index) }
     }
 
-    // What the rows past the first add to the header's height.
-    val extraPx: Int get() = if (more.isVisible) heights.take(shown).drop(1).sum() else 0
-
     // widthPx: the grid's, for the rows' heights before they are laid out.
     fun bind(
         entries: List<FrequentAppsRowView.Entry>,
@@ -152,12 +149,6 @@ internal object TopRows {
             used <= heightPx
         }.size.coerceAtLeast(1)
     }
-
-    // The rows a page of the Horizontal pages style holds in heightPx, of the
-    // count set: the top rows past the first (extraPx) take the place of some,
-    // rather than press every row on the page into what they leave.
-    fun pageRows(set: Int, heightPx: Int, extraPx: Int): Int =
-        if (extraPx <= 0 || heightPx <= 0) set else (set * heightPx / (heightPx + extraPx)).coerceAtLeast(1)
 }
 
 // Nebula: the height the top rows and the list have between them, as it is with

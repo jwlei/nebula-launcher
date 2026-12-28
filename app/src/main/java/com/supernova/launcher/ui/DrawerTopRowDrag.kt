@@ -39,7 +39,7 @@ internal class TopRowGrid(private val rows: () -> List<View>, private val column
     // The cell under a point on the screen, or within slackPx above or below
     // the rows; null off them, or while they don't show.
     fun cellAt(rawX: Float, rawY: Float, slackPx: Int): Int? {
-        val shown = rows().filter { it.isShown && it.width > 0 }
+        val shown = rows().filter { it.isShown && it.width > 0 && inSight(it) }
         val count = columns()
         val heights = shown.map { IntArray(2).also(it::getLocationOnScreen)[1] to it.height }
         val line = TopRowPlace.lineAt(heights, rawY, slackPx)
@@ -49,6 +49,12 @@ internal class TopRowGrid(private val rows: () -> List<View>, private val column
         val x = rawX - IntArray(2).also(row::getLocationOnScreen)[0] - row.paddingLeft
         val column = if (inner <= 0) 0 else (x * count / inner).toInt().coerceIn(0, count - 1)
         return line * count + if (rtl(row)) count - 1 - column else column
+    }
+
+    // Not on the first of the Horizontal pages while another is turned to.
+    private fun inSight(row: View): Boolean {
+        val left = IntArray(2).also(row::getLocationInWindow)[0]
+        return left < row.rootView.width && left + row.width > 0
     }
 
     fun rectOf(cell: Int): Rect? {

@@ -443,15 +443,15 @@ class AppDrawerAdapter(
         pageRow = row
         displayItems.clear()
         displayItems.addAll(items)
-        if (row != null) displayItems.add(FootItem)
+        if (row?.atFoot == true) displayItems.add(FootItem) else if (row != null) displayItems.add(0, HeaderItem)
         notifyDataSetChanged()
     }
 
-    // Nebula: the favorites row as a page's own, heightPx tall, at its foot
-    // (DrawerLayoutManager.foot). There is one such view, and with two pages
+    // Nebula: the favorites row as a page's own, heightPx tall: over its apps,
+    // or at its foot (DrawerLayoutManager.foot). There is one such view, and with two pages
     // looping round the first one is on both sides of the other: it stays with
     // the page in sight, until that one is turned to (claimPageRow).
-    class PageRow(val view: View, val heightPx: Int)
+    class PageRow(val view: View, val heightPx: Int, val atFoot: Boolean)
 
     private object FootItem
 
