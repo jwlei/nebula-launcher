@@ -143,7 +143,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
     }
 
     private fun refresh(caughtUp: Boolean) {
-        val active = runCatching { activeNotifications }.getOrNull() ?: return
+        val active = runCatching { activeNotifications }.getOrNull() ?: return plan.missed()
         val ranking = runCatching { currentRanking }.getOrNull()
         val scratch = NotificationListenerService.Ranking()
         val candidates = active.map { candidateOf(it, ranking, scratch) }

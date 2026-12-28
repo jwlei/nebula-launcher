@@ -16,8 +16,11 @@ class BadgeRefreshOrderingTest {
     @Test
     fun `so does the one left of two`() = play(homes = 2)
 
-    private fun play(homes: Int) = repeat(RUNS) { seed ->
-        val phone = Phone(Random(seed), homes)
+    @Test
+    fun `a read that failed is made again on the next return`() = play(homes = 2, failing = true)
+
+    private fun play(homes: Int, failing: Boolean = false) = repeat(RUNS) { seed ->
+        val phone = Phone(Random(seed), homes, failing)
         repeat(STEPS) { phone.step() }
         phone.settle()
         assertEquals("seed $seed: ${phone.log.joinToString()}", phone.posted, phone.drawn)
@@ -25,7 +28,7 @@ class BadgeRefreshOrderingTest {
 
     // posted: how the phone's notifications are, a number that moves with
     // each change. drawn: that number as the launcher last read it.
-    private class Phone(private val random: Random, homes: Int) {
+    private class Phone(private val random: Random, homes: Int, private val failing: Boolean) {
         val log = ArrayList<String>()
         var posted = 0
             private set
@@ -60,13 +63,19 @@ class BadgeRefreshOrderingTest {
         fun settle() {
             if (!setting) turn()
             if (!connected) connect()
+            if (failing) {
+                while (dueAt != null || stage != Stage.IDLE) finishThread()
+                started.indices.filter { started[it] }.forEach(::stop)
+            }
             if (started.none { it }) start(0)
             var left = 20
-            while ((dueAt != null || stage != Stage.IDLE) && left-- > 0) {
-                dueAt?.let { now = maxOf(now, it) }
-                thread()
-            }
+            while ((dueAt != null || stage != Stage.IDLE) && left-- > 0) finishThread(mayFail = false)
             assertTrue("still reading: $log", left > 0)
+        }
+
+        private fun finishThread(mayFail: Boolean = failing) {
+            dueAt?.let { now = maxOf(now, it) }
+            thread(mayFail)
         }
 
         private fun start(home: Int) {
@@ -118,7 +127,7 @@ class BadgeRefreshOrderingTest {
         }
 
         // One step of the listener's thread, others' events between them.
-        private fun thread() {
+        private fun thread(mayFail: Boolean = failing) {
             when (stage) {
                 Stage.IDLE -> if (dueAt?.let { it <= now } == true) {
                     dueAt = null
@@ -128,7 +137,8 @@ class BadgeRefreshOrderingTest {
                 Stage.TAKEN -> stage = if (plan.begin() == null) Stage.IDLE else Stage.BEGUN
 
                 Stage.BEGUN -> {
-                    read = posted.takeIf { connected }
+                    read = posted.takeIf { connected && !(mayFail && random.nextInt(4) == 0) }
+                    if (read == null) plan.missed()
                     log += "read $read"
                     stage = Stage.READ
                 }

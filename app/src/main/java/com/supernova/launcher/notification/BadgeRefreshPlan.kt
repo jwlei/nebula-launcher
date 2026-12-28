@@ -67,6 +67,13 @@ internal class BadgeRefreshPlan(private val clock: () -> Long) {
         return catches
     }
 
+    // The read that began came to nothing: the next change or return reads
+    // again.
+    @Synchronized
+    fun missed() {
+        dirty = true
+    }
+
     private fun catchUp(): Long? {
         if (!dirty) return null
         catchingUp = true
