@@ -7,9 +7,10 @@ import java.security.MessageDigest
 import java.util.UUID
 
 // Nebula: intents the home screen takes only from Nebula itself (the
-// new-wallpaper notification's tap, Settings' Add widget). The home activity
-// is exported, so any app could send the same action or extra; these carry
-// a secret kept in Nebula's private storage, which no other app can read.
+// new-wallpaper notification's tap, Settings' Add widget and Fine positioning).
+// The home activity is exported, so any app could send the same action or
+// extra; these carry a secret kept in Nebula's private storage, which no other
+// app can read.
 // Kept on disk, not per process: a notification posted before the process
 // was killed still works once it comes back.
 object OwnIntents {

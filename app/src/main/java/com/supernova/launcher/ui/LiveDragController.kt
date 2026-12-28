@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.ownMargins
 import android.animation.Animator
 import android.animation.ObjectAnimator
@@ -31,9 +32,11 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.SystemApps
@@ -112,7 +115,18 @@ class LiveDragController(
         // Nebula: the centre of the icon a drop here would join into a
         // folder, in the page's 0..1 coordinates; null when it lands on its own.
         fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF?
+
+        // Nebula: what a drop here would do, for the frame; null for none.
+        fun hoverOutcome(payload: DragPayload, page: Int, cell: HoverCell): DropOutcome?
+
+        // Nebula: what the page shows moved aside, and called when a preview
+        // starts under a finger held still.
+        val previewMoves: List<WorkspaceGeometry.ReorderMove>
+        var onPreview: () -> Unit
     }
+
+    // A hover's cell, and its exact place in cells (workspacePlacement).
+    class HoverCell(val x: Int, val y: Int, val rawX: Float, val rawY: Float)
 
     interface Host {
         val workspaceAdapter: WorkspacePagerAdapter
@@ -342,15 +356,21 @@ class LiveDragController(
     private var dragTarget: DragTarget = DragTarget.None
     var settlingItemId: String? = null
         private set
-    // The drag grid on the hovered page: sparkles on the cell corners around
-    // the finger, and an outline on the cells the drop would take.
-    private val dragGrid = DragGridOverlay { viewModel.state.value.prefs }
+    // The drag grid on the hovered page: its dots and step lines, and a frame
+    // showing what the drop would do.
+    private val dragGrid = DragGridOverlay { viewModel.state.value }
+    // Nebula: the ring and the nudge of a landing, and the outline in the
+    // place an item is dragged from.
+    private val softLanding = SoftLanding(dragLayer)
+    private val dragOriginOutline = DragOrigin()
     // The finger's last position, and where the hovered page sat on screen
     // when it was last hovered (see dragPageWatch).
     private var lastDragRawX = 0f
     private var lastDragRawY = 0f
     private val hoveredPageLocation = IntArray(2)
     private val pageLocationNow = IntArray(2)
+    // Nebula: and the layout the hover read, for one changed under it.
+    private var hoveredModel: LauncherModel? = null
     private val edgeFlipHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private var edgeFlipDirection = 0
     private var edgeFlipPending: Runnable? = null
@@ -840,11 +860,18 @@ class LiveDragController(
     ): Boolean {
         // The picture is measured off the icon, which is still pressed in.
         PressScale.release(anchor)
-        val picture = dragPicture(anchor, payload) ?: return false
+        // Nebula: a transparent icon is lifted as it is shown from here on.
+        BlankIcon.Marks.duringDrag(true, binding.root)
+        val picture = dragPicture(anchor, payload)
+        if (picture == null) {
+            BlankIcon.Marks.duringDrag(false, binding.root)
+            return false
+        }
         // The last drop may still be settling: it finishes first, on its own
         // state, before this drag's takes over (its end, run later, ended
         // this drag instead, which then had no payload to drop).
         dragLayer.cancel()
+        softLanding.stop()
         val prefs = viewModel.state.value.prefs
         dragSourceView = anchor
         dragOrigin = generateSequence(anchor.parent) { it.parent }
@@ -854,6 +881,7 @@ class LiveDragController(
         dragFromDrawer = payload.isNew
         dragWindow = window
         activeDragPayload = payload
+        BlankIcon.Marks.duringDrag(true, binding.root)
         dragPointerId = pendingDragPointerId.takeIf { ev.findPointerIndex(it) >= 0 } ?: ev.getPointerId(0)
         dragTarget = DragTarget.None
         val (grabX, grabY) = if (lifted != null) fingerAt(ev) else grabPoint()
@@ -889,6 +917,7 @@ class LiveDragController(
         )
         // The picture is what is seen now; the source can vanish.
         anchor.alpha = 0f
+        outlineOrigin(anchor, payload, prefs)
         // A resize frame around it goes too, rather than stand empty on the
         // old cells until the drop. It is back once the drag is over
         // (onDragEnded), around the widget's new cells if the drop's rebind
@@ -911,22 +940,87 @@ class LiveDragController(
         return true
     }
 
+    // Nebula: an item of a home page leaves its outline there (DragOrigin).
+    private fun outlineOrigin(anchor: View, payload: DragPayload, prefs: LauncherPrefs) {
+        dragOriginOutline.clear()
+        val page = anchor.parent as? WorkspaceCanvas ?: return
+        if (dragSourcePage == null) return
+        // The whole of one that takes its cells, else its icon.
+        val cells = ItemRing.leavesCells((payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) })
+        val seen = anchor.findViewById<View>(R.id.icon)?.takeIf { anchor is IconTileLayout && !cells }
+            ?: anchor
+        val place = Rect(0, 0, seen.width, seen.height)
+        page.offsetDescendantRectToMyCoords(seen, place)
+        val density = context.resources.displayMetrics.density
+        val ink = GridInk.on(context, prefs)
+        dragOriginOutline.show(Animations.duration(prefs, DRAG_PICKUP_MS)) {
+            val ring = if (cells) {
+                ItemRing.ofCells(prefs, RectF(place), density)
+            } else {
+                ItemRing.of(payload, viewModel.state.value.model, prefs, RectF(place), density)
+            }
+            ring.also { it.ink = ink }
+        }
+        followOrigin()
+    }
+
+    // Its page as the model has it: one can be added before it mid-drag.
+    private fun followOrigin() {
+        val dragged = activeDragPayload as? DragPayload.ExistingItem ?: return
+        val page = itemById(dragged.itemId)?.takeIf { it.container == ContainerType.WORKSPACE }?.page
+        dragOriginOutline.follow(if (page == null) emptyList() else canvasesOf(page))
+    }
+
+    // The views a home page is drawn in: two with infinite scroll.
+    private fun canvasesOf(page: Int): List<ViewGroup> {
+        val pages = binding.workspacePager.getChildAt(0) as? ViewGroup ?: return emptyList()
+        return pages.children.mapNotNull { it.findViewById<ViewGroup>(R.id.workspaceCanvas) }
+            .filter { it.getTag(R.id.tag_page) == page }.toList()
+    }
+
+    // Nebula: the ring round what has just landed at rect, and the nudge of
+    // the icons beside it. A widget or shortcut still to be set up can be
+    // called off, and one that joined a folder has the folder's own swell.
+    private fun landSoftly(
+        payload: DragPayload,
+        page: Int,
+        rect: RectF,
+        cells: WorkspaceGeometry.CellRect?,
+        before: Set<View>
+    ) {
+        val prefs = viewModel.state.value.prefs
+        if (!Animations.enabled(prefs) || payload is DragPayload.NewWidget || payload is DragPayload.NewShortcut) return
+        val spot = IntArray(2)
+        dragLayer.getLocationOnScreen(spot)
+        val box = RectF(rect).apply { offset(-spot[0].toFloat(), -spot[1].toFloat()) }
+        val density = context.resources.displayMetrics.density
+        val pages = canvasesOf(page)
+        softLanding.land(
+            ItemRing.of(payload, viewModel.state.value.model, prefs, box, density),
+            pages.firstOrNull(::isOnScreen) ?: pages.firstOrNull(), cells, before,
+            Animations.duration(prefs, LandingMotion.MS)
+        )
+    }
+
     private fun itemById(id: String): LauncherItem? =
         viewModel.state.value.model.items.firstOrNull { it.id == id }
 
-    // A widget from the add sheet or one already placed: carried at full
-    // size, aimed by its top-left cell, and never given a dock slot.
-    // A placed widget's steps, for the grid's fine lines; null for anything
-    // else, a new widget included (it lands on whole cells).
-    private fun draggedWidgetSteps(payload: DragPayload, prefs: LauncherPrefs): WidgetUnits.Steps? {
+    // Nebula: what the drag grid shows of a hover that would end in `outcome`.
+    private fun sceneOf(payload: DragPayload, outcome: DropOutcome?, prefs: LauncherPrefs): DragScene {
         val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-            ?.takeIf { it.itemType == ItemType.WIDGET } ?: return null
+        val newWidget = payload is DragPayload.NewWidget
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        // Nebula: the steps it moves in (WidgetDrag.steps).
-        return WidgetDrag.steps(item, prefs, cellWidth.toFloat(), cellHeight.toFloat())
-            .takeIf { it.fine }
+        val steps = WidgetDrag.landingSteps(item, newWidget, prefs, cellWidth.toFloat(), cellHeight.toFloat())
+        val guides = if (newWidget) AlignmentGuides.Rule.Moved else AlignmentGuides.moving(item)
+        // A plain icon has the lines, and nothing else of a finer move.
+        val plain = guides == AlignmentGuides.Rule.None
+        val itemId = (payload as? DragPayload.ExistingItem)?.itemId
+        return DragScene(itemId, outcome, drops.previewMoves, if (plain) WidgetUnits.WHOLES else steps, guides)
+            .also { it.lines = steps }
     }
 
+    // A widget from the add sheet or one already placed: carried at full
+    // size, aimed by its top-left cell, and never given a dock slot.
     private fun isWidgetPayload(payload: DragPayload): Boolean =
         payload is DragPayload.NewWidget ||
             (payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET)
@@ -946,7 +1040,7 @@ class LiveDragController(
         is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder,
         is DragPayload.NewShortcut -> {
             val minSize = host.desktopIconBoxPx(viewModel.state.value.prefs)
-            iconPicture(dragIconView(anchor), minSize)
+            iconPicture(LaunchIcon.viewIn(anchor), minSize)
                 // A shortcut published without an icon shows none; it is
                 // lifted as its app's icon, centred on the finger.
                 ?: (payload as? DragPayload.DrawerShortcut)
@@ -1016,17 +1110,6 @@ class LiveDragController(
         return out
     }
 
-    // The icon inside a new item's view, wherever it came from: a drawer
-    // tile or row, a recent-row cell (appIcon); a folder member (icon); a
-    // search row (resultIcon); the top hit's icon, armed itself; a shortcut
-    // pill, whose icon has no id.
-    private fun dragIconView(anchor: View): android.widget.ImageView? =
-        anchor.findViewById(R.id.appIcon)
-            ?: anchor.findViewById(R.id.icon)
-            ?: anchor.findViewById(R.id.resultIcon)
-            ?: anchor as? android.widget.ImageView
-            ?: (anchor as? ViewGroup)?.children?.firstNotNullOfOrNull { it as? android.widget.ImageView }
-
     private fun iconPicture(image: android.widget.ImageView?, minSize: Int = 0): DragPicture? {
         val drawable = image?.drawable ?: return null
         val rect = image.screenRect()
@@ -1035,6 +1118,14 @@ class LiveDragController(
         val grow = (minSize.toFloat() / max(w, h)).coerceAtLeast(1f)
         val (bitmap, outset) = iconPictureWithRoom(drawable, (w * grow).toInt(), (h * grow).toInt())
         return DragPicture(bitmap, rect, outset)
+    }
+
+    // Nebula: neighbours that move aside under a finger held still are
+    // elsewhere for the grid's guides too.
+    init {
+        drops.onPreview = {
+            if (dragTarget is DragTarget.Workspace && dragLayer.isDragging) onLiveDragMove(lastDragRawX, lastDragRawY)
+        }
     }
 
     // The page can move under a finger that holds still: the desktop drifts
@@ -1047,8 +1138,10 @@ class LiveDragController(
         val target = dragTarget as? DragTarget.Workspace
         if (target != null && dragLayer.isDragging) {
             target.canvas.getLocationOnScreen(pageLocationNow)
-            if (!pageLocationNow.contentEquals(hoveredPageLocation)) onLiveDragMove(lastDragRawX, lastDragRawY)
+            val moved = !pageLocationNow.contentEquals(hoveredPageLocation)
+            if (moved || viewModel.state.value.model !== hoveredModel) onLiveDragMove(lastDragRawX, lastDragRawY)
         }
+        followOrigin()
         true
     }
 
@@ -1232,7 +1325,6 @@ class LiveDragController(
     }
 
     private fun hoverWorkspace(target: DragTarget.Workspace, rawX: Float, rawY: Float) {
-        val payload = activeDragPayload ?: return
         // A page mid-flip has no stable cells; the next move after it settles
         // previews again.
         if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
@@ -1245,19 +1337,28 @@ class LiveDragController(
             target.canvas.postInvalidateOnAnimation()
             return
         }
-        val point = dropPointOnCanvas(target.canvas, payload) ?: return
+        val (payload, point) = activeDragPayload
+            ?.let { payload -> dropPointOnCanvas(target.canvas, payload)?.let { payload to it } } ?: return
         target.canvas.getLocationOnScreen(hoveredPageLocation)
+        hoveredModel = viewModel.state.value.model
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
-        dragGrid.show(
-            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY,
-            fine = draggedWidgetSteps(payload, prefs)
-        )
         drops.onDragOverWorkspace(
             payload, target.page, target.canvas,
             max(1, target.canvas.width / max(1, prefs.gridCols)),
             max(1, target.canvas.height / max(1, prefs.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
+        )
+        val scale = target.canvas.screenScale()
+        // After the preview: the guides go by where the neighbours moved to.
+        dragGrid.show(
+            target.canvas,
+            sceneOf(
+                payload,
+                drops.hoverOutcome(payload, target.page, HoverCell(p[0].toInt(), p[1].toInt(), p[4], p[5])),
+                prefs
+            ),
+            PointF((rawX - hoveredPageLocation[0]) / scale.x, (rawY - hoveredPageLocation[1]) / scale.y)
         )
     }
 
@@ -1362,6 +1463,7 @@ class LiveDragController(
         val payload = activeDragPayload ?: return cancel()
         val prefs = viewModel.state.value.prefs
         val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
+        dragOriginOutline.leave(settleMs)
         val merge = target is DragTarget.Dock && dockMerge(target)
         showDockMerge(null)
         // Leaving a workspace target here would wipe the reorder preview the
@@ -1404,19 +1506,24 @@ class LiveDragController(
                     // joins. On the subgrid the drop point snaps to a half
                     // cell, which is beside that icon. Asked before the drop
                     // changes the page.
-                    val settleAt = drops.mergeCentre(payload, target.page, p[4], p[5])?.let { centre ->
+                    val joined = drops.mergeCentre(payload, target.page, p[4], p[5])
+                    val settleAt = joined?.let { centre ->
                         p.copyOf().apply {
                             this[2] = centre.x
                             this[3] = centre.y
                         }
                     } ?: p
+                    val before = target.canvas.children.toSet()
                     val accepted = drops.onDropToWorkspace(
                         payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5]
                     )
                     if (accepted) {
                         dropHaptic(landed = true)
                         markSettling(payload)
-                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, settleAt, prefs), settleMs) {
+                        val rect = workspaceSettleRect(target.canvas, payload, settleAt, prefs)
+                        val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
+                        dragLayer.settle(rect, settleMs) {
+                            if (joined == null) landSoftly(payload, target.page, rect, cells, before)
                             finishDrag(accepted = true)
                         }
                         return
@@ -1578,28 +1685,34 @@ class LiveDragController(
         // icon's item, taller or wider than a cell, does in the outer rows
         // and columns; the icon sits at the top of the item. In a cell too
         // small for it the icon is shrunk to fit, and lands at that size.
-        // A large icon lands on the 2x2 cells the hover outlined, at its
-        // own size: it brings its own view.
-        val (span, cells) = largeIconCells(payload, p)
+        // A large icon lands on the cells the hover outlined, at its own
+        // size: it brings its own view.
+        return largeIconRect(canvas, payload, p, prefs) ?: iconRect(canvas, p, prefs)
+    }
+
+    private fun iconRect(canvas: View, p: FloatArray, prefs: LauncherPrefs): RectF {
         val iconCellW = cellSize(canvas.width, prefs.gridCols)
         val iconCellH = cellSize(canvas.height, prefs.gridRows)
         val padPx = context.dp(ICON_ITEM_PADDING_DP)
-        val fitted = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
-        val box = largeIconBoxPx(span, iconCellW, iconCellH, fitted, padPx)
+        val box = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
         val item = desktopItemFrame(prefs, box)
-        val centerX = cells?.let { (it.left + it.right) / 2f / prefs.gridCols } ?: p[2]
-        val centerY = cells?.let { (it.top + it.bottom) / 2f / prefs.gridRows } ?: p[3]
-        val left = iconOrigin(centerX, canvas.width, item.width) + item.iconLeft
-        val top = iconOrigin(centerY, canvas.height, item.height, item.anchor) + item.iconTop
+        val left = iconOrigin(p[2], canvas.width, item.width) + item.iconLeft
+        val top = iconOrigin(p[3], canvas.height, item.height, item.anchor) + item.iconTop
         return RectF(left.toFloat(), top.toFloat(), (left + box).toFloat(), (top + box).toFloat())
     }
 
-    // A dragged large icon's span and the cells it lands on; 1 and none for
-    // anything else.
-    private fun largeIconCells(payload: DragPayload, p: FloatArray): Pair<Int, WorkspaceGeometry.CellRect?> {
-        val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.takeIf { it.isLargeIcon }
-            ?: return 1 to null
-        return item.spanX to drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
+    // Where a dragged large icon's picture lands: its icon's place in its own
+    // tile, on the cells the drop takes. Null for anything else.
+    private fun largeIconRect(canvas: View, payload: DragPayload, p: FloatArray, prefs: LauncherPrefs): RectF? {
+        val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
+        val tile = (dragSourceView as? IconTileLayout)?.takeIf { item?.isLargeIcon == true }
+        val room = tile?.layoutParams as? WorkspaceCanvas.WidgetParams
+        val icon = tile?.findViewById<View>(R.id.icon)
+        val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
+        if (room == null || icon == null || cells == null) return null
+        val left = widgetOrigin(cells.left, prefs.gridCols, canvas.width, room.inset) + icon.left.toFloat()
+        val top = widgetOrigin(cells.top, prefs.gridRows, canvas.height, room.insetTop) + icon.top.toFloat()
+        return RectF(left, top, left + icon.width, top + icon.height)
     }
 
     // A desktop item's size, and where its icon box sits inside it.
@@ -1657,6 +1770,8 @@ class LiveDragController(
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
         dragLayer.cancel()
+        softLanding.stop()
+        dragOriginOutline.clear()
         finishDrag(accepted = false)
     }
 
@@ -1712,6 +1827,7 @@ class LiveDragController(
     private fun onDragEnded(accepted: Boolean, flewBack: Boolean) {
         val source = currentDragSource(activeDragPayload)
         activeDragPayload = null
+        BlankIcon.Marks.duringDrag(false, binding.root)
         dragPointerId = -1
         flipPointerId = -1
         // A page asked for during the drag no longer has a drag to carry.

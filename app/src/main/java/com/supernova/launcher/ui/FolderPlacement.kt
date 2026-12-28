@@ -4,6 +4,7 @@ import com.supernova.launcher.data.FolderDirection
 import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
+import com.supernova.launcher.ui.backdrop.PointedDrawable
 
 // Nebula: where an open folder's card rests, in its window: on the row above
 // its icon for one in the lower half, below for one in the upper half, away
@@ -81,8 +82,27 @@ object FolderPlacement {
 
     // The arrow as the card's plate takes it (PointedDrawable): on the top
     // edge for a card under its icon, its base's middle from the card's left.
-    fun onCard(arrow: Arrow, cardLeft: Int, heightPx: Float) = com.supernova.launcher.ui.backdrop.PointedDrawable
-        .Arrow(!arrow.down, (arrow.centerX - cardLeft).toFloat(), heightPx, lean = arrow.slant * heightPx)
+    fun onCard(arrow: Arrow, cardLeft: Int, heightPx: Float) = PointedDrawable.Arrow(
+        if (arrow.down) PointedDrawable.Edge.BOTTOM else PointedDrawable.Edge.TOP,
+        (arrow.centerX - cardLeft).toFloat(), heightPx, lean = arrow.slant * heightPx
+    )
+
+    // The arrow of a card beside its icon, as the card's plate takes it: on
+    // the side to the icon, at its middle, inset from the card's round corners
+    // where the card is tall enough. icon: from the card's corner. No folder
+    // opens there: it is the Folders page's preview's (FolderStage). Null for a
+    // card that isn't beside it.
+    fun besideArrow(card: Card, icon: Box, inset: Int, heightPx: Float): PointedDrawable.Arrow? {
+        val edge = when {
+            icon.centerY !in 0..card.height -> null
+            icon.left + icon.width <= 0 -> PointedDrawable.Edge.LEFT
+            icon.left >= card.width -> PointedDrawable.Edge.RIGHT
+            else -> null
+        }
+        val first = minOf(inset, card.height / 2)
+        val middle = icon.centerY.coerceIn(first, card.height - first).toFloat()
+        return edge?.let { PointedDrawable.Arrow(it, middle, heightPx) }
+    }
 
     // Whether a card at translationY is at its rest, restingY (null: not
     // placed yet, so taken as at rest). Lifted over the keyboard it is not.

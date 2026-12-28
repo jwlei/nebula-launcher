@@ -30,14 +30,20 @@ internal class WidgetEffectRows(
             R.string.widget_look_content_blur, 0..BlurPanelConfig.BLUR_MAX, { held.look().contentBlur },
             ::blurLabel
         ) { blur -> held.edit { it.copy(contentBlur = blur) } }.takeIf { effects }
-        // No background casts none, and a faded border leaves no edge to
-        // cast one from (WidgetLooks.apply).
-        val back = shadow(R.string.widget_look_back_shadow, { it.backShadow }) { l, s -> l.copy(backShadow = s) }
-            .map { row -> row.hiddenWhen { bare() ?: faded() } }
         val content = shadow(R.string.widget_look_content_shadow, { it.contentShadow }) { l, s ->
             l.copy(contentShadow = s)
         }.takeIf { contentShadow }.orEmpty()
-        return listOfNotNull(SettingItem.Header(R.string.widget_effects), blur) + back + content
+        return listOfNotNull(SettingItem.Header(R.string.widget_effects), blur) + content
+    }
+
+    // Its background's, last in Appearance, after the border it goes round. No
+    // background casts none, and a faded border leaves no edge to cast one
+    // from (WidgetLooks.apply).
+    fun backShadow(): List<SettingItem> = if (held.panel) {
+        emptyList()
+    } else {
+        shadow(R.string.widget_look_back_shadow, { it.backShadow }) { l, s -> l.copy(backShadow = s) }
+            .map { row -> row.hiddenWhen { bare() ?: faded() } }
     }
 
     // How strong, 0 for none, and its colour (its opacity how dark) while on.

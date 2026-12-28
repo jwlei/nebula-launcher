@@ -142,6 +142,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
             // The list was scrolled by hand (a letter's jump leaves it idle).
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState != RecyclerView.SCROLL_STATE_IDLE) stepped = -1
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) endSpotlight()
             }
         })
         // The list's letters change as it fills and refilters; every layout
@@ -200,6 +201,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // letter asked for before is not what it shows now.
     fun forget() {
         stepped = -1
+        endSpotlight()
         followList()
     }
 
@@ -339,8 +341,46 @@ class AlphabetScrollerView @JvmOverloads constructor(
             val privateSpace = (list.adapter as? AppDrawerAdapter)?.privateSectionPosition() ?: -1
             val until = FastScrollMath.end(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
             list.jumpToRowsOf(section.position, until, look.place)
+            (list as? EdgeFadeRecyclerView)?.spotlight?.rows =
+                FastScrollMath.itemsOf(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
+            spotlight()
         }
         return true
+    }
+
+    // The other letters' apps go faint with the wave, and stay so once the
+    // finger is gone, so the letter's apps can be found and one tapped: until
+    // the list is scrolled by hand, or the drawer is left for an app, a menu
+    // or the home screen (endSpotlight).
+    private fun spotlight() {
+        val list = list as? EdgeFadeRecyclerView ?: return
+        val light = list.spotlight
+        val amount = when {
+            !look.fadeOthers -> 0f
+            touching -> maxOf(light.amount, swell)
+            light.on -> 1f
+            else -> 0f
+        }
+        if (amount == light.amount) return
+        light.amount = amount
+        list.invalidate()
+    }
+
+    private fun endSpotlight() {
+        val list = list as? EdgeFadeRecyclerView ?: return
+        if (touching || !list.spotlight.on) return
+        list.spotlight.amount = 0f
+        list.invalidate()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus) endSpotlight()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE) endSpotlight()
     }
 
     // The part of the list a place in the column takes it to.
@@ -406,6 +446,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val duration = animationMs(SWELL_MS)
         if (duration == 0L) {
             swell = target
+            spotlight()
             invalidate()
             return
         }
@@ -414,6 +455,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
             interpolator = Motion.OUT
             addUpdateListener {
                 swell = it.animatedValue as Float
+                spotlight()
                 invalidate()
             }
             start()
@@ -474,7 +516,9 @@ data class AlphabetLook(
     val stripDp: Float = DEFAULT_STRIP_DP,
     val edgeDp: Float = stripDp * EDGE_OF_STRIP,
     // Nebula: where in the list a picked letter comes to stand.
-    val place: LetterPlace = LetterPlace.TOP
+    val place: LetterPlace = LetterPlace.TOP,
+    // The other letters' apps are faint while a finger is on the column.
+    val fadeOthers: Boolean = false
 ) {
     companion object {
         private const val DEFAULT_HEIGHT = 0.6f
@@ -493,7 +537,8 @@ data class AlphabetLook(
             haptics = prefs.drawerAlphabetHaptic,
             bubble = prefs.drawerAlphabetBubble,
             stripDp = prefs.drawerAlphabetWidth.toFloat(),
-            place = DrawerLetters.of(prefs).place
+            place = DrawerLetters.of(prefs).place,
+            fadeOthers = DrawerLetters.of(prefs).fadeOthers
         )
 
         // The room the list leaves beside the letters, in dp: none where they

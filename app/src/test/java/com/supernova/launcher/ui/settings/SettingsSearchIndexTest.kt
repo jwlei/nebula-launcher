@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -213,6 +214,32 @@ class SettingsSearchIndexTest {
     }
 
     @Test
+    fun aWordThatFindsNothingAndTheFillersAreLeftOut() {
+        assertEquals("dock corner" to listOf("Dock: Corner radius"), pages.found("dock corner zebra"))
+        assertEquals("icon size" to pages.labels("icon size"), pages.found("change the icon size"))
+        // A typo beside them is put right as well.
+        assertEquals("corner" to listOf("Dock: Corner radius"), pages.found("change cornr"))
+        // The switch's word stays as long as it leads somewhere.
+        assertEquals("hide app" to pages.labels("hide app"), pages.found("hide app zebra"))
+    }
+
+    // Nothing left that names a thing: no search for all that can be hidden.
+    @Test
+    fun aSentenceAboutNothingHereFindsNothing() {
+        assertEquals(null to emptyList(), pages.found("hide zebra"))
+        assertEquals(null to emptyList(), pages.found("how to"))
+        assertEquals(null to emptyList(), pages.found("zebra giraffe"))
+    }
+
+    @Test
+    fun aRowBesideTheIndexIsFoundByASentenceToo() {
+        val found = pages.find("change launcher style", LauncherPrefs(), listOf("Launcher style Grid List Index"))
+
+        assertEquals("launcher style", found.corrected)
+        assertTrue(found.hits.isEmpty())
+    }
+
+    @Test
     fun aQueryThatFindsSomethingIsLeftAsTyped() {
         assertEquals(null to pages.labels("dock"), pages.found("dock"))
         assertEquals(null to pages.labels("automat"), pages.found("automat"))
@@ -322,6 +349,97 @@ class SettingsSearchIndexTest {
             listOf("Dock: Dock background", "Drawer dock: Dock background"),
             index.labels("transparent dock")
         )
+    }
+
+    // N2: the page itself, which a tap opens, before a link of the same words
+    // and every row; a part's row on Theme after the part's own page.
+    @Test
+    fun aPageOfTheMainListIsAHitOfItsOwnAndLeads() {
+        fun page(name: String, blurb: String) = SettingsSearchIndex.Entry(
+            sectionTitleRes = 1, row = MainPages.row(name.length, 9), sectionLabel = name, itemLabel = name,
+            haystack = name.lowercase(), description = blurb
+        ).asPage()
+        val part = SettingItem.StyleTarget(3, SurfaceId.DOCK, onClick = {})
+        val index = SettingsSearchIndex(
+            listOf(
+                page("Dock", "Icons, background and pages"), page("App drawer", "Layout, tabs and dock"),
+                SettingsSearchIndex.Entry(1, part, "Theme", "Dock", "dock theme"), on("Dock", "Dock background")
+            )
+        )
+        val hits = index.search("dock", LauncherPrefs())
+
+        assertEquals(listOf("Dock", "Dock background", "Dock", "App drawer"), hits.map { it.entry.itemLabel })
+        assertEquals(listOf("Dock", "Dock", "Theme", "App drawer"), hits.map { it.entry.sectionLabel })
+        assertEquals(listOf(true, false, false, false), hits.map { it.leads })
+        assertEquals("App drawer", index.search("drawer", LauncherPrefs()).first { it.leads }.entry.itemLabel)
+        assertTrue(index.search("background", LauncherPrefs()).first { it.entry.isPage }.byDescription)
+    }
+
+    // N4: by its own words or older name, a row comes before one that only
+    // holds a word of the query and owes the rest to its page.
+    @Test
+    fun aRowFoundByItsOwnWordsComesRightAfterTheTitlesThatHoldTheQuery() {
+        val index = SettingsSearchIndex(
+            listOf(
+                on("Home screen", "Navigation bar button color"),
+                on("Gestures", "When you press Home on the home screen", keywords = "home button action"),
+                on("Gestures", "The home button")
+            )
+        )
+        assertEquals(
+            listOf(
+                "Gestures: The home button", "Gestures: When you press Home on the home screen",
+                "Home screen: Navigation bar button color"
+            ),
+            index.labels("home button")
+        )
+    }
+
+    // Nebula: "home button" is what people call the Gestures row, and it says so
+    // among its words. Edit mode's rows have the two words apart, "button" in
+    // their titles and "home" in their words, and were listed before it.
+    @Test
+    fun aRowWithTheQueryAsTypedAmongItsWordsComesBeforeOneWithTheWordsApart() {
+        val index = SettingsSearchIndex(
+            listOf(
+                on("Edit mode", "Button labels", keywords = "edit home screen, toolbar"),
+                on("Gestures", "When you press Home on the home screen", keywords = "home button, home key"),
+                on("Gestures", "The home button")
+            )
+        )
+        assertEquals(
+            listOf(
+                "Gestures: The home button", "Gestures: When you press Home on the home screen",
+                "Edit mode: Button labels"
+            ),
+            index.labels("home button")
+        )
+        // As typed, small words apart: "the home button" is the same search.
+        assertEquals(index.labels("home button"), index.labels("the home button"))
+        // The other way round it is in neither's words: as the pages are ordered.
+        assertEquals(
+            listOf(
+                "Gestures: The home button", "Edit mode: Button labels",
+                "Gestures: When you press Home on the home screen"
+            ),
+            index.labels("button home")
+        )
+    }
+
+    @Test
+    fun aRowGreyedNowComesAfterTheOnesThatWork() {
+        fun font(page: String, row: SettingItem) =
+            SettingsSearchIndex.Entry(1, row, page, "Label font", "label font ${page.lowercase()}")
+        val index = SettingsSearchIndex(
+            listOf(
+                font("Dock", toggle().waitsOn(5) { !it.dockLabels }), font("Folders", toggle().blockedWhen { 6 }),
+                font("Icons", toggle()), on("Dock", "Label font size of the dock")
+            )
+        )
+        val off = index.search("label font", LauncherPrefs(dockLabels = false)).map { it.entry.sectionLabel }
+        assertEquals(listOf("Icons", "Dock", "Dock", "Folders"), off)
+        val on = index.search("label font", LauncherPrefs(dockLabels = true)).map { it.entry.sectionLabel }
+        assertEquals(listOf("Dock", "Icons", "Dock", "Folders"), on)
     }
 
     @Test

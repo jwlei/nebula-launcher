@@ -16,11 +16,11 @@ internal object GroupWaits {
     // A tab takes its apps out of the main list only while there is a bar to
     // reach it from (LauncherViewModel.isolatedTabKeys); a folder always does.
     fun keep(prefs: LauncherPrefs, tab: Boolean): Int? =
-        R.string.needs_drawer_tab_bar.takeIf { tab && prefs.drawerTabBar == DrawerTabBar.NONE }
+        R.string.needs_tab_bar_on.takeIf { tab && prefs.drawerTabBar == DrawerTabBar.NONE }
 
     // The drawer opens on the default tab unless it reopens on the last one.
     fun defaultTab(prefs: LauncherPrefs): Int? =
-        keep(prefs, tab = true) ?: R.string.needs_tab_not_remembered.takeIf { DrawerMemory.of(prefs).keepsTab }
+        keep(prefs, tab = true) ?: R.string.needs_no_remembered_tab.takeIf { DrawerMemory.of(prefs).keepsTab }
 
     // Nor can it open on All while the bar leaves All out: it takes the first
     // tab there is (DrawerTabSet.opensOn). groups: there is a group tab.
@@ -39,7 +39,7 @@ internal fun PageGroupEditBinding.bindWaits(prefs: LauncherPrefs, tab: Boolean) 
 // All's page (AllTabPage), while there is a group tab.
 internal fun PageGroupEditBinding.bindAllWaits(prefs: LauncherPrefs) {
     groupDefault.waitFor(GroupWaits.defaultAll(prefs, groups = true), R.string.group_default_tab_summary)
-    groupHideAll.waitFor(GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_summary)
+    groupHideAll.waitFor(GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_about)
 }
 
 // As a list page greys a row (SettingsAdapter), the reason as its summary.

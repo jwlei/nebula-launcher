@@ -25,6 +25,9 @@ internal interface EditableFolder {
     // Hide label; null where the sheet has no such row.
     val hideLabel: Boolean?
 
+    // Tile background; null where the sheet has no such row.
+    val tile: TileBackgroundRow? get() = null
+
     // Where its preview shows it; null for none, the Icon row then shows
     // the icon and the sheet has its title.
     val place: EditPreviewLook.Place?
@@ -46,14 +49,16 @@ internal interface EditableFolder {
 
     fun shown(name: String): String
 
-    // Its icon with the sheet's choice. Off the main thread.
-    fun drawn(icon: IconChoice, swipeToOpen: Boolean): Drawable?
+    // Its icon with the sheet's choices, look among them (what it shows with
+    // Swipe to open folder on, how its apps are arranged). Off the main thread.
+    fun drawn(icon: IconChoice, swipeToOpen: Boolean, look: FolderLook): Drawable?
 
     fun save(edit: Edit)
 
     class Edit(val name: String, val hideLabel: Boolean, val icon: IconChoice)
 
-    class Style(val target: FolderTarget, val look: () -> FolderLook)
+    // look is read live; set stores another at once.
+    class Style(val target: FolderTarget, val look: () -> FolderLook, val set: (FolderLook) -> Unit)
 
     // The gesture rows: what each is called and runs, read live, and the
     // host's picker for one, which commits it at once.

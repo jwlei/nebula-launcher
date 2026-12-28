@@ -154,8 +154,8 @@
     <string name="reset_order">Özel uygulama sırasını sıfırla</string>
     <string name="lock_home">Düzeni kilitle</string>
     <string name="unlock_home">Düzenin kilidini aç</string>
-    <string name="lock_drawer">Uygulama sırasını kilitle</string>
-    <string name="unlock_drawer">Uygulama sırasının kilidini aç</string>
+    <string name="lock_drawer">Uygulama çekmecesini kilitle</string>
+    <string name="unlock_drawer">Uygulama çekmecesinin kilidini aç</string>
     <string name="reset_order_title">Özel uygulama sırası sıfırlansın mı?</string>
     <string name="reset_order_message">Uygulamalar sıralama düzenine geri döner. Sürükleyerek oluşturduğunuz sıra kaybolur.</string>
     <string name="reset_order_confirm">Sıfırla</string>

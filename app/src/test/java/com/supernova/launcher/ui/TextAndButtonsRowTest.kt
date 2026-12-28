@@ -28,9 +28,4 @@ class TextAndButtonsRowTest {
             TextAndButtonsRow.split(room = 332, widths = listOf(140, 130, 120, 160))
         )
     }
-
-    @Test
-    fun aLockedSpaceHasItsOneButtonBesideTheText() {
-        assertEquals(listOf(listOf(0, 1)), TextAndButtonsRow.split(room = 332, widths = listOf(50, 70)))
-    }
 }

@@ -6,48 +6,22 @@ import kotlin.test.assertEquals
 // The empty search window's list is a row for each line of icons: the lines
 // read on as the one grid did, folders first.
 class SearchLinesTest {
-    private fun cut(folders: Int, apps: Int, columns: Int): List<String> =
-        SearchLines.cut(List(folders) { "F$it" }, List(apps) { "a$it" }, columns)
-            .map { (it.folders + it.apps).joinToString(" ") }
-
-    @Test
-    fun `the last line holds what is left`() {
-        assertEquals(listOf("a0 a1 a2 a3", "a4 a5 a6 a7", "a8"), cut(folders = 0, apps = 9, columns = 4))
+    private fun assertLines(why: String, folders: Int, apps: Int, columns: Int, vararg lines: String) {
+        val cut = SearchLines.cut(List(folders) { "F$it" }, List(apps) { "a$it" }, columns)
+        assertEquals(lines.toList(), cut.map { (it.folders + it.apps).joinToString(" ") }, why)
     }
 
     @Test
-    fun `full lines end without an empty one`() {
-        assertEquals(listOf("a0 a1 a2", "a3 a4 a5"), cut(folders = 0, apps = 6, columns = 3))
-    }
-
-    @Test
-    fun `apps go on in the line the folders end in`() {
-        assertEquals(listOf("F0 F1 F2 F3", "F4 a0 a1 a2", "a3"), cut(folders = 5, apps = 4, columns = 4))
-    }
-
-    @Test
-    fun `folders alone, and folders that fill their line`() {
-        assertEquals(listOf("F0 F1", "F2"), cut(folders = 3, apps = 0, columns = 2))
-        assertEquals(listOf("F0 F1", "a0"), cut(folders = 2, apps = 1, columns = 2))
-    }
-
-    @Test
-    fun `fewer than a line is one line, and nothing is none`() {
-        assertEquals(listOf("F0 a0"), cut(folders = 1, apps = 1, columns = 5))
-        assertEquals(emptyList(), cut(folders = 0, apps = 0, columns = 5))
-    }
-
-    @Test
-    fun `one column is a line each, and no columns count as one`() {
-        assertEquals(listOf("F0", "a0", "a1"), cut(folders = 1, apps = 2, columns = 1))
-        assertEquals(listOf("F0", "a0", "a1"), cut(folders = 1, apps = 2, columns = 0))
-    }
-
-    @Test
-    fun `every app of a full phone is in one line, in order`() {
-        val lines = SearchLines.cut(emptyList<Int>(), List(740) { it }, 5)
-        assertEquals(148, lines.size)
-        assertEquals(List(740) { it }, lines.flatMap { it.apps })
+    fun `folders, then apps, fill line after line`() {
+        assertLines("the last line holds what is left", 0, 9, 4, "a0 a1 a2 a3", "a4 a5 a6 a7", "a8")
+        assertLines("full lines end without an empty one", 0, 6, 3, "a0 a1 a2", "a3 a4 a5")
+        assertLines("apps go on in the line the folders end in", 5, 4, 4, "F0 F1 F2 F3", "F4 a0 a1 a2", "a3")
+        assertLines("folders alone", 3, 0, 2, "F0 F1", "F2")
+        assertLines("folders that fill their line", 2, 1, 2, "F0 F1", "a0")
+        assertLines("fewer than a line is one line", 1, 1, 5, "F0 a0")
+        assertLines("nothing is no line", 0, 0, 5)
+        assertLines("one column is a line each", 1, 2, 1, "F0", "a0", "a1")
+        assertLines("no columns count as one", 1, 2, 0, "F0", "a0", "a1")
     }
 
     @Test

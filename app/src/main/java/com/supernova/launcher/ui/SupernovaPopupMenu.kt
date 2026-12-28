@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.PointF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -13,7 +14,6 @@ import android.view.accessibility.AccessibilityManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
-import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.view.AccessibilityDelegateCompat
@@ -159,6 +159,8 @@ private const val FOLD_CHEVRON_GAP_DP = 12
 private const val FOLD_INDENT_DP = 16
 private const val FOLD_TURN_MS = Motion.SHORT_MS
 private const val HALF_TURN = 180f
+private const val DIVIDER_MARGIN_DP = 6
+private const val DIVIDER_INSET_DP = 14
 
 class SupernovaPopupMenu(
     private val context: Context,
@@ -201,8 +203,7 @@ class SupernovaPopupMenu(
     private val subTextColor = (0xB3 shl 24) or (surface.text and 0xFFFFFF)
     private val dividerColor = (0x33 shl 24) or (surface.text and 0xFFFFFF)
 
-    private val content = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    private val content = MenuRows(context).apply {
         minimumWidth = context.dp(216)
         // Pills carry the surface per row; the container stays all but bare.
         val edge = context.dp(PopupRoom.edgeDp(style))
@@ -223,8 +224,8 @@ class SupernovaPopupMenu(
     // (bubble) and the shadow follows its rounded outline. PILLS has no slab -
     // each row is its own floating pill - so those rows carry their own lift
     // instead, and a shadow here would draw a rectangle behind the gaps.
-    private val scroller = ScrollView(context).apply {
-        isVerticalScrollBarEnabled = false
+    // Nebula: it draws the hint that there are more rows itself (MenuScroller).
+    private val scroller = MenuScroller(context, MenuHintPaint.Wear.of(surface, style, density), speed).apply {
         addView(
             content,
             LinearLayout.LayoutParams(
@@ -257,11 +258,17 @@ class SupernovaPopupMenu(
     // slab has no arrow and takes no room for one.
     var arrow: Boolean = true
 
+    // Nebula: the menu's settings' Scroll hint, set before show(): how it
+    // shows that it has more rows than fit, null for not at all.
+    var hint: MenuHintLook? by scroller::look
+
     // Nebula: the slab round the rows, with its arrow to the menu's anchor.
     private val bubble: MenuBubble? = if (style == PopupMenuStyle.PILLS) null else {
-        val corner = context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
-        MenuBubble(scroller, surface, corner).also(::lift)
+        MenuBubble(scroller, surface, MenuBubble.cornerPx(style, density)).also(::lift)
     }
+
+    // Nebula: how it opens; its look (Menu animation) is set before show().
+    internal val entrance = MenuEntrance(content, scroller, bubble, style)
 
     // A transparent gutter for the shadow to fall into. The popup window is
     // sized to its content, so without this the window ends at the menu's edge
@@ -461,11 +468,19 @@ class SupernovaPopupMenu(
             View.MeasureSpec.makeMeasureSpec(popup.width, View.MeasureSpec.EXACTLY),
             View.MeasureSpec.makeMeasureSpec(at.maxHeight, View.MeasureSpec.AT_MOST)
         )
-        val height = root.measuredHeight - pad * 2
+        val height = hinted(root.measuredHeight) - pad * 2
         val top = if (at.above) at.top + at.height - height else at.top
         placed = at.copy(top = top, height = height)
         popup.height = height + pad * 2
         popup.update(at.left - pad, top - pad, popup.width, popup.height)
+    }
+
+    // Nebula: a height for the window, less up to a row with the Cut row hint
+    // (MenuScroller.fit). Once measured, and its arrow placed.
+    private fun hinted(height: Int): Int {
+        val slab = bubble?.let { it.paddingTop + it.paddingBottom } ?: 0
+        val around = shadowRoom.paddingTop + shadowRoom.paddingBottom + slab
+        return scroller.fit(height - around) + around
     }
 
     // dimmed: greyed, for an action this item can't have. It still takes a
@@ -629,6 +644,7 @@ class SupernovaPopupMenu(
         val top = room?.let { context.dp(it.paddingTop) } ?: edge
         val bottom = room?.let { context.dp(it.paddingBottom) } ?: edge
         content.setPadding(side + inset, top + inset, side + inset, bottom + inset)
+        scroller.rimPx = inset
         val gutter = (gutterPx - inset).coerceAtLeast(0)
         shadowRoom.setPadding(gutter, gutter, gutter, gutter)
     }
@@ -753,8 +769,7 @@ class SupernovaPopupMenu(
     // the group's rounded outline clipping the outer corners of the first
     // and last. Inset like the shortcut card, and rounded to sit concentric
     // with the menu's corners.
-    private fun newTileGroup(): LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    private fun newTileGroup(): LinearLayout = MenuRows(context).apply {
         background = GradientDrawable().apply {
             setColor(0)
             cornerRadius = context.dp(if (style == PopupMenuStyle.ANDROID12) 20 else 12).toFloat()
@@ -794,8 +809,7 @@ class SupernovaPopupMenu(
     // shortcut row: a slightly text-tinted rounded slab inset from the edges.
     private var shortcutCard: LinearLayout? = null
 
-    private fun ensureShortcutCard(): LinearLayout = shortcutCard ?: LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    private fun ensureShortcutCard(): LinearLayout = shortcutCard ?: MenuRows(context).apply {
         background = GradientDrawable().apply {
             setColor((0x14 shl 24) or (textColor and 0xFFFFFF))
             cornerRadius = context.dp(12).toFloat()
@@ -823,8 +837,11 @@ class SupernovaPopupMenu(
     // beside its icons.
     // Nebula: with its arrow, up at the corner nearest the icons, as there is
     // no anchor for it to find.
-    fun previewView(): View {
+    // hintShown: with less room than its rows take, to show its scroll hint.
+    fun previewView(hintShown: Boolean = false): View {
         balanceActionStrips()
+        scroller.still = true
+        scroller.short = hintShown
         bubble?.takeIf { arrow }?.let { it.point(up = true, tipX = it.inset) }
         return popup.contentView
     }
@@ -884,8 +901,10 @@ class SupernovaPopupMenu(
         val slot = MenuSide.of(span, usable, measuredHeight, gap, context.dp(MIN_SIDE_DP))
         val above = slot.above
         val tip = inset?.takeUnless { slot.covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
-        val cardHeight = minOf(if (tip != null) measuredHeight else measuredHeight - arrow, slot.room)
         bubble?.point(up = !above, tip)
+        val fullHeight = minOf(if (tip != null) measuredHeight else measuredHeight - arrow, slot.room)
+        val cardHeight = hinted(fullHeight + pad * 2) - pad * 2
+        scroller.pointer = tip?.let { !above to it }
         popup.width = cardWidth + pad * 2
         popup.height = cardHeight + pad * 2
         val cardTop = bounds.cardTop(MenuSide.top(slot, span, usable, cardHeight, gap), cardHeight)
@@ -908,12 +927,11 @@ class SupernovaPopupMenu(
         ViewCompat.setAccessibilityPaneTitle(shadowRoom, MenuSpeech.title(anchor))
         // Out of the arrow, or else the touch or the anchor's middle, along
         // the edge it faces.
-        MenuMotion.show(
-            popup,
-            pivotX = pad + (tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())),
-            pivotY = pad + if (above) cardHeight.toFloat() else 0f,
-            speed = speed
-        ) {
+        val from = PointF(
+            pad + (tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())),
+            pad + if (above) cardHeight.toFloat() else 0f
+        )
+        MenuMotion.show(popup, entrance.opening(from, above, speed)) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
         // Nebula: a fold opened later grows it only as far as its side's
@@ -966,7 +984,7 @@ class SupernovaPopupMenu(
                     LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(6))
                 )
             } else {
-                content.addView(divider().apply { tag = SEPARATOR })
+                content.addView(divider(context, dividerColor).apply { tag = SEPARATOR })
             }
         }
         lastGroup = group
@@ -1033,18 +1051,6 @@ class SupernovaPopupMenu(
         onClick()
     }
 
-    private fun divider(): View = View(context).apply {
-        setBackgroundColor(dividerColor)
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)
-        ).apply {
-            topMargin = context.dp(6)
-            bottomMargin = context.dp(6)
-            marginStart = context.dp(14)
-            marginEnd = context.dp(14)
-        }
-    }
-
     private fun rippleDrawable(): Drawable? {
         val value = TypedValue()
         context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
@@ -1074,6 +1080,17 @@ class SupernovaPopupMenu(
         private const val GROUP_INSET_DP = 8
         // Marks the rule or gap between groups, for removeNotificationRow.
         private const val SEPARATOR = "popup-separator"
+    }
+}
+
+// The rule between two groups of rows.
+private fun divider(context: Context, color: Int): View = View(context).apply {
+    setBackgroundColor(color)
+    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(1)).apply {
+        topMargin = context.dp(DIVIDER_MARGIN_DP)
+        bottomMargin = context.dp(DIVIDER_MARGIN_DP)
+        marginStart = context.dp(DIVIDER_INSET_DP)
+        marginEnd = context.dp(DIVIDER_INSET_DP)
     }
 }
 

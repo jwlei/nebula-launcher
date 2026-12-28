@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
@@ -37,7 +38,9 @@ object ColorPresets {
             ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
         }
         val set = own.map { it.spec }.toSet()
-        return reset.filterNot { it.spec in set } + own
+        // One that resets part of a setting (PartWrite) is still wanted: what
+        // the preset writes there is another part.
+        return reset.filterNot { it.spec in set && it !is PartWrite } + own
     }
 
     // The preset the surfaces wear; null once any of them was changed. The

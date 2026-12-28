@@ -37,7 +37,7 @@ class AppCatalog(
     private val userManager = context.getSystemService(UserManager::class.java)
     private val pm = context.packageManager
     private val iconRenderer = IconRenderer(context).apply { packMeasure = iconPacks::art }
-    private val profileBadge = ProfileBadge(context)
+    val profileBadge = ProfileBadge(context)
     private val listedShortcuts = ListedShortcuts(context, iconRenderer, profileBadge) { draw ->
         waiters.ahead { synchronized(renderLock) { draw() } }
     }
@@ -57,7 +57,7 @@ class AppCatalog(
     private var themedTint = ThemedTint(plate = 0, glyph = 0)
     // An eighth of the heap holds every icon of a large app list; the old
     // fixed 4 MB thrashed at ~55 icons and turned scrolling into re-renders.
-    private val iconCacheKb =
+    val iconCacheKb =
         ((Runtime.getRuntime().maxMemory() / 8) / 1024).toInt().coerceIn(8 * 1024, 64 * 1024)
     private val iconCache = object : LruCache<String, Drawable>(iconCacheKb) {
         override fun sizeOf(key: String, value: Drawable): Int {
@@ -119,7 +119,7 @@ class AppCatalog(
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
         // Without what an app updated meanwhile was read as (AppScanGuard).
         activityInfoByKey = synchronized(renderLock) { scanGuard.end(scan, iconCache) }
-        return pm.withUpdateTimes(apps)
+        return pm.withUpdateTimes(apps).also(iconPacks::keepMatchesFor)
     }
 
     // Per-app overrides pushed from the model; cache keys stay pure identity
@@ -290,7 +290,7 @@ class AppCatalog(
     // Nebula: with the colors, whether the plate was left off, which reaches
     // the same icons the colors do.
     private fun diskStamp(job: RenderJob, override: AppOverride?): String? {
-        val own = apkStamp(job.info) ?: return null
+        val own = apkStamp(job.info)?.takeUnless { BlankIcon.isBlank(override?.iconPackPackage) } ?: return null
         val themed = themedIcons || override?.iconVariant == "THEMED"
         val tint = with(themedTint) { "$plate/$glyph/$bare" }
         // A picked icon's own pack or app too: updated, its icon stayed.
@@ -361,6 +361,7 @@ class AppCatalog(
     // The app's icon drawn with an edit's icon, style and shape, before the
     // profile badge. Called under renderLock.
     private fun drawEdited(app: LaunchableApp, user: UserHandle, override: AppOverride?): Drawable? {
+        if (BlankIcon.isBlank(override?.iconPackPackage)) return packDrawable(BlankIcon.PACK, BlankIcon.NAME)
         val variant = override?.iconVariant
         // Keys the pack's iconback choice, so an app keeps the same plate
         // between launches instead of shuffling on every cache rebuild.
@@ -588,7 +589,7 @@ class AppCatalog(
     private fun appOwnIcon(packageName: String, className: String, user: UserHandle): Drawable? {
         val info = resolveActivity(packageName, className, user)
             ?: return OwnSettings.icon(context, packageName, className, user)
-        return dynamicIcons.forDay(info, today()) ?: info.unbadgedIcon(context)
+        return dynamicIcons.forDay(info, today()) ?: info.unbadgedIcon(context, iconRenderer.resolutionScale)
     }
 
     private fun today(): Int = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH)
@@ -738,12 +739,12 @@ class AppCatalog(
     // global shape; used for custom folder icons.
     fun renderPackDrawable(packPackage: String, drawableName: String): Drawable? {
         val source = packDrawable(packPackage, drawableName) ?: return null
-        return if (AppIconSource.isAppIcon(packPackage)) {
-            renderPickedAppIcon(source)
-        } else {
+        return when {
+            AppIconSource.isAppIcon(packPackage) -> renderPickedAppIcon(source)
+            BlankIcon.isBlank(packPackage) -> source
             // Under the render lock, as every other render is: one outside
             // it could draw at a Large icon's resolution, swapped in meanwhile.
-            rendered("render pack drawable") {
+            else -> rendered("render pack drawable") {
                 iconRenderer.renderPackArt(source, iconShape, customShapeSpec, packPackage)
             }
         }
@@ -794,9 +795,8 @@ class AppCatalog(
         rendered("render raw icon") { iconRenderer.renderRaw(source) } ?: source
 
     fun renderFolderPack(packPackage: String, drawableName: String): Drawable? = synchronized(renderLock) {
-        if (iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage)) {
-            return renderPackDrawable(packPackage, drawableName)
-        }
+        val plain = iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage) || BlankIcon.isBlank(packPackage)
+        if (plain) return renderPackDrawable(packPackage, drawableName)
         val source = packDrawable(packPackage, drawableName) ?: return null
         runLogged("render folder art") { iconRenderer.renderFolderArt(source, iconShape, customShapeSpec) }.getOrNull()
     }

@@ -66,6 +66,12 @@ internal object FastScrollMath {
             ?: privateSpace.takeIf { it > section.position }
             ?: itemCount
 
+    // Nebula: the items of a section's letter: its own, and those of every other
+    // with the same one, as an order dragged by hand has a letter in many places.
+    fun itemsOf(section: Section, sections: List<Section>, privateSpace: Int, itemCount: Int): List<IntRange> =
+        sections.filter { it.label == section.label }
+            .map { it.position until end(it, sections, privateSpace, itemCount) }
+
     // Where a thumb dragged `progress` (0 to 1) down the track takes the
     // list when every letter gets the same length of track: the letter's
     // index, and the offset between the letter's start and the next one's,

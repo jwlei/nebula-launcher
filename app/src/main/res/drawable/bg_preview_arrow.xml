@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the preview's arrow, a dark disc readable on any wallpaper. The
+     disc is 24dp, low in the 48dp button (activity_settings.xml), so the
+     button takes a full-size touch and covers little of the preview. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="12dp"
+    android:insetTop="20dp"
+    android:insetRight="12dp"
+    android:insetBottom="4dp">
+    <shape android:shape="oval">
+        <solid android:color="#66000000" />
+    </shape>
+</inset>

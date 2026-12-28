@@ -22,6 +22,9 @@ class BarPieceSyncTest {
         assertEquals(Step.NONE, BarPieceSync.next(free, byHand = false))
     }
 
+    // The same for a layout that came in without the piece (an import, a screen
+    // started over from another): the bar is still set free, and is put back,
+    // not turned off.
     @Test
     fun `the setting set free puts the piece on the page, and set back takes it off`() {
         assertEquals(Step.ADD_PIECE, BarPieceSync.next(wanted, byHand = null))
@@ -32,13 +35,6 @@ class BarPieceSyncTest {
     fun `the piece removed by hand turns the bar off, and Undo sets it free again`() {
         assertEquals(Step.BAR_OFF, BarPieceSync.next(wanted, byHand = false))
         assertEquals(Step.BAR_FREE, BarPieceSync.next(left, byHand = true))
-    }
-
-    // An imported layout, or a screen started over from another: the bar is
-    // still set free, and is put back, not turned off.
-    @Test
-    fun `a layout that came in without the piece gets it`() {
-        assertEquals(Step.ADD_PIECE, BarPieceSync.next(wanted, byHand = null))
     }
 
     // The step lands a state or two later: until the setting has followed

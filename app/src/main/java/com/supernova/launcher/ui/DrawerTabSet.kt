@@ -16,10 +16,19 @@ import com.supernova.launcher.ui.settings.groups.GroupWaits
 object DrawerTabSet {
 
     // What there is to put on tabs: group tabs, the work profile's apps
-    // (with its tab on) and a private space that shows.
-    data class Has(val groups: Boolean, val work: Boolean, val private: Boolean)
+    // (with its tab on), a private space that shows, and new apps (NewApps).
+    data class Has(val groups: Boolean, val work: Boolean, val private: Boolean, val new: Boolean = false) {
+        // Whether anything but Private stands beside All.
+        val others: Boolean get() = groups || work || new
+    }
 
-    class Tabs(val all: Boolean, val work: Boolean, val groups: Boolean, val private: Boolean)
+    class Tabs(
+        val all: Boolean,
+        val work: Boolean,
+        val groups: Boolean,
+        val private: Boolean,
+        val new: Boolean = false
+    )
 
     // The private space shows unless the system hides it while locked.
     fun shows(space: PrivateSpace?): Boolean = space != null && !(space.locked && space.hiddenWhenLocked)
@@ -29,7 +38,7 @@ object DrawerTabSet {
     // tab of its own. The paged style cuts its pages from a flat list with
     // no room for a header, so it keeps the tab.
     fun privateSection(prefs: LauncherPrefs, has: Has, paged: Boolean): Boolean {
-        val noOtherTabs = prefs.drawerTabBar == DrawerTabBar.NONE || (!has.groups && !has.work)
+        val noOtherTabs = prefs.drawerTabBar == DrawerTabBar.NONE || !has.others
         return noOtherTabs && !paged && has.private
     }
 
@@ -39,9 +48,12 @@ object DrawerTabSet {
     fun of(prefs: LauncherPrefs, has: Has, paged: Boolean): Tabs? {
         val private = has.private && !privateSection(prefs, has, paged)
         val off = prefs.drawerTabBar == DrawerTabBar.NONE
-        val nothingToTab = off || (!has.groups && !has.work)
+        val nothingToTab = off || !has.others
         if (nothingToTab && !private) return null
-        return Tabs(all = !hidesAll(prefs, has.groups), work = has.work && !off, groups = !off, private = private)
+        return Tabs(
+            all = !hidesAll(prefs, has.groups), work = has.work && !off, groups = !off, private = private,
+            new = has.new && !off
+        )
     }
 
     // Hide the All tab counts only while the bar has a group tab to show instead.

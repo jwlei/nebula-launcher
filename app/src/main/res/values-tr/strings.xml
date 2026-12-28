@@ -195,7 +195,7 @@
     <string name="drawer_frequent_row">Üst satır</string>
     <string name="drawer_frequent_row_summary">Uygulama listesinin üstünde bir uygulama satırı</string>
     <string name="drawer_sort_buttons">Sıralama düğmeleri</string>
-    <string name="drawer_sort_buttons_summary">Sırayı uygulama listesinin üstünden değiştirin</string>
+    <string name="drawer_sort_buttons_summary">Uygulamaların sırasını çekmeceden değiştirin</string>
     <string name="drawer_sort_apps_desc">Uygulama sırası: %1$s</string>
     <string name="drawer_remember_position">Konumu hatırla</string>
     <string name="drawer_auto_close">Otomatik kapat</string>
@@ -705,7 +705,6 @@
     <string name="page_indicator_auto_hide_summary">Yalnızca sayfa değiştirirken göster</string>
     <string name="page_indicator_color">Gösterge rengi</string>
     <string name="remove_empty_pages">Boş sayfaları kaldır</string>
-    <string name="remove_empty_pages_one_summary">Bir boş sayfa kalabilir; fazlası, ayrıldığınızda kaldırılır</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">Yok</string>
     <string name="indicator_dots">Noktalar</string>

@@ -8,6 +8,8 @@ import com.supernova.launcher.data.OwnRoom
 import com.supernova.launcher.data.WidgetScale
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.ownMargins
+import com.supernova.launcher.data.takesFinePositioning
+import com.supernova.launcher.ui.FinePositionAsk
 import com.supernova.launcher.ui.WidgetPrecisionText
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
@@ -19,9 +21,9 @@ import com.supernova.launcher.widget.BlurPanelConfig
 // and its padding in to what it shows, kept in its look), each side the
 // Widgets surface's until it is set (a Folder widget's padding: its folder's
 // card's); a Blur panel's own margins in place of the padding, which it has
-// no content for; then its scale and precision. The rows kept on the item
-// wait while the home screen is locked, and in a stack say that they are the
-// whole stack's.
+// no content for; then its scale and precision, and the way to its Fine
+// positioning at home. The rows kept on the item wait while the home screen
+// is locked, and in a stack say that they are the whole stack's.
 internal class WidgetRoomRows(private val held: HeldWidget, private val rows: HeldRows) {
 
     private val context: Context get() = held.context
@@ -38,7 +40,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
         margin(R.string.surface_margin_side, { it.side }, { r, v -> r.copy(side = v) }) { s, v ->
             s.copy(marginSide = v)
         }
-    ) + inside() + listOfNotNull(scale(), precision())
+    ) + inside() + listOfNotNull(scale(), precision(), held.finePosition())
 
     // Its margin on one side: its own, else the surface's.
     private fun margin(
@@ -95,11 +97,11 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     }
 
     // Its own steps for moves and resizes (WidgetUnits); Default follows
-    // Widgets snap to, its step in brackets. One for a stack.
+    // Grid precision, its step in brackets. One for a stack.
     private fun precision(): SettingItem {
         val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
         val row = rows.choiceText(
-            R.string.widget_precision_own, levels,
+            R.string.widget_precision, levels,
             { level ->
                 val prefs = held.prefs()
                 if (level == null) {
@@ -137,3 +139,12 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
             SettingsFold.pair(context, R.string.padding, padding.side, padding.top)
     }
 }
+
+// Its long-press menu's Fine positioning, at home on the widget itself, for one
+// behind the status bar, which no finger can hold.
+private fun HeldWidget.finePosition(): SettingItem = SettingItem.Row(
+    R.string.fine_position,
+    subtitle = { wholeStack() },
+    onClick = { FinePositionAsk.send(context, target.itemId) },
+    visibleIf = { item()?.takesFinePositioning == true }
+).blockedWhen(locked)

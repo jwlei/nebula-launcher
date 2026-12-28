@@ -24,7 +24,10 @@ data class DrawerLetters(
     val place: LetterPlace = LetterPlace.TOP,
     // The list leaves the letters their room though they hide until touched
     // (AlphabetLook.roomDp).
-    val keepRoom: Boolean = false
+    val keepRoom: Boolean = false,
+    // While a finger is on the letters, the apps of the others are faint
+    // (LetterSpotlight).
+    val fadeOthers: Boolean = false
 ) {
     companion object {
         const val HEADING_SP = 14

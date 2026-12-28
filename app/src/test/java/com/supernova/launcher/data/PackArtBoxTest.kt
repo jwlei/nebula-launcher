@@ -55,26 +55,18 @@ class PackArtBoxTest {
         assertNull(PackArtBox.measured(emptyList()))
     }
 
-    // A plate drawn at the icon shape's full width comes down to the pack's
-    // middle icon as drawn.
+    // It comes down to the pack's middle icon as drawn, never past an adaptive
+    // icon nor to the size of a misread pack; with no pack it is as before.
     @Test
     fun aPlateIsDrawnDownToThePacksIcons() {
-        assertEquals(0.8f, PackArtBox.plateFraction(0.8f, 1f), 0.001f)
-        assertEquals(0.8f, PackArtBox.plateFraction(0.72f, 0.9f), 0.001f)
-    }
-
-    // It never grows past an adaptive icon, nor shrinks to a misread pack.
-    @Test
-    fun aPlateKeepsWithinItsBounds() {
-        assertEquals(1f, PackArtBox.plateFraction(1.07f, 1f), 0.001f)
-        assertEquals(0.5f, PackArtBox.plateFraction(0.2f, 1f), 0.001f)
-    }
-
-    // With no pack, or one that can't be measured, it is drawn as before.
-    @Test
-    fun noPackLeavesThePlateAsItIs() {
-        assertEquals(1f, PackArtBox.plateFraction(null, 1f), 0.001f)
-        assertEquals(1f, PackArtBox.plateFraction(0.8f, 0f), 0.001f)
+        fun check(case: String, fraction: Float, packShare: Float?, plateBox: Float) =
+            assertEquals(case, fraction, PackArtBox.plateFraction(packShare, plateBox), 0.001f)
+        check("at the shape's full width", 0.8f, packShare = 0.8f, plateBox = 1f)
+        check("a narrower shape", 0.8f, packShare = 0.72f, plateBox = 0.9f)
+        check("a pack wider than an adaptive icon", 1f, packShare = 1.07f, plateBox = 1f)
+        check("a misread pack", 0.5f, packShare = 0.2f, plateBox = 1f)
+        check("no pack", 1f, packShare = null, plateBox = 1f)
+        check("a plate that can't be measured", 1f, packShare = 0.8f, plateBox = 0f)
     }
 
     @Test

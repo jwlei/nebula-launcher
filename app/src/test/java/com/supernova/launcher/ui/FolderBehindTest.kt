@@ -22,43 +22,26 @@ class FolderBehindTest {
     }
 
     @Test
-    fun `the shade stops short of black`() {
-        assertEquals(FolderBehind.DIM_MAX, FolderBehind.dimFor(100, fullScreen = false))
+    fun `the shade goes from none to all black`() {
+        assertEquals(100, FolderBehind.dimFor(100, fullScreen = false))
+        assertEquals(255, FolderBehind.alphaOf(100))
         assertEquals(0, FolderBehind.alphaOf(0))
         assertEquals(128, FolderBehind.alphaOf(50))
     }
 
-    // Every folder, a window or full screen, takes the one shade the
-    // Folders page shows: unset, the page's way of opening's own.
+    // On a home page, in the home dock, by a gesture, from search over the
+    // home screen or from a Folder widget: no drawer on screen. In the
+    // drawer's list, grid or dock, in Search by index, or from search over the
+    // drawer, a home folder too: the drawer is.
     @Test
-    fun `every folder takes the shade of the Folders page's way of opening`() {
-        assertEquals(0, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.WINDOW)))
-        assertEquals(
-            FolderBehind.FULL_SCREEN_DIM,
-            FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.IMMERSIVE))
+    fun `a folder takes the amounts of what is on screen under it`() {
+        val prefs = FolderBehindEffect.BLUR.set(
+            FolderBehindEffect.DARKEN.set(LauncherPrefs(folderDim = 100), FolderOver.DRAWER, 0), FolderOver.DRAWER, 60
         )
-    }
-
-    // A folder that opens full screen of its own way, the page saying
-    // window: unset, it has the full-screen shade; a window has none,
-    // whatever the page says.
-    @Test
-    fun `an unset shade follows how the folder itself opens`() {
-        val windowPage = LauncherPrefs(folderMode = FolderMode.WINDOW)
-        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(windowPage, FolderMode.IMMERSIVE))
-        assertEquals(0, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.IMMERSIVE), FolderMode.WINDOW))
-    }
-
-    @Test
-    fun `a set shade wins for a folder of its own way too`() {
-        val set = LauncherPrefs(folderMode = FolderMode.WINDOW, folderDim = 20)
-        assertEquals(20, FolderBehind.dimOf(set, FolderMode.IMMERSIVE))
-        assertEquals(20, FolderBehind.dimOf(set, FolderMode.WINDOW))
-    }
-
-    @Test
-    fun `a set shade is every folder's whatever the page opens as`() {
-        assertEquals(30, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.WINDOW, folderDim = 30)))
-        assertEquals(30, FolderBehind.dimOf(LauncherPrefs(folderMode = FolderMode.IMMERSIVE, folderDim = 30)))
+        fun behind(drawerShown: Boolean) = FolderOver.of(drawerShown).let {
+            FolderBehind.dimOf(prefs, FolderMode.WINDOW, it) to FolderBehind.blurOf(prefs, it)
+        }
+        assertEquals(100 to 0, behind(drawerShown = false))
+        assertEquals(0 to 60, behind(drawerShown = true))
     }
 }

@@ -19,7 +19,7 @@ import com.supernova.launcher.ui.theme.SurfaceShadows
 // the piece's where that is less. Held, the piece's menu opens (HomePieceFrame);
 // the bar's own long press, which a screen reader makes, opens it too.
 @SuppressLint("ViewConstructor") // Only ever made in code.
-class BarPiece(context: Context, prefs: () -> LauncherPrefs, onTap: () -> Unit) : HomePieceFrame(context) {
+class BarPiece(context: Context, prefs: () -> LauncherPrefs, onTap: (View) -> Unit) : HomePieceFrame(context) {
 
     private val bar = SearchBarView(context)
 
@@ -31,7 +31,7 @@ class BarPiece(context: Context, prefs: () -> LauncherPrefs, onTap: () -> Unit) 
 
     init {
         bar.prefs = prefs
-        bar.onTap = onTap
+        bar.onTap = { onTap(bar) }
         bar.onLongPress = { onHold(this) }
         addView(bar, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(BAR_DP), Gravity.CENTER_VERTICAL))
     }

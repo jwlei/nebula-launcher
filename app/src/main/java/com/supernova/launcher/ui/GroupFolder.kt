@@ -4,7 +4,9 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.withSwipeOpen
 import com.supernova.launcher.ui.FolderEditSheet.IconChoice
@@ -36,7 +38,9 @@ internal class GroupFolder(
     override val place: EditPreviewLook.Place? get() = docked?.place
     override val pickerApps: List<LaunchableApp> = viewModel.appsInGroup(group)
     override val style
-        get() = EditableFolder.Style(FolderTarget.Group(group.id)) { viewModel.groupFolderLook(group.id) }
+        get() = EditableFolder.Style(FolderTarget.Group(group.id), { viewModel.groupFolderLook(group.id) }) {
+            viewModel.setGroupFolderLook(group.id, it)
+        }
 
     override val swipeToOpen: Boolean
         get() = docked != null && DrawerExtras.of(viewModel.state.value.prefs).dock.opensOnSwipe(docked.key)
@@ -57,15 +61,19 @@ internal class GroupFolder(
     override fun shown(name: String): String = name
 
     // The group's own or the picked one, or, with Swipe to open folder on
-    // and none picked, its first app's, as its dock icon is then drawn.
-    override fun drawn(icon: IconChoice, swipeToOpen: Boolean): Drawable? {
-        val first = shownApps?.firstOrNull()?.takeIf { swipeToOpen && !icon.isCustom }
+    // and none picked, its first app's unless it shows its preview, as its
+    // dock icon is then drawn.
+    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, look: FolderLook): Drawable? {
+        val shows = FolderLooks.swipeIcon(viewModel.state.value.prefs, look)
+        val covered = swipeToOpen && shows == SwipeIcon.FIRST_APP && !icon.isCustom
+        val first = shownApps?.firstOrNull()?.takeIf { covered }
         return first?.let(viewModel.appCatalog()::iconFor)?.ownCopy(context.resources)
             ?: icons.drawerFolderIcon(
                 group.copy(
                     iconPack = icon.pack, iconName = icon.name, iconBase64 = icon.photo, iconRaw = icon.savedRaw
                 ),
-                shownApps ?: pickerApps
+                shownApps ?: pickerApps,
+                look = look
             )
     }
 

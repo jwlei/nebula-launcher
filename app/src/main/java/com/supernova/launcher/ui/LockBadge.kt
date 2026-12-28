@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
+import com.supernova.launcher.data.BlankIcon
 
 // Nebula: a private app's icon while the lock is open (AppLock): a small
 // padlock in its bottom end corner, so an unlocked private app doesn't pass
@@ -27,7 +28,9 @@ object LockBadge {
 }
 
 private class LockBadgeDrawable(private val icon: Drawable, private val glyph: Drawable) :
-    Drawable(), Drawable.Callback {
+    Drawable(), Drawable.Callback, BlankIcon.IconHolder {
+
+    override val held: List<Drawable> get() = listOf(icon)
 
     // A badge under the mark is this icon's own, and its picture can come in
     // late (BadgeDrawable.face): it redraws this. The catalog's shared

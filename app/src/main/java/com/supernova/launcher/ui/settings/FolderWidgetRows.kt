@@ -52,10 +52,10 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
     }
 
     private fun grid(): List<SettingItem> = listOf(
-        rows.choiceText(R.string.widget_folder_columns, COUNTS, ::countLabel, { value().columns }) {
+        rows.slider(R.string.widget_folder_columns, COUNTS, { value().columns }, ::countLabel) {
             set(value().copy(columns = it))
         },
-        rows.choiceText(R.string.widget_folder_rows, COUNTS, ::countLabel, { value().rows }) {
+        rows.slider(R.string.widget_folder_rows, COUNTS, { value().rows }, ::countLabel) {
             set(value().copy(rows = it))
         }
     )
@@ -86,7 +86,7 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
     )
 
     private companion object {
-        val COUNTS = (FolderWidgetSettings.AUTO..FolderWidgetSettings.MAX).toList()
+        val COUNTS = FolderWidgetSettings.AUTO..FolderWidgetSettings.MAX
         val PLACES = HeaderAt.entries.map { it to EnumLabels.of(it) }
     }
 }

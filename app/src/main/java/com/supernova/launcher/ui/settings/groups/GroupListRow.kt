@@ -108,6 +108,11 @@ sealed class GroupListRow {
         override val key: String get() = "default"
     }
 
+    // Nebula: the way to the Tab bar page, with how the bar is set.
+    data class TabBar(val value: String) : GroupListRow() {
+        override val key: String get() = "bar"
+    }
+
     // A line of help: under a card, or opening the empty page.
     data class Caption(@StringRes val text: Int) : GroupListRow() {
         override val key: String get() = "caption:$text"

@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.app.Activity
+import android.graphics.PointF
 import android.graphics.Rect
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -8,6 +9,7 @@ import android.view.ViewGroup
 import androidx.core.view.children
 import androidx.core.view.doOnLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.FinePlacement
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WidgetUnits
@@ -35,7 +37,7 @@ class FinePositioning(
     )
 
     private var session: Session? = null
-    private val grid = DragGridOverlay { viewModel.state.value.prefs }
+    private val grid = DragGridOverlay { viewModel.state.value }
     private val windowRect = Rect()
 
     fun show(item: LauncherItem, anchor: View) {
@@ -116,8 +118,16 @@ class FinePositioning(
 
     private fun showGrid(open: Session) {
         val canvas = open.view.parent as? ViewGroup ?: return
-        val at = rectOf(open.view)
-        grid.show(canvas, open.rect, at.exactCenterX(), at.exactCenterY(), FINE)
+        val outcome = DropOutcome.Place(open.rect)
+        val view = open.view
+        grid.show(
+            canvas,
+            DragScene(
+                open.itemId, outcome, steps = FINE, guides = AlignmentGuides.Rule.Moved,
+                frame = DragScene.Frame.OUTLINED
+            ).also { it.lines = precision(viewModel.state.value, open.itemId, canvas) },
+            PointF(view.left + view.width / 2f, view.top + view.height / 2f)
+        )
     }
 
     private fun close(open: Session) {
@@ -143,8 +153,8 @@ class FinePositioning(
     }
 
     private companion object {
-        // Fine positioning's steps, for the grid: too fine to draw as lines
-        // (DragGridView), they mark it as a fine move.
+        // Fine positioning's steps, for the grid, which marks the even room by
+        // them; too fine to draw as lines (precision).
         val FINE = WidgetUnits.Steps(WidgetUnits.FINE, WidgetUnits.FINE)
     }
 }
@@ -158,4 +168,12 @@ private fun screenAbove(widget: View, rows: Int): Float {
     val top = IntArray(2).also(canvas::getLocationOnScreen)[1]
     val margin = (widget.layoutParams as? WorkspaceCanvas.WidgetParams)?.insetTop ?: 0
     return ((top + margin) / cell).coerceAtLeast(0f)
+}
+
+// Nebula: what the grid's lines mark: the steps the widget is dragged in, the
+// cells themselves where those are whole.
+private fun precision(state: LauncherUiState, itemId: String, canvas: View): WidgetUnits.Steps {
+    val item = state.model.items.firstOrNull { it.id == itemId } ?: return WidgetUnits.WHOLES
+    val (cols, rows) = state.prefs.gridCols.toFloat() to state.prefs.gridRows.toFloat()
+    return WidgetDrag.steps(item, state.prefs, canvas.width / cols, canvas.height / rows)
 }

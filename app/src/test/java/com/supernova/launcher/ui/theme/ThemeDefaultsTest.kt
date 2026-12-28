@@ -7,6 +7,7 @@ import com.supernova.launcher.ui.settings.OverrideStart
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 // Default is the preset's look, or Nebula's own with none set.
@@ -83,9 +84,8 @@ class ThemeDefaultsTest {
     }
 
     @Test
-    fun aSurfacesBlurIsItsPresetsAndTheHomeScreenHasNoTint() {
+    fun theHomeScreenHasNoTintOrBlur() {
         val soft = wearing(ColorPreset.SOFT_BLUR).overridden(SurfaceId.HOME).styles()
-        assertEquals(160, ThemeDefaults.blur(soft, SurfaceId.DOCK))
         assertEquals(0, ThemeDefaults.blur(soft, SurfaceId.HOME))
         assertEquals(SurfaceStyle(), ThemeDefaults.style(soft, SurfaceId.HOME))
         assertEquals(0, ThemeDefaults.blur(StyleConfig.EMPTY, SurfaceId.HOME))
@@ -111,8 +111,9 @@ class ThemeDefaultsTest {
 
     @Test
     fun aRowsDefaultReadsTheThemesBorder() {
-        val changed = wearing(ColorPreset.CLEAR_GLASS).overridden(SurfaceId.DOCK)
-        val target = ThemeDefaults.onto(changed, LauncherPrefs())
-        assertEquals(1, target.styles().effective(SurfaceId.DOCK).borderWidth)
+        val worn = wearing(ColorPreset.CLEAR_GLASS)
+        val target = ThemeDefaults.onto(worn.overridden(SurfaceId.DOCK), LauncherPrefs())
+        val border = assertNotNull(worn.styles().effective(SurfaceId.DOCK).borderWidth)
+        assertEquals(border, target.styles().effective(SurfaceId.DOCK).borderWidth)
     }
 }

@@ -6,6 +6,8 @@
     <!-- View tag: the LauncherItem id a workspace child renders, so the
          reorder preview can find the views to shift aside. -->
     <item name="tag_item_id" type="id" />
+    <!-- Nebula: the shade behind the home screen as it steps back (HomeStepsBack). -->
+    <item name="home_shade" type="id" />
     <!-- Nebula: a Clock widget time's gradient end, and that its layout listener is on (ClockDecor). -->
     <item name="tag_clock_gradient" type="id" />
     <item name="tag_clock_gradient_listener" type="id" />
@@ -22,6 +24,8 @@
     <!-- View tag: the real page a workspace canvas renders, so the drag
          layer can turn "the canvas under the finger" into a page number. -->
     <item name="tag_page" type="id" />
+    <!-- Nebula: a page's items, for the page effects that move them (PageItems). -->
+    <item name="tag_page_items" type="id" />
     <!-- Nebula: a home page already has its screen reader actions (HomePageActions). -->
     <item name="tag_home_page_actions" type="id" />
     <!-- Nebula: Desktop previews (PagePreviewGrid): what holds the pages in

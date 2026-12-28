@@ -14,7 +14,7 @@ class ActionGroupTest {
     @Test
     fun everyActionAPickerOffersIsInOneGroup() {
         val offered = GestureDefaults.pickerActions + HomeButtonAction.choices + ActionShortcut.homeChoices +
-            ActionShortcut.external + GestureAction.LAUNCH_FOLDER_ITEM
+            ActionShortcut.external + ActionShortcut.folderChoices(inDrawerDock = false)
         val grouped = ActionGroup.entries.flatMap { it.actions }
 
         assertEquals(offered.toSet(), grouped.toSet())

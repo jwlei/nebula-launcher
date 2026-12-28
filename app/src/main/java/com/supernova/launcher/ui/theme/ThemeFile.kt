@@ -9,6 +9,7 @@ import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
@@ -19,6 +20,7 @@ import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.DrawerSearchBarConfig
+import com.supernova.launcher.ui.FolderBehind
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.settings.DrawerDockSettings
 import kotlinx.serialization.Serializable
@@ -49,6 +51,9 @@ data class ThemeFile(
     val themedIcons: IconColors = IconColors(),
     // The plain settings, by LauncherPrefs field (ThemeFiles.specs).
     val prefs: Map<String, JsonPrimitive> = emptyMap(),
+    // The blur behind a folder in the drawer, where it isn't the home
+    // screen's (folderBehindBlur, among prefs).
+    val folderBlurDrawer: Int? = null,
     // The corners kept outside the style; null in a file from before they
     // were a theme's, which leaves the phone's.
     val corners: Corners? = null
@@ -99,13 +104,15 @@ data class Corners(
         } else {
             set + PrefWrite(Pref.dockBgRadius, LauncherPrefs().dockBgRadius)
         }
-        val extras = DrawerExtras.of(prefs)
-        val drawer = extras.dock.copy(
-            radiusDp = drawerDock.coerceIn(0, DrawerDockSettings.RADIUS_MAX),
-            pill = drawerDockPill,
-            background = drawerDockPanel
-        )
-        return home + PrefWrite(Pref.drawerExtras, extras.copy(dock = drawer).encode())
+        return home + PartWrite.extras(prefs) {
+            copy(
+                dock = dock.copy(
+                    radiusDp = drawerDock.coerceIn(0, DrawerDockSettings.RADIUS_MAX),
+                    pill = drawerDockPill,
+                    background = drawerDockPanel
+                )
+            )
+        }
     }
 
     companion object {
@@ -247,6 +254,7 @@ object ThemeFiles {
             list = ListColors.of(HomeScreens.list(prefs)),
             themedIcons = IconColors.of(ThemedIconLook.of(prefs)),
             prefs = specs.mapNotNull { spec -> primitive(spec.stored(stored))?.let { spec.field to it } }.toMap(),
+            folderBlurDrawer = DrawerFolderBlur.of(prefs),
             corners = Corners.of(prefs)
         )
     }
@@ -270,13 +278,19 @@ object ThemeFiles {
         )
         val worn = corners?.on(glazed) ?: glazed
         val listed = HomeScreens.withList(prefs) { theme.list.on(this) }
+        // One that says no blur behind a folder leaves the drawer's as well.
+        val blurred = if (Pref.folderBehindBlur.field in theme.prefs) {
+            DrawerFolderBlur.with(prefs, theme.folderBlurDrawer?.coerceIn(0, FolderBehind.BLUR_MAX))
+        } else {
+            prefs
+        }
         return listOf(
             PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing, shadows = shadows).encode()),
             PrefWrite(Pref.searchBarConfig, worn.encode()),
             PrefWrite(Pref.homeScreens, listed.homeScreens),
             PrefWrite(Pref.themedIconLook, theme.themedIcons.on(ThemedIconLook.of(prefs)).encode())
         ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } } +
-            corners?.writes(prefs).orEmpty()
+            DrawerFolderBlur.writes(prefs, blurred) + corners?.writes(prefs).orEmpty()
     }
 
     // Whether two themes are one look, whatever they are called.

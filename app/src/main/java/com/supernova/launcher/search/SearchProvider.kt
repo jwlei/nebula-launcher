@@ -35,8 +35,22 @@ sealed class SearchResult {
         val name: String,
         val photo: android.graphics.drawable.Drawable?,
         // First phone number, resolved only when contact cards are on (D4).
-        val phoneNumber: String? = null
-    ) : SearchResult()
+        val phoneNumber: String? = null,
+        // Nebula: what other apps offer for them, with the cards on too.
+        val inApps: List<InApp> = emptyList()
+    ) : SearchResult() {
+        // label: in the app's own words ("Message +47 ..."); call: a call or
+        // a video call rather than a chat.
+        data class InApp(
+            val app: com.supernova.launcher.data.LaunchableApp,
+            val label: String?,
+            val intent: android.content.Intent,
+            val call: Boolean
+        )
+
+        // Those with a button on the row; the others are in its menu.
+        val chats: List<InApp> get() = ContactApps.buttons(inApps, { it.app.packageName }, { it.call })
+    }
     // A launcher folder (workspace item or drawer folder-group); exactly one
     // of itemId / groupId is set. The icon is resolved at match time.
     // privateSpace: neither is set, and the row opens the private space's

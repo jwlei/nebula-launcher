@@ -96,9 +96,7 @@ internal class AppEditDraft(
     }
 
     fun refresh() {
-        binding.iconValue.text = photo?.let { context.getString(R.string.icon_photo) }
-            ?: icon?.let { IconPickerSheet.pickLabel(viewModel, pack, it) }
-            ?: context.getString(R.string.option_default)
+        showIconRow(drawn = binding.iconValueImage.drawable != null)
         binding.shapeValue.text = shapeLabel(shape?.let(IconShape::fromName))
         binding.variantHint.setText(
             when (variant) {
@@ -129,8 +127,14 @@ internal class AppEditDraft(
         previewJob = scope.launch {
             val drawn = withContext(Dispatchers.Default) { draw(draft) }
             binding.previewIcon.setImageDrawable(drawn)
+            binding.iconValueImage.setImageDrawable(drawn?.let { IconRowValue.backed(binding, it.ownCopy()) })
+            showIconRow(drawn = drawn != null)
         }
     }
+
+    // Nebula: the icon itself in the Icon row, for its name in the pack.
+    private fun showIconRow(drawn: Boolean) =
+        IconRowValue.show(binding, viewModel, FolderEditSheet.IconChoice(pack, icon, photo, raw = false), drawn)
 
     // Save counts what changed since the sheet opened: name, hidden name,
     // icon, style, shape, and each gesture.

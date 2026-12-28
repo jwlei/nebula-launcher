@@ -4,8 +4,13 @@ import android.content.Context
 import android.graphics.Canvas
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.view.animation.AnimationUtils
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.AlignmentGuides
+import com.supernova.launcher.ui.EvenBeat
+import com.supernova.launcher.ui.GridInk
+import com.supernova.launcher.ui.LandingHints
 import com.supernova.launcher.ui.WidgetResizeUnits
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
@@ -51,6 +56,8 @@ class WidgetResizeFrame(
     private val snapsY = steps.snaps.y
     private val strideX = steps.strideX
     private val strideY = steps.strideY
+    private val floorX = steps.least * unitsX
+    private val floorY = steps.least * unitsY
 
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
@@ -71,6 +78,9 @@ class WidgetResizeFrame(
             (cellX + spanX) / unitsX.toFloat(), (cellY + spanY) / unitsY.toFloat()
         )
 
+    // Nebula: told each step a drag snaps to, as the cells it covers then.
+    var onSnap: (WorkspaceGeometry.CellRect) -> Unit = {}
+
     // The widget's host view, resized live under the frame.
     private var widgetView: View? = null
 
@@ -84,6 +94,32 @@ class WidgetResizeFrame(
     private var dragTop = false
     private var dragBottom = false
     private val dragging get() = dragLeft || dragRight || dragTop || dragBottom
+
+    // Nebula: the same, for the grid's guides.
+    val draggedEdges: Set<AlignmentGuides.Edge>
+        get() = setOfNotNull(
+            AlignmentGuides.Edge.LEFT.takeIf { dragLeft }, AlignmentGuides.Edge.RIGHT.takeIf { dragRight },
+            AlignmentGuides.Edge.TOP.takeIf { dragTop }, AlignmentGuides.Edge.BOTTOM.takeIf { dragBottom }
+        )
+
+    // Nebula: light or dark, as the labels on the wallpaper are.
+    internal var ink: GridInk
+        get() = look.ink
+        set(value) {
+            if (value != look.ink) invalidate()
+            look.ink = value
+        }
+
+    // Nebula: the even room beside it, which its sides show in green, with a
+    // beat as long as a snap.
+    private val beat = EvenBeat()
+    var even = LandingHints()
+        set(value) {
+            if (value == field) return
+            field = value
+            beat.show(value, AnimationUtils.currentAnimationTimeMillis())
+            invalidate()
+        }
     private var dragScale = 1f
     private var dragStartX = 0f
     private var dragStartY = 0f
@@ -107,7 +143,7 @@ class WidgetResizeFrame(
     // commits, and the rebind after it anchors the frame again.
     // False if the view isn't a widget laid out in cells.
     fun anchor(widgetView: View): Boolean {
-        val cells = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams ?: return false
+        val cells = WorkspaceCanvas.asCells(widgetView) ?: return false
         this.widgetView = widgetView
         if (dragging) {
             placeWidget()
@@ -196,7 +232,10 @@ class WidgetResizeFrame(
 
     override fun onDraw(canvas: Canvas) {
         val inset = look.inset
+        val now = AnimationUtils.currentAnimationTimeMillis()
         look.drawOutline(canvas, inset, inset, width - inset, height - inset)
+        look.drawEven(canvas, width - inset, height - inset, even, beat.widerDp(now, snapDurationMs))
+        if (beat.beating(now, snapDurationMs)) postInvalidateOnAnimation()
         look.drawHandle(canvas, inset, height / 2f)
         look.drawHandle(canvas, width - inset, height / 2f)
         look.drawHandle(canvas, width / 2f, inset)
@@ -206,8 +245,8 @@ class WidgetResizeFrame(
     private fun applyDrag(dx: Float, dy: Float) {
         val cellsX = (dx / cellWidthPx).roundToInt() * strideX
         val cellsY = (dy / cellHeightPx).roundToInt() * strideY
-        val leastX = WidgetResizeUnits.leastSpan(startSpanX, strideX)
-        val leastY = WidgetResizeUnits.leastSpan(startSpanY, strideY)
+        val leastX = WidgetResizeUnits.leastSpan(startSpanX, strideX, floorX)
+        val leastY = WidgetResizeUnits.leastSpan(startSpanY, strideY, floorY)
 
         var newCellX = cellX
         var newSpanX = spanX
@@ -235,6 +274,7 @@ class WidgetResizeFrame(
         // Nebula: a tick for each step it snaps to, as a page drag's flip has.
         performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         snapTo(cellX, cellY, spanX, spanY)
+        onSnap(cellRect)
     }
 
     // Animates the frame (and the widget under it) from wherever the last

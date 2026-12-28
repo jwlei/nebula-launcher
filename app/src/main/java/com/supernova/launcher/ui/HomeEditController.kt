@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.modes.EditBar
 import com.supernova.launcher.ui.theme.AccentTheme
 
 // Long-press edit mode. Nebula: the home pages become small home screens in a
@@ -85,6 +86,8 @@ class HomeEditController(
 
     // A removed page's Undo bar stands over the row it was removed from.
     val undoAnchor: View get() = controls?.undoAnchor ?: binding.dockBar
+
+    val pageDots: EditPageDots? get() = controls?.pageDots
 
     val scrollsPages: Boolean get() = Animations.scrollPages(viewModel.state.value.prefs)
 
@@ -189,7 +192,7 @@ class HomeEditController(
         val fadeMs = Animations.duration(prefs, FADE_MS)
         homeChrome.hide(fadeMs)
         systemBars.enter()
-        shown.show(AccentTheme.color(activity, prefs), fadeMs)
+        shown.show(AccentTheme.color(activity, prefs), EditBar.of(prefs), fadeMs)
         shown.showLock(locked)
         showRow()
     }

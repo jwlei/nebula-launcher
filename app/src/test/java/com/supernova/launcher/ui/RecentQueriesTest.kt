@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class RecentQueriesTest {
-    private val window = LauncherPrefs(searchWindowMode = SearchWindowMode.WINDOW, searchHistory = true)
+    private val window = RecentSearches.keeping(LauncherPrefs(searchWindowMode = SearchWindowMode.WINDOW), on = true)
     private val queries = listOf("maps", "mail", "camera", "bank")
 
     @Test

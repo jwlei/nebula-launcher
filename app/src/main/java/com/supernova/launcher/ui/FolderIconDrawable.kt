@@ -3,8 +3,8 @@ package com.supernova.launcher.ui
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.ColorFilter
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PixelFormat
@@ -12,13 +12,14 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.drawable.AdaptiveIconDrawable
 import android.graphics.drawable.Drawable
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.drawable.toDrawable
 import androidx.core.graphics.withClip
+import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.CustomShapeSpec
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.GlassPainter
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
@@ -26,8 +27,6 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.SettingEnumSerializer
 import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.sin
 
 @kotlinx.serialization.Serializable(with = FolderPreviewStyle.Names::class)
 enum class FolderPreviewStyle {
@@ -37,7 +36,27 @@ enum class FolderPreviewStyle {
     LINE,
     RADIAL,
     RADIAL_DENSE,
-    GRID_3X3;
+    GRID_3X3,
+
+    // Nebula: from here on (FolderPreviewLayout, FolderPreviewPick.autoGrid).
+    FIRST_IN_FRONT,
+    GRID_AUTO,
+    FIRST_ABOVE,
+    RING_FIVE,
+    FIRST_BESIDE,
+    FIRST_CORNER,
+    FIRST_ARC,
+    HALO,
+    FIRST_BADGE,
+    TWO_OVER_THREE,
+    CAROUSEL,
+    PILE,
+    TRAIL,
+    GRID_NESTED;
+
+    // Nebula: without one the first app is nearly the icon's own size, and a
+    // plate would show as a rim round it.
+    val hasPlate: Boolean get() = this != FIRST_IN_FRONT && this != FIRST_BADGE
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<FolderPreviewStyle>("FolderPreviewStyle", entries, GRID)
@@ -48,11 +67,13 @@ enum class FolderPreviewStyle {
 }
 
 // Folder preview: a plate with member icons arranged per the chosen style -
-// tiled grids, offset stack, rotated fan, a single row, or icon rings. The
+// tiled grids, offset stack, rotated fan, a single row, icon rings, or a
+// large first app with the next behind or below it. The
 // plate clips to `shape` when one is set (plateShape: the folder's own pick,
 // else the icons'), and can carry an accent outline; member icons are kept
-// inside the plate. It is dressed as the icons are: a glass pane for
-// iconGlass, the icons' drop shadow for iconShadow.
+// inside the plate, unless they are set larger than usual (appsScale). It
+// is dressed as the icons are: a glass pane for iconGlass, the icons' drop
+// shadow for iconShadow.
 class FolderIconDrawable(
     private val members: List<Drawable>,
     private val sizePx: Int,
@@ -70,18 +91,85 @@ class FolderIconDrawable(
     private val glass: PaneGlass? = null,
     // The icons' drop shadow, cast by the plate's outline.
     private val shadow: Boolean = false
-) : Drawable() {
+) : Drawable(), BlankIcon.IconHolder {
+
+    override val held: List<Drawable> get() = members
 
     private val platePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = plateColor
     }
 
     // The plate, its shadow and rim, painted once per size and drawn from
-    // here every frame: a blur and a pane are too slow for draw(). It runs
-    // `margin` past the bounds on every side, room for the shadow.
+    // here every frame: a blur and a pane are too slow for draw(). plateArea
+    // is where it goes: past the bounds on every side, room for the shadow.
     private var plate: Bitmap? = null
-    private var margin = 0
+    private val plateArea = RectF()
     private val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
+
+    // Nebula: how many times its size the plate is painted, for a view that
+    // stretches this drawable to its own (a Large folder's is twice as big).
+    // Set before it is drawn. The apps and the outline are drawn straight on
+    // the view and need none.
+    var plateScale: Float = 1f
+
+    // Nebula: how many times their usual size the apps are drawn: the size set
+    // (FolderAppSize) of what fits the plate (FolderIconFit). Set over 100
+    // they lie on the plate, reaching over its edge and outline, rather than
+    // being cut by it, and past the bounds, as the plate's shadow does. A view
+    // that shows it is drawn again by the caller.
+    private var appsScale: Float = 1f
+    private var overEdge = false
+    private var appSize = PERCENT.toInt()
+    private var fit = 1f
+
+    // Nebula: whether the plate is shown (FolderPlate). Hidden, its outline,
+    // shadow and glass go with it, and it has no shape the apps must fit.
+    private var plateShown = true
+
+    // The size the apps are set to, and whether they have a plate behind them.
+    fun setAppSize(prefs: LauncherPrefs, own: FolderLook? = null) {
+        appSize = FolderAppSize.of(prefs, own)
+        plateShown = FolderPlate.shown(prefs, own)
+        fit = if (plateShown) fitOnPlate(prefs) else 1f
+        fitApps()
+    }
+
+    private fun fitOnPlate(prefs: LauncherPrefs): Float {
+        val icon = IconOutlines.of(prefs.iconShape, CustomShapeSpec.decode(prefs.iconShapeCustom))
+        return FolderIconFit.of(style, prioritizeFirst, members.size, IconOutlines.of(shape, customSpec), icon)
+    }
+
+    // How far past its edge the apps may go where it is shown, as a share of
+    // its side (FolderAppSize.room). Set by the tile's view as it draws it
+    // (TileIconView); a tenth anywhere else.
+    var room: Float = ICON_PICTURE_ROOM_FRACTION
+        set(value) {
+            if (field == value) return
+            field = value
+            fitApps()
+        }
+
+    private fun fitApps() {
+        val drawn = FolderAppSize.drawn(appSize, style, prioritizeFirst, room, fit)
+        overEdge = drawn > PERCENT
+        appsScale = drawn / PERCENT * fit
+    }
+
+    // Nebula: how many times its size the view shows it, set as room is. The
+    // outline is drawn that much thinner, so it is its own width on the
+    // screen, on a Large folder as on the others.
+    var stretch: Float = 1f
+        set(value) {
+            if (field == value || value <= 0f) return
+            field = value
+            outlinePaint?.strokeWidth = outlineWidthPx / value
+        }
+
+    init {
+        // A folder inside keeps to its own plate: this one's room is only
+        // measured for the apps it draws itself.
+        members.forEach { (it as? FolderIconDrawable)?.room = 0f }
+    }
 
     private val outlinePaint: Paint? = if (outlineColor != 0 && outlineWidthPx > 0f) {
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -93,63 +181,72 @@ class FolderIconDrawable(
         null
     }
 
-    // draw() runs every frame; slice the member lists once.
-    private val shownFour = members.take(4)
-    private val shownThree = members.take(3)
-    private val shownSeven = members.take(7)
-    private val shownNine = members.take(9)
+    // Nebula: where the apps stand, for every style from one table, the one
+    // the fit goes by (FolderIconFit); in px once the bounds are known.
+    private val apps = if (members.isEmpty()) emptyList() else FolderIconApps.of(style, prioritizeFirst, members.size)
+    private val drawOrder = FolderIconApps.drawOrder(style, prioritizeFirst, apps.size)
+    private var drawn = emptyList<FolderIconApps.Drawn>()
+
+    // The apps as they are drawn now, those underneath first, by their place
+    // among the icon's memberCount: what Apps fly out starts from (FolderFlight).
+    internal val appsDrawn: List<IndexedValue<FolderIconApps.App>>
+        get() = drawOrder.map { index ->
+            val app = apps[index]
+            IndexedValue(
+                index, app.copy(x = app.x * appsScale, y = app.y * appsScale, side = app.side * appsScale)
+            )
+        }
+    internal val memberCount: Int get() = members.size
+
+    private val styleHasPlate = !FolderAppSize.plateless(style, prioritizeFirst)
+
+    // An empty folder keeps its plate, or there would be nothing to see.
+    private val plateless: Boolean get() = members.isNotEmpty() && !(plateShown && styleHasPlate)
 
     // Plate path rebuilt only when bounds change, never in draw().
     private var platePath = Path()
 
     override fun onBoundsChange(bounds: Rect) {
-        val size = bounds.width().toFloat()
-        val shaped = if (shape == IconShape.SYSTEM) systemMask(bounds.width()) else shape?.pathFor(size, customSpec)
-        platePath = if (shaped != null) {
-            shaped.apply { offset(bounds.left.toFloat(), bounds.top.toFloat()) }
-        } else {
-            Path().apply {
-                val radius = size * 0.24f
-                addRoundRect(
-                    RectF(
-                        bounds.left.toFloat(), bounds.top.toFloat(),
-                        bounds.right.toFloat(), bounds.bottom.toFloat()
-                    ),
-                    radius, radius, Path.Direction.CW
-                )
-            }
-        }
+        platePath = IconOutlines.path(shape, customSpec, bounds.width())
+            .apply { offset(bounds.left.toFloat(), bounds.top.toFloat()) }
         plate?.recycle()
         plate = null
+        drawn = apps.map { it.drawnIn(bounds.width()) }
     }
 
     override fun draw(canvas: Canvas) {
         if (bounds.isEmpty) return
+        if (plateless) {
+            drawScaled(canvas)
+            return
+        }
         val painted = plate ?: paintPlate().also { plate = it }
-        canvas.drawBitmap(
-            painted, (bounds.left - margin).toFloat(), (bounds.top - margin).toFloat(), bitmapPaint
-        )
+        canvas.drawBitmap(painted, null, plateArea, bitmapPaint)
 
-        if (members.isNotEmpty()) {
-            canvas.withClip(platePath) { drawMembers(this) }
+        if (members.isNotEmpty() && !overEdge) {
+            canvas.withClip(platePath) { drawScaled(this) }
         }
 
         outlinePaint?.let { canvas.drawPath(platePath, it) }
+        if (members.isNotEmpty() && overEdge) drawScaled(canvas)
     }
 
+    private fun drawScaled(canvas: Canvas) =
+        canvas.withScale(appsScale, appsScale, bounds.exactCenterX(), bounds.exactCenterY()) { drawMembers(this) }
+
+    // Nebula: moved and scaled to its place, never rounded to whole px: these
+    // are the drawable's own px, which a Large folder's view stretches four
+    // times, and rounded ones put the apps off the middle by that much.
     private fun drawMembers(canvas: Canvas) {
-        if (prioritizeFirst) {
-            drawPrioritized(canvas)
-            return
-        }
-        when (style) {
-            FolderPreviewStyle.GRID -> drawGrid(canvas)
-            FolderPreviewStyle.STACK -> drawStack(canvas)
-            FolderPreviewStyle.FAN -> drawFan(canvas)
-            FolderPreviewStyle.LINE -> drawLine(canvas)
-            FolderPreviewStyle.RADIAL -> drawRadial(canvas, shownSeven, ringScale = 0.26f, centerScale = 0.34f)
-            FolderPreviewStyle.RADIAL_DENSE -> drawRadial(canvas, shownNine, ringScale = 0.22f, centerScale = 0.30f)
-            FolderPreviewStyle.GRID_3X3 -> drawGrid3x3(canvas)
+        for (index in drawOrder) {
+            val app = drawn[index]
+            canvas.withTranslation(bounds.exactCenterX() + app.x, bounds.exactCenterY() + app.y) {
+                if (app.turn != 0f) rotate(app.turn)
+                scale(app.scale, app.scale)
+                translate(-app.px / 2f, -app.px / 2f)
+                members[index].setBounds(0, 0, app.px, app.px)
+                members[index].draw(this)
+            }
         }
     }
 
@@ -159,12 +256,18 @@ class FolderIconDrawable(
     // is the icons' (IconRenderer.withShadow): 30% black, blurred 2dp and
     // dropped 1dp at the 48dp base size, scaled with the plate.
     private fun paintPlate(): Bitmap {
-        val size = bounds.width()
-        val local = Path(platePath).apply { offset(-bounds.left.toFloat(), -bounds.top.toFloat()) }
+        val size = ceil(bounds.width() * plateScale).toInt()
+        val height = ceil(bounds.height() * plateScale).toInt()
+        val local = Path(platePath).apply {
+            offset(-bounds.left.toFloat(), -bounds.top.toFloat())
+            transform(Matrix().apply { setScale(plateScale, plateScale) })
+        }
         val blur = size * SHADOW_BLUR / BASE_SIZE
         val drop = size * SHADOW_DROP / BASE_SIZE
-        margin = if (shadow) ceil(blur + drop).toInt() else 0
-        val bitmap = createBitmap(size + 2 * margin, bounds.height() + 2 * margin)
+        val margin = if (shadow) ceil(blur + drop).toInt() else 0
+        val bitmap = createBitmap(size + 2 * margin, height + 2 * margin)
+        plateArea.set(0f, 0f, bitmap.width / plateScale, bitmap.height / plateScale)
+        plateArea.offset(bounds.left - margin / plateScale, bounds.top - margin / plateScale)
         val canvas = Canvas(bitmap)
         canvas.withTranslation(margin.toFloat(), margin.toFloat()) {
             if (shadow && blur > 0f) {
@@ -178,155 +281,11 @@ class FolderIconDrawable(
             if (glass == null) {
                 drawPath(local, platePaint)
             } else {
-                withClip(local) { painter.drawPane(this, glass, size, bounds.height()) }
-                painter.drawEdge(this, local, glass, size, bounds.height())
+                withClip(local) { painter.drawPane(this, glass, size, height) }
+                painter.drawEdge(this, local, glass, size, height)
             }
         }
         return bitmap
-    }
-
-    // The System shape: the platform's own icon mask at this size.
-    private fun systemMask(size: Int): Path {
-        val icon = AdaptiveIconDrawable(Color.BLACK.toDrawable(), Color.BLACK.toDrawable())
-        icon.setBounds(0, 0, size, size)
-        return Path(icon.iconMask)
-    }
-
-    // folderPrioritizeFirst pref: the first member fills most of the plate,
-    // the next three sit in a small row along the bottom edge.
-    private fun drawPrioritized(canvas: Canvas) {
-        val size = bounds.width().toFloat()
-        val first = members.first()
-        val mainSize = (size * 0.62f).toInt()
-        val mainLeft = (bounds.left + (size - mainSize) / 2f).toInt()
-        val mainTop = (bounds.top + size * 0.08f).toInt()
-        first.setBounds(mainLeft, mainTop, mainLeft + mainSize, mainTop + mainSize)
-        first.draw(canvas)
-
-        val rest = members.drop(1).take(3)
-        if (rest.isEmpty()) return
-        val miniSize = (size * 0.20f).toInt()
-        val gap = size * 0.04f
-        val rowWidth = rest.size * miniSize + (rest.size - 1) * gap
-        var x = bounds.left + (size - rowWidth) / 2f
-        val y = (bounds.bottom - size * 0.08f - miniSize).toInt()
-        rest.forEach { drawable ->
-            drawable.setBounds(x.toInt(), y, x.toInt() + miniSize, y + miniSize)
-            drawable.draw(canvas)
-            x += miniSize + gap
-        }
-    }
-
-    private fun drawGrid(canvas: Canvas) {
-        val padding = bounds.width() * 0.12f
-        val gap = bounds.width() * 0.04f
-        val cell = ((bounds.width() - (padding * 2) - gap) / 2f).toInt()
-        shownFour.forEachIndexed { index, drawable ->
-            val col = index % 2
-            val row = index / 2
-            val left = (bounds.left + padding + col * (cell + gap)).toInt()
-            val top = (bounds.top + padding + row * (cell + gap)).toInt()
-            drawable.setBounds(left, top, left + cell, top + cell)
-            drawable.draw(canvas)
-        }
-    }
-
-    // Up to three icons overlapping toward the bottom-right, first on top.
-    private fun drawStack(canvas: Canvas) {
-        val iconSize = (bounds.width() * 0.52f).toInt()
-        val step = (bounds.width() * 0.12f).toInt()
-        val shown = shownThree
-        val start = (bounds.width() - iconSize - step * (shown.size - 1)) / 2
-        shown.asReversed().forEachIndexed { reversedIndex, drawable ->
-            val index = shown.size - 1 - reversedIndex
-            val left = bounds.left + start + index * step
-            val top = bounds.top + start + index * step
-            drawable.setBounds(left, top, left + iconSize, top + iconSize)
-            drawable.draw(canvas)
-        }
-    }
-
-    // Up to three icons splayed like held cards.
-    private fun drawFan(canvas: Canvas) {
-        val iconSize = (bounds.width() * 0.5f).toInt()
-        val cx = bounds.exactCenterX()
-        val cy = bounds.exactCenterY()
-        val shown = shownThree
-        val angles = when (shown.size) {
-            1 -> listOf(0f)
-            2 -> listOf(-14f, 14f)
-            else -> listOf(-22f, 0f, 22f)
-        }
-        shown.forEachIndexed { index, drawable ->
-            canvas.save()
-            canvas.rotate(angles[index], cx, cy + bounds.height() * 0.3f)
-            val left = (cx - iconSize / 2f).toInt()
-            val top = (cy - iconSize / 2f).toInt()
-            drawable.setBounds(left, top, left + iconSize, top + iconSize)
-            drawable.draw(canvas)
-            canvas.restore()
-        }
-    }
-
-    // Up to three icons in a centered row.
-    private fun drawLine(canvas: Canvas) {
-        val shown = shownThree
-        val gap = bounds.width() * 0.06f
-        val iconSize = ((bounds.width() * 0.8f - gap * (shown.size - 1)) / shown.size).toInt()
-        val totalWidth = iconSize * shown.size + gap * (shown.size - 1)
-        var left = bounds.left + ((bounds.width() - totalWidth) / 2f)
-        val top = (bounds.exactCenterY() - iconSize / 2f).toInt()
-        shown.forEach { drawable ->
-            drawable.setBounds(left.toInt(), top, left.toInt() + iconSize, top + iconSize)
-            drawable.draw(canvas)
-            left += iconSize + gap
-        }
-    }
-
-    // One center icon with the rest evenly spaced on a ring around it,
-    // starting at 12 o'clock. Positions are trig-computed per icon; nothing
-    // allocates.
-    private fun drawRadial(canvas: Canvas, shown: List<Drawable>, ringScale: Float, centerScale: Float) {
-        val cx = bounds.exactCenterX()
-        val cy = bounds.exactCenterY()
-        val centerSize = (bounds.width() * centerScale).toInt()
-        val first = shown.first()
-        first.setBounds(
-            (cx - centerSize / 2f).toInt(), (cy - centerSize / 2f).toInt(),
-            (cx + centerSize / 2f).toInt(), (cy + centerSize / 2f).toInt()
-        )
-        first.draw(canvas)
-
-        val ring = shown.size - 1
-        if (ring <= 0) return
-        val ringSize = (bounds.width() * ringScale).toInt()
-        val radius = bounds.width() * 0.335f
-        for (index in 0 until ring) {
-            val angle = -Math.PI / 2 + index * (2 * Math.PI / ring)
-            val ix = cx + (radius * cos(angle)).toFloat()
-            val iy = cy + (radius * sin(angle)).toFloat()
-            val drawable = shown[index + 1]
-            drawable.setBounds(
-                (ix - ringSize / 2f).toInt(), (iy - ringSize / 2f).toInt(),
-                (ix + ringSize / 2f).toInt(), (iy + ringSize / 2f).toInt()
-            )
-            drawable.draw(canvas)
-        }
-    }
-
-    // Nine mini icons tiled 3 x 3.
-    private fun drawGrid3x3(canvas: Canvas) {
-        val padding = bounds.width() * 0.10f
-        val gap = bounds.width() * 0.03f
-        val cell = ((bounds.width() - (padding * 2) - gap * 2) / 3f).toInt()
-        shownNine.forEachIndexed { index, drawable ->
-            val col = index % 3
-            val row = index / 3
-            val left = (bounds.left + padding + col * (cell + gap)).toInt()
-            val top = (bounds.top + padding + row * (cell + gap)).toInt()
-            drawable.setBounds(left, top, left + cell, top + cell)
-            drawable.draw(canvas)
-        }
     }
 
     override fun getIntrinsicWidth(): Int = sizePx
@@ -345,18 +304,20 @@ class FolderIconDrawable(
 
         // Nebula: a folder's icon of its members' icons as prefs set it.
         // ItemIcons makes home's, the dock's and the drawer's with it, and
-        // the Folders page's preview its own.
+        // the Folders page's preview its own. own: the folder's own look.
         fun composed(
             context: android.content.Context,
             prefs: LauncherPrefs,
             icons: List<Drawable>,
-            sizePx: Int
+            sizePx: Int,
+            own: FolderLook? = null
         ): FolderIconDrawable {
+            val apps = FolderLooks.iconPrefs(prefs, own)
             val folder = com.supernova.launcher.ui.theme.Styles.resolve(context, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
             return FolderIconDrawable(
                 icons, sizePx,
-                style = prefs.folderPreviewStyle,
+                style = apps.folderPreviewStyle,
                 plateColor = plateColor(
                     com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
                     com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), folder.surface
@@ -365,10 +326,10 @@ class FolderIconDrawable(
                 customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
                 outlineColor = if (prefs.folderIconOutline) folder.accent else 0,
                 outlineWidthPx = 2f * context.resources.displayMetrics.density,
-                prioritizeFirst = prefs.folderPrioritizeFirst,
+                prioritizeFirst = apps.folderPrioritizeFirst,
                 glass = glassFor(prefs),
                 shadow = prefs.iconShadow
-            )
+            ).apply { setAppSize(prefs, own) }
         }
 
         // The plate: the folder window's colour when matched, else the
@@ -390,10 +351,15 @@ class FolderIconDrawable(
         fun plateShape(folderIconShape: String, prefs: LauncherPrefs): IconShape =
             if (folderIconShape.isEmpty()) prefs.iconShape else IconShape.fromName(folderIconShape)
 
-        fun glassFor(prefs: LauncherPrefs): PaneGlass? = GlassPrefs.icons(prefs)
+        // The icons' glass, unless the folder's icon has a colour of its own:
+        // the glass hid it, and Color did nothing (upstream #761).
+        fun glassFor(prefs: LauncherPrefs): PaneGlass? =
+            GlassPrefs.icons(prefs)
+                .takeUnless { com.supernova.launcher.ui.theme.folderIconColored(prefs) }
 
         private const val SHADOW_COLOR = 0x4D000000
         private const val BASE_SIZE = 48f
+        private const val PERCENT = 100f
         private const val SHADOW_BLUR = 2f
         private const val SHADOW_DROP = 1f
         private val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)

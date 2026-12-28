@@ -7,6 +7,7 @@ import org.junit.Test
 // (LockedAppsPicker.ticked), one row an app (oneEach).
 class LockedAppsPickerTest {
 
+    // One the list did not show (uninstalled) stays private as well.
     @Test
     fun aTickAddsTheAppToThoseAlreadyPrivate() {
         val locked = setOf("0/org.briar/Main")
@@ -18,13 +19,6 @@ class LockedAppsPickerTest {
     fun anUntickTakesOutEveryStoredEntryOfThatApp() {
         val locked = setOf("0/org.mail/Main", "0/org.mail/Compose", "0/org.briar/Main")
         assertEquals(setOf("0/org.briar/Main"), LockedAppsPicker.ticked(locked, "0/org.mail/Compose", false))
-    }
-
-    @Test
-    fun aPrivateAppTheListDidNotShowStaysPrivate() {
-        val locked = setOf("0/org.gone/Main")
-        val ticked = LockedAppsPicker.ticked(locked, "0/org.notes/Main", true)
-        assertEquals(setOf("0/org.gone/Main", "0/org.notes/Main"), ticked)
     }
 
     @Test

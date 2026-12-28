@@ -43,9 +43,18 @@ object Sheets {
             // Nebula: a field in the sheet (a name, a search) stays above
             // the keyboard: the sheet's frame takes the keyboard's height off.
             window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-            OpenDialogs.track(this)
+            watch(this)
             SheetStatusBar.follow(this)
         }
+
+    // Nebula: before it shows, so a Home press closes it, and the end of the
+    // screen under it. One still sliding out as that was made anew (rotation,
+    // another language) closed once the slide was over, when its window had gone
+    // with the screen, and that crashed.
+    fun watch(sheet: BottomSheetDialog) {
+        OpenDialogs.track(sheet)
+        sheet.closeOn(Lifecycle.Event.ON_DESTROY)
+    }
 
     // Nebula: a sheet that holds its edits until Save. A stray drag or a tap
     // outside never throws them away; Back and Cancel do, on purpose.
@@ -141,9 +150,11 @@ fun MaterialAlertDialogBuilder.showTracked(): AlertDialog = create().also {
 // screen off), or whoever opened that again would find it still there with no
 // lock asked for. The watch ends with the dialog, as the home screen's
 // activity lives on for days and would keep every closed one.
-fun ComponentDialog.closeOnStop() {
+fun ComponentDialog.closeOnStop() = closeOn(Lifecycle.Event.ON_STOP)
+
+private fun ComponentDialog.closeOn(gone: Lifecycle.Event) {
     val screen = (OpenDialogs.ownerOf(context) as? LifecycleOwner)?.lifecycle ?: return
-    val watch = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) dismiss() }
+    val watch = LifecycleEventObserver { _, event -> if (event == gone) dismiss() }
     screen.addObserver(watch)
     lifecycle.addObserver(
         LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) screen.removeObserver(watch) }

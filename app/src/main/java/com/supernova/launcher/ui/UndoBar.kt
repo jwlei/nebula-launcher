@@ -91,6 +91,7 @@ class UndoBar {
     // enough to read the line and reach Undo, and the same rule for removals.
     companion object {
 
+        // The setting's summary names it (undo_offer_summary).
         const val DURATION_MS = 4000
 
         // Above the drawer (12dp), the edit sheet (14dp) and the search window
@@ -98,7 +99,7 @@ class UndoBar {
         const val OVER_OVERLAYS_DP = 18f
 
         // Whether a removal (a home item, a widget, a feed card) says so with
-        // Undo: the "Undo bar after removing" setting.
+        // Undo: the "Show Undo after removing" setting.
         fun afterRemove(prefs: LauncherPrefs): Boolean = prefs.undoRemove
 
         // A bar of its own, for a change that is done once made: nothing waits

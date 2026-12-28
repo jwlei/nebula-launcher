@@ -70,14 +70,7 @@ class IndexAppsRows(
             get = { IndexApps.stored(it).labels },
             set = { on -> items.edit { copy(labels = on) } }
         ).gridOnly()
-    ) + labels + SettingItem.Toggle(
-        R.string.label_even_rows,
-        subtitle = R.string.label_even_rows_summary,
-        get = { IndexApps.stored(it).evenRows },
-        set = { on -> items.edit { copy(evenRows = on) } }
-    ).hiddenWhen { labelsHidden(it) ?: notGrid(it) }.nested().blockedWhen {
-        R.string.needs_two_line_labels_icons.takeIf { _ -> LabelStyler.singleLineFor(LabelContext.INDEX, it) }
-    }
+    ) + labels
 
     // The order under each letter, with a layout of its own or the drawer's.
     // Until one is picked the row says the one they come in, the drawer's or

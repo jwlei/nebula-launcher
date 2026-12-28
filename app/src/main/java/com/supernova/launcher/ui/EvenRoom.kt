@@ -4,7 +4,7 @@ import kotlin.math.abs
 
 // Nebula: whether a widget has as much free room on one side of the page as
 // on the other, across or down. Asked of the target a fine move outlines
-// (DragGridView, EvenMarks). In pixels; a gap may be below zero, where a
+// (DragGridOverlay). In pixels; a gap may be below zero, where a
 // widget hangs over the grid's edge (Fine positioning). Pure, for tests.
 object EvenRoom {
 

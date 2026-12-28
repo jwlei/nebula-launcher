@@ -95,13 +95,24 @@ enum class LaunchAnimation {
     SLIDE_UP,
     // The system's scale-up from the icon (Jellybean style).
     ZOOM,
-    // Ice Cream Sandwich style: the launcher blinks out, then the app opens.
-    BLINK,
     // The app slides in from the right over the sinking launcher.
-    SLIDE_LEFT;
+    SLIDE_LEFT,
+    // Nebula: a card in the icon's color grows from the icon over the whole
+    // screen, then the app comes in over it (LaunchCard).
+    ICON_CARD,
+    // Nebula: such a card, the icon in its middle, rises from the foot of
+    // the screen. Recent Android ignores Slide up's window animation.
+    RISING_CARD,
+    // Nebula: Zoom, and the icons round the tapped one move aside for it
+    // (NeighboursPart).
+    NEIGHBOURS_PART;
 
-    // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<LaunchAnimation>("LaunchAnimation", entries, ADAPTIVE_ICON)
+    // Its name in the store and in a backup, read back leniently. Nebula:
+    // upstream's Blink is gone. Recent Android played its default instead of
+    // it, so whoever has it stored gets System.
+    object Names : SettingEnumSerializer<LaunchAnimation>(
+        "LaunchAnimation", entries, ADAPTIVE_ICON, aliases = mapOf("BLINK" to SYSTEM)
+    )
 
     companion object {
         fun fromName(name: String): LaunchAnimation = Names.parse(name)
@@ -112,11 +123,35 @@ enum class LaunchAnimation {
 // BottomSheetBehavior slide the drawer has always used; ZOOM and FADE park the
 // sheet at its open position and animate it in place, so nothing slides; a
 // swipe up opens them outright instead of pulling the sheet under the finger.
+// Nebula: NONE is placed as those two are and takes no time, while the
+// launcher's other animations play. New ones go at the end; the pictures are
+// DrawerMotion's.
+// openMs, closeMs: before the Animation speed pref.
 @kotlinx.serialization.Serializable(with = DrawerTransition.Names::class)
-enum class DrawerTransition {
-    SLIDE_UP,
-    ZOOM,
-    FADE;
+enum class DrawerTransition(val openMs: Long, val closeMs: Long) {
+    SLIDE_UP(DrawerOpenCurve.SLIDE_MS, DrawerOpenCurve.SLIDE_CLOSE_MS),
+    ZOOM(DrawerOpenCurve.IN_PLACE_MS, DrawerOpenCurve.IN_PLACE_MS),
+    FADE(DrawerOpenCurve.IN_PLACE_MS, DrawerOpenCurve.IN_PLACE_MS),
+    NONE(0L, 0L),
+    // Slide up, with the apps coming up row by row behind it (RowCascade).
+    ROWS_RISE(DrawerOpenCurve.SLIDE_MS, DrawerOpenCurve.SLIDE_CLOSE_MS),
+    // Seen through a circle that grows from where the swipe began.
+    CIRCLE(DrawerOpenCurve.CIRCLE_MS, DrawerOpenCurve.CIRCLE_CLOSE_MS),
+    // The dock's plate opens out into the drawer.
+    FROM_DOCK(DrawerOpenCurve.DOCK_MS, DrawerOpenCurve.DOCK_CLOSE_MS),
+    // In from the end side, the home screen giving way to the other.
+    FROM_SIDE(DrawerOpenCurve.SIDE_MS, DrawerOpenCurve.SIDE_CLOSE_MS);
+
+    // Whether the sheet slides up and down, and so rides a finger.
+    val slides: Boolean get() = this == SLIDE_UP || this == ROWS_RISE
+
+    // Whether it is part of a sheet standing in place that shows, drawn
+    // frame by frame (DrawerMoves).
+    val cuts: Boolean get() = this == CIRCLE || this == FROM_DOCK
+
+    // Whether a drawer let go moves on to where it lands; on: the launcher's
+    // animations as a whole.
+    fun settles(on: Boolean): Boolean = on && this != NONE
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerTransition>("DrawerTransition", entries, SLIDE_UP)

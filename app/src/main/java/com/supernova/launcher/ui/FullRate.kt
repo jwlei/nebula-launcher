@@ -12,14 +12,15 @@ import androidx.core.view.children
 // again tile by tile for each frame.
 object FullRate {
 
-    fun begin(card: ViewGroup) {
+    // pictures: false where what is in it moves, and is drawn as it is.
+    fun begin(card: ViewGroup, pictures: Boolean = true) {
         rate(card, high = true)
-        card.children.forEach { it.setLayerType(View.LAYER_TYPE_HARDWARE, null) }
+        if (pictures) card.children.forEach { it.setLayerType(View.LAYER_TYPE_HARDWARE, null) }
     }
 
-    fun end(card: ViewGroup) {
+    fun end(card: ViewGroup, pictures: Boolean = true) {
         rate(card, high = false)
-        card.children.forEach { it.setLayerType(View.LAYER_TYPE_NONE, null) }
+        if (pictures) card.children.forEach { it.setLayerType(View.LAYER_TYPE_NONE, null) }
     }
 
     private fun rate(view: View, high: Boolean) {

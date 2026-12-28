@@ -25,6 +25,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupEdit
 import com.supernova.launcher.data.DrawerGroupOrder
@@ -40,7 +41,9 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.ItemChange
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LabelOrder
+import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.NewApps
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
@@ -165,8 +168,8 @@ class LauncherViewModel(
         preferences.flow,
         combine(appsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
-        combine(iconGeneration, iconChanges, ::Pair)
-    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes) ->
+        combine(iconGeneration, iconChanges, preferences.newAppsFlow, ::Triple)
+    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes, newApps) ->
         LauncherUiState(
             model = model,
             prefs = onScreen(prefs, model.screen),
@@ -176,6 +179,7 @@ class LauncherViewModel(
             currentPage = page,
             iconGeneration = generation,
             iconChanges = changes,
+            newApps = newApps,
             loaded = true,
             // 0 means the icon configuration has not been applied yet, so
             // nothing has been warmed; see the startup scan in init.
@@ -193,6 +197,10 @@ class LauncherViewModel(
     // Any one setting: viewModel.set(Pref.gridRows, 7). The settings that
     // need more than their own key written keep a function of their own.
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
+
+    // Nebula: editDrawerExtras (DrawerExtrasEdits), which every caller uses.
+    internal fun changeDrawerExtras(change: (DrawerExtras) -> DrawerExtras) =
+        persist { preferences.updateDrawerExtras(change) }
 
     // Nebula: the dock's rows, its icons keeping their page, row and column
     // (DockRows.regrid) rather than flowing onto the new rows. Every screen's
@@ -273,6 +281,12 @@ class LauncherViewModel(
     // Held so onCleared can remove exactly this view model's listener from
     // the shared catalog.
     private val appChangeListener: (AppChange) -> Unit
+    // The most cells the shorter side of a home screen icon has, and how
+    // many are larger than a cell. Above the init that starts the settings'
+    // collector, which reads it from another thread before a property
+    // declared further down has its value.
+    @Volatile
+    private var largest = LargeIcons.Largest(1, 0)
 
     init {
         // The one place the app list is enumerated. A single collector makes
@@ -418,6 +432,7 @@ class LauncherViewModel(
             if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
             translateSmartFolders()
         }
+        viewModelScope.launch(Dispatchers.Default) { followLargestIcon() }
         viewModelScope.launch(Dispatchers.Default) {
             var edits = emptyMap<String, AppOverride>()
             repository.modelFlow.map { it.appOverrides }.distinctUntilChanged().collect { overrides ->
@@ -447,6 +462,7 @@ class LauncherViewModel(
                     persist { repository.removeItemsForPackage(change.packageName, change.userSerial) }
                     // Nebula: and out of the drawer dock, whose cell would stay blank.
                     dropFromDrawerDock(change.packageName, change.userSerial)
+                    editNewApps { NewApps.without(it, change.packageName, change.userSerial) }
                 }
                 is AppChange.Added -> {
                     maybeAutoAddToHome(change.packageName, change.userSerial)
@@ -564,6 +580,7 @@ class LauncherViewModel(
         appsFlow.value = apps
         if (followed) appListCache.save(apps)
         runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
+        runLogged("place new apps") { preferences.placeNewApps(apps) }
         catalog.warmIcons(apps)
     }
 
@@ -747,6 +764,7 @@ class LauncherViewModel(
         appsFlow.value = apps
         if (followed) appListCache.save(apps)
         runLogged("remove uninstalled apps") { pruneUninstalled(apps) }
+        runLogged("place new apps") { preferences.placeNewApps(apps) }
         // Pre-warm off the main thread so binds become cache hits; the
         // render lock keeps this safe alongside main-thread misses. The home
         // screen's icons first, after a redraw (#288); all hits otherwise.
@@ -810,7 +828,7 @@ class LauncherViewModel(
     // A Large icon's copy is rendered on its own (largeIconResolution); one
     // on the home screen used to raise every icon to it, so the cache held a
     // fifth as many.
-    private fun iconResolution(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
+    fun iconResolution(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
         val scales = listOf(
             prefs.iconScale,
             if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale,
@@ -821,12 +839,34 @@ class LauncherViewModel(
         return kotlin.math.ceil(largest * 5f - 0.001f) / 5f
     }
 
-    // A Large icon fills its 2x2 block, about two and a half times the
-    // desktop size, rounded up to a fifth as iconResolution is.
-    private fun largeIconResolution(prefs: com.supernova.launcher.data.LauncherPrefs, normal: Float): Float {
-        val large = (prefs.iconScale * LARGE_ICON_RESOLUTION).coerceIn(1f, LARGE_ICON_RESOLUTION)
+    // A Large icon fills its block, as wide as the largest on the home screen
+    // is on this grid, rounded up to a fifth as iconResolution is.
+    fun largeIconResolution(prefs: com.supernova.launcher.data.LauncherPrefs, normal: Float): Float {
+        val screenDp = getApplication<Application>().resources.configuration.smallestScreenWidthDp
+        val blockDp = screenDp / prefs.gridCols.coerceAtLeast(1).toFloat() * largest.side.coerceAtLeast(2)
+        val density = getApplication<Application>().resources.displayMetrics.density
+        val large = LargeIcons.Sharpness.resolution(
+            blockDp * density, ICON_BASE_DP * density, largest.count,
+            LargeIcons.Sharpness.budgetBytes(catalog.iconCacheKb)
+        )
         return maxOf(normal, kotlin.math.ceil(large * 5f - 0.001f) / 5f)
     }
+
+    // A resize can need the large copies sharper than they were drawn.
+    private suspend fun followLargestIcon() =
+        repository.modelFlow.map(LargeIcons::largest).distinctUntilChanged().collect { now ->
+            lookRefresh.withLock {
+                largest = now
+                // Before the first settings are in, they apply it themselves.
+                if (!prefsApplied) return@withLock
+                val prefs = state.value.prefs
+                val next = largeIconResolution(prefs, iconResolution(prefs))
+                if (next == appliedLargeResolution) return@withLock
+                appliedLargeResolution = next
+                catalog.applyLargeIconResolution(next)
+                iconGeneration.update { it + 1 }
+            }
+        }
 
     // Called as the launcher's activity is created: a Display size change
     // recreates it (the view model survives), and icons rendered for the
@@ -964,17 +1004,9 @@ class LauncherViewModel(
 
     fun restackItem(itemId: String, toFront: Boolean) = persist { repository.restackItem(itemId, toFront) }
 
-    // Long-press > Large icon / Normal icon. False, and nothing written,
-    // when the page has no room for a large one.
-    fun setIconSize(itemId: String, large: Boolean): Boolean {
-        val current = state.value
-        val cols = current.prefs.gridCols
-        val rows = current.prefs.gridRows
-        val shown = WorkspaceGeometry.fitted(current.model, cols, rows)
-        if (com.supernova.launcher.data.LargeIcons.withIconSize(shown, itemId, large, cols, rows) == null) return false
-        persist { repository.setIconSize(itemId, large, cols, rows) }
-        return true
-    }
+    // Nebula: the plate under an icon or a folder of more than one cell.
+    fun setTileBackground(itemId: String, on: Boolean, style: com.supernova.launcher.ui.theme.SurfaceStyle?) =
+        persist { repository.setTileBackground(itemId, on, style) }
 
     // Nebula: a widget's own margins; null goes back to the Widgets surface's.
     fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =
@@ -1236,11 +1268,12 @@ class LauncherViewModel(
         if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
         // Nebula: the drawer dock's widgets too, which it keeps by id alone:
         // they follow the map where the new id is a widget of the launcher's.
-        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
-        val dock = com.supernova.launcher.data.DockWidgetRestore.applied(extras.dock) { id, _ ->
-            oldToNew[id]?.takeIf { it in held } ?: id
+        preferences.updateDrawerExtras { extras ->
+            val dock = com.supernova.launcher.data.DockWidgetRestore.applied(extras.dock) { id, _ ->
+                oldToNew[id]?.takeIf { it in held } ?: id
+            }
+            extras.copy(dock = dock)
         }
-        if (dock != extras.dock) preferences.set(Pref.drawerExtras, extras.copy(dock = dock).encode())
         return true
     }
 
@@ -1403,10 +1436,8 @@ class LauncherViewModel(
     // sees the stored override (values kept while switched off); an all-null
     // or switched-off one inherits the desktop labels.
     fun updateLabelOverride(context: LabelContext, transform: (LabelOverride) -> LabelOverride) {
-        val prefs = state.value.prefs
-        val config = LabelConfig.decode(prefs.labelConfig)
-        val updated = config.with(context, transform(config.stored(context)))
-        viewModelScope.launch { preferences.set(Pref.labelConfig, updated.encode()) }
+        // Nebula: from what the store holds, as changeDrawerExtras.
+        persist { preferences.updateLabelConfig { it.with(context, transform(it.stored(context))) } }
     }
 
     fun setFolderShowCount(value: Boolean) = persist { preferences.setFolderShowCount(value) }
@@ -1788,6 +1819,20 @@ class LauncherViewModel(
         }
     }
 
+    // Nebula: Change icon's line of packs (RecentPacks), and Icons by place.
+    suspend fun recentIconPacks(): List<String> = preferences.recentIconPacks()
+
+    fun noteIconPack(pack: String) = persist { preferences.noteIconPack(pack) }
+
+    suspend fun whatsNewSeen(): Long? = preferences.whatsNewSeen()
+
+    fun setWhatsNewSeen(versionCode: Long) = persist { preferences.setWhatsNewSeen(versionCode) }
+
+    suspend fun editPlacedIcons(
+        change: (com.supernova.launcher.data.LauncherModel) -> com.supernova.launcher.data.LauncherModel
+    ): Map<String, AppOverride?> =
+        repository.editPlacedIcons(change)
+
     suspend fun packDrawableNames(packPackage: String): List<String> =
         withContext(Dispatchers.Default) { catalog.listPackDrawables(packPackage) }
 
@@ -2034,6 +2079,9 @@ class LauncherViewModel(
         }
     }
 
+    // Nebula: the keys on the drawer's New tab (newApps).
+    fun editNewApps(change: (Set<String>) -> Set<String>) = persist { preferences.editNewApps(change) }
+
     fun appsInGroup(group: DrawerGroup?): List<LaunchableApp> {
         if (group == null) return visibleApps()
         val (visible, keys) = visibleAppKeys()
@@ -2258,7 +2306,8 @@ class LauncherViewModel(
     // onRemoved hears the pages that went (old numbers), when any did.
     fun removeEmptyPages(keep: Set<Int>, onRemoved: (List<Int>) -> Unit) {
         viewModelScope.launch {
-            val removed = repository.removeEmptyPages(keep)
+            val keepOne = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).keepEmptyPage
+            val removed = repository.removeEmptyPages(keep, keepOne)
             if (removed.isNotEmpty()) onRemoved(removed)
         }
     }
@@ -2373,6 +2422,10 @@ class LauncherViewModel(
     suspend fun exportBackup(): String = repository.exportBackup()
 
     fun autoBackups(): List<java.io.File> = repository.autoBackups()
+
+    // Nebula: what one of them holds; throws for one that can't be read.
+    suspend fun backupSetup(file: java.io.File): com.supernova.launcher.data.BackupPayload =
+        repository.backupSetup(file, catalog.placeKeeper(getApplication()), widgetBoundCheck())
 
     // One snapshot per session, taken once the real layout has loaded. A
     // failed write gets one more try, on a later change, not one on every
@@ -2574,10 +2627,8 @@ class LauncherViewModel(
         const val AUTO_BACKUP_TRIES = 2
         // The icon size settings' top.
         const val MAX_ICON_RESOLUTION = 2f
-        // A large icon fills its 2x2 block (largeIconBoxPx), about two and a
-        // half to three times the desktop size: rendered at 2.5, it stays
-        // sharp without every icon in the cache growing past that.
-        const val LARGE_ICON_RESOLUTION = 2.5f
+        // An icon's own size, which the resolutions are times of.
+        private const val ICON_BASE_DP = 48f
         // How long a package-callback rescan waits for its burst to settle.
         const val REFRESH_COALESCE_MS = 300L
         // How long the first frame may wait for the startup warm before the

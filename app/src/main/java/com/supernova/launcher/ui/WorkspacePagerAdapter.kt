@@ -17,7 +17,6 @@ import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.gestureKey
 import com.supernova.launcher.data.isBlurPanel
 import com.supernova.launcher.data.ItemType
-import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
@@ -403,6 +402,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
                     "${it.gestureKey},${it.widgetPadding},${it.widgetMargins}," +
+                    "${it.tileBackground},${it.tileStyle.hashCode()}," +
                     // Nebula: what a tap opens. A Jump to page named by hand
                     // keeps its name as its page gets another number
                     // (PageTargets), and the icon went on opening the old one.
@@ -427,7 +427,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             "${prefs.showLabels}|${prefs.subgrid}|${prefs.desktopPaddingH},${prefs.desktopPaddingV}|" +
             "${WidgetRoom.margin(prefs)},${prefs.widgetCornerRadius}|" +
             "${prefs.labelSize},${prefs.labelColor},${prefs.labelShadow},${prefs.labelFont},${prefs.labelSingleLine}|" +
-            "${prefs.labelShadowColor},${prefs.labelShadowStrength}|" +
+            "${prefs.labelShadowColor},${prefs.labelShadowStrength},${LabelConfig.decode(prefs.labelConfig).home}|" +
             "${prefs.iconSwipeIndicator}|" +
             // A rotation changes the padding and the cell arithmetic below,
             // and nothing in the prefs announces it.
@@ -437,7 +437,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // and without these a page kept its old plates until a restart.
             "${prefs.folderIconShape},${prefs.folderIconOutline}," +
             "${prefs.folderMatchWindowColor},${prefs.folderPlateColor}," +
-            "${prefs.folderPrioritizeFirst}," +
+            "${prefs.folderPrioritizeFirst},${FolderAppSize.of(prefs)},${FolderPlate.shown(prefs, null)}," +
+            // Nebula: what a swipe-to-open folder's icon shows; a folder's
+            // own choice is in its key (FolderPreviewKey).
+            "${FolderLooks.swipeIcon(prefs, null)}," +
             // The window's order and columns pick the preview's members.
             "${prefs.folderColumns},${prefs.folderMode}," +
             "${prefs.folderIconScale},${prefs.folderMatchDesktop}," +
@@ -461,7 +464,12 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         return if (viewType == TYPE_ADD_PAGE) {
             AddPageViewHolder(ViewWorkspaceAddPageBinding.inflate(inflater, parent, false))
         } else {
-            PageViewHolder(ViewWorkspacePageBinding.inflate(inflater, parent, false).also { cutSides(it.root) })
+            PageViewHolder(
+                ViewWorkspacePageBinding.inflate(inflater, parent, false).also {
+                    cutSides(it.root)
+                    PageItems.give(it.root, WorkspaceItems(it.workspaceCanvas))
+                }
+            )
         }
     }
 
@@ -499,7 +507,19 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         // scroll re-applies the rest on its first frame.
         PageTransformers.resetTransforms(holder.itemView)
         if (holder is PageViewHolder) holder.bind(realPage(position))
+        turnAgain()
         if (looping) list?.post(::claimWidgetsInView)
+    }
+
+    // Nebula: a page redrawn mid-swipe takes its effect up again before that
+    // frame is drawn, not at the finger's next move.
+    private fun turnAgain() {
+        val pager = list?.parent as? ViewPager2 ?: return
+        if (pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) return
+        pager.beforeDraw {
+            pager.requestTransform()
+            false
+        }
     }
 
     inner class AddPageViewHolder(binding: ViewWorkspaceAddPageBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -586,7 +606,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val padH = (state.prefs.desktopPaddingH * density).toInt()
             val padV = pagePaddingVPx(state.prefs.desktopPaddingV, density, landscape)
             // Margins, not page padding: the drag grid's views around the
-            // canvas span the whole page, so the sparkles on the grid's outer
+            // canvas span the whole page, so the marks on the grid's outer
             // edge are not clipped at the padding.
             val margins = canvas.layoutParams as ViewGroup.MarginLayoutParams
             if (margins.leftMargin != padH || margins.topMargin != padV ||
@@ -613,16 +633,18 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                         addWidget(child, item, state)
                         boundWidgets += item to child
                     }
-                    else -> {
+                    // Nebula: one of more cells fills them, as a widget does.
+                    else -> if (item.isLargeIcon) {
+                        addTile(child, item, state)
+                    } else {
                         // The canvas lays the icon out on this centre at every
                         // layout, against the size it has then: it is on its
                         // point before the first draw, and stays on it when
                         // the canvas resizes after this bind.
-                        val span = if (item.isLargeIcon) LARGE_ICON_SPAN else 1
-                        val centerX = item.workspaceX ?: ((item.cellX + span / 2f) / max(1, cols))
-                        val centerY = item.workspaceY ?: ((item.cellY + span / 2f) / max(1, rows))
+                        val centerX = item.workspaceX ?: ((item.cellX + WorkspaceCanvas.HALF_CELL) / max(1, cols))
+                        val centerY = item.workspaceY ?: ((item.cellY + WorkspaceCanvas.HALF_CELL) / max(1, rows))
                         val fit = child.getTag(R.id.tag_icon_fit) as? WorkspaceCanvas.IconFit
-                        canvas.addView(child, WorkspaceCanvas.IconParams(centerX, centerY, cols, rows, fit, span))
+                        canvas.addView(child, WorkspaceCanvas.IconParams(centerX, centerY, cols, rows, fit))
                     }
                 }
             }
@@ -703,6 +725,22 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             child.scaleY = 1f
             child.setTag(R.id.tag_item_id, item.id)
             child.setTag(R.id.tag_preview_base, null)
+        }
+
+        // Nebula: an icon or a folder of more than one cell. With a
+        // background it keeps the margin the widgets beside it keep.
+        private fun addTile(child: View, item: LauncherItem, state: LauncherUiState) {
+            val cols = state.prefs.gridCols
+            val rows = state.prefs.gridRows
+            val rect = WorkspaceGeometry.itemRect(item, cols, rows)
+            val params = WorkspaceCanvas.WidgetParams(0, 0, 1, 1, cols, rows, 0)
+            params.cellX = rect.left
+            params.cellY = rect.top
+            params.spanX = rect.right - rect.left
+            params.spanY = rect.bottom - rect.top
+            val density = itemView.resources.displayMetrics.density
+            if (item.tileBackground) TileBackground.margin(params, state.prefs, density)
+            binding.workspaceCanvas.addView(child, params)
         }
 
         // Out of the copy that has it, onto this one. index: its place in the

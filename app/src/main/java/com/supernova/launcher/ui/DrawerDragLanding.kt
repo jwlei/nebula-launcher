@@ -33,5 +33,12 @@ enum class DrawerDragLanding {
         // the folder was made, and never seen.
         fun joins(listsFolders: Boolean, held: LaunchableApp?, onto: LaunchableApp?): Boolean =
             listsFolders && held != null && !held.privateSpace && onto?.privateSpace != true
+
+        // Whether the held row takes the place of the one under the finger.
+        // scrolling: which way the list scrolls under it, below 0 for up, 0
+        // when it is still. Then only onwards: moved back past the row that
+        // came in, the list held on to that row and never got to its end.
+        fun follows(from: Int, to: Int, scrolling: Int): Boolean =
+            scrolling == 0 || (to < from) == (scrolling < 0)
     }
 }

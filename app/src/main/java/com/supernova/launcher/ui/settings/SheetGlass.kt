@@ -179,6 +179,8 @@ internal class SheetGlass private constructor(
 
         // Whether glass draws the surface now, in place of its colour with
         // the opacity and blur.
+        fun offered(surface: SurfaceId): Boolean = surface in SURFACES
+
         fun isDrawn(prefs: LauncherPrefs, surface: SurfaceId): Boolean {
             val bars = SearchBarConfig.decode(prefs.searchBarConfig)
             val glass = when (surface) {

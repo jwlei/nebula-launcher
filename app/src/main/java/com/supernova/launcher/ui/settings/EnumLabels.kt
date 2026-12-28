@@ -14,6 +14,7 @@ import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.FolderBehindParts
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.DrawerStyle
@@ -24,6 +25,7 @@ import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
+import com.supernova.launcher.ui.ReturningHome
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
@@ -76,6 +78,7 @@ object EnumLabels {
         GestureAction.LAUNCH_APP -> R.string.action_launch_app
         GestureAction.LAUNCH_SHORTCUT -> R.string.action_launch_shortcut
         GestureAction.LAUNCH_FOLDER_ITEM -> R.string.action_first_item_in_folder
+        GestureAction.OPEN_FOLDER -> R.string.open_folder
         GestureAction.TOGGLE_STATUS_BAR -> R.string.action_show_hide_status_bar
         GestureAction.TOGGLE_DOCK -> R.string.action_show_hide_dock
         GestureAction.JUMP_TO_PAGE -> R.string.action_jump_to_page
@@ -111,8 +114,16 @@ object EnumLabels {
         LaunchAnimation.REVEAL -> R.string.anim_reveal
         LaunchAnimation.SLIDE_UP -> R.string.anim_slide_up
         LaunchAnimation.ZOOM -> R.string.anim_zoom
-        LaunchAnimation.BLINK -> R.string.anim_blink
         LaunchAnimation.SLIDE_LEFT -> R.string.anim_slide_left
+        LaunchAnimation.ICON_CARD -> R.string.anim_icon_card
+        LaunchAnimation.RISING_CARD -> R.string.anim_rising_card
+        LaunchAnimation.NEIGHBOURS_PART -> R.string.anim_neighbours_part
+    }
+
+    fun of(returning: ReturningHome): Int = when (returning) {
+        ReturningHome.NONE -> R.string.option_none
+        ReturningHome.ICONS_SETTLE -> R.string.returning_icons_settle
+        ReturningHome.ROWS_RISE -> R.string.returning_rows_rise
     }
 
     // LIGHT means the light-bar appearance flag (dark icons) and vice versa;
@@ -234,6 +245,36 @@ object EnumLabels {
         FolderPreviewStyle.RADIAL -> R.string.preview_radial
         FolderPreviewStyle.RADIAL_DENSE -> R.string.preview_radial_dense
         FolderPreviewStyle.GRID_3X3 -> R.string.preview_grid_3x3
+        FolderPreviewStyle.FIRST_IN_FRONT -> R.string.folder_icon_first_front
+        FolderPreviewStyle.GRID_AUTO -> R.string.folder_icon_grid_auto
+        FolderPreviewStyle.FIRST_ABOVE -> R.string.folder_icon_first_above
+        FolderPreviewStyle.RING_FIVE -> R.string.folder_icon_ring_five
+        else -> LATER_FOLDER_STYLES.getValue(style)
+    }
+
+    // Nebula: the rest of them (a test holds that none is missing); one when
+    // is too long for them all.
+    private val LATER_FOLDER_STYLES = mapOf(
+        FolderPreviewStyle.FIRST_BESIDE to R.string.folder_icon_first_beside,
+        FolderPreviewStyle.FIRST_CORNER to R.string.folder_icon_first_corner,
+        FolderPreviewStyle.FIRST_ARC to R.string.folder_icon_first_arc,
+        FolderPreviewStyle.HALO to R.string.folder_icon_halo,
+        FolderPreviewStyle.FIRST_BADGE to R.string.folder_icon_first_badge,
+        FolderPreviewStyle.TWO_OVER_THREE to R.string.folder_icon_two_over_three,
+        FolderPreviewStyle.CAROUSEL to R.string.folder_icon_carousel,
+        FolderPreviewStyle.PILE to R.string.folder_icon_pile,
+        FolderPreviewStyle.TRAIL to R.string.folder_icon_trail,
+        FolderPreviewStyle.GRID_NESTED to R.string.folder_icon_grid_nested
+    )
+
+    @StringRes
+    fun of(apps: com.supernova.launcher.data.FolderArrangement): Int =
+        if (apps.firstLarger) R.string.folder_icon_first_larger else of(apps.style)
+
+    @StringRes
+    fun of(icon: com.supernova.launcher.data.SwipeIcon): Int = when (icon) {
+        com.supernova.launcher.data.SwipeIcon.FIRST_APP -> R.string.swipe_icon_first
+        com.supernova.launcher.data.SwipeIcon.PREVIEW -> R.string.swipe_icon_preview
     }
 
     @StringRes
@@ -246,6 +287,15 @@ object EnumLabels {
     fun of(scroll: FolderScroll): Int = when (scroll) {
         FolderScroll.VERTICAL -> R.string.folder_scroll_vertical
         FolderScroll.HORIZONTAL -> R.string.folder_scroll_horizontal
+    }
+
+    // Nebula: Folders' Behind folders.
+    @StringRes
+    fun of(parts: FolderBehindParts): Int = when (parts) {
+        FolderBehindParts.NOTHING -> R.string.folder_behind_nothing
+        FolderBehindParts.DARKEN -> R.string.folder_behind_darken
+        FolderBehindParts.BLUR -> R.string.folder_behind_blurred
+        FolderBehindParts.DARKEN_AND_BLUR -> R.string.folder_behind_darken_blur
     }
 
     @StringRes
@@ -272,6 +322,12 @@ object EnumLabels {
     fun of(align: com.supernova.launcher.ui.DrawerTabAlign): Int = when (align) {
         com.supernova.launcher.ui.DrawerTabAlign.START -> R.string.tab_align_start
         com.supernova.launcher.ui.DrawerTabAlign.CENTER -> R.string.tab_align_center
+    }
+
+    @StringRes
+    fun of(fit: com.supernova.launcher.ui.DrawerTabFit): Int = when (fit) {
+        com.supernova.launcher.ui.DrawerTabFit.SWIPE -> R.string.tab_fit_swipe
+        com.supernova.launcher.ui.DrawerTabFit.ROWS -> R.string.tab_fit_rows
     }
 
     @StringRes
@@ -350,6 +406,35 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.SLIDE_UP -> R.string.transition_slide_up
         com.supernova.launcher.ui.DrawerTransition.ZOOM -> R.string.transition_zoom
         com.supernova.launcher.ui.DrawerTransition.FADE -> R.string.transition_fade
+        com.supernova.launcher.ui.DrawerTransition.NONE -> R.string.effect_none
+        com.supernova.launcher.ui.DrawerTransition.ROWS_RISE -> R.string.drawer_opening_rows
+        com.supernova.launcher.ui.DrawerTransition.CIRCLE -> R.string.drawer_opening_circle
+        com.supernova.launcher.ui.DrawerTransition.FROM_DOCK -> R.string.drawer_opening_dock
+        com.supernova.launcher.ui.DrawerTransition.FROM_SIDE -> R.string.drawer_opening_side
+    }
+
+    @StringRes
+    fun of(closing: com.supernova.launcher.ui.DrawerClosing): Int = when (closing) {
+        com.supernova.launcher.ui.DrawerClosing.SAME -> R.string.drawer_closing_same
+        com.supernova.launcher.ui.DrawerClosing.DROP_AWAY -> R.string.drawer_closing_drop
+        com.supernova.launcher.ui.DrawerClosing.INTO_DOCK -> R.string.drawer_closing_dock
+        com.supernova.launcher.ui.DrawerClosing.FADE_OUT -> R.string.drawer_closing_fade
+    }
+
+    // Nebula: how a floating search window comes.
+    @StringRes
+    fun of(animation: com.supernova.launcher.ui.SearchWindowAnimation): Int = when (animation) {
+        com.supernova.launcher.ui.SearchWindowAnimation.FADE -> R.string.search_window_animation_fade
+        com.supernova.launcher.ui.SearchWindowAnimation.BAR -> R.string.search_window_animation_bar
+    }
+
+    // Nebula: how a folder's window opens and closes.
+    @StringRes
+    fun of(animation: com.supernova.launcher.ui.FolderAnimation): Int = when (animation) {
+        com.supernova.launcher.ui.FolderAnimation.GROW -> R.string.folder_animation_grow
+        com.supernova.launcher.ui.FolderAnimation.FLY -> R.string.folder_animation_fly
+        com.supernova.launcher.ui.FolderAnimation.UNFOLD -> R.string.folder_animation_unfold
+        com.supernova.launcher.ui.FolderAnimation.FAN -> R.string.folder_animation_fan
     }
 
     // Nebula: where the drawer's folders go in its list.
@@ -474,6 +559,9 @@ object EnumLabels {
         ScrollEffect.WIPE -> R.string.effect_wipe
         ScrollEffect.ZOOM_FADE -> R.string.effect_zoom_fade
         ScrollEffect.THROW -> R.string.effect_throw
+        ScrollEffect.WHEEL -> R.string.effect_wheel
+        ScrollEffect.COLUMNS -> R.string.effect_columns
+        ScrollEffect.SWAP -> R.string.effect_swap
     }
 
     @StringRes
@@ -513,6 +601,24 @@ object EnumLabels {
         LetterPlace.TOP -> R.string.folder_place_top
         LetterPlace.CENTER -> R.string.letter_place_middle
         LetterPlace.BOTTOM -> R.string.letter_place_bottom
+    }
+
+    // Nebula: the long-press menu's scroll hint.
+    @StringRes
+    fun of(look: com.supernova.launcher.ui.MenuHintLook): Int = when (look) {
+        com.supernova.launcher.ui.MenuHintLook.SOFT_EDGE -> R.string.menu_hint_soft_edge
+        com.supernova.launcher.ui.MenuHintLook.SOFT_ARROW -> R.string.menu_hint_soft_arrow
+        com.supernova.launcher.ui.MenuHintLook.ARROW_STRIP -> R.string.menu_hint_arrow_strip
+        com.supernova.launcher.ui.MenuHintLook.SCROLLBAR -> R.string.menu_hint_scrollbar
+        com.supernova.launcher.ui.MenuHintLook.CUT_ROW -> R.string.menu_hint_cut_row
+    }
+
+    // Nebula: how the long-press menu opens.
+    @StringRes
+    fun of(animation: com.supernova.launcher.ui.MenuAnimation): Int = when (animation) {
+        com.supernova.launcher.ui.MenuAnimation.GROW -> R.string.menu_animation_grow
+        com.supernova.launcher.ui.MenuAnimation.ROWS -> R.string.menu_animation_rows
+        com.supernova.launcher.ui.MenuAnimation.UNROLL -> R.string.menu_animation_unroll
     }
 
     // Nebula: a Folder widget's header, and the name on an open folder's card.

@@ -14,6 +14,28 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.large_icon` appears to be unused"
+        errorLine1="    &lt;string name=&quot;large_icon&quot;>Large icon&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="33"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.normal_icon` appears to be unused"
+        errorLine1="    &lt;string name=&quot;normal_icon&quot;>Normal icon&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="34"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.restart_launcher` appears to be unused"
         errorLine1="    &lt;string name=&quot;restart_launcher&quot;>Restart Nebula&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -1121,17 +1143,6 @@
             file="src/main/java/com/supernova/launcher/ui/DesktopPreviewsOverlay.kt"
             line="241"
             column="22"/>
-    </issue>
-
-    <issue
-        id="UseKtx"
-        message="Use the KTX extension function `Canvas.withTranslation` instead?"
-        errorLine1="                canvas.save()"
-        errorLine2="                ~~~~~~~~~~~~~">
-        <location
-            file="src/main/java/com/supernova/launcher/ui/DragGridView.kt"
-            line="198"
-            column="17"/>
     </issue>
 
     <issue

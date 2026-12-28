@@ -8,11 +8,14 @@ import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppIconSource
 import com.supernova.launcher.data.AppOverride
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.GesturePick
 import com.supernova.launcher.data.IconGesture
+import com.supernova.launcher.data.IconPack
 import com.supernova.launcher.data.IconSearch
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.RecentPacks
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.databinding.SheetIconPickerBinding
 import kotlinx.coroutines.CoroutineScope
@@ -58,6 +61,12 @@ object AppEditSheet {
     // place is.
     var saveGestures: ((Map<IconGesture, GesturePick>) -> Unit)? = null
 
+    // Nebula: the next sheet's Tile background row, for a home screen item
+    // that can have one. One-shot, as place is.
+    var tile: TileBackgroundRow? = null
+
+    private fun takeTile(): TileBackgroundRow? = tile.also { tile = null }
+
     private fun takeSaveGestures(): (Map<IconGesture, GesturePick>) -> Unit {
         val save: (Map<IconGesture, GesturePick>) -> Unit = saveGestures ?: {}
         saveGestures = null
@@ -90,7 +99,7 @@ object AppEditSheet {
         placed: com.supernova.launcher.data.LauncherItem? = null
     ) {
         val place = takePlace(placed)
-        val saveGestures = takeSaveGestures()
+        val (saveGestures, tile) = takeSaveGestures() to takeTile()
         if (app == null && shortcut == null) return
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
@@ -114,6 +123,7 @@ object AppEditSheet {
         binding.hideLabelSwitch.isChecked = current.hideLabel
         // The whole row toggles it, as the sheet's other switch rows do.
         binding.hideLabelRow.setOnClickListener { binding.hideLabelSwitch.toggle() }
+        tile?.bind(binding)
 
         // The name with no edit: shown when the field is cleared, and saved
         // when it's left empty or matches.
@@ -133,13 +143,14 @@ object AppEditSheet {
             rows.show(true)
             draft.gestures = rows
         }
+        val saveRest = { saveGestures(draft.gestures?.changes().orEmpty()).also { tile?.commit() } }
 
         if (shortcut != null) {
             binding.resetButton.setOnClickListener { draft.reset(AppOverride()) }
             binding.saveButton.setOnClickListener {
                 // A shortcut's name is saved on the item, not in the edit.
                 shortcut.onSave(draft.typedLabel.ifEmpty { defaultLabel }, draft.edit().copy(customLabel = null))
-                saveGestures(draft.gestures?.changes().orEmpty())
+                saveRest()
                 dialog.dismiss()
             }
             dialog.show()
@@ -160,7 +171,7 @@ object AppEditSheet {
 
         binding.saveButton.setOnClickListener {
             save(viewModel, app, placed, draft.edit().takeUnless { it.isEmpty() })
-            saveGestures(draft.gestures?.changes().orEmpty())
+            saveRest()
             groups?.save()
             dialog.dismiss()
         }
@@ -295,7 +306,7 @@ typealias PhotoPicker = (fromFiles: Boolean, onPicked: (android.net.Uri?) -> Uni
 // sources: Default, every installed app's own icon, a photo, each icon pack.
 object IconPickerSheet {
 
-    // Three callers, each passing only what it has; the optional pair has defaults.
+    // Three callers, each passing only what it has; the optional ones have defaults.
     @Suppress("LongParameterList")
     fun show(
         context: Context,
@@ -309,57 +320,65 @@ object IconPickerSheet {
         // A folder's apps (#255): their own icons lead the App icons grid,
         // and their pack icons lead each pack's grid.
         folderApps: List<LaunchableApp> = emptyList(),
+        // Nebula: whether Transparent (BlankIcon) is among the choices.
+        blank: Boolean = true,
         onPick: (pack: String?, name: String?) -> Unit
     ): Job {
         val leaders = forApp?.let(::listOf) ?: folderApps
         // Nebula: handed back, so a row can ignore taps until the sheet is up.
         return scope.launch {
             val packs = viewModel.availableIconPacks()
-            // Each pack's own app icon, read off the main thread.
-            val packIcons = withContext(Dispatchers.Default) {
-                packs.map { pack ->
-                    runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
-                }
+            val applied = viewModel.state.value.prefs.iconPack
+            val recent = RecentPacks.line(viewModel.recentIconPacks(), applied, packs.map { it.packageName })
+            var page: IconPickerPage? = null
+            // Nebula: a pick, here or in a grid opened from here, closes the page.
+            val picked = { pack: String?, name: String? ->
+                if (pack != null && packs.any { it.packageName == pack }) viewModel.noteIconPack(pack)
+                page?.close()
+                onPick(pack, name)
             }
-            fun glyph(res: Int) = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, res)
-                ?.mutate()?.let { PickSheet.PickIcon(it, glyph = true) }
-            // Each entry: its label, its icon, and the action tapping it runs.
-            // App icons come first after Default: the built-in source.
-            val entries = buildList<Triple<String, PickSheet.PickIcon?, () -> Unit>> {
-                add(Triple(context.getString(R.string.option_default), glyph(R.drawable.ic_settings_default)) {
-                    onPick(null, null)
-                })
-                add(Triple(context.getString(R.string.icon_source_apps), glyph(R.drawable.ic_menu_select_apps)) {
-                    showAppGrid(context, viewModel, leaders, onPick)
-                })
-                if (onPickPhoto != null) {
-                    add(Triple(context.getString(R.string.photo_from_gallery), glyph(R.drawable.tab_glyph_image)) {
-                        onPickPhoto(false)
-                    })
-                    add(Triple(context.getString(R.string.photo_from_files), glyph(R.drawable.ic_folder)) {
-                        onPickPhoto(true)
-                    })
+            val sources = listOfNotNull(
+                IconPickerPage.Source(R.drawable.ic_settings_default, R.string.option_default) { picked(null, null) },
+                IconPickerPage.Source(R.drawable.ic_menu_select_apps, R.string.icon_source_apps) {
+                    showAppGrid(context, viewModel, leaders, picked)
+                },
+                IconPickerPage.Source(R.drawable.ic_checkerboard, R.string.icon_transparent, asCard = true) {
+                    picked(BlankIcon.PACK, BlankIcon.NAME)
+                }.takeIf { blank },
+                onPickPhoto?.let {
+                    IconPickerPage.Source(
+                        R.drawable.tab_glyph_image, R.string.icon_source_gallery, spoken = R.string.photo_from_gallery
+                    ) {
+                        page?.close()
+                        it(false)
+                    }
+                },
+                onPickPhoto?.let {
+                    IconPickerPage.Source(
+                        R.drawable.ic_folder, R.string.icon_source_files, spoken = R.string.photo_from_files
+                    ) {
+                        page?.close()
+                        it(true)
+                    }
                 }
-                packs.forEachIndexed { index, pack ->
-                    add(Triple(pack.label, packIcons[index]?.let { PickSheet.PickIcon(it) }) {
-                        scope.showGrid(context, viewModel, pack.packageName, leaders, onPick)
-                    })
-                }
-            }
-            val look = PickerLook.of(context, viewModel.state.value.prefs)
-            val title = context.getString(R.string.change_icon)
-            PickSheet(look, title, entries.map { it.first }, entries.map { it.second })
-                .one { which -> entries[which].third() }
+            )
+            val offer = IconPickerPage.Offer(
+                packs, recent, sources, leaders,
+                openPack = { scope.showGrid(context, viewModel, it, leaders, picked) },
+                onPick = picked
+            )
+            page = IconPickerPage(context, scope, viewModel, offer).also { it.show() }
         }
     }
 
     private fun CoroutineScope.showGrid(
         context: Context,
         viewModel: LauncherViewModel,
-        packPackage: String,
+        pack: IconPack,
         leaders: List<LaunchableApp>,
         onPick: (String?, String?) -> Unit
     ) {
+        val packPackage = pack.packageName
         launch {
             val names = viewModel.packDrawableNames(packPackage)
             val matches = withContext(Dispatchers.Default) {
@@ -374,7 +393,7 @@ object IconPickerSheet {
             val featured = matches.takeIf { it.isNotEmpty() }?.let {
                 Featured(leaders.singleOrNull()?.label, it)
             }
-            showIconGrid(context, viewModel, IconGrid(packPackage, names, featured = featured), onPick)
+            showIconGrid(context, viewModel, pack.label, IconGrid(packPackage, names, featured = featured), onPick)
         }
     }
 
@@ -397,7 +416,7 @@ object IconPickerSheet {
         val grid = IconGrid(
             AppIconSource.PACK, apps.map(AppIconSource::nameFor), apps.map { it.label }, featured
         )
-        showIconGrid(context, viewModel, grid, onPick)
+        showIconGrid(context, viewModel, context.getString(R.string.icon_source_apps), grid, onPick)
     }
 
     // Nebula: nor the private apps, whose names a long press would give.
@@ -460,17 +479,22 @@ object IconPickerSheet {
     private fun showIconGrid(
         context: Context,
         viewModel: LauncherViewModel,
+        title: CharSequence,
         grid: IconGrid,
         onPick: (String?, String?) -> Unit
     ) {
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetIconPickerBinding.inflate(LayoutInflater.from(colors))
         val dialog = com.supernova.launcher.ui.Sheets.open(colors)
-        // Nebula: the grid's height and columns fitted to the window (SheetFit).
+        // Nebula: a page, as Change icon under it, with the columns that fit (SheetFit).
         val columns = SheetFit.iconColumns(colors.resources.configuration.screenWidthDp, ICON_GRID_PADDING_DP)
-        binding.iconGrid.layoutParams.height = SheetFit.listHeightPx(colors, binding.iconGrid.layoutParams.height)
+        binding.pickerTitle.text = title
         dialog.setContentView(binding.root)
-        val adapter = IconChoiceAdapter(viewModel, grid) { name ->
+        val look = PickerLook.of(context, viewModel.state.value.prefs)
+        look.sheet(dialog)
+        com.supernova.launcher.ui.Sheets.fullPage(dialog)
+        AppTraySheet.fillBars(dialog, look)
+        val adapter = IconChoiceAdapter(viewModel, grid, look.page) { name ->
             onPick(grid.packPackage, name)
             dialog.dismiss()
         }
@@ -503,6 +527,8 @@ object IconPickerSheet {
     private class IconChoiceAdapter(
         private val viewModel: LauncherViewModel,
         private val grid: IconGrid,
+        // Nebula: the colour the icons stand on (IconBacking).
+        private val page: Int,
         private val onPick: (String) -> Unit
     ) : androidx.recyclerview.widget.RecyclerView.Adapter<IconChoiceAdapter.Holder>() {
 
@@ -572,7 +598,8 @@ object IconPickerSheet {
                 decoder.execute {
                     // A cell scrolled past before its turn came needs nothing.
                     if (view.tag != name) return@execute
-                    val icon = catalog.packDrawable(grid.packPackage, name) ?: return@execute
+                    val icon = catalog.packDrawable(grid.packPackage, name)?.let { IconBacking.on(page, it) }
+                        ?: return@execute
                     main.post {
                         decoded.put(name, icon)
                         if (view.tag == name) view.setImageDrawable(icon.constantState?.newDrawable() ?: icon)

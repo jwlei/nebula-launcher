@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
@@ -19,6 +20,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerTabSlot
+import com.supernova.launcher.ui.newApps
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.IconFitRoom
@@ -47,6 +49,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
+    // Nebula: how many rows the folder window has room for.
+    private val folderFit by lazy { FolderRowsFit(context) }
+
     // One stop for a screen reader: "Preview", not every sample label in
     // the fake home screen it draws.
     init {
@@ -68,7 +73,21 @@ class SettingsPreviewView @JvmOverloads constructor(
     // wallpaper's picture, edge to edge, and is what stands for the screen;
     // null while the preview is on its own (a colour sheet's).
     var pane: PreviewPane? = null
-    private val screen: View get() = pane ?: this
+    private val screen: View get() = dockColumn?.takeIf { inPart } ?: pane ?: this
+
+    // Nebula: the screen it shows is narrower than its card (ScreenPart): the
+    // wallpaper and the blurs then stand on what is laid out as wide as the
+    // screen is.
+    internal var inPart = false
+        set(value) {
+            if (field == value) return
+            field = value
+            val all = blurs.map { it.first } + listOf(wallpaper, searchBar?.background)
+            all.filterIsInstance<com.supernova.launcher.ui.backdrop.BackdropDrawable>().forEach {
+                it.stage = screen
+                it.invalidateSelf()
+            }
+        }
     private var wallpaper: Drawable? = null
         set(value) {
             field = value
@@ -89,7 +108,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // the card's (SettingsActivity sizes the card around them).
     val fillsPane: Boolean
         get() = kind == PreviewKind.DRAWER || kind == PreviewKind.INDEX || kind == PreviewKind.DOCK ||
-            (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims
+            kind == PreviewKind.FEED ||
+            (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims || kind == PreviewKind.EDIT ||
+            // Nebula: a corner of its window runs off the card (FolderRoom).
+            kind == PreviewKind.FOLDER
 
     // Nebula: the Home strip's shades lie along the card's edges.
     private var homeScrims = false
@@ -100,8 +122,9 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The dock's card is as tall as the dock and a strip of wallpaper above
     // it, not the card's usual minimum, which left most of it empty (#334).
+    // Nebula: so too the feed's, whose shade covers the card.
     val keepsPaneHeight: Boolean
-        get() = fillsPane && kind != PreviewKind.DOCK
+        get() = fillsPane && kind != PreviewKind.DOCK && kind != PreviewKind.FEED
 
     private val iconViews = mutableListOf<PreviewIcon>()
     // The icons', the drawer's and the dock's icon size bars tick this view
@@ -112,6 +135,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var surfaceBg: android.graphics.drawable.Drawable? = null
     // Nebula: the dock preview's bar, for its border (SurfaceBorder.apply).
     private var dockBar: View? = null
+    private var dockColumn: DockPreviewColumn? = null
+    private val dockRowsChange = DockRowsChange()
     // Nebula: the Theme page's general samples.
     private var themeSamples: ThemeSamples? = null
     private var indexPreview: IndexPreview? = null
@@ -131,25 +156,34 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var folderOwnBlur: com.supernova.launcher.ui.backdrop.BackdropDrawable? = null
     // Nebula: what the folder preview was built from, so a bar that changes
     // its column count (Columns, the icon size) builds it again.
-    private var folderBuilt: Pair<LauncherViewModel, Int>? = null
+    private var folderBuilt: Pair<LauncherViewModel, FolderSample.Grid>? = null
+    private var folderLongestLabel = ""
     private var widgetPage: WidgetPagePreview? = null
     private var listPreview: HomeListPreview? = null
     // Nebula: whether that shows a picked letter; its page is set before each bind.
     val listPage = ListPreviewPage()
+    // Nebula: the part of the drawer its preview is about, its page set as
+    // the list's is, and the drawer with as much of it as there is room for.
+    internal val drawerPage = DrawerPreviewPage()
+    private var drawerStack: DrawerPreviewStack? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
     private var folderCardBg: android.graphics.drawable.Drawable? = null
     private var folderTitleView: TextView? = null
-    // Nebula: the card beside its icon where the settings open it, null for
-    // a folder that opens full screen or static (FolderStage).
+    // Nebula: the card and its icon, and the room they are drawn in.
     private var folderStage: FolderStage? = null
+    private var folderRoom: FolderRoom? = null
+    // Nebula: the closed icon and its view, for the size of its apps.
+    private var folderIcon: Pair<ImageView, FolderIconDrawable>? = null
     // Search preview: the result rows keyed by the toggle that owns them, so a
     // tick can show and hide them without rebuilding the window.
     // Nebula: whether the Search page's preview shows a query typed, kept
     // as a changed setting builds it anew, and its chips.
     private val searchPage = SearchPreviewPage()
     private var searchChips: PreviewChips? = null
+    private var searchPreview: SearchPreview? = null
+    private var searchFrame: FitWidthFrame? = null
     // Desktop search bar preview: the bar itself, and the surface it wears,
     // resolved once at bind so a slider frame only re-applies the config.
     private var searchBar: SearchBarView? = null
@@ -173,6 +207,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val drawerDockIcons = mutableListOf<PreviewIcon>()
     // Nebula: the letter column, whose height bar ticks it.
     private var drawerLetters: com.supernova.launcher.ui.AlphabetScrollerView? = null
+    private var drawerSearchOnTop = false
     // Nebula: the headings over its apps, whose size bar ticks them; null
     // while the list has none.
     private var drawerHeadings: PreviewLetters? = null
@@ -180,9 +215,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var homeRow: View? = null
     // Dock: whether its background runs to the edges with square bottom
     // corners (behind the navigation bar, or not inset).
-    // Folder window: its cells, re-sized as the icon size bar moves, the
-    // column count they were laid out for, and the app count by the name.
+    // Folder window: its cells, re-sized as the icon size bar moves, the rows
+    // they are in, the column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
+    private val folderRows = mutableListOf<View>()
     private var folderColumnCount = 0
     // Where the card was built with its name.
     private var folderNamePlace: com.supernova.launcher.ui.FolderNamePlace? = null
@@ -196,9 +232,25 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var badgeIconColor: Int? = null
     private var swipeIcon: ImageView? = null
     // Nebula: the app whose icon shows what Old-style icons does, kept once found.
-    private val oldStyle = OldStyleApp()
+    private val sampleKinds = SampleKinds()
     // Nebula: the long-press menu, its room set again as the padding moves.
     private var popupMenu: com.supernova.launcher.ui.SupernovaPopupMenu? = null
+    // Nebula: whether that menu is a short one, for its scroll hint to show.
+    private val menuHint = PreviewMenuHint()
+    // Nebula: the few rows it has at rest, how many are left out of them,
+    // and what holds it to the room.
+    private val menuPick = PreviewMenuPick()
+    private val menuSpeed = PreviewMenuSpeed()
+    private var menuLeftOut = 0
+    private var menuFrame: FitWidthFrame? = null
+
+    // Nebula: whose shade and blur the Folders page's folder stands on.
+    private val folderPlace = PreviewFolderPlace()
+    // Nebula: what of its folder it shows, by the row changed last.
+    private val folderLead = PreviewFolderLead()
+
+    // Nebula: the row that changed that menu's look just now, 0 for none.
+    val changedMenuRow: Int get() = menuHint.changedRow
 
     // Base RGB plus any explicit style-config alpha, captured at bind so a
     // tick can recombine the surface color without re-resolving.
@@ -207,12 +259,37 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var settingsWindow: SettingsWindowPreview? = null
     // Nebula: the Feed page's miniature.
     private var feedPreview: FeedPreview? = null
+    // Nebula: the Edit mode page's bar of buttons.
+    private var editPreview: EditModePreview? = null
 
     // Nebula: the Theme preview's tap on a sample, set by its row.
     var onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
 
+    // Nebula: what it was last built from.
+    private var bound: Pair<LauncherPrefs, LauncherViewModel>? = null
+
+    // Nebula: enlarged by a tap (PreviewSize), or on no page: it shows all it
+    // has, where the kinds that show less at rest leave some out.
+    var enlarged = false
+        set(value) {
+            if (field == value) return
+            field = value
+            dockColumn?.enlarged = value
+            val shown = kind?.takeIf { it in LESS_AT_REST } ?: return
+            bound?.let { (prefs, viewModel) -> bind(shown, prefs, viewModel) }
+        }
+    private val showsAll: Boolean get() = pane == null || enlarged
+
+    // The height its page has for it at rest, in px.
+    private val restRoom: Int
+        get() = PreviewRoom.rest(resources.displayMetrics) -
+            (pane?.run { paddingTop + paddingBottom } ?: 0)
+
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
+        bound = prefs to viewModel
+        followMenu(prefs.takeIf { kind == PreviewKind.ICON_ROW })
+        dockRowsChange.follow(prefs.takeIf { kind == PreviewKind.DOCK })
         removeAllViews()
         forget()
         keepsLargestIconRoom = kind in ICON_SIZE_BARS
@@ -228,13 +305,23 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.INDEX -> buildIndex(prefs, viewModel)
-            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel, listPage).also {
+            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel, listPage, ::listRoom).also {
                 addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
             }
             PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> buildTheme(kind, viewModel)
+            PreviewKind.EDIT -> buildEdit(viewModel)
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
+    }
+
+    // prefs: what the menu is to draw, null for another page's preview.
+    private fun followMenu(prefs: LauncherPrefs?) {
+        menuHint.follow(prefs)
+        if (prefs == null) return menuPick.leave()
+        menuSpeed.follow(
+            menuHint.animates, com.supernova.launcher.ui.Animations.enabled(prefs), PreviewSpeed.of(context, prefs)
+        )
     }
 
     // Nebula: a preview of a surface that blurs stands for the screen round
@@ -248,7 +335,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
             PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.FOLDER, PreviewKind.THEME,
-            PreviewKind.ICON_ROW, PreviewKind.ICONS, PreviewKind.LIST, PreviewKind.FEED -> StageMap.CENTER
+            PreviewKind.ICON_ROW, PreviewKind.ICONS, PreviewKind.LIST, PreviewKind.FEED,
+            PreviewKind.EDIT -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -327,6 +415,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(feed, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
+    // Nebula: the foot of edit mode, with as many pages as the home screen has.
+    private fun buildEdit(viewModel: LauncherViewModel) {
+        val home = viewModel.state.value.model
+        val pages = home.pageCount.coerceAtLeast(1)
+        val edit = EditModePreview(context, pages, home.defaultPage.coerceIn(0, pages - 1)).also { editPreview = it }
+        addView(edit, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+
     // The pinned card reuses this view across pages: everything the last
     // page's preview held goes.
     private fun forget() {
@@ -338,6 +434,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         statusBand = null
         // Nebula: the Home strip's random apps last while it is shown.
         homeSeed = homeSeed.takeIf { kind == PreviewKind.HOME }
+        forgetFolder()
         blurs.clear()
         stageMap = null
         iconViews.clear()
@@ -345,20 +442,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         slotViews.clear()
         surfaceBg = null
         dockBar = null
+        dockColumn = null
         themeSamples = null
         indexPreview = null
         indexChips = null
         listPreview = null
         widgetGrid = null
         widgetPage = null
-        folderCard = null
-        folderCardBg = null
-        folderTitleView = null
-        folderStage = null
-        folderOwnBlur = null
-        folderBuilt = null
         searchFillsScreen = false
         searchChips = null
+        searchPreview = null
         searchBar = null
         searchBarSurface = null
         drawerField = null
@@ -366,19 +459,37 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerFieldIcon = null
         drawerItems = null
         drawerTabsView = null
+        drawerStack = null
         listIconViews.clear()
         drawerLetters = null
         drawerHeadings = null
         homeRow = null
-        folderCells.clear()
-        folderColumnCount = 0
-        folderNameRow = null
-        folderCountView = null
         badgeIcon = null
         badgeRaw = null
         swipeIcon = null
         popupMenu = null
+        menuFrame = null
+        searchFrame = null
         feedPreview = null
+        editPreview = null
+    }
+
+    private fun forgetFolder() {
+        if (kind != PreviewKind.FOLDER || folder != null) folderPlace.leave()
+        if (kind != PreviewKind.FOLDER) folderLead.leave()
+        folderCard = null
+        folderCardBg = null
+        folderTitleView = null
+        folderStage = null
+        folderRoom = null
+        folderIcon = null
+        folderOwnBlur = null
+        folderBuilt = null
+        folderCells.clear()
+        folderRows.clear()
+        folderColumnCount = 0
+        folderNameRow = null
+        folderCountView = null
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -386,7 +497,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.ICON_ROW, PreviewKind.ICONS -> {
                 // Nebula: the size the desktop draws, its cell's fit taken in.
                 sizeIcons(prefs.iconScale * desktopDrawnFit(prefs))
-                styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
+                styleIconLabels(prefs)
                 tickIconMarks(prefs)
                 popupMenu?.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
                 // Nebula: its shadow follows the bars too, as built (bindIcons).
@@ -423,11 +534,12 @@ class SettingsPreviewView @JvmOverloads constructor(
                 indexChips?.show(indexPage.showsApps)
                 indexPreview?.show(prefs)
             }
-            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> {
+            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED, PreviewKind.EDIT -> {
                 listPreview?.show(prefs)
                 themeSamples?.tick(prefs)
                 settingsWindow?.refresh()
                 feedPreview?.show(prefs)
+                editPreview?.show(prefs)
             }
             null -> Unit
         }
@@ -488,6 +600,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // has its width.
     private var homePrefs: LauncherPrefs? = null
 
+    // Nebula: its page was left.
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (isVisible) return
+        folderPlace.leave()
+        folderLead.leave()
+        folderRoom?.lead = folderLead.now
+        dockRowsChange.follow(null)
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         val prefs = homePrefs ?: return
@@ -509,11 +631,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         homePrefs = prefs
         val box = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
         val padH = dp(prefs.desktopPaddingH)
-        val density = resources.displayMetrics.density
-        val padV = com.supernova.launcher.ui.pagePaddingVPx(prefs.desktopPaddingV, density, false)
         val screen = resources.displayMetrics.widthPixels
-        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows, padH, padV)
-            ?: (cellSize(screen - 2 * padH, prefs.gridCols) to Int.MAX_VALUE)
+        val cell = homeCell(prefs)
         // The desktop's side padding, at the strip's scale of the screen.
         val strip = width - paddingLeft - paddingRight
         val inset = if (strip > 0) (padH.toLong() * strip / screen).toInt() else 0
@@ -531,6 +650,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
+    // The desktop's cell, its width and height in px.
+    private fun homeCell(prefs: LauncherPrefs): Pair<Int, Int> {
+        val padH = dp(prefs.desktopPaddingH)
+        val density = resources.displayMetrics.density
+        val padV = com.supernova.launcher.ui.pagePaddingVPx(prefs.desktopPaddingV, density, false)
+        return IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows, padH, padV)
+            ?: (cellSize(resources.displayMetrics.widthPixels - 2 * padH, prefs.gridCols) to Int.MAX_VALUE)
+    }
+
     // Every preview sizes its icon boxes, as the surfaces it shows do, so a
     // label sits below its icon at any size instead of over a scaled one.
     // That relays the preview out, which is still cheap enough for a tick: a
@@ -546,7 +674,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // the Home strip keeps a fixed height: dragging a bar never moves the
     // list under the finger.
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        val told = toldRoom(heightMeasureSpec)
+        super.onMeasure(widthMeasureSpec, told)
         if (!keepsLargestIconRoom) return
         // The tallest icon sets the strip's height. Slots split the width
         // unevenly by a pixel, so boxes held inside them can differ by one.
@@ -558,12 +687,76 @@ class SettingsPreviewView @JvmOverloads constructor(
         val shrink = shown.firstOrNull()?.let(::drawnScale) ?: 1f
         // Nebula: half of it, the rest of the card's height left to the icons
         // to grow into, so the card is not as tall as the largest size wants.
+        // Never past the page's room, or the whole would be drawn smaller for it.
         val growth = (((dp(ICON_BASE_DP) * MAX_ICON_SCALE).toInt() - side) * shrink * ROOM_SHARE).toInt()
+            .coerceAtMost((PreviewRoom.inSpec(told) ?: Int.MAX_VALUE) - measuredHeight)
             .coerceAtLeast(0)
         if (growth > 0) {
             setMeasuredDimension(measuredWidth, resolveSize(measuredHeight + growth, heightMeasureSpec))
         }
     }
+
+    // Nebula: how much taller it would be with more room than it was given,
+    // where it fills the room in a way of its own (PreviewPane.whole).
+    val cutOff: Int
+        get() = widgetGrid?.cutOff ?: widgetPage?.cutOff ?: feedPreview?.cutOff ?: folderRoom?.cutOff
+            ?: indexPreview?.let { (it.cutOff * drawnScale(it.view)).toInt() }
+            ?: drawerStack?.let { (it.cutOff * drawnScale(it)).toInt() }
+            ?: listPreview?.cutOff
+            ?: menuFrame?.lacks(menuLeftOut * dp(LEFT_OUT_DP))
+            ?: searchFrame?.let { it.squeezed + (searchPreview?.leftOut ?: 0) * dp(LEFT_OUT_DP) }
+            ?: dockColumn?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
+
+    // Nebula: the height in it of what its card folded to a strip shows; null
+    // for its top. The dock's bottom row, which the first icons are, and the
+    // drawer's first apps where no search bar is at its top: a letter or a
+    // tab over them had the strip to itself.
+    val stripMiddle: Int?
+        get() = when {
+            dockColumn != null -> iconViews.firstOrNull()
+            drawerStack != null && !drawerSearchOnTop -> listIconViews.firstOrNull() ?: iconViews.firstOrNull()
+            else -> null
+        }?.let { drawnAt(it, 0f, it.height / 2f).y.toInt() }
+
+    // Nebula: where in it the left and right edges of the phone's screen are,
+    // for a preview laid out as wide as that; null for another.
+    internal val screenEdges: Pair<Float, Float>?
+        get() = dockColumn?.let { drawnAt(it, 0f, 0f).x to drawnAt(it, it.width.toFloat(), 0f).x }
+
+    // Nebula: its card is a strip, or no more. The drawer's letters are then
+    // out of the arrow's way, which is in the same corner.
+    internal fun onStrip(folded: Boolean) {
+        drawerLetters?.visibility = if (folded) INVISIBLE else VISIBLE
+        if (folded) onFolded()
+    }
+
+    // Nebula: its card folds to a strip, with the dock at its real size.
+    private fun onFolded() {
+        dockRowsChange.fold()
+        dockColumn?.rowsChanged = false
+    }
+
+    // Nebula: its card is on its way between its two sizes (PreviewPane).
+    var resizing = false
+        set(value) {
+            field = value
+            feedPreview?.resizing = value
+            indexPreview?.resizing = value
+            dockColumn?.resizing = value
+        }
+
+    // Nebula: a finger's tap is its card's, which tells it from a swipe
+    // (PreviewPane.onTap). A key's or a screen reader's clicks it here.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: android.view.MotionEvent): Boolean = pane == null && super.onTouchEvent(event)
+
+    // Nebula: the height its card has for it (PreviewRoom.inSpec); on its own
+    // it has none, though a sheet that scrolls tells its height the same way.
+    private fun toldRoom(heightMeasureSpec: Int): Int =
+        if (pane == null && MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) 0 else heightMeasureSpec
+
+    // Nebula: the List's room at rest, null where it shows all it has.
+    private fun listRoom(): Int? = if (showsAll) null else restRoom
 
     // How much a view is shrunk on screen by the frames between it and
     // this preview.
@@ -575,6 +768,27 @@ class SettingsPreviewView @JvmOverloads constructor(
             current = current.parent as? View
         }
         return scale
+    }
+
+    // Nebula: where a point of a view in this preview is drawn in it. Its
+    // frames shrink from their top left corner.
+    private fun drawnAt(view: View, x: Float, y: Float): android.graphics.PointF {
+        val at = android.graphics.PointF(x, y)
+        var current: View? = view
+        while (current != null && current !== this) {
+            at.set(current.left + at.x * current.scaleX, current.top + at.y * current.scaleY)
+            current = current.parent as? View
+        }
+        return at
+    }
+
+    // Nebula: on Icons and labels, the default labels it sets.
+    private fun styleIconLabels(prefs: LauncherPrefs) {
+        val sets = kind == PreviewKind.ICONS
+        styleLabels(
+            if (sets) com.supernova.launcher.ui.LabelConfig.defaultsOnHome(prefs) else prefs,
+            visible = sets || prefs.showLabels, onWallpaper = true
+        )
     }
 
     // Previews sit on the settings surface, so by default a label's color
@@ -613,6 +827,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DOCK)
         // The radius bar ticks here too, in placeDock (roundDock).
         dockPrefs = prefs
+        dockRowsChange.follow(prefs)
+        dockColumn?.rowsChanged = dockRowsChange.shown
         tickDockSearch(prefs)
         dockBar?.let { bar ->
             placeDock(bar, prefs)
@@ -668,9 +884,10 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickFolder(prefs: LauncherPrefs) {
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        folderBuilt?.let { (viewModel, apps) ->
-            if (folderLaidOutAnew(prefs, apps, scale)) return bind(PreviewKind.FOLDER, prefs, viewModel)
+        folderBuilt?.let { (viewModel, _) ->
+            if (folderLaidOutAnew(prefs, viewModel)) return bind(PreviewKind.FOLDER, prefs, viewModel)
         }
+        folderRoom?.lead = folderLead.follow(prefs, folder?.look)
         // The cells grow with the icon size as the window's do, and Nebula's
         // folder padding is room around each icon in them (FolderPopup.cellPadPx).
         val padH = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingH)
@@ -694,6 +911,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
         }
         sizeIcons(scale)
+        folderStage?.homeIconPx = folderIconPx(prefs)
+        folderIcon?.let { (view, icon) ->
+            icon.setAppSize(prefs)
+            view.invalidate()
+        }
         styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
@@ -720,14 +942,32 @@ class SettingsPreviewView @JvmOverloads constructor(
         tickFolderBehind(prefs)
     }
 
-    // Whether the folder's card must be built again: its columns changed,
-    // or its name moved.
-    private fun folderLaidOutAnew(prefs: LauncherPrefs, apps: Int, scale: Float): Boolean {
-        val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
-        val columns = com.supernova.launcher.ui.FolderPopup
-            .columnsFor(context, apps, prefs.folderColumns, immersive, scale)
-        val columnsChanged = folderColumnCount > 0 && columns != folderColumnCount
-        return columnsChanged || folderNamePlace != namePlaceOf(prefs)
+    // Nebula: the box the folder's icon has where it is kept: an icon's on the
+    // home screen, or in the drawer.
+    private fun folderIconPx(prefs: LauncherPrefs): Int {
+        val inDrawer = folder?.over == com.supernova.launcher.ui.FolderOver.DRAWER
+        val scale =
+            if (inDrawer && !prefs.drawerMatchDesktop) prefs.drawerIconScale
+            else prefs.iconScale * desktopDrawnFit(prefs)
+        return (dp(ICON_BASE_DP) * scale).toInt()
+    }
+
+    // Whether the folder's card must be built again: its columns or rows
+    // changed, or its name moved.
+    private fun folderLaidOutAnew(prefs: LauncherPrefs, viewModel: LauncherViewModel): Boolean {
+        val opening = com.supernova.launcher.ui.settings.FolderStyleRows.opening(prefs, folder?.look)
+        return folderBuilt?.second != folderGrid(prefs, opening, viewModel) || folderNamePlace != namePlaceOf(prefs)
+    }
+
+    // Nebula: its columns, and no more rows than its window has room for.
+    private fun folderGrid(
+        prefs: LauncherPrefs,
+        opening: com.supernova.launcher.data.FolderLook,
+        viewModel: LauncherViewModel
+    ): FolderSample.Grid = FolderSample.grid(context, prefs, opening, folder?.apps?.size) { columns ->
+        val overDock = folder?.over != com.supernova.launcher.ui.FolderOver.DRAWER
+        val shown = FolderRowsFit.Folder(prefs, opening, folderLongestLabel, overDock)
+        folderFit.of(shown, columns, viewModel.appCatalog())
     }
 
     // The name's place, as the window has it (FolderPopup.show).
@@ -742,11 +982,14 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: what lies behind the open folder, as FolderBehind draws it:
     // the wallpaper darkened and blurred by the Folders page's settings, for
-    // the way it opens; and a folder's own card blur, on its page.
+    // the way it opens; and a folder's own card blur, on its page. The
+    // Folders page's folder is one on the home screen, until one of the
+    // drawer's bars moves (PreviewFolderPlace).
     private fun tickFolderBehind(prefs: LauncherPrefs) {
+        val over = folder?.over ?: folderPlace.follow(prefs)
         (wallpaper as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.apply {
-            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode)))
-            strength = FolderBackdrop.blur(context, prefs)
+            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode), over))
+            strength = FolderBackdrop.blur(context, prefs, over)
         }
         val own = folderOwnBlur ?: return
         own.strength = folder?.blur
@@ -787,6 +1030,12 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickDrawer(prefs: LauncherPrefs) {
         tickSheet(prefs, SurfaceId.DRAWER)
+        drawerPage.follow(prefs)
+        drawerStack?.let {
+            it.needed = drawerPage.needed(prefs)
+            it.place = { applyDrawerPadding(prefs) }
+            it.requestLayout()
+        }
         val scale = if (prefs.drawerMatchDesktop) {
             prefs.iconScale * desktopDrawnFit(prefs)
         } else {
@@ -813,10 +1062,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // A few icons as the home screen draws them, one badged and one with a
-    // swipe mark. With menu, beside the long-press menu with its
-    // notification, an app shortcut and its rows, shrunk to fit; without, a
-    // row of them across the card (IconSamples). Every setting on the page
-    // shows.
+    // swipe mark. With menu, as far apart as there, beside the long-press menu
+    // with its notification, an app shortcut and its rows, all of it shrunk as
+    // one to fit; without, a row of them across the card (IconSamples). Every
+    // setting on the page shows.
     private fun buildIconRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, menu: Boolean) {
         if (!menu) {
             val samples = sampleApps(viewModel, IconSamples.COUNT, pickSamples(viewModel))
@@ -830,24 +1079,30 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val apps = sampleApps(viewModel, ICON_ROW_APPS + 1)
         val icons = markedIcons(viewModel, apps.take(ICON_ROW_APPS))
-        row.addView(icons, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(
-            FitWidthFrame(context, keepsHeight = false).apply { addView(popupPreview(prefs, apps)) },
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ICON_ROW_POPUP_WEIGHT)
-        )
-        addView(row, stripParams())
+        val wrap = LinearLayout.LayoutParams.WRAP_CONTENT
+        row.addView(icons, LinearLayout.LayoutParams(ICON_ROW_APPS * homeCell(prefs).first, wrap))
+        row.addView(popupPreview(prefs, apps), LinearLayout.LayoutParams(wrap, wrap))
+        // As tall at rest however few rows there are, so it stays put.
+        val frame = FitWidthFrame(context, keepsHeight = false, fitsRoom = true, fillsRoom = !showsAll)
+        frame.addView(row, LayoutParams(wrap, wrap))
+        menuFrame = frame
+        addView(frame, stripParams().apply {
+            // Under the pill.
+            if (menuSpeed.offersNormal) topMargin += dp(MENU_SPEED_ROOM_DP)
+        })
+        SpeedPill.addTo(this, menuSpeed)
     }
 
     // Nebula: the Icons and labels page's apps, one with an old-style icon
-    // among them once one is found (OldStyleApp).
+    // and one that Themed icons changes among them once found (SampleKinds).
     private fun pickSamples(viewModel: LauncherViewModel): List<LaunchableApp> {
         val apps = viewModel.visibleApps()
-        oldStyle.find(viewModel, apps) {
+        sampleKinds.find(viewModel, apps) {
             if (kind == PreviewKind.ICONS && isAttachedToWindow) {
                 bind(PreviewKind.ICONS, viewModel.state.value.prefs, viewModel)
             }
         }
-        return IconSamples.arrange(apps, oldStyle.app) { it.label }
+        return IconSamples.arrange(apps, sampleKinds.oldStyle, sampleKinds.themed) { it.label }
     }
 
     private fun markedIcons(viewModel: LauncherViewModel, apps: List<Pair<LaunchableApp, Drawable>>): LinearLayout {
@@ -883,8 +1138,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         menu.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).menuArrow
+        menu.hint = com.supernova.launcher.ui.MenuHintLook.of(prefs)
+        menu.entrance.look = com.supernova.launcher.ui.MenuAnimation.of(prefs)
         popupMenu = menu
-        val shown = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
+        val all = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
+        // One less under the speed pill, which takes about a row's room.
+        val few = menuPick.few(all, if (menuSpeed.offersNormal) PreviewMenuPick.ROWS - 1 else PreviewMenuPick.ROWS)
+        val shown = if (showsAll) all else few
+        menuLeftOut = all.rows.size - shown.rows.size
         if (shown.notification) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
@@ -895,7 +1156,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (shown.shortcut) {
             menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
         }
-        return menu.previewView().apply {
+        menuSpeed.play = { menu.entrance.preview(it) }
+        return menu.previewView(hintShown = menuHint.shown).apply {
+            // A new Menu animation is played once.
+            if (menuHint.changedRow == R.string.menu_animation && com.supernova.launcher.ui.Animations.enabled(prefs)) {
+                menu.entrance.preview(menuSpeed.factor)
+            }
             isClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
@@ -964,7 +1230,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchBarSurface = surface
         val pill = com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.DRAWER_SEARCH_BAR)
             .also { blurs += it to SurfaceId.DRAWER_SEARCH_BAR }
-        val field = LinearLayout(context).apply {
+        val field = com.supernova.launcher.ui.SearchPill(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(SEARCH_BAR_INSET_DP), 0, dp(SEARCH_BAR_INSET_DP), 0)
@@ -989,15 +1255,17 @@ class SettingsPreviewView @JvmOverloads constructor(
                 LinearLayout.LayoutParams(width, dp(DRAWER_BUTTON_DP))
             )
         }
-        // Nebula: Search by index, last, as the drawer has it (IndexInBar).
-        val index = com.supernova.launcher.ui.IndexInBar.inside(prefs)
-        if (index) {
-            field.addView(
-                com.supernova.launcher.ui.IndexInBar.view(context, surface.text, onClick = null),
-                LinearLayout.LayoutParams(dp(DRAWER_BUTTON_DP), dp(DRAWER_BUTTON_DP))
-            )
-        }
-        if (buttons.isNotEmpty() || index) {
+        // Nebula: then Search by index and Sort, as the drawer has them
+        // (IndexInBar, DrawerSortPlace).
+        val bar = com.supernova.launcher.ui.IndexInBar
+        val nebulas = listOfNotNull(
+            if (bar.inside(prefs)) bar.view(context, surface.text, onClick = null) else null,
+            bar.glyph(context, R.drawable.glyph_sort).also { bar.tint(it, surface.text) }.takeIf {
+                sortInSearchRow(prefs) == com.supernova.launcher.ui.DrawerSortPlace.BAR_END
+            }
+        )
+        nebulas.forEach { field.addView(it, LinearLayout.LayoutParams(dp(DRAWER_BUTTON_DP), dp(DRAWER_BUTTON_DP))) }
+        if (buttons.isNotEmpty() || nebulas.isNotEmpty()) {
             field.setPaddingRelative(dp(SEARCH_BAR_INSET_DP), 0, dp(DRAWER_BUTTON_END_DP), 0)
         }
         alignSearchBarDate(field, dp(DRAWER_ICON_DP))
@@ -1094,6 +1362,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         // would leave nothing to look at), on the first of a few pages.
         if (indicated) {
             val indicator = com.supernova.launcher.ui.PageIndicatorView(context)
+            // Nebula: the user's own home page, as far as these few pages go.
+            indicator.home = com.supernova.launcher.ui.PageIndicatorView.HomePage(
+                viewModel.state.value.model.defaultPage.coerceIn(0, HOME_PREVIEW_PAGES - 1),
+                com.supernova.launcher.data.DrawerExtras.of(prefs).indicatorHome
+            )
             indicator.configure(
                 prefs.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
                 LabelStyler.parseColor(
@@ -1263,13 +1536,16 @@ class SettingsPreviewView @JvmOverloads constructor(
                 )
             )
         )
-        // Nebula: on a page, the room under the dock is at least the fold
-        // button's, so the button in the card's corner doesn't cover the
-        // last icon (PreviewFold.ROOM_DP). A colour sheet's has none.
+        // Nebula: on a page, nothing of the dock lies under the arrow in the
+        // card's corner (PreviewFold.ROOM_DP); the empty foot of its slots
+        // counts as room, a search bar under it has none. A colour sheet's
+        // preview has no arrow.
         val nav = if (pane == null) {
             navBarInset()
         } else {
-            maxOf(navBarInset(), dp(com.supernova.launcher.ui.settings.PreviewFold.ROOM_DP))
+            val below = slot == com.supernova.launcher.ui.BottomChrome.BarSlot.BELOW_DOCK
+            val foot = if (below) 0 else DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP
+            maxOf(navBarInset(), dp(com.supernova.launcher.ui.settings.PreviewFold.ROOM_DP - foot))
         }
         val cornerRoom = dockCornerRoom(prefs, edges, frame)
         val padBottom = frame.padBottom + if (behindNav) nav else 0
@@ -1400,10 +1676,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.
-    private fun addDockContent(bar: View, side: Int, bottom: Int, inks: View? = null) {
-        val content = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            clipChildren = false
+    private fun addDockContent(
+        bar: com.supernova.launcher.ui.DockGridLayout,
+        side: Int,
+        bottom: Int,
+        inks: View? = null
+    ) {
+        val content = DockPreviewColumn(context, bar, spare = dp(DOCK_WALLPAPER_ABOVE_DP)).also {
+            it.enlarged = enlarged
+            dockColumn = it
         }
         inks?.let { content.addView(it, matchWidth().apply { setMargins(side, dp(DOCK_WALLPAPER_ABOVE_DP), side, 0) }) }
         content.addView(bar, matchWidth().apply {
@@ -1448,61 +1729,52 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Nebula: on a folder's page that folder, its apps and how it opens
         // (its own way over the Folders page's), else the sample's.
         val shown = folder
-        folderOpening = com.supernova.launcher.ui.FolderLooks.opening(prefs, shown?.look)
-        val members = shown?.apps ?: sampleApps(viewModel, FOLDER_SAMPLE_APPS).map { (app, icon) -> app.label to icon }
-        folderBuilt = viewModel to members.size
+        folderOpening = com.supernova.launcher.ui.settings.FolderStyleRows.opening(prefs, shown?.look)
+        val labels = shown?.apps?.map { it.first } ?: viewModel.visibleApps().take(FolderSample.APPS).map { it.label }
+        folderLongestLabel = labels.maxByOrNull { it.length }.orEmpty()
+        val grid = folderGrid(prefs, folderOpening, viewModel)
+        val members = shown?.apps ?: sampleApps(viewModel, grid.apps).map { (app, icon) -> app.label to icon }
+        folderBuilt = viewModel to grid
         // Nebula: a card stands where the settings open it from its icon,
-        // with its arrow (FolderStage).
-        FolderStage.of(prefs, folderOpening)?.let { look ->
-            val card = folderCardView(prefs, resolved, pointed = look.arrow, members)
-            val stage = FolderStage(context, folderIconView(prefs, viewModel), card, look)
-            folderStage = stage
-            addView(
-                FitWidthFrame(context, keepsHeight = false).apply { addView(stage) },
-                LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER)
-            )
-            return
+        // with its arrow (FolderStage); a full-screen one is its own stage.
+        val look = FolderStage.of(prefs, folderOpening)
+        val fullScreen = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
+        val card = folderCardView(prefs, resolved, pointed = look?.arrow == true, members, grid)
+        if (folderOpening.fillsScreen) FolderBackdrop.anchorContents(card, folderOpening.growEdge)
+        val edge = folderOpening.growEdge.takeIf { look == null && !fullScreen }
+        val stage = FolderStage(context, folderIconView(prefs, viewModel), card, folderRows.toList(), look, edge)
+        folderStage = stage
+        folderRoom = FolderRoom(context, stage, fullScreen, folderLimits()).also {
+            addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         }
+    }
 
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            clipChildren = false
-            clipToPadding = false
-        }
-        row.addView(
-            folderIconView(prefs, viewModel),
-            LinearLayout.LayoutParams(dp(64), dp(64)).apply {
-                marginStart = dp(10)
-                marginEnd = dp(14)
-            }
-        )
-        row.addView(
-            folderWindowView(prefs, resolved, members),
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = dp(10)
-            }
-        )
-        addView(
-            row,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
-                topMargin = dp(10)
-                bottomMargin = dp(10)
-            }
+    private fun folderLimits(): FolderRoom.Limits {
+        val screen = resources.displayMetrics
+        val backdrop = com.supernova.launcher.ui.backdrop.Backdrop
+        return FolderRoom.Limits(
+            PreviewRoom.rest(screen),
+            PreviewRoom.large(PreviewKind.FOLDER, screen),
+            labelled = SampleLabel.shows(PreviewKind.FOLDER, backdrop.supported(), backdrop.saved(context) != null)
         )
     }
 
     private fun folderIconView(prefs: LauncherPrefs, viewModel: LauncherViewModel): View {
         // Nebula: a folder's page shows its own icon, as home or the drawer has it.
-        folder?.icon?.let { icon -> return ImageView(context).apply { setImageDrawable(icon) } }
+        folder?.icon?.let { icon ->
+            val image = ImageView(context).apply { setImageDrawable(icon) }
+            if (icon is FolderIconDrawable) folderIcon = image to icon
+            return image
+        }
         // Nebula: drawn as home draws a folder's (ItemIcons): its members
         // as its window lays them out, and the badge's own colour, not its
         // first app's.
         val icons = com.supernova.launcher.ui.ItemIcons.iconMembers(
-            context, prefs, folderOpening, sampleApps(viewModel, FOLDER_SAMPLE_APPS).map { it.second }
+            context, prefs, folderOpening, sampleApps(viewModel, FolderSample.APPS).map { it.second }
         )
         val image = ImageView(context)
         val folderIcon = FolderIconDrawable.composed(context, prefs, icons, dp(64))
+        this.folderIcon = image to folderIcon
         // Folder badges: the members' count on the folder's icon.
         image.setImageDrawable(
             if (prefs.badges && prefs.folderBadges && icons.isNotEmpty()) {
@@ -1515,42 +1787,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // A miniature of the open folder: same surface, corner radius, shadow,
-    // title and member grid the real window uses.
-    private fun folderWindowView(
-        prefs: LauncherPrefs,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
-        members: List<Pair<String, Drawable?>>
-    ): View {
-        val card = folderCardView(prefs, resolved, pointed = false, members)
-        // IMMERSIVE fills the screen over its shade (tickFolderBehind); the
-        // stage shows that rather than pretending the card just got wider.
-        if (folderOpening.mode(prefs.folderMode) != com.supernova.launcher.ui.FolderMode.IMMERSIVE) {
-            // Nebula: only a window in a fixed place gets here (FolderStage has the others).
-            return FitWidthFrame(context).apply { addView(FolderBackdrop.anchored(card, folderOpening.growEdge)) }
-        }
-        if (folderOpening.fillsScreen && card is LinearLayout) {
-            FolderBackdrop.anchorContents(card, folderOpening.growEdge)
-        }
-        val stage = FrameLayout(context)
-        stage.addView(
-            card,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
-                // Immersive: the card reaches the stage's edges, as it does the screen's.
-                val inset = if (folderOpening.fillsScreen) 0 else dp(8)
-                setMargins(inset, inset, inset, inset)
-            }
-        )
-        return FitWidthFrame(context).apply { addView(stage) }
-    }
-
-    // The card itself. Nebula: pointed, its plate can carry Show arrow's
-    // arrow (PointedDrawable), as the window's does.
+    // title and member grid the real window uses. Nebula: pointed, its plate
+    // can carry Show arrow's arrow (PointedDrawable), as the window's does.
     private fun folderCardView(
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
         pointed: Boolean,
-        members: List<Pair<String, Drawable?>>
-    ): View {
+        members: List<Pair<String, Drawable?>>,
+        grid: FolderSample.Grid
+    ): LinearLayout {
         val density = resources.displayMetrics.density
         val radiiPx = if (folderOpening.fillsScreen) {
             FloatArray(4)
@@ -1581,16 +1826,12 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         // The grid the window opens with for a folder of this many apps, at
         // its real cell width, so icons sit as far apart as they will
-        // (FolderPopup). Its top rows: as many as the folder's Rows show, two
-        // while they fit it.
-        val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
+        // (FolderPopup). Its top rows: as many as it opens with (FolderSample).
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        val columns = com.supernova.launcher.ui.FolderPopup.columnsFor(
-            context, members.size, prefs.folderColumns, immersive, scale
-        )
+        val columns = grid.columns
         val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
         folderColumnCount = columns
-        repeat(FolderBackdrop.rows(folderOpening.rows, members.size, columns)) { rowIndex ->
+        repeat(grid.rows) { rowIndex ->
             val cells = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 clipChildren = false
@@ -1600,7 +1841,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 // Two lines, as item_icon.xml has them, so single-line and
                 // even rows show (LabelStyler).
                 val column = iconColumn(icon ?: 0.toDrawable(), label, labelLines = 2, keepInsideSlot = true)
-                // A member tile's own padding (item_icon.xml), which its
+                // A member tile's own padding (FolderMemberAdapter), which its
                 // icon stays inside.
                 val inset = dp(HOME_ITEM_PADDING_DP)
                 column.setPadding(inset, inset, inset, inset)
@@ -1608,6 +1849,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 folderCells += column
                 cells.addView(column, LinearLayout.LayoutParams(cell, LinearLayout.LayoutParams.WRAP_CONTENT))
             }
+            folderRows += cells
             card.addView(
                 cells,
                 LinearLayout.LayoutParams(
@@ -1681,7 +1923,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // opens. Full screen, the preview wears its plate so it fills the card.
     private fun buildSearch(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         searchPage.follow(prefs)
-        val preview = SearchPreview(context, viewModel, prefs, searchPage)
+        val preview = SearchPreview(context, viewModel, prefs, searchPage, few = !showsAll)
+        searchPreview = preview
         searchFillsScreen = preview.plate != null
         preview.plate?.let { plate ->
             background = plate
@@ -1706,20 +1949,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         column.addView(chips)
         val screen = resources.displayMetrics
         column.addView(
+            // On its page it has the page's room, and keeps to it.
             FitWidthFrame(
                 context, keepsHeight = false, childWidth = screen.widthPixels,
-                maxHeight = (screen.heightPixels * SEARCH_MAX_HEIGHT).toInt()
-            ).apply { addView(preview.view) },
+                maxHeight = (screen.heightPixels * SEARCH_MAX_HEIGHT).toInt(), fitsRoom = true, fillsRoom = !showsAll
+            ).also {
+                searchFrame = it
+                it.addView(preview.view)
+            },
             LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         )
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
     }
 
-    // The drawer's top as the drawer lays it out, at the screen's width and
-    // shrunk as a whole into the card: its search row where the field sits,
-    // then one row of the grid (or a few of the list) inside the drawer's
-    // padding, at its column count. It shows on the real wallpaper, so the
-    // background opacity reads as it will.
     // Nebula: Search by index on its surface, at the screen's width shrunk
     // into the card, as the drawer is.
     private fun buildIndex(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
@@ -1744,16 +1986,21 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
     }
 
+    // The drawer's top as the drawer lays it out, at the screen's width and
+    // shrunk as a whole into the card: its search row where the field sits,
+    // then one row of the grid (or a few of the list) inside the drawer's
+    // padding, at its column count. It shows on the real wallpaper, so the
+    // background opacity reads as it will.
+    // Nebula: on a page, as much of that as it is about or has room for
+    // (DrawerPreviewStack).
     private fun buildDrawer(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         // Square: the pinned card rounds it.
         background = surfaceDrawable(resolved, 0f, SurfaceId.DRAWER)
 
         val screen = resources.displayMetrics.widthPixels
-        val content = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            clipChildren = false
-        }
+        val content = DrawerPreviewStack(context).also { drawerStack = it }
+        if (!showsAll) content.rest = ::restInside
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
         val columns = drawerColumns(prefs)
         val apps = sampleApps(viewModel, columns)
@@ -1762,18 +2009,16 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipChildren = false
         }
         drawerItems = items
+        content.list = items
         val shown = if (list) DRAWER_LIST_ROWS else columns
         // Nebula: under their letters while the list is by letter.
         val headings = PreviewLetters.of(context, prefs, resolved.text).also { drawerHeadings = it }
         if (headings == null) {
             addDrawerApps(items, apps.take(shown), list, columns)
+            content.leaveOut(items.children.drop(DRAWER_LEAST_ROWS).toList())
         } else {
-            headings.sample(viewModel.visibleApps(), shown).forEach { (letter, parts) ->
-                items.addView(headings.heading(letter), matchWidth())
-                parts.forEachIndexed { index, under ->
-                    if (index > 0) headings.addLine(items)
-                    addDrawerApps(items, sampleApps(viewModel, shown, under), list, columns)
-                }
+            addDrawerLetters(content, headings, headings.sample(viewModel.visibleApps(), shown)) { under ->
+                addDrawerApps(items, sampleApps(viewModel, shown, under), list, columns)
             }
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
@@ -1785,13 +2030,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         // a second row of the same icons).
         val placement = com.supernova.launcher.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.supernova.launcher.ui.DrawerBarPlacement.TOP
+        drawerSearchOnTop = searchTop
         val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
-        val tabs = drawerTabsRow(prefs, drawerTabs(prefs, viewModel, resolved), resolved.text)
+        val tabBar = drawerTabs(prefs, viewModel, resolved)
+        val tabs = drawerTabsRow(prefs, tabBar, resolved.text)
         val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs)
         drawerTabsView = tabs
         drawerTabsBelow = tabsBottom
-        val sortBar = drawerSortBar(prefs, resolved)
+        val sortBar = drawerSortBar(prefs, resolved, hasTabs = tabBar != null)
         val parts = listOfNotNull(
             searchRow.takeIf { searchTop },
             tabs.takeIf { !tabsBottom },
@@ -1802,11 +2049,45 @@ class SettingsPreviewView @JvmOverloads constructor(
             searchRow.takeIf { !searchTop }
         )
         parts.forEach { content.addView(it, matchWidth()) }
+        listOf(
+            DrawerPart.SEARCH to searchRow, DrawerPart.TABS to tabs, DrawerPart.SORT to sortBar, DrawerPart.DOCK to dock
+        ).forEach { (part, row) -> row?.let { content.parts[part] = listOf(it) } }
         applyDrawerPadding(prefs)
         addView(
             FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
         )
+    }
+
+    // Nebula: each letter over its apps, with the line between its first ones
+    // and the rest.
+    private fun addDrawerLetters(
+        content: DrawerPreviewStack,
+        headings: PreviewLetters,
+        sample: List<Pair<String, List<List<LaunchableApp>>>>,
+        addApps: (List<LaunchableApp>) -> Unit
+    ) {
+        val items = content.list ?: return
+        val letters = sample.map { (letter, parts) ->
+            val heading = headings.heading(letter)
+            items.addView(heading, matchWidth())
+            val from = items.childCount
+            parts.forEachIndexed { index, under ->
+                if (index > 0) headings.addLine(items)
+                addApps(under)
+            }
+            heading to items.children.drop(from).toList()
+        }
+        content.parts[DrawerPart.HEADINGS] = letters.map { it.first }
+        // The letter with the most lines has the one to leave out.
+        content.leaveOut(letters.maxByOrNull { it.second.size }?.second.orEmpty().drop(1))
+    }
+
+    // Nebula: a page's room at rest for a view as it is told its room now, in
+    // that view's own px: more is told while the card grows and shrinks.
+    private fun restInside(heightMeasureSpec: Int): Int? = PreviewRoom.inSpec(heightMeasureSpec)?.let { told ->
+        val now = pane?.run { room - paddingTop - paddingBottom } ?: 0
+        if (now > 0) (told.toLong() * minOf(restRoom, now) / now).toInt() else told
     }
 
     // The list's rows, or one row of the grid, its cells empty past the last.
@@ -1939,6 +2220,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 refresh()
             }
             drawerLetters = column
+            if (pane?.folded == true) column.visibility = INVISIBLE
             column.layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge)
             return column
         }
@@ -1957,7 +2239,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The drawer's search row (activity_launcher.xml's drawerSearchRow): the
     // field, styled as the Drawer search bar page sets it, and Nebula's
-    // Search by index button on its side of it.
+    // Search by index and Sort buttons on their sides of it.
     private fun drawerSearchRow(prefs: LauncherPrefs, text: Int): View {
         // Nebula: 16dp over the field and 12dp under it, at the top or the
         // foot alike (activity_launcher.xml, DrawerController.padFoot).
@@ -1973,36 +2255,53 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipToPadding = false
             addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
-        // Nebula: at the bar's right end it is drawn inside the field.
-        addIndexButton(row, com.supernova.launcher.ui.IndexInBar.beside(prefs), text)
-        return row
-    }
-
-    // The tabs' row: the tabs, if any, and the Search by index button on its
-    // side of them; null with neither.
-    private fun drawerTabsRow(prefs: LauncherPrefs, tabs: View?, text: Int): View? {
-        val side = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
-        if (tabs == null && side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return null
-        val row = com.supernova.launcher.ui.DrawerTabsRow(context)
-        row.centered = prefs.drawerTabAlign == com.supernova.launcher.ui.DrawerTabAlign.CENTER
-        row.addView(tabs ?: FrameLayout(context), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
-        if (side != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
-            val place = if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1
-            row.addView(
-                indexButton(text, TABS_INDEX_PADDING_DP), place,
-                LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP))
-            )
+        // Nebula: one inside the bar is drawn with the field.
+        fun add(button: View, start: Boolean) = row.addView(
+            button, if (start) 0 else row.childCount,
+            LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
+        )
+        val index = com.supernova.launcher.ui.IndexInBar.beside(prefs)
+        if (index != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
+            val start = index == com.supernova.launcher.ui.DrawerIndexButton.START
+            add(indexButton(text, INDEX_BUTTON_PADDING_DP), start)
+        }
+        // Outside the other where they share a side.
+        when (sortInSearchRow(prefs)) {
+            com.supernova.launcher.ui.DrawerSortPlace.BAR_START -> add(sortButton(text), start = true)
+            com.supernova.launcher.ui.DrawerSortPlace.BAR_BESIDE_END -> add(sortButton(text), start = false)
+            else -> Unit
         }
         return row
     }
 
-    // Into a row of one, before or after it.
-    private fun addIndexButton(row: LinearLayout, side: com.supernova.launcher.ui.DrawerIndexButton, text: Int) {
-        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return
-        row.addView(
-            indexButton(text, INDEX_BUTTON_PADDING_DP),
-            if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1,
-            LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
+    // The Sort button's place if it is by the search bar, which the tabs have
+    // no say in; null for any other.
+    private fun sortInSearchRow(prefs: LauncherPrefs) =
+        com.supernova.launcher.ui.DrawerSortPlace.of(prefs, hasTabs = false).takeIf { it.searchRow }
+
+    // The tabs' row: the tabs, if any, and the Search by index and Sort
+    // buttons on their sides of them, in the order activity_launcher.xml has
+    // them; null while the drawer has no such row.
+    private fun drawerTabsRow(prefs: LauncherPrefs, tabs: View?, text: Int): View? {
+        if (!com.supernova.launcher.ui.DrawerTabsRow.shows(prefs, tabs != null)) return null
+        val index = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
+        val sort = com.supernova.launcher.ui.DrawerSortPlace.of(prefs, tabs != null)
+        val row = com.supernova.launcher.ui.DrawerTabsRow(context)
+        row.centered = prefs.drawerTabAlign == com.supernova.launcher.ui.DrawerTabAlign.CENTER
+        fun add(button: View) = row.addView(button, LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP)))
+        if (sort == com.supernova.launcher.ui.DrawerSortPlace.TABS_START) add(sortButton(text))
+        if (index == com.supernova.launcher.ui.DrawerIndexButton.START) add(indexButton(text, TABS_INDEX_PADDING_DP))
+        row.addView(tabs ?: FrameLayout(context), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        if (index == com.supernova.launcher.ui.DrawerIndexButton.END) add(indexButton(text, TABS_INDEX_PADDING_DP))
+        if (sort == com.supernova.launcher.ui.DrawerSortPlace.TABS_END) add(sortButton(text))
+        return row
+    }
+
+    private fun sortButton(text: Int) = ImageView(context).apply {
+        setImageResource(R.drawable.glyph_sort)
+        scaleType = ImageView.ScaleType.CENTER
+        imageTintList = android.content.res.ColorStateList.valueOf(
+            androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
         )
     }
 
@@ -2027,12 +2326,13 @@ class SettingsPreviewView @JvmOverloads constructor(
         val sets = com.supernova.launcher.ui.DrawerTabSet
         val groups = viewModel.drawerTabGroups()
         val has = com.supernova.launcher.ui.DrawerTabSet.Has(
-            groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace())
+            groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace()),
+            new = viewModel.newApps().isNotEmpty()
         )
         val set = sets.of(prefs, has, prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.PAGED_GRID)
             ?: return null
         val tabs = android.view.LayoutInflater.from(context)
-            .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
+            .inflate(R.layout.preview_drawer_tabs, this, false) as com.supernova.launcher.ui.DrawerTabs
         styleTabs(tabs, prefs, resolved)
         // All and the group tabs with their picked icons, Work and Private,
         // in the drawer's order (DrawerTabSlot).
@@ -2041,7 +2341,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabGroups = if (set.groups) groups else emptyList()
         val allTab = com.supernova.launcher.data.DrawerExtras.of(prefs).allTab
         val allAt = allTab.placeAmong(tabGroups.map { it.id })
-        val slots = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private, allAt)
+        val slots = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private, allAt) +
+            listOfNotNull(DrawerTabSlot.New.takeIf { set.new })
         val entries = slots.map { slot ->
             when (slot) {
                 DrawerTabSlot.All -> Pair(sets.allName(context, prefs)) { icons.allTabIcon(allTab) }
@@ -2050,6 +2351,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                     Pair(context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
                 DrawerTabSlot.Private ->
                     Pair(context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) }
+                DrawerTabSlot.New ->
+                    Pair(context.getString(R.string.drawer_new)) { glyph.glyph(context, glyph.NEW) }
             }
         }
         val content = prefs.drawerTabContent
@@ -2059,6 +2362,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
+        tabs.press(resolved.text)
         tabs.getTabAt(sets.opensOn(slots, prefs.drawerDefaultTab) { it.id })?.select()
         return tabs
     }
@@ -2076,7 +2380,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The bar's colours, alignment and selected-tab mark, as
     // DrawerController.applyStyle sets them.
     private fun styleTabs(
-        tabs: com.google.android.material.tabs.TabLayout,
+        tabs: com.supernova.launcher.ui.DrawerTabs,
         prefs: LauncherPrefs,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface
     ) {
@@ -2091,37 +2395,26 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.DrawerTabAlign.START -> com.google.android.material.tabs.TabLayout.GRAVITY_START
             com.supernova.launcher.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
-        if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.BUBBLE) {
-            tabs.setSelectedTabIndicator(com.supernova.launcher.ui.TabPill.shape(resources.displayMetrics.density))
-            tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)
-            tabs.isTabIndicatorFullWidth = true
-            tabs.setSelectedTabIndicatorColor(
-                androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.accent, TAB_BUBBLE_ALPHA)
-            )
-        } else {
-            tabs.setSelectedTabIndicatorColor(resolved.accent)
-        }
+        tabs.fit = com.supernova.launcher.data.DrawerExtras.of(prefs).tabFit
+        tabs.mark(prefs.drawerTabStyle, resolved.accent)
     }
 
     // The top row of apps over the list (FrequentAppsRowView), at the
     // grid's columns, pulled in by the drawer's side padding as the grid is;
     // null with the row off.
     // The strip over the list (DrawerSortBars): the sort button at its end,
-    // or nothing when it is off.
+    // or nothing when it is off. Nebula: or in the tabs' row or the
+    // search bar's (drawerTabsRow, drawerSearchRow).
     private fun drawerSortBar(
         prefs: LauncherPrefs,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        hasTabs: Boolean
     ): View? {
-        if (!prefs.drawerSortButtons) return null
+        val place = com.supernova.launcher.ui.DrawerSortPlace.of(prefs, hasTabs)
+        if (place != com.supernova.launcher.ui.DrawerSortPlace.LIST) return null
         val bar = FrameLayout(context)
         bar.addView(
-            ImageView(context).apply {
-                setImageResource(R.drawable.glyph_sort)
-                scaleType = ImageView.ScaleType.CENTER
-                imageTintList = android.content.res.ColorStateList.valueOf(
-                    androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.text, TAB_TEXT_ALPHA)
-                )
-            },
+            sortButton(resolved.text),
             LayoutParams(
                 dp(DRAWER_SORT_BUTTON_DP), dp(DRAWER_SORT_BUTTON_DP), Gravity.END or Gravity.CENTER_VERTICAL
             ).apply { marginEnd = dp(1) }
@@ -2139,7 +2432,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun applyDrawerPadding(prefs: LauncherPrefs) {
         val side = dp(prefs.drawerPaddingH)
         val end = dp(prefs.drawerPaddingV)
-        val tabs = drawerTabsView
+        val tabs = drawerTabsView?.takeIf { drawerStack?.shows(DrawerPart.TABS) != false }
         val top = if (tabs != null && !drawerTabsBelow) 0 else end
         val bottom = if (tabs != null && drawerTabsBelow) 0 else end
         // Beside the letter column, as in the drawer.
@@ -2336,13 +2629,27 @@ class SettingsPreviewView @JvmOverloads constructor(
     // widened the row and shrank its icons (#390).
     // Nebula: maxHeight (0 for none) shrinks it further where it would stand
     // taller than that: the search window with a query typed is a screen
-    // long, and left the page's rows no room under its preview.
+    // long, and left the page's rows no room under its preview. fitsRoom:
+    // the height its page has for it now, where it says so, in its place;
+    // fillsRoom: and it is as tall as that whatever is in it.
     private class FitWidthFrame(
         context: Context,
         private val keepsHeight: Boolean = true,
         private val childWidth: Int = 0,
-        private val maxHeight: Int = 0
+        private val maxHeight: Int = 0,
+        private val fitsRoom: Boolean = false,
+        private val fillsRoom: Boolean = false
     ) : FrameLayout(context) {
+        // How much shorter it is than its width alone would have it.
+        var squeezed = 0
+            private set
+
+        // How much taller it would be with no more than its width to hold it
+        // to, and what it holds that much taller.
+        fun lacks(more: Int): Int = (((getChildAt(0).measuredHeight + more) * wide).toInt() - measuredHeight)
+            .coerceAtLeast(0)
+        private var wide = 1f
+
         init {
             clipChildren = false
             clipToPadding = false
@@ -2353,21 +2660,38 @@ class SettingsPreviewView @JvmOverloads constructor(
             val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
             val width =
                 if (childWidth > 0) MeasureSpec.makeMeasureSpec(childWidth, MeasureSpec.EXACTLY) else unspecified
-            child.measure(width, unspecified)
             val room = MeasureSpec.getSize(widthMeasureSpec)
+            // One that is scaled into its room takes the height it wants.
+            child.measure(width, roomInside(room, heightMeasureSpec).takeIf { !fitsRoom } ?: unspecified)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
-            val wide = if (fits) 1f else room / child.measuredWidth.toFloat()
-            val tall = if (maxHeight > 0 && child.measuredHeight > 0) maxHeight / child.measuredHeight.toFloat() else 1f
+            wide = if (fits) 1f else room / child.measuredWidth.toFloat()
+            val told = PreviewRoom.inSpec(heightMeasureSpec).takeIf { fitsRoom }
+            val most = told ?: maxHeight
+            val tall = if (most > 0 && child.measuredHeight > 0) most / child.measuredHeight.toFloat() else 1f
             val scale = minOf(wide, tall)
             child.pivotX = 0f
             child.pivotY = 0f
             child.scaleX = scale
             child.scaleY = scale
-            val height = if (keepsHeight) child.measuredHeight else (child.measuredHeight * scale).toInt()
+            val kept = if (most > 0) minOf(child.measuredHeight, most) else child.measuredHeight
+            val height = when {
+                fillsRoom && told != null -> told
+                keepsHeight -> kept
+                else -> (child.measuredHeight * scale).toInt()
+            }
+            squeezed = (child.measuredHeight * wide).toInt() - (child.measuredHeight * scale).toInt()
             setMeasuredDimension(
                 resolveSize((child.measuredWidth * scale).toInt(), widthMeasureSpec),
                 resolveSize(height, heightMeasureSpec)
             )
+        }
+
+        // The height the page has for it (PreviewRoom.inSpec), as the child
+        // laid out at its own width counts it.
+        private fun roomInside(width: Int, heightMeasureSpec: Int): Int? {
+            val most = PreviewRoom.inSpec(heightMeasureSpec) ?: return null
+            val shrink = if (childWidth > 0) minOf(1f, width / childWidth.toFloat()) else 1f
+            return MeasureSpec.makeMeasureSpec((most / shrink).toInt(), MeasureSpec.UNSPECIFIED)
         }
 
         override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -2422,12 +2746,24 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The drawer dock's apps in the preview, at most.
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
+
+        // The speed pill's own height and the space over it.
+        const val MENU_SPEED_ROOM_DP = 36
+
+        // About how tall a menu's row or a search result left out at rest is.
+        const val LEFT_OUT_DP = 40
+
+        // Of those, always there on a page (DrawerPreviewStack).
+        const val DRAWER_LEAST_ROWS = 2
+
+        // The previews that leave some out until they are enlarged.
+        val LESS_AT_REST =
+            setOf(PreviewKind.DRAWER, PreviewKind.ICON_ROW, PreviewKind.LIST, PreviewKind.SEARCH)
         const val DRAWER_LIST_ICON_DP = 40
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).
         const val TAB_TEXT_ALPHA = 0xB3
-        const val TAB_BUBBLE_ALPHA = 0x3D
         const val DRAWER_SORT_BUTTON_DP = 48
 
         // The Search by index button beside the search bar, and beside the
@@ -2448,9 +2784,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val ICON_BASE_DP = 48
         const val MAX_ICON_SCALE = 2f
         const val ROOM_SHARE = 0.5f
-        // The apps the closed icon shows, which the window's automatic
-        // column count is worked out for.
-        const val FOLDER_SAMPLE_APPS = 9
         // The window's padding, its name's padding and its shadow
         // (popup_folder.xml).
         const val FOLDER_CARD_PAD_DP = 12
@@ -2465,7 +2798,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DOCK_WALLPAPER_ABOVE_DP = 12
         const val HOME_MIN_COLS = 3
         const val HOME_MAX_COLS = 7
-        // A desktop icon's padding (item_icon.xml).
+        // What a desktop icon keeps to its cell's edges (IconFitRoom).
         const val HOME_ITEM_PADDING_DP = 4
         // The Home strip's edge scrims and page indicator, and the pages
         // the indicator counts.
@@ -2483,11 +2816,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The folder window's app count (popup_folder.xml, FolderPopup).
         const val FOLDER_COUNT_ALPHA = 0xB3
         const val FOLDER_COUNT_PAD_DP = 4
-        // Icons & labels: the icons beside the menu, and the menu's share
-        // of the row.
+        // The icons beside the long-press menu.
         const val ICON_ROW_APPS = 3
         // The previews over an Icon size bar of their own.
         val ICON_SIZE_BARS = setOf(PreviewKind.ICONS, PreviewKind.DRAWER, PreviewKind.DOCK)
-        const val ICON_ROW_POPUP_WEIGHT = 1.2f
     }
 }

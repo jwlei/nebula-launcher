@@ -8,12 +8,10 @@
     <string name="drawer_sort_drag">Egendefinert · Dra appene i skuffen for å ordne dem</string>
     <string name="drawer_sort_no_drag">Egendefinert · Ordne dem i en annen skuffestil</string>
     <string name="group_icons_labels">Ikoner og etiketter</string>
-    <string name="group_scrolling">Rulling</string>
 
     <string name="folder_glass_blur_title">Uskarphet i glasset</string>
 
     <string name="section_popup_subtitle">Utseende, valg og varsler</string>
-    <string name="group_popup_menu">Meny</string>
 
     <string name="group_search_bars">Søkefelt</string>
 
@@ -47,13 +45,13 @@
     <string name="launch_preview_normal_speed">Normal hastighet</string>
     <string name="launch_preview_at_yours">Forhåndsvisning av appanimasjonen, med din hastighet. Trykk for normal hastighet.</string>
     <string name="launch_preview_at_normal">Forhåndsvisning av appanimasjonen, med normal hastighet. Trykk for din hastighet.</string>
+    <string name="preview_at_yours">Forhåndsvisning med din hastighet. Trykk for normal hastighet.</string>
+    <string name="preview_at_normal">Forhåndsvisning med normal hastighet. Trykk for din hastighet.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er nederst, under Søkefelt på startskjermen</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>
     <string name="backdrop_warning_outdated">Uskarpheten viser den forrige bakgrunnen din. Trykk for å ta et nytt bilde.</string>
-    <string name="preview_pin">Hold forhåndsvisningen synlig</string>
-    <string name="preview_unpin">La forhåndsvisningen foldes bort ved rulling</string>
     <string name="palette_one_color">Én farge</string>
     <string name="palette_from_preset">Fra forhåndsvalget</string>
     <string name="palette_phone">Telefonens farger (Material You)</string>
@@ -73,13 +71,16 @@
     <string name="search_contacts_note">Ber om tilgang til kontaktene dine</string>
     <string name="search_apps_one_row_note">Bare de beste treffene, så mange som får plass på én rad</string>
     <string name="search_shortcuts_note">Handlinger i apper, som Ny melding. Foreslås også før du skriver.</string>
+    <string name="search_top_card">Kort for øverste treff</string>
+    <string name="search_top_card_summary">Ikonet er større, med appinfo og snarveiene til appen. Når dette er av, vises det som de andre appene.</string>
+    <string name="search_top_shortcuts">Snarveier på det øverste treffet</string>
+    <string name="search_top_shortcuts_summary">Når valget er av, viser kortet for det beste treffet bare appen</string>
     <string name="search_cards_note">Kort i feeden, etter navnet</string>
     <string name="search_bar_opens_drawer_note">Med Fullskjerm åpner søkefeltet på startskjermen appskuffen. Søkevinduet åpnes fra feeden, talesøk, bevegelser og Dra for å søke.</string>
     <string name="search_suggested_apps_note">Nylige apper før du skriver. I et vindu: fanene Ofte brukt, Nylig og Nye/oppdaterte</string>
     <string name="search_keyboard_learns">Tastaturet lærer av søk</string>
     <string name="search_keyboard_learns_summary">Når dette er av, blir tastaturet bedt om å ikke huske det du søker etter</string>
     <string name="search_recent_searches_summary">Lagres på telefonen og vises før du skriver</string>
-    <string name="search_recent_searches_waits">Slå på Tastaturet lærer av søk først</string>
     <string name="search_keyboard_learns_keywords">privat inkognito tastatur modus historikk private incognito keyboard history</string>
     <string name="index_shown_summary">I appskuffen. Åpner et rutenett med bokstaver: Trykk på en av dem for å se appene som begynner på den. En bevegelse eller Dra for å søke kan også åpne det, selv om dette er av.</string>
     <string name="launcher_styles">Startskjermstiler</string>
@@ -228,6 +229,7 @@
     <string name="reset_colors_done">Fargene er tilbakestilt</string>
     <string name="reset_colors_failed">Ingenting ble tilbakestilt: øyeblikksbildet kunne ikke lagres</string>
     <string name="index_tiles">Bokstavknapper</string>
+    <string name="index_tiles_look">Utseende på bokstavknappene</string>
     <string name="index_tile_colors">Knappefarger</string>
     <string name="index_tile_border">Kantlinje for knappene</string>
     <string name="index_tiles_own_style">Egendefinert stil for knappene</string>
@@ -265,7 +267,6 @@
     <string name="surface_same_as_list_panel">Hele listen ser ut som</string>
     <string name="surface_same_as_list_container">Bak appene ser ut som</string>
     <string name="surface_same_as_index_tiles">Knappene ser ut som</string>
-    <string name="surface_same_as_none">Ingen, eget utseende</string>
     <string name="surface_same_as_about">Utseendet til en annen del av Nebula, vist her slik denne ville hatt det. Den følger den andre når du endrer den.</string>
     <string name="surface_own_needed">Slå på %1$s for å endre disse</string>
     <string name="surface_own_style_used">Har sitt eget utseende, valgt nedenfor</string>
@@ -288,6 +289,9 @@
     <string name="drawer_tab_bar_shown">Fanelinje</string>
     <string name="page_indicator_look">Stil på sideindikatoren</string>
     <string name="page_indicator_drawer_note">Gjelder også sidene i appskuffen</string>
+    <string name="page_indicator_home">Marker startsiden</string>
+    <string name="page_indicator_home_summary">Et lite hus i stedet for prikken</string>
+    <string name="page_desc_home">Side %1$d av %2$d, startside</string>
 
     <string name="quick_words_timer">timer, still timer, sett timer, still inn timer, timer på, nedtelling</string>
     <string name="quick_words_alarm">alarm, still alarm, sett alarm, still inn alarm, alarm kl, alarm klokka, vekk meg kl, vekk meg klokka</string>
@@ -442,9 +446,11 @@
     <string name="set_double_tap_action">Angi handling for dobbelttrykk</string>
     <string name="preview_fold">Fold sammen forhåndsvisningen</string>
     <string name="preview_unfold">Åpne forhåndsvisningen</string>
+    <string name="preview_enlarge">Forstørr forhåndsvisningen</string>
+    <string name="preview_make_smaller">Gjør forhåndsvisningen mindre</string>
     <string name="preview_auto_collapse">Fold sammen forhåndsvisninger ved rulling</string>
     <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Språk og app.</string>
-    <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe, med mindre den er festet. Åpner du den igjen, festes den</string>
+    <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe. Åpner du den igjen, blir den stående åpen.</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
     <string name="drawer_dock_per_tab">Én dokk per fane</string>
@@ -471,7 +477,6 @@
     <string name="section_drawer_summary">Oppsett, søkefelt, faner, mapper og dokk</string>
     <string name="section_search_summary">Hva søket finner, søkemotor og søkefelt</string>
     <string name="launcher_settings">Språk og app</string>
-    <string name="needs_two_line_labels_icons">Etiketter på én linje er på, under Ikoner og etiketter</string>
     <string name="needs_feed_off_swipe">Åpner feeden. Slå av feeden under Feed for å bruke dette sveipet</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
@@ -483,7 +488,6 @@
     <string name="permission_accessibility_used_for">bevegelser som låser skjermen, tar skjermbilde eller åpner Nylige apper, Hurtiginnstillinger eller Av/på-menyen, og bildet av bakgrunnen til uskarphet</string>
     <string name="state_on_with">På · %1$s</string>
     <string name="drawer_dock_per_tab_state">én per fane</string>
-    <string name="drawer_hide_all_tab_summary">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Det gjelder også nye apper du installerer.</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">Første fane</string>
     <string name="drawer_tab_set_default">Bruk som standardfane</string>
@@ -491,9 +495,7 @@
     <string name="drawer_tabs_swipe_summary">Sveip til siden i listen for å bytte fane</string>
     <string name="drawer_dock_shared_state">lik i alle faner</string>
     <string name="feed_search_bar">Søkefelt i feeden</string>
-    <string name="group_size_labels">Størrelse og etiketter</string>
     <string name="home_labels">Etiketter på startskjermen</string>
-    <string name="was_home_labels">Ikonetiketter</string>
     <string name="icon_size_own_on">Har egen ikonstørrelse: %1$s</string>
     <string name="widgets_page">Moduler</string>
     <string name="widgets_every">Alle moduler</string>
@@ -517,15 +519,14 @@
     <string name="private_apps_note">Private apper forsvinner fra appskuffen og søket, og åpnes bare når du låser opp med telefonens skjermlås. Hold på søkefeltet eller en fane i skuffen for å se dem. Ikoner som alt er på startskjermen, blir der og ber om skjermlåsen, og en modul viser fortsatt det appen viser.</string>
     <string name="private_space_note">Androids private område er noe annet: det har sin egen lås, og innstillingene for det er i Androids innstillinger.</string>
     <string name="icons_between_cells">Ikoner mellom cellene</string>
-    <string name="widget_precision">Moduler festes til</string>
-    <string name="widget_precision_keywords">delrutenett halve celler fint rutenett steg fest størrelse flytte justere subgrid half cells fine grid steps snap</string>
-    <string name="widget_precision_own">Festes til</string>
+    <string name="widget_precision">Rutenettpresisjon</string>
+    <string name="widget_precision_keywords">delrutenett halve celler fint rutenett steg fest størrelse flytte justere subgrid half cells fine grid steps snap moduler festes til ikonstørrelse</string>
     <string name="widget_precision_default">Standard (%1$s)</string>
     <string name="widget_precision_same_as_icons">Samme som ikonene (%1$s)</string>
     <string name="widget_precision_whole_cells">hele celler</string>
     <string name="widget_precision_of_a_cell">%1$s av en celle</string>
-    <string name="widget_precision_summary">Moduler festes til %1$s</string>
-    <string name="widget_precision_summary_icons">Moduler festes til %1$s, som ikoner</string>
+    <string name="widget_precision_summary">Moduler og ikoner med endret størrelse festes til %1$s</string>
+    <string name="widget_precision_summary_icons">Moduler og ikoner med endret størrelse festes til %1$s, som andre ikoner</string>
     <string name="folder_style">Stil</string>
     <string name="folder_style_menu">Mappestil</string>
     <string name="folder_style_custom">Egendefinert</string>
@@ -537,19 +538,52 @@
     <string name="folder_style_reset">Tilbakestill stilen på denne mappen</string>
     <string name="folder_style_reset_nothing">Denne mappen følger allerede Mapper-siden</string>
     <string name="padding_margins">Innvendig avstand og marger</string>
-    <string name="group_folder_behavior">Oppførsel</string>
     <string name="folder_card_side">Plassering av vinduet</string>
     <string name="folder_card_across">Midtstill vinduet på</string>
     <string name="folder_across_icon">Mappens ikon</string>
     <string name="folder_arrow">Vis pil</string>
     <string name="folder_arrow_summary">En liten pil fra vinduet til mappens ikon når vinduet er over eller under det</string>
+    <string name="folder_animation">Mappeanimasjon</string>
+    <string name="folder_animation_grow">Vokser fra ikonet</string>
+    <string name="folder_animation_fly">Appene flyr ut</string>
+    <string name="folder_animation_unfold">Brettes ut</string>
+    <string name="folder_animation_fan">Vifte</string>
     <string name="folder_large_title">Stor tittel</string>
     <string name="folder_large_title_summary">Mappens navn i stor skrift over appene</string>
     <string name="folder_show_name_summary">I den åpne mappen, med menyknappen ved siden av</string>
     <string name="folder_name_at">Plassering av navnet</string>
     <string name="folder_labels_summary">Under appene i en åpen mappe</string>
     <string name="folder_corner_square">Mapper som åpnes helt ut til kantene, har rette hjørner</string>
-    <string name="folder_icon_apps">Appene i mappeikonet</string>
+    <string name="folder_icon_apps">Oppsett av mappeikonet</string>
+    <string name="folder_icon_first_larger">Første app større</string>
+    <string name="folder_icon_first_front">Første foran</string>
+    <string name="folder_icon_grid_auto">Automatisk rutenett (2 × 2 eller 3 × 3)</string>
+    <string name="folder_icon_first_above">Første stor, to under</string>
+    <string name="folder_icon_ring_five">Ring med fem</string>
+    <string name="folder_icon_first_beside">Første stor, tre ved siden av</string>
+    <string name="folder_icon_first_corner">Første stor i et hjørne</string>
+    <string name="folder_icon_first_arc">Første stor, bue under</string>
+    <string name="folder_icon_halo">Glorie</string>
+    <string name="folder_icon_first_badge">Første med et merke</string>
+    <string name="folder_icon_two_over_three">To over tre</string>
+    <string name="folder_icon_carousel">Karusell</string>
+    <string name="folder_icon_pile">Løs bunke</string>
+    <string name="folder_icon_trail">Krympende rekke</string>
+    <string name="folder_icon_grid_nested">Rutenett i rutenett</string>
+    <string name="folder_app_size">Størrelse på appene i mappeikonet</string>
+    <string name="folder_app_size_over">Over 100 % kan appene stikke utenfor kanten på mappens bakgrunn</string>
+    <string name="folder_app_size_most">Vises på %1$d %%, det meste denne visningen har plass til</string>
+    <string name="folder_icon_plate">Bakgrunn på mappeikonet</string>
+    <string name="folder_icon_plate_summary">Formen bak appene i et mappeikon</string>
+    <string name="folder_icon_plate_shown">Vist</string>
+    <string name="folder_icon_plate_hidden">Skjult</string>
+    <string name="folder_prioritize_first_previews">Viser den første appen større i mappeikonet</string>
+    <string name="swipe_folders_show">Mapper som åpnes med sveip, viser</string>
+    <string name="swipe_icon_shows">Ikonet viser</string>
+    <string name="swipe_icon_first">Første app</string>
+    <string name="swipe_icon_preview">Appene i mappen</string>
+    <string name="swipe_icon_first_hint">Ikonet til den første appen, den et trykk åpner</string>
+    <string name="swipe_icon_preview_hint">Appene i mappen, vist som valgt under Oppsett av mappeikonet</string>
     <string name="drawer_remember_tab_summary">Åpner igjen på fanen og stedet i listen du forlot</string>
     <!-- What Pull to search asks for, after its value. -->
     <string name="drawer_pull_how">Sveip opp forbi slutten av listen</string>
@@ -561,11 +595,27 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
+    <string name="drawer_top_rows">Rader med nylige apper</string>
+    <string name="drawer_top_rows_note">Færre vises på en lav skjerm, så applisten får litt plass</string>
     <string name="drawer_screen_corners">Hjørnene følger skjermen</string>
     <string name="drawer_screen_corners_summary">Like runde som hjørnene på skjermen mens skuffen åpnes, og rette når den er åpen</string>
     <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
     <string name="popup_arrow">Vis pil</string>
     <string name="popup_arrow_summary">En liten pil fra menyen til det du trykket lenge på</string>
+    <string name="menu_hint">Rullehint</string>
+    <string name="menu_hint_summary">Vises når menyen har flere rader enn det er plass til</string>
+    <string name="menu_hint_look">Stil på hintet</string>
+    <string name="menu_hint_soft_edge">Myk kant</string>
+    <string name="menu_hint_soft_arrow">Myk kant med pil</string>
+    <string name="menu_hint_arrow_strip">Stripe med pil</string>
+    <string name="menu_hint_scrollbar">Rullefelt</string>
+    <string name="menu_hint_cut_row">Avkuttet rad</string>
+    <string name="menu_hint_cut_row_value">Avkuttet rad · bare når menyen åpnes</string>
+    <string name="menu_animation">Menyanimasjon</string>
+    <string name="menu_animation_grow">Voks frem</string>
+    <string name="menu_animation_rows">Rad for rad</string>
+    <string name="menu_animation_unroll">Rull ut</string>
+    <string name="menu_animation_unroll_pills">Rull ut · egne piller kommer rad for rad</string>
     <string name="popup_shape">Menyform</string>
     <string name="popup_shape_panel">Ett panel</string>
     <string name="popup_shape_pills">Egne piller</string>
@@ -599,13 +649,13 @@
     <string name="index_place_tabs_start">Til venstre for fanelinjen</string>
     <string name="index_place_tabs_end">Til høyre for fanelinjen</string>
     <string name="index_place_bar_start">Til venstre for søkefeltet</string>
+    <string name="index_place_bar_beside_end">Til høyre for søkefeltet</string>
     <string name="index_place_bar_end">I søkefeltet, til høyre</string>
     <string name="index_place_needs_bar">Trenger søkefeltet i skuffen</string>
     <string name="index_in_drawer">Knapp for Søk etter forbokstav</string>
     <string name="index_place_keywords">plassering av registerknappen, ved siden av søkefeltet, ved siden av fanene</string>
+    <string name="sort_place_keywords">plassering av sorteringsknappen, ved siden av søkefeltet, ved siden av fanene</string>
     <string name="system_bars_fold">Status- og navigasjonsfelt</string>
-    <string name="status_bar_hidden">Statusfeltet er skjult</string>
-    <string name="status_bar_shown">Statusfeltet vises</string>
     <string name="bar_black_when_off">Når dette er av, er feltet svart</string>
     <string name="search_also_finds">Finner også</string>
     <string name="list_app_look">Slik ser appene ut</string>
@@ -672,6 +722,8 @@
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="badge_style_sender">Avsenderens bilde eller appsymbol</string>
     <string name="badge_style_number">Tall</string>
+    <string name="badge_pops">Animer varselprikker</string>
+    <string name="badge_pops_summary">Et merke som kommer mens du ser ikonet, vokser frem, og krymper bort når det forsvinner</string>
     <string name="badge_number_color">Farge på tallet i merket</string>
     <string name="badge_outline_named">Kantlinje rundt merket</string>
     <string name="was_badge_number_color">Tallfarge</string>
@@ -720,12 +772,28 @@
     <string name="drawer_infinite">Skuffesidene går i ring</string>
     <!-- How the app drawer opens, on the Animations page; and what an app opened does to the drawer and to the dock. -->
     <string name="drawer_opening">Åpning av appskuffen</string>
+    <!-- Choices of App drawer opening. Slides up, and the rows of apps come up one after another. -->
+    <string name="drawer_opening_rows">Rad for rad</string>
+    <!-- Seen through a circle that grows from where the swipe began. -->
+    <string name="drawer_opening_circle">Sirkel</string>
+    <!-- The dock's background grows into the drawer. -->
+    <string name="drawer_opening_dock">Kort fra dokken</string>
+    <!-- In from the right, or from the left in a right-to-left language. -->
+    <string name="drawer_opening_side">Skyv inn fra siden</string>
+    <!-- How the app drawer closes, under App drawer opening; and its choices. -->
+    <string name="drawer_closing">Lukking av appskuffen</string>
+    <string name="drawer_closing_same">Samme som åpning</string>
+    <string name="drawer_closing_drop">Synk bort</string>
+    <string name="drawer_closing_dock">Inn i dokken</string>
+    <string name="drawer_closing_fade">Ton ut</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
     <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>
     <string name="dock_hide_on_launch_summary">Dokken kommer tilbake når du går til startskjermen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>
     <string name="drawer_bar_hint">Vis «Søk» i feltet i skuffen</string>
+    <string name="drawer_bar_results">Treffene starter</string>
+    <string name="drawer_bar_results_keywords">beste treff, rekkefølge på treff, treff nederst, snu treffene, treff over søkefeltet, search results</string>
     <string name="search_bar_place_free">Plasser fritt</string>
     <string name="search_bar_place_fixed">Tilbake til fast plass</string>
     <string name="search_bar_free">Plassert fritt, på én side</string>
@@ -733,16 +801,39 @@
     <string name="search_bar_removed">Søkefeltet er slått av</string>
     <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>
+    <!-- How a floating search window opens, on the Animations page. "how" is shown after the second choice. -->
+    <string name="search_window_animation">Animasjon for søkevinduet</string>
+    <string name="search_window_animation_fade">Ton inn</string>
+    <string name="search_window_animation_bar">Voks ut fra søkefeltet</string>
+    <string name="search_window_animation_how">Når du trykker på feltet på startskjermen, og vinduet åpnes i samme ende av skjermen</string>
+    <string name="search_window_animation_keywords">åpne, lukke, åpning, lukking, utvide, overgang</string>
     <string name="launcher_palette">Launcherpalett</string>
     <string name="was_launcher_palette">Palett for startskjermappen, Color palette</string>
     <string name="home_page_transition">Sideovergang på startskjermen</string>
     <string name="drawer_page_transition">Sveipeovergang i skuffen</string>
     <string name="drawer_effect_same_as_home">Som på startskjermen</string>
     <string name="drawer_swipe_keywords">side fane sideovergang i skuffen</string>
+    <string name="effect_wheel">Hjul</string>
+    <string name="effect_columns">Kolonne for kolonne</string>
+    <string name="effect_swap">Bytt på stedet</string>
+    <!-- App animation's own choices, beside the ones named anim_ in strings.xml. -->
+    <string name="anim_icon_card">Ikon til kort</string>
+    <string name="anim_rising_card">Stigende kort</string>
+    <string name="anim_neighbours_part">Naboene viker</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Åpne fra ikonet</string>
     <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>
     <string name="open_from_icon_keywords">app start åpning lukking tilbake vokse animasjon ikon</string>
+    <string name="home_steps_back">Krymp startskjermen</string>
+    <string name="home_steps_back_summary">Startskjermen krymper og blir litt mørkere bak en app som åpnes</string>
+    <string name="home_steps_back_keywords">app start åpning krympe zoome ut mørkere skygge dybde bakgrunn animasjon</string>
+    <!-- What the home screen's icons do as it comes back from an app or the lock screen. -->
+    <string name="returning_home">Tilbake til startskjermen</string>
+    <string name="returning_home_keywords">tilbake hjem lukke app låse opp ikoner legger seg på plass rader stiger tone inn animasjon</string>
+    <string name="returning_icons_settle">Ikonene legger seg på plass</string>
+    <string name="returning_rows_rise">Radene stiger på plass</string>
+    <string name="returning_only_unlocked">Bare etter opplåsing</string>
+    <string name="returning_only_unlocked_summary">Spilles når du låser opp telefonen, ikke hver gang du går ut av en app</string>
     <string name="status_dock_shade">Mørkere kant øverst og nederst</string>
     <string name="status_dock_shade_summary">Gjør hvite ikoner og hvit tekst lettere å lese på en lys bakgrunn</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->
@@ -753,7 +844,6 @@
     <string name="home_room_sides">Avstand til venstre og høyre</string>
     <string name="home_room_ends">Avstand oppe og nede</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
-    <string name="undo_remove_summary">Overalt der du fjerner noe, ikke bare på startskjermen. Når den er av, kan du ikke angre en fjerning.</string>
     <string name="drop_overlap">Slippe oppå andre elementer</string>
     <string name="drop_overlap_none">Ikke tillatt</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
@@ -768,12 +858,13 @@
     <string name="lock_home_layout">Lås oppsettet</string>
     <string name="lock_home_layout_summary">Ikoner og moduler blir der de er. Lås opp ved å holde på et tomt sted på startskjermen og så på hengelåsen</string>
     <string name="lock_relock_summary">Når du har låst opp fra startskjermen, låses oppsettet igjen når du åpner en app eller skjermen slås av</string>
-    <string name="lock_drawer_order">Lås apprekkefølgen</string>
-    <string name="lock_drawer_order_summary">Å dra en app flytter den ikke lenger i skuffen</string>
+    <string name="lock_drawer_order">Lås appskuffen</string>
+    <string name="lock_drawer_order_summary">Apper, mapper, faner og skuffedokken blir der de er</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Ikoner og moduler blir der de er</string>
     <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
-    <string name="unlock_drawer_done">Appene kan flyttes i appskuffen</string>
+    <string name="unlock_drawer_done">Apper, mapper og faner kan flyttes i appskuffen</string>
+    <string name="drawer_locked_toast">Appskuffen er låst</string>
     <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst (lås det igjen i Innstillinger &gt; Startskjerm &gt; Lås oppsettet)</string>
     <string name="index_columns">Knappekolonner</string>
     <string name="color_name_red">Rød</string>
@@ -793,9 +884,18 @@
     <string name="icon_size_own">Egendefinert ikonstørrelse</string>
     <string name="spacing_side">Side</string>
     <string name="icons_link_state">Ikonstørrelse %1$d %%</string>
-    <string name="folder_behind_dim">Gjør mørkere bak mappen</string>
-    <string name="folder_behind_blur">Uskarphet bak mappen</string>
+    <string name="folder_behind">Bak mapper</string>
+    <string name="folder_behind_nothing">Ingenting</string>
+    <string name="folder_behind_darken">Mørkere</string>
+    <string name="folder_behind_blurred">Uskarpt</string>
+    <string name="folder_behind_darken_blur">Mørkere og uskarpt</string>
+    <string name="folder_behind_dim">Mørkere</string>
+    <string name="folder_behind_blur">Uskarpt</string>
     <string name="folder_behind_blur_unsupported">Denne telefonen gjør ikke det som ligger bak vinduer, uskarpt</string>
+    <string name="folder_behind_dim_home">Mørkere på startskjermen</string>
+    <string name="folder_behind_blur_home">Uskarpt på startskjermen</string>
+    <string name="folder_behind_dim_drawer">Mørkere i appskuffen</string>
+    <string name="folder_behind_blur_drawer">Uskarpt i appskuffen</string>
     <!-- Strings that had no Norwegian text. -->
     <string name="search_open_in_app">Åpne i %1$s</string>
     <string name="drawer_dock_more_description">Vis resten av skuffedokken</string>
@@ -803,9 +903,18 @@
     <string name="hint_swipe_up_drawer">Tips: Sveip opp på startskjermen for alle appene dine</string>
     <string name="hint_swipe_down_notifications">Tips: Sveip ned på startskjermen for varslene dine</string>
     <string name="hint_feed">Tips: Feeden din er ett sveip forbi den første siden</string>
-    <string name="section_launcher_subtitle">Språk, standard startskjermapp, omstart og utseende på Innstillinger</string>
+    <string name="section_launcher_subtitle">Språk, standard startskjermapp, omstart, oppførsel og utseende på Innstillinger</string>
+    <string name="group_app_behavior">Appens oppførsel</string>
+    <string name="undo_offer">Vis Angre etter fjerning</string>
+    <string name="undo_offer_summary">En Angre-knapp vises i 4 sekunder når du fjerner noe fra startskjermen, feeden, favorittene eller skuffedokken. Når valget er av, kan du ikke angre dette.</string>
+    <string name="results_keyboard">Behold tastaturet når du ruller i treffene</string>
+    <string name="results_keyboard_summary">Når du søker i Innstillinger. Når valget er av, lukkes tastaturet når du ruller i treffene.</string>
     <string name="needs_animations_off">Animasjoner er av, på Animasjoner-siden</string>
     <string name="section_animations_subtitle">Hastighet, åpning av apper, side- og skuffeoverganger</string>
+    <string name="group_animations_general">Generelt</string>
+    <string name="group_animations_apps">Åpning av apper</string>
+    <string name="group_animations_pages">Sider og appskuff</string>
+    <string name="group_animations_windows">Søk, mapper og menyer</string>
     <string name="themes">Mine temaer</string>
     <string name="themes_summary">Lagre utseendet ditt, bytt mellom utseender, del ett som en fil</string>
     <string name="themes_about">Trykk på et tema, så Bruk tema for å ta det i bruk. Hold på det for mer. Farger, glass, kantlinjer og hjørner endres. Oppsettet og appene dine blir som de er.</string>
@@ -896,9 +1005,37 @@
     <string name="auto_backup_colors">Før Tilbakestill alle farger</string>
     <string name="auto_backup_preset">Før et forhåndsvalg</string>
     <string name="auto_backup_theme">Før et tema</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d på startskjermen og i dokken, en mappe som én</item>
-        <item quantity="other">%1$d på startskjermen og i dokken, en mappe som én</item>
+    <string name="auto_backups_about">Nebula tar disse på egen hånd. Hvert kort viser hva en gjenoppretting ville endret.</string>
+    <string name="auto_backup_reading">Leser …</string>
+    <string name="auto_backup_unreadable">Denne sikkerhetskopien kan ikke leses, så det er ingenting å vise eller gjenopprette.</string>
+    <string name="auto_backup_restore_from">Gjenopprett sikkerhetskopien fra %1$s</string>
+    <string name="auto_backup_same">Lik oppsettet ditt nå</string>
+    <string name="auto_backup_change">%1$s → %2$s</string>
+    <string name="auto_backup_setting">%1$s: %2$s</string>
+    <string name="auto_backup_adds">Legger til %1$s</string>
+    <string name="auto_backup_removes">Fjerner %1$s</string>
+    <string name="auto_backup_moves">Flytter apper eller widgeter</string>
+    <string name="auto_backup_edits">Endrer utseendet til apper, mapper eller widgeter</string>
+    <string name="auto_backup_groups">Endrer faner eller mapper</string>
+    <string name="auto_backup_other">Annet</string>
+    <string name="auto_backup_app_edits">Appnavn eller ikoner</string>
+    <string name="auto_backup_screens">Oppsettet på andre skjermer</string>
+    <string name="auto_backup_styles">Oppsettet i andre startskjermstiler</string>
+    <string name="auto_backup_widget_looks">Utseendet til eller innstillingene for widgeter</string>
+    <string name="auto_backup_order">Rekkefølgen på apper og mapper</string>
+    <string name="auto_backup_folder_looks">Mapper med egne innstillinger</string>
+    <string name="auto_backup_gestures">Hva bevegelser eller startknappen åpner</string>
+    <string name="auto_backup_feed">Kort eller rekkefølgen på dem</string>
+    <string name="auto_backup_themes">Legger temaer tilbake i Mine temaer</string>
+    <string name="auto_backup_unlisted">Mindre innstillinger</string>
+    <string name="auto_backup_more">+%1$d til</string>
+    <plurals name="auto_backup_pages">
+        <item quantity="one">%1$d side</item>
+        <item quantity="other">%1$d sider</item>
+    </plurals>
+    <plurals name="auto_backup_tabs">
+        <item quantity="one">%1$d fane</item>
+        <item quantity="other">%1$d faner</item>
     </plurals>
     <string name="backup_folder">Kopier automatiske sikkerhetskopier til en mappe</string>
     <string name="backup_folder_off">Automatiske sikkerhetskopier slettes sammen med Nebula. Kopier i en mappe på telefonen blir igjen.</string>
@@ -979,6 +1116,18 @@
     <string name="pane_edit_home">Redigerer startskjermen</string>
     <string name="edit_home_title">Rediger startskjermen</string>
     <string name="edit_all_pages">Alle sider</string>
+    <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
+    <string name="edit_mode">Redigeringsmodus</string>
+    <string name="edit_buttons">Knapper</string>
+    <string name="edit_buttons_labelled">Knapper med navn</string>
+    <string name="edit_buttons_plain">Knapper uten navn</string>
+    <string name="edit_labels">Navn på knappene</string>
+    <string name="edit_labels_summary">Når dette er av, vises bare ikonene. Hold på et ikon for å se navnet.</string>
+    <string name="edit_order">Rekkefølge på knappene</string>
+    <string name="edit_order_drag">Flytt %1$s</string>
+    <string name="edit_title">Tittel og Ferdig-knapp</string>
+    <string name="edit_title_summary">Når dette er av, går du ut med Tilbake eller et trykk på siden. En skjermleser beholder Ferdig.</string>
+    <string name="edit_mode_keywords">redigere startskjermen, etiketter, tekst, verktøylinje, omorganisere, sortere, flytte</string>
     <string name="edit_layout_locked">Låst</string>
     <plurals name="a11y_badge_count">
         <item quantity="one">%1$s, %2$d varsel</item>
@@ -1024,8 +1173,10 @@
     <string name="previews_remove_page">Fjern siden</string>
     <string name="remove_again">Trykk igjen for å fjerne</string>
     <string name="page_overview">Oversikt over sidene</string>
+    <string name="previews_open">Åpne sideoversikten som</string>
+    <string name="previews_open_carousel">Karusell</string>
+    <string name="previews_open_last">Slik du forlot den</string>
     <string name="previews_remember">Åpne sideoversikten som sist, rutenett eller rad</string>
-    <string name="previews_remember_summary">Slik du forlot den. Når dette er av, åpnes den alltid som rutenett.</string>
     <!-- The buttons in the page overview that switch between its two views. -->
     <string name="previews_as_grid">Vis sidene i et rutenett</string>
     <string name="previews_as_row">Vis sidene på rad</string>
@@ -1062,6 +1213,7 @@
     <string name="color_plane_darker">Mørkere</string>
     <string name="label_shadow_color">Farge på tekstskygge</string>
     <string name="text_shadow_strength">Styrke på tekstskygge</string>
+    <string name="label_shadow_default_summary">Der Egendefinerte etiketter er av</string>
     <string name="text_shadow_note">For etiketter med skygge, og for klokker og stilen Liste</string>
     <string name="was_label_shadow_color">Skyggefarge</string>
     <string name="was_text_shadow_strength">Skyggestyrke</string>
@@ -1145,8 +1297,6 @@
     <string name="group_shown_in">Vises i</string>
     <string name="group_shown_in_list">Hovedlisten</string>
     <string name="group_all_hidden">skjult</string>
-    <string name="needs_drawer_tab_bar">Trenger Fanelinje, under Appskuff</string>
-    <string name="needs_tab_not_remembered">Brukes ikke mens Husk hvor du var er på</string>
     <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
     <string name="group_smart_hint">Mapper merket Smart er laget for deg etter appkategori. Slå av Smarte mapper på Appskuff-siden for å fjerne dem.</string>
@@ -1175,18 +1325,22 @@
     <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
     <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås startskjermen</string>
-    <string name="was_lock_drawer_order">Lås rekkefølgen i skuffen, Lås skuffen</string>
+    <string name="was_lock_drawer_order">Lås apprekkefølgen, Lås rekkefølgen i skuffen, Lås skuffen</string>
     <string name="was_drawer_tabs_folders">Grupper i skuffen</string>
     <string name="was_status_dock_shade">Toning bak statusfeltet og dokken</string>
     <string name="was_home_tint">Farger og bakgrunn</string>
     <string name="was_home_room_sides">Vannrett sideavstand</string>
     <string name="was_home_room_ends">Loddrett sideavstand</string>
+    <string name="was_home_steps_back">Startskjermen trekker seg tilbake</string>
     <string name="was_drag_actions">Slippmål ved dra</string>
     <string name="was_drop_overlap">Tillat overlapp ved plassering, Tillat elementer oppå moduler</string>
     <string name="was_previews_remember">Husk visningen av sideoversikten</string>
     <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
     <string name="was_folder_card_across">Bortover skjermen, Ved ikonet</string>
     <string name="was_folder_look_grow">Vokser fra</string>
+    <string name="was_folder_behind">Bak en åpen mappe</string>
+    <string name="was_folder_behind_dim">Gjør mørkere bak mappen</string>
+    <string name="was_folder_behind_blur">Uskarphet bak mappen</string>
     <string name="was_folder_own_styles_reset">Tilbakestill alle til Mapper-siden, Egendefinert stil</string>
     <string name="was_launcher_settings">Innstillinger for Nebula</string>
     <string name="was_backup_folder">Kopier til en mappe</string>
@@ -1237,19 +1391,19 @@
          they need not match the English ones. -->
     <string name="colors_keywords">opasitet, gjennomsiktighet, uskarphet, blur</string>
     <string name="theme_mode_keywords">solnedgang, soloppgang, automatisk, natt</string>
-    <string name="grid_size_keywords">rutenettstørrelse, størrelse på rutenettet, ikoner per rad, grid size</string>
+    <string name="grid_size_keywords">rutenettstørrelse, størrelse på rutenettet, ikoner per rad, grid size, flere kolonner, flere rader, færre kolonner, ikonavstand, avstand mellom ikoner</string>
     <string name="wallpaper_keywords">bakgrunnsbilde, wallpaper</string>
     <string name="change_wallpaper_keywords">bytt bakgrunn, endre bakgrunn, velg bakgrunnsbilde, change wallpaper, set wallpaper</string>
     <string name="hide_status_bar_keywords">fullskjerm, varslingsfelt, full screen</string>
     <string name="page_indicator_keywords">sideprikker, prikker</string>
-    <string name="dock_count_keywords">kolonner, antall ikoner</string>
+    <string name="dock_count_keywords">kolonner, antall ikoner, ikoner i dokken, flere apper, flere ikoner</string>
     <string name="dock_overlay_keywords">vis oppå, overlegg</string>
     <string name="drawer_frequent_row_keywords">nylige apper, siste apper, ofte brukte apper, foreslåtte apper</string>
     <string name="scroller_style_keywords">alfabetliste, a-å, a-z, bokstavrad, hurtigrulling, hopp til bokstav</string>
     <string name="letter_place_keywords">hopp til bokstav, rull til bokstav, midtstilt</string>
     <string name="letter_scroll_keywords">hopp til bokstav, jevn rulling</string>
     <string name="list_behavior_keywords">listens oppførsel, bevegelser</string>
-    <string name="drawer_groups_keywords">faner, mapper, kategori, kategorier, ordne apper, gruppere apper</string>
+    <string name="drawer_groups_keywords">faner, mapper, kategori, kategorier, ordne apper, gruppere apper, legg til fane, ny fane</string>
     <string name="private_apps_keywords">passord, pinkode, fingeravtrykk, applås, lås apper</string>
     <string name="search_bar_show_keywords">google-felt, google bar, fjern</string>
     <string name="web_engine_keywords">google, duckduckgo, brave, bing, ecosia, startpage, qwant, yahoo, yandex, kagi, nettleser, browser</string>
@@ -1257,41 +1411,57 @@
     <string name="recent_searches_keywords">søkehistorikk, historikk</string>
     <string name="index_letters_keywords">a-å, a-z, alfabet, bokstaver, første bokstav, register, registerknapp i appskuffen</string>
     <string name="launcher_styles_keywords">a-å, a-z, alfabet, minimal, register</string>
-    <string name="feed_enabled_keywords">discover, nyheter, side til venstre</string>
+    <string name="feed_enabled_keywords">discover, google discover, google-feed, google feed, nyheter, side til venstre</string>
     <string name="media_controls_keywords">musikk, sang, spiller, spotify, podkast</string>
     <string name="feed_calendar_keywords">agenda, avtaler</string>
     <string name="feed_contacts_keywords">favoritter, personer</string>
     <string name="cards_add_keywords">legg til modul, widget</string>
     <string name="folder_mode_keywords">fullskjerm, oppslukende, vindu, fast plassering, full screen</string>
+    <string name="folder_animation_keywords">åpne mappe, lukke mappe, åpning av mapper, lukking av mapper, overgang, bevegelse</string>
     <string name="folder_side_keywords">plassering, over, under, midtstilt</string>
     <string name="folder_scroll_keywords">sveip, sider, vannrett, loddrett</string>
-    <string name="folder_preview_keywords">mappeikon, stil, rutenett, stabel, vifte</string>
+    <string name="folder_preview_keywords">appene i mappeikonet, mappeikon, stil, oppstilling, forhåndsvisning, layout, oppsett av innholdet, mappeinnhold, innhold i mappen, rutenett, 2x2, 3x3, stabel, vifte, ring, stjerne, fremhev det første, første ikon større</string>
+    <string name="folder_app_size_keywords">over kanten, utenfor, utenpå, større enn mappen, stikker ut, overspill, overflow</string>
+    <string name="folder_icon_plate_keywords">plate, gjennomsiktig, skjul bakgrunn, uten bakgrunn, fjern bakgrunn</string>
     <string name="one_folder_keywords">én mappe, enkelt mappe, egen stil, per mappe</string>
-    <string name="show_labels_keywords">appnavn, navn, skjul navn</string>
+    <string name="show_labels_keywords">appnavn, navn, skjul navn, skjul etiketter, etiketter av, ingen etiketter, tekst under ikoner</string>
     <string name="label_size_keywords">skriftstørrelse, tekststørrelse, fontstørrelse, font size</string>
     <string name="label_font_keywords">skrifttype, font, egen skrift</string>
     <string name="label_color_keywords">tekstfarge, skriftfarge, navnefarge</string>
     <string name="icon_shape_keywords">runde, avrundet, sirkel, kvadrat, firkant</string>
     <string name="themed_icons_keywords">monokrom, ensfarget, material you</string>
     <string name="badge_keywords">merke, varselprikk, prikker, antall varsler, tall</string>
+    <string name="badge_pops_keywords">animasjon på merker, merkeanimasjon, ring, puls</string>
     <string name="popup_rows_keywords">langt trykk, trykk lenge, kontekstmeny, avinstaller, appinfo, lukk app</string>
+    <string name="menu_hint_keywords">flere rader, rulle, bla, rullefelt, pil, uttoning, scroll</string>
+    <string name="menu_animation_keywords">menyen ved langt trykk, åpning, bevegelse, overgang, voks, vokser, rader, rull, popup</string>
     <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>
-    <string name="swipe_down_keywords">varsler, varselpanel, hurtiginnstillinger</string>
+    <string name="swipe_down_keywords">varsler, varselpanel, varslingspanel, åpne varsler, hurtiginnstillinger</string>
     <string name="pinch_keywords">zoom, fingre, knip inn, knip ut</string>
+    <string name="drawer_opening_keywords">ingen, umiddelbart, øyeblikkelig, med en gang, ingen animasjon, uten animasjon</string>
     <string name="gestures_vibrate_keywords">haptisk tilbakemelding, haptikk</string>
-    <string name="export_backup_keywords">lagre, fil, overfør, ny telefon</string>
-    <string name="auto_backups_keywords">gjenoppretting, angre, gå tilbake, historikk</string>
+    <string name="export_backup_keywords">lagre, fil, overfør, ny telefon, ta backup, lagre oppsettet</string>
+    <string name="auto_backups_keywords">gjenoppretting, gjenopprett oppsettet, angre, gå tilbake, historikk</string>
     <string name="backup_folder_keywords">synkronisering, sky</string>
-    <string name="import_backup_keywords">gjenoppretting, overfør, flytt, nova, ny telefon</string>
+    <string name="import_backup_keywords">gjenoppretting, gjenopprett oppsettet, overfør, flytt, nova, ny telefon</string>
     <string name="quick_start_keywords">veiviser, oppsett</string>
-    <string name="reset_to_default_keywords">fabrikkinnstillinger, slett, begynn på nytt</string>
+    <string name="reset_to_default_keywords">fabrikkinnstillinger, slett, begynn på nytt, tilbakestill alt, nullstill alt</string>
     <string name="whats_new_keywords">endringslogg, versjonsmerknader</string>
     <string name="report_issue_keywords">feil, tilbakemelding, kontakt</string>
     <string name="redraw_icons_keywords">oppdater ikoner, ødelagte ikoner, feil ikoner</string>
+    <string name="home_room_keywords">ikonavstand, avstand mellom ikoner, marg, skjermkant</string>
+    <string name="search_bar_place_keywords">posisjon, plass, øverst, nederst, oppe, nede, flytt søkefeltet</string>
+    <string name="lock_layout_keywords">hindre at ikoner flyttes, hold ikoner på plass, flytte ikoner, omorganisere, fryse</string>
+    <string name="drawer_sort_keywords">mest brukt, rekkefølge på apper, sortere apper</string>
+    <string name="drawer_keyboard_keywords">tastaturet åpnes automatisk, tastaturet spretter opp, ikke åpne tastaturet, stopp tastaturet</string>
+    <string name="default_launcher_keywords">launcher, standard launcher, hjem-app, standardapp, home app</string>
+    <string name="smart_folders_keywords">automatiske mapper, mapper som lages av seg selv, appkategorier</string>
+    <string name="home_button_keywords">hjem-knapp, hjemknapp, hjemtast, home-knapp, home button</string>
+    <string name="theme_colors_keywords">endre farger, bytt farger, fargevalg, fargetema</string>
+    <string name="home_page_transition_keywords">sveipeanimasjon, animasjon mellom sider, bla mellom sider</string>
     <string name="edit_widgets_shortcuts">Moduler og snarveier</string>
     <string name="edit_widgets_shortcuts_short">Moduler og snarveier</string>
     <string name="drawer_tabs_swipe_pages_summary">Sveip forbi en fanes siste side til neste fane, eller tilbake fra den første siden</string>
-    <string name="needs_tab_swipe_off">Brukes ikke mens Sveip mellom faner er på</string>
     <string name="drawer_grow">Plassering av appene</string>
     <string name="drawer_grow_how">Når de ikke fyller skuffen</string>
     <string name="drawer_grow_keywords">nederst, øverst, omvendt, snudd, opp ned, tommel, rekkevidde, én hånd, juster, voks fra bunnen</string>
@@ -1305,4 +1475,140 @@
     <string name="about_egg_title">Se, der var noen nysgjerrig</string>
     <string name="about_egg_message">Fem trykk på et ikon som ikke gjør noe. Du håpet på en hemmelig meny, ikke sant? Dette er alt som er her.\n\nSiden du kom helt hit: takk for at du bruker Nebula. Oppriktig.</string>
     <string name="about_egg_close">Lukk</string>
+    <string name="icon_transparent">Usynlig</string>
+    <string name="icon_source_gallery">Galleri</string>
+    <string name="icon_source_files">Filer</string>
+    <string name="icon_pack_no_icon">Ikke noe ikon</string>
+    <string name="icon_pack_all_icons">%1$s, alle ikoner</string>
+    <string name="placed_icons">Ikoner på startskjermen</string>
+    <string name="placed_icons_summary">Bruk en egen ikonpakke på startskjermen, i dokken eller i mapper</string>
+    <string name="placed_icons_about">Gir appene på de avkryssede stedene et eget ikon. Ikonpakken som brukes til alle andre ikoner, blir som den er.</string>
+    <string name="placed_icons_place">%1$s, %2$s</string>
+    <plurals name="placed_icons_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apper</item>
+    </plurals>
+    <string name="placed_icons_covers">%1$d av %2$d</string>
+    <plurals name="placed_icons_done">
+        <item quantity="one">%1$d ikon endret</item>
+        <item quantity="other">%1$d ikoner endret</item>
+    </plurals>
+    <plurals name="placed_icons_reset_done">
+        <item quantity="one">%1$d ikon tilbakestilt</item>
+        <item quantity="other">%1$d ikoner tilbakestilt</item>
+    </plurals>
+    <string name="placed_icons_same">Disse appene har allerede de ikonene</string>
+    <string name="placed_icons_keywords">bruk ikonpakke, dokkikoner, mappeikoner, egne ikoner</string>
+    <string name="whats_new_card_hint">Trykk for å se hva som er endret</string>
+    <string name="whats_new_dismiss">Lukk</string>
+    <string name="whats_new_since_title">Nytt siden %1$s</string>
+    <!-- The drawer's New tab, and where newly installed apps go. -->
+    <string name="drawer_hide_all_tab_about">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Nye apper får fanen Nye til du flytter dem.</string>
+    <string name="drawer_new">Nye</string>
+    <string name="new_apps_to">Nye apper legges i</string>
+    <string name="new_apps_tab_option">Fanen Nye, til de flyttes eller tømmes</string>
+    <string name="new_apps_clear">Tøm Nye</string>
+    <string name="new_apps_cleared">Nye er tømt</string>
+    <string name="new_apps_remove">Fjern fra Nye</string>
+    <string name="new_apps_removed">Fjernet fra Nye</string>
+    <string name="tab_order">Egen rekkefølge i andre faner</string>
+    <string name="tab_order_sort">Sorteringsrekkefølge i andre faner</string>
+    <string name="tab_order_letters">Grupper etter bokstav i andre faner</string>
+    <string name="tab_order_scrollbar">Rullefelt i andre faner</string>
+    <string name="tab_order_scroller">Stil på rullefeltet i andre faner</string>
+    <string name="letters_fade">Ton ned appene på andre bokstaver</string>
+    <string name="letters_fade_summary">Når du har dratt langs bokstavene, er bare appene på den bokstaven tydelige til du ruller eller åpner en app</string>
+    <string name="remove_empty_pages_summary_short">De forsvinner når du forlater dem</string>
+    <string name="keep_empty_page">Behold én tom side</string>
+    <string name="keep_empty_page_summary">Når dette er av, forsvinner alle tomme sider unntatt startsiden</string>
+    <string name="show_blank_icons">Vis gjennomsiktige ikoner</string>
+    <string name="show_blank_icons_summary">En svak rutete sirkel der hvert av dem er, så du finner og kan flytte dem. Når du drar noe, vises de alltid.</string>
+    <plurals name="icon_pack_icons">
+        <item quantity="one">%d ikon</item>
+        <item quantity="other">%d ikoner</item>
+    </plurals>
+    <!-- What is set on the home screen itself (HowToRow): its name, how to get there, and the words people type for it. The how-to names menu rows: write each as the menu has it (Edit, Icon, Name, Hide label, Double tap, Style, Resize, Stack another widget, Widgets &amp; shortcuts, Folder style, All pages, Make home page) and Your widgets as the group on the Widgets page. -->
+    <string name="how_app">Eget ikon, navn og etikett for én app</string>
+    <string name="how_app_line">Hold på appen og trykk Rediger, og så Ikon, Navn eller Skjul etiketten</string>
+    <string name="how_app_keywords">bytt ikon, endre ikon, ikonvelger, eget ikon, endre navn, nytt navn, per app, enkelt app, change icon</string>
+    <string name="how_icon_size">Størrelse og form på ett ikon eller én mappe</string>
+    <string name="how_icon_size_line">Hold på det på hjemskjermen, trykk Endre størrelse og dra i en kant. Når det er større, har Rediger valget Bakgrunn på flisen.</string>
+    <string name="how_icon_size_keywords">stort ikon, større ikon, bredt ikon, høyt ikon, endre størrelse, endre størrelse på appikon, stor mappe, flis, fri form, large icon</string>
+    <string name="how_gestures">Bevegelser på ett ikon</string>
+    <string name="how_gestures_line">Hold på et ikon på startskjermen og trykk Rediger, og velg så et sveip eller Dobbelttrykk</string>
+    <string name="how_gestures_keywords">sveip på ikon, appbevegelse, dobbelttrykk på ikon, ikonhandling</string>
+    <string name="how_widget">Utseende og størrelse på én modul</string>
+    <string name="how_widget_line">Velg den under Modulene dine, eller hold på den og trykk Stil. Endre størrelse er i samme meny.</string>
+    <string name="how_widget_keywords">widget, modulstil, modulinnstillinger, større modul, klokke, bilderamme, batteri, mediespiller, skjermtid</string>
+    <string name="how_stack_line">Hold på en modul på startskjermen og trykk Stable en modul til</string>
+    <string name="how_stack_keywords">widget stack, stable moduler, flere moduler på ett sted</string>
+    <string name="how_add_widget">Legg til en modul</string>
+    <string name="how_add_widget_line">Hold på et tomt sted på startskjermen og trykk Moduler og snarveier</string>
+    <string name="how_add_widget_keywords">ny modul, widget, klokke, kalender, batteri, mediespiller, bilderamme, vær</string>
+    <string name="how_folder">Egen stil for én mappe</string>
+    <string name="how_folder_line">Hold på mappen og trykk Mappestil</string>
+    <string name="how_home_page">Velg startsiden</string>
+    <string name="how_home_page_line">Hold på et tomt sted på startskjermen og trykk Alle sider. Trykk Gjør til startside i menyen til en side.</string>
+    <string name="how_home_page_keywords">standardside, hovedside, home page</string>
+    <!-- Widgets page: its first group, a row for each widget on the home screen, and what it says with none. Widgets &amp; shortcuts is the button in edit mode. -->
+    <string name="your_widgets">Modulene dine</string>
+    <string name="your_widgets_none">Ingen moduler ennå. Hold på et tomt sted på startskjermen og trykk Moduler og snarveier.</string>
+    <!-- Icons and labels: the pages with Custom labels on, whose labels these settings do not change. As icon_size_own_on. -->
+    <string name="labels_own_on">Har egne etiketter: %1$s</string>
+    <string name="on_each_page">På hver side</string>
+    <string name="page_labels_here">Etiketter som valgt her</string>
+    <string name="page_labels_own">Egendefinerte etiketter</string>
+    <string name="page_labels_off">Etiketter av</string>
+    <string name="label_even_rows_all_summary">Radene holder av plass til etiketter på to linjer: appskuff, mapper, søkeresultater og Søk etter forbokstav</string>
+    <string name="needs_two_line_labels">Etiketter på én linje er på for denne siden</string>
+    <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
+    <string name="kind_followed">Følges av: %1$s</string>
+    <string name="kind_own">Egendefinert stil: %1$s</string>
+    <string name="kind_bare">Uten bakgrunn: %1$s</string>
+    <!-- In the sheet those rows open: the parts a change there does not reach. -->
+    <string name="kind_sheet_own">Endres ikke her, med Egendefinert stil: %1$s</string>
+    <string name="kind_sheet_bare">Endres ikke her, uten bakgrunn: %1$s</string>
+    <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
+    <string name="style_sheet_keywords">opasitet, gjennomsiktighet, uskarphet, blur, fargeovergang, kontrast, tekstfarge, skriftfarge, aksentfarge, kopier farger</string>
+    <!-- Home screen page, its link row Launcher style while Launcher styles (beta) in Labs is off: the style there is now, and where the others are. Grid, List and Index as mode_grid, mode_list and mode_index. -->
+    <!-- Words settings search finds the launcher styles by, besides their names. -->
+    <string name="home_style_keywords">stil for startskjermen, liste som startskjerm</string>
+    <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
+    <string name="section_labs_summary">Startskjermstiler, skjermoppsett og andre eksperimenter</string>
+    <!-- The groups of the Folders page, and of one folder's own page, after Folder icon: they are about the open folder, not its icon. -->
+    <string name="group_open_folder">Åpen mappe</string>
+    <string name="group_open_folder_look">Farger og kantlinje på åpen mappe</string>
+    <string name="group_open_folder_apps">Appene i åpen mappe</string>
+    <string name="group_open_folder_layout">Oppsett for åpen mappe</string>
+    <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
+    <string name="group_menu_items">Menyelementer</string>
+    <string name="group_menu_opening">Åpning og rulling</string>
+    <string name="group_vibration">Vibrasjon</string>
+    <!-- Both search bar pages: the group with Show Search in the bar and the bar's buttons. -->
+    <string name="group_bar_contents">I søkefeltet</string>
+    <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->
+    <string name="kind_style">Stilen til %1$s</string>
+    <string name="kind_style_summary">Endrer alle delene som følger den</string>
+    <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
+    <string name="set_on_page">%1$s · siden %2$s</string>
+    <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
+    <string name="tab_bar_empty">Ingen faner ennå</string>
+    <string name="drawer_tab_fit">Faner det ikke er plass til</string>
+    <string name="tab_fit_swipe">Sveip sidelengs</string>
+    <string name="tab_fit_rows">Flere rader</string>
+    <string name="drawer_tab_fit_keywords">bryt, to rader, flere rader, mer enn én rad, rull faner, alle faner synlige</string>
+    <string name="needs_tab_bar_on">Trenger Fanelinje, på Fanelinje-siden</string>
+    <string name="needs_no_remembered_tab">Brukes ikke mens Husk posisjonen, på Appskuff-siden, er på</string>
+    <string name="needs_no_tab_swipe">Brukes ikke mens Sveip mellom faner, på Fanelinje-siden, er på</string>
+    <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
+    <string name="tab_bar_hidden_notice">Fanelinjen er skjult, så fanene vises ikke i skuffen. Slå på Fanelinje på Fanelinje-siden for å få dem tilbake.</string>
+    <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->
+    <string name="tab_order_about">Sorteringsrekkefølge og bokstaver i alle faner unntatt Alle</string>
+    <string name="tab_scrollbar">Eget rullefelt i andre faner</string>
+    <string name="tab_scrollbar_about">Rullefeltet og stilen på det i alle faner unntatt Alle</string>
+
+    <string name="icon_size_original">Opprinnelig størrelse</string>
+    <!-- Edit of a home screen icon or folder resized to more than one cell. -->
+    <string name="tile_background">Bakgrunn på flisen</string>
+    <string name="tile_background_note">En plate bak ikonet og navnet, i samme stil som widgetene</string>
 </resources>

@@ -27,6 +27,9 @@ class StickyGroupLabels(context: Context, private val adapter: SettingsAdapter) 
     var coveredTo = 0
         private set
 
+    // As tall as it is where one is stuck, whether one is now or not.
+    val strip: Int get() = label?.let { topPad + it.height } ?: 0
+
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val topPad = context.resources.getDimensionPixelSize(R.dimen.space_sm)
     private val stripPaint = Paint()

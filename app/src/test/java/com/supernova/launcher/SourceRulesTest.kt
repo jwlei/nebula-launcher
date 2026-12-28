@@ -41,11 +41,29 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `the drawer's extras are changed where they are stored`() {
+        // They are one text for many settings: written whole from the prefs on
+        // screen, which trail the store, a change took back the one before it.
+        val whole = Regex("""(\bset|(?<!Part)Write)\(\s*(\w+\.)*Prefs?\.drawerExtras\b""")
+        assertEquals("use editDrawerExtras, or PartWrite.extras in a setAll", emptyList<String>(), filesMatching(whole))
+    }
+
+    @Test
     fun `editor sheets open through Sheets`() {
         // Sheets.open starts a sheet expanded; the widget picker tints its own plate.
         val allowed = listOf("ui/Dialogs.kt", "ui/WidgetPickerSheet.kt")
         val callers = filesMatching(Regex("""\bBottomSheetDialog\("""))
         assertEquals("open sheets with Sheets.open (ui/Dialogs.kt)", allowed, callers)
+    }
+
+    @Test
+    fun `launcher menus are made by newItemPopup`() {
+        // Its menus are the ones Back, Home and a tap outside close
+        // (activeItemPopup): one made elsewhere stayed up over the home
+        // screen. The settings preview only draws one.
+        val allowed = listOf("LauncherActivity.kt", "ui/settings/preview/SettingsPreviewView.kt")
+        val makers = filesMatching(Regex("""(?<!class )\bSupernovaPopupMenu\("""))
+        assertEquals("make a menu with LauncherActivity.newItemPopup", allowed, makers)
     }
 
     @Test

@@ -54,7 +54,7 @@ object WidgetPickerSheet {
         val surface = look.page
         val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
         val dialog = BottomSheetDialog(activity)
-        OpenDialogs.track(dialog)
+        Sheets.watch(dialog)
         // Nebula: the list's height fitted to the window (SheetFit).
         binding.widgetPickerRecycler.layoutParams.height =
             SheetFit.listHeightPx(activity, binding.widgetPickerRecycler.layoutParams.height)

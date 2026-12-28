@@ -149,7 +149,10 @@ data class DrawerSearchBarConfig(
     val indexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     // Nebula (H3): the button's one place, beside the tabs or this bar; null
     // until set, read from indexButton and drawerIndexButton (DrawerSearchRow).
-    val indexPlace: IndexButtonPlace? = null
+    val indexPlace: IndexButtonPlace? = null,
+    // Nebula: with the bar at the bottom, its results are laid out from it
+    // up, the best one nearest (SearchGrowUp.inDrawer).
+    val resultsUp: Boolean = false
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 
@@ -182,7 +185,12 @@ data class SearchFinds(
     // QuickActionProvider.
     val actions: Boolean = true,
     // PhoneSettingsProvider.
-    val phoneSettings: Boolean = true
+    val phoneSettings: Boolean = true,
+    // The top result's own shortcuts on its card (SearchTopHit.showsShortcuts).
+    val topShortcuts: Boolean = true,
+    // The top result as a card at all; off, it is a tile like the others
+    // (SearchTopHit.showsCard).
+    val topCard: Boolean = true
 )
 
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to
@@ -195,7 +203,9 @@ data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
     val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
     // Nebula: here as LauncherPrefs takes no more fields.
-    val finds: SearchFinds = SearchFinds()
+    val finds: SearchFinds = SearchFinds(),
+    // Nebula: how a floating search window comes.
+    val windowAnimation: SearchWindowAnimation = SearchWindowAnimation.FADE
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

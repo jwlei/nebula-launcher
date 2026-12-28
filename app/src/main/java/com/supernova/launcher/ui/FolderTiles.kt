@@ -17,8 +17,7 @@ import com.supernova.launcher.data.LauncherItem
 internal fun ItemIcons.drawFolderTiles(adapter: FolderMemberAdapter) {
     adapter.decorateIcon = { icon, member ->
         if (member.itemType == ItemType.FOLDER) {
-            val count = if (icon != null) folderBadgeCount(member) else 0
-            if (icon != null && count > 0) badgeDrawable(icon, count) else icon
+            icon?.let { withFolderBadge(it, member) }
         } else {
             withBadge(icon, member)
         }

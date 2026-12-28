@@ -10,6 +10,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.WidgetRoom
 
 // Nebula: the home screen's widgets, a page under Home screen (B2): first
+// each widget there is, leading to its own page (YourWidgets), then
 // what every widget takes unless it is given its own on its own page (its
 // corner, its room and its steps), then the Widgets look, which only the
 // widgets set to it wear. That is a surface's (WIDGETS), on the rows every
@@ -18,12 +19,13 @@ internal class WidgetsPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val rows: SettingsCatalogue.Rows,
-    private val template: SurfaceTemplate
+    private val template: SurfaceTemplate,
+    private val actions: SettingsCatalogue.Actions
 ) {
 
     fun section(borderColor: BorderSettings.ColorRow): SettingsSection = SettingsSection(
         R.string.widgets_page,
-        listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
+        listOf(SettingItem.Preview(PreviewKind.WIDGETS)) + YourWidgets(context, viewModel, actions).rows() +
             SettingItem.Header(R.string.widgets_every) + corner() + room() + precision() +
             SettingItem.Header(R.string.widget_look_theme) + wearers() +
             template.whose(SurfaceId.WIDGETS) + template.look(SurfaceId.WIDGETS, borderColor, own())

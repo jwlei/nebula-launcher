@@ -4,11 +4,12 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// Nebula: widget precision (B3). A widget's cells and spans are counted in
+// Nebula: grid precision (B3). A widget's cells and spans are counted in
 // steps of a cell, its own per axis (LauncherItem.unitsX/unitsY): 1 for whole
-// cells, up to an eighth. Widget precision (the setting, or the widget's own)
-// says which steps a move or a resize snaps to (steps). Icons don't take
-// these: Icons between cells (subgrid) still puts them on half cells.
+// cells, up to an eighth. Grid precision (the setting, or the widget's own)
+// says which steps a move or a resize snaps to (steps). An icon or a folder
+// larger than a cell takes them too (LargeIcons, #19), never under one cell;
+// one of a cell stands where Icons between cells (subgrid) lets it.
 object WidgetUnits {
 
     private const val WHOLE = 1
@@ -53,8 +54,8 @@ object WidgetUnits {
 
     fun of(item: LauncherItem): Steps = Steps(item.unitsX.coerceAtLeast(1), item.unitsY.coerceAtLeast(1))
 
-    // A widget whose four fields count anything but whole cells.
-    fun fine(item: LauncherItem): Boolean = item.itemType == ItemType.WIDGET && of(item).fine
+    // An item whose four fields count anything but whole cells.
+    fun fine(item: LauncherItem): Boolean = of(item).fine
 
     // The steps a level gives on cells `cellWidth` by `cellHeight` (any one
     // unit): across the level, down the level whose step is nearest in
@@ -90,7 +91,7 @@ object WidgetUnits {
     // Whether `cells` lies on one of a level's steps. The slack is the same
     // in cells at every level, a sliver of a Fine positioning step: counted
     // in a level's own steps it let a hundredth off a whole cell pass as on it.
-    private fun onStep(cells: Float, level: Int): Boolean {
+    internal fun onStep(cells: Float, level: Int): Boolean {
         val steps = cells * level
         return abs(steps - steps.roundToInt()) < ON_STEP * level / FINE
     }
@@ -101,6 +102,7 @@ object WidgetUnits {
         item.copy(unitsX = steps.x, unitsY = steps.y, halfCells = steps == HALVES)
 
     val HALVES = Steps(HALF, HALF)
+    val WHOLES = Steps(WHOLE, WHOLE)
 
     // A widget from before the steps (model version 6 and older, or written
     // back by such a build): halfCells meant halves both ways.

@@ -376,7 +376,14 @@ class LauncherRepository(private val context: Context) {
                         workspaceY = workspaceY?.coerceIn(0f, 1f),
                         folderId = null,
                         rank = 0
-                    )
+                    ).let {
+                        // A large icon in Grid precision's steps (#19).
+                        if (moving.isLargeIcon && workspaceX != null && workspaceY != null) {
+                            LargeIconSteps.droppedAt(it, workspaceX, workspaceY, LargeIcons.Grid(cols, rows))
+                        } else {
+                            it
+                        }
+                    }
                     // Occupied destination: relocate to the nearest free
                     // cell, or bounce the drop entirely (with any
                     // displacement undone) when the page is full.
@@ -618,7 +625,9 @@ class LauncherRepository(private val context: Context) {
         var saved = false
         mutateFitted(cols, rows) { current ->
             val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
-                ?: return@mutateFitted current
+                // Nebula: an icon or a folder, whose neighbours move aside.
+                ?: return@mutateFitted LargeIcons.withCells(current, itemId, rect, LargeIcons.Grid(cols, rows))
+                    ?.also { saved = true } ?: current
             val width = (rect.right - rect.left).coerceIn(WidgetUnits.MIN_SPAN, cols.toFloat())
             val height = (rect.bottom - rect.top).coerceIn(WidgetUnits.MIN_SPAN, rows.toFloat())
             // Nebula: one hanging over the grid's edge (Fine positioning)
@@ -680,7 +689,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun setWidgetScale(itemId: String, percent: Int?) =
         editWidget(itemId) { it.copy(widgetScale = WidgetScale.stored(percent)) }
 
-    // Nebula: a widget's own precision, null to follow Widget precision.
+    // Nebula: a widget's own precision, null to follow Grid precision.
     suspend fun setWidgetPrecision(itemId: String, level: Int?) =
         editWidget(itemId) { it.copy(widgetPrecision = level?.takeIf { l -> l in WidgetUnits.LEVELS && l > 1 }) }
 
@@ -698,10 +707,16 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    // Long-press > Large icon / Normal icon. Nothing changes where the
-    // page has no room for it (the caller says so first).
-    suspend fun setIconSize(itemId: String, large: Boolean, cols: Int, rows: Int) {
-        mutateFitted(cols, rows) { current -> LargeIcons.withIconSize(current, itemId, large, cols, rows) ?: current }
+    // Nebula: Tile background in an icon's or a folder's Edit.
+    // style: its own colours, null for the Widgets look.
+    suspend fun setTileBackground(itemId: String, on: Boolean, style: com.supernova.launcher.ui.theme.SurfaceStyle?) {
+        mutate { current ->
+            current.copy(
+                items = current.items.map {
+                    if (it.id == itemId) it.copy(tileBackground = on, tileStyle = style) else it
+                }
+            )
+        }
     }
 
     suspend fun restackItem(itemId: String, toFront: Boolean) {
@@ -834,10 +849,10 @@ class LauncherRepository(private val context: Context) {
     // Empty pages past the one allowed go (emptyPagesToRemove). The pages
     // after each one move down. Returns the pages removed, by their old
     // numbers, in order.
-    suspend fun removeEmptyPages(keep: Set<Int>): List<Int> {
+    suspend fun removeEmptyPages(keep: Set<Int>, keepOne: Boolean = true): List<Int> {
         var removed = emptyList<Int>()
         renumberPages({ _, page -> PageNumbers.without(page, removed) }) { current ->
-            removed = emptyPagesToRemove(current, keep)
+            removed = emptyPagesToRemove(current, keep, keepOne)
             withoutPages(current, removed)
         }
         return removed
@@ -1034,6 +1049,13 @@ class LauncherRepository(private val context: Context) {
                 }
             })
         }
+    }
+
+    // Nebula: Icons by place (PlacedIcons): what the change replaced, for Undo.
+    suspend fun editPlacedIcons(change: (LauncherModel) -> LauncherModel): Map<String, AppOverride?> {
+        var replaced = emptyMap<String, AppOverride?>()
+        mutate { current -> change(current).also { replaced = PlacedIcons.replaced(current, it) } }
+        return replaced
     }
 
     suspend fun resetCustomIcons(kinds: Set<CustomIcons.Kind>) {
@@ -1260,18 +1282,18 @@ class LauncherRepository(private val context: Context) {
         val droppedMissingApps: Int get() = droppedApps.size
 
         // What an import tells the user, a sentence for each count:
-        // "Restored 12 items. Skipped 1 missing app." Before it is
-        // confirmed, the first says what it will restore. Nebula: and the
+        // "Restored 12 items. Skipped 1 missing app." Nebula: before it is
+        // confirmed, not the first, which helps no one choose; and the
         // missing apps are named on a line under their sentence; not after
         // it, in a toast, which Android 12 and later cut at two lines.
         fun summary(res: Resources, preview: Boolean = false): String {
-            val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
+            val total = R.plurals.backup_imported_count
             val counts = listOf(
                 total to restored,
                 R.plurals.backup_dropped_apps to droppedMissingApps,
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
-            ).filter { (text, count) -> if (text == total) home else count > 0 }
+            ).filter { (text, count) -> if (text == total) home && !preview else count > 0 }
                 .map { (text, count) ->
                     val sentence = res.getQuantityString(text, count, count)
                     val names = if (preview && text == R.plurals.backup_dropped_apps) {
@@ -1301,7 +1323,27 @@ class LauncherRepository(private val context: Context) {
         // its empty snapshot would push a real backup out.
         snapshotFirst: Boolean = true,
         preview: Boolean = false
-    ): ImportResult {
+    ): ImportResult = restore(readBackup(raw), isInstalled, widgetBound, snapshotFirst, preview)
+
+    // Nebula: what a restore of an automatic backup would bring, for its card
+    // under Automatic backups (AutoBackupsSheet): what restore() would write,
+    // not all the file holds. Only reads.
+    suspend fun backupSetup(
+        file: File,
+        isInstalled: (packageName: String, userSerial: Long) -> Boolean,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): BackupPayload = withContext(Dispatchers.IO) {
+        val payload = readBackup(file.readText())
+        payload.copy(
+            model = RestoredLayout.of(payload.model, isInstalled, widgetBound).model,
+            prefs = restoredPrefs(payload.prefs, widgetBound),
+            themes = com.supernova.launcher.ui.theme.ThemeFiles.restorable(payload.themes)
+        )
+    }
+
+    // One of Super Launcher's own backups, brought up to this build and this
+    // phone's profiles. Throws for a file that is none.
+    private suspend fun readBackup(raw: String): BackupPayload {
         val payload = runCatching { backupJson.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
@@ -1328,12 +1370,14 @@ class LauncherRepository(private val context: Context) {
         }
         val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current.copy(model = named)))
         // Each bar's own search behaviour, folded into one (SearchUnify).
-        val carried = retired.copy(prefs = SearchUnify.carried(retired.prefs))
+        // A folder's shade and blur, an amount for each place (FolderBehindMove).
+        // Even row spacing, Icons and labels' with a page's own over it (EvenRowsMove).
+        val prefs = EvenRowsMove.carried(FolderBehindMove.carried(SearchUnify.carried(retired.prefs)))
+        val carried = retired.copy(prefs = prefs)
         // Nebula: before anything is looked up here by its profile.
         val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
         val now = LauncherPreferences.decode(context.supernovaStore.data.first())
-        val here = moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
-        return restore(here, isInstalled, widgetBound, snapshotFirst, preview)
+        return moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
     }
 
     // Nebula: what a backup held in settings since retired, in the ones
@@ -1433,31 +1477,13 @@ class LauncherRepository(private val context: Context) {
         snapshotFirst: Boolean = true,
         preview: Boolean = false
     ): ImportResult {
-        val migrated = ModelMigrations.migrate(payload.model)
-
-        // Apps that vanished since the backup would render as dead icons.
-        val skipped = SkippedApps.itemsOf(LauncherModes.itemsOf(migrated), isInstalled)
-        val missing = skipped.map { it.id }.toSet()
+        val layout = RestoredLayout.of(payload.model, isInstalled, widgetBound)
+        val validated = layout.model
         // Nebula: private here counts too, in a backup from before it was.
         // Read before the restore below replaces it.
         val unnamed = SkippedApps.unnamed(payload.prefs) +
             SkippedApps.unnamed(LauncherPreferences.decode(context.supernovaStore.data.first()))
-
-        // A folder left empty goes, and one that held only that folder too.
-        // Another launcher's folder of only folders or widgets arrives empty.
-        val validated = LauncherModes.onEvery(migrated) { layout ->
-            val kept = layout.items.filterNot { it.id in missing }
-            RestoredWidgets.withStaleCleared(
-                layout.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
-                widgetBound
-            )
-        }
-        val restoredPrefs = if (widgetBound(payload.prefs.searchBarWidgetId, payload.prefs.searchBarWidgetProvider)) {
-            payload.prefs
-        } else {
-            payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
-        }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
-            .let { withDockWidgetsChecked(it, widgetBound) }
+        val restoredPrefs = restoredPrefs(payload.prefs, widgetBound)
 
         if (!preview) {
             applyRestore(validated, restoredPrefs, snapshotFirst)
@@ -1474,11 +1500,23 @@ class LauncherRepository(private val context: Context) {
 
         return ImportResult(
             restored = validated.items.size,
-            droppedApps = SkippedApps.told(SkippedApps.appsOf(skipped), unnamed),
+            droppedApps = SkippedApps.told(SkippedApps.appsOf(layout.skipped), unnamed),
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
                 if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )
     }
+
+    // A backup's settings as a restore writes them: without the widgets that
+    // are not bound here.
+    private fun restoredPrefs(
+        prefs: LauncherPrefs,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): LauncherPrefs = if (widgetBound(prefs.searchBarWidgetId, prefs.searchBarWidgetProvider)) {
+        prefs
+    } else {
+        prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
+    }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
+        .let { withDockWidgetsChecked(it, widgetBound) }
 
     // The drawer dock's widgets that are not this install's go: a dead id
     // shows nothing, and a live one is some other widget's.
@@ -1645,7 +1683,8 @@ class LauncherRepository(private val context: Context) {
         }
     } else {
         current.items.firstOrNull {
-            it.container == ContainerType.WORKSPACE && it.page == page && it.cellX == cellX && it.cellY == cellY &&
+            it.container == ContainerType.WORKSPACE && it.page == page &&
+                LargeIconSteps.firstCell(it) == cellX to cellY &&
                 it.id != excludeId
         }
     }
@@ -1667,11 +1706,9 @@ class LauncherRepository(private val context: Context) {
             cellY = target.cellY,
             workspaceX = target.workspaceX,
             workspaceY = target.workspaceY,
-            // A folder made on a large icon is as large.
-            spanX = target.spanX,
-            spanY = target.spanY,
             label = context.getString(R.string.folder)
-        )
+            // A folder made on a large icon is as large.
+        ).sizedAs(target)
 
         val itemsWithoutTarget = current.items.filterNot { it.id == target.id }
         val itemsWithMoving = if (itemsWithoutTarget.any { it.id == moving.id }) {
@@ -1763,14 +1800,17 @@ class LauncherRepository(private val context: Context) {
         // (the one in view, being filled) are never taken; when one of them is
         // empty it is the one, and every other empty page goes. Otherwise the
         // last empty page stays and the ones before it go.
-        internal fun emptyPagesToRemove(model: LauncherModel, keep: Set<Int>): List<Int> {
+        // Nebula: with keepOne off (Keep one empty page) that one goes too,
+        // unless it is all there is.
+        internal fun emptyPagesToRemove(model: LauncherModel, keep: Set<Int>, keepOne: Boolean = true): List<Int> {
             val occupied = model.items.filter { it.container == ContainerType.WORKSPACE }.map { it.page }.toSet()
             // The pager shows a page for every item, whatever pageCount says.
             val count = maxOf(model.pageCount, (occupied.maxOrNull() ?: -1) + 1)
             val empty = (0 until count).filter { it !in occupied }
             val spared = keep + model.defaultPage
             val removable = empty.filter { it !in spared }
-            return if (empty.any { it in spared }) removable else removable.dropLast(1)
+            val oneStays = if (keepOne) empty.none { it in spared } else removable.size == count
+            return if (oneStays) removable.dropLast(1) else removable
         }
 
         internal fun withoutPages(model: LauncherModel, pages: List<Int>): LauncherModel {
@@ -1921,21 +1961,22 @@ class LauncherRepository(private val context: Context) {
             if (FinePlacement.hasRoom(current, item, rect, cols to rows, exclude)) return item
 
             // A widget on half cells settles on whole ones when it has to
-            // move somewhere else.
+            // move somewhere else, and so does a large icon counted in steps.
+            val stepped = item.itemType == ItemType.WIDGET || WidgetUnits.fine(item)
             val (spanX, spanY) = WorkspaceGeometry.wholeSpans(rect)
             val cell = WorkspaceGeometry.nearestFreeCell(
                 model = current,
                 page = item.page,
                 nearCellX = (rect.left + rect.right) / 2f,
                 nearCellY = (rect.top + rect.bottom) / 2f,
-                spanX = if (item.itemType == ItemType.WIDGET) spanX else item.spanX,
-                spanY = if (item.itemType == ItemType.WIDGET) spanY else item.spanY,
+                spanX = if (stepped) spanX else item.spanX,
+                spanY = if (stepped) spanY else item.spanY,
                 cols = cols,
                 rows = rows,
                 excludeIds = exclude
             ) ?: return null
 
-            return if (item.itemType == ItemType.WIDGET) {
+            return if (stepped) {
                 WorkspaceGeometry.widgetOn(item, WorkspaceGeometry.cellRect(cell.first, cell.second, spanX, spanY))
             } else if (item.workspaceX == null || item.workspaceY == null) {
                 item.copy(cellX = cell.first, cellY = cell.second)
@@ -2017,6 +2058,7 @@ class LauncherRepository(private val context: Context) {
                 // itself): leave both where they are.
                 return current
             }
+            val freed = LargeIconSteps.firstCell(moving)
             val moved = current.copy(
                 items = current.items.map {
                     when {
@@ -2039,13 +2081,14 @@ class LauncherRepository(private val context: Context) {
                             else -> it.copy(
                                 container = ContainerType.WORKSPACE,
                                 page = moving.page,
-                                cellX = moving.cellX,
-                                cellY = moving.cellY,
+                                cellX = freed.first,
+                                cellY = freed.second,
                                 // A Large icon's own spot is the middle of its
-                                // four cells: the icon taking its place sits
-                                // on the first of them, not between them.
-                                workspaceX = moving.workspaceX.takeIf { moving.spanX <= 1 },
-                                workspaceY = moving.workspaceY.takeIf { moving.spanX <= 1 },
+                                // cells: the icon taking its place sits
+                                // on the first whole one it held
+                                // (LargeIcons.cellOf), not between them.
+                                workspaceX = moving.workspaceX.takeIf { !moving.isLargeIcon },
+                                workspaceY = moving.workspaceY.takeIf { !moving.isLargeIcon },
                                 rank = 0,
                                 folderId = null
                             )
@@ -2080,13 +2123,13 @@ class LauncherRepository(private val context: Context) {
                 cellY = folder.cellY,
                 workspaceX = folder.workspaceX,
                 workspaceY = folder.workspaceY,
-                // A large folder's last app is as large.
-                spanX = folder.spanX,
-                spanY = folder.spanY,
+                tileBackground = folder.tileBackground,
+                tileStyle = folder.tileStyle,
                 rank = folder.rank,
                 // Into the folder that held this one, if one did (#369).
                 folderId = folder.folderId
-            )
+                // A large folder's last app is as large.
+            )?.sizedAs(folder)
             // In the folder's place in the list too, which is its place in
             // the page's stacking.
             val next = current.copy(

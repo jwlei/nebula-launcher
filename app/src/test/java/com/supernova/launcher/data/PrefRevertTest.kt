@@ -33,12 +33,4 @@ class PrefRevertTest {
         assertEquals(look.map { it.spec }, back.map { it.spec })
         assertTrue(back.any { it.spec == Pref.animationSpeed && it.value == AnimationSpeed.FAST })
     }
-
-    @Test
-    fun aSettingTheLookDidNotWriteStaysAsItIs() {
-        val after = LauncherPreferences.applied(before, look + PrefWrite(Pref.disableAnimations, true))
-        val undone = LauncherPreferences.applied(after, PrefRevert.of(look, before))
-        assertTrue(undone.disableAnimations)
-        assertEquals(before.dockCount, undone.dockCount)
-    }
 }

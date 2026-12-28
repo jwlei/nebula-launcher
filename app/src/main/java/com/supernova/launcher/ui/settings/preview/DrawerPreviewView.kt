@@ -4,30 +4,39 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerClosing
+import com.supernova.launcher.ui.DrawerCut
+import com.supernova.launcher.ui.DrawerLeaving
+import com.supernova.launcher.ui.DrawerMotion
 import com.supernova.launcher.ui.DrawerOpenCurve
+import com.supernova.launcher.ui.DrawerPose
+import com.supernova.launcher.ui.DrawerRoom
 import com.supernova.launcher.ui.DrawerTransition
 import com.supernova.launcher.ui.Motion
+import com.supernova.launcher.ui.RowTiming
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // The drawer Transition animation picker's preview (#294): a mini home page
 // whose drawer opens in the chosen style, stays a moment and closes, on a
-// loop. It plays the drawer's own choreography (DrawerOpenCurve): the
-// desktop fades and drifts, the wallpaper dims, and the sheet slides up
-// with its content arriving late, or zooms or fades in place, at the
-// launcher's durations under the Animation speed pref. The sheet wears the
-// drawer's colours. Built in code with its icons, never from a layout.
+// loop. It plays the drawer's own choreography (DrawerMotion), at the
+// launcher's durations under the Animation speed pref and the system's
+// animator scale, or at normal speed by the pill (SpeedPill).
+// The sheet wears the drawer's colours. Built in code with its icons, never
+// from a layout.
 @android.annotation.SuppressLint("ViewConstructor")
 class DrawerPreviewView(
     context: Context,
     prefs: LauncherPrefs,
     icons: List<Drawable>,
     columns: Int
-) : FrameLayout(context) {
+) : FrameLayout(context), SpeedPreview {
 
     private val density = context.resources.displayMetrics.density
     private val home = MotionPreviewParts.page(context, icons, columns)
@@ -39,17 +48,31 @@ class DrawerPreviewView(
     private val content = MotionPreviewParts.page(context, icons.reversed(), columns).apply {
         setPadding(paddingLeft, paddingBottom, paddingRight, paddingBottom)
     }
+    // The dock's plate at the foot of the home page, while the drawer comes
+    // out of it or goes into it.
+    private val plate = View(context).apply {
+        background = GradientDrawable().apply {
+            cornerRadius = DOCK_HEIGHT_DP * density / 2
+            setColor(DOCK_COLOR)
+        }
+    }
+    private val pill: View
     private val sheet: FrameLayout
+    private val cut: DrawerCut
     private val dim = prefs.drawerBgDim
-    private val speed = prefs.animationSpeed.factor
+    private val speed = PreviewSpeed.of(context, prefs)
     private var transition = DrawerTransition.SLIDE_UP
-    private val clock = PreviewClock(this, ::onFrame)
+    private val room = DrawerRoom().apply { density = context.resources.displayMetrics.density }
+    private val pose = DrawerPose()
+    private val open = DrawerPose()
+    private var closing = DrawerClosing.SAME
+    private val clock = PreviewClock(this, ::onFrame, holdsStill = { speed.shown == 0f })
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         val look = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         val corner = SHEET_CORNER_DP * density
-        val pill = View(context).apply {
+        pill = View(context).apply {
             background = GradientDrawable().apply {
                 cornerRadius = PILL_HEIGHT_DP * density / 2
                 setColor(PILL_ALPHA or (look.text and RGB))
@@ -72,16 +95,32 @@ class DrawerPreviewView(
             }
             addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         }
+        cut = DrawerCut(sheet)
+        home.addView(
+            plate, LayoutParams(LayoutParams.MATCH_PARENT, (DOCK_HEIGHT_DP * density).toInt(), Gravity.BOTTOM)
+        )
         addView(home, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(scrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(sheet, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         draw(0f)
     }
 
-    fun show(transition: DrawerTransition) {
+    fun show(transition: DrawerTransition, closing: DrawerClosing) {
         this.transition = transition
+        this.closing = closing.after(transition)
+        val docked = transition == DrawerTransition.FROM_DOCK || this.closing == DrawerClosing.INTO_DOCK
+        plate.visibility = if (docked) VISIBLE else INVISIBLE
         replay()
     }
+
+    override val offersNormal: Boolean get() = speed.offersNormal
+
+    override var atNormal: Boolean
+        get() = speed.normal
+        set(value) {
+            speed.normal = value
+            replay()
+        }
 
     fun replay() {
         draw(0f)
@@ -99,52 +138,87 @@ class DrawerPreviewView(
     }
 
     private fun onFrame(elapsed: Long) {
-        val slides = transition == DrawerTransition.SLIDE_UP
-        val opening = scaled(if (slides) DrawerOpenCurve.SLIDE_MS else DrawerOpenCurve.IN_PLACE_MS)
-        val closing = scaled(if (slides) DrawerOpenCurve.SLIDE_CLOSE_MS else DrawerOpenCurve.IN_PLACE_MS)
+        val opening = scaled(openingMs(transition))
+        val closeMs = if (closing == DrawerClosing.SAME) transition.closeMs else closing.ms
+        val shutting = scaled(closeMs)
         val closeAt = IDLE_MS + opening + HOLD_MS
-        val t = elapsed % (closeAt + closing + PAUSE_MS)
-        draw(
-            when {
-                t < IDLE_MS -> 0f
-                t < IDLE_MS + opening -> Motion.OUT.getInterpolation((t - IDLE_MS) / opening.toFloat())
-                t < closeAt -> 1f
-                t < closeAt + closing -> 1f - Motion.OUT.getInterpolation((t - closeAt) / closing.toFloat())
-                else -> 0f
+        val t = elapsed % (closeAt + shutting + PAUSE_MS)
+        when {
+            t < IDLE_MS -> draw(0f)
+            t < closeAt -> {
+                val into = (t - IDLE_MS) / speed.shown
+                rise(into)
+                draw(eased(into, transition.openMs))
             }
-        )
+            t < closeAt + shutting -> draw(1f - eased((t - closeAt) / speed.shown, closeMs), closing)
+            else -> draw(0f)
+        }
     }
 
-    private fun scaled(baseMs: Long): Long = (baseMs * speed).toLong().coerceAtLeast(1L)
+    // How long an opening moves anything.
+    private fun openingMs(transition: DrawerTransition): Long =
+        if (transition == DrawerTransition.ROWS_RISE) RowTiming.TOTAL_MS.toLong() else transition.openMs
+
+    private fun eased(ms: Float, ofMs: Long): Float =
+        if (ms >= ofMs) 1f else Motion.OUT.getInterpolation(ms / ofMs)
+
+    private fun scaled(baseMs: Long): Long = (baseMs * speed.shown).toLong().coerceAtLeast(1L)
+
+    // Rows rise's rows, this many ms into the opening; in place in the others.
+    private fun rise(ms: Float) {
+        val rows = content.getChildAt(0) as ViewGroup
+        for (index in 0 until rows.childCount) {
+            val part = if (transition == DrawerTransition.ROWS_RISE) RowTiming.part(ms, index) else 1f
+            val shown = Motion.OUT.getInterpolation(part)
+            rows.getChildAt(index).alpha = shown
+            rows.getChildAt(index).translationY = RowTiming.RISE_DP * density * (1f - shown)
+        }
+    }
 
     // The whole picture at open progress p, as the drawer draws it.
-    private fun draw(p: Float) {
-        val travel = height.toFloat()
-        home.alpha = DrawerOpenCurve.homeAlpha(p)
-        home.translationY = -DrawerOpenCurve.homeShift(p) * travel
+    private fun draw(p: Float, leaving: DrawerClosing = DrawerClosing.SAME) {
+        room.width = width.toFloat()
+        room.height = height.toFloat()
+        room.side = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1 else 1
+        room.startX = room.width / 2f
+        room.startY = room.height * SWIPE_FROM
+        room.dock.set(
+            plate.left.toFloat(), plate.top.toFloat(), plate.right.toFloat(), plate.bottom.toFloat(),
+            plate.height / 2f
+        )
+        if (leaving == DrawerClosing.SAME) {
+            DrawerMotion.opening(transition, p, room, pose)
+        } else {
+            DrawerMotion.opening(transition, 1f, room, open)
+            open.window.whole(room)
+            DrawerLeaving.at(leaving, open, 1f - p, room, pose)
+        }
+        home.alpha = pose.home.alpha
+        home.translationX = pose.home.x
+        home.translationY = pose.home.y
+        home.scaleX = pose.home.scale
+        home.scaleY = pose.home.scale
         scrim.alpha = DrawerOpenCurve.scrimAlpha(p, dim)
         sheet.visibility = if (p > 0f) VISIBLE else INVISIBLE
-        if (transition == DrawerTransition.SLIDE_UP) {
-            sheet.translationY = (1f - p) * travel
-            sheet.alpha = 1f
-            sheet.scaleX = 1f
-            sheet.scaleY = 1f
-            content.alpha = DrawerOpenCurve.contentAlpha(p)
-        } else {
-            val zoom = transition == DrawerTransition.ZOOM
-            val scale = if (zoom) DrawerOpenCurve.ZOOM_FROM + (1f - DrawerOpenCurve.ZOOM_FROM) * p else 1f
-            sheet.translationY = 0f
-            sheet.alpha = p
-            sheet.scaleX = scale
-            sheet.scaleY = scale
-            content.alpha = 1f
-        }
+        sheet.translationX = pose.x
+        sheet.translationY = pose.y
+        sheet.alpha = pose.alpha
+        sheet.scaleX = pose.scale
+        sheet.scaleY = pose.scale
+        content.alpha = pose.content
+        content.translationY = pose.rise
+        pill.alpha = pose.field
+        cut.show(pose.window)
     }
 
     private companion object {
         const val IDLE_MS = 700L
         const val HOLD_MS = 1000L
         const val PAUSE_MS = 300L
+        // How far down the page the swipe that opens it begins.
+        const val SWIPE_FROM = 0.75f
+        const val DOCK_HEIGHT_DP = 28f
+        const val DOCK_COLOR = 0x40FFFFFF
         // The drawer sheet's top corners (bg_drawer).
         const val SHEET_CORNER_DP = 24f
         const val PILL_HEIGHT_DP = 28f

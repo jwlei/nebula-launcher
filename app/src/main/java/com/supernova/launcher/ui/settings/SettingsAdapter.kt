@@ -9,6 +9,7 @@ import android.view.ViewOutlineProvider
 import android.widget.CompoundButton
 import android.widget.SeekBar
 import androidx.annotation.StringRes
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -97,7 +98,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     fun isGroupCard(position: Int): Boolean =
         position in visible.indices && visible[position] !is SettingItem.Header &&
             visible[position] !is SettingItem.Preview && visible[position] !is AboutBanner &&
-            visible[position] !is LockButtons
+            visible[position] !is LockButtons && visible[position] !is WhatsNewCard
 
     fun isLabel(position: Int): Boolean = position in visible.indices && visible[position] is SettingItem.Header
 
@@ -113,8 +114,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     // Where the row sits among the open groups (SettingsBlocks): inside as
-    // many as its nesting depth, one more under an open accordion, and
-    // whether it is an open one's own row.
+    // many as its nesting depth, one more under an open accordion, whether
+    // it is an open one's own row, and whether it goes on from the row over it.
     fun placeOf(position: Int): SettingsBlocks.Place = places.getOrNull(position) ?: SettingsBlocks.Place(0)
 
     private var places: List<SettingsBlocks.Place> = emptyList()
@@ -135,7 +136,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
         val nested = nestDepths[item] ?: 0
         val depth = if (isGroupCard(position)) SettingsBlocks.depth(nested, underAccordion[position]) else 0
-        return SettingsBlocks.Place(depth, opens && isOpen(item))
+        return SettingsBlocks.Place(depth, opens && isOpen(item), item.goesOn)
     }
 
     private fun shape(position: Int, item: SettingItem): SettingsBlocks.Shape {
@@ -193,6 +194,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         val row = rowAt(spot)
         return if (row == null) -1 else visible.indexOfFirst { it === row }
     }
+
+    fun spotAt(position: Int): RowSpot? = visible.getOrNull(position)?.let { RowSpot.of(it, items) }
 
     // Sets the row to flash on its next bind and opens what folds it away.
     // Its position, or -1 for a row the page doesn't show.
@@ -386,6 +389,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         is SettingItem.LabelGroup -> TYPE_LABEL_GROUP
         is AboutBanner -> TYPE_ABOUT_BANNER
         is LockButtons -> TYPE_LOCK_BUTTONS
+        is WhatsNewCard -> TYPE_WHATS_NEW
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -414,6 +418,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             TYPE_LOCK_BUTTONS -> LockButtons.Holder(
                 com.supernova.launcher.databinding.ItemSettingLockButtonsBinding.inflate(inflater, parent, false)
             )
+            TYPE_WHATS_NEW -> WhatsNewCard.Holder(
+                com.supernova.launcher.databinding.ItemSettingWhatsNewBinding.inflate(inflater, parent, false)
+            )
             TYPE_SECTION -> SectionHolder(
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
@@ -438,8 +445,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 (holder as LabelGroupHolder).bind(item, prefs, isOpen(item), turnMs)
             is AboutBanner -> (holder as AboutBanner.Holder).bind()
             is LockButtons -> (holder as LockButtons.Holder).bind(item, prefs)
+            is WhatsNewCard -> (holder as WhatsNewCard.Holder).bind(item)
         }
         indent(holder.itemView, position)
+        closeUp(holder.itemView, position)
         clipToCard(holder.itemView, position)
         holder.itemView.background = null
         flashIfLanding(holder, visible[position])
@@ -456,6 +465,18 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         if (!placed) return
         val px = (start * view.resources.displayMetrics.density).toInt()
         view.setPaddingRelative(px, view.paddingTop, view.paddingEnd, view.paddingBottom)
+    }
+
+    // A bar, a switch or a choice stands nearer the row under it when its
+    // setting goes on there: by as much for each, off its bottom padding, which
+    // is otherwise its top one. A block's label keeps its room.
+    private fun closeUp(view: View, position: Int) {
+        val item = visible[position]
+        val closes = item is SettingItem.Slider || item is SettingItem.Toggle ||
+            item is SettingItem.Row && !item.look.label
+        if (!closes) return
+        val nearer = if (placeOf(position + 1).goesOn) view.resources.getDimensionPixelSize(R.dimen.space_sm) else 0
+        view.updatePadding(bottom = view.paddingTop - nearer)
     }
 
     // The row called title that waiting waits on: its own card's, where the
@@ -728,12 +749,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.settingSeek.progress = current - item.min
             }
             binding.settingValue.text = item.display(current)
+            binding.settingBarHeader.others = BarHeader.texts(item, prefs)
             // Nebula: a bar that can't do anything now says why under it, in
             // place of its note, as a switch or a row does under its title.
             val blocked = item.blockedBy(prefs)
             val note = blocked?.let { binding.root.context.getString(it) } ?: item.note?.invoke(prefs)
-            binding.settingNote.text = note
-            binding.settingNote.visibility = if (note == null) View.GONE else View.VISIBLE
+            binding.settingNote.say(note, if (blocked == null) BarNote.texts(item, prefs) else emptyList())
             // A note with a link in it (blur's Take the picture now) takes taps.
             val linked = note is android.text.Spanned &&
                 note.getSpans(0, note.length, android.text.style.ClickableSpan::class.java).isNotEmpty()
@@ -741,7 +762,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
             bindWaiting(item, item.waitingOn(prefs), blocked != null)
             // Named, and its value read as the row shows it (not a percent).
-            val title = binding.root.context.getString(item.title)
+            val title = binding.root.context.getString(item.fullName)
+            binding.settingTitle.contentDescription = title
             binding.settingSeek.contentDescription = title
             androidx.core.view.ViewCompat.setStateDescription(binding.settingSeek, item.display(current))
             StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(current))
@@ -754,20 +776,27 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
                     // A stepper's tap lands here too: its new value is spoken from the stepper.
                     StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(value))
+                    item.noteAt?.let { binding.settingNote.say(it(previews.latestPrefs, value)) }
                     if (!fromUser) return
                     previews.onTick(item, value)
                     // No finger on it: an assistive change, with no release to write it.
-                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.set(value) }
+                    if (!previews.isTracking) {
+                        showPreview()
+                        SliderCommit.later(seekBar) { item.set(value) }
+                    }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = true
+                    binding.settingBarHeader.held = true
+                    showPreview()
                 }
 
                 // Committing on release keeps a drag from writing a value (and
                 // rebuilding the workspace) on every tick.
                 override fun onStopTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = false
+                    binding.settingBarHeader.held = false
                     item.set(item.min + seekBar.progress)
                 }
             })
@@ -818,9 +847,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             if (target == current) return false
             binding.settingSeek.progress = target - item.min
             binding.settingValue.text = item.display(target)
+            showPreview()
             previews.onTick(item, target)
             return true
         }
+
+        private fun showPreview() = previews.onHeld?.invoke(binding.settingBarHeader, binding.settingSeek)
     }
 
     // A Row in a card: its icon, the title, and its value on the right
@@ -1066,17 +1098,23 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         fun bind(item: SettingItem.LabelGroup, prefs: LauncherPrefs, expanded: Boolean, turnMs: Long) {
             binding.labelTitle.setText(item.title)
-            binding.labelSummary.text = binding.root.context.getString(
+            val summary = binding.root.context.getString(
                 R.string.label_group_summary, item.sizeDisplay(item.size(prefs)), item.fontInSummary(prefs)
             )
+            binding.labelSummary.text = listOfNotNull(summary, item.note(prefs)).joinToString("\n")
             // With labels off there is nothing to set: no summary, no band,
             // and the row's tap is the switch's.
             val shown = item.shown(prefs)
             binding.labelSummary.visibility = if (shown) View.VISIBLE else View.GONE
             // Nebula: the pill every fold has, counting the card's own
-            // controls (size, font, shadow, one line).
+            // controls (size, font, one line).
             NestPill.bind(binding.labelNest, if (shown) View.VISIBLE else View.INVISIBLE, LABEL_CONTROLS, expanded)
-            binding.labelNestDivider.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+            binding.labelNestDivider.visibility = when {
+                !item.hasSwitch -> View.GONE
+                shown -> View.VISIBLE
+                else -> View.INVISIBLE
+            }
+            binding.labelSwitch.visibility = if (item.hasSwitch) View.VISIBLE else View.GONE
             ChevronTurn.set(binding.labelNest.nestChevron, item, expanded, turnMs)
             binding.labelBody.visibility = if (expanded && shown) View.VISIBLE else View.GONE
             binding.labelHeader.setOnClickListener {
@@ -1092,6 +1130,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val size = item.size(prefs)
             if (!seek.isPressed) seek.progress = size - item.sizeMin
             binding.labelSizeValue.text = item.sizeDisplay(size)
+            binding.labelSizeHeader.others = listOf(item.sizeMin, item.sizeMax).map(item.sizeDisplay)
             StepperSpeech.name(binding.labelSizeDown, binding.labelSizeUp, R.string.label_size)
             speakSize(item.sizeDisplay(size))
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -1101,15 +1140,21 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     speakSize(item.sizeDisplay(value))
                     if (!fromUser) return
                     previews.onTick(item.previewSize, value)
-                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.setSize(value) }
+                    if (!previews.isTracking) {
+                        showPreview()
+                        SliderCommit.later(seekBar) { item.setSize(value) }
+                    }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = true
+                    binding.labelSizeHeader.held = true
+                    showPreview()
                 }
 
                 override fun onStopTrackingTouch(seekBar: SeekBar) {
                     previews.isTracking = false
+                    binding.labelSizeHeader.held = false
                     item.setSize(item.sizeMin + seekBar.progress)
                 }
             })
@@ -1129,8 +1174,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 item.pickFont()
             }
 
-            bindCheck(binding.labelShadowCheck, item.shadow(prefs), item.setShadow)
-            binding.labelShadowCell.setOnClickListener { binding.labelShadowCheck.toggle() }
             bindCheck(binding.labelSingleLineCheck, item.singleLine(prefs), item.setSingleLine)
             binding.labelSingleLineCell.setOnClickListener { binding.labelSingleLineCheck.toggle() }
         }
@@ -1163,9 +1206,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             if (target == current) return false
             binding.labelSizeSeek.progress = target - item.sizeMin
             binding.labelSizeValue.text = item.sizeDisplay(target)
+            showPreview()
             previews.onTick(item.previewSize, target)
             return true
         }
+
+        private fun showPreview() = previews.onHeld?.invoke(binding.labelSizeHeader, binding.labelSizeSeek)
 
         // Detached while syncing, so a rebind never reports a phantom toggle.
         private fun bindCheck(button: CompoundButton, checked: Boolean, set: (Boolean) -> Unit) {
@@ -1210,6 +1256,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val TYPE_LABEL_GROUP = 9
         const val TYPE_ABOUT_BANNER = 10
         const val TYPE_LOCK_BUTTONS = 11
+        const val TYPE_WHATS_NEW = 12
 
         const val ROW_CORNER_DP = 16f
         const val SLIDER_OVERHANG_DP = 8
@@ -1231,6 +1278,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         // Nebula: what the Label card's body holds, for its pill: the size
         // bar, the font, Shadow and Single line.
-        const val LABEL_CONTROLS = 4
+        const val LABEL_CONTROLS = 3
     }
 }

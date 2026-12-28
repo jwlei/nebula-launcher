@@ -4,6 +4,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.DrawerTabOrder
 import com.supernova.launcher.ui.settings.SettingItem.HiddenBy.Needs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,5 +40,45 @@ class ScrollbarHidesTest {
     fun aPlainScrollbarHasItsRowsButNotTheLetters() {
         assertNull(noScrollbar(list))
         assertEquals(R.string.scroller_style to Needs.OTHER, noLetterColumn(list).named())
+    }
+
+    private fun LauncherPrefs.others(change: DrawerTabOrder.() -> DrawerTabOrder) = DrawerTabOrder.with(this, change)
+
+    // With an order of their own the other tabs can have what All has not.
+    @Test
+    fun whatOnlyTheOtherTabsShowHasItsRowsToo() {
+        val letters = list.others { copy(own = true, scrollStyle = DrawerScrollStyle.ALPHABET) }
+        assertNull(noLetterColumn(letters))
+        // All's plain bar is still there for its colour.
+        assertNull(noPlainBar(letters))
+
+        val off = list.copy(drawerFastScroller = false)
+        val bar = off.others { copy(own = true, scrollbar = true) }
+        assertNull(noScrollbar(bar))
+        assertNull(noPlainBar(bar))
+        // The style of All's own waits for All's own bar.
+        assertEquals(R.string.drawer_scrollbar to Needs.ON, noBar(bar).named())
+    }
+
+    // The scrollbar's own switch is enough, whatever the order's says.
+    @Test
+    fun theLettersShowWithOnlyTheScrollbarApart() {
+        val bar = list.others { copy(ownBar = true, scrollStyle = DrawerScrollStyle.ALPHABET) }
+        assertNull(noLetterColumn(bar))
+        val order = list.others { copy(own = true, ownBar = false, scrollStyle = DrawerScrollStyle.ALPHABET) }
+        assertEquals(R.string.scroller_style to Needs.OTHER, noLetterColumn(order).named())
+    }
+
+    @Test
+    fun anOrderKeptForTheNextTimeBringsNoRows() {
+        val kept = list.others { copy(own = false, scrollStyle = DrawerScrollStyle.ALPHABET) }
+        assertEquals(R.string.scroller_style to Needs.OTHER, noLetterColumn(kept).named())
+    }
+
+    @Test
+    fun whereEveryListHasTheLettersThePlainBarHasNoRows() {
+        val letters = list.copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET)
+        assertEquals(R.string.scroller_style to Needs.OTHER, noPlainBar(letters).named())
+        assertEquals(R.string.scroller_style to Needs.OTHER, noPlainBar(letters.others { copy(own = true) }).named())
     }
 }

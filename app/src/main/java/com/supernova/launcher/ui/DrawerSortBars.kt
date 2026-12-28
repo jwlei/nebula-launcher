@@ -10,7 +10,6 @@ import android.widget.ImageView
 import androidx.core.content.ContextCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -18,13 +17,31 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // The drawer's in-place sort picker: a sort icon at the end of the strip
 // over the app list, which also carries the hairline under the top row. It
 // opens the order menu and writes the same setting the App drawer page
-// shows.
+// shows. Nebula: in the tab bar's row or the search bar's instead while there
+// is one (DrawerSortPlace); the strip alone put an empty band under the tabs
+// (#32).
 class DrawerSortBars(
     private val context: Context,
     private val divider: View,
-    private val viewModel: LauncherViewModel
+    private val viewModel: LauncherViewModel,
+    // Nebula: the ones beside the tabs and beside the search bar; none for a
+    // tab swiped in.
+    private val inRows: Map<DrawerSortPlace, ImageView> = emptyMap(),
+    // Nebula: the key of the tab showing, whose sort it is (DrawerTabOrder).
+    private val tab: () -> String? = { null }
 ) {
     private val listButton = button()
+
+    // Nebula: the one inside the search bar, which the drawer puts there with
+    // the bar's other buttons, in their colour (IndexInBar.tint).
+    val barButton: ImageView = IndexInBar.glyph(context, R.drawable.glyph_sort).apply {
+        background = PressScale.borderlessRipple(context)
+        visibility = View.GONE
+    }
+
+    // Nebula: where the button is now.
+    var place = DrawerSortPlace.OFF
+        private set
 
     // Over the app list: the hairline centred, the button at the end.
     val listBar: FrameLayout = FrameLayout(context).apply {
@@ -38,25 +55,37 @@ class DrawerSortBars(
     }
 
     init {
-        listButton.setOnClickListener { view -> pickListOrder(view) }
+        (inRows.values + listButton + barButton).forEach {
+            it.setOnClickListener { view ->
+                // Nebula: another sort moves every app.
+                if (!DrawerLock.refused(context, viewModel)) pickListOrder(view)
+            }
+        }
     }
 
     // topRow: the top row is showing; list: the list's button may show
-    // (no query is filtering it).
-    fun show(prefs: LauncherPrefs, topRow: Boolean, list: Boolean) {
-        val buttons = prefs.drawerSortButtons
-        listButton.contentDescription = context.getString(
+    // (no query is filtering it). prefs: as the tab's list goes by them.
+    fun show(prefs: LauncherPrefs, place: DrawerSortPlace, topRow: Boolean, list: Boolean) {
+        this.place = place
+        val name = context.getString(
             R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawerSort))
         )
+        (inRows.values + listButton + barButton).forEach { it.contentDescription = name }
+        // Nebula: a query leaves its room in the row, so nothing
+        // beside it moves, but in the search bar gives it to the query.
+        val inRow = if (list) View.VISIBLE else View.INVISIBLE
+        inRows.forEach { (at, button) -> button.visibility = if (at == place) inRow else View.GONE }
+        barButton.visibility = if (list && place == DrawerSortPlace.BAR_END) View.VISIBLE else View.GONE
+        val inList = list && place == DrawerSortPlace.LIST
         divider.visibility = if (topRow) View.VISIBLE else View.GONE
-        listButton.visibility = if (list && buttons) View.VISIBLE else View.GONE
-        listBar.visibility = if (topRow || (list && buttons)) View.VISIBLE else View.GONE
+        listButton.visibility = if (inList) View.VISIBLE else View.GONE
+        listBar.visibility = if (topRow || inList) View.VISIBLE else View.GONE
     }
 
     // The drawer's text colour, a step down as the unselected tabs are.
     fun applyColors(text: Int) {
         val color = androidx.core.graphics.ColorUtils.setAlphaComponent(text, ICON_ALPHA)
-        listButton.imageTintList = ColorStateList.valueOf(color)
+        (inRows.values + listButton).forEach { it.imageTintList = ColorStateList.valueOf(color) }
         listButton.background = RippleDrawable(
             ColorStateList.valueOf(androidx.core.graphics.ColorUtils.setAlphaComponent(text, RIPPLE_ALPHA)),
             null,
@@ -65,12 +94,12 @@ class DrawerSortBars(
     }
 
     private fun pickListOrder(anchor: View) {
-        val prefs = viewModel.state.value.prefs
+        val prefs = DrawerTabOrder.shown(viewModel.state.value.prefs, tab())
         val orders = DrawerSort.entries
         ChoiceMenu.show(
             anchor, 0f, popupSurface(prefs), orders.map { context.getString(EnumLabels.of(it)) },
             selected = orders.indexOf(prefs.drawerSort), speed = Animations.factor(prefs), alignToAnchorEnd = true
-        ) { index -> viewModel.set(Pref.drawerSort, orders[index]) }
+        ) { index -> viewModel.setTabSort(tab(), orders[index]) }
     }
 
     private fun popupSurface(prefs: LauncherPrefs) = Styles.resolve(context, prefs).of(SurfaceId.POPUP)

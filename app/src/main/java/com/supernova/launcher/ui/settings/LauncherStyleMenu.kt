@@ -33,6 +33,8 @@ class LauncherStyleMenu(
     private val actions: SettingsCatalogue.Actions
 ) {
 
+    // On the Home screen page too, where a home screen of another kind is
+    // looked for. Neither shows until Labs has the styles on: they are a beta.
     fun picker(): SettingItem = SettingItem.SectionLink(
         R.string.launcher_style,
         icon = R.drawable.ic_settings_style,
@@ -62,18 +64,6 @@ class LauncherStyleMenu(
         } else {
             link
         }
-
-    // The menu is on no page the search index reads, so the search is given
-    // the words it goes by, the styles' names too; null while it isn't offered.
-    fun searchName(): String? = (
-        listOf(context.getString(R.string.launcher_style)) + styleNames() +
-            context.getString(R.string.launcher_styles_keywords)
-        ).joinToString(" ").takeIf { HomeScreens.of(viewModel.state.value.prefs).experimental }
-
-    fun searchHit(open: () -> Unit): SettingItem.Row = SettingItem.Row(
-        R.string.launcher_style, subtitle = ::styleName, onClick = open,
-        titleText = context.getString(R.string.launcher_style)
-    )
 
     // Each style with what it is under its name: three bare words said little.
     private fun pick() {

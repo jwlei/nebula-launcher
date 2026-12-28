@@ -157,7 +157,7 @@
         <item quantity="other">%d個のショートカット</item>
     </plurals>
     <string name="gestures">ジェスチャー</string>
-    <string name="accessibility_description">ジェスチャーで画面のロック、最近使ったアプリの表示、クイック設定の表示ができるようになります。画面の内容を読み取ったり、データを収集したりすることはありません。この設定は任意です。</string>
+    <string name="accessibility_description">ジェスチャーでNebulaから画面のロック、最近使ったアプリの表示、クイック設定の表示ができるようになります。画面の内容を読み取ったり、データを収集したりすることはありません。この設定は任意です。</string>
     <string name="hidden_apps">非表示のアプリ</string>
     <string name="drawer_groups">ドロワーのグループ</string>
     <string name="drawer_style">ドロワーのスタイル</string>
@@ -186,7 +186,7 @@
     <string name="drawer_frequent_row">最上部のアプリ行</string>
     <string name="drawer_frequent_row_summary">アプリ一覧の上にアプリを1行表示します</string>
     <string name="drawer_sort_buttons">並べ替えボタン</string>
-    <string name="drawer_sort_buttons_summary">アプリ一覧の上部で並び順を変更できます</string>
+    <string name="drawer_sort_buttons_summary">ドロワーからアプリの並び順を変更できます</string>
     <string name="drawer_sort_apps_desc">アプリの並び順: %1$s</string>
     <string name="drawer_remember_position">位置を記憶</string>
     <string name="drawer_auto_close">自動的に閉じる</string>
@@ -686,7 +686,6 @@
     <string name="page_indicator_auto_hide_summary">ページの切り替え中のみ表示します</string>
     <string name="page_indicator_color">インジケーターの色</string>
     <string name="remove_empty_pages">空のページを削除</string>
-    <string name="remove_empty_pages_one_summary">空のページは1つまで残り、それ以上はページを離れると削除されます</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">なし</string>
     <string name="indicator_dots">ドット</string>

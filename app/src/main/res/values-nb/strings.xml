@@ -178,7 +178,7 @@
     <string name="drawer_frequent_row">Øverste rad</string>
     <string name="drawer_frequent_row_summary">Vis nylig åpnede apper over den sorterte listen</string>
     <string name="drawer_sort_buttons">Sorteringsknapper</string>
-    <string name="drawer_sort_buttons_summary">Endre rekkefølgen øverst i applisten</string>
+    <string name="drawer_sort_buttons_summary">Endre rekkefølgen på appene fra skuffen</string>
     <string name="drawer_sort_apps_desc">Apprekkefølge: %1$s</string>
     <string name="drawer_remember_position">Husk hvor du var</string>
     <string name="drawer_auto_close">Lukk automatisk</string>
@@ -700,7 +700,6 @@
     <string name="page_indicator_auto_hide_summary">Vis den bare mens du bytter side</string>
     <string name="page_indicator_color">Indikatorfarge</string>
     <string name="remove_empty_pages">Fjern tomme sider</string>
-    <string name="remove_empty_pages_one_summary">Én tom side kan bli; flere forsvinner når du forlater dem</string>
     <string name="indicator_none">Ingen</string>
     <string name="indicator_dots">Prikker</string>
     <string name="indicator_line">Linje</string>
@@ -1222,8 +1221,8 @@
     <string name="reset_order">Tilbakestill egen apprekkefølge</string>
     <string name="lock_home">Lås oppsettet</string>
     <string name="unlock_home">Lås opp oppsettet</string>
-    <string name="lock_drawer">Lås apprekkefølgen</string>
-    <string name="unlock_drawer">Lås opp apprekkefølgen</string>
+    <string name="lock_drawer">Lås appskuffen</string>
+    <string name="unlock_drawer">Lås opp appskuffen</string>
     <string name="reset_order_title">Vil du tilbakestille den egne apprekkefølgen?</string>
     <string name="reset_order_message">Appene går tilbake til sorteringsrekkefølgen. Rekkefølgen du laget ved å dra, går tapt.</string>
     <string name="reset_order_confirm">Tilbakestill</string>

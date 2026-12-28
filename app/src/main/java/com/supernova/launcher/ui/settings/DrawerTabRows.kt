@@ -63,7 +63,7 @@ internal class DrawerTabRows(
     val noPageLoop: (LauncherPrefs) -> Int? = { prefs ->
         val now = has().let { it.copy(work = it.work && prefs.drawerWorkTab) }
         val tabs = DrawerTabSet.of(prefs, now, paged = true) != null
-        R.string.needs_tab_swipe_off.takeIf { tabs && DrawerPageTabs.on(prefs) }
+        R.string.needs_no_tab_swipe.takeIf { tabs && DrawerPageTabs.on(prefs) }
     }
 
     // Swipe between tabs is Supernova's Isolate tabs the other way round: it

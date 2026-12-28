@@ -37,7 +37,8 @@ data class RowSpot(@StringRes val title: Int, val nth: Int = ANY) {
         }
 
         // What tells apart the rows whose title the page repeats on another
-        // card: the label over each, or its kind's row on Theme.
+        // card: the label over each, or its kind's row on Theme. And the row
+        // over one that is named by it (SettingItem.partOf).
         fun cards(items: List<SettingItem>): Map<SettingItem, Int> {
             val cards = LinkedHashMap<SettingItem, Int>()
             var card = 0
@@ -47,7 +48,8 @@ data class RowSpot(@StringRes val title: Int, val nth: Int = ANY) {
             }
             val repeated = cards.entries.groupBy({ it.key.title }, { it.value })
                 .filterValues { it.distinct().size > 1 }.keys
-            return cards.filter { (row, over) -> row.title in repeated && over != 0 && over != row.title }
+            return cards.filter { (row, over) -> row.title in repeated && over != 0 && over != row.title } +
+                items.filter { it.partOf != 0 }.associateWith { it.partOf }
         }
 
         // A label can be called as a row is: it counts only where no row is.

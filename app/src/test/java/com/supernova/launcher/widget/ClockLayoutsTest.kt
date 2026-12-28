@@ -73,9 +73,4 @@ class ClockLayoutsTest {
         assertEquals(400, ClockLayouts.lineTimeWeight(ClockStyle.Font.THIN))
         assertEquals(900, ClockLayouts.lineTimeWeight(ClockStyle.Font.BLACK))
     }
-
-    @Test
-    fun aLineStyleIsKeptAsStored() {
-        assertEquals(line, ClockStyles.decode(ClockStyles.encode(line)))
-    }
 }

@@ -104,7 +104,6 @@
     <string name="desktop_unlock_hint">Schloss gedrückt halten, um Änderungen am Startbildschirm zuzulassen</string>
     <string name="desktop_auto_relock">Automatisch wieder sperren</string>
     <string name="desktop_auto_relock_on">Das Layout wird wieder gesperrt, sobald du eine App öffnest oder der Bildschirm ausgeht</string>
-    <string name="remove_empty_pages_one_summary">Eine leere Seite darf bleiben; weitere verschwinden, wenn du sie verlässt</string>
     <string name="search_recent_searches">Letzte Suchanfragen</string>
     <string name="search_suggested_apps">App-Vorschläge</string>
     <string name="search_suggested_apps_summary">Zuletzt verwendete Apps oder, beim Stil „Fenster“, die Tabs „Häufig“, „Zuletzt“ und „Neu/Aktualisiert“</string>
@@ -192,8 +191,8 @@
     <string name="reset_order">Eigene App-Reihenfolge zurücksetzen</string>
     <string name="lock_home">Layout sperren</string>
     <string name="unlock_home">Layout entsperren</string>
-    <string name="lock_drawer">App-Reihenfolge sperren</string>
-    <string name="unlock_drawer">App-Reihenfolge entsperren</string>
+    <string name="lock_drawer">App-Drawer sperren</string>
+    <string name="unlock_drawer">App-Drawer entsperren</string>
     <string name="reset_order_title">Eigene App-Reihenfolge zurücksetzen?</string>
     <string name="reset_order_message">Die Apps folgen wieder der Sortierung. Die Reihenfolge, die du durch Ziehen festgelegt hast, geht verloren.</string>
     <string name="reset_order_confirm">Zurücksetzen</string>

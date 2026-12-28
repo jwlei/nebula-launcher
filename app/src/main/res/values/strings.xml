@@ -198,7 +198,7 @@
     <string name="drawer_frequent_row">Top row</string>
     <string name="drawer_frequent_row_summary">Show recently opened apps above the sorted list</string>
     <string name="drawer_sort_buttons">Sort buttons</string>
-    <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
+    <string name="drawer_sort_buttons_summary">Change the order of the apps from the drawer</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
     <string name="drawer_remember_position">Remember position</string>
     <string name="drawer_auto_close">Automatically close</string>
@@ -799,7 +799,6 @@
     <string name="page_indicator_auto_hide_summary">Show it only while changing pages</string>
     <string name="page_indicator_color">Indicator color</string>
     <string name="remove_empty_pages">Remove empty pages</string>
-    <string name="remove_empty_pages_one_summary">One empty page can stay; any more go when you leave them</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">None</string>
     <string name="indicator_dots">Dots</string>
@@ -1438,8 +1437,8 @@
     <string name="reset_order">Reset custom app order</string>
     <string name="lock_home">Lock layout</string>
     <string name="unlock_home">Unlock layout</string>
-    <string name="lock_drawer">Lock app order</string>
-    <string name="unlock_drawer">Unlock app order</string>
+    <string name="lock_drawer">Lock app drawer</string>
+    <string name="unlock_drawer">Unlock app drawer</string>
     <string name="reset_order_title">Reset custom app order?</string>
     <string name="reset_order_message">The apps go back to the sort order. The order you made by dragging is lost.</string>
     <string name="reset_order_confirm">Reset</string>

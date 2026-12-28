@@ -15,13 +15,15 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 // themselves, since the plate is larger than they are.
 @SuppressLint("ViewConstructor")
 class MenuBubble(
-    rows: View,
+    private val rows: View,
     surface: ResolvedSurface,
-    cornerPx: Float
+    private val cornerPx: Float
 ) : FrameLayout(rows.context) {
 
     private val density = resources.displayMetrics.density
     private val plate = BubbleDrawable(surface.surface, cornerPx)
+
+    private val dissolved = dissolvePx(surface.outline, density).toInt()
 
     // None on a faded border, whose edge is no line to stand on.
     private val arrowPx = if (surface.outline.fades) 0 else (ARROW_DP * density).toInt()
@@ -50,10 +52,42 @@ class MenuBubble(
     fun point(up: Boolean, tipX: Float?) {
         val room = if (tipX == null) 0 else arrowPx
         if (up) setPadding(0, room, 0, 0) else setPadding(0, 0, 0, room)
-        plate.arrow = tipX?.let { PointedDrawable.Arrow(up, it, arrowPx.toFloat()) }
+        val edge = if (up) PointedDrawable.Edge.TOP else PointedDrawable.Edge.BOTTOM
+        plate.arrow = tipX?.let { PointedDrawable.Arrow(edge, it, arrowPx.toFloat()) }
     }
 
-    private companion object {
-        const val ARROW_DP = 8
+    // Uncovers the menu from its arrow's edge to its full height as it opens.
+    // Only the drawing is cut: the rows take touches from the first frame.
+    internal fun unroll(above: Boolean, speed: Float) {
+        val cut = UnrolledOutline(cornerPx)
+        val least = paddingTop + paddingBottom + (2 * cornerPx).toInt()
+        rows.outlineProvider = cut
+        val whole = {
+            plate.shown = null
+            rows.outlineProvider = RoundOutline(cornerPx)
+        }
+        playOpening((MenuAnimation.UNROLL.openMs * speed).toLong(), Motion.OUT, done = whole) { share ->
+            val slab = UnrollMath.shown(share, height, least, fromTop = !above)
+            plate.shown = slab.top..slab.bottom
+            cut.shown = UnrollMath.rows(slab, height, dissolved, fromTop = !above)
+            rows.invalidateOutline()
+        }
+    }
+
+    companion object {
+        private const val ARROW_DP = 8
+        private const val CORNER_DP = 20
+        private const val ROOMY_CORNER_DP = 28
+
+        fun cornerPx(style: PopupMenuStyle, density: Float): Float =
+            ((if (style == PopupMenuStyle.ANDROID12) ROOMY_CORNER_DP else CORNER_DP) * density).toInt().toFloat()
+
+        // How far in from its edge a faded border (EdgeFade) has rubbed out
+        // more of the slab than it left, 0 for any other.
+        fun dissolvePx(outline: SurfaceBorder.Outline, density: Float): Float =
+            if (outline.fades) SurfaceBorder.fadeDp(outline.widthDp) * density * DISSOLVED_SHARE else 0f
+
+        // It starts a quarter of its width outside the edge.
+        private const val DISSOLVED_SHARE = 0.35f
     }
 }

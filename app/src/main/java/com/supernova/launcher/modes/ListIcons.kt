@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.ItemIcons
@@ -20,6 +21,8 @@ class ListIcons(private val viewModel: LauncherViewModel, private val icons: Ite
 
     fun of(folder: ListRow.Folder, onLate: () -> Unit): Drawable {
         val group = DrawerGroup(folder.name, folder.apps.map(AppKeys::of).toSet())
-        return icons.withFolderBadge(icons.drawerFolderIcon(group, folder.apps, onLate = onLate), folder.apps)
+        // The list's own folder, not the drawer's of that name.
+        val icon = icons.drawerFolderIcon(group, folder.apps, onLate = onLate, look = FolderLook())
+        return icons.withFolderBadge(icon, folder.apps)
     }
 }

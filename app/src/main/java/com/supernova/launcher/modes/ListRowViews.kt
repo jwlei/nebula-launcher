@@ -104,9 +104,11 @@ class AppRow(context: Context) : LinearLayout(context) {
 
         // Measured, as a letter is (LetterRow.heightOf): added up anywhere else it
         // came out a pixel off the row itself, and a letter's apps are many.
-        fun heightOf(context: Context, look: ListLook): Int = AppRow(context).run {
-            val apps = look.list.appsLook
-            if (look.list.grid) wearTile(look, apps, "A") else wear(look, apps, "A")
+        // favorite: one of the favorites, which have a look of their own.
+        fun heightOf(context: Context, look: ListLook, favorite: Boolean = false): Int = AppRow(context).run {
+            val apps = if (favorite) look.list.favoritesLook else look.list.appsLook
+            val grid = if (favorite) look.list.favoriteGrid else look.list.grid
+            if (grid) wearTile(look, apps, "A") else wear(look, apps, "A")
             measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
             measuredHeight
         }

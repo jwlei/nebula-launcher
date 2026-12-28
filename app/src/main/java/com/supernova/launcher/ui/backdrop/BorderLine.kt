@@ -40,17 +40,22 @@ internal class BorderLine {
     data class Cut(val left: Float, val top: Float, val right: Float, val bottom: Float)
 
     // The parts the line is drawn in for a border along these sides: each as
-    // far in as the corners it has curve, and out to an arrow's tip (up,
-    // down). None for all of them: the line is then drawn once, whole, as the
+    // far in as the corners it has curve, and out to the tip of an arrow on
+    // that side. None for all of them: the line is then drawn once, whole, as the
     // parts share the corners and would paint a see-through colour twice there.
-    fun cuts(sides: BorderSides, up: Float = 0f, down: Float = 0f): List<Cut> {
+    fun cuts(sides: BorderSides, arrow: PointedDrawable.Arrow? = null): List<Cut> {
         if (sides == BorderSides.ALL) return emptyList()
+        fun out(edge: PointedDrawable.Edge) = arrow?.out(edge) ?: 0f
+        val left = 0f - out(PointedDrawable.Edge.LEFT)
+        val right = width + out(PointedDrawable.Edge.RIGHT)
+        val top = 0f - out(PointedDrawable.Edge.TOP)
+        val bottom = height + out(PointedDrawable.Edge.BOTTOM)
         return listOfNotNull(
-            Cut(0f, 0f - up, width, deepest(RoundCorners.TL_Y, RoundCorners.TR_Y)).takeIf { sides.top },
-            Cut(0f, height - deepest(RoundCorners.BR_Y, RoundCorners.BL_Y), width, height + down)
+            Cut(0f, top, width, deepest(RoundCorners.TL_Y, RoundCorners.TR_Y)).takeIf { sides.top },
+            Cut(0f, height - deepest(RoundCorners.BR_Y, RoundCorners.BL_Y), width, bottom)
                 .takeIf { sides.bottom },
-            Cut(0f, 0f, deepest(RoundCorners.TL_X, RoundCorners.BL_X), height).takeIf { sides.left },
-            Cut(width - deepest(RoundCorners.TR_X, RoundCorners.BR_X), 0f, width, height).takeIf { sides.right }
+            Cut(left, 0f, deepest(RoundCorners.TL_X, RoundCorners.BL_X), height).takeIf { sides.left },
+            Cut(width - deepest(RoundCorners.TR_X, RoundCorners.BR_X), 0f, right, height).takeIf { sides.right }
         )
     }
 

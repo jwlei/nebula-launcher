@@ -34,6 +34,10 @@ object TabIcons {
     @DrawableRes
     val PRIVATE = R.drawable.tab_glyph_private
 
+    // Nebula: the New tab (NewApps).
+    @DrawableRes
+    val NEW = R.drawable.tab_glyph_new
+
     fun glyph(context: Context, @DrawableRes res: Int): Drawable =
         checkNotNull(AppCompatResources.getDrawable(context, res)).mutate()
 

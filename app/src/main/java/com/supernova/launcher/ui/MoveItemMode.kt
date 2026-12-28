@@ -142,9 +142,8 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
                 context.getString(R.string.a11y_spot_cell, spot.row, spot.column)
             ) {
                 drop(context.getString(R.string.a11y_moved_to_cell, spot.row, spot.column)) {
-                    host.dropOnPage(
-                        item.id, PageDrop(spot.page, spot.cellX, spot.cellY, spot.cellX + HALF, spot.cellY + HALF)
-                    )
+                    val (x, y) = spot.aimOf(item)
+                    host.dropOnPage(item.id, PageDrop(spot.page, spot.cellX, spot.cellY, x, y))
                 }
             }
             is PlacementSpots.Join -> {

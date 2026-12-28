@@ -139,6 +139,15 @@ internal class FolderArrow private constructor(
             return at?.let { FolderPlacement.onCard(it, left, height) }
         }
 
+        // The same for a card that stands beside its icon there
+        // (FolderPlacement.besideArrow).
+        fun beside(card: View, left: Int, top: Int, icon: FolderPlacement.Box, corner: Int): PointedDrawable.Arrow? {
+            val height = card.context.dp(HEIGHT_DP).toFloat()
+            val inset = corner + PointedDrawable.halfWidth(height).roundToInt()
+            val from = FolderPlacement.Box(icon.left - left, icon.top - top, icon.width, icon.height)
+            return FolderPlacement.besideArrow(FolderPlacement.Card(card.width, card.height), from, inset, height)
+        }
+
         // For a card whose background can carry it, else null. corner: the
         // card's corner radius in px, which the arrow keeps clear of. The
         // arrow stands outside the card, so the card's parent must let it

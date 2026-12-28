@@ -6,22 +6,11 @@ import kotlin.test.assertTrue
 
 class HexRowTest {
 
+    // Without the keyboard's Done: a colour typed is not dropped, and part of
+    // one is no colour yet.
     @Test
-    fun eightDigitsApplyAsTheyAreTyped() {
-        assertTrue(HexRow.applies("#80FF0000"))
-    }
-
-    // Without the keyboard's Done: a colour typed is not dropped.
-    @Test
-    fun sixDigitsApplyAsTheyAreTyped() {
-        assertTrue(HexRow.applies("#80FF00"))
-        assertTrue(HexRow.applies("80FF00"))
-    }
-
-    @Test
-    fun aPartColourNeverApplies() {
-        assertFalse(HexRow.applies("#80FF000"))
-        assertFalse(HexRow.applies("#80FF0"))
-        assertFalse(HexRow.applies(""))
+    fun aWholeColourAppliesAsItIsTyped() {
+        for (typed in listOf("#80FF0000", "#80FF00", "80FF00")) assertTrue(HexRow.applies(typed), typed)
+        for (typed in listOf("#80FF000", "#80FF0", "")) assertFalse(HexRow.applies(typed), "\"$typed\"")
     }
 }

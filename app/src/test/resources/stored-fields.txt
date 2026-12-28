@@ -1,0 +1,611 @@
+# Every field Nebula stores as JSON: class, name, type and default. StoredFieldsTest reads this and says what
+# to do when a line no longer fits. A new field adds its line; a line that is here is never just changed.
+
+LauncherModel.version Int = 1
+LauncherModel.items List<LauncherItem> = []
+LauncherModel.pageCount Int = 1
+LauncherModel.defaultPage Int = 0
+LauncherModel.appOverrides Map<String,AppOverride> = {}
+LauncherModel.feedCards List<FeedCard> = []
+LauncherModel.feedOrder List<String> = []
+LauncherModel.mode String = ""
+LauncherModel.layouts Map<String,HomeLayout> = {}
+LauncherModel.screen String = ""
+LauncherModel.screens Map<String,ScreenLayout> = {}
+
+HomeLayout.items List<LauncherItem> = []
+HomeLayout.pageCount Int = 1
+HomeLayout.defaultPage Int = 0
+
+ScreenLayout.mode String = ""
+ScreenLayout.home HomeLayout = {}
+ScreenLayout.layouts Map<String,HomeLayout> = {}
+
+LauncherItem.id String required
+LauncherItem.itemType ItemType required
+LauncherItem.container ContainerType = "WORKSPACE"
+LauncherItem.page Int = 0
+LauncherItem.cellX Int = 0
+LauncherItem.cellY Int = 0
+LauncherItem.workspaceX Float? = null
+LauncherItem.workspaceY Float? = null
+LauncherItem.spanX Int = 1
+LauncherItem.spanY Int = 1
+LauncherItem.rank Int = 0
+LauncherItem.label String = ""
+LauncherItem.packageName String? = null
+LauncherItem.className String? = null
+LauncherItem.folderId String? = null
+LauncherItem.appWidgetId Int? = null
+LauncherItem.widgetProvider String? = null
+LauncherItem.shortcutId String? = null
+LauncherItem.userSerial Long = 0
+LauncherItem.swipeAction String? = null
+LauncherItem.swipeLabel String? = null
+LauncherItem.swipeActionDown String? = null
+LauncherItem.swipeLabelDown String? = null
+LauncherItem.swipeActionLeft String? = null
+LauncherItem.swipeLabelLeft String? = null
+LauncherItem.swipeActionRight String? = null
+LauncherItem.swipeLabelRight String? = null
+LauncherItem.doubleTapAction String? = null
+LauncherItem.doubleTapLabel String? = null
+LauncherItem.swipeToOpen Boolean = false
+LauncherItem.widgetPadding Int? = null
+LauncherItem.widgetMargins OwnRoom? = null
+LauncherItem.stacked List<StackedWidget> = []
+LauncherItem.stackStyle StackStyle? = null
+LauncherItem.widgetScale Int? = null
+LauncherItem.unitsX Int = 1
+LauncherItem.unitsY Int = 1
+LauncherItem.halfCells Boolean = false
+LauncherItem.overhangs Boolean = false
+LauncherItem.widgetPrecision Int? = null
+LauncherItem.customIconPack String? = null
+LauncherItem.customIconName String? = null
+LauncherItem.intentUri String? = null
+LauncherItem.iconBase64 String? = null
+LauncherItem.iconRaw Boolean = false
+LauncherItem.shortcutEdit AppOverride? = null
+LauncherItem.appEdit AppOverride? = null
+LauncherItem.hideLabel Boolean = false
+LauncherItem.folderLook FolderLook? = null
+LauncherItem.tileBackground Boolean = false
+LauncherItem.tileStyle SurfaceStyle? = null
+
+AppOverride.customLabel String? = null
+AppOverride.hideLabel Boolean = false
+AppOverride.iconShape String? = null
+AppOverride.iconPackPackage String? = null
+AppOverride.iconDrawableName String? = null
+AppOverride.iconBase64 String? = null
+AppOverride.iconVariant String? = null
+
+FolderLook.open FolderOpen? = null
+FolderLook.grow FolderGrow? = null
+FolderLook.direction FolderDirection? = null
+FolderLook.columns Int? = null
+FolderLook.rows Int? = null
+FolderLook.background Boolean? = null
+FolderLook.style SurfaceStyle? = null
+FolderLook.paddingH Int? = null
+FolderLook.paddingV Int? = null
+FolderLook.marginH Int? = null
+FolderLook.marginV Int? = null
+FolderLook.iconScale Float? = null
+FolderLook.matchIcons Boolean? = null
+FolderLook.labels Boolean? = null
+FolderLook.labelStyle LabelOverride? = null
+FolderLook.closeOnLaunch Boolean? = null
+FolderLook.showName Boolean? = null
+FolderLook.showCount Boolean? = null
+FolderLook.scroll String? = null
+FolderLook.nameAt FolderWidgetSettings.HeaderAt? = null
+FolderLook.swipeIcon SwipeIcon? = null
+FolderLook.iconPlate Boolean? = null
+FolderLook.iconApps FolderArrangement? = null
+FolderLook.iconAppSize Int? = null
+
+FolderArrangement.style String = "GRID"
+FolderArrangement.firstLarger Boolean = false
+
+StackedWidget.appWidgetId Int? = null
+StackedWidget.provider String? = null
+StackedWidget.label String = ""
+StackedWidget.userSerial Long = 0
+
+StackStyle.vertical Boolean = false
+StackStyle.indicator StackStyle.Indicator = "DOTS"
+StackStyle.backgroundAlpha Int = 0
+StackStyle.paddingDp Int = 0
+StackStyle.autoTurnSeconds Int = 0
+
+OwnRoom.top Int? = null
+OwnRoom.bottom Int? = null
+OwnRoom.side Int? = null
+
+FeedCard.id String required
+FeedCard.name String = ""
+FeedCard.featuredType String? = null
+FeedCard.featuredTarget String? = null
+FeedCard.appWidgetId Int? = null
+FeedCard.widgetProvider String? = null
+FeedCard.actions List<CardAction> = []
+FeedCard.enabled Boolean = true
+FeedCard.pinned Boolean = false
+FeedCard.widgetHeightDp Int = 160
+FeedCard.showFrame Boolean = true
+FeedCard.fillPage Boolean = false
+
+CardAction.type String = ""
+CardAction.target String = ""
+CardAction.label String = ""
+
+DrawerExtras.dock DrawerDock = {}
+DrawerExtras.folderLooks Map<String,FolderLook> = {}
+DrawerExtras.orders Map<String,List<String>> = {}
+DrawerExtras.locked Boolean = false
+DrawerExtras.folderCentred Boolean = false
+DrawerExtras.folderArrow Boolean = false
+DrawerExtras.folderLargeTitle Boolean = false
+DrawerExtras.folderNameAt FolderWidgetSettings.HeaderAt = "BOTTOM_START"
+DrawerExtras.folderAppSize Int = 100
+DrawerExtras.folderIconPlate Boolean = true
+DrawerExtras.folderDimBeside FolderBehindBeside = {}
+DrawerExtras.folderBlurBeside FolderBehindBeside = {}
+DrawerExtras.folderAnimation String = "GROW"
+DrawerExtras.badgePops Boolean = false
+DrawerExtras.drawerRememberScroll Boolean = true
+DrawerExtras.drawerRememberEveryTab Boolean = false
+DrawerExtras.drawerPagesSwipeTabs Boolean = false
+DrawerExtras.drawerTopRows Int = 1
+DrawerExtras.drawerScreenCorners Boolean = false
+DrawerExtras.drawerClosing String = "SAME"
+DrawerExtras.menuArrow Boolean = true
+DrawerExtras.menuScrollHint Boolean = true
+DrawerExtras.menuHintLook String = "SOFT_EDGE"
+DrawerExtras.menuAnimation String = "GROW"
+DrawerExtras.gestureHaptic Boolean = true
+DrawerExtras.homeStepsBack Boolean = false
+DrawerExtras.returningHome String = "NONE"
+DrawerExtras.returningOnlyUnlocked Boolean = false
+DrawerExtras.indicatorHome Boolean = false
+DrawerExtras.keepEmptyPage Boolean = true
+DrawerExtras.showBlankIcons Boolean = false
+DrawerExtras.folderPage FolderLook = {}
+DrawerExtras.letters DrawerLetters = {}
+DrawerExtras.grow String = "TOP"
+DrawerExtras.allTab AllTab = {}
+DrawerExtras.newAppsTo String = ""
+DrawerExtras.tabOrder DrawerTabOrder? = null
+DrawerExtras.searchHistoryApart Boolean = false
+DrawerExtras.tabFit String = "SWIPE"
+DrawerExtras.sortSide String = "END"
+
+DrawerDock.enabled Boolean = false
+DrawerDock.perTab Boolean = false
+DrawerDock.entries Map<String,List<String>> = {}
+DrawerDock.background Boolean = true
+DrawerDock.pill Boolean = false
+DrawerDock.radiusDp Int = 14
+DrawerDock.paddingDp Int = 0
+DrawerDock.paddingSideDp Int = 0
+DrawerDock.marginHDp Int = 0
+DrawerDock.marginVDp Int = 6
+DrawerDock.iconScale Int = 100
+DrawerDock.labels Boolean = true
+DrawerDock.names Map<String,String> = {}
+DrawerDock.spans Map<String,Int> = {}
+DrawerDock.gestures Map<String,Map<String,DockGesture>> = {}
+DrawerDock.swipeOpen List<String> = []
+DrawerDock.providers Map<String,String> = {}
+
+DockGesture.target String required
+DockGesture.label String? = null
+
+AllTab.name String = ""
+AllTab.before List<String> = []
+AllTab.iconPack String? = null
+AllTab.iconName String? = null
+AllTab.iconBase64 String? = null
+AllTab.iconRaw Boolean = false
+
+FolderBehindBeside.drawer Int? = null
+FolderBehindBeside.homeWas Int = 0
+FolderBehindBeside.drawerWas Int = 0
+
+DrawerLetters.grouped Boolean = false
+DrawerLetters.first Int = 0
+DrawerLetters.line Boolean = true
+DrawerLetters.headingSp Int = 14
+DrawerLetters.foldersLead Boolean = false
+DrawerLetters.marks Boolean = true
+DrawerLetters.place LetterPlace = "TOP"
+DrawerLetters.keepRoom Boolean = false
+DrawerLetters.fadeOthers Boolean = false
+
+DrawerTabOrder.own Boolean = false
+DrawerTabOrder.sort String = "ALPHA"
+DrawerTabOrder.grouped Boolean = false
+DrawerTabOrder.scrollbar Boolean = true
+DrawerTabOrder.scrollStyle String = "SCROLLBAR"
+DrawerTabOrder.ownBar Boolean? = null
+DrawerTabOrder.orderKept Boolean = false
+DrawerTabOrder.barKept Boolean = false
+
+HomeScreens.experimental Boolean = false
+HomeScreens.mode LauncherMode = "GRID"
+HomeScreens.list HomeList = {}
+HomeScreens.gestures Map<String,ModeGestures> = {}
+HomeScreens.screens ScreenSettings = {}
+HomeScreens.previewsInRow Boolean = false
+HomeScreens.previewsRemembered Boolean = true
+HomeScreens.previewsAlwaysRow Boolean = false
+HomeScreens.openFromIcon Boolean = true
+HomeScreens.editBar EditBar = {}
+
+HomeList.favorites List<Favorite>? = null
+HomeList.marginSide Int = 12
+HomeList.font String = ""
+HomeList.textShadow Boolean = true
+HomeList.panel Boolean = false
+HomeList.container Boolean = false
+HomeList.behindNav Boolean = false
+HomeList.dock Boolean = false
+HomeList.favoriteGrid Boolean = false
+HomeList.favoriteColumns Int = 4
+HomeList.favoriteTiles AppRowLook = {"iconSize":48,"textSize":12,"gap":16}
+HomeList.grow ListGrow = "TOP"
+HomeList.favoriteRows AppRowLook = {"iconSize":44,"textSize":20,"gap":14}
+HomeList.allApps Boolean = true
+HomeList.appRows AppRowLook = {}
+HomeList.grid Boolean = false
+HomeList.columns Int = 4
+HomeList.tiles AppRowLook = {"iconSize":48,"textSize":12,"gap":16}
+HomeList.headers Boolean = true
+HomeList.headingSp Int = 14
+HomeList.letterSort String = "ALPHA"
+HomeList.letterFirst Int = 0
+HomeList.letterLine Boolean = true
+HomeList.letterScroll LetterScroll = "SNAP"
+HomeList.letterPlace LetterPlace = "TOP"
+HomeList.scrollLock Boolean = false
+HomeList.letters LettersLook = {}
+HomeList.search SearchLook = {}
+HomeList.swipeRight RowSwipe = "MENU"
+HomeList.swipeLeft RowSwipe = "NONE"
+
+AppRowLook.icons Boolean = true
+AppRowLook.iconSize Int = 40
+AppRowLook.names Boolean = true
+AppRowLook.textSize Int = 17
+AppRowLook.color String = ""
+AppRowLook.gap Int = 10
+
+LettersLook.onLeft Boolean = false
+LettersLook.width Int = 64
+LettersLook.color String = ""
+LettersLook.markColor String = ""
+LettersLook.plate Boolean = false
+LettersLook.autoHide Boolean = false
+LettersLook.haptic Boolean = true
+LettersLook.bubble Boolean = false
+
+SearchLook.shown Boolean = true
+SearchLook.color String = ""
+SearchLook.iconColor String = ""
+
+Favorite.app String = ""
+Favorite.folder String = ""
+Favorite.apps List<String> = []
+Favorite.widget FavoriteWidget? = null
+
+FavoriteWidget.id Int required
+FavoriteWidget.provider String required
+FavoriteWidget.label String = ""
+FavoriteWidget.cols Int = 2
+FavoriteWidget.rows Int = 2
+
+EditBar.labels Boolean = true
+EditBar.order List<String> = []
+EditBar.title Boolean = true
+
+ModeGestures.own Boolean = false
+ModeGestures.bindings List<String> = []
+ModeGestures.home String = ""
+ModeGestures.homeOnMain Boolean? = null
+ModeGestures.returnHome Boolean? = null
+
+ScreenSettings.wide Boolean = false
+ScreenSettings.landscape Boolean = false
+ScreenSettings.grids Map<String,ScreenGrid> = {}
+
+ScreenGrid.cols Int? = null
+ScreenGrid.rows Int? = null
+ScreenGrid.dock Int? = null
+
+LabelConfig.dock LabelOverride = {}
+LabelConfig.drawer LabelOverride = {}
+LabelConfig.folder LabelOverride = {}
+LabelConfig.index LabelOverride = {}
+LabelConfig.home LabelOverride = {}
+LabelConfig.search LabelOverride = {}
+
+LabelOverride.size Int? = null
+LabelOverride.font String? = null
+LabelOverride.shadow Boolean? = null
+LabelOverride.singleLine Boolean? = null
+LabelOverride.shadowColor String? = null
+LabelOverride.shadowStrength Int? = null
+LabelOverride.evenRows Boolean? = null
+LabelOverride.off Boolean = false
+
+SearchBarConfig.desktop DesktopSearchBarConfig = {}
+SearchBarConfig.drawer DrawerSearchBarConfig = {}
+SearchBarConfig.finds SearchFinds = {}
+SearchBarConfig.windowAnimation String = "FADE"
+
+DesktopSearchBarConfig.placement String = "NONE"
+DesktopSearchBarConfig.lastPlacement String = ""
+DesktopSearchBarConfig.fixedPlacement String = ""
+DesktopSearchBarConfig.radius Int = 28
+DesktopSearchBarConfig.alpha Float = 1.0
+DesktopSearchBarConfig.wireframe Boolean = false
+DesktopSearchBarConfig.shadow Boolean = false
+DesktopSearchBarConfig.chips List<String> = []
+DesktopSearchBarConfig.logo String = "SEARCH"
+DesktopSearchBarConfig.logoMonochrome Boolean = true
+DesktopSearchBarConfig.hint Boolean = true
+DesktopSearchBarConfig.glass String = "OFF"
+DesktopSearchBarConfig.glassFrost Int = 0
+DesktopSearchBarConfig.glassTint String = ""
+
+DrawerSearchBarConfig.enabled Boolean = true
+DrawerSearchBarConfig.placement String = ""
+DrawerSearchBarConfig.lastPlacement String = ""
+DrawerSearchBarConfig.radius Int? = 28
+DrawerSearchBarConfig.filled Boolean = true
+DrawerSearchBarConfig.logo String = "SEARCH"
+DrawerSearchBarConfig.logoMonochrome Boolean = true
+DrawerSearchBarConfig.hint Boolean = true
+DrawerSearchBarConfig.glass String = "OFF"
+DrawerSearchBarConfig.glassFrost Int = 0
+DrawerSearchBarConfig.glassTint String = ""
+DrawerSearchBarConfig.indexButton String = "OFF"
+DrawerSearchBarConfig.indexPlace String? = null
+DrawerSearchBarConfig.resultsUp Boolean = false
+
+SearchFinds.actions Boolean = true
+SearchFinds.phoneSettings Boolean = true
+SearchFinds.topShortcuts Boolean = true
+SearchFinds.topCard Boolean = true
+
+ThemedIconLook.source ThemedIconLook.Source = "THEME"
+ThemedIconLook.seed String = ""
+ThemedIconLook.plate Boolean = true
+
+CustomShapeSpec.radii List<Int> = [25,25,25,25]
+CustomShapeSpec.cuts List<String> = ["ROUND","ROUND","ROUND","ROUND"]
+
+StyleConfig.surfaces Map<SurfaceId,SurfaceStyle> = {}
+StyleConfig.general Map<SurfaceGroup,SurfaceStyle> = {}
+StyleConfig.own List<SurfaceId>? = null
+StyleConfig.material Boolean = false
+StyleConfig.over Map<SurfaceId,SurfaceStyle> = {}
+StyleConfig.folderIconOver String? = null
+StyleConfig.generalOver Map<SurfaceGroup,SurfaceStyle> = {}
+StyleConfig.sameAs Map<SurfaceId,SurfaceId> = {}
+StyleConfig.kept List<SurfaceId> = []
+StyleConfig.spacing Map<SurfaceId,Spacing> = {}
+StyleConfig.preset String? = null
+StyleConfig.baseColors Map<SurfaceId,String> = {}
+StyleConfig.borders Map<SurfaceId,OwnBorder> = {}
+StyleConfig.shadows Map<SurfaceId,SurfaceShadow> = {}
+
+SurfaceStyle.surface ColorSpec = {}
+SurfaceStyle.text ColorSpec = {}
+SurfaceStyle.accent ColorSpec = {}
+SurfaceStyle.alpha Float? = null
+SurfaceStyle.cornerRadii List<Float>? = null
+SurfaceStyle.minContrast Int? = null
+SurfaceStyle.borderWidth Int? = null
+SurfaceStyle.borderColor String? = null
+SurfaceStyle.borderSides String? = null
+SurfaceStyle.borderType String? = null
+SurfaceStyle.textAlpha Float? = null
+SurfaceStyle.accentAlpha Float? = null
+SurfaceStyle.blur Int? = null
+SurfaceStyle.night ModeColors? = null
+
+ColorSpec.role PaletteRole? = null
+ColorSpec.tone Int? = null
+ColorSpec.fixed String? = null
+ColorSpec.gradient Boolean = false
+ColorSpec.gradientIndex Int = 0
+ColorSpec.gradientLight Int = 50
+ColorSpec.gradientFlip Boolean = false
+ColorSpec.gradientAngle Int = 45
+
+ModeColors.surface ColorSpec = {}
+ModeColors.text ColorSpec = {}
+ModeColors.accent ColorSpec = {}
+ModeColors.textAlpha Float? = null
+ModeColors.accentAlpha Float? = null
+ModeColors.borderColor String? = null
+
+GradientPick.index Int required
+GradientPick.light Int = 50
+GradientPick.flip Boolean = false
+GradientPick.angle Int = 45
+
+OwnBorder.width Int? = null
+OwnBorder.color String? = null
+OwnBorder.sides String? = null
+OwnBorder.type String? = null
+
+SurfaceShadow.on Boolean? = null
+SurfaceShadow.color String? = null
+SurfaceShadow.strength Int? = null
+SurfaceShadow.direction String? = null
+
+Spacing.paddingBottom Int? = null
+Spacing.marginBottom Int? = null
+Spacing.marginSide Int? = null
+Spacing.gap Int? = null
+Spacing.fixedSize Boolean? = null
+Spacing.fill String? = null
+Spacing.numbersTogether Boolean? = null
+Spacing.apps IndexApps? = null
+Spacing.alwaysHidden Boolean? = null
+Spacing.pillRadius Int? = null
+Spacing.bgMarginSide Int? = null
+Spacing.bgPaddingTop Int? = null
+Spacing.bgPaddingBottom Int? = null
+Spacing.marginTop Int? = null
+Spacing.paddingTop Int? = null
+Spacing.paddingSide Int? = null
+
+IndexApps.own Boolean = false
+IndexApps.style String = "VERTICAL_GRID"
+IndexApps.sort String = "ALPHA"
+IndexApps.columns Int = 0
+IndexApps.rows Int = 0
+IndexApps.iconSize Int = 100
+IndexApps.paddingH Int = 0
+IndexApps.paddingV Int = 0
+IndexApps.labels Boolean = true
+IndexApps.evenRows Boolean = false
+IndexApps.letterSort String? = null
+IndexApps.first Int = 0
+IndexApps.line Boolean = true
+
+BlurPanelConfig.color String = "#1FFFFFFF"
+BlurPanelConfig.blur Int = 60
+BlurPanelConfig.cornerDp Int = 24
+BlurPanelConfig.marginXDp Int = 0
+BlurPanelConfig.marginYDp Int = 0
+BlurPanelConfig.paddingDp Int = 0
+BlurPanelConfig.contentColor String? = null
+BlurPanelConfig.contentBlur Int = 0
+BlurPanelConfig.gradient Boolean = false
+BlurPanelConfig.gradientIndex Int = 0
+BlurPanelConfig.gradientLight Int = 50
+BlurPanelConfig.gradientFlip Boolean = false
+BlurPanelConfig.gradientAngle Int = 45
+BlurPanelConfig.contentGradient GradientPick? = null
+BlurPanelConfig.contentShadow WidgetShadow = {}
+BlurPanelConfig.backShadow WidgetShadow = {}
+BlurPanelConfig.followStyle Boolean = false
+BlurPanelConfig.colorsFrom String? = null
+BlurPanelConfig.padding OwnRoom? = null
+BlurPanelConfig.borderWidth Int? = null
+BlurPanelConfig.borderColor String? = null
+BlurPanelConfig.borderType String? = null
+BlurPanelConfig.cornerFollows Boolean = false
+BlurPanelConfig.blurFollows Boolean = false
+
+WidgetShadow.color String = "#99000000"
+WidgetShadow.strength Int = 0
+WidgetShadow.direction String? = null
+
+ClockStyle.date ClockStyle.DatePlace = "BELOW"
+ClockStyle.dateStyle ClockStyle.DateStyle = "FULL"
+ClockStyle.align ClockStyle.Align = "CENTER"
+ClockStyle.showAlarm Boolean = true
+ClockStyle.font ClockStyle.Font = "REGULAR"
+ClockStyle.tight Boolean = false
+ClockStyle.gradient Boolean = false
+ClockStyle.opacity Int = 100
+ClockStyle.shadow Boolean = true
+ClockStyle.size Int = 100
+
+FolderWidgetSettings.source FolderWidgetSettings.Source? = null
+FolderWidgetSettings.columns Int = 0
+FolderWidgetSettings.rows Int = 0
+FolderWidgetSettings.header Boolean = true
+FolderWidgetSettings.headerAt FolderWidgetSettings.HeaderAt = "TOP_START"
+FolderWidgetSettings.labels Boolean? = null
+FolderWidgetSettings.scrollHint Boolean = true
+
+FolderWidgetSettings.Source.kind FolderWidgetSettings.Kind required
+FolderWidgetSettings.Source.id String = ""
+FolderWidgetSettings.Source.name String = ""
+FolderWidgetSettings.Source.apps List<String> = []
+
+MediaSettings.panel Boolean = true
+MediaSettings.art MediaSettings.Art = "THUMBNAIL"
+MediaSettings.skip Boolean = true
+
+BatterySettings.panel Boolean = true
+BatterySettings.style BatterySettings.Style = "RING"
+BatterySettings.detail Boolean = true
+
+GlanceSettings.panel Boolean = false
+GlanceSettings.align GlanceSettings.Align = "START"
+GlanceSettings.events Boolean = true
+GlanceSettings.alarm Boolean = true
+GlanceSettings.media Boolean = true
+GlanceSettings.battery Boolean = true
+
+PhotoSettings.shape PhotoSettings.Shape = "ROUNDED"
+PhotoSettings.every PhotoSettings.Every = "HOUR"
+PhotoSettings.tap PhotoSettings.Tap = "NEXT"
+PhotoSettings.skipped Int = 0
+
+ScreenTimeSettings.panel Boolean = true
+ScreenTimeSettings.apps Int = 3
+
+BackupPayload.version Int = 1
+BackupPayload.exportedAtEpochMs Long required
+BackupPayload.model LauncherModel required
+BackupPayload.prefs LauncherPrefs required
+BackupPayload.widgetLooks Map<String,KeptLook> = {}
+BackupPayload.themes List<ThemeFile> = []
+BackupPayload.workProfiles List<Long>? = null
+
+BackupCopies.folder String required
+BackupCopies.name String = ""
+BackupCopies.made Map<String,String> = {}
+BackupCopies.failed Boolean = false
+BackupCopies.pending String? = null
+BackupCopies.started Long = 0
+
+KeptLook.look BlurPanelConfig? = null
+KeptLook.clock ClockStyle? = null
+KeptLook.settings String? = null
+
+ThemeFile.nebulaTheme Int = 0
+ThemeFile.name String = ""
+ThemeFile.style StyleConfig = {}
+ThemeFile.homeBar BarGlass = {}
+ThemeFile.homeBarAlpha Float = 1.0
+ThemeFile.drawerBar BarGlass = {}
+ThemeFile.list ListColors = {}
+ThemeFile.themedIcons IconColors = {}
+ThemeFile.prefs Map<String,String> = {}
+ThemeFile.folderBlurDrawer Int? = null
+ThemeFile.corners Corners? = null
+
+Corners.dock Int = 0
+Corners.homeBar Int = 28
+Corners.drawerBar Int? = null
+Corners.drawerDock Int = 14
+Corners.drawerDockPill Boolean = false
+Corners.drawerDockPanel Boolean = true
+Corners.dockRoundBottom Boolean = false
+
+BarGlass.style String = "OFF"
+BarGlass.frost Int = 0
+BarGlass.tint String = ""
+
+ListColors.favoriteTiles String = ""
+ListColors.favoriteRows String = ""
+ListColors.appRows String = ""
+ListColors.tiles String = ""
+ListColors.letters String = ""
+ListColors.mark String = ""
+ListColors.search String = ""
+ListColors.searchIcon String = ""
+
+IconColors.source String = "THEME"
+IconColors.seed String = ""

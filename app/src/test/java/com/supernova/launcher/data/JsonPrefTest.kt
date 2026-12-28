@@ -36,6 +36,23 @@ class JsonPrefTest {
     }
 
     @Test
+    fun `one value of the wrong kind costs itself alone, at any depth`() {
+        val extras = JsonPref(DrawerExtras.serializer(), DrawerExtras()) { broken += it }
+        val stored = """{"locked":true,"folderAppSize":"big","dock":{"enabled":true,"radiusDp":[],
+            "entries":{"":["app:0/a/a"],"tab":3},"gestures":{"app:0/a/a":{"SWIPE_UP":{"label":"no target"}}}}}"""
+
+        val read = extras.decode(stored)
+
+        assertEquals(true, read.locked)
+        assertEquals(DrawerExtras().folderAppSize, read.folderAppSize)
+        val dock = DrawerDock(enabled = true, entries = mapOf("" to listOf("app:0/a/a")))
+        assertEquals(dock, read.dock.copy(gestures = emptyMap()))
+        assertEquals(1, broken.size)
+        assertEquals(false, extras.reads(stored))
+        assertEquals(true, extras.reads(extras.encode(read)))
+    }
+
+    @Test
     fun `what can't be read is the default, and said`() {
         assertEquals(default, pref.decode("not json"))
         assertEquals(1, broken.size)

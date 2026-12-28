@@ -19,25 +19,24 @@ import com.supernova.launcher.ui.LauncherViewModel
 // and sample icons.
 //
 // The clock reads the uptime clock on every frame rather than running an
-// animator, and slows or speeds with the system's animation scale as an
-// animator would. With the system's animations removed (scale 0) a preview
-// holds still at the start of its loop, a home page at rest (#555).
+// animator. Nebula: it is the wall's: a preview stretches what it plays by the
+// speeds that part really has (PreviewSpeed, LaunchPreviewTime). With the
+// system's animations removed (scale 0) a preview holds still at the start of
+// its loop, a home page at rest (#555).
 internal class PreviewClock(
     private val host: View,
     private val onFrame: (Long) -> Unit,
-    // False for a preview that stretches its own parts by the system's
-    // scales (LaunchPreviewView): its clock is the wall's.
-    private val systemScaled: Boolean = true
+    // Asked at each start.
+    private val holdsStill: () -> Boolean = { Animations.systemScale(host.context) == 0f }
 ) {
 
     private var running = false
     private var start = 0L
-    private var scale = 1f
 
     private val frame = object : Runnable {
         override fun run() {
             if (!running) return
-            onFrame(((SystemClock.uptimeMillis() - start) / scale).toLong())
+            onFrame(SystemClock.uptimeMillis() - start)
             host.postOnAnimation(this)
         }
     }
@@ -45,8 +44,7 @@ internal class PreviewClock(
     // Starts the loop again from its beginning.
     fun restart() {
         start = SystemClock.uptimeMillis()
-        scale = if (systemScaled) Animations.systemScale(host.context) else 1f
-        if (scale == 0f) {
+        if (holdsStill()) {
             stop()
             // After layout: the frame places its parts by the view's size.
             host.post { onFrame(0L) }

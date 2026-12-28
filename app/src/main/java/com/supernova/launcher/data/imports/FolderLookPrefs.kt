@@ -55,7 +55,7 @@ internal object FolderLookPrefs {
         "GRID_PLATFORM" to "GRID",
         "GRID_9" to "GRID_3X3",
         "RADIAL" to "RADIAL",
-        "RADIAL_5" to "RADIAL",
+        "RADIAL_5" to "RING_FIVE",
         "RADIAL_9" to "RADIAL_DENSE",
         "STACK" to "STACK",
         "FAN" to "FAN",

@@ -14,10 +14,14 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.CardPlace
+import com.supernova.launcher.ui.CardSpot
 import com.supernova.launcher.ui.IconLanding
 import com.supernova.launcher.ui.IconLift
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.LaunchCard
 import com.supernova.launcher.ui.LaunchPrelude
+import com.supernova.launcher.ui.Motion
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -41,6 +45,8 @@ internal class LaunchStage(
     private val targetIcon = (target as? ImageView)?.drawable
     private val landing = target?.let(::IconLanding)
     private val circle = CircleView(context, appColor ?: Color.WHITE)
+    // Nebula: Icon to card's and Rising card's card, its icon the lifted one.
+    private val card = CardView(context, appColor ?: Color.WHITE)
     val window: FrameLayout = appWindow(appColor ?: context.getColor(R.color.textSecondary))
     private val liftSize = (MotionPreviewParts.ICON_DP * density).toInt().toFloat()
     private val lift = ImageView(context).apply {
@@ -49,6 +55,8 @@ internal class LaunchStage(
         pivotX = 0f
         pivotY = 0f
     }
+    // Nebula: what the page behind them all does itself.
+    val behind = HomeStage(host, home, target)
     private val placed = RectF()
     private val from = RectF()
 
@@ -70,6 +78,7 @@ internal class LaunchStage(
         val match = FrameLayout.LayoutParams.MATCH_PARENT
         host.addView(home, FrameLayout.LayoutParams(match, match))
         host.addView(circle, FrameLayout.LayoutParams(match, match))
+        host.addView(card, FrameLayout.LayoutParams(match, match))
         host.addView(window, FrameLayout.LayoutParams(match, match))
         val size = (MotionPreviewParts.ICON_DP * density).toInt()
         host.addView(lift, FrameLayout.LayoutParams(size, size))
@@ -78,7 +87,8 @@ internal class LaunchStage(
     // Everything at rest: the home page alone, its tapped icon at `press`
     // of its size.
     fun reset(press: Float = 1f) {
-        listOf(window, circle, target).forEach { view ->
+        behind.reset()
+        listOf(window, circle, card, target).forEach { view ->
             view ?: return@forEach
             view.alpha = 1f
             view.scaleX = 1f
@@ -94,6 +104,7 @@ internal class LaunchStage(
         lift.visibility = View.INVISIBLE
         circle.radius = 0f
         circle.visibility = View.INVISIBLE
+        card.visibility = View.INVISIBLE
         target?.scaleX = press
         target?.scaleY = press
     }
@@ -104,10 +115,12 @@ internal class LaunchStage(
         when (style) {
             LaunchAnimation.ADAPTIVE_ICON -> adaptive(o, icon)
             LaunchAnimation.CIRCLE -> circle(o, icon)
-            LaunchAnimation.ZOOM -> scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), RectF(icon))
+            LaunchAnimation.ICON_CARD, LaunchAnimation.RISING_CARD -> LaunchCard.of(style)?.let { card(it, o, icon) }
+            LaunchAnimation.ZOOM, LaunchAnimation.NEIGHBOURS_PART ->
+                scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), RectF(icon))
             // Reveal, and System, whose launch is the same clip reveal. The
             // anim-resource styles end with the window in place, as here.
-            else -> reveal(fraction(o, speeds.bySystem(REVEAL_MS), decelerate), icon)
+            else -> window.reveal(fraction(o, speeds.bySystem(REVEAL_MS), decelerate), icon)
         }
     }
 
@@ -116,6 +129,7 @@ internal class LaunchStage(
         window.visibility = View.VISIBLE
         window.alpha = 1f - (elapsed / FADE_OUT_MS).coerceAtMost(1f)
         circle.alpha = window.alpha
+        card.visibility = View.INVISIBLE
         lift.visibility = View.INVISIBLE
         target?.alpha = 1f
         if (fromIcon && style == LaunchAnimation.ADAPTIVE_ICON) {
@@ -125,15 +139,6 @@ internal class LaunchStage(
 
     private fun fraction(o: Long, duration: Long, curve: TimeInterpolator): Float =
         curve.getInterpolation(LaunchPreviewTime.fraction(o, duration))
-
-    // The window's clip grows from the icon's bounds to the whole screen.
-    private fun reveal(f: Float, icon: Rect) {
-        window.clipBounds = Rect(
-            lerp(icon.left.toFloat(), 0f, f).toInt(), lerp(icon.top.toFloat(), 0f, f).toInt(),
-            lerp(icon.right.toFloat(), host.width.toFloat(), f).toInt(),
-            lerp(icon.bottom.toFloat(), host.height.toFloat(), f).toInt()
-        )
-    }
 
     // The window grows out of the bounds it starts from.
     private fun scaleUp(f: Float, start: RectF) {
@@ -194,6 +199,29 @@ internal class LaunchStage(
         window.alpha = fraction(o - fillMs, speeds.bySystem(FADE_MS), accelerateCubic)
     }
 
+    // Nebula: the card on its way (LaunchCard), then the app at once over
+    // it. The icon grows as far as the mini app shows it.
+    private fun card(kind: LaunchCard, o: Long, icon: Rect) {
+        val fillMs = LaunchPreviewTime.scaled(LaunchCard.FILL_MS.toFloat(), speeds.own)
+        val at = CardSpot(
+            icon.left.toFloat(), icon.top.toFloat(), icon.width().toFloat(), icon.height().toFloat(),
+            grown = APP_ICON_DP * density
+        )
+        kind.place(
+            fraction(o, fillMs, Motion.OUT), at, host.width.toFloat(), host.height.toFloat(),
+            LaunchCard.RISING_CORNER_DP * density, card.place
+        )
+        card.visibility = View.VISIBLE
+        card.invalidate()
+        lift.visibility = View.VISIBLE
+        val size = card.place.iconScale * APP_ICON_DP * density
+        lift.scaleX = size / liftSize
+        lift.scaleY = size / liftSize
+        lift.translationX = card.place.iconX - size / 2f
+        lift.translationY = card.place.iconY - size / 2f
+        window.alpha = if (o < fillMs) 0f else 1f
+    }
+
     // The mini app: a bar in its colour over a screen of its tint with its icon
     // in the middle, as a splash screen shows it.
     private fun appWindow(appColor: Int): FrameLayout = FrameLayout(context).apply {
@@ -225,6 +253,15 @@ internal class LaunchStage(
         }
     }
 
+    private class CardView(context: Context, color: Int) : View(context) {
+        val place = CardPlace()
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+
+        override fun onDraw(canvas: Canvas) = canvas.drawRoundRect(
+            place.left, place.top, place.right, place.bottom, place.corner, place.corner, paint
+        )
+    }
+
     private companion object {
         const val FADE_OUT_MS = 240f
         const val REVEAL_MS = 350L
@@ -237,6 +274,14 @@ internal class LaunchStage(
         const val APP_ICON_DP = 48
         const val APP_TINT = 0.14f
     }
+}
+
+// The window's clip grows from the icon's bounds to the whole screen.
+private fun View.reveal(f: Float, icon: Rect) {
+    clipBounds = Rect(
+        lerp(icon.left.toFloat(), 0f, f).toInt(), lerp(icon.top.toFloat(), 0f, f).toInt(),
+        lerp(icon.right.toFloat(), width.toFloat(), f).toInt(), lerp(icon.bottom.toFloat(), height.toFloat(), f).toInt()
+    )
 }
 
 private fun lerp(a: Float, b: Float, f: Float): Float = a + (b - a) * f

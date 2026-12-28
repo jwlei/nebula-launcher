@@ -9,12 +9,15 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import androidx.core.view.children
+import com.supernova.launcher.AppFormat
+import com.supernova.launcher.data.PageNumbers
 import kotlin.math.hypot
 
 // Nebula: a page's picture held in Desktop previews and moved along the row,
 // or over the grid, whose pages stand in reading order.
 // The page lifts with its controls and follows the finger, the pages it
-// passes make room, and letting go moves it there in one go. Near either end
+// passes make room, each page shows the number it would have there, and letting
+// go moves it there in one go. Near either end
 // the row, or a grid taller than its room, scrolls under it. The moved pages
 // keep their places until the row is built again from the stored order (the overlay's rebuild).
 class PagePreviewDrag(
@@ -168,6 +171,7 @@ class PagePreviewDrag(
         target = places.nearest(column.left + column.translationX, column.top + column.translationY)
         if (target == was) return
         slot.show(column, places.offset(from, target))
+        columns.number(from, target)
         columns.forEachIndexed { page, other ->
             val to = places.offset(page, target)
             if (page != from && to != places.offset(page, was)) {
@@ -194,6 +198,7 @@ class PagePreviewDrag(
     // Every page to its place with the held one at `to`.
     private fun settle(to: Int) {
         slot.hide()
+        columns.number(from, to)
         columns.forEachIndexed { page, column ->
             slide(column, places.offset(page, to), animationMs(SHIFT_MS)) {
                 column.translationZ = 0f
@@ -274,6 +279,11 @@ internal class PreviewPlaces(
             else -> -(width + gap)
         }
     }
+}
+
+// Every page's number with the held one at `to`.
+private fun List<View>.number(from: Int, to: Int) = forEachIndexed { page, column ->
+    column.pageNumber?.text = AppFormat.number(column.context, PageNumbers.afterMove(page, from, to) + 1)
 }
 
 // To its place and at its own size, at once when animations are off.

@@ -32,8 +32,10 @@ internal fun SearchResult.Contact.viewIntent(): Intent =
 class ContactSearchProvider(
     private val context: Context,
     // Contact card view (D4): when on, each match also resolves its first
-    // phone number so the card can offer call/message actions.
-    private val withPhoneNumbers: () -> Boolean = { false }
+    // phone number so the card can offer call/message actions. Nebula: and
+    // what other apps offer for the contact (ContactApps).
+    private val withPhoneNumbers: () -> Boolean = { false },
+    private val appFor: (String) -> com.supernova.launcher.data.LaunchableApp? = { null }
 ) : SearchProvider {
 
     override val id: String = ID
@@ -44,13 +46,16 @@ class ContactSearchProvider(
         val withNumbers = withPhoneNumbers()
         // Ranked before the cap: the provider's own order says nothing about
         // how well a name matches. Photos and numbers only for the rows shown.
-        return ContactRanking.top(matches(trimmed), trimmed, MAX_RESULTS).map { contact ->
+        val shown = ContactRanking.top(matches(trimmed), trimmed, MAX_RESULTS)
+        val inApps = if (withNumbers) ContactApps(context, appFor).of(shown.map { it.contactId }) else emptyMap()
+        return shown.map { contact ->
             SearchResult.Contact(
                 contactId = contact.contactId,
                 lookupKey = contact.lookupKey,
                 name = contact.name,
                 photo = circularPhoto(contact.photoUri) ?: LetterTileDrawable(contact.name.first()),
-                phoneNumber = if (withNumbers) firstPhoneNumber(contact.contactId) else null
+                phoneNumber = if (withNumbers) firstPhoneNumber(contact.contactId) else null,
+                inApps = inApps[contact.contactId].orEmpty()
             )
         }
     }

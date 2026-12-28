@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Canvas
 import android.graphics.Color
 import android.util.AttributeSet
 import android.view.Gravity
@@ -11,6 +12,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.backdrop.drawFaded
+import com.supernova.launcher.ui.backdrop.fadesItself
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.ShadowCast
 import com.supernova.launcher.ui.theme.SurfaceShadows
@@ -110,6 +113,11 @@ class SearchBarView @JvmOverloads constructor(
         addView(view, chipIndex, LayoutParams(width, size).apply { marginStart = dp(2) })
         if (chip == SearchBarChip.DATE) dateChip = view as TextView
     }
+
+    // Nebula: faded, it keeps its shadow (ShadowFade).
+    override fun onSetAlpha(alpha: Int): Boolean = fadesItself
+
+    override fun draw(canvas: Canvas) = drawFaded(canvas) { super.draw(it) }
 
     // Chips go before the host's trailing button, if there is one.
     private val chipIndex: Int get() = trailing?.let(::indexOfChild)?.takeIf { it >= 0 } ?: childCount

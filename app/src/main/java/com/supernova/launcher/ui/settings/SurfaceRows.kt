@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -45,7 +46,7 @@ object SurfaceRows {
                 else -> context.getString(R.string.surface_colors_about)
             }
         }
-    ).ownOnly(surface).waitsOn(SameAsTitles.of(surface)) {
+    ).findsInSheet(surface).ownOnly(surface).waitsOn(SameAsTitles.of(surface)) {
         // Glass is the surface's own whichever look it has, and only this
         // row's sheet turns it off.
         SameLook.of(it, surface) != null && !SheetGlass.isDrawn(it, surface)
@@ -111,7 +112,7 @@ object SurfaceRows {
             // followed then, as the switch over it does (A9-U10).
             val followed = followedLabel(surface)?.takeUnless { config.isOwn(surface) }
             val shown = config.shownAs(surface)?.let { EnumLabels.of(it) }
-            context.getString(followed ?: shown ?: R.string.surface_same_as_none)
+            context.getString(followed ?: shown ?: R.string.own_style_switch)
         },
         onClick = {
             SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->
@@ -148,13 +149,17 @@ object SurfaceRows {
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 
     // Under a switch that sets a size or the labels here in place of Icons
-    // and labels' own: which of the two holds, as Custom style says it.
-    fun followsIcons(context: Context, own: Boolean): String =
-        if (own) {
+    // and labels' own: which of the two holds, as Custom style says it. The
+    // results of a search follow the app drawer's labels, whatever those are.
+    fun followsIcons(context: Context, own: Boolean, labels: LabelContext? = null): String {
+        val followed =
+            if (labels == LabelContext.SEARCH) R.string.settings_section_drawer else R.string.settings_section_icons
+        return if (own) {
             context.getString(R.string.surface_own_style_on)
         } else {
-            context.getString(R.string.general_follows, context.getString(R.string.settings_section_icons))
+            context.getString(R.string.general_follows, context.getString(followed))
         }
+    }
 }
 
 // Nebula: a row that sets the surface's own style: greyed while it follows

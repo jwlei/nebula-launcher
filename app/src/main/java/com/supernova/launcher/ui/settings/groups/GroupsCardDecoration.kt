@@ -60,7 +60,7 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
             position == 0 -> if (row is GroupListRow.Header) gaps.firstLabel else gaps.first
             row is GroupListRow.Header -> gaps.label
             row is GroupListRow.Caption -> gaps.caption
-            row is GroupListRow.Empty -> gaps.entry
+            row is GroupListRow.Empty || row is GroupListRow.TabBar -> gaps.entry
             startsCard(position) -> inset
             else -> 0
         }

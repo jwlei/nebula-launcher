@@ -193,12 +193,6 @@ class FolderPlacementTest {
     }
 
     @Test
-    fun `a leaning arrow is handed to the card with its tip that far aside`() {
-        val leaning = FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = true, slant = -0.5f)
-        assertEquals(-8f, FolderPlacement.onCard(leaning, 300, 16f).lean)
-    }
-
-    @Test
     fun `a centred card's arrow points at its icon, in the same box as the card's place`() {
         val icon = Box(560, 300, 100, 100)
         val card = FolderPlacement.Card(400, 300)
@@ -207,14 +201,6 @@ class FolderPlacementTest {
         val arrow = FolderPlacement.arrow(left, top, card, icon, inset = 40)!!
         assertEquals(610, arrow.centerX)
         assertEquals(false, arrow.down)
-    }
-
-    @Test
-    fun `a centred card's arrow keeps clear of its corner when the icon's middle is near its edge`() {
-        val icon = Box(630, 300, 100, 100)
-        val card = FolderPlacement.Card(400, 300)
-        val (left, top) = FolderPlacement.place(FolderOpen.SAME_ROW, FolderLook(), room, card, icon)
-        assertEquals(left + 400 - 40, FolderPlacement.arrow(left, top, card, icon, inset = 40)!!.centerX)
     }
 
     @Test
@@ -242,13 +228,43 @@ class FolderPlacementTest {
     }
 
     // The card's plate draws the arrow (PointedDrawable): on its top edge
-    // when the card is under its icon, the tip counted from the card's left.
+    // when the card is under its icon, the tip counted from the card's left
+    // and that far aside where it leans.
     @Test
     fun theArrowIsHandedToTheCardInTheCardsOwnFrame() {
         val below = FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = false)
         val under = FolderPlacement.onCard(below, 300, 16f)
-        assertEquals(PointedDrawable.Arrow(up = true, tipX = 40f, heightPx = 16f), under)
-        val over = FolderPlacement.onCard(FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = true), 300, 16f)
-        assertEquals(false, over.up)
+        assertEquals(PointedDrawable.Arrow(PointedDrawable.Edge.TOP, along = 40f, heightPx = 16f), under)
+        val leaning = FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = true, slant = -0.5f)
+        val over = FolderPlacement.onCard(leaning, 300, 16f)
+        assertEquals(PointedDrawable.Edge.BOTTOM, over.edge)
+        assertEquals("leaning", -8f, over.lean)
+    }
+
+    // The Folders page's preview stands a card beside its icon: a 400 x 300
+    // one, its arrow kept 40 from its corners, the icon counted from its own.
+    private fun beside(icon: Box, inset: Int = 40) =
+        FolderPlacement.besideArrow(FolderPlacement.Card(400, 300), icon, inset, heightPx = 16f)
+
+    @Test
+    fun `a card beside its icon has the arrow on that side, at the icon's middle`() {
+        val before = beside(Box(-120, 100, 100, 100))
+        assertEquals(PointedDrawable.Arrow(PointedDrawable.Edge.LEFT, along = 150f, heightPx = 16f), before)
+        // Right to left the icon stands on the other side.
+        val after = beside(Box(420, 100, 100, 100))
+        assertEquals(PointedDrawable.Arrow(PointedDrawable.Edge.RIGHT, along = 150f, heightPx = 16f), after)
+    }
+
+    @Test
+    fun `an arrow on a card's side keeps clear of its corners, where the card has room for that`() {
+        assertEquals(40f, beside(Box(-120, -40, 100, 100))!!.along)
+        assertEquals(260f, beside(Box(-120, 240, 100, 100))!!.along)
+        assertEquals(150f, beside(Box(-120, 100, 100, 100), inset = 200)!!.along)
+    }
+
+    @Test
+    fun `a card over its icon, or off its height, has no arrow on its side`() {
+        assertEquals(null, beside(Box(-50, 100, 100, 100)))
+        assertEquals(null, beside(Box(-120, 400, 100, 100)))
     }
 }

@@ -106,7 +106,6 @@
     <string name="desktop_unlock_hint">Tieni premuto il lucchetto per consentire modifiche alla Home</string>
     <string name="desktop_auto_relock">Riblocca automaticamente</string>
     <string name="desktop_auto_relock_on">Il layout si blocca di nuovo quando apri un’app o si spegne lo schermo</string>
-    <string name="remove_empty_pages_one_summary">Può restare una pagina vuota; le altre spariscono quando le lasci</string>
     <string name="search_recent_searches">Ricerche recenti</string>
     <string name="search_suggested_apps">App suggerite</string>
     <string name="search_suggested_apps_summary">Le app recenti o, con lo stile “Finestra”, le schede “Frequenti”, “Recenti” e “Nuove/Aggiornate”</string>
@@ -194,8 +193,8 @@
     <string name="reset_order">Reimposta ordine personalizzato delle app</string>
     <string name="lock_home">Blocca layout</string>
     <string name="unlock_home">Sblocca layout</string>
-    <string name="lock_drawer">Blocca ordine delle app</string>
-    <string name="unlock_drawer">Sblocca ordine delle app</string>
+    <string name="lock_drawer">Blocca cassetto delle app</string>
+    <string name="unlock_drawer">Sblocca cassetto delle app</string>
     <string name="reset_order_title">Reimpostare l’ordine personalizzato delle app?</string>
     <string name="reset_order_message">Le app tornano all’ordinamento scelto. L’ordine creato trascinandole va perso.</string>
     <string name="reset_order_confirm">Reimposta</string>

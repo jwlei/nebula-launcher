@@ -77,6 +77,15 @@
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/space_ml">
 
+        <!-- Nebula: the parts a kind's style doesn't reach (KindReach). -->
+        <TextView
+            android:id="@+id/styleReach"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_secondary"
+            android:visibility="gone" />
+
         <FrameLayout
             android:id="@+id/stripSurface"
             android:layout_width="match_parent"

@@ -9,6 +9,7 @@ import com.supernova.launcher.data.AllTab
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.GalleryIconCodec
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.GroupPick
@@ -16,6 +17,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.notification.BadgeTarget
 import com.supernova.launcher.notification.SupernovaNotificationListener
@@ -50,12 +52,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val prefs = viewModel.state.value.prefs
         val paused = PausedIcon.of(icon, viewModel.state.value, userSerial, packageName)
         val shown = if (shortcutId == null) withLock(paused, prefs, "$userSerial/$packageName/$className") else paused
-        val badges = SupernovaNotificationListener.badgeState.value
         val target = packageName
             ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
             ?.let { badgeTarget(it, userSerial, shortcutId) }
-        val count = target?.let(badges::count) ?: 0
-        if (shown == null || packageName == null || count <= 0) return shown
+        // Nebula: one just gone is still drawn, on its way out (BadgePops).
+        val held = BadgePops.shown(listOfNotNull(target), SupernovaNotificationListener.badgeState.value)
+        if (shown == null || packageName == null || held.count <= 0) return shown
         // The icon's dominant color, computed and cached at render time: what
         // Dots are colored with and what a picture-less Dynamic badge falls
         // back to. Before the first render the badge color stands in.
@@ -63,9 +65,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // A private app's badge is a plain dot until the unlock: its picture
         // can be a sender's face.
         val locked = PackageLock.hides(prefs, userSerial, packageName)
-        val badge = BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor)
+        val badge = BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, held.count, iconColor)
+        badge.pop = held.pop
         if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
-            target?.let(badges::face)?.let {
+            target?.let(held.among::face)?.let {
                 val color = iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR
                 badge.face = badgeFaces.bitmapFor(it, color) { late -> badge.face = late }
             }
@@ -91,18 +94,20 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return BadgeTarget("${user.hashCode()}/$packageName", shortcutId)
     }
 
-    // Summed unread count over a folder's members, honoring the badge
-    // allowlist; 0 unless folder badges are on.
-    fun folderBadgeCount(folder: LauncherItem): Int {
+    // What a folder's badge sums the count of: its members, honoring the
+    // badge allowlist; none unless folder badges are on.
+    private fun folderTargets(folder: LauncherItem): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return 0
-        val targets = viewModel.folderLeaves(folder.id).mapNotNull { member ->
+        if (!prefs.badges || !prefs.folderBadges) return emptyList()
+        return viewModel.folderLeaves(folder.id).mapNotNull { member ->
             member.packageName
                 ?.takeIf { badgeAllowed(prefs, it, member.className, member.userSerial) }
                 ?.let { badgeTarget(it, member.userSerial, member.shortcutId) }
         }
-        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
+
+    // Nebula: a home folder's icon with that sum on it.
+    fun withFolderBadge(icon: Drawable, folder: LauncherItem): Drawable = withSum(icon, folderTargets(folder))
 
     // Nebula: an app's count where it is no home item, the drawer's tiles:
     // what withBadge draws on them, for a screen reader to say.
@@ -112,42 +117,51 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return SupernovaNotificationListener.badgeState.value.count(badgeTarget(packageName, userSerial, null))
     }
 
-    // Wraps an icon in a badge with a known count. Folders have no single
-    // app, so a Dynamic badge is a dot in the badge color there.
-    fun badgeDrawable(icon: Drawable, count: Int): Drawable =
-        BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density).wrap(icon, count)
+    // Wraps an icon in a badge with these apps' count, or not at all. Folders
+    // have no single app, so a Dynamic badge is a dot in the badge color there.
+    private fun withSum(icon: Drawable, targets: List<BadgeTarget>): Drawable {
+        val held = BadgePops.shown(targets, SupernovaNotificationListener.badgeState.value)
+        if (held.count <= 0) return icon
+        return BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density)
+            .wrap(icon, held.count).also { it.pop = held.pop }
+    }
 
     // A drawer folder's icon with its members' summed count, when folder
     // badges are on.
     fun withFolderBadge(
         icon: Drawable,
         members: List<LaunchableApp>
-    ): Drawable {
-        val count = folderBadgeCount(members)
-        return if (count > 0) badgeDrawable(icon, count) else icon
-    }
+    ): Drawable = withSum(icon, folderTargets(members))
 
     // Nebula: that count alone, for a screen reader to say.
-    fun folderBadgeCount(members: List<LaunchableApp>): Int {
+    fun folderBadgeCount(members: List<LaunchableApp>): Int =
+        SupernovaNotificationListener.badgeState.value.sum(folderTargets(members))
+
+    private fun folderTargets(members: List<LaunchableApp>): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return 0
-        val targets = members.mapNotNull { app ->
+        if (!prefs.badges || !prefs.folderBadges) return emptyList()
+        return members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
                 badgeTarget(app.packageName, app.userSerial, null)
             } else {
                 null
             }
         }
-        return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
     // An app's icon for a bind on the main thread: from the cache, or null
     // with its render queued on the icon thread. Folder previews, drawer
     // folders and the drawer's top row rendered their misses right on the
     // main thread - after a restart, or once the cache had dropped them.
-    fun cachedOrLater(app: LaunchableApp, edit: AppOverride? = null, late: LateIcons): Drawable? =
-        viewModel.appCatalog().cachedIcon(app, edit) ?: run {
-            late.add(app, edit)
+    // large: its Large icon's copy.
+    fun cachedOrLater(
+        app: LaunchableApp,
+        edit: AppOverride? = null,
+        late: LateIcons,
+        large: Boolean = false
+    ): Drawable? =
+        viewModel.appCatalog().cachedIcon(app, edit, large) ?: run {
+            late.add(app, edit, large)
             null
         }
 
@@ -155,15 +169,17 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // thread and runs onReady (main thread) once they are in the cache, for
     // the caller to draw again.
     class LateIcons {
-        private val wanted = mutableListOf<Pair<LaunchableApp, AppOverride?>>()
+        private class Wanted(val app: LaunchableApp, val edit: AppOverride?, val large: Boolean)
 
-        fun add(app: LaunchableApp, edit: AppOverride?) {
-            wanted += app to edit
+        private val wanted = mutableListOf<Wanted>()
+
+        fun add(app: LaunchableApp, edit: AppOverride?, large: Boolean = false) {
+            wanted += Wanted(app, edit, large)
         }
 
         // True when there was anything to render.
         fun start(catalog: com.supernova.launcher.data.AppCatalog, onReady: () -> Unit): Boolean {
-            IconThread.renderAll(catalog, wanted.toList(), onReady)
+            IconThread.renderAll(wanted.map { { catalog.iconFor(it.app, it.edit, it.large) } }, onReady)
             return wanted.isNotEmpty()
         }
     }
@@ -185,18 +201,26 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val picked = !folder.iconBase64.isNullOrEmpty() || folder.customIconName != null
         ownFolderIcon(folder, large = picked && folder.isLargeIcon)?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
+        val prefs = viewModel.state.value.prefs
+        val covered = folder.swipeToOpen && FolderLooks.swipeIcon(prefs, folder.folderLook) == SwipeIcon.FIRST_APP
+        val first = if (covered) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
-            firstItemCover(first, onLate, late)
+            firstItemCover(first, onLate, late, folder.isLargeIcon)
         } else {
+            val drawnAs = FolderLooks.iconPrefs(prefs, folder.folderLook)
+            val largeFirst = folder.isLargeIcon &&
+                FolderPreviewPick.firstIsBig(drawnAs.folderPreviewStyle, drawnAs.folderPrioritizeFirst)
+            val members = previewMembers(viewModel.folderMembers(folder.id), folder.folderLook)
             composedFolderIcon(
-                previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
+                members.mapIndexedNotNull { index, member ->
                     if (member.itemType == ItemType.FOLDER) {
-                        innerFolderIcon(member, onLate, late)
+                        innerFolderIcon(member, onLate, late, folder.isLargeIcon)
                     } else {
-                        pausedMember(member, previewMemberIcon(member, onLate, late))
+                        pausedMember(member, previewMemberIcon(member, onLate, late, largeFirst && index == 0))
                     }
-                }
+                },
+                folder.folderLook,
+                folder.isLargeIcon
             )
         }
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
@@ -223,8 +247,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // A folder inside the previewed one (#369) takes its place as its own
     // icon, drawn from its apps alone: its own folders leave empty places,
-    // so a preview never goes more than a level deeper.
-    private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
+    // so a preview never goes more than a level deeper. large: in a Large
+    // folder's.
+    private fun innerFolderIcon(
+        folder: LauncherItem,
+        onLate: (() -> Unit)?,
+        late: LateIcons?,
+        large: Boolean
+    ): Drawable =
         ownFolderIcon(folder, large = false) ?: composedFolderIcon(
             previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
@@ -232,18 +262,26 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 } else {
                     pausedMember(member, previewMemberIcon(member, onLate, late))
                 }
-            }
+            },
+            folder.folderLook,
+            large
         )
 
     // A swipe-to-open folder's tap opens its first item, so with no icon of
     // its own it looks like that item: its icon as it would show on home
-    // (pack, mask and its own Edit), with no folder plate (#474). A copy,
+    // (pack, mask and its own Edit), with no folder plate (#474), unless it
+    // is set to show its preview (FolderLooks.swipeIcon). A copy,
     // since a caller may size it and the cache's instance is shared.
-    private fun firstItemCover(first: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable? {
+    private fun firstItemCover(
+        first: LauncherItem,
+        onLate: (() -> Unit)?,
+        late: LateIcons?,
+        large: Boolean
+    ): Drawable? {
         val icon = if (first.itemType == ItemType.FOLDER) {
-            innerFolderIcon(first, onLate, late)
+            innerFolderIcon(first, onLate, late, large)
         } else {
-            pausedMember(first, previewMemberIcon(first, onLate, late))
+            pausedMember(first, previewMemberIcon(first, onLate, late, large))
         }
         return icon?.let { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
     }
@@ -252,8 +290,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         PausedIcon.of(icon, viewModel.state.value, member.userSerial, member.packageName)
 
     // One member's place in a folder preview: rendered now without `late`,
-    // else from the cache or an empty place while it renders.
-    private fun previewMemberIcon(member: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable? {
+    // else from the cache or an empty place while it renders. large: an
+    // app's Large copy.
+    private fun previewMemberIcon(
+        member: LauncherItem,
+        onLate: (() -> Unit)?,
+        late: LateIcons?,
+        large: Boolean = false
+    ): Drawable? {
         val shortcut = member.itemType == ItemType.SHORTCUT
         val look = when {
             !shortcut -> null
@@ -263,30 +307,32 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return when {
             shortcut && look == null -> emptySlot()
             look?.icon != null -> look.icon
-            else -> appMemberIcon(member, late)
+            else -> appMemberIcon(member, late, large)
         }
     }
 
     // A member's app icon (a shortcut's app, for one with no icon of its own).
-    private fun appMemberIcon(member: LauncherItem, late: LateIcons?): Drawable? {
+    private fun appMemberIcon(member: LauncherItem, late: LateIcons?, large: Boolean): Drawable? {
         val app = member.packageName?.let { pkg ->
             member.className?.let { LaunchableApp(pkg, it, member.label, member.userSerial) }
         } ?: return null
         return if (late == null) {
-            viewModel.appCatalog().iconFor(app, member.appEdit)
+            viewModel.appCatalog().iconFor(app, member.appEdit, large)
         } else {
-            cachedOrLater(app, member.appEdit, late) ?: emptySlot()
+            cachedOrLater(app, member.appEdit, late, large) ?: emptySlot()
         }
     }
 
     // A folder inside it (#229) takes its place in the preview as its own
     // icon, drawn from its apps alone (nested false): a preview never goes
-    // deeper. `onLate` as for folderPreviewDrawable.
+    // deeper. `onLate` as for folderPreviewDrawable. look: its own, for a
+    // caller with one not stored yet, or a folder that isn't the drawer's.
     fun drawerFolderIcon(
         group: DrawerGroup,
         members: List<LaunchableApp>,
         nested: Boolean = true,
-        onLate: (() -> Unit)? = null
+        onLate: (() -> Unit)? = null,
+        look: FolderLook = viewModel.groupFolderLook(group.id)
     ): Drawable {
         // A drawer folder's icon is built once for what it draws from: a tab
         // switch built every folder's icon again, its plate painted afresh.
@@ -296,13 +342,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val folderLook = Styles.resolve(context, state.prefs).of(SurfaceId.FOLDER)
         // And from the installed apps: a folder inside it that lost an app
         // to an uninstall is drawn without it, which nothing else here says.
-        val key = "${group.hashCode()}|${members.hashCode()}|$nested|${state.iconGeneration}|" +
+        val key = "${group.hashCode()}|${look.hashCode()}|${members.hashCode()}|$nested|${state.iconGeneration}|" +
             "${System.identityHashCode(state.apps)}|" +
             "${state.prefs.hashCode()}|${state.pausedApps.hashCode()}|" +
             "${viewModel.drawerGroups().hashCode()}|${folderLook.surface}|${folderLook.accent}"
         drawerFolderIcons.get(key)?.let { return it }
         val late = onLate?.let { LateIcons() }
-        val icon = drawerFolderIcon(group, members, nested, late)
+        val icon = drawerFolderIcon(group, members, nested, late, look)
         val pending = onLate != null && late?.start(viewModel.appCatalog(), onLate) == true
         // One with members still to come is built again when they are.
         if (!pending) drawerFolderIcons.put(key, icon)
@@ -325,11 +371,12 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         group: DrawerGroup,
         members: List<LaunchableApp>,
         nested: Boolean,
-        late: LateIcons?
+        late: LateIcons?,
+        look: FolderLook = viewModel.groupFolderLook(group.id)
     ): Drawable =
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
-                drawerPreviewPicks(context, viewModel, group, members, nested).mapNotNull { pick ->
+                previewMembers(viewModel.drawerFolderContents(group, members, nested), look).mapNotNull { pick ->
                     when (pick) {
                         is GroupPick.App -> PausedIcon.of(
                             if (late == null) {
@@ -342,7 +389,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                         is GroupPick.Folder ->
                             drawerFolderIcon(pick.group, viewModel.drawerFolderApps(pick.group), false, late)
                     }
-                }
+                },
+                look
             )
 
     // A member's place in a preview while its icon renders.
@@ -351,11 +399,21 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // The members a folder's preview draws: the window's own order, picked
     // as the window lays them out (FolderPreviewPick), with the columns, way
     // of opening and icon size the folder's own settings (own) give its
-    // window: the Folders page's alone picked other apps than it shows. The
-    // dense styles (3x3, dense ring) show up to nine.
-    private fun <T> previewMembers(members: List<T>, own: com.supernova.launcher.data.FolderLook?): List<T> {
+    // window: the Folders page's alone picked other apps than it shows.
+    private fun <T> previewMembers(members: List<T>, own: FolderLook?): List<T> {
         val prefs = FolderLooks.prefs(viewModel.state.value.prefs, own)
         return iconMembers(context, prefs, FolderLooks.opening(prefs, own), members)
+    }
+
+    // Nebula: of the items a folder's window shows, those its icon draws, in
+    // the icon's order (FolderMotion). own: the folder's look.
+    fun inFolderIcon(own: FolderLook?): (List<LauncherItem>) -> List<LauncherItem> = { previewMembers(it, own) }
+
+    // None for a home folder whose icon is its first app's.
+    fun inFolderIcon(folder: LauncherItem): (List<LauncherItem>) -> List<LauncherItem> {
+        val shows = FolderLooks.swipeIcon(viewModel.state.value.prefs, folder.folderLook)
+        val covered = folder.swipeToOpen && shows == SwipeIcon.FIRST_APP
+        return if (covered) { _ -> emptyList() } else inFolderIcon(folder.folderLook)
     }
 
     fun customFolderIcon(
@@ -393,17 +451,37 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
-    // (shape, outline, clip, window color) apply everywhere.
-    fun composedFolderIcon(icons: List<Drawable>): Drawable = FolderIconDrawable.composed(
+    // (shape, outline, clip, window color) apply everywhere. Its plate is
+    // painted at the resolution the icons are, a Large folder's at the Large
+    // icons' (upstream #764).
+    // own: the folder's own look, its icon's arrangement and size among it.
+    fun composedFolderIcon(
+        icons: List<Drawable>,
+        own: FolderLook?,
+        large: Boolean = false
+    ): Drawable = FolderIconDrawable.composed(
         context, viewModel.state.value.prefs,
         // The preview draws members at mini-cell bounds. The cache hands
         // out shared instances, and a Drawable has exactly one bounds -
         // mutating the shared one shrinks the same icon in the drawer.
-        icons.take(PREVIEW_MEMBERS).map { icon ->
+        icons.take(previewLimit(own)).map { icon ->
             icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
         },
-        context.dp(ICON_DP)
-    )
+        context.dp(ICON_DP),
+        own
+    ).apply { plateScale = plateResolution(large) }
+
+    // Nebula: the most members a folder's icon draws, own its own look.
+    fun previewLimit(own: FolderLook?): Int {
+        val apps = FolderLooks.iconPrefs(viewModel.state.value.prefs, own)
+        return FolderPreviewPick.limit(apps.folderPreviewStyle, apps.folderPrioritizeFirst)
+    }
+
+    private fun plateResolution(large: Boolean): Float {
+        val prefs = viewModel.state.value.prefs
+        val normal = viewModel.iconResolution(prefs)
+        return if (large) viewModel.largeIconResolution(prefs, normal) else normal
+    }
 
     // A shortcut's icon (intentItemIcon) for a bind on the main thread: from
     // a cache, or null while it renders on the icon thread, when `onLate`
@@ -469,7 +547,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         fun <T> iconMembers(
             context: Context,
             prefs: LauncherPrefs,
-            look: com.supernova.launcher.data.FolderLook,
+            look: FolderLook,
             members: List<T>
         ): List<T> {
             val columns = FolderPopup.columnsFor(
@@ -478,7 +556,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
             )
             return FolderPreviewPick.shown(
-                members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
+                members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst,
+                FolderPreviewPick.limit(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
             )
         }
 
@@ -518,9 +597,6 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
         // A folder preview's box, the base icon size.
         private const val ICON_DP = 48
-
-        // The dense preview styles (3x3, dense ring) show up to nine members.
-        private const val PREVIEW_MEMBERS = 9
 
         // Drawer folder icons kept, across tabs.
         private const val DRAWER_FOLDER_ICONS = 32

@@ -7,7 +7,6 @@ import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.Insets
-import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
@@ -162,7 +161,12 @@ class EditWidgetSheet(
         // Nebula: the last list shows until the new one is ready (load), and
         // may be from while the private apps were unlocked.
         adapter.leaveOutLocked(activity)
-        behavior.settle(sheet, BottomSheetBehavior.STATE_COLLAPSED, instant())
+        // All the way up for a screen reader, which had to scroll the list at
+        // nearly every swipe to the next row (upstream #688). The search field
+        // takes no focus from it, so the keyboard stays down.
+        val full = EdgeSwipe.exploring(activity)
+        val height = if (full) BottomSheetBehavior.STATE_EXPANDED else BottomSheetBehavior.STATE_COLLAPSED
+        behavior.settle(sheet, height, instant())
         load()
     }
 
@@ -264,28 +268,4 @@ private fun WidgetPickerAdapter.leaveOutLocked(context: Context) {
     val graph = context.appGraph
     val left = WidgetPickerGroups.withoutLocked(groups, graph.preferences.latest, graph.catalog.ownSerial)
     if (left.size < groups.size) submit(left, expandAll = false)
-}
-
-// The sheet settles on a scroller, which the system's animation scale doesn't
-// reach: with animations off (instant) it is put where the state rests first,
-// so the state lands at once. A layout pending puts it back and the behaviour
-// settles after that, from a post: so it is put in place again from a post
-// queued just ahead of that one.
-private fun BottomSheetBehavior<*>.settle(sheet: View, target: Int, instant: Boolean) {
-    if (instant && sheet.isLaidOut) {
-        placeSheet(sheet, target)
-        sheet.post { if (state != target) placeSheet(sheet, target) }
-    }
-    state = target
-}
-
-private fun BottomSheetBehavior<*>.placeSheet(sheet: View, target: Int) {
-    val parent = sheet.parent as? View ?: return
-    val top = when (target) {
-        BottomSheetBehavior.STATE_HIDDEN -> parent.height
-        BottomSheetBehavior.STATE_COLLAPSED -> parent.height - peekHeight
-        BottomSheetBehavior.STATE_EXPANDED -> expandedOffset
-        else -> return
-    }
-    ViewCompat.offsetTopAndBottom(sheet, top - sheet.top)
 }

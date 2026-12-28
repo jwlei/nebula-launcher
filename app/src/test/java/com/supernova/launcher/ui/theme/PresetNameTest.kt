@@ -19,6 +19,7 @@ class PresetNameTest {
         return copy(styleConfig = styles.withGeneral(SurfaceGroup.PANELS, edited).encode())
     }
 
+    // Each is a look apart, or the Theme page couldn't tell which is worn.
     @Test
     fun aPresetWornAsItCameHasItsName() {
         for (preset in ColorPreset.entries) {

@@ -117,7 +117,7 @@ class DrawerTabRowsTest {
     @Test
     fun loopPagesGivesWayToTabs() {
         assertNull(rows.noPageLoop(pages))
-        assertEquals(R.string.needs_tab_swipe_off, rows.noPageLoop(pagesOn))
+        assertEquals(R.string.needs_no_tab_swipe, rows.noPageLoop(pagesOn))
         assertNull(rows.noPageLoop(pagesOn.copy(drawerTabBar = DrawerTabBar.NONE)))
 
         has = none

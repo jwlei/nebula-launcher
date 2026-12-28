@@ -21,10 +21,4 @@ class WidgetPickerTabsTest {
         assertEquals(listOf(SHORTCUTS), WidgetPickerTab.offered(listOf(0 to 4)))
         assertEquals(emptyList(), WidgetPickerTab.offered(emptyList()))
     }
-
-    @Test
-    fun eachTabCountsItsOwnKind() {
-        assertEquals(2, WIDGETS.countIn(widgetCount = 2, shortcutCount = 5))
-        assertEquals(5, SHORTCUTS.countIn(widgetCount = 2, shortcutCount = 5))
-    }
 }

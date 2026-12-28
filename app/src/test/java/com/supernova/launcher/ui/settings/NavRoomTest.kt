@@ -29,4 +29,24 @@ class NavRoomTest {
     fun theListsNeverLoseRoom() {
         assertEquals(NavRoom(screen = 24, tabs = 0, lists = 0), NavRoom.of(bar = 24, buttons = 48, tabsShown = false))
     }
+
+    // A keyboard of 800 from the window's foot, over whatever stands there.
+    @Test
+    fun theListEndsAboveTheKeyboard() {
+        val tabs = NavRoom.of(bar = 48, buttons = 48, tabsShown = true)
+        val buttons = NavRoom.of(bar = 48, buttons = 48, tabsShown = false)
+        val handle = NavRoom.of(bar = 24, buttons = 0, tabsShown = false)
+
+        assertEquals(640, tabs.listEnd(keyboard = 800, tabBar = 160))
+        assertEquals(752, buttons.listEnd(keyboard = 800, tabBar = 0))
+        assertEquals(800, handle.listEnd(keyboard = 800, tabBar = 0))
+    }
+
+    // Also with one lower than the tab bar (a floating keyboard's strip).
+    @Test
+    fun withNoKeyboardTheListEndsAsItDid() {
+        assertEquals(0, NavRoom.of(bar = 48, buttons = 48, tabsShown = true).listEnd(keyboard = 0, tabBar = 160))
+        assertEquals(0, NavRoom.of(bar = 48, buttons = 48, tabsShown = true).listEnd(keyboard = 48, tabBar = 160))
+        assertEquals(24, NavRoom.of(bar = 24, buttons = 0, tabsShown = false).listEnd(keyboard = 0, tabBar = 0))
+    }
 }

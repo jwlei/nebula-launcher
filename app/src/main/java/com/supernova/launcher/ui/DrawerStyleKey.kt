@@ -35,12 +35,16 @@ object DrawerStyleKey {
     // the remembered scroll and how folders open.
     private fun nebulas(prefs: LauncherPrefs): List<Any?> = listOf(
         prefs.drawerIndexButton, prefs.drawerSearchShow,
+        // Whether the Sort button is one of the search bar's (paintFieldButtons).
+        prefs.drawerSortButtons, DrawerExtras.of(prefs).sortSide,
         prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
         prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
         prefs.drawerAlphabetBubble, prefs.drawerAlphabetWidth,
         // The list's headings, whose size its rows' heights are kept for, and
         // the line under each letter's first rows.
         DrawerLetters.of(prefs),
+        // The other tabs' sort, letters and scrollbar.
+        DrawerExtras.of(prefs).tabOrder,
         // Which the drawer's effect follows until it has its own.
         prefs.scrollEffect,
         // Turns the effect between tabs off with the rest (Animations.pageEffects).
@@ -48,6 +52,7 @@ object DrawerStyleKey {
         DrawerExtras.of(prefs).drawerScreenCorners,
         // Which Loop drawer pages gives way to (syncPages).
         DrawerPageTabs.on(prefs),
-        DrawerGrow.of(prefs)
+        DrawerGrow.of(prefs),
+        DrawerExtras.of(prefs).tabFit
     )
 }

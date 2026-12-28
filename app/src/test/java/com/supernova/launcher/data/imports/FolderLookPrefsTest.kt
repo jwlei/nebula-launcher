@@ -67,6 +67,7 @@ class FolderLookPrefsTest {
         fun style(layout: String) = FolderLookPrefs.read(mapOf("folder_icon_config" to "DEFAULT:$layout"))?.style
         assertEquals("GRID_3X3", style("GRID_9"))
         assertEquals("RADIAL_DENSE", style("RADIAL_9"))
+        assertEquals("RING_FIVE", style("RADIAL_5"))
         assertNull(style("SOMETHING_NEW"))
     }
 

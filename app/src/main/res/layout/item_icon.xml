@@ -2,18 +2,21 @@
 <!-- clipChildren and clipToPadding off: an icon's shadow falls outside its
      image view, into this layout's padding (data/ShadowedIconDrawable). With
      clipToPadding on, the padding still cut it: in the dock, labels hidden,
-     the shadow stopped dead at the icon's top and bottom edges. -->
+     the shadow stopped dead at the icon's top and bottom edges.
+     Nebula: no padding at the sides, so a label has its cell's width less its
+     own padding. What keeps an icon off its cell's sides is its size
+     (WorkspaceCanvas.IconFit). -->
 <com.supernova.launcher.ui.IconTileLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:foreground="@drawable/focus_icon"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="@dimen/space_xs"
+    android:paddingVertical="@dimen/space_xs"
     android:clipChildren="false"
     android:clipToPadding="false">
 
-    <ImageView
+    <com.supernova.launcher.ui.TileIconView
         android:id="@+id/icon"
         android:layout_width="48dp"
         android:layout_height="48dp"

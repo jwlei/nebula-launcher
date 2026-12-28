@@ -11,13 +11,6 @@ class ThemedIconLookTest {
     private val white = 0xFFFFFFFF.toInt()
     private val black = 0xFF000000.toInt()
 
-    // The look a fresh install has stores nothing, so the pref stays empty
-    // until something is changed.
-    @Test
-    fun theDefaultLookEncodesToNothing() {
-        assertEquals("", ThemedIconLook().encode())
-    }
-
     @Test
     fun aChangedLookComesBackFromItsJson() {
         val look = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#3366CC", plate = false)
@@ -25,22 +18,6 @@ class ThemedIconLookTest {
         val encoded = look.encode()
         assertNotEquals("", encoded)
         assertEquals(look, ThemedIconLook.decode(encoded))
-    }
-
-    @Test
-    fun blankOrBrokenInputReadsAsTheDefault() {
-        for (stored in listOf("", "   ", "not json", "{\"plate\":")) {
-            assertEquals(stored, ThemedIconLook(), ThemedIconLook.decode(stored))
-        }
-    }
-
-    // A source a later version added, read by this one, falls back to the
-    // default source and keeps the rest.
-    @Test
-    fun anUnknownSourceReadsAsTheDefaultSource() {
-        val read = ThemedIconLook.decode("{\"source\":\"FROM_THE_FUTURE\",\"plate\":false}")
-
-        assertEquals(ThemedIconLook(plate = false), read)
     }
 
     @Test

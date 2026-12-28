@@ -216,6 +216,7 @@ private fun View.take(shift: EditCarousel.Shift) {
 // What a scroll effect may have left on a page, off again: a page taken from
 // the pager's cache comes back as its last swipe left it, clear or turned.
 private fun View.flatten() {
+    PageItems.of(this)?.putBack()
     pivotX = 0f
     pivotY = 0f
     alpha = 1f

@@ -14,7 +14,8 @@ import androidx.core.graphics.drawable.toDrawable
 import kotlin.math.roundToInt
 
 // Nebula: what lies behind an open folder, the home screen or the drawer,
-// darkened and blurred (folderDim, folderBehindBlur).
+// darkened and blurred, each by its own amount for the two places
+// (FolderBehindEffect).
 //
 // A window of its own under the folder's, as the glass's blur is (FolderBlur)
 // and for the same reason: the folder's PopupWindow has no Window to ask a
@@ -24,19 +25,37 @@ import kotlin.math.roundToInt
 //
 // The shade works on every Android; the blur from Android 12, on a phone
 // that blurs behind windows (WindowBlur.isSupported), One UI's own included.
-class FolderBehind private constructor(context: Context, dimPercent: Int, private val radiusPx: Int) {
+//
+// One folder's goes on to the next that opens in its place (FolderBehindCards).
+class FolderBehind(context: Context, private var full: Strength) : FolderBehindCards.Shade {
+
+    // How dark, of 255, and how blurred.
+    data class Strength(val shade: Int, val radiusPx: Int) {
+        fun towards(to: Strength, part: Float) = Strength(
+            (shade + (to.shade - shade) * part).roundToInt(),
+            (radiusPx + (to.radiusPx - radiusPx) * part).roundToInt()
+        )
+
+        companion object {
+            val NONE = Strength(0, 0)
+        }
+    }
 
     private val dialog = Dialog(context, android.R.style.Theme_Panel)
     private val window = checkNotNull(dialog.window)
     private val shade = Color.BLACK.toDrawable()
-    private val shadeAlpha = alphaOf(dimPercent)
-    private val samsung = radiusPx > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-        !window.windowManager.isCrossWindowBlurEnabled && SamsungBlur.isSupported(context)
+    // Asked once there is something to blur.
+    private val samsung by lazy {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !window.windowManager.isCrossWindowBlurEnabled && SamsungBlur.isSupported(context)
+    }
     // What Samsung's blur on the root was last given.
     private var samsungRadius = 0
     private var ramp: ValueAnimator? = null
-    private var level = 0f
+    private var now = Strength.NONE
     private var gone = false
+
+    override val isUp: Boolean get() = !gone && dialog.isShowing
 
     init {
         shade.alpha = 0
@@ -69,33 +88,39 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
     }
 
     // Before the folder's window, and its glass's blur, so both lie over it.
-    fun show() {
+    override fun show() {
         dialog.show()
     }
 
-    fun fadeIn(durationMs: Long) = rampTo(1f, durationMs) {}
+    override fun fadeIn(durationMs: Long) = rampTo(full, durationMs) {}
 
-    fun fadeOut(durationMs: Long) = rampTo(0f, durationMs, ::dismiss)
+    override fun fadeOut(durationMs: Long) = rampTo(Strength.NONE, durationMs, ::dismiss)
 
-    fun dismiss() {
+    override fun turnTo(strength: Strength) {
+        ramp?.cancel()
+        full = strength
+    }
+
+    override fun dismiss() {
         if (gone) return
         gone = true
         ramp?.cancel()
         if (dialog.isShowing) dialog.dismiss()
     }
 
-    private fun rampTo(to: Float, durationMs: Long, onEnd: () -> Unit) {
+    private fun rampTo(to: Strength, durationMs: Long, onEnd: () -> Unit) {
         if (gone) return
         ramp?.cancel()
         if (durationMs <= 0L) {
-            setLevel(to)
+            apply(to)
             onEnd()
             return
         }
-        ramp = ValueAnimator.ofFloat(level, to).apply {
+        val from = now
+        ramp = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = durationMs
             interpolator = Motion.OUT
-            addUpdateListener { setLevel(it.animatedValue as Float) }
+            addUpdateListener { apply(from.towards(to, it.animatedValue as Float)) }
             addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false
 
@@ -112,12 +137,13 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
     }
 
     // Properties only: no relayout, and both land with the window's next frame.
-    private fun setLevel(value: Float) {
-        level = value
+    private fun apply(strength: Strength) {
+        val blurred = now.radiusPx
+        now = strength
         if (gone) return
-        shade.alpha = (shadeAlpha * value).roundToInt()
-        if (radiusPx == 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-        val radius = (radiusPx * value).roundToInt()
+        shade.alpha = strength.shade
+        val radius = strength.radiusPx
+        if (radius == blurred || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
         if (samsung) applySamsung(radius) else window.setBackgroundBlurRadius(radius)
     }
 
@@ -135,7 +161,8 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
     companion object {
         // folderDim while it was never set (dimFor).
         const val DIM_AUTO = -1
-        const val DIM_MAX = 90
+        // All black, the system bars and what a see-through card shows too.
+        const val DIM_MAX = 100
         const val BLUR_MAX = 100
         const val FULL_SCREEN_DIM = 70
         private const val PERCENT = 100f
@@ -151,21 +178,16 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
             else -> 0
         }
 
-        // Nebula: one Darken for every folder, a window or full screen.
-        // This is the Folders page's, as its row reads it, by the page's way
-        // of opening; a folder that opens is shaded by its own (the next one).
-        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
-            val page = com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(FolderLooks.page(prefs), prefs)
-            val fullScreen = page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN ||
-                page == com.supernova.launcher.data.FolderOpen.IMMERSIVE
-            return dimFor(prefs.folderDim, fullScreen)
-        }
-
         // The shade behind one folder, opening as mode (its own way, or the
-        // page's). Unset, it goes by mode alone: a window has none, also where
-        // the Folders page opens full screen.
-        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode): Int =
-            dimFor(prefs.folderDim, mode == FolderMode.IMMERSIVE)
+        // page's) over the home screen or the drawer. Unset, it goes by mode
+        // alone: a window has none, also where the Folders page opens full
+        // screen, and its bar reads another (FolderBehindEffect.shown).
+        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode, over: FolderOver): Int =
+            dimFor(FolderBehindEffect.DARKEN.read(prefs).at(over).now, mode == FolderMode.IMMERSIVE)
+
+        // The blur behind one folder, in percent.
+        fun blurOf(prefs: com.supernova.launcher.data.LauncherPrefs, over: FolderOver): Int =
+            FolderBehindEffect.BLUR.shown(prefs, over)
 
         fun alphaOf(dimPercent: Int): Int = (OPAQUE * dimPercent.coerceIn(0, DIM_MAX) / PERCENT).roundToInt()
 
@@ -183,10 +205,7 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
                     ).roundToInt()
             }
 
-        // Null with nothing to darken or blur: no window is made then.
-        fun of(context: Context, dimPercent: Int, blurPercent: Int): FolderBehind? {
-            val radius = radiusPx(context, blurPercent)
-            return if (dimPercent <= 0 && radius == 0) null else FolderBehind(context, dimPercent, radius)
-        }
+        fun strengthOf(context: Context, dimPercent: Int, blurPercent: Int) =
+            Strength(alphaOf(dimPercent), radiusPx(context, blurPercent))
     }
 }

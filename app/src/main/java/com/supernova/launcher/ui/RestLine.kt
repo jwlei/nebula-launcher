@@ -28,6 +28,8 @@ class RestLine(context: Context, private val at: (Int) -> Boolean) : RecyclerVie
     // Under the rows, which are clear there: over them it would stay as they
     // fade at the list's ends.
     override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+        // Its rows are on the move without it (GridItems).
+        if (PageItems.of(parent)?.moving == true) return
         val room = parent.width - parent.paddingLeft - parent.paddingRight
         val long = minOf(length, room.toFloat())
         val middle = parent.paddingLeft + (room - long) / 2

@@ -75,13 +75,17 @@ internal class SearchWindowRide(
     private var riding = false
     private var latest: WindowInsetsAnimationCompat? = null
 
+    // How far down the ride holds the card now; 0 at rest.
+    var shift = 0f
+        private set
+
     // The keyboard is on its way up or down.
     val busy: Boolean get() = latest != null
 
     override fun onPrepare(animation: WindowInsetsAnimationCompat) {
         if (!ofKeyboard(animation)) return
         latest = animation
-        from = card.bottom + card.translationY.toInt()
+        from = card.bottom + shift.toInt()
     }
 
     override fun onStart(
@@ -91,7 +95,7 @@ internal class SearchWindowRide(
         if (animation === latest) {
             riding = rides()
             held = (from - card.bottom).toFloat()
-            if (riding) card.translationY = held
+            if (riding) hold(held) else shift = 0f
         }
         return bounds
     }
@@ -101,16 +105,23 @@ internal class SearchWindowRide(
         running: MutableList<WindowInsetsAnimationCompat>
     ): WindowInsetsCompat {
         val keyboard = running.firstOrNull { it === latest }
-        if (riding && keyboard != null) card.translationY = held * (1f - keyboard.interpolatedFraction)
+        if (riding && keyboard != null) hold(held * (1f - keyboard.interpolatedFraction))
         return insets
     }
 
     override fun onEnd(animation: WindowInsetsAnimationCompat) {
         if (animation !== latest) return
         latest = null
-        if (riding) card.translationY = 0f
+        if (riding) hold(0f) else shift = 0f
         riding = false
         onRest()
+    }
+
+    // The window growing out of the search bar (SearchBarGrow) adds its own
+    // move to this one before the frame is drawn.
+    private fun hold(px: Float) {
+        shift = px
+        card.translationY = px
     }
 
     private fun ofKeyboard(animation: WindowInsetsAnimationCompat): Boolean =

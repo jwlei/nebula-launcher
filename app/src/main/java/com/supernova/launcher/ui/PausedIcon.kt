@@ -7,6 +7,7 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import com.supernova.launcher.data.BlankIcon
 import com.supernova.launcher.data.LauncherItem
 
 // A paused app's icon (PausedApps: a paused work app, or a suspended one):
@@ -50,7 +51,9 @@ object PausedIcon {
     private const val ALPHA = 0.8f
 }
 
-private class PausedIconDrawable(private val icon: Drawable) : Drawable() {
+private class PausedIconDrawable(private val icon: Drawable) : Drawable(), BlankIcon.IconHolder {
+
+    override val held: List<Drawable> get() = listOf(icon)
 
     private val paint = Paint().apply { colorFilter = ColorMatrixColorFilter(PausedIcon.matrix()) }
 

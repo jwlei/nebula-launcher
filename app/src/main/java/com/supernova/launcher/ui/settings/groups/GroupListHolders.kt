@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.annotation.StringRes
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -210,34 +211,45 @@ internal class GroupAddHolder(
     }
 }
 
-// Nebula: Default tab, a settings row under the tabs' New row: the tab's name
-// at its end, or, greyed, why it has no say now.
-internal class DefaultTabHolder(
+// Nebula: a settings row on this page: Default tab, under the tabs' New row,
+// the tab's name at its end or, greyed, why it has no say now; and the way to
+// the Tab bar page, with how the bar is set.
+internal class GroupSettingHolder(
     private val binding: ItemSettingGroupRowBinding,
-    listener: GroupListAdapter.Listener
+    private val listener: GroupListAdapter.Listener
 ) : RecyclerView.ViewHolder(binding.root) {
 
     init {
         binding.groupRowIcon.isVisible = false
-        // Text only, starting where the rows' names start, as New tab's does.
-        binding.root.updatePaddingRelative(start = binding.root.dp(TEXT_START_DP))
-        binding.settingTitle.setText(R.string.drawer_default_tab)
-        binding.root.setOnClickListener { listener.pickDefaultTab() }
     }
 
     fun bind(row: GroupListRow.DefaultTab) {
-        binding.groupRowValue.text = row.value
-        binding.groupRowValue.isVisible = row.waits == null
-        row.waits?.let(binding.settingSubtitle::setText)
-        binding.settingSubtitle.isVisible = row.waits != null
-        val alpha = if (row.waits == null) 1f else WAITING_ALPHA
+        // Text only, starting where the rows' names start, as New tab's does.
+        show(R.string.drawer_default_tab, row.value, startDp = TEXT_START_DP, waits = row.waits)
+        binding.root.setOnClickListener { listener.pickDefaultTab() }
+    }
+
+    fun bind(row: GroupListRow.TabBar) {
+        show(R.string.group_tab_bar, row.value, startDp = ROW_START_DP)
+        binding.root.setOnClickListener { listener.showTabBarSetting() }
+    }
+
+    private fun show(@StringRes title: Int, value: String, startDp: Int, @StringRes waits: Int? = null) {
+        binding.root.updatePaddingRelative(start = binding.root.dp(startDp))
+        binding.settingTitle.setText(title)
+        binding.groupRowValue.text = value
+        binding.groupRowValue.isVisible = waits == null
+        waits?.let(binding.settingSubtitle::setText)
+        binding.settingSubtitle.isVisible = waits != null
+        val alpha = if (waits == null) 1f else WAITING_ALPHA
         binding.settingTitle.alpha = alpha
         binding.groupRowChevron.alpha = alpha
-        binding.root.isEnabled = row.waits == null
+        binding.root.isEnabled = waits == null
     }
 
     private companion object {
         const val TEXT_START_DP = 72
+        const val ROW_START_DP = 16
     }
 }
 

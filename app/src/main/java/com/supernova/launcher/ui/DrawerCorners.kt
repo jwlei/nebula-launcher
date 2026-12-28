@@ -21,6 +21,9 @@ internal class DrawerCorners(private val sheet: GradientDrawable, private val co
             draw()
         }
 
+    // The bottom ones, which the sheet itself leaves square: 0 unknown.
+    val screenBottom: Float get() = minOf(screen.bottomLeft, screen.bottomRight).toFloat()
+
     // Set for every frame of a pull, so only a change draws.
     var open = false
         set(value) {

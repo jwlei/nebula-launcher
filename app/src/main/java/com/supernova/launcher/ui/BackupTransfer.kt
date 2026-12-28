@@ -126,7 +126,7 @@ class BackupTransfer(
             pick.home -> ImportChangeText.confirm(activity.resources, result.changes)
             else -> activity.getString(R.string.import_confirm_parts)
         }
-        val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
+        val message = listOfNotNull(name, effect, summary.ifEmpty { null }).joinToString("\n\n")
         MaterialAlertDialogBuilder(activity)
             .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)
             .setMessage(message)

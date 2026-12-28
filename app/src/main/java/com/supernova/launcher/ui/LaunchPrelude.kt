@@ -35,7 +35,8 @@ class LaunchPrelude(private val root: ViewGroup) {
     // Set once the app has been asked for: from then on nothing may cancel
     // the launch, and what is on screen only waits to be cleared.
     private var launched = false
-    private var circle: CircleDrawable? = null
+    // Circle's circle or a card (LaunchCard), over everything.
+    private var cover: Drawable? = null
     private var floating: BitmapDrawable? = null
     private var hiddenIcon: View? = null
     private var hiddenIconAlpha = 1f
@@ -51,40 +52,63 @@ class LaunchPrelude(private val root: ViewGroup) {
 
     // A prelude is playing and hasn't finished with the screen: a second
     // launch waits it out rather than stacking another over it.
-    val isBusy: Boolean get() = animator != null || circle != null
+    val isBusy: Boolean get() = animator != null || cover != null
+
+    // Nebula: a card is over the screen, waiting for the app.
+    val hasCard: Boolean get() = cover is LaunchCardDrawable
 
     // Circle: a circle of [color] grows from [centerX, centerY] over the
     // whole root, then [onFilled] starts the app, which fades in over it.
     // The circle stays until the app covers the launcher (clear, on stop).
     fun circle(centerX: Float, centerY: Float, color: Int, durationMs: Long, onFilled: () -> Unit) {
-        clear()
         val drawable = CircleDrawable(centerX, centerY, color)
+        cover(drawable, Fill(durationMs, CIRCLE_EASE, asksAt = 1f), { drawable.progress = it }, onFilled)
+    }
+
+    // Nebula: a card with the icon in it fills the screen (LaunchCard), as
+    // with Circle, but the app is asked for while the last of it fills.
+    internal fun card(card: LaunchCardDrawable, durationMs: Long, onFilled: () -> Unit) =
+        cover(card, Fill(durationMs, Motion.OUT, LaunchCard.ASKS_AT), { card.progress = it }, onFilled)
+
+    // Nebula: asksAt: how much is covered, of 1, when the app is started.
+    private class Fill(val durationMs: Long, val ease: TimeInterpolator, val asksAt: Float)
+
+    private fun cover(
+        drawable: Drawable,
+        fill: Fill,
+        show: (Float) -> Unit,
+        onFilled: () -> Unit
+    ) {
+        clear()
         drawable.setBounds(0, 0, root.width, root.height)
         root.overlay.add(drawable)
-        circle = drawable
+        cover = drawable
         launched = false
+        val pending = PendingLaunch()
+        fun ask() {
+            if (!pending.take()) return
+            launched = true
+            onFilled()
+            // An app that never hides the launcher (a translucent or
+            // floating one) mustn't leave it painted over. A launch that
+            // failed has cleared it already.
+            if (cover === drawable) root.postDelayed(clearLater, COVER_HOLD_MS)
+        }
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = durationMs
-            interpolator = CIRCLE_EASE
-            addUpdateListener { drawable.progress = it.animatedValue as Float }
+            duration = fill.durationMs
+            interpolator = fill.ease
+            addUpdateListener {
+                val shown = it.animatedValue as Float
+                show(shown)
+                if (shown >= fill.asksAt) ask()
+            }
             addListener(object : AnimatorListenerAdapter() {
-                private var cancelled = false
-
-                override fun onAnimationCancel(animation: Animator) {
-                    cancelled = true
-                }
+                override fun onAnimationCancel(animation: Animator) = pending.callOff()
 
                 override fun onAnimationEnd(animation: Animator) {
                     animator = null
-                    if (cancelled) {
-                        clear()
-                        return
-                    }
-                    launched = true
-                    onFilled()
-                    // An app that never hides the launcher (a translucent or
-                    // floating one) mustn't leave it painted over.
-                    root.postDelayed(clearLater, COVER_HOLD_MS)
+                    ask()
+                    if (!launched) clear()
                 }
             })
             start()
@@ -198,8 +222,8 @@ class LaunchPrelude(private val root: ViewGroup) {
             it.removeAllListeners()
             it.cancel()
         }
-        circle?.let { root.overlay.remove(it) }
-        circle = null
+        cover?.let { root.overlay.remove(it) }
+        cover = null
         landing?.place(1f)
         landing = null
         floating?.let { root.overlay.remove(it) }

@@ -18,11 +18,11 @@ import kotlin.math.sin
 // under a slow finger (#501). The snap helper still picks the target page
 // and the distance; only the settle's timing changes.
 internal object PageFlingSettle {
-    fun attach(recycler: RecyclerView) {
+    // animated: whether there is a settle at all (PageLanding).
+    fun attach(recycler: RecyclerView, animated: () -> Boolean) {
         val snap = recycler.onFlingListener as? SnapHelper ?: return
-        recycler.onFlingListener = object : RecyclerView.OnFlingListener() {
-            override fun onFling(velocityX: Int, velocityY: Int): Boolean =
-                settle(recycler, snap, velocityX, velocityY)
+        PageLanding.attach(recycler, snap, animated) { velocityX, velocityY ->
+            settle(recycler, snap, velocityX, velocityY)
         }
     }
 

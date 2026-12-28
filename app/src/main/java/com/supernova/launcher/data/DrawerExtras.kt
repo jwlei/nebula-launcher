@@ -1,5 +1,7 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.Diagnostics
+import com.supernova.launcher.ui.FolderAnimation
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.Serializable
 
@@ -29,6 +31,23 @@ data class DrawerExtras(
     // Folder settings' Name position, under Show folder name: where on the
     // card the name is (ui/FolderNamePlace), the foot as it always was.
     val folderNameAt: HeaderAt = HeaderAt.BOTTOM_START,
+    // Folder settings' App size in the folder icon, in percent
+    // (ui/FolderAppSize). 100 as they always were.
+    val folderAppSize: Int = 100,
+    // Folder settings' Folder icon background: off, the apps in a folder's
+    // icon have nothing behind them (FolderPlate.shown).
+    val folderIconPlate: Boolean = true,
+    // Folder settings' Behind folders: the drawer's shade and blur,
+    // beside the home screen's in folderDim and folderBehindBlur
+    // (ui/FolderBehindEffect).
+    val folderDimBeside: FolderBehindBeside = FolderBehindBeside(),
+    val folderBlurBeside: FolderBehindBeside = FolderBehindBeside(),
+    // Settings' Folder animation: how a folder's window comes out of its icon
+    // and goes back into it.
+    val folderAnimation: FolderAnimation = FolderAnimation.GROW,
+    // Under Badge style, Animate notification dots: one that comes while its
+    // icon is in view grows in (ui/BadgePops). Off: they are just there.
+    val badgePops: Boolean = false,
     // App drawer's Remember scroll position (ui/DrawerMemory), under
     // drawerRememberPosition. On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,
@@ -38,15 +57,42 @@ data class DrawerExtras(
     // a swipe past a tab's last page goes on to the next tab. The other
     // styles' switch is LauncherPrefs.drawerTabsNoSwipe.
     val drawerPagesSwipeTabs: Boolean = false,
+    // Under App drawer's Top row, Rows of recent apps: how many
+    // (ui/DrawerTopRows). One as it always was.
+    val drawerTopRows: Int = 1,
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
     val drawerScreenCorners: Boolean = false,
+    // Animations' App drawer closing, under App drawer opening
+    // (LauncherPrefs.drawerTransition).
+    val drawerClosing: com.supernova.launcher.ui.DrawerClosing = com.supernova.launcher.ui.DrawerClosing.SAME,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
+    // Under Actions as icons, Scroll hint and its Hint style: what shows that
+    // the menu has more rows than fit (ui/MenuScroller).
+    val menuScrollHint: Boolean = true,
+    val menuHintLook: com.supernova.launcher.ui.MenuHintLook = com.supernova.launcher.ui.MenuHintLook.SOFT_EDGE,
+    // Menu animation, on that page and on Animations: how the menu opens
+    // (ui/MenuMotion).
+    val menuAnimation: com.supernova.launcher.ui.MenuAnimation = com.supernova.launcher.ui.MenuAnimation.GROW,
     // Gestures' Vibrate on gestures (gesture/GestureTick): a tick as a home
     // screen gesture, or an icon's own, runs its action. On as they ticked
     // before it had a switch.
     val gestureHaptic: Boolean = true,
+    // Under App animation, Shrink home screen (ui/HomeStepsBack).
+    val homeStepsBack: Boolean = false,
+    // Animations' Returning home (ui/ReturningHome).
+    val returningHome: com.supernova.launcher.ui.ReturningHome = com.supernova.launcher.ui.ReturningHome.NONE,
+    // Under it, Only after unlocking (ui/UnlockWatch).
+    val returningOnlyUnlocked: Boolean = false,
+    // Home screen > Pages' Mark the home page: a small house in place of its
+    // dot in the page indicator (ui/PageDotRow).
+    val indicatorHome: Boolean = false,
+    // Under Remove empty pages, Keep one empty page. Off, every empty page
+    // goes but the home page (LauncherRepository.emptyPagesToRemove).
+    val keepEmptyPage: Boolean = true,
+    // Home screen > Editing's Show transparent icons (BlankIcon.Marks).
+    val showBlankIcons: Boolean = false,
     // Nebula (F3): Static opening with its grow edge, a card's side and the
     // rows shown before scrolling, for every folder that doesn't say.
     val folderPage: FolderLook = FolderLook(),
@@ -57,7 +103,19 @@ data class DrawerExtras(
     // on each page (ui/DrawerGrow).
     val grow: com.supernova.launcher.ui.DrawerGrow = com.supernova.launcher.ui.DrawerGrow.TOP,
     // The All tab's own name and icon, and where it stands in the bar.
-    val allTab: AllTab = AllTab()
+    val allTab: AllTab = AllTab(),
+    // New apps go to: a group tab's id, or as NewApps has it.
+    val newAppsTo: String = NewApps.DEFAULT,
+    // Separate order for other tabs (ui/DrawerTabOrder); null until it was on.
+    val tabOrder: com.supernova.launcher.ui.DrawerTabOrder? = null,
+    // Search's Recent searches goes by its own switch alone, and not by
+    // whether the keyboard may learn too (ui/RecentSearches).
+    val searchHistoryApart: Boolean = false,
+    // Tab bar's Tabs that don't fit (ui/DrawerTabs).
+    val tabFit: com.supernova.launcher.ui.DrawerTabFit = com.supernova.launcher.ui.DrawerTabFit.SWIPE,
+    // Under Sort button, Button placement: its side of the tab bar
+    // (ui/DrawerSortPlace). Right of the tabs, as it was over the list.
+    val sortSide: com.supernova.launcher.ui.DrawerSortSide = com.supernova.launcher.ui.DrawerSortSide.END
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
@@ -79,13 +137,17 @@ data class DrawerExtras(
 
     companion object {
         private val DEFAULT = DrawerExtras()
-        private val json = JsonPref(serializer(), DEFAULT)
+        private val json = JsonPref(serializer(), DEFAULT) { Diagnostics.caught("read drawer settings", it) }
 
         // The last one read: a tab swipe reads it each frame, the list once
         // for every folder, and a tab's custom order makes it long.
         private val last = LastRead(DEFAULT, json::decode)
 
         fun decode(stored: String): DrawerExtras = last.of(stored)
+
+        // False for a text with something in it this build can't read
+        // (LauncherPreferences.editDrawerExtras).
+        fun reads(stored: String): Boolean = json.reads(stored)
 
         fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
 
@@ -268,14 +330,15 @@ fun DrawerDock.withGestures(key: String, picks: Map<IconGesture, GesturePick>): 
     picks.entries.fold(this) { dock, (gesture, pick) -> dock.withGesture(key, gesture, pick.target, pick.label) }
 
 // The entry as the home screen's gesture code reads an icon: an item that
-// holds nothing but the entry's gestures and its app's profile. opens: as a
-// swipe-to-open folder, whose swipe up is its own (opensOnSwipe), for the
-// icon's touch handling alone: the action picker keeps the plain one.
+// holds nothing but the entry's gestures and its app's profile, a folder where
+// the entry is one. opens: as a swipe-to-open folder, whose swipe up is its
+// own (opensOnSwipe), for the icon's touch handling alone: the action picker
+// keeps the plain one.
 fun DrawerDock.gestureItem(key: String, userSerial: Long = 0L, opens: Boolean = false): LauncherItem =
     IconGesture.entries.fold(
         LauncherItem(
             id = DockGesture.itemId(key),
-            itemType = if (opens) ItemType.FOLDER else ItemType.APP,
+            itemType = if (DrawerDock.folderOf(key) != null) ItemType.FOLDER else ItemType.APP,
             userSerial = userSerial,
             swipeToOpen = opens
         )

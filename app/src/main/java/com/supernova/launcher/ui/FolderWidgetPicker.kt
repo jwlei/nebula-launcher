@@ -60,7 +60,7 @@ class FolderWidgetPicker(
     // What saves its folder's icons (their ids) in a new order, by hand
     // (FolderWidgetArrange). Null where they can't be moved about, as on the
     // folder's card: under a locked layout, and a drawer folder's under Lock
-    // app order.
+    // app drawer.
     fun arranger(): ((List<String>) -> Unit)? {
         val prefs = viewModel.state.value.prefs
         val from = source()

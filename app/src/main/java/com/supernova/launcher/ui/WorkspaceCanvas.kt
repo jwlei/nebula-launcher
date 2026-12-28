@@ -25,7 +25,12 @@ internal fun iconOrigin(center: Float, extent: Int, size: Int, anchor: Int = siz
 // centring the whole item put a one-line label's icon half a line lower than
 // a two-line neighbour's, so icons in a row didn't share a top. A label
 // hidden on its own item is laid out unseen and counts as shown (#630).
-internal fun iconAnchorHeight(item: View, height: Int = item.measuredHeight): Int {
+// Nebula: one that fills its cells is as tall as they are, and hangs its label
+// itself (IconTileLayout).
+internal fun iconAnchorHeight(item: View, height: Int = item.measuredHeight): Int =
+    if ((item as? IconTileLayout)?.fillsCells == true) height else labelAnchorHeight(item, height)
+
+internal fun labelAnchorHeight(item: View, height: Int): Int {
     val label = item.findViewById<TextView>(R.id.label)?.takeIf { !it.isGone }
     val layout = label?.layout ?: return height
     val lines = if (label.maxLines > 0) minOf(layout.lineCount, label.maxLines) else layout.lineCount
@@ -61,19 +66,6 @@ internal fun cellSize(extent: Int, count: Int): Int = max(1, extent / max(1, cou
 internal fun fittedIconPx(cellW: Int, cellH: Int, boxPx: Int, padPx: Int): Int {
     if (min(cellW, cellH) <= 0 || boxPx <= 0) return boxPx
     return minOf(boxPx, cellW - padPx * 2, cellH - padPx * 2).coerceAtLeast(1)
-}
-
-// A large icon's box, `span` cells a side: it fills its block rather than
-// doubling, its top on the top row's icon line and its label on the bottom
-// row's label line, so it reads as part of the grid. Laid out centred on the
-// block, a box `span - 1` cell heights bigger than a one-cell icon's
-// (`boxPx`, at the grid's fit scale like `padPx`) lands on both lines. No
-// wider than the block, less the item's padding.
-internal fun largeIconBoxPx(span: Int, cellW: Int, cellH: Int, boxPx: Int, padPx: Int): Int {
-    if (span <= 1) return boxPx
-    val fill = (span - 1) * cellH + boxPx
-    val room = span * cellW - 2 * padPx
-    return max(boxPx, min(fill, room))
 }
 
 // A workspace page's canvas. Items are placed against the canvas's size at
@@ -153,9 +145,9 @@ class WorkspaceCanvas @JvmOverloads constructor(
     // keeps to its cell, and how it sets its parts: the icon to `iconPx`
     // (its own size unless the cell is too small for it) and the label by
     // `cellIconPx`, the grid's one-cell icon in this cell, into
-    // `labelRoomPx`, what the icon leaves of the cell. A large icon shrinks
-    // as the grid's one-cell icons do and grows its icon to fill its block
-    // (largeIconBoxPx).
+    // `labelRoomPx`, what the icon leaves of the cell. An icon of more cells
+    // shrinks as the grid's one-cell icons do and grows its icon into its
+    // tile (TileArrangement).
     class IconFit(
         val boxPx: Int,
         val padPx: Int,
@@ -163,15 +155,14 @@ class WorkspaceCanvas @JvmOverloads constructor(
     )
 
     // `cols` x `rows` is the grid, which sets the cell an icon widens to and,
-    // with a `fit`, shrinks into; 0 leaves it at its own size. A large
-    // icon's `span` makes that cell `span` cells a side.
+    // with a `fit`, shrinks into; 0 leaves it at its own size. One of more
+    // cells has WidgetParams (IconTileLayout).
     class IconParams(
         val centerX: Float,
         val centerY: Float,
         val cols: Int = 0,
         val rows: Int = 0,
-        val fit: IconFit? = null,
-        val span: Int = 1
+        val fit: IconFit? = null
     ) : FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT) {
         // The size the icon was last drawn at, and the room that left the
         // label.
@@ -213,6 +204,24 @@ class WorkspaceCanvas @JvmOverloads constructor(
         }
     }
 
+    companion object {
+        // Nebula: the cells a child of a page is laid out on. An icon of one
+        // cell, placed by its centre, is put on its cell first, so the resize
+        // frame can take it along as it does a widget. Null for none.
+        fun asCells(child: View): WidgetParams? {
+            (child.layoutParams as? IconParams)?.takeIf { it.cols > 0 && it.rows > 0 }?.let { icon ->
+                child.layoutParams = WidgetParams(0, 0, 1, 1, icon.cols, icon.rows, 0).also {
+                    it.cellX = icon.centerX * icon.cols - HALF_CELL
+                    it.cellY = icon.centerY * icon.rows - HALF_CELL
+                }
+            }
+            return child.layoutParams as? WidgetParams
+        }
+
+        // From a cell's edge to an icon's point, its middle.
+        internal const val HALF_CELL = 0.5f
+    }
+
     // The canvas matches its page, so it is always measured at an exact size:
     // the one the widgets' cells are worked out against, before FrameLayout
     // measures and places them.
@@ -227,13 +236,14 @@ class WorkspaceCanvas @JvmOverloads constructor(
             params.width = widgetSize(params.spanX, params.cols, width, params.inset)
             params.height =
                 max(1, widgetSize(params.spanY, params.rows, height, 0) - params.insetTop - params.insetBottom)
+            (getChildAt(i) as? IconTileLayout)?.let { fitTile(it, params, width, height) }
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         for (i in 0 until childCount) {
             val child = getChildAt(i)
             val params = child.layoutParams as? IconParams ?: continue
             if (params.cols <= 0 || child.visibility == GONE) continue
-            val cell = cellSize(width, params.cols) * params.span
+            val cell = cellSize(width, params.cols)
             if (child.measuredWidth >= cell) continue
             child.measure(
                 MeasureSpec.makeMeasureSpec(cell, MeasureSpec.EXACTLY),
@@ -281,12 +291,25 @@ class WorkspaceCanvas @JvmOverloads constructor(
     private fun fitIcon(params: IconParams, cellW: Int, cellH: Int) {
         val fit = params.fit ?: return
         val fitted = fittedIconPx(cellW, cellH, fit.boxPx, fit.padPx)
-        val iconPx = largeIconBoxPx(params.span, cellW, cellH, fitted, fit.padPx)
-        val labelRoom = (cellH * params.span - iconPx - fit.padPx * 2).coerceAtLeast(0)
-        if (iconPx == params.fitIconPx && labelRoom == params.fitLabelRoomPx) return
-        params.fitIconPx = iconPx
+        val labelRoom = (cellH - fitted - fit.padPx * 2).coerceAtLeast(0)
+        if (fitted == params.fitIconPx && labelRoom == params.fitLabelRoomPx) return
+        params.fitIconPx = fitted
         params.fitLabelRoomPx = labelRoom
-        fit.apply(iconPx, fitted, labelRoom)
+        fit.apply(fitted, fitted, labelRoom)
+    }
+
+    // Nebula: an icon that fills its cells, its parts for the size its
+    // params have just come out at.
+    private fun fitTile(tile: IconTileLayout, params: WidgetParams, width: Int, height: Int) {
+        val fit = tile.getTag(R.id.tag_icon_fit) as? IconFit ?: return
+        if (width <= 0 || height <= 0) return
+        val cellW = cellSize(width, params.cols)
+        val cellH = cellSize(height, params.rows)
+        val fitted = fittedIconPx(cellW, cellH, fit.boxPx, fit.padPx)
+        tile.arrange(
+            TileArrangement.Tile(params.width, params.height, params.spanX, params.spanY, tile.paddingTop),
+            TileArrangement.Cell(cellW, cellH, fitted, fit.padPx), fit
+        )
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

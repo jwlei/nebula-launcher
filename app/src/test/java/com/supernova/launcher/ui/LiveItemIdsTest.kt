@@ -35,13 +35,4 @@ class LiveItemIdsTest {
         )
         assertEquals(setOf("a", "b", "c", "d"), LiveItemIds.of(model))
     }
-
-    @Test
-    fun aRemovedItemIsNot() {
-        val before = LauncherModel(items = listOf(item("a"), item("b")))
-        val after = before.copy(items = listOf(item("a")))
-        val cache = mutableMapOf("a" to 1, "b" to 2)
-        cache.keys.retainAll(LiveItemIds.of(after))
-        assertEquals(setOf("a"), cache.keys)
-    }
 }

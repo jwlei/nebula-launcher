@@ -67,7 +67,7 @@ internal class AllTabPage(
             if (default.settingSwitch.isChecked) actions.pickDefault() else default.settingSwitch.toggle()
         }
         binding.groupHideAllRow.isVisible = true
-        wireToggle(binding.groupHideAll, R.string.drawer_hide_all_tab, R.string.drawer_hide_all_tab_summary) {
+        wireToggle(binding.groupHideAll, R.string.drawer_hide_all_tab, R.string.drawer_hide_all_tab_about) {
             viewModel.set(Pref.drawerHideAllTab, it)
         }
     }

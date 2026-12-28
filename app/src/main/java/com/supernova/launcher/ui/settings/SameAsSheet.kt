@@ -28,7 +28,7 @@ class SameAsSheet(private val context: Context, private val prefs: LauncherPrefs
         val ownView = SurfaceSampleView(
             context, surface, Styles.resolve(context, alone).of(surface), BackdropStrength.of(alone, surface)
         )
-        val ownName = context.getString(R.string.surface_same_as_none)
+        val ownName = context.getString(R.string.own_style_switch)
         val own = SampleSheet.Sample(ownName, ownView, chosen = picked == null) { onPick(null) }
         val others = SurfaceId.entries
             .filter { it != surface && ThemeDefaults.isThemed(it) && !config.leadsTo(it, surface) }

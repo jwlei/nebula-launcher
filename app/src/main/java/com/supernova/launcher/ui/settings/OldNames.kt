@@ -10,7 +10,7 @@ internal object OldNames {
     private val byTitle: Map<Int, Int> = mapOf(
         R.string.old_style_icons to R.string.was_old_style_icons,
         R.string.fit_large_icons to R.string.was_fit_large_icons,
-        R.string.home_labels to R.string.was_home_labels,
+        R.string.home_labels to R.string.show_labels,
         R.string.label_shadow_color to R.string.was_label_shadow_color,
         R.string.text_shadow_strength to R.string.was_text_shadow_strength,
         R.string.themed_icons_all to R.string.was_themed_icons_all,
@@ -94,14 +94,18 @@ internal object OldNames {
         R.string.home_tint to R.string.was_home_tint,
         R.string.home_room_sides to R.string.was_home_room_sides,
         R.string.home_room_ends to R.string.was_home_room_ends,
+        R.string.home_steps_back to R.string.was_home_steps_back,
         R.string.drag_actions to R.string.was_drag_actions,
         R.string.drop_overlap to R.string.was_drop_overlap,
-        R.string.previews_remember to R.string.was_previews_remember,
+        R.string.previews_open to R.string.was_previews_remember,
         R.string.lock_drawer_order to R.string.was_lock_drawer_order,
         R.string.drawer_tabs_folders to R.string.was_drawer_tabs_folders,
         R.string.folder_card_side to R.string.was_folder_card_side,
         R.string.folder_card_across to R.string.was_folder_card_across,
         R.string.folder_look_grow to R.string.was_folder_look_grow,
+        R.string.folder_behind to R.string.was_folder_behind,
+        R.string.folder_behind_dim to R.string.was_folder_behind_dim,
+        R.string.folder_behind_blur to R.string.was_folder_behind_blur,
         R.string.folder_own_styles_reset to R.string.was_folder_own_styles_reset,
         // Supernova's name for it, in every language it has it in.
         R.string.folder_icon_apps to R.string.folder_preview_style,
@@ -140,8 +144,12 @@ internal object OldNames {
         R.string.home_press_action to R.string.home_button_action,
         R.string.home_press_page_first to R.string.home_button_main_page_only,
         R.string.lock_how to R.string.lock_method,
-        R.string.redraw_icons to R.string.labs_clear_icon_cache
+        R.string.redraw_icons to R.string.labs_clear_icon_cache,
+        R.string.undo_offer to R.string.undo_remove
     )
+
+    // The titles that have an old name, for the tests.
+    val titles: Set<Int> get() = byTitle.keys
 
     @StringRes
     fun of(@StringRes title: Int): Int? = byTitle[title]

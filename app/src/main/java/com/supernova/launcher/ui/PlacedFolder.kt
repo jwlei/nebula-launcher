@@ -34,6 +34,8 @@ internal class PlacedFolder(
     override val icon get() = IconChoice(item.customIconPack, item.customIconName, item.iconBase64, item.iconRaw)
     override val hideLabel: Boolean? get() = item.hideLabel.takeIf { isFolder }
 
+    override val tile: TileBackgroundRow? get() = TileBackgroundRow.of(item, viewModel)
+
     // As it sits, on its dock's panel or not.
     override val place: EditPreviewLook.Place get() = EditPreviewLook.Place.of(item)
 
@@ -51,8 +53,9 @@ internal class PlacedFolder(
         }
 
     override val style: EditableFolder.Style?
-        get() = EditableFolder.Style(FolderTarget.Placed(item.id)) { FolderLook.of(live()?.folderLook) }
-            .takeIf { isFolder }
+        get() = EditableFolder.Style(FolderTarget.Placed(item.id), { FolderLook.of(live()?.folderLook) }) {
+            viewModel.setFolderLook(item.id, it)
+        }.takeIf { isFolder }
 
     override val swipeToOpen: Boolean get() = live()?.swipeToOpen ?: item.swipeToOpen
 
@@ -71,11 +74,12 @@ internal class PlacedFolder(
 
     override fun shown(name: String): String = if (isFolder) context.shownFolderName(name) else name
 
-    // With none of its own and Swipe to open folder on, its first item's.
-    override fun drawn(icon: IconChoice, swipeToOpen: Boolean): Drawable? {
+    // With none of its own and Swipe to open folder on, its first item's or
+    // its preview, as picked.
+    override fun drawn(icon: IconChoice, swipeToOpen: Boolean, look: FolderLook): Drawable? {
         val drawn = item.copy(
             customIconPack = icon.pack, customIconName = icon.name, iconBase64 = icon.photo,
-            iconRaw = icon.savedRaw, swipeToOpen = swipeToOpen
+            iconRaw = icon.savedRaw, swipeToOpen = swipeToOpen, folderLook = look
         )
         return if (isFolder) icons.folderPreviewDrawable(drawn) else icons.intentItemIcon(drawn)
     }

@@ -4,7 +4,11 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelOverride
 import com.supernova.launcher.ui.DesktopSearchBarConfig
+import com.supernova.launcher.ui.FolderBehindEffect
+import com.supernova.launcher.ui.FolderOver
 import com.supernova.launcher.ui.SearchBarConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -117,6 +121,20 @@ class ColorResetTest {
         assertEquals(SurfaceStyle(), cleared(tint).styleFor(SurfaceId.HOME))
     }
 
+    // It is kept in DrawerExtras, with what is no colour (FolderBehindEffect).
+    @Test
+    fun theDrawersOwnBlurBehindAFolderGoesToo() {
+        val applied = com.supernova.launcher.data.LauncherPreferences::applied
+        val worn = applied(LauncherPrefs(), PresetPick.writes(LauncherPrefs(), ColorPreset.BLACK_GRAPHITE))
+        for (start in listOf(LauncherPrefs(), worn)) {
+            val blurred = FolderBehindEffect.BLUR.set(start, FolderOver.DRAWER, 60)
+            val reset = applied(blurred, ColorReset.writes(blurred))
+            assertEquals(0, FolderBehindEffect.BLUR.shown(reset, FolderOver.DRAWER))
+            val picked = applied(blurred, PresetPick.writes(blurred, ColorPreset.BLACK_GRAPHITE))
+            assertEquals(0, FolderBehindEffect.BLUR.shown(picked, FolderOver.DRAWER))
+        }
+    }
+
     // Nebula: the reset goes back to the preset picked last, what was
     // changed of it since undone; with none, to Nebula's own. Nothing that
     // is no colour moves: labels stay shown or hidden.
@@ -141,5 +159,14 @@ class ColorResetTest {
         val bare = applied(plain, ColorReset.writes(plain))
         assertEquals(LauncherPrefs().popupBgBlur, bare.popupBgBlur)
         assertEquals(false, bare.showLabels)
+    }
+
+    // The drawer's own label shadow follows the home screen's again; its size stays.
+    @Test
+    fun aPlacesOwnLabelShadowGoesToo() {
+        val own = LabelOverride(size = 14, shadow = true, shadowColor = "#FFFF0000", shadowStrength = 90)
+        val prefs = LauncherPrefs(labelConfig = LabelConfig(drawer = own).encode())
+        val reset = com.supernova.launcher.data.LauncherPreferences.applied(prefs, ColorReset.writes(prefs))
+        assertEquals(LabelOverride(size = 14, shadow = true), LabelConfig.decode(reset.labelConfig).drawer)
     }
 }

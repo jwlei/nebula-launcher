@@ -151,6 +151,21 @@
         <item name="android:padding">12dp</item>
     </style>
 
+    <!-- The Sort button beside the search bar. -->
+    <style name="DrawerIndexButton.Sort">
+        <item name="android:padding">12dp</item>
+        <item name="android:src">@drawable/glyph_sort</item>
+        <item name="android:contentDescription">@string/drawer_sort_button</item>
+    </style>
+
+    <!-- The Sort button by the tabs, its icon as large as over the list. Named with
+         the order it stands at by DrawerSortBars. -->
+    <style name="DrawerIndexButton.Tabs.Sort">
+        <item name="android:padding">10dp</item>
+        <item name="android:src">@drawable/glyph_sort</item>
+        <item name="android:contentDescription">@string/drawer_sort_button</item>
+    </style>
+
 
     <style name="ThemeOverlay.Supernova.Blue" parent="">
         <item name="colorPrimary">@color/accentBlue</item>
@@ -575,7 +590,7 @@
     <!-- Sheet rows: a title with its current value beneath, the way the
          settings rows read, so "Icon shape" and "Default" are two things
          rather than one run-on line. -->
-    <!-- Nebula: Settings' Lock layout and Lock app order, two pills
+    <!-- Nebula: Settings' Lock layout and Lock app drawer, two pills
          side by side under the search. -->
     <style name="SettingsLockButton">
         <item name="android:layout_width">0dp</item>
@@ -589,7 +604,7 @@
         <item name="android:drawablePadding">@dimen/space_sm</item>
         <item name="android:drawableTint">@color/settingsText</item>
         <item name="android:paddingHorizontal">@dimen/space_sm</item>
-        <!-- Two, as "Unlock app order" and its Norwegian don't fit half a narrow phone. -->
+        <!-- Two, as "Unlock app drawer" and its Norwegian don't fit half a narrow phone. -->
         <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textColor">@color/settingsText</item>
@@ -615,6 +630,12 @@
         <item name="android:layout_weight">1</item>
         <item name="android:textColor">@color/textPrimary</item>
         <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <!-- Nebula: a gesture row's, after the gesture's glyph. -->
+    <style name="SheetGestureTitle" parent="SheetRowTitle">
+        <item name="android:drawablePadding">@dimen/space_ms</item>
+        <item name="drawableTint">@color/textPrimary</item>
     </style>
 
     <style name="SheetRowValue">

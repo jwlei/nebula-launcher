@@ -57,7 +57,7 @@ class DrawerGroupsPick(
             groups.filter { it.type == DrawerGroupType.TAB } + groups.filter { it.type == DrawerGroupType.FOLDER }
 
         // Only for an app opened from the drawer; a private space app has
-        // no drawer groups.
+        // no drawer groups. Nebula: nor while the drawer is locked.
         fun forSheet(
             context: Context,
             viewModel: LauncherViewModel,
@@ -65,7 +65,7 @@ class DrawerGroupsPick(
             fromDrawer: Boolean,
             binding: SheetAppEditBinding
         ): DrawerGroupsPick? =
-            if (!fromDrawer || app.privateSpace) null
+            if (!fromDrawer || app.privateSpace || DrawerLock.on(viewModel.state.value.prefs)) null
             else DrawerGroupsPick(context, viewModel, app).also { it.bind(binding) }
 
         // The drawer menu's Drawer groups row (#533): the same tick list,

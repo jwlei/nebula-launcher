@@ -35,11 +35,15 @@ import com.supernova.launcher.ui.dp
 // Nebula: the List launcher's frame with the phone's own apps, at the
 // screen's width and shrunk into the settings page's card. A picture: it
 // takes no touch. page: whether it shows the favorites or a picked letter.
+// rest: the height a page has for it at rest, in px, where it shows two or
+// three apps, larger, and as many letters as can be read (ListPreviewFew);
+// null and it shows a screenful.
 @SuppressLint("ViewConstructor") // Only ever made here, never from a layout.
 class HomeListPreview(
     context: Context,
     private val viewModel: LauncherViewModel,
-    private val page: ListPreviewPage
+    private val page: ListPreviewPage,
+    private val rest: () -> Int?
 ) : FrameLayout(context) {
 
     private val list = ListPiece(context)
@@ -53,6 +57,11 @@ class HomeListPreview(
 
     // The letter shown as picked, null for the favorites.
     private var letter: String? = null
+    private var few: ListPreviewFew? = null
+    private val scale: Float get() = if (few == null) SCALE else REST_SCALE
+
+    // How much taller it is with a screenful.
+    val cutOff: Int get() = (dp(HEIGHT_DP) - measuredHeight).coerceAtLeast(0)
     private val smooth: Boolean get() = drawn.letterScroll == LetterScroll.SMOOTH && !drawn.scrollLock
     // Nebula: the icons as the list draws them (ListIcons): badged, and a
     // folder's made of its apps.
@@ -80,10 +89,13 @@ class HomeListPreview(
         val shown = if (look.list.favorites == null) look.list.copy(favorites = sample()) else look.list
         drawn = look.list
         page.follow(drawn)
-        val sections = order.rows.letters
+        few = rest()?.let { ListPreviewFew.of(context, look, tall = (it / REST_SCALE).toInt()) }
+        val sections = order.rows.letters.let { few?.letters(it) ?: it }
         letter = if (page.onLetter) sections.getOrNull(sections.size / 2) else null
         // A locked list never gets to the apps under them.
-        list.favoritesShare = if (drawn.scrollLock) 1f else FAVORITES_SHARE
+        list.favoritesShare = if (drawn.scrollLock) 1f else few?.favoritesShare ?: FAVORITES_SHARE
+        // Rows that all fit have nothing to fade out to.
+        list.recycler.isVerticalFadingEdgeEnabled = few == null || letter != null && smooth
         adapter.show(rows(shown), look, restyled = true)
         screen.arrange(look.list)
         list.wear(look)
@@ -98,8 +110,11 @@ class HomeListPreview(
     }
 
     private fun rows(shown: HomeList): List<ListRow> =
-        letter?.let { if (smooth) order.rows.allLetters else order.rows.letter(it) }
-            ?: order.rows.home(shown, openFolder = null)
+        letter?.let { if (smooth) order.rows.allLetters else of(it) }
+            ?: order.rows.home(shown, openFolder = null).let { all -> few?.home(all) ?: all }
+
+    private fun of(letter: String): List<ListRow> =
+        order.rows.letter(letter).let { all -> few?.ofLetter(all) ?: all }
 
     // As the list does with a finger halfway down the letters (ListScreen.show).
     private fun standAtLetter() {
@@ -126,10 +141,10 @@ class HomeListPreview(
     private fun sample(): List<Favorite> = apps.take(SAMPLE_FAVORITES).map { Favorite(app = AppKeys.of(it)) }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val height = dp(HEIGHT_DP)
+        val height = rest()?.coerceAtMost(dp(HEIGHT_DP)) ?: dp(HEIGHT_DP)
         screen.measure(
             MeasureSpec.makeMeasureSpec(resources.displayMetrics.widthPixels, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec((height / SCALE).toInt(), MeasureSpec.EXACTLY)
+            MeasureSpec.makeMeasureSpec((height / scale).toInt(), MeasureSpec.EXACTLY)
         )
         setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), height)
     }
@@ -137,9 +152,9 @@ class HomeListPreview(
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         screen.pivotX = 0f
         screen.pivotY = 0f
-        screen.scaleX = SCALE
-        screen.scaleY = SCALE
-        val x = ((width - screen.measuredWidth * SCALE) / 2).toInt()
+        screen.scaleX = scale
+        screen.scaleY = scale
+        val x = ((width - screen.measuredWidth * scale) / 2).toInt()
         screen.layout(x, 0, x + screen.measuredWidth, screen.measuredHeight)
     }
 
@@ -148,6 +163,7 @@ class HomeListPreview(
     private companion object {
         const val HEIGHT_DP = 300
         const val SCALE = 0.55f
+        const val REST_SCALE = 0.75f
         const val SAMPLE_FAVORITES = 4
         // The favorites' part of the shelf's height.
         const val FAVORITES_SHARE = 0.6f

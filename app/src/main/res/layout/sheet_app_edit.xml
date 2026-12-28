@@ -174,19 +174,79 @@
                     android:contentDescription="@string/hide_label" />
             </LinearLayout>
 
+            <!-- Nebula: of an item larger than one cell (TileBackgroundRow). -->
+            <LinearLayout
+                android:id="@+id/tileBackgroundRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/SheetRowText">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/tile_background"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        style="@style/SheetRowSubtitle"
+                        android:text="@string/tile_background_note" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/tileBackgroundSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/tile_background" />
+            </LinearLayout>
+
+            <!-- Nebula: the plate's colours, while it is on: the Widgets look,
+                 or its own from the Style sheet, with Reset back to the look. -->
+            <LinearLayout
+                android:id="@+id/tileColorsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/surface_colors" />
+
+                <TextView
+                    android:id="@+id/tileColorsReset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:minHeight="48dp"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="@dimen/space_ms"
+                    android:text="@string/reset"
+                    android:textColor="?attr/colorPrimary"
+                    android:textSize="@dimen/text_body"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tileColorsValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/iconRow"
-                style="@style/SheetRow">
+                style="@style/SheetRow"
+                android:clipChildren="false"
+                android:clipToPadding="false">
 
                 <TextView
                     style="@style/SheetRowTitle"
                     android:text="@string/icon_row" />
 
-                <!-- A folder's: the icon itself, beside its name. -->
+                <!-- Nebula: the icon itself; its name only while it is the
+                     default one (ui/IconRowValue). -->
                 <ImageView
                     android:id="@+id/iconValueImage"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:layout_marginStart="@dimen/space_ms"
                     android:importantForAccessibility="no"
                     android:scaleType="fitCenter"
@@ -353,6 +413,22 @@
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
+            <!-- Nebula, folders: how its apps are arranged in its icon, the
+                 Folder settings' way or its own (FolderIconAppsChoice). -->
+            <LinearLayout
+                android:id="@+id/folderIconAppsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_icon_apps" />
+
+                <TextView
+                    android:id="@+id/folderIconAppsValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
             <!-- Nebula, folders: its style, the Folder settings' or its own,
                  set on a Folders page for this folder (FolderStylePage). -->
             <LinearLayout
@@ -425,6 +501,59 @@
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
+            <!-- Nebula, folders: what the icon shows while Swipe to open
+                 folder is on (SwipeIconChoice). -->
+            <LinearLayout
+                android:id="@+id/swipeIconRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_ml"
+                android:paddingBottom="@dimen/space_ms"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/swipe_icon_shows"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="@dimen/text_body" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/swipeIconGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <Button
+                        android:id="@+id/swipeIconFirst"
+                        style="@style/Widget.Supernova.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/swipe_icon_first" />
+
+                    <Button
+                        android:id="@+id/swipeIconPreview"
+                        style="@style/Widget.Supernova.Button.Segment"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/swipe_icon_preview" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
+                <TextView
+                    android:id="@+id/swipeIconHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_secondary" />
+            </LinearLayout>
+
             <!-- Per-item swipe gestures. Shown only when editing a placed
                  workspace item (drawer edits are app-level and have no swipe
                  target). -->
@@ -434,7 +563,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_up"
                     android:text="@string/swipe_up_title" />
 
                 <TextView
@@ -448,7 +578,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_down"
                     android:text="@string/swipe_down_title" />
 
                 <TextView
@@ -462,7 +593,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_left"
                     android:text="@string/gesture_swipe_left" />
 
                 <TextView
@@ -476,7 +608,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_right"
                     android:text="@string/gesture_swipe_right" />
 
                 <TextView
@@ -490,7 +623,8 @@
                 android:visibility="gone">
 
                 <TextView
-                    style="@style/SheetRowTitle"
+                    style="@style/SheetGestureTitle"
+                    app:drawableStartCompat="@drawable/ic_gesture_double_tap"
                     android:text="@string/gesture_double_tap" />
 
                 <TextView

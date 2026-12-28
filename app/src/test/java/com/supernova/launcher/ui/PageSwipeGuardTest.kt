@@ -47,6 +47,16 @@ class PageSwipeGuardTest {
         assertNull(PageSwipeGuard.isVerticalSwipe(slop, slop, slop, explorationPull = true))
     }
 
+    // At one pixel to the dp: a slip well past the touch slop (8 dp) and the
+    // pager's own (16 dp), as the finger lifts from the hold.
+    @Test
+    fun aSlipAfterTheHoldThatOpenedEditModeIsNoSwipeButALongOneIs() {
+        val room = PageSwipeGuard.HOLD_ROOM_DP.toFloat()
+        assertNull(PageSwipeGuard.isVerticalSwipe(30f, 5f, room))
+        assertNull(PageSwipeGuard.isVerticalSwipe(-30f, 5f, room))
+        assertEquals(false, PageSwipeGuard.isVerticalSwipe(-80f, 5f, room))
+    }
+
     @Test
     fun nothingIsSettledInsideTheSlop() {
         assertNull(vertical(dx = 0f, dy = 0f))

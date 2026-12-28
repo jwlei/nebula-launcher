@@ -67,19 +67,17 @@ class DrawerGrowTest {
         assertEquals(DrawerGrow.TOP, DrawerGrow.shown(LauncherPrefs()))
     }
 
-    // From a build before the setting, and from a later one with a third choice.
+    // From a later build with a third choice.
     @Test
-    fun `a store without the value, or with one unknown here, reads as Top`() {
-        assertEquals(DrawerGrow.TOP, DrawerExtras.decode("""{"locked":true}""").grow)
+    fun `a value unknown here reads as Top`() {
         val later = DrawerExtras.decode("""{"locked":true,"grow":"MIDDLE"}""")
         assertEquals(DrawerGrow.TOP, later.grow)
         assertTrue(later.locked)
     }
 
     @Test
-    fun `it is stored by name, and Top not at all`() {
+    fun `it is stored by name`() {
         assertEquals("""{"grow":"BOTTOM"}""", DrawerExtras(grow = DrawerGrow.BOTTOM).encode())
-        assertEquals("", DrawerExtras(grow = DrawerGrow.TOP).encode())
         assertEquals(DrawerGrow.BOTTOM, DrawerExtras.decode("""{"grow":"BOTTOM"}""").grow)
     }
 

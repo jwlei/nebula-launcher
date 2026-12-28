@@ -98,6 +98,10 @@ class SavedThemes(private val file: File, private val onChange: () -> Unit = {})
 
         private val json = Json { ignoreUnknownKeys = true }
 
+        // Whether add keeps the theme beside those: not one of the same name and look.
+        fun isNew(theme: ThemeFile, among: List<ThemeFile>): Boolean =
+            among.none { it.name == theme.name && ThemeFiles.sameLook(it, theme) }
+
         // "Dusk", then "Dusk 2", "Dusk 3": the first no theme has.
         fun freeName(wanted: String, taken: List<String>): String {
             val base = ThemeFiles.clean(wanted).ifEmpty { NAMELESS }

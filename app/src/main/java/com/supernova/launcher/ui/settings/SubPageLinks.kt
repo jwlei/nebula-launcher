@@ -41,12 +41,11 @@ class SubPageLinks(
     // Where the button is: beside the search bar while that holds it, else
     // beside the tabs.
     fun index(): SettingItem = link(R.string.action_index_search, R.drawable.ic_index) {
-        val field = DrawerSearchRow.besideField(it)
+        val byBar = DrawerSearchRow.besideField(it) != DrawerIndexButton.OFF
         val tabs = DrawerSearchRow.besideTabs(it)
         when {
             !DrawerSearchRow.hasIndex(it) -> off()
-            field == DrawerIndexButton.START -> on(IndexPlaceRow.label(IndexButtonPlace.BAR_START))
-            field == DrawerIndexButton.END -> on(IndexPlaceRow.label(IndexButtonPlace.BAR_END))
+            byBar -> on(IndexPlaceRow.label(IndexButtonPlace.of(it)))
             tabs == DrawerIndexButton.START -> on(IndexPlaceRow.label(IndexButtonPlace.TABS_START))
             else -> on(IndexPlaceRow.label(IndexButtonPlace.TABS_END))
         }

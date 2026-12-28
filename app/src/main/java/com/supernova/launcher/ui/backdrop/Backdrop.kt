@@ -130,6 +130,17 @@ object Backdrop {
         turned = null
     }
 
+    // Asked again, and the surfaces drawn anew if they had it wrong
+    // (ScreenWatch).
+    @RequiresApi(Build.VERSION_CODES.R)
+    internal fun checkScreen(context: Context) {
+        val drawn = turned ?: return
+        val now = BackdropAge.screen(context)
+        if (now == drawn) return
+        turned = now
+        redraw()
+    }
+
     // It was: the picture put aside for the screen as it is now comes back,
     // while it is of today's wallpaper.
     @RequiresApi(Build.VERSION_CODES.R)

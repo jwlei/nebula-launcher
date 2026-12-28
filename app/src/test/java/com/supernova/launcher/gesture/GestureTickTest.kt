@@ -80,6 +80,7 @@ class GestureTickTest {
         for (bound in listOf(
             GestureBinding(GestureAction.NONE),
             GestureBinding(GestureAction.LAUNCH_FOLDER_ITEM, "0"),
+            GestureBinding(GestureAction.OPEN_FOLDER),
             GestureBinding(GestureAction.LAUNCH_APP),
             GestureBinding(GestureAction.SEARCH_QUERY, " ")
         )) {

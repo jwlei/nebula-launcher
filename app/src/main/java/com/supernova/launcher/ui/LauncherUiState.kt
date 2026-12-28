@@ -17,6 +17,8 @@ data class LauncherUiState(
     val iconGeneration: Int = 0,
     // Nebula: the apps whose icons alone were drawn anew since the start.
     val iconChanges: IconChanges = IconChanges(),
+    // Nebula: the keys of the apps on the drawer's New tab (NewApps).
+    val newApps: Set<String> = emptySet(),
     // False only for the stateIn placeholder; the collector skips rendering
     // until the real persisted state has decoded, killing the empty-then-
     // populated first-frame flash.
@@ -40,5 +42,6 @@ data class LauncherUiState(
     fun onlyPageMovedFrom(last: LauncherUiState): Boolean =
         last.model === model && last.prefs === prefs && last.apps === apps &&
             last.iconGeneration == iconGeneration && last.privateSpace == privateSpace &&
-            last.pausedApps == pausedApps && last.iconChanges == iconChanges
+            last.pausedApps == pausedApps && last.iconChanges == iconChanges &&
+            last.newApps == newApps
 }

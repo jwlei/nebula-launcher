@@ -14,6 +14,7 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
@@ -22,10 +23,13 @@ import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
+import com.supernova.launcher.ui.settings.preview.FolderPreviewView
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewTime
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
 import com.supernova.launcher.ui.settings.preview.PageEffectPreviewView
+import com.supernova.launcher.ui.settings.preview.SpeedPill
+import com.supernova.launcher.ui.settings.preview.SpeedPreview
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -91,6 +95,7 @@ object MotionChoiceSheet {
         // Which option to play: by index into the same order as the labels.
         val (view, play, replay) = previewFor(activity, viewModel, preview, icons, columns)
         box.addView(view, fill())
+        (view as? SpeedPreview)?.let { SpeedPill.addTo(box, it) }
         box.setOnClickListener { replay() }
 
         val group = binding.motionOptions
@@ -159,6 +164,7 @@ object MotionChoiceSheet {
             )
             val view = LaunchPreviewView(activity, icons, columns, color, speeds)
             view.openFromIcon = OpenFromIcon.isOn(viewModel.state.value.prefs)
+            view.homeStepsBack = com.supernova.launcher.ui.HomeStepsBack.isOn(viewModel.state.value.prefs)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.DrawerPage -> {
@@ -173,8 +179,29 @@ object MotionChoiceSheet {
             Triple(view, play, view::replay)
         }
         is ChoicePreview.Drawer -> {
-            val view = DrawerPreviewView(activity, viewModel.state.value.prefs, icons, columns)
-            Triple(view, { i: Int -> ChoicePreview.Drawer.values.getOrNull(i)?.let(view::show) }, view::replay)
+            val prefs = viewModel.state.value.prefs
+            val view = DrawerPreviewView(activity, prefs, icons, columns)
+            val closing = DrawerExtras.of(prefs).drawerClosing
+            val play: (Int) -> Unit = { i -> ChoicePreview.Drawer.values.getOrNull(i)?.let { view.show(it, closing) } }
+            Triple(view, play, view::replay)
+        }
+        is ChoicePreview.DrawerShut -> {
+            val prefs = viewModel.state.value.prefs
+            val view = DrawerPreviewView(activity, prefs, icons, columns)
+            val play: (Int) -> Unit = { i ->
+                ChoicePreview.DrawerShut.values.getOrNull(i)?.let { view.show(prefs.drawerTransition, it) }
+            }
+            Triple(view, play, view::replay)
+        }
+        is ChoicePreview.Folder -> {
+            val view = FolderPreviewView(activity, viewModel.state.value.prefs, icons, columns)
+            Triple(view, { i: Int -> ChoicePreview.Folder.values.getOrNull(i)?.let(view::show) }, view::replay)
+        }
+        is ChoicePreview.Return -> {
+            val view = com.supernova.launcher.ui.settings.preview.ReturnPreviewView(
+                activity, viewModel.state.value.prefs, icons, columns
+            )
+            Triple(view, { i: Int -> ChoicePreview.Return.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
     }
 

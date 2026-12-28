@@ -69,8 +69,8 @@ class ThemeCards(
             SettingItem.StyleTarget(
                 EnumLabels.of(group), sample, { actions.openGeneralPicker(group) },
                 group = group,
-                subtitle = { context.getString(EnumLabels.membersOf(group)) }
-            ).describedBy(EnumLabels.membersOf(group))
+                subtitle = { prefs -> KindReach.of(viewModel, prefs, group).summary(context) }
+            ).describedBy(EnumLabels.membersOf(group)).findsInSheet(null)
         )
         val border = listOfNotNull(
             BorderSettings.toggle(context, viewModel, sample, group).withIcon(R.drawable.ic_style_border),

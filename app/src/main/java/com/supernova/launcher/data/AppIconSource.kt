@@ -45,7 +45,8 @@ object AppIconSource {
     // Nebula: whether a pick is from an icon pack that is not the applied one.
     // Such a pack is read in the launcher's dark or light as well, and nothing
     // tells whether it has icons for both.
-    fun isBeside(pack: String?, applied: String?): Boolean = pack != null && !isAppIcon(pack) && pack != applied
+    fun isBeside(pack: String?, applied: String?): Boolean =
+        pack != null && !isAppIcon(pack) && !BlankIcon.isBlank(pack) && pack != applied
 
     // Nebula: the apps wearing an icon of such a pack.
     fun pickedBeside(edits: Map<String, AppOverride>, applied: String?): Set<String> =

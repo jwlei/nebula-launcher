@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.util.TypedValue
+import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View.MeasureSpec
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -14,6 +15,7 @@ import com.supernova.launcher.databinding.ItemIconBinding
 import com.supernova.launcher.ui.FadingTextView
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.WorkspaceCanvas
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,6 +44,57 @@ class IconLabelTest {
             assertTrue("a little too wide", inkAtTheEnd(name, share = 0.96f) > SOLID)
             assertTrue("far too wide", inkAtTheEnd(name, share = 0.7f) < FAINT)
         }
+    }
+
+    // Nebula: the tile's own padding took 8dp of a cell that is 45dp wide in a
+    // grid of eight, and short names faded out beside empty room.
+    @Test
+    fun aHomeIconsLabelHasItsCellsWidthAndTheIconKeepsItsPlace() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val tile = homeIcon(column = 1)
+            val resources = tile.root.resources
+            val pad = resources.getDimensionPixelSize(R.dimen.space_xs)
+            val gap = resources.getDimensionPixelSize(R.dimen.icon_label_gap)
+            val labelPad = resources.getDimensionPixelSize(R.dimen.space_xxs)
+            val (label, icon) = tile.label to tile.icon
+
+            assertEquals(CELL_PX, tile.root.width)
+            assertEquals(CELL_PX - 2 * labelPad, label.width - label.compoundPaddingLeft - label.compoundPaddingRight)
+
+            // As large as its cell less the padding it keeps there, in the
+            // middle of the cell, with the label under it.
+            assertEquals(CELL_PX - 2 * pad, icon.width)
+            assertEquals(icon.width, icon.height)
+            assertEquals(CELL_PX * 1.5f, tile.root.left + (icon.left + icon.right) / 2f, 1f)
+            val under = gap + label.height
+            assertEquals((CELL_HEIGHT_PX - under) / 2f, tile.root.top + (icon.top + icon.bottom) / 2f, 1f)
+        }
+    }
+
+    // An icon with a one-line label, larger than its cell, on a page of one
+    // row of eight, set in its cell as LauncherActivity.desktopIconFit does.
+    private fun homeIcon(column: Int): ItemIconBinding {
+        val context = ContextThemeWrapper(
+            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_Supernova
+        )
+        val tile = ItemIconBinding.inflate(LayoutInflater.from(context))
+        tile.label.text = "Calculator"
+        tile.label.maxLines = 1
+        val pad = context.resources.getDimensionPixelSize(R.dimen.space_xs)
+        val fit = WorkspaceCanvas.IconFit(CELL_PX * 2, pad) { size, _, _ ->
+            tile.icon.layoutParams = tile.icon.layoutParams.apply { width = size; height = size }
+        }
+        val page = WorkspaceCanvas(context)
+        page.addView(
+            tile.root,
+            WorkspaceCanvas.IconParams((column + WorkspaceCanvas.HALF_CELL) / COLUMNS, 0.5f, COLUMNS, 1, fit)
+        )
+        page.measure(
+            MeasureSpec.makeMeasureSpec(CELL_PX * COLUMNS, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(CELL_HEIGHT_PX, MeasureSpec.EXACTLY)
+        )
+        page.layout(0, 0, page.measuredWidth, page.measuredHeight)
+        return tile
     }
 
     // How solid (0 to 255) the last letters of a one-line label come out, in
@@ -73,6 +126,10 @@ class IconLabelTest {
         const val END_PX = 6
         const val SOLID = 200
         const val FAINT = 60
+
+        const val COLUMNS = 8
+        const val CELL_PX = 159
+        const val CELL_HEIGHT_PX = 400
     }
 
     private fun checkLabel(label: FadingTextView, surface: LabelContext) {

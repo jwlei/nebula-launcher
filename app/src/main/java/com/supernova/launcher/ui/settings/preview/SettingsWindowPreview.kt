@@ -180,7 +180,7 @@ class SettingsWindowPreview(context: Context) : View(context) {
     }
 
     companion object {
-        private const val HEIGHT_DP = 188
+        private const val HEIGHT_DP = 184
         private const val PAD_DP = 16
         private const val RADIUS_DP = 20
         private const val TITLE_SP = 18f

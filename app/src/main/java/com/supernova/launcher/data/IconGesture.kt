@@ -1,5 +1,8 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.gesture.ActionShortcut
+import com.supernova.launcher.gesture.GestureAction
+
 // Nebula: the gestures an icon on home, in the dock or in a folder can have an
 // action bound to: a target ("pkg/cls@user", an action uri, an intent uri; see
 // launchSwipeAction) and the label the Edit sheet shows, kept on the item. Up
@@ -68,6 +71,12 @@ val LauncherItem.boundGestures: Set<IconGesture>
     get() = IconGesture.entries.filterTo(mutableSetOf()) { gestureTarget(it) != null }.apply {
         if (itemType == ItemType.FOLDER && swipeToOpen) add(IconGesture.UP)
     }
+
+// Whether the gesture opens the folder itself: a swipe-to-open folder's swipe
+// up, whatever it still holds, and any gesture with the Open folder action.
+fun LauncherItem.opensFolderOn(gesture: IconGesture): Boolean = itemType == ItemType.FOLDER &&
+    ((swipeToOpen && gesture == IconGesture.UP) ||
+        ActionShortcut.decode(gestureTarget(gesture))?.action == GestureAction.OPEN_FOLDER)
 
 // What the icon's touch handling and its swipe mark hang on, for the views'
 // change checks.

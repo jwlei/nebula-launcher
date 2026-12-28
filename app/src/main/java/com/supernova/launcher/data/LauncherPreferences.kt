@@ -6,12 +6,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.ui.LabelConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 
 class LauncherPreferences(private val context: Context) {
 
@@ -59,10 +61,22 @@ class LauncherPreferences(private val context: Context) {
             if (gone.isNotEmpty()) editDrawerExtras(prefs) { it.copy(dock = it.dock.withoutFolders(gone)) }
         }
 
-        // Nebula: the same for what DrawerExtras holds.
+        // Nebula: the same for what DrawerExtras holds. A text this build
+        // can't read all of is kept beside the one written over it.
         internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
-            val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
-            prefs[Pref.drawerExtras.key] = transform(stored).encode()
+            val text = prefs[Pref.drawerExtras.key].orEmpty()
+            val stored = DrawerExtras.decode(text)
+            val next = transform(stored)
+            if (next == stored) return
+            if (!DrawerExtras.reads(text)) prefs[StoreKeys.unreadDrawerExtras] = text
+            prefs[Pref.drawerExtras.key] = next.encode()
+        }
+
+        // Nebula: and for what LabelConfig holds.
+        internal fun editLabelConfig(prefs: MutablePreferences, transform: (LabelConfig) -> LabelConfig) {
+            val stored = LabelConfig.decode(prefs[Pref.labelConfig.key].orEmpty())
+            val next = transform(stored)
+            if (next != stored) prefs[Pref.labelConfig.key] = next.encode()
         }
 
         // Nebula: what Jump to page opens from the settings, as the pages of
@@ -76,7 +90,7 @@ class LauncherPreferences(private val context: Context) {
             write(Pref.gestureBindings) { it.gestureBindings }
             write(Pref.homeButtonAction) { it.homeButtonAction }
             write(Pref.homeScreens) { it.homeScreens }
-            write(Pref.drawerExtras) { it.drawerExtras }
+            editDrawerExtras(prefs) { DrawerExtras.of(after) }
         }
 
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.
@@ -186,6 +200,11 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit { prefs -> editDrawerExtras(prefs, transform) }
     }
 
+    // Nebula: the same for the labels' own settings by place (LabelConfig).
+    suspend fun updateLabelConfig(transform: (LabelConfig) -> LabelConfig) {
+        context.supernovaStore.edit { prefs -> editLabelConfig(prefs, transform) }
+    }
+
     suspend fun setGestureBinding(gesture: String, encoded: String) {
         context.supernovaStore.edit { prefs ->
             val current = prefs[Pref.gestureBindings.key].orEmpty()
@@ -293,6 +312,63 @@ class LauncherPreferences(private val context: Context) {
 
     suspend fun setSearchAppTab(name: String) {
         context.supernovaUsageStore.edit { it[UsageKeys.searchAppTab] = name }
+    }
+
+    // Nebula: Change icon's line of icon packs, and the What's new card.
+    suspend fun recentIconPacks(): List<String> =
+        RecentPacks.decode(context.supernovaUsageStore.data.first()[UsageKeys.recentIconPacks])
+
+    suspend fun noteIconPack(pack: String) {
+        context.supernovaUsageStore.edit {
+            it[UsageKeys.recentIconPacks] = RecentPacks.noted(it[UsageKeys.recentIconPacks], pack)
+        }
+    }
+
+    suspend fun whatsNewSeen(): Long? = context.supernovaUsageStore.data.first()[UsageKeys.whatsNewSeen]
+
+    suspend fun setWhatsNewSeen(versionCode: Long) {
+        context.supernovaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
+    }
+
+    // Nebula: the drawer's New tab (NewApps). Empty first: the screen doesn't
+    // wait for this store.
+    val newAppsFlow: Flow<Set<String>> = context.supernovaUsageStore.data
+        .map { it[UsageKeys.newApps].orEmpty() }
+        .onStart { emit(emptySet()) }
+        .distinctUntilChanged()
+
+    suspend fun editNewApps(change: (Set<String>) -> Set<String>) {
+        context.supernovaUsageStore.edit { prefs ->
+            val before = prefs[UsageKeys.newApps].orEmpty()
+            val after = change(before)
+            if (after != before) prefs[UsageKeys.newApps] = after
+        }
+    }
+
+    // The apps installed since the last scan, put where new apps go. Two
+    // screens scan at once: whichever takes them first has them.
+    suspend fun placeNewApps(apps: List<LaunchableApp>) {
+        val prefs = snapshot()
+        val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        val tabs = groups.filter { it.type == DrawerGroupType.TAB }.map { it.id }
+        val target = NewApps.target(prefs, tabs)
+        val placed = NewApps.placed(groups, com.supernova.launcher.ui.DrawerTabSet.hidesAll(prefs, tabs.isNotEmpty()))
+        var fresh = emptySet<String>()
+        context.supernovaUsageStore.edit { usage ->
+            val until = usage[UsageKeys.newAppsUntil]
+            fresh = NewApps.since(until, apps)
+                .filterNot { it.privateSpace || (it.work && prefs.drawerWorkTab) }
+                .mapTo(HashSet()) { "${it.userSerial}/${it.packageName}/${it.className}" }
+            val latest = NewApps.latest(until, apps)
+            if (latest != until) usage[UsageKeys.newAppsUntil] = latest
+            // Those placed since have left New for good.
+            val before = usage[UsageKeys.newApps].orEmpty()
+            val after = before - placed + if (target == NewApps.NEW_TAB) fresh else emptySet()
+            if (after != before) usage[UsageKeys.newApps] = after
+        }
+        if (target in tabs && fresh.isNotEmpty()) {
+            updateDrawerGroups { all -> all.map { if (it.id == target) it.copy(members = it.members + fresh) else it } }
+        }
     }
 
     suspend fun setDockPageState(value: Int) {

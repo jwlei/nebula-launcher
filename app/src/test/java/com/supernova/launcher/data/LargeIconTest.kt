@@ -8,12 +8,13 @@ import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Long-press > Large icon: a desktop icon or folder that takes 2x2 cells
-// (LargeIcons.withIconSize, WorkspaceGeometry spans).
+// A desktop icon or folder resized to more than one cell (LargeIcons,
+// WorkspaceGeometry spans).
 class LargeIconTest {
 
     private val cols = 5
     private val rows = 6
+    private val grid = LargeIcons.Grid(cols, rows)
 
     private fun icon(id: String, cellX: Int, cellY: Int, span: Int = 1, type: ItemType = ItemType.APP) =
         LauncherItem(
@@ -53,49 +54,122 @@ class LargeIconTest {
     }
 
     @Test
-    fun largeGrowsIntoFreeCellsFromItsOwn() {
+    fun aTileWiderThanASmallerGridIsCutToIt() {
+        val m = model(icon("wide", 0, 1).copy(spanX = 5, workspaceX = 0.5f))
+        val fitted = WorkspaceGeometry.fitted(m, 4, rows).item("wide")
+        assertEquals(4 to 1, fitted.spanX to fitted.spanY)
+        assertEquals(0.5f, fitted.workspaceX!!, 0.0001f)
+    }
+
+    private fun resized(m: LauncherModel, id: String, at: Pair<Int, Int>, span: Pair<Int, Int>) =
+        LargeIcons.withCells(m, id, WorkspaceGeometry.cellRect(at.first, at.second, span.first, span.second), grid)
+
+    private fun assertNoOverlaps(m: LauncherModel) = m.items.forEach {
+        assertTrue(it.id, WorkspaceGeometry.isAreaFree(m, 0, rect(m, it.id), cols, rows, setOf(it.id)))
+    }
+
+    @Test
+    fun anIconTakesAnyShape() {
         val m = model(icon("a", 1, 1))
-        val next = LargeIcons.withIconSize(m, "a", large = true, cols, rows)!!.item("a")
-        assertTrue(next.isLargeIcon)
-        assertEquals(1 to 1, next.cellX to next.cellY)
-        assertEquals(2f / cols, next.workspaceX!!, 0.0001f)
-        assertEquals(2f / rows, next.workspaceY!!, 0.0001f)
-    }
-
-    @Test
-    fun largeAtTheGridEdgeGrowsBackInward() {
-        val m = model(icon("a", 4, 5))
-        val next = LargeIcons.withIconSize(m, "a", large = true, cols, rows)!!.item("a")
-        assertEquals(3 to 4, next.cellX to next.cellY)
-    }
-
-    @Test
-    fun largePushesNeighboursAside() {
-        val m = model(icon("a", 0, 0), icon("b", 1, 0), icon("c", 0, 1), icon("d", 1, 1))
-        val next = LargeIcons.withIconSize(m, "a", large = true, cols, rows)!!
-        assertEquals(0 to 0, next.item("a").let { it.cellX to it.cellY })
-        val big = rect(next, "a")
-        listOf("b", "c", "d").forEach { id ->
-            val r = rect(next, id)
-            val overlaps = r.left < big.right && big.left < r.right && r.top < big.bottom && big.top < r.bottom
-            assertFalse(id, overlaps)
+        listOf(4 to 1, 1 to 3, 3 to 2, cols to rows).forEach { (spanX, spanY) ->
+            val left = if (spanX == cols) 0 else 1
+            val top = if (spanY == rows) 0 else 1
+            val next = resized(m, "a", left to top, spanX to spanY)!!
+            assertTrue(next.item("a").isLargeIcon)
+            assertEquals(WorkspaceGeometry.cellRect(left, top, spanX, spanY), rect(next, "a"))
+            assertSame(next, WorkspaceGeometry.fitted(next, cols, rows))
         }
     }
 
     @Test
-    fun largeIsRefusedOnAFullPage() {
-        val items = (0 until rows).flatMap { y -> (0 until cols).map { x -> icon("i$x$y", x, y) } }
-        val m = model(*items.toTypedArray())
-        assertNull(LargeIcons.withIconSize(m, "i00", large = true, cols, rows))
+    fun aTallNarrowIconIsLargeToo() {
+        assertTrue(icon("a", 0, 0).copy(spanY = 3).isLargeIcon)
+        assertFalse(icon("a", 0, 0).isLargeIcon)
     }
 
     @Test
-    fun normalKeepsTheTopLeftCell() {
-        val m = model(icon("a", 2, 3, span = 2))
-        val next = LargeIcons.withIconSize(m, "a", large = false, cols, rows)!!.item("a")
+    fun backToOneCellItIsAnIconAgain() {
+        val next = resized(model(icon("a", 2, 3, span = 2)), "a", 3 to 4, 1 to 1)!!.item("a")
         assertFalse(next.isLargeIcon)
-        assertEquals(2 to 3, next.cellX to next.cellY)
-        assertEquals(2.5f / cols, next.workspaceX!!, 0.0001f)
+        assertEquals(3 to 4, next.cellX to next.cellY)
+        assertEquals(3.5f / cols, next.workspaceX!!, 0.0001f)
+    }
+
+    @Test
+    fun aResizeMovesTheNeighboursAside() {
+        val m = model(icon("a", 0, 0), icon("b", 1, 0), icon("c", 0, 1), icon("d", 1, 1))
+        val next = resized(m, "a", 0 to 0, 2 to 2)!!
+        assertEquals(WorkspaceGeometry.cellRect(0, 0, 2, 2), rect(next, "a"))
+        assertNoOverlaps(next)
+    }
+
+    @Test
+    fun aFullPageRefusesAResize() {
+        val items = (0 until rows).flatMap { y -> (0 until cols).map { x -> icon("i$x$y", x, y) } }
+        val m = model(*items.toTypedArray())
+        assertNull(resized(m, "i00", 0 to 0, 2 to 1))
+        assertEquals(
+            WorkspaceGeometry.ResizeRoom(0, 0, 0, 0),
+            LargeIcons.room(m, m.item("i22"), rect(m, "i22"), grid)
+        )
+    }
+
+    // A widget's edge would stop at b.
+    @Test
+    fun theRoomGoesPastNeighboursThatCanMove() {
+        val m = model(icon("a", 1, 1), icon("b", 2, 1))
+        assertEquals(WorkspaceGeometry.ResizeRoom(1, 1, 3, 4), LargeIcons.room(m, m.item("a"), rect(m, "a"), grid))
+    }
+
+    @Test
+    fun aWidgetIsNotResizedAsAnIcon() =
+        assertNull(resized(model(icon("w", 0, 0, type = ItemType.WIDGET)), "w", 0 to 0, 2 to 2))
+
+    // Dropping onto other items, Over widgets only: the widget stays where
+    // it is, under or over the tile.
+    @Test
+    fun withDroppingOverWidgetsOnATileStretchesOverOne() {
+        val m = model(icon("a", 0, 0), icon("w", 1, 0, type = ItemType.WIDGET), icon("b", 0, 1))
+        assertNotNull(resized(m, "a", 0 to 0, 2 to 1))
+        WorkspaceGeometry.allowWidgetOverlap = true
+        try {
+            val next = resized(m, "a", 0 to 0, 2 to 2)!!
+            assertEquals(WorkspaceGeometry.cellRect(0, 0, 2, 2), rect(next, "a"))
+            assertEquals(rect(m, "w"), rect(next, "w"))
+            // An icon in the way still moves aside.
+            assertFalse(rect(m, "b") == rect(next, "b"))
+        } finally {
+            WorkspaceGeometry.allowWidgetOverlap = false
+        }
+    }
+
+    @Test
+    fun theLargestSideIsTheShorterOne() {
+        val wide = LargeIcons.largest(model(icon("a", 0, 0), icon("b", 0, 1).copy(spanX = 4)))
+        assertEquals(LargeIcons.Largest(side = 1, count = 1), wide)
+        val two = LargeIcons.largest(model(icon("a", 0, 0, span = 3), icon("b", 3, 0).copy(spanY = 4)))
+        assertEquals(LargeIcons.Largest(side = 3, count = 2), two)
+    }
+
+    // 126px: a 48dp icon on a 420dpi screen, 1080px wide.
+    @Test
+    fun oneIconOverTheScreenIsRenderedAsLargeAsItIsDrawn() =
+        assertEquals(1080f / 126, LargeIcons.Sharpness.resolution(1080f, 126f, 1, 16L shl 20), 0.001f)
+
+    @Test
+    fun manyLargeIconsShareTheMemory() {
+        val ten = LargeIcons.Sharpness.resolution(1080f, 126f, 10, 16L shl 20)
+        assertTrue(ten < 1080f / 126 && ten > 5f)
+        // Each is a square of ten's side, four bytes a pixel: together within the budget.
+        val bytes = 10 * (ten * 126).let { it * it * 4 }
+        assertTrue(bytes <= (16L shl 20) + 1)
+    }
+
+    @Test
+    fun aLargeIconIsNeverSofterThanATwoByTwoWas() {
+        assertEquals(LargeIcons.Sharpness.LEAST, LargeIcons.Sharpness.resolution(1080f, 126f, 50, 4L shl 20), 0f)
+        // One no larger than that is rendered as it is drawn.
+        assertEquals(2f, LargeIcons.Sharpness.resolution(252f, 126f, 50, 4L shl 20), 0f)
     }
 
     @Test
@@ -110,14 +184,15 @@ class LargeIconTest {
     }
 
     @Test
-    fun aFolderLeftWithOneAppKeepsItsSize() {
-        val folder = icon("f", 1, 1, span = 2, type = ItemType.FOLDER)
+    fun aFolderLeftWithOneAppKeepsItsSizeAndBackground() {
+        val folder = icon("f", 1, 1, span = 2, type = ItemType.FOLDER).copy(tileBackground = true)
         val member = LauncherItem(
             id = "m", itemType = ItemType.APP, container = ContainerType.FOLDER, folderId = "f", label = "m"
         )
         val next = LauncherRepository.withSparseFolderDissolved(model(folder, member), "f").item("m")
         assertNotNull(next.workspaceX)
         assertTrue(next.isLargeIcon)
+        assertTrue(next.tileBackground)
         assertEquals(1 to 1, next.cellX to next.cellY)
     }
 

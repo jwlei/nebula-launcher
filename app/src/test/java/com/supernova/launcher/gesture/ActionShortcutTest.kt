@@ -39,6 +39,20 @@ class ActionShortcutTest {
         assert(GestureAction.LAUNCH_FOLDER_ITEM !in ActionShortcut.choices)
     }
 
+    // Nebula (Supernova discussion #657): Open folder with it, and alone on a
+    // folder in the drawer's dock, whose apps are not a home folder's.
+    @Test
+    fun openFolderIsOnlyOfferedOnAFolderIcon() {
+        val home = listOf(GestureAction.LAUNCH_FOLDER_ITEM, GestureAction.OPEN_FOLDER)
+        assertEquals(home, ActionShortcut.folderChoices(inDrawerDock = false))
+        assertEquals(listOf(GestureAction.OPEN_FOLDER), ActionShortcut.folderChoices(inDrawerDock = true))
+        assert(GestureAction.OPEN_FOLDER !in GestureDefaults.pickerActions)
+        assert(GestureAction.OPEN_FOLDER !in HomeButtonAction.choices)
+        assert(GestureAction.OPEN_FOLDER !in ActionShortcut.homeChoices)
+        val decoded = ActionShortcut.decode(ActionShortcut.encode(GestureAction.OPEN_FOLDER))
+        assertEquals(GestureBinding(GestureAction.OPEN_FOLDER), decoded)
+    }
+
     @Test
     fun decodeReturnsNullForForeignUris() {
         assertNull(ActionShortcut.decode(null))
@@ -146,6 +160,7 @@ class ActionShortcutTest {
             "supernova://action/LAUNCH_SHORTCUT?p=com.example|id@0",
             "supernova://action/LAUNCH_INTENT?p=intent:#Intent;action=android.settings.SETTINGS;end",
             "supernova://action/LAUNCH_FOLDER_ITEM?p=0",
+            "supernova://action/OPEN_FOLDER",
             "supernova://action/SEARCH_QUERY?p=hello",
             "supernova://action/OPEN_DRAWER?p=x",
             "supernova://action/OPEN_DRAWER/extra",

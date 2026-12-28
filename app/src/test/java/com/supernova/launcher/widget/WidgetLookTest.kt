@@ -16,61 +16,48 @@ class WidgetLookTest {
     private val json = Json { ignoreUnknownKeys = true }
     private val delta = 0.001f
 
+    // As a Blur panel was first stored: each field that came later reads as off.
     @Test
-    fun aPanelStoredBeforeLooksReadsWithNoContentLook() {
+    fun aPanelStoredBeforeTheLaterFieldsReadsWithoutThem() {
         val old = json.decodeFromString<BlurPanelConfig>(
             """{"color":"#33FFFFFF","blur":40,"cornerDp":12,"marginXDp":4,"marginYDp":8}"""
         )
         assertEquals(40, old.blur)
-        assertEquals(0, old.paddingDp)
-        assertNull(old.contentColor)
-        assertEquals(0, old.contentBlur)
-    }
-
-    @Test
-    fun aClocksGradientTextIsKept() {
-        val pick = GradientPick(2, light = 60, flip = true)
-        val look = BlurPanelConfig(contentColor = "#CCFFFFFF", contentGradient = pick)
-        val back = json.decodeFromString<BlurPanelConfig>(json.encodeToString(BlurPanelConfig.serializer(), look))
-        assertEquals(look.contentGradient, back.contentGradient)
+        assertEquals("padding", 0, old.paddingDp)
+        assertNull("content colour", old.contentColor)
+        assertEquals("content blur", 0, old.contentBlur)
+        assertFalse("content shadow", old.contentShadow.shown)
+        assertFalse("background shadow", old.backShadow.shown)
+        assertFalse("theme's colours", old.followStyle)
+        assertFalse("folder card's corners", old.cornerFollows)
+        assertFalse("folder card's blur", old.blurFollows)
     }
 
     @Test
     fun aLookIsBroughtInsideItsRanges() {
-        val wild = BlurPanelConfig(blur = 500, cornerDp = -3, paddingDp = 999, contentBlur = -1).bounded()
-        assertEquals(BlurPanelConfig.BLUR_MAX, wild.blur)
-        assertEquals(0, wild.cornerDp)
-        assertEquals(BlurPanelConfig.PADDING_MAX_DP, wild.paddingDp)
-        assertEquals(0, wild.contentBlur)
+        val wild = BlurPanelConfig(
+            blur = 500, cornerDp = -3, paddingDp = 999, contentBlur = -1,
+            contentShadow = WidgetShadow(strength = 300), backShadow = WidgetShadow(strength = -4)
+        ).bounded()
+        assertEquals("blur", BlurPanelConfig.BLUR_MAX, wild.blur)
+        assertEquals("corners", 0, wild.cornerDp)
+        assertEquals("padding", BlurPanelConfig.PADDING_MAX_DP, wild.paddingDp)
+        assertEquals("content blur", 0, wild.contentBlur)
+        assertEquals("content shadow", WidgetShadow.MAX, wild.contentShadow.strength)
+        assertEquals("background shadow", 0, wild.backShadow.strength)
     }
 
     @Test
-    fun aLookStoredBeforeShadowsReadsWithNoneAndItsOwnColours() {
-        val old = json.decodeFromString<BlurPanelConfig>("""{"color":"#33FFFFFF","blur":40}""")
-        assertFalse(old.contentShadow.shown)
-        assertFalse(old.backShadow.shown)
-        assertFalse(old.followStyle)
-    }
-
-    @Test
-    fun shadowsAndFollowingTheThemeAreKept() {
+    fun aClocksGradientTextShadowsAndFollowingTheThemeAreKept() {
         val look = BlurPanelConfig(
+            contentColor = "#CCFFFFFF",
+            contentGradient = GradientPick(2, light = 60, flip = true),
             contentShadow = WidgetShadow("#CC102030", 40),
             backShadow = WidgetShadow(strength = 70),
             followStyle = true
         )
         val back = json.decodeFromString<BlurPanelConfig>(json.encodeToString(BlurPanelConfig.serializer(), look))
         assertEquals(look, back)
-    }
-
-    @Test
-    fun aShadowsStrengthIsBroughtInsideItsRange() {
-        val wild = BlurPanelConfig(
-            contentShadow = WidgetShadow(strength = 300),
-            backShadow = WidgetShadow(strength = -4)
-        ).bounded()
-        assertEquals(WidgetShadow.MAX, wild.contentShadow.strength)
-        assertEquals(0, wild.backShadow.strength)
     }
 
     // The strength is a share of the largest shadow, in dp, times the
@@ -142,12 +129,6 @@ class WidgetLookTest {
         assertEquals(folder, back)
     }
 
-    @Test
-    fun aLookStoredBeforeFolderCardsFollowsNoCornersOrBlur() {
-        val old = json.decodeFromString<BlurPanelConfig>("""{"color":"#33FFFFFF","blur":40,"cornerDp":12}""")
-        assertFalse(old.cornerFollows || old.blurFollows)
-    }
-
     // A Clock's text has one opacity, its style's: the look's colour is taken
     // solid, so the two never multiply, and no look leaves its own colour.
     @Test
@@ -182,6 +163,30 @@ class WidgetLookTest {
         val bounded = look.bounded()
         assertEquals(OwnRoom(side = BlurPanelConfig.PADDING_MAX_DP), bounded.padding)
         assertEquals(com.supernova.launcher.ui.theme.SurfaceBorder.MAX_DP, bounded.borderWidth)
+    }
+
+    private val pick = GradientPick(2, light = 70, flip = true, angle = 90)
+    private val panel = BlurPanelConfig(color = "#80112233", blur = 30)
+
+    @Test
+    fun aWallpaperGradientIsPutOnWholeAndChangesNothingElse() {
+        val next = panel.withGradient(pick)
+        assertEquals(pick, next.gradientPick())
+        assertEquals(
+            panel.copy(
+                gradient = true, gradientIndex = 2, gradientLight = 70, gradientFlip = true, gradientAngle = 90
+            ),
+            next
+        )
+    }
+
+    // Only the switch goes: what was picked stays stored.
+    @Test
+    fun noGradientTurnsItOffAndKeepsWhatWasPicked() {
+        val worn = panel.withGradient(pick)
+        val off = worn.withGradient(null)
+        assertNull(off.gradientPick())
+        assertEquals(worn.copy(gradient = false), off)
     }
 
     @Test

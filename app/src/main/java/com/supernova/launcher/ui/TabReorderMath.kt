@@ -20,7 +20,7 @@ internal object TabReorderMath {
     }
 
     // The order a drop leaves: the held tab taken out and put in at target.
-    fun moved(ids: List<String>, from: Int, target: Int): List<String> =
+    fun <T> moved(ids: List<T>, from: Int, target: Int): List<T> =
         ids.toMutableList().apply { add(target, removeAt(from)) }
 
     // The held tab's translationX on screen, and the index it would land on.

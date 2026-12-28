@@ -189,7 +189,11 @@ class PrefRegistryTest {
         // everyone who chose it back to the default.
         // Values since folded into another, and the one each now reads as.
         // CIRCLE: the dots without a stretching current dot became DOTS (#453).
-        val MERGED = mapOf("page_indicator_style" to mapOf("CIRCLE" to "DOTS"))
+        // BLINK: the app animation recent Android never played is the phone's own.
+        val MERGED = mapOf(
+            "page_indicator_style" to mapOf("CIRCLE" to "DOTS"),
+            "launch_animation" to mapOf("BLINK" to "SYSTEM")
+        )
 
         const val NAMES_STORED_BY_0_1_8 = """
         scroll_effect:NONE,SIMPLE,ZOOM,ACCORDION,FLIP,DEPTH,CUBE,CARD_STACK,TABLET,REVOLVING_DOOR

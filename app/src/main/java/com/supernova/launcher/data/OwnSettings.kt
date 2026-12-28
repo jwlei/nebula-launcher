@@ -61,11 +61,14 @@ object OwnSettings {
             null
         }
 
+    fun intent(context: Context): Intent =
+        Intent().setClassName(context, CLASS_NAME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     // Opens Settings when `app` is it; false leaves any other app to
     // LauncherApps.
     fun started(context: Context, app: LaunchableApp, user: UserHandle, bounds: Rect?, options: Bundle?): Boolean {
         if (!isIt(context, app.packageName, app.className, user)) return false
-        val intent = Intent().setClassName(context, CLASS_NAME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val intent = intent(context)
         intent.sourceBounds = bounds
         context.startActivity(intent, options)
         return true

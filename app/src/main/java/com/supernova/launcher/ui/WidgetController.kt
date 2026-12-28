@@ -9,6 +9,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.PointF
 import android.graphics.Rect
 import android.os.Bundle
 import android.os.SystemClock
@@ -25,7 +26,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DropOutcome
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LargeIcons
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.feed.FeaturedType
@@ -40,7 +43,11 @@ import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.FavoriteWidgets
 import com.supernova.launcher.modes.HomePieces
+import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.homePiece
+import com.supernova.launcher.gesture.Gesture
+import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.widget.SupernovaWidgetHostView
@@ -48,6 +55,7 @@ import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetHostRestore
 import com.supernova.launcher.widget.WidgetResizeFrame
 import com.supernova.launcher.widget.WidgetSizing
+import com.supernova.launcher.widget.WidgetTaps
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.hypot
@@ -84,6 +92,15 @@ class WidgetController(
         // folder it is to show.
         fun folderContent(widget: SupernovaWidgetHostView): com.supernova.launcher.widget.HostedContent
         fun chooseFolder(widgetId: Int)
+
+        // Nebula: what is in the way of an icon being resized to these cells
+        // slides aside, as it does under a drag; null slides it back. Returns
+        // what slid aside.
+        fun previewResize(
+            canvas: ViewGroup,
+            itemId: String,
+            rect: WorkspaceGeometry.CellRect?
+        ): List<WorkspaceGeometry.ReorderMove>
 
         // The picker's shortcut rows (create, action, activities).
         fun pickShortcutTarget(target: ShortcutTarget)
@@ -270,10 +287,14 @@ class WidgetController(
 
     // From a press on that frame's edge to its lift. See trackResizeDrag.
     private var resizeDragActive = false
-    // The placement grid while a handle is dragged (#377): the same cell
-    // sparkles and target outline a live drag shows, on the framed widget's
-    // page, with the outline on the cells the resize has snapped to.
-    private val resizeGrid = DragGridOverlay { viewModel.state.value.prefs }
+    // The placement grid while a handle is dragged (#377): the same free
+    // cells and frame a live drag shows, on the framed widget's page, with
+    // the frame on the cells the resize has snapped to.
+    private val resizeGrid = DragGridOverlay { viewModel.state.value }
+    // Nebula: what a resized icon has pushed aside so far (previewResize).
+    private var resizeMoves: List<WorkspaceGeometry.ReorderMove> = emptyList()
+    // Nebula: the sizes at a tap, beside a framed icon or folder.
+    private val iconSizes = IconSizeChoice(activity, viewModel)
     // A press on the framed widget, until it moves or lifts.
     private var pressOnFramedWidget = false
     private var pressStartX = 0f
@@ -410,12 +431,12 @@ class WidgetController(
                 resizeDragActive = false
                 pressOnFramedWidget = false
                 if (frame != null && !host.feedOpen) onFramePress(frame, ev, keepOnPress)
-                if (resizeDragActive && frame != null) showResizeGrid(frame, ev)
+                if (resizeDragActive && frame != null) showResizeGrid(frame)
             }
             MotionEvent.ACTION_MOVE ->
                 if (resizeDragActive) {
                     frame?.dragTo(ev.rawX, ev.rawY)
-                    frame?.let { showResizeGrid(it, ev) }
+                    frame?.let { showResizeGrid(it) }
                 } else if (pressOnFramedWidget && hypot(ev.rawX - pressStartX, ev.rawY - pressStartY) > touchSlop) {
                     pressOnFramedWidget = false
                     dismissResizeFrame()
@@ -425,6 +446,7 @@ class WidgetController(
                 val ended = resizeDragActive
                 resizeDragActive = false
                 resizeGrid.hide(animate = true)
+                frame?.even = LandingHints()
                 if (ended) frame?.endDrag()
                 return ended
             }
@@ -434,7 +456,11 @@ class WidgetController(
 
     private fun onFramePress(frame: WidgetResizeFrame, ev: MotionEvent, keepOnPress: Boolean) {
         when (frame.press(ev.rawX, ev.rawY)) {
-            WidgetResizeFrame.Press.EDGE -> resizeDragActive = true
+            WidgetResizeFrame.Press.EDGE -> {
+                resizeDragActive = true
+                resizeMoves = emptyList()
+                iconSizes.dismiss()
+            }
             WidgetResizeFrame.Press.WIDGET -> {
                 pressOnFramedWidget = true
                 pressStartX = ev.rawX
@@ -445,12 +471,21 @@ class WidgetController(
     }
 
     // The grid on the page under the framed widget, around its canvas's
-    // cells: the sparkles brightest at the finger, the outline on the cells
-    // the frame has snapped to. Both slide to each snap in the same time, so
-    // the outline and the frame standing on it move as one.
-    private fun showResizeGrid(frame: WidgetResizeFrame, ev: MotionEvent) {
+    // cells: its dots, strongest by the dragged edge's handle, its step
+    // lines, and what that edge is in line with. The resize frame is the
+    // drop's too, and its sides show the even room.
+    private fun showResizeGrid(frame: WidgetResizeFrame) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
-        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY, resizeSteps)
+        val outcome = DropOutcome.Place(frame.cellRect)
+        val guides = AlignmentGuides.Rule.Resized(frame.draggedEdges)
+        val prefs = viewModel.state.value.prefs
+        val (heldX, heldY) = GridShape.handle(frame.cellRect, frame.draggedEdges)
+        resizeGrid.show(
+            canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, DragScene.Frame.OWN),
+            PointF(heldX * canvas.width / prefs.gridCols, heldY * canvas.height / prefs.gridRows)
+        )
+        frame.even = resizeGrid.hints
+        frame.ink = resizeGrid.ink
     }
 
     // True while the widget under the finger is handling this gesture itself:
@@ -592,8 +627,8 @@ class WidgetController(
         viewModel.setSearchBarWidget(0, "", expectedId = id)
     }
 
-    // The open frame's steps, for the grid's fine lines; null on whole cells.
-    private var resizeSteps: WidgetUnits.Steps? = null
+    // The open frame's steps, for the grid's lines.
+    private var resizeSteps: WidgetUnits.Steps = WidgetUnits.WHOLES
 
     // Overlays a draggable resize frame on top of the widget's host view; the
     // frame snaps to whole cells and commits the span on release. It stays up
@@ -614,14 +649,19 @@ class WidgetController(
             cellX / units.x.toFloat(), cellY / units.y.toFloat(),
             (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
         )
-        resizeSteps = units.takeIf { it.fine }
+        val isWidget = saved.itemType == ItemType.WIDGET
+        resizeSteps = if (isWidget) units else steps.snaps
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,
             // Growth stops at the first neighbouring item, not just the grid edge.
+            // Nebula: an icon's moves its neighbours aside (LargeIcons.room).
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
-                WorkspaceGeometry.resizeRoom(
+                if (!isWidget) {
+                    val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows, steps = steps.snaps)
+                    LargeIcons.room(state.model, saved, rect(cellX, cellY, spanX, spanY), grid)
+                } else WorkspaceGeometry.resizeRoom(
                     state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), steps.snaps,
                     state.prefs.gridCols, state.prefs.gridRows
                 )
@@ -639,13 +679,27 @@ class WidgetController(
                         // Nothing was saved, so no rebind is coming: the page
                         // is rebuilt to put the widget, and the frame with it
                         // (onPageBound), back at the size it has.
+                        frameCanvas()?.takeIf { !isWidget }?.let { host.previewResize(it, item.id, null) }
                         host.workspaceAdapter.invalidatePagesWith { it.id == item.id }
                     })
                 }
             }
         )
-        if (anchorResizeFrame(frame, widgetView)) activeResizeFrame = frame
+        frame.ink = GridInk.on(activity, shown.prefs)
+        // By the frame's own canvas: a resize binds the page, and with it a
+        // new view for the icon.
+        if (!isWidget) {
+            frame.onSnap = { cells ->
+                resizeMoves = (frame.parent as? ViewGroup)?.let { host.previewResize(it, item.id, cells) }.orEmpty()
+            }
+        }
+        if (anchorResizeFrame(frame, widgetView)) {
+            activeResizeFrame = frame
+            if (!isWidget) iconSizes.show(saved, frame)
+        }
     }
+
+    private fun frameCanvas(): ViewGroup? = activeResizeFrame?.parent as? ViewGroup
 
     // Puts the frame around the widget's host view, on top of its canvas.
     private fun anchorResizeFrame(frame: WidgetResizeFrame, widgetView: View): Boolean {
@@ -672,7 +726,9 @@ class WidgetController(
             it !is WidgetResizeFrame && it.getTag(R.id.tag_item_id) == frame.itemId
         }
         val item = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }
-        if (widgetView != null && item != null && anchorResizeFrame(frame, widgetView)) return
+        if (widgetView != null && item != null && anchorResizeFrame(frame, widgetView)) {
+            return iconSizes.follow(frame)
+        }
         if (frame.parent === canvas) dismissResizeFrame()
     }
 
@@ -680,6 +736,7 @@ class WidgetController(
     fun dismissResizeFrame(): Boolean {
         val frame = activeResizeFrame ?: return false
         activeResizeFrame = null
+        iconSizes.dismiss()
         resizeGrid.hide(animate = true)
         (frame.parent as? ViewGroup)?.removeView(frame)
         return true
@@ -815,8 +872,15 @@ class WidgetController(
         }
         if (hostView is com.supernova.launcher.widget.SupernovaWidgetHostView && widgetId != null) {
             setScale(hostView, widgetId, WidgetScale.percent(item))
+            hostView.holdTaps { x, y -> doubleTapBound() && WidgetTaps.emptyThough(hostView, x, y) }
         }
         return hostView
+    }
+
+    // Nebula: two taps on the home screen do something, or a swipe after them.
+    private fun doubleTapBound(): Boolean {
+        val bound = GestureDefaults.decode(HomeScreens.onHome(viewModel.state.value.prefs).gestureBindings)
+        return DOUBLE_TAPS.any { (bound[it]?.action ?: GestureAction.NONE) != GestureAction.NONE }
     }
 
     // Nebula: the widget's zoom, and its new box told to it.
@@ -1133,10 +1197,9 @@ class WidgetController(
             return
         }
         val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
-        viewModel.set(
-            com.supernova.launcher.data.Pref.drawerExtras,
-            extras.copy(dock = extras.dock.withWidget(target.tab, key, span, target.columns)).encode()
-        )
+        viewModel.editDrawerDock {
+            if (fits(target.tab, target.columns, span)) withWidget(target.tab, key, span, target.columns) else this
+        }
     }
 
     // Nebula: a drawer dock widget's view, made once and kept.
@@ -1390,6 +1453,8 @@ class WidgetController(
     }
 
     companion object {
+        private val DOUBLE_TAPS =
+            listOf(Gesture.DOUBLE_TAP, Gesture.DOUBLE_TAP_SWIPE_UP, Gesture.DOUBLE_TAP_SWIPE_DOWN)
         private const val REQUEST_CONFIGURE_WIDGET = 4001
         private const val REQUEST_RECONFIGURE_WIDGET = 4002
         private const val PENDING_WIDGET_STATE = "supernova:pending_widget"

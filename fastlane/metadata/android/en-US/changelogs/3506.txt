@@ -1,17 +1,26 @@
+Highlights:
+- Screen readers: menus, gestures and moving items work without swiping or dragging
+- Apps can be put in a folder you already have, straight from their menu
+- The dock and the dock in the app drawer can be made narrower and slimmer
+
 Added:
-- Screen readers: menus are read in full, and items move without dragging
-- Screen readers: swipes and gestures work as actions, and more is read aloud
-- Add an app to an existing folder from its menu
+- Screen readers
+  - The long-press menu is read in full
+  - Items can be moved with Move earlier and Move later, without dragging
+  - Swipes and other gestures can be run as actions
+  - Search result counts, paused apps and notification counts are read aloud
+- App drawer: an app's long-press menu can add it to an existing folder
 
 Fixed:
-- A drawer tab without a dock briefly showed the previous dock's fade
-- A folder's arrow appeared late and did not point at its icon
+- App drawer: a tab without a dock briefly showed the fade of the previous tab's dock
+- Open folders: the arrow to the folder's icon appeared late and did not point at it
 
 Adjusted:
-- Dock and drawer dock padding can go below zero, to hug the icons
-- The dock can be made much narrower, and the drawer dock has side padding
-- A folder's app picker shows the apps of the tab the folder is in
-- App drawer: dragging an app to the home screen needs a short hold at the top
-- App drawer: the Home screen drop area is shorter and see-through
-- App drawer: the tab highlight moves halfway through a swipe
-- The accessibility notice also names the Power menu and screenshot gestures
+- Dock and drawer dock (in the app drawer): padding below zero, to hug the icons
+- Dock: larger side margins, for a much narrower dock
+- Drawer dock: side padding can be adjusted
+- Choosing apps for a folder: apps in the same drawer tab are listed together
+- App drawer: dragging an app to the home screen now takes a short hold at the top
+- App drawer: the "Home screen" drop area is shorter and see-through
+- App drawer: the tab highlight now moves halfway through a swipe, not at the end
+- Accessibility permission text also names the Power menu and screenshot gestures

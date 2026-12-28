@@ -5,11 +5,21 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.DrawerClosing
+import com.supernova.launcher.ui.DrawerSortSide
+import com.supernova.launcher.ui.DrawerTabFit
+import com.supernova.launcher.ui.DrawerTransition
+import com.supernova.launcher.ui.FolderAnimation
+import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
+import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LaunchAnimation
+import com.supernova.launcher.ui.MenuAnimation
+import com.supernova.launcher.ui.MenuHintLook
 import com.supernova.launcher.ui.PopupMenuStyle
+import com.supernova.launcher.ui.ReturningHome
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
@@ -17,6 +27,7 @@ import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Test
 import kotlin.reflect.full.primaryConstructor
 
@@ -68,11 +79,14 @@ class BackupRoundTripTest {
         drawerSortButtons = true,
         drawerRememberPosition = true,
         drawerAutoClose = false,
+        drawerTransition = DrawerTransition.NONE,
         drawerFoldersFirst = false,
         smartFolders = true,
         smartFoldersDismissed = setOf("Games"),
         folderMode = FolderMode.IMMERSIVE,
+        folderDim = 100,
         folderScroll = FolderScroll.HORIZONTAL,
+        folderPreviewStyle = FolderPreviewStyle.CAROUSEL,
         folderIconShape = "CIRCLE",
         folderIconOutline = true,
         folderMatchWindowColor = true,
@@ -82,9 +96,30 @@ class BackupRoundTripTest {
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
         // F3: the Folders page opens static, three rows; a drawer folder its own card.
         drawerExtras = DrawerExtras(
-            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3),
+            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
             folderNameAt = HeaderAt.TOP_CENTER,
-            folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
+            menuScrollHint = false,
+            homeStepsBack = true,
+            returningHome = ReturningHome.ROWS_RISE,
+            returningOnlyUnlocked = true,
+            menuHintLook = MenuHintLook.ARROW_STRIP,
+            drawerClosing = DrawerClosing.INTO_DOCK,
+            tabFit = DrawerTabFit.ROWS,
+            sortSide = DrawerSortSide.BAR_BESIDE_END,
+            menuAnimation = MenuAnimation.UNROLL,
+            folderAppSize = 130,
+            folderIconPlate = false,
+            folderDimBeside = FolderBehindBeside(drawer = 0, drawerWas = 35),
+            folderBlurBeside = FolderBehindBeside(drawer = 60, homeWas = 45),
+            folderAnimation = FolderAnimation.UNFOLD,
+            badgePops = true,
+            folderLooks = mapOf(
+                "g1" to FolderLook(
+                    open = FolderOpen.WINDOW, showName = false,
+                    iconApps = FolderArrangement(FolderPreviewStyle.GRID_NESTED), iconAppSize = 125,
+                    iconPlate = true
+                )
+            )
         ).encode(),
         widgetCornerRadius = 8,
         pageIndicatorColor = "#FF1E88E5",
@@ -120,7 +155,8 @@ class BackupRoundTripTest {
         searchPrivateKeyboard = true,
         searchWindowHint = false,
         homeButtonAction = "EXPAND_NOTIFICATIONS",
-        searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]}}""",
+        searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]},"windowAnimation":"BAR",
+            "drawer":{"indexPlace":"BAR_BESIDE_END"}}""",
         popupNotifications = false,
         popupCardBg = true,
         popupGroupShortcuts = true,
@@ -187,7 +223,8 @@ class BackupRoundTripTest {
         open = FolderOpen.STATIC, grow = FolderGrow.TOP, paddingH = 6, iconScale = 1.2f,
         labelStyle = com.supernova.launcher.ui.LabelOverride(size = 14),
         scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL, nameAt = HeaderAt.TOP_END,
-        style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f })
+        style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f }),
+        iconApps = FolderArrangement.FIRST_LARGER, iconAppSize = 85, iconPlate = false
     )
 
     private fun sampleModel() = LauncherModel(
@@ -215,7 +252,7 @@ class BackupRoundTripTest {
                 cellX = 0,
                 cellY = 0,
                 label = "Games",
-                swipeToOpen = true, folderLook = ownFolderLook
+                swipeToOpen = true, folderLook = ownFolderLook, tileBackground = true, tileStyle = ownFolderLook.style
             ),
             LauncherItem(
                 id = "widget",
@@ -262,6 +299,62 @@ class BackupRoundTripTest {
         )
         val decoded = json.decodeFromString<BackupPayload>(json.encodeToString(BackupPayload.serializer(), payload))
         assertEquals(payload, decoded)
+    }
+
+    // Nebula: a drawer opening this build doesn't know reads as the default,
+    // as None does in a build from before it.
+    @Test
+    fun aDrawerOpeningFromANewerBuildReadsAsTheDefault() {
+        fun opening(name: String) = json.decodeFromString<BackupPayload>(
+            """{"version":1,"exportedAtEpochMs":1,"model":{"version":5,"items":[],"pageCount":1,"defaultPage":0},
+             "prefs":{"drawerTransition":"$name"}}"""
+        ).prefs.drawerTransition
+
+        for (known in DrawerTransition.entries) assertEquals(known, opening(known.name))
+        assertEquals(DrawerTransition.SLIDE_UP, opening("SPIN"))
+    }
+
+    // Nebula: a backup with Blink, an app animation since removed, restores as
+    // System default, the settings beside it as they were, and stays so in
+    // the next backup.
+    @Test
+    fun aBackupWithBlinkRestoresAsSystemDefault() {
+        val before = BackupPayload(exportedAtEpochMs = 1, model = sampleModel(), prefs = nonDefaultPrefs())
+        val raw = json.encodeToString(BackupPayload.serializer(), before)
+        val old = raw.replace("\"launchAnimation\":\"SLIDE_UP\"", "\"launchAnimation\":\"BLINK\"")
+        assertNotEquals(raw, old)
+
+        val restored = json.decodeFromString<BackupPayload>(old)
+        assertEquals(nonDefaultPrefs().copy(launchAnimation = LaunchAnimation.SYSTEM), restored.prefs)
+        val again = json.encodeToString(BackupPayload.serializer(), restored)
+        assertEquals(restored, json.decodeFromString<BackupPayload>(again))
+    }
+
+    // Nebula: over a Folders page that shows three rows (nonDefaultPrefs), a
+    // folder that follows it, one with a number and one with Auto stay apart,
+    // at home and in the drawer.
+    @Test
+    fun aFoldersAutoOverThePagesNumberSurvivesABackup() {
+        val looks = mapOf(
+            "follows" to FolderLook(paddingH = 6),
+            "number" to FolderLook(columns = 4, rows = 5),
+            "auto" to FolderLook(columns = FolderLook.AUTO).withRows(FolderLook.AUTO)
+        )
+        val prefs = DrawerExtras.with(nonDefaultPrefs().copy(folderColumns = 3)) { copy(folderLooks = looks) }
+        val items = looks.map { (id, look) -> LauncherItem(id = id, itemType = ItemType.FOLDER, folderLook = look) }
+        val payload = BackupPayload(
+            exportedAtEpochMs = 1, model = sampleModel().copy(items = items), prefs = prefs
+        )
+        val decoded = json.decodeFromString<BackupPayload>(json.encodeToString(BackupPayload.serializer(), payload))
+
+        val home = decoded.model.items.associate { it.id to it.folderLook }
+        for (kept in listOf(home, DrawerExtras.of(decoded.prefs).folderLooks)) {
+            fun opens(id: String) = FolderLooks.opening(decoded.prefs, kept.getValue(id)).rows
+            fun columns(id: String) = FolderLooks.prefs(decoded.prefs, kept.getValue(id)).folderColumns
+            assertEquals(listOf(3, 5, null), looks.keys.map(::opens))
+            assertEquals(listOf(3, 4, FolderLook.AUTO), looks.keys.map(::columns))
+            assertEquals(listOf(null, 5, FolderLook.AUTO), looks.keys.map { kept.getValue(it)?.rowsSet })
+        }
     }
 
     // A backup written before this session's fields existed must still decode:

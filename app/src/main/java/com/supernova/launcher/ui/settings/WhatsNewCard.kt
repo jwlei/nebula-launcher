@@ -1,0 +1,66 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.databinding.ItemSettingWhatsNewBinding
+import com.supernova.launcher.ui.LauncherViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+// Nebula: the first row of Settings' two main lists after an update, saying
+// there is a What's new to read. Opened or dismissed once, here or in About, it
+// is gone until the next release or test build (UsageKeys.whatsNewSeen). Like LockButtons it
+// stands outside the cards, untitled, so search and group labels pass it by.
+class WhatsNewCard(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val scope: CoroutineScope,
+    private val open: () -> Unit,
+    // It came or went: the list is to look again.
+    private val onChanged: () -> Unit
+) : SettingItem() {
+    override val title: Int = 0
+    override val visibleIf: (LauncherPrefs) -> Boolean = { heading != null }
+
+    // "What's new in 0.3.6.1", while there is one to read.
+    private var heading: String? = null
+
+    init {
+        scope.launch {
+            val release = withContext(Dispatchers.IO) { AboutLinks.releaseNotes(context) } ?: return@launch
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            val updated = info.lastUpdateTime > info.firstInstallTime
+            if (!isUnread(release.order, viewModel.whatsNewSeen(), updated)) return@launch
+            heading = AboutLinks.whatsNewTitle(context, release)
+            onChanged()
+        }
+    }
+
+    fun seen() {
+        heading = null
+        onChanged()
+        scope.launch {
+            val release = withContext(Dispatchers.IO) { AboutLinks.releaseNotes(context) } ?: return@launch
+            viewModel.setWhatsNewSeen(release.order)
+        }
+    }
+
+    class Holder(private val binding: ItemSettingWhatsNewBinding) : RecyclerView.ViewHolder(binding.root) {
+        fun bind(item: WhatsNewCard) {
+            binding.whatsNewCardTitle.text = item.heading
+            binding.whatsNewCard.setOnClickListener { item.open() }
+            binding.whatsNewDismiss.setOnClickListener { item.seen() }
+        }
+    }
+
+    companion object {
+        // By ReleaseNotes.Release.order. seen: the last one read or dismissed. Someone new to Nebula
+        // has nothing to compare with, so a first install shows none.
+        fun isUnread(release: Long, seen: Long?, updated: Boolean): Boolean =
+            if (seen == null) updated else release > seen
+    }
+}

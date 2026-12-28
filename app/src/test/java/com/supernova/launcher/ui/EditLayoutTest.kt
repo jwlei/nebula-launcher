@@ -44,9 +44,25 @@ class EditLayoutTest {
 
     @Test
     fun `nothing overlaps or leaves the window on any screen`() {
-        val open = listOf(phone, room(320, 568), room(840, 900), room(1280, 800), room(412, 915, navigationButtons))
+        val open = listOf(
+            phone, room(390, 500), room(320, 568), room(840, 900), room(1280, 800), room(412, 915, navigationButtons)
+        )
         open.forEach { assertFits(it, this.open) }
         listOf(room(844, 390), room(412, 400), room(700, 360, sideBar)).forEach { assertFits(it, low) }
+    }
+
+    // #14: the page takes the room of the title and Done, and stays centred in it.
+    @Test
+    fun `without the title the page is larger and has the same room over it as under it`() {
+        val bare = EditHeights(top = 0, row = 48, actions = 74)
+        assertFits(phone, bare)
+        val with = EditArrange.of(phone, open)
+        val without = EditArrange.of(phone, bare)
+        assertTrue(without.card.scale > with.card.scale)
+        assertEquals("the row stays", with.row.top, without.row.top)
+        val over = without.card.top - phone.bars.top - EditArrange.TOP_DP
+        val under = without.row.top - (without.card.top + phone.height * without.card.scale)
+        assertEquals(over, under, 1f)
     }
 
     @Test
@@ -65,15 +81,6 @@ class EditLayoutTest {
         assertTrue(layout.card.scale in 0.55f..0.72f)
         assertEquals("centred", (390 - 390 * layout.card.scale) / 2, layout.card.left, 0.5f)
         assertNull(layout.panel)
-    }
-
-    @Test
-    fun `a lower window shrinks the page and no control`() {
-        val tall = EditArrange.of(room(390, 844), open)
-        val short = EditArrange.of(room(390, 500), open)
-        assertTrue(500 * short.card.scale < 844 * tall.card.scale)
-        assertEquals(tall.row.height, short.row.height)
-        assertEquals(tall.actions.height, short.actions.height)
     }
 
     @Test

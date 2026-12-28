@@ -1,6 +1,7 @@
 package com.supernova.launcher.data
 
 import com.supernova.launcher.ui.DockPages
+import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 // Where a home screen icon or widget goes when it is moved without a drag: a
@@ -94,10 +95,10 @@ object AccessibleMoves {
     // The pages the pager shows, the first one even while none is stored.
     private fun pages(model: LauncherModel): Int = maxOf(1, PageRemoval.shownPages(model))
 
-    // The cells a side an icon takes on the desktop: a large one keeps its
-    // 2x2 when it moves there.
+    // The whole cells an icon takes up on the desktop: a large one keeps its
+    // size when it moves there.
     private fun spanOf(item: LauncherItem): Pair<Int, Int> =
-        if (item.isLargeIcon) item.spanX to item.spanY else 1 to 1
+        if (item.isLargeIcon) ceil(item.cellsWide).toInt() to ceil(item.cellsTall).toInt() else 1 to 1
 
     // The cell a desktop icon is shown in: its own on the grid in use, or
     // the one its free (subgrid) position is nearest to.

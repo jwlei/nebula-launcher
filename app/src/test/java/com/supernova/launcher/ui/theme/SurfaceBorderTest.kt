@@ -24,17 +24,13 @@ class SurfaceBorderTest {
         assertEquals(0, SurfaceBorder.widthDp(SurfaceId.SETTINGS, style))
     }
 
+    // 6 was the widest once: stored, it is Extra thick now.
     @Test
     fun widthIsHeldToTheSlidersRange() {
-        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle()))
-        assertEquals(SurfaceBorder.MAX_DP, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = 99)))
-        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = -3)))
-    }
-
-    @Test
-    fun aWiderOneFromBeforeIsExtraThick() {
-        assertEquals(SurfaceBorder.MAX_DP, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = 6)))
-        assertEquals(3, SurfaceBorder.MAX_DP)
+        for ((stored, drawn) in listOf(null to 0, 6 to 3, 99 to 3, -3 to 0)) {
+            val style = SurfaceStyle(borderWidth = stored)
+            assertEquals("stored $stored", drawn, SurfaceBorder.widthDp(SurfaceId.DOCK, style))
+        }
     }
 
     @Test

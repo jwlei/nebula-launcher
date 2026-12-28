@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
@@ -32,6 +33,24 @@ object FolderLooks {
     fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
         own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs
 
+    // What the folder's icon is drawn from: the Folders page's, but for its
+    // own arrangement of its apps, which wins over Prioritize first icon too.
+    // Its window's own colours stay out of it: the plate's are every folder's.
+    fun iconPrefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs {
+        val apps = own?.iconApps ?: return prefs
+        return prefs.copy(folderPreviewStyle = apps.style, folderPrioritizeFirst = apps.firstLarger)
+    }
+
+    // What the folder's icon shows while Swipe to open folder is on: its own
+    // choice, else the page's.
+    fun swipeIcon(prefs: LauncherPrefs, own: FolderLook?): SwipeIcon =
+        FolderLook.of(own).over(page(prefs)).swipeIcon ?: SwipeIcon.FIRST_APP
+
+    // The look with that picked in its Edit sheet; the page's own is no
+    // choice of its own, so the folder follows the page again.
+    fun withSwipeIcon(prefs: LauncherPrefs, own: FolderLook?, icon: SwipeIcon): FolderLook =
+        FolderLook.of(own).copy(swipeIcon = icon.takeIf { it != swipeIcon(prefs, null) })
+
     // How large a folder's icons are, by the prefs it is drawn with.
     fun iconScale(prefs: LauncherPrefs): Float =
         if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
@@ -56,7 +75,7 @@ object FolderLooks {
     }
 
     private fun applied(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
-        val styled = FolderOwnStyle.prefs(prefs, look)
+        val styled = iconPrefs(FolderOwnStyle.prefs(prefs, look), look)
         return styled.copy(
             folderIconScale = look.iconScale ?: prefs.folderIconScale,
             folderMatchDesktop = look.matchIcons ?: prefs.folderMatchDesktop,
@@ -65,7 +84,7 @@ object FolderLooks {
             folderShowName = look.showName ?: prefs.folderShowName,
             folderShowCount = look.showCount ?: prefs.folderShowCount,
             folderScroll = look.scroll ?: prefs.folderScroll,
-            folderColumns = look.columns ?: prefs.folderColumns,
+            folderColumns = look.columnsSet ?: prefs.folderColumns,
             labelConfig = labels(prefs, look.labelStyle)
         )
     }
@@ -79,7 +98,9 @@ object FolderLooks {
             size = own.size ?: page.size,
             font = own.font ?: page.font,
             shadow = own.shadow ?: page.shadow,
-            singleLine = own.singleLine ?: page.singleLine
+            singleLine = own.singleLine ?: page.singleLine,
+            shadowColor = own.shadowColor ?: page.shadowColor,
+            shadowStrength = own.shadowStrength ?: page.shadowStrength
         )
         return config.with(LabelContext.FOLDER, merged).encode()
     }

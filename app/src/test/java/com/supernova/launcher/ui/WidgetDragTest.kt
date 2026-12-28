@@ -1,5 +1,9 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.WidgetUnits
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -8,6 +12,44 @@ class WidgetDragTest {
 
     // A tap of Fine positioning.
     private val fine = 0.01f
+
+    private val icon = LauncherItem(id = "i", itemType = ItemType.APP)
+    private val largeIcon = icon.copy(spanX = 2, spanY = 2)
+    private val widget = LauncherItem(id = "w", itemType = ItemType.WIDGET, spanX = 2, spanY = 1)
+
+    private fun landing(item: LauncherItem?, prefs: LauncherPrefs, newWidget: Boolean = false) =
+        WidgetDrag.landingSteps(item, newWidget, prefs, 100f, 100f)
+
+    // What the drag grid has lines for while something is moved: with the
+    // settings as they come, the cells, whatever it is.
+    @Test
+    fun everythingLandsOnWholeCellsToBeginWith() {
+        listOf(null, icon, largeIcon, widget).forEach {
+            assertEquals("$it", WidgetUnits.WHOLES, landing(it, LauncherPrefs()))
+        }
+        assertEquals(WidgetUnits.WHOLES, landing(null, LauncherPrefs(), newWidget = true))
+    }
+
+    // Icons between cells halves them for all but a new widget, which is put
+    // on whole cells.
+    @Test
+    fun iconsBetweenCellsLandsOnHalves() {
+        val between = LauncherPrefs(subgrid = true)
+        listOf(null, icon, largeIcon, widget).forEach {
+            assertEquals("$it", WidgetUnits.HALVES, landing(it, between))
+        }
+        assertEquals(WidgetUnits.WHOLES, landing(null, between, newWidget = true))
+    }
+
+    // Grid precision is for widgets and larger icons.
+    @Test
+    fun gridPrecisionLandsWidgetsAndLargerIconsOnItsSteps() {
+        val quarters = LauncherPrefs(widgetPrecision = 4)
+        assertEquals(WidgetUnits.Steps(4, 4), landing(widget, quarters))
+        assertEquals(WidgetUnits.Steps(4, 4), landing(largeIcon, quarters))
+        assertEquals(WidgetUnits.WHOLES, landing(icon, quarters))
+        assertEquals(WidgetUnits.WHOLES, landing(null, quarters, newWidget = true))
+    }
 
     // On its steps, a drag lands where it always did: on the nearest step.
     @Test

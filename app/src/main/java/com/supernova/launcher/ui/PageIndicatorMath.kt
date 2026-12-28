@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import kotlin.math.abs
+
 // The page indicator's arithmetic, kept apart from the view so it can be
 // tested. Positions are in pages: 1.25 is a quarter of the way from page 1 to
 // page 2. Past the last page is the infinite-scroll wrap round to the first.
@@ -52,6 +54,14 @@ internal object PageIndicatorMath {
         val slot = (along - firstX) / spacing
         return if (slot < -0.5f || slot >= pageCount - 0.5f) -1 else (slot + 0.5f).toInt().coerceIn(0, pageCount - 1)
     }
+
+    // Nebula: the home page's dot, null for none: with infinite scroll too, as
+    // the pager's position is told as the page it shows.
+    fun homeDot(home: Int?, pageCount: Int): Int? = home?.takeIf { it in 0 until pageCount }
+
+    // Nebula: how much of the current page's mark is the home page's house: all
+    // of it on that page, none a page away. at: the mark's place (wrapped).
+    fun homeShare(at: Float, homeDot: Int): Float = (1f - abs(at - homeDot)).coerceIn(0f, 1f)
 
     // The LINE style's left edge: a 1/pageCount share of the width, gliding
     // from the left end on the first page to the right end on the last.

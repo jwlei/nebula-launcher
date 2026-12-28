@@ -6,14 +6,14 @@ import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.ItemSettingLockButtonsBinding
 import com.supernova.launcher.ui.DesktopLock
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.editDrawerExtras
 
 // Nebula: the two buttons at the top of Settings' main list: the home
 // screen's layout locked (desktopLocked, as its long-press has it) and the
-// drawer's order locked (DrawerExtras.locked), each saying what a tap will
+// drawer locked (DrawerExtras.locked, DrawerLock), each saying what a tap will
 // do. The list's first row, so they scroll away with it. Like AboutBanner it
 // stands outside the cards, untitled, so search and group labels pass it by.
 class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
@@ -28,9 +28,8 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
     }
 
     fun toggleDrawer(): Int {
-        val extras = DrawerExtras.of(viewModel.state.value.prefs)
-        val lock = !extras.locked
-        viewModel.set(Pref.drawerExtras, extras.copy(locked = lock).encode())
+        val lock = !DrawerExtras.of(viewModel.state.value.prefs).locked
+        viewModel.editDrawerExtras { copy(locked = lock) }
         return if (lock) R.string.lock_drawer_order_summary else R.string.unlock_drawer_done
     }
 

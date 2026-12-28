@@ -28,15 +28,15 @@ internal class FolderAppearanceRows(
 
     // Its corner, saying so while this folder opens with square ones. Not
     // greyed: an Open folder widget of it is as round as this all the same.
-    private val radius = FolderStyleRows.Own(FolderStyleLenses.radius.get, FolderStyleLenses.radius.put).noted {
-        context.getString(R.string.folder_corner_square)
-            .takeIf { _ -> FolderLooks.opening(it, rows.look()).fillsScreen }
-    }
+    private val radius = FolderStyleRows.Own(FolderStyleLenses.radius.get, FolderStyleLenses.radius.put)
+        .noted { prefs, look ->
+            context.getString(R.string.folder_corner_square).takeIf { FolderLooks.opening(prefs, look).fillsScreen }
+        }
 
     // Nebula: in the order and with the rows of the Folders page's
     // Appearance (SurfaceTemplate).
     fun rows(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.group_appearance),
+        SettingItem.Header(R.string.group_open_folder_look),
         rows.owned(
             SettingItem.StyleTarget(
                 R.string.surface_colors, SurfaceId.FOLDER, ::editColors,
@@ -144,7 +144,7 @@ internal class FolderAppearanceRows(
                 preview = StylePickerSheet.ItemPreview(
                     shown = { prefs, picked ->
                         val look = picked?.let { FolderStyleLenses.withColors(rows.look(), it) } ?: rows.look()
-                        FolderLooks.prefs(prefs, look)
+                        FolderStyleRows.previewed(prefs, look)
                     },
                     folder = { com.supernova.launcher.ui.settings.preview.ShownFolder.of(context, viewModel, target) }
                 )

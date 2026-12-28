@@ -72,7 +72,6 @@ class GroupTabsCardTest {
     @Test
     fun allIsMarkedDefaultWhileTheDrawerOpensOnIt() {
         assertTrue(all(prefs).isDefault)
-        assertTrue(all(prefs.copy(drawerDefaultTab = "gone")).isDefault)
         assertFalse(all(prefs.copy(drawerDefaultTab = "Social")).isDefault)
     }
 
@@ -92,12 +91,8 @@ class GroupTabsCardTest {
         assertEquals(GroupListRow.DefaultTab("Social", waits = null), row(prefs.copy(drawerDefaultTab = "Social")))
         assertEquals(GroupListRow.DefaultTab("First tab", waits = null), row(prefs.copy(drawerHideAllTab = true)))
         assertEquals(
-            GroupListRow.DefaultTab("All", R.string.needs_tab_not_remembered),
+            GroupListRow.DefaultTab("All", R.string.needs_no_remembered_tab),
             row(prefs.copy(drawerRememberPosition = true))
-        )
-        assertEquals(
-            GroupListRow.DefaultTab("All", R.string.needs_drawer_tab_bar),
-            row(prefs.copy(drawerTabBar = DrawerTabBar.NONE))
         )
     }
 }

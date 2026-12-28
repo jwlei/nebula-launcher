@@ -26,6 +26,7 @@ object DrawerOpenCurve {
     // Progress by which the drift has returned to rest, unseen.
     private const val HOME_DRIFT_REST = 0.5f
     const val CONTENT_FADE_START = 0.35f
+    private const val KEYBOARD_START = 0.25f
     const val CONTENT_FADE_END = 0.7f
     const val DIM_MAX = 100
     const val DIM_DEFAULT = 50
@@ -36,6 +37,20 @@ object DrawerOpenCurve {
     const val SLIDE_MS = 240L
     const val SLIDE_CLOSE_MS = 180L
     const val IN_PLACE_MS = 200L
+
+    // Nebula: Circle, Card from dock and Slide from side.
+    const val CIRCLE_MS = 260L
+    const val CIRCLE_CLOSE_MS = 180L
+    const val DOCK_MS = 260L
+    const val DOCK_CLOSE_MS = 200L
+    const val SIDE_MS = 220L
+    const val SIDE_CLOSE_MS = 180L
+
+    // Nebula: the closings of their own (DrawerClosing).
+    const val DROP_MS = 160L
+    const val INTO_DOCK_MS = 200L
+    const val FADE_OUT_MS = 120L
+
     // Zoom comes in from twice its size, as if from in front of the
     // screen, and leaves the same way, on every open and close.
     const val ZOOM_FROM = 2f
@@ -63,9 +78,9 @@ object DrawerOpenCurve {
     fun contentAlpha(progress: Float): Float =
         ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
 
-    // The keyboard travels its full height over the top half of the screen,
-    // on the same curve whether the drawer is opening or closing.
-    fun keyboardProgress(progress: Float): Float = (2f * progress - 1f).coerceIn(0f, 1f)
+    // Use the same curve in both directions so reversing a swipe stays smooth.
+    fun keyboardProgress(progress: Float): Float =
+        ((progress - KEYBOARD_START) / (1f - KEYBOARD_START)).coerceIn(0f, 1f)
 
     // Nebula: dim is Wallpaper dim, 0-100 (LauncherPrefs.drawerBgDim): how
     // dark the wallpaper is behind the open drawer, or behind a search window

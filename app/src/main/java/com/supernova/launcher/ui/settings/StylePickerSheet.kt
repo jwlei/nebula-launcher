@@ -179,6 +179,12 @@ object StylePickerSheet {
             title
         }
 
+        // Nebula: the parts this kind's style doesn't reach, whatever the sample shows.
+        group?.let { KindReach.of(viewModel, prefs, it).unreached(context) }?.let {
+            binding.styleReach.text = it
+            binding.styleReach.visibility = android.view.View.VISIBLE
+        }
+
         // Nebula (E3): what the sheet opened on, for Revert, which shows
         // once the colours or the opacity have moved from it.
         val openedStyle = style

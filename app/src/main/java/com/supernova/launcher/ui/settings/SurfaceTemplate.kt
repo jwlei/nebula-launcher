@@ -13,8 +13,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShadows
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
-// Nebula: the rows every surface's page has, in the Dock page's order: whose
-// style it wears (Custom style, Same look as), then Appearance: its colours,
+// Nebula: the rows every surface's page has, in one order: in Appearance,
+// whose style it wears (Custom style, Same look as), then its colours,
 // opacity and blur (the Style sheet), corners, border and, where it can cast
 // one, shadow (ShadowRows); then its margins and padding, top, bottom and sides
 // apart. A page adds its own around them and leaves out a part it can't draw
@@ -92,8 +92,9 @@ internal class SurfaceTemplate(
     }
 
     // title: the Same look as row's, where a page names it apart.
-    fun whose(surface: SurfaceId, @StringRes title: Int = SameAsTitles.of(surface)): List<SettingItem> = listOf(
+    fun whose(surface: SurfaceId, @StringRes title: Int = SameAsTitles.of(surface)): List<SettingItem> = listOfNotNull(
         SurfaceRows.own(context, viewModel, surface),
+        KindStyleRow.of(context, actions, surface),
         SurfaceRows.sameAs(context, viewModel, surface, title)
     )
 

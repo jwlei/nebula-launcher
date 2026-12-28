@@ -9,7 +9,8 @@ import com.supernova.launcher.data.DrawerGroupType
 internal object GroupCards {
 
     fun isCardRow(row: GroupListRow?): Boolean =
-        row is GroupListRow.Movable || row is GroupListRow.Add || row is GroupListRow.DefaultTab
+        row is GroupListRow.Movable || row is GroupListRow.Add || row is GroupListRow.DefaultTab ||
+            row is GroupListRow.TabBar
 
     // The card a row that moves, or a New row, is on now: the kind whose New
     // row is the next below it. A row dragged across keeps its old type until

@@ -16,7 +16,10 @@ enum class PreviewKind {
     FEED,
 
     // Nebula: the Icons and labels page's icons, with no menu beside them (IconSamples).
-    ICONS
+    ICONS,
+
+    // Nebula: the foot of edit mode, with its bar of buttons (EditModePreview).
+    EDIT
 }
 
 // One user-facing setting row. The catalogue declares these; the adapter
@@ -31,7 +34,7 @@ sealed class SettingItem {
     // row itself, which have no row of their own: the settings search finds
     // each by its own name, leading to the row.
     var searchTitles: List<Int> = emptyList()
-        protected set
+        internal set
 
     fun findsInside(@StringRes vararg titles: Int): SettingItem = apply { searchTitles = titles.toList() }
 
@@ -55,7 +58,13 @@ sealed class SettingItem {
     fun waitsOn(@StringRes row: Int, waiting: (LauncherPrefs) -> Boolean): SettingItem = apply {
         val before = waitingOn
         waitingOn = { prefs -> row.takeIf { waiting(prefs) } ?: before(prefs) }
+        waitsFor = waitsFor + row
     }
+
+    // Nebula: every row it can wait on, whether it does now or not: the
+    // settings search lists such a row before this one (SearchHeads).
+    var waitsFor: List<Int> = emptyList()
+        private set
 
     // The setting that hides the row while it is set one way, or null while
     // the row shows: the page leaves the row out, and the settings search
@@ -87,7 +96,30 @@ sealed class SettingItem {
     var nestLevel: Int = 0
         private set
 
-    fun nested(level: Int = 1): SettingItem = apply { nestLevel = level }
+    // Nebula: the row over it, for one whose title says too little without that
+    // (Darken, under Behind folders): where the row is listed away from
+    // its page, in search and Changed settings, its line names it. 0 for none.
+    @get:StringRes
+    var partOf: Int = 0
+        private set
+
+    // Nebula: the row's name with what a label over it adds (Darken, under App
+    // drawer): for a screen reader, search and Changed settings, where that
+    // label isn't read with it. The title for a row that says enough.
+    @get:StringRes
+    var fullName: Int = 0
+        get() = if (field == 0) title else field
+
+    fun nested(level: Int = 1, @StringRes partOf: Int = this.partOf): SettingItem = apply {
+        nestLevel = level
+        this.partOf = partOf
+    }
+
+    // Nebula: whether the row goes on from the one over it, the two being one
+    // setting, or of one place (Blur under Darken, and both under the label
+    // that names the place): no line comes between them
+    // (SettingsBlocks.divided). For a row that never shows without that one.
+    var goesOn: Boolean = false
 
     // A row's hiding setting: its title, which way it needs to go, and its
     // page when that is not the row's own (0).
@@ -124,6 +156,13 @@ sealed class SettingItem {
         private set
 
     fun describedBy(@StringRes text: Int): SettingItem = apply { description = text }
+
+    // Nebula: whether its description is all there is to it (HowToRow): said
+    // under it in the settings search's results too, however it was found.
+    var tells: Boolean = false
+
+    // Nebula: whether it only leads to a setting on another page (SeeAlso).
+    var elsewhere: Boolean = false
 
     // Nebula: how the row goes back to a value (RowReset): a page resets all of
     // its rows. Toggles and sliders have it from their get and set; a choice or
@@ -183,6 +222,16 @@ sealed class SettingItem {
         // Nebula: each step of a drag, for a value kept outside the prefs
         // that the preview reads where it is kept (a widget's look).
         var tick: ((Int) -> Unit)? = null
+
+        // Nebula: the note for a value not written yet, for one that says
+        // what the value does: it follows the bar as it is dragged. The
+        // prefs are the committed ones. null: the note stays as bound. The
+        // row keeps room for what it says at either end (BarNote).
+        var noteAt: ((LauncherPrefs, Int) -> CharSequence?)? = null
+
+        // Nebula: what a row that can follow another value says when it does,
+        // longer than its numbers (BarHeader.texts).
+        var following: (() -> CharSequence)? = null
 
         init {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
@@ -287,8 +336,6 @@ sealed class SettingItem {
         val sizeDisplay: (Int) -> String,
         val font: (LauncherPrefs) -> CharSequence,
         val pickFont: () -> Unit,
-        val shadow: (LauncherPrefs) -> Boolean,
-        val setShadow: (Boolean) -> Unit,
         val singleLine: (LauncherPrefs) -> Boolean,
         val setSingleLine: (Boolean) -> Unit,
         // As Slider.preview, for the size bar.
@@ -299,6 +346,19 @@ sealed class SettingItem {
         // font"; its own box names the file as well.
         var fontInSummary: (LauncherPrefs) -> CharSequence = font
             private set
+
+        // Nebula: the default labels have no switch: each place shows or
+        // hides its labels on its own page.
+        var hasSwitch: Boolean = true
+            private set
+
+        fun withoutSwitch(): LabelGroup = apply { hasSwitch = false }
+
+        // Nebula: a second line under the first, null for none.
+        var note: (LauncherPrefs) -> CharSequence? = { null }
+            private set
+
+        fun noting(note: (LauncherPrefs) -> CharSequence?): LabelGroup = apply { this.note = note }
 
         fun summedUpAs(font: (LauncherPrefs) -> CharSequence): LabelGroup = apply { fontInSummary = font }
     }
@@ -358,6 +418,11 @@ class Choice(
     // middle one all around: the choice opens as a 3 by 3 grid that draws
     // them (CompassSheet).
     var compass: Boolean = false
+
+    // Nebula: what each option looks like, by its index, drawn off the main
+    // thread: the choice opens as a page of tiles (PictureChoicePage). Null
+    // for a menu of names.
+    var picture: ((Int) -> android.graphics.drawable.Drawable?)? = null
 }
 
 // What a Choice's sheet previews: its options, in the order the sheet
@@ -365,9 +430,24 @@ class Choice(
 sealed class ChoicePreview<T>(val values: List<T>) {
     object PageEffect : ChoicePreview<ScrollEffect>(ScrollEffect.entries)
     object Launch : ChoicePreview<LaunchAnimation>(LaunchAnimation.entries)
-    object Drawer : ChoicePreview<DrawerTransition>(DrawerTransition.entries)
+    // Nebula: None last, wherever it is in the enum.
+    object Drawer : ChoicePreview<DrawerTransition>(
+        DrawerTransition.entries - DrawerTransition.NONE + DrawerTransition.NONE
+    )
+    // Nebula: the drawer's closing, after the opening that is set.
+    object DrawerShut : ChoicePreview<com.supernova.launcher.ui.DrawerClosing>(
+        com.supernova.launcher.ui.DrawerClosing.entries
+    )
+    // Nebula: the home screen's icons as it comes back (ReturnPreviewView).
+    object Return : ChoicePreview<com.supernova.launcher.ui.ReturningHome>(
+        com.supernova.launcher.ui.ReturningHome.entries
+    )
     // Nebula: the drawer's swipes, on drawer pages (PageEffectPreviewView).
     object DrawerPage : ChoicePreview<com.supernova.launcher.ui.DrawerPageEffect>(
         com.supernova.launcher.ui.DrawerPageEffect.entries
+    )
+    // Nebula: a folder's window out of its icon (FolderPreviewView).
+    object Folder : ChoicePreview<com.supernova.launcher.ui.FolderAnimation>(
+        com.supernova.launcher.ui.FolderAnimation.entries
     )
 }

@@ -1,14 +1,17 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.FolderArrangement
 import com.supernova.launcher.data.FolderDirection
 import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SwipeIcon
 import com.supernova.launcher.ui.settings.BorderCopy
 import com.supernova.launcher.ui.settings.FolderOpenRows
 import com.supernova.launcher.ui.settings.FolderStyleLenses
+import com.supernova.launcher.ui.settings.FolderStyleRows
 import com.supernova.launcher.ui.settings.FolderTarget
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -18,7 +21,9 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -79,13 +84,63 @@ class FolderLooksTest {
         assertEquals(3, own.rows)
     }
 
+    // Its bars' first place, Auto, over a page that sets a number.
     @Test
-    fun aLookStoredWithTheOldBottomEdgeFollowsUnlessStatic() {
+    fun aFolderCanHaveAutoOverThePagesColumnsAndRows() {
+        val prefs = DrawerExtras.with(page.copy(folderColumns = 4)) { copy(folderPage = FolderLook(rows = 3)) }
+        val auto = FolderLook(columns = FolderLook.AUTO).withRows(FolderLook.AUTO)
+        assertTrue(!auto.isDefault)
+        assertNull(FolderLooks.opening(prefs, auto).rows)
+        assertEquals(0, FolderLooks.opening(prefs, auto).columns)
+        assertEquals(0, FolderLooks.prefs(prefs, auto).folderColumns)
+        val follows = FolderLooks.opening(prefs, FolderLook(columns = 2))
+        assertEquals(2, follows.columns)
+        assertEquals(3, follows.rows)
+    }
+
+    // A build that knows only numbers reads the stored rows as they are: more
+    // than fit, never none.
+    @Test
+    fun autoRowsAreStoredAsMoreThanAnyScreenShows() {
+        assertEquals(99, FolderLook().withRows(FolderLook.AUTO).rows)
+        assertEquals(4, FolderLook().withRows(4).rows)
+        assertNull(FolderLook(rows = 4).withRows(null).rows)
+    }
+
+    // From an older or another build's backup.
+    @Test
+    fun columnsAndRowsPastWhatCanBeSetAreHeldToIt() {
+        for (set in 1..FolderLook.ROWS_MAX) assertEquals(set, FolderLook(rows = set).rowsSet)
+        assertEquals(FolderLook.ROWS_MAX, FolderLook(rows = 20).rowsSet)
+        for (none in listOf(-3, 0, 99, Int.MAX_VALUE)) assertEquals(FolderLook.AUTO, FolderLook(rows = none).rowsSet)
+        assertEquals(10, FolderLooks.prefs(page, FolderLook(columns = 40)).folderColumns)
+        assertEquals(FolderLook.AUTO, FolderLooks.prefs(page, FolderLook(columns = -1)).folderColumns)
+        assertEquals(FolderLook.ROWS_MAX, FolderLooks.opening(page, FolderLook(rows = 20)).rows)
+        assertNull(FolderLook().rowsSet)
+        assertNull(FolderLook().columnsSet)
+    }
+
+    // The preview of one folder, its Rows shown dragged from the stored value.
+    @Test
+    fun aPreviewOfOneFolderHasTheRowsBeingDragged() {
+        val prefs = DrawerExtras.with(page) { copy(folderPage = FolderLook(rows = 2)) }
+        val stored = FolderLook(rows = 5, columns = 3)
+        fun shown(look: FolderLook) = FolderStyleRows.opening(FolderStyleRows.previewed(prefs, look), stored)
+        assertEquals(5, shown(stored).rows)
+        assertEquals(1, shown(stored.copy(rows = 1)).rows)
+        assertNull(shown(stored.withRows(FolderLook.AUTO)).rows)
+        assertEquals(2, FolderStyleRows.opening(FolderStyleRows.previewed(prefs, null), null).rows)
+    }
+
+    @Test
+    fun aLookStoredWithTheOldBottomEdgeFollowsUnlessItsWayHasAnEdge() {
         // Stored before the edge could follow: always written, bottom.
         assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
         assertTrue(FolderLook.of(FolderLook(grow = FolderGrow.BOTTOM)).isDefault)
         val static = FolderLook(open = FolderOpen.STATIC, grow = FolderGrow.BOTTOM)
         assertEquals(FolderGrow.BOTTOM, FolderLook.of(static).grow)
+        val immersive = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
+        assertEquals("an immersive folder's own bottom", FolderGrow.BOTTOM, FolderLook.of(immersive).grow)
     }
 
     @Test
@@ -214,13 +269,122 @@ class FolderLooksTest {
         assertTrue(FolderLook(open = FolderOpen.IMMERSIVE).grows && !FolderLook(open = FolderOpen.WINDOW).grows)
     }
 
-    // The old reading that drops a stored bottom edge from a card that is
-    // not static must keep an immersive folder's own bottom.
+    // A swipe-to-open folder's icon: the first app until set, then the
+    // page's for every folder but one with its own choice.
     @Test
-    fun anImmersiveFoldersOwnBottomEdgeIsKept() {
-        val own = FolderLook(open = FolderOpen.IMMERSIVE, grow = FolderGrow.BOTTOM)
-        assertEquals(FolderGrow.BOTTOM, FolderLook.of(own).grow)
-        assertNull(FolderLook.of(FolderLook(open = FolderOpen.WINDOW, grow = FolderGrow.BOTTOM)).grow)
+    fun aSwipeToOpenFolderShowsItsFirstAppUntilSet() {
+        assertEquals(SwipeIcon.FIRST_APP, FolderLooks.swipeIcon(page, null))
+        val own = FolderLooks.withSwipeIcon(page, FolderLook(columns = 3), SwipeIcon.PREVIEW)
+        assertEquals(FolderLook(columns = 3, swipeIcon = SwipeIcon.PREVIEW), own)
+        assertEquals(SwipeIcon.PREVIEW, FolderLooks.swipeIcon(page, own))
+
+        val previews = DrawerExtras.with(page) {
+            copy(folderPage = folderPage.copy(swipeIcon = SwipeIcon.PREVIEW))
+        }
+        assertEquals(SwipeIcon.PREVIEW, FolderLooks.swipeIcon(previews, null))
+        val first = FolderLooks.withSwipeIcon(previews, null, SwipeIcon.FIRST_APP)
+        assertEquals(SwipeIcon.FIRST_APP, FolderLooks.swipeIcon(previews, first))
+    }
+
+    // Picked back to what the page says, the folder follows it again.
+    @Test
+    fun aSwipeIconAsThePagesIsNoChoiceOfItsOwn() {
+        val own = FolderLook(swipeIcon = SwipeIcon.PREVIEW)
+        assertTrue(FolderLooks.withSwipeIcon(page, own, SwipeIcon.FIRST_APP).isDefault)
+    }
+
+    private fun arrangement(prefs: LauncherPrefs, own: FolderLook?): FolderArrangement =
+        FolderArrangement.of(FolderLooks.iconPrefs(prefs, own))
+
+    // How a folder's icon arranges its apps: its own way, else the page's,
+    // else the default grid.
+    @Test
+    fun aFoldersIconIsArrangedItsOwnWayElseAsThePages() {
+        val ring = FolderArrangement(FolderPreviewStyle.RING_FIVE)
+        val radial = page.copy(folderPreviewStyle = FolderPreviewStyle.RADIAL)
+        assertEquals(FolderArrangement(FolderPreviewStyle.GRID), arrangement(page, null))
+        assertEquals(FolderArrangement(FolderPreviewStyle.RADIAL), arrangement(radial, FolderLook(columns = 3)))
+        assertEquals(ring, arrangement(radial, FolderLook(iconApps = ring)))
+        // The prefs its window and its members are read from say the same.
+        assertEquals(ring, FolderArrangement.of(FolderLooks.prefs(radial, FolderLook(iconApps = ring))))
+    }
+
+    // The page's Prioritize first icon takes every style's place, but not
+    // that of a folder's own choice; one folder can have it alone.
+    @Test
+    fun aFoldersOwnArrangementWinsOverPrioritizeFirstIcon() {
+        val first = page.copy(folderPrioritizeFirst = true)
+        val fan = FolderArrangement(FolderPreviewStyle.FAN)
+        assertEquals(FolderArrangement.FIRST_LARGER, arrangement(first, null))
+        assertEquals(fan, arrangement(first, FolderLook(iconApps = fan)))
+        val own = FolderLook(iconApps = FolderArrangement.FIRST_LARGER)
+        assertTrue(FolderLooks.iconPrefs(page, own).folderPrioritizeFirst)
+    }
+
+    // How large they are: its own size, else the page's, else 100, each held
+    // to what its own arrangement has room for.
+    @Test
+    fun aFoldersIconDrawsItsAppsAtItsOwnSizeElseThePages() {
+        val larger = DrawerExtras.with(page) { copy(folderAppSize = 120) }
+        assertEquals(100, FolderAppSize.of(page, FolderLook(columns = 3)))
+        assertEquals(120, FolderAppSize.of(larger, null))
+        assertEquals(80, FolderAppSize.of(larger, FolderLook(iconAppSize = 80)))
+        val most = FolderLook(iconAppSize = 150)
+        assertEquals(150, FolderAppSize.drawn(larger, most))
+        val ring = most.copy(iconApps = FolderArrangement(FolderPreviewStyle.RING_FIVE))
+        assertEquals(128, FolderAppSize.drawn(larger, ring))
+        assertEquals(120, FolderAppSize.drawn(larger, ring.copy(iconAppSize = null)))
+    }
+
+    // What the line under its bar says at each step of a drag.
+    @Test
+    fun aSizeIsHeldOnlyWhileItIsMoreThanTheArrangementHasRoomFor() {
+        val ring = FolderLook(iconApps = FolderArrangement(FolderPreviewStyle.RING_FIVE))
+        val held = listOf(82, 114, 128, 129, 150).map { FolderAppSize.heldAt(page, ring.copy(iconAppSize = it)) }
+        assertEquals(listOf(null, null, null, 128, 128), held)
+        assertEquals(null, FolderAppSize.heldAt(page, FolderLook(iconAppSize = 150)))
+    }
+
+    // The background behind them: its own choice, else the page's, else shown.
+    @Test
+    fun aFoldersIconHasItsBackgroundAsItSaysElseAsThePageDoes() {
+        val bare = DrawerExtras.with(page) { copy(folderIconPlate = false) }
+        assertTrue(FolderPlate.shown(page, null))
+        assertTrue(FolderPlate.shown(page, FolderLook(columns = 3)))
+        assertFalse(FolderPlate.shown(bare, FolderLook(columns = 3)))
+        assertTrue(FolderPlate.shown(bare, FolderLook(iconPlate = true)))
+        assertFalse(FolderPlate.shown(page, FolderLook(iconPlate = false)))
+        // Hidden, it has no shape the apps would have to fit.
+        assertEquals(1f, FolderIconFit.of(bare))
+    }
+
+    // Its own page's preview, which is drawn from prefs alone.
+    @Test
+    fun aPreviewOfOneFolderHasItsOwnSizeInItsPrefs() {
+        val own = FolderLook(iconAppSize = 130, paddingH = 10)
+        assertEquals(130, FolderAppSize.of(FolderStyleRows.previewed(page, own)))
+        assertEquals(10, FolderStyleRows.previewed(page, own).folderPaddingH)
+        val bare = FolderStyleRows.previewed(page, FolderLook(iconPlate = false))
+        assertFalse(FolderPlate.shown(bare, null))
+        assertEquals(FolderAppSize.of(page), FolderAppSize.of(bare))
+        assertSame(page, FolderStyleRows.previewed(page, null))
+    }
+
+    // All the page can show, and First app larger, each once.
+    @Test
+    fun aFolderIsOfferedEveryArrangement() {
+        val choices = FolderArrangement.CHOICES
+        assertEquals(FolderPreviewStyle.entries.size + 1, choices.toSet().size)
+        assertEquals(FolderPreviewStyle.entries, choices.filterNot { it.firstLarger }.map { it.style })
+    }
+
+    @Test
+    fun aLookStoredBeforeItsIconHadSettingsFollowsThePage() {
+        val stored = Json.decodeFromString(FolderLook.serializer(), """{"columns":3,"swipeIcon":"PREVIEW"}""")
+        assertEquals(FolderLook(columns = 3, swipeIcon = SwipeIcon.PREVIEW), stored)
+        assertSame(page, FolderLooks.iconPrefs(page, stored))
+        assertEquals(100, FolderAppSize.of(page, stored))
+        assertTrue(FolderPlate.shown(page, stored))
     }
 
     // Name position: the foot until set, then the page's for every folder
@@ -237,20 +401,15 @@ class FolderLooksTest {
         assertEquals(HeaderAt.BOTTOM_START, FolderLooks.opening(prefs, own).nameAt)
     }
 
-    // Large title is off until set, and kept once it is.
     @Test
-    fun largeTitleIsOffUntilSetAndKept() {
-        assertTrue(!DrawerExtras.of(page).folderLargeTitle)
-        val on = page.copy(drawerExtras = DrawerExtras.of(page).copy(folderLargeTitle = true).encode())
-        assertTrue(DrawerExtras.of(on).folderLargeTitle)
-    }
+    fun largeTitleIsOffUntilSet() = assertFalse(DrawerExtras.of(page).folderLargeTitle)
 
     @Test
     fun aFolderOfItsOwnImmersiveOpensFullScreenOverAWindowPage() {
         val own = FolderLook(open = FolderOpen.IMMERSIVE)
         assertEquals(FolderMode.IMMERSIVE, own.mode(FolderMode.WINDOW))
         assertTrue(FolderLooks.opening(page, own).fillsScreen)
-        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode)))
+        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode), FolderOver.HOME))
     }
 
     @Test

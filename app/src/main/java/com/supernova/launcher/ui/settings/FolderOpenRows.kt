@@ -7,13 +7,12 @@ import com.supernova.launcher.data.FolderDirection
 import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
-import com.supernova.launcher.data.GridLimits
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderMode
-import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
 
@@ -34,9 +33,6 @@ internal object FolderOpenRows {
     internal val SIDES = listOf(FolderDirection.ON_ICON, FolderDirection.AWAY)
     internal val PAGE_SIDES = listOf(FolderDirection.ON_ICON, null)
 
-    // The most rows a folder can be set to show.
-    private const val MAX_ROWS = 8
-
     fun own(context: Context, rows: FolderStyleRows): List<SettingItem> {
         val open = FolderStyleRows.Own<FolderOpen>(
             { look -> look.open?.let { if (it == FolderOpen.SAME_ROW) FolderOpen.WINDOW else it } },
@@ -46,7 +42,7 @@ internal object FolderOpenRows {
         // How it opens with the page's way in its place.
         val opens: (LauncherPrefs) -> FolderOpen = { pageOpen(rows.look().over(FolderLooks.page(it)), it) }
         return listOf(
-            SettingItem.Header(R.string.group_folder_window),
+            SettingItem.Header(R.string.group_open_folder),
             rows.choice(R.string.folder_look_open, OPENS, { name(openLabel(it)) }, open) {
                 name(openLabel(pageOpen(FolderLooks.page(it), it)))
             },
@@ -61,28 +57,19 @@ internal object FolderOpenRows {
                 FolderStyleRows.Own({ it.direction }) { look, v -> look.copy(direction = v) }
             ) { name(sideLabel(FolderLooks.page(it).direction)) }
                 .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested(),
-            rows.choice(
-                R.string.folder_columns_named, (1..GridLimits.FOLDER_COLUMNS_BIG).toList(), { it.toString() },
-                FolderStyleRows.Own({ it.columns }) { look, v -> look.copy(columns = v) }
-            ) { if (it.folderColumns == 0) name(R.string.folder_columns_auto) else it.folderColumns.toString() },
-            rows.choice(
-                R.string.folder_look_rows, (1..MAX_ROWS).toList(), { it.toString() },
-                FolderStyleRows.Own({ it.rows }) { look, v -> look.copy(rows = v) }
-            ) { FolderLooks.page(it).rows?.toString() ?: name(R.string.folder_rows_fit) },
-            rows.choice(
-                R.string.folder_scroll, FolderScroll.entries, { name(EnumLabels.of(it)) },
-                FolderStyleRows.Own({ it.scroll }) { look, v -> look.copy(scroll = v) }
-            ) { name(EnumLabels.of(it.folderScroll)) }
+            rows.toggle(
+                R.string.folder_close_on_launch,
+                FolderStyleRows.Own({ it.closeOnLaunch }) { look, v -> look.copy(closeOnLaunch = v) }
+            ) { it.folderCloseOnLaunch }
         )
     }
 
     // The Folders page's: Opens as, then the rows that go with its way, and
-    // the grid it shows: columns (the page's own row) over the rows.
+    // its animation (the page's own row).
     fun page(
-        context: Context,
         viewModel: LauncherViewModel,
         rows: SettingsCatalogue.Rows,
-        columns: SettingItem
+        animation: SettingItem
     ): List<SettingItem> {
         fun edit(change: (FolderLook) -> FolderLook) =
             viewModel.editDrawerExtras { copy(folderPage = change(folderPage)) }
@@ -110,24 +97,20 @@ internal object FolderOpenRows {
                 set = { on -> viewModel.editDrawerExtras { copy(folderArrow = on) } },
                 subtitle = R.string.folder_arrow_summary
             ).windowOnly(),
-            SettingItem.Toggle(
-                R.string.folder_large_title,
-                get = { DrawerExtras.of(it).folderLargeTitle },
-                set = { on -> viewModel.editDrawerExtras { copy(folderLargeTitle = on) } },
-                subtitle = R.string.folder_large_title_summary
-            ).hiddenWhen {
-                // It enlarges the name, so there must be one.
-                dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
-                    ?: needsOn(R.string.folder_show_name, !it.folderShowName)
-            }.nested(),
-            columns,
-            // None set is as many as fit.
-            rows.choiceText(
-                R.string.folder_look_rows, listOf(null) + (1..MAX_ROWS).toList(), { FolderLooks.page(it).rows },
-                { count: Int? -> count?.toString() ?: context.getString(R.string.folder_rows_fit) }
-            ) { edit { look -> look.copy(rows = it) } }
+            animation
         )
     }
+
+    // Under the name's switch: it enlarges the name, full screen.
+    fun largeTitle(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.folder_large_title,
+        get = { DrawerExtras.of(it).folderLargeTitle },
+        set = { on -> viewModel.editDrawerExtras { copy(folderLargeTitle = on) } },
+        subtitle = R.string.folder_large_title_summary
+    ).hiddenWhen {
+        needsOn(R.string.folder_show_name, !it.folderShowName)
+            ?: dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
+    }.nested()
 
     private fun SettingItem.windowOnly(): SettingItem =
         hiddenWhen { dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.WINDOW) }
@@ -140,11 +123,12 @@ internal object FolderOpenRows {
     fun opensWrites(
         prefs: LauncherPrefs,
         open: FolderOpen,
-        grow: FolderGrow? = FolderLooks.page(prefs).grow
+        grow: (FolderLook) -> FolderGrow? = { it.grow }
     ): List<PrefWrite<*>> {
-        val extras = DrawerExtras.of(prefs)
-        val page = extras.folderPage.copy(open = open.takeIf { it in PAGE_LOOK_OPENS }, grow = grow)
-        val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.drawerExtras, extras.copy(folderPage = page).encode()))
+        val look = open.takeIf { it in PAGE_LOOK_OPENS }
+        val writes = mutableListOf<PrefWrite<*>>(
+            PartWrite.extras(prefs) { copy(folderPage = folderPage.copy(open = look, grow = grow(folderPage))) }
+        )
         if (open != FolderOpen.STATIC) {
             val fullScreen = open == FolderOpen.FULL_SCREEN || open == FolderOpen.IMMERSIVE
             writes += PrefWrite(Pref.folderMode, if (fullScreen) FolderMode.IMMERSIVE else FolderMode.WINDOW)

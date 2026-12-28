@@ -14,6 +14,9 @@ internal class PreviewSwipe(private val slop: Int) {
     // The touch has been a swipe, one way or another.
     private var spent = false
 
+    // The finger has stayed where it went down: a tap, when it lifts.
+    val still: Boolean get() = !spent
+
     fun down(x: Float, y: Float) {
         downX = x
         downY = y

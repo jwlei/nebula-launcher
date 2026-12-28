@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 // intersect - the shrink lets snapped neighbours share an edge exactly.
 object WorkspaceGeometry {
 
-    private const val EPSILON = 0.08f
+    internal const val EPSILON = 0.08f
     // In half cells: 0.1 is a twentieth of a cell either way.
     private const val ALIGN_TOLERANCE = 0.1f
 
@@ -109,17 +109,19 @@ object WorkspaceGeometry {
                 onOwnGrid(x * cols, item.cellX, item.spanX) && onOwnGrid(y * rows, item.cellY, item.spanY))
     }
 
-    // A spot set on this grid sits on its cells and by its own cell (the
-    // top-left one of a large icon).
+    // A spot set on this grid sits on its cells and by its own cell (a
+    // large icon's is LargeIcons.cellOf).
     private fun onOwnGrid(center: Float, cell: Int, span: Int): Boolean =
         aligned(center - (span - 1) / 2f) && kotlin.math.abs(center - span / 2f - cell) <= 0.5f + EPSILON
 
     private fun refit(item: LauncherItem, taken: List<CellRect>, cols: Int, rows: Int): LauncherItem {
         val rect = itemRect(item, cols, rows)
-        val widget = item.itemType == ItemType.WIDGET
-        // An icon keeps its span: a large icon stays large on a new grid.
-        val spanX = if (widget) ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols) else item.spanX
-        val spanY = if (widget) ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows) else item.spanY
+        // Counted in steps, a large icon is placed as a widget is (LargeIcons).
+        val widget = item.itemType == ItemType.WIDGET || WidgetUnits.fine(item)
+        // An icon keeps its span too, up to the new grid's size: a large icon
+        // stays large.
+        val spanX = ceil(rect.right - rect.left - EPSILON).toInt().coerceIn(1, cols)
+        val spanY = ceil(rect.bottom - rect.top - EPSILON).toInt().coerceIn(1, rows)
         fun free(cell: Pair<Int, Int>): Boolean {
             val area = cellRect(cell.first, cell.second, spanX, spanY)
             return inBounds(area, cols, rows) && taken.none { overlaps(it, area) }
@@ -141,12 +143,15 @@ object WorkspaceGeometry {
     private fun placedOn(item: LauncherItem, area: CellRect, cols: Int, rows: Int): LauncherItem {
         val x = area.left.roundToInt()
         val y = area.top.roundToInt()
+        val spanX = (area.right - area.left).roundToInt()
+        val spanY = (area.bottom - area.top).roundToInt()
         return when {
-            item.itemType == ItemType.WIDGET -> widgetOn(item, area)
-            item.workspaceX == null || item.workspaceY == null -> item.copy(cellX = x, cellY = y)
+            item.itemType == ItemType.WIDGET || WidgetUnits.fine(item) -> widgetOn(item, area)
+            item.workspaceX == null || item.workspaceY == null ->
+                item.copy(cellX = x, cellY = y, spanX = spanX, spanY = spanY)
             else -> {
-                val (wx, wy) = cellCenteredPosition(x, y, cols, rows, item.spanX to item.spanY)
-                item.copy(cellX = x, cellY = y, workspaceX = wx, workspaceY = wy)
+                val (wx, wy) = cellCenteredPosition(x, y, cols, rows, spanX to spanY)
+                item.copy(cellX = x, cellY = y, spanX = spanX, spanY = spanY, workspaceX = wx, workspaceY = wy)
             }
         }
     }
@@ -180,6 +185,12 @@ object WorkspaceGeometry {
         (placing && allowPlacementOverlap) ||
             excludeIds.isNotEmpty() && model.items.any { it.id in excludeIds && it.isBlurPanel }
 
+    // Nebula: whether an item keeps others off the cells it takes on `page`:
+    // not a Blur panel, nor a widget while Widget overlap is on.
+    fun takesCells(item: LauncherItem, page: Int): Boolean =
+        item.container == ContainerType.WORKSPACE && item.page == page &&
+            !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) && !item.isBlurPanel
+
     // The items on a page lying over an area.
     fun idsOverlapping(model: LauncherModel, page: Int, area: CellRect, cols: Int, rows: Int): Set<String> =
         fitted(model, cols, rows).items.filter { item ->
@@ -204,11 +215,7 @@ object WorkspaceGeometry {
         }
         if (ignoreItems || overlapsFreely(model, excludeIds, placing = false)) return true
         return fitted(model, cols, rows).items.none { item ->
-            item.container == ContainerType.WORKSPACE && item.page == page &&
-                item.id !in excludeIds &&
-                !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) &&
-                !item.isBlurPanel &&
-                overlaps(area, itemRect(item, cols, rows))
+            takesCells(item, page) && item.id !in excludeIds && overlaps(area, itemRect(item, cols, rows))
         }
     }
 
@@ -458,10 +465,7 @@ object WorkspaceGeometry {
         // nothing needs to move.
         if (overlapsFreely(model, excludeIds, placing = true)) return emptyList()
         val statics = fitted(model, cols, rows).items.filter {
-            it.container == ContainerType.WORKSPACE && it.page == page &&
-                it.id !in excludeIds &&
-                !(allowWidgetOverlap && it.itemType == ItemType.WIDGET) &&
-                !it.isBlurPanel
+            takesCells(it, page) && it.id !in excludeIds
         }
         val rects = statics.associate { it.id to itemRect(it, cols, rows) }
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }

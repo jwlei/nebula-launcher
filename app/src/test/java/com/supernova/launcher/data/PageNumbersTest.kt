@@ -8,7 +8,7 @@ class PageNumbersTest {
 
     private fun moved(from: Int, to: Int) = (0..3).map { PageNumbers.afterMove(it, from, to) }
 
-    private fun without(removed: Int) = (0..3).map { PageNumbers.afterRemoval(it, removed) }
+    private fun removed(page: Int) = (0..3).map { PageNumbers.afterRemoval(it, page) }
 
     @Test
     fun aMoveTakesThePagesBetweenAlong() {
@@ -23,21 +23,13 @@ class PageNumbersTest {
         assertEquals(listOf(0, 1, 1, 2, 2, 3), (0..5).map { PageNumbers.without(it, gone = listOf(1, 3)) })
     }
 
+    // Those after it move down and those before it stay. In view itself, it
+    // gives way to the one before it, the first page to the one after.
     @Test
-    fun aPageRemovedBeforeTheOneInViewMovesItDown() {
-        assertEquals(1, without(removed = 0)[2])
-        assertEquals(2, without(removed = 1)[3])
-    }
-
-    @Test
-    fun aPageRemovedAfterTheOneInViewLeavesIt() {
-        assertEquals(0, without(removed = 1)[0])
-        assertEquals(2, without(removed = 3)[2])
-    }
-
-    @Test
-    fun thePageInViewRemovedLandsOnTheOneBefore() {
-        assertEquals(1, without(removed = 2)[2])
-        assertEquals(0, without(removed = 0)[0])
+    fun aPageRemovedMovesThoseAfterItDown() {
+        assertEquals("the first", listOf(0, 0, 1, 2), removed(0))
+        assertEquals("the second", listOf(0, 0, 1, 2), removed(1))
+        assertEquals("the third", listOf(0, 1, 1, 2), removed(2))
+        assertEquals("the last", listOf(0, 1, 2, 2), removed(3))
     }
 }

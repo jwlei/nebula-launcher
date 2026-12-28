@@ -18,9 +18,10 @@ object SettingsBlocks {
     private const val ICON_DP = 48
     private const val INDENT_DP = 16
 
-    // Where a row sits: inside how many groups (depth), and whether it is
-    // an open group's own row.
-    class Place(val depth: Int, val open: Boolean = false) {
+    // Where a row sits: inside how many groups (depth), whether it is an
+    // open group's own row, and whether it goes on from the row over it
+    // (SettingItem.goesOn).
+    class Place(val depth: Int, val open: Boolean = false, val goesOn: Boolean = false) {
         val tinted: Boolean get() = open || depth > 0
     }
 
@@ -39,9 +40,10 @@ object SettingsBlocks {
 
     // A line between two rows, where neither the tint nor an indent already
     // sets them apart: not where a block starts or ends on the card, nor
-    // between a row and the first one under it.
+    // between a row and the first one under it, nor over a row that goes on
+    // from the one above.
     fun divided(row: Place, below: Place): Boolean =
-        row.tinted == below.tinted && below.depth <= row.depth && !meets(row, below)
+        row.tinted == below.tinted && below.depth <= row.depth && !below.goesOn && !meets(row, below)
 
     // Two open blocks one after the other: a strip of card keeps them apart.
     fun meets(row: Place, below: Place): Boolean = row.tinted && below.open && below.depth == 0

@@ -14,17 +14,13 @@ class DockRowsTest {
     private fun ranks(model: LauncherModel) = model.items.associate { it.id to it.rank }
 
     @Test
-    fun `one row means what a rank always meant`() {
-        val prefs = LauncherPrefs(dockCount = 5, dockPages = 2)
-        assertEquals(5, DockRows.perPage(prefs))
-        assertEquals(10, DockRows.slots(prefs))
-    }
-
-    @Test
-    fun `rows multiply a page's slots`() {
-        val prefs = LauncherPrefs(dockCount = 5, dockRows = 3, dockPages = 2)
-        assertEquals(15, DockRows.perPage(prefs))
-        assertEquals(30, DockRows.slots(prefs))
+    fun `one row means what a rank always meant, more multiply a page's slots`() {
+        val one = LauncherPrefs(dockCount = 5, dockPages = 2)
+        assertEquals("one row, a page", 5, DockRows.perPage(one))
+        assertEquals("one row, two pages", 10, DockRows.slots(one))
+        val three = one.copy(dockRows = 3)
+        assertEquals("three rows, a page", 15, DockRows.perPage(three))
+        assertEquals("three rows, two pages", 30, DockRows.slots(three))
     }
 
     @Test
@@ -40,12 +36,14 @@ class DockRowsTest {
 
     // Roomy asks for four columns, whatever the dock holds.
     @Test
-    fun `fewer columns asked for stop at the last one with an icon`() {
-        val seven = LauncherPrefs(dockCount = 7, dockPages = 1)
-        assertEquals(5, DockRows.columnsKeeping(dock(0, 1, 2, 3, 4), LauncherPrefs(dockCount = 5, dockPages = 1), 4))
-        assertEquals(6, DockRows.columnsKeeping(dock(0, 5), seven, asked = 4))
-        assertEquals(4, DockRows.columnsKeeping(dock(0, 1, 2), seven, asked = 4))
-        assertEquals(4, DockRows.columnsKeeping(dock(), seven, asked = 4))
+    fun `on one page more columns are given, and fewer down to the last one with an icon`() {
+        fun columns(dock: LauncherModel, now: Int, asked: Int) =
+            DockRows.columnsKeeping(dock, LauncherPrefs(dockCount = now, dockPages = 1), asked)
+        assertEquals("five icons in five", 5, columns(dock(0, 1, 2, 3, 4), now = 5, asked = 4))
+        assertEquals("an icon in the sixth of seven", 6, columns(dock(0, 5), now = 7, asked = 4))
+        assertEquals("three icons in seven", 4, columns(dock(0, 1, 2), now = 7, asked = 4))
+        assertEquals("none in seven", 4, columns(dock(), now = 7, asked = 4))
+        assertEquals("one more than four", 5, columns(dock(0, 3), now = 4, asked = 5))
     }
 
     // A rank past the first page, or the first row, is another place with
@@ -58,11 +56,6 @@ class DockRowsTest {
         assertEquals(4, DockRows.columnsKeeping(dock(0, 3), pages, asked = 4))
         val rows = LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)
         assertEquals(5, DockRows.columnsKeeping(dock(0, 6), rows, asked = 4))
-    }
-
-    @Test
-    fun `more columns asked for on one page are given`() {
-        assertEquals(5, DockRows.columnsKeeping(dock(0, 3), LauncherPrefs(dockCount = 4, dockPages = 1), asked = 5))
     }
 
     @Test

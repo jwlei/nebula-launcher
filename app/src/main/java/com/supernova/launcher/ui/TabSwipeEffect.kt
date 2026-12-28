@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.view.View
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 
 // Nebula: the drawer's effect (drawerEffect) on a swipe between its tabs.
@@ -12,16 +13,23 @@ internal class TabSwipeEffect {
 
     private var turn: ViewPager2.PageTransformer? = null
 
+    private var movesItems = false
+
     fun use(effect: ScrollEffect) {
+        movesItems = effect.movesItems
         turn = PageTransformers.forEffect(effect)
     }
 
     // offset: how far the list's container has moved (TabSwipeDrag); delta:
     // the side the neighbour comes from, 1 for the right.
-    fun follow(list: View, peek: View, offset: Float, delta: Int) {
+    fun follow(list: RecyclerView, peek: RecyclerView, offset: Float, delta: Int) {
         val turn = turn ?: return
         val width = list.width.toFloat()
         if (width <= 0f) return
+        if (movesItems) {
+            GridItems.on(list)
+            GridItems.on(peek)
+        }
         val position = offset / width
         turn.transformPage(list, position)
         // Turned where it lies, a page to the side.

@@ -3,10 +3,7 @@ package com.supernova.launcher.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
 import android.view.View
-import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.RecyclerView
 
 // Nebula: a small arrow at each edge of a Folder widget's icons that has more
@@ -16,19 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 internal class FolderWidgetHint(context: Context, private val list: RecyclerView) : View(context) {
 
     private val unit = resources.displayMetrics.density
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeCap = Paint.Cap.ROUND
-        strokeJoin = Paint.Join.ROUND
-        strokeWidth = STROKE_DP * unit
-    }
-
-    // Pointing down, its middle at 0, 0.
-    private val arrow = Path().apply {
-        moveTo(-HALF_WIDTH_DP * unit, -HALF_HEIGHT_DP * unit)
-        lineTo(0f, HALF_HEIGHT_DP * unit)
-        lineTo(HALF_WIDTH_DP * unit, -HALF_HEIGHT_DP * unit)
-    }
+    private val arrow = HintArrow(unit)
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -39,7 +24,7 @@ internal class FolderWidgetHint(context: Context, private val list: RecyclerView
     }
 
     fun wear(text: Int) {
-        paint.color = text
+        arrow.color = text
         invalidate()
     }
 
@@ -47,28 +32,14 @@ internal class FolderWidgetHint(context: Context, private val list: RecyclerView
         val edge = EDGE_DP * unit
         val x = width / 2f
         val y = height / 2f
-        if (list.canScrollVertically(1)) point(canvas, x, height - edge, DOWN)
-        if (list.canScrollVertically(-1)) point(canvas, x, edge, UP)
-        if (list.canScrollHorizontally(1)) point(canvas, width - edge, y, RIGHT)
-        if (list.canScrollHorizontally(-1)) point(canvas, edge, y, LEFT)
-    }
-
-    private fun point(canvas: Canvas, x: Float, y: Float, degrees: Float) {
-        canvas.withTranslation(x, y) {
-            rotate(degrees)
-            drawPath(arrow, paint)
-        }
+        if (list.canScrollVertically(1)) arrow.draw(canvas, x, height - edge, HintArrow.DOWN)
+        if (list.canScrollVertically(-1)) arrow.draw(canvas, x, edge, HintArrow.UP)
+        if (list.canScrollHorizontally(1)) arrow.draw(canvas, width - edge, y, HintArrow.RIGHT)
+        if (list.canScrollHorizontally(-1)) arrow.draw(canvas, edge, y, HintArrow.LEFT)
     }
 
     private companion object {
-        const val STROKE_DP = 1.75f
-        const val HALF_WIDTH_DP = 5f
-        const val HALF_HEIGHT_DP = 2.5f
         // From the edge to the arrow's middle: inside the fade.
         const val EDGE_DP = 6f
-        const val DOWN = 0f
-        const val LEFT = 90f
-        const val UP = 180f
-        const val RIGHT = 270f
     }
 }

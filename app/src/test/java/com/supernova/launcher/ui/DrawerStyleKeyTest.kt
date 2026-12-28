@@ -35,17 +35,17 @@ class DrawerStyleKeyTest {
         assertEquals(DrawerStyleKey.of(blurred, 1f), DrawerStyleKey.of(blurred.copy(), 1f))
     }
 
-    // Nebula: the effect between tabs goes and comes with Disable animations.
-    @Test
-    fun animationsTurnedOffIsNewStyle() {
-        assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
-    }
-
     // Nebula: each of its own settings the style pass draws from.
     @Test
     fun eachNebulaSettingIsNewStyle() {
+        // The effect between tabs goes and comes with Disable animations.
+        assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
         assertNewStyle("index button") { it.copy(drawerIndexButton = other(it.drawerIndexButton)) }
         assertNewStyle("search field") { it.copy(drawerSearchShow = other(it.drawerSearchShow)) }
+        // The Sort button may be one of the search bar's.
+        assertNewStyle("sort button") { it.copy(drawerSortButtons = !it.drawerSortButtons) }
+        val sortInBar = DrawerExtras(sortSide = DrawerSortSide.BAR_END).encode()
+        assertNewStyle("sort button's place") { it.copy(drawerExtras = sortInBar) }
         assertNewStyle("letters") { it.copy(drawerScrollStyle = other(it.drawerScrollStyle)) }
         assertNewStyle("letters' side") { it.copy(drawerScrollSide = other(it.drawerScrollSide)) }
         assertNewStyle("letters' color") { it.copy(drawerAlphabetColor = "#FF123456") }
@@ -56,6 +56,7 @@ class DrawerStyleKeyTest {
         assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }
         assertNewStyle("letter headings") { DrawerLetters.with(it) { copy(grouped = true) } }
         assertNewStyle("letter headings' size") { DrawerLetters.with(it) { copy(headingSp = headingSp + 1) } }
+        assertNewStyle("other tabs' order") { DrawerTabOrder.with(it) { copy(own = true) } }
         val follows = DrawerExtras(drawerScreenCorners = true).encode()
         assertNewStyle("corners") { it.copy(drawerExtras = follows) }
         val pageTabs = DrawerExtras(drawerPagesSwipeTabs = true).encode()

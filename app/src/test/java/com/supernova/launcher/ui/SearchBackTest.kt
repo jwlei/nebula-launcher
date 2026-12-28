@@ -17,14 +17,9 @@ class SearchBackTest {
             steps += "cleared"
             return true
         }
-        repeat(2) { SearchBack.back(::clear) { steps += "closed" } }
+        SearchBack.back(::clear) { steps += "closed" }
+        assertEquals(listOf("cleared"), steps)
+        SearchBack.back(::clear) { steps += "closed" }
         assertEquals(listOf("cleared", "closed"), steps)
-    }
-
-    @Test
-    fun anEmptySearchClosesAtOnce() {
-        var closed = false
-        SearchBack.back({ false }) { closed = true }
-        assertEquals(true, closed)
     }
 }

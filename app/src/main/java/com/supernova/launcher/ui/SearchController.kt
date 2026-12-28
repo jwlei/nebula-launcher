@@ -38,7 +38,7 @@ private const val WINDOW_HISTORY_LIMIT = 3
 // window (#662). Keep the full newest-first list for Clear all.
 // Nebula: in either floating window, the one on the keyboard too.
 internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<String> = when {
-    !searchHistory -> emptyList()
+    !RecentSearches.kept(this) -> emptyList()
     searchWindowMode.floats -> queries.take(WINDOW_HISTORY_LIMIT)
     else -> queries
 }
@@ -172,6 +172,13 @@ class SearchController(
             head = adapterOn(list)
         }
 
+        // Nebula: the rows from the field up, or from the top down.
+        fun layOut(up: Boolean): Boolean {
+            adapter.growsUp = up
+            (results.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout = up
+            return up
+        }
+
         // Both, for what is set on every row whichever list it is in.
         val adapters: List<SearchResultsAdapter> get() = listOfNotNull(adapter, head)
 
@@ -214,13 +221,17 @@ class SearchController(
                 // The drawer hides its recent apps immediately after the first
                 // query. Keep their icon position through subsequent keystrokes.
                 val row = binding.drawerFrequentRow
-                if (text.isBlank()) {
+                val up = surface.layOut(up = SearchGrowUp.inDrawer(viewModel.state.value.prefs))
+                if (text.isBlank() || up) {
                     surface.adapter.drawerIconTop = null
                 } else if (row.isVisible && row.isLaidOut) {
                     val cell = row.getChildAt(0)
                     surface.adapter.drawerIconTop = cell?.let { row.top + it.top + it.paddingTop }
                 }
                 surface.pendingDrawerSwap = onReady.takeIf { text.isNotBlank() }
+                // Nebula: another query's best result is in sight, however far
+                // the last one's were scrolled.
+                surface.results.scrollToPosition(0)
                 onQueryChanged(surface, text)
             }
 
@@ -246,7 +257,7 @@ class SearchController(
     // The WINDOW card's picked tab (#590).
     private val appTab = SearchAppTabs.Choice(scope, viewModel)
 
-    // Not while the keyboard is in private mode: nothing typed is kept then.
+    // Only while Recent searches is on (RecentSearches).
     private fun rememberQuery(query: String) {
         val trimmed = query.trim()
         val prefs = viewModel.state.value.prefs
@@ -294,7 +305,8 @@ class SearchController(
         ui.searchInput.setSelection(query.length)
     }
 
-    fun open() {
+    // from: the home screen's search bar, tapped to open it; null any other way.
+    fun open(from: View? = null) {
         val ui = ensureInflated()
         applyStyle(ui)
         ui.searchInput.setSearchImeOptions(viewModel.state.value.prefs.searchPrivateKeyboard)
@@ -314,10 +326,16 @@ class SearchController(
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
         backdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
-        val ms = motionMs(OPEN_MS)
+        val bar = from?.takeIf(::growsFrom)
+        val ms = motionMs(if (bar != null) SearchBarGrowth.OPEN_MS else OPEN_MS)
         // The keyboard's ride owns it from here (SearchWindowRide).
         if (growsUp()) ui.root.translationY = 0f
-        motion().open(ui.root, ms)
+        if (bar != null && ms > 0L) {
+            barGrow?.open(bar, barCorner(), ms)
+        } else {
+            barGrow?.stop()
+            motion().open(ui.root, ms)
+        }
         if (ms > 0L) {
             backdrop.alpha = 0f
             backdrop.animate().alpha(1f).setDuration(ms).setInterpolator(Motion.OUT).start()
@@ -352,8 +370,11 @@ class SearchController(
         imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
-        val ms = motionMs(CLOSE_MS)
-        motion().close(ui.root, ms) { if (!isOpen) ui.root.visibility = View.GONE }
+        val gone: () -> Unit = { if (!isOpen) ui.root.visibility = View.GONE }
+        val growMs = motionMs(SearchBarGrowth.CLOSE_MS)
+        val intoBar = barGrow?.close(growsUp(), growMs, gone) == true
+        val ms = if (intoBar) growMs else motionMs(CLOSE_MS)
+        if (!intoBar) motion().close(ui.root, ms, gone)
         if (ms > 0L && backdrop.isVisible) {
             backdrop.animate().alpha(0f).setDuration(ms).setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
@@ -373,6 +394,20 @@ class SearchController(
         !windowMode() -> SearchWindowMotion.SHEET
         growsUp() -> SearchWindowMotion.UP
         else -> SearchWindowMotion.DOWN
+    }
+
+    // Nebula: whether the window opens out of the home search bar tapped, as
+    // its setting asks, or by its own motion: a full-screen one, or one whose
+    // field is at the other end of the screen (SearchBarGrow.fits).
+    private var barGrow: SearchBarGrow? = null
+
+    private fun growsFrom(bar: View): Boolean =
+        SearchWindowAnimation.of(viewModel.state.value.prefs) == SearchWindowAnimation.BAR &&
+            windowMode() && barGrow?.fits(bar, growsUp()) == true
+
+    private fun barCorner(): Float {
+        val config = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig).desktop
+        return binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
     }
 
     private fun windowMode(): Boolean = SearchWindowLook.mode(viewModel.state.value.prefs).floats
@@ -397,6 +432,7 @@ class SearchController(
     // drawer's, which follow the width, and a query's rows were cut to the
     // old count, so a surface showing results runs its query again.
     fun onWindowResized() {
+        barGrow?.finish()
         overlaySurface?.appliedStyle = null
         drawerSurface?.appliedStyle = null
         // Nebula: the window's gaps follow the height (SearchWindowCard).
@@ -473,6 +509,8 @@ class SearchController(
             ViewCompat.setWindowInsetsAnimationCallback(root, rides)
         }
 
+        barGrow = SearchBarGrow(ui) { ride?.shift ?: 0f }
+
         val surface = Surface(
             ui.searchInput, ui.searchGhost, ui.searchResults, cardBinder,
             onLaunched = ::hide, onDismissed = ::hide,
@@ -504,6 +542,10 @@ class SearchController(
         }
         // Nebula: arrow keys through the results, Enter on the focused one.
         SearchKeys.attach(ui.searchInput, ui.searchResults, ui.searchPinned)
+        // Nebula: a tap on the bar while the window goes back into it lands on
+        // the field on its way out: search opens again, where the field would
+        // take the keyboard and go.
+        ui.searchInput.onTapWhile({ !isOpen }) { open(barGrow?.opener) }
         return ui
     }
 
@@ -541,8 +583,8 @@ class SearchController(
             PhoneSettingsProvider(context),
             // Nebula: "Open in <app>" for a site an installed app handles.
             com.supernova.launcher.search.SiteAppProvider(context),
-            ContactSearchProvider(context.applicationContext) {
-                viewModel.state.value.prefs.searchContactCards
+            ContactSearchProvider(context.applicationContext, { viewModel.state.value.prefs.searchContactCards }) {
+                ContactInApp.app(viewModel, it)
             }
         )
         return SearchOrchestrator(
@@ -635,9 +677,10 @@ class SearchController(
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
         // Nebula: accents aside, as the search itself matches (SearchTopHit).
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-            ?.takeIf { SearchTopHit.takes(it.label, query) }
-        // Nebula: none while Search app shortcuts is off, as in the rest of the list.
-        val shortcuts = surface.topHitShortcuts.forApp(app?.takeIf { viewModel.state.value.prefs.searchShortcuts }) {
+            ?.takeIf { SearchTopHit.takes(it.label, query) && SearchTopHit.showsCard(viewModel.state.value.prefs) }
+        // Nebula: none while they are switched off (SearchTopHit).
+        val withShortcuts = SearchTopHit.showsShortcuts(viewModel.state.value.prefs)
+        val shortcuts = surface.topHitShortcuts.forApp(app?.takeIf { withShortcuts }) {
             // An earlier card can finish loading while a new query is pending.
             if (surface.pendingDrawerSwap == null) submitResults(surface, surface.input.text.toString().trim())
         }
@@ -726,6 +769,10 @@ class SearchController(
     ).also {
         it.appActions = { app -> appActions(app) }
         it.onContactLongPress = { view, contact -> onContactLongPress(view, contact) }
+        it.onContactInApp = { entry ->
+            ContactInApp.open(binding.root.context, entry)
+            surface.dismiss()
+        }
     }
 
     // The empty search window: recent searches, suggested shortcuts, the
@@ -742,7 +789,7 @@ class SearchController(
         // Suggested apps covers the tabs too.
         val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
         val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
-        val queries = if (RecentSearches.kept(prefs)) prefs.visibleRecentQueries(recentQueries) else emptyList()
+        val queries = prefs.visibleRecentQueries(recentQueries)
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
         val shortcuts = if (prefs.searchShortcuts) {
@@ -906,11 +953,10 @@ class SearchController(
         val windowMode = windowMode()
         val up = growsUp()
         SearchWindowLook.arrange(ui, up)
-        (ui.searchResults.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout = up
         SearchWindowCard.place(ui, windowMode, up, windowFootPx)
         SearchWindowLook.paint(ui, prefs, styles, windowMode)
         overlaySurface?.let { surface ->
-            surface.adapter.growsUp = up
+            surface.layOut(up)
             surface.appliedStyle = null
             styleSurface(surface)
         }

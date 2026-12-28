@@ -3,7 +3,9 @@ package com.supernova.launcher.ui.settings
 import com.supernova.launcher.ui.settings.PreviewSwipe.Way
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // A swipe up or down on a page's preview: one to a touch, and none for a tap
 // or a sideways one.
@@ -24,6 +26,17 @@ class PreviewSwipeTest {
     fun `a touch is one swipe`() {
         swipe.moved(100f, 60f)
         assertNull(swipe.moved(100f, 180f))
+    }
+
+    @Test
+    fun `a tap is a touch that went nowhere`() {
+        swipe.moved(104f, 97f)
+        assertTrue(swipe.still)
+
+        swipe.moved(140f, 105f)
+        assertFalse(swipe.still)
+        swipe.moved(100f, 100f)
+        assertFalse(swipe.still)
     }
 
     @Test

@@ -75,17 +75,12 @@ class PageMoveTapsTest {
     }
 
     @Test
-    fun nothingIsDroppedUntilTheLastMoveShows() {
-        taps.moveFor(0, 1, 4)
-        assertNull(taps.moveFor(2, 0, 4, dragged = true))
-    }
-
-    @Test
     fun nothingMovesUntilTheLastMoveShows() {
         taps.moveFor(0, 1, 4)
         assertTrue(taps.underWay)
-        assertNull(taps.moveFor(0, 1, 4))
-        assertNull(taps.moveFor(2, 3, 4))
+        assertNull("the same arrow", taps.moveFor(0, 1, 4))
+        assertNull("another arrow", taps.moveFor(2, 3, 4))
+        assertNull("a drag", taps.moveFor(2, 0, 4, dragged = true))
     }
 
     @Test

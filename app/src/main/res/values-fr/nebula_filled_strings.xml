@@ -106,7 +106,6 @@
     <string name="desktop_unlock_hint">Appuyez longuement sur le cadenas pour autoriser les modifications de l’accueil</string>
     <string name="desktop_auto_relock">Reverrouiller automatiquement</string>
     <string name="desktop_auto_relock_on">La disposition se reverrouille après l’ouverture d’une appli ou l’extinction de l’écran</string>
-    <string name="remove_empty_pages_one_summary">Une page vide peut rester ; les autres disparaissent quand vous les quittez</string>
     <string name="search_recent_searches">Recherches récentes</string>
     <string name="search_suggested_apps">Applis suggérées</string>
     <string name="search_suggested_apps_summary">Applis récentes, ou les onglets Fréquentes, Récentes et Nouvelles/MàJ du style Fenêtre</string>
@@ -194,8 +193,8 @@
     <string name="reset_order">Réinitialiser l’ordre personnalisé des applis</string>
     <string name="lock_home">Verrouiller la disposition</string>
     <string name="unlock_home">Déverrouiller la disposition</string>
-    <string name="lock_drawer">Verrouiller l’ordre des applis</string>
-    <string name="unlock_drawer">Déverrouiller l’ordre des applis</string>
+    <string name="lock_drawer">Verrouiller le tiroir d’applications</string>
+    <string name="unlock_drawer">Déverrouiller le tiroir d’applications</string>
     <string name="reset_order_title">Réinitialiser l’ordre personnalisé des applis ?</string>
     <string name="reset_order_message">Les applis reviennent à l’ordre de tri. L’ordre que vous avez créé en les faisant glisser est perdu.</string>
     <string name="reset_order_confirm">Réinitialiser</string>

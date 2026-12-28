@@ -11,8 +11,9 @@ internal enum class ActionGroup(@StringRes val title: Int, val actions: List<Ges
     HOME(
         R.string.settings_section_home,
         listOf(
-            // A folder's own swipe: its first app, right under Nothing.
+            // A folder's own swipe: its first app or the folder, right under Nothing.
             GestureAction.LAUNCH_FOLDER_ITEM,
+            GestureAction.OPEN_FOLDER,
             GestureAction.OPEN_DRAWER,
             GestureAction.OPEN_SEARCH,
             GestureAction.INDEX_SEARCH,

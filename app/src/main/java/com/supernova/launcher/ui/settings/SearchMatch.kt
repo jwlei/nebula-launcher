@@ -4,19 +4,22 @@ package com.supernova.launcher.ui.settings
 // (SettingsSearchIndex). Each typed word is matched on its own, as itself,
 // without a plural s, or as one of its everyday synonyms (SearchSynonyms),
 // so "transparent dock" and "bigger icons" find their rows (U25). The order:
-// - a link to a page (or its Theme style page) whose title starts with the
-//   query (#37: "dock" lists the Dock page first; the Drawer dock link, which
-//   only holds the word, keeps its place after the Dock page's rows);
+// - a page of the main list whose title holds the query, then a link whose
+//   title starts with it (#37: "dock" lists the Dock page first; the Drawer
+//   dock link, which only holds the word, comes after the Dock page's rows);
 // - by title: starts with the query's first word, starts with its letters,
-//   holds every word, holds some, the rest;
-// - within those, found without the description before found by it;
+//   holds every word, has the query as typed among the row's own words (an
+//   older name, or those people type for it: "home button"), holds every word
+//   with the help of those, holds some, the rest;
+// - within those, the rows that work now before those another setting greys;
+// - then found without the description before found by it;
 // - then by the page's name: is one of the words, starts with the first,
 //   holds one (C2: "dock" lists the dock's rows before the drawer dock's).
 internal object SearchMatch {
 
     // The query's words, each as the forms it is looked for in.
-    fun words(query: String): List<List<String>> =
-        SettingsSearchIndex.fold(query.trim()).split(' ').filter { it.isNotEmpty() }.map(::forms)
+    // Without the ones that only hold a sentence together (SearchPhrase.typed).
+    fun words(query: String): List<List<String>> = SearchPhrase.typed(query).map(::forms)
 
     // A word, its singular, and the words listed for either. A word still
     // being typed takes the synonyms of the words it starts, once it is
@@ -38,20 +41,38 @@ internal object SearchMatch {
         return words.isNotEmpty() && words.all { forms -> forms.any(folded::contains) }
     }
 
-    // Lower comes first. title and page are folded; link: the hit is a
-    // link to a page of that title.
-    fun rank(title: String, page: String, words: List<List<String>>, byDescription: Boolean, link: Boolean): Int {
+    // What a hit is a way to, besides a row: a page of the main list, or a
+    // link on another page.
+    enum class Lead { NONE, LINK, PAGE }
+
+    // How a row was found, and whether it is greyed now.
+    class Found(val words: List<List<String>>, val byDescription: Boolean = false, val greyed: Boolean = false)
+
+    // Lower comes first. title, page and own, the row's own words, are folded.
+    fun rank(title: String, page: String, own: String, found: Found, lead: Lead): Int {
+        val words = found.words
+        val titleRank = titleRank(title, own, words)
+        val leads = when (lead) {
+            Lead.PAGE -> titleRank <= TITLE_HOLDS
+            Lead.LINK -> titleRank == TITLE_STARTS_WORD
+            Lead.NONE -> false
+        }
+        if (leads && !found.byDescription) return titleRank
+        return LINKS + titleRank * TITLE_STEP + (if (found.greyed) GREYED else 0) +
+            (if (found.byDescription) DESCRIPTION else 0) + pageRank(page, words)
+    }
+
+    private fun titleRank(title: String, own: String, words: List<List<String>>): Int {
         val inTitle = words.count { forms -> forms.any(title::contains) }
-        val all = inTitle == words.size
-        val titleRank = when {
-            all && words.first().any { startsAsWord(title, it) } -> TITLE_STARTS_WORD
-            all && words.first().any(title::startsWith) -> TITLE_STARTS
-            all -> TITLE_HOLDS
+        return when {
+            inTitle == words.size && words.first().any { startsAsWord(title, it) } -> TITLE_STARTS_WORD
+            inTitle == words.size && words.first().any(title::startsWith) -> TITLE_STARTS
+            inTitle == words.size -> TITLE_HOLDS
+            words.joinToString(" ") { it.first() } in own -> TITLE_AS_SAID
+            words.all { forms -> forms.any { it in title || it in own } } -> TITLE_WITH_OWN
             inTitle > 0 -> TITLE_SOME
             else -> TITLE_NONE
         }
-        if (link && titleRank == TITLE_STARTS_WORD && !byDescription) return titleRank
-        return LINKS + titleRank * TITLE_STEP + (if (byDescription) DESCRIPTION else 0) + pageRank(page, words)
     }
 
     private fun pageRank(page: String, words: List<List<String>>): Int = when {
@@ -113,9 +134,12 @@ internal object SearchMatch {
     private const val TITLE_STARTS_WORD = 0
     private const val TITLE_STARTS = 1
     private const val TITLE_HOLDS = 2
-    private const val TITLE_SOME = 3
-    private const val TITLE_NONE = 4
-    private const val TITLE_STEP = 10
+    private const val TITLE_AS_SAID = 3
+    private const val TITLE_WITH_OWN = 4
+    private const val TITLE_SOME = 5
+    private const val TITLE_NONE = 6
+    private const val TITLE_STEP = 20
+    private const val GREYED = 10
     private const val DESCRIPTION = 5
     private const val PAGE_IS = 0
     private const val PAGE_STARTS = 1

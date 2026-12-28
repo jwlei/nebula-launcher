@@ -30,7 +30,7 @@ internal object DrawerRowValues {
     }
 }
 
-// For two rows of one value of which one shows at a time: a change to it is
-// the one's that shows, not both's.
+// For two rows of one value, of which mostly one shows at a time: a change to
+// it is one's, the one that shows, and not both's.
 internal fun SettingItem.resetsWhile(shown: (LauncherPrefs) -> Boolean): SettingItem =
     apply { reset?.let { resettable(it.whileOwn(shown)) } }

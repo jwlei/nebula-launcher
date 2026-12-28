@@ -102,7 +102,7 @@ data class LauncherItem(
     // widget lays itself out in its box divided by this, then is drawn
     // enlarged to fill it. Null: 100.
     val widgetScale: Int? = null,
-    // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
+    // Widgets and large icons: what cellX/cellY/spanX/spanY count, in steps per cell
     // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
     // 8, and 600 for one placed with Fine positioning (WidgetUnits.FINE;
     // 24 from an earlier build, still read as it is).
@@ -116,7 +116,7 @@ data class LauncherItem(
     // grid's edge (FinePlacement). Fitting keeps it there instead of pulling
     // it back onto the grid, which it does for one a smaller grid cut off.
     val overhangs: Boolean = false,
-    // Nebula, widgets only: its own Widget precision, steps per cell across;
+    // Nebula, widgets only: its own Grid precision, steps per cell across;
     // null follows the setting.
     val widgetPrecision: Int? = null,
     // Custom icon override for folders: a drawable inside an icon pack.
@@ -152,7 +152,13 @@ data class LauncherItem(
     val hideLabel: Boolean = false,
     // Nebula, folders only: how this folder opens, over the Folder
     // settings (FolderLook). Null follows them.
-    val folderLook: FolderLook? = null
+    val folderLook: FolderLook? = null,
+    // Nebula, icons and folders larger than one cell (isLargeIcon): a plate
+    // in the Widgets look under the tile (TileBackground), from its Edit.
+    val tileBackground: Boolean = false,
+    // Nebula: the plate's own colours, opacity and blur, picked on the Style
+    // sheet from its Edit; null wears the Widgets look.
+    val tileStyle: com.supernova.launcher.ui.theme.SurfaceStyle? = null
 ) {
     // The label as drawn under the icon. A folder's hidden one is blank, not
     // gone, so it keeps its line and the icon stays level with its row.
@@ -310,7 +316,7 @@ data class LauncherPrefs(
     val overlapWhenPlacing: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = 0,
-    // Nebula: Widget precision, steps per cell across for widgets
+    // Nebula: Grid precision, steps per cell across for widgets
     // (WidgetUnits); 0 is Same as icons.
     val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
@@ -332,7 +338,7 @@ data class LauncherPrefs(
     // Nebula: and between its tabs; the home screen's until one is picked
     // (DrawerPageEffect, drawerEffect).
     val drawerPageEffect: DrawerPageEffect = DrawerPageEffect.SAME_AS_HOME,
-    // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).
+    // How the drawer arrives.
     val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
     // NONE hides tabs entirely, so the drawer always shows the All list.
@@ -515,7 +521,8 @@ data class LauncherPrefs(
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
     // Nebula: what lies behind an open folder (ui/FolderBehind): its shade
-    // in percent, DIM_AUTO until it is set, and its blur in percent.
+    // in percent, DIM_AUTO until it is set, and its blur in percent. Over the
+    // home screen; the drawer's own are in DrawerExtras (FolderBehindBeside).
     val folderDim: Int = com.supernova.launcher.ui.FolderBehind.DIM_AUTO,
     val folderBehindBlur: Int = 0,
     // Nebula: dp added inside the open folder's card, at the sides and at

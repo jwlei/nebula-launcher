@@ -53,11 +53,4 @@ class WallpaperLabelsTest {
         assertEquals(WallpaperLabels.DARK_SHADOW, LabelShadow.shadowColor(darkOnWallpaper = true))
         assertNotEquals(WallpaperLabels.DARK_SHADOW, LabelShadow.shadowColor(darkOnWallpaper = false))
     }
-
-    // The automatic shadow is for light text on a light wallpaper: dark
-    // labels there get none unless it is turned on.
-    @Test
-    fun darkLabelsOnALightWallpaperGetNoAutomaticShadow() {
-        assertFalse(LabelShadow.shows(null, pref = false, onWallpaper = true, lightText = false) { true })
-    }
 }

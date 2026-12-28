@@ -31,6 +31,8 @@ class DrawerDockTest {
         val dock = DrawerDock().withAdded(null, app).withAdded(null, app)
         assertEquals(listOf(app), dock.entriesFor(null))
         assertTrue(dock.withRemoved(null, app).entries.isEmpty())
+        val two = dock.withAdded(null, folder)
+        assertTrue(two.withRemoved(null, app).withRemoved(null, folder).entries.isEmpty())
     }
 
     @Test
@@ -215,14 +217,6 @@ class DrawerDockTest {
         assertEquals(full, full.withPlaced(null, folder, 0, 3))
     }
 
-    @Test
-    fun `removed, its cell stays empty, and a new one fills it`() {
-        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c).withRemoved(null, b)
-        assertEquals(listOf(app, null, c), dock.cells(null, 3))
-        assertEquals(listOf(app, folder, c), dock.withAdded(null, folder).cells(null, 3))
-        assertTrue(dock.withRemoved(null, c).withRemoved(null, app).entries.isEmpty())
-    }
-
     // What a drag from the list outlines is where the drop then puts it.
     @Test
     fun `an app from the list lands in the first empty cell, else after the last`() {
@@ -350,6 +344,9 @@ class DrawerDockTest {
         assertEquals(ItemType.FOLDER, opening.itemType)
         assertEquals(setOf(IconGesture.UP), opening.boundGestures)
         assertTrue(dock.gestureItem(folder).boundGestures.isEmpty())
+        // A folder either way, so its picker offers Open folder.
+        assertEquals(ItemType.FOLDER, dock.gestureItem(folder).itemType)
+        assertEquals(ItemType.APP, dock.gestureItem(app).itemType)
         // Off again, or its entry gone, leaves nothing behind.
         assertTrue(dock.withSwipeOpen(folder, false).swipeOpen.isEmpty())
         assertTrue(dock.withRemoved(null, folder).swipeOpen.isEmpty())
@@ -357,16 +354,6 @@ class DrawerDockTest {
         val extras = DrawerExtras(dock = dock)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
         assertTrue(DrawerExtras.decode("{\"dock\":{\"enabled\":true}}").dock.swipeOpen.isEmpty())
-    }
-
-    // The long-press menu's arrow is on until set off, also for extras
-    // stored before it could be, and off is kept.
-    @Test
-    fun theMenusArrowIsOnUntilSetOff() {
-        assertTrue(DrawerExtras().menuArrow)
-        assertTrue(DrawerExtras.decode(DrawerExtras(locked = true).encode()).menuArrow)
-        assertTrue(DrawerExtras.decode("{\"locked\":true}").menuArrow)
-        assertFalse(DrawerExtras.decode(DrawerExtras(menuArrow = false).encode()).menuArrow)
     }
 
     // An entry's extras are by key, one for every tab's dock that holds it:

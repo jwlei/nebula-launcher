@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -57,6 +58,16 @@ object UsageKeys {
     // The tab last picked over the empty search window's apps (#590), by
     // name. Never in the main store, so not in `all`.
     val searchAppTab: Preferences.Key<String> = stringPreferencesKey("search_app_tab")
+
+    // Nebula: the icon packs last picked from (RecentPacks), and the release
+    // whose What's new was opened or dismissed (WhatsNewCard), by its order.
+    val recentIconPacks: Preferences.Key<String> = stringPreferencesKey("recent_icon_packs")
+    val whatsNewSeen: Preferences.Key<Long> = longPreferencesKey("whats_new_seen")
+
+    // Nebula: the apps on the drawer's New tab, by key, and the latest install
+    // time a scan has seen (NewApps).
+    val newApps: Preferences.Key<Set<String>> = stringSetPreferencesKey("new_apps")
+    val newAppsUntil: Preferences.Key<Long> = longPreferencesKey("new_apps_until")
 
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }

@@ -11,20 +11,18 @@
     <string name="drawer_sort_drag">Custom · Drag apps in the drawer to arrange them</string>
     <string name="drawer_sort_no_drag">Custom · Arrange them in another drawer style</string>
     <string name="group_icons_labels">Icons and labels</string>
-    <string name="group_scrolling">Scrolling</string>
 
     <!-- Folders: the glass window's blur, named apart from the colour sheet's Blur. -->
     <string name="folder_glass_blur_title">Glass blur</string>
 
     <!-- The popup menu's own page, a sub-page of Icons & labels. -->
     <string name="section_popup_subtitle">Look, items and notifications</string>
-    <string name="group_popup_menu">Menu</string>
 
     <!-- The Search page's links to both bars' pages. -->
     <string name="group_search_bars">Search bars</string>
 
     <!-- The Backup page's groups. -->
-    <string name="group_backup_save">Back up</string>
+    <string name="group_backup_save">Backup</string>
     <string name="group_backup_restore">Restore</string>
     <string name="group_backup_start_over">Start over</string>
     <!-- The Backup page's rows. -->
@@ -62,6 +60,9 @@
     <string name="launch_preview_normal_speed">Normal speed</string>
     <string name="launch_preview_at_yours">App animation preview, at your speed. Tap for normal speed.</string>
     <string name="launch_preview_at_normal">App animation preview, at normal speed. Tap for your speed.</string>
+    <!-- The same pill in the other animation pickers. -->
+    <string name="preview_at_yours">Preview at your speed. Tap for normal speed.</string>
+    <string name="preview_at_normal">Preview at normal speed. Tap for your speed.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is at the bottom, on the Home screen search bar page</string>
     <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->
@@ -69,10 +70,6 @@
     <string name="backdrop_warning_service">Turn on Nebula\'s accessibility service, which takes a picture of the wallpaper for blur. Tap to see how.</string>
     <string name="backdrop_warning_missing">There is no picture of your wallpaper yet. Tap to take it.</string>
     <string name="backdrop_warning_outdated">The blur shows your earlier wallpaper. Tap to take a new picture.</string>
-    <!-- The pin on a page's preview, which keeps it out while the list scrolls. -->
-    <string name="preview_pin">Keep the preview in view</string>
-    <string name="preview_unpin">Let the preview fold away on scroll</string>
-    <!-- The toolbar button that brings a folded preview back. -->
     <!-- A Color palette on the Theme page: the phone's own; and the switch for Settings, on its look page. -->
     <string name="palette_one_color">One color</string>
     <string name="palette_from_preset">From the preset</string>
@@ -102,13 +99,17 @@
     <!-- Under Limit apps to one row, on the Search page. -->
     <string name="search_apps_one_row_note">Only the best matches, as many as fit in one row</string>
     <string name="search_shortcuts_note">Actions inside apps, such as New message. Also suggested before you type.</string>
+    <!-- Under Search app shortcuts: the card at the top of the results, for the app that matches best. -->
+    <string name="search_top_card">Card for the top result</string>
+    <string name="search_top_card_summary">Its icon is larger, with App info and the app\'s shortcuts. Off, it is shown like the other apps.</string>
+    <string name="search_top_shortcuts">Shortcuts on the top result</string>
+    <string name="search_top_shortcuts_summary">When off, the card for the best match shows only the app</string>
     <string name="search_cards_note">Cards in your Feed, by their name</string>
     <string name="search_bar_opens_drawer_note">With Full screen, the home screen search bar opens the app drawer. The search window opens from the Feed, voice search, gestures and Pull to search.</string>
     <string name="search_suggested_apps_note">Recent apps before you type. In a window, tabs for Frequent, Recent and New/Updated</string>
     <string name="search_keyboard_learns">Keyboard learns from searches</string>
     <string name="search_keyboard_learns_summary">When off, your keyboard is asked not to remember what you search for</string>
     <string name="search_recent_searches_summary">Kept on this phone and shown before you type</string>
-    <string name="search_recent_searches_waits">Turn on Keyboard learns from searches first</string>
     <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
     <!-- First on each search bar's page: the bar on or off. -->
     <!-- Search by index's page: first its switch, then where its button is. -->
@@ -277,6 +278,7 @@
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
     <string name="index_tiles">Letter buttons</string>
+    <string name="index_tiles_look">Letter button look</string>
     <string name="index_tile_colors">Button colors</string>
     <string name="index_tile_border">Button border</string>
     <string name="index_tiles_own_style">Custom style for the buttons</string>
@@ -323,7 +325,6 @@
     <string name="surface_same_as_list_panel">Whole list looks the same as</string>
     <string name="surface_same_as_list_container">Behind the apps looks the same as</string>
     <string name="surface_same_as_index_tiles">Buttons look the same as</string>
-    <string name="surface_same_as_none">Nothing, its own look</string>
     <string name="surface_same_as_about">The look of another part of the launcher, shown here as this one would wear it. It follows that one as you change it.</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- Under the switch Custom style while it is on. -->
@@ -363,6 +364,11 @@
     <string name="page_indicator_look">Page indicator style</string>
     <!-- Under the Page indicator switch while the app drawer has pages of its own. -->
     <string name="page_indicator_drawer_note">Also for the app drawer\'s pages</string>
+    <!-- Under Page indicator: the dot of the page the Home button goes to. -->
+    <string name="page_indicator_home">Mark the home page</string>
+    <string name="page_indicator_home_summary">A small house instead of its dot</string>
+    <!-- What a screen reader says of the home page's dot; the others say page_desc, "Page 2 of 5". -->
+    <string name="page_desc_home">Page %1$d of %2$d, home page</string>
 
     <!-- Search: what a query asks to have done (search/QuickActions). The words
          are separated by commas; translate them to what people would type. -->
@@ -540,9 +546,11 @@
     <string name="set_double_tap_action">Set double tap action</string>
     <string name="preview_fold">Fold the preview</string>
     <string name="preview_unfold">Open the preview</string>
+    <string name="preview_enlarge">Enlarge the preview</string>
+    <string name="preview_make_smaller">Make the preview smaller</string>
     <string name="preview_auto_collapse">Fold previews on scroll</string>
     <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in Language and app.</string>
-    <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it.</string>
+    <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip. Open it again and it stays open.</string>
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
     <string name="drawer_dock_per_tab">One dock per tab</string>
@@ -584,11 +592,22 @@
     <string name="section_drawer_summary">Layout, search bar, tabs, folders and dock</string>
     <string name="section_search_summary">What search finds, web engine and search bars</string>
     <string name="launcher_settings">Language and app</string>
-    <string name="section_launcher_subtitle">Language, default launcher, restart and Settings look</string>
+    <string name="section_launcher_subtitle">Language, default launcher, restart, behavior and Settings look</string>
+    <!-- Language and app: its group with Show Undo after removing and Fold previews on scroll. The seconds are UndoBar.DURATION_MS. -->
+    <string name="group_app_behavior">App behavior</string>
+    <string name="undo_offer">Show Undo after removing</string>
+    <string name="undo_offer_summary">An Undo button shows for 4 seconds when you remove something from the home screen, feed, favorites or drawer dock. When off, these removals have no Undo.</string>
+    <!-- In the same group, about the search in Settings. -->
+    <string name="results_keyboard">Keep keyboard while scrolling results</string>
+    <string name="results_keyboard_summary">When you search in Settings. When off, scrolling the results closes the keyboard.</string>
     <string name="needs_animations_off">Animations are off, on the Animations page</string>
     <!-- Nebula: Animations as a page of its own on the main list. -->
     <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>
-    <string name="needs_two_line_labels_icons">Single-line labels are on, on the Icons and labels page</string>
+    <!-- The sections of the Animations page. -->
+    <string name="group_animations_general">General</string>
+    <string name="group_animations_apps">Opening apps</string>
+    <string name="group_animations_pages">Pages and app drawer</string>
+    <string name="group_animations_windows">Search, folders and menus</string>
     <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
     <string name="needs_feed_off_swipe">Opens the feed. To use this swipe, turn the feed off on the Feed page</string>
     <string name="app_language_keywords" translatable="false">language</string>
@@ -604,7 +623,6 @@
     <string name="permission_accessibility_used_for">gestures that lock the screen, take a screenshot or open Recent apps, Quick settings or the power menu, and the wallpaper\'s picture for blur</string>
     <string name="state_on_with">On · %1$s</string>
     <string name="drawer_dock_per_tab_state">one per tab</string>
-    <string name="drawer_hide_all_tab_summary">Apps and folders that are in no other tab are then not listed in the drawer, newly installed apps included</string>
     <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
     <string name="drawer_first_tab">First tab</string>
     <!-- In a drawer tab's long-press menu: the drawer then opens on that tab. -->
@@ -613,13 +631,10 @@
     <string name="drawer_tabs_swipe_summary">Swipe sideways in the list to change tab</string>
     <!-- The same row in the Horizontal pages style, and why Loop drawer pages is greyed while it is on. -->
     <string name="drawer_tabs_swipe_pages_summary">Swipe past a tab\'s last page to the next tab, or back from its first page</string>
-    <string name="needs_tab_swipe_off">Not used while Swipe between tabs is on</string>
     <string name="drawer_dock_shared_state">same in every tab</string>
     <string name="feed_search_bar">Feed search bar</string>
-    <string name="group_size_labels">Size and labels</string>
     <!-- The switch is the home screen's alone; the dock, drawer and folders have their own. -->
     <string name="home_labels">Home screen labels</string>
-    <string name="was_home_labels">Icon labels</string>
     <!-- Under Icon size: the pages whose icons it does not change (Dock, App drawer, Folders). -->
     <string name="icon_size_own_on">Has its own icon size: %1$s</string>
     <string name="widgets_page">Widgets</string>
@@ -646,15 +661,14 @@
     <string name="private_space_note">Android\'s private space is separate: it has its own lock, and its settings are in Android\'s settings.</string>
     <!-- Widget precision (B3) -->
     <string name="icons_between_cells">Icons between cells</string>
-    <string name="widget_precision">Widgets snap to</string>
-    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap resize move align</string>
-    <string name="widget_precision_own">Snaps to</string>
+    <string name="widget_precision">Grid precision</string>
+    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap resize move align widgets snap to icon size</string>
     <string name="widget_precision_default">Default (%1$s)</string>
     <string name="widget_precision_same_as_icons">Same as icons (%1$s)</string>
     <string name="widget_precision_whole_cells">whole cells</string>
     <string name="widget_precision_of_a_cell">%1$s of a cell</string>
-    <string name="widget_precision_summary">Widgets snap to %1$s</string>
-    <string name="widget_precision_summary_icons">Widgets snap to %1$s, like icons</string>
+    <string name="widget_precision_summary">Widgets and resized icons snap to %1$s</string>
+    <string name="widget_precision_summary_icons">Widgets and resized icons snap to %1$s, like other icons</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
     <string name="folder_style_menu">Folder style</string>
@@ -668,12 +682,17 @@
     <string name="folder_style_reset">Reset this folder\'s style</string>
     <string name="folder_style_reset_nothing">This folder already follows the Folders page</string>
     <string name="padding_margins">Padding and margins</string>
-    <string name="group_folder_behavior">Behavior</string>
     <string name="folder_card_side">Window position</string>
     <string name="folder_card_across">Center the window on</string>
     <string name="folder_across_icon">The folder\'s icon</string>
     <string name="folder_arrow">Show arrow</string>
     <string name="folder_arrow_summary">A small arrow from the window to the folder\'s icon, when the window is above or below it</string>
+    <!-- How a folder's window opens and closes: the setting, on the Animations and the Folders page, and its choices. -->
+    <string name="folder_animation">Folder animation</string>
+    <string name="folder_animation_grow">Grow from icon</string>
+    <string name="folder_animation_fly">Apps fly out</string>
+    <string name="folder_animation_unfold">Unfold</string>
+    <string name="folder_animation_fan">Fan</string>
     <string name="folder_large_title">Large title</string>
     <string name="folder_large_title_summary">The folder\'s name in large letters above its apps</string>
     <string name="folder_show_name_summary">In the open folder, with its menu button beside it</string>
@@ -681,7 +700,41 @@
     <string name="folder_labels_summary">Under the apps in an open folder</string>
     <string name="folder_corner_square">Folders that open edge to edge have square corners</string>
     <!-- How the apps are arranged in a folder's icon: the grid, a stack, a fan. -->
-    <string name="folder_icon_apps">Apps in the folder icon</string>
+    <string name="folder_icon_apps">Folder icon layout</string>
+    <string name="folder_icon_first_larger">First app larger</string>
+    <string name="folder_icon_first_front">First in front</string>
+    <string name="folder_icon_grid_auto">Auto grid (2 × 2 or 3 × 3)</string>
+    <string name="folder_icon_first_above">First large, two below</string>
+    <string name="folder_icon_ring_five">Ring of five</string>
+    <string name="folder_icon_first_beside">First large, three beside</string>
+    <string name="folder_icon_first_corner">First large in a corner</string>
+    <string name="folder_icon_first_arc">First large, arc below</string>
+    <string name="folder_icon_halo">Halo</string>
+    <string name="folder_icon_first_badge">First with a badge</string>
+    <string name="folder_icon_two_over_three">Two over three</string>
+    <string name="folder_icon_carousel">Carousel</string>
+    <string name="folder_icon_pile">Loose pile</string>
+    <string name="folder_icon_trail">Shrinking trail</string>
+    <string name="folder_icon_grid_nested">Grid in a grid</string>
+    <string name="folder_app_size">App size in the folder icon</string>
+    <!-- Under the size; the row is found by folder_app_size_keywords too. -->
+    <string name="folder_app_size_over">Above 100% the apps can reach over the edge of the folder\'s background</string>
+    <!-- Under the size, set past what the arrangement can show: the size it is shown at. -->
+    <string name="folder_app_size_most">Shown at %1$d%%, the most this arrangement has room for</string>
+    <!-- A switch for all folders; for one folder, a choice of shown or hidden. -->
+    <string name="folder_icon_plate">Folder icon background</string>
+    <string name="folder_icon_plate_summary">The shape behind the apps in a folder\'s icon</string>
+    <string name="folder_icon_plate_shown">Shown</string>
+    <string name="folder_icon_plate_hidden">Hidden</string>
+    <string name="folder_prioritize_first_previews">Make the first app larger in folder previews</string>
+    <!-- A folder with Swipe to open folder on: its icon shows "First app" or
+         "Folder preview". The first title is for all of them, the second for one. -->
+    <string name="swipe_folders_show">Swipe-to-open folders show</string>
+    <string name="swipe_icon_shows">Icon shows</string>
+    <string name="swipe_icon_first">First app</string>
+    <string name="swipe_icon_preview">Folder preview</string>
+    <string name="swipe_icon_first_hint">The first app\'s icon, which is what a tap opens</string>
+    <string name="swipe_icon_preview_hint">The folder\'s apps, as set under Folder icon layout</string>
     <string name="drawer_remember_tab_summary">Reopens on the tab and at the place in the list you left</string>
     <!-- What Pull to search asks for, after its value. -->
     <string name="drawer_pull_how">Swipe up past the end of the list</string>
@@ -694,6 +747,9 @@
     <string name="drawer_remember_scroll_summary">Reopens where you left the list</string>
     <string name="drawer_remember_every_tab">For every tab</string>
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
+    <!-- Under App drawer's Top row: how many rows of recently opened apps, 1 to 5; the note shows from 2 up. -->
+    <string name="drawer_top_rows">Rows of recent apps</string>
+    <string name="drawer_top_rows_note">Fewer show on a short screen, so the app list keeps some room</string>
     <string name="drawer_screen_corners">Corners follow the screen</string>
     <string name="drawer_screen_corners_summary">As round as your screen\'s corners while the drawer opens, and square once it is open</string>
     <string name="drawer_screen_corners_keywords">rounded corners, corner radius, square corners, display corners</string>
@@ -704,6 +760,24 @@
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
+    <!-- What shows that the long-press menu has more rows than fit, and its looks. -->
+    <string name="menu_hint">Scroll hint</string>
+    <string name="menu_hint_summary">Shows when the menu has more rows than there is room for</string>
+    <string name="menu_hint_look">Hint style</string>
+    <string name="menu_hint_soft_edge">Soft edge</string>
+    <string name="menu_hint_soft_arrow">Soft edge with arrow</string>
+    <string name="menu_hint_arrow_strip">Arrow strip</string>
+    <string name="menu_hint_scrollbar">Scrollbar</string>
+    <!-- The menu is made a little shorter, so that it ends halfway through a row. -->
+    <string name="menu_hint_cut_row">Cut row</string>
+    <string name="menu_hint_cut_row_value">Cut row · only as the menu opens</string>
+    <!-- How the long-press menu opens, and the choices: it grows from the point it was opened from, its rows follow one after the other, or it is uncovered from its arrow's edge like a blind. -->
+    <string name="menu_animation">Menu animation</string>
+    <string name="menu_animation_grow">Grow</string>
+    <string name="menu_animation_rows">Rows cascade</string>
+    <string name="menu_animation_unroll">Unroll</string>
+    <!-- Unroll picked with the menu shape Separate pills, which is no one panel to unroll. -->
+    <string name="menu_animation_unroll_pills">Unroll · separate pills cascade instead</string>
     <!-- The long-press menu's style, by what it looks like (Supernova: Block, Pills, Android 12). -->
     <string name="popup_shape">Menu shape</string>
     <string name="popup_shape_panel">One panel</string>
@@ -752,16 +826,15 @@
     <string name="index_place_tabs_start">Left of the tab bar</string>
     <string name="index_place_tabs_end">Right of the tab bar</string>
     <string name="index_place_bar_start">Left of the search bar</string>
+    <string name="index_place_bar_beside_end">Right of the search bar</string>
     <string name="index_place_bar_end">In the search bar, at the right</string>
     <string name="index_place_needs_bar">Needs the drawer search bar</string>
     <string name="index_place_keywords">index button side, beside search bar, beside tabs</string>
+    <string name="sort_place_keywords">sort button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Search by index button</string>
     <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
-    <!-- I2: more folds. -->
+    <!-- Only searched for: the fold Hide status bar and the rows after it were in. -->
     <string name="system_bars_fold">Status and navigation bars</string>
-    <!-- What the fold above says while closed. -->
-    <string name="status_bar_hidden">Status bar hidden</string>
-    <string name="status_bar_shown">Status bar shown</string>
     <!-- Under Transparent status bar and Transparent navigation bar. -->
     <string name="bar_black_when_off">When off, the bar is black</string>
     <string name="search_also_finds">Also finds</string>
@@ -840,6 +913,9 @@
     <!-- The badge styles that show the notification's own picture, and a count. -->
     <string name="badge_style_sender">Sender\'s picture or app symbol</string>
     <string name="badge_style_number">Number</string>
+    <!-- Under Badge style, for any of the styles. -->
+    <string name="badge_pops">Animate notification dots</string>
+    <string name="badge_pops_summary">A badge that arrives while you see its icon grows in, and shrinks away when it goes</string>
     <string name="badge_number_color">Badge number color</string>
     <string name="badge_outline_named">Badge outline</string>
     <string name="was_badge_number_color">Number color</string>
@@ -893,12 +969,29 @@
     <string name="drawer_infinite">Loop drawer pages</string>
     <!-- How the app drawer opens, on the Animations page; and what an app opened does to the drawer and to the dock. -->
     <string name="drawer_opening">App drawer opening</string>
+    <!-- Choices of App drawer opening. Slides up, and the rows of apps come up one after another. -->
+    <string name="drawer_opening_rows">Rows rise</string>
+    <!-- Seen through a circle that grows from where the swipe began. -->
+    <string name="drawer_opening_circle">Circle</string>
+    <!-- The dock's background grows into the drawer. -->
+    <string name="drawer_opening_dock">Card from dock</string>
+    <!-- In from the right, or from the left in a right-to-left language. -->
+    <string name="drawer_opening_side">Slide from side</string>
+    <!-- How the app drawer closes, under App drawer opening; and its choices. -->
+    <string name="drawer_closing">App drawer closing</string>
+    <string name="drawer_closing_same">Same as opening</string>
+    <string name="drawer_closing_drop">Drop away</string>
+    <string name="drawer_closing_dock">Into the dock</string>
+    <string name="drawer_closing_fade">Fade out</string>
     <string name="drawer_close_on_launch">Close after launching</string>
     <string name="drawer_close_on_launch_summary">When off, you come back to the open drawer. With the Home button, only if Remember position is on.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>
     <string name="dock_hide_on_launch_summary">The dock comes back when you return to the home screen</string>
     <string name="search_bar_hint">Show “Search” in the home screen bar</string>
     <string name="drawer_bar_hint">Show “Search” in the drawer bar</string>
+    <!-- Drawer search bar, with the bar at the bottom: the end its results start from, the best one first. Its choices are Top and Bottom. -->
+    <string name="drawer_bar_results">Results grow from</string>
+    <string name="drawer_bar_results_keywords">best results, search results order, results at the bottom, reverse results, results above the bar</string>
     <!-- The home search bar's menu: onto the page, moved and resized as a widget is, and back. -->
     <string name="search_bar_place_free">Place freely</string>
     <string name="search_bar_place_fixed">Back to fixed place</string>
@@ -911,15 +1004,41 @@
     <!-- A Search window style: the window stands on the keyboard and grows up as its list fills. -->
     <string name="search_window_low">Window above the keyboard</string>
     <string name="search_window_hint">Show “Search” in the search window</string>
+    <!-- How a floating search window opens, on the Animations page. "how" is shown after the second choice. -->
+    <string name="search_window_animation">Search window animation</string>
+    <string name="search_window_animation_fade">Fade in</string>
+    <string name="search_window_animation_bar">Grow from search bar</string>
+    <string name="search_window_animation_how">When you tap the home screen\'s bar, and the window opens at the same end of the screen</string>
+    <string name="search_window_animation_keywords">open, close, opening, closing, expand, transition</string>
     <string name="launcher_palette">Launcher palette</string>
     <string name="home_page_transition">Home page transition</string>
     <string name="drawer_page_transition">Drawer swipe transition</string>
     <string name="drawer_effect_same_as_home">Same as Home</string>
     <string name="drawer_swipe_keywords">page tab drawer page transition</string>
+    <!-- Page transitions, beside upstream's (effect_cube and the others). The pages sit on a wheel turning below the screen. -->
+    <string name="effect_wheel">Wheel</string>
+    <!-- The page's columns cross the screen one after another. -->
+    <string name="effect_columns">Columns follow</string>
+    <!-- Nothing slides: this page's icons shrink away where they are and the next page's grow there. -->
+    <string name="effect_swap">Swap in place</string>
+    <!-- App animation's own choices, beside the ones named anim_ in strings.xml. -->
+    <string name="anim_icon_card">Icon to card</string>
+    <string name="anim_rising_card">Rising card</string>
+    <string name="anim_neighbours_part">Neighbours part</string>
     <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
     <string name="open_from_icon">Open from icon</string>
     <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>
     <string name="open_from_icon_keywords">app launch opening closing return back settle grow animation</string>
+    <string name="home_steps_back">Shrink home screen</string>
+    <string name="home_steps_back_summary">The home screen shrinks and darkens a little behind an app that opens</string>
+    <string name="home_steps_back_keywords">app launch opening shrink zoom out dim shade depth background animation</string>
+    <!-- What the home screen's icons do as it comes back from an app or the lock screen. -->
+    <string name="returning_home">Returning home</string>
+    <string name="returning_home_keywords">return back close app home unlock icons settle rows rise fade in arrive animation</string>
+    <string name="returning_icons_settle">Icons settle in</string>
+    <string name="returning_rows_rise">Rows settle upward</string>
+    <string name="returning_only_unlocked">Only after unlocking</string>
+    <string name="returning_only_unlocked_summary">Plays when you unlock the phone, not each time you leave an app</string>
     <string name="status_dock_shade">Darken top and bottom edges</string>
     <string name="status_dock_shade_summary">Makes white icons and text easier to read on a bright wallpaper</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->
@@ -930,8 +1049,6 @@
     <string name="home_room_sides">Space at the sides</string>
     <string name="home_room_ends">Space at the top and bottom</string>
     <string name="drag_actions">Show actions while dragging</string>
-    <!-- Under Undo bar after removing: it is a row of the Home screen page, but every removal follows it, in the app drawer, the feed and the favorites too. -->
-    <string name="undo_remove_summary">Wherever you remove something, not only on the home screen. When off, a removal has no Undo.</string>
     <!-- What an item may be dropped on top of, and the three choices. -->
     <string name="drop_overlap">Dropping onto other items</string>
     <string name="drop_overlap_none">Not allowed</string>
@@ -1003,12 +1120,13 @@
     <string name="lock_home_layout">Lock layout</string>
     <string name="lock_home_layout_summary">Icons and widgets stay put. To unlock, hold an empty spot on the home screen, then hold the padlock</string>
     <string name="lock_relock_summary">After you unlock from the home screen, the layout locks again when you open an app or the screen turns off</string>
-    <string name="lock_drawer_order">Lock app order</string>
-    <string name="lock_drawer_order_summary">Dragging an app no longer moves it in the drawer</string>
+    <string name="lock_drawer_order">Lock app drawer</string>
+    <string name="lock_drawer_order_summary">Apps, folders, tabs and the drawer dock stay put</string>
     <!-- What a tap on the two lock buttons at the top of Settings did. -->
     <string name="lock_home_done">Icons and widgets stay put</string>
     <string name="unlock_home_done">Icons and widgets can be moved</string>
-    <string name="unlock_drawer_done">Apps can be moved in the app drawer</string>
+    <string name="unlock_drawer_done">Apps, folders and tabs can be moved in the app drawer</string>
+    <string name="drawer_locked_toast">App drawer is locked</string>
     <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again with Lock layout, on the Home screen page)</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
@@ -1089,7 +1207,7 @@
     <string name="translation_ai_title">Translated with the help of AI</string>
     <string name="translation_ai_summary">Parts of this language were translated with AI and may change. Tap to help improve it.</string>
 
-    <!-- Changed settings: on the main list, and what a search with nothing
+    <!-- Changed settings: on the Backup page, and what a search with nothing
          typed lists. -->
     <string name="changed_settings">Changed settings</string>
     <string name="changed_settings_summary">Every setting that differs from its default</string>
@@ -1144,9 +1262,40 @@
     <string name="auto_backup_colors">Before Reset all colors</string>
     <string name="auto_backup_preset">Before a preset</string>
     <string name="auto_backup_theme">Before a theme</string>
-    <plurals name="auto_backup_home_items">
-        <item quantity="one">%1$d on the home screen and dock, a folder as one</item>
-        <item quantity="other">%1$d on the home screen and dock, a folder as one</item>
+    <!-- Nebula: the page of automatic backups, a card each (AutoBackupCard). -->
+    <string name="auto_backups_about">Nebula takes these on its own. Each card shows what a restore would change.</string>
+    <string name="auto_backup_reading">Reading…</string>
+    <string name="auto_backup_unreadable">This backup can\'t be read, so there is nothing to show or restore.</string>
+    <string name="auto_backup_restore_from">Restore the backup from %1$s</string>
+    <string name="auto_backup_same">The same as your setup now</string>
+    <string name="auto_backup_change">%1$s → %2$s</string>
+    <string name="auto_backup_setting">%1$s: %2$s</string>
+    <string name="auto_backup_adds">Adds %1$s</string>
+    <string name="auto_backup_removes">Removes %1$s</string>
+    <string name="auto_backup_moves">Moves apps or widgets</string>
+    <string name="auto_backup_edits">Changes the look of apps, folders or widgets</string>
+    <string name="auto_backup_groups">Changes tabs or folders</string>
+    <string name="auto_backup_other">Other</string>
+    <string name="auto_backup_app_edits">App names or icons</string>
+    <!-- What a restore changes that has no settings row, each a line on the card under the name of its page:
+         the first two are home screens other than the one in use (landscape, unfolded; List, Search by index). -->
+    <string name="auto_backup_screens">The layout on other screens</string>
+    <string name="auto_backup_styles">The layout in other launcher styles</string>
+    <string name="auto_backup_widget_looks">The look or settings of widgets</string>
+    <string name="auto_backup_order">The order of apps and folders</string>
+    <string name="auto_backup_folder_looks">Folders with their own settings</string>
+    <string name="auto_backup_gestures">What gestures or the Home button open</string>
+    <string name="auto_backup_feed">Cards or their order</string>
+    <string name="auto_backup_themes">Adds themes back to My themes</string>
+    <string name="auto_backup_unlisted">Smaller settings</string>
+    <string name="auto_backup_more" tools:ignore="PluralsCandidate">+%1$d more</string>
+    <plurals name="auto_backup_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="auto_backup_tabs">
+        <item quantity="one">%1$d tab</item>
+        <item quantity="other">%1$d tabs</item>
     </plurals>
     <!-- Nebula: Settings > Backup, the last row of Back up. The folder's
          name stands alone while its copies are up to date. -->
@@ -1251,6 +1400,20 @@
     <!-- Edit mode: its title, the action that shows every home page, and Lock layout once locked. -->
     <string name="edit_home_title">Edit home screen</string>
     <string name="edit_all_pages">All pages</string>
+    <!-- Settings > Home screen > Edit mode: what a hold on an empty spot of the home screen opens. -->
+    <string name="edit_mode">Edit mode</string>
+    <string name="edit_buttons">Buttons</string>
+    <!-- Under Edit mode on the Home screen page: how its buttons are now. -->
+    <string name="edit_buttons_labelled">Buttons with labels</string>
+    <string name="edit_buttons_plain">Buttons without labels</string>
+    <string name="edit_labels">Button labels</string>
+    <string name="edit_labels_summary">When off, only the icons show. Hold one to see its name.</string>
+    <string name="edit_order">Button order</string>
+    <!-- Said by a screen reader on a button's drag handle; %1$s is the button. -->
+    <string name="edit_order_drag">Move %1$s</string>
+    <string name="edit_title">Title and Done button</string>
+    <string name="edit_title_summary">When off, use Back or tap the page to leave. A screen reader keeps Done.</string>
+    <string name="edit_mode_keywords">edit home screen, icon names, text, toolbar, rearrange, reorder, move</string>
     <string name="edit_layout_locked">Locked</string>
     <plurals name="a11y_badge_count">
         <item quantity="one">%1$s, %2$d notification</item>
@@ -1302,8 +1465,12 @@
     <string name="remove_again">Tap again to remove</string>
     <!-- The overlay with all the home pages, as an action and by name. -->
     <string name="page_overview">Page overview</string>
+    <!-- What the page overview opens as; its first choice is Grid (mode_grid). -->
+    <string name="previews_open">Open the page overview as</string>
+    <string name="previews_open_carousel">Carousel</string>
+    <string name="previews_open_last">As you left it</string>
+    <!-- That setting's name while it was a switch: words the settings search finds it by, never shown. -->
     <string name="previews_remember">Reopen the page overview as grid or row</string>
-    <string name="previews_remember_summary">As you left it. When off, it always opens as a grid.</string>
     <!-- The buttons in the page overview that switch between its two views. -->
     <string name="previews_as_grid">Show the pages in a grid</string>
     <string name="previews_as_row">Show the pages in a row</string>
@@ -1344,6 +1511,7 @@
     <string name="label_shadow_color">Text shadow color</string>
     <string name="text_shadow_strength">Text shadow strength</string>
     <!-- Under Text shadow strength; List is the launcher style (mode_list). -->
+    <string name="label_shadow_default_summary">Wherever Custom labels is off</string>
     <string name="text_shadow_note">For labels with a shadow, and for clocks and the List style</string>
     <string name="was_label_shadow_color">Shadow color, Label shadow color</string>
     <string name="was_text_shadow_strength">Shadow strength</string>
@@ -1376,8 +1544,20 @@
     <!-- Home screen's link to Icons and labels: the icon size, which is set there. -->
     <string name="icons_link_state">Icon size %1$d%%</string>
     <!-- Folders: what lies behind an open folder, darkened and blurred (ui/FolderBehind). -->
-    <string name="folder_behind_dim">Darken behind the folder</string>
-    <string name="folder_behind_blur">Blur behind the folder</string>
+    <string name="folder_behind">Behind folders</string>
+    <!-- Its values: what is done to what lies behind. -->
+    <string name="folder_behind_nothing">Nothing</string>
+    <string name="folder_behind_darken">Darken</string>
+    <string name="folder_behind_blurred">Blur</string>
+    <string name="folder_behind_darken_blur">Darken and blur</string>
+    <!-- The bars under it, two under the label Home screen and two under App drawer. Short, as the label and the row over them say the rest. -->
+    <string name="folder_behind_dim">Darken</string>
+    <string name="folder_behind_blur">Blur</string>
+    <!-- The same four bars with their place in the name, for settings search, Changed settings and a screen reader. -->
+    <string name="folder_behind_dim_home">Darken on the home screen</string>
+    <string name="folder_behind_blur_home">Blur on the home screen</string>
+    <string name="folder_behind_dim_drawer">Darken in the app drawer</string>
+    <string name="folder_behind_blur_drawer">Blur in the app drawer</string>
     <string name="folder_behind_blur_unsupported">This phone doesn\'t blur behind windows</string>
     <!-- Under a Blur bar, where the phone can blur but has it turned off for now (ui/BlurSupport): battery saver, the switch in Android's Developer options, or another reason. -->
     <string name="blur_off_battery_saver">Not shown while battery saver is on</string>
@@ -1460,8 +1640,6 @@
     <string name="group_shown_in_list">The main list</string>
     <!-- After "The main list" on the All tab's row in the list of tabs and folders, while Hide the All tab is on. -->
     <string name="group_all_hidden">hidden</string>
-    <string name="needs_drawer_tab_bar">Needs Tab bar, on the App drawer page</string>
-    <string name="needs_tab_not_remembered">Not used while Remember position is on</string>
     <!-- Why Default tab is greyed on the All tab's own page. -->
     <string name="needs_all_tab_shown">Not used while Hide the All tab is on</string>
     <!-- Under the folders: where they go by letter, and what Smart on one means. -->
@@ -1497,17 +1675,21 @@
     <string name="was_folder_place" translatable="false">Show folders first</string>
     <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
     <string name="was_lock_home_layout">Lock home screen layout, Lock home</string>
-    <string name="was_lock_drawer_order">Lock drawer order, Lock drawer</string>
+    <string name="was_lock_drawer_order">Lock app order, Lock drawer order, Lock drawer</string>
     <string name="was_drawer_tabs_folders">Drawer groups</string>
     <string name="was_home_tint">Colors and background</string>
     <string name="was_home_room_sides">Horizontal page padding</string>
     <string name="was_home_room_ends">Vertical page padding</string>
+    <string name="was_home_steps_back">Home steps back</string>
     <string name="was_drag_actions">Drag drop targets</string>
     <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets</string>
     <string name="was_previews_remember">Remember previews layout</string>
     <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
     <string name="was_folder_card_across">Across the screen, At the icon</string>
     <string name="was_folder_look_grow">Grows from</string>
+    <string name="was_folder_behind">Behind an open folder</string>
+    <string name="was_folder_behind_dim">Darken behind the folder</string>
+    <string name="was_folder_behind_blur">Blur behind the folder</string>
     <string name="was_folder_own_styles_reset">Reset all to the Folders page, Custom style</string>
     <string name="was_launcher_settings">Launcher settings</string>
     <string name="was_backup_folder">Copy to a folder</string>
@@ -1534,19 +1716,19 @@
          they need not match the English ones. -->
     <string name="colors_keywords">opacity, see-through, blur</string>
     <string name="theme_mode_keywords">sunset, sunrise, automatic, night</string>
-    <string name="grid_size_keywords">grid size, layout size, icons per row</string>
+    <string name="grid_size_keywords">grid size, layout size, icons per row, more columns, more rows, fewer columns, icon spacing, space between icons</string>
     <string name="wallpaper_keywords">wallpaper</string>
     <string name="change_wallpaper_keywords">change wallpaper, set wallpaper, background picture</string>
     <string name="hide_status_bar_keywords">full screen, fullscreen, notification bar, immersive</string>
     <string name="page_indicator_keywords">page dots</string>
-    <string name="dock_count_keywords">columns, number of icons</string>
+    <string name="dock_count_keywords">columns, number of icons, dock icons, more apps, more icons</string>
     <string name="dock_overlay_keywords">on top, over the home screen</string>
     <string name="drawer_frequent_row_keywords">recent apps, frequent apps, suggested apps</string>
     <string name="scroller_style_keywords">alphabet list, a-z, letter bar, index bar, fast scroller, jump to letter</string>
     <string name="letter_place_keywords">jump to letter, scroll to letter, snap, center</string>
     <string name="letter_scroll_keywords">jump to letter, snap, smooth scroll</string>
     <string name="list_behavior_keywords">scroll, swipe, gestures</string>
-    <string name="drawer_groups_keywords">tabs, folders, category, categories, organize apps, group apps</string>
+    <string name="drawer_groups_keywords">tabs, folders, category, categories, organize apps, group apps, add a tab, new tab</string>
     <string name="private_apps_keywords">password, pin code, fingerprint, app lock, lock apps</string>
     <string name="search_bar_show_keywords">google bar, google search bar, remove</string>
     <string name="web_engine_keywords">google, duckduckgo, brave, bing, ecosia, startpage, qwant, yahoo, yandex, kagi, browser</string>
@@ -1554,37 +1736,55 @@
     <string name="recent_searches_keywords">search history</string>
     <string name="index_letters_keywords">a-z, alphabet, letter grid, first letter</string>
     <string name="launcher_styles_keywords">a-z, alphabet, minimal</string>
-    <string name="feed_enabled_keywords">discover, news, minus one, left page</string>
+    <string name="feed_enabled_keywords">discover, google discover, google feed, news, minus one, left page</string>
     <string name="media_controls_keywords">music, song, player, spotify, podcast</string>
     <string name="feed_calendar_keywords">agenda, appointments</string>
     <string name="feed_contacts_keywords">favorites, favourites, people</string>
     <string name="cards_add_keywords">add widget</string>
     <string name="folder_mode_keywords">full screen, fullscreen, immersive, static, window, popup, folder position</string>
+    <string name="folder_animation_keywords">folder opening, folder closing, open folder, close folder, transition, motion</string>
     <string name="folder_side_keywords">folder position, placement, above, below, centered</string>
     <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
-    <string name="folder_preview_keywords">folder icon style, layout, grid, stack, fan</string>
+    <string name="folder_preview_keywords">apps in the folder icon, folder icon style, arrangement, preview, layout, content layout, folder content, grid, 2x2, 3x3, stack, fan, ring, star, prioritize first, first icon larger</string>
+    <string name="folder_app_size_keywords">overspill, spill over, overflow, over the edge, larger than the folder, outside</string>
+    <string name="folder_icon_plate_keywords">plate, transparent, hide background, no background, remove background</string>
     <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>
-    <string name="show_labels_keywords">app names, hide names</string>
+    <string name="show_labels_keywords">app names, hide names, hide labels, labels off, no labels, text under icons</string>
     <string name="label_size_keywords">font size, text size</string>
     <string name="label_font_keywords">custom font, text font</string>
     <string name="label_color_keywords">text color, font color, name color</string>
     <string name="icon_shape_keywords">round, circle, square, squircle</string>
     <string name="themed_icons_keywords">monochrome, material you, one color</string>
     <string name="badge_keywords">badge number, notification count, notification dot</string>
+    <string name="badge_pops_keywords">badge animation, pop, ring, pulse</string>
     <string name="popup_rows_keywords">context menu, uninstall, app info, close app</string>
+    <string name="menu_hint_keywords">more rows, overflow, scrollbar, scroll arrow, fade, fading edge</string>
+    <string name="menu_animation_keywords">long-press menu, popup, opening, motion, transition, cascade, grow, unroll, roll</string>
     <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>
-    <string name="swipe_down_keywords">notification shade, quick settings</string>
+    <string name="swipe_down_keywords">notification shade, notification panel, open notifications, quick settings</string>
     <string name="pinch_keywords">zoom, fingers</string>
+    <!-- For App drawer opening's None. -->
+    <string name="drawer_opening_keywords">none, instant, instantly, at once, no animation, without animation</string>
     <string name="gestures_vibrate_keywords">haptic feedback, haptics</string>
-    <string name="export_backup_keywords">save, file, transfer, new phone</string>
-    <string name="auto_backups_keywords">restore, undo, go back, history</string>
+    <string name="export_backup_keywords">save, file, transfer, new phone, back up, save my layout</string>
+    <string name="auto_backups_keywords">restore, restore layout, undo, go back, history</string>
     <string name="backup_folder_keywords">backup folder, sync, cloud</string>
-    <string name="import_backup_keywords">restore, transfer, migrate, nova, new phone</string>
+    <string name="import_backup_keywords">restore, restore layout, transfer, migrate, nova, new phone</string>
     <string name="quick_start_keywords">wizard, setup, onboarding</string>
-    <string name="reset_to_default_keywords">factory reset, erase, start over</string>
+    <string name="reset_to_default_keywords">factory reset, erase, start over, reset everything, reset all</string>
     <string name="whats_new_keywords">changelog, release notes</string>
     <string name="report_issue_keywords">bug, feedback, contact, problem</string>
     <string name="redraw_icons_keywords">refresh icons, broken icons, wrong icons</string>
+    <string name="home_room_keywords">icon spacing, space between icons, screen edge</string>
+    <string name="search_bar_place_keywords">position, location, top, bottom, move search bar</string>
+    <string name="lock_layout_keywords">stop icons moving, keep icons in place, rearrange, freeze</string>
+    <string name="drawer_sort_keywords">most used, app order, order of apps</string>
+    <string name="drawer_keyboard_keywords">stop keyboard opening, keyboard opens automatically, pops up, popping up</string>
+    <string name="default_launcher_keywords">home app, default home app, set as default</string>
+    <string name="smart_folders_keywords">automatic folders, auto folders, folders made by itself, app categories</string>
+    <string name="home_button_keywords">home button, home key</string>
+    <string name="theme_colors_keywords">change colors, color scheme</string>
+    <string name="home_page_transition_keywords">swipe animation, slide between pages</string>
     <!-- The sheet edit mode's button opens lists both. The button's own
          text is the short form: it has a fifth of the screen and two lines. -->
     <string name="edit_widgets_shortcuts">Widgets and shortcuts</string>
@@ -1597,4 +1797,152 @@
     <string name="about_egg_title">Well, look who is curious</string>
     <string name="about_egg_message">Five taps on an icon that does nothing. You were hoping for a secret menu, weren\'t you? This is all there is.\n\nSince you made it here: thank you for using Nebula. Sincerely.</string>
     <string name="about_egg_close">Close</string>
+    <!-- Change icon, a page of its own (ui/IconPickerPage). -->
+    <string name="icon_transparent">Transparent</string>
+    <string name="icon_source_gallery">Gallery</string>
+    <string name="icon_source_files">Files</string>
+    <string name="icon_pack_no_icon">No icon</string>
+    <!-- Spoken for an icon pack's row, which opens the whole pack. -->
+    <string name="icon_pack_all_icons">%1$s, all icons</string>
+    <!-- An icon pack for the apps in some places alone. -->
+    <string name="placed_icons">Icons on the home screen</string>
+    <string name="placed_icons_summary">Apply a separate icon pack for the home screen, dock or folders</string>
+    <string name="placed_icons_about">Gives the apps in the ticked places an icon of their own. The icon pack used for all other icons stays as it is.</string>
+    <string name="placed_icons_place">%1$s, %2$s</string>
+    <plurals name="placed_icons_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <!-- How many of the ticked apps an icon pack has an icon for: 18 of 25. -->
+    <string name="placed_icons_covers">%1$d of %2$d</string>
+    <plurals name="placed_icons_done">
+        <item quantity="one">%1$d icon changed</item>
+        <item quantity="other">%1$d icons changed</item>
+    </plurals>
+    <plurals name="placed_icons_reset_done">
+        <item quantity="one">%1$d icon reset</item>
+        <item quantity="other">%1$d icons reset</item>
+    </plurals>
+    <string name="placed_icons_same">These apps already have those icons</string>
+    <string name="placed_icons_keywords">apply icon pack, dock icons, folder icons, custom icons</string>
+    <!-- The card in Settings after an update (WhatsNewCard). -->
+    <string name="whats_new_card_hint">Tap to see what changed</string>
+    <string name="whats_new_dismiss">Dismiss</string>
+    <!-- In a test build: since the last public release. -->
+    <string name="whats_new_since_title">What\'s new since %1$s</string>
+    <!-- The drawer's New tab, and where newly installed apps go. -->
+    <string name="drawer_hide_all_tab_about">Apps and folders that are in no other tab are then not listed in the drawer. New apps are in a tab named New until you move them.</string>
+    <string name="drawer_new">New</string>
+    <string name="new_apps_to">New apps go to</string>
+    <string name="new_apps_tab_option">Tab named New, until moved or cleared</string>
+    <string name="new_apps_clear">Clear New</string>
+    <string name="new_apps_cleared">New is cleared</string>
+    <string name="new_apps_remove">Remove from New</string>
+    <string name="new_apps_removed">Removed from New</string>
+    <!-- App drawer > Order: the lists of the tabs other than All. -->
+    <string name="tab_order">Separate order for other tabs</string>
+    <string name="tab_order_sort">Sort order in other tabs</string>
+    <string name="tab_order_letters">Group by letter in other tabs</string>
+    <string name="tab_order_scrollbar">Scrollbar in other tabs</string>
+    <string name="tab_order_scroller">Scrollbar style in other tabs</string>
+    <string name="letters_fade">Fade the other letters\' apps</string>
+    <string name="letters_fade_summary">After you slide along the letters, only that letter\'s apps stay bright until you scroll or open an app</string>
+    <string name="remove_empty_pages_summary_short">They go when you leave them</string>
+    <string name="keep_empty_page">Keep one empty page</string>
+    <string name="keep_empty_page_summary">When off, every empty page goes, except the home page</string>
+    <string name="show_blank_icons">Show transparent icons</string>
+    <string name="show_blank_icons_summary">A faint checkerboard circle where each one is, to find and move them by. While you drag something they always show.</string>
+    <plurals name="icon_pack_icons">
+        <item quantity="one">%d icon</item>
+        <item quantity="other">%d icons</item>
+    </plurals>
+    <!-- What is set on the home screen itself (HowToRow): its name, how to get there, and the words people type for it. The how-to names menu rows: write each as the menu has it (Edit, Icon, Name, Hide label, Double tap, Style, Resize, Stack another widget, Widgets &amp; shortcuts, Folder style, All pages, Make home page) and Your widgets as the group on the Widgets page. -->
+    <string name="how_app">One app\'s own icon, name and label</string>
+    <string name="how_app_line">Hold the app and tap Edit, then Icon, Name or Hide label</string>
+    <string name="how_app_keywords">change icon, icon picker, icon selector, custom icon, rename app, change name, per app, single app</string>
+    <string name="how_icon_size">Size and shape of one icon or folder</string>
+    <string name="how_icon_size_line">Hold it on the home screen, tap Resize and drag an edge. Once it is larger, Edit has Tile background.</string>
+    <string name="how_icon_size_keywords">large icon, big icon, bigger icon, wide icon, tall icon, resize icon, resize app icon, resize folder, big folder, tile, free form</string>
+    <string name="how_gestures">Gestures on one icon</string>
+    <string name="how_gestures_line">Hold an icon on the home screen and tap Edit, then pick a swipe or Double tap</string>
+    <string name="how_gestures_keywords">icon swipe, swipe on icon, app gesture, double tap icon, icon action</string>
+    <string name="how_widget">One widget\'s look and size</string>
+    <string name="how_widget_line">Pick it under Your widgets, or hold it and tap Style. Resize is in the same menu.</string>
+    <string name="how_widget_keywords">widget style, widget settings, resize widget, bigger widget, clock, photo frame, battery, media player, at a glance, screen time, open folder</string>
+    <string name="how_stack_line">Hold a widget on the home screen and tap Stack another widget</string>
+    <string name="how_stack_keywords">stack widgets, smart stack, several widgets in one place</string>
+    <string name="how_add_widget">Add a widget</string>
+    <string name="how_add_widget_line">Hold an empty spot on the home screen and tap Widgets &amp; shortcuts</string>
+    <string name="how_add_widget_keywords">new widget, clock, calendar, battery, at a glance, media player, photo frame, weather</string>
+    <string name="how_folder">One folder\'s own style</string>
+    <string name="how_folder_line">Hold the folder and tap Folder style</string>
+    <string name="how_home_page">Choose the home page</string>
+    <string name="how_home_page_line">Hold an empty spot on the home screen and tap All pages. In a page\'s menu, tap Make home page.</string>
+    <string name="how_home_page_keywords">default page, main page, start page</string>
+    <!-- Widgets page: its first group, a row for each widget on the home screen, and what it says with none. Widgets &amp; shortcuts is the button in edit mode. -->
+    <string name="your_widgets">Your widgets</string>
+    <string name="your_widgets_none">No widgets yet. Hold an empty spot on the home screen and tap Widgets &amp; shortcuts.</string>
+    <!-- Icons and labels: the pages with Custom labels on, whose labels these settings do not change. As icon_size_own_on. -->
+    <string name="labels_own_on">Has its own labels: %1$s</string>
+    <string name="on_each_page">On each page</string>
+    <string name="page_labels_here">Labels as set here</string>
+    <string name="page_labels_own">Custom labels</string>
+    <string name="page_labels_off">Labels off</string>
+    <!-- Under Even row spacing on the Icons and labels page: where it applies. -->
+    <string name="label_even_rows_all_summary">Rows keep room for two-line labels: app drawer, folders, search results and Search by index</string>
+    <!-- Why a page\'s own Even row spacing is greyed. -->
+    <string name="needs_two_line_labels">Single-line labels is on for this page</string>
+    <!-- Theme: under Panels, Windows and menus and Search bars, which parts of the launcher take that style now, and which do not. %1$s: their names, joined as a list. -->
+    <string name="kind_followed">Followed by: %1$s</string>
+    <string name="kind_own">Custom style: %1$s</string>
+    <string name="kind_bare">No background: %1$s</string>
+    <!-- In the sheet those rows open: the parts a change there does not reach. -->
+    <string name="kind_sheet_own">Not changed here, with a Custom style: %1$s</string>
+    <string name="kind_sheet_bare">Not changed here, without a background: %1$s</string>
+    <!-- Words settings search finds the sheet behind Colors and background by, and Panels, Windows and menus and Search bars on Theme: what the sheet sets. -->
+    <string name="style_sheet_keywords">opacity, see-through, blur, gradient, contrast, text color, font color, accent, copy colors</string>
+    <!-- Home screen page, its link row Launcher style while Launcher styles (beta) in Labs is off: the style there is now, and where the others are. Grid, List and Index as mode_grid, mode_list and mode_index. -->
+    <!-- Words settings search finds the launcher styles by, besides their names. -->
+    <string name="home_style_keywords">home screen style, home style, home layout</string>
+    <!-- The main list: what the Labs page holds. Home screen styles are the Launcher styles. -->
+    <string name="section_labs_summary">Home screen styles, screen layouts and other experiments</string>
+    <!-- The groups of the Folders page, and of one folder's own page, after Folder icon: they are about the open folder, not its icon. -->
+    <string name="group_open_folder">Open folder</string>
+    <string name="group_open_folder_look">Open folder colors and border</string>
+    <string name="group_open_folder_apps">Apps in the open folder</string>
+    <string name="group_open_folder_layout">Open folder layout</string>
+    <!-- Long-press menu page: its first group, what is in the menu, and the last but one, how it opens and what shows that it has more rows. -->
+    <string name="group_menu_items">Menu items</string>
+    <string name="group_menu_opening">Opening and scrolling</string>
+    <string name="group_vibration">Vibration</string>
+    <!-- Both search bar pages: the group with Show Search in the bar and the bar's buttons. -->
+    <string name="group_bar_contents">In the bar</string>
+    <!-- On a part's page (the dock, folders), under Custom style while that is off: opens the style it follows. %1$s: Panels, Windows and menus or Search bars. -->
+    <string name="kind_style">%1$s style</string>
+    <string name="kind_style_summary">Changes every part that follows it</string>
+    <!-- A row that leads to a setting on another page: how it is set, and the page. "Slide · Animations page". -->
+    <string name="set_on_page">%1$s · %2$s page</string>
+    <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
+    <string name="tab_bar_empty">No tabs yet</string>
+    <string name="needs_tab_bar_on">Needs Tab bar, on the Tab bar page</string>
+    <string name="needs_no_remembered_tab">Not used while Remember position, on the App drawer page, is on</string>
+    <string name="needs_no_tab_swipe">Not used while Swipe between tabs, on the Tab bar page, is on</string>
+    <!-- A tab bar with more tabs than the screen is wide, and its two choices. -->
+    <string name="drawer_tab_fit">Tabs that don\'t fit</string>
+    <string name="tab_fit_swipe">Swipe sideways</string>
+    <string name="tab_fit_rows">Several rows</string>
+    <string name="drawer_tab_fit_keywords">wrap, two rows, multiple rows, more than one row, scroll tabs, all tabs visible</string>
+    <!-- In place of the tab bar's picture on Drawer tabs and folders while the bar is off. A tap goes to the switch. -->
+    <string name="tab_bar_hidden_notice">The tab bar is hidden, so tabs don\'t show in the drawer. Turn on Tab bar on the Tab bar page to bring them back.</string>
+    <!-- App drawer, last in Order and last in Scrollbar: whether the drawer's other tabs go their own way there. All is the All tab. -->
+    <string name="tab_order_about">Sort order and letters for every tab except All</string>
+    <string name="tab_scrollbar">Separate scrollbar for other tabs</string>
+    <string name="tab_scrollbar_about">The scrollbar and its style for every tab except All</string>
+
+    <!-- The sizes at a tap beside a home screen icon or folder being resized, read out by a screen reader. -->
+    <string name="icon_size_original">Original size</string>
+    <string name="icon_size_times" translatable="false">%1$d×</string>
+    <!-- Edit of a home screen icon or folder resized to more than one cell. -->
+    <string name="tile_background">Tile background</string>
+    <string name="tile_background_note">A plate behind the icon and its name, in the widgets\' style</string>
 </resources>

@@ -17,6 +17,7 @@ import androidx.test.uiautomator.Until
 import com.supernova.launcher.gesture.ExternalActions
 import com.supernova.launcher.gesture.GestureAction
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -51,24 +52,24 @@ class OutsideIntentTest {
         assertTrue("the home screen didn't draw", shows("workspacePager"))
         device.waitForIdle()
         closeDrawer()
+        assertFalse("the drawer didn't close", drawerShows())
     }
 
     @After
     fun closeDrawer() {
-        // Android gives the first Back to the open keyboard.
-        repeat(2) {
-            if (!device.hasObject(By.res(appId, "drawerSheet"))) return
+        // Android gives the first Back to the open keyboard: a short wait for
+        // that one. A slow phone's keyboard can take the next one too, so
+        // there is a third.
+        for (wait in listOf(KEYBOARD_WAIT_MS, WAIT_MS, WAIT_MS)) {
+            if (!drawerShows()) return
             device.pressBack()
-            device.wait(Until.gone(By.res(appId, "drawerSheet")), WAIT_MS)
+            device.wait(Until.gone(By.res(appId, "drawerSheet")), wait)
         }
     }
 
     @Test
-    fun theRunningHomeScreenTakesAnActionWithAnUnknownExtra() = opensTheDrawer(LauncherActivity::class.java, FOREIGN)
-
-    @Test
-    fun theRunningHomeScreenTakesAnActionWithAnUnknownQuery() =
-        opensTheDrawer(LauncherActivity::class.java, ExternalActions.EXTRA_QUERY)
+    fun theRunningHomeScreenTakesAnActionWithAnUnknownExtraAndQuery() =
+        opensTheDrawer(LauncherActivity::class.java, FOREIGN, ExternalActions.EXTRA_QUERY)
 
     @Test
     fun theHomeScreenStartsWithAnUnknownExtra() {
@@ -80,12 +81,8 @@ class OutsideIntentTest {
     }
 
     @Test
-    fun theTrampolineHandsOnAnActionWithAnUnknownExtra() =
-        opensTheDrawer(ActionTrampolineActivity::class.java, FOREIGN)
-
-    @Test
-    fun theTrampolineHandsOnAnActionWithAnUnknownQuery() =
-        opensTheDrawer(ActionTrampolineActivity::class.java, ExternalActions.EXTRA_QUERY)
+    fun theTrampolineHandsOnAnActionWithAnUnknownExtraAndQuery() =
+        opensTheDrawer(ActionTrampolineActivity::class.java, FOREIGN, ExternalActions.EXTRA_QUERY)
 
     @Test
     fun theOtherOpenScreensCloseOnAnUnknownExtra() {
@@ -98,12 +95,12 @@ class OutsideIntentTest {
     fun aPinRequestOfAnUnknownClassIsTurnedAway() =
         closesByItself(PinRequestActivity::class.java, LauncherApps.EXTRA_PIN_ITEM_REQUEST)
 
-    private fun opensTheDrawer(target: Class<out Activity>, key: String) {
+    private fun opensTheDrawer(target: Class<out Activity>, vararg keys: String) {
         context.startActivity(
             Intent(context, target)
                 .setAction(ExternalActions.intentAction(GestureAction.OPEN_DRAWER))
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .replaceExtras(unreadable(key))
+                .replaceExtras(unreadable(*keys))
         )
         assertTrue("the drawer didn't open", shows("drawerSheet"))
         device.waitForIdle()
@@ -126,12 +123,12 @@ class OutsideIntentTest {
         }
     }
 
-    // Extras still packed as they came from another app, the one under [key]
-    // an object of a class that exists nowhere: a Point, its class renamed in
+    // Extras still packed as they came from another app, those under [keys]
+    // objects of a class that exists nowhere: a Point, its class renamed in
     // the packed bytes to one as long. Bytes go through ISO_8859_1, which
     // keeps each as one character.
-    private fun unreadable(key: String): Bundle {
-        val readable = Bundle().apply { putParcelable(key, Point(1, 2)) }
+    private fun unreadable(vararg keys: String): Bundle {
+        val readable = Bundle().apply { keys.forEach { putParcelable(it, Point(1, 2)) } }
         val bytes = parcel { it.writeBundle(readable) }.use { it.marshall() }
         fun packed(name: String) = String(name.toByteArray(Charsets.UTF_16LE), Charsets.ISO_8859_1)
         val renamed = String(bytes, Charsets.ISO_8859_1)
@@ -144,7 +141,9 @@ class OutsideIntentTest {
         // On a copy, so the extras sent stay packed. By get, which reads the
         // object on every Android version.
         @Suppress("DEPRECATION")
-        assertThrows("the extra can be read", BadParcelableException::class.java) { Bundle(extras).get(key) }
+        keys.forEach { key ->
+            assertThrows("$key can be read", BadParcelableException::class.java) { Bundle(extras).get(key) }
+        }
         return extras
     }
 
@@ -156,11 +155,14 @@ class OutsideIntentTest {
         recycle()
     }
 
+    private fun drawerShows(): Boolean = device.hasObject(By.res(appId, "drawerSheet"))
+
     private fun shows(viewId: String): Boolean =
         device.wait(Until.hasObject(By.res(appId, viewId)), WAIT_MS)
 
     private companion object {
         const val WAIT_MS = 5_000L
+        const val KEYBOARD_WAIT_MS = 500L
 
         // A key Nebula never reads.
         const val FOREIGN = "com.example.extra.THING"

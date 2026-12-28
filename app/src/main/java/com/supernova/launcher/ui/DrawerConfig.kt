@@ -97,6 +97,18 @@ enum class DrawerTabAlign {
     object Names : SettingEnumSerializer<DrawerTabAlign>("DrawerTabAlign", entries, START)
 }
 
+// Nebula: what the drawer's tab bar does with tabs it has no room for
+// (DrawerExtras.tabFit): it scrolls sideways, or goes on in more rows
+// (DrawerTabs).
+@kotlinx.serialization.Serializable(with = DrawerTabFit.Names::class)
+enum class DrawerTabFit {
+    SWIPE,
+    ROWS;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerTabFit>("DrawerTabFit", entries, SWIPE)
+}
+
 // Nebula: which side of the drawer's tab bar the Search by index button sits
 // on (it shows while drawerSearchShow has it); OFF, never set, reads as END.
 // In the search bar's config, the side of that, OFF for not beside it
@@ -115,13 +127,16 @@ enum class DrawerIndexButton {
 
 // Nebula (H3): where the Search by index button sits, as one value: beside
 // the tab bar or beside the drawer's search bar, on its left or right
-// (IndexButtonPlace.of). A bar's place falls back to the tab bar's same
-// side while the search bar is off.
+// (IndexButtonPlace.of), or inside that at its right end (IndexInBar). A
+// bar's place falls back to the tab bar's same side while the search bar is
+// off. In the order Button placement lists them, the Sort button's too
+// (DrawerSortSide).
 @kotlinx.serialization.Serializable(with = IndexButtonPlace.Names::class)
 enum class IndexButtonPlace(val bar: Boolean, val side: DrawerIndexButton) {
     TABS_START(bar = false, side = DrawerIndexButton.START),
     TABS_END(bar = false, side = DrawerIndexButton.END),
     BAR_START(bar = true, side = DrawerIndexButton.START),
+    BAR_BESIDE_END(bar = true, side = DrawerIndexButton.END),
     BAR_END(bar = true, side = DrawerIndexButton.END);
 
     object Names : SettingEnumSerializer<IndexButtonPlace>("IndexButtonPlace", entries, TABS_END)

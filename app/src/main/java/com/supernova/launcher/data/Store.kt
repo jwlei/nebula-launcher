@@ -15,7 +15,10 @@ import androidx.datastore.preferences.preferencesDataStore
 val Context.supernovaStore by preferencesDataStore(
     name = "supernova_store",
     produceMigrations = {
-        listOf(BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration)
+        listOf(
+            BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration,
+            FolderBehindMove.Migration, EvenRowsMove.Migration
+        )
     },
     corruptionHandler = ReplaceFileCorruptionHandler { failure ->
         StoreRecovery.onCorrupt(failure)
@@ -56,6 +59,11 @@ object StoreKeys {
     // home screen opens it there again. Device-local like the onboarding
     // gate, and removed as the first run finishes.
     val onboardingStep: Preferences.Key<Int> = intPreferencesKey("onboarding_step")
+
+    // Nebula: the drawer's settings as they were stored when part of them
+    // could not be read and a change was written over them, for a build that
+    // can read them, as unreadable_model.json is for the layout.
+    val unreadDrawerExtras: Preferences.Key<String> = stringPreferencesKey("unread_drawer_extras")
 
     // Settings > Folders "Sort apps A-Z", retired (#156): it showed every
     // folder A-Z without changing its order, and kept apps from being

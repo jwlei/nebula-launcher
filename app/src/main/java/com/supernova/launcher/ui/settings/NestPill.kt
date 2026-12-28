@@ -11,8 +11,8 @@ import com.supernova.launcher.ui.theme.ContrastRatio
 
 // Nebula: how many rows a tap on a switch brings: those shown under it, but
 // for the ones a closed switch among them keeps away in its turn, and counts
-// on its own pill (Icon labels over Custom labels over its four). folds: the
-// row is such a switch, closed.
+// on its own pill (Icon labels over Custom labels over its four). A label
+// over some of them is no row to set. folds: the row is such a switch, closed.
 internal fun rowsOpened(
     rows: List<SettingItem>,
     shown: (SettingItem) -> Boolean,
@@ -22,7 +22,7 @@ internal fun rowsOpened(
     return rows.count { row ->
         val away = row.nestLevel > folded
         if (!away) folded = if (shown(row) && folds(row)) row.nestLevel else Int.MAX_VALUE
-        !away && shown(row)
+        !away && shown(row) && !(row is SettingItem.Row && row.look.label)
     }
 }
 

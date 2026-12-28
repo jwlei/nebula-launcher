@@ -19,14 +19,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // A placed folder's Edit sheet (a launcher action's too): name, Hide label
-// (folders only), icon (and Reshape, for a custom one), its Style (a Folders
-// page of its own, F1), then past a line Swipe to open folder and the swipe
-// and double tap actions. It is the app Edit sheet's layout with
-// the app-only rows (style, shape) hidden, and its preview: the icon as it
-// will look on the wallpaper, redrawn with every change (FolderEditPreview).
+// (folders only), icon (and Reshape, for a custom one), how its apps are
+// arranged in it, its Style (a Folders page of its own, F1), then past a line Swipe to open folder, what its icon
+// shows while that is on, and the swipe and double tap actions. It is the app
+// Edit sheet's layout with the app-only rows (style, shape) hidden, and its
+// preview: the icon as it will look on the wallpaper, redrawn with every
+// change (FolderEditPreview).
 // Name, label, icon and Reshape commit with Save, like the app sheet's
-// fields; the swipe switch and actions commit at once, where the app
-// sheet's wait for Save.
+// fields; the arrangement, the swipe switch and actions commit at once, where
+// the app sheet's wait for Save.
 object FolderEditSheet {
 
     // Nebula (F1): the Style row: the Folder settings' or its own, and a tap
@@ -40,9 +41,7 @@ object FolderEditSheet {
     ) {
         val context = binding.root.context
         binding.folderStyleRow.visibility = View.VISIBLE
-        binding.folderStyleValue.setText(
-            if (look().isDefault) R.string.folder_look_follow else R.string.folder_style_custom
-        )
+        sayStyle(binding, look())
         binding.folderStyleRow.setOnClickListener {
             saveAndClose()
             context.startActivity(
@@ -52,6 +51,11 @@ object FolderEditSheet {
             )
         }
     }
+
+    private fun sayStyle(binding: SheetAppEditBinding, look: com.supernova.launcher.data.FolderLook) =
+        binding.folderStyleValue.setText(
+            if (look.isDefault) R.string.folder_look_follow else R.string.folder_style_custom
+        )
 
     // Nebula: a drawer folder's icon in the drawer's dock: its entry there
     // (DrawerDock), where it sits for the preview (EditPreviewLook), and its
@@ -117,19 +121,21 @@ object FolderEditSheet {
         hideAppRows(binding)
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
         folder.hideLabel?.let { bindHideLabel(binding, it) }
+        val tile = folder.tile?.also { it.bind(binding) }
         fun edit() = EditableFolder.Edit(
             folder.named(binding.editLabel.text?.toString().orEmpty().trim()),
             folder.hideLabel != null && binding.hideLabelSwitch.isChecked,
             icon
         )
-        var swipeToOpen = folder.swipeToOpen
-        val draw = { folder.drawn(icon, swipeToOpen) }
+        val picks = FolderIconPicks(binding, viewModel, folder, icon) { sayStyle(binding, it) }
         val place = folder.place
         val render: () -> Unit = if (place == null) {
             // No wallpaper behind to preview it on (Settings), or no place
             // of its own to show it in: the Icon row shows the icon.
             binding.previewCard.visibility = View.GONE
-            FolderEditPreview.IconDrawing(scope, listOf(binding.iconValueImage), draw)::redraw
+            FolderEditPreview.IconDrawing(scope, listOf(binding.iconValueImage), picks::drawn) {
+                IconRowValue.backed(binding, it)
+            }::redraw
         } else {
             // The preview names it, as an app's does: no title.
             AppEditSheet.dressForPreview(context, viewModel, dialog, binding)
@@ -138,17 +144,18 @@ object FolderEditSheet {
             val preview = FolderEditPreview(
                 binding, scope,
                 opened = state(EditableFolder.Edit(folder.name, folder.hideLabel == true, icon)),
-                now = { state(edit()) }, shownName = folder::shown, draw = draw
+                now = { state(edit()) }, shownName = folder::shown, draw = picks::drawn
             )
             binding.editLabel.doAfterTextChanged { preview.render() }
             binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> preview.render() }
             preview::render
         }
-        bindIconRows(scope, viewModel, binding, icon, pickPhoto, folder.pickerApps, render)
-        bindSwipes(binding, viewModel, folder.swipes, swipeToOpen) {
-            swipeToOpen = it
-            // With no icon of its own it takes its first item's look.
-            render()
+        picks.render = render
+        bindIconRows(scope, viewModel, binding, icon, pickPhoto, folder.pickerApps, picks::refresh)
+        bindSwipes(binding, viewModel, folder.swipes, picks.swipeToOpen) {
+            picks.swipeToOpen = it
+            // With no icon of its own it can take its first item's look.
+            picks.refresh()
         }
         // Nebula: as it sits, on its dock's panel or not (EditPreviewLook).
         place?.let { EditPreviewLook.dress(binding, viewModel, it) }
@@ -156,6 +163,7 @@ object FolderEditSheet {
 
         val save = {
             folder.save(edit())
+            tile?.commit()
             dialog.dismiss()
         }
         binding.saveButton.setOnClickListener { save() }
@@ -237,9 +245,7 @@ object FolderEditSheet {
     ) {
         val context = binding.root.context
         fun renderIcon() {
-            binding.iconValue.text = icon.photo?.let { context.getString(R.string.icon_photo) }
-                ?: icon.name?.let { IconPickerSheet.pickLabel(viewModel, icon.pack, it) }
-                ?: context.getString(R.string.option_default)
+            IconRowValue.show(binding, viewModel, icon)
             // The default icon is the folder's own preview: nothing to fit.
             binding.reshapeRow.visibility = if (icon.isCustom) View.VISIBLE else View.GONE
             onChanged()

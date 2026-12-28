@@ -110,6 +110,7 @@ class SearchResultsAdapter(
         // An app's menu rows a screen reader also gets as actions on it.
         var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
         var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
+        var onContactInApp: (SearchResult.Contact.InApp) -> Unit = {}
     }
 
     // The best match, shown as a card with the app's own shortcuts.
@@ -289,7 +290,7 @@ class SearchResultsAdapter(
             ?: (AppDrawerAdapter.TILE_ICON_DP * density).roundToInt()
         val labelScale = look?.fit?.labelScale ?: 1f
         return FrequentAppsRowView.CellLook(iconPx.coerceAtLeast(1)) { label ->
-            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.SEARCH)
             label.setTextColor(tileLabelColor())
             if (labelScale != 1f) {
                 label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
@@ -333,7 +334,8 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Card>().mapTo(rows) { Row.Result(it) }
         results.filterIsInstance<SearchResult.Folder>().mapTo(rows) { Row.Result(it) }
         pages.mapTo(rows) { Row.Result(it) }
-        // The card already lists the top hit's shortcuts.
+        // The card already lists the top hit's shortcuts. Nebula: or is set to
+        // hide them, and then they are not to turn up down here instead.
         results.filterIsInstance<SearchResult.Shortcut>()
             .filter { topHit == null || it.packageName != topHit.app.packageName }
             .mapIndexedTo(rows) { index, shortcut -> Row.Result(shortcut, sectionStart = index == 0) }
@@ -553,8 +555,8 @@ class SearchResultsAdapter(
             binding.topHitInfo.imageTintList = ColorStateList.valueOf(cardTextColor)
             binding.topHitInfo.setOnClickListener { callbacks.onAppInfo(hit.app) }
             binding.root.contentDescription = hit.app.label
-            // The launch still grows from the app's row, as it did when the
-            // row was the target.
+            // Nebula: the launch finds the icon in the row and grows from it
+            // (LaunchIcon).
             binding.root.setOnClickListener { callbacks.onApp(binding.topHitRow, hit.app) }
             // Long-press lifts the icon, not the card: the menu opens under it and
             // the icon alone leaves the row while it is dragged.
@@ -618,7 +620,7 @@ class SearchResultsAdapter(
                     tile.appIcon.setImageResource(R.drawable.ic_folder)
                 }
                 prefs?.let {
-                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
                 }
                 tile.appLabel.text = folder.label
                 tile.appLabel.setTextColor(tileLabelColor())
@@ -639,7 +641,7 @@ class SearchResultsAdapter(
                 tile.root.alpha = 1f
                 bindIcon(tile.appIcon, app)
                 prefs?.let {
-                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                    LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
                 }
                 tile.appLabel.text = highlighted(app.label, result.highlight)
                 // Shown whatever the drawer's Labels or the app's Hide label
@@ -829,7 +831,7 @@ class SearchResultsAdapter(
             binding.resultLabel.text = shortcut.label
             // The drawer's labels, as the app tiles beside it have.
             prefs?.let {
-                LabelStyler.apply(binding.resultLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+                LabelStyler.apply(binding.resultLabel, it, onWallpaper = false, context = LabelContext.SEARCH)
             }
             binding.resultLabel.setTextColor(textColor)
             // Its app under the label: the same chat often comes from
@@ -881,23 +883,42 @@ class SearchResultsAdapter(
                     callbacks.onContactMessage(number)
                 }
             }
+            // Nebula: a chat in another app, under that app's icon.
+            contact.chats.forEach { entry ->
+                val context = binding.root.context
+                addActionButton(
+                    R.drawable.ic_action_message, context.getString(R.string.search_open_in_app, entry.app.label)
+                ) { callbacks.onContactInApp(entry) }.apply {
+                    imageTintList = null
+                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+                    val inset = context.dp(IN_APP_INSET_DP)
+                    setPadding(inset, inset, inset, inset)
+                    setImageDrawable(null)
+                    bindIcon(this, entry.app)
+                }
+            }
         }
 
         // Appends a tinted, borderless action to the row's end; reset() must
         // remove these before the holder is reused.
         private fun addActionButton(iconRes: Int, labelRes: Int, onClick: () -> Unit) {
+            addActionButton(iconRes, binding.root.context.getString(labelRes), onClick)
+        }
+
+        private fun addActionButton(iconRes: Int, label: String, onClick: () -> Unit): android.widget.ImageButton {
             val context = binding.root.context
             val button = android.widget.ImageButton(context).apply {
                 tag = ACTION_TAG
                 setImageResource(iconRes)
                 background = PressScale.borderlessRipple(context)
                 PressScale.attach(this)
-                contentDescription = context.getString(labelRes)
+                contentDescription = label
                 imageTintList = ColorStateList.valueOf(accentColor)
                 setOnClickListener { onClick() }
             }
             val size = (40 * context.resources.displayMetrics.density).toInt()
             (binding.root as ViewGroup).addView(button, ViewGroup.LayoutParams(size, size))
+            return button
         }
 
         fun bindRecent(query: String) {
@@ -1071,6 +1092,10 @@ class SearchResultsAdapter(
 
     private companion object {
         const val ACTION_TAG = "contact-action"
+
+        // An app's icon in the room of a contact's button, near the size of the
+        // two glyphs beside it.
+        const val IN_APP_INSET_DP = 7
         const val TYPE_ROW = 0
         const val TYPE_CALC = 1
         const val TYPE_HEADER = 3

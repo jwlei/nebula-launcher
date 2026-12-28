@@ -143,7 +143,13 @@
             android:paddingBottom="@dimen/space_ms">
 
             <!-- Nebula's Search by index button, on either side of the field
-                 or of the tabs below (DrawerSearchRow). -->
+                 or of the tabs below (DrawerSearchRow); the Sort button may
+                 have either side too, outside it (DrawerSortPlace). -->
+            <ImageView
+                android:id="@+id/drawerSortButtonStart"
+                style="@style/DrawerIndexButton.Sort"
+                android:contentDescription="@string/drawer_sort_button" />
+
             <ImageView
                 android:id="@+id/drawerIndexButtonStart"
                 style="@style/DrawerIndexButton"
@@ -153,7 +159,7 @@
                  wants a full-radius background with no floating label or
                  underline, and the controller paints it from the resolved
                  DRAWER surface. -->
-            <LinearLayout
+            <com.supernova.launcher.ui.SearchPill
                 android:id="@+id/drawerSearchField"
                 android:layout_width="0dp"
                 android:layout_height="56dp"
@@ -207,22 +213,33 @@
                         android:singleLine="true"
                         android:textSize="@dimen/text_body" />
                 </FrameLayout>
-            </LinearLayout>
+            </com.supernova.launcher.ui.SearchPill>
 
             <ImageView
                 android:id="@+id/drawerIndexButtonEnd"
                 style="@style/DrawerIndexButton"
                 android:contentDescription="@string/action_index_search" />
+
+            <ImageView
+                android:id="@+id/drawerSortButtonEnd"
+                style="@style/DrawerIndexButton.Sort"
+                android:contentDescription="@string/drawer_sort_button" />
         </LinearLayout>
 
         <!-- The tab bar's row. The row is what DrawerController moves,
-             spaces and hides; it places the tabs, then the button beside
-             them. -->
+             spaces and hides; it places the tabs, then the buttons beside
+             them: Search by index next to the tabs, the Sort button
+             outside it. -->
         <com.supernova.launcher.ui.DrawerTabsRow
             android:id="@+id/drawerTabsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/drawerTabsSortStart"
+            style="@style/DrawerIndexButton.Tabs.Sort"
+            android:contentDescription="@string/drawer_sort_button" />
 
         <ImageView
             android:id="@+id/drawerTabsIndexStart"
@@ -232,7 +249,7 @@
         <!-- No press ripple on a tab: the indicator (underline or bubble)
              already marks the tab picked (#588). DrawerController gives each
              tab a keyboard focus and hover highlight instead (tabFocus). -->
-        <com.google.android.material.tabs.TabLayout
+        <com.supernova.launcher.ui.DrawerTabs
             android:id="@+id/drawerTabs"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -255,6 +272,11 @@
             android:id="@+id/drawerTabsIndexEnd"
             style="@style/DrawerIndexButton.Tabs"
             android:contentDescription="@string/action_index_search" />
+
+        <ImageView
+            android:id="@+id/drawerTabsSortEnd"
+            style="@style/DrawerIndexButton.Tabs.Sort"
+            android:contentDescription="@string/drawer_sort_button" />
         </com.supernova.launcher.ui.DrawerTabsRow>
 
         <!-- The private space tab's controls; DrawerController shows it

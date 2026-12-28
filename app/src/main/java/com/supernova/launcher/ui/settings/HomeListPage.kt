@@ -134,11 +134,11 @@ class HomeListPage(
         return SettingsFold.of(R.string.list_app_look, summary = { null }, rows = listOf(
             items.toggle(R.string.list_icons, { get(it).icons }) { on -> with { copy(icons = on) } },
             items.dp(R.string.icon_size, ICON_SIZES, { get(it).iconSize }) { v -> with { copy(iconSize = v) } }
-                .waitsOn(R.string.list_icons) { !get(of(it)).icons },
+                .waitsOn(R.string.list_icons) { !get(of(it)).icons }.apply { goesOn = true },
             items.toggle(R.string.list_names, { get(it).showsNames }) { on -> with { copy(names = on) } }
                 .waitsOn(R.string.list_icons) { !get(of(it)).icons },
             items.sp(R.string.list_name_size, TEXT_SIZES, { get(it).textSize }) { v -> with { copy(textSize = v) } }
-                .waitsOn(R.string.list_names) { !get(of(it)).showsNames },
+                .waitsOn(R.string.list_names) { !get(of(it)).showsNames }.apply { goesOn = true },
             items.color(R.string.list_text_color, { get(it).color }) { v -> with { copy(color = v) } },
             items.dp(R.string.list_row_gap, 0..ROW_GAP_MAX, { get(it).gap }) { v -> with { copy(gap = v) } }
         ))

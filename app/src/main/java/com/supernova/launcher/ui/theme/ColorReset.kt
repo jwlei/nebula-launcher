@@ -1,10 +1,12 @@
 package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 
@@ -58,6 +60,15 @@ object ColorReset {
         PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
+    } + DrawerFolderBlur.writes(prefs, DrawerFolderBlur.with(prefs, null)) + labelShadows(prefs)
+
+    // The dock's, drawer's and folders' own label shadows. Written only where
+    // there are any: the pref holds their labels' sizes and fonts too, which
+    // are no part of a theme (ThemeFile takes what is written here).
+    private fun labelShadows(prefs: LauncherPrefs): List<PrefWrite<*>> {
+        val labels = LabelConfig.decode(prefs.labelConfig)
+        val plain = labels.withoutShadowLooks() == labels
+        return if (plain) emptyList() else listOf(PartWrite.labels(prefs) { withoutShadowLooks() })
     }
 
     internal fun withoutTheme(bars: SearchBarConfig) = bars.copy(

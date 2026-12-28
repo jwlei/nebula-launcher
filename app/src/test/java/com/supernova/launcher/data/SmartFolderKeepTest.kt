@@ -8,20 +8,13 @@ import org.junit.Test
 class SmartFolderKeepTest {
 
     @Test
-    fun aNewFolderNeedsTheLeastNumberOfApps() {
-        assertFalse(SmartFolderKeep.keeps(apps = MIN - 1, exists = false, minApps = MIN))
-        assertTrue(SmartFolderKeep.keeps(apps = MIN, exists = false, minApps = MIN))
-    }
-
-    @Test
-    fun aFolderThatLostAnAppStays() {
-        assertTrue(SmartFolderKeep.keeps(apps = MIN - 1, exists = true, minApps = MIN))
-        assertTrue(SmartFolderKeep.keeps(apps = 1, exists = true, minApps = MIN))
-    }
-
-    @Test
-    fun aFolderWithNoAppsLeftGoes() {
-        assertFalse(SmartFolderKeep.keeps(apps = 0, exists = true, minApps = MIN))
+    fun onlyANewFolderNeedsTheLeastNumberOfApps() {
+        fun keeps(apps: Int, exists: Boolean) = SmartFolderKeep.keeps(apps, exists, minApps = MIN)
+        assertFalse("new, one app short", keeps(MIN - 1, exists = false))
+        assertTrue("new, with enough", keeps(MIN, exists = false))
+        assertTrue("there, one app short", keeps(MIN - 1, exists = true))
+        assertTrue("there, one app left", keeps(1, exists = true))
+        assertFalse("there, none left", keeps(0, exists = true))
     }
 
     private companion object {

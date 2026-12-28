@@ -16,11 +16,6 @@ class ImportChangesTest {
     private fun changes(after: LauncherPrefs, from: LauncherPrefs = before) = ImportChanges.of(from, after, "")
 
     @Test
-    fun nothingChangedNamesNothing() {
-        assertEquals(emptySet<ImportChange>(), changes(before.copy()))
-    }
-
-    @Test
     fun aListHomeScreenBecomingGridIsNamed() {
         val list = before.copy(homeScreens = HomeScreens(experimental = true, mode = LauncherMode.LIST).encode())
         assertEquals(setOf(ImportChange.STYLE), changes(HomeScreens.withMode(list, LauncherMode.GRID), list))

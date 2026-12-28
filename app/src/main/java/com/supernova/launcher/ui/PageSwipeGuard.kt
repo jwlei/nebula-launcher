@@ -46,6 +46,11 @@ class PageSwipeGuard(
     private var decided = false
     private var held = false
 
+    // Nebula: a finger is down, and how far it goes before its direction is
+    // settled: the touch slop, or more once its hold did something (onHold).
+    private var pressed = false
+    private var room = slop
+
     // The pager scrolled under this stream's finger. Kept from the move it
     // started on until the next press, so the lift's swipe can read it.
     var pageTookStream = false
@@ -64,6 +69,8 @@ class PageSwipeGuard(
                 downY = ev.y
                 decided = false
                 pageTookStream = false
+                pressed = true
+                room = slop
                 // A press that catches a page mid-settle already has the
                 // pager dragging; taking its input away would strand it.
                 watching = pager.scrollState == ViewPager2.SCROLL_STATE_IDLE &&
@@ -84,9 +91,22 @@ class PageSwipeGuard(
                 // The pager may have started on the very last move.
                 if (watching) notePagerScrolling()
                 watching = false
+                pressed = false
                 release()
             }
         }
+    }
+
+    // Nebula: the hold under way opened edit mode. A finger that slips as it
+    // lifts turned the page there, so until the lift the pager takes only a
+    // swipe that goes further than a slip. Nothing without a finger down (a
+    // screen reader's long press): no lift would give the pager its input back.
+    fun onHold() {
+        if (!pressed || pager.scrollState != ViewPager2.SCROLL_STATE_IDLE) return
+        watching = true
+        decided = false
+        room = HOLD_ROOM_DP * pager.resources.displayMetrics.density
+        hold(true)
     }
 
     private fun edgeStartPage() = if (watching && exploring && inFront()) pager.currentItem else -1
@@ -109,7 +129,7 @@ class PageSwipeGuard(
     private fun decide(ev: MotionEvent, openingDrawer: Boolean) {
         val dy = ev.y - downY
         val drawerPull = exploring && (if (drawer) dy > 0 else openingDrawer && dy < 0)
-        val vertical = isVerticalSwipe(ev.x - downX, dy, slop, drawerPull)
+        val vertical = isVerticalSwipe(ev.x - downX, dy, room, drawerPull)
         if (vertical != null) {
             decided = true
             val claimed = iconClaims(ev.x - downX)
@@ -142,6 +162,10 @@ class PageSwipeGuard(
         // Give a screen reader's pass-through drag a little more room
         // sideways, both before the pager intercepts and during the pull.
         const val EXPLORATION_PULL_BIAS = 0.85f
+
+        // How far a finger may slip after its hold opened edit mode, three
+        // times what the pager itself asks of a swipe.
+        const val HOLD_ROOM_DP = 48
 
         // How a finger that has travelled (dx, dy) from its press settles
         // the stream: true for a swipe up or down, which the pager is kept
