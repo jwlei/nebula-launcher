@@ -1438,6 +1438,12 @@ class DrawerController(
 
     // Nebula: the top row and the ones under it, all in that header.
     private val topRows = DrawerTopRows(context, binding.drawerFrequentRow)
+
+    // Nebula: the rows' cells as places among the pinned apps, for a drag.
+    private val topRowCells by lazy {
+        val prefs = { viewModel.state.value.prefs }
+        TopRowCells(viewModel, TopRowGrid(topRows::shownRows) { columnCount(prefs()) }) { topRowApps(prefs()) }
+    }
     private val topRowsRoom = TopRowsRoom()
 
     // Nebula: closes the drawer by a pull down on it over the pages too.
@@ -3857,12 +3863,6 @@ class DrawerController(
     // Nebula: as many as its rows hold: the pinned apps, then the newest.
     private fun topRowApps(prefs: LauncherPrefs): List<LaunchableApp> =
         viewModel.topRowApps(prefs, columnCount(prefs))
-
-    // Nebula: the rows' cells as places among the pinned apps, for a drag.
-    private val topRowCells by lazy {
-        val prefs = { viewModel.state.value.prefs }
-        TopRowCells(viewModel, TopRowGrid(topRows::shownRows) { columnCount(prefs()) }) { topRowApps(prefs()) }
-    }
 
     // Nebula: whether the view is one of the top rows' cells (TopRowMenu).
     fun inTopRow(view: View): Boolean = generateSequence(view as android.view.ViewParent?) { it.parent }
