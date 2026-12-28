@@ -10,8 +10,8 @@ plugins {
 
 // Release signing: keystore.properties in local/ (the gitignored folder for
 // everything kept out of the repo; the project root also works) with
-// storeFile, storePassword, keyAlias and keyPassword. This key signs local
-// release APKs and Play uploads. Play signs the APKs it distributes.
+// storeFile, storePassword, keyAlias and keyPassword. Every tester APK, GitHub
+// release and Play upload must carry this one key, or installs can't update.
 // Without the file, release builds come out unsigned.
 val keystoreProperties = Properties().apply {
     listOf("local/keystore.properties", "keystore.properties")
@@ -80,12 +80,6 @@ android {
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"
-    }
-
-    flavorDimensions += "connectivity"
-    productFlavors {
-        create("offline") { dimension = "connectivity" }
-        create("online") { dimension = "connectivity" }
     }
 
     signingConfigs {
@@ -174,7 +168,7 @@ android {
 
     lint {
         // Everything lint found on 2026-09-24 is parked in the baseline; anything
-        // new fails the build. Regenerate by deleting the file and running lintOfflineDebug.
+        // new fails the build. Regenerate by deleting the file and running lintDebug.
         baseline = file("lint-baseline.xml")
         warningsAsErrors = true
         abortOnError = true
@@ -200,11 +194,6 @@ android {
         }
     }
 
-}
-
-// Keep one generated startup and baseline profile for both flavors.
-baselineProfile {
-    mergeIntoMain = true
 }
 
 // Settings > About > What's new shows the release notes the store listing
@@ -256,15 +245,12 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
 
 // Unit tests bring detekt along, so a change that passes its tests can't
 // skip the static checks CI runs.
-tasks.matching { it.name.startsWith("test") && it.name.endsWith("DebugUnitTest") }
-    .configureEach { finalizedBy("detekt") }
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach { finalizedBy("detekt") }
 
 // Release APKs carry the git revision, which AGP can't read in a git worktree
 // (.git is a file there): the APK then differs from F-Droid's build of the tag.
 val inGitWorktree = rootProject.file(".git").isFile
-tasks.matching {
-    it.name.startsWith("package") && (it.name.endsWith("Release") || it.name.endsWith("ReleaseBundle"))
-}.configureEach {
+tasks.matching { it.name == "packageRelease" || it.name == "packageReleaseBundle" }.configureEach {
     doFirst {
         if (inGitWorktree) throw GradleException("Build release APKs from a normal clone, not a git worktree")
     }
