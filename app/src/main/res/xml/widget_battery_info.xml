@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the Battery widget (BatteryWidgetProvider). The half-hourly update is for when Nebula isn't running to hear the level change. -->
+<!-- Nebula: the Battery widget (BatteryWidgetProvider). For when Nebula isn't running to hear the level change it sets an alarm that never wakes the phone, so the system's own update is off. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:description="@string/widget_battery_description"
@@ -13,6 +13,6 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="2"
-    android:updatePeriodMillis="1800000"
+    android:updatePeriodMillis="0"
     android:widgetCategory="home_screen"
     tools:targetApi="s" />

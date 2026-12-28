@@ -12,6 +12,16 @@ object WidgetTimes {
     private const val MS_PER_SECOND = 1000L
     private const val DAY_MS = 86_400_000L
 
+    // How long a widget stands as drawn, at most. It says what the time, the
+    // battery or the day's use make of it, and in another launcher nothing
+    // else may tell it.
+    const val LOOK_AGAIN_MS = 1_800_000L
+
+    // When a widget is next drawn by itself: at the first of the moments it
+    // is due, but no later than the half hour.
+    fun nextLook(nowMs: Long, vararg dueMs: Long?): Long =
+        dueMs.filterNotNull().fold(nowMs + LOOK_AGAIN_MS) { first, due -> minOf(first, due) }
+
     fun nextMidnight(nowMs: Long, zone: ZoneId): Long =
         date(nowMs, zone).plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
 

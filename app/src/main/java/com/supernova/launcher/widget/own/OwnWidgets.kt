@@ -105,7 +105,8 @@ object OwnWidgets {
     // From the app's start: what only a running app can be told. The battery's
     // level is sent to no one who isn't listening, and Screen time moves on
     // with every return to the home screen. Without it the widgets still
-    // follow the charger, the alarm and the half hour.
+    // follow the alarm and the half hour, by alarms of their own that never
+    // wake the phone (OwnViews.wake).
     fun start(app: Application) {
         val battery = object : BroadcastReceiver() {
             private var last = -1 to false
@@ -143,7 +144,17 @@ object OwnWidgets {
                 MediaWatch.ensure(app)
             }
 
-            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+            // Nebula: the widgets' alarms go as the app is force stopped: the
+            // first screen of it sets them again, by a drawing. The battery's
+            // broadcast above does it for the others.
+            private var alarmsSet = false
+            override fun onActivityCreated(activity: Activity, state: Bundle?) {
+                if (alarmsSet) return
+                alarmsSet = true
+                OwnWidget.PHOTO.redraw(app)
+                if (activity !is LauncherActivity) OwnWidget.SCREEN_TIME.redraw(app)
+                run { com.supernova.launcher.widget.CalendarWidgetProvider.refreshAll(app) }
+            }
             override fun onActivityStarted(activity: Activity) = Unit
             override fun onActivityPaused(activity: Activity) {
                 if (activity is LauncherActivity) MediaTicker.homeLeft()
@@ -274,5 +285,5 @@ internal object OwnViews {
 
     private const val DEFAULT_DP = 110
     // A minute; newer Androids may widen it to a few.
-    private const val WAKE_WINDOW_MS = 60_000L
+    const val WAKE_WINDOW_MS = 60_000L
 }

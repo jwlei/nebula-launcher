@@ -39,6 +39,12 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
         CalendarWidgetJob.schedule(context)
     }
 
+    // Nebula: access to the calendar may have been given in the phone's
+    // settings since.
+    override fun received(context: Context, intent: Intent) {
+        if (intent.action == ACTION_DUE) CalendarWidgetJob.schedule(context)
+    }
+
     override fun onDisabled(context: Context) {
         if (!CalendarWidgetProvider.any(context)) CalendarWidgetJob.cancel(context)
         // Nebula: what is playing is no longer asked for, if no Media widget is left.
@@ -91,9 +97,8 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                 views.setOnClickPendingIntent(R.id.widgetGlanceRow, open(context, widgetId, line, playing))
             }
             manager.updateAppWidget(widgetId, views)
-            Glance.wakeAt(line, now, ZoneId.systemDefault())?.let {
-                OwnViews.wake(context, GlanceWidgetProvider::class.java, ACTION_DUE, widgetId, it)
-            }
+            val next = WidgetTimes.nextLook(now, Glance.wakeAt(line, now, ZoneId.systemDefault()))
+            OwnViews.wake(context, GlanceWidgetProvider::class.java, ACTION_DUE, widgetId, next)
         }
 
         private fun say(context: Context, line: Glance.Line, inputs: Glance.Inputs, playing: MediaWatch.Now?): String =

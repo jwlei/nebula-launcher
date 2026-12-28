@@ -12,12 +12,15 @@ import android.os.Build
 import android.view.View
 import android.widget.RemoteViews
 import com.supernova.launcher.R
+import com.supernova.launcher.widget.own.OwnViews
+import com.supernova.launcher.widget.own.WidgetTimes
 import java.time.LocalDate
 import java.time.ZoneId
 
 // Nebula: the Calendar widget: today's date over the coming week's events
 // (CalendarWidgetService lists them). It follows the calendar through
-// CalendarWidgetJob, turns the day over at midnight with an alarm, and
+// CalendarWidgetJob, turns the day over at midnight and drops the events that
+// are over each half hour with an alarm that never wakes the phone, and
 // without calendar access shows a line that asks for it
 // (CalendarPermissionActivity).
 class CalendarWidgetProvider : AppWidgetProvider() {
@@ -43,6 +46,8 @@ class CalendarWidgetProvider : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
         if (intent.action == ACTION_MIDNIGHT || intent.action in REFRESH_ON) refreshAll(context)
+        // Nebula: access may have been given in the phone's settings since.
+        if (intent.action == ACTION_MIDNIGHT) CalendarWidgetJob.schedule(context)
     }
 
     companion object {
@@ -131,11 +136,14 @@ class CalendarWidgetProvider : AppWidgetProvider() {
         )
 
         // A minute past midnight, give or take: "Today" and "Tomorrow" move
-        // on. An inexact alarm needs no permission.
+        // on. Nebula: or the half hour, if that is sooner (WidgetTimes). An
+        // inexact alarm needs no permission.
         private fun scheduleMidnight(context: Context) {
             val zone = ZoneId.systemDefault()
-            val next = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).plusMinutes(1).toInstant().toEpochMilli()
-            context.getSystemService(AlarmManager::class.java)?.set(AlarmManager.RTC, next, midnightIntent(context))
+            val midnight = LocalDate.now(zone).plusDays(1).atStartOfDay(zone).plusMinutes(1).toInstant().toEpochMilli()
+            val next = WidgetTimes.nextLook(System.currentTimeMillis(), midnight)
+            context.getSystemService(AlarmManager::class.java)
+                ?.setWindow(AlarmManager.RTC, next, OwnViews.WAKE_WINDOW_MS, midnightIntent(context))
         }
     }
 }

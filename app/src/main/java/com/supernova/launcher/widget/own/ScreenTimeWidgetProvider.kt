@@ -25,7 +25,8 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
 
         private const val ACTION_AGAIN = "com.jwlei.nebula.widget.SCREEN_TIME_AGAIN"
         // Nebula: today's count starts over at midnight, whether or not
-        // anyone comes back to the home screen then.
+        // anyone comes back to the home screen then. Also each half hour, for
+        // a widget in another launcher, whose return no one tells it of.
         private const val ACTION_MIDNIGHT = "com.jwlei.nebula.widget.SCREEN_TIME_MIDNIGHT"
         // The heading and the total, and each app's row under them.
         private const val HEAD_DP = 84
@@ -79,8 +80,9 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             }
             views.setOnClickPendingIntent(R.id.widgetScreenTimeRoot, tap)
             manager.updateAppWidget(widgetId, views)
-            val midnight = WidgetTimes.nextMidnight(System.currentTimeMillis(), ZoneId.systemDefault())
-            OwnViews.wake(context, ScreenTimeWidgetProvider::class.java, ACTION_MIDNIGHT, widgetId, midnight)
+            val now = System.currentTimeMillis()
+            val next = WidgetTimes.nextLook(now, WidgetTimes.nextMidnight(now, ZoneId.systemDefault()))
+            OwnViews.wake(context, ScreenTimeWidgetProvider::class.java, ACTION_MIDNIGHT, widgetId, next)
         }
     }
 }

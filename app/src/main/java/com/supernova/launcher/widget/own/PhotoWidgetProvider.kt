@@ -18,6 +18,9 @@ import java.time.ZoneId
 // the gallery, and kept as copies (PhotoStore).
 class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
 
+    // Nebula: whose turn it is goes by the local clock.
+    override val redrawOn = setOf(Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+
     override fun received(context: Context, intent: Intent) {
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
@@ -62,8 +65,7 @@ class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
             val now = System.currentTimeMillis()
             val zone = ZoneId.systemDefault()
             val turn = PhotoTurns.index(now, settings.every, settings.skipped, files.size, zone)
-            // Nebula: woken on the turn itself; the half-hourly update alone
-            // could come half an hour late.
+            // Nebula: woken on the turn itself, the only thing that changes it.
             PhotoTurns.nextAt(now, settings.every, files.size, zone)?.let {
                 OwnViews.wake(context, PhotoWidgetProvider::class.java, ACTION_TURN, widgetId, it)
             }

@@ -16,6 +16,11 @@ import com.supernova.launcher.widget.WidgetIntents
 // battery settings.
 class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
 
+    override val redrawOn = setOf(ACTION_AGAIN)
+
+    override fun deleted(context: Context, widgetIds: IntArray) =
+        OwnViews.unwake(context, BatteryWidgetProvider::class.java, ACTION_AGAIN, widgetIds)
+
     // The phone's battery now, asked of the system: no broadcast to wait for
     // (the battery's last one is kept by Android, for anyone to read).
     class Level(val percent: Int, val charging: Boolean, val leftMs: Long?) {
@@ -106,6 +111,10 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
             val open = WidgetIntents.opens(context, "battery/$widgetId", Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
             views.setOnClickPendingIntent(R.id.widgetBatteryRoot, open)
             manager.updateAppWidget(widgetId, views)
+            // Nebula: only a running app hears the level change (OwnWidgets.start).
+            // In another launcher Nebula may not run, and looks this often.
+            val next = WidgetTimes.nextLook(System.currentTimeMillis())
+            OwnViews.wake(context, BatteryWidgetProvider::class.java, ACTION_AGAIN, widgetId, next)
         }
 
         // "Charging, 40 min left", "Charging", "Full", "Low battery" or nothing.
@@ -118,6 +127,7 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
             else -> ""
         }
 
+        private const val ACTION_AGAIN = "com.jwlei.nebula.widget.BATTERY_AGAIN"
         private const val TRACK_ALPHA = 0.22f
         private const val RING_INSET_DP = 24
         private const val RING_MIN_PX = 48

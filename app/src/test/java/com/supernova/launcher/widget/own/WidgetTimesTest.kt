@@ -20,6 +20,15 @@ class WidgetTimesTest {
         assertEquals(at("2026-12-17T23:00:00Z"), WidgetTimes.nextMidnight(at("2026-12-16T23:00:01Z"), oslo))
     }
 
+    @Test
+    fun `a widget is drawn again when it is due, and within the half hour`() {
+        val now = 1_000_000L
+        val halfHour = now + WidgetTimes.LOOK_AGAIN_MS
+        assertEquals(halfHour, WidgetTimes.nextLook(now))
+        assertEquals(halfHour, WidgetTimes.nextLook(now, null, halfHour + 1))
+        assertEquals(now + 5, WidgetTimes.nextLook(now, halfHour + 1, now + 5))
+    }
+
     // India is half an hour off UTC: its hours turn on its own hour.
     @Test
     fun anHourTurnsOnTheLocalHour() {
