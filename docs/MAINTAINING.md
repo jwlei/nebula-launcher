@@ -648,7 +648,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      link to this file.
    - `README.md` only for a feature people would choose Nebula for, or a line
      the release made untrue. It stays short: the list of every feature is on
-     the [Nebula page](https://www.jleiros.com/nebula/#everything).
+     [Nebula's features page](https://www.jleiros.com/nebula/features/).
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.
 2. `./gradlew --no-daemon :app:assembleRelease -x :app:lintVitalRelease`, with

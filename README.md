@@ -81,17 +81,9 @@ every preset, layout and icon pack.
 - **Screen readers:** every drag and gesture is also an action in the reader's
   menu
 
-**[See everything in Nebula](https://www.jleiros.com/nebula/#everything)** on
-the Nebula page. The [guide](https://www.jleiros.com/nebula/guide/) explains how
+**[See all features](https://www.jleiros.com/nebula/features/)** on the Nebula
+page. The [guide](https://www.jleiros.com/nebula/guide/) explains how
 each feature works and where to find it.
-
-### What's different from Super Launcher
-
-The biggest additions are live previews in Settings, presets and themes, blur
-and shadows for every part, Material You across the launcher, Search by index,
-the drawer dock, private apps, Nebula's own widgets and widget stacks,
-resizable icons and the choice of animations. Nebula is its own app
-(`com.jwlei.nebula`), so both can be installed at once.
 
 ## Install
 
