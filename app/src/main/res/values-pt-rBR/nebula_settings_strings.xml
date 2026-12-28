@@ -742,6 +742,7 @@
     <string name="badge_corner">Raio dos cantos dos emblemas</string>
     <string name="badge_style_sender">Foto do remetente ou símbolo do app</string>
     <string name="badge_style_number">Número</string>
+    <string name="badges_new_apps">Um app recém-instalado também tem um ponto até você abri-lo</string>
     <string name="badge_pops">Animar emblemas de notificação</string>
     <string name="badge_pops_summary">Um emblema que chega enquanto você vê o ícone surge crescendo e encolhe ao sumir</string>
     <string name="badge_number_color">Cor do número dos emblemas</string>
@@ -1181,6 +1182,7 @@
     <string name="previews_as_grid">Mostrar as páginas em grade</string>
     <string name="previews_as_row">Mostrar as páginas em fileira</string>
     <string name="a11y_paused_app">%1$s, pausado</string>
+    <string name="a11y_new_app">%1$s, novo</string>
     <string name="a11y_letter_apps">Apps na letra %1$s</string>
     <string name="settings_search_showing">Mostrando resultados para “%1$s”</string>
     <string name="settings_search_mentions">Mencionado nas descrições</string>

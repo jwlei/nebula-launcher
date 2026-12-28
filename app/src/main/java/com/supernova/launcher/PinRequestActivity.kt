@@ -9,18 +9,19 @@ import android.content.pm.LauncherApps
 import android.content.pm.LauncherApps.PinItemRequest
 import android.content.pm.ShortcutInfo
 import android.os.Bundle
+import android.os.Process
 import android.os.UserManager
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.widget.SupernovaWidgetHost
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerShortcut
-import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.DrawerShortcuts
 import com.supernova.launcher.data.PinPlacement
 import com.supernova.launcher.data.WidgetIdSources
 import com.supernova.launcher.data.withShortcut
-import com.supernova.launcher.ui.DrawerLock
 import com.supernova.launcher.ui.OutsideIntent
 import com.supernova.launcher.ui.PendingStarts
 import com.supernova.launcher.ui.PinAnswer
@@ -88,8 +89,8 @@ class PinRequestActivity : AppCompatActivity() {
         }
 
         val request = pinRequest()
-        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.desktopLocked, DrawerLock.on(prefs))) {
-            PinAnswer.ASK_SHORTCUT -> request?.let { confirmShortcut(it, prefs) }
+        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.desktopLocked)) {
+            PinAnswer.ASK_SHORTCUT -> request?.let { confirmShortcut(it) }
             PinAnswer.ASK_WIDGET -> request?.let(::confirmWidget)
             PinAnswer.LOCKED -> giveUp(R.string.desktop_locked_toast)
             PinAnswer.NONE -> finish()
@@ -103,30 +104,24 @@ class PinRequestActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    // Nebula: on the home screen or in the drawer's list, whichever isn't locked.
-    private fun confirmShortcut(request: PinItemRequest, prefs: LauncherPrefs) {
+    // Nebula: on the home screen or in the drawer's list, locked or not
+    // (PinAnswer).
+    private fun confirmShortcut(request: PinItemRequest) {
         val shortcut = request.shortcutInfo
         if (shortcut == null) {
             finish()
             return
         }
         val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`).toString()
-        val drawer = !DrawerLock.on(prefs)
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setTitle(getString(if (drawer) R.string.pin_shortcut_where else R.string.pin_shortcut_title, label))
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.pin_shortcut_where, label))
             .setNegativeButton(R.string.cancel) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
-        if (!prefs.desktopLocked) {
-            dialog.setPositiveButton(if (drawer) R.string.add_to_home_short else R.string.add_to_home) { _, _ ->
-                accept(request) { addToHome(shortcut, label) }
-            }
-        }
-        if (drawer) {
-            dialog.setNeutralButton(R.string.settings_section_drawer) { _, _ ->
+            .setPositiveButton(R.string.add_to_home_short) { _, _ -> accept(request) { addToHome(shortcut, label) } }
+            .setNeutralButton(R.string.settings_section_drawer) { _, _ ->
                 accept(request) { addToDrawer(shortcut, label) }
             }
-        }
-        dialog.show()
+            .setOnCancelListener { finish() }
+            .show()
     }
 
     // Accepting pins the shortcut to this launcher, which can then start it.
@@ -138,7 +133,16 @@ class PinRequestActivity : AppCompatActivity() {
         val added = DrawerShortcut(
             serialOf(shortcut), shortcut.`package`, shortcut.id, label, System.currentTimeMillis()
         )
-        withContext(NonCancellable) { preferences.updateDrawerExtras { it.withShortcut(added) } }
+        val private = getSystemService(LauncherApps::class.java)
+            ?.let { WidgetPickerGroups.isPrivateSpace(it, shortcut.userHandle) } == true
+        val entry = DrawerShortcuts.entry(added)
+            .copy(privateSpace = private, work = !private && shortcut.userHandle != Process.myUserHandle())
+        withContext(NonCancellable) {
+            // Added again, it stays where it was put.
+            val known = DrawerExtras.of(preferences.snapshot()).shortcuts.any(added::isSameAs)
+            preferences.updateDrawerExtras { it.withShortcut(added) }
+            if (!known) preferences.placeNewShortcut(entry)
+        }
         say(getString(R.string.added_to_drawer))
         finish()
     }

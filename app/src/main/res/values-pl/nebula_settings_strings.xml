@@ -747,6 +747,7 @@
     <string name="badge_corner">Promień zaokrąglenia plakietki</string>
     <string name="badge_style_sender">Zdjęcie nadawcy lub symbol aplikacji</string>
     <string name="badge_style_number">Liczba</string>
+    <string name="badges_new_apps">Nowo zainstalowana aplikacja też ma kropkę, dopóki jej nie otworzysz</string>
     <string name="badge_pops">Animuj plakietki powiadomień</string>
     <string name="badge_pops_summary">Gdy widzisz ikonę, nowa plakietka na niej rośnie, a znikająca się kurczy</string>
     <string name="badge_number_color">Kolor liczby na plakietce</string>
@@ -1192,6 +1193,7 @@
     <string name="previews_as_grid">Pokaż strony w siatce</string>
     <string name="previews_as_row">Pokaż strony w rzędzie</string>
     <string name="a11y_paused_app">%1$s, wstrzymano</string>
+    <string name="a11y_new_app">%1$s, nowa</string>
     <string name="a11y_letter_apps">Aplikacje na literę %1$s</string>
     <string name="settings_search_showing">Wyniki dla „%1$s”</string>
     <string name="settings_search_mentions">Wspomniane w opisach</string>

@@ -108,6 +108,9 @@ class BadgeDrawable(
     // Nebula: how it comes or goes just now; null at rest (BadgePops).
     internal var pop: BadgePop? = null
 
+    // Nebula: the dot of an app not opened yet, not a notification's.
+    internal var marksNew = false
+
     // draw() runs per frame; the label and metrics holder never change.
     private val label = if (count > MAX_COUNT) "$MAX_COUNT+" else count.toString()
     private val metrics = Paint.FontMetrics()
@@ -221,7 +224,10 @@ class BadgeDrawable(
         // none: what a screen reader says with its name (IconDescriptions).
         // Nebula: one on its way out stands for none.
         fun countOf(icon: Drawable?): Int =
-            ((icon as? BadgeDrawable)?.takeIf { it.pop?.was == null }?.count ?: 0).coerceAtLeast(0)
+            ((icon as? BadgeDrawable)?.takeIf { it.pop?.was == null && !it.marksNew }?.count ?: 0).coerceAtLeast(0)
+
+        // Nebula: whether a shown icon has the dot of a new app.
+        fun marksNew(icon: Drawable?): Boolean = (icon as? BadgeDrawable)?.marksNew == true
 
         const val DEFAULT_BADGE_COLOR = 0xFFE53935.toInt()
         const val DEFAULT_TEXT_COLOR = 0xFFFFFFFF.toInt()

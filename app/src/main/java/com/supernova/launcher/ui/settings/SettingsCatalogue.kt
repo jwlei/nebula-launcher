@@ -1935,7 +1935,8 @@ object SettingsCatalogue {
                     set = { enabled ->
                         viewModel.set(Pref.badges, enabled)
                         if (enabled) actions.onBadgesEnabled()
-                    }
+                    },
+                    subtitle = R.string.badges_new_apps
                 ),
                 rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badges }.nested(),
                 rows.choice(

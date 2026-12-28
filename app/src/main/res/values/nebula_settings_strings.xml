@@ -948,6 +948,7 @@
     <string name="badge_style_sender">Sender\'s picture or app symbol</string>
     <string name="badge_style_number">Number</string>
     <!-- Under Badge style, for any of the styles. -->
+    <string name="badges_new_apps">A newly installed app also has a dot until you open it</string>
     <string name="badge_pops">Animate notification dots</string>
     <string name="badge_pops_summary">A badge that arrives while you see its icon grows in, and shrinks away when it goes</string>
     <string name="badge_number_color">Badge number color</string>
@@ -1513,6 +1514,7 @@
     <string name="previews_as_grid">Show the pages in a grid</string>
     <string name="previews_as_row">Show the pages in a row</string>
     <string name="a11y_paused_app">%1$s, paused</string>
+    <string name="a11y_new_app">%1$s, new</string>
     <!-- Said by a screen reader as a letter's apps open on the List or Index home screen; %1$s is the letter. -->
     <string name="a11y_letter_apps">Apps under %1$s</string>
     <string name="settings_search_showing">Showing results for “%1$s”</string>

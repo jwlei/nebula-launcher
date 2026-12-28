@@ -19,6 +19,8 @@ data class LauncherUiState(
     val iconChanges: IconChanges = IconChanges(),
     // Nebula: the keys of the apps on the drawer's New tab (NewApps).
     val newApps: Set<String> = emptySet(),
+    // Nebula: and of the new apps not opened yet, which have a dot.
+    val unopened: Set<String> = emptySet(),
     // False only for the stateIn placeholder; the collector skips rendering
     // until the real persisted state has decoded, killing the empty-then-
     // populated first-frame flash.
@@ -43,5 +45,5 @@ data class LauncherUiState(
         last.model === model && last.prefs === prefs && last.apps === apps &&
             last.iconGeneration == iconGeneration && last.privateSpace == privateSpace &&
             last.pausedApps == pausedApps && last.iconChanges == iconChanges &&
-            last.newApps == newApps
+            last.newApps == newApps && last.unopened == unopened
 }

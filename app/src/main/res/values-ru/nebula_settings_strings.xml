@@ -747,6 +747,7 @@
     <string name="badge_corner">Радиус углов бейджей</string>
     <string name="badge_style_sender">Фото отправителя или символ приложения</string>
     <string name="badge_style_number">Число</string>
+    <string name="badges_new_apps">У недавно установленного приложения тоже есть точка, пока вы его не откроете</string>
     <string name="badge_pops">Анимировать точки уведомлений</string>
     <string name="badge_pops_summary">Если иконка видна на экране, новый бейдж плавно вырастает, а исчезая — сжимается</string>
     <string name="badge_number_color">Цвет числа на бейдже</string>
@@ -1192,6 +1193,7 @@
     <string name="previews_as_grid">Показать страницы сеткой</string>
     <string name="previews_as_row">Показать страницы в ряд</string>
     <string name="a11y_paused_app">%1$s, приостановлено</string>
+    <string name="a11y_new_app">%1$s, новое</string>
     <string name="a11y_letter_apps">Приложения на %1$s</string>
     <string name="settings_search_showing">Результаты по запросу «%1$s»</string>
     <string name="settings_search_mentions">Упоминается в описаниях</string>

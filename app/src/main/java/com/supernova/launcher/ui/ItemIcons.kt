@@ -57,7 +57,9 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             ?.let { badgeTarget(it, userSerial, shortcutId, className) }
         // Nebula: one just gone is still drawn, on its way out (BadgePops).
         val held = BadgePops.shown(listOfNotNull(target), SupernovaNotificationListener.badgeState.value)
-        if (shown == null || packageName == null || held.count <= 0) return shown
+        if (shown == null || packageName == null || held.count <= 0) {
+            return if (shortcutId == null) withNewDot(shown, packageName, className, userSerial) else shown
+        }
         // The icon's dominant color, computed and cached at render time: what
         // Dots are colored with and what a picture-less Dynamic badge falls
         // back to. Before the first render the badge color stands in.
@@ -74,6 +76,19 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             }
         }
         return badge
+    }
+
+    // Nebula: an app not opened since it was installed has a dot where nothing
+    // counts on it. Whichever Badged apps are picked: it came after them.
+    fun isNew(packageName: String?, className: String?, userSerial: Long): Boolean {
+        val state = viewModel.state.value
+        return state.prefs.badges && "$userSerial/$packageName/${className.orEmpty()}" in state.unopened
+    }
+
+    private fun withNewDot(icon: Drawable?, packageName: String?, className: String?, userSerial: Long): Drawable? {
+        if (icon == null || !isNew(packageName, className, userSerial)) return icon
+        val color = viewModel.appCatalog().dominantColorFor(userSerial, packageName, className)
+        return BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density).newDot(icon, color)
     }
 
     // Nebula: a private app's padlock (LockBadge) while the lock is open, so

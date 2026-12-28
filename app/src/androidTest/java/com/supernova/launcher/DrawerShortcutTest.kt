@@ -14,6 +14,8 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerShortcuts
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.supernovaStore
@@ -21,6 +23,7 @@ import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.ExternalActions
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -56,10 +59,18 @@ class DrawerShortcutTest {
             preferences.set(Pref.drawerGroups, emptySet())
             preferences.set(Pref.smartFolders, false)
             preferences.set(Pref.drawerExtras, DrawerExtras().encode())
+            preferences.set(Pref.badges, true)
+            preferences.set(Pref.desktopLocked, false)
         }
         home()
-        val shortcut = ShortcutInfo.Builder(context, ID)
-            .setShortLabel(NAME)
+        addToDrawer(ID, NAME)
+        waitFor { shortcuts().size == 1 }
+        openDrawer()
+    }
+
+    private fun addToDrawer(id: String, name: String) {
+        val shortcut = ShortcutInfo.Builder(context, id)
+            .setShortLabel(name)
             .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
             .setIntent(Intent(context, SettingsActivity::class.java).setAction(Intent.ACTION_VIEW))
             .build()
@@ -67,8 +78,6 @@ class DrawerShortcutTest {
             context.getSystemService(ShortcutManager::class.java).requestPinShortcut(shortcut, null)
         }
         click(By.text(context.getString(R.string.settings_section_drawer)))
-        waitFor { shortcuts().size == 1 }
-        openDrawer()
     }
 
     @After
@@ -89,6 +98,32 @@ class DrawerShortcutTest {
             "didn't open", device.wait(Until.findObject(By.res(context.packageName, "settingsRecycler")), START_MS)
         )
     }
+
+    @Test
+    fun itHasTheDotOfANewAppUntilItIsOpened() {
+        find(By.desc(context.getString(R.string.a11y_new_app, NAME))).click()
+        find(By.res(context.packageName, "settingsRecycler"))
+        openDrawer()
+        find(By.desc(NAME))
+    }
+
+    @Test
+    fun withBothLocksOnItIsStillOfferedAndGoesWhereNewAppsGo() {
+        val tab = DrawerGroup("Sites", emptySet(), id = "sites")
+        runBlocking {
+            preferences.set(Pref.desktopLocked, true)
+            preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
+            preferences.set(Pref.drawerGroups, setOf(tab.encode()))
+            preferences.updateDrawerExtras { it.copy(locked = true, newAppsTo = tab.id) }
+        }
+        home()
+        addToDrawer("$ID&second", "Aab site")
+        waitFor { shortcuts().size == 2 }
+        waitFor { members().singleOrNull()?.let(DrawerShortcuts::isKey) == true }
+    }
+
+    private fun members() =
+        runBlocking { preferences.snapshot() }.drawerGroups.mapNotNull(DrawerGroup::decode).single().members
 
     @Test
     fun itsMenuTakesItOutAgain() {

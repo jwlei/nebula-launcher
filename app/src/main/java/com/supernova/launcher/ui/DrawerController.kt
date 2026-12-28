@@ -167,7 +167,9 @@ class DrawerController(
             val marked = HiddenMark.marks(hiddenAppsShown, state.prefs.hiddenApps, viewModel.hiddenKey(app))
             val name = HiddenMark.spoken(context, app.label, marked).toString()
             val paused = state.pausedApps.isPaused(app.userSerial, app.packageName)
-            context.resources.withBadgeCount(context.resources.withPaused(name, paused), badgeCount(app))
+            val count = badgeCount(app)
+            val said = context.resources.withPaused(name, paused)
+            context.resources.withBadgeCount(context.resources.withNew(said, count == 0 && showsNew(app)), count)
         }
     }
 
@@ -1582,6 +1584,7 @@ class DrawerController(
 
     // Nebula: the count an app's badge shows (ItemIcons), for its spoken name.
     var badgeCount: (LaunchableApp) -> Int = { 0 }
+    var showsNew: (LaunchableApp) -> Boolean = { false }
 
     // Nebula: the paged style's page indicator, under its pages.
     private val pageDots = DrawerPageDots(binding.drawerPageIndicator, binding.drawerPager)

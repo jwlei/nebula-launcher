@@ -69,6 +69,9 @@ object UsageKeys {
     val newApps: Preferences.Key<Set<String>> = stringSetPreferencesKey("new_apps")
     val newAppsUntil: Preferences.Key<Long> = longPreferencesKey("new_apps_until")
 
+    // Nebula: "key=epochMillis" for each new app not opened yet, which has a dot.
+    val unopened: Preferences.Key<Set<String>> = stringSetPreferencesKey("unopened_apps")
+
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }
 

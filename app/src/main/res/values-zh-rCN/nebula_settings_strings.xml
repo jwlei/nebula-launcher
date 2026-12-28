@@ -732,6 +732,7 @@
     <string name="badge_corner">角标圆角半径</string>
     <string name="badge_style_sender">发送者头像或应用标志</string>
     <string name="badge_style_number">数字</string>
+    <string name="badges_new_apps">新安装的应用在打开之前也会显示圆点</string>
     <string name="badge_pops">通知角标动画</string>
     <string name="badge_pops_summary">图标在屏幕上可见时，角标出现会逐渐放大，消失会逐渐缩小</string>
     <string name="badge_number_color">角标数字颜色</string>
@@ -1159,6 +1160,7 @@
     <string name="previews_as_grid">以网格显示页面</string>
     <string name="previews_as_row">以横排显示页面</string>
     <string name="a11y_paused_app">%1$s，已暂停</string>
+    <string name="a11y_new_app">%1$s，新应用</string>
     <string name="a11y_letter_apps">%1$s 下的应用</string>
     <string name="settings_search_showing">显示“%1$s”的结果</string>
     <string name="settings_search_mentions">说明中提及</string>

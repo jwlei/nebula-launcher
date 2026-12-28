@@ -732,6 +732,7 @@
     <string name="badge_corner">バッジの角の丸み</string>
     <string name="badge_style_sender">送信者の画像またはアプリの記号</string>
     <string name="badge_style_number">数字</string>
+    <string name="badges_new_apps">新しくインストールしたアプリにも、開くまでドットが付きます</string>
     <string name="badge_pops">通知バッジをアニメーション表示</string>
     <string name="badge_pops_summary">アイコンが見えているときに付いたバッジは拡大しながら現れ、消えるときは縮小します</string>
     <string name="badge_number_color">バッジの数字の色</string>
@@ -1159,6 +1160,7 @@
     <string name="previews_as_grid">ページをグリッドで表示</string>
     <string name="previews_as_row">ページを横一列で表示</string>
     <string name="a11y_paused_app">%1$s、一時停止中</string>
+    <string name="a11y_new_app">%1$s、新規</string>
     <string name="a11y_letter_apps">「%1$s」のアプリ</string>
     <string name="settings_search_showing">「%1$s」の検索結果を表示しています</string>
     <string name="settings_search_mentions">説明文に含まれる設定</string>

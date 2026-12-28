@@ -19,6 +19,7 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.editHomeScreens
 import com.supernova.launcher.ui.iconDescription
 import com.supernova.launcher.ui.screenRect
+import com.supernova.launcher.ui.withNew
 import com.supernova.launcher.ui.withPaused
 
 // Nebula: the List launcher on a home screen: what its shelf shows, and the
@@ -54,7 +55,9 @@ class ListScreen(
         override fun spokenName(app: LaunchableApp): String {
             val paused = viewModel.state.value.pausedApps.isPaused(app.userSerial, app.packageName)
             val count = icons.badgeCount(app.packageName, app.className, app.userSerial)
-            return context.iconDescription(context.resources.withPaused(app.label, paused), folder = false, count)
+            val new = count == 0 && icons.isNew(app.packageName, app.className, app.userSerial)
+            val name = context.resources.withNew(context.resources.withPaused(app.label, paused), new)
+            return context.iconDescription(name, folder = false, count)
         }
         override fun badgeCount(folder: ListRow.Folder): Int = icons.folderBadgeCount(folder.apps)
         override fun bound(view: AppRow, row: ListRow) = touches.speak(view)

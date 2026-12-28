@@ -36,6 +36,28 @@ object NewApps {
     fun latest(until: Long?, apps: List<LaunchableApp>): Long =
         maxOf(until ?: 0L, apps.maxOfOrNull { it.installTime } ?: 0L)
 
+    // Those the New tab or the picked tab takes: a work app has the Work tab,
+    // the private space its own.
+    fun sorted(apps: List<LaunchableApp>, prefs: LauncherPrefs): List<LaunchableApp> =
+        apps.filterNot { it.privateSpace || (it.work && prefs.drawerWorkTab) }
+
+    fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
+
+    // The dot on an app not opened since it came (UsageKeys.unopened, "key=when"):
+    // a week at most, as one opened from elsewhere, or a keyboard, never is here.
+    private const val DOT_MS = 7L * 24 * 60 * 60 * 1000
+
+    fun unopened(marks: Set<String>, now: Long): Set<String> =
+        marks.filterTo(HashSet()) { now - (it.substringAfterLast('=').toLongOrNull() ?: 0L) < DOT_MS }
+
+    fun marked(marks: Set<String>, apps: List<LaunchableApp>, now: Long): Set<String> {
+        val keys = apps.filterNot { it.privateSpace }.map(::keyOf)
+        return opened(unopened(marks, now), keys.toSet()) + keys.map { "$it=$now" }
+    }
+
+    fun opened(marks: Set<String>, keys: Set<String>): Set<String> =
+        marks.filterNotTo(HashSet()) { it.substringBeforeLast('=') in keys }
+
     // The keys the person has placed: in a tab, or in a folder the drawer
     // shows. A smart folder takes its apps by itself, so it moves none out,
     // and a folder no tab holds is out of reach while All is hidden.

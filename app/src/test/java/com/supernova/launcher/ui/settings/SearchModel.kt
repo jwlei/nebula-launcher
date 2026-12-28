@@ -424,7 +424,7 @@ internal object SearchModel {
         toggle(R.string.label_single_line),
         row(R.string.reset_hidden_labels),
         label(R.string.group_badges),
-        toggle(R.string.badges),
+        toggle(R.string.badges, R.string.badges_new_apps),
         row(R.string.badge_style).waitsOn(R.string.badges, badgesOff).nested(),
         toggle(R.string.badge_pops, R.string.badge_pops_summary).waitsOn(R.string.badges, badgesOff).nested(),
         row(R.string.badged_apps).waitsOn(R.string.badges, badgesOff).nested(),

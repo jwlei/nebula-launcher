@@ -743,6 +743,7 @@
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="badge_style_sender">Avsenderens bilde eller appsymbol</string>
     <string name="badge_style_number">Tall</string>
+    <string name="badges_new_apps">En nyinstallert app har også en prikk til du åpner den</string>
     <string name="badge_pops">Animer varselprikker</string>
     <string name="badge_pops_summary">Et merke som kommer mens du ser ikonet, vokser frem, og krymper bort når det forsvinner</string>
     <string name="badge_number_color">Farge på tallet i merket</string>
@@ -1205,6 +1206,7 @@
     <string name="previews_as_grid">Vis sidene i et rutenett</string>
     <string name="previews_as_row">Vis sidene på rad</string>
     <string name="a11y_paused_app">%1$s, satt på pause</string>
+    <string name="a11y_new_app">%1$s, ny</string>
     <string name="a11y_letter_apps">Apper under %1$s</string>
     <string name="settings_search_showing">Viser treff for «%1$s»</string>
     <string name="settings_search_mentions">Nevnt i beskrivelser</string>

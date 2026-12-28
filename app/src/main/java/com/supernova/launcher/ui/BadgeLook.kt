@@ -38,6 +38,11 @@ class BadgeLook(private val prefs: LauncherPrefs, private val density: Float) {
         return BadgeDrawable(icon, count, spec, density, face)
     }
 
+    // Nebula: the dot of an app not opened yet, in every style: it counts nothing.
+    fun newDot(icon: Drawable, iconColor: Int? = null): BadgeDrawable =
+        BadgeLook(prefs.copy(badgeStyle = BadgeStyle.DOTS.name), density).wrap(icon, 1, iconColor)
+            .also { it.marksNew = true }
+
     companion object {
         private const val SAMPLE_COLOR = 0xFFD81B60.toInt()
 

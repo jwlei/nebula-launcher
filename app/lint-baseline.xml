@@ -25,6 +25,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.pin_shortcut_title` appears to be unused"
+        errorLine1="    &lt;string name=&quot;pin_shortcut_title&quot;>Add “%1$s” to Home?&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="38"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.normal_icon` appears to be unused"
         errorLine1="    &lt;string name=&quot;normal_icon&quot;>Normal icon&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~">

@@ -742,6 +742,7 @@
     <string name="badge_corner">Rayon des coins des pastilles</string>
     <string name="badge_style_sender">Photo de l’expéditeur ou symbole de l’appli</string>
     <string name="badge_style_number">Nombre</string>
+    <string name="badges_new_apps">Une appli tout juste installée a aussi un point jusqu’à son ouverture</string>
     <string name="badge_pops">Animer les pastilles de notification</string>
     <string name="badge_pops_summary">Une pastille qui arrive pendant que vous voyez son icône apparaît en grandissant, et rétrécit quand elle disparaît</string>
     <string name="badge_number_color">Couleur du nombre des pastilles</string>
@@ -1181,6 +1182,7 @@
     <string name="previews_as_grid">Afficher les pages en grille</string>
     <string name="previews_as_row">Afficher les pages en rangée</string>
     <string name="a11y_paused_app">%1$s, en pause</string>
+    <string name="a11y_new_app">%1$s, nouvelle</string>
     <string name="a11y_letter_apps">Applis sous %1$s</string>
     <string name="settings_search_showing">Résultats pour « %1$s »</string>
     <string name="settings_search_mentions">Mentionné dans les descriptions</string>

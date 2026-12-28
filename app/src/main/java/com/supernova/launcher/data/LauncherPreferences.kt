@@ -371,6 +371,15 @@ class LauncherPreferences(private val context: Context) {
         .onStart { emit(emptySet()) }
         .distinctUntilChanged()
 
+    // Nebula: the keys of the new apps not opened yet, which have a dot.
+    val unopenedFlow: Flow<Set<String>> = context.supernovaUsageStore.data
+        .map { usage ->
+            NewApps.unopened(usage[UsageKeys.unopened].orEmpty(), System.currentTimeMillis())
+                .mapTo(HashSet()) { it.substringBeforeLast('=') }.toSet()
+        }
+        .onStart { emit(emptySet()) }
+        .distinctUntilChanged()
+
     suspend fun editNewApps(change: (Set<String>) -> Set<String>) {
         context.supernovaUsageStore.edit { prefs ->
             val before = prefs[UsageKeys.newApps].orEmpty()
@@ -381,7 +390,18 @@ class LauncherPreferences(private val context: Context) {
 
     // The apps installed since the last scan, put where new apps go. Two
     // screens scan at once: whichever takes them first has them.
-    suspend fun placeNewApps(apps: List<LaunchableApp>) {
+    suspend fun placeNewApps(apps: List<LaunchableApp>) = placeNew { usage ->
+        val until = usage[UsageKeys.newAppsUntil]
+        val latest = NewApps.latest(until, apps)
+        if (latest != until) usage[UsageKeys.newAppsUntil] = latest
+        NewApps.since(until, apps)
+    }
+
+    // A shortcut added to the drawer goes where a new app does. Not by its
+    // time, as a scan's: an app installed just before it would count as seen.
+    suspend fun placeNewShortcut(entry: LaunchableApp) = placeNew { listOf(entry) }
+
+    private suspend fun placeNew(found: (MutablePreferences) -> List<LaunchableApp>) {
         val prefs = snapshot()
         val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
         val tabs = groups.filter { it.type == DrawerGroupType.TAB }.map { it.id }
@@ -389,12 +409,11 @@ class LauncherPreferences(private val context: Context) {
         val placed = NewApps.placed(groups, com.supernova.launcher.ui.DrawerTabSet.hidesAll(prefs, tabs.isNotEmpty()))
         var fresh = emptySet<String>()
         context.supernovaUsageStore.edit { usage ->
-            val until = usage[UsageKeys.newAppsUntil]
-            fresh = NewApps.since(until, apps)
-                .filterNot { it.privateSpace || (it.work && prefs.drawerWorkTab) }
-                .mapTo(HashSet()) { "${it.userSerial}/${it.packageName}/${it.className}" }
-            val latest = NewApps.latest(until, apps)
-            if (latest != until) usage[UsageKeys.newAppsUntil] = latest
+            val new = found(usage)
+            fresh = NewApps.sorted(new, prefs).mapTo(HashSet(), NewApps::keyOf)
+            val marks = usage[UsageKeys.unopened].orEmpty()
+            val marked = NewApps.marked(marks, new, System.currentTimeMillis())
+            if (marked != marks) usage[UsageKeys.unopened] = marked
             // Those placed since have left New for good.
             val before = usage[UsageKeys.newApps].orEmpty()
             val after = before - placed + if (target == NewApps.NEW_TAB) fresh else emptySet()
@@ -455,6 +474,7 @@ class LauncherPreferences(private val context: Context) {
             val existing = current.firstOrNull { it.substringBeforeLast('=') == key }
             val count = existing?.substringAfterLast('=')?.toIntOrNull() ?: 0
             prefs[UsageKeys.launchCounts] = (current - setOfNotNull(existing)) + "$key=${count + 1}"
+            prefs[UsageKeys.unopened]?.let { prefs[UsageKeys.unopened] = NewApps.opened(it, setOf(key)) }
             val recents = prefs[UsageKeys.recentLaunches].orEmpty()
                 .filterNot { it.substringBeforeLast('=') == key } + "$key=${System.currentTimeMillis()}"
             prefs[UsageKeys.recentLaunches] = recents

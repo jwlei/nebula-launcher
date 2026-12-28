@@ -62,4 +62,29 @@ class NewAppsTest {
         val keys = setOf("0/com.a/Main", "0/com.a/Other", "10/com.a/Main", "0/com.ab/Main")
         assertEquals(setOf("10/com.a/Main", "0/com.ab/Main"), NewApps.without(keys, "com.a", 0))
     }
+
+    @Test
+    fun aNewAppHasADotUntilItIsOpenedOrAWeekHasPassed() {
+        val day = 24L * 60 * 60 * 1000
+        val marks = NewApps.marked(emptySet(), listOf(app("a", 1), app("b", 1)), now = day)
+        assertEquals(setOf("0/a/Main=$day", "0/b/Main=$day"), marks)
+        assertEquals(setOf("0/b/Main=$day"), NewApps.opened(marks, setOf("0/a/Main")))
+        assertEquals(marks, NewApps.unopened(marks, now = 7 * day))
+        assertEquals(emptySet<String>(), NewApps.unopened(marks, now = 8 * day))
+    }
+
+    @Test
+    fun installedAgainItsDotStartsOverAndAPrivateSpaceAppHasNone() {
+        val again = NewApps.marked(setOf("0/a/Main=5"), listOf(app("a", 9)), now = 9)
+        assertEquals(setOf("0/a/Main=9"), again)
+        assertEquals(emptySet<String>(), NewApps.marked(emptySet(), listOf(app("p", 9).copy(privateSpace = true)), 9))
+    }
+
+    @Test
+    fun aShortcutAddedToTheDrawerIsSortedAsANewAppIs() {
+        val site = DrawerShortcuts.entry(DrawerShortcut(0, "browser", "https://a.b", "Site", 1))
+        assertEquals(listOf(site), NewApps.sorted(listOf(site), shown))
+        val work = shown.copy(drawerWorkTab = true)
+        assertEquals(emptyList<LaunchableApp>(), NewApps.sorted(listOf(site.copy(work = true)), work))
+    }
 }

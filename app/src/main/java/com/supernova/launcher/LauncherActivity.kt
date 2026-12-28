@@ -1496,6 +1496,15 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: a new app's dot comes with it and goes as it is first opened.
+    private fun redrawNewDots(before: Set<String>, now: Set<String>) {
+        val changed = (before - now) + (now - before)
+        if (changed.isEmpty()) return
+        redrawApps(ChangedApps(icons = false, onFolders = false) { pkg, className, userSerial ->
+            "$userSerial/$pkg/${className.orEmpty()}" in changed
+        })
+    }
+
     // Nebula: all that shows one of these apps, and nothing else.
     private fun redrawApps(changed: ChangedApps) {
         fun affected(item: LauncherItem): Boolean =
@@ -2649,6 +2658,7 @@ class LauncherActivity :
         )
         drawer.dockItems = drawerDockItems()
         drawer.badgeCount = { itemIcons.badgeCount(it.packageName, it.className, it.userSerial) }
+        drawer.showsNew = { itemIcons.isNew(it.packageName, it.className, it.userSerial) }
         drawer.appActions = { drawerAppActions(it) }
         drawer.allTabIcon = itemIcons::allTabIcon
         drawer.onNewTabMenu = ::showNewTabMenu
@@ -3256,6 +3266,7 @@ class LauncherActivity :
                     }
                     renderDock(state)
                     redrawChangedIcons(state)
+                    if (last != null && state.prefs.badges) redrawNewDots(last.unopened, state.unopened)
                     runExternalAction()
                     finePositionAsk.run()
                 }

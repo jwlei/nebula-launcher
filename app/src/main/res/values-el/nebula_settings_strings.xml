@@ -737,6 +737,7 @@
     <string name="badge_corner">Ακτίνα γωνίας ένδειξης</string>
     <string name="badge_style_sender">Εικόνα αποστολέα ή σύμβολο εφαρμογής</string>
     <string name="badge_style_number">Αριθμός</string>
+    <string name="badges_new_apps">Και μια νέα εφαρμογή έχει μια κουκκίδα μέχρι να την ανοίξετε</string>
     <string name="badge_pops">Κίνηση ενδείξεων ειδοποιήσεων</string>
     <string name="badge_pops_summary">Μια ένδειξη που φτάνει ενώ βλέπετε το εικονίδιό της εμφανίζεται μεγαλώνοντας, και μικραίνει ώσπου να χαθεί όταν φεύγει</string>
     <string name="badge_number_color">Χρώμα αριθμού ένδειξης</string>
@@ -1170,6 +1171,7 @@
     <string name="previews_as_grid">Εμφάνιση των σελίδων σε πλέγμα</string>
     <string name="previews_as_row">Εμφάνιση των σελίδων σε σειρά</string>
     <string name="a11y_paused_app">%1$s, σε παύση</string>
+    <string name="a11y_new_app">%1$s, νέα</string>
     <string name="a11y_letter_apps">Εφαρμογές στο %1$s</string>
     <string name="settings_search_showing">Εμφάνιση αποτελεσμάτων για «%1$s»</string>
     <string name="settings_search_mentions">Αναφέρεται σε περιγραφές</string>

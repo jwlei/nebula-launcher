@@ -57,15 +57,18 @@ private class IconName(val name: String, val folder: Boolean)
 // one the shown badge carries, so what is heard is what is drawn.
 internal fun View.describeIcon(name: String, folder: Boolean, icon: Drawable?) {
     setTag(R.id.tag_icon_name, IconName(name, folder))
-    contentDescription = context.iconDescription(name, folder, BadgeDrawable.countOf(icon))
+    contentDescription = context.shownDescription(name, folder, icon)
 }
 
 // Says the view's name again over a newly drawn icon, its badge's count with
 // it. A view never described is left alone.
 internal fun View.redescribeIcon(icon: Drawable?) {
     val named = getTag(R.id.tag_icon_name) as? IconName ?: return
-    contentDescription = context.iconDescription(named.name, named.folder, BadgeDrawable.countOf(icon))
+    contentDescription = context.shownDescription(named.name, named.folder, icon)
 }
+
+private fun Context.shownDescription(name: String, folder: Boolean, icon: Drawable?): String =
+    iconDescription(resources.withNew(name, BadgeDrawable.marksNew(icon)), folder, BadgeDrawable.countOf(icon))
 
 // Nebula: an icon's spoken name with its badge count, where the count comes
 // from the item and not from a drawn icon: the A-Z list's rows, the drawer's
@@ -79,3 +82,7 @@ internal fun Resources.withBadgeCount(description: String, count: Int): String =
 // Given to describeIcon as the name, it is said again with every redraw.
 internal fun Resources.withPaused(description: String, paused: Boolean): String =
     if (paused) getString(R.string.a11y_paused_app, description) else description
+
+// Nebula: a new app's name with "new" after it, while its dot shows.
+internal fun Resources.withNew(description: String, new: Boolean): String =
+    if (new) getString(R.string.a11y_new_app, description) else description

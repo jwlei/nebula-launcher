@@ -177,8 +177,10 @@ class LauncherViewModel(
         preferences.flow,
         combine(listedAppsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
-        combine(iconGeneration, iconChanges, preferences.newAppsFlow, ::Triple)
-    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes, newApps) ->
+        combine(
+            iconGeneration, iconChanges, combine(preferences.newAppsFlow, preferences.unopenedFlow, ::Pair), ::Triple
+        )
+    ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes, new) ->
         LauncherUiState(
             model = model,
             prefs = onScreen(prefs, model.screen),
@@ -188,7 +190,8 @@ class LauncherViewModel(
             currentPage = page,
             iconGeneration = generation,
             iconChanges = changes,
-            newApps = newApps,
+            newApps = new.first,
+            unopened = new.second,
             loaded = true,
             // 0 means the icon configuration has not been applied yet, so
             // nothing has been warmed; see the startup scan in init.
