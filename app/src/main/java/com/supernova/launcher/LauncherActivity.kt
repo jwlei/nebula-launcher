@@ -46,6 +46,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
@@ -178,6 +179,7 @@ import com.supernova.launcher.ui.DockFrame
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.ExportNames
 import com.supernova.launcher.ui.FeedController
+import com.supernova.launcher.ui.FeedRightSwipe
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.SearchBarConfig
@@ -1684,7 +1686,8 @@ class LauncherActivity :
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
-                if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                // A wallpaper without colours must not inherit the previous one's dark-text hint.
+                com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
                 val turned = com.supernova.launcher.ui.LabelShadow.readAgain(this)
                 if (waitsUnseen(colors, turned)) return@OnColorsChangedListener
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
@@ -1903,6 +1906,15 @@ class LauncherActivity :
 
     override fun onResume() {
         super.onResume()
+        // An instant page change while stopped can leave the new page
+        // transformed as an invisible neighbour. Wait for the new layout.
+        if (::binding.isInitialized && ::workspaceAdapter.isInitialized) {
+            val pager = binding.workspacePager
+            pager.doOnPreDraw {
+                workspaceAdapter.reclaimWidgetsOnResume()
+                if (appliedScrollEffect != ScrollEffect.NONE) pager.requestTransform()
+            }
+        }
         // Cleared after onNewIntent, which runs first on the way back in.
         val cameBack = startedSinceResume
         val returning = appReturn.takeIf { cameBack }
@@ -2101,15 +2113,11 @@ class LauncherActivity :
         // Nebula: and so is one on a docked widget's frame (DockResize).
         if (widgets.trackResizeDrag(ev) || dockResize.track(ev)) return true
         if (::feed.isInitialized) {
-            when (feed.onTouch(ev)) {
+            when (val result = feed.onTouch(ev)) {
                 // The feed owns the rest of this stream (edge-swipe drag).
                 FeedController.TouchResult.CONSUMED -> return true
-                // Takeover moment: cancel the views underneath so the pager
-                // and icons drop the gesture, then drive the pane instead.
-                FeedController.TouchResult.TAKE_OVER -> {
-                    cancelUnderneath(ev)
-                    return true
-                }
+                FeedController.TouchResult.TAKE_OVER, FeedController.TouchResult.SWIPE_RIGHT ->
+                    return takeFeedTouch(ev, result)
                 FeedController.TouchResult.PASS -> Unit
             }
             // An open feed pane handles its own touches; home gestures and
@@ -2150,6 +2158,32 @@ class LauncherActivity :
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) claimForPieces(ev)
         if (gestureDetector.takeSwipedMidStream()) return takeStreamForSwipe(ev)
         return trackDockSwipe(ev) || super.dispatchTouchEvent(ev)
+    }
+
+    // Cancel the press underneath before driving the pane or running
+    // the action, so a card cannot also take the lift.
+    private fun takeFeedTouch(ev: MotionEvent, result: FeedController.TouchResult): Boolean {
+        val swipe = if (result == FeedController.TouchResult.SWIPE_RIGHT) {
+            // Nebula: the swipe to the left where the feed comes in from the right.
+            val rtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+            FeedRightSwipe.binding(viewModel.state.value.prefs, rtl, workspaceAdapter.realPageCount)
+                ?: return super.dispatchTouchEvent(ev)
+        } else null
+        cancelUnderneath(ev)
+        if (swipe != null) {
+            // Reveal home for actions that work on the desktop. Nebula: the
+            // drawer by letter and the Private apps card are over it too.
+            when (swipe.action) {
+                GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
+                GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE, GestureAction.OPEN_DRAWER,
+                GestureAction.INDEX_SEARCH, GestureAction.LOCKED_APPS ->
+                    feed.close()
+                GestureAction.OPEN_SEARCH, GestureAction.SEARCH_QUERY -> feed.setBehindSearch(true)
+                else -> Unit
+            }
+            actions.run(swipe)
+        }
+        return true
     }
 
     private fun cancelUnderneath(ev: MotionEvent) {
@@ -2551,17 +2585,7 @@ class LauncherActivity :
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
-                val realPage = workspaceAdapter.realPage(position)
-                updateWallpaperOffset(
-                    WallpaperScrollMode.scrollPosition(
-                        realPage,
-                        positionOffset,
-                        workspaceAdapter.realPageCount,
-                        workspaceAdapter.wrapsAfter(position),
-                    )
-                )
-                binding.pageIndicator.onPageScrolled(realPage, positionOffset)
-                workspaceAdapter.claimWidgetsInView()
+                dispatchWorkspacePageScrolled(position, positionOffset)
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -2582,6 +2606,23 @@ class LauncherActivity :
                 }
             }
         })
+        PageTransformers.attachImmediateJumpSync(binding.workspacePager) { position ->
+            dispatchWorkspacePageScrolled(position, 0f)
+        }
+    }
+
+    private fun dispatchWorkspacePageScrolled(position: Int, positionOffset: Float) {
+        val realPage = workspaceAdapter.realPage(position)
+        updateWallpaperOffset(
+            WallpaperScrollMode.scrollPosition(
+                realPage,
+                positionOffset,
+                workspaceAdapter.realPageCount,
+                workspaceAdapter.wrapsAfter(position),
+            )
+        )
+        binding.pageIndicator.onPageScrolled(realPage, positionOffset)
+        workspaceAdapter.claimWidgetsInView()
     }
 
     private var pageHardwareLayers = false
@@ -3348,7 +3389,8 @@ class LauncherActivity :
         appliedBarIcons = icons
         WindowInsetsControllerCompat(window, binding.root).apply {
             isAppearanceLightStatusBars = icons.first
-            isAppearanceLightNavigationBars = icons.second
+            // Edit mode's sheet owns the navigation buttons until it closes.
+            if (!::editMode.isInitialized || !editMode.isOpen) isAppearanceLightNavigationBars = icons.second
         }
     }
 

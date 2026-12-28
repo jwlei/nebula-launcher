@@ -125,7 +125,6 @@ class OnboardingActivity : AppCompatActivity() {
     // to set up but making it the home app, as the last page would.
     private val backup = com.supernova.launcher.ui.BackupTransfer(
         this, { viewModel },
-        onRestored = { viewModel.markOnboardingComplete() },
         onImported = { askHomeRoleThen(::finishOnboarding) }
     )
 

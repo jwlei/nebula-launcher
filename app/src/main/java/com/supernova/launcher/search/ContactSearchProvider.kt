@@ -15,6 +15,7 @@ import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.provider.ContactsContract
+import android.provider.ContactsContract.CommonDataKinds.Phone
 import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import com.supernova.launcher.runLogged
 import kotlin.math.min
@@ -49,12 +50,14 @@ class ContactSearchProvider(
         val shown = ContactRanking.top(matches(trimmed), trimmed, MAX_RESULTS)
         val inApps = if (withNumbers) ContactApps(context, appFor).of(shown.map { it.contactId }) else emptyMap()
         return shown.map { contact ->
+            val phone = if (withNumbers) firstPhoneNumber(contact.contactId) else null
             SearchResult.Contact(
                 contactId = contact.contactId,
                 lookupKey = contact.lookupKey,
                 name = contact.name,
                 photo = circularPhoto(contact.photoUri) ?: LetterTileDrawable(contact.name.first()),
-                phoneNumber = if (withNumbers) firstPhoneNumber(contact.contactId) else null,
+                phoneNumber = phone?.number,
+                normalizedNumber = phone?.normalized,
                 inApps = inApps[contact.contactId].orEmpty()
             )
         }
@@ -90,15 +93,19 @@ class ContactSearchProvider(
         return candidates
     }
 
-    private fun firstPhoneNumber(contactId: Long): String? = runLogged("read contact number") {
+    private data class PhoneNumber(val number: String, val normalized: String?)
+
+    private fun firstPhoneNumber(contactId: Long): PhoneNumber? = runLogged("read contact number") {
         context.contentResolver.query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
-            "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?",
+            Phone.CONTENT_URI,
+            arrayOf(Phone.NUMBER, Phone.NORMALIZED_NUMBER),
+            "${Phone.CONTACT_ID} = ?",
             arrayOf(contactId.toString()),
             null
         )?.use { cursor ->
-            if (cursor.moveToFirst()) cursor.getString(0)?.takeIf { it.isNotBlank() } else null
+            if (!cursor.moveToFirst()) return@use null
+            val number = cursor.getString(0)?.takeIf { it.isNotBlank() } ?: return@use null
+            PhoneNumber(number, cursor.getString(1)?.takeIf { it.isNotBlank() })
         }
     }.getOrNull()
 

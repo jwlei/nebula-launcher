@@ -13,7 +13,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
-import androidx.test.uiautomator.UiDevice
 import com.supernova.launcher.ui.FolderMoveMode
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.PageIndicatorView
@@ -100,13 +99,17 @@ class LauncherAccessibilityTest {
             Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
                 .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        UiDevice.getInstance(instrumentation).waitForIdle()
+        // An idle window can still belong to the previous activity.
+        val deadline = SystemClock.uptimeMillis() + 10_000
         var activity: LauncherActivity? = null
-        instrumentation.runOnMainSync {
-            activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
-                .filterIsInstance<LauncherActivity>().singleOrNull()
-        }
-        return checkNotNull(activity)
+        do {
+            instrumentation.runOnMainSync {
+                activity = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                    .filterIsInstance<LauncherActivity>().singleOrNull { it.hasWindowFocus() }
+            }
+            if (activity == null) SystemClock.sleep(50)
+        } while (activity == null && SystemClock.uptimeMillis() < deadline)
+        return checkNotNull(activity) { "Launcher did not resume with window focus" }
     }
 
     @Test

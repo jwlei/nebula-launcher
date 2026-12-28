@@ -367,13 +367,14 @@ class BackupRoundTripTest {
              "model":{"version":5,"items":[
                {"id":"a","itemType":"APP","label":"A","packageName":"p","className":"c"}
              ],"pageCount":1,"defaultPage":0},
-             "prefs":{"gridRows":5,"gridCols":4}}
+             "prefs":{"gridRows":5,"gridCols":4,"popupNotifications":false}}
         """.trimIndent()
         val decoded = json.decodeFromString<BackupPayload>(raw)
         // New item fields default to null.
         val item = decoded.model.items.single()
         assertEquals(null, item.intentUri)
         assertEquals(null, item.iconBase64)
+        assertEquals(false, decoded.prefs.popupNotifications)
         // New prefs fall back to their declared defaults.
         assertEquals(false, decoded.prefs.themedIcons)
         assertEquals(true, decoded.prefs.folderBadges)

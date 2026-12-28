@@ -25,6 +25,8 @@ import com.supernova.launcher.data.Pixels.rgb
 // Plain ARGB ints (Bitmap.getPixels order, unpremultiplied), so it runs in
 // unit tests without android.graphics.
 internal object BakedBacking {
+    // Classify the same artwork on the same pixel grid at every output size.
+    const val SAMPLE_SIZE = 64
 
     // What was cleared: its mean colour, for the pane's tint; the backing
     // colour it started from; which pixels it took; and the box they span
@@ -163,21 +165,32 @@ internal object BakedBacking {
             content[RIGHT] - cleared.box[RIGHT] <= slack && content[BOTTOM] - cleared.box[BOTTOM] <= slack
 
     // Whether the cleared pixels fill at least share of a box's area.
+    // Transparent artwork inside the mask still counts towards the area.
+    // Only corners removed by the icon shape should be excluded.
     // Nebula: with the picture as it was (solidIn), only its solid pixels
     // count. Android 9's own icons lay a faint white disc and long shadow round
     // a white glyph (Phone, Messages, Files, Camera); the flood took those with
     // the glyph, which read as a tile: the glyph was cleared away.
-    fun covers(cleared: Cleared, box: IntArray, share: Float, solidIn: IntArray? = null): Boolean {
+    fun covers(
+        cleared: Cleared,
+        box: IntArray,
+        share: Float,
+        mask: IntArray? = null,
+        solidIn: IntArray? = null
+    ): Boolean {
         var inside = 0
+        var area = 0
+        val width = cleared.width
         for (y in box[TOP]..box[BOTTOM]) {
-            val row = y * cleared.width
+            val row = y * width
             for (x in box[LEFT]..box[RIGHT]) {
                 val index = row + x
+                if (mask != null && alpha(mask[index]) < SEED_ALPHA) continue
+                area++
                 if (cleared.taken[index] && (solidIn == null || alpha(solidIn[index]) >= SEED_ALPHA)) inside++
             }
         }
-        val area = (box[RIGHT] - box[LEFT] + 1) * (box[BOTTOM] - box[TOP] + 1)
-        return inside >= area * share
+        return area > 0 && inside >= area * share
     }
 
     // A tile's backing may stop this share of the size short of a side and

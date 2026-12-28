@@ -47,6 +47,7 @@ class SearchPreviewPage {
     private fun ofTyping(prefs: LauncherPrefs): List<Any?> = listOf(
         prefs.searchCalculator, prefs.searchContacts, prefs.searchContactCards, prefs.searchFolders,
         prefs.searchCards, prefs.searchAppsOneRow, prefs.searchWeb, prefs.searchWebProvider, prefs.searchChips,
+        prefs.customSearchChips,
         finds(prefs)
     )
 
@@ -60,7 +61,7 @@ class SearchPreviewPage {
             SearchPart.FOLDER to { it.searchFolders },
             SearchPart.CARD to { it.searchCards },
             SearchPart.APPS to { it.searchAppsOneRow },
-            SearchPart.WEB to { listOf(it.searchWeb, it.searchWebProvider, it.searchChips) },
+            SearchPart.WEB to { listOf(it.searchWeb, it.searchWebProvider, it.searchChips, it.customSearchChips) },
             SearchPart.FINDS to { finds(it).let { of -> listOf(of.actions, of.phoneSettings) } },
             SearchPart.TOP_HIT to { finds(it).let { of -> listOf(of.topCard, of.topShortcuts) } },
             SearchPart.SHORTCUT to { it.searchShortcuts },

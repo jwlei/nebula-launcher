@@ -2549,10 +2549,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.save) { _, _ ->
-                viewModel.set(Pref.drawerRows, portrait[0])
-                viewModel.set(Pref.drawerColumns, portrait[1])
-                viewModel.set(Pref.drawerRowsLand, landscape[0])
-                viewModel.set(Pref.drawerColumnsLand, landscape[1])
+                viewModel.setDrawerGrid(portrait[0], portrait[1], landscape[0], landscape[1])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -3114,20 +3111,9 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs), title, labels
     )
 
-    // Multi-select over the whole chip set; the stored order follows the enum,
-    // which is the order the row draws them in.
     private fun showSearchChipsEditor() {
-        val all = com.supernova.launcher.search.SearchChip.entries
-        val selected = com.supernova.launcher.search.SearchChip
-            .decode(viewModel.state.value.prefs.searchChips)
-        val checked = BooleanArray(all.size) { all[it] in selected }
-
-        val names = all.map { getString(EnumLabels.of(it)) }
-        pickSheet(getString(R.string.search_with_sites), names).many(checked) { ticks ->
-            viewModel.set(
-                Pref.searchChips,
-                com.supernova.launcher.search.SearchChip.encode(all.filterIndexed { index, _ -> ticks[index] })
-            )
+        com.supernova.launcher.ui.settings.SearchChipsEditor(this, viewModel.state.value.prefs).show { writes ->
+            viewModel.setAll(writes)
         }
     }
 

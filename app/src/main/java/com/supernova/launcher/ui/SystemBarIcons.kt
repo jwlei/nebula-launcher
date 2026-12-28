@@ -51,9 +51,18 @@ object SystemBarIcons {
     // wallpaper: each read asks the system, and the drawer asked up to four
     // times as its close began.
     fun lightStatusBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
-        lightBar(prefs.darkStatusIcons, isNight(context), prefs.transparentStatus, surfaceDarkIcons(surface)) {
-            LabelShadow.lightWallpaper(context)
-        }
+        lightStatusBar(prefs, isNight(context), surfaceDarkIcons(surface)) { LabelShadow.lightWallpaper(context) }
+
+    // The black top scrim darkens the wallpaper, but sits behind the drawer.
+    // Nebula: only while Darken screen edges takes in the top (EdgeShade).
+    internal fun lightStatusBar(
+        prefs: LauncherPrefs,
+        night: Boolean,
+        surfaceDarkIcons: Boolean?,
+        wallpaperDarkIcons: () -> Boolean
+    ): Boolean = lightBar(prefs.darkStatusIcons, night, prefs.transparentStatus, surfaceDarkIcons) {
+        !EdgeShade.of(prefs).top && wallpaperDarkIcons()
+    }
 
     fun lightNavBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
         lightBar(navChoice(prefs), isNight(context), prefs.transparentNav, surfaceDarkIcons(surface)) {

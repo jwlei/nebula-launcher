@@ -256,6 +256,148 @@ class LayoutEditTest {
         assertEquals(2 to 2, WorkspaceGeometry.wholeSpans(WorkspaceGeometry.itemRect(moved, cols, rows)))
     }
 
+    private fun onLauncher(block: (LauncherActivity) -> Unit) {
+        instrumentation.runOnMainSync {
+            block(ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<LauncherActivity>().single())
+        }
+    }
+
+    @Test
+    fun zoomReturnsToAVisibleDefaultPage() {
+        runBlocking {
+            graph.preferences.set(Pref.removeEmptyPages, false)
+            graph.preferences.set(Pref.infiniteScroll, false)
+            graph.preferences.set(Pref.homeReturnToDefaultPage, true)
+            graph.preferences.set(Pref.disableAnimations, false)
+            graph.preferences.set(Pref.scrollEffect, com.supernova.launcher.ui.ScrollEffect.ZOOM)
+            if (modelBefore.pageCount == 1) graph.repository.addPage()
+        }
+        device.waitForIdle()
+        onLauncher { activity ->
+            val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+            pager.setCurrentItem(if (modelBefore.defaultPage == 0) 1 else 0, false)
+        }
+        device.waitForIdle()
+        context.startActivity(Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
+        device.waitForIdle()
+        context.startActivity(Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        assertTrue(shows("workspacePager"))
+        device.waitForIdle()
+        onLauncher { activity ->
+            val pager = activity.findViewById<ViewPager2>(R.id.workspacePager)
+            assertEquals(modelBefore.defaultPage, pager.currentItem)
+            val list = pager.getChildAt(0) as androidx.recyclerview.widget.RecyclerView
+            val page = checkNotNull(list.layoutManager?.findViewByPosition(pager.currentItem))
+            assertEquals(1f, page.alpha, 0.01f)
+            assertEquals(1f, page.scaleX, 0.01f)
+        }
+    }
+
+    @Test
+    fun rememberingDrawerPositionRestoresTheRowAfterATabSwitch() {
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.VERTICAL_GRID)
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 3)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, true)
+            graph.preferences.updateDrawerExtras {
+                it.copy(drawerRememberScroll = true, drawerRememberEveryTab = true)
+            }
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerHideAllTab, false)
+            graph.preferences.set(Pref.drawerDefaultTab, "")
+            graph.preferences.set(Pref.drawerGroups, setOf(DrawerGroup("Other", emptySet()).encode()))
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows("drawerRecycler"))
+        device.waitForIdle()
+        lateinit var list: androidx.recyclerview.widget.RecyclerView
+        lateinit var tabs: com.google.android.material.tabs.TabLayout
+        onLauncher {
+            list = it.findViewById(R.id.drawerRecycler)
+            tabs = it.findViewById(R.id.drawerTabs)
+            assertEquals(2, (list.layoutManager as androidx.recyclerview.widget.GridLayoutManager).spanCount)
+            list.scrollBy(0, list.height)
+        }
+        device.waitForIdle()
+        // The scrollbar estimates unmeasured rows (including the header).
+        // Compare the actual first visible tile and its position on screen.
+        fun anchor(): Pair<Int, Int> {
+            val layout = list.layoutManager as androidx.recyclerview.widget.GridLayoutManager
+            val position = layout.findFirstVisibleItemPosition()
+            return position to checkNotNull(layout.findViewByPosition(position)).top
+        }
+        lateinit var before: Pair<Int, Int>
+        onLauncher {
+            before = anchor()
+            assertTrue(before.first > 0)
+            checkNotNull(tabs.getTabAt(1)).select()
+        }
+        device.waitForIdle()
+        onLauncher { checkNotNull(tabs.getTabAt(0)).select() }
+        device.waitForIdle()
+        onLauncher { assertEquals(before, anchor()) }
+        device.pressBack()
+    }
+
+    @Test
+    fun pagedDrawerCrossesTabsAtPageBoundaries() {
+        val members = graph.catalog.listLaunchableApps().filterNot { it.work || it.privateSpace }
+            .take(8).map { "${it.userSerial}/${it.packageName}/${it.className}" }.toSet()
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, DrawerStyle.PAGED_GRID)
+            graph.preferences.set(Pref.drawerColumns, 2)
+            graph.preferences.set(Pref.drawerRows, 2)
+            graph.preferences.set(Pref.drawerInfiniteScroll, false)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, false)
+            graph.preferences.set(Pref.drawerTabBar, com.supernova.launcher.ui.DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerHideAllTab, false)
+            graph.preferences.set(Pref.drawerDefaultTab, "")
+            graph.preferences.updateDrawerExtras { it.copy(drawerPagesSwipeTabs = true) }
+            graph.preferences.set(Pref.drawerTabsLoop, false)
+            graph.preferences.set(Pref.drawerGroups, setOf(DrawerGroup("Other", members, keepInMain = true).encode()))
+        }
+        device.waitForIdle()
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows("drawerPager"))
+        device.waitForIdle()
+        lateinit var pager: ViewPager2
+        lateinit var tabs: com.google.android.material.tabs.TabLayout
+        var last = 0
+        onLauncher {
+            pager = it.findViewById(R.id.drawerPager)
+            tabs = it.findViewById(R.id.drawerTabs)
+            last = checkNotNull(pager.adapter).itemCount - 1
+            assertTrue(last > 0)
+            pager.setCurrentItem(last, false)
+        }
+        device.waitForIdle()
+        val area = checkNotNull(device.findObject(By.res(appId, "drawerPager"))).visibleBounds
+        val quarter = area.width() / 4
+        val dx = if (pager.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) -quarter else quarter
+        fun swipe(distance: Int) {
+            device.swipe(area.centerX() + distance, area.centerY(), area.centerX() - distance, area.centerY(), 22)
+            device.waitForIdle()
+        }
+        swipe(dx)
+        onLauncher {
+            assertEquals(1, tabs.selectedTabPosition)
+            assertEquals(0, pager.currentItem)
+        }
+        swipe(-dx)
+        onLauncher {
+            assertEquals(0, tabs.selectedTabPosition)
+            assertEquals(last, pager.currentItem)
+        }
+        device.pressBack()
+    }
+
     @Test
     fun pageTurnsUseShortPaneTitlesAndLeaveTheWindowTitleAlone() {
         runBlocking {

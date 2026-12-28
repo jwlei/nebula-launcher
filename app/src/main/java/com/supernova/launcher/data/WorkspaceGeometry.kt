@@ -59,13 +59,24 @@ object WorkspaceGeometry {
     // grid, takes its old cell where that is inside and free, else the
     // nearest free one. Edits then save what is shown.
 
-    private class FitCache(val model: LauncherModel, val cols: Int, val rows: Int, val result: LauncherModel)
+    // Published by LauncherPreferences so placement checks see the same grid.
+    // Nebula: half cells fit with it off too, for now: Large icons sit on them
+    // (upstream #780 fits to whole cells then).
+    @Volatile
+    var allowSubgrid: Boolean = false
+
+    private class FitCache(
+        val model: LauncherModel, val cols: Int, val rows: Int, val subgrid: Boolean, val result: LauncherModel
+    ) {
+        fun matches(model: LauncherModel, cols: Int, rows: Int, subgrid: Boolean) =
+            this.model === model && this.cols == cols && this.rows == rows && this.subgrid == subgrid
+    }
 
     @Volatile
     private var fitCache: FitCache? = null
 
-    fun fitted(model: LauncherModel, cols: Int, rows: Int): LauncherModel {
-        fitCache?.let { if (it.model === model && it.cols == cols && it.rows == rows) return it.result }
+    fun fitted(model: LauncherModel, cols: Int, rows: Int, subgrid: Boolean = allowSubgrid): LauncherModel {
+        fitCache?.let { if (it.matches(model, cols, rows, subgrid)) return it.result }
         val misfits = model.items.filter { it.container == ContainerType.WORKSPACE && !fits(it, cols, rows) }
         val result = if (misfits.isEmpty()) {
             model
@@ -84,7 +95,7 @@ object WorkspaceGeometry {
             }
             model.copy(items = model.items.map { placed[it.id] ?: it })
         }
-        fitCache = FitCache(model, cols, rows, result)
+        fitCache = FitCache(model, cols, rows, subgrid, result)
         return result
     }
 

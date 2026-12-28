@@ -263,16 +263,16 @@ class FrequentAppsRowView @JvmOverloads constructor(
         const val VERTICAL_DP = LABELED_ROW_VERTICAL_DP + LABELED_CELL_VERTICAL_DP
     }
 
-    private companion object {
-        const val MAX_ITEMS = 8
-        const val APP_ICON_DP = 48
-        const val MAX_LABELED = 4
-        const val LABELED_ICON_DP = 56
-        const val LABELED_CELL_DP = 88
-        const val LABELED_ROW_VERTICAL_DP = 12
-        const val LABELED_CELL_VERTICAL_DP = 6
-        const val WIDGET_LABEL_ROOM_DP = 16
+    companion object {
+        internal const val MAX_ITEMS = 8
+        private const val APP_ICON_DP = 48
+        private const val MAX_LABELED = 4
+        private const val LABELED_ICON_DP = 56
+        private const val LABELED_CELL_DP = 88
+        private const val LABELED_ROW_VERTICAL_DP = 12
+        private const val LABELED_CELL_VERTICAL_DP = 6
+        private const val WIDGET_LABEL_ROOM_DP = 16
         // As item_icon.xml and item_drawer_app.xml give their labels.
-        const val LABEL_SIDE_PADDING_DP = 2
+        private const val LABEL_SIDE_PADDING_DP = 2
     }
 }

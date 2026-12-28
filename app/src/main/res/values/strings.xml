@@ -1450,4 +1450,7 @@
     <string name="drawer_dock_empty_cell">Empty space</string>
     <string name="drawer_dock_drag">Drag to move</string>
     <string name="drawer_dock_shared_hint">The same dock in every tab. Turn on One dock per tab on the Drawer dock page to give this tab its own.</string>
+    <string name="search_chip_add">Add provider</string>
+    <string name="search_chip_edit">Edit %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Enter an HTTPS URL with %s where the search goes</string>
 </resources>

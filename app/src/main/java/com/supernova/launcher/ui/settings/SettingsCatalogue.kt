@@ -1246,13 +1246,14 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.search_with_sites,
                     subtitle = {
-                        val chips = com.supernova.launcher.search.SearchChip.decode(it.searchChips)
+                        val chips = com.supernova.launcher.search.SearchTarget.configured(it)
                         if (chips.isEmpty()) {
                             context.getString(R.string.option_none)
                         } else {
                             // Nebula: joined as the language joins a list.
                             com.supernova.launcher.ui.ListWords.join(
-                                context, chips.map { chip -> context.getString(EnumLabels.of(chip)) }
+                                context,
+                                chips.map { chip -> com.supernova.launcher.ui.SearchMarks.label(context, chip) }
                             )
                         }
                     },

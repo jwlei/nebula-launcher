@@ -27,11 +27,14 @@ object AppLanguage {
     // the same entry. Each is named in itself, for someone who can't read
     // the language the app shows now. AppLanguageTest holds this to res.
     val LANGUAGES = listOf(
+        Language("cs", "Čeština"),
         Language("de", "Deutsch"),
         Language("en-US", "English"),
         Language("es", "Español"),
         Language("fr", "Français"),
         Language("it", "Italiano"),
+        Language("hu", "Magyar"),
+        Language("nl", "Nederlands"),
         Language("nb", "Norsk bokmål"),
         Language("pl", "Polski"),
         Language("pt-BR", "Português (Brasil)"),
@@ -39,14 +42,15 @@ object AppLanguage {
         Language("el", "Ελληνικά"),
         Language("ru", "Русский"),
         Language("ja", "日本語"),
-        Language("zh-CN", "简体中文")
+        Language("zh-CN", "简体中文"),
+        Language("zh-TW", "繁體中文")
     )
 
     // Nebula: the languages with less than about 90% of the app's text (the
     // bar TRANSLATING.md sets for a new one), whose pages mix in English;
     // the picker marks them partial. AppLanguageTest counts res and fails
     // when this goes stale.
-    val PARTIAL = emptySet<String>()
+    val PARTIAL = setOf("cs", "hu", "nl", "zh-TW")
 
     // Nebula: the languages whose texts were in part translated with AI:
     // what Nebula adds to Supernova's own texts, and what Supernova's
@@ -69,9 +73,18 @@ object AppLanguage {
     // (en-GB picked in the phone's settings is English); -1 for none.
     fun indexOf(tag: String?, languages: List<Language> = LANGUAGES): Int {
         if (tag.isNullOrEmpty()) return -1
-        val language = Locale.forLanguageTag(tag).language
+        val locale = Locale.forLanguageTag(tag)
+        val language = locale.language
         return languages.indexOfFirst { it.tag.equals(tag, ignoreCase = true) }.takeIf { it >= 0 }
+            ?: languages.indexOfFirst { it.tag == "zh-TW" && locale.isTraditionalChinese() }.takeIf { it >= 0 }
             ?: languages.indexOfFirst { Locale.forLanguageTag(it.tag).language == language }
+    }
+
+    // Android can include a script or a region in a Chinese locale tag.
+    private fun Locale.isTraditionalChinese(): Boolean = language == "zh" && when (script) {
+        "Hant" -> true
+        "" -> country in setOf("TW", "HK", "MO")
+        else -> false
     }
 
     // The name a tag is shown by: its own name when Super Launcher ships it,

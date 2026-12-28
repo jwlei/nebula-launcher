@@ -36,6 +36,7 @@ sealed class SearchResult {
         val photo: android.graphics.drawable.Drawable?,
         // First phone number, resolved only when contact cards are on (D4).
         val phoneNumber: String? = null,
+        val normalizedNumber: String? = null,
         // Nebula: what other apps offer for them, with the cards on too.
         val inApps: List<InApp> = emptyList()
     ) : SearchResult() {

@@ -57,7 +57,8 @@ class WallpaperStatusIconsTest {
     @Test
     fun wallpaperChoiceReadsBackByName() {
         assertEquals(StatusBarIcons.WALLPAPER, StatusBarIcons.fromName("WALLPAPER"))
-        assertEquals(StatusBarIcons.AUTO, StatusBarIcons.fromName("SOMETHING_ELSE"))
+        assertEquals(StatusBarIcons.AUTO, StatusBarIcons.fromName("AUTO"))
+        assertEquals(StatusBarIcons.WALLPAPER, StatusBarIcons.fromName("SOMETHING_ELSE"))
     }
 
     private companion object {
