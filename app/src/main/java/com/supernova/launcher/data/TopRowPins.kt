@@ -16,8 +16,30 @@ data class TopRowPins(
 ) {
     fun holds(key: String): Boolean = key in pins
 
-    // At the end; already pinned, where it was.
-    fun withPin(key: String): TopRowPins = if (holds(key)) this else copy(pins = pins + key)
+    // At the end; already pinned, where it was. Pinned, it was asked for by
+    // name: it is off the Don't suggest list, also once it is unpinned again.
+    fun withPin(key: String): TopRowPins =
+        if (holds(key)) this else copy(pins = pins + key, excluded = excluded - key)
+
+    // Where among the pinned apps showing (shownPins of them) an app let go on
+    // that cell of the row goes: a pinned one to another pin's place, any
+    // other to a pin's place or the one after the last, and never further.
+    fun landing(key: String, cell: Int, shownPins: Int): Int =
+        cell.coerceIn(0, (if (holds(key)) shownPins - 1 else shownPins).coerceAtLeast(0))
+
+    // Pinned at that place among the pins showing (shown, in order), or moved
+    // there when it is one of them. A pin that doesn't show (a hidden app's,
+    // or one more than the row holds) keeps its place beside its neighbours.
+    fun withPinAt(key: String, index: Int, shown: List<String>): TopRowPins {
+        val rest = pins - key
+        val others = shown.filter { it != key && it in rest }
+        val at = when {
+            others.isEmpty() -> rest.size
+            index >= others.size -> rest.indexOf(others.last()) + 1
+            else -> rest.indexOf(others[index.coerceAtLeast(0)])
+        }
+        return copy(pins = rest.take(at) + key + rest.drop(at), excluded = excluded - key)
+    }
 
     fun withoutPin(key: String): TopRowPins = copy(pins = pins - key)
 

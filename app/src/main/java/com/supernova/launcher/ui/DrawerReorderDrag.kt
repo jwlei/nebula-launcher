@@ -40,7 +40,14 @@ class DrawerReorderDrag(
 
     // Where a held item goes besides along the list: the drawer dock, the home
     // screen (at the drawer's top), or another tab; tabs is null where it can't.
-    class Ways(val dock: Dock, val home: HomeDropMark, val tabs: Tabs?)
+    // topRow: where an app let go at a point on the screen would be pinned
+    // in the top rows (TopRowCells.landing), null off them.
+    class Ways(
+        val dock: Dock,
+        val home: HomeDropMark,
+        val tabs: Tabs?,
+        val topRow: (LaunchableApp, Float, Float) -> TopRowLanding? = { _, _, _ -> null }
+    )
 
     // view: the dock while it shows. cellFor: the cell a drop on it takes,
     // on the screen; null with no room for it.
@@ -49,6 +56,10 @@ class DrawerReorderDrag(
     private val dock = ways.dock
     private val home = ways.home
     private val tabs = ways.tabs
+    private val topRow = ways.topRow
+
+    // What a let-go over the top rows does: the held app is pinned there.
+    private var toTopRow: Drop.ToTopRow? = null
 
     // A tab an app can be moved to or from: All (group null) or a group's.
     class TabSpot(val view: View, val index: Int, val group: DrawerGroup?)
@@ -73,6 +84,8 @@ class DrawerReorderDrag(
         class IntoFolder(val held: LaunchableApp, val folder: DrawerGroup) : Drop()
         // The app held, or else the folder.
         class ToDock(val app: LaunchableApp?, val folder: DrawerGroup?) : Drop()
+        // Pinned to the top row, at that place among its pins.
+        class ToTopRow(val app: LaunchableApp, val index: Int) : Drop()
         // Taken to another tab: from and to are groups, null for All; keys
         // are the rows of the tab it went to, in their order with it.
         class ToTab(val app: LaunchableApp, val from: DrawerGroup?, val to: DrawerGroup?, val keys: List<String>) :
@@ -168,9 +181,11 @@ class DrawerReorderDrag(
         val areaAt = IntArray(2).also(rows.area::getLocationOnScreen)
         // At the drawer's top: once held there, it leaves for the home screen.
         val atTop = !overTab && home.holds(rawY)
-        over = overNow(overTab, onDock = !atTop && dockHit(rawX, rawY))
         home.armed(atTop)
-        if (atTop || over != DrawerDragLanding.Over.LIST) {
+        toTopRow = null
+        val pinning = !atTop && !overTab && overTopRow(rawX, rawY)
+        if (!pinning) over = overNow(overTab, onDock = !atTop && dockHit(rawX, rawY))
+        if (pinning || atTop || over != DrawerDragLanding.Over.LIST) {
             rows.still()
             clearMerge()
             return !atTop
@@ -181,6 +196,19 @@ class DrawerReorderDrag(
         rows.near(lastX, lastY, top = (home.bottom() - areaAt[1]).coerceAtLeast(0))
         follow(lastX, lastY)
         return true
+    }
+
+    // Over the top rows with an app: the place it would be pinned at is
+    // outlined, and the list stays as it is under it.
+    private fun overTopRow(rawX: Float, rawY: Float): Boolean {
+        val app = heldApp
+        val landing = app?.takeUnless { changedTab() }?.let { topRow(it, rawX, rawY) }
+        toTopRow = if (app != null && landing != null) Drop.ToTopRow(app, landing.index) else null
+        if (landing != null) {
+            over = DrawerDragLanding.Over.LIST
+            outline.show(landing.cell, picture)
+        }
+        return landing != null
     }
 
     private fun overNow(overTab: Boolean, onDock: Boolean): DrawerDragLanding.Over {
@@ -313,7 +341,7 @@ class DrawerReorderDrag(
 
     override fun drop() {
         val at = heldAt()
-        val drop = if (at == RecyclerView.NO_POSITION) null else dropAt(at)
+        val drop = toTopRow ?: if (at == RecyclerView.NO_POSITION) null else dropAt(at)
         // A merge or the dock leaves the list as it was; the new folder or
         // dock rebuilds it. A tab the app went to keeps its row until the
         // move lists it there. Let go on a tab too soon, the row goes back.
@@ -377,6 +405,7 @@ class DrawerReorderDrag(
             rows.reordered()
         }
         inserted = false
+        toTopRow = null
         heldApp = null
         origin = null
         picture?.let(host.overlay::remove)

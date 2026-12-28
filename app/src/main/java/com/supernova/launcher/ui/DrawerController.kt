@@ -3278,9 +3278,13 @@ class DrawerController(
         val dock = DrawerReorderDrag.Dock({ dockRow.view }, ::dockCellFor)
         return when {
             !canReorder() -> null
+            // Nebula: a pinned app moves among the top rows' pins. First: in
+            // the list's styles the rows are in the list's own header.
+            inTopRow(anchor) -> TopRowDrag(topRowCells, root, home)
             anchor.isDescendantOf(rows.area) ->
                 DrawerReorderDrag(
-                    rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
+                    rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs, topRowCells::landing),
+                    ::onReorderDrop
                 )
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
                 DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
@@ -3402,6 +3406,7 @@ class DrawerController(
             is DrawerReorderDrag.Drop.NewFolder -> folderDrop.together(drop.held, drop.onto, groupShown)
             is DrawerReorderDrag.Drop.IntoFolder -> folderDrop.into(drop.held, drop.folder)
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras.dock, tab, drop)
+            is DrawerReorderDrag.Drop.ToTopRow -> topRowCells.pin(drop.app, drop.index)
             is DrawerReorderDrag.Drop.ToTab -> {
                 // Where it was let go, under a custom order; otherwise the
                 // tab's sort places it.
@@ -3834,7 +3839,10 @@ class DrawerController(
                 onAppClick(view, app)
             }.apply {
                 hideLabel = app.hideLabel
-                actions = { appActions(app) + TopRowMenu.suggestedActions(binding.root, viewModel, app) }
+                actions = {
+                    appActions(app) + TopRowMenu.suggestedActions(binding.root, viewModel, app) +
+                        topRowCells.moveActions(app)
+                }
             }
         }
         val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
@@ -3849,6 +3857,12 @@ class DrawerController(
     // Nebula: as many as its rows hold: the pinned apps, then the newest.
     private fun topRowApps(prefs: LauncherPrefs): List<LaunchableApp> =
         viewModel.topRowApps(prefs, columnCount(prefs))
+
+    // Nebula: the rows' cells as places among the pinned apps, for a drag.
+    private val topRowCells by lazy {
+        val prefs = { viewModel.state.value.prefs }
+        TopRowCells(viewModel, TopRowGrid(topRows::shownRows) { columnCount(prefs()) }) { topRowApps(prefs()) }
+    }
 
     // Nebula: whether the view is one of the top rows' cells (TopRowMenu).
     fun inTopRow(view: View): Boolean = generateSequence(view as android.view.ViewParent?) { it.parent }

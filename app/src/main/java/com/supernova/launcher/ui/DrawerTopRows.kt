@@ -56,6 +56,9 @@ internal class DrawerTopRows(context: Context, private val first: FrequentAppsRo
         place(cut.size)
     }
 
+    // The rows showing, top down (TopRowCells).
+    fun shownRows(): List<View> = rows.take(shown).filter { it.isShown }
+
     // As many of the rows as fit in that height; true when that is another
     // number than shows.
     fun fit(heightPx: Int): Boolean {

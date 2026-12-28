@@ -149,4 +149,56 @@ class TopRowPinsTest {
         val moved = extras.withKeysMoved(app = { it.replace("Old", "New") })
         assertEquals(TopRowPins(pins = listOf("0/a/New"), excluded = setOf("0/b/New")), moved.topRow)
     }
+
+    @Test
+    fun `pinning an app takes it off the not suggested list`() {
+        val pinned = TopRowPins(excluded = setOf("d", "e")).withPin("d")
+        assertEquals(setOf("e"), pinned.excluded)
+        // Unpinned again, it is one of the apps that fill the row.
+        assertEquals(listOf("d", "c", "b", "a"), pinned.withoutPin("d").rowOf(listOf("d", "c", "b", "a")))
+        assertEquals(setOf("e"), TopRowPins(excluded = setOf("d", "e")).withPinAt("d", 0, emptyList()).excluded)
+    }
+
+    @Test
+    fun `a pinned app moves to another pin's place and the others make room`() {
+        val pins = TopRowPins(pins = listOf("a", "b", "c"))
+        val shown = pins.pins
+        assertEquals(listOf("b", "c", "a"), pins.withPinAt("a", 2, shown).pins)
+        assertEquals(listOf("c", "a", "b"), pins.withPinAt("c", 0, shown).pins)
+        assertEquals(listOf("b", "a", "c"), pins.withPinAt("a", 1, shown).pins)
+        assertEquals(shown, pins.withPinAt("b", 1, shown).pins)
+    }
+
+    @Test
+    fun `an app dropped among the pins is pinned at that place`() {
+        val pins = TopRowPins(pins = listOf("a", "b"))
+        assertEquals(listOf("x", "a", "b"), pins.withPinAt("x", 0, pins.pins).pins)
+        assertEquals(listOf("a", "x", "b"), pins.withPinAt("x", 1, pins.pins).pins)
+        assertEquals(listOf("a", "b", "x"), pins.withPinAt("x", 2, pins.pins).pins)
+        // A place out of range is the nearest end.
+        assertEquals(listOf("a", "b", "x"), pins.withPinAt("x", 9, pins.pins).pins)
+        assertEquals(listOf("x", "a", "b"), pins.withPinAt("x", -3, pins.pins).pins)
+        assertEquals(listOf("x"), TopRowPins().withPinAt("x", 0, emptyList()).pins)
+    }
+
+    @Test
+    fun `a pin that does not show keeps its place beside its neighbours`() {
+        // "hidden" is a hidden app's, "over" one more than the row holds.
+        val pins = TopRowPins(pins = listOf("a", "hidden", "b", "c", "over"))
+        val shown = listOf("a", "b", "c")
+        assertEquals(listOf("hidden", "b", "a", "c", "over"), pins.withPinAt("a", 1, shown).pins)
+        assertEquals(listOf("a", "hidden", "b", "c", "x", "over"), pins.withPinAt("x", 3, shown).pins)
+    }
+
+    @Test
+    fun `a drop past the last pin lands at the end of the pins`() {
+        val pins = TopRowPins(pins = listOf("a", "b", "c"))
+        // A pinned app takes a pin's place, the last at most.
+        assertEquals(2, pins.landing("a", 7, shownPins = 3))
+        assertEquals(1, pins.landing("a", 1, shownPins = 3))
+        // Any other goes to a pin's place or right after the last.
+        assertEquals(3, pins.landing("x", 7, shownPins = 3))
+        assertEquals(0, pins.landing("x", 0, shownPins = 3))
+        assertEquals(0, TopRowPins().landing("x", 5, shownPins = 0))
+    }
 }
