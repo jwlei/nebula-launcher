@@ -143,7 +143,8 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private companion object {
         const val BUBBLE_ALPHA = 0x3D
         const val OPAQUE = 255
-        // A row of several: a label and its mark, with a little air.
-        const val ROW_DP = 36
+        // A row of several: the pill (TabPill, 24 dp) and 2 dp over and under
+        // it, so the pills of two rows are 4 dp apart.
+        const val ROW_DP = 28
     }
 }

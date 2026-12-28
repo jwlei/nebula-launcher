@@ -2,9 +2,10 @@ package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.DrawableWrapper
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.InsetDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.graphics.drawable.StateListDrawable
@@ -19,6 +20,8 @@ object TabPill {
 
     private const val RADIUS_DP = 100f
     private const val INSET_DP = 6f
+    // The pill in a tab too low for that inset: never lower than this.
+    private const val PILL_DP = 24f
     private const val BAR_DP = 3f
     // tabPaddingStart and tabPaddingEnd.
     private const val BAR_SIDE_DP = 12f
@@ -31,8 +34,23 @@ object TabPill {
             cornerRadius = RADIUS_DP * density
             setColor(Color.WHITE)
         }
-        val inset = (INSET_DP * density).toInt()
-        return InsetDrawable(pill, 0, inset, 0, inset)
+        return Inside(pill, density)
+    }
+
+    // How far inside its tab's height the pill is, at top and at bottom: less
+    // in a low tab (a row of several, DrawerTabs), so the pill stays as tall as
+    // in the bar of one row and what shrinks is the room between the rows.
+    internal fun inset(height: Int, density: Float): Int {
+        val full = (INSET_DP * density).toInt()
+        val spare = (height - (PILL_DP * density).toInt()) / 2
+        return spare.coerceIn(0, full)
+    }
+
+    private class Inside(pill: Drawable, private val density: Float) : DrawableWrapper(pill) {
+        override fun onBoundsChange(bounds: Rect) {
+            val inset = inset(bounds.height(), density)
+            drawable?.setBounds(bounds.left, bounds.top + inset, bounds.right, bounds.bottom - inset)
+        }
     }
 
     // The Classic tab type's short bar (tab_indicator_drawer) as a tab's own
