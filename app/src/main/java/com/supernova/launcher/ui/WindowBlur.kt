@@ -50,10 +50,7 @@ class WindowBlur(private val window: Window) {
         // Nothing until the page is halfway in, then the full radius by the
         // time it is open: a blur from the first pixel of a pull smeared the
         // desktop the finger was still looking at.
-        internal val radius: Int get() {
-            val ramp = ((progress - BLUR_START) / (1f - BLUR_START)).coerceIn(0f, 1f)
-            return (ramp * maxRadius).roundToInt()
-        }
+        internal val radius: Int get() = rampRadius(progress, maxRadius)
 
         // percent: the pref, 0-100. opaque: the page's surface hides the
         // wallpaper anyway, so the compositor isn't asked for a blur no one
@@ -127,6 +124,17 @@ class WindowBlur(private val window: Window) {
         private const val BLUR_START = 0.5f
         private const val BLUR_FLAGS =
             WindowManager.LayoutParams.FLAG_BLUR_BEHIND or WindowManager.LayoutParams.FLAG_DIM_BEHIND
+        // Nebula: how many radii a blur comes in by: each is a relayout of
+        // the window, and one more each frame looked no different.
+        private const val STEPS = 8
+
+        // progress: the page's, from BLUR_START. The radius of the step it has
+        // reached; the whole one only once it is open.
+        internal fun rampRadius(progress: Float, maxRadius: Int): Int {
+            val ramp = ((progress - BLUR_START) / (1f - BLUR_START)).coerceIn(0f, 1f)
+            return ((ramp * STEPS).toInt() * maxRadius / STEPS.toFloat()).roundToInt()
+        }
+
         // The window's view fills the screen: no corners of its own.
         private val SQUARE = FloatArray(4)
 
