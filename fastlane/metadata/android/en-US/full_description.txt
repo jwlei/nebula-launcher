@@ -1,6 +1,23 @@
 <p><b>Make it yours. Keep it yours. Keep it fast.</b></p>
 
-<p>Nebula Launcher for Android is a home screen you can shape down to the last border and blur, with a live preview of every change. It has no internet permission, so nothing you do on it leaves your phone. And it is built light, so it starts fast and stays quick.</p>
+<p>Nebula Launcher for Android is a home screen where you organize and find your apps your way, with everything within reach of one hand, and shape it down to the last border and blur. It has no internet permission, so nothing you do on it leaves your phone. And it is built light, so it starts fast and stays quick.</p>
+
+<p><b>Organize and find your apps</b></p>
+<ul>
+<li>The drawer sorted by name, by use, grouped by letter or in an order you drag into place</li>
+<li>Tabs and folders in the drawer, with a dock in it shared by every tab or one per tab</li>
+<li>Search by index: tap a letter to see only the apps that start with it</li>
+<li>Alphabet bar in the drawer, to jump by letter</li>
+<li>Search that also opens settings pages and web addresses, sets timers and alarms, creates events and finds Chinese and Japanese app names by their sound</li>
+</ul>
+
+<p><b>Use it with one hand</b></p>
+<ul>
+<li>Search bar and tabs at the top or the bottom of the drawer</li>
+<li>Letters, Sort button and Search by index button on the left or the right</li>
+<li>Apps and search results that grow up from the bottom, by your thumb</li>
+<li>A search window right above the keyboard, and folders that always open at the bottom</li>
+</ul>
 
 <p><b>Make it yours</b></p>
 <ul>
@@ -40,21 +57,12 @@
 <li>Adjustable grid, icon size, labels and margins</li>
 <li>Icons and folders resized like widgets, from one cell up to the whole page</li>
 <li>A dock with up to three rows, as a pill, rounded or square</li>
-<li>A dock in the app drawer too, shared by every tab or one per tab</li>
 <li>Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame, Screen time and Open folder widgets</li>
 <li>Fine positioning for widgets, and a search bar you can place anywhere on a page</li>
 <li>Folders that open as a window, full screen or edge to edge, with a look set for all or one by one</li>
-<li>Drawer tabs, a Work tab and hidden apps</li>
+<li>A Work tab and hidden apps</li>
 <li>Gestures on the home screen and on single icons</li>
 <li>Works with screen readers: every drag and gesture is also in the reader's menu</li>
-</ul>
-
-<p><b>Find your apps</b></p>
-<ul>
-<li>Search by index: tap a letter to see only the apps that start with it</li>
-<li>Alphabet bar in the drawer, left or right, to jump by letter</li>
-<li>The drawer sorted by name, grouped by letter or in your own order</li>
-<li>Search that also opens settings pages and web addresses, sets timers and alarms, creates events and finds Chinese and Japanese app names by their sound</li>
 </ul>
 
 <p><b>Yours to keep</b></p>

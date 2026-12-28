@@ -7,8 +7,9 @@
 </p>
 
 Nebula Launcher is a private, open-source home screen for Android that can
-work and look exactly the way you want, so you find and launch your apps
-quickly, with a workflow that fits you best. It is an independent fork of
+work and look exactly the way you want. Organize your apps your way, find any
+of them in a tap or two, and put everything you touch where one hand reaches
+it. It is an independent fork of
 [Super Launcher](https://github.com/tanujnotes/Supernova) (formerly Supernova)
 by [tanujnotes](https://github.com/tanujnotes). Free, for Android 9 and newer.
 
@@ -20,16 +21,22 @@ by [tanujnotes](https://github.com/tanujnotes). Free, for Android 9 and newer.
 
 <table>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="docs/gallery/preset-clear-blur.webp" alt="The Clear blur preset: a blurred glass dock and search bar over the wallpaper" width="200"><br><b>Clear blur</b><br><sub>Preset: blurred glass over your wallpaper</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/gallery/preset-material-solid.webp" alt="The Material solid preset on a green wallpaper: the dock, search bar, widgets and tinted icons all take the wallpaper's colors" width="200"><br><b>Material solid</b><br><sub>Preset: surfaces, widgets and icons in your wallpaper's colors</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/gallery/color-picker.webp" alt="The color picker for the dock: opacity and blur sliders, colors from the wallpaper and the theme palette, and a preview of the dock above" width="200"><br><b>Color picker</b><br><sub>Colors from your wallpaper, with opacity and blur, for each surface</sub></td>
-    <td align="center" valign="top" width="25%"><img src="docs/gallery/live-preview.webp" alt="The Dock settings page with a preview of the dock on the wallpaper above the settings" width="200"><br><b>Live preview</b><br><sub>Every page shows the change on your own wallpaper as you make it</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#works"><img src="docs/gallery/organize-by-color.webp" alt="The app drawer in an order dragged by hand, by icon color, with tabs on top and a dock of folders and apps at the bottom" width="200"></a><br><b>Your own order</b><br><sub>Drag the apps into place, here by color</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#works"><img src="docs/gallery/a-to-z-tab.webp" alt="The All tab during a slide along the letters: the apps of one letter are bright, the others faded" width="200"></a><br><b>Everything, A to Z</b><br><sub>Slide along the letters; the other apps fade</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#works"><img src="docs/gallery/clean-tab.webp" alt="A tab of its own with a few picked apps at the bottom, with no letters and no scrollbar" width="200"></a><br><b>And clean tabs</b><br><sub>Only the apps you picked, by your thumb</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#find"><img src="docs/gallery/search-by-index.webp" alt="Search by index after a tap on a letter: only the apps that start with it" width="200"></a><br><b>Search by index</b><br><sub>Tap a letter to see its apps</sub></td>
   </tr>
   <tr>
-    <td align="center" valign="top" width="25%"><img src="docs/gallery/drawer-dock.webp" alt="The app drawer with a dock of its own at the bottom, holding the Games folder and four apps" width="200"><br><b>Drawer dock</b><br><sub>A dock inside the app drawer</sub></td>
-    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#find"><img src="docs/gallery/search-by-index.webp" alt="Search by index: tapping a letter shows the apps that start with it" width="200"></a><br><b>Search by index</b><br><sub>Tap a letter to see its apps</sub></td>
-    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#widgets"><img src="docs/gallery/widgets.webp" alt="Clock, Battery and At a glance widgets on panels that match the dock" width="200"></a><br><b>Widgets</b><br><sub>Built-in widgets that take the dock's look</sub></td>
-    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#material"><img src="docs/gallery/material-you.webp" alt="Material You: the launcher recolors as the wallpaper changes" width="200"></a><br><b>Material You</b><br><sub>The launcher follows your wallpaper's colors</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#reach"><img src="docs/gallery/one-handed.webp" alt="The app drawer with its search bar, tabs, buttons and dock at the bottom and the letters on the right" width="200"></a><br><b>One-handed</b><br><sub>Search, tabs, buttons and dock at the bottom</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#reach"><img src="docs/gallery/left-handed.webp" alt="The same app drawer mirrored: the letters and the buttons on the left" width="200"></a><br><b>Left-handed</b><br><sub>Letters and buttons on the other side</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#reach"><img src="docs/gallery/search-above-keyboard.webp" alt="The search window on the keyboard, with its results growing upward" width="200"></a><br><b>Search above the keyboard</b><br><sub>Results grow up from your thumb</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#place"><img src="docs/gallery/resizable-icons.webp" alt="A home screen with folders and apps larger than one cell" width="200"></a><br><b>Resizable icons</b><br><sub>Apps and folders in any size</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#place"><img src="docs/gallery/grid-precision.webp" alt="A widget being moved, with dots, lines and a frame showing where it lands" width="200"></a><br><b>Grid precision</b><br><sub>Snap to steps down to an eighth of a cell</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#easy"><img src="docs/gallery/backup-preview.webp" alt="The automatic backups, each with a picture of its home screen and what a restore would change" width="200"></a><br><b>Backup preview</b><br><sub>See what a restore would change</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#looks"><img src="docs/gallery/preset-clear-blur.webp" alt="The Clear blur preset: a blurred glass dock and search bar over the wallpaper" width="200"></a><br><b>Clear blur</b><br><sub>Preset: blurred glass over your wallpaper</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#looks"><img src="docs/gallery/preset-material-solid.webp" alt="The Material solid preset: the dock, search bar, widgets and tinted icons all take the wallpaper's colors" width="200"></a><br><b>Material solid</b><br><sub>Preset: everything in your wallpaper's colors</sub></td>
   </tr>
 </table>
 
@@ -42,9 +49,11 @@ every preset, layout and icon pack.
 - **Private by design.** Nebula has no internet permission and will _never_
   ask for it, so it cannot show ads, track you or send anything off your
   phone.
-- **Works the way you want.** Tap a letter, slide along the alphabet, type a
-  name, swipe on an icon, or keep your everyday apps in a dock inside the app
-  drawer.
+- **Your apps, your order.** Sort them, drag them into place, split them into
+  tabs and folders, and keep the everyday ones in a dock inside the app drawer.
+  Then tap a letter, slide along the alphabet or type a name to find the rest.
+- **Made for one hand.** Search bar, tabs, buttons, letters and results each go
+  where you want them: top or bottom, left or right.
 - **Looks the way you want.** Blur, glass, gradients, Material You or pure
   black, for the whole launcher or one part of it.
 - **Effortless to change.** Every settings page previews the change on your own
@@ -52,13 +61,26 @@ every preset, layout and icon pack.
 
 ## Features
 
+**Organize your apps**
+- **App drawer:** a grid, a list or pages, sorted by name, by use, by letter or
+  in your own order
+- **Tabs:** the full list from A to Z in one, only the apps you picked in the
+  others, each with a dock of its own if you want
+- **Folders:** in the drawer, in its dock and on the home screen
+- **New apps:** wait in a tab of their own, or go straight to the one you pick
+
 **Find your apps**
 - **Search by index:** tap a letter to see only the apps that start with it
-- **Alphabet bar:** slide along the letters, on the left or the right
+- **Alphabet bar:** slide along the letters, and the other apps fade
 - **Search:** apps, contacts, phone settings, timers, alarms, events and web
-  addresses, in a window that can sit right above the keyboard
-- **App drawer:** a grid, a list or pages, with tabs, folders and a dock of its
-  own
+  addresses
+
+**Use it with one hand**
+- **Search bar and tabs:** at the top or the bottom
+- **Apps and results:** can start from the bottom and grow up
+- **Letters and buttons:** on the left or the right
+- **Search window:** right above the keyboard
+- **Folders:** can all open at the bottom of the screen
 
 **Make it yours**
 - **Presets and themes:** seven ready-made looks, and your own saved under a name
@@ -68,16 +90,20 @@ every preset, layout and icon pack.
 - **Labels:** your own font, size, color and shadow
 
 **Home screen**
-- **Icons and folders of any size:** resize them like widgets
+- **Resizable icons:** apps and folders in any size, like widgets
+- **Grid precision:** snap to steps down to an eighth of a cell, with dots and
+  lines that show where things land
+- **Fine positioning:** nudge a widget the last bit with arrows
+- **Widgets:** ten of Nebula's own, and stacks of up to four in one spot
 - **Dock:** up to three rows
-- **Folders:** more than twenty icon layouts, opened as a window or full screen
-- **Widgets:** ten of Nebula's own, stacks of up to four, and fine positioning
+- **Folder icons:** more than twenty layouts
 - **Gestures:** on the home screen and on every single icon
 - **Launcher styles (beta):** an A to Z list or the letters as your home screen
 
 **Private and safe**
 - **Private apps:** behind your fingerprint, face or PIN
-- **Backups:** to a file, and automatic ones before big changes
+- **Backups:** to a file, and automatic ones that show a picture of the setup and
+  what a restore would change
 - **Screen readers:** every drag and gesture is also an action in the reader's
   menu
 
