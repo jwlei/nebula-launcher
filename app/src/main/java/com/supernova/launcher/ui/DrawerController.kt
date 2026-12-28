@@ -727,8 +727,7 @@ class DrawerController(
     // pushed its apps down once it landed (#464).
     private val peekSortBars by lazy {
         // Nebula: its rule shows under a favorites row of the tab's own.
-        val rule = View(context).apply { setBackgroundResource(R.drawable.bg_drawer_divider) }
-        DrawerSortBars(context, rule, viewModel).apply {
+        DrawerSortBars(context, DrawerRule(context), viewModel).apply {
             listBar.layoutParams = android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )

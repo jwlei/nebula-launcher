@@ -46,7 +46,10 @@ class DrawerSortBars(
     // Over the app list: the hairline centred, the button at the end.
     val listBar: FrameLayout = FrameLayout(context).apply {
         (divider.parent as? android.view.ViewGroup)?.removeView(divider)
-        val rule = FrameLayout.LayoutParams(context.dp(DIVIDER_WIDTH_DP), context.dp(DIVIDER_HEIGHT_DP), Gravity.CENTER)
+        // Nebula: half of that width (DrawerRule).
+        val rule = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, context.dp(DIVIDER_HEIGHT_DP), Gravity.CENTER
+        )
         rule.topMargin = context.dp(DIVIDER_MARGIN_DP)
         rule.bottomMargin = context.dp(DIVIDER_MARGIN_DP)
         addView(divider, rule)
@@ -127,7 +130,6 @@ class DrawerSortBars(
         // padding they end 16dp from the edge, in line with the search bar.
         const val BUTTON_MARGIN_END_DP = 1
         // drawerFrequentDivider's size and margins in activity_launcher.
-        const val DIVIDER_WIDTH_DP = 72
         const val DIVIDER_HEIGHT_DP = 2
         const val DIVIDER_MARGIN_DP = 10
     }

@@ -12,7 +12,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
-import com.supernova.launcher.R
 import kotlin.math.abs
 
 // Nebula: the favorites row at the foot of the app drawer's list
@@ -175,7 +174,6 @@ internal class DrawerFootRow(
     // where the list's letters or scrollbar are.
     @SuppressLint("ViewConstructor")
     private inner class Side(val rows: DrawerTopRows) : LinearLayout(context) {
-        private val rule = View(context).apply { setBackgroundResource(R.drawable.bg_drawer_divider) }
         private var under = 0
         private var taker: RecyclerView.OnItemTouchListener? = null
         private val scroll = ScrollFrom(this, gestures.on)
@@ -191,11 +189,11 @@ internal class DrawerFootRow(
             orientation = VERTICAL
             isClickable = true
             clipChildren = false
-            val size = LayoutParams(context.dp(RULE_WIDTH_DP), context.dp(RULE_HEIGHT_DP))
+            val size = LayoutParams(MATCH, context.dp(RULE_HEIGHT_DP))
             size.gravity = Gravity.CENTER_HORIZONTAL
             size.topMargin = context.dp(RULE_OVER_DP)
             size.bottomMargin = context.dp(RULE_UNDER_DP)
-            addView(rule, size)
+            addView(DrawerRule(context), size)
         }
 
         fun place(edges: Edges) {
@@ -247,7 +245,6 @@ internal class DrawerFootRow(
         private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
         // The rule the rows have under them at the top (DrawerSortBars).
-        private const val RULE_WIDTH_DP = 72
         private const val RULE_HEIGHT_DP = 2
         private const val RULE_OVER_DP = 6
         private const val RULE_UNDER_DP = 2

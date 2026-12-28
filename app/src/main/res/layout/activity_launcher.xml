@@ -343,9 +343,9 @@
             android:layout_height="wrap_content"
             android:visibility="gone" />
 
-        <View
+        <com.supernova.launcher.ui.DrawerRule
             android:id="@+id/drawerFrequentDivider"
-            android:layout_width="72dp"
+            android:layout_width="match_parent"
             android:layout_height="2dp"
             android:layout_gravity="center_horizontal"
             android:layout_marginVertical="@dimen/space_ms"
