@@ -625,10 +625,11 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      text hold the whole feature list.
      When `CHANGELOG.md`'s entry lists more changes than the file does, the
      file ends with a blank line and then "Plus many smaller improvements and
-     fixes. The full changelog lists them all." (`MORE` in
+     fixes, listed in the full changelog." (`MORE` in
      `release.py`, whose `check` and `publish public` stop when the line is
      missing, or is there with nothing more to read). The app shows it over
-     its Full changelog button, and the release page makes it a link.
+     its Full changelog button, and the release page makes it its one link to
+     this file, to the release's own entry.
      Each line is written as in "How a changelog line is written", below.
      Settings > About > What's new shows the installed release's file alone,
      over a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.releaseNotes`),
@@ -642,8 +643,9 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      because GitHub makes a bare `#3` a link in comments and on release pages
      but not in a file. Such a change keeps a line of its own, and Supernova's
      issues are never linked. The What's new file has no numbers.
-     The GitHub release's text is the What's new file, under a link to this
-     file.
+     The GitHub release's text is the What's new file, whose closing line
+     links to the release's entry in this file; without that line, under a
+     link to this file.
    - `README.md`: "Features" for everything the release added, and "What's different from Super Launcher" for a major feature people should know of.
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.

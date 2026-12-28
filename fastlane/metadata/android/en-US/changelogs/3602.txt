@@ -29,4 +29,4 @@ Adjusted:
 - Settings pages in a new order, so that settings are easier to find
 - Improved automatic backups: each has a picture and a list of what a restore changes
 
-Plus many smaller improvements and fixes. The full changelog lists them all.
+Plus many smaller improvements and fixes, listed in the full changelog.
