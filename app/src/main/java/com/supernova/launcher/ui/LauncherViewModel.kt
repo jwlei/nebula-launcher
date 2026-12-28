@@ -88,6 +88,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -203,8 +204,10 @@ class LauncherViewModel(
     // A setting's write: off the main thread, fire and forget. Every plain
     // setter below is one of these.
     // A write that fails (a full disk) is noted, not a crash on every tap.
+    // Nebula: and one asked for as the screen closes is still made (#760), so
+    // nothing here waits for the screen itself (state), which has stopped.
     private fun persist(block: suspend () -> Unit) {
-        viewModelScope.launch { com.supernova.launcher.runLogged("save to the settings store") { block() } }
+        viewModelScope.launchToEnd { com.supernova.launcher.runLogged("save to the settings store") { block() } }
     }
 
     // Any one setting: viewModel.set(Pref.gridRows, 7). The settings that
@@ -229,19 +232,16 @@ class LauncherViewModel(
         preferences.set(Pref.dockRows, rows)
     }
 
-    // OK commits both orientations together, even if Settings closes while
-    // DataStore is still processing an earlier write (#760).
+    // OK commits both orientations together.
     fun setDrawerGrid(rows: Int, columns: Int, rowsLand: Int, columnsLand: Int) = persist {
-        withContext(kotlinx.coroutines.NonCancellable) {
-            preferences.setAll(
-                listOf(
-                    PrefWrite(Pref.drawerRows, rows),
-                    PrefWrite(Pref.drawerColumns, columns),
-                    PrefWrite(Pref.drawerRowsLand, rowsLand),
-                    PrefWrite(Pref.drawerColumnsLand, columnsLand)
-                )
+        preferences.setAll(
+            listOf(
+                PrefWrite(Pref.drawerRows, rows),
+                PrefWrite(Pref.drawerColumns, columns),
+                PrefWrite(Pref.drawerRowsLand, rowsLand),
+                PrefWrite(Pref.drawerColumnsLand, columnsLand)
             )
-        }
+        )
     }
 
     // Several settings in one write (the first run's looks). With replant,
@@ -455,10 +455,12 @@ class LauncherViewModel(
         // Smart folders are on by default, so the category folders are made
         // automatically; the toggle and the install hook regenerate them, so
         // this first pass only covers a store that has none yet.
-        persist {
+        viewModelScope.launch {
             val ready = state.first { it.loaded && it.apps.isNotEmpty() }
-            if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
-            translateSmartFolders()
+            persist {
+                if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
+                translateSmartFolders()
+            }
         }
         viewModelScope.launch(Dispatchers.Default) { followLargestIcon() }
         viewModelScope.launch(Dispatchers.Default) {
@@ -1285,7 +1287,10 @@ class LauncherViewModel(
     // Nebula: onRemoved hears what went, by home screen, once it is saved,
     // for its Undo (undoChanges); nothing when nothing could be.
     fun removePrivateCopies(key: String, onRemoved: (List<ItemChange>) -> Unit) =
-        persist { onRemoved(repository.removePrivateCopies(key)) }
+        persist {
+            val removed = repository.removePrivateCopies(key)
+            if (viewModelScope.isActive) onRemoved(removed)
+        }
 
     fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
         persist { repository.addFolderAround(itemId, name, others) }
@@ -1460,7 +1465,7 @@ class LauncherViewModel(
 
     fun removeBarPiece(onDone: () -> Unit) = persist {
         repository.removeBarPiece()
-        onDone()
+        if (viewModelScope.isActive) onDone()
     }
 
     // The List launcher's letters on the left or right of its frame.
