@@ -142,6 +142,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
             // The list was scrolled by hand (a letter's jump leaves it idle).
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 if (newState != RecyclerView.SCROLL_STATE_IDLE) stepped = -1
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) endSpotlight()
             }
         })
         // The list's letters change as it fills and refilters; every layout
@@ -200,6 +201,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // letter asked for before is not what it shows now.
     fun forget() {
         stepped = -1
+        endSpotlight()
         followList()
     }
 
@@ -346,13 +348,39 @@ class AlphabetScrollerView @JvmOverloads constructor(
         return true
     }
 
-    // The other letters' apps go faint with the wave and come back with it.
+    // The other letters' apps go faint with the wave, and stay so once the
+    // finger is gone, so the letter's apps can be found and one tapped: until
+    // the list is scrolled by hand, or the drawer is left for an app, a menu
+    // or the home screen (endSpotlight).
     private fun spotlight() {
         val list = list as? EdgeFadeRecyclerView ?: return
-        val amount = if (look.fadeOthers) swell else 0f
-        if (amount == 0f && !list.spotlight.on) return
-        list.spotlight.amount = amount
+        val light = list.spotlight
+        val amount = when {
+            !look.fadeOthers -> 0f
+            touching -> maxOf(light.amount, swell)
+            light.on -> 1f
+            else -> 0f
+        }
+        if (amount == light.amount) return
+        light.amount = amount
         list.invalidate()
+    }
+
+    private fun endSpotlight() {
+        val list = list as? EdgeFadeRecyclerView ?: return
+        if (touching || !list.spotlight.on) return
+        list.spotlight.amount = 0f
+        list.invalidate()
+    }
+
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus) endSpotlight()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        if (visibility != VISIBLE) endSpotlight()
     }
 
     // The part of the list a place in the column takes it to.

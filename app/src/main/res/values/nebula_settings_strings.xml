@@ -1847,7 +1847,7 @@
     <string name="tab_order_scrollbar">Scrollbar in other tabs</string>
     <string name="tab_order_scroller">Scrollbar style in other tabs</string>
     <string name="letters_fade">Fade the other letters\' apps</string>
-    <string name="letters_fade_summary">While your finger is on the letters, only the apps under that letter stay bright</string>
+    <string name="letters_fade_summary">After you slide along the letters, only that letter\'s apps stay bright until you scroll or open an app</string>
     <string name="remove_empty_pages_summary_short">They go when you leave them</string>
     <string name="keep_empty_page">Keep one empty page</string>
     <string name="keep_empty_page_summary">When off, every empty page goes, except the home page</string>

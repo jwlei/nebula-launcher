@@ -1461,7 +1461,7 @@
     <string name="tab_order_scrollbar">Barra de rolagem nas outras abas</string>
     <string name="tab_order_scroller">Estilo da barra de rolagem nas outras abas</string>
     <string name="letters_fade">Esmaecer os apps das outras letras</string>
-    <string name="letters_fade_summary">Enquanto o dedo está nas letras, só os apps daquela letra continuam nítidos</string>
+    <string name="letters_fade_summary">Depois de deslizar pelas letras, só os apps daquela letra continuam nítidos até você rolar ou abrir um app</string>
     <string name="remove_empty_pages_summary_short">Elas somem quando você sai delas</string>
     <string name="keep_empty_page">Manter uma página vazia</string>
     <string name="keep_empty_page_summary">Quando desativado, todas as páginas vazias somem, exceto a página principal</string>

@@ -1442,7 +1442,7 @@
     <string name="tab_order_scrollbar">Scrollleiste in anderen Tabs</string>
     <string name="tab_order_scroller">Stil der Scrollleiste in anderen Tabs</string>
     <string name="letters_fade">Apps der anderen Buchstaben abblenden</string>
-    <string name="letters_fade_summary">Solange dein Finger auf den Buchstaben liegt, bleiben nur die Apps des gewählten Buchstabens hell</string>
+    <string name="letters_fade_summary">Nach dem Wischen über die Buchstaben bleiben nur die Apps dieses Buchstabens hell, bis du scrollst oder eine App öffnest</string>
     <string name="remove_empty_pages_summary_short">Sie verschwinden, sobald du sie verlässt</string>
     <string name="keep_empty_page">Eine leere Seite behalten</string>
     <string name="keep_empty_page_summary">Wenn aus, verschwindet jede leere Seite außer der Startseite</string>

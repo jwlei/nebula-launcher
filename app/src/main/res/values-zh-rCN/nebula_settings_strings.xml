@@ -1423,7 +1423,7 @@
     <string name="tab_order_scrollbar">其他标签页的滚动条</string>
     <string name="tab_order_scroller">其他标签页的滚动条样式</string>
     <string name="letters_fade">淡化其他字母的应用</string>
-    <string name="letters_fade_summary">手指停在字母上时，只有该字母下的应用保持明亮</string>
+    <string name="letters_fade_summary">在字母上滑动后，只有该字母下的应用保持明亮，直到你滚动列表或打开应用</string>
     <string name="remove_empty_pages_summary_short">离开空白页面后将其移除</string>
     <string name="keep_empty_page">保留一个空白页面</string>
     <string name="keep_empty_page_summary">关闭后，除主页外的所有空白页面都会移除</string>

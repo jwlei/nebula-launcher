@@ -1480,7 +1480,7 @@
     <string name="tab_order_scrollbar">Полоса прокрутки в других вкладках</string>
     <string name="tab_order_scroller">Стиль полосы прокрутки в других вкладках</string>
     <string name="letters_fade">Приглушать приложения на другие буквы</string>
-    <string name="letters_fade_summary">Пока палец на буквах, яркими остаются только приложения на выбранную букву</string>
+    <string name="letters_fade_summary">После движения по буквам яркими остаются только приложения на эту букву, пока вы не прокрутите список или не откроете приложение</string>
     <string name="remove_empty_pages_summary_short">Они исчезают, когда вы с них уходите</string>
     <string name="keep_empty_page">Оставлять одну пустую страницу</string>
     <string name="keep_empty_page_summary">Если отключить, удаляются все пустые страницы, кроме главной</string>

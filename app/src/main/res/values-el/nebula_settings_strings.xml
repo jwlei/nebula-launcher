@@ -1442,7 +1442,7 @@
     <string name="tab_order_scrollbar">Γραμμή κύλισης στις άλλες καρτέλες</string>
     <string name="tab_order_scroller">Στυλ γραμμής κύλισης στις άλλες καρτέλες</string>
     <string name="letters_fade">Ξεθώριασμα εφαρμογών των άλλων γραμμάτων</string>
-    <string name="letters_fade_summary">Όσο το δάχτυλό σας είναι στα γράμματα, μόνο οι εφαρμογές αυτού του γράμματος μένουν φωτεινές</string>
+    <string name="letters_fade_summary">Αφού σύρετε στα γράμματα, μόνο οι εφαρμογές αυτού του γράμματος μένουν φωτεινές μέχρι να κάνετε κύλιση ή να ανοίξετε μια εφαρμογή</string>
     <string name="remove_empty_pages_summary_short">Αφαιρούνται όταν φεύγετε από αυτές</string>
     <string name="keep_empty_page">Διατήρηση μίας κενής σελίδας</string>
     <string name="keep_empty_page_summary">Όταν είναι ανενεργό, αφαιρείται κάθε κενή σελίδα, εκτός από την αρχική σελίδα</string>

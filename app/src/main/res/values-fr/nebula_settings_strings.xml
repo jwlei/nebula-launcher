@@ -1461,7 +1461,7 @@
     <string name="tab_order_scrollbar">Barre de défilement dans les autres onglets</string>
     <string name="tab_order_scroller">Style de la barre de défilement dans les autres onglets</string>
     <string name="letters_fade">Estomper les applis des autres lettres</string>
-    <string name="letters_fade_summary">Tant que votre doigt est sur les lettres, seules les applis de la lettre choisie restent bien visibles</string>
+    <string name="letters_fade_summary">Après avoir glissé sur les lettres, seules les applis de cette lettre restent bien visibles jusqu’à ce que vous fassiez défiler la liste ou ouvriez une appli</string>
     <string name="remove_empty_pages_summary_short">Elles disparaissent quand vous les quittez</string>
     <string name="keep_empty_page">Garder une page vide</string>
     <string name="keep_empty_page_summary">Si désactivé, toutes les pages vides disparaissent, sauf la page d’accueil</string>

@@ -1518,7 +1518,7 @@
     <string name="tab_order_scrollbar">Rullefelt i andre faner</string>
     <string name="tab_order_scroller">Stil på rullefeltet i andre faner</string>
     <string name="letters_fade">Ton ned appene på andre bokstaver</string>
-    <string name="letters_fade_summary">Mens fingeren er på bokstavene, er bare appene på den bokstaven tydelige</string>
+    <string name="letters_fade_summary">Når du har dratt langs bokstavene, er bare appene på den bokstaven tydelige til du ruller eller åpner en app</string>
     <string name="remove_empty_pages_summary_short">De forsvinner når du forlater dem</string>
     <string name="keep_empty_page">Behold én tom side</string>
     <string name="keep_empty_page_summary">Når dette er av, forsvinner alle tomme sider unntatt startsiden</string>

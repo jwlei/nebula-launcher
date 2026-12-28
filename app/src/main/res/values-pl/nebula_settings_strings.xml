@@ -1480,7 +1480,7 @@
     <string name="tab_order_scrollbar">Pasek przewijania w innych zakładkach</string>
     <string name="tab_order_scroller">Styl paska przewijania w innych zakładkach</string>
     <string name="letters_fade">Przygaszaj aplikacje na inne litery</string>
-    <string name="letters_fade_summary">Gdy trzymasz palec na literach, tylko aplikacje na wybraną literę pozostają jasne</string>
+    <string name="letters_fade_summary">Po przesunięciu palcem po literach tylko aplikacje na tę literę pozostają jasne, dopóki nie przewiniesz listy lub nie otworzysz aplikacji</string>
     <string name="remove_empty_pages_summary_short">Znikają, gdy z nich wyjdziesz</string>
     <string name="keep_empty_page">Zachowaj jedną pustą stronę</string>
     <string name="keep_empty_page_summary">Po wyłączeniu znikają wszystkie puste strony oprócz strony głównej</string>

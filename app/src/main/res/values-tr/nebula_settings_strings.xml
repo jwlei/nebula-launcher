@@ -1442,7 +1442,7 @@
     <string name="tab_order_scrollbar">Diğer sekmelerde kaydırma çubuğu</string>
     <string name="tab_order_scroller">Diğer sekmelerde kaydırma çubuğu stili</string>
     <string name="letters_fade">Diğer harflerin uygulamalarını soluklaştır</string>
-    <string name="letters_fade_summary">Parmağınız harflerin üzerindeyken yalnızca o harfin altındaki uygulamalar parlak kalır</string>
+    <string name="letters_fade_summary">Harflerin üzerinde kaydırdıktan sonra, siz kaydırana veya bir uygulama açana kadar yalnızca o harfin uygulamaları parlak kalır</string>
     <string name="remove_empty_pages_summary_short">Sayfadan ayrıldığınızda kaldırılır</string>
     <string name="keep_empty_page">Bir boş sayfayı koru</string>
     <string name="keep_empty_page_summary">Kapalıyken ana sayfa dışındaki tüm boş sayfalar kaldırılır</string>

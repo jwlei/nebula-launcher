@@ -1423,7 +1423,7 @@
     <string name="tab_order_scrollbar">他のタブのスクロールバー</string>
     <string name="tab_order_scroller">他のタブのスクロールバーのスタイル</string>
     <string name="letters_fade">他の文字のアプリを薄く表示</string>
-    <string name="letters_fade_summary">文字に指を置いている間、その文字のアプリだけがはっきり表示されます</string>
+    <string name="letters_fade_summary">文字をなぞった後は、スクロールするかアプリを開くまで、その文字のアプリだけがはっきり表示されます</string>
     <string name="remove_empty_pages_summary_short">空のページから離れると削除されます</string>
     <string name="keep_empty_page">空のページを1つ残す</string>
     <string name="keep_empty_page_summary">オフにすると、メインページを除くすべての空のページが削除されます</string>

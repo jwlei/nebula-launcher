@@ -1461,7 +1461,7 @@
     <string name="tab_order_scrollbar">Barra di scorrimento nelle altre schede</string>
     <string name="tab_order_scroller">Stile della barra di scorrimento nelle altre schede</string>
     <string name="letters_fade">Attenua le app delle altre lettere</string>
-    <string name="letters_fade_summary">Mentre tieni il dito sulle lettere, solo le app di quella lettera restano in evidenza</string>
+    <string name="letters_fade_summary">Dopo aver scorso le lettere, solo le app di quella lettera restano in evidenza finché non scorri o apri un’app</string>
     <string name="remove_empty_pages_summary_short">Spariscono quando le lasci</string>
     <string name="keep_empty_page">Mantieni una pagina vuota</string>
     <string name="keep_empty_page_summary">Se è disattivata, tutte le pagine vuote spariscono, tranne la pagina principale</string>

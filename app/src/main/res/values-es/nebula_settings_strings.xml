@@ -1461,7 +1461,7 @@
     <string name="tab_order_scrollbar">Barra de desplazamiento en las demás pestañas</string>
     <string name="tab_order_scroller">Estilo de la barra de desplazamiento en las demás pestañas</string>
     <string name="letters_fade">Atenuar las apps de las demás letras</string>
-    <string name="letters_fade_summary">Mientras tienes el dedo sobre las letras, solo se ven con normalidad las apps de esa letra</string>
+    <string name="letters_fade_summary">Tras deslizar por las letras, solo se ven con normalidad las apps de esa letra hasta que te desplazas o abres una app</string>
     <string name="remove_empty_pages_summary_short">Se eliminan al salir de ellas</string>
     <string name="keep_empty_page">Conservar una página vacía</string>
     <string name="keep_empty_page_summary">Si se desactiva, se eliminan todas las páginas vacías, excepto la principal</string>
