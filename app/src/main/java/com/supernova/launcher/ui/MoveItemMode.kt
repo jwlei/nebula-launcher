@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DockSpans
+import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.PlacementSpots
 import com.supernova.launcher.data.PlacementSpots.Spot
@@ -115,12 +116,14 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
         val rows = state.prefs.gridRows
         val onPage = PlacementSpots.page(state.model, item, page, cols, rows)
         val slots = host.dockSlots()
-        val inDock = if (state.prefs.dockEnabled) {
-            PlacementSpots.dock(state.model, item, slots.map { it.first }, DockSpans.Grid.of(state.prefs)) {
-                host.canMergeIntoDock(item.id, it)
-            }
-        } else {
-            emptyList()
+        val dock = DockSpans.Grid.of(state.prefs)
+        val ranks = slots.map { it.first }
+        val inDock = when {
+            !state.prefs.dockEnabled -> emptyList()
+            // Nebula: a widget takes cells of its own.
+            item.itemType == ItemType.WIDGET ->
+                PlacementSpots.dockForWidget(state.model, item, ranks, dock, cols to rows)
+            else -> PlacementSpots.dock(state.model, item, ranks, dock) { host.canMergeIntoDock(item.id, it) }
         }
         val canvas = host.pageCanvas()?.screenRect()
         val placed = onPage.mapNotNull { spot -> canvas?.let { spot to placed(item, spot, it, cols, rows) } } +
@@ -175,7 +178,7 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
             joinWords(spot.intoFolder, host.labelOf(target))
         }
         return PlacementOverlay.Spot(box, say) {
-            drop(said) { host.dropOnDock(item.id, spot.rank, merge = target != null) }
+            drop(said) { host.dropOnDock(item.id, spot.hit, merge = target != null) }
         }
     }
 

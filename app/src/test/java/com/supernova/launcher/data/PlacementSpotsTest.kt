@@ -108,7 +108,7 @@ class PlacementSpotsTest {
     }
 
     @Test
-    fun `widget moves fit the entire footprint and never join icons or use the dock`() {
+    fun `widget moves fit the entire footprint and never join icons`() {
         val widget = app("w", 2, 1).copy(itemType = ItemType.WIDGET, spanX = 2, spanY = 2)
         val model = LauncherModel(items = listOf(widget, app("other", 1, 1, page = 1)), pageCount = 2)
         val own = spots(model, "w").filterIsInstance<Cell>().single { PlacementSpots.isWhere(it, widget) }
@@ -117,7 +117,57 @@ class PlacementSpotsTest {
         assertEquals(8, next.size)
         assertTrue(next.all { it is Cell && it.cellX <= 2 && it.cellY <= 3 })
         assertFalse(Cell(1, 0, 0) in next)
-        assertTrue(PlacementSpots.dock(model, widget, listOf(0, 1)) { true }.isEmpty())
+    }
+
+    private fun docked(id: String, rank: Int, wide: Int = 0) = LauncherItem(
+        id = id, itemType = if (wide > 0) ItemType.WIDGET else ItemType.APP, container = ContainerType.DOCK,
+        rank = rank, spanX = maxOf(1, wide)
+    )
+
+    private fun widgetSpots(model: LauncherModel, id: String, ranks: List<Int>, grid: DockSpans.Grid) =
+        PlacementSpots.dockForWidget(model, model.items.first { it.id == id }, ranks, grid, cols to rows)
+
+    // Each spot is where the drop it makes then puts the widget.
+    private fun assertLands(model: LauncherModel, id: String, spots: List<Dock>, grid: DockSpans.Grid) =
+        spots.forEach { spot ->
+            val after = DockSpans.docked(model, id, spot.hit, grid, cols to rows).items.first { it.id == id }
+            assertEquals(ContainerType.DOCK to spot.rank, after.container to after.rank)
+        }
+
+    @Test
+    fun `a widget's dock spots are the first slots of where it fits`() {
+        val grid = DockSpans.Grid(columns = 5, rows = 1, pages = 2)
+        val widget = app("w", 0, 0).copy(itemType = ItemType.WIDGET, spanX = 3)
+        val empty = LauncherModel(items = listOf(widget))
+        val spots = widgetSpots(empty, "w", (0..4).toList(), grid)
+        assertEquals(listOf(0 to 1, 1 to 2, 2 to 3), spots.map { it.rank to it.position })
+        assertLands(empty, "w", spots, grid)
+        // On the second page they count from its own first slot.
+        assertEquals(listOf(5 to 1, 6 to 2, 7 to 3), widgetSpots(empty, "w", (5..9).toList(), grid)
+            .map { it.rank to it.position })
+    }
+
+    @Test
+    fun `beside another widget it has the slots left, and a full dock has none`() {
+        val grid = DockSpans.Grid(columns = 5, rows = 1, pages = 1)
+        val widget = app("w", 0, 0).copy(itemType = ItemType.WIDGET, spanX = 2)
+        val beside = LauncherModel(items = listOf(widget, docked("other", 0, wide = 3)))
+        val spots = widgetSpots(beside, "w", (0..4).toList(), grid)
+        assertTrue(3 in spots.map { it.rank })
+        assertTrue(spots.none { it.rank < 3 })
+        assertLands(beside, "w", spots, grid)
+        val full = LauncherModel(items = listOf(widget) + List(5) { docked("$it", it) })
+        assertTrue(widgetSpots(full, "w", (0..4).toList(), grid).isEmpty())
+    }
+
+    @Test
+    fun `a docked widget's own place is among its spots`() {
+        val grid = DockSpans.Grid(columns = 5, rows = 2, pages = 1)
+        val model = LauncherModel(items = listOf(docked("w", 6, wide = 3)))
+        val spots = widgetSpots(model, "w", (0..9).toList(), grid)
+        assertEquals(listOf(0, 1, 2, 5, 6, 7), spots.map { it.rank })
+        assertEquals(6, spots.single { PlacementSpots.isWhere(it, model.items.single()) }.rank)
+        assertLands(model, "w", spots, grid)
     }
 
     @Test
