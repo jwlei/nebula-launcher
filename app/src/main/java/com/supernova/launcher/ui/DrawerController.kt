@@ -41,6 +41,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.TopRowPins
 import com.supernova.launcher.data.TopRowPlace
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -2968,6 +2969,7 @@ class DrawerController(
         // A tile's content height follows the icon size and the labels.
         if (adapter.setDisplay(drawerScale, state.prefs.drawerLabels, state.prefs)) refreshGridRows(state.prefs)
         rebuildTabs(state.prefs)
+        drawTabDots(state)
         // Apps pausing or turning back on greys or restores their icons
         // in the list and the recents row alike.
         val pausedChanged = state.pausedApps != lastPaused
@@ -4315,7 +4317,19 @@ class DrawerController(
         val prefs = viewModel.state.value.prefs
         (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it) }.firstOrNull { it.tag == null }
             ?.let { labelTab(it, allTabLabel(prefs), prefs.drawerTabContent, allTabSpoken(prefs)) }
+        drawTabDots(viewModel.state.value)
         if (populated) submit() else needsRefresh = true
+    }
+
+    // Nebula: on every state, as an app joining a tab doesn't rebuild the bar.
+    private fun drawTabDots(state: LauncherUiState) {
+        val tabs = binding.drawerTabs
+        val unopened = if (state.prefs.badges) state.unopened else emptySet()
+        val inFolder by lazy(LazyThreadSafetyMode.NONE) { viewModel.offMainList() }
+        val dotted = TabDots.on((0 until tabs.tabCount).map { tabs.getTabAt(it)?.tag }, unopened) { tab ->
+            appsForTab(tab).filterNot { tab == null && inFolder(GroupPick.App(it)) }.map(viewModel::hiddenKey)
+        }
+        TabDots.draw(tabs, dotted, state.prefs)
     }
 
     // Icon only: the name stays as the tab's description, for TalkBack and

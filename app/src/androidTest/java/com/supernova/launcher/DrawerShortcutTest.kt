@@ -120,6 +120,12 @@ class DrawerShortcutTest {
         addToDrawer("$ID&second", "Aab site")
         waitFor { shortcuts().size == 2 }
         waitFor { members().singleOrNull()?.let(DrawerShortcuts::isKey) == true }
+        openDrawer()
+        find(By.desc(context.getString(R.string.a11y_new_app, "Sites"))).click()
+        find(By.text("Aab site")).click()
+        find(By.res(context.packageName, "settingsRecycler"))
+        openDrawer()
+        find(By.desc("Sites"))
     }
 
     private fun members() =

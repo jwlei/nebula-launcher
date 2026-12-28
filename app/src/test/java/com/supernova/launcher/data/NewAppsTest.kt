@@ -64,13 +64,13 @@ class NewAppsTest {
     }
 
     @Test
-    fun aNewAppHasADotUntilItIsOpenedOrAWeekHasPassed() {
+    fun aNewAppHasADotUntilItIsOpenedOrADayHasPassed() {
         val day = 24L * 60 * 60 * 1000
         val marks = NewApps.marked(emptySet(), listOf(app("a", 1), app("b", 1)), now = day)
         assertEquals(setOf("0/a/Main=$day", "0/b/Main=$day"), marks)
         assertEquals(setOf("0/b/Main=$day"), NewApps.opened(marks, setOf("0/a/Main")))
-        assertEquals(marks, NewApps.unopened(marks, now = 7 * day))
-        assertEquals(emptySet<String>(), NewApps.unopened(marks, now = 8 * day))
+        assertEquals(marks, NewApps.unopened(marks, now = 2 * day - 1))
+        assertEquals(emptySet<String>(), NewApps.unopened(marks, now = 2 * day))
     }
 
     @Test

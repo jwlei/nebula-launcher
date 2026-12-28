@@ -44,8 +44,8 @@ object NewApps {
     fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
 
     // The dot on an app not opened since it came (UsageKeys.unopened, "key=when"):
-    // a week at most, as one opened from elsewhere, or a keyboard, never is here.
-    private const val DOT_MS = 7L * 24 * 60 * 60 * 1000
+    // a day at most, as one opened from elsewhere, or a keyboard, never is here.
+    private const val DOT_MS = 24L * 60 * 60 * 1000
 
     fun unopened(marks: Set<String>, now: Long): Set<String> =
         marks.filterTo(HashSet()) { now - (it.substringAfterLast('=').toLongOrNull() ?: 0L) < DOT_MS }
