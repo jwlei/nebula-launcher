@@ -40,7 +40,8 @@ sealed class SettingItem {
 
     // Why the row can't do anything now, or null while it can: a row whose
     // effect waits on a setting elsewhere stays listed, greyed, with a line
-    // saying what to turn on, rather than vanishing (blockedWhen).
+    // saying what to turn on, rather than vanishing (blockedWhen). Nebula: a
+    // tap leads to that setting: a new reason gets its place in NeededRow.
     var blockedBy: (LauncherPrefs) -> Int? = { null }
         private set
 

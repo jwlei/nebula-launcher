@@ -594,6 +594,7 @@ class SettingsActivity : AppCompatActivity() {
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
+        adapter.onShowNeeded = ::showNeeded
         resets = com.supernova.launcher.ui.settings.SettingsResets(
             this, viewModel,
             menu = { view, labels, onPick ->
@@ -1160,10 +1161,11 @@ class SettingsActivity : AppCompatActivity() {
                     this, lifecycleScope, viewModel, tab
                 ) { files, then -> pickPhoto(files, then, target) }
             },
-            // Up to the page above, on the row, flashed as a search landing is.
+            // Up to the page above, on the row, pulsed as a search landing is.
             openTabBarSetting = {
                 navigateTo(com.supernova.launcher.ui.settings.TabBarPage.TITLE, R.string.drawer_tab_bar_shown)
-            }
+            },
+            openNeeded = ::showNeeded
         ).also {
             groupsPane = it
             it.cardColor = groupCards.cardColor
@@ -2094,6 +2096,17 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: the flash is only seen: a screen reader goes on from the row.
         binding.settingsRecycler.post {
             binding.settingsRecycler.findViewHolderForAdapterPosition(position)?.itemView?.let(SpokenRole::readFrom)
+        }
+    }
+
+    // Nebula: the setting a greyed row needs, on whichever page it is: Back
+    // returns to the greyed row.
+    private fun showNeeded(needed: com.supernova.launcher.ui.settings.NeededRow) {
+        val spot = RowSpot(needed.row)
+        when {
+            needed.phone != null -> runLogged("open the phone's settings") { startActivity(Intent(needed.phone)) }
+            needed.page == here && !searchActive -> showRow(spot)
+            else -> navigateTo(needed.page, spot, flash = needed.row != 0)
         }
     }
 

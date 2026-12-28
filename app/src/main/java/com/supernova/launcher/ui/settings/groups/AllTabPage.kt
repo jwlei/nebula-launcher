@@ -9,6 +9,7 @@ import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.setAllTabName
 import com.supernova.launcher.ui.settings.DefaultTabPick
+import com.supernova.launcher.ui.settings.NeededRow
 
 // Nebula: the All tab's own page: its name, its tab icon, whether the drawer
 // opens on it and whether the bar leaves it out. A page beside GroupEditPage
@@ -20,14 +21,15 @@ internal class AllTabPage(
     viewModel: LauncherViewModel,
     private val icons: GroupIcons,
     private val actions: Actions
-) : EditPage(binding, viewModel) {
+) : EditPage(binding, viewModel, actions.showNeeded) {
 
     // What the page hands back to the pane that shows it.
     class Actions(
         // The name All goes by from here on.
         val renamed: (String) -> Unit,
         val editIcon: () -> Unit,
-        val pickDefault: () -> Unit
+        val pickDefault: () -> Unit,
+        val showNeeded: (NeededRow) -> Unit
     )
 
     // Its own name as stored, "" for the phone language's.
@@ -58,13 +60,13 @@ internal class AllTabPage(
         binding.groupIconButton.setOnClickListener { actions.editIcon() }
         binding.groupResetOrder.setOnClickListener { askResetOrder(null) }
         val default = binding.groupDefault
-        wireToggle(default, R.string.drawer_default_tab, R.string.group_default_tab_summary) {
-            viewModel.set(Pref.drawerDefaultTab, DefaultTabPick.ALL)
-        }
         // All is the default for want of another, so there is nothing to turn
         // it off to: a tap then asks which tab instead.
-        default.root.setOnClickListener {
-            if (default.settingSwitch.isChecked) actions.pickDefault() else default.settingSwitch.toggle()
+        wireToggle(
+            default, R.string.drawer_default_tab, R.string.group_default_tab_summary,
+            tap = { if (default.settingSwitch.isChecked) actions.pickDefault() else default.settingSwitch.toggle() }
+        ) {
+            viewModel.set(Pref.drawerDefaultTab, DefaultTabPick.ALL)
         }
         binding.groupHideAllRow.isVisible = true
         wireToggle(binding.groupHideAll, R.string.drawer_hide_all_tab, R.string.drawer_hide_all_tab_about) {
@@ -84,7 +86,11 @@ internal class AllTabPage(
         binding.groupOptionsCard.isVisible = viewModel.drawerTabGroups().isNotEmpty()
         binding.groupDefault.settingSwitch.isChecked = DefaultTabPick.of(binding.root.context, viewModel).onAll
         binding.groupHideAll.settingSwitch.isChecked = prefs.drawerHideAllTab
-        binding.bindAllWaits(prefs)
+        // While there is a group tab.
+        waitFor(
+            binding.groupDefault, GroupWaits.defaultAll(prefs, groups = true), R.string.group_default_tab_summary
+        )
+        waitFor(binding.groupHideAll, GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_about)
         bindDock(null)
     }
 

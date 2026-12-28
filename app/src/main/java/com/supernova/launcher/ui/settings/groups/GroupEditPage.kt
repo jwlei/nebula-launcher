@@ -15,6 +15,7 @@ import com.supernova.launcher.databinding.ItemGroupAppBinding
 import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.NeededRow
 
 // One drawer group's page: its name, tab or folder, a folder's icon, its
 // apps, and two choices: Keep its apps in the main list, and a tab's Default tab
@@ -24,14 +25,15 @@ class GroupEditPage(
     viewModel: LauncherViewModel,
     private val icons: GroupIcons,
     private val actions: Actions
-) : EditPage(binding, viewModel) {
+) : EditPage(binding, viewModel, actions.showNeeded) {
     // What the page hands back to the pane that shows it.
     class Actions(
         // The group goes by a new name from here on.
         val renamed: (String) -> Unit,
         val selectApps: (DrawerGroup) -> Unit,
         val editIcon: (DrawerGroup) -> Unit,
-        val delete: (DrawerGroup) -> Unit
+        val delete: (DrawerGroup) -> Unit,
+        val showNeeded: (NeededRow) -> Unit
     )
 
     private var group: DrawerGroup? = null
@@ -115,7 +117,9 @@ class GroupEditPage(
         binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
         binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
-        binding.bindWaits(viewModel.state.value.prefs, tab)
+        val prefs = viewModel.state.value.prefs
+        waitFor(binding.groupKeep, GroupWaits.keep(prefs, tab), R.string.group_keep_in_list_summary)
+        waitFor(binding.groupDefault, GroupWaits.defaultTab(prefs), R.string.group_default_tab_summary)
         bindDock(next.id, tab)
     }
 

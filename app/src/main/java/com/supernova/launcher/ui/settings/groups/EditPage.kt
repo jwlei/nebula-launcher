@@ -11,6 +11,7 @@ import com.supernova.launcher.databinding.ItemSettingToggleBinding
 import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.ResetOrderConfirm
+import com.supernova.launcher.ui.settings.NeededRow
 
 // Nebula: what a tab's or folder's own page (GroupEditPage) and All's
 // (AllTabPage) have in common, each on a page_group_edit of its own: the
@@ -20,7 +21,9 @@ import com.supernova.launcher.ui.ResetOrderConfirm
 // its field is left (Done, a tap elsewhere, Back).
 abstract class EditPage(
     protected val binding: PageGroupEditBinding,
-    protected val viewModel: LauncherViewModel
+    protected val viewModel: LauncherViewModel,
+    // Opens the setting a greyed switch needs.
+    private val showNeeded: (NeededRow) -> Unit
 ) {
     private val dockCard = DockEntriesCard(binding.groupDockCard, viewModel)
 
@@ -89,11 +92,12 @@ abstract class EditPage(
     // A settings switch row, as the list pages bind theirs. A recreated page
     // is bound from what is stored: Android would bring its switches back by
     // their id, which they all share, each set as the last of them was and
-    // taken for a tap.
+    // taken for a tap. tap: what one on the row does while it isn't greyed.
     protected fun wireToggle(
         row: ItemSettingToggleBinding,
         title: Int,
         summary: Int? = null,
+        tap: () -> Unit = { row.settingSwitch.toggle() },
         set: (Boolean) -> Unit
     ) {
         row.settingTitle.setText(title)
@@ -101,7 +105,24 @@ abstract class EditPage(
         row.settingSubtitle.isVisible = summary != null
         row.settingSwitch.isSaveEnabled = false
         row.settingSwitch.setOnCheckedChangeListener { _, checked -> if (!syncing) set(checked) }
-        row.root.setOnClickListener { row.settingSwitch.toggle() }
+        row.root.setOnClickListener { needs[row]?.let(showNeeded) ?: tap() }
+    }
+
+    // What each greyed switch needs (waitFor).
+    private val needs = HashMap<ItemSettingToggleBinding, NeededRow>()
+
+    // As a list page greys a row (SettingsAdapter): the reason as its summary,
+    // and a tap leads to the setting it needs.
+    protected fun waitFor(row: ItemSettingToggleBinding, reason: Int?, summary: Int) {
+        val needed = reason?.let(NeededRow::forReason)
+        if (needed == null) needs.remove(row) else needs[row] = needed
+        row.settingSubtitle.setText(reason ?: summary)
+        row.settingSubtitle.isVisible = true
+        val alpha = if (reason == null) 1f else WAITING_ALPHA
+        row.settingTitle.alpha = alpha
+        row.settingSwitch.alpha = alpha
+        row.settingSwitch.isEnabled = reason == null
+        row.root.isEnabled = reason == null || needed != null
     }
 
     protected fun sync(controls: () -> Unit) {

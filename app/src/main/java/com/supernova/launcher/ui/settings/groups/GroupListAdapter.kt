@@ -13,6 +13,7 @@ import com.supernova.launcher.databinding.ItemGroupPreviewBinding
 import com.supernova.launcher.databinding.ItemGroupRowBinding
 import com.supernova.launcher.databinding.ItemSettingGroupLabelBinding
 import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
+import com.supernova.launcher.ui.settings.NeededRow
 
 // The Drawer groups page's list. A drag moves a row here first, with the tab
 // bar preview following, and the page stores the order (and any group moved
@@ -35,6 +36,8 @@ class GroupListAdapter(
         // the row that leads there.
         fun showTabBarSetting()
         fun pickDefaultTab()
+        // The setting a greyed row needs.
+        fun showNeeded(needed: NeededRow)
     }
 
     // As the list shows them now, a drag under way included (GroupCards).

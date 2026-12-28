@@ -23,6 +23,7 @@ import com.supernova.launcher.ui.PillBar
 import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.settings.DefaultTabPick
+import com.supernova.launcher.ui.settings.NeededRow
 
 // The Drawer groups page: the tabs and folders in two cards under a preview
 // of the tab bar, each group, and All, opening on a page of its own. It
@@ -48,7 +49,9 @@ class DrawerGroupsPane(
     private val editTabIcon: (String) -> Unit,
     // The App drawer page's Tab bar position, from the preview's notice
     // that the bar is hidden (#556).
-    private val openTabBarSetting: () -> Unit
+    private val openTabBarSetting: () -> Unit,
+    // The setting a greyed switch on a tab's page needs.
+    private val openNeeded: (NeededRow) -> Unit
 ) : GroupListAdapter.Listener {
 
     private val binding = PaneDrawerGroupsBinding.inflate(activity.layoutInflater, container, true)
@@ -167,7 +170,8 @@ class DrawerGroupsPane(
         val actions = AllTabPage.Actions(
             renamed = ::followRename,
             editIcon = { editTabIcon(AllTab.ID) },
-            pickDefault = ::pickDefaultTab
+            pickDefault = ::pickDefaultTab,
+            showNeeded = openNeeded
         )
         return AllTabPage(layout, viewModel, icons, actions).also {
             it.shown = false
@@ -237,13 +241,16 @@ class DrawerGroupsPane(
 
     override fun showTabBarSetting() = openTabBarSetting()
 
+    override fun showNeeded(needed: NeededRow) = openNeeded(needed)
+
     override fun pickDefaultTab() = DefaultTabPick.show(activity, viewModel)
 
     private fun editActions() = GroupEditPage.Actions(
         renamed = ::followRename,
         selectApps = ::selectApps,
         editIcon = { if (it.type == DrawerGroupType.TAB) editTabIcon(it.id) else editFolderIcon(it) },
-        delete = ::delete
+        delete = ::delete,
+        showNeeded = openNeeded
     )
 
     // The open group, or All, goes by a new name, which the state has yet to

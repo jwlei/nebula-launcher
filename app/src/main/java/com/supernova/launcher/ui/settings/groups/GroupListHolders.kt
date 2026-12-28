@@ -29,6 +29,7 @@ import com.supernova.launcher.databinding.ItemGroupRowBinding
 import com.supernova.launcher.databinding.ItemSettingGroupLabelBinding
 import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.NeededRow
 
 // The Drawer groups list's rows.
 
@@ -226,7 +227,9 @@ internal class GroupSettingHolder(
     fun bind(row: GroupListRow.DefaultTab) {
         // Text only, starting where the rows' names start, as New tab's does.
         show(R.string.drawer_default_tab, row.value, startDp = TEXT_START_DP, waits = row.waits)
-        binding.root.setOnClickListener { listener.pickDefaultTab() }
+        val needed = row.waits?.let(NeededRow::forReason)
+        binding.root.isEnabled = row.waits == null || needed != null
+        binding.root.setOnClickListener { needed?.let(listener::showNeeded) ?: listener.pickDefaultTab() }
     }
 
     fun bind(row: GroupListRow.TabBar) {
@@ -244,7 +247,7 @@ internal class GroupSettingHolder(
         val alpha = if (waits == null) 1f else WAITING_ALPHA
         binding.settingTitle.alpha = alpha
         binding.groupRowChevron.alpha = alpha
-        binding.root.isEnabled = waits == null
+        binding.root.isEnabled = true
     }
 
     private companion object {

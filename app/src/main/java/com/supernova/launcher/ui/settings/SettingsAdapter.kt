@@ -35,9 +35,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // this is how a settings menu knows what to open under.
     var onRowTapped: ((View) -> Unit)? = null
 
-    // Scrolls to a row of this page and flashes it: where a greyed row's tap
+    // Scrolls to a row of this page and pulses it: where a greyed row's tap
     // leads (SettingItem.waitsOn).
     var onShowRow: ((RowSpot) -> Unit)? = null
+
+    // Nebula: the same for a row on a page of its own (SettingItem.blockedWhen).
+    var onShowNeeded: ((NeededRow) -> Unit)? = null
 
     // Nebula: debuggable builds log rows nested under nothing (E6).
     var checksNests = false
@@ -396,10 +399,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_TOGGLE -> ToggleHolder(
-                ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleFold, ::showRow
+                ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleFold, ::showNeeded
             )
             TYPE_SLIDER -> SliderHolder(
-                ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showRow
+                ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showNeeded
             )
             TYPE_PREVIEW -> PreviewHolder(ItemSettingPreviewBinding.inflate(inflater, parent, false), previews)
             TYPE_HEADER -> GroupLabelHolder(ItemSettingGroupLabelBinding.inflate(inflater, parent, false))
@@ -407,7 +410,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 ItemSettingAccordionBinding.inflate(inflater, parent, false), ::toggleFold
             )
             TYPE_STYLE_TARGET -> StyleTargetHolder(
-                ItemSettingStyleTargetBinding.inflate(inflater, parent, false), ::showRow, ::toggleFold
+                ItemSettingStyleTargetBinding.inflate(inflater, parent, false), ::showNeeded, ::toggleFold
             ) { onRowTapped?.invoke(it) }
             TYPE_LABEL_GROUP -> LabelGroupHolder(
                 ItemSettingLabelGroupBinding.inflate(inflater, parent, false), previews, ::toggleFold
@@ -425,7 +428,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
             else -> GroupRowHolder(
-                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow, ::toggleFold
+                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showNeeded, ::toggleFold
             ) { onRowTapped?.invoke(it) }
         }
     }
@@ -479,10 +482,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         view.updatePadding(bottom = view.paddingTop - nearer)
     }
 
-    // The row called title that waiting waits on: its own card's, where the
-    // page has one on each.
-    private fun showRow(waiting: SettingItem, @StringRes title: Int) {
-        onShowRow?.invoke(RowSpot.over(waiting, title, items) { it.shownIn(prefs) })
+    // The row a greyed one needs: on the same page its own card's, where the
+    // page has one of that title on each.
+    private fun showNeeded(greyed: SettingItem, needed: NeededRow) {
+        if (needed.page == NeededRow.OWN && needed.phone == null) {
+            onShowRow?.invoke(RowSpot.over(greyed, needed.row, items) { it.shownIn(prefs) })
+        } else {
+            onShowNeeded?.invoke(needed)
+        }
     }
 
     private fun nestOf(item: SettingItem): Nest? =
@@ -522,7 +529,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         view.clipToOutline = true
     }
 
-    // Search-landing cue: a translucent accent wash that fades out, or with
+    // The cue on a row a search result or a greyed row led to: a translucent
+    // accent wash that comes and goes a few times (LandingPulse), or with
     // animations off stays as long and then goes. Rows keep
     // no background of their own (the ripple is a foreground), nested rows
     // included: they sit on the card like the rows around them.
@@ -532,16 +540,17 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val alpha = (strength * 0x44).toInt()
             view.setBackgroundColor((alpha shl 24) or accent)
         }
-        val fadeMs = com.supernova.launcher.ui.Animations.duration(prefs, FLASH_FADE_MS)
-        if (fadeMs <= 0L) {
+        val pulseMs = com.supernova.launcher.ui.Animations.duration(prefs, LandingPulse.TOTAL_MS)
+        if (pulseMs <= 0L) {
             wash(1f)
-            view.postDelayed({ view.background = null }, FLASH_HOLD_MS + FLASH_FADE_MS)
+            view.postDelayed({ view.background = null }, LandingPulse.TOTAL_MS)
             return
         }
-        android.animation.ValueAnimator.ofFloat(1f, 0f).apply {
-            startDelay = FLASH_HOLD_MS
-            duration = fadeMs
-            addUpdateListener { animator -> wash(animator.animatedValue as Float) }
+        android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            startDelay = LandingPulse.WAIT_MS
+            duration = pulseMs
+            interpolator = android.view.animation.LinearInterpolator()
+            addUpdateListener { animator -> wash(LandingPulse.strength(animator.animatedFraction)) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     view.background = null
@@ -551,19 +560,23 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
     }
 
-    // Nebula: a row waiting on another is only dimmed, and its tap leads to
-    // that row. A screen reader says what it waits on, "Needs Border on",
-    // and that the tap shows it, in place of a row that reads as working.
+    // Nebula: a greyed row's tap leads to the row it needs. A screen reader
+    // says that the tap shows it and, for a row that gives no reason of its
+    // own, what it waits on, "Needs Border on", in place of a row that reads
+    // as working.
     private object WaitingRow {
-        fun say(root: View, waitsFor: Int) {
+        fun say(root: View, needed: NeededRow, reasoned: Boolean) {
             val context = root.context
-            androidx.core.view.ViewCompat.setStateDescription(
-                root, context.getString(R.string.settings_search_needs_on, context.getString(waitsFor))
-            )
+            if (!reasoned) {
+                androidx.core.view.ViewCompat.setStateDescription(
+                    root, context.getString(R.string.settings_search_needs_on, context.getString(needed.row))
+                )
+            }
+            if (needed.name == 0) return
             androidx.core.view.ViewCompat.replaceAccessibilityAction(
                 root,
                 androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
-                context.getString(R.string.a11y_show_setting, context.getString(waitsFor)), null
+                context.getString(R.string.a11y_show_setting, context.getString(needed.name)), null
             )
         }
 
@@ -613,7 +626,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (SettingItem) -> Unit,
-        private val onShowRow: (SettingItem, Int) -> Unit
+        private val onShowNeeded: (SettingItem, NeededRow) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
@@ -639,10 +652,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingSwitch.setOnCheckedChangeListener { _, checked -> item.set(checked) }
             val open = item.onOpen
             val opensNest = nest?.opens == true
-            val waitsFor = item.waitingOn(prefs)
+            val needed = NeededRow.of(item, prefs)
             binding.root.setOnClickListener {
                 when {
-                    waitsFor != null -> onShowRow(item, waitsFor)
+                    needed != null -> onShowNeeded(item, needed)
                     open != null -> open()
                     opensNest -> onToggleNest(item)
                     else -> binding.settingSwitch.toggle()
@@ -652,19 +665,19 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             // A row that opens something leaves the switch its own taps; on
             // the rest the whole row is the switch. Set both ways: rows are
             // reused.
-            val ownTaps = (open != null || opensNest) && waitsFor == null
+            val ownTaps = (open != null || opensNest) && needed == null
             binding.settingSwitch.isClickable = ownTaps
             binding.settingSwitch.isFocusable = ownTaps
-            bindSpoken(ownTaps, waitsFor)
-            bindGreyed(blocked != null, waitsFor != null)
+            bindSpoken(ownTaps, needed, blocked != null)
+            bindGreyed(blocked != null, needed)
         }
 
         // A switch with taps of its own is a stop of its own for a screen
         // reader, which would say "switch, off" and not which one. A row
         // that waits on another says what on (bindNest has set its state).
-        private fun bindSpoken(ownTaps: Boolean, waitsFor: Int?) {
+        private fun bindSpoken(ownTaps: Boolean, needed: NeededRow?, blocked: Boolean) {
             binding.settingSwitch.contentDescription = if (ownTaps) binding.settingTitle.text else null
-            if (waitsFor != null) WaitingRow.say(binding.root, waitsFor)
+            if (needed != null) WaitingRow.say(binding.root, needed, reasoned = blocked)
         }
 
         private fun bindIcon(icon: Int) {
@@ -673,15 +686,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
 
         // Greyed: the title and switch fade, the reason stays readable. A
-        // row waiting on another fades whole and still takes the tap.
-        private fun bindGreyed(blocked: Boolean, waiting: Boolean) {
+        // row waiting on another fades whole. Both take the tap that leads on.
+        private fun bindGreyed(blocked: Boolean, needed: NeededRow?) {
+            val waiting = needed != null && !blocked
             val alpha = if (blocked || waiting) BLOCKED_ALPHA else 1f
             binding.settingTitle.alpha = alpha
             binding.settingSubtitle.alpha = if (waiting) BLOCKED_ALPHA else 1f
             binding.settingSwitch.alpha = alpha
             binding.settingIcon.alpha = alpha
             binding.settingSwitch.isEnabled = !blocked && !waiting
-            binding.root.isEnabled = !blocked
+            binding.root.isEnabled = !blocked || needed != null
         }
 
         // As the Label group: a chevron before the switch while there is something
@@ -724,7 +738,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class SliderHolder(
         private val binding: ItemSettingSliderBinding,
         private val previews: PreviewController,
-        private val onShowRow: (SettingItem, Int) -> Unit
+        private val onShowNeeded: (SettingItem, NeededRow) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         // The bound item's max: Big grid can raise it, and a value set while
@@ -760,7 +774,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 note.getSpans(0, note.length, android.text.style.ClickableSpan::class.java).isNotEmpty()
             binding.settingNote.movementMethod =
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
-            bindWaiting(item, item.waitingOn(prefs), blocked != null)
+            val needed = NeededRow.of(item, prefs)
+            bindGreyed(item, needed, blocked != null)
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.fullName)
             binding.settingTitle.contentDescription = title
@@ -800,10 +815,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     item.set(item.min + seekBar.progress)
                 }
             })
-            val waitsFor = item.waitingOn(prefs)
-            if (waitsFor != null) {
-                Steppers.tap(binding.stepDown) { onShowRow(item, waitsFor) }
-                Steppers.tap(binding.stepUp) { onShowRow(item, waitsFor) }
+            if (needed != null) {
+                Steppers.tap(binding.stepDown) { onShowNeeded(item, needed) }
+                Steppers.tap(binding.stepUp) { onShowNeeded(item, needed) }
             } else {
                 val commit = { item.set(item.min + binding.settingSeek.progress) }
                 // A tap moves the value by one, as the bar does.
@@ -814,23 +828,24 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         // Waiting on another row: all of it fades, the bar ignores touches
         // (a disabled SeekBar passes them on) and any tap leads to that row.
-        // Blocked (blockedWhen): it fades and takes no touch, but its reason,
-        // in the note, stays readable.
-        private fun bindWaiting(item: SettingItem, waitsFor: Int?, blocked: Boolean) {
-            val alpha = if (waitsFor != null || blocked) BLOCKED_ALPHA else 1f
+        // Blocked (blockedWhen): the same, but its reason, in the note, stays
+        // readable, and it takes no touch where no setting would help.
+        private fun bindGreyed(item: SettingItem, needed: NeededRow?, blocked: Boolean) {
+            val greyed = needed != null || blocked
+            val alpha = if (greyed) BLOCKED_ALPHA else 1f
             for (view in listOf(binding.settingTitle, binding.settingValue, binding.settingSeek)) {
                 view.alpha = alpha
             }
-            binding.settingNote.alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
+            binding.settingNote.alpha = if (needed != null && !blocked) BLOCKED_ALPHA else 1f
             binding.stepDown.alpha = alpha
             binding.stepUp.alpha = alpha
-            binding.settingSeek.isEnabled = waitsFor == null && !blocked
-            // A waiting row's steppers still take the tap that leads on.
-            binding.stepDown.isEnabled = !blocked
-            binding.stepUp.isEnabled = !blocked
-            if (waitsFor != null) {
-                binding.root.setOnClickListener { onShowRow(item, waitsFor) }
-                WaitingRow.say(binding.root, waitsFor)
+            binding.settingSeek.isEnabled = !greyed
+            // A greyed row's steppers still take the tap that leads on.
+            binding.stepDown.isEnabled = !blocked || needed != null
+            binding.stepUp.isEnabled = !blocked || needed != null
+            if (needed != null) {
+                binding.root.setOnClickListener { onShowNeeded(item, needed) }
+                WaitingRow.say(binding.root, needed, reasoned = blocked)
             } else {
                 binding.root.setOnClickListener(null)
                 binding.root.isClickable = false
@@ -860,7 +875,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // title.
     private class GroupRowHolder(
         private val binding: ItemSettingGroupRowBinding,
-        private val onShowRow: (SettingItem, Int) -> Unit,
+        private val onShowNeeded: (SettingItem, NeededRow) -> Unit,
         private val onToggleNest: (SettingItem) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -889,19 +904,20 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     binding.root.paddingEnd, (TWO_LINE_PADDING_DP * density).toInt()
                 )
             }
-            val waitsFor = item.waitingOn(prefs)
-            val alpha = if (blocked != null || waitsFor != null) BLOCKED_ALPHA else 1f
+            val needed = NeededRow.of(item, prefs)
+            val waits = needed != null && blocked == null
+            val alpha = if (blocked != null || waits) BLOCKED_ALPHA else 1f
             binding.settingTitle.alpha = alpha
             binding.groupRowIcon.alpha = alpha
             binding.groupRowChevron.alpha = alpha
-            // Waiting on another row: the value fades too, and the tap leads there.
-            val valueAlpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
+            // Waiting on another row, with no reason to read: the value fades too.
+            val valueAlpha = if (waits) BLOCKED_ALPHA else 1f
             binding.settingSubtitle.alpha = valueAlpha
             binding.groupRowValue.alpha = valueAlpha
             binding.groupRowSwatch.alpha = valueAlpha
-            binding.root.isEnabled = blocked == null
-            if (waitsFor != null) {
-                binding.root.setOnClickListener { onShowRow(item, waitsFor) }
+            binding.root.isEnabled = blocked == null || needed != null
+            if (needed != null) {
+                binding.root.setOnClickListener { onShowNeeded(item, needed) }
             } else if (item.look.folds) {
                 binding.root.setOnClickListener { if (nest?.opens == true) onToggleNest(item) }
             } else if (item.look.tappable) {
@@ -926,18 +942,21 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             }
             FoldEnd(binding.groupRowChevron, binding.groupRowFold, binding.groupRowFoldDivider, binding.groupRowNest)
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
-            bindSpoken(item, nest, waitsFor)
+            bindSpoken(item, nest, needed, blocked != null)
         }
 
         // What the row's tap does, where only its look says so: it waits on
         // another row, or it is a fold's head, open or closed. A head's
         // chevron is the same tap again, and no stop of its own.
-        private fun bindSpoken(item: SettingItem.Row, nest: Nest?, waitsFor: Int?) {
-            val folds = waitsFor == null && item.look.folds && nest?.opens == true
+        private fun bindSpoken(item: SettingItem.Row, nest: Nest?, needed: NeededRow?, blocked: Boolean) {
+            val folds = needed == null && item.look.folds && nest?.opens == true
             binding.groupRowFold.importantForAccessibility =
                 if (folds) View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             when {
-                waitsFor != null -> WaitingRow.say(binding.root, waitsFor)
+                needed != null -> {
+                    com.supernova.launcher.ui.SpokenRole.plain(binding.root)
+                    WaitingRow.say(binding.root, needed, reasoned = blocked)
+                }
                 folds -> com.supernova.launcher.ui.SpokenRole.folds(binding.root, nest?.expanded == true)
                 else -> com.supernova.launcher.ui.SpokenRole.plain(binding.root)
             }
@@ -1047,7 +1066,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     private class StyleTargetHolder(
         private val binding: ItemSettingStyleTargetBinding,
-        private val onShowRow: (SettingItem, Int) -> Unit,
+        private val onShowNeeded: (SettingItem, NeededRow) -> Unit,
         private val onToggleNest: (SettingItem) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -1063,14 +1082,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingSubtitle.text = subtitle
             binding.settingSubtitle.visibility = if (subtitle == null) View.GONE else View.VISIBLE
             binding.styleIcon.visibility = if (item.strip) View.VISIBLE else View.GONE
-            val waitsFor = item.waitingOn(prefs)
-            val alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
+            val needed = NeededRow.of(item, prefs)
+            val alpha = if (needed != null) BLOCKED_ALPHA else 1f
             binding.settingTitle.alpha = alpha
             binding.styleIcon.alpha = alpha
             binding.styleTargetChevron.alpha = alpha
             binding.root.setOnClickListener {
-                if (waitsFor != null) {
-                    onShowRow(item, waitsFor)
+                if (needed != null) {
+                    onShowNeeded(item, needed)
                 } else {
                     onTap(it)
                     item.onClick()
@@ -1264,8 +1283,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // close, rather than Motion.SHORT_MS: it keeps step with them.
         const val TURN_MS = com.supernova.launcher.ui.LIST_FOLD_MS
         const val REBIND = "rebind"
-        const val FLASH_HOLD_MS = 250L
-        const val FLASH_FADE_MS = 750L
         const val TAG = "SettingsAdapter"
         // Values longer than this, or too wide for their view, go under the
         // title, not on the right.

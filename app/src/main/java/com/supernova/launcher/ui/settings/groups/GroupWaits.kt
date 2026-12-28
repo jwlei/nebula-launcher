@@ -1,10 +1,7 @@
 package com.supernova.launcher.ui.settings.groups
 
-import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.databinding.ItemSettingToggleBinding
-import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.DrawerMemory
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabSet
@@ -29,28 +26,6 @@ internal object GroupWaits {
 
     // With no bar there is none to leave All out of.
     fun hideAll(prefs: LauncherPrefs): Int? = keep(prefs, tab = true)
-}
-
-internal fun PageGroupEditBinding.bindWaits(prefs: LauncherPrefs, tab: Boolean) {
-    groupKeep.waitFor(GroupWaits.keep(prefs, tab), R.string.group_keep_in_list_summary)
-    groupDefault.waitFor(GroupWaits.defaultTab(prefs), R.string.group_default_tab_summary)
-}
-
-// All's page (AllTabPage), while there is a group tab.
-internal fun PageGroupEditBinding.bindAllWaits(prefs: LauncherPrefs) {
-    groupDefault.waitFor(GroupWaits.defaultAll(prefs, groups = true), R.string.group_default_tab_summary)
-    groupHideAll.waitFor(GroupWaits.hideAll(prefs), R.string.drawer_hide_all_tab_about)
-}
-
-// As a list page greys a row (SettingsAdapter), the reason as its summary.
-private fun ItemSettingToggleBinding.waitFor(reason: Int?, summary: Int) {
-    settingSubtitle.setText(reason ?: summary)
-    settingSubtitle.isVisible = true
-    val alpha = if (reason == null) 1f else WAITING_ALPHA
-    settingTitle.alpha = alpha
-    settingSwitch.alpha = alpha
-    settingSwitch.isEnabled = reason == null
-    root.isEnabled = reason == null
 }
 
 internal const val WAITING_ALPHA = 0.38f
