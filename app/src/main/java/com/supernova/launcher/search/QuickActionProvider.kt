@@ -42,7 +42,7 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
 
     private fun messageRow(phone: QuickAction.Phone): SearchResult.Action = row(
         phone, R.drawable.ic_search_message, context.getString(R.string.quick_message, phone.typed),
-        PhoneIntents.message(phone.number)
+        ContactAction.message(phone.number).intent()
     ).copy(id = "$ID/message")
 
     private fun row(action: QuickAction): SearchResult.Action = when (action) {
