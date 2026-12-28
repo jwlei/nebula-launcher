@@ -11,19 +11,27 @@ import com.supernova.launcher.data.TopRowPins
 // Nebula: the drawer's top row as a favourites row (data/TopRowPins): the
 // pinned apps, then the recently opened ones in the places they leave, as
 // many as its rows hold. The last row is completed from the rest of the apps,
-// the most used first.
-internal fun LauncherViewModel.topRowApps(prefs: LauncherPrefs, columns: Int): List<LaunchableApp> {
-    val topRow = DrawerExtras.of(prefs).topRow
+// the most used first. tab: whose row it is, by its dock's key; inTab: the
+// apps that tab lists, asked for only while each tab has a row of its own.
+internal fun LauncherViewModel.topRowApps(
+    prefs: LauncherPrefs,
+    columns: Int,
+    tab: String?,
+    inTab: () -> Collection<LaunchableApp>
+): List<LaunchableApp> {
+    val topRow = DrawerExtras.of(prefs).topRow.forTab(tab)
+    val visible = if (topRow.perTab) inTab().toHashSet().let { visibleApps().filter(it::contains) } else visibleApps()
     val apps = TopRowPins.Apps(
-        visible = visibleApps(),
-        suggested = if (topRow.fill) recentApps(Int.MAX_VALUE) else emptyList(),
-        rest = { sortedApps(visibleApps(), DrawerSort.RECENTLY_USED) }
+        visible = visible,
+        suggested = if (topRow.fill) recentApps(Int.MAX_VALUE, visible) else emptyList(),
+        rest = { sortedApps(visible, DrawerSort.RECENTLY_USED) }
     )
     return topRow.row(apps, columns, TopRows.of(prefs), TopRowPins::keyOf)
 }
 
-internal fun LauncherViewModel.editTopRow(change: TopRowPins.() -> TopRowPins) =
-    editDrawerExtras { copy(topRow = topRow.change()) }
+// tab: whose pins change, null for the All tab's (TopRowPins.edited).
+internal fun LauncherViewModel.editTopRow(tab: String? = null, change: TopRowPins.() -> TopRowPins) =
+    editDrawerExtras { copy(topRow = topRow.edited(tab, change)) }
 
 // An uninstalled app leaves the top row's pins and its Don't suggest list.
 // Nothing is written when neither held it.
@@ -36,7 +44,9 @@ internal fun LauncherViewModel.dropFromTopRow(packageName: String, userSerial: L
 // Nebula: the top row's rows in a drawer app's menu, and the same as a screen
 // reader's actions on the app: Pin to favorites row or Unpin from favorites row wherever
 // the app is long-pressed, and Don't suggest on an app the row shows unpinned.
-// None while the row is off, nor for a private space app, which it never shows.
+// None while the row is off, nor for a private space app, which it never
+// shows. With a row on every tab it is the row of the tab showing, and an app
+// that tab doesn't list has no such rows (DrawerController.rowTakes).
 // host: a view of the window the Undo bar shows in.
 class TopRowMenu(
     private val host: View,
@@ -51,7 +61,7 @@ class TopRowMenu(
         fold.add(
             context.getString(R.string.drawer_favorites_row), R.drawable.ic_menu_add,
             context.getString(R.string.top_row_pin)
-        ) { setPinned(viewModel, app, true) }
+        ) { setPinned(app, true) }
     }
 
     // anchor: the icon held, which says whether it is one of the row's.
@@ -60,7 +70,7 @@ class TopRowMenu(
         val context = host.context
         if (pins().holds(TopRowPins.keyOf(app))) {
             menu.addRow(context.getString(R.string.top_row_unpin), R.drawable.ic_menu_remove_item) {
-                setPinned(viewModel, app, false)
+                setPinned(app, false)
             }
         } else if (drawer.inTopRow(anchor)) {
             menu.addRow(context.getString(R.string.top_row_dont_suggest), R.drawable.ic_menu_hide) {
@@ -73,23 +83,23 @@ class TopRowMenu(
     fun actions(app: LaunchableApp): List<IconAction> {
         if (!offered(app)) return emptyList()
         return if (pins().holds(TopRowPins.keyOf(app))) {
-            listOf(IconAction(R.id.a11y_top_row_unpin, R.string.top_row_unpin) { setPinned(viewModel, app, false) })
+            listOf(IconAction(R.id.a11y_top_row_unpin, R.string.top_row_unpin) { setPinned(app, false) })
         } else {
-            listOf(IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) { setPinned(viewModel, app, true) })
+            listOf(IconAction(R.id.a11y_top_row_pin, R.string.top_row_pin) { setPinned(app, true) })
         }
     }
 
     private fun offered(app: LaunchableApp): Boolean =
-        viewModel.state.value.prefs.drawerFrequentRow && !app.privateSpace
+        viewModel.state.value.prefs.drawerFrequentRow && !app.privateSpace && drawer.rowTakes(app)
 
-    private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow
+    private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(drawer.rowTab)
+
+    private fun setPinned(app: LaunchableApp, on: Boolean) {
+        val key = TopRowPins.keyOf(app)
+        viewModel.editTopRow(drawer.rowTab) { if (on) withPin(key) else withoutPin(key) }
+    }
 
     companion object {
-        private fun setPinned(viewModel: LauncherViewModel, app: LaunchableApp, on: Boolean) {
-            val key = TopRowPins.keyOf(app)
-            viewModel.editTopRow { if (on) withPin(key) else withoutPin(key) }
-        }
-
         // Out of the apps that fill the row, with the way back in a bar; later,
         // it is Settings' Don't suggest in the favorites row.
         private fun dontSuggest(host: View, viewModel: LauncherViewModel, app: LaunchableApp) {
@@ -102,16 +112,13 @@ class TopRowMenu(
         }
 
         // Don't suggest as a screen reader's action on one of the row's own
-        // apps that isn't pinned (DrawerController.updateFrequentRow).
-        internal fun suggestedActions(host: View, viewModel: LauncherViewModel, app: LaunchableApp): List<IconAction> {
-            val pinned = DrawerExtras.of(viewModel.state.value.prefs).topRow.holds(TopRowPins.keyOf(app))
-            if (pinned) return emptyList()
-            return listOf(
+        // apps that isn't pinned (DrawerController.rowEntries).
+        internal fun suggestedActions(host: View, viewModel: LauncherViewModel, app: LaunchableApp): List<IconAction> =
+            listOf(
                 IconAction(R.id.a11y_top_row_dont_suggest, R.string.top_row_dont_suggest) {
                     dontSuggest(host, viewModel, app)
                 }
             )
-        }
     }
 }
 

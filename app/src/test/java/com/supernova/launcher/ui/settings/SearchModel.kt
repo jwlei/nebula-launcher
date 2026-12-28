@@ -235,6 +235,8 @@ internal object SearchModel {
         ),
         row(R.string.drawer_grow).describedBy(R.string.drawer_grow_how).searchableBy(R.string.drawer_grow_keywords),
         toggle(R.string.drawer_favorites_row, R.string.drawer_top_row_about),
+        row(R.string.drawer_top_row_show_on).describedBy(R.string.drawer_top_row_every_tab_how)
+            .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_rows).searchableBy(R.string.drawer_favorites_row).nested(),
         toggle(R.string.drawer_top_row_fill, R.string.drawer_top_row_fill_summary)
             .searchableBy(R.string.drawer_favorites_row).nested(),

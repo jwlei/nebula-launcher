@@ -178,6 +178,7 @@ class StoredFieldsTest {
             Holder(DrawerExtras.serializer()),
             Holder(DrawerDock.serializer()),
             Holder(DockGesture.serializer(), """{"target":"a"}"""),
+            Holder(TopRowPins.serializer()),
             Holder(AllTab.serializer()),
             Holder(FolderBehindBeside.serializer()),
             Holder(DrawerLetters.serializer()),

@@ -201,4 +201,96 @@ class TopRowPinsTest {
         assertEquals(0, pins.landing("x", 0, shownPins = 3))
         assertEquals(0, TopRowPins().landing("x", 5, shownPins = 0))
     }
+
+    // Show on, Every tab.
+    private val everyTab = TopRowPins(
+        pins = listOf("0/a/Main", "0/b/Main"), excluded = setOf("0/x/Main"), perTab = true,
+        tabs = mapOf("games" to listOf("0/c/Main", "0/a/Main"), "work" to listOf("10/a/Main"))
+    )
+
+    @Test
+    fun `pins stored before every tab had a row are the All tab's`() {
+        val stored = """{"topRow":{"pins":["0/a/Main"],"excluded":["0/b/Main"],"fill":false}}"""
+        val before = DrawerExtras.decode(stored).topRow
+        assertFalse(before.perTab)
+        val after = before.copy(perTab = true)
+        assertEquals(listOf("0/a/Main"), after.forTab(null).pins)
+        assertTrue(after.forTab("games").pins.isEmpty())
+        // Don't suggest and Fill with recent apps are every tab's.
+        assertEquals(setOf("0/b/Main"), after.forTab("games").excluded)
+        assertFalse(after.forTab("games").fill)
+    }
+
+    @Test
+    fun `every tab's pins are stored and read back`() {
+        val stored = DrawerExtras(topRow = everyTab).encode()
+        assertEquals(everyTab, DrawerExtras.decode(stored).topRow)
+    }
+
+    @Test
+    fun `an edit on one tab leaves the others' pins`() {
+        val pinned = everyTab.edited("games") { withPin("0/x/Main") }
+        assertEquals(listOf("0/c/Main", "0/a/Main", "0/x/Main"), pinned.forTab("games").pins)
+        assertEquals(everyTab.pins, pinned.pins)
+        assertEquals(everyTab.forTab("work").pins, pinned.forTab("work").pins)
+        // Off the Don't suggest list, which is one for all of them.
+        assertTrue(pinned.excluded.isEmpty())
+
+        val all = everyTab.edited(null) { withoutPin("0/a/Main") }
+        assertEquals(listOf("0/b/Main"), all.pins)
+        assertEquals(everyTab.tabs, all.tabs)
+        // The last pin of a tab leaves nothing of it.
+        assertEquals(setOf("games"), everyTab.edited("work") { withoutPin("10/a/Main") }.tabs.keys)
+    }
+
+    @Test
+    fun `with the row on the All tab alone every edit is of its pins`() {
+        val one = everyTab.copy(perTab = false)
+        assertEquals(one.pins, one.forTab("games").pins)
+        val pinned = one.edited("games") { withPin("0/z/Main") }
+        assertEquals(one.pins + "0/z/Main", pinned.pins)
+        // The tabs' own are kept for when each has a row again.
+        assertEquals(one.tabs, pinned.tabs)
+    }
+
+    @Test
+    fun `a tab's row fills with its own apps and hides a pin it no longer lists`() {
+        val pins = TopRowPins(perTab = true, tabs = mapOf("games" to listOf("moved", "g2")))
+        val row = pins.forTab("games").rowOf(listOf("g3", "g1"), visible = listOf("g1", "g2", "g3"))
+        assertEquals(listOf("g2", "g3", "g1"), row)
+        // Kept, as a hidden app's is.
+        assertTrue(pins.forTab("games").holds("moved"))
+    }
+
+    @Test
+    fun `an uninstalled app leaves every tab's pins`() {
+        val after = everyTab.withoutPackages(listOf("a" to 0L))
+        assertEquals(listOf("0/b/Main"), after.pins)
+        assertEquals(mapOf("games" to listOf("0/c/Main"), "work" to listOf("10/a/Main")), after.tabs)
+        assertEquals(setOf("games"), everyTab.withoutPackages(listOf("a" to 10L)).tabs.keys)
+        assertEquals(setOf("a" to 0L, "b" to 0L, "c" to 0L, "a" to 10L, "x" to 0L), everyTab.packages())
+    }
+
+    @Test
+    fun `keys move in every tab's pins`() {
+        val moved = everyTab.withKeysMoved { it.replace("/a/Main", "/a/New") }
+        assertEquals(listOf("0/a/New", "0/b/Main"), moved.pins)
+        assertEquals(mapOf("games" to listOf("0/c/Main", "0/a/New"), "work" to listOf("10/a/New")), moved.tabs)
+    }
+
+    @Test
+    fun `a deleted tab takes its pins along, and Undo brings them back`() {
+        val games = DrawerGroup("Games", emptySet(), id = "games")
+        val other = DrawerGroup("Other", emptySet(), id = "other")
+        val folder = DrawerGroup("Folder", emptySet(), type = DrawerGroupType.FOLDER, id = "folder")
+        assertEquals(setOf("games"), TopRowPins.tabsGone(listOf(games, other, folder), listOf(other)))
+        // One made a folder keeps them for when it is a tab again.
+        val retyped = games.copy(type = DrawerGroupType.FOLDER)
+        assertTrue(TopRowPins.tabsGone(listOf(games), listOf(retyped)).isEmpty())
+
+        val gone = everyTab.withoutTabs(setOf("games"))
+        assertEquals(setOf("work"), gone.tabs.keys)
+        assertEquals(everyTab.tabs, gone.withTabBack(everyTab, "games").tabs)
+        assertEquals(gone, gone.withTabBack(everyTab, "never pinned to"))
+    }
 }

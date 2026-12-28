@@ -5,15 +5,39 @@ import kotlinx.serialization.Serializable
 // Nebula: the drawer's top row as a favourites row (DrawerExtras.topRow): the
 // apps pinned to it come first, in the order they were pinned, and the apps
 // used lately fill the places they leave. Every key is an app's
-// "serial/package/class", as a hidden app's is.
+// "serial/package/class", as a hidden app's is. Small rules, one function each.
+@Suppress("TooManyFunctions")
 @Serializable
 data class TopRowPins(
     val pins: List<String> = emptyList(),
     // Don't suggest: never one of the apps that fill the row.
     val excluded: Set<String> = emptySet(),
     // Favorites row's Fill with recent apps. Off, the row is the pinned apps alone.
-    val fill: Boolean = true
+    val fill: Boolean = true,
+    // Its Show on: off, the All tab alone has the row, as it always was. On,
+    // each tab has its own, filled from the tab's apps: pins is the All tab's
+    // and tabs the others', by the key their docks go by (DrawerDock.scopeOf).
+    val perTab: Boolean = false,
+    val tabs: Map<String, List<String>> = emptyMap()
 ) {
+    // As one tab has it, null for All: pins is that tab's.
+    fun forTab(tab: String?): TopRowPins =
+        if (tab == null || !perTab) this else copy(pins = tabs[tab].orEmpty())
+
+    // One tab's changed as `change` says; what isn't a pin is every tab's.
+    fun edited(tab: String?, change: TopRowPins.() -> TopRowPins): TopRowPins {
+        val next = forTab(tab).change()
+        if (tab == null || !perTab) return next
+        return next.copy(pins = pins, tabs = if (next.pins.isEmpty()) tabs - tab else tabs + (tab to next.pins))
+    }
+
+    // Deleted tabs take their pins along.
+    fun withoutTabs(ids: Set<String>): TopRowPins = copy(tabs = tabs - ids)
+
+    // A deleted tab back (Undo), with the pins it had.
+    fun withTabBack(before: TopRowPins, id: String): TopRowPins =
+        before.tabs[id]?.let { copy(tabs = tabs + (id to it)) } ?: this
+
     fun holds(key: String): Boolean = key in pins
 
     // At the end; already pinned, where it was. Pinned, it was asked for by
@@ -73,25 +97,38 @@ data class TopRowPins(
         return shown
     }
 
-    // An uninstalled app leaves both lists (PackageRemoval).
+    // An uninstalled app leaves every list (PackageRemoval).
     fun withoutPackages(gone: Collection<Pair<String, Long>>): TopRowPins {
         if (gone.isEmpty()) return this
         val prefixes = gone.map { (packageName, userSerial) -> "$userSerial/$packageName/" }
         val stays = { key: String -> prefixes.none(key::startsWith) }
-        return copy(pins = pins.filter(stays), excluded = excluded.filterTo(LinkedHashSet(), stays))
+        return copy(
+            pins = pins.filter(stays), excluded = excluded.filterTo(LinkedHashSet(), stays),
+            tabs = tabs.mapValues { (_, keys) -> keys.filter(stays) }.filterValues { it.isNotEmpty() }
+        )
     }
 
-    // The apps either list names: package and user serial.
-    fun packages(): Set<Pair<String, Long>> = (pins + excluded).mapNotNullTo(LinkedHashSet()) { key ->
-        key.split('/').takeIf { it.size >= 2 }?.let { (serial, name) -> serial.toLongOrNull()?.let { name to it } }
-    }
+    // The apps any of the lists names: package and user serial.
+    fun packages(): Set<Pair<String, Long>> =
+        (pins + tabs.values.flatten() + excluded).mapNotNullTo(LinkedHashSet()) { key ->
+            key.split('/').takeIf { it.size >= 2 }?.let { (serial, name) -> serial.toLongOrNull()?.let { name to it } }
+        }
 
     // Each app's key changed as `app` says (DrawerExtras.withKeysMoved).
-    fun withKeysMoved(app: (String) -> String): TopRowPins =
-        copy(pins = pins.map(app).distinct(), excluded = excluded.mapTo(LinkedHashSet(), app))
+    fun withKeysMoved(app: (String) -> String): TopRowPins = copy(
+        pins = pins.map(app).distinct(), excluded = excluded.mapTo(LinkedHashSet(), app),
+        tabs = tabs.mapValues { (_, keys) -> keys.map(app).distinct() }
+    )
 
     companion object {
         fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
+
+        // The tabs an edit of the groups deletes. One made a folder is not
+        // among them: made a tab again, it has its pins back.
+        internal fun tabsGone(before: List<DrawerGroup>, after: List<DrawerGroup>): Set<String> {
+            val left = after.mapTo(HashSet()) { it.id }
+            return before.filter { it.type == DrawerGroupType.TAB && it.id !in left }.mapTo(HashSet()) { it.id }
+        }
 
         // The count rounded up to whole rows.
         private fun fullRows(count: Int, columns: Int): Int = (count + columns - 1) / columns * columns

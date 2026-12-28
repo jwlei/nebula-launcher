@@ -12,10 +12,26 @@ import com.supernova.launcher.ui.editTopRow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// Nebula: App drawer > Layout, under Favorites row: whether recently opened apps
-// fill the places the pinned apps leave (off, the row is the pins alone), and
-// the apps Don't suggest keeps out of them (data/TopRowPins).
+// Nebula: App drawer > Layout, under Favorites row: which tabs have it,
+// whether recently opened apps fill the places the pinned apps leave (off, the
+// row is the pins alone), and the apps Don't suggest keeps out of them (data/TopRowPins).
 internal object DrawerTopRowPinsRows {
+
+    // On the All tab alone, or a row of its own on every tab.
+    fun showOn(context: Context, viewModel: LauncherViewModel, rows: SettingsCatalogue.Rows): SettingItem = rows.choice(
+        R.string.drawer_top_row_show_on, listOf(false, true), { DrawerExtras.of(it).topRow.perTab },
+        { if (it) R.string.drawer_top_row_every_tab else R.string.badged_apps_all },
+        subtitle = { prefs ->
+            val (choice, how) = if (DrawerExtras.of(prefs).topRow.perTab) {
+                R.string.drawer_top_row_every_tab to R.string.drawer_top_row_every_tab_how
+            } else {
+                R.string.badged_apps_all to R.string.drawer_top_row_all_how
+            }
+            context.getString(choice) + context.getString(R.string.separator) + context.getString(how)
+        }
+    ) { viewModel.editTopRow { copy(perTab = it) } }
+        .describedBy(R.string.drawer_top_row_every_tab_how).searchableBy(R.string.drawer_favorites_row)
+        .hiddenWhen { rowOff(it) }.nested()
 
     fun fill(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.drawer_top_row_fill,

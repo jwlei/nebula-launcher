@@ -181,6 +181,8 @@ DrawerExtras.tabOrder DrawerTabOrder? = null
 DrawerExtras.searchHistoryApart Boolean = false
 DrawerExtras.tabFit String = "SWIPE"
 DrawerExtras.sortSide String = "END"
+DrawerExtras.topRow TopRowPins = {}
+DrawerExtras.smartKind SmartKind = "FOLDERS"
 
 DrawerDock.enabled Boolean = false
 DrawerDock.perTab Boolean = false
@@ -609,3 +611,8 @@ ListColors.searchIcon String = ""
 
 IconColors.source String = "THEME"
 IconColors.seed String = ""
+TopRowPins.pins List<String> = []
+TopRowPins.excluded List<String> = []
+TopRowPins.fill Boolean = true
+TopRowPins.perTab Boolean = false
+TopRowPins.tabs Map<String,List<String>> = {}

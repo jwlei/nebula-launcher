@@ -748,6 +748,11 @@
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
     <!-- App drawer > Layout: rows of apps over or under the drawer's app list, the pinned ones first. The List launcher style calls its pinned apps Favorites too. Also under Add to in an app's menu. -->
     <string name="drawer_favorites_row">Favorites row</string>
+    <!-- Under Favorites row: the drawer tabs that have it, All apps (badged_apps_all, the All tab alone) or Every tab, each followed by its _how. -->
+    <string name="drawer_top_row_show_on">Show on</string>
+    <string name="drawer_top_row_every_tab">Every tab</string>
+    <string name="drawer_top_row_all_how">one row, on the drawer\'s All tab</string>
+    <string name="drawer_top_row_every_tab_how">each tab has its own pinned apps and fills up with its own recent apps</string>
     <!-- Under Favorites row: how many rows of pinned and recently opened apps, 1 to 5; the note shows from 2 up. -->
     <string name="drawer_top_rows">Number of rows</string>
     <string name="drawer_top_rows_note">Fewer show on a short screen, so the app list keeps some room</string>

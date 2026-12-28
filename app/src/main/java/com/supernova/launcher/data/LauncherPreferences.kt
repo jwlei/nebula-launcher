@@ -58,7 +58,12 @@ class LauncherPreferences(private val context: Context) {
             // Nebula: a folder that goes leaves the drawer dock with it, or
             // its cell stayed there, blank and in use.
             val gone = foldersGone(groups, changed)
-            if (gone.isNotEmpty()) editDrawerExtras(prefs) { it.copy(dock = it.dock.withoutFolders(gone)) }
+            // And a tab that goes takes its favorites row's pins along.
+            val tabsGone = TopRowPins.tabsGone(groups, changed)
+            if (gone.isEmpty() && tabsGone.isEmpty()) return
+            editDrawerExtras(prefs) {
+                it.copy(dock = it.dock.withoutFolders(gone), topRow = it.topRow.withoutTabs(tabsGone))
+            }
         }
 
         // Nebula: the same for what DrawerExtras holds. A text this build
@@ -267,11 +272,18 @@ class LauncherPreferences(private val context: Context) {
             prefs[Pref.smartFoldersDismissed.key] = dismissed
             val stored = prefs[Pref.drawerGroups.key].orEmpty()
             val made = withSmartGroups(stored, outcome.groups, dismissed)
-            val gone = SmartGroupPlan.foldersGone(
-                stored.mapNotNull(DrawerGroup::decode), made.mapNotNull(DrawerGroup::decode), outcome.dismiss
-            )
+            val before = stored.mapNotNull(DrawerGroup::decode)
+            val after = made.mapNotNull(DrawerGroup::decode)
+            val gone = SmartGroupPlan.foldersGone(before, after, outcome.dismiss)
+            // A tab whose category is only empty for now is not one of them.
+            val unticked = before.filter { smartKey(it) in outcome.dismiss }
+            val tabsGone = TopRowPins.tabsGone(unticked, after)
             prefs[Pref.drawerGroups.key] = SmartGroupPlan.withoutFolders(made, gone)
-            editDrawerExtras(prefs) { it.copy(smartKind = kind, dock = it.dock.withoutFolders(gone)) }
+            editDrawerExtras(prefs) {
+                it.copy(
+                    smartKind = kind, dock = it.dock.withoutFolders(gone), topRow = it.topRow.withoutTabs(tabsGone)
+                )
+            }
         }
     }
 

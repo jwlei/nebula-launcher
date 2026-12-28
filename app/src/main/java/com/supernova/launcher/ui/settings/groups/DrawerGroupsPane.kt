@@ -262,14 +262,14 @@ class DrawerGroupsPane(
     // snackbar, to bring the group and its place in its tabs back.
     private fun delete(group: DrawerGroup) {
         val before = viewModel.drawerGroups()
-        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
+        val extras = DrawerExtras.of(viewModel.state.value.prefs)
         viewModel.removeGroup(group)
         editing = null
         title = null
         awaiting = null
         refresh()
         PillBar.make(container, activity.getString(R.string.group_deleted, group.name), UndoBar.DURATION_MS)
-            .setAction(R.string.undo) { viewModel.restoreGroup(before, dock, group.id) }
+            .setAction(R.string.undo) { viewModel.restoreGroup(before, extras, group.id) }
             .show()
     }
 }

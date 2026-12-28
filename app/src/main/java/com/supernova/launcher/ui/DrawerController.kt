@@ -715,11 +715,58 @@ class DrawerController(
     // never reported: the tab came in flush at the top and the strip
     // pushed its apps down once it landed (#464).
     private val peekSortBars by lazy {
-        DrawerSortBars(context, View(context), viewModel).apply {
+        // Nebula: its rule shows under a favorites row of the tab's own.
+        val rule = View(context).apply { setBackgroundResource(R.drawable.bg_drawer_divider) }
+        DrawerSortBars(context, rule, viewModel).apply {
             listBar.layoutParams = android.widget.FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
         }
+    }
+
+    // Nebula: the neighbour's own favorites row, while each tab has one, in
+    // its list's header as the drawer's own is in listHeader. The rows are
+    // bound to that tab, so nothing is remembered of the last time it showed.
+    private val peekRows by lazy { DrawerTopRows(context, FrequentAppsRowView(context)) }
+    private val peekRowsHeader by lazy {
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
+
+    // The neighbour's rows, filled as updateFrequentRow fills the drawer's own,
+    // with every icon drawn now; false for none.
+    private fun bindPeekRows(tab: Any?, prefs: LauncherPrefs): Boolean {
+        val apps = if (tabHasRow(tab, prefs) && !isSearching()) topRowApps(prefs, tab) else emptyList()
+        peekRows.show(apps.isNotEmpty())
+        if (apps.isEmpty()) return false
+        val columns = columnCount(prefs)
+        val textColor = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
+        peekRows.bind(rowEntries(apps, draw = true), textColor, columns, rowLook(prefs, columns), gridWidthPx())
+        peekRows.fit(topRowsAllowance())
+        return true
+    }
+
+    // The rows over the strip, or the strip alone.
+    private fun peekRowsHeader(tab: Any?, prefs: LauncherPrefs): View? {
+        val strip = peekStrip(prefs)
+        if (!bindPeekRows(tab, prefs)) return strip
+        val place = sortPlace(prefs)
+        peekSortBars.show(prefs, place, topRow = true, list = true)
+        val header = peekRowsHeader
+        val under = peekSortBars.listBar
+        if (peekRows.more.parent !== header) peekRows.putIn(header)
+        if (under.parent !== header) {
+            (under.parent as? ViewGroup)?.removeView(under)
+            header.addView(under)
+        }
+        // The room under a tab bar at the top (spaceTopRow).
+        (peekRows.first.layoutParams as ViewGroup.MarginLayoutParams).topMargin =
+            (binding.drawerFrequentRow.layoutParams as ViewGroup.MarginLayoutParams).topMargin
+        return header
     }
 
     // Whether the All tab's header holds the top row (updateFrequentRow).
@@ -741,6 +788,11 @@ class DrawerController(
     // header from its snapshot, else room for its top row; otherwise the
     // sort strip, drawn.
     private fun bindPeekHeader(adapter: AppDrawerAdapter, tab: Any?, prefs: LauncherPrefs): Int {
+        // Nebula: drawn anew, whichever tab it is.
+        if (DrawerExtras.of(prefs).topRow.perTab) {
+            adapter.setHeader(peekRowsHeader(tab, prefs))
+            return 0
+        }
         val snapshot = allHeaderSnapshot.takeIf { tab == null && allHeaderPx > 0 && it?.height == allHeaderPx }
         if (snapshot != null) {
             peekHeader.setImageBitmap(snapshot)
@@ -1442,7 +1494,8 @@ class DrawerController(
     // Nebula: the rows' cells as places among the pinned apps, for a drag.
     private val topRowCells by lazy {
         val prefs = { viewModel.state.value.prefs }
-        TopRowCells(viewModel, TopRowGrid(topRows::shownRows) { columnCount(prefs()) }) { topRowApps(prefs()) }
+        val grid = TopRowGrid(topRows::shownRows) { columnCount(prefs()) }
+        TopRowCells(viewModel, grid, ::dockTab) { topRowApps(prefs()) }
     }
     private val topRowsRoom = TopRowsRoom()
 
@@ -1455,8 +1508,7 @@ class DrawerController(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         )
         binding.drawerSheet.removeView(binding.drawerFrequentRow)
-        addView(binding.drawerFrequentRow)
-        addView(topRows.more)
+        topRows.putIn(this)
         addView(sortBars.listBar)
     }
 
@@ -3000,7 +3052,7 @@ class DrawerController(
     private fun topRowsShow(changed: ChangedApps): Boolean {
         val prefs = viewModel.state.value.prefs
         val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
-        return prefs.drawerFrequentRow && topRowApps(prefs).any(changed::has) ||
+        return tabHasRow(selectedTab, prefs) && topRowApps(prefs).any(changed::has) ||
             dock.enabled && dock.entriesFor(dockTab).any { dockEntryShows(it, changed) }
     }
 
@@ -3797,7 +3849,7 @@ class DrawerController(
         updateDock()
         val prefs = viewModel.state.value.prefs
         val searching = isSearching()
-        if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
+        if (!tabHasRow(selectedTab, prefs) || searching) {
             setFrequentRowVisible(false, list = !searching)
             return
         }
@@ -3834,35 +3886,67 @@ class DrawerController(
                 updateFrequentRow()
             }
         }
-        val entries = apps.map { app ->
+        // The round after late icons draws any still missing now, so it can't
+        // ask again (#289).
+        topRows.bind(rowEntries(apps, draw = lateRound), textColor, columns, rowLook(prefs, columns), gridWidthPx())
+        fitTopRows()
+    }
+
+    // draw: an icon not rendered yet is, now; else its place is empty.
+    private fun rowEntries(apps: List<LaunchableApp>, draw: Boolean): List<FrequentAppsRowView.Entry> {
+        val catalog = viewModel.appCatalog()
+        return apps.map { app ->
             FrequentAppsRowView.Entry(
                 app.label,
-                // The round after late icons draws any still missing now,
-                // so it can't ask again (#289).
-                decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app).takeIf { lateRound }, app),
+                decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app).takeIf { draw }, app),
                 onLongPress = { view -> onAppLongPress(view, app) }
             ) { view ->
                 onAppClick(view, app)
             }.apply {
                 hideLabel = app.hideLabel
                 actions = {
-                    appActions(app) + TopRowMenu.suggestedActions(binding.root, viewModel, app) +
-                        topRowCells.moveActions(app)
+                    appActions(app) + topRowCells.suggestedActions(binding.root, app) + topRowCells.moveActions(app)
                 }
             }
         }
-        val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
+    }
+
+    private fun rowLook(prefs: LauncherPrefs, columns: Int): FrequentAppsRowView.CellLook {
+        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
+        return FrequentAppsRowView.CellLook(iconSizePx) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
             if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
             label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
         }
-        topRows.bind(entries, textColor, columns, look, gridWidthPx())
-        fitTopRows()
     }
 
     // Nebula: as many as its rows hold: the pinned apps, then the newest.
-    private fun topRowApps(prefs: LauncherPrefs): List<LaunchableApp> =
-        viewModel.topRowApps(prefs, columnCount(prefs))
+    private fun topRowApps(prefs: LauncherPrefs, tab: Any? = selectedTab): List<LaunchableApp> =
+        viewModel.topRowApps(prefs, columnCount(prefs), dockKey(tab)) { rowAppsOf(tab) }
+
+    // Nebula: what a tab's row takes its apps from: the ones it lists, in its
+    // folders too.
+    private fun rowAppsOf(tab: Any?): Set<LaunchableApp> {
+        val folders = (tab as? DrawerGroup)?.let { viewModel.drawerFoldersFor(storedTab(it)) }.orEmpty()
+        return appsForTab(tab).toHashSet().apply {
+            folders.forEach { addAll(viewModel.drawerFolderBadgeApps(it, viewModel.drawerFolderApps(it))) }
+        }
+    }
+
+    // Nebula: whether a tab has the row: All, and with Show on at Every tab
+    // the others, but for the private space's, whose apps it never shows.
+    private fun tabHasRow(tab: Any?, prefs: LauncherPrefs): Boolean =
+        prefs.drawerFrequentRow && (tab == null || (tab !== PrivateTab && DrawerExtras.of(prefs).topRow.perTab))
+
+    // Nebula: whose row an app is pinned to now, by its dock's key: the tab
+    // showing, or All with the drawer closed.
+    val rowTab: String? get() = dockTab.takeIf { isVisible }
+
+    // Nebula: whether the app is one that row can show.
+    fun rowTakes(app: LaunchableApp): Boolean {
+        val perTab = DrawerExtras.of(viewModel.state.value.prefs).topRow.perTab
+        return !perTab || app in rowAppsOf(selectedTab.takeIf { isVisible })
+    }
 
     // Nebula: whether the view is one of the top rows' cells (TopRowMenu).
     fun inTopRow(view: View): Boolean = generateSequence(view as android.view.ViewParent?) { it.parent }
@@ -3870,7 +3954,9 @@ class DrawerController(
 
     // Nebula: as many top rows as leave the list the room of two of its own
     // under them; true when that is another number than showed.
-    private fun fitTopRows(): Boolean {
+    private fun fitTopRows(): Boolean = topRows.fit(topRowsAllowance())
+
+    private fun topRowsAllowance(): Int {
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         val list = if (paged) binding.drawerPager else binding.drawerRecycler
         // The pages are cut to the height a keyboard leaves them, and the rows
@@ -3880,7 +3966,7 @@ class DrawerController(
             headerAndListHeight() - list.paddingTop - list.paddingBottom, binding.drawerSheet.width, keyboardUp
         )
         val listRow = minTileHeightPx(viewModel.state.value.prefs)
-        return topRows.fit(TopRows.allowance(shared, sortBars.listBar.height, listRow))
+        return TopRows.allowance(shared, sortBars.listBar.height, listRow)
     }
 
     // Nebula: what the sheet's other bars leave the list and the header, in it

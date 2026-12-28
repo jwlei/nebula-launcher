@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.view.View
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import com.supernova.launcher.data.DrawerExtras
@@ -11,7 +12,7 @@ import com.supernova.launcher.data.LauncherPrefs
 // (DrawerExtras.drawerTopRows, Supernova #736). The first is the row there
 // always was; the others are rows of the same kind right under it, in the same
 // header, so all of it that goes by the header's height goes by theirs too.
-internal class DrawerTopRows(context: Context, private val first: FrequentAppsRowView) {
+internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
 
     // Under the first row in the drawer's header.
     val more: LinearLayout = LinearLayout(context).apply {
@@ -28,6 +29,14 @@ internal class DrawerTopRows(context: Context, private val first: FrequentAppsRo
 
     // Whether there is more than one to fit.
     val several: Boolean get() = heights.size > 1
+
+    // At the head of the header, or of a neighbouring tab's.
+    fun putIn(header: ViewGroup) {
+        listOf(first, more).forEachIndexed { index, view ->
+            (view.parent as? ViewGroup)?.removeView(view)
+            header.addView(view, index)
+        }
+    }
 
     // What the rows past the first add to the header's height.
     val extraPx: Int get() = if (more.isVisible) heights.take(shown).drop(1).sum() else 0

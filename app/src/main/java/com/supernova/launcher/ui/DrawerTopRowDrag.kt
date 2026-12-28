@@ -66,14 +66,17 @@ internal class TopRowGrid(private val rows: () -> List<View>, private val column
 // Move earlier and Move later. A cell is counted along the rows from the
 // first, as the apps are (DrawerController.topRowApps); the pinned apps are
 // the first of them, so a place past the last pin is the end of the pins.
-// apps: what the rows hold, in order.
+// apps: what the rows hold, in order. tab: whose rows they are, by its dock's
+// key.
+@Suppress("TooManyFunctions")
 internal class TopRowCells(
     private val viewModel: LauncherViewModel,
     val grid: TopRowGrid,
+    private val tab: () -> String?,
     private val apps: () -> List<LaunchableApp>
 ) {
 
-    private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow
+    private fun pins(): TopRowPins = DrawerExtras.of(viewModel.state.value.prefs).topRow.forTab(tab())
 
     // The pinned apps the rows hold, in order.
     private fun shownPins(): List<String> {
@@ -100,12 +103,16 @@ internal class TopRowCells(
     // Pinned at that place among the pins showing, or moved there.
     fun pin(key: String, index: Int) {
         val shown = shownPins()
-        viewModel.editTopRow { withPinAt(key, index, shown) }
+        viewModel.editTopRow(tab()) { withPinAt(key, index, shown) }
     }
 
     fun pin(app: LaunchableApp, index: Int) = pin(TopRowPins.keyOf(app), index)
 
-    fun unpin(key: String) = viewModel.editTopRow { withoutPin(key) }
+    fun unpin(key: String) = viewModel.editTopRow(tab()) { withoutPin(key) }
+
+    // Don't suggest, on an app that fills the rows.
+    fun suggestedActions(host: View, app: LaunchableApp): List<IconAction> =
+        if (isPinned(TopRowPins.keyOf(app))) emptyList() else TopRowMenu.suggestedActions(host, viewModel, app)
 
     // A pinned app's Move earlier and Move later, for a screen reader; none
     // at an end, nor while the drawer is locked.

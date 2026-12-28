@@ -1881,7 +1881,9 @@ class LauncherViewModel(
     // The apps opened most recently (search's row of them, and the drawer's
     // top row). Until there is any recency to go on, the most-launched stand
     // in.
-    fun recentApps(limit: Int): List<LaunchableApp> = DrawerOrder.recentRow(visibleApps(), usage(), limit)
+    // Nebula: among these, for a tab's favorites row.
+    fun recentApps(limit: Int, among: List<LaunchableApp> = visibleApps()): List<LaunchableApp> =
+        DrawerOrder.recentRow(among, usage(), limit)
 
     // The empty search window's apps: a row of the recent ones, or with a
     // tab (the WINDOW card, #590) two rows of that tab's.
@@ -2101,11 +2103,14 @@ class LauncherViewModel(
 
     // Undo of a delete on the Drawer groups page: the group back out of
     // before, the list as it stood when it was deleted. Nebula: and a folder
-    // into its cells of the drawer dock, out of dock, as that stood then.
-    fun restoreGroup(before: List<DrawerGroup>, dock: com.supernova.launcher.data.DrawerDock, id: String) {
+    // into its cells of the drawer dock, and a tab with its favorites row's
+    // pins, out of extras, as they stood then.
+    fun restoreGroup(before: List<DrawerGroup>, extras: com.supernova.launcher.data.DrawerExtras, id: String) {
         persist {
             preferences.updateDrawerTabs({ DrawerGroupOrder.restored(it, before, id) }) {
-                it.copy(dock = it.dock.withFolderBack(dock, id))
+                it.copy(
+                    dock = it.dock.withFolderBack(extras.dock, id), topRow = it.topRow.withTabBack(extras.topRow, id)
+                )
             }
         }
     }
