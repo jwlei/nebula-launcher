@@ -83,11 +83,20 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val room = MeasureSpec.getSize(widthMeasureSpec)
         val bounded = MeasureSpec.getMode(widthMeasureSpec) != MeasureSpec.UNSPECIFIED
-        val placed = if (fit == DrawerTabFit.ROWS && bounded) rowsIn(room, measuredHeight) else null
+        // In several rows a row is lower than the bar of one, so two of them
+        // take little more room than it did.
+        val rowHeight = minOf(measuredHeight, (ROW_DP * resources.displayMetrics.density).toInt())
+        val placed = if (fit == DrawerTabFit.ROWS && bounded) rowsIn(room, rowHeight) else null
         val count = placed?.rows(widths)?.size ?: 1
         val was = rows
         rows = placed?.takeIf { count > 1 }
-        if (rows != null) setMeasuredDimension(room, measuredHeight * count)
+        if (rows != null) {
+            val height = MeasureSpec.makeMeasureSpec(rowHeight, MeasureSpec.EXACTLY)
+            strip.children.forEach { tab ->
+                tab.measure(MeasureSpec.makeMeasureSpec(tab.measuredWidth, MeasureSpec.EXACTLY), height)
+            }
+            setMeasuredDimension(room, rowHeight * count)
+        }
         if ((was == null) != (rows == null)) showMarks()
     }
 
@@ -134,5 +143,7 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private companion object {
         const val BUBBLE_ALPHA = 0x3D
         const val OPAQUE = 255
+        // A row of several: a label and its mark, with a little air.
+        const val ROW_DP = 36
     }
 }
