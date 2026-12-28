@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -129,5 +130,15 @@ class DrawerTopRowsTest {
 
         room.onLaidOut()
         assertEquals(480, room.of(480, widthPx = 2340, keyboardUp = false))
+    }
+
+    // At the bottom the row doesn't scroll out of the way.
+    @Test
+    fun `a row at the bottom gives way before the app list has no room`() {
+        fun leaves(sharedPx: Int) = TopRows.leavesList(sharedPx, rowPx = 300, listRowPx = 270)
+        assertTrue("upright", leaves(1500))
+        assertTrue("a row's icons are left", leaves(480))
+        assertFalse("on its side with a dock", leaves(320))
+        assertTrue("not laid out yet", leaves(0))
     }
 }

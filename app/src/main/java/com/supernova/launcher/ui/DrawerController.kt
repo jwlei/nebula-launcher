@@ -775,6 +775,14 @@ class DrawerController(
         return header
     }
 
+    // Nebula: a favorites row at the bottom is no part of any header, and a
+    // tab's own at the top is drawn anew, whichever tab it is.
+    private fun bindPeekFavorites(tab: Any?, prefs: LauncherPrefs): View? {
+        if (!TopRowPlace.atBottom(prefs)) return peekRowsHeader(tab, prefs)
+        footRow.showPeek(bindPeekRows(tab, prefs) && footHasRoom(peekRows))
+        return peekStrip(prefs)
+    }
+
     // Whether the All tab's header holds the top row (updateFrequentRow).
     private fun allTopRowShows(prefs: LauncherPrefs): Boolean =
         prefs.drawerFrequentRow && topRowApps(prefs).isNotEmpty()
@@ -794,12 +802,8 @@ class DrawerController(
     // header from its snapshot, else room for its top row; otherwise the
     // sort strip, drawn.
     private fun bindPeekHeader(adapter: AppDrawerAdapter, tab: Any?, prefs: LauncherPrefs): Int {
-        // Nebula: a favorites row at the bottom is no part of any header, and
-        // a tab's own at the top is drawn anew, whichever tab it is.
-        val low = TopRowPlace.atBottom(prefs)
-        if (low) footRow.showPeek(bindPeekRows(tab, prefs))
-        if (low || DrawerExtras.of(prefs).topRow.perTab) {
-            adapter.setHeader(if (low) peekStrip(prefs) else peekRowsHeader(tab, prefs))
+        if (TopRowPlace.atBottom(prefs) || DrawerExtras.of(prefs).topRow.perTab) {
+            adapter.setHeader(bindPeekFavorites(tab, prefs))
             return 0
         }
         val snapshot = allHeaderSnapshot.takeIf { tab == null && allHeaderPx > 0 && it?.height == allHeaderPx }
@@ -1688,8 +1692,8 @@ class DrawerController(
         // the list, before a frame shows too many.
         binding.drawerSheet.addOnLayoutChangeListener { sheet, _, _, _, _, _, _, _, _ ->
             topRowsRoom.onLaidOut()
-            val shown = binding.drawerFrequentRow.visibility == View.VISIBLE
-            if (topRows.several && shown) sheet.beforeDraw { fitTopRows() }
+            val fits = topRows.several || TopRowPlace.atBottom(viewModel.state.value.prefs)
+            if (fits && topRowVisible) sheet.beforeDraw { fitTopRows() }
         }
         // A page effect leaves the pages out of view see-through, kept so in
         // the pager's cache; with the effect gone nothing put them back, and a
@@ -4012,9 +4016,24 @@ class DrawerController(
 
     // Nebula: as many top rows as leave the list the room of two of its own
     // under them; true when that is another number than showed.
-    private fun fitTopRows(): Boolean = topRows.fit(topRowsAllowance()).also { if (it) footRow.refresh() }
+    private fun fitTopRows(): Boolean {
+        val fitted = topRows.fit(topRowsAllowance()).also { if (it) footRow.refresh() }
+        val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
+        return low && footRow.show(topRowVisible && footHasRoom(topRows)) || fitted
+    }
+
+    // Whether those rows at the bottom leave the list room at all.
+    private fun footHasRoom(rows: DrawerTopRows): Boolean = TopRows.leavesList(
+        sharedHeightPx(), footRow.heightOfOne(rows), minTileHeightPx(viewModel.state.value.prefs)
+    )
 
     private fun topRowsAllowance(): Int {
+        val listRow = minTileHeightPx(viewModel.state.value.prefs)
+        return TopRows.allowance(sharedHeightPx(), sortBars.listBar.height, listRow)
+    }
+
+    // The height the rows and the list have between them.
+    private fun sharedHeightPx(): Int {
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         val list = if (paged) binding.drawerPager else binding.drawerRecycler
         // The pages are cut to the height a keyboard leaves them, and the rows
@@ -4023,12 +4042,10 @@ class DrawerController(
         val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
         val keyboardUp = !paged && !low && (imeVisible || keyboardHeight > 0 || searchRowLifted)
         // The list's padding has their own room in it there.
-        val shared = topRowsRoom.of(
+        return topRowsRoom.of(
             headerAndListHeight() - list.paddingTop - list.paddingBottom + footRow.space,
             binding.drawerSheet.width, keyboardUp
         )
-        val listRow = minTileHeightPx(viewModel.state.value.prefs)
-        return TopRows.allowance(shared, sortBars.listBar.height, listRow)
     }
 
     // Nebula: what the sheet's other bars leave the list and the header, in it
@@ -4086,7 +4103,7 @@ class DrawerController(
         val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
         if (!low) topRows.putIn(listHeader)
         topRows.show(visible)
-        footRow.show(visible && low)
+        footRow.show(visible && low && footHasRoom(topRows))
         topRowVisible = visible
         sortsList = list
         showSortButton()

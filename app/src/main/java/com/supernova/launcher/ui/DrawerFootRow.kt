@@ -59,6 +59,9 @@ internal class DrawerFootRow(
     val space: Int get() = ownSide.space
     val cover: Int get() = ownSide.cover
 
+    // How tall one row is here.
+    fun heightOfOne(rows: DrawerTopRows): Int = rows.lonePx + context.dp(RULE_DP)
+
     // The same for the tab coming in.
     val peekSpace: Int get() = peekSide.space
     val peekCover: Int get() = peekSide.cover
@@ -68,11 +71,13 @@ internal class DrawerFootRow(
     private var lastSpace = 0
 
     // The showing tab's rows, bound or fitted anew; the header has them when
-    // they aren't shown here.
-    fun show(visible: Boolean) {
+    // they aren't shown here. True when they came or went.
+    fun show(visible: Boolean): Boolean {
+        val changed = visible != ownSide.isVisible
         if (visible) ownSide.rows.putIn(ownSide, at = 1, upward = true)
         ownSide.visibility = if (visible) View.VISIBLE else View.GONE
         refresh()
+        return changed
     }
 
     fun place(edges: Edges) = ownSide.place(edges)
@@ -200,5 +205,6 @@ internal class DrawerFootRow(
         const val RULE_HEIGHT_DP = 2
         const val RULE_OVER_DP = 6
         const val RULE_UNDER_DP = 2
+        const val RULE_DP = RULE_OVER_DP + RULE_HEIGHT_DP + RULE_UNDER_DP
     }
 }

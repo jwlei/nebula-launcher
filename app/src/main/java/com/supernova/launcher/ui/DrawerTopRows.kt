@@ -28,6 +28,10 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
     private var roomPx = 0
     private var shown = 1
 
+    // How tall the first row alone is, with the room round it.
+    var lonePx = 0
+        private set
+
     // Whether there is more than one to fit.
     val several: Boolean get() = heights.size > 1
 
@@ -69,6 +73,8 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
             row.bindLabeled(apps, textColor, columns, sidePaddingDp = 0, look = look)
         }
         roomPx = first.paddingTop + first.paddingBottom
+        first.measure(width, height)
+        lonePx = first.measuredHeight
         // A lone row shows whatever the room, as it always did.
         heights = if (cut.size < 2) emptyList() else rows.take(cut.size).map { row ->
             row.measure(width, height)
@@ -113,6 +119,9 @@ internal object TopRows {
     // How many rows of apps the list keeps under more than one top row.
     const val LIST_ROWS = 2
 
+    // How much of a row a list has to keep over a row at the bottom.
+    private const val LEAST_OF_A_ROW = 2f / 3
+
     fun of(prefs: LauncherPrefs): Int = DrawerExtras.of(prefs).drawerTopRows.coerceIn(1, MAX)
 
     // How many apps they have places for.
@@ -127,6 +136,13 @@ internal object TopRows {
     // own. sharedPx: 0 or less while it isn't known, which leaves them one row.
     fun allowance(sharedPx: Int, stripPx: Int, listRowPx: Int): Int =
         if (sharedPx <= 0) 0 else (sharedPx - stripPx - LIST_ROWS * listRowPx).coerceAtLeast(0)
+
+    // Whether a row at the drawer's bottom, which stays while the list scrolls,
+    // leaves the list the icons of a row to scroll by, two thirds of it. On
+    // its side with a dock a phone has no room for both, and the app list
+    // would be out of reach. Not known yet (sharedPx 0 or less) it does.
+    fun leavesList(sharedPx: Int, rowPx: Int, listRowPx: Int): Boolean =
+        sharedPx <= 0 || sharedPx - rowPx >= listRowPx * LEAST_OF_A_ROW
 
     // How many of the rows this tall, one at least, fit in that height.
     fun fitting(heights: List<Int>, heightPx: Int): Int {
