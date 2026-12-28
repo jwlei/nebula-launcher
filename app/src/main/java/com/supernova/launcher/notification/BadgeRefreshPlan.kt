@@ -10,7 +10,10 @@ package com.supernova.launcher.notification
 // none. Pure, for tests.
 internal class BadgeRefreshPlan(private val clock: () -> Long) {
 
-    private var shown = false
+    // The home screens started: two for a moment as one gives way to the
+    // other, the new one starting before the old one stops.
+    private val screens = HashSet<Int>()
+    private val shown get() = screens.isNotEmpty()
     private var wanted = false
 
     // Something changed since the last read; so it is before the first.
@@ -23,9 +26,9 @@ internal class BadgeRefreshPlan(private val clock: () -> Long) {
     private var readAt: Long? = null
 
     @Synchronized
-    fun shown(on: Boolean): Long? {
+    fun shown(screen: Int, on: Boolean): Long? {
         val opens = on && !shown
-        shown = on
+        if (on) screens += screen else screens -= screen
         return if (opens) catchUp() else keepOrStop()
     }
 

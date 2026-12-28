@@ -261,7 +261,8 @@ class SupernovaNotificationListener : NotificationListenerService() {
         private val plan = BadgeRefreshPlan(android.os.SystemClock::elapsedRealtime)
 
         // Nebula: from the launcher, main thread: it started or stopped.
-        fun homeShown(shown: Boolean) = replan(plan.shown(shown))
+        // home: which one, as two can overlap.
+        fun homeShown(home: Any, shown: Boolean) = replan(plan.shown(System.identityHashCode(home), shown))
 
         // Nebula: and whether anything on it shows notifications.
         fun follow(wanted: Boolean) = replan(plan.wanted(wanted))

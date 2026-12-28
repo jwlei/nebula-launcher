@@ -1846,7 +1846,7 @@ class LauncherActivity :
         // language the process default (#485; Android 9 has no post-start).
         AppLanguage.keepPhoneDefault(this)
         MainStallWatch.start()
-        SupernovaNotificationListener.homeShown(true)
+        SupernovaNotificationListener.homeShown(this, true)
         viewModel.onShown(true)
         startedSinceResume = true
         wearUnseenColors()
@@ -1895,7 +1895,7 @@ class LauncherActivity :
         if (::feed.isInitialized) feed.setInFront(false)
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
-        SupernovaNotificationListener.homeShown(false)
+        SupernovaNotificationListener.homeShown(this, false)
         viewModel.onShown(false)
         super.onStop()
         wearLiveColors()
