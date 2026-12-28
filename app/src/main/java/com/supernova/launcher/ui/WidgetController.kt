@@ -240,6 +240,10 @@ class WidgetController(
         // Nebula: on the drawer dock of the tab with that key (null: the
         // main list), whose drawer has that many columns.
         data class DrawerDock(val tab: String?, val columns: Int) : Target
+
+        // Nebula: on the home screen's dock, dropped on the cell of rank
+        // `hit` at the size the picker showed it (DockSpans.added).
+        data class Dock(val hit: Int, val spanX: Int, val spanY: Int) : Target
     }
 
     // Kept in the view model: a dark-mode, font-size or language change
@@ -1428,10 +1432,31 @@ class WidgetController(
                 )
             }
             is Target.DrawerDock -> placeOnDrawerDock(pending.widgetId, info, target)
+            is Target.Dock -> placeOnDock(pending.widgetId, info, target)
         }
         reboundIds += pending.widgetId
         pendingWidget = null
         askForFolder(pending, info)
+    }
+
+    // Nebula: on the home screen's dock. The dock may have filled up while
+    // the widget's allow or setup screen was open: it then gets its id back.
+    private fun placeOnDock(widgetId: Int, info: AppWidgetProviderInfo, target: Target.Dock) {
+        val widget = LauncherItem(
+            id = "",
+            itemType = ItemType.WIDGET,
+            spanX = target.spanX,
+            spanY = target.spanY,
+            appWidgetId = widgetId,
+            widgetProvider = info.provider?.flattenToString().orEmpty(),
+            label = info.loadLabel(activity.packageManager)?.toString().orEmpty()
+                .ifBlank { activity.getString(R.string.widget) },
+            userSerial = serialOf(info.profile)
+        )
+        viewModel.addWidgetToDock(widget, target.hit) {
+            releaseId(widgetId)
+            Toast.makeText(activity, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show()
+        }
     }
 
     // Nebula: a Folder widget just placed has no folder yet; one a restore

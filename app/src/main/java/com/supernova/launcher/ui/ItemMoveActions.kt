@@ -12,6 +12,7 @@ import com.supernova.launcher.data.AccessibleMoves
 import com.supernova.launcher.data.AccessibleMoves.Move
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DockRows
+import com.supernova.launcher.data.DockSpans
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WorkspaceGeometry
@@ -31,6 +32,8 @@ class ItemMoveActions(private val host: Host) {
         fun moveWidget(itemId: String, target: AccessibleMoves.Target.Area)
         // A widget's new cells on its page; done says whether there was room.
         fun placeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, done: (Boolean) -> Unit)
+        // Nebula: a docked widget's new size, in the dock's cells (DockSpans).
+        fun resizeDocked(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit)
         fun announce(text: CharSequence)
         // The item's everyday menu rows (IconActionPlan), Move item first.
         fun quickActions(itemId: String): List<IconAction>
@@ -56,25 +59,50 @@ class ItemMoveActions(private val host: Host) {
                 val change = widgetChanges(itemId).firstOrNull { it.action == action }
                     ?: return IconActions.perform(actions(host.context, itemId), action) ||
                         super.performAccessibilityAction(host, action, args)
-                this@ItemMoveActions.host.placeWidget(itemId, change.rect) { placed ->
+                val said = { placed: Boolean ->
                     val message = if (placed) R.string.a11y_resized else R.string.a11y_no_room
                     this@ItemMoveActions.host.announce(host.context.getString(message))
+                }
+                val docked = change.dockSpan
+                if (docked != null) {
+                    this@ItemMoveActions.host.resizeDocked(itemId, docked.first, docked.second, said)
+                } else {
+                    this@ItemMoveActions.host.placeWidget(itemId, change.rect, said)
                 }
                 return true
             }
         })
     }
 
+    // dockSpan: a docked widget's new size instead, in the dock's cells.
     private class WidgetChange(
         val action: Int,
         val label: Int,
-        val rect: WorkspaceGeometry.CellRect
+        val rect: WorkspaceGeometry.CellRect,
+        val dockSpan: Pair<Int, Int>? = null
     )
+
+    // Nebula: a docked widget's sizes, a cell at a time as on a page.
+    private fun dockChanges(state: LauncherUiState, widget: LauncherItem): List<WidgetChange> {
+        val grid = DockSpans.Grid.of(state.prefs)
+        val block = DockSpans.shown(state.model.items, grid).firstOrNull { it.item.id == widget.id && it.isWidget }
+        return block?.resizes(grid).orEmpty().map { (resize, span) ->
+            val (action, label) = DOCK_SIZES.getValue(resize)
+            WidgetChange(action, label, WorkspaceGeometry.cellRect(0, 0, span.first, span.second), span)
+        }
+    }
 
     private fun widgetChanges(itemId: String): List<WidgetChange> {
         val state = host.state()
-        val widget = movable(state, itemId)
-            ?.takeIf { it.container == ContainerType.WORKSPACE } ?: return emptyList()
+        val item = movable(state, itemId)
+        return when (item?.container) {
+            ContainerType.DOCK -> dockChanges(state, item)
+            ContainerType.WORKSPACE -> pageChanges(state, item)
+            else -> emptyList()
+        }
+    }
+
+    private fun pageChanges(state: LauncherUiState, widget: LauncherItem): List<WidgetChange> {
         val cols = state.prefs.gridCols
         val rows = state.prefs.gridRows
         val r = WorkspaceGeometry.itemRect(widget, cols, rows)
@@ -134,10 +162,19 @@ class ItemMoveActions(private val host: Host) {
         }
     }
 
-    private companion object {
-        val DOCK_MOVES = setOf(Move.EARLIER, Move.LATER)
-        val WIDGET_MOVES = setOf(Move.PREVIOUS_PAGE, Move.NEXT_PAGE)
-        val ACTIONS: Map<Move, Pair<Int, Int>> = mapOf(
+    companion object {
+        // Nebula: a docked widget's sizes, as an action's id and its name;
+        // its menu offers the same (LauncherActivity).
+        val DOCK_SIZES: Map<DockSpans.Resize, Pair<Int, Int>> = mapOf(
+            DockSpans.Resize.WIDER to (R.id.a11y_wider to R.string.a11y_wider),
+            DockSpans.Resize.NARROWER to (R.id.a11y_narrower to R.string.a11y_narrower),
+            DockSpans.Resize.TALLER to (R.id.a11y_taller to R.string.a11y_taller),
+            DockSpans.Resize.SHORTER to (R.id.a11y_shorter to R.string.a11y_shorter)
+        )
+
+        private val DOCK_MOVES = setOf(Move.EARLIER, Move.LATER)
+        private val WIDGET_MOVES = setOf(Move.PREVIOUS_PAGE, Move.NEXT_PAGE)
+        private val ACTIONS: Map<Move, Pair<Int, Int>> = mapOf(
             Move.PREVIOUS_PAGE to (R.id.a11y_move_previous_page to R.string.a11y_move_previous_page),
             Move.NEXT_PAGE to (R.id.a11y_move_next_page to R.string.a11y_move_next_page),
             Move.EARLIER to (R.id.a11y_move_earlier to R.string.a11y_move_earlier),

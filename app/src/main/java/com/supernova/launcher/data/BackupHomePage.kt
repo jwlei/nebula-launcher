@@ -36,9 +36,11 @@ class BackupHomePage private constructor(
                     .filter { it.container == ContainerType.WORKSPACE && it.page == page }
                     .map { tile(it, WorkspaceGeometry.itemRect(it, cols, rows)) },
                 columns, dockRows,
-                // Its first row is the bottom one (DockRows).
-                setup.dock.filter { it.rank < columns * dockRows }.map {
-                    tile(it, WorkspaceGeometry.cellRect(it.rank % columns, dockRows - 1 - it.rank / columns, 1, 1))
+                // Its first row is the bottom one (DockRows); a widget is
+                // on the cells from its own to the right and up (DockSpans).
+                DockSpans.shown(setup.dock, DockSpans.Grid.of(prefs)).filter { it.rank < columns * dockRows }.map {
+                    val top = dockRows - it.rank / columns - it.spanY
+                    tile(it.item, WorkspaceGeometry.cellRect(it.rank % columns, top, it.spanX, it.spanY))
                 }
             )
         }

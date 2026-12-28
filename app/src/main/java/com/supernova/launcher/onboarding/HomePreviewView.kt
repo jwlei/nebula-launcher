@@ -203,7 +203,9 @@ class HomePreviewView @JvmOverloads constructor(
         val slot = (width - 2 * frame.padSide) / count.toFloat()
         val start = frame.margin + frame.padSide
         model.items
+            // Nebula: a docked widget has no icon to draw here; its slot stays empty.
             .filter { it.container == ContainerType.DOCK && it.rank in 0 until count }
+            .filter { it.itemType != ItemType.WIDGET }
             .forEach { item ->
                 val view = iconColumn(
                     item, icons[item.id], prefs, slot, height.toFloat(), prefs.dockLabels, LabelContext.DOCK

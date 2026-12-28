@@ -170,6 +170,12 @@ class LiveDragController(
         // Whether the payload could go into a folder with the dock slot's item.
         fun canMergeIntoDock(payload: DragPayload, rank: Int): Boolean
 
+        // Nebula: whether the dock takes the payload at all, and the dock
+        // cells (ranks) a widget dropped on `rank` would be on: empty for
+        // anything else, and when the dock has no room (DockWidgetDrops).
+        fun docks(payload: DragPayload): Boolean
+        fun dockWidgetCells(payload: DragPayload, rank: Int): List<Int>
+
     }
 
     // A drag that stays in the window its item was pressed in for as long as
@@ -1020,15 +1026,15 @@ class LiveDragController(
     }
 
     // A widget from the add sheet or one already placed: carried at full
-    // size, aimed by its top-left cell, and never given a dock slot.
+    // size, and aimed by its top-left cell on a page.
     private fun isWidgetPayload(payload: DragPayload): Boolean =
         payload is DragPayload.NewWidget ||
             (payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET)
 
-    // What the add sheet hands out (a widget, a shortcut row) goes to the
-    // home screen only, as does a placed widget.
-    private fun dockable(payload: DragPayload): Boolean =
-        !isWidgetPayload(payload) && payload !is DragPayload.NewShortcut
+    // A shortcut row from the add sheet goes to the home screen only.
+    // Nebula: a widget docks, on cells of its own (DockSpans), but for a
+    // stack of them and what belongs to a page (DockWidgetDrops.takes).
+    private fun dockable(payload: DragPayload): Boolean = host.docks(payload)
 
     // What the drag layer carries: an icon drawn at the size it is seen (the
     // picture starts exactly over it), a widget's own frame, or a picker
@@ -1198,9 +1204,9 @@ class LiveDragController(
             }
         }
         if (overOrigin(x, y)) return DragTarget.None
-        // Widgets never dock, so for one the dock is no target: a release over
-        // it counts as a release over nothing, and a placed widget flies back.
-        // Nor does a shortcut row from the add sheet.
+        // For what never docks (a shortcut row from the add sheet, a widget
+        // stack) the dock is no target: a release over it counts as a release
+        // over nothing, and a placed widget flies back.
         val dockable = activeDragPayload?.let(::dockable) != false
         if (dockable) dockHit(x, y)?.let { return it }
         binding.workspacePager.currentWorkspaceCanvas()?.let { canvas ->
@@ -1246,7 +1252,11 @@ class LiveDragController(
         // picture picks the column too.
         val visual = dragLayer.visualRect()
         val picture = visual?.takeIf { !bar.screenRect().contains(fingerX, fingerY) }
-        val aimX = picture?.centerX()?.toInt() ?: fingerX
+        // Nebula: a widget is as wide as several slots and held anywhere
+        // along it, so its picture's middle picks the column, and it lands
+        // with its own middle there (DockSpans).
+        val wide = visual?.takeIf { activeDragPayload?.let(::isWidgetPayload) == true }
+        val aimX = (picture ?: wide)?.centerX()?.toInt() ?: fingerX
         // Nebula: a dock of several rows (DockRows) picks the row the same
         // way; in one row every slot is as far from it, so x alone decides.
         val aimY = picture?.centerY()?.toInt() ?: fingerY
@@ -1255,7 +1265,8 @@ class LiveDragController(
         for (i in 0 until bar.childCount) {
             val slot = bar.getChildAt(i)
             val rank = slot.getTag(R.id.tag_dock_rank) as? Int ?: continue
-            val box = slot.screenRect()
+            // Nebula: its own cell, where a widget lays it over several.
+            val box = bar.cellOnScreen(slot)
             // Zero for the column the aim is in, so it wins outright; the
             // rest compete on how far outside it they are.
             fun outside(aim: Int, start: Int, end: Int) =
@@ -1488,13 +1499,17 @@ class LiveDragController(
                 }
                 return
             }
-            // Widgets never dock; findDragTarget already keeps them off it.
+            // What never docks: findDragTarget already keeps it off the dock.
             is DragTarget.Dock -> if (dockable(payload) && !desktopLocked) {
                 drops.cancelReorderPreview(animate = false)
+                // Nebula: a widget's cells, read before the drop changes the dock.
+                val cells = dockCellsRect(host.dockWidgetCells(payload, target.rank))
                 if (host.handleDropToDock(payload, target.rank, merge)) {
                     dropHaptic(landed = true)
                     markSettling(payload)
-                    dragLayer.settle(dockIconRect(target.slot, prefs), settleMs) { finishDrag(accepted = true) }
+                    dragLayer.settle(cells ?: dockIconRect(target.slot, prefs), settleMs) {
+                        finishDrag(accepted = true)
+                    }
                     return
                 }
             }
@@ -1534,8 +1549,8 @@ class LiveDragController(
         }
         drops.cancelReorderPreview(animate = true)
         dropHaptic(landed = false)
-        // A widget let go over the dock: findDragTarget keeps it off the dock,
-        // and the fly-back alone didn't say why.
+        // What never docks let go over the dock: findDragTarget keeps it off
+        // the dock, and the fly-back alone didn't say why.
         val overDock = aimedAtDock(rawX.toInt(), rawY.toInt())
         if (overDock && !dockable(payload)) {
             val why = if (isWidgetPayload(payload)) R.string.widget_not_in_dock else R.string.shortcut_not_in_dock
@@ -1745,6 +1760,14 @@ class LiveDragController(
         val labelHeight = if (prefs.showLabels) gap + context.dp(LABEL_LINE_DP) else 0
         val content = max(box, host.desktopIconBasePx())
         return ItemFrame(content + pad * 2, box + labelHeight + pad * 2, pad + (content - box) / 2, pad)
+    }
+
+    // Nebula: the dock cells of these ranks together, on screen; null for none.
+    private fun dockCellsRect(ranks: List<Int>): RectF? {
+        val bar = binding.dockBar
+        val boxes = bar.children.filter { it.getTag(R.id.tag_dock_rank) in ranks }.map(bar::cellOnScreen).toList()
+        if (boxes.isEmpty()) return null
+        return RectF(Rect(boxes.first()).apply { boxes.forEach(::union) })
     }
 
     private fun dockIconRect(slot: View, prefs: LauncherPrefs): RectF {

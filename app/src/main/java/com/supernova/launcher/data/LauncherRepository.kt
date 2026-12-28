@@ -403,8 +403,39 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
     }
 
-    suspend fun moveItemToDock(itemId: String, rank: Int) {
-        mutate { current -> movedToDock(current, itemId, rank) }
+    // Nebula: with the dock's grid, an icon dropped on a docked widget's
+    // cells takes a free slot of that page, or stays where it was
+    // (DockSpans.landing).
+    suspend fun moveItemToDock(itemId: String, rank: Int, grid: DockSpans.Grid? = null) {
+        mutate { current ->
+            val landing = if (grid == null) rank else DockSpans.landing(current, rank, itemId, grid)
+            landing?.let { movedToDock(current, itemId, it) } ?: current
+        }
+    }
+
+    // Nebula: a placed widget dropped on the dock cell `hit` (DockSpans).
+    // page: the home pages' columns and rows.
+    suspend fun moveWidgetToDock(itemId: String, hit: Int, grid: DockSpans.Grid, page: Pair<Int, Int>) {
+        mutate { current -> DockSpans.docked(current, itemId, hit, grid, page) }
+    }
+
+    // Nebula: a new widget on the dock, its spans the size asked for. False
+    // when the dock has no room for it any more: nothing was added, and its
+    // id is the caller's to give back.
+    suspend fun addWidgetToDock(widget: LauncherItem, hit: Int, grid: DockSpans.Grid): Boolean {
+        var added = false
+        mutate { current ->
+            val new = widget.copy(id = id(), itemType = ItemType.WIDGET, container = ContainerType.DOCK)
+            DockSpans.added(current, new, hit, grid).also { added = it !== current }
+        }
+        return added
+    }
+
+    // Nebula: a docked widget at another size, in the dock's cells.
+    suspend fun resizeDockWidget(itemId: String, spanX: Int, spanY: Int, grid: DockSpans.Grid): Boolean {
+        var saved = false
+        mutate { current -> DockSpans.resized(current, itemId, spanX, spanY, grid).also { saved = it !== current } }
+        return saved
     }
 
     // The app list went from [before] to [now]: see AppNames and
@@ -1603,7 +1634,13 @@ class LauncherRepository(private val context: Context) {
                 ?: return@mutateFitted original
             // Nebula: one dropped where it hung over the grid's edge stays
             // there (WorkspaceDrops.widgetDropRect lets no other drop past it).
-            val moved = WorkspaceGeometry.widgetOverhanging(moving.copy(page = page), rect, cols, rows)
+            // Nebula: one dragged out of the dock is a page's again.
+            val onPage = if (moving.container == ContainerType.DOCK) {
+                moving.copy(container = ContainerType.WORKSPACE, rank = 0)
+            } else {
+                moving
+            }
+            val moved = WorkspaceGeometry.widgetOverhanging(onPage.copy(page = page), rect, cols, rows)
             val placed = resolvePlacement(current, moved, cols, rows) ?: return@mutateFitted original
             current.copy(items = current.items.map { if (it.id == placed.id) placed else it })
         }
@@ -2040,8 +2077,9 @@ class LauncherRepository(private val context: Context) {
         // moveItemToDock's model change, pure so the swaps can be tested.
         internal fun movedToDock(current: LauncherModel, itemId: String, rank: Int): LauncherModel {
             val moving = current.items.firstOrNull { it.id == itemId } ?: return current
-            // Widgets live on pages only: the dock would host one squeezed
-            // into a single slot, stretching the whole row's height.
+            // Not as an icon, squeezed into a single slot. Nebula: a widget
+            // docks on cells of its own, where the dock has room for them
+            // (DockSpans.docked, moveWidgetToDock).
             if (moving.itemType == ItemType.WIDGET) return current
             val swapTarget = current.items.firstOrNull {
                 it.container == ContainerType.DOCK && it.rank == rank && it.id != moving.id

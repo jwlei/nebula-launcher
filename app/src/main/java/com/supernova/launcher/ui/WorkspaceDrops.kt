@@ -280,8 +280,10 @@ class WorkspaceDrops(
         val prefs = viewModel.state.value.prefs
         val rect = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
         val steps = widgetSteps(item)
-        val width = rect.right - rect.left
-        val height = rect.bottom - rect.top
+        // Nebula: no larger than the page: one out of a dock with more
+        // columns than the page has (DockSpans) would find no room on it.
+        val width = (rect.right - rect.left).coerceAtMost(prefs.gridCols.toFloat())
+        val height = (rect.bottom - rect.top).coerceAtMost(prefs.gridRows.toFloat())
         val (cellWidth, cellHeight) = host.cellSizePx()
         val snap = context.resources.displayMetrics.density * WidgetDrag.SNAP_DP
         val left = WidgetDrag.Axis(rect.left, width, prefs.gridCols, steps.x)

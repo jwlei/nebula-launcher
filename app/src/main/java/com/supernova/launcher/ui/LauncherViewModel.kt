@@ -1174,7 +1174,28 @@ class LauncherViewModel(
         }
     }
 
-    fun moveItemToDock(itemId: String, rank: Int) = persist { repository.moveItemToDock(itemId, rank) }
+    fun moveItemToDock(itemId: String, rank: Int) {
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
+        persist { repository.moveItemToDock(itemId, rank, grid) }
+    }
+
+    // Nebula: a widget in the dock (DockSpans): dropped there from a page or
+    // from another dock cell, added from the picker, and resized in cells.
+    fun moveWidgetToDock(itemId: String, hit: Int) {
+        val prefs = state.value.prefs
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(prefs)
+        persist { repository.moveWidgetToDock(itemId, hit, grid, prefs.gridCols to prefs.gridRows) }
+    }
+
+    fun addWidgetToDock(widget: LauncherItem, hit: Int, onRefused: () -> Unit) {
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
+        viewModelScope.launch { if (!repository.addWidgetToDock(widget, hit, grid)) onRefused() }
+    }
+
+    fun resizeDockWidget(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit = {}) {
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
+        viewModelScope.launch { done(repository.resizeDockWidget(itemId, spanX, spanY, grid)) }
+    }
 
     fun mergeIntoDock(item: LauncherItem, rank: Int) = persist { repository.mergeIntoDock(item, rank) }
 

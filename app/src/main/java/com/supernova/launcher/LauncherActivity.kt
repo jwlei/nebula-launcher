@@ -49,6 +49,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
+import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.updateLayoutParams
 import androidx.activity.addCallback
@@ -104,6 +105,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.ownMargins
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.StillLaunch
 import com.supernova.launcher.data.launchFollowing
@@ -682,6 +684,9 @@ class LauncherActivity :
                 rect: com.supernova.launcher.data.WorkspaceGeometry.CellRect,
                 done: (Boolean) -> Unit
             ) = viewModel.resizeWidget(itemId, rect, onRefused = { done(false) }, onSaved = { done(true) })
+
+            override fun resizeDocked(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit) =
+                viewModel.resizeDockWidget(itemId, spanX, spanY, done)
 
             override fun announce(text: CharSequence) = binding.root.announceForAccessibility(text)
 
@@ -3472,7 +3477,12 @@ class LauncherActivity :
 
         // Fewer pages than the one showing: back to the main page.
         if (dockPage >= prefs.dockPages) dockPage = 0
-        val dockByRank = viewModel.dockItems().associateBy { it.rank }
+        // Nebula: each item on the cells it is drawn on, a widget's several
+        // (DockSpans): the slots under it are kept, unseen, for their ranks.
+        val dockGrid = com.supernova.launcher.data.DockSpans.Grid.of(prefs)
+        val dockBlocks = com.supernova.launcher.data.DockSpans.shown(viewModel.dockItems(), dockGrid)
+        val dockByRank = dockBlocks.associateBy { it.rank }
+        val underWidget = com.supernova.launcher.data.DockSpans.covered(dockBlocks, dockGrid)
         // Nebula: a page of dockRows rows (DockRows), drawn by DockGridLayout.
         val perPage = com.supernova.launcher.data.DockRows.perPage(prefs)
         binding.dockBar.columns = prefs.dockCount.coerceAtLeast(1)
@@ -3504,9 +3514,11 @@ class LauncherActivity :
                 isClickable = true
                 // The drag layer turns "the slot under the finger" into a rank.
                 setTag(R.id.tag_dock_rank, rank)
+                if (rank in underWidget) visibility = View.INVISIBLE
             }
 
-            dockByRank[rank]?.let { item ->
+            dockByRank[rank]?.let { block ->
+                val item = block.item
                 val itemView = viewForItem(item)
                 if (itemView.parent != null) {
                     (itemView.parent as? ViewGroup)?.removeView(itemView)
@@ -3519,6 +3531,7 @@ class LauncherActivity :
                     itemView,
                     FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 )
+                if (block.isWidget) seatDockWidget(slot, itemView, block, prefs)
             }
 
             binding.dockBar.addView(
@@ -3532,6 +3545,33 @@ class LauncherActivity :
         // after the slots: the height it spaces from is theirs.
         applyDockChrome(prefs)
         dockSlide.afterRebuild(leaving, slide, Animations.duration(prefs, DOCK_SLIDE_MS))
+    }
+
+    // Nebula: a widget in its dock slot, which is laid out over the widget's
+    // cells (DockGridLayout.Span). The view is the one a page showed it in
+    // (WidgetController keeps one a widget), so what a page left on it goes;
+    // it keeps the margin a widget keeps in its cells on a page, and is told
+    // its size once it has one.
+    private fun seatDockWidget(
+        slot: FrameLayout,
+        view: View,
+        block: com.supernova.launcher.data.DockSpans.Block,
+        prefs: LauncherPrefs
+    ) {
+        slot.setTag(R.id.tag_dock_span, com.supernova.launcher.ui.DockGridLayout.Span(block.spanX, block.spanY))
+        view.setTag(R.id.tag_item_id, block.item.id)
+        view.setTag(R.id.tag_preview_base, null)
+        view.animate().cancel()
+        view.translationX = 0f
+        view.translationY = 0f
+        view.rotation = 0f
+        view.scaleX = 1f
+        view.scaleY = 1f
+        val room = com.supernova.launcher.ui.theme.WidgetRoom.margin(prefs, block.item.ownMargins)
+        view.updateLayoutParams<FrameLayout.LayoutParams> {
+            setMargins(dp(room.side), dp(room.top), dp(room.side), dp(room.bottom))
+        }
+        view.doOnLayout { widgets.reportWidgetSize(block.item, view) }
     }
 
     // How tall a dock icon column is with every label line its labels may
@@ -3578,6 +3618,10 @@ class LauncherActivity :
                 ":${item.gestureKey}" +
                 // Nebula: what a tap opens, as on a page (pageSignature).
                 ":${item.intentUri}" +
+                // Nebula: a docked widget's cells and margin, and the id a
+                // restored one gets back, which swaps its placeholder for it.
+                ":${item.spanX}x${item.spanY}:${item.appWidgetId}:${item.widgetMargins}:${item.widgetPadding}" +
+                ":${item.widgetScale}" +
                 PausedIcon.mark(state, item) +
                 FolderIconDrawable.customIconKey(item) +
                 // A folder's icon is drawn from its members, which are not
@@ -5622,24 +5666,28 @@ class LauncherActivity :
                 }
                 if (!locked) {
                     folderWidgets.addRows(menu, shown.widgetProvider, shown.appWidgetId)
-                    menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+                    // Nebula: in the dock it is sized a cell at a time, and
+                    // has neither a page's fine steps nor a stack.
+                    val docked = item.container == ContainerType.DOCK
+                    if (docked) addDockWidgetSizeRows(menu, item)
+                    if (!docked) menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
                         widgets.showResizeFrame(item, anchor)
                     }
                     // Nebula: nudged in small steps, past the grid's edge too.
-                    menu.addRow(getString(R.string.fine_position), R.drawable.ic_menu_fine_position) {
+                    if (!docked) menu.addRow(getString(R.string.fine_position), R.drawable.ic_menu_fine_position) {
                         finePositioning.show(item, widgets.stackView(item) ?: anchor)
                     }
-                    widgetStacks.addRows(menu, item)
+                    if (!docked) widgetStacks.addRows(menu, item)
                     // The quickmenu pair, for a widget that overlaps other
                     // items: which of them draws on top and takes the touch.
                     // Each row is offered only when it would change something.
                     val stacking = viewModel.stacking(item)
-                    if (stacking.above) {
+                    if (stacking.above && !docked) {
                         menu.addRow(getString(R.string.bring_to_front), R.drawable.ic_menu_to_front) {
                             viewModel.restackItem(item.id, toFront = true)
                         }
                     }
-                    if (stacking.below) {
+                    if (stacking.below && !docked) {
                         menu.addRow(getString(R.string.send_to_back), R.drawable.ic_menu_to_back) {
                             viewModel.restackItem(item.id, toFront = false)
                         }
@@ -7461,20 +7509,61 @@ class LauncherActivity :
         else -> null
     }
 
+    // Nebula: what a widget drop on the dock asks and does (DockWidgetDrops).
+    private val dockWidgetDrops by lazy {
+        com.supernova.launcher.ui.DockWidgetDrops(this, viewModel) { info, target -> widgets.bind(info, target) }
+    }
+
+    override fun docks(payload: DragPayload): Boolean = dockWidgetDrops.takes(payload)
+
+    override fun dockWidgetCells(payload: DragPayload, rank: Int): List<Int> = dockWidgetDrops.cells(payload, rank)
+
+    // Nebula: a docked widget's menu rows for its size, a cell at a time: a
+    // page's resize frame counts a page's cells, and the dock's are its own.
+    private fun addDockWidgetSizeRows(menu: SupernovaPopupMenu, item: LauncherItem) {
+        val state = viewModel.state.value
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.prefs)
+        val block = com.supernova.launcher.data.DockSpans.shown(state.model.items, grid)
+            .firstOrNull { it.item.id == item.id } ?: return
+        block.resizes(grid).forEach { (resize, span) ->
+            val (_, label) = com.supernova.launcher.ui.ItemMoveActions.DOCK_SIZES.getValue(resize)
+            menu.addRow(getString(label), R.drawable.ic_menu_resize) {
+                viewModel.resizeDockWidget(item.id, span.first, span.second) { saved ->
+                    if (!saved) Toast.makeText(this, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    // Nebula: where an icon dropped on a dock slot goes: there, or off a
+    // docked widget's cells onto a free slot of that page (DockSpans.landing).
+    // Null, with a word why, when that page has none.
+    private fun dockLanding(payload: DragPayload, rank: Int): Int? {
+        val state = viewModel.state.value
+        val moving = (payload as? DragPayload.ExistingItem)?.itemId
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.prefs)
+        return com.supernova.launcher.data.DockSpans.landing(state.model, rank, moving, grid)
+            ?: null.also { Toast.makeText(this, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show() }
+    }
+
     override fun handleDropToDock(payload: DragPayload, rank: Int, merge: Boolean): Boolean {
         if (desktopLocked) return false
         if (merge && canMergeIntoDock(payload, rank)) {
             dockMergeItem(payload, preview = false)?.let { viewModel.mergeIntoDock(it, rank) }
             return true
         }
+        // Nebula: a widget takes cells of its own, and an icon none of them:
+        // `at` is the slot it lands in.
+        dockWidgetDrops.drop(payload, rank)?.let { return it }
+        val at = dockLanding(payload, rank) ?: return false
         when (payload) {
             is DragPayload.ExistingItem -> {
                 // A folder's app on a docked folder, its own included, can't
                 // trade places with it - a folder goes into no folder - and
                 // the move leaves both where they are.
                 val model = viewModel.state.value.model
-                if (LauncherRepository.movedToDock(model, payload.itemId, rank) === model) return false
-                viewModel.moveItemToDock(payload.itemId, rank)
+                if (LauncherRepository.movedToDock(model, payload.itemId, at) === model) return false
+                viewModel.moveItemToDock(payload.itemId, at)
             }
             is DragPayload.DrawerApp, is DragPayload.DrawerShortcut, is DragPayload.DrawerFolder -> {
                 // A drawer folder with none of its apps showing, nor any
@@ -7486,22 +7575,25 @@ class LauncherActivity :
                 // A new item onto an occupied slot sends that icon to the
                 // home screen, which needs a free cell somewhere.
                 val model = viewModel.state.value.model
-                val occupied = model.items.any { it.container == ContainerType.DOCK && it.rank == rank }
+                val occupied = model.items.any { it.container == ContainerType.DOCK && it.rank == at }
                 if (occupied && (0 until model.pageCount).none { viewModel.firstFreeWorkspaceCell(it) != null }) {
                     Toast.makeText(this, R.string.no_room_anywhere, Toast.LENGTH_SHORT).show()
                     return false
                 }
                 when (payload) {
-                    is DragPayload.DrawerApp -> viewModel.addAppToDock(payload.app, rank, page)
+                    is DragPayload.DrawerApp -> viewModel.addAppToDock(payload.app, at, page)
                     is DragPayload.DrawerShortcut -> {
                         val item = shortcutItem(payload)
-                        viewModel.addShortcutToDock(item.owner, payload.shortcutId, payload.label, item.iconBase64, rank, page)
+                        viewModel.addShortcutToDock(
+                            item.owner, payload.shortcutId, payload.label, item.iconBase64, at, page
+                        )
                     }
-                    is DragPayload.DrawerFolder -> viewModel.addFolderToDock(payload.group, payload.apps, rank, page)
+                    is DragPayload.DrawerFolder -> viewModel.addFolderToDock(payload.group, payload.apps, at, page)
                     else -> Unit
                 }
             }
-            // Widgets don't dock, nor do the add sheet's shortcut rows.
+            // The add sheet's shortcut rows don't dock. Nebula: a widget has
+            // gone its own way by now (dockWidgetDrops).
             is DragPayload.NewWidget, is DragPayload.NewShortcut -> return false
         }
         return true

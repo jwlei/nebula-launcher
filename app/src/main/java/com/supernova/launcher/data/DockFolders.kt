@@ -12,7 +12,8 @@ internal object DockFolders {
     fun target(current: LauncherModel, moving: LauncherItem, rank: Int): LauncherItem? =
         current.items.firstOrNull { it.container == ContainerType.DOCK && it.rank == rank && it.id != moving.id }
             ?.takeIf { slot ->
-                moving.folderId != slot.id && when (slot.itemType) {
+                // Nebula: a docked widget goes into no folder.
+                moving.itemType != ItemType.WIDGET && moving.folderId != slot.id && when (slot.itemType) {
                     ItemType.FOLDER -> NestedFolders.canHold(current.items, slot.id, moving)
                     else -> foldable(moving) && foldable(slot)
                 }

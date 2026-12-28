@@ -49,6 +49,10 @@ internal data class PendingWidget(
                 putString(REF, target.tab)
                 putInt(INDEX, target.columns)
             }
+            is WidgetController.Target.Dock -> {
+                putString(KIND, KIND_DOCK)
+                putIntArray(CELL, intArrayOf(target.hit, target.spanX, target.spanY))
+            }
         }
     }
 
@@ -71,6 +75,7 @@ internal data class PendingWidget(
         private const val KIND_FAVORITE = "favorite"
         private const val KIND_SEARCH_BAR = "search_bar"
         private const val KIND_DRAWER_DOCK = "drawer_dock"
+        private const val KIND_DOCK = "dock"
 
         // Null for an empty or unreadable bundle: nothing was pending.
         fun fromBundle(state: Bundle): PendingWidget? {
@@ -92,6 +97,9 @@ internal data class PendingWidget(
             KIND_FAVORITE -> WidgetController.Target.Favorite(state.getInt(REF))
             KIND_SEARCH_BAR -> WidgetController.Target.SearchBar
             KIND_DRAWER_DOCK -> WidgetController.Target.DrawerDock(state.getString(REF), state.getInt(INDEX))
+            // hit, spanX, spanY
+            KIND_DOCK -> state.getIntArray(CELL)?.toList()?.takeIf { it.size == CELL_FIELDS }
+                ?.let { (hit, spanX, spanY) -> WidgetController.Target.Dock(hit, spanX, spanY) }
             else -> null
         }
 
