@@ -12,8 +12,8 @@ import kotlin.math.roundToInt
 object WorkspaceGeometry {
 
     internal const val EPSILON = 0.08f
-    // In half cells: 0.1 is a twentieth of a cell either way.
-    private const val ALIGN_TOLERANCE = 0.1f
+    // Allow only rounding noise from converting normalized centres back to cells.
+    private const val ALIGN_TOLERANCE = 0.0001f
 
     // widgetOverlap pref, pushed from the ViewModel's prefs collector. When
     // set, space occupied by a widget counts as free, so items can be placed
@@ -60,24 +60,38 @@ object WorkspaceGeometry {
     // nearest free one. Edits then save what is shown.
 
     // Published by LauncherPreferences so placement checks see the same grid.
-    // Nebula: half cells fit with it off too, for now: Large icons sit on them
-    // (upstream #780 fits to whole cells then).
     @Volatile
     var allowSubgrid: Boolean = false
 
+    // Nebula: Grid precision (LauncherPrefs.widgetPrecision), published the
+    // same way: a large icon stands on the half cells it gives, with subgrid
+    // off too (halvesFor).
+    @Volatile
+    var gridPrecision: Int = WidgetUnits.SAME_AS_ICONS
+
     private class FitCache(
-        val model: LauncherModel, val cols: Int, val rows: Int, val subgrid: Boolean, val result: LauncherModel
+        val model: LauncherModel, val cols: Int, val rows: Int, val subgrid: Boolean, val precision: Int,
+        val result: LauncherModel
     ) {
-        fun matches(model: LauncherModel, cols: Int, rows: Int, subgrid: Boolean) =
-            this.model === model && this.cols == cols && this.rows == rows && this.subgrid == subgrid
+        fun matches(model: LauncherModel, cols: Int, rows: Int, subgrid: Boolean, precision: Int) =
+            this.model === model && this.cols == cols && this.rows == rows && this.subgrid == subgrid &&
+                this.precision == precision
     }
 
     @Volatile
     private var fitCache: FitCache? = null
 
-    fun fitted(model: LauncherModel, cols: Int, rows: Int, subgrid: Boolean = allowSubgrid): LauncherModel {
-        fitCache?.let { if (it.matches(model, cols, rows, subgrid)) return it.result }
-        val misfits = model.items.filter { it.container == ContainerType.WORKSPACE && !fits(it, cols, rows) }
+    fun fitted(
+        model: LauncherModel,
+        cols: Int,
+        rows: Int,
+        subgrid: Boolean = allowSubgrid,
+        precision: Int = gridPrecision
+    ): LauncherModel {
+        fitCache?.let { if (it.matches(model, cols, rows, subgrid, precision)) return it.result }
+        val misfits = model.items.filter {
+            it.container == ContainerType.WORKSPACE && !fits(it, cols, rows, halvesFor(it, subgrid, precision))
+        }
         val result = if (misfits.isEmpty()) {
             model
         } else {
@@ -95,35 +109,42 @@ object WorkspaceGeometry {
             }
             model.copy(items = model.items.map { placed[it.id] ?: it })
         }
-        fitCache = FitCache(model, cols, rows, subgrid, result)
+        fitCache = FitCache(model, cols, rows, subgrid, precision, result)
         return result
     }
 
     private fun inBounds(r: CellRect, cols: Int, rows: Int): Boolean =
         r.left > -EPSILON && r.top > -EPSILON && r.right < cols + EPSILON && r.bottom < rows + EPSILON
 
-    // On a cell or a half cell, as every drop snaps.
-    private fun aligned(center: Float): Boolean {
-        val halves = (center - 0.5f) * 2f
-        return kotlin.math.abs(halves - halves.roundToInt()) < ALIGN_TOLERANCE
+    // Nebula: whether an icon may stand on a half cell, across and down: with
+    // subgrid any may, and a large one with a Grid precision of its own. Whole
+    // cells there are whole across only: down, the steps are those nearest in
+    // length, which on tall cells are halves (WidgetUnits.steps).
+    private fun halvesFor(item: LauncherItem, subgrid: Boolean, precision: Int): Pair<Boolean, Boolean> {
+        val own = item.isLargeIcon && precision != WidgetUnits.SAME_AS_ICONS
+        return (subgrid || own && precision > 1) to (subgrid || own)
     }
 
     // Nebula: a widget placed past the edge with Fine positioning fits
     // where it hangs (FinePlacement).
-    private fun fits(item: LauncherItem, cols: Int, rows: Int): Boolean {
+    private fun fits(item: LauncherItem, cols: Int, rows: Int, halves: Pair<Boolean, Boolean>): Boolean {
         val x = item.workspaceX
         val y = item.workspaceY
         val rect = itemRect(item, cols, rows)
         if (item.overhangs && item.itemType == ItemType.WIDGET) return FinePlacement.within(rect, cols, rows)
         return inBounds(rect, cols, rows) &&
             (item.itemType == ItemType.WIDGET || x == null || y == null ||
-                onOwnGrid(x * cols, item.cellX, item.spanX) && onOwnGrid(y * rows, item.cellY, item.spanY))
+                onOwnGrid(x * cols, item.cellX, item.spanX, halves.first) &&
+                onOwnGrid(y * rows, item.cellY, item.spanY, halves.second))
     }
 
-    // A spot set on this grid sits on its cells and by its own cell (a
-    // large icon's is LargeIcons.cellOf).
-    private fun onOwnGrid(center: Float, cell: Int, span: Int): Boolean =
-        aligned(center - (span - 1) / 2f) && kotlin.math.abs(center - span / 2f - cell) <= 0.5f + EPSILON
+    // A grid change can put a centred icon exactly between cells. Only
+    // accept a half-cell offset from its stored cell (a large icon's is
+    // LargeIcons.cellOf) where it may stand on one.
+    private fun onOwnGrid(center: Float, cell: Int, span: Int, halves: Boolean): Boolean {
+        val offset = kotlin.math.abs(center - span / 2f - cell)
+        return offset < ALIGN_TOLERANCE || (halves && kotlin.math.abs(offset - 0.5f) < ALIGN_TOLERANCE)
+    }
 
     private fun refit(item: LauncherItem, taken: List<CellRect>, cols: Int, rows: Int): LauncherItem {
         val rect = itemRect(item, cols, rows)

@@ -160,6 +160,7 @@ class LauncherPreferences(private val context: Context) {
         .onEach {
             // Pin requests can place items before the launcher view model exists.
             WorkspaceGeometry.allowSubgrid = it.subgrid
+            WorkspaceGeometry.gridPrecision = it.widgetPrecision
             latest = it
         }
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
