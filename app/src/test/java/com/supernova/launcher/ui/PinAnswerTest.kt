@@ -16,9 +16,9 @@ class PinAnswerTest {
     }
 
     @Test
-    fun aLockedLayoutTakesNoWidget() {
+    fun aLockedLayoutTakesNoWidgetAndNoShortcut() {
         assertEquals(PinAnswer.LOCKED, PinAnswer.to(widget, valid = true, locked = true))
-        assertEquals(PinAnswer.ASK_SHORTCUT, PinAnswer.to(shortcut, valid = true, locked = true))
+        assertEquals(PinAnswer.LOCKED, PinAnswer.to(shortcut, valid = true, locked = true))
     }
 
     @Test
