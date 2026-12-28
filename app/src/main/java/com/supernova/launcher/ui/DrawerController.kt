@@ -2107,6 +2107,7 @@ class DrawerController(
         SearchKeys.attach(binding.drawerSearch, binding.drawerSearchResults)
         indexButtons.forEach { button -> button.setOnClickListener { showIndexSearch() } }
         holdTabIndicatorThroughLayout()
+        binding.drawerTabs.slides = { Animations.enabled(viewModel.state.value.prefs) }
         binding.drawerTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 tabIndicatorPoint = null
@@ -4750,7 +4751,8 @@ class DrawerController(
         val resolvedForBar = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         val density = context.resources.displayMetrics.density
         // The group tabs follow the drawer palette too. The Tab type: a
-        // short bar under the label (Classic) or a pill behind it (Bubble).
+        // short bar under the label (Classic), a pill behind it (Bubble) or
+        // a short line under it (Line).
         tabs.setTabTextColors(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA), resolvedForBar.text)
         // The default tab glyphs follow the labels' colours; the icon sits
         // before the label (Label and icon), keeping the bar one line tall.

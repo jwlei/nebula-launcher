@@ -318,6 +318,7 @@ object EnumLabels {
     fun of(style: com.supernova.launcher.ui.DrawerTabStyle): Int = when (style) {
         com.supernova.launcher.ui.DrawerTabStyle.CLASSIC -> R.string.tab_style_classic
         com.supernova.launcher.ui.DrawerTabStyle.BUBBLE -> R.string.tab_style_bubble
+        com.supernova.launcher.ui.DrawerTabStyle.LINE -> R.string.indicator_line
     }
 
     @StringRes

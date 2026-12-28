@@ -22,7 +22,6 @@ object TabPill {
     private const val INSET_DP = 6f
     // The pill in a tab too low for that inset: never lower than this.
     private const val PILL_DP = 24f
-    private const val BAR_DP = 3f
     // tabPaddingStart and tabPaddingEnd.
     private const val BAR_SIDE_DP = 12f
     private const val PRESS_ALPHA = 0x1F
@@ -56,14 +55,10 @@ object TabPill {
     // The Classic tab type's short bar (tab_indicator_drawer) as a tab's own
     // background: at its foot, as wide as what is between its paddings.
     fun underline(density: Float): Drawable {
-        val bar = GradientDrawable().apply {
-            cornerRadius = BAR_DP * density
-            setColor(Color.WHITE)
-        }
         val side = (BAR_SIDE_DP * density).toInt()
-        return LayerDrawable(arrayOf(bar)).apply {
+        return LayerDrawable(arrayOf(TabLine.shape(density))).apply {
             setLayerGravity(0, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
-            setLayerHeight(0, (BAR_DP * density).toInt())
+            setLayerHeight(0, (TabLine.HEIGHT_DP * density).toInt())
             setLayerInset(0, side, 0, side, 0)
         }
     }
