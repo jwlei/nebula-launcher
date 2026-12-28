@@ -376,7 +376,7 @@ class BackupRoundTripTest {
         assertEquals(null, item.iconBase64)
         // New prefs fall back to their declared defaults.
         assertEquals(false, decoded.prefs.themedIcons)
-        assertEquals(false, decoded.prefs.folderBadges)
+        assertEquals(true, decoded.prefs.folderBadges)
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
         assertEquals(com.supernova.launcher.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
         assertEquals(0, decoded.prefs.dockPaddingH)

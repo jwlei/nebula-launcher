@@ -570,7 +570,8 @@ data class LauncherPrefs(
     // see-through white default.
     val folderPlateColor: String = "",
     // Badge folder icons with the summed unread count of their members.
-    val folderBadges: Boolean = false,
+    // Nebula: on, as whoever turns badges on expects them on folders too.
+    val folderBadges: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     // Nebula: Settings' colours, Nebula's own by default (the row's
     // Default), whatever the launcher's look or the wallpaper.
