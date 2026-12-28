@@ -1,36 +1,81 @@
-<p>Nebula ist ein Startbildschirm, den du ganz an deine Nutzung anpassen kannst. Er funktioniert komplett offline: kein Konto, kein Tracking, keine Werbung und keine Internetberechtigung.</p>
+<p><b>Mach ihn zu deinem. Behalte ihn für dich. Halte ihn schnell.</b></p>
 
-<p><b>Startbildschirm und Dock</b></p>
+<p>Nebula Launcher für Android ist ein Startbildschirm, auf dem du deine Apps so ordnest und findest, wie du willst, mit allem in Reichweite einer Hand, und den du bis zum letzten Rahmen und zur letzten Unschärfe gestaltest. Er hat keine Internetberechtigung, also verlässt nichts, was du darauf tust, dein Telefon. Und er ist schlank gebaut, damit er schnell startet und schnell bleibt.</p>
+
+<p><b>Apps ordnen und finden</b></p>
 <ul>
-<li>Raster, Icon-Größe, Beschriftungen und Abstände nach Wunsch, dazu ein Dock mit mehreren Seiten</li>
-<li>Widgets mit anpassbarer Größe und einstellbarem Abstand, die sich überlappen dürfen (in den Vorder- oder Hintergrund)</li>
-<li>Mehrere Seiten mit Effekten beim Seitenwechsel und einer Seitenanzeige</li>
-<li>Ordner mit eigener Vorschau und eigenem Hintergrund, die sich durch Wischen öffnen lassen</li>
+<li>Der Drawer sortiert nach Name oder Nutzung, nach Buchstaben gruppiert oder in einer Reihenfolge, die du dir zurechtziehst</li>
+<li>Tabs und Ordner im Drawer, dazu ein Dock darin, gemeinsam für alle Tabs oder eins pro Tab</li>
+<li>Indexsuche: Tippe auf einen Buchstaben, um nur die Apps zu sehen, die damit anfangen</li>
+<li>Alphabetleiste im Drawer, um zu einem Buchstaben zu springen</li>
+<li>Eine Suche, die auch Einstellungsseiten und Webadressen öffnet, Timer und Wecker stellt, Termine erstellt und chinesische und japanische App-Namen nach ihrem Klang findet</li>
 </ul>
 
-<p><b>App-Drawer</b></p>
+<p><b>Mit einer Hand bedienen</b></p>
 <ul>
-<li>Vertikales Raster, Liste oder horizontale Seiten, mit Schnellbildlauf</li>
-<li>Tabs und Ordner zum Gruppieren von Apps, ein eigener Tab „Geschäftlich“ und ausgeblendete Apps</li>
-<li>Eine Reihe mit zuletzt geöffneten Apps und eine Sofortsuche für Apps, Kontakte und Berechnungen</li>
+<li>Suchleiste und Tabs oben oder unten im Drawer</li>
+<li>Buchstaben, Sortieren-Schaltfläche und Schaltfläche für die Indexsuche links oder rechts</li>
+<li>Apps und Suchergebnisse, die von unten nach oben wachsen, nah an deinem Daumen</li>
+<li>Ein Suchfenster direkt über der Tastatur und Ordner, die sich immer unten öffnen</li>
 </ul>
 
-<p><b>Aussehen und Bedienung</b></p>
+<p><b>Mach ihn zu deinem</b></p>
 <ul>
-<li>Icon-Pakete, eigene Icons und Icon-Formen, auch mit Themen-Icons</li>
-<li>Benachrichtigungs-Badges in mehreren Stilen (erfordert den Benachrichtigungszugriff)</li>
-<li>Helles und dunkles Design, auf Wunsch mit automatischem Nachtmodus</li>
-<li>Animationen für App-Starts, den Drawer und den Seitenwechsel</li>
+<li>Live-Vorschau: Jede Einstellungsseite zeigt schon beim Ändern auf deinem eigenen Hintergrundbild, was sie ändert, mit Rückgängig und Zurücksetzen</li>
+<li>Dock, Drawer, Ordner, Menüs, Suchleisten und Widgets: jeweils mit eigener Farbe, Deckkraft, Unschärfe und eigenen Ecken</li>
+<li>Icons, Ordner und Suchleisten aus Glas, klar oder als Milchglas; auch reines Schwarz</li>
+<li>Rahmen rundum oder nur an einigen Seiten, in jeder Farbe; Farbverläufe aus deinem Hintergrundbild</li>
+<li>Schatten für Docks, Suchleisten, Menüs und Widgets: Farbe, Stärke und Richtung</li>
+<li>Material You: die Farben deines Hintergrundbilds im ganzen Launcher oder jede Farbe, die du auswählst</li>
+<li>Icon-Pakete, Icon-Formen, getönte Icons und deine eigene Schriftart für App-Namen</li>
+<li>Animationen zur Auswahl für den App-Drawer, Apps, Ordner, Startbildschirmseiten, Menüs und die Suche</li>
+<li>Ordner-Icons in vielen Anordnungen, mit oder ohne Hintergrund, für alle Ordner oder für jeden einzeln</li>
+<li>Sieben Vorlagen: fertige Looks als Ausgangspunkt, die du ändern kannst</li>
+<li>Meine Designs: Speichere einen ganzen Look unter einem Namen und wechsle zwischen ihnen</li>
+<li>In sechs Schritten eingerichtet, jeder mit Vorschau auf deinem Hintergrundbild</li>
 </ul>
 
-<p><b>Gesten</b></p>
-<p>Wischen, Doppeltippen, Zusammen- und Auseinanderziehen sowie Zwei-Finger-Gesten können Apps, Verknüpfungen, den Drawer, Benachrichtigungen oder die Suche öffnen oder den Bildschirm sperren.</p>
+<p><b>Behalte ihn für dich</b></p>
+<ul>
+<li>Keine Internetberechtigung: Nebula kann nichts irgendwohin senden</li>
+<li>Kein Konto, keine Werbung, keine Analyse, und Google Play-Dienste sind nicht nötig</li>
+<li>Private Apps hinter Fingerabdruck, Gesicht oder PIN</li>
+<li>Jede andere Berechtigung ist optional und wird nur von der Funktion verwendet, die danach fragt</li>
+<li>Open Source unter der AGPL-3.0</li>
+</ul>
 
-<p><b>Feed und Karten</b></p>
-<p>Auf Wunsch gibt es neben dem Startbildschirm eine Seite mit deinem Kalender, einer Mediensteuerung, favorisierten Kontakten und deinen eigenen Karten. Karten enthalten Apps und Verknüpfungen oder ein Widget, und du kannst ihre Reihenfolge, Größe und Farbe ändern.</p>
+<p><b>Halte ihn schnell</b></p>
+<ul>
+<li>Eine kleine App, beim Erstellen verkleinert und optimiert</li>
+<li>Im Voraus kompilierter Startcode, damit eine frische Installation schnell startet</li>
+<li>Icons werden zwischengespeichert und außerhalb des Hauptthreads geladen</li>
+<li>Nichts läuft im Hintergrund, solange du keine Funktion einschaltest, die das braucht</li>
+</ul>
 
-<p><b>Sicherung</b></p>
-<p>Exportiere deine gesamte Konfiguration mit Layout und Einstellungen in eine Datei und stelle sie wieder her. Oder übernimm deinen Startbildschirm aus der Sicherung eines anderen Launchers.</p>
+<p><b>Startbildschirm und Drawer</b></p>
+<ul>
+<li>Raster, Icon-Größe, Beschriftungen und Ränder einstellbar</li>
+<li>Icons und Ordner, deren Größe sich wie bei Widgets ändern lässt, von einer Zelle bis zur ganzen Seite</li>
+<li>Ein Dock mit bis zu drei Reihen, als Pille, abgerundet oder eckig</li>
+<li>Widget-Stapel und die Widgets Uhr, Kalender, Mediaplayer, Akku, Auf einen Blick, Fotorahmen, Bildschirmzeit und Offener Ordner</li>
+<li>Feinpositionierung für Widgets und eine Suchleiste, die du überall auf einer Seite platzieren kannst</li>
+<li>Ordner, die sich als Fenster, im Vollbild oder von Rand zu Rand öffnen, mit einem Look für alle oder für jeden einzeln</li>
+<li>Ein Tab „Geschäftlich“ und ausgeblendete Apps</li>
+<li>Gesten auf dem Startbildschirm und auf einzelnen Icons</li>
+<li>Funktioniert mit Screenreadern: Jedes Ziehen und jede Geste gibt es auch im Menü des Screenreaders</li>
+</ul>
+
+<p><b>Bleibt deins</b></p>
+<ul>
+<li>Sichere dein ganzes Setup in eine Datei und stelle es wieder her</li>
+<li>Automatische Sicherungen vor einer Vorlage, einem Zurücksetzen oder einem Import, damit sich alles davon rückgängig machen lässt</li>
+<li>Importiere Sicherungen von Supernova by tanujnotes oder ausgewählte Teile aus Nova Launcher, Lawnchair oder Smart Launcher</li>
+<li>In siebzehn Sprachen</li>
+</ul>
+
+<p>Nebula ist ein unabhängiger Fork von Supernova by tanujnotes, dem Open-Source-Launcher, der vom beliebten Nova Launcher inspiriert ist, und wird neben dem Original installiert. Nova Launcher ist eine Marke ihres Inhabers; Nebula steht in keiner Verbindung dazu.</p>
 
 <p><b>Berechtigungen</b></p>
-<p>Alle Berechtigungen sind optional und werden nur für die Funktion verwendet, die danach fragt: Kontakte für die Suche und den Feed, Kalender für die Kalenderkarte, Telefon für Direktwahl-Verknüpfungen, der Benachrichtigungszugriff für Badges und die Medienkarte und der Bedienungshilfen-Dienst oder Geräteadministrator für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen.</p>
+<p>Kontakte für die Suche und den Feed, Kalender für die Terminkarte und das Kalender-Widget, Telefon für Direktwahl-Verknüpfungen, Benachrichtigungszugriff für Badges und die laufende Wiedergabe, Nutzungsdatenzugriff für das Bildschirmzeit-Widget. Der Bedienungshilfen-Dienst oder Geräteadministrator wird für Gesten verwendet, die den Bildschirm sperren, „Letzte Apps“, die Schnelleinstellungen oder das Ein/Aus-Menü öffnen oder einen Screenshot aufnehmen, und der Bedienungshilfen-Dienst nimmt für die Unschärfe ein Bild deines Hintergrunds auf. Er liest keine Bildschirminhalte und nichts, was du eingibst. All das ist aus, bis du die Funktion einschaltest.</p>
+
+<p>Quellcode, Issues und die Datenschutzerklärung: https://github.com/jwlei/nebula-launcher</p>
