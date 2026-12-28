@@ -1514,7 +1514,6 @@
     <string name="tab_scrollbar">Ξεχωριστή γραμμή κύλισης για τις άλλες καρτέλες</string>
     <string name="tab_scrollbar_about">Η γραμμή κύλισης και το στυλ της για κάθε καρτέλα εκτός από «Όλες»</string>
     <string name="icon_size_original">Αρχικό μέγεθος</string>
-    <string name="icon_size_cells">%1$d × %1$d κελιά</string>
     <string name="tile_background">Φόντο πλακιδίου</string>
     <string name="tile_background_note">Μια επιφάνεια πίσω από το εικονίδιο και το όνομά του, στο στυλ των γραφικών στοιχείων</string>
 </resources>

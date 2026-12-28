@@ -1534,7 +1534,6 @@
     <string name="tab_scrollbar">Barre de défilement distincte pour les autres onglets</string>
     <string name="tab_scrollbar_about">La barre de défilement et son style pour tous les onglets sauf « Tout »</string>
     <string name="icon_size_original">Taille d’origine</string>
-    <string name="icon_size_cells">%1$d × %1$d cellules</string>
     <string name="tile_background">Fond de la tuile</string>
     <string name="tile_background_note">Une surface derrière l’icône et son nom, dans le style des widgets</string>
 </resources>

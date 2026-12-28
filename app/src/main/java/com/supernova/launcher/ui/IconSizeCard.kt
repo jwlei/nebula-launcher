@@ -128,7 +128,7 @@ class IconSizeCard(
                 setTextColor(ink)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
                 typeface = Typeface.create(MEDIUM_FAMILY, Typeface.NORMAL)
-                contentDescription = activity.getString(R.string.icon_size_cells, side)
+                contentDescription = activity.getString(R.string.grid_value, side, side)
             }
         }
         return face.apply {

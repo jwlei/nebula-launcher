@@ -1941,7 +1941,6 @@
 
     <!-- The sizes at a tap beside a home screen icon or folder being resized, read out by a screen reader. -->
     <string name="icon_size_original">Original size</string>
-    <string name="icon_size_cells">%1$d × %1$d cells</string>
     <string name="icon_size_times" translatable="false">%1$d×</string>
     <!-- Edit of a home screen icon or folder resized to more than one cell. -->
     <string name="tile_background">Tile background</string>

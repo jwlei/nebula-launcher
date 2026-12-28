@@ -1494,7 +1494,6 @@
     <string name="tab_scrollbar">他のタブのスクロールバーを個別に設定</string>
     <string name="tab_scrollbar_about">「すべて」以外のすべてのタブのスクロールバーとそのスタイル</string>
     <string name="icon_size_original">元のサイズ</string>
-    <string name="icon_size_cells">%1$d × %1$d セル</string>
     <string name="tile_background">タイルの背景</string>
     <string name="tile_background_note">アイコンと名前の後ろに敷く背景。ウィジェットのスタイルに合わせます</string>
 </resources>

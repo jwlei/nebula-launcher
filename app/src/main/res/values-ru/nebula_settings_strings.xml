@@ -1554,7 +1554,6 @@
     <string name="tab_scrollbar">Отдельная полоса прокрутки для других вкладок</string>
     <string name="tab_scrollbar_about">Полоса прокрутки и её стиль для всех вкладок, кроме «Все»</string>
     <string name="icon_size_original">Исходный размер</string>
-    <string name="icon_size_cells">%1$d × %1$d ячеек</string>
     <string name="tile_background">Фон плитки</string>
     <string name="tile_background_note">Подложка под иконкой и её названием в стиле виджетов</string>
 </resources>

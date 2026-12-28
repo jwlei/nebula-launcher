@@ -1534,7 +1534,6 @@
     <string name="tab_scrollbar">Barra de desplazamiento propia para las demás pestañas</string>
     <string name="tab_scrollbar_about">La barra de desplazamiento y su estilo en todas las pestañas excepto «Todas»</string>
     <string name="icon_size_original">Tamaño original</string>
-    <string name="icon_size_cells">%1$d × %1$d celdas</string>
     <string name="tile_background">Fondo del mosaico</string>
     <string name="tile_background_note">Una superficie detrás del icono y su nombre, con el estilo de los widgets</string>
 </resources>
