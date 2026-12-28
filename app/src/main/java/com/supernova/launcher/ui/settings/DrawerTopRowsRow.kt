@@ -6,7 +6,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.TopRows
 import com.supernova.launcher.ui.editDrawerExtras
 
-// Nebula: App drawer > Layout's Rows of recent apps, under Top row (ui/DrawerTopRows).
+// Nebula: App drawer > Layout's Rows of recent apps, under Favorites row (ui/DrawerTopRows).
 internal object DrawerTopRowsRow {
 
     fun row(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Slider(
@@ -17,6 +17,6 @@ internal object DrawerTopRowsRow {
         display = { it.toString() },
         // Whichever of them show, the setting stays: say why some may not.
         note = { prefs -> context.getString(R.string.drawer_top_rows_note).takeIf { TopRows.of(prefs) > 1 } }
-    ).searchableBy(R.string.drawer_frequent_row)
-        .hiddenWhen { needsOn(R.string.drawer_frequent_row, !it.drawerFrequentRow) }.nested()
+    ).searchableBy(R.string.drawer_favorites_row)
+        .hiddenWhen { needsOn(R.string.drawer_favorites_row, !it.drawerFrequentRow) }.nested()
 }

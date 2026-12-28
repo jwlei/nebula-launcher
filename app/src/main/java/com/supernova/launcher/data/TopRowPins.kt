@@ -11,7 +11,7 @@ data class TopRowPins(
     val pins: List<String> = emptyList(),
     // Don't suggest: never one of the apps that fill the row.
     val excluded: Set<String> = emptySet(),
-    // Top row's Fill with recent apps. Off, the row is the pinned apps alone.
+    // Favorites row's Fill with recent apps. Off, the row is the pinned apps alone.
     val fill: Boolean = true
 ) {
     fun holds(key: String): Boolean = key in pins

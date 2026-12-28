@@ -81,7 +81,7 @@ class SearchWordsTest {
             R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom, R.string.dock_labels
         ),
         R.string.settings_section_drawer to listOf(
-            R.string.drawer_style, R.string.drawer_sort, R.string.drawer_frequent_row, R.string.drawer_tabs_folders,
+            R.string.drawer_style, R.string.drawer_sort, R.string.drawer_favorites_row, R.string.drawer_tabs_folders,
             R.string.scroller_style, R.string.scroller_hide, R.string.letter_place, R.string.folder_place,
             R.string.drawer_swipe_vibrate, R.string.drawer_tab_bar, R.string.lock_drawer_order,
             R.string.drawer_infinite, R.string.scroller_height, R.string.scroller_width,
@@ -201,7 +201,7 @@ class SearchWordsTest {
         R.string.dock_enabled to listOf("disable dock"),
         R.string.drawer_style to listOf("horizontal pages"),
         R.string.drawer_sort to listOf("most opened", "newest installed"),
-        R.string.drawer_frequent_row to listOf("recent apps", "frequent apps", "suggested apps"),
+        R.string.drawer_favorites_row to listOf("recent apps", "frequent apps", "suggested apps", "top row"),
         R.string.drawer_tabs_folders to listOf(
             "new folder", "new tab", "tab", "folder", "category", "categories",
             "also show its apps in all", "put it in"
@@ -326,7 +326,7 @@ class SearchWordsTest {
         R.string.dock_bg_padding_top to listOf("avstand øverst i bakgrunnen"),
         R.string.dock_bg_padding_bottom to listOf("avstand nederst i bakgrunnen"),
         R.string.drawer_sort to listOf("mest åpnet"),
-        R.string.drawer_frequent_row to listOf("nylig", "nylige apper"),
+        R.string.drawer_favorites_row to listOf("nylig", "nylige apper"),
         R.string.drawer_tabs_folders to listOf(
             "ny mappe", "ny fane", "fane", "mappe", "kategori", "vis appene også i alle"
         ),

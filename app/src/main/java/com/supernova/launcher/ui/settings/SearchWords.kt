@@ -49,7 +49,9 @@ internal object SearchWords {
         R.string.tab_bar_top to listOf(R.string.dock_padding_top, R.string.dock_bg_padding_top),
         R.string.tab_bar_bottom to listOf(R.string.dock_padding_bottom, R.string.dock_bg_padding_bottom),
         // App drawer.
-        R.string.drawer_frequent_row_keywords to listOf(R.string.drawer_frequent_row),
+        R.string.drawer_frequent_row_keywords to listOf(R.string.drawer_favorites_row),
+        // "Top row", its name until the apps in it could be pinned.
+        R.string.drawer_frequent_row to listOf(R.string.drawer_favorites_row),
         R.string.smart_folders_keywords to listOf(R.string.smart_folders),
         R.string.drawer_sort_keywords to listOf(R.string.drawer_sort),
         R.string.drawer_keyboard_keywords to listOf(R.string.drawer_auto_keyboard),

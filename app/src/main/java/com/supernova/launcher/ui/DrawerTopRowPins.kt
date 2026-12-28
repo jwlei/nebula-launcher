@@ -34,7 +34,7 @@ internal fun LauncherViewModel.dropFromTopRow(packageName: String, userSerial: L
 }
 
 // Nebula: the top row's rows in a drawer app's menu, and the same as a screen
-// reader's actions on the app: Pin to top row or Unpin from top row wherever
+// reader's actions on the app: Pin to favorites row or Unpin from favorites row wherever
 // the app is long-pressed, and Don't suggest on an app the row shows unpinned.
 // None while the row is off, nor for a private space app, which it never shows.
 // host: a view of the window the Undo bar shows in.
@@ -44,12 +44,12 @@ class TopRowMenu(
     private val drawer: DrawerController
 ) {
 
-    // In the menu's Add to, as "Top row".
+    // In the menu's Add to, as "Favorites row".
     fun pin(fold: SupernovaPopupMenu.Fold, app: LaunchableApp) {
         if (!offered(app) || pins().holds(TopRowPins.keyOf(app))) return
         val context = host.context
         fold.add(
-            context.getString(R.string.drawer_frequent_row), R.drawable.ic_menu_add,
+            context.getString(R.string.drawer_favorites_row), R.drawable.ic_menu_add,
             context.getString(R.string.top_row_pin)
         ) { setPinned(viewModel, app, true) }
     }
@@ -91,7 +91,7 @@ class TopRowMenu(
         }
 
         // Out of the apps that fill the row, with the way back in a bar; later,
-        // it is Settings' Don't suggest in the top row.
+        // it is Settings' Don't suggest in the favorites row.
         private fun dontSuggest(host: View, viewModel: LauncherViewModel, app: LaunchableApp) {
             val key = TopRowPins.keyOf(app)
             viewModel.editTopRow { withExcluded(key, true) }
@@ -115,8 +115,8 @@ class TopRowMenu(
     }
 }
 
-// Nebula: Settings' Don't suggest in the top row, under Top row: the apps kept out of
-// the ones that fill the row, ticked. A tick applies at once, with Undo in a
+// Nebula: Settings' Don't suggest in the favorites row, under
+// Favorites row: the apps kept out of the ones that fill it, ticked. A tick applies at once, with Undo in a
 // bar, as in HiddenAppsPicker.
 object TopRowExcludedPicker {
 

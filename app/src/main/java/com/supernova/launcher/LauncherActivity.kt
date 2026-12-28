@@ -5313,7 +5313,7 @@ class LauncherActivity :
             emptyList()
         }
 
-    // Nebula: Pin to top row, Unpin from top row and Don't suggest.
+    // Nebula: Pin to favorites row, Unpin from favorites row and Don't suggest.
     private val topRowMenu by lazy { com.supernova.launcher.ui.TopRowMenu(binding.root, viewModel, drawer) }
 
     // Nebula: with the A-Z list, on or off its favorites.

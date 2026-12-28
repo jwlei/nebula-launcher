@@ -172,8 +172,8 @@ class EverydayPhrasesTest {
         // Copy automatic backups to a folder, with both words in its name.
         "automatic folders" to (R.string.smart_folders by 2),
         // Rows of recent apps, and Search's Suggested apps.
-        "remove recent apps from the drawer" to (R.string.drawer_frequent_row by 2),
-        "suggested apps" to (R.string.drawer_frequent_row by 2),
+        "remove recent apps from the drawer" to (R.string.drawer_favorites_row by 2),
+        "suggested apps" to (R.string.drawer_favorites_row by 2),
         // Search's and Settings' own keyboard rows, on pages that come before.
         "keyboard" to (R.string.drawer_auto_keyboard by 3),
         // The two Folders rows named Space between icons.

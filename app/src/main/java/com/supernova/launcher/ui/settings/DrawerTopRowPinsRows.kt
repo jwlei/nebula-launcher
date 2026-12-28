@@ -12,7 +12,7 @@ import com.supernova.launcher.ui.editTopRow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-// Nebula: App drawer > Layout, under Top row: whether recently opened apps
+// Nebula: App drawer > Layout, under Favorites row: whether recently opened apps
 // fill the places the pinned apps leave (off, the row is the pins alone), and
 // the apps Don't suggest keeps out of them (data/TopRowPins).
 internal object DrawerTopRowPinsRows {
@@ -22,7 +22,7 @@ internal object DrawerTopRowPinsRows {
         get = { DrawerExtras.of(it).topRow.fill },
         set = { viewModel.editTopRow { copy(fill = it) } },
         subtitle = R.string.drawer_top_row_fill_summary
-    ).searchableBy(R.string.drawer_frequent_row).hiddenWhen { rowOff(it) }.nested()
+    ).searchableBy(R.string.drawer_favorites_row).hiddenWhen { rowOff(it) }.nested()
 
     // The way back from an app's Don't suggest: the apps it holds, ticked.
     fun excluded(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Row(
@@ -36,12 +36,12 @@ internal object DrawerTopRowPinsRows {
             }
         },
         onClick = { pick(context, viewModel) }
-    ).searchableBy(R.string.drawer_frequent_row).hiddenWhen {
+    ).searchableBy(R.string.drawer_favorites_row).hiddenWhen {
         rowOff(it) ?: needsOn(R.string.drawer_top_row_fill, !DrawerExtras.of(it).topRow.fill)
     }.nested()
 
     private fun rowOff(prefs: com.supernova.launcher.data.LauncherPrefs) =
-        needsOn(R.string.drawer_frequent_row, !prefs.drawerFrequentRow)
+        needsOn(R.string.drawer_favorites_row, !prefs.drawerFrequentRow)
 
     // Tapped before the app list has come, it opens as that comes.
     private fun pick(context: Context, viewModel: LauncherViewModel) {

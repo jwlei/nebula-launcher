@@ -1020,7 +1020,7 @@ object SettingsCatalogue {
                 // Nebula: at the top or the bottom while they leave room.
                 DrawerGrowRow.row(context, viewModel, rows),
                 SettingItem.Toggle(
-                    R.string.drawer_frequent_row,
+                    R.string.drawer_favorites_row,
                     get = { it.drawerFrequentRow },
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
                     subtitle = R.string.drawer_top_row_about

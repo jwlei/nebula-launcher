@@ -46,6 +46,17 @@
     </issue>
 
     <issue
+        id="UnusedResources"
+        message="The resource `R.string.drawer_frequent_row_summary` appears to be unused"
+        errorLine1="    &lt;string name=&quot;drawer_frequent_row_summary&quot;>Show recently opened apps above the sorted list&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="200"
+            column="13"/>
+    </issue>
+
+    <issue
         id="EmptySuperCall"
         message="No need to call `super.onCleared`; the super method is defined to be empty"
         errorLine1="        super.onCleared()"
