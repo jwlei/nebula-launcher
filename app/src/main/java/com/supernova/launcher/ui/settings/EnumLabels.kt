@@ -156,6 +156,14 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(shade: com.supernova.launcher.ui.EdgeShade): Int = when (shade) {
+        com.supernova.launcher.ui.EdgeShade.NONE -> R.string.option_none
+        com.supernova.launcher.ui.EdgeShade.TOP -> R.string.tab_bar_top
+        com.supernova.launcher.ui.EdgeShade.BOTTOM -> R.string.tab_bar_bottom
+        com.supernova.launcher.ui.EdgeShade.BOTH -> R.string.edge_shade_both
+    }
+
+    @StringRes
     fun of(row: PopupExtraRow): Int = when (row) {
         PopupExtraRow.HIDE -> R.string.hide_app
         PopupExtraRow.UNINSTALL -> R.string.uninstall

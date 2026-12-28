@@ -1068,8 +1068,10 @@
     <string name="returning_rows_rise">Rows settle upward</string>
     <string name="returning_only_unlocked">Only after unlocking</string>
     <string name="returning_only_unlocked_summary">Plays when you unlock the phone, not each time you leave an app</string>
-    <string name="status_dock_shade">Darken top and bottom edges</string>
+    <string name="status_dock_shade">Darken screen edges</string>
     <string name="status_dock_shade_summary">Makes white icons and text easier to read on a bright wallpaper</string>
+    <!-- Darken screen edges: which, beside None, Top and Bottom. -->
+    <string name="edge_shade_both">Top and bottom</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->
     <string name="home_tint">Wallpaper tint and blur</string>
     <string name="group_wallpaper">Wallpaper</string>
@@ -1137,7 +1139,7 @@
     <string name="was_launcher_palette">Color palette</string>
     <string name="was_home_page_transition" translatable="false">Page scroll effect</string>
     <string name="was_drawer_page_transition" translatable="false">Page transition effect</string>
-    <string name="was_status_dock_shade">Show shadow, Status bar and dock shade</string>
+    <string name="was_status_dock_shade">Show shadow, Status bar and dock shade, Darken top and bottom edges</string>
     <string name="was_search_suggested_apps" translatable="false">Recent apps</string>
     <string name="was_search_chips">Search provider chips</string>
     <string name="was_index_in_drawer" translatable="false">Index button in app drawer</string>

@@ -1331,15 +1331,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             column.clipToPadding = false
             row.addView(column, slotParams())
         }
-        // The edge scrims under everything else, as the home screen has
-        // them, at the strip's ends.
-        if (prefs.showScrims) {
-            homeScrims = true
-            addView(View(context).apply { setBackgroundResource(R.drawable.scrim_top) },
-                LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.TOP))
-            addView(View(context).apply { setBackgroundResource(R.drawable.scrim_bottom) },
-                LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.BOTTOM))
-        }
+        addEdgeShade(com.supernova.launcher.ui.EdgeShade.of(prefs))
         homeRow = row
         // The row sits in the middle of the strip, above the page indicator
         // when there is one (#365); its icons keep a common top, as on the
@@ -1378,6 +1370,18 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
             addView(indicator, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_INDICATOR_DP), Gravity.BOTTOM))
         }
+    }
+
+    // The edge scrims under everything else, as the home screen has them, at
+    // the strip's ends.
+    private fun addEdgeShade(shade: com.supernova.launcher.ui.EdgeShade) {
+        homeScrims = shade != com.supernova.launcher.ui.EdgeShade.NONE
+        fun scrim(drawable: Int, gravity: Int) = addView(
+            View(context).apply { setBackgroundResource(drawable) },
+            LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), gravity)
+        )
+        if (shade.top) scrim(R.drawable.scrim_top, Gravity.TOP)
+        if (shade.bottom) scrim(R.drawable.scrim_bottom, Gravity.BOTTOM)
     }
 
     // Nebula: the Widgets page's grid and sample widget on the home

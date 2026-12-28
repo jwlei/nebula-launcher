@@ -837,8 +837,9 @@
     <string name="returning_rows_rise">Linhas sobem até o lugar</string>
     <string name="returning_only_unlocked">Só depois de desbloquear</string>
     <string name="returning_only_unlocked_summary">Aparece quando você desbloqueia o celular, não toda vez que sai de um app</string>
-    <string name="status_dock_shade">Escurecer bordas superior e inferior</string>
+    <string name="status_dock_shade">Escurecer bordas da tela</string>
     <string name="status_dock_shade_summary">Deixa ícones e textos brancos mais fáceis de ler sobre um papel de parede claro</string>
+    <string name="edge_shade_both">Superior e inferior</string>
     <string name="home_tint">Tonalidade e desfoque do papel de parede</string>
     <string name="group_wallpaper">Papel de parede</string>
     <string name="wallpaper_change">Papel de parede</string>
@@ -877,7 +878,7 @@
     <string name="was_style_gestures_own">Gestos separados para este estilo</string>
     <string name="was_list_home_favorites_only">Somente nos favoritos</string>
     <string name="was_launcher_palette">Paleta de cores</string>
-    <string name="was_status_dock_shade">Mostrar sombra, Sombreado da barra de status e do dock</string>
+    <string name="was_status_dock_shade">Mostrar sombra, Sombreado da barra de status e do dock, Escurecer bordas superior e inferior</string>
     <string name="was_search_chips">Botões de mecanismos de pesquisa</string>
     <string name="was_index_rows">Linhas</string>
     <string name="was_index_fixed_size">Manter um só tamanho</string>

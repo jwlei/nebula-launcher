@@ -680,12 +680,15 @@ object SettingsCatalogue {
                 // surface of its own, only the wallpaper.
                 SurfaceRows.colors(context, actions, SurfaceId.HOME, R.string.home_tint)
                     .searchableBy(R.string.surface_colors),
-                SettingItem.Toggle(
-                    R.string.status_dock_shade,
-                    get = { it.showScrims },
-                    set = { viewModel.set(Pref.showScrims, it) },
-                    subtitle = R.string.status_dock_shade_summary
-                ),
+                // Nebula: which edges, over the switch it was (EdgeShade).
+                rows.choice(
+                    R.string.status_dock_shade, com.supernova.launcher.ui.EdgeShade.entries,
+                    { com.supernova.launcher.ui.EdgeShade.of(it) }, { EnumLabels.of(it) }
+                ) { pick ->
+                    val on = pick != com.supernova.launcher.ui.EdgeShade.NONE
+                    if (on) viewModel.editDrawerExtras { copy(edgeShade = pick) }
+                    viewModel.set(Pref.showScrims, on)
+                }.describedBy(R.string.status_dock_shade_summary),
                 rows.choice(
                     R.string.wallpaper_scroll, com.supernova.launcher.ui.WallpaperScrollMode.entries,
                     { com.supernova.launcher.ui.WallpaperScrollMode.fromPrefs(it) }, { EnumLabels.of(it) }

@@ -853,8 +853,9 @@
     <string name="returning_rows_rise">Radene stiger på plass</string>
     <string name="returning_only_unlocked">Bare etter opplåsing</string>
     <string name="returning_only_unlocked_summary">Spilles når du låser opp telefonen, ikke hver gang du går ut av en app</string>
-    <string name="status_dock_shade">Mørkere kant øverst og nederst</string>
+    <string name="status_dock_shade">Mørkere skjermkanter</string>
     <string name="status_dock_shade_summary">Gjør hvite ikoner og hvit tekst lettere å lese på en lys bakgrunn</string>
+    <string name="edge_shade_both">Øverst og nederst</string>
     <!-- The Home screen page: its color sheet, the wallpaper's group, the room round the grid, and moving things. -->
     <string name="home_tint">Farge og uskarphet over bakgrunnen</string>
     <string name="group_wallpaper">Bakgrunn</string>
@@ -1355,7 +1356,7 @@
     <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås startskjermen</string>
     <string name="was_lock_drawer_order">Lås apprekkefølgen, Lås rekkefølgen i skuffen, Lås skuffen</string>
     <string name="was_drawer_tabs_folders">Grupper i skuffen</string>
-    <string name="was_status_dock_shade">Toning bak statusfeltet og dokken</string>
+    <string name="was_status_dock_shade">Toning bak statusfeltet og dokken, Mørkere kant øverst og nederst</string>
     <string name="was_home_tint">Farger og bakgrunn</string>
     <string name="was_home_room_sides">Vannrett sideavstand</string>
     <string name="was_home_room_ends">Loddrett sideavstand</string>

@@ -830,8 +830,9 @@
     <string name="returning_rows_rise">Satırlar yukarı doğru yerleşir</string>
     <string name="returning_only_unlocked">Yalnızca kilit açıldıktan sonra</string>
     <string name="returning_only_unlocked_summary">Bir uygulamadan her çıktığınızda değil, telefonun kilidini açtığınızda oynatılır</string>
-    <string name="status_dock_shade">Üst ve alt kenarları karart</string>
+    <string name="status_dock_shade">Ekran kenarlarını karart</string>
     <string name="status_dock_shade_summary">Parlak duvar kağıdında beyaz simge ve metinleri okumayı kolaylaştırır</string>
+    <string name="edge_shade_both">Üst ve alt</string>
     <string name="home_tint">Duvar kağıdı renk tonu ve bulanıklığı</string>
     <string name="group_wallpaper">Duvar kağıdı</string>
     <string name="wallpaper_change">Duvar kağıdı</string>
@@ -870,7 +871,7 @@
     <string name="was_style_gestures_own">Bu stil için ayrı hareketler</string>
     <string name="was_list_home_favorites_only">Yalnızca favorilerde</string>
     <string name="was_launcher_palette">Renk paleti</string>
-    <string name="was_status_dock_shade">Gölgeyi göster, Durum çubuğu ve dock gölgesi</string>
+    <string name="was_status_dock_shade">Gölgeyi göster, Durum çubuğu ve dock gölgesi, Üst ve alt kenarları karart</string>
     <string name="was_search_chips">Arama sağlayıcı çipleri</string>
     <string name="was_index_rows">Satırlar</string>
     <string name="was_index_fixed_size">Tek boyutu koru</string>

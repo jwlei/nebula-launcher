@@ -823,8 +823,9 @@
     <string name="returning_rows_rise">逐行上移归位</string>
     <string name="returning_only_unlocked">仅在解锁后</string>
     <string name="returning_only_unlocked_summary">解锁手机时播放，而不是每次离开应用时都播放</string>
-    <string name="status_dock_shade">调暗顶部和底部边缘</string>
+    <string name="status_dock_shade">调暗屏幕边缘</string>
     <string name="status_dock_shade_summary">在明亮的壁纸上，让白色图标和文字更清晰易读</string>
+    <string name="edge_shade_both">顶部和底部</string>
     <string name="home_tint">壁纸着色和模糊</string>
     <string name="group_wallpaper">壁纸</string>
     <string name="wallpaper_change">壁纸</string>
@@ -863,7 +864,7 @@
     <string name="was_style_gestures_own">此样式单独设置手势</string>
     <string name="was_list_home_favorites_only">仅在收藏中生效</string>
     <string name="was_launcher_palette">调色板</string>
-    <string name="was_status_dock_shade">显示阴影, 状态栏和 Dock 栏阴影</string>
+    <string name="was_status_dock_shade">显示阴影, 状态栏和 Dock 栏阴影, 调暗顶部和底部边缘</string>
     <string name="was_search_chips">搜索方式按钮</string>
     <string name="was_index_rows">行数</string>
     <string name="was_index_fixed_size">保持固定大小</string>

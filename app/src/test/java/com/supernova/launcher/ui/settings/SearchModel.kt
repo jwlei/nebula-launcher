@@ -148,7 +148,7 @@ internal object SearchModel {
         label(R.string.group_wallpaper),
         row(R.string.wallpaper_change).describedBy(R.string.wallpaper_change_summary),
         colors(SurfaceId.HOME, R.string.home_tint).searchableBy(R.string.surface_colors),
-        toggle(R.string.status_dock_shade, R.string.status_dock_shade_summary),
+        row(R.string.status_dock_shade).describedBy(R.string.status_dock_shade_summary),
         row(R.string.wallpaper_scroll),
         toggle(R.string.wallpaper_zoom),
         label(R.string.group_pages),

@@ -837,8 +837,9 @@
     <string name="returning_rows_rise">Le righe salgono al loro posto</string>
     <string name="returning_only_unlocked">Solo dopo lo sblocco</string>
     <string name="returning_only_unlocked_summary">L’animazione parte quando sblocchi il telefono, non ogni volta che esci da un’app</string>
-    <string name="status_dock_shade">Scurisci i bordi in alto e in basso</string>
+    <string name="status_dock_shade">Scurisci i bordi dello schermo</string>
     <string name="status_dock_shade_summary">Rende più leggibili icone e testo bianchi su uno sfondo chiaro</string>
+    <string name="edge_shade_both">In alto e in basso</string>
     <string name="home_tint">Tinta e sfocatura dello sfondo</string>
     <string name="group_wallpaper">Sfondo</string>
     <string name="wallpaper_change">Sfondo</string>
@@ -877,7 +878,7 @@
     <string name="was_style_gestures_own">Gesti separati per questo stile</string>
     <string name="was_list_home_favorites_only">Solo nei preferiti</string>
     <string name="was_launcher_palette">Tavolozza dei colori</string>
-    <string name="was_status_dock_shade">Mostra ombra, Ombreggiatura di barra di stato e dock</string>
+    <string name="was_status_dock_shade">Mostra ombra, Ombreggiatura di barra di stato e dock, Scurisci i bordi in alto e in basso</string>
     <string name="was_search_chips">Pulsanti “Cerca con”</string>
     <string name="was_index_rows">Righe</string>
     <string name="was_index_fixed_size">Mantieni la stessa dimensione</string>

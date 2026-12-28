@@ -837,8 +837,9 @@
     <string name="returning_rows_rise">Las filas suben a su sitio</string>
     <string name="returning_only_unlocked">Solo tras desbloquear</string>
     <string name="returning_only_unlocked_summary">Se reproduce al desbloquear el teléfono, no cada vez que sales de una app</string>
-    <string name="status_dock_shade">Oscurecer los bordes superior e inferior</string>
+    <string name="status_dock_shade">Oscurecer los bordes de la pantalla</string>
     <string name="status_dock_shade_summary">Facilita la lectura de iconos y textos blancos sobre un fondo de pantalla claro</string>
+    <string name="edge_shade_both">Arriba y abajo</string>
     <string name="home_tint">Tinte y desenfoque del fondo de pantalla</string>
     <string name="group_wallpaper">Fondo de pantalla</string>
     <string name="wallpaper_change">Fondo de pantalla</string>
@@ -877,7 +878,7 @@
     <string name="was_style_gestures_own">Gestos propios para este estilo</string>
     <string name="was_list_home_favorites_only">Solo en los favoritos</string>
     <string name="was_launcher_palette">Paleta de colores</string>
-    <string name="was_status_dock_shade">Mostrar sombra, Sombra de la barra de estado y del dock</string>
+    <string name="was_status_dock_shade">Mostrar sombra, Sombra de la barra de estado y del dock, Oscurecer los bordes superior e inferior</string>
     <string name="was_search_chips">Botones de proveedores de búsqueda</string>
     <string name="was_index_rows">Filas</string>
     <string name="was_index_fixed_size">Mantener el mismo tamaño</string>

@@ -126,7 +126,10 @@ data class DrawerExtras(
     // The categories ticked in that sheet, by SmartCategory.key: a pass makes
     // one newer than the first eight only if it is here. Empty until the
     // sheet's first Apply, and passes then sort apps as they always did.
-    val smartConfirmed: Set<String> = emptySet()
+    val smartConfirmed: Set<String> = emptySet(),
+    // Home screen's Darken screen edges: which, while showScrims is on
+    // (ui/EdgeShade). Both, as that switch had them.
+    val edgeShade: com.supernova.launcher.ui.EdgeShade = com.supernova.launcher.ui.EdgeShade.BOTH
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

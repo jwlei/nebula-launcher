@@ -620,3 +620,4 @@ TopRowPins.tabs Map<String,List<String>> = {}
 TopRowPins.place String = "TOP"
 TopRowPins.keepInList Boolean = true
 DrawerExtras.smartConfirmed List<String> = []
+DrawerExtras.edgeShade String = "BOTH"

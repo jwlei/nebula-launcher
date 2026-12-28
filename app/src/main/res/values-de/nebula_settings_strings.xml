@@ -830,8 +830,9 @@
     <string name="returning_rows_rise">Reihen gleiten nach oben</string>
     <string name="returning_only_unlocked">Nur nach dem Entsperren</string>
     <string name="returning_only_unlocked_summary">Läuft beim Entsperren des Geräts ab, nicht bei jedem Verlassen einer App</string>
-    <string name="status_dock_shade">Oberen und unteren Rand abdunkeln</string>
+    <string name="status_dock_shade">Bildschirmränder abdunkeln</string>
     <string name="status_dock_shade_summary">Macht weiße Icons und weißen Text auf einem hellen Hintergrundbild besser lesbar</string>
+    <string name="edge_shade_both">Oben und unten</string>
     <string name="home_tint">Tönung und Unschärfe des Hintergrundbilds</string>
     <string name="group_wallpaper">Hintergrundbild</string>
     <string name="wallpaper_change">Hintergrundbild</string>
@@ -870,7 +871,7 @@
     <string name="was_style_gestures_own">Eigene Gesten für diesen Stil</string>
     <string name="was_list_home_favorites_only">Nur bei deinen Favoriten</string>
     <string name="was_launcher_palette">Farbpalette</string>
-    <string name="was_status_dock_shade">Schatten anzeigen, Abdunklung von Statusleiste und Dock</string>
+    <string name="was_status_dock_shade">Schatten anzeigen, Abdunklung von Statusleiste und Dock, Oberen und unteren Rand abdunkeln</string>
     <string name="was_search_chips">Suchanbieter</string>
     <string name="was_index_rows">Zeilen</string>
     <string name="was_index_fixed_size">Eine Größe beibehalten</string>

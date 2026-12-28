@@ -844,8 +844,9 @@
     <string name="returning_rows_rise">Rzędy wsuwają się od dołu</string>
     <string name="returning_only_unlocked">Tylko po odblokowaniu</string>
     <string name="returning_only_unlocked_summary">Animacja pojawia się po odblokowaniu telefonu, a nie po każdym wyjściu z aplikacji</string>
-    <string name="status_dock_shade">Przyciemniaj górną i dolną krawędź</string>
+    <string name="status_dock_shade">Przyciemniaj krawędzie ekranu</string>
     <string name="status_dock_shade_summary">Ułatwia odczytanie białych ikon i tekstu na jasnej tapecie</string>
+    <string name="edge_shade_both">Góra i dół</string>
     <string name="home_tint">Zabarwienie i rozmycie tapety</string>
     <string name="group_wallpaper">Tapeta</string>
     <string name="wallpaper_change">Tapeta</string>
@@ -884,7 +885,7 @@
     <string name="was_style_gestures_own">Osobne gesty dla tego stylu</string>
     <string name="was_list_home_favorites_only">Tylko przy ulubionych</string>
     <string name="was_launcher_palette">Paleta kolorów</string>
-    <string name="was_status_dock_shade">Pokazuj cień, Cień paska stanu i docku</string>
+    <string name="was_status_dock_shade">Pokazuj cień, Cień paska stanu i docku, Przyciemniaj górną i dolną krawędź</string>
     <string name="was_search_chips">Kafelki dostawców wyszukiwania</string>
     <string name="was_index_rows">Wiersze</string>
     <string name="was_index_fixed_size">Zachowuj jeden rozmiar</string>

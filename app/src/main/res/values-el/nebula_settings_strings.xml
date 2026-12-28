@@ -830,8 +830,9 @@
     <string name="returning_rows_rise">Οι γραμμές ανεβαίνουν στη θέση τους</string>
     <string name="returning_only_unlocked">Μόνο μετά το ξεκλείδωμα</string>
     <string name="returning_only_unlocked_summary">Εκτελείται όταν ξεκλειδώνετε το τηλέφωνο, όχι κάθε φορά που φεύγετε από μια εφαρμογή</string>
-    <string name="status_dock_shade">Σκίαση επάνω και κάτω άκρης</string>
+    <string name="status_dock_shade">Σκίαση στις άκρες της οθόνης</string>
     <string name="status_dock_shade_summary">Κάνει τα λευκά εικονίδια και το κείμενο πιο ευανάγνωστα σε φωτεινή ταπετσαρία</string>
+    <string name="edge_shade_both">Επάνω και κάτω</string>
     <string name="home_tint">Απόχρωση και θόλωμα ταπετσαρίας</string>
     <string name="group_wallpaper">Ταπετσαρία</string>
     <string name="wallpaper_change">Ταπετσαρία</string>
@@ -870,7 +871,7 @@
     <string name="was_style_gestures_own">Ξεχωριστές χειρονομίες για αυτό το στυλ</string>
     <string name="was_list_home_favorites_only">Μόνο στα αγαπημένα σας</string>
     <string name="was_launcher_palette">Παλέτα χρωμάτων</string>
-    <string name="was_status_dock_shade">Εμφάνιση σκιάς, Σκίαση γραμμής κατάστασης και Dock</string>
+    <string name="was_status_dock_shade">Εμφάνιση σκιάς, Σκίαση γραμμής κατάστασης και Dock, Σκίαση επάνω και κάτω άκρης</string>
     <string name="was_search_chips">Κουμπιά παρόχων αναζήτησης</string>
     <string name="was_index_rows">Γραμμές</string>
     <string name="was_index_fixed_size">Διατήρηση ενός μεγέθους</string>

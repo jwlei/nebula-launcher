@@ -3895,7 +3895,7 @@ class LauncherActivity :
         val key = listOf(
             prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
             prefs.dockBgPill, prefs.dockMargin,
-            prefs.dockOverlay, prefs.showScrims,
+            prefs.dockOverlay, com.supernova.launcher.ui.EdgeShade.of(prefs),
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
             // Nebula: a restored bar widget waiting for its app is tried again as apps come.
@@ -3916,8 +3916,9 @@ class LauncherActivity :
         binding.dockBar.visibility =
             if (prefs.dockEnabled && !dockAutoClosed && !dockToggledOff) View.VISIBLE else View.GONE
         syncSwipeArrow(prefs)
-        binding.scrimTop.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
-        binding.scrimBottom.visibility = if (prefs.showScrims) View.VISIBLE else View.GONE
+        val shade = com.supernova.launcher.ui.EdgeShade.of(prefs)
+        binding.scrimTop.visibility = if (shade.top) View.VISIBLE else View.GONE
+        binding.scrimBottom.visibility = if (shade.bottom) View.VISIBLE else View.GONE
         // Desktop search bar placement. DOCK_ABOVE/DOCK_BELOW only exist
         // relative to a visible dock; PERSISTENT degrades to the bare bottom
         // when the dock is off. TOP is pinned under the status bar whatever

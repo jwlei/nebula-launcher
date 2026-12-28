@@ -88,6 +88,7 @@ class StoredEnumNamesTest {
         DrawerClosing.entries to "SAME DROP_AWAY INTO_DOCK FADE_OUT",
         DrawerGrow.entries to "TOP BOTTOM",
         TopRowPlace.entries to "TOP BOTTOM",
+        com.supernova.launcher.ui.EdgeShade.entries to "NONE TOP BOTTOM BOTH",
         DrawerTabFit.entries to "SWIPE ROWS",
         DrawerSortSide.entries to "START END BAR_START BAR_BESIDE_END BAR_END",
         LetterPlace.entries to "TOP CENTER BOTTOM",

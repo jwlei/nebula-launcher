@@ -837,8 +837,9 @@
     <string name="returning_rows_rise">Les lignes montent en place</string>
     <string name="returning_only_unlocked">Seulement après le déverrouillage</string>
     <string name="returning_only_unlocked_summary">S’anime quand vous déverrouillez le téléphone, et non chaque fois que vous quittez une appli</string>
-    <string name="status_dock_shade">Assombrir les bords haut et bas</string>
+    <string name="status_dock_shade">Assombrir les bords de l’écran</string>
     <string name="status_dock_shade_summary">Rend les icônes et le texte blancs plus lisibles sur un fond d’écran clair</string>
+    <string name="edge_shade_both">Haut et bas</string>
     <string name="home_tint">Teinte et flou du fond d’écran</string>
     <string name="group_wallpaper">Fond d’écran</string>
     <string name="wallpaper_change">Fond d’écran</string>
@@ -877,7 +878,7 @@
     <string name="was_style_gestures_own">Gestes distincts pour ce style</string>
     <string name="was_list_home_favorites_only">Uniquement sur vos favoris</string>
     <string name="was_launcher_palette">Palette de couleurs</string>
-    <string name="was_status_dock_shade">Afficher l’ombre, Ombre de la barre d’état et du dock</string>
+    <string name="was_status_dock_shade">Afficher l’ombre, Ombre de la barre d’état et du dock, Assombrir les bords haut et bas</string>
     <string name="was_search_chips">Puces des fournisseurs de recherche</string>
     <string name="was_index_rows">Lignes</string>
     <string name="was_index_fixed_size">Conserver une seule taille</string>

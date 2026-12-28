@@ -823,8 +823,9 @@
     <string name="returning_rows_rise">行が下から定位置に収まる</string>
     <string name="returning_only_unlocked">ロック解除後のみ</string>
     <string name="returning_only_unlocked_summary">アプリを離れるたびではなく、画面のロックを解除したときに再生します</string>
-    <string name="status_dock_shade">上下の端を暗くする</string>
+    <string name="status_dock_shade">画面の端を暗くする</string>
     <string name="status_dock_shade_summary">明るい壁紙でも、白いアイコンや文字が読みやすくなります</string>
+    <string name="edge_shade_both">上と下</string>
     <string name="home_tint">壁紙の色合いとぼかし</string>
     <string name="group_wallpaper">壁紙</string>
     <string name="wallpaper_change">壁紙</string>
@@ -863,7 +864,7 @@
     <string name="was_style_gestures_own">このスタイル専用のジェスチャー</string>
     <string name="was_list_home_favorites_only">お気に入りでのみ</string>
     <string name="was_launcher_palette">カラーパレット</string>
-    <string name="was_status_dock_shade">影を表示, ステータスバーとドックの影</string>
+    <string name="was_status_dock_shade">影を表示, ステータスバーとドックの影, 上下の端を暗くする</string>
     <string name="was_search_chips">検索サービスのボタン</string>
     <string name="was_index_rows">行数</string>
     <string name="was_index_fixed_size">サイズを一定にする</string>

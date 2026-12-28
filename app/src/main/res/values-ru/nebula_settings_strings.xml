@@ -844,8 +844,9 @@
     <string name="returning_rows_rise">Ряды поднимаются на места</string>
     <string name="returning_only_unlocked">Только после разблокировки</string>
     <string name="returning_only_unlocked_summary">Анимация появляется при разблокировке телефона, а не при каждом выходе из приложения</string>
-    <string name="status_dock_shade">Затемнять верхний и нижний края</string>
+    <string name="status_dock_shade">Затемнять края экрана</string>
     <string name="status_dock_shade_summary">Белые иконки и текст легче читать на ярких обоях</string>
+    <string name="edge_shade_both">Сверху и снизу</string>
     <string name="home_tint">Тонировка и размытие обоев</string>
     <string name="group_wallpaper">Обои</string>
     <string name="wallpaper_change">Обои</string>
@@ -884,7 +885,7 @@
     <string name="was_style_gestures_own">Отдельные жесты для этого стиля</string>
     <string name="was_list_home_favorites_only">Только в избранном</string>
     <string name="was_launcher_palette">Цветовая палитра</string>
-    <string name="was_status_dock_shade">Показывать тень, Затемнение строки состояния и док-панели</string>
+    <string name="was_status_dock_shade">Показывать тень, Затемнение строки состояния и док-панели, Затемнять верхний и нижний края</string>
     <string name="was_search_chips">Кнопки сервисов поиска</string>
     <string name="was_index_rows">Ряды</string>
     <string name="was_index_fixed_size">Сохранять один размер</string>
