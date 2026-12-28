@@ -58,6 +58,32 @@ class WidgetHalfCellsTest {
         assertEquals(WorkspaceGeometry.ResizeRoom(left = 0, top = 0, right = 2, bottom = 4), room)
     }
 
+    // The icon is one column off: the right edge stops at it, the bottom one at the grid's.
+    @Test
+    fun aResizeStopsShortAtAnItemAndNotAtTheEdge() {
+        val room = WorkspaceGeometry.ResizeRoom(left = 0, top = 0, right = 1, bottom = 2)
+        val toEdge = room.copy(right = 2)
+        val none = WorkspaceGeometry.ResizeRoom(0, 0, 0, 0)
+        assertTrue(room.stopsShort(none.copy(right = 2), toEdge))
+        assertFalse(room.stopsShort(none.copy(right = 1), toEdge))
+        assertFalse(room.stopsShort(none.copy(left = 1, bottom = 5), toEdge))
+    }
+
+    // Over anything: only the grid's edge stops it, as the resize is saved.
+    @Test
+    fun resizeRoomGoesOverItemsWhereThatIsAllowed() {
+        val icon = LauncherItem(id = "i", itemType = ItemType.APP, cellX = 2, cellY = 0)
+        val model = LauncherModel(items = listOf(widget(), icon), pageCount = 1)
+        WorkspaceGeometry.allowPlacementOverlap = true
+        try {
+            val rect = WorkspaceGeometry.CellRect(0f, 0f, 2f, 2f)
+            val room = WorkspaceGeometry.resizeRoom(model, 0, "w", rect, WidgetUnits.Steps(1, 1), 4, 4)
+            assertEquals(WorkspaceGeometry.ResizeRoom(left = 0, top = 0, right = 2, bottom = 2), room)
+        } finally {
+            WorkspaceGeometry.allowPlacementOverlap = false
+        }
+    }
+
     // Quarter steps across, thirds down: the room counts each axis in its own.
     @Test
     fun resizeRoomCountsEachAxisInItsSteps() {

@@ -459,6 +459,7 @@
     <string name="hint_swipe_up_drawer">Dica: deslize para cima na tela inicial para ver todos os apps</string>
     <string name="hint_swipe_down_notifications">Dica: deslize para baixo na tela inicial para ver as notificações</string>
     <string name="hint_feed">Dica: seu feed fica logo antes da primeira página; é só deslizar</string>
+    <string name="hint_overlap">Dica: apps e widgets podem se sobrepor</string>
     <string name="drawer_dock_note">Uma fileira de apps, pastas, atalhos e widgets na parte de baixo da gaveta</string>
     <string name="drawer_dock_full">O dock da gaveta está cheio</string>
     <string name="settings_group_surfaces">Telas e menus</string>

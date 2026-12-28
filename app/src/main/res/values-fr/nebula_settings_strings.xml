@@ -459,6 +459,7 @@
     <string name="hint_swipe_up_drawer">Astuce : balayez vers le haut sur l’accueil pour voir toutes vos applis</string>
     <string name="hint_swipe_down_notifications">Astuce : balayez vers le bas sur l’accueil pour voir vos notifications</string>
     <string name="hint_feed">Astuce : votre flux est à un balayage avant votre première page</string>
+    <string name="hint_overlap">Astuce : les applis et les widgets peuvent se chevaucher</string>
     <string name="drawer_dock_note">Une ligne d’applis, de dossiers, de raccourcis et de widgets en bas du tiroir</string>
     <string name="drawer_dock_full">Le dock du tiroir est plein</string>
     <string name="settings_group_surfaces">Écrans et menus</string>

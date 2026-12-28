@@ -34,7 +34,10 @@ class FinePositioning(
         val from: WorkspaceGeometry.CellRect,
         var rect: WorkspaceGeometry.CellRect,
         val panel: FinePositionPanel
-    )
+    ) {
+        // Whether another item stopped it (OverlapHint).
+        var met = false
+    }
 
     private var session: Session? = null
     private val grid = DragGridOverlay { viewModel.state.value }
@@ -97,7 +100,10 @@ class FinePositioning(
         val model = WorkspaceGeometry.fitted(state.model, grid.first, grid.second)
         val item = model.items.firstOrNull { it.id == open.itemId } ?: return open.rect
         val bounds = FinePlacement.Bounds(grid.first, grid.second, screenAbove(open.view, grid.second))
-        return FinePlacement.nudge(model, item, open.rect, dx to dy, bounds)
+        val next = FinePlacement.nudge(model, item, open.rect, dx to dy, bounds)
+        // Kept from going where the page's edge lets it go.
+        if (next == open.rect && FinePlacement.nudged(open.rect, dx, dy, bounds) != next) open.met = true
+        return next
     }
 
     // The widget onto the session's cells, live; the readout, the grid and
@@ -134,6 +140,7 @@ class FinePositioning(
         if (session !== open) return
         session = null
         grid.hide(animate = true)
+        if (open.met) OverlapHint.tell(open.view.context, viewModel)
         if (open.rect == open.from) return
         viewModel.placeWidgetFinely(open.itemId, open.rect) { rebuild(open.itemId) }
     }

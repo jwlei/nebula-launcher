@@ -584,6 +584,8 @@
     <string name="hint_swipe_up_drawer">Tip: swipe up on Home for all your apps</string>
     <string name="hint_swipe_down_notifications">Tip: swipe down on Home for your notifications</string>
     <string name="hint_feed">Tip: your feed is one swipe past your first page</string>
+    <!-- Beside a button that opens the setting (open_settings). -->
+    <string name="hint_overlap">Tip: apps and widgets can overlap each other</string>
     <!-- Under Show drawer dock, first on the Drawer dock page: what it is and where. -->
     <string name="drawer_dock_note">A row of apps, folders, shortcuts and widgets at the bottom of the drawer</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
@@ -1083,7 +1085,7 @@
     <string name="home_room_sides">Space at the sides</string>
     <string name="home_room_ends">Space at the top and bottom</string>
     <string name="drag_actions">Show actions while dragging</string>
-    <!-- Language and app: what an app or widget may lie over when it is dropped or resized, and the three choices. -->
+    <!-- Home screen: what an app or widget may lie over when it is dropped or resized, and the three choices. -->
     <string name="drop_overlap">Overlapping apps and widgets</string>
     <string name="drop_overlap_none">Not allowed</string>
     <string name="drop_overlap_widgets">Over widgets only</string>

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.fitting
 import com.supernova.launcher.data.landingColumn
 import com.supernova.launcher.data.opensOnSwipe
@@ -3595,7 +3596,9 @@ class DrawerController(
         // takes no drop (DrawerReorderDrag.overDock).
         if (key == null || dock.holds(tab, key)) return
         val rules = DrawerDockPanels.rules(context, viewModel.state.value.prefs)
-        viewModel.addToDrawerDock(tab, key, dockColumns(), rules, dockColumnAt(drop))
+        val at = dockColumnAt(drop)
+        viewModel.addToDrawerDock(tab, key, dockColumns(), rules, at)
+        if (at != null && dock.cells(tab, dockColumns()).getOrNull(at) != null) OverlapHint.tell(context, viewModel)
     }
 
     private fun dockKeyOf(drop: DrawerReorderDrag.Drop.ToDock): String? =

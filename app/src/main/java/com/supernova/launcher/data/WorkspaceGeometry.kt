@@ -301,7 +301,13 @@ object WorkspaceGeometry {
         return if (toFront) rest + item else listOf(item) + rest
     }
 
-    data class ResizeRoom(val left: Int, val top: Int, val right: Int, val bottom: Int)
+    data class ResizeRoom(val left: Int, val top: Int, val right: Int, val bottom: Int) {
+        // Nebula: whether an edge asked to move out by so many steps finds
+        // less room, and not for the grid's edge: another item is there.
+        fun stopsShort(asked: ResizeRoom, toEdge: ResizeRoom): Boolean =
+            asked.left > left && toEdge.left > left || asked.top > top && toEdge.top > top ||
+                asked.right > right && toEdge.right > right || asked.bottom > bottom && toEdge.bottom > bottom
+    }
 
     // A widget on `rect` (in cells), per axis on the fewest steps per cell
     // that put both its edges on a step (WidgetUnits): whole cells where
@@ -352,7 +358,9 @@ object WorkspaceGeometry {
         // by what is free on the grid only; past an edge it has no room.
         val across = CellRect(max(rect.left, 0f), rect.top, minOf(rect.right, cols.toFloat()), rect.bottom)
         val down = CellRect(rect.left, max(rect.top, 0f), rect.right, minOf(rect.bottom, rows.toFloat()))
-        fun free(area: CellRect) = isAreaFree(model, page, area, cols, rows, exclude)
+        // Nebula: over other items too where that is allowed, as the resize is
+        // then saved (LauncherRepository.resizeWidget).
+        fun free(area: CellRect) = isAreaFree(model, page, area, cols, rows, exclude, allowPlacementOverlap)
         fun count(next: (Int) -> CellRect): Int {
             var n = 0
             while (free(next(n))) n++

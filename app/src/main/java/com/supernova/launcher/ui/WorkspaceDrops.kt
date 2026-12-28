@@ -101,20 +101,40 @@ class WorkspaceDrops(
         val middle = workspaceX to workspaceY
         val aim = dropAim(payload, page, LiveDragController.HoverCell(cellX, cellY, rawCellX, rawCellY), middle)
             ?: return false
-        return when (val outcome = outcomeOf(payload, aim)) {
+        val outcome = outcomeOf(payload, aim)
+        return commit(payload, aim, outcome, middle, cellX to cellY)
+            .also { taken -> if (taken) tellOverlap(payload, outcome) }
+    }
+
+    // Nebula: let go on another item, which stepped aside or sent it
+    // elsewhere. A new widget's or shortcut's own setup may cover the tip.
+    private fun tellOverlap(payload: DragPayload, outcome: DropOutcome?) {
+        val met = outcome is DropOutcome.Elsewhere || (outcome as? DropOutcome.Place)?.moves?.isNotEmpty() == true
+        if (met && payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut) {
+            OverlapHint.tell(context, viewModel)
+        }
+    }
+
+    private fun commit(
+        payload: DragPayload, aim: DropAim, outcome: DropOutcome?, middle: Pair<Float, Float>, cell: Pair<Int, Int>
+    ): Boolean {
+        val page = aim.page
+        return when (outcome) {
             null, DropOutcome.GoesBack -> false
             is DropOutcome.Refused -> {
-                Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+                if (!OverlapHint.tell(context, viewModel)) {
+                    Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
+                }
                 false
             }
             is DropOutcome.Join -> {
                 // The icon the hover showed, not whatever is stored at the
                 // drop cell.
-                val landing = Landing(page, cellX to cellY, middle, mergeTargetId = outcome.itemId)
+                val landing = Landing(page, cell, middle, mergeTargetId = outcome.itemId)
                 put(payload, landing, null).also { if (it) pulseFolderTarget(outcome.itemId) }
             }
             is DropOutcome.Place ->
-                put(payload, Landing(page, cellX to cellY, middle, outcome.moves), outcome.rect)
+                put(payload, Landing(page, cell, middle, outcome.moves), outcome.rect)
             is DropOutcome.Elsewhere -> {
                 // An item of parts of a cell, whole ones there, is sized as
                 // it is put on them (LauncherRepository.resolvePlacement).

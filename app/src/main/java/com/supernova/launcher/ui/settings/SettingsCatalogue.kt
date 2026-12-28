@@ -552,8 +552,6 @@ object SettingsCatalogue {
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
         val subPages = SubPageLinks(context, viewModel, actions)
         val seeAlso = SeeAlso(context, actions)
-        // Home screen, Dock and Drawer dock each lead to it.
-        val overlap = seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.launcher_settings)
         val animations = AnimationRows(context, viewModel, actions)
         // Nebula: the rows every surface page has, and the colour row its
         // border's colour is picked on.
@@ -596,7 +594,9 @@ object SettingsCatalogue {
         // Nebula: edit mode's page, opened from Home screen's.
         editMode.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.
-        drawerDock.section(borderColor, overlap),
+        drawerDock.section(
+            borderColor, seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.settings_section_home)
+        ),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
@@ -764,13 +764,15 @@ object SettingsCatalogue {
                     get = { it.autoAddApps },
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
+                // Nebula: with the Widgets page's switch, which was the narrower
+                // of the two, as one choice. Nothing is dropped on a locked layout.
+                DropOverlap.row(context, rows, viewModel).waitsOn(R.string.lock_home_layout) { it.desktopLocked },
                 SettingItem.Toggle(
                     R.string.drag_actions,
                     get = { it.dropTargets },
                     set = { viewModel.set(Pref.dropTargets, it) },
                     subtitle = R.string.drop_targets_summary
                 ),
-                overlap,
                 seeAlso.row(LauncherSettingsPage.undo(viewModel), R.string.launcher_settings),
                 LockRows.blankIcons(viewModel),
                 // Nebula: which way up the home screen is, then the phone's bars
@@ -905,9 +907,8 @@ object SettingsCatalogue {
                     subtitle = R.string.dock_hide_on_launch_summary
                 ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Nebula: one choice for pages and both docks. A row of its own,
-                // as waitsOn changes the one it is called on.
-                seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.launcher_settings)
+                // Nebula: one choice for pages and both docks, on the page of the first.
+                seeAlso.row(DropOverlap.row(context, rows, viewModel), R.string.settings_section_home)
                     .waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Header(R.string.group_icons_labels),
                 // Size before labels, as the other pages have them (#269).

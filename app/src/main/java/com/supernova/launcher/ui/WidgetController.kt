@@ -691,6 +691,7 @@ class WidgetController(
             }
         )
         frame.ink = GridInk.on(activity, shown.prefs)
+        frame.onMet = { OverlapHint.tell(activity, viewModel) }
         // By the frame's own canvas: a resize binds the page, and with it a
         // new view for the icon.
         if (!isWidget) {

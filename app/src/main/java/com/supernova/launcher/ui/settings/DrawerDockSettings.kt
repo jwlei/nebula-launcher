@@ -31,7 +31,7 @@ internal class DrawerDockSettings(
         needsOn(R.string.dock_bg_style, !dock(it).background)
     }
 
-    // overlap: Overlapping apps and widgets, on Language and app (SeeAlso).
+    // overlap: Overlapping apps and widgets, on the Home screen page (SeeAlso).
     fun section(borderColor: BorderSettings.ColorRow, overlap: SettingItem) = SettingsSection(
         R.string.drawer_dock,
         listOf(

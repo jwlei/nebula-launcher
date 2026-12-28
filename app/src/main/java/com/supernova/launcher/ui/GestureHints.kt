@@ -84,9 +84,10 @@ class GestureHintStore(private val context: Context) {
         GestureHint.FEED -> R.string.hint_feed
     }
 
-    private companion object {
-        const val FILE = "nebula_hints"
-        const val SEEN = "seen"
-        const val VISITS = "visits"
+    companion object {
+        // Every one-time tip's (OverlapHint).
+        internal const val FILE = "nebula_hints"
+        private const val SEEN = "seen"
+        private const val VISITS = "visits"
     }
 }

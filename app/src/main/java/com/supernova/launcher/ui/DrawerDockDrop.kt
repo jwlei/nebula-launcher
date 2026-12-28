@@ -7,6 +7,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.withPlaced
 
 // Nebula: what letting go of a drawer dock icon does (DrawerDockDrag.Drop):
@@ -32,7 +33,11 @@ class DrawerDockDrop(
             else withRemoved(tab, key)
         }
         when (drop) {
-            is DrawerDockDrag.Drop.Place -> Unit
+            // On another entry, which stepped aside.
+            is DrawerDockDrag.Drop.Place ->
+                if (before.cells(tab, columns).getOrNull(drop.to).let { it != null && it != key }) {
+                    OverlapHint.tell(context, viewModel)
+                }
             is DrawerDockDrag.Drop.Off -> sayRemoved(before)
             is DrawerDockDrag.Drop.ToTab -> intoTab(key, drop.tab, before)
         }

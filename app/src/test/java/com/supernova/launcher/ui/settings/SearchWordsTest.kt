@@ -68,7 +68,7 @@ class SearchWordsTest {
         R.string.style_tab to listOf(R.string.theme_mode, R.string.general_panels, R.string.reset_colors),
         R.string.settings_section_home to listOf(
             R.string.desktop_grid, R.string.wallpaper_scroll, R.string.hide_status_bar, R.string.nav_bar_buttons,
-            R.string.page_indicator, R.string.lock_home_layout,
+            R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
             R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.home_labels,
             R.string.how_home_page, R.string.launcher_style
@@ -139,9 +139,7 @@ class SearchWordsTest {
             R.string.home_steps_back,
             R.string.returning_home
         ),
-        R.string.launcher_settings to listOf(
-            R.string.undo_offer, R.string.drop_overlap, R.string.preview_auto_collapse
-        ),
+        R.string.launcher_settings to listOf(R.string.undo_offer, R.string.preview_auto_collapse),
         R.string.settings_section_backup to listOf(
             R.string.export_backup, R.string.auto_backups, R.string.backup_folder, R.string.import_backup,
             R.string.quick_start, R.string.reset_to_default
@@ -574,6 +572,19 @@ class SearchWordsTest {
 
         assertTrue("lock_home_layout" in found, "$found")
         assertEquals(emptyList(), found.filter { it in setOf("letter_place", "folder_place", "drop_overlap") })
+    }
+
+    // It stands on the Home screen page and goes for both docks.
+    @Test
+    fun overlappingIsFoundByTheDocksToo() {
+        for (texts in listOf(english, norwegian)) {
+            val index = index(texts)
+            val name = texts.getValue("drop_overlap").substringBefore(' ')
+            for (dock in listOf("settings_section_dock", "drawer_dock").map(texts::getValue)) {
+                assertTrue("drop_overlap" in index.rows("$name $dock"), "$name $dock")
+                assertTrue("drop_overlap" in index.rows(dock), dock)
+            }
+        }
     }
 
     // New folder and New tab are made on Drawer tabs and folders: one hit, its link.

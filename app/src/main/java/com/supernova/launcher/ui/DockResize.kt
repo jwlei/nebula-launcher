@@ -99,6 +99,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
                     dismiss()
                 }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                if (dragging && up?.met == true) OverlapHint.tell(bar.context, viewModel)
                 dragging = false
                 pressOnWidget = false
             }
@@ -157,6 +158,9 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
         private var cellHeight = 1
         // The dock's other items as the drag began (DockSpans.placed).
         private var others = DockSpans.DragStart()
+        // Whether the drag came up against another of them (OverlapHint).
+        var met = false
+            private set
 
         fun press(rawX: Float, rawY: Float): Press {
             val box = onScreen(cells)?.takeIf { bar.isShown } ?: return Press.OUTSIDE
@@ -174,6 +178,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
         }
 
         private fun beginDrag(rawX: Float, rawY: Float, box: Rect) {
+            met = false
             startX = rawX
             startY = rawY
             start = Edges.of(cells, grid())
@@ -204,7 +209,9 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
 
         private fun fits(asked: DockSpans.Cells): Boolean {
             val model = viewModel.state.value.model
-            return DockSpans.placed(model, itemId, asked, grid(), others) !== model
+            val placed = DockSpans.placed(model, itemId, asked, grid(), others)
+            if (placed === model || placed.items.any { others.home[it.id]?.equals(it.rank) == false }) met = true
+            return placed !== model
         }
 
         override fun draw(canvas: Canvas) {

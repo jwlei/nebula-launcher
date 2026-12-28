@@ -185,8 +185,9 @@ class EverydayPhrasesTest {
         // The App drawer's rows that vibrate.
         "turn off vibration" to (R.string.gestures_vibrate by 3),
         "haptic feedback" to (R.string.gestures_vibrate by 2),
-        // Home screen's rows about apps: Add new apps to Home has both words.
-        "home app" to (R.string.default_launcher by 4),
+        // Home screen's rows about apps: Add new apps to Home has both words,
+        // Overlapping apps and widgets one and its page's.
+        "home app" to (R.string.default_launcher by 5),
         // Reset all colors, and Reset folders with their own settings.
         "reset all" to (R.string.reset_to_default by 3),
         "change colors" to (R.string.accent_color by 2)

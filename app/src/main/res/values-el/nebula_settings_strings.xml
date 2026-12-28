@@ -456,6 +456,7 @@
     <string name="hint_swipe_up_drawer">Συμβουλή: σύρετε προς τα πάνω στην Αρχική οθόνη για όλες τις εφαρμογές σας</string>
     <string name="hint_swipe_down_notifications">Συμβουλή: σύρετε προς τα κάτω στην Αρχική οθόνη για τις ειδοποιήσεις σας</string>
     <string name="hint_feed">Συμβουλή: η ροή σας βρίσκεται μία σύρση πριν την πρώτη σας σελίδα</string>
+    <string name="hint_overlap">Συμβουλή: οι εφαρμογές και τα γραφικά στοιχεία μπορούν να επικαλύπτονται</string>
     <string name="drawer_dock_note">Μια σειρά με εφαρμογές, φακέλους, συντομεύσεις και γραφικά στοιχεία στο κάτω μέρος του συρταριού</string>
     <string name="drawer_dock_full">Το Dock συρταριού είναι γεμάτο</string>
     <string name="settings_group_surfaces">Οθόνες και μενού</string>

@@ -84,7 +84,7 @@ object DesktopLock {
         viewModel.set(Pref.desktopLocked, locked)
     }
 
-    private fun Snackbar.overOverlays(host: View): Snackbar = apply {
+    internal fun Snackbar.overOverlays(host: View): Snackbar = apply {
         view.elevation = host.resources.displayMetrics.density * OVER_OVERLAYS_ELEVATION_DP
         // In Desktop previews and in edit mode, above their bars rather than on them.
         listOf(R.id.desktop_previews_bar, R.id.editPageRow)

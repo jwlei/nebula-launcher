@@ -53,9 +53,13 @@ class DockWidgetDrops(
             !taken -> {
                 val docks = payload !is DragPayload.ExistingItem || itemOf(payload)?.let(DockSpans::canDock) == true
                 val why = if (docks) R.string.no_room_in_dock else R.string.widget_not_in_dock
-                Toast.makeText(context, why, Toast.LENGTH_SHORT).show()
+                val told = docks && OverlapHint.tell(context, viewModel)
+                if (!told) Toast.makeText(context, why, Toast.LENGTH_SHORT).show()
             }
-            payload is DragPayload.ExistingItem -> viewModel.moveWidgetToDock(payload.itemId, hit)
+            payload is DragPayload.ExistingItem -> {
+                viewModel.moveWidgetToDock(payload.itemId, hit)
+                if (probe.pushed(viewModel.state.value.model)) OverlapHint.tell(context, viewModel)
+            }
             payload is DragPayload.NewWidget ->
                 bind(payload.info, WidgetController.Target.Dock(hit, payload.spanX, payload.spanY))
         }
@@ -64,7 +68,13 @@ class DockWidgetDrops(
 
     // The layout after the drop (the same one when it is refused), and the
     // widget's id in it.
-    private class Probe(val after: LauncherModel, val id: String)
+    private class Probe(val after: LauncherModel, val id: String) {
+        // Whether another of the dock's items stepped aside for it.
+        fun pushed(before: LauncherModel): Boolean {
+            val ranks = before.items.filter { it.container == ContainerType.DOCK }.associate { it.id to it.rank }
+            return after.items.any { it.id != id && it.id in ranks && ranks[it.id] != it.rank }
+        }
+    }
 
     private fun probe(payload: DragPayload, hit: Int): Probe? {
         val state = viewModel.state.value

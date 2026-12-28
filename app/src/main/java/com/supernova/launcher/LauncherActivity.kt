@@ -7703,6 +7703,9 @@ class LauncherActivity :
         dockWidgetDrops.drop(payload, rank)?.let { return it }
         val at = dockLanding(payload, rank) ?: return false
         val liesOver = viewModel.state.value.prefs.overlapWhenPlacing
+        val moving = (payload as? DragPayload.ExistingItem)?.itemId
+        val onAnother = at != rank ||
+            com.supernova.launcher.data.DockFolders.slotIcon(viewModel.state.value.model, at, moving) != null
         when (payload) {
             is DragPayload.ExistingItem -> {
                 // A folder's app on a docked folder, its own included, can't
@@ -7743,6 +7746,7 @@ class LauncherActivity :
             // gone its own way by now (dockWidgetDrops).
             is DragPayload.NewWidget, is DragPayload.NewShortcut -> return false
         }
+        if (onAnother) com.supernova.launcher.ui.OverlapHint.tell(this, viewModel)
         return true
     }
 

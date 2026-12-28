@@ -34,14 +34,12 @@ internal enum class DropOverlap(
             else -> NOT_ALLOWED
         }
 
-        // The row, on Language and app as it goes for the pages and both
-        // docks alike; their pages lead to it (SeeAlso).
+        // The row, on the Home screen page. It goes for both docks too: it
+        // says so, is found by their names (SearchWords), and their pages lead to it (SeeAlso).
         fun row(context: Context, rows: SettingsCatalogue.Rows, viewModel: LauncherViewModel): SettingItem =
             rows.choice(
                 R.string.drop_overlap, entries, ::of, { it.label },
                 { context.getString(R.string.drop_overlap_where, context.getString(of(it).label)) }
             ) { viewModel.setAll(it.writes()) }
-                // Nothing is dropped on a locked layout.
-                .blockedWhen { prefs -> R.string.desktop_locked_toast.takeIf { prefs.desktopLocked } }
     }
 }

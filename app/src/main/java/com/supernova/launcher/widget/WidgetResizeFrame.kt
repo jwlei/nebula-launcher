@@ -81,6 +81,11 @@ class WidgetResizeFrame(
     // Nebula: told each step a drag snaps to, as the cells it covers then.
     var onSnap: (WorkspaceGeometry.CellRect) -> Unit = {}
 
+    // Nebula: told at the lift when the drag was stopped by another item,
+    // and not by the grid's edge (OverlapHint).
+    var onMet: () -> Unit = {}
+    private var met = false
+
     // The widget's host view, resized live under the frame.
     private var widgetView: View? = null
 
@@ -132,6 +137,8 @@ class WidgetResizeFrame(
     private var cellWidthPx = 1
     private var cellHeightPx = 1
     private var room = WorkspaceGeometry.ResizeRoom(0, 0, 0, 0)
+    // The same with nothing else on the page.
+    private var toEdge = room
     private var snapAnimator: android.animation.ValueAnimator? = null
     private val screenLocation = IntArray(2)
 
@@ -192,6 +199,7 @@ class WidgetResizeFrame(
     private fun beginDrag(rawX: Float, rawY: Float) {
         val canvas = parent as? View ?: return
         val cells = layoutParams as? WorkspaceCanvas.WidgetParams ?: return
+        met = false
         dragStartX = rawX
         dragStartY = rawY
         startCellX = cellX
@@ -201,6 +209,11 @@ class WidgetResizeFrame(
         cellWidthPx = (cellSize(canvas.width, cells.cols) / snapsX).coerceAtLeast(1)
         cellHeightPx = (cellSize(canvas.height, cells.rows) / snapsY).coerceAtLeast(1)
         room = roomProvider(cellX, cellY, spanX, spanY)
+        toEdge = WorkspaceGeometry.ResizeRoom(
+            left = cellX / strideX, top = cellY / strideY,
+            right = (cells.cols * unitsX - cellX - spanX) / strideX,
+            bottom = (cells.rows * unitsY - cellY - spanY) / strideY
+        )
     }
 
     // How much the views above it scale this frame on screen.
@@ -228,6 +241,7 @@ class WidgetResizeFrame(
         // the rebind changes nothing visible.
         snapAnimator?.end()
         onCommit(cellX, cellY, spanX, spanY)
+        if (met) onMet()
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -266,6 +280,11 @@ class WidgetResizeFrame(
             newCellY = startCellY + (startSpanY - newSpanY)
         }
 
+        val asked = WorkspaceGeometry.ResizeRoom(
+            left = if (dragLeft) -cellsX / strideX else 0, top = if (dragTop) -cellsY / strideY else 0,
+            right = if (dragRight) cellsX / strideX else 0, bottom = if (dragBottom) cellsY / strideY else 0
+        )
+        met = met || room.stopsShort(asked, toEdge)
         if (newSpanX == spanX && newSpanY == spanY && newCellX == cellX && newCellY == cellY) return
         cellX = newCellX
         cellY = newCellY

@@ -43,6 +43,9 @@ internal object SearchWords {
         R.string.page_indicator_keywords to listOf(
             R.string.page_indicator, R.string.page_indicator_look, R.string.page_indicator_home
         ),
+        // On the Home screen page, and for both docks as well.
+        R.string.settings_section_dock to listOf(R.string.drop_overlap),
+        R.string.drawer_dock to listOf(R.string.drop_overlap),
         R.string.dock_count_keywords to listOf(R.string.dock_columns),
         R.string.dock_overlay_keywords to listOf(R.string.dock_overlay),
         // The ends' own words, which the titles were made of in Norwegian.

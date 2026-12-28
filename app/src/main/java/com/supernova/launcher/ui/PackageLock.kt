@@ -106,7 +106,7 @@ object PackageLock {
     fun targetOf(component: String?, limitedTo: String?, resolved: () -> String?): String? =
         (component ?: limitedTo ?: resolved())?.takeIf { it != CHOOSER }
 
-    private fun activityOf(context: Context): Activity? {
+    fun activityOf(context: Context): Activity? {
         var at: Context? = context
         while (at != null && at !is Activity) at = (at as? ContextWrapper)?.baseContext
         return at as? Activity
