@@ -24,7 +24,18 @@ class ButtonFitTest {
     fun `a button wider than the row still has its line`() =
         assertEquals(listOf(listOf(0), listOf(1), listOf(2)), lines(50))
 
-    private fun fit(room: Int) = SegmentFit.of(listOf(100f, 50f, 60f), listOf(10, 10, 10), room)
+    private val labels = listOf(100f, 50f, 60f)
+
+    private fun fit(room: Int, widthsAt: (Float) -> List<Float> = { scale -> labels.map { it * scale } }) =
+        SegmentFit.of(listOf(10, 10, 10), room, widthsAt)
+
+    @Test
+    fun `labels that shrink less than their size does still fit`() {
+        val rounded = { scale: Float -> labels.map { it * scale + if (scale < 1f) 4f else 0f } }
+        val (shares, scale) = fit(200, rounded)
+        assertTrue(shares.sum() <= 200f)
+        assertEquals(rounded(scale).map { kotlin.math.ceil(it) + 10 }, shares)
+    }
 
     @Test
     fun `segments are equal while the longest label fits one`() =

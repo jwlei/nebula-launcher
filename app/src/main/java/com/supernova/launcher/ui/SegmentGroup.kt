@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
@@ -46,6 +47,7 @@ private class LabelFitter(private val row: LinearLayout) {
 
     // The labels' own size, before any shrinking.
     private var fullSize = 0f
+    private val paint = TextPaint()
 
     // Before the row measures its cells.
     fun fit(widthMeasureSpec: Int) {
@@ -55,10 +57,9 @@ private class LabelFitter(private val row: LinearLayout) {
         val room = MeasureSpec.getSize(widthMeasureSpec) - taken
         if (room <= 0 || cells.isEmpty()) return
         if (fullSize == 0f) fullSize = cells.first().second.textSize
-        val texts = cells.map { (_, label) -> widthOf(label) * fullSize / label.textSize }
         // A pixel over, for the rounding of the shares.
         val sides = cells.map { (_, label) -> label.paddingLeft + label.paddingRight + 1 }
-        val fit = SegmentFit.of(texts, sides, room)
+        val fit = SegmentFit.of(sides, room) { scale -> cells.map { (_, label) -> widthOf(label, fullSize * scale) } }
         val filled = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.EXACTLY
         cells.forEachIndexed { index, (cell, label) ->
             val size = fullSize * fit.textScale
@@ -73,9 +74,11 @@ private class LabelFitter(private val row: LinearLayout) {
         cell as? TextView ?: (cell as? ViewGroup)?.descendants?.filterIsInstance<TextView>()?.firstOrNull()
 
     // As drawn: in capitals where the label is.
-    private fun widthOf(label: TextView): Float {
+    private fun widthOf(label: TextView, size: Float): Float {
         val shown = label.transformationMethod?.getTransformation(label.text, label) ?: label.text
-        return label.paint.measureText(shown.toString())
+        paint.set(label.paint)
+        paint.textSize = size
+        return paint.measureText(shown.toString())
     }
 
     // Not the toggle group's own, which lay a segment's line over the next's.
@@ -86,20 +89,25 @@ private class LabelFitter(private val row: LinearLayout) {
 // Each segment's share of the row, and what its text is scaled by.
 data class SegmentFit(val shares: List<Float>, val textScale: Float) {
     companion object {
-        // `texts` the labels' widths at full size, `sides` the padding of each.
-        fun of(texts: List<Float>, sides: List<Int>, room: Int): SegmentFit {
-            val wanted = texts.zip(sides) { text, side -> ceil(text) + side }
+        // `sides` the padding of each, `widthsAt` the labels' widths at a
+        // scale: letters are rounded at each size, so half the size is not
+        // half the width.
+        fun of(sides: List<Int>, room: Int, widthsAt: (Float) -> List<Float>): SegmentFit {
+            fun wantedAt(scale: Float) = widthsAt(scale).zip(sides) { text, side -> ceil(text) + side }
+            val wanted = wantedAt(1f)
             val spare = room - wanted.sum()
             return when {
                 wanted.max() * wanted.size <= room -> SegmentFit(wanted.map { 1f }, 1f)
                 spare >= 0 -> SegmentFit(wanted.map { it + spare / wanted.size }, 1f)
                 else -> {
-                    val scale = ((room - sides.sum() - texts.size) / texts.sum()).coerceIn(MIN_SCALE, 1f)
-                    SegmentFit(texts.zip(sides) { text, side -> ceil(text * scale) + side }, scale)
+                    val scale = generateSequence(1f - STEP) { it - STEP }.takeWhile { it > MIN_SCALE }
+                        .firstOrNull { wantedAt(it).sum() <= room } ?: MIN_SCALE
+                    SegmentFit(wantedAt(scale), scale)
                 }
             }
         }
 
         private const val MIN_SCALE = 0.6f
+        private const val STEP = 0.02f
     }
 }

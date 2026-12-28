@@ -89,14 +89,15 @@ class TextFitTest {
         assertEquals(5, shown.findViewById<TextView>(R.id.widgetMediaArtist).maxLines)
     }
 
-    // Each language at the usual font size and at a large one.
+    // Each language at the usual font size and at a large one, on two of the
+    // usual screens: sizes round differently on each.
     private fun eachLanguage(faultsIn: (Context) -> List<String>) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val found = mutableListOf<String>()
-        for (language in AppLanguage.LANGUAGES) for (scale in FONT_SCALES) {
+        for (language in AppLanguage.LANGUAGES) for (scale in FONT_SCALES) for (dpi in DENSITIES) {
             instrumentation.runOnMainSync {
-                val context = contextIn(instrumentation.targetContext, language.tag, scale)
-                found += faultsIn(context).map { "${language.tag} at $scale, $it" }
+                val context = contextIn(instrumentation.targetContext, language.tag, scale, dpi)
+                found += faultsIn(context).map { "${language.tag} at $scale and $dpi dpi, $it" }
             }
         }
         assertEquals("", found.joinToString("\n"))
@@ -104,10 +105,11 @@ class TextFitTest {
 
     // An AppCompat dialog's, never shown: its inflater makes the buttons
     // Material ones, as an activity's does.
-    private fun contextIn(base: Context, tag: String, scale: Float): Context {
+    private fun contextIn(base: Context, tag: String, scale: Float, dpi: Int): Context {
         val config = Configuration(base.resources.configuration).apply {
             setLocale(Locale.forLanguageTag(tag))
             fontScale = scale
+            densityDpi = dpi
         }
         val dialog = AppCompatDialog(base.createConfigurationContext(config), R.style.Theme_Supernova)
         dialog.create()
@@ -178,6 +180,7 @@ class TextFitTest {
         const val SIDE_DP = 16
         const val FIRST_CJK = '\u2E80'
         val FONT_SCALES = listOf(1f, 1.3f)
+        val DENSITIES = listOf(420, 480)
 
         // The picture of the Media widget: its song is cut as a real one is.
         const val SAMPLE_SONG = "widget_media_preview"
