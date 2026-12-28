@@ -2,6 +2,7 @@ package com.supernova.launcher
 
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.SystemClock
 import android.view.Gravity
 import android.view.InputDevice
@@ -9,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.recyclerview.widget.RecyclerView
@@ -21,10 +23,13 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.tabs.TabLayout
+import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.TopRowPins
+import com.supernova.launcher.data.TopRowPlace
 import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
@@ -274,8 +279,7 @@ class PageSwipeTest {
     fun aDrawerSwipeBroughtBackStaysInItsTab() {
         for (style in listOf(DrawerStyle.PAGED_GRID, DrawerStyle.VERTICAL_GRID, DrawerStyle.VERTICAL_LIST)) {
             openDrawer(style) {
-                val apps = graph.catalog.listLaunchableApps().take(TAB_APPS)
-                    .map { "${it.userSerial}/${it.packageName}/${it.className}" }.toSet()
+                val apps = someApps(TAB_APPS)
                 set(Pref.drawerGroups, listOf("One", "Two").map { DrawerGroup(it, apps, id = it).encode() }.toSet())
                 set(Pref.drawerDefaultTab, "One")
                 set(Pref.drawerTabsNoSwipe, false)
@@ -307,6 +311,118 @@ class PageSwipeTest {
         }
         assertNoStrays()
     }
+
+    // Horizontal pages with Swipe between tabs on: past a tab's last page the
+    // next tab's first comes in with the finger, and back from there its last.
+    @Test
+    fun theNextTabsPageComesInUnderTheFinger() {
+        openDrawer(DrawerStyle.PAGED_GRID) {
+            set(Pref.drawerInfiniteScroll, false)
+            set(Pref.drawerGroups, setOf(DrawerGroup("One", someApps(TAB_APPS), id = "One").encode()))
+            set(Pref.drawerDefaultTab, "")
+            set(Pref.drawerTabsLoop, false)
+            set(Pref.drawerExtras, DrawerExtras(drawerPagesSwipeTabs = true).encode())
+        }
+        animations(on = true)
+        val home = pager
+        val tabs = onMain { home.rootView.findViewById<TabLayout>(R.id.drawerTabs) }
+        pager = onMain { home.rootView.findViewById(R.id.drawerPager) }
+        val list = pager.parent as ViewGroup
+        val last = onMain { checkNotNull(pager.adapter).itemCount - 1 }
+        assertTrue("one page only", last > 0)
+
+        // Between the tab's own pages the pager turns, and nothing else moves.
+        startOn(last - 1)
+        drag(FAR, SLOW_MS, restMs = REST_MS) { assertEquals(0f, onMain { list.translationX }) }
+        awaitRest()
+        assertEquals(last to 0, onMain { pager.currentItem to tabs.selectedTabPosition })
+
+        // Halfway to the next tab, and let go short of it.
+        drag(OUT, SLOW_MS, restMs = REST_MS) { assertNeighbourIn(list, side = 1) }
+        SystemClock.sleep(SETTLED_MS)
+        assertEquals("let go short", last to 0, onMain { pager.currentItem to tabs.selectedTabPosition })
+        assertEquals(0f, onMain { list.translationX })
+
+        drag(FAR, SLOW_MS, restMs = REST_MS) { assertNeighbourIn(list, side = 1) }
+        SystemClock.sleep(SETTLED_MS)
+        assertEquals("the next tab's first", 0 to 1, onMain { pager.currentItem to tabs.selectedTabPosition })
+
+        // Nothing past the last tab: the pages give a little and come back.
+        drag(FAR, SLOW_MS)
+        SystemClock.sleep(SETTLED_MS)
+        assertEquals("the last tab", 0 to 1, onMain { pager.currentItem to tabs.selectedTabPosition })
+
+        drag(-FAR, SLOW_MS, restMs = REST_MS) { assertNeighbourIn(list, side = -1) }
+        SystemClock.sleep(SETTLED_MS)
+        assertEquals("All's last", last to 0, onMain { pager.currentItem to tabs.selectedTabPosition })
+        pager = home
+        closeDrawer()
+    }
+
+    // Every icon and name of the page that comes in stands where it stays once
+    // the tab is there: with the favorites row on the first page at either end,
+    // and a dock that one tab has and the other hasn't.
+    @Test
+    fun theNextTabsPageStaysWhereItCameIn() {
+        val pins = graph.catalog.listLaunchableApps().take(2)
+        for (place in TopRowPlace.entries) {
+            openDrawer(DrawerStyle.PAGED_GRID) {
+                set(Pref.drawerInfiniteScroll, false)
+                set(Pref.drawerRows, 4)
+                set(Pref.drawerGroups, setOf(DrawerGroup("One", someApps(TAB_APPS), id = "One").encode()))
+                set(Pref.drawerDefaultTab, "")
+                set(Pref.drawerFrequentRow, true)
+                val docked = pins.map { DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
+                val keys = pins.map(TopRowPins::keyOf)
+                val row = TopRowPins(pins = keys, perTab = true, tabs = mapOf("One" to keys), place = place)
+                val dock = DrawerDock(enabled = true, perTab = true, entries = mapOf("One" to docked))
+                set(Pref.drawerExtras, DrawerExtras(drawerPagesSwipeTabs = true, topRow = row, dock = dock).encode())
+            }
+            animations(on = true)
+            val home = pager
+            pager = onMain { home.rootView.findViewById(R.id.drawerPager) }
+            val list = pager.parent as ViewGroup
+            startOn(onMain { checkNotNull(pager.adapter).itemCount - 1 })
+            for (way in listOf(FAR, -FAR)) {
+                var came = emptyList<String>()
+                drag(way, SLOW_MS, restMs = REST_MS) {
+                    came = onMain { standing(list, list.getChildAt(list.indexOfChild(pager) + 1)) }
+                }
+                SystemClock.sleep(SETTLED_MS)
+                val stays = onMain {
+                    val pages = (pager.getChildAt(0) as RecyclerView).layoutManager
+                    standing(list, checkNotNull(pages?.findViewByPosition(pager.currentItem)))
+                }
+                assertTrue("nothing came in", came.isNotEmpty())
+                assertEquals("$place, $way", came.joinToString("\n"), stays.joinToString("\n"))
+            }
+            pager = home
+            closeDrawer()
+        }
+    }
+
+    // What a page draws, each with its place in the drawer's list.
+    private fun standing(list: ViewGroup, page: View): List<String> {
+        if (page.visibility != View.VISIBLE) return emptyList()
+        if (page is ViewGroup && page.childCount > 0) {
+            return (0 until page.childCount).flatMap { standing(list, page.getChildAt(it)) }
+        }
+        val at = Rect(0, 0, page.width, page.height).also { list.offsetDescendantRectToMyCoords(page, it) }
+        return listOf("${(page as? TextView)?.text ?: page.javaClass.simpleName} ${at.toShortString()}")
+    }
+
+    // The next tab's page stands a width beside the pager, with apps on it,
+    // both as far over as the finger went.
+    private fun assertNeighbourIn(list: ViewGroup, side: Int) = onMain {
+        val page = list.getChildAt(list.indexOfChild(pager) + 1) as RecyclerView
+        assertTrue("the pages didn't follow: ${list.translationX}", list.translationX * -side > list.width / 10f)
+        assertTrue("no page beside them", page.isShown && page.childCount > 0)
+        assertEquals(side * list.width.toFloat(), page.translationX)
+        assertEquals("not the pager's place", pager.paddingTop to pager.getChildAt(0).height, page.top to page.height)
+    }
+
+    private fun someApps(count: Int): Set<String> = graph.catalog.listLaunchableApps().take(count)
+        .map { "${it.userSerial}/${it.packageName}/${it.className}" }.toSet()
 
     // Every way that went wrong, not only the first.
     private val strays = mutableListOf<String>()

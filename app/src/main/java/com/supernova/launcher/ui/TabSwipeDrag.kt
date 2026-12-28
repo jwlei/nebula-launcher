@@ -37,6 +37,10 @@ internal class TabSwipeDrag(
     interface Host {
         fun swipeable(): Boolean
 
+        // Nebula: whether the pages under the finger still turn that way
+        // (+1 the next, -1 the previous): a pager's own swipe, until its end.
+        fun canPage(delta: Int): Boolean = false
+
         // Whether there is a tab that way (+1 the next, -1 the previous).
         fun hasTab(delta: Int): Boolean
 
@@ -86,6 +90,10 @@ internal class TabSwipeDrag(
     private var tracker: VelocityTracker? = null
     private val pointer = ActivePointer()
 
+    // Nebula: from a lift that changes tab until that tab shows.
+    var leaving = false
+        private set
+
     // The list's settle after a lift. Until it lands the list sits a whole
     // width over and the neighbouring tab under the finger is only a picture
     // of it (onOffset), so a press then is held and the settle hurried
@@ -107,11 +115,14 @@ internal class TabSwipeDrag(
             }
             MotionEvent.ACTION_MOVE -> {
                 tracker?.addOnScreen(e)
+                // Before canPage: a finger the pager had first, and brought
+                // back, set out that way too (SwipeTurn).
                 setOut.move(pointer.rawX(e))
                 val dx = abs(pointer.rawX(e) - downX)
                 val dy = abs(pointer.rawY(e) - downY)
                 sideways = PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false
-                if (dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()) start(rv, pointer.rawX(e))
+                val across = dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()
+                if (across && !host.canPage(if (pointer.rawX(e) < downX) 1 else -1)) start(rv, pointer.rawX(e))
             }
             MotionEvent.ACTION_POINTER_UP -> pointer.pointerUp(e)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -189,7 +200,11 @@ internal class TabSwipeDrag(
         val delta = if (cancelled || width <= 0f) 0 else target(dx, velocity, width)
         if (delta != 0 && host.hasTab(delta)) {
             // On a whole width over, where the next tab sits.
-            settleTo(-delta * width, abs(velocity)) { host.onLanded(delta) }
+            leaving = true
+            settleTo(-delta * width, abs(velocity)) {
+                host.onLanded(delta)
+                list.post { leaving = false }
+            }
         } else {
             // Back in place.
             settleTo(0f, abs(velocity)) { host.onMoving(false) }

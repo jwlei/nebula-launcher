@@ -7,92 +7,48 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.sign
 
 // Swipe between tabs in the Horizontal pages style (Supernova #712).
 class DrawerPageTabsTest {
 
-    private val width = 1000
-    private val minFling = 100
-
-    private fun turn(
-        dx: Float, dy: Float = 0f, velocity: Float = 0f, setOut: Float = sign(dx), rtl: Boolean = false
-    ) = PageLift(dx, dy, velocity, setOut).turn(width, minFling, rtl)
-
-    private fun toTab(index: Int, lastPage: Boolean) = PageMove.ToTab(index, lastPage)
+    private fun beside(tab: Int, delta: Int, tabs: Int = 3, loop: Boolean = false) =
+        DrawerPageTabs.beside(tab, tabs, delta, loop)
 
     @Test
-    fun `between a tab's ends a swipe turns the page`() {
-        assertEquals(PageMove.Turn, PageSpot(0, 3, tab = 1, tabs = 3).swiped(forward = true, loopTabs = true))
-        assertEquals(PageMove.Turn, PageSpot(1, 3, tab = 1, tabs = 3).swiped(forward = true, loopTabs = false))
-        assertEquals(PageMove.Turn, PageSpot(1, 3, tab = 1, tabs = 3).swiped(forward = false, loopTabs = false))
-        assertEquals(PageMove.Turn, PageSpot(2, 3, tab = 2, tabs = 3).swiped(forward = false, loopTabs = true))
-    }
-
-    @Test
-    fun `past the last page is the next tab's first, before the first the previous tab's last`() {
-        assertEquals(toTab(2, false), PageSpot(2, 3, tab = 1, tabs = 3).swiped(forward = true, loopTabs = false))
-        assertEquals(toTab(0, true), PageSpot(0, 3, tab = 1, tabs = 3).swiped(forward = false, loopTabs = false))
+    fun `the tab beside one is the bar's next or previous`() {
+        assertEquals(2, beside(tab = 1, delta = 1))
+        assertEquals(0, beside(tab = 1, delta = -1))
     }
 
     @Test
     fun `the bar's two ends stop the swipe unless tabs loop`() {
-        val end = PageSpot(2, 3, tab = 2, tabs = 3)
-        val start = PageSpot(0, 3, tab = 0, tabs = 3)
-        assertEquals(PageMove.Stay, end.swiped(forward = true, loopTabs = false))
-        assertEquals(PageMove.Stay, start.swiped(forward = false, loopTabs = false))
-        assertEquals(toTab(0, false), end.swiped(forward = true, loopTabs = true))
-        assertEquals(toTab(2, true), start.swiped(forward = false, loopTabs = true))
+        assertNull(beside(tab = 2, delta = 1))
+        assertNull(beside(tab = 0, delta = -1))
+        assertEquals(0, beside(tab = 2, delta = 1, loop = true))
+        assertEquals(2, beside(tab = 0, delta = -1, loop = true))
     }
 
     @Test
-    fun `one page, or an empty tab, is both ends`() {
-        for (spot in listOf(PageSpot(0, 1, tab = 1, tabs = 3), PageSpot(0, 0, tab = 1, tabs = 3))) {
-            assertEquals(toTab(2, false), spot.swiped(forward = true, loopTabs = false))
-            assertEquals(toTab(0, true), spot.swiped(forward = false, loopTabs = false))
-        }
+    fun `two looping tabs are on both sides of each other`() {
+        assertEquals(1, beside(tab = 0, delta = 1, tabs = 2, loop = true))
+        assertEquals(1, beside(tab = 0, delta = -1, tabs = 2, loop = true))
     }
 
     @Test
     fun `with one tab or none there is nowhere to go`() {
-        for (spot in listOf(PageSpot(0, 1, tab = 0, tabs = 1), PageSpot(0, 1, tab = -1, tabs = 0))) {
-            assertEquals(PageMove.Stay, spot.swiped(forward = true, loopTabs = true))
-            assertEquals(PageMove.Stay, spot.swiped(forward = false, loopTabs = true))
+        for (loop in listOf(true, false)) for (delta in listOf(1, -1)) {
+            assertNull(beside(tab = 0, delta = delta, tabs = 1, loop = loop))
+            assertNull(beside(tab = -1, delta = delta, tabs = 0, loop = loop))
+            assertNull("none selected", beside(tab = -1, delta = delta, loop = loop))
         }
-        assertEquals(PageMove.Turn, PageSpot(0, 2, tab = 0, tabs = 1).swiped(forward = true, loopTabs = true))
     }
 
     @Test
-    fun `a page turns on a fling its way or past half the width`() {
-        assertEquals(true, turn(dx = -80f, velocity = -900f))
-        assertEquals(false, turn(dx = 80f, velocity = 900f))
-        assertEquals(true, turn(dx = -600f))
-        assertNull(turn(dx = -400f))
-        assertNull("flung back", turn(dx = -600f, velocity = 900f))
-        assertNull("no move", turn(dx = 0f))
-    }
-
-    @Test
-    fun `a swipe brought back past its start turns nothing short of half the width`() {
-        assertNull(turn(dx = 80f, velocity = 900f, setOut = -1f))
-        assertNull(turn(dx = -80f, velocity = -900f, setOut = 1f))
-        assertEquals(false, turn(dx = 600f, velocity = 900f, setOut = -1f))
-    }
-
-    @Test
-    fun `a swipe up or down turns nothing`() {
-        assertNull(turn(dx = -80f, dy = 300f, velocity = -900f))
-        assertNull(turn(dx = 600f, dy = -601f))
-    }
-
-    // Right to left the next page is on the left, so the finger goes right to
-    // it, and past the last page to the bar's next tab.
-    @Test
-    fun `right to left mirrors the finger, not the tabs' order`() {
-        assertEquals(false, turn(dx = -600f, rtl = true))
-        val forward = turn(dx = 80f, velocity = 900f, rtl = true)
-        assertEquals(true, forward)
-        assertEquals(toTab(1, false), PageSpot(1, 2, tab = 0, tabs = 2).swiped(forward == true, loopTabs = false))
+    fun `a tab comes in on the page next to the one left`() {
+        assertEquals("forward", 0, DrawerPageTabs.landing(pages = 3, delta = 1))
+        assertEquals("back", 2, DrawerPageTabs.landing(pages = 3, delta = -1))
+        assertEquals("picked on the bar", 0, DrawerPageTabs.landing(pages = 3, delta = 0))
+        for (pages in 0..1) assertEquals(0, DrawerPageTabs.landing(pages, delta = -1))
     }
 
     @Test
@@ -103,5 +59,10 @@ class DrawerPageTabsTest {
         assertFalse(DrawerPageTabs.pagesLoop(both, hasTabs = true))
         assertTrue(DrawerPageTabs.pagesLoop(both, hasTabs = false))
         assertFalse(DrawerPageTabs.pagesLoop(both.copy(drawerInfiniteScroll = false), hasTabs = false))
+    }
+
+    @Test
+    fun `it is off until turned on`() {
+        assertFalse(DrawerPageTabs.on(LauncherPrefs()))
     }
 }

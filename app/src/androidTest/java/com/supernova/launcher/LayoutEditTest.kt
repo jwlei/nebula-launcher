@@ -419,6 +419,8 @@ class LayoutEditTest {
         val dx = if (pager.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL) -quarter else quarter
         fun swipe(distance: Int) {
             device.swipe(area.centerX() + distance, area.centerY(), area.centerX() - distance, area.centerY(), 22)
+            // The next tab's page slides the rest of the way in first.
+            Thread.sleep(3 * SETTLE_MS)
             device.waitForIdle()
         }
         swipe(dx)
