@@ -1622,7 +1622,14 @@ class LauncherActivity :
     private fun waitsUnseen(colors: android.app.WallpaperColors?, turned: Boolean): Boolean {
         val live = com.supernova.launcher.ui.backdrop.LiveWallpaper.name(this)
         val playsOn = liveColors.playsOn(colors != null, live)
-        liveColorsWait = playsOn && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        val started = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+        if (!started && !wearsHandled) {
+            unseenColors = true
+            binding.root.removeCallbacks(wearUnseen)
+            binding.root.postDelayed(wearUnseen, UNSEEN_COLORS_MS)
+            return true
+        }
+        liveColorsWait = playsOn && started
         if (liveColorsWait && turned) {
             applyBarIcons(viewModel.state.value.prefs)
             redrawOnWallpaper()
@@ -1636,9 +1643,30 @@ class LauncherActivity :
     private fun wearLiveColors() {
         if (liveColorsWait && isChangingConfigurations) com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
         if (!liveColorsWait || isChangingConfigurations || !homeIsClear()) return
+        wearHandledColors()
+    }
+
+    private fun wearHandledColors() {
         val colors = handledWallpaperColors
         handledWallpaperColors = null
+        wearsHandled = true
         wallpaperColorsListener.onColorsChanged(colors, WallpaperManager.FLAG_SYSTEM)
+        wearsHandled = false
+    }
+
+    // Nebula: colours reported while the home screen is out of sight are worn
+    // there, once a run of them has settled: each built every page again, or
+    // the whole screen. Back before that, they are worn as it starts.
+    private var wearsHandled = false
+    private var unseenColors = false
+    private val wearUnseen = Runnable(::wearUnseenColors)
+
+    private fun wearUnseenColors() {
+        if (!unseenColors) return
+        unseenColors = false
+        binding.root.removeCallbacks(wearUnseen)
+        // Made anew as it goes, it only has to read them as they are.
+        if (isDestroyed) com.supernova.launcher.ui.theme.Styles.onWallpaperChanged() else wearHandledColors()
     }
 
     private val wallpaperColorsListener =
@@ -1722,6 +1750,7 @@ class LauncherActivity :
         // first, and the window it is on may be handed to the next instance.
         if (::binding.isInitialized) binding.root.viewTreeObserver.removeOnPreDrawListener(dockChromeWatch)
         super.onDestroy()
+        wearUnseenColors()
     }
 
     // Refreshes dynamic calendar icons when the day rolls over while the
@@ -1809,6 +1838,7 @@ class LauncherActivity :
         MainStallWatch.start()
         SupernovaNotificationListener.homeShown(true)
         startedSinceResume = true
+        wearUnseenColors()
         widgets.startListening()
         val filter = android.content.IntentFilter().apply {
             addAction(Intent.ACTION_DATE_CHANGED)
@@ -8415,6 +8445,9 @@ class LauncherActivity :
         // but not resumed (a see-through activity over the home screen), it
         // draws after this.
         private const val RESTART_HOLD_MS = 400L
+
+        // Nebula: how long the wallpaper's colours have to stand, unseen.
+        private const val UNSEEN_COLORS_MS = 1_000L
         private const val STATE_PAGE = "workspace_page"
 
         // Every live launcher activity, for closeOtherLaunchers. Main thread
