@@ -20,12 +20,17 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.tabs.TabLayout
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.ExternalActions
+import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.currentWorkspaceCanvas
 import com.supernova.launcher.ui.turnTo
 import kotlinx.coroutines.flow.first
@@ -38,6 +43,8 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
+import kotlin.math.sign
 
 // Nebula: home page swipes with a real finger's timing (#29): where a swipe
 // ends with animations off, and what a press while a page settles does with
@@ -216,6 +223,126 @@ class PageSwipeTest {
         device.pressBack()
     }
 
+    // A swipe begun towards one page and brought back before the lift, a
+    // little short of the press, on it and a little past it.
+    @Test
+    fun aHomeSwipeBroughtBackStaysOnItsPage() {
+        for (loops in listOf(false, true)) {
+            runBlocking { graph.preferences.set(Pref.infiniteScroll, loops) }
+            val page = if (loops) PAGES + 1 else 1
+            await("the pages") { checkNotNull(pager.adapter).itemCount == if (loops) PAGES * COPIES else PAGES }
+            for (effect in listOf(ScrollEffect.NONE, ScrollEffect.CUBE)) {
+                runBlocking { graph.preferences.set(Pref.scrollEffect, effect) }
+                for (on in listOf(true, false)) {
+                    animations(on)
+                    staysOn(page, "loops $loops, $effect, animations $on")
+                }
+            }
+        }
+        assertNoStrays()
+    }
+
+    @Test
+    fun aHomeSwipeBroughtFarPastItsStartTurnsThePageThere() {
+        for (on in listOf(true, false)) {
+            animations(on)
+            startOn(1)
+            outAndBack(pager, out = -FLICK, past = FAR)
+            awaitRest()
+            assertEquals("animations $on", 2, onMain { pager.currentItem })
+        }
+    }
+
+    @Test
+    fun aDrawerPageSwipeBroughtBackStaysOnItsPage() {
+        for (loops in listOf(false, true)) {
+            openDrawer(DrawerStyle.PAGED_GRID) { set(Pref.drawerInfiniteScroll, loops) }
+            val home = pager
+            pager = onMain { home.rootView.findViewById(R.id.drawerPager) }
+            val page = onMain { pager.currentItem } + 1
+            for (on in listOf(true, false)) {
+                animations(on)
+                staysOn(page, "drawer, loops $loops, animations $on")
+            }
+            pager = home
+            closeDrawer()
+        }
+        assertNoStrays()
+    }
+
+    @Test
+    fun aDrawerSwipeBroughtBackStaysInItsTab() {
+        for (style in listOf(DrawerStyle.PAGED_GRID, DrawerStyle.VERTICAL_GRID, DrawerStyle.VERTICAL_LIST)) {
+            openDrawer(style) {
+                val apps = graph.catalog.listLaunchableApps().take(TAB_APPS)
+                    .map { "${it.userSerial}/${it.packageName}/${it.className}" }.toSet()
+                set(Pref.drawerGroups, listOf("One", "Two").map { DrawerGroup(it, apps, id = it).encode() }.toSet())
+                set(Pref.drawerDefaultTab, "One")
+                set(Pref.drawerTabsNoSwipe, false)
+                set(Pref.drawerExtras, DrawerExtras(drawerPagesSwipeTabs = true).encode())
+            }
+            val tabs = onMain { pager.rootView.findViewById<TabLayout>(R.id.drawerTabs) }
+            val touched = onMain {
+                val id = if (style == DrawerStyle.PAGED_GRID) R.id.drawerPager else R.id.drawerRecycler
+                pager.rootView.findViewById<View>(id)
+            }
+            animations(on = true)
+            await("$style: not on the middle of three tabs") { tabs.tabCount == 3 && tabs.selectedTabPosition == 1 }
+            for (out in listOf(OUT, -OUT)) for (past in PASTS) {
+                outAndBack(touched, out, past)
+                SystemClock.sleep(SETTLED_MS)
+                val now = onMain { tabs.selectedTabPosition }
+                if (now != 1) strays += "$style, out $out and $past past: on tab $now, not 1"
+                onMain { tabs.getTabAt(1)?.takeUnless { it.isSelected }?.select() }
+                SystemClock.sleep(SETTLED_MS)
+            }
+            // Brought on past half the width it does change tab.
+            outAndBack(touched, out = -FLICK, past = FAR)
+            SystemClock.sleep(SETTLED_MS)
+            assertEquals("$style, far past", 2, onMain { tabs.selectedTabPosition })
+            drag(-FLICK, FLICK_MS, on = touched)
+            SystemClock.sleep(SETTLED_MS)
+            assertEquals("$style, flung", 1, onMain { tabs.selectedTabPosition })
+            closeDrawer()
+        }
+        assertNoStrays()
+    }
+
+    // Every way that went wrong, not only the first.
+    private val strays = mutableListOf<String>()
+
+    private fun assertNoStrays() = assertTrue(strays.joinToString("\n"), strays.isEmpty())
+
+    private fun staysOn(page: Int, how: String) {
+        for (out in listOf(OUT, -OUT)) for (past in PASTS) {
+            startOn(page)
+            outAndBack(pager, out, past)
+            awaitRest()
+            val now = onMain { pager.currentItem }
+            if (now != page) strays += "$how, out $out and $past past: on $now, not $page"
+        }
+    }
+
+    private fun openDrawer(style: DrawerStyle, more: suspend LauncherPreferences.() -> Unit) {
+        runBlocking {
+            graph.preferences.set(Pref.drawerStyle, style)
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRememberPosition, false)
+            // A new emulator's few apps fit on one page of the usual grid.
+            graph.preferences.set(Pref.drawerColumns, 3)
+            graph.preferences.set(Pref.drawerRows, 2)
+            graph.preferences.more()
+        }
+        context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
+        assertTrue(shows(if (style == DrawerStyle.PAGED_GRID) "drawerPager" else "drawerRecycler"))
+        device.waitForIdle()
+    }
+
+    private fun closeDrawer() {
+        device.pressBack()
+        assertTrue(device.wait(Until.gone(By.res(context.packageName, "drawerSheet")), WAIT_MS))
+    }
+
     // The stretch at the last page's edge drew the pages cut at the pager's
     // own top, so a widget reaching up behind the status bar lost that part.
     @Test
@@ -269,19 +396,39 @@ class PageSwipeTest {
 
     // A finger that goes the part of a page's width to the left (or right,
     // below 0) and the part `up` of its height, then lies still for restMs
-    // before it lifts. The events carry the times they were due, not when they
-    // got sent: a busy emulator sends them late, and a flick with a gap before
-    // its lift is a finger that stopped, which rightly turns no page.
-    private fun drag(part: Float, ms: Long, restMs: Long = 0L, up: Float = 0f, beforeLift: () -> Unit = {}) {
-        val (left, width, y) = onMain {
-            val at = IntArray(2).also(pager::getLocationOnScreen)
-            Triple(at[0], pager.width, at[1] + pager.height * PRESS_Y)
+    // before it lifts.
+    private fun drag(
+        part: Float, ms: Long, restMs: Long = 0L, up: Float = 0f, on: View = pager, beforeLift: () -> Unit = {}
+    ) = trace(on, HALF + part / 2, ms, restMs, beforeLift) { moved -> part * moved to up * moved }
+
+    // One that goes `out` that way first, and is brought back as fast to where
+    // it was pressed and `past` it, the lift still at speed.
+    private fun outAndBack(on: View, out: Float, past: Float) {
+        val back = -sign(out) * past
+        val turnAt = abs(out) / (abs(out) + abs(back - out))
+        trace(on, HALF + (out + back) / 2, OUT_AND_BACK_MS) { moved ->
+            val part = if (moved < turnAt) out * moved / turnAt else out + (back - out) * (moved - turnAt) / (1 - turnAt)
+            part to 0f
         }
-        val from = left + width * (HALF + part / 2)
+    }
+
+    // `path`: how far the finger is, left and up in parts of the view, by the
+    // part of the time gone. The events carry the times they were due, not
+    // when they got sent: a busy emulator sends them late, and a flick with a
+    // gap before its lift is a finger that stopped, which rightly turns no page.
+    private fun trace(
+        on: View, start: Float, ms: Long, restMs: Long = 0L, beforeLift: () -> Unit = {},
+        path: (Float) -> Pair<Float, Float>
+    ) {
+        val (left, width, y) = onMain {
+            val at = IntArray(2).also(on::getLocationOnScreen)
+            Triple(at[0], on.width, at[1] + on.height * PRESS_Y)
+        }
         val down = SystemClock.uptimeMillis()
         fun send(action: Int, moved: Float, atMs: Long) {
-            val x = from - width * part * moved
-            val event = MotionEvent.obtain(down, down + atMs, action, x, y - pager.height * up * moved, 0)
+            val (part, up) = path(moved)
+            val x = left + width * (start - part)
+            val event = MotionEvent.obtain(down, down + atMs, action, x, y - on.height * up, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             // The lift waits until the launcher is done with it.
             instrumentation.uiAutomation.injectInputEvent(event, action == MotionEvent.ACTION_UP)
@@ -289,9 +436,10 @@ class PageSwipeTest {
         }
         send(MotionEvent.ACTION_DOWN, 0f, atMs = 0)
         val steps = (ms / STEP_MS).toInt()
+        val moves = path(1f) != 0f to 0f || path(HALF) != 0f to 0f
         for (step in 1..steps) {
             SystemClock.sleep(STEP_MS)
-            if (part != 0f || up != 0f) send(MotionEvent.ACTION_MOVE, step / steps.toFloat(), step * STEP_MS)
+            if (moves) send(MotionEvent.ACTION_MOVE, step / steps.toFloat(), step * STEP_MS)
         }
         if (restMs > 0) {
             SystemClock.sleep(restMs)
@@ -348,6 +496,12 @@ class PageSwipeTest {
         const val REST_MS = 300L
         const val TAP_MS = 24L
         const val HALF = 0.5f
+        const val OUT = 0.3f
+        const val OUT_AND_BACK_MS = 240L
+        val PASTS = listOf(-0.05f, 0f, 0.08f)
+        const val TAB_APPS = 4
+        // Past a tab's settle.
+        const val SETTLED_MS = 900L
         const val CLEAR_X = 0.35f
         // Low on the page, off a new layout's icons.
         const val PRESS_Y = 0.6f

@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.sign
 
 // Swipe between tabs in the Horizontal pages style (Supernova #712).
 class DrawerPageTabsTest {
@@ -14,8 +15,9 @@ class DrawerPageTabsTest {
     private val width = 1000
     private val minFling = 100
 
-    private fun turn(dx: Float, dy: Float = 0f, velocity: Float = 0f, rtl: Boolean = false) =
-        PageLift(dx, dy, velocity).turn(width, minFling, rtl)
+    private fun turn(
+        dx: Float, dy: Float = 0f, velocity: Float = 0f, setOut: Float = sign(dx), rtl: Boolean = false
+    ) = PageLift(dx, dy, velocity, setOut).turn(width, minFling, rtl)
 
     private fun toTab(index: Int, lastPage: Boolean) = PageMove.ToTab(index, lastPage)
 
@@ -68,6 +70,13 @@ class DrawerPageTabsTest {
         assertNull(turn(dx = -400f))
         assertNull("flung back", turn(dx = -600f, velocity = 900f))
         assertNull("no move", turn(dx = 0f))
+    }
+
+    @Test
+    fun `a swipe brought back past its start turns nothing short of half the width`() {
+        assertNull(turn(dx = 80f, velocity = 900f, setOut = -1f))
+        assertNull(turn(dx = -80f, velocity = -900f, setOut = 1f))
+        assertEquals(false, turn(dx = 600f, velocity = 900f, setOut = -1f))
     }
 
     @Test
