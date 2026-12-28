@@ -281,7 +281,10 @@ class LauncherPreferences(private val context: Context) {
             prefs[Pref.drawerGroups.key] = SmartGroupPlan.withoutFolders(made, gone)
             editDrawerExtras(prefs) {
                 it.copy(
-                    smartKind = kind, dock = it.dock.withoutFolders(gone), topRow = it.topRow.withoutTabs(tabsGone)
+                    smartKind = kind,
+                    smartConfirmed = SmartGroupPlan.confirmedAfter(it.smartConfirmed, outcome),
+                    dock = it.dock.withoutFolders(gone),
+                    topRow = it.topRow.withoutTabs(tabsGone)
                 )
             }
         }

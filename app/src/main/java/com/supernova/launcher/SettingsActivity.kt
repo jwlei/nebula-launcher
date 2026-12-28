@@ -674,7 +674,7 @@ class SettingsActivity : AppCompatActivity() {
             showLicense = {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.about_license)
-                    .setMessage(R.string.about_license_text)
+                    .setMessage(getString(R.string.about_license_text) + "\n\n" + getString(R.string.about_license_lists))
                     .setPositiveButton(R.string.ok, null)
                     .show()
             },

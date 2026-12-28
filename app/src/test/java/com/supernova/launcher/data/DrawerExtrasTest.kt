@@ -128,4 +128,12 @@ class DrawerExtrasTest {
         assertEquals(stored, DrawerExtras.decode(stored.encode()))
         assertEquals(SmartKind.FOLDERS, DrawerExtras.decode("""{"locked":true}""").smartKind)
     }
+
+    // What the sheet's Apply ticked comes back; a store from before it has none.
+    @Test
+    fun theConfirmedCategoriesComeBack() {
+        val stored = DrawerExtras(smartConfirmed = setOf("Games", "Tools"))
+        assertEquals(stored, DrawerExtras.decode(stored.encode()))
+        assertEquals(emptySet<String>(), DrawerExtras.decode("""{"smartKind":"TABS"}""").smartConfirmed)
+    }
 }

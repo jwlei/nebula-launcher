@@ -122,7 +122,11 @@ data class DrawerExtras(
     val sortSide: com.supernova.launcher.ui.DrawerSortSide = com.supernova.launcher.ui.DrawerSortSide.END,
     // Smart folders' Make them as, in its sheet: what a category is made as,
     // now and by a later app install (SmartGroupPlan). Folders, as always.
-    val smartKind: SmartKind = SmartKind.FOLDERS
+    val smartKind: SmartKind = SmartKind.FOLDERS,
+    // The categories ticked in that sheet, by SmartCategory.key: a pass makes
+    // one newer than the first eight only if it is here. Empty until the
+    // sheet's first Apply, and passes then sort apps as they always did.
+    val smartConfirmed: Set<String> = emptySet()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

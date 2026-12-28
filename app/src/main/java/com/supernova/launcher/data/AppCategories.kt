@@ -16,7 +16,14 @@ enum class SmartCategory(val key: String) {
     NEWS("News"),
     MAPS("Travel"),
     PRODUCTIVITY("Productivity"),
-    FINANCE("Finance")
+    FINANCE("Finance"),
+    // Nebula: the ones since, few and broad. None is made before the user has
+    // ticked it in the Smart folders sheet (DrawerExtras.smartConfirmed).
+    SHOPPING("Shopping"),
+    HEALTH("Health"),
+    TOOLS("Tools");
+
+    val original: Boolean get() = ordinal <= FINANCE.ordinal
 }
 
 // Resolves an app to a Smart Folder category: the curated package-prefix map
@@ -128,4 +135,70 @@ object AppCategories {
             else -> null
         }
     }
+
+    // Nebula: with the newer categories. An app that already had a category
+    // keeps it; any other goes by the names Nebula knows itself, then by the
+    // lists that ship with the app (BundledCategories). Null when it is of no
+    // broad kind, rather than in a small folder of its own.
+    fun categoryOf(packageName: String, systemCategory: Int, bundled: Map<String, SmartCategory>): SmartCategory? =
+        categoryOf(packageName, systemCategory)
+            ?: known.firstOrNull { packageName.startsWith(it.first) }?.second
+            ?: bundled[packageName]
+
+    // Nebula: prefixes as in prefixMap, of well-known and preinstalled apps
+    // the bundled lists leave out.
+    private val known: List<Pair<String, SmartCategory>> = listOf(
+        // Messengers
+        "com.viber.voip" to SmartCategory.SOCIAL,
+        "com.skype.raider" to SmartCategory.SOCIAL,
+        "com.kakao.talk" to SmartCategory.SOCIAL,
+        "com.tencent.mm" to SmartCategory.SOCIAL,
+        "ch.threema.app" to SmartCategory.SOCIAL,
+        "com.imo.android.imoim" to SmartCategory.SOCIAL,
+        // Shopping
+        "com.einnovation.temu" to SmartCategory.SHOPPING,
+        "com.walmart.android" to SmartCategory.SHOPPING,
+        "com.target.ui" to SmartCategory.SHOPPING,
+        "com.ingka.ikea.app" to SmartCategory.SHOPPING,
+        "com.flipkart.android" to SmartCategory.SHOPPING,
+        "com.myntra.android" to SmartCategory.SHOPPING,
+        "no.finn.android" to SmartCategory.SHOPPING,
+        "com.klarna.android" to SmartCategory.SHOPPING,
+        // Health and fitness
+        "com.google.android.apps.healthdata" to SmartCategory.HEALTH,
+        "com.nike.plusgps" to SmartCategory.HEALTH,
+        "com.whoop.android" to SmartCategory.HEALTH,
+        "com.ouraring.oura" to SmartCategory.HEALTH,
+        "com.withings.wiscale2" to SmartCategory.HEALTH,
+        "com.urbandroid.sleep" to SmartCategory.HEALTH,
+        // Tools: browsers
+        "com.android.chrome" to SmartCategory.TOOLS,
+        "org.mozilla.firefox" to SmartCategory.TOOLS,
+        "org.mozilla.focus" to SmartCategory.TOOLS,
+        "com.brave.browser" to SmartCategory.TOOLS,
+        "com.microsoft.emmx" to SmartCategory.TOOLS,
+        "com.opera." to SmartCategory.TOOLS,
+        "com.sec.android.app.sbrowser" to SmartCategory.TOOLS,
+        "com.vivaldi.browser" to SmartCategory.TOOLS,
+        "com.ecosia.android" to SmartCategory.TOOLS,
+        // Tools: the phone's own, app stores, passwords and VPNs
+        "com.android.vending" to SmartCategory.TOOLS,
+        "com.android.settings" to SmartCategory.TOOLS,
+        "com.google.android.deskclock" to SmartCategory.TOOLS,
+        "com.sec.android.app.clockpackage" to SmartCategory.TOOLS,
+        "com.google.android.calculator" to SmartCategory.TOOLS,
+        "com.google.android.apps.nbu.files" to SmartCategory.TOOLS,
+        "com.sec.android.app.myfiles" to SmartCategory.TOOLS,
+        "com.google.android.googlequicksearchbox" to SmartCategory.TOOLS,
+        "com.google.android.apps.safetyhub" to SmartCategory.TOOLS,
+        "com.google.android.apps.recorder" to SmartCategory.TOOLS,
+        "com.sec.android.app.samsungapps" to SmartCategory.TOOLS,
+        "org.fdroid.fdroid" to SmartCategory.TOOLS,
+        "com.aurora.store" to SmartCategory.TOOLS,
+        "com.x8bit.bitwarden" to SmartCategory.TOOLS,
+        "ch.protonvpn.android" to SmartCategory.TOOLS,
+        "net.mullvad.mullvadvpn" to SmartCategory.TOOLS,
+        "com.wireguard.android" to SmartCategory.TOOLS,
+        "com.tailscale.ipn" to SmartCategory.TOOLS
+    )
 }

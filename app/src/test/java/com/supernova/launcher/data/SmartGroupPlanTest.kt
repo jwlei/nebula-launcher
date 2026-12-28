@@ -136,6 +136,40 @@ class SmartGroupPlanTest {
         assertEquals(setOf("Games"), SmartGroupPlan.foldersGone(listOf(games, news), emptyList(), setOf("Games")))
     }
 
+    private val tools = apps(SmartCategory.TOOLS, "t1", "t2", "t3")
+    private val shops = apps(SmartCategory.SHOPPING, "s1", "s2", "s3")
+
+    @Test
+    fun aPassMakesNoNewerCategoryThatWasNotTickedInTheSheet() {
+        fun made(confirmed: Set<String>) =
+            SmartGroupPlan.pass(plan(games + tools + shops), SmartKind.FOLDERS, confirmed = confirmed)
+        assertEquals(listOf("Games"), made(emptySet()).groups.map { it.id })
+        assertEquals(listOf("Games", "Tools"), made(setOf("Tools")).groups.map { it.id })
+        // Not deleted either: the sheet still suggests it.
+        assertEquals(emptySet<String>(), made(emptySet()).dismiss)
+    }
+
+    @Test
+    fun theSheetSuggestsTheNewerCategoriesAsItDoesTheOthers() {
+        val few = apps(SmartCategory.HEALTH, "h1")
+        val shown = plan(tools + shops + few, dismissed = setOf("Shopping"))
+        val ticks = shown.associate { it.category to it.ticked }
+        assertEquals(
+            mapOf(SmartCategory.SHOPPING to false, SmartCategory.HEALTH to false, SmartCategory.TOOLS to true), ticks
+        )
+    }
+
+    @Test
+    fun confirmKeepsTheNewerOnesTickedAndThoseItDidNotShow() {
+        val made = SmartGroupPlan.confirmed(
+            plan(games + tools + shops), setOf(SmartCategory.GAMES, SmartCategory.TOOLS), SmartKind.FOLDERS
+        )
+        assertEquals(setOf("Games", "Tools"), SmartGroupPlan.confirmedAfter(emptySet(), made))
+        assertEquals(
+            setOf("Games", "Tools", "Health"), SmartGroupPlan.confirmedAfter(setOf("Health", "Shopping"), made)
+        )
+    }
+
     @Test
     fun theStripShowsWhatFitsAndLeavesAPlaceForTheRest() {
         assertEquals(3, SmartIconStrip.shown(apps = 3, places = 6))

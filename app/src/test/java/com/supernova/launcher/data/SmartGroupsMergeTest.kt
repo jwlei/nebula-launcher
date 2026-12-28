@@ -127,7 +127,7 @@ class SmartGroupsMergeTest {
     fun keysAreTheNamesStoresAlreadyHold() {
         assertEquals(
             listOf("Games", "Entertainment", "Photos", "Social", "News", "Travel", "Productivity", "Finance"),
-            SmartCategory.entries.map { it.key }
+            SmartCategory.entries.filter { it.original }.map { it.key }
         )
     }
 }

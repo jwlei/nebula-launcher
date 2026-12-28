@@ -185,4 +185,7 @@ To translate, see [TRANSLATING.md](TRANSLATING.md).
 ## License
 
 [AGPL-3.0](LICENSE). Nebula is a modified version of Super Launcher, changed
-since December 2026.
+since December 2026. The app lists Smart folders sort by
+(`app/src/main/assets/app_categories.txt`) come from
+[Lawnchair](https://github.com/LawnchairLauncher/lawnchair), under the
+[Apache License 2.0](app/src/main/assets/app_categories_license.txt).

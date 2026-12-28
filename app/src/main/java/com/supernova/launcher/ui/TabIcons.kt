@@ -77,6 +77,9 @@ object TabIcons {
         SmartCategory.MAPS -> R.drawable.tab_glyph_maps
         SmartCategory.PRODUCTIVITY -> R.drawable.tab_glyph_productivity
         SmartCategory.FINANCE -> R.drawable.tab_glyph_finance
+        SmartCategory.SHOPPING -> R.drawable.tab_glyph_shopping
+        SmartCategory.HEALTH -> R.drawable.tab_glyph_health
+        SmartCategory.TOOLS -> R.drawable.tab_glyph_tools
     }
 
     // A picked icon: the tab bar tints every tab icon, which would turn a

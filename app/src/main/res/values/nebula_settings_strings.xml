@@ -1678,6 +1678,10 @@
     <string name="smart_make_as">Make them as</string>
     <string name="smart_as_folders_hint">Folders sit in the app list, and take their apps out of it.</string>
     <string name="smart_as_tabs_hint">Tabs sit in the drawer\'s tab bar. Their apps stay in the main list too.</string>
+    <!-- Smart folders' names, one for each category of app, beside the ones in strings.xml. -->
+    <string name="category_shopping">Shopping</string>
+    <string name="category_health">Health</string>
+    <string name="category_tools">Tools</string>
     <string name="smart_none">None of your apps is in a category yet.</string>
     <string name="letter_heading_size">Letter heading size</string>
     <string name="letter_sort">Sort within each letter</string>
@@ -1978,4 +1982,6 @@
     <!-- Edit of a home screen icon or folder resized to more than one cell. -->
     <string name="tile_background">Tile background</string>
     <string name="tile_background_note">A plate behind the icon and its name, in the widgets\' style</string>
+    <!-- After the licence text in About. -->
+    <string name="about_license_lists">The app lists that Smart folders sort by come from Lawnchair, copyright 2024 Lawnchair, under the Apache License 2.0.</string>
 </resources>

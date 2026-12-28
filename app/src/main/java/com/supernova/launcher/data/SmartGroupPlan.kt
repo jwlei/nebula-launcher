@@ -74,9 +74,18 @@ object SmartGroupPlan {
     }
 
     // A pass: the ticked ones. maxApps, on a new install: a bigger one is
-    // left out as if the user had deleted it.
-    fun pass(proposals: List<Proposal>, kind: SmartKind, maxApps: Int = Int.MAX_VALUE): Outcome {
-        val (kept, tooBig) = proposals.filter { it.ticked }.partition { it.apps.size <= maxApps }
+    // left out as if the user had deleted it. confirmed: the categories made
+    // by the sheet's Apply (DrawerExtras.smartConfirmed); one newer than the
+    // first eight is left for the sheet to suggest until it is among them.
+    fun pass(
+        proposals: List<Proposal>,
+        kind: SmartKind,
+        maxApps: Int = Int.MAX_VALUE,
+        confirmed: Set<String> = emptySet()
+    ): Outcome {
+        val (kept, tooBig) = proposals
+            .filter { it.ticked && (it.category.original || it.category.key in confirmed) }
+            .partition { it.apps.size <= maxApps }
         return Outcome(kept.map { group(it, kind) }, dismiss = tooBig.mapTo(HashSet()) { it.category.key })
     }
 
@@ -95,6 +104,11 @@ object SmartGroupPlan {
         val back = (if (everyOther) SmartCategory.entries else made.map { it.category }).mapTo(HashSet()) { it.key }
         return Outcome(made.map { group(it, kind) }, dismiss, revive = back - dismiss)
     }
+
+    // The categories ticked so far, after a Confirm: one that had no app and
+    // so wasn't shown stays as it was.
+    fun confirmedAfter(before: Set<String>, outcome: Outcome): Set<String> =
+        before - outcome.dismiss + outcome.groups.map { it.id }
 
     // A tab keeps its apps in the main list too, a folder takes them out of
     // it, as a smart folder always did.

@@ -2251,21 +2251,29 @@ class LauncherViewModel(
     // made, and as folders or tabs, is SmartGroupPlan's to say; the store
     // leaves out the deleted ones itself, in the same edit.
     private suspend fun regenerateSmartFolders(freshInstall: Boolean = false, from: LauncherPrefs? = null) {
-        val prefs = from ?: state.value.prefs
-        val groups = if (from == null) drawerGroups() else from.drawerGroups.mapNotNull(DrawerGroup::decode)
-        val proposals = smartProposals(prefs, groups, dismissed = emptySet()).first
+        // The store's own: a pass right after the sheet's Apply must know
+        // what was ticked there.
+        val prefs = from ?: preferences.snapshot()
+        val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        val extras = DrawerExtras.of(prefs)
+        val confirmed = extras.smartConfirmed
+        val proposals = smartProposals(prefs, groups, dismissed = emptySet(), newer = confirmed.isNotEmpty()).first
         val made = com.supernova.launcher.data.SmartGroupPlan.pass(
-            proposals, DrawerExtras.of(prefs).smartKind,
-            maxApps = if (freshInstall) SMART_FOLDER_FRESH_INSTALL_MAX_APPS else Int.MAX_VALUE
+            proposals, extras.smartKind,
+            maxApps = if (freshInstall) SMART_FOLDER_FRESH_INSTALL_MAX_APPS else Int.MAX_VALUE,
+            confirmed = confirmed
         )
         preferences.replaceSmartGroups(made.groups, dismiss = made.dismiss)
     }
 
     // Nebula: the categories with an app to hold, and those apps by key.
+    // newer: sorted with the newer categories and the bundled lists too, which
+    // no pass reads before the sheet's first Apply.
     private suspend fun smartProposals(
         prefs: LauncherPrefs,
         groups: List<DrawerGroup>,
-        dismissed: Set<String>
+        dismissed: Set<String>,
+        newer: Boolean = true
     ): Pair<List<com.supernova.launcher.data.SmartGroupPlan.Proposal>, Map<String, LaunchableApp>> =
         withContext(Dispatchers.Default) {
             val hidden = prefs.hiddenApps
@@ -2279,10 +2287,15 @@ class LauncherViewModel(
                 // the folders on the personal list. Nebula: there is none
                 // while the tab bar is hidden (workTabActive).
                 .filter { !prefs.drawerWorkTab || prefs.drawerTabBar == DrawerTabBar.NONE || !it.work }
+            val sorter = com.supernova.launcher.data.AppCategories
+            val lists = if (newer) com.supernova.launcher.data.BundledCategories.of(getApplication()) else null
             val categories = apps.map { app ->
-                hiddenKey(app) to com.supernova.launcher.data.AppCategories.categoryOf(
-                    app.packageName, catalog.appCategory(app.packageName)
-                )
+                val system = catalog.appCategory(app.packageName)
+                hiddenKey(app) to if (lists == null) {
+                    sorter.categoryOf(app.packageName, system)
+                } else {
+                    sorter.categoryOf(app.packageName, system, lists)
+                }
             }
             val names = com.supernova.launcher.data.SmartCategory.entries.associate { it.key to smartFolderName(it) }
             com.supernova.launcher.data.SmartGroupPlan.proposals(
