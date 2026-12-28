@@ -803,7 +803,7 @@ class WidgetController(
                 host.onWidgetLongPress(stack, item)
             }
         }
-        stack.show(pages, shownIn(item))
+        stack.show(pages) { shownIn(item) }
         styleStack(stack, WidgetStacks.style(item))
         scrollSideways(pages, stack.turns && stack.vertical)
         return stack

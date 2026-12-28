@@ -112,7 +112,9 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private var decided = false
     private var swiping = false
 
-    fun show(views: List<View>, index: Int) {
+    // index: the one to show, asked for once a turn under way has ended. Read
+    // before that it is the one turned from, and the stack sprang back to it.
+    fun show(views: List<View>, index: () -> Int) {
         settling?.end()
         if (views != pages) {
             removeAllViews()
@@ -122,7 +124,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
             }
             pages = views
         }
-        shown = index.coerceIn(0, pages.lastIndex)
+        shown = index().coerceIn(0, pages.lastIndex)
         place(0f)
         describe()
     }

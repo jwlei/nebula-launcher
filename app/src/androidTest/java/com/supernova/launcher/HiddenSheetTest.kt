@@ -104,7 +104,7 @@ class HiddenSheetTest {
 
     // The stack with the list, under a sheet with a list of its own.
     private fun home(context: Context, shown: RecyclerView, behavior: BottomSheetBehavior<View>): CoordinatorLayout {
-        val stack = WidgetStackView(context) {}.apply { show(listOf(shown, list(context)), 0) }
+        val stack = WidgetStackView(context) {}.apply { show(listOf(shown, list(context))) { 0 } }
         val sheet = FrameLayout(context).apply {
             addView(RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }, filling())
         }
