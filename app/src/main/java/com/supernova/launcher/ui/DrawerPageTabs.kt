@@ -7,7 +7,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import kotlin.math.abs
-import kotlin.math.sign
 
 // Nebula: Swipe between tabs in the Horizontal pages style (Supernova #712).
 // The pager holds one tab's pages, so a swipe past the last of them goes
@@ -26,16 +25,17 @@ internal object DrawerPageTabs {
 
 }
 
-// A finger lifted (dx, dy) from its press, moving sideways at velocityX.
-internal data class PageLift(val dx: Float, val dy: Float, val velocityX: Float) {
+// A finger lifted (dx, dy) from its press, moving sideways at velocityX, that
+// first went setOut (SwipeSetOut).
+internal data class PageLift(val dx: Float, val dy: Float, val velocityX: Float, val setOut: Float) {
 
     // Whether it turns a page, as the pager itself decides it
-    // (PagerSnapHelper): flung that way, or past half the width. True
+    // (SwipeTurn): flung that way, or past half the width. True
     // forward, false back, null for neither.
     fun turn(width: Int, minFling: Int, rtl: Boolean): Boolean? {
-        val flung = abs(velocityX) >= minFling
-        val far = if (flung) sign(velocityX) == sign(dx) else abs(dx) > width / 2f
-        return if (far && abs(dx) > abs(dy)) (dx < 0) != rtl else null
+        val fling = if (abs(velocityX) >= minFling) velocityX else 0f
+        val side = SwipeTurn.side(dx, fling, setOut, width / 2f)
+        return if (side != 0 && abs(dx) > abs(dy)) (side < 0) != rtl else null
     }
 }
 
@@ -84,6 +84,7 @@ internal class PageTabSwipe(
     private var downX = 0f
     private var downY = 0f
     private var tracker: VelocityTracker? = null
+    private var setOut: SwipeSetOut? = null
 
     // From the lift until its tab shows: the page left isn't said again
     // (PageSwipeGuard), as the swipe did go somewhere.
@@ -92,8 +93,11 @@ internal class PageTabSwipe(
 
     override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
         when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> press(e)
-            MotionEvent.ACTION_MOVE -> tracker?.addOnScreen(e)
+            MotionEvent.ACTION_DOWN -> press(rv, e)
+            MotionEvent.ACTION_MOVE -> {
+                tracker?.addOnScreen(e)
+                setOut?.move(e.rawX)
+            }
             MotionEvent.ACTION_UP -> {
                 lift(rv, e)
                 forget()
@@ -104,17 +108,18 @@ internal class PageTabSwipe(
         return false
     }
 
-    private fun press(e: MotionEvent) {
+    private fun press(rv: RecyclerView, e: MotionEvent) {
         forget()
         from = spot() ?: return
         downX = e.rawX
         downY = e.rawY
         tracker = VelocityTracker.obtain().also { it.addOnScreen(e) }
+        setOut = SwipeSetOut.ofPager(rv).also { it.down(downX) }
     }
 
     private fun lift(rv: RecyclerView, e: MotionEvent) {
         val dx = e.rawX - downX
-        val to = turned(rv, PageLift(dx, e.rawY - downY, velocityAt(rv, e)))
+        val to = turned(rv, PageLift(dx, e.rawY - downY, velocityAt(rv, e), setOut?.way ?: 0f))
             ?.let { forward -> from?.swiped(forward, loopTabs()) } as? PageMove.ToTab ?: return
         leaving = true
         // Once the list is done with this lift: the new tab replaces its rows.

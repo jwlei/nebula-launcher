@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
+import android.view.MotionEvent
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
+import kotlin.math.abs
 
 // Nebula: a page swipe let go with animations off lands at once (#29). The
 // pager brings its page to rest on a scroller of its own, which no animation
@@ -15,9 +17,12 @@ internal object PageLanding {
         animated: () -> Boolean,
         fling: (velocityX: Int, velocityY: Int) -> Boolean
     ) {
+        val back = SwipeBack(recycler, snap)
+        recycler.addOnItemTouchListener(back)
         recycler.onFlingListener = object : RecyclerView.OnFlingListener() {
             override fun onFling(velocityX: Int, velocityY: Int): Boolean =
-                (!animated() && landFling(recycler, snap, velocityX, velocityY)) || fling(velocityX, velocityY)
+                back.onFling(velocityX, animated()) ||
+                    (!animated() && landFling(recycler, snap, velocityX, velocityY)) || fling(velocityX, velocityY)
         }
         // A release too slow to fling comes to rest between two pages first,
         // where the snap helper's own listener sends it on. The last listener
@@ -50,6 +55,55 @@ internal object PageLanding {
     private fun scrollTo(recycler: RecyclerView, distance: IntArray?) {
         val (dx, dy) = distance ?: return
         if (dx != 0 || dy != 0) recycler.scrollBy(dx, dy)
+    }
+
+    // A swipe brought back to the page it began on goes to rest there
+    // (SwipeTurn). The snap helper turns a fling to the next page its way from
+    // where the pages are, and brought back they are often just past that
+    // page: they follow the finger only from its slop on.
+    private class SwipeBack(
+        private val pages: RecyclerView,
+        private val snap: SnapHelper
+    ) : RecyclerView.SimpleOnItemTouchListener() {
+        private val setOut = SwipeSetOut.ofPager(pages)
+        private var began = RecyclerView.NO_POSITION
+
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    setOut.down(e.rawX)
+                    val layout = pages.layoutManager
+                    began = layout?.let(snap::findSnapView)?.let(layout::getPosition) ?: RecyclerView.NO_POSITION
+                }
+                MotionEvent.ACTION_MOVE -> setOut.move(e.rawX)
+            }
+            return false
+        }
+
+        // How far that page is from its place, below 0 to the left.
+        private fun moved(): Int {
+            val layout = pages.layoutManager
+            val page = layout?.findViewByPosition(began) ?: return 0
+            return snap.calculateDistanceToFinalSnap(layout, page)?.first() ?: 0
+        }
+
+        // True when it took the fling. velocityX is the pages' own, the
+        // other way from the finger's.
+        fun onFling(velocityX: Int, animated: Boolean): Boolean {
+            val moved = moved()
+            val side = SwipeTurn.side(moved.toFloat(), -velocityX.toFloat(), setOut.way, pages.width / 2f)
+            if (moved == 0 || side != 0) return false
+            if (animated) {
+                val density = pages.resources.displayMetrics.density
+                val ms = PageFlingSettle.durationMs(abs(moved), pages.width, abs(velocityX).toFloat(), density)
+                pages.smoothScrollBy(moved, 0, PageFlingSettle.QuinticOut, ms)
+            } else {
+                pages.scrollBy(moved, 0)
+                // As landFling.
+                pages.stopScroll()
+            }
+            return true
+        }
     }
 
     // Tells the rest a finger leaves the pages in from the end of a settle.

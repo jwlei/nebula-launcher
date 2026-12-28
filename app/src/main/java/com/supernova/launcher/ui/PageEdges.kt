@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.EdgeEffect
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
+import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
 
 // Nebula: what a pull past the first or last home page draws.
@@ -36,6 +37,20 @@ internal class PageEdges : RecyclerView.EdgeEffectFactory() {
             if (draws()) super.onAbsorb(velocity)
         }
     }
+}
+
+// Nebula: for the fades behind the drawer, a search window and the feed, as
+// they set the pager's alpha. A half faded view is drawn into a picture of its
+// own size first, which cut the same widgets. With one in view everything on
+// the pages fades by itself instead: items that overlap show through each
+// other meanwhile, so other pages keep the picture.
+internal fun ViewPager2.fadeWithOverhang() {
+    val pages = getChildAt(0) as? RecyclerView ?: return
+    val picture = !pages.showsOverhang()
+    if (picture == getHasOverlappingRendering()) return
+    forceHasOverlappingRendering(picture)
+    // Only a view drawn anew takes it up; a change of alpha alone is not.
+    invalidate()
 }
 
 // Whether a page in view has an item reaching past its top or foot.

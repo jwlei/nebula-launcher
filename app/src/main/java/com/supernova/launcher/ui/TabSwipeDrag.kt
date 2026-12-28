@@ -6,14 +6,13 @@ import android.view.View
 import android.view.ViewConfiguration
 import androidx.recyclerview.widget.RecyclerView
 import kotlin.math.abs
-import kotlin.math.sign
 
 // A sideways swipe on a list moves to the neighbouring tab the way
 // the classic launcher's tab pages do (#278): the list follows the finger,
 // and the lift changes tab past 40% of the width or on a fling over
-// 500dp/s, unless the fling heads back the other way from a third of the
-// width on. Anything less springs back. Before, only a quick fling switched,
-// and a deliberate drag that slowed before the lift did nothing at all.
+// 500dp/s the way the swipe set out (SwipeTurn). Anything less springs back.
+// Before, only a quick fling switched, and a deliberate drag that slowed
+// before the lift did nothing at all.
 //
 // The neighbouring tab rides in beside the list as it moves, as the home
 // pages do: the caller places it from onOffset, and a commit settles the
@@ -73,6 +72,7 @@ internal class TabSwipeDrag(
     private var downX = 0f
     private var downY = 0f
     private var startX = 0f
+    private val setOut = SwipeSetOut(slop)
     private var totalMotion = 0f
     private var lastX = 0f
     private var dragging = false
@@ -98,6 +98,7 @@ internal class TabSwipeDrag(
                 pointer.down(e)
                 downX = pointer.rawX(e)
                 downY = pointer.rawY(e)
+                setOut.down(downX)
                 dragging = false
                 sideways = false
                 tracker?.recycle()
@@ -106,6 +107,7 @@ internal class TabSwipeDrag(
             }
             MotionEvent.ACTION_MOVE -> {
                 tracker?.addOnScreen(e)
+                setOut.move(pointer.rawX(e))
                 val dx = abs(pointer.rawX(e) - downX)
                 val dy = abs(pointer.rawY(e) - downY)
                 sideways = PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false
@@ -194,19 +196,13 @@ internal class TabSwipeDrag(
         }
     }
 
-    // The classic launcher pager's choice on a lift: a significant move goes
-    // the way it went, a fling the way it flew, and a fling back against a
-    // long move stays.
+    // The classic launcher pager's choice on a lift, but for a fling back
+    // towards where the swipe began, which stays there however short the
+    // move (SwipeTurn).
     private fun target(dx: Float, velocity: Float, width: Float): Int {
-        val significant = abs(dx) > width * SIGNIFICANT_MOVE
         val fling = totalMotion > pagingSlop && abs(velocity) > FLING_THRESHOLD_DP * density
-        val flungBack = fling && abs(dx) > width * RETURN_THRESHOLD && sign(velocity) != sign(dx)
-        return when {
-            flungBack -> 0
-            fling -> if (velocity < 0) 1 else -1
-            significant -> if (dx < 0) 1 else -1
-            else -> 0
-        }
+        // The next tab comes in as the finger goes left.
+        return -SwipeTurn.side(dx, if (fling) velocity else 0f, setOut.way, width * SIGNIFICANT_MOVE)
     }
 
     // In the pager's settle time for the finger's speed.
@@ -231,7 +227,6 @@ internal class TabSwipeDrag(
         const val SIDEWAYS_RATIO = 1.5f
         // The classic launcher pager's thresholds.
         const val SIGNIFICANT_MOVE = 0.4f
-        const val RETURN_THRESHOLD = 0.33f
         const val FLING_THRESHOLD_DP = 500f
         const val EDGE_RESISTANCE = 0.25f
         const val MS_PER_S = 1000

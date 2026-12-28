@@ -2548,6 +2548,7 @@ class DrawerController(
         scrim.alpha = DrawerOpenCurve.scrimAlpha(drawerHomeProgress, dim, searchHold)
         if (p == homeProgress) return
         homeProgress = p
+        binding.workspacePager.fadeWithOverhang()
         moves.drawHome(homeViews, transition, drawerHomeProgress, searchHold)
         // Keep intercepting taps through the sheet even at zero opacity.
         scrim.forceHasOverlappingRendering(false)

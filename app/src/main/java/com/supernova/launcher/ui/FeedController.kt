@@ -259,6 +259,7 @@ class FeedController(
     // wallpaper blurs.
     private fun drawShown(shown: Float) {
         val alpha = 1f - shown.coerceIn(0f, 1f)
+        binding.workspacePager.fadeWithOverhang()
         for (view in homeViews) view.alpha = alpha
         wallpaperBlur?.setProgress(shown)
     }
