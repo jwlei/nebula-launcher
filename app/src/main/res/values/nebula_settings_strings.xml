@@ -508,6 +508,8 @@
 
     <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
     <string name="popup_row_shortcuts">App shortcuts</string>
+    <!-- In an app's long-press menu, under its first four shortcuts: a row that opens the rest of them. -->
+    <string name="popup_more_shortcuts">More shortcuts</string>
     <!-- An icon's Edit sheet: what its changes reach. -->
     <string name="edit_scope_home">Changes only this icon. The app drawer keeps its own name and icon.</string>
     <string name="edit_scope_drawer">Changes the app in the drawer. Icons on Home keep their name, but take a new icon unless they have their own.</string>

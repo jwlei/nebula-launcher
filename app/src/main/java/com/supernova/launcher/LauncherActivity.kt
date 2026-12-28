@@ -5500,8 +5500,32 @@ class LauncherActivity :
                 id = { it.id }
             )
         } else {
-            emptyList()
+            PopupShortcuts.Listed(emptyList(), emptyList())
         }
+
+    // Nebula: their rows: the first few as they are, the rest folded under one.
+    private fun addShortcutRows(
+        menu: SupernovaPopupMenu,
+        shortcuts: PopupShortcuts.Listed<ShortcutInfo>,
+        drags: Boolean,
+        appEdit: com.supernova.launcher.data.AppOverride? = null,
+        launch: (ShortcutInfo) -> Unit
+    ) {
+        val users = getSystemService(android.os.UserManager::class.java)
+        fun row(shortcut: ShortcutInfo) = SupernovaPopupMenu.Shortcut(
+            shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
+            icon = { menuShortcutIcon(shortcut, appEdit) },
+            onLongPress = if (drags) {
+                val serial = users?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+                shortcutDrag(menu, shortcut.`package`, shortcut, serial)
+            } else {
+                null
+            },
+            onClick = { launch(shortcut) }
+        )
+        shortcuts.first.forEach { menu.addShortcut(row(it)) }
+        menu.foldShortcuts(getString(R.string.popup_more_shortcuts), shortcuts.more.map(::row))
+    }
 
     // Nebula: Pin to favorites, Unpin from favorites and Don't suggest.
     private val topRowMenu by lazy { com.supernova.launcher.ui.TopRowMenu(binding.root, viewModel, drawer) }
@@ -5604,15 +5628,9 @@ class LauncherActivity :
         // to be put on the home screen); held, it drags out onto the home
         // screen unless that takes nothing new. The card or search window it
         // came from closes as after any launch from them.
-        menuShortcuts(extras, app.packageName, app.userSerial).forEach { shortcut ->
-            menu.addShortcut(
-                shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                menuShortcutIcon(shortcut),
-                onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
-            ) {
-                launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                closeSource()
-            }
+        addShortcutRows(menu, menuShortcuts(extras, app.packageName, app.userSerial), drags = !homeClosed) { shortcut ->
+            launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
+            closeSource()
         }
         more(menu)
         menu.show(anchor, menuTouchX)
@@ -5955,12 +5973,9 @@ class LauncherActivity :
                 addExportPngRow(menu, anchor, item.label)
                 // Workspace semantics: tapping a shortcut launches it.
                 item.packageName?.let { pkg ->
-                    menuShortcuts(homeExtras(), pkg, item.userSerial).forEach { shortcut ->
-                        menu.addShortcut(
-                            shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                            menuShortcutIcon(shortcut, item.appEdit),
-                            onLongPress = shortcutDrag(menu, pkg, shortcut, item.userSerial).takeUnless { locked }
-                        ) { launchShortcut(pkg, shortcut.id, item.userSerial) }
+                    val shortcuts = menuShortcuts(homeExtras(), pkg, item.userSerial)
+                    addShortcutRows(menu, shortcuts, drags = !locked, item.appEdit) { shortcut ->
+                        launchShortcut(pkg, shortcut.id, item.userSerial)
                     }
                 }
             }
@@ -6726,17 +6741,12 @@ class LauncherActivity :
         }
         addExportPngRow(menu, memberView, member.label)
         member.packageName?.let { pkg ->
-            menuShortcuts(homeExtras(), pkg, member.userSerial).forEach { shortcut ->
-                // Held, a row drags out onto the home screen or the dock, as
-                // from a home icon's menu; the card closes as the drag starts.
-                menu.addShortcut(
-                    shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
-                    menuShortcutIcon(shortcut, member.appEdit),
-                    onLongPress = shortcutDrag(menu, pkg, shortcut, member.userSerial).takeUnless { locked }
-                ) {
-                    closeFolder()
-                    launchShortcut(pkg, shortcut.id, member.userSerial)
-                }
+            // Held, a row drags out onto the home screen or the dock, as
+            // from a home icon's menu; the card closes as the drag starts.
+            val shortcuts = menuShortcuts(homeExtras(), pkg, member.userSerial)
+            addShortcutRows(menu, shortcuts, drags = !locked, member.appEdit) { shortcut ->
+                closeFolder()
+                launchShortcut(pkg, shortcut.id, member.userSerial)
             }
         }
         return menu

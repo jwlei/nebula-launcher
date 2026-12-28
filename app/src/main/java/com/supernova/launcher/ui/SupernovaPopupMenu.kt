@@ -168,11 +168,6 @@ enum class PopupMenuStyle {
 // dock, the New tab, a folder), not for what it is.
 enum class MenuPlace { CONTEXT, ACTION, APP_INFO, REMOVE }
 
-private const val FOLD_CHEVRON_DP = 18
-private const val FOLD_CHEVRON_GAP_DP = 12
-private const val FOLD_INDENT_DP = 16
-private const val FOLD_TURN_MS = Motion.SHORT_MS
-private const val HALF_TURN = 180f
 private const val DIVIDER_MARGIN_DP = 6
 private const val DIVIDER_INSET_DP = 14
 // How much of the menu's width the rule under its CONTEXT rows takes.
@@ -472,8 +467,8 @@ class SupernovaPopupMenu(
 
     private var placed: Placement? = null
 
-    // The Add to rows' chevrons, turned once the menu knows which way it opens.
-    private val foldChevrons = mutableListOf<ImageView>()
+    // The rows that open others under them (Add to, More shortcuts).
+    private val folds = MenuFolds(subTextColor, speed, opensUp = { placed?.above == true }, ::refit)
 
     private fun refit() {
         val at = placed ?: return
@@ -551,39 +546,13 @@ class SupernovaPopupMenu(
         }
         beginGroup(Group.MAIN)
         val head = buildRow(label, MenuIcon.Glyph(icon), sub = false) {}
-        val chevron = ImageView(context).apply {
-            setImageResource(R.drawable.ic_chevron_down)
-            imageTintList = ColorStateList.valueOf(subTextColor)
-        }
-        // The label takes the room left, not a spacer: a bare View measured
-        // "at most" claims all of it, and stretched the menu to the screen.
-        head.getChildAt(1).layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        head.addView(
-            chevron,
-            LinearLayout.LayoutParams(context.dp(FOLD_CHEVRON_DP), context.dp(FOLD_CHEVRON_DP)).apply {
-                marginStart = context.dp(FOLD_CHEVRON_GAP_DP)
-            }
-        )
-        foldChevrons += chevron
         val inner = fold.rows.map { row ->
             buildRow(row.label, MenuIcon.Glyph(row.icon), sub = true, row.onClick).apply {
                 // Shown as "Home" under Add to; heard as "Add to Home".
                 contentDescription = row.full
-                visibility = View.GONE
-                setPaddingRelative(paddingStart + context.dp(FOLD_INDENT_DP), paddingTop, paddingEnd, paddingBottom)
             }
         }
-        SpokenRole.folds(head, expanded = false)
-        head.setOnClickListener {
-            val open = inner.first().visibility != View.VISIBLE
-            inner.forEach { it.visibility = if (open) View.VISIBLE else View.GONE }
-            SpokenRole.folds(head, open)
-            // It points the way the card grows: up for a menu over its icon.
-            val turned = open != (placed?.above == true)
-            chevron.animate().rotation(if (turned) HALF_TURN else 0f).setDuration((FOLD_TURN_MS * speed).toLong())
-                .setInterpolator(Motion.OUT)
-            refit()
-        }
+        folds.wire(head, inner)
         val next = places.entries.firstOrNull { it.value > MenuPlace.ACTION }?.key
         var at = next?.let(content::indexOfChild) ?: content.childCount
         (listOf(head) + inner).forEach { content.addView(it, at++) }
@@ -760,16 +729,52 @@ class SupernovaPopupMenu(
     ) {
         beginGroup(Group.SHORTCUT)
         val art = MenuIcon.Art(icon ?: context.packageManager.defaultActivityIcon)
-        val row = buildRow(label, art, sub = false, onClick)
-        if (onLongPress != null) {
-            row.setOnLongClickListener { view ->
-                view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
-                onLongPress(view)
-                true
-            }
-        }
-        addGroupRow(row, shortcutCard ?: content)
+        addGroupRow(shortcutRow(label, art, sub = false, onLongPress, onClick), shortcutCard ?: content)
         rowCount++
+    }
+
+    // Nebula: one of addShortcut's rows, its icon loaded once it is needed.
+    class Shortcut(
+        val label: CharSequence,
+        val icon: () -> Drawable?,
+        val onLongPress: ((View) -> Unit)?,
+        val onClick: () -> Unit
+    )
+
+    fun addShortcut(shortcut: Shortcut) =
+        addShortcut(shortcut.label, shortcut.icon(), shortcut.onLongPress, shortcut.onClick)
+
+    // Nebula: the shortcuts past the first few, under a row that opens them as
+    // Add to does its own (addFold): each still opens and drags out. One alone
+    // goes in as a row, which takes no more room than the one to open it.
+    fun foldShortcuts(label: CharSequence, shortcuts: List<Shortcut>) {
+        if (shortcuts.size <= 1) return shortcuts.forEach(::addShortcut)
+        beginGroup(Group.SHORTCUT)
+        val head = buildRow(label, MenuIcon.Glyph(R.drawable.ic_more_vert), sub = false) {}
+        val inner = shortcuts.map {
+            shortcutRow(it.label, MenuIcon.Art(ColorDrawable(0)), sub = true, it.onLongPress, it.onClick)
+        }
+        var drawn = false
+        folds.wire(head, inner) {
+            if (!drawn) inner.zip(shortcuts).forEach { (row, shortcut) ->
+                val icon = shortcut.icon() ?: context.packageManager.defaultActivityIcon
+                (row.getChildAt(0) as ImageView).setImageDrawable(icon)
+            }
+            drawn = true
+        }
+        (listOf(head) + inner).forEach { addGroupRow(it, shortcutCard ?: content) }
+        rowCount++
+    }
+
+    private fun shortcutRow(
+        label: CharSequence, icon: MenuIcon, sub: Boolean, onLongPress: ((View) -> Unit)?, onClick: () -> Unit
+    ): LinearLayout = buildRow(label, icon, sub, onClick).apply {
+        if (onLongPress == null) return@apply
+        setOnLongClickListener { view ->
+            view.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            onLongPress(view)
+            true
+        }
     }
 
     // The menu's window, for a drag taken out of it: its touches can be handed
@@ -956,7 +961,7 @@ class SupernovaPopupMenu(
         // room, then it scrolls, instead of pushing it off the screen.
         val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
         placed = Placement(cardLeft, cardTop, cardHeight, above, grow)
-        foldChevrons.forEach { it.rotation = if (above) HALF_TURN else 0f }
+        folds.point()
         if (reader) readFirstRow()
         return this
     }
