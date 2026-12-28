@@ -617,3 +617,4 @@ TopRowPins.fill Boolean = true
 TopRowPins.perTab Boolean = false
 TopRowPins.tabs Map<String,List<String>> = {}
 TopRowPins.place String = "TOP"
+DrawerExtras.smartConfirmed List<String> = []
