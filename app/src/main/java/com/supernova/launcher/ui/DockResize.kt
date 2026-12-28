@@ -49,6 +49,9 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
             bar.overlay.add(it)
             bar.invalidate()
         }
+        // Around a widget at the side of the screen the frame's handle is on
+        // that side, where a press would run the system's Back.
+        HomeEdgeSwipes.keepSides(bar, true)
     }
 
     // Takes the frame down. Returns whether one was up.
@@ -57,6 +60,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
         frame = null
         dragging = false
         pressOnWidget = false
+        HomeEdgeSwipes.keepSides(bar, false)
         bar.overlay.remove(up)
         bar.invalidate()
         return true

@@ -71,10 +71,19 @@ class HomeEdgeSwipes(
         return home?.activityInfo?.packageName == context.packageName
     }
 
-    private companion object {
+    companion object {
         // Android's per-edge allowance for apps other than the home app.
-        const val EDGE_LIMIT_DP = 200
+        private const val EDGE_LIMIT_DP = 200
         // Wider than the system's Back zone at its most sensitive.
-        const val STRIP_WIDTH_DP = 48
+        private const val STRIP_WIDTH_DP = 48
+
+        // Nebula: presses at the screen's sides on this view are its own, not
+        // system Back's, until given back: the dock's, while a docked widget's
+        // resize frame is up (DockResize). Not the home app, the dock takes
+        // its height from the pages' allowance for as long.
+        fun keepSides(view: View, keep: Boolean) {
+            val whole = Rect(0, 0, view.width, view.height)
+            ViewCompat.setSystemGestureExclusionRects(view, if (keep) listOf(whole) else emptyList())
+        }
     }
 }
