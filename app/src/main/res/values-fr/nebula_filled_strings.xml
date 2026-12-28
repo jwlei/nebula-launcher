@@ -206,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Emplacement vide</string>
     <string name="drawer_dock_drag">Faites glisser pour déplacer</string>
     <string name="drawer_dock_shared_hint">Le même dock dans tous les onglets. Activez Un dock par onglet sur la page Dock du tiroir pour donner à cet onglet le sien.</string>
+    <string name="search_chip_add">Ajouter un fournisseur</string>
+    <string name="search_chip_edit">Modifier %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Saisissez une URL HTTPS avec %s à la place de la recherche</string>
 </resources>

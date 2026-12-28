@@ -202,4 +202,7 @@
     <string name="drawer_dock_empty_cell">空位</string>
     <string name="drawer_dock_drag">拖动即可移动</string>
     <string name="drawer_dock_shared_hint">所有标签页共用同一个 Dock 栏。如需让此标签页拥有自己的 Dock 栏，请在“抽屉 Dock 栏”页面中开启“每个标签页单独的 Dock 栏”。</string>
+    <string name="search_chip_add">添加搜索服务</string>
+    <string name="search_chip_edit">编辑“%1$s”</string>
+    <string name="search_chip_invalid" formatted="false">请输入 HTTPS 网址，并在搜索词的位置填写 %s</string>
 </resources>

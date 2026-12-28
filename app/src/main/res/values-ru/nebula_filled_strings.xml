@@ -208,4 +208,7 @@
     <string name="drawer_dock_empty_cell">Свободное место</string>
     <string name="drawer_dock_drag">Перетащите, чтобы переместить</string>
     <string name="drawer_dock_shared_hint">Одна док-панель на всех вкладках. Чтобы у этой вкладки была своя, включите «Своя док-панель у каждой вкладки» на странице «Док-панель меню».</string>
+    <string name="search_chip_add">Добавить сервис поиска</string>
+    <string name="search_chip_edit">Изменить: %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Введите URL с HTTPS, где %s стоит на месте запроса</string>
 </resources>

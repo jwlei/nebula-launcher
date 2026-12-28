@@ -1279,4 +1279,7 @@
         <item quantity="other">%1$s, mappe, %2$d varsler</item>
     </plurals>
     <string name="action_shortcut_label">Nebula-handling</string>
+    <string name="search_chip_add">Legg til søketjeneste</string>
+    <string name="search_chip_edit">Rediger %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Skriv inn en HTTPS-adresse med %s der søket skal stå</string>
 </resources>

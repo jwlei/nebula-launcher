@@ -206,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Espacio vacío</string>
     <string name="drawer_dock_drag">Arrastrar para mover</string>
     <string name="drawer_dock_shared_hint">El mismo dock en todas las pestañas. Activa Un dock por pestaña en la página Dock del cajón para que esta pestaña tenga el suyo.</string>
+    <string name="search_chip_add">Añadir proveedor</string>
+    <string name="search_chip_edit">Editar %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Escribe una URL HTTPS con %s donde va la búsqueda</string>
 </resources>

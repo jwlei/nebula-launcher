@@ -167,4 +167,7 @@
     <string name="drawer_dock_empty_cell">空きスペース</string>
     <string name="drawer_dock_drag">ドラッグして移動</string>
     <string name="drawer_dock_shared_hint">すべてのタブで同じドックです。このタブ専用のドックにするには、「ドロワーのドック」ページで「タブごとに別のドック」をオンにしてください。</string>
+    <string name="search_chip_add">検索サービスを追加</string>
+    <string name="search_chip_edit">%1$sを編集</string>
+    <string name="search_chip_invalid" formatted="false">検索語が入る位置に%sを入れたHTTPSのURLを入力してください</string>
 </resources>

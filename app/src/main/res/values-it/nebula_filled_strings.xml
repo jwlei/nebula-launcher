@@ -206,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Spazio vuoto</string>
     <string name="drawer_dock_drag">Trascina per spostare</string>
     <string name="drawer_dock_shared_hint">Lo stesso dock in ogni scheda. Attiva “Un dock per scheda” nella pagina “Dock del cassetto” per dare a questa scheda il suo.</string>
+    <string name="search_chip_add">Aggiungi servizio di ricerca</string>
+    <string name="search_chip_edit">Modifica %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Inserisci un URL HTTPS con %s al posto della ricerca</string>
 </resources>
