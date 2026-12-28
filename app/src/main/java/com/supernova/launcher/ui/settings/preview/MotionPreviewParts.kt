@@ -22,7 +22,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 // animator. Nebula: it is the wall's: a preview stretches what it plays by the
 // speeds that part really has (PreviewSpeed, LaunchPreviewTime). With the
 // system's animations removed (scale 0) a preview holds still at the start of
-// its loop, a home page at rest (#555).
+// its loop, a home page at rest (#555). Nebula: it runs while its host is in a
+// window, and waits while that is out of sight (onSeen).
 internal class PreviewClock(
     private val host: View,
     private val onFrame: (Long) -> Unit,
@@ -33,6 +34,11 @@ internal class PreviewClock(
     private var running = false
     private var start = 0L
 
+    // Nebula: on screen, and when it last wasn't: Settings behind another app
+    // had its previews play on.
+    private var seen = true
+    private var leftAt = 0L
+
     private val frame = object : Runnable {
         override fun run() {
             if (!running) return
@@ -41,9 +47,17 @@ internal class PreviewClock(
         }
     }
 
+    init {
+        host.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) = restart()
+            override fun onViewDetachedFromWindow(v: View) = stop()
+        })
+    }
+
     // Starts the loop again from its beginning.
     fun restart() {
         start = SystemClock.uptimeMillis()
+        leftAt = start
         if (holdsStill()) {
             stop()
             // After layout: the frame places its parts by the view's size.
@@ -52,10 +66,26 @@ internal class PreviewClock(
         }
         if (running) return
         running = true
-        host.postOnAnimation(frame)
+        if (seen) host.postOnAnimation(frame)
     }
 
-    fun stop() {
+    // Nebula: from the host's onVisibilityAggregated. Out of sight the loop
+    // waits, and goes on from there.
+    fun onSeen(visible: Boolean) {
+        if (seen == visible) return
+        seen = visible
+        if (!running) return
+        val now = SystemClock.uptimeMillis()
+        if (visible) {
+            start += now - leftAt
+            host.postOnAnimation(frame)
+        } else {
+            leftAt = now
+            host.removeCallbacks(frame)
+        }
+    }
+
+    private fun stop() {
         running = false
         host.removeCallbacks(frame)
     }

@@ -97,14 +97,9 @@ class PageEffectPreviewView(
         if (isAttachedToWindow) clock.restart()
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        clock.restart()
-    }
-
-    override fun onDetachedFromWindow() {
-        clock.stop()
-        super.onDetachedFromWindow()
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        clock.onSeen(isVisible)
     }
 
     // One loop: rest on the first page, swipe to the second, rest, swipe back.

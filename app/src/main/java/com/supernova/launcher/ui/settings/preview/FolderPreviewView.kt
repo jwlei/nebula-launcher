@@ -78,9 +78,21 @@ internal class FolderPreviewView(
             replay()
         }
 
+    // Nebula: out of sight, with Settings behind another app: it plays from
+    // the start as it is seen again.
+    private var unseen = false
+
     fun replay() {
         stop()
-        if (isAttachedToWindow && Animations.systemScale(context) > 0f) doOnLayout { postDelayed(open, IDLE_MS) }
+        if (unseen || !isAttachedToWindow || Animations.systemScale(context) <= 0f) return
+        doOnLayout { if (!unseen) postDelayed(open, IDLE_MS) }
+    }
+
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        if (unseen != isVisible) return
+        unseen = !isVisible
+        if (unseen) stop() else replay()
     }
 
     override fun onAttachedToWindow() {
