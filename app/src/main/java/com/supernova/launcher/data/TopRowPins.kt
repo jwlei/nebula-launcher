@@ -20,7 +20,10 @@ data class TopRowPins(
     val perTab: Boolean = false,
     val tabs: Map<String, List<String>> = emptyMap(),
     // Its Position.
-    val place: TopRowPlace = TopRowPlace.TOP
+    val place: TopRowPlace = TopRowPlace.TOP,
+    // Keep pinned apps in the app list too. Off, the pins a tab's row shows
+    // are left out of that tab's list (leftOut).
+    val keepInList: Boolean = true
 ) {
     // As one tab has it, null for All: pins is that tab's.
     fun forTab(tab: String?): TopRowPins =
@@ -108,6 +111,13 @@ data class TopRowPins(
         return shown
     }
 
+    // What a tab's list leaves out: the pins its row shows, never an app that
+    // fills it, nor a pin with no place in it. row: the row's apps in order,
+    // as many as `places` of them showing: fewer than its rows hold on a short
+    // screen, 0 where the row has no room at all.
+    fun leftOut(row: List<String>, places: Int): Set<String> =
+        if (keepInList) emptySet() else row.take(places).filterTo(LinkedHashSet(), ::holds)
+
     // An uninstalled app leaves every list (PackageRemoval).
     fun withoutPackages(gone: Collection<Pair<String, Long>>): TopRowPins {
         if (gone.isEmpty()) return this
@@ -139,6 +149,28 @@ data class TopRowPins(
         internal fun tabsGone(before: List<DrawerGroup>, after: List<DrawerGroup>): Set<String> {
             val left = after.mapTo(HashSet()) { it.id }
             return before.filter { it.type == DrawerGroupType.TAB && it.id !in left }.mapTo(HashSet()) { it.id }
+        }
+
+        // The apps a list shows of them, without the ones left out. A list
+        // of those alone, with no folder either, keeps them: it would be an
+        // empty tab, which says it has no apps.
+        fun <T> listed(apps: List<T>, leftOut: Set<String>, folders: Boolean, keyOf: (T) -> String): List<T> {
+            if (leftOut.isEmpty()) return apps
+            val left = apps.filter { keyOf(it) !in leftOut }
+            return if (left.isEmpty() && !folders) apps else left
+        }
+
+        // A list's new order with the apps it left out put back, each after
+        // the one it stood after in the order before; else they would come
+        // last once they are in the list again.
+        fun orderWith(leftOut: Set<String>, order: List<String>, before: List<String>): List<String> {
+            val whole = order.toMutableList()
+            before.forEachIndexed { at, key ->
+                if (key !in leftOut || key in whole) return@forEachIndexed
+                val after = before.take(at).lastOrNull { it in whole }
+                whole.add(whole.indexOf(after) + 1, key)
+            }
+            return whole
         }
 
         // The count rounded up to whole rows.

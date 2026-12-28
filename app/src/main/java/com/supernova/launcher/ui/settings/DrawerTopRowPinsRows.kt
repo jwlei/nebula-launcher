@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 // Nebula: App drawer > Layout, under Favorites row: which tabs have it, which
-// end of the drawer it is at, whether recently opened apps fill the places the
+// end of the drawer it is at, whether its pinned apps are in the app list as
+// well, whether recently opened apps fill the places the
 // pinned apps leave (off, the row is the pins alone), and the apps Don't
 // suggest keeps out of them (data/TopRowPins).
 internal object DrawerTopRowPinsRows {
@@ -51,6 +52,14 @@ internal object DrawerTopRowPinsRows {
 
     private fun label(place: TopRowPlace): Int =
         if (place == TopRowPlace.BOTTOM) R.string.tab_bar_bottom else R.string.tab_bar_top
+
+    // As a tab's or a folder's Keep its apps in the main list too.
+    fun keep(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.drawer_top_row_keep,
+        get = { DrawerExtras.of(it).topRow.keepInList },
+        set = { viewModel.editTopRow { copy(keepInList = it) } },
+        subtitle = R.string.drawer_top_row_keep_summary
+    ).searchableBy(R.string.drawer_favorites_row).hiddenWhen { rowOff(it) }.nested()
 
     fun fill(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.drawer_top_row_fill,

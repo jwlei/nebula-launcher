@@ -1039,6 +1039,7 @@ object SettingsCatalogue {
                 DrawerTopRowPinsRows.showOn(context, viewModel, rows),
                 DrawerTopRowPinsRows.place(context, viewModel, rows),
                 DrawerTopRowsRow.row(context, viewModel),
+                DrawerTopRowPinsRows.keep(viewModel),
                 DrawerTopRowPinsRows.fill(viewModel),
                 DrawerTopRowPinsRows.excluded(context, viewModel),
                 SettingItem.Toggle(

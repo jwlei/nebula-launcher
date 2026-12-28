@@ -867,6 +867,7 @@ class DrawerController(
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.customOrder = customOrder(tab, prefs)
+        adapter.leftOut = pinsLeftOut(tab)
         adapter.letterList = letterList(prefs)
         adapter.columns = columns
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
@@ -3271,6 +3272,7 @@ class DrawerController(
             if (section) viewModel.privateApps() else emptyList()
         )
         adapter.customOrder = customOrder(tab, prefs)
+        adapter.leftOut = pinsLeftOut(tab)
         adapter.letterList = letterList(prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
         revealPrivateSectionIfDue()
@@ -3542,9 +3544,10 @@ class DrawerController(
         val sort = prefsOf(selectedTab).drawerSort
         when (drop) {
             is DrawerReorderDrag.Drop.Reordered -> {
-                draggedOrder = tab to drop.keys
+                val keys = adapter.wholeOrder(drop.keys)
+                draggedOrder = tab to keys
                 val before = extras.orderOf(tab)
-                viewModel.setTabSort(tab, DrawerSort.CUSTOM) { withOrder(tab, drop.keys) }
+                viewModel.setTabSort(tab, DrawerSort.CUSTOM) { withOrder(tab, keys) }
                 // Said when the drag starts a custom order, not on each
                 // drag within one; the sort may already be Custom from an
                 // order since reset.
@@ -3560,8 +3563,9 @@ class DrawerController(
                 // Where it was let go, under a custom order; otherwise the
                 // tab's sort places it.
                 if (sort == DrawerSort.CUSTOM) {
-                    draggedOrder = tab to drop.keys
-                    viewModel.editDrawerExtras { withOrder(tab, drop.keys) }
+                    val keys = adapter.wholeOrder(drop.keys)
+                    draggedOrder = tab to keys
+                    viewModel.editDrawerExtras { withOrder(tab, keys) }
                 }
                 tabMove.move(drop.app, drop.from, drop.to)
             }
@@ -3977,6 +3981,7 @@ class DrawerController(
     private fun updateFrequentRow() {
         updateDock()
         bindFrequentRow()
+        relistForRow()
         recutForRow()
     }
 
@@ -4089,8 +4094,31 @@ class DrawerController(
     private fun fitTopRows(): Boolean {
         val fitted = topRows.fit(topRowsAllowance()).also { if (it) footRow.refresh() }
         val moved = placeTopRows().also { if (it) showSortButton() }
+        relistForRow()
         return recutForRow() || moved || fitted
     }
+
+    // Nebula: the pinned apps a tab's list leaves to its row
+    // (TopRowPins.leftOut): the ones that row has the room to show.
+    private fun pinsLeftOut(tab: Any?): Set<String> {
+        val prefs = viewModel.state.value.prefs
+        val topRow = DrawerExtras.of(prefs).topRow
+        if (topRow.keepInList || !tabHasRow(tab, prefs)) return emptySet()
+        val places = if (topRowsHaveRoom()) topRows.fitting * columnCount(prefs) else 0
+        return topRow.forTab(dockKey(tab)).leftOut(topRowApps(prefs, tab).map(TopRowPins::keyOf), places)
+    }
+
+    // The list anew when what it leaves out is another: a pin or its room came
+    // or went. Once: the list has no say in either.
+    private fun relistForRow() {
+        val listing = populated && !relisting && !isSearching()
+        if (!listing || pinsLeftOut(selectedTab) == adapter.leftOut) return
+        relisting = true
+        submit()
+        relisting = false
+    }
+
+    private var relisting = false
 
     // Nebula: the rows where they go: in the list's header, over its foot, or
     // at either end of the first page. True when they came or went over the
@@ -4099,7 +4127,7 @@ class DrawerController(
         val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         if (!low) topRows.putIn(listHeader) else if (paged) topRows.putIn(pageFoot, upward = true)
-        val shows = topRowVisible && (!(low || paged) || footHasRoom(topRows))
+        val shows = topRowVisible && topRowsHaveRoom()
         topRows.show(shows)
         val was = pageRowShows
         pageRowShows = paged && shows
@@ -4107,6 +4135,13 @@ class DrawerController(
     }
 
     private var pageRowShows = false
+
+    // Over the list's apps, in its header, the rows need none of their own.
+    private fun topRowsHaveRoom(): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val shares = TopRowPlace.atBottom(prefs) || currentStyle == DrawerStyle.PAGED_GRID
+        return !shares || footHasRoom(topRows)
+    }
 
     // Whether those rows at the bottom, or in the first page, leave the list
     // room at all.

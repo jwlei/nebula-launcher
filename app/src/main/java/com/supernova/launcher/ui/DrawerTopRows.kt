@@ -32,6 +32,9 @@ internal class DrawerTopRows(context: Context, val first: FrequentAppsRowView) {
     var lonePx = 0
         private set
 
+    // How many rows of its apps show, all it was given until they are bound.
+    val fitting: Int get() = if (several) shown else TopRows.MAX
+
     // Whether there is more than one to fit.
     val several: Boolean get() = heights.size > 1
 

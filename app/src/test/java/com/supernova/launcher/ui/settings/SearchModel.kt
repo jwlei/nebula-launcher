@@ -240,6 +240,8 @@ internal object SearchModel {
         row(R.string.drawer_top_row_position).describedBy(R.string.drawer_top_row_bottom_how)
             .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_rows).searchableBy(R.string.drawer_favorites_row).nested(),
+        toggle(R.string.drawer_top_row_keep, R.string.drawer_top_row_keep_summary)
+            .searchableBy(R.string.drawer_favorites_row).nested(),
         toggle(R.string.drawer_top_row_fill, R.string.drawer_top_row_fill_summary)
             .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_row_excluded).searchableBy(R.string.drawer_favorites_row).nested(),

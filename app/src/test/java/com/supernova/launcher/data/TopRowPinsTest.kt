@@ -334,4 +334,61 @@ class TopRowPinsTest {
         // Pinned again already, once is enough.
         assertEquals(before, back(before, "b"))
     }
+
+    // What a list of all the apps shows beside that row.
+    private fun TopRowPins.listBeside(row: List<String>, places: Int = 4, apps: List<String> = all) =
+        TopRowPins.listed(apps, leftOut(row, places), folders = false) { it }
+
+    @Test
+    fun `pinned apps stay in the list unless told otherwise`() {
+        val pins = TopRowPins(pins = listOf("b", "c"))
+        assertEquals(all, pins.listBeside(pins.rowOf(emptyList())))
+    }
+
+    @Test
+    fun `off, the row's pins leave the list and the recent apps beside them stay`() {
+        val pins = TopRowPins(pins = listOf("b", "c"), keepInList = false)
+        val row = pins.rowOf(listOf("d", "e"))
+        assertEquals(listOf("b", "c", "d", "e"), row)
+        assertEquals(all - setOf("b", "c"), pins.listBeside(row))
+    }
+
+    @Test
+    fun `a pin the row doesn't show stays in the list`() {
+        val pins = TopRowPins(pins = listOf("a", "b", "c", "d", "e", "f"), keepInList = false)
+        assertEquals("more than its cells", all - setOf("a", "b", "c", "d"), pins.listBeside(pins.rowOf(emptyList())))
+        val two = pins.rowOf(emptyList(), rows = 2)
+        assertEquals("one of two rows fits", all - setOf("a", "b", "c", "d"), pins.listBeside(two, places = 4))
+        assertEquals("no room for the row", all, pins.listBeside(two, places = 0))
+        assertEquals("no row", all, pins.listBeside(emptyList()))
+    }
+
+    @Test
+    fun `with a row on every tab each list leaves out its own tab's pins`() {
+        val pins = TopRowPins(
+            pins = listOf("a"), tabs = mapOf("work" to listOf("b")), perTab = true, keepInList = false
+        )
+        fun listOn(tab: String?) = pins.forTab(tab).run { listBeside(rowOf(emptyList())) }
+        assertEquals(all - "a", listOn(null))
+        assertEquals(all - "b", listOn("work"))
+        assertEquals(all, listOn("other"))
+    }
+
+    @Test
+    fun `a list of pinned apps alone keeps them, unless it has a folder`() {
+        val apps = listOf("a", "b")
+        val pins = TopRowPins(pins = apps, keepInList = false)
+        assertEquals(apps, pins.listBeside(apps, apps = apps))
+        assertEquals(emptyList<String>(), TopRowPins.listed(apps, apps.toSet(), folders = true) { it })
+    }
+
+    @Test
+    fun `a drag in the list keeps the places of the apps left out`() {
+        val before = listOf("a", "b", "c", "d")
+        assertEquals(
+            listOf("a", "b", "d", "c"), TopRowPins.orderWith(setOf("b"), order = listOf("a", "d", "c"), before)
+        )
+        assertEquals("the first ones", before, TopRowPins.orderWith(setOf("a", "b"), listOf("c", "d"), before))
+        assertEquals(listOf("d", "a"), TopRowPins.orderWith(emptySet(), listOf("d", "a"), before))
+    }
 }

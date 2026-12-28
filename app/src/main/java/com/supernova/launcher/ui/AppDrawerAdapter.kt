@@ -13,6 +13,7 @@ import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.TopRowPins
 import com.supernova.launcher.databinding.ItemDrawerAppBinding
 import com.supernova.launcher.databinding.ItemDrawerAppRowBinding
 import kotlin.math.roundToInt
@@ -333,6 +334,19 @@ class AppDrawerAdapter(
     // sort's order: an app installed since goes at the end. Set before submit.
     var customOrder: List<String>? = null
 
+    // Nebula: the apps the list leaves out while no search filters it, by
+    // their keys: pinned ones, in the favorites row alone (TopRowPins.leftOut).
+    // A search still finds them. Set before submit.
+    var leftOut: Set<String> = emptySet()
+
+    private fun listed(): List<Entry> =
+        TopRowPins.listed(allEntries, leftOut, folders = folderEntries.isNotEmpty(), Entry::key)
+
+    // A drag's new order of the rows, with the places of those left out.
+    fun wholeOrder(keys: List<String>): List<String> = TopRowPins.orderWith(
+        leftOut, keys, before = customOrder?.takeIf { it.isNotEmpty() } ?: allEntries.map(Entry::key)
+    )
+
     // Nebula: how the list goes by its letters (DrawerLetterList); null
     // where it doesn't, as in Search by index. Set before submit.
     internal var letterList: DrawerLetterList? = null
@@ -351,7 +365,7 @@ class AppDrawerAdapter(
     private var letterRows: DrawerLetterList.Rows? = null
 
     private fun arrangeByLetter(): List<Any>? {
-        letterRows = letterList?.rows(allEntries, folderEntries, letterReads, columns)
+        letterRows = letterList?.rows(listed(), folderEntries, letterReads, columns)
         return letterRows?.items
     }
 
@@ -473,11 +487,11 @@ class AppDrawerAdapter(
     // The apps and folders with no search: folders first, after the apps,
     // or among them by name.
     private fun unfiltered(): List<Any> = arrangeByLetter() ?: when {
-        folderEntries.isEmpty() -> allEntries
-        foldersFirst -> folderEntries + allEntries
+        folderEntries.isEmpty() -> listed()
+        foldersFirst -> folderEntries + listed()
         // Not first, and no name order to put them in: after the apps.
-        order == Order.UNSORTED -> allEntries + folderEntries
-        else -> mergeByLabel(allEntries, folderEntries, order == Order.Z_A, ::labelOf)
+        order == Order.UNSORTED -> listed() + folderEntries
+        else -> mergeByLabel(listed(), folderEntries, order == Order.Z_A, ::labelOf)
     }
 
     // Nebula: the order a drag left (DrawerReorderDrag), over the sort's;
