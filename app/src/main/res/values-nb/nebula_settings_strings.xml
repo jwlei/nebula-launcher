@@ -4,9 +4,8 @@
     <!-- The App drawer page's group about how its apps are sorted. -->
     <string name="group_drawer_order">Rekkefølge</string>
     <string name="drawer_sort_button">Sorteringsknapp</string>
-    <!-- Sort order's value while it is Custom, and in the style of pages, where no app can be dragged. -->
+    <!-- Sort order's value while it is Custom. -->
     <string name="drawer_sort_drag">Egendefinert · Dra appene i skuffen for å ordne dem</string>
-    <string name="drawer_sort_no_drag">Egendefinert · Ordne dem i en annen skuffestil</string>
     <string name="group_icons_labels">Ikoner og etiketter</string>
 
     <string name="folder_glass_blur_title">Uskarphet i glasset</string>

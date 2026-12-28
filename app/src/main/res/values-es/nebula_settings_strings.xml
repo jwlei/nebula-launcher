@@ -6,7 +6,6 @@
     <string name="group_drawer_order">Orden</string>
     <string name="drawer_sort_button">Botón de orden</string>
     <string name="drawer_sort_drag">Personalizado · Arrastra las apps en el cajón para colocarlas</string>
-    <string name="drawer_sort_no_drag">Personalizado · Colócalas en otro estilo de cajón</string>
     <string name="group_icons_labels">Iconos y etiquetas</string>
     <string name="folder_glass_blur_title">Desenfoque del cristal</string>
     <string name="section_popup_subtitle">Aspecto, elementos y notificaciones</string>

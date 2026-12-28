@@ -6,7 +6,6 @@
     <string name="group_drawer_order">Sıra</string>
     <string name="drawer_sort_button">Sıralama düğmesi</string>
     <string name="drawer_sort_drag">Özel · Dizmek için uygulamaları çekmecede sürükleyin</string>
-    <string name="drawer_sort_no_drag">Özel · Başka bir çekmece stilinde dizin</string>
     <string name="group_icons_labels">Simgeler ve etiketler</string>
     <string name="folder_glass_blur_title">Cam bulanıklığı</string>
     <string name="section_popup_subtitle">Görünüm, öğeler ve bildirimler</string>

@@ -6,7 +6,6 @@
     <string name="group_drawer_order">顺序</string>
     <string name="drawer_sort_button">排序按钮</string>
     <string name="drawer_sort_drag">自定义 · 在抽屉中拖动应用即可排列</string>
-    <string name="drawer_sort_no_drag">自定义 · 请在其他抽屉样式中排列</string>
     <string name="group_icons_labels">图标和名称</string>
     <string name="folder_glass_blur_title">玻璃模糊</string>
     <string name="section_popup_subtitle">外观、项目和通知</string>

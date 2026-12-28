@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 import com.supernova.launcher.data.PlacementSpots
 import com.supernova.launcher.data.BackupPayload
@@ -437,61 +438,121 @@ class LayoutEditTest {
     // An app in the drawer moves a place on by its action: the drawer's own
     // order then holds, as after a drag.
     @Test
-    fun aDrawerAppMovesByItsScreenReaderAction() {
+    fun aDrawerAppMovesByItsScreenReaderAction() = movesByItsAction(DrawerStyle.VERTICAL_GRID)
+
+    @Test
+    fun anAppOnADrawerPageMovesByItsScreenReaderAction() = movesByItsAction(DrawerStyle.PAGED_GRID)
+
+    private fun movesByItsAction(style: DrawerStyle) {
         assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        runBlocking { graph.preferences.set(Pref.drawerStyle, style) }
+        openDrawer()
+        val later = context.getString(R.string.a11y_move_later)
+        val app = awaitNode { node -> node.actionList.any { it.label == later } }
+        assertNotNull("no app in the drawer offers \"$later\"", app)
+        assertTrue("the action wasn't taken", app!!.performAction(app.actionList.first { it.label == later }.id))
+        val custom = awaitOwnOrder()
+        device.pressBack()
+        assertNotNull("the drawer's own order wasn't stored", custom)
+    }
+
+    private fun awaitOwnOrder(): LauncherPrefs? = runBlocking {
+        var prefs = graph.preferences.snapshot()
+        repeat(POLLS) {
+            if (prefs.drawerSort == DrawerSort.CUSTOM && prefs.drawerExtras != prefsBefore.drawerExtras) return@runBlocking prefs
+            delay(POLL_MS)
+            prefs = graph.preferences.snapshot()
+        }
+        null
+    }
+
+    private fun openDrawer() {
         val open = context.getString(R.string.action_open_drawer)
         val page = awaitNode { node -> node.actionList.any { it.label == open } }
         assertNotNull("no page offers \"$open\"", page)
         assertTrue("the drawer didn't open", page!!.performAction(page.actionList.first { it.label == open }.id))
         assertTrue("the drawer didn't show", shows("drawerSheet"))
         device.waitForIdle()
-        val later = context.getString(R.string.a11y_move_later)
-        val app = awaitNode { node -> node.actionList.any { it.label == later } }
-        assertNotNull("no app in the drawer offers \"$later\"", app)
-        assertTrue("the action wasn't taken", app!!.performAction(app.actionList.first { it.label == later }.id))
-        val custom = runBlocking {
-            var prefs = graph.preferences.snapshot()
-            repeat(POLLS) {
-                if (prefs.drawerSort == DrawerSort.CUSTOM && prefs.drawerExtras != prefsBefore.drawerExtras) return@runBlocking prefs
-                delay(POLL_MS)
-                prefs = graph.preferences.snapshot()
-            }
-            null
+        Thread.sleep(SETTLE_MS)
+    }
+
+    // What holds the apps on screen: the drawer's list, or the page in view.
+    private fun drawerRows(style: DrawerStyle): UiObject2 {
+        if (style != DrawerStyle.PAGED_GRID) return device.findObject(By.res(appId, "drawerRecycler"))
+        val pager = device.findObject(By.res(appId, "drawerPager"))
+        return pager.children.first().children.maxBy { it.visibleBounds.width() }
+    }
+
+    // Apps, not drawer folders: only an app goes to a tab (the checks'
+    // emulator lists a folder first, and a folder held there went home).
+    // Nor the line under the recent apps, which has no name to read out.
+    private fun appsIn(rows: UiObject2): List<UiObject2> {
+        val folder = context.getString(R.string.folder_named_desc, "")
+        return rows.children.filter { row ->
+            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.contains(folder) == false
         }
+    }
+
+    // An app dragged past another in the drawer takes its place there, in the
+    // list and on a page alike (#33: from a page, any drag went home).
+    @Test
+    fun aDrawerAppDragsToAnotherPlace() = dragsToAnotherPlace(DrawerStyle.VERTICAL_GRID)
+
+    @Test
+    fun anAppOnADrawerPageDragsToAnotherPlace() = dragsToAnotherPlace(DrawerStyle.PAGED_GRID)
+
+    private fun dragsToAnotherPlace(style: DrawerStyle) {
+        assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        runBlocking {
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerRows, 0)
+            graph.preferences.set(Pref.drawerStyle, style)
+        }
+        openDrawer()
+        val apps = appsIn(drawerRows(style))
+        assumeTrue("too few apps in the drawer to move one", apps.size > 2)
+        val from = apps[0].visibleCenter
+        // Off its middle, where a hold makes a folder.
+        val to = apps[2].visibleBounds.let { Point(it.centerX() + it.width() / 3, it.centerY()) }
+        val down = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, from, down)
+        Thread.sleep(ViewConfiguration.getLongPressTimeout() + SETTLE_MS)
+        glide(from, to, down)
+        Thread.sleep(SETTLE_MS)
+        val drawer = device.hasObject(By.res(appId, "drawerSheet"))
+        touch(MotionEvent.ACTION_UP, to, down)
+        val custom = awaitOwnOrder()
         device.pressBack()
-        assertNotNull("the drawer's own order wasn't stored", custom)
+        assertTrue("the drag left the drawer", drawer)
+        assertNotNull("the order the drag made wasn't stored", custom)
     }
 
     // An app held in the drawer over another tab, as long as it is held
     // over the home plate, goes to that tab; let go there, it is in it.
     @Test
-    fun aDrawerAppHeldOverATabMovesThere() {
+    fun aDrawerAppHeldOverATabMovesThere() = movesToATab(DrawerStyle.VERTICAL_GRID)
+
+    @Test
+    fun anAppOnADrawerPageHeldOverATabMovesThere() = movesToATab(DrawerStyle.PAGED_GRID)
+
+    private fun movesToATab(style: DrawerStyle) {
         assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
         val tab = DrawerGroup("Tab fixture", emptySet(), type = DrawerGroupType.TAB, keepInMain = true, id = "tab-fixture")
         runBlocking {
             // No keyboard coming up with the drawer in the middle of the drag.
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
             graph.preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
+            graph.preferences.set(Pref.drawerStyle, style)
             // The tab last: once it shows, the drawer has taken in all
-            // three, and builds its tabs no more under the finger.
+            // four, and builds its tabs no more under the finger.
             graph.preferences.set(Pref.drawerGroups, prefsBefore.drawerGroups + tab.encode())
         }
-        val open = context.getString(R.string.action_open_drawer)
-        val page = awaitNode { node -> node.actionList.any { it.label == open } }
-        assertNotNull("no page offers \"$open\"", page)
-        assertTrue("the drawer didn't open", page!!.performAction(page.actionList.first { it.label == open }.id))
-        assertTrue("the drawer didn't show", shows("drawerSheet"))
+        openDrawer()
         assertTrue("the fixture's tab didn't show", device.wait(Until.hasObject(By.text(tab.name)), WAIT_MS))
         device.waitForIdle()
         Thread.sleep(SETTLE_MS)
-        val list = device.findObject(By.res(appId, "drawerRecycler"))
-        // An app, not a drawer folder: only an app goes to a tab (the checks'
-        // emulator lists a folder first, and a folder held there went home).
-        // Nor the line under the recent apps, which has no name to read out.
-        val folder = context.getString(R.string.folder_named_desc, "")
-        val app = list.children.firstOrNull { row ->
-            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.contains(folder) == false
-        }
+        val list = drawerRows(style)
+        val app = appsIn(list).firstOrNull()
         assumeNotNull("no app in the drawer to hold", app)
         val held = "${app!!.contentDescription ?: app.text} (${app.className}) of ${list.childCount}"
         val from = app.visibleCenter

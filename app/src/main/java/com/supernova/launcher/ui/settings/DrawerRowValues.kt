@@ -7,18 +7,15 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerSort
-import com.supernova.launcher.ui.DrawerStyle
 
 // Nebula: what two choices on the App drawer page show as their value where
 // its name alone leaves out what the person has to do next.
 internal object DrawerRowValues {
 
-    // Custom is made by dragging in the drawer, which its pages have no room
-    // for (DrawerController.canReorder). Locked, there is nothing to say.
+    // Custom is made by dragging in the drawer. Locked, there is nothing to say.
     @StringRes
     fun sort(prefs: LauncherPrefs): Int = when {
         prefs.drawerSort != DrawerSort.CUSTOM || DrawerExtras.of(prefs).locked -> EnumLabels.of(prefs.drawerSort)
-        prefs.drawerStyle == DrawerStyle.PAGED_GRID -> R.string.drawer_sort_no_drag
         else -> R.string.drawer_sort_drag
     }
 

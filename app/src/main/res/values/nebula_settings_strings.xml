@@ -7,9 +7,8 @@
     <!-- The App drawer page's group about how its apps are sorted. -->
     <string name="group_drawer_order">Order</string>
     <string name="drawer_sort_button">Sort button</string>
-    <!-- Sort order's value while it is Custom, and in the style of pages, where no app can be dragged. -->
+    <!-- Sort order's value while it is Custom. -->
     <string name="drawer_sort_drag">Custom · Drag apps in the drawer to arrange them</string>
-    <string name="drawer_sort_no_drag">Custom · Arrange them in another drawer style</string>
     <string name="group_icons_labels">Icons and labels</string>
 
     <!-- Folders: the glass window's blur, named apart from the colour sheet's Blur. -->

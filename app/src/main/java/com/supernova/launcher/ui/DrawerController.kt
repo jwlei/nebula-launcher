@@ -3259,12 +3259,11 @@ class DrawerController(
     private var draggedOrder: Pair<String?, List<String>>? = null
 
     // Nebula: an item held in the list rearranges it (DrawerReorderDrag);
-    // null where there is no order to change: a search, Search by index,
-    // or the paged style, whose drag goes home as before.
+    // null where there is no order to change: a search or Search by index.
     // Held in the drawer dock, it moves along the dock, off it, or into a
     // tab (DrawerDockDrag).
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
-        val list = binding.drawerRecycler
+        val rows = dragRows()
         val root = binding.root as ViewGroup
         val look = HomeDropMark.Look(
             motion = { Animations.enabled(viewModel.state.value.prefs) },
@@ -3274,14 +3273,14 @@ class DrawerController(
         // Under a locked desktop the drawer still rearranges, but nothing
         // goes on to the home screen: no way there is shown or taken.
         val home = HomeDropMark(
-            root, binding.drawerSheet, list, look, open = !viewModel.state.value.prefs.desktopLocked
+            root, binding.drawerSheet, rows.area, look, open = !viewModel.state.value.prefs.desktopLocked
         )
         val dock = DrawerReorderDrag.Dock({ dockRow.view }, ::dockCellFor)
         return when {
             !canReorder() -> null
-            anchor.isDescendantOf(list) ->
+            anchor.isDescendantOf(rows.area) ->
                 DrawerReorderDrag(
-                    list, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
+                    rows, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
                 )
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
                 DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
@@ -3289,6 +3288,17 @@ class DrawerController(
             )
             else -> null
         }
+    }
+
+    // The pages, or the list, which an empty tab shows in their place.
+    private fun dragRows(): DrawerDragRows {
+        if (binding.drawerPager.visibility != View.VISIBLE) return ListDragRows(binding.drawerRecycler, adapter)
+        return PageDragRows(
+            binding.drawerPager,
+            pages = { pagerAdapter.pages.size },
+            motion = { Animations.scrollPages(viewModel.state.value.prefs) },
+            cut = { syncPages(changedOnly = true) }
+        )
     }
 
     // The tab bar's tab under a point on the screen, and where it is; All's
@@ -3342,11 +3352,11 @@ class DrawerController(
 
     // An app's or folder's key, while the drawer's order may be changed:
     // under letters it isn't, since an order of its own would end them.
+    // The holder is the list's, or one of its pages'.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
-        val at = holder.bindingAdapterPosition
-        val item = adapter.appAt(at) != null || adapter.folderAt(at) != null
+        val key = (holder.bindingAdapter as? AppDrawerAdapter)?.itemKeyAt(holder.bindingAdapterPosition)
         val locked = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).locked
-        return adapter.itemKeyAt(at).takeIf { item && !locked && !adapter.headed }
+        return key.takeIf { !locked && !adapter.headed }
     }
 
     // As a drag's drop would, one place over in the order shown.
@@ -3360,7 +3370,7 @@ class DrawerController(
     private fun canReorder(): Boolean {
         val plainList = binding.drawerSearch.text.isNullOrBlank() && !indexShowing
         val locked = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).locked
-        return isExpanded && plainList && !locked && currentStyle != DrawerStyle.PAGED_GRID
+        return isExpanded && plainList && !locked
     }
 
     private fun View.isDescendantOf(ancestor: View): Boolean {
@@ -4758,6 +4768,7 @@ class DrawerController(
                 addOnScrollListener(newScrollKeyboardHider())
             }
             GridItems.on(recycler)
+            ListMoveActions.attach(recycler, ::orderKey, ::moveInOrder)
             return PageHolder(recycler)
         }
 

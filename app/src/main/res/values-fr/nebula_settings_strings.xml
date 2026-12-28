@@ -6,7 +6,6 @@
     <string name="group_drawer_order">Ordre</string>
     <string name="drawer_sort_button">Bouton de tri</string>
     <string name="drawer_sort_drag">Personnalisé · Faites glisser les applis dans le tiroir pour les ranger</string>
-    <string name="drawer_sort_no_drag">Personnalisé · Rangez-les dans un autre style de tiroir</string>
     <string name="group_icons_labels">Icônes et libellés</string>
     <string name="folder_glass_blur_title">Flou du verre</string>
     <string name="section_popup_subtitle">Apparence, éléments et notifications</string>

@@ -6,7 +6,6 @@
     <string name="group_drawer_order">Reihenfolge</string>
     <string name="drawer_sort_button">Sortiertaste</string>
     <string name="drawer_sort_drag">Eigene · Zum Anordnen die Apps im Drawer ziehen</string>
-    <string name="drawer_sort_no_drag">Eigene · Anordnen geht in einem anderen Drawer-Stil</string>
     <string name="group_icons_labels">Icons und Beschriftungen</string>
     <string name="folder_glass_blur_title">Unschärfe des Glases</string>
     <string name="section_popup_subtitle">Aussehen, Einträge und Benachrichtigungen</string>

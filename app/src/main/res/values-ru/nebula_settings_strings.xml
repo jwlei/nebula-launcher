@@ -6,7 +6,6 @@
     <string name="group_drawer_order">Порядок</string>
     <string name="drawer_sort_button">Кнопка сортировки</string>
     <string name="drawer_sort_drag">Свой порядок · расставьте приложения перетаскиванием</string>
-    <string name="drawer_sort_no_drag">Свой порядок · расставить можно в другом стиле меню</string>
     <string name="group_icons_labels">Иконки и подписи</string>
     <string name="folder_glass_blur_title">Размытие стекла</string>
     <string name="section_popup_subtitle">Вид, пункты и уведомления</string>

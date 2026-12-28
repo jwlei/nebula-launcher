@@ -29,10 +29,9 @@ class DrawerRowValuesTest {
     fun customSaysHowToArrangeTheApps() {
         val custom = list.copy(drawerSort = DrawerSort.CUSTOM)
 
-        assertEquals(R.string.drawer_sort_drag, DrawerRowValues.sort(custom))
-        assertEquals(
-            R.string.drawer_sort_no_drag, DrawerRowValues.sort(custom.copy(drawerStyle = DrawerStyle.PAGED_GRID))
-        )
+        for (style in DrawerStyle.entries) {
+            assertEquals(R.string.drawer_sort_drag, DrawerRowValues.sort(custom.copy(drawerStyle = style)), style.name)
+        }
         // No drag moves an app while the order is locked.
         val locked = custom.copy(drawerExtras = DrawerExtras(locked = true).encode())
         assertEquals(EnumLabels.of(DrawerSort.CUSTOM), DrawerRowValues.sort(locked))
