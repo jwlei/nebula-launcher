@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +9,7 @@ import android.view.ViewGroup
 // its columns, from the row's top, a later one over an earlier one, which is
 // also the order the touch goes through them. The drawer dock's row holds one
 // of these while entries lie over each other (FrequentAppsRowView.bindLabeled).
+@SuppressLint("ViewConstructor") // Only ever made in code.
 class ColumnLayers(context: Context, private val columns: Int) : ViewGroup(context) {
 
     class Cell(val column: Int, val span: Int) : LayoutParams(MATCH_PARENT, WRAP_CONTENT)
