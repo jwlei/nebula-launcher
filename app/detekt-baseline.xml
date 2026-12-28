@@ -690,7 +690,6 @@
     <ID>ReturnCount:DesktopPreviewsOverlay.kt$DesktopPreviewsOverlay$private fun capturePage(page: Int, thumbWidth: Int, thumbHeight: Int): Bitmap?</ID>
     <ID>ReturnCount:DragPayload.kt$internal fun LauncherItem.toLaunchableApp(): LaunchableApp?</ID>
     <ID>ReturnCount:DrawerController.kt$DrawerController$private fun columnCount(prefs: LauncherPrefs): Int</ID>
-    <ID>ReturnCount:DrawerController.kt$DrawerController$private fun updateFrequentRow()</ID>
     <ID>ReturnCount:DrawerController.kt$DrawerController.&lt;no name provided&gt;$override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean</ID>
     <ID>ReturnCount:FastScrollerView.kt$FastScrollerView$@Suppress("ClickableViewAccessibility") override fun onTouchEvent(event: MotionEvent): Boolean</ID>
     <ID>ReturnCount:FeedCardRoutes.kt$FeedCardRoutes$private fun iconForCardTarget(target: String): Drawable?</ID>

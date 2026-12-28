@@ -340,7 +340,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
         list?.let { list ->
             val privateSpace = (list.adapter as? AppDrawerAdapter)?.privateSectionPosition() ?: -1
             val until = FastScrollMath.end(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
-            list.jumpToRowsOf(section.position, until, look.place)
+            // Nebula: the first letter is the list's start, with its header.
+            val first = (list.adapter as? AppDrawerAdapter)?.isFirstRow(section.position) == true
+            list.jumpToRowsOf(if (first) 0 else section.position, until, look.place)
             (list as? EdgeFadeRecyclerView)?.spotlight?.rows =
                 FastScrollMath.itemsOf(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
             spotlight()

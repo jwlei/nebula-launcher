@@ -26,6 +26,7 @@ import android.widget.LinearLayout
 import androidx.core.graphics.createBitmap
 import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
+import androidx.core.view.isEmpty
 import androidx.core.view.isGone
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.GridLayoutManager
@@ -626,7 +627,7 @@ class DrawerController(
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
         // Nebula: over that dock, a favorites row at the bottom.
-        footRow.placePeek(footEdges(peek.paddingLeft, peek.paddingRight, if (docked) dockRow.reach else 0))
+        footRow.place(footEdges(peek, if (docked) dockRow.reach else 0), peek = true)
         val cut = maxOf(if (docked) dockRow.reach else 0, footRow.peekCover)
         peek.bottomCut = cut
         peek.fadeBottom = context.dp(LIST_FADE_DP) + if (cut > 0) 0 else listInsetPx
@@ -783,7 +784,9 @@ class DrawerController(
     // tab's own at the top is drawn anew, whichever tab it is.
     private fun bindPeekFavorites(tab: Any?, prefs: LauncherPrefs): View? {
         if (!TopRowPlace.atBottom(prefs)) return peekRowsHeader(tab, prefs)
-        footRow.showPeek(bindPeekRows(tab, prefs) && footHasRoom(peekRows))
+        // As it does itself, with its list at a kept place away from its start.
+        val atStart = keptPlace(tab, prefs)?.atStart != false
+        footRow.showPeek(atStart && bindPeekRows(tab, prefs) && footHasRoom(peekRows))
         return peekStrip(prefs)
     }
 
@@ -873,7 +876,7 @@ class DrawerController(
         // jumped as the swipe ended.
         if (currentStyle == DrawerStyle.VERTICAL_GRID) shareGridRows(adapter, prefs, IconFitRoom.drawerHeightPx)
         // The neighbour slides in where it will land: its kept place, or the top.
-        val kept = tabPlaces.of(dockKey(tab))?.list.takeIf { DrawerMemory.of(prefs).keepsEveryTab }
+        val kept = keptPlace(tab, prefs)?.list
         if (kept != null) peek.layoutManager?.onRestoreInstanceState(kept) else peek.scrollToPosition(0)
     }
 
@@ -1301,9 +1304,10 @@ class DrawerController(
         listInsetPx = listInset
         val list = binding.drawerRecycler
         // Nebula: or under a favorites row at the bottom, over that dock.
-        val cover = maxOf(dockRow.cover, footRow.cover)
+        val cover = footRow.cover(dockRow.cover)
         list.bottomCut = cover
-        list.fadeBottom = context.dp(LIST_FADE_DP) + if (cover > 0) 0 else listInset
+        val inset = if (dockRow.cover > 0) 0f else listInset * if (footRow.on) footRow.gone else 1f
+        list.fadeBottom = context.dp(LIST_FADE_DP) + inset.toInt()
     }
 
     private fun applyInsetPadding() {
@@ -1368,7 +1372,9 @@ class DrawerController(
             list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
-        padScrollers(topPad + listTopInset, listInset + bottomPad + footRoom)
+        // The letters and the scrollbar run on beside that row, as they do
+        // beside one at the top: it comes and goes under a finger on them.
+        padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
         padFoot(rowOnNavBar, footOverKeyboard)
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
@@ -1441,21 +1447,15 @@ class DrawerController(
         val list = binding.drawerRecycler
         val under = dockRow.cover.takeIf { it > 0 } ?: if (atFoot(footRow.view)) navUnder else 0
         footUnder = if (atFoot(footRow.view)) navUnder else 0
-        footRow.place(footEdges(list.paddingLeft, list.paddingRight, under))
+        footRow.place(footEdges(list, under))
     }
 
     // What is under that row on a tab with no dock.
     private var footUnder = 0
 
-    // dock: that tab's, with what is under it. The pages have no letter column,
-    // and their dots are rule enough.
-    private fun footEdges(left: Int, right: Int, dock: Int): DrawerFootRow.Edges {
-        val paged = currentStyle == DrawerStyle.PAGED_GRID
-        return DrawerFootRow.Edges(
-            if (paged) sidePaddingPx() else left, if (paged) sidePaddingPx() else right,
-            under = dock.takeIf { it > 0 } ?: footUnder, ruled = !paged
-        )
-    }
+    // dock: that tab's, with what is under it.
+    private fun footEdges(list: View, dock: Int) =
+        DrawerFootRow.Edges(list.paddingLeft, list.paddingRight, under = dock.takeIf { it > 0 } ?: footUnder)
 
     // Nebula: the drawer dock at the foot, clear of the navigation bar. A tab
     // bar at the bottom with no tabs in it comes after the dock in the sheet
@@ -1478,7 +1478,7 @@ class DrawerController(
     private fun barBelowList(): Boolean {
         val sheet = binding.drawerSheet
         val list = sheet.indexOfChild(binding.drawerListContainer)
-        return listOf(dockRow.view, footRow.view, binding.drawerTabsRow).any {
+        return footRow.on || listOf(dockRow.view, binding.drawerTabsRow).any {
             it.visibility == View.VISIBLE && sheet.indexOfChild(it) > list
         }
     }
@@ -1624,15 +1624,38 @@ class DrawerController(
     // Nebula: a pull down on those rows, as the pages have it.
     private val footPull = newPageSwipeClose()
 
-    // Nebula: the favorites row with its Position at Bottom.
+    // Nebula: the favorites row with its Position at Bottom, over a list.
     private val footRow = DrawerFootRow(
         context, topRows, peekRows,
-        DrawerFootRow.Gestures(binding.drawerRecycler) {
-            listOfNotNull(footPull, tabSwipe.takeIf { currentStyle != DrawerStyle.PAGED_GRID })
-        }
+        DrawerFootRow.Gestures(binding.drawerRecycler) { listOfNotNull(footPull, tabSwipe) }
     ).apply {
         onSpaceChanged = { if (view.isInLayout) view.post { applyInsetPadding() } else applyInsetPadding() }
+        onFaded = { clipListAtDock(listInsetPx) }
         binding.drawerSheet.addView(view, binding.drawerSheet.indexOfChild(binding.drawerListContainer) + 1)
+        binding.drawerRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = followStart()
+        })
+        binding.drawerRecycler.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> followStart() }
+    }
+
+    // Nebula: that row there only while the list stands at its start.
+    private fun followStart() {
+        val list = binding.drawerRecycler
+        if (!footRow.on || list.isEmpty()) return
+        val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop / 2
+        val away = FootRest.of(list, footRow.space).away(footRow.away, slop)
+        if (away == footRow.away) return
+        val prefs = viewModel.state.value.prefs
+        val fades = isVisible && progress >= 1f && Animations.enabled(prefs)
+        footRow.leave(away, if (fades) Animations.duration(prefs, Motion.MEDIUM_MS) else 0L)
+    }
+
+    // Nebula: and with Horizontal pages, in the first of them (PageHolder).
+    private val pageFoot = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutParams = ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        )
     }
 
     init {
@@ -1672,6 +1695,7 @@ class DrawerController(
         // to that (a padding setting, an inset) re-cuts them too.
         binding.drawerPager.addOnLayoutChangeListener { pager, _, _, _, _, _, _, _, _ ->
             val inner = pager.height - pager.paddingTop - pager.paddingBottom
+            claimPageRow(binding.drawerPager.currentItem, 0f)
             if (currentStyle != DrawerStyle.PAGED_GRID || inner <= 0 || inner == cutHeight) {
                 return@addOnLayoutChangeListener
             }
@@ -1727,6 +1751,9 @@ class DrawerController(
                         updatePageTitle(entering = false)
                     }
                 }
+
+                override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) =
+                    claimPageRow(position, positionOffset)
 
                 override fun onPageScrollStateChanged(state: Int) {
                     if (state == androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_DRAGGING &&
@@ -2110,7 +2137,12 @@ class DrawerController(
 
     // Nebula: a tab's place, kept as another is picked: the list's scroll
     // state, and the paged style's page from its first.
-    private class TabPlace(val list: android.os.Parcelable?, val page: Int)
+    // atStart: whether the list stood at its start.
+    private class TabPlace(val list: android.os.Parcelable?, val page: Int, val atStart: Boolean)
+
+    // The one a tab comes back at; null for its start.
+    private fun keptPlace(tab: Any?, prefs: LauncherPrefs): TabPlace? =
+        tabPlaces.of(dockKey(tab)).takeIf { DrawerMemory.of(prefs).keepsEveryTab }
 
     private fun keepTabPlace() {
         if (!DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab) return
@@ -2125,7 +2157,8 @@ class DrawerController(
             0
         }
         val list = binding.drawerRecycler.layoutManager?.onSaveInstanceState()
-        tabPlaces.keep(dockKey(selectedTab), TabPlace(list, page))
+        val atStart = binding.drawerRecycler.computeVerticalScrollOffset() <= 0
+        tabPlaces.keep(dockKey(selectedTab), TabPlace(list, page, atStart))
     }
 
     // The tab just picked at its kept place, else at the top. A search's
@@ -2133,8 +2166,9 @@ class DrawerController(
     // swipe's tab doesn't use its place: the tabs' pages are one row then,
     // and the page next to the one left is its first or its last.
     private fun showTabPlace(unfiltered: Boolean) {
-        val place = tabPlaces.of(dockKey(selectedTab))
-            .takeIf { pageSwipe == null && unfiltered && DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab }
+        val place = keptPlace(selectedTab, viewModel.state.value.prefs)?.takeIf { pageSwipe == null && unfiltered }
+        // Nebula: the favorites row as it stands there, with no fade.
+        footRow.leave(away = place?.atStart == false, durationMs = 0L)
         if (place == null) {
             scrollToStart()
             return
@@ -3965,18 +3999,19 @@ class DrawerController(
 
     private fun updateFrequentRow() {
         updateDock()
+        bindFrequentRow()
+        recutForRow()
+    }
+
+    private fun bindFrequentRow() {
         val prefs = viewModel.state.value.prefs
         val searching = isSearching()
-        if (!tabHasRow(selectedTab, prefs) || searching) {
-            setFrequentRowVisible(false, list = !searching)
-            return
-        }
         // The top row: the recently opened apps, labelled, one per grid
         // column.
         val columns = columnCount(prefs)
-        val apps = topRowApps(prefs)
+        val apps = if (tabHasRow(selectedTab, prefs) && !searching) topRowApps(prefs) else emptyList()
         if (apps.isEmpty()) {
-            setFrequentRowVisible(false, list = true)
+            setFrequentRowVisible(false, list = !searching)
             return
         }
         setFrequentRowVisible(true, list = true)
@@ -4077,12 +4112,25 @@ class DrawerController(
     private fun fitTopRows(): Boolean {
         val fitted = topRows.fit(topRowsAllowance()).also { if (it) footRow.refresh() }
         val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
-        return low && footRow.show(topRowVisible && footHasRoom(topRows)) || fitted
+        val changed = low && showLowRow(topRowVisible && footHasRoom(topRows))
+        return recutForRow() || changed || fitted
     }
+
+    // Nebula: the rows at the bottom: over the list's foot, or in the first
+    // page. True when they came or went.
+    private fun showLowRow(visible: Boolean): Boolean {
+        val paged = currentStyle == DrawerStyle.PAGED_GRID
+        if (paged) topRows.putIn(pageFoot, upward = true)
+        val was = pageFootShows
+        pageFootShows = paged && visible
+        return footRow.show(visible && !paged) || was != pageFootShows
+    }
+
+    private var pageFootShows = false
 
     // Whether those rows at the bottom leave the list room at all.
     private fun footHasRoom(rows: DrawerTopRows): Boolean = TopRows.leavesList(
-        sharedHeightPx(), footRow.heightOfOne(rows), minTileHeightPx(viewModel.state.value.prefs)
+        sharedHeightPx(), rows.heightAtFoot(context), minTileHeightPx(viewModel.state.value.prefs)
     )
 
     private fun topRowsAllowance(): Int {
@@ -4161,7 +4209,7 @@ class DrawerController(
         val low = TopRowPlace.atBottom(viewModel.state.value.prefs)
         if (!low) topRows.putIn(listHeader)
         topRows.show(visible)
-        footRow.show(visible && low && footHasRoom(topRows))
+        showLowRow(visible && low && footHasRoom(topRows))
         topRowVisible = visible
         sortsList = list
         showSortButton()
@@ -4971,7 +5019,7 @@ class DrawerController(
 
         // Nebula: some of the pages drawn again: one attached where it is, by
         // redraw, so a press on an app there holds; the others as they come back.
-        fun redraw(wanted: (List<Any>) -> Boolean, redraw: (PageHolder, List<Any>) -> Unit) {
+        fun redraw(wanted: (List<Any>) -> Boolean, redraw: (holder: PageHolder, page: Int) -> Unit) {
             val hits = pages.indices.filterTo(HashSet()) { wanted(pages[it]) }
             val outer = binding.drawerPager.getChildAt(0) as? RecyclerView
             if (hits.isEmpty() || outer == null) return
@@ -4981,7 +5029,7 @@ class DrawerController(
             }
             attached.forEach { holder ->
                 val page = holder.bindingAdapterPosition % pages.size
-                if (page in hits) redraw(holder, pages[page])
+                if (page in hits) redraw(holder, page)
             }
             // A range, not each: wrapping round, there are thousands.
             val first = attached.minOfOrNull { it.bindingAdapterPosition } ?: itemCount
@@ -5021,7 +5069,7 @@ class DrawerController(
             // A recycled page can carry the page effect's transform from
             // another position; see WorkspacePagerAdapter.onBindViewHolder.
             PageTransformers.resetTransforms(holder.itemView)
-            holder.bind(pages[position % pages.size], columns)
+            holder.bind(position % pages.size)
         }
 
         // A page put away in the pool hands its tiles to its own tile pool
@@ -5036,24 +5084,35 @@ class DrawerController(
         private val pageAdapter = newCellAdapter().also { recycler.adapter = it }
 
         init {
+            // Nebula: the favorites row takes the page's width.
+            (recycler.layoutManager as DrawerLayoutManager).apply {
+                foot = pageAdapter::isFootAt
+                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int): Int = pageAdapter.spanSizeAt(position, spanCount)
+                }
+            }
             // A page's worth of spare tiles: a page bound to another slice
             // kept five and inflated the rest.
             pageAdapter.sizePool(recycler.recycledViewPool, columnCount(viewModel.state.value.prefs))
         }
 
-        fun bind(items: List<Any>, columns: Int) {
+        fun bind(page: Int) {
+            val columns = pagerAdapter.columns
             (recycler.layoutManager as DrawerLayoutManager).apply { stand(viewModel.state.value.prefs) }
                 .spanCount = columns
             val side = sidePaddingPx()
             if (recycler.paddingLeft != side || recycler.paddingRight != side) recycler.setPadding(side, 0, side, 0)
             pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
             pageAdapter.tileWidthPx = gridWidthPx() / columns
-            pageAdapter.tileHeightPx = pageTileHeightPx
+            pageAdapter.tileHeightPx = if (page == 0) firstPageTileHeightPx else pageTileHeightPx
             pageAdapter.tileContentPx = pageTileContentPx
             pageAdapter.tileCompactPx = pageTileCompactPx
             lastDisplay?.let { pageAdapter.setDisplay(it.first, it.second, it.third) }
-            pageAdapter.submitPage(items)
+            val row = cutRow?.takeIf { page == 0 }?.let { AppDrawerAdapter.PageRow(it, cutRowPx) }
+            pageAdapter.submitPage(pagerAdapter.pages[page], row)
         }
+
+        fun claimRow() = pageAdapter.claimPageRow(recycler)
 
         fun redraw(wanted: (Any) -> Boolean) = pageAdapter.redraw(wanted)
 
@@ -5066,6 +5125,41 @@ class DrawerController(
     }
 
     private val pagerAdapter by lazy { DrawerPagerAdapter() }
+
+    // Nebula: the favorites row as part of the first page, null while it isn't
+    // one: with another style, or a tab without it.
+    private fun pageRow(): View? = pageFoot.takeIf { pageFootShows && currentStyle == DrawerStyle.PAGED_GRID }
+
+    private fun pageRowPx(): Int {
+        val row = pageRow() ?: return 0
+        val width = View.MeasureSpec.makeMeasureSpec(gridWidthPx(), View.MeasureSpec.EXACTLY)
+        row.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        return row.measuredHeight
+    }
+
+    // The row, and its height, the pages were last cut for.
+    private var cutRow: View? = null
+    private var cutRowPx = 0
+
+    // The pages cut anew when the row came, went or is another height; true
+    // when they were.
+    private fun recutForRow(): Boolean {
+        val cut = currentStyle == DrawerStyle.PAGED_GRID && pagerAdapter.pages.isNotEmpty()
+        if (!cut || (pageRow() === cutRow && pageRowPx() == cutRowPx)) return false
+        syncPages()
+        return true
+    }
+
+    // The first page has the row's one view while any of it shows (looping
+    // round two pages, it is on both sides of the other).
+    private fun claimPageRow(position: Int, offset: Float) {
+        val pages = pagerAdapter.pages.size
+        if (cutRow == null || pages == 0) return
+        val at = if (position % pages != 0 && offset > 0f) position + 1 else position
+        if (at % pages != 0) return
+        val outer = binding.drawerPager.getChildAt(0) as? RecyclerView
+        (outer?.findViewHolderForAdapterPosition(at) as? PageHolder)?.claimRow()
+    }
 
     private var appliedPageEffect: ScrollEffect? = null
 
@@ -5137,15 +5231,12 @@ class DrawerController(
         return settled || !isVisible
     }
 
-    // The rows per page of the last cut: the pager's height can change after
-    // it (the header above it fills in on the first open, the tab bar comes
-    // and goes), and a pager that now fits a different count is cut again.
-    private var cutRows = 0
     // A page's rows share out its height, as the vertical grid's rows share
     // out the list's (refreshGridRows): the row height and the tile it fits
     // (DrawerTileFit), 0 before the pager has a height. The rows sat at the
     // tiles' own height before, bunched at the top of the page (#505).
     private var pageTileHeightPx = 0
+    private var firstPageTileHeightPx = 0
     private var pageTileContentPx = 0
     private var pageTileCompactPx = 0
     // The pager height and what else the tile was measured for last.
@@ -5179,11 +5270,12 @@ class DrawerController(
         }
         val prefs = viewModel.state.value.prefs
         val columns = columnCount(prefs)
-        val rows = pageRows(prefs)
-        cutRows = rows
+        cutRow = pageRow()
+        cutRowPx = pageRowPx()
+        val inner = pager.height - pager.paddingTop - pager.paddingBottom
+        val rows = PageRows.of(pageRows(prefs), inner, cutRowPx)
         fitPageRows(rows, columns)
-        val perPage = (rows * columns).coerceAtLeast(1)
-        val pages = adapter.items().chunked(perPage)
+        val pages = rows.cut(adapter.items(), columns)
         // Nebula: read before the new pages, which make it another page.
         val was = pagerAdapter.cut()
         val position = pager.currentItem
@@ -5193,7 +5285,7 @@ class DrawerController(
         val before = pagerAdapter.pages
         val look = listOf(
             columns, pages.size, pagerAdapter.infinite, sidePaddingPx(), lastDisplay,
-            pageTileHeightPx, pageTileContentPx, pageTileCompactPx
+            pageTileHeightPx, pageTileContentPx, pageTileCompactPx, rows, cutRow, cutRowPx
         )
         val sameCut = look == pagesLook
         pagesLook = look
@@ -5202,7 +5294,7 @@ class DrawerController(
             pager.adapter = pagerAdapter
         } else if (changedOnly && sameCut) {
             val differ = pages.filterIndexed { page, apps -> !AppDrawerAdapter.lookAlike(before[page], apps) }.toSet()
-            pagerAdapter.redraw({ it in differ }) { holder, apps -> holder.bind(apps, columns) }
+            pagerAdapter.redraw({ it in differ }) { holder, page -> holder.bind(page) }
         } else {
             pagerAdapter.notifyDataSetChanged()
         }
@@ -5211,7 +5303,7 @@ class DrawerController(
         pageDots.show(prefs, pages.size)
         // Nebula: the row over them, by the new pages.
         headerRide.place()
-        if (pages.size > 1) stockSparePages(perPage)
+        if (pages.size > 1) stockSparePages(rows.rest * columns)
     }
 
     // Rows a page holds. 0 keeps the original derive-from-height behavior. A
@@ -5323,7 +5415,8 @@ class DrawerController(
         val inner = pager.height - pager.paddingTop - pager.paddingBottom
         val fits = (inner / rowHeight).coerceAtLeast(2)
         // Nebula: more top rows than one stand in the place of some of them.
-        val extra = topRows.extraPx
+        // At the bottom they are in the first page instead (PageRows).
+        val extra = if (TopRowPlace.atBottom(prefs)) 0 else topRows.extraPx
         if (landRowsSet(prefs)) return minOf(TopRows.pageRows(prefs.drawerRowsLand, inner, extra), fits)
         return prefs.drawerRows.takeIf { it > 0 }?.let { TopRows.pageRows(it, inner, extra) }
             ?.let { if (isLandscape()) minOf(it, fits) else it }
@@ -5333,24 +5426,28 @@ class DrawerController(
     // The row height a page of `rows` shares out of the pager's height, and
     // the tile measured into it, as refreshGridRows does for the vertical
     // grid. A row too short for its tile fits the tile into it.
-    private fun fitPageRows(rows: Int, columns: Int) {
+    // Nebula: the first page's share what its favorites row leaves.
+    private fun fitPageRows(rows: PageRows, columns: Int) {
         val pager = binding.drawerPager
         val inner = pager.height - pager.paddingTop - pager.paddingBottom
         cutHeight = inner
         val width = gridWidthPx() / columns
         // The tab's longest label too: kept from a tab of short names, the
         // measure left another tab's two-line labels cut.
-        val key = listOf(inner, rows, width, lastDisplay, adapter.measuredFrom)
+        val key = listOf(inner, rows, cutRowPx, width, lastDisplay, adapter.measuredFrom)
         if (key == pageTileKey && pageTileContentPx > 0) return
         // The flat list's tiles take the page's column width to be measured;
         // in this style it only shows full-width rows.
         adapter.tileWidthPx = width
-        val measured = if (inner > 0 && rows > 0) adapter.measureTile(binding.drawerRecycler) else null
+        val measured = if (inner > 0 && rows.rest > 0) adapter.measureTile(binding.drawerRecycler) else null
         pageTileKey = key.takeIf { measured != null }
         pageTileContentPx = measured?.get(0) ?: 0
         pageTileCompactPx = measured?.get(1) ?: 0
         // pageRows holds a landscape cut to the rows that fit already.
-        pageTileHeightPx = if (measured == null) 0 else DrawerTileFit.rowHeight(inner, rows, pageTileCompactPx, false)
+        fun share(height: Int, among: Int) =
+            if (measured == null) 0 else DrawerTileFit.rowHeight(height, among, pageTileCompactPx, false)
+        pageTileHeightPx = share(inner, rows.rest)
+        firstPageTileHeightPx = share(inner - cutRowPx, rows.first)
     }
 
 

@@ -37,16 +37,29 @@ class DrawerLayoutManager(
     var covered: () -> Int = { 0 }
     private var pushed = 0
 
+    // Nebula: whether the last item is the page's foot (the favorites row at
+    // the bottom of the first page), which stands at the end of the room
+    // however few rows are over it. Moved as the rows are.
+    var foot: (Int) -> Boolean = { false }
+    private var footChild: View? = null
+    private var footPushed = 0
+
     override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
+        footChild?.takeIf { it.parent != null }?.offsetTopAndBottom(-footPushed)
         offsetChildrenVertical(-pushed)
         super.onLayoutChildren(recycler, state)
         val first = getChildAt(0)
         val last = getChildAt(childCount - 1)
         // Some not laid out are out of sight: there are more than fit.
-        pushed = if (first == null || last == null || childCount < state.itemCount) 0 else {
-            grow.push(height - paddingTop - paddingBottom, getDecoratedBottom(last) - getDecoratedTop(first), covered())
-        }
+        val whole = first != null && last != null && childCount == state.itemCount
+        footChild = last?.takeIf { whole && foot(getPosition(it)) }
+        val footPx = footChild?.let(::getDecoratedMeasuredHeight) ?: 0
+        val room = height - paddingTop - paddingBottom - footPx
+        val rows = if (first == null || last == null) 0 else getDecoratedBottom(last) - getDecoratedTop(first) - footPx
+        pushed = if (whole) grow.push(room, rows, covered()) else 0
         offsetChildrenVertical(pushed)
+        footPushed = (room - covered() - rows - pushed).coerceAtLeast(0)
+        footChild?.offsetTopAndBottom(footPushed)
     }
 
     override fun onLayoutCompleted(state: RecyclerView.State?) {

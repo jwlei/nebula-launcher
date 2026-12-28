@@ -132,7 +132,7 @@ class DrawerTopRowsTest {
         assertEquals(480, room.of(480, widthPx = 2340, keyboardUp = false))
     }
 
-    // At the bottom the row doesn't scroll out of the way.
+    // At the bottom the row lies over the start of the list.
     @Test
     fun `a row at the bottom gives way before the app list has no room`() {
         fun leaves(sharedPx: Int) = TopRows.leavesList(sharedPx, rowPx = 300, listRowPx = 270)

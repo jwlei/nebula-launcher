@@ -137,10 +137,10 @@ internal object TopRows {
     fun allowance(sharedPx: Int, stripPx: Int, listRowPx: Int): Int =
         if (sharedPx <= 0) 0 else (sharedPx - stripPx - LIST_ROWS * listRowPx).coerceAtLeast(0)
 
-    // Whether a row at the drawer's bottom, which stays while the list scrolls,
-    // leaves the list the icons of a row to scroll by, two thirds of it. On
-    // its side with a dock a phone has no room for both, and the app list
-    // would be out of reach. Not known yet (sharedPx 0 or less) it does.
+    // Whether a row at the drawer's bottom leaves the list the icons of a row
+    // beside it at its start, two thirds of it. On its side with a dock a
+    // phone has no room for both, and no app of the list would show there. Not
+    // known yet (sharedPx 0 or less) it does.
     fun leavesList(sharedPx: Int, rowPx: Int, listRowPx: Int): Boolean =
         sharedPx <= 0 || sharedPx - rowPx >= listRowPx * LEAST_OF_A_ROW
 

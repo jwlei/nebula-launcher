@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import androidx.core.content.withStyledAttributes
+import androidx.core.view.children
 import androidx.core.view.doOnAttach
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
@@ -432,12 +433,36 @@ class AppDrawerAdapter(
     fun redraw(wanted: (Any) -> Boolean) =
         displayItems.forEachIndexed { index, item -> if (wanted(item)) notifyItemChanged(index, REDRAW) }
 
+    // Nebula: whether nothing but the list's header stands before it.
+    fun isFirstRow(position: Int): Boolean = position == 1 && displayItems.firstOrNull() === HeaderItem
+
     // Paged mode: a page is an exact slice of items(), already ordered and
     // filtered, so it bypasses submit()/applyFilter() entirely.
-    fun submitPage(items: List<Any>) {
+    // Nebula: row: the favorites row, in the first page.
+    fun submitPage(items: List<Any>, row: PageRow? = null) {
+        pageRow = row
         displayItems.clear()
         displayItems.addAll(items)
+        if (row != null) displayItems.add(FootItem)
         notifyDataSetChanged()
+    }
+
+    // Nebula: the favorites row as a page's own, heightPx tall, at its foot
+    // (DrawerLayoutManager.foot). There is one such view, and with two pages
+    // looping round the first one is on both sides of the other: it stays with
+    // the page in sight, until that one is turned to (claimPageRow).
+    class PageRow(val view: View, val heightPx: Int)
+
+    private object FootItem
+
+    private var pageRow: PageRow? = null
+
+    fun isFootAt(position: Int): Boolean = displayItems.getOrNull(position) === FootItem
+
+    // list: the page's.
+    fun claimPageRow(list: RecyclerView) {
+        val row = pageRow ?: return
+        list.children.map(list::getChildViewHolder).filterIsInstance<ListHeaderHolder>().forEach { it.bind(row.view) }
     }
 
     fun filter(query: String) {
@@ -605,12 +630,14 @@ class AppDrawerAdapter(
         if (showWebRow() || showEmpty() || isHeaderAt(position)) spanCount else 1
 
     private fun isHeaderAt(position: Int): Boolean =
-        displayItems.getOrNull(position).let { it === HeaderItem || it === PrivateHeaderItem || it is LetterHeading }
+        displayItems.getOrNull(position).let {
+            it === HeaderItem || it === FootItem || it === PrivateHeaderItem || it is LetterHeading
+        }
 
     override fun getItemViewType(position: Int): Int = when {
         showWebRow() -> footerTypes()[position]
         showEmpty() -> TYPE_EMPTY
-        displayItems[position] === HeaderItem -> TYPE_LIST_HEADER
+        displayItems[position] === HeaderItem || displayItems[position] === FootItem -> TYPE_LIST_HEADER
         displayItems[position] === PrivateHeaderItem -> TYPE_PRIVATE_HEADER
         displayItems[position] is LetterHeading -> TYPE_LETTER
         displayItems[position] is FolderEntry ->
@@ -675,9 +702,7 @@ class AppDrawerAdapter(
             is MarksHolder -> holder.bind()
             is WebRowHolder -> holder.bind()
             is HeaderHolder -> Unit
-            is ListHeaderHolder -> holder.bind(
-                if (displayItems[position] === PrivateHeaderItem) privateHeader else headerView
-            )
+            is ListHeaderHolder -> bindHeader(holder, displayItems[position])
             is LetterHeadingHolder -> labelPrefs?.let { holder.bind(displayItems[position] as LetterHeading, it) }
             is EmptyHolder -> emptyState?.let(holder::bind)
         }
@@ -725,6 +750,15 @@ class AppDrawerAdapter(
         DrawerTileFit.apply(tile, tileHeightPx, box, tileFit(root.resources.displayMetrics.density, box))
     }
 
+    private fun bindHeader(holder: ListHeaderHolder, item: Any) {
+        val row = pageRow
+        when {
+            row != null -> holder.bindPageRow(row)
+            item === PrivateHeaderItem -> holder.bind(privateHeader)
+            else -> holder.bind(headerView)
+        }
+    }
+
     // Hosts the drawer's header view; there is one such view, so a rebind
     // (or a second holder) simply takes it over.
     private class ListHeaderHolder(private val container: android.widget.FrameLayout) :
@@ -734,6 +768,12 @@ class AppDrawerAdapter(
             (view.parent as? ViewGroup)?.removeView(view)
             container.removeAllViews()
             container.addView(view)
+        }
+
+        // Nebula: the page keeps its room for the row while another has it.
+        fun bindPageRow(row: PageRow) {
+            container.minimumHeight = row.heightPx
+            if ((row.view.parent as? View)?.isAttachedToWindow != true) bind(row.view)
         }
     }
 
