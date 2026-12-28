@@ -47,7 +47,8 @@
     </plurals>
     <string name="no_room_on_page">Ikke plass på denne siden</string>
     <string name="no_room_anywhere">Ikke plass på noen side</string>
-    <string name="widget_not_in_dock">Moduler kan ikke ligge i dokken</string>
+    <string name="widget_not_in_dock">Denne modulen kan ikke ligge i dokken</string>
+    <string name="no_room_in_dock">Ikke plass i dokken</string>
     <string name="shortcut_not_in_dock">Legg den til på startskjermen først, og flytt den så til dokken</string>
     <string name="added_to_page">Lagt til på side %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>

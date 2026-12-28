@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Ενέργεια Nebula</string>
+    <string name="no_room_in_dock">Δεν υπάρχει χώρος στη γραμμή Dock</string>
     <string name="popup_menu_title">Επιλογές για %1$s</string>
     <string name="accent_system">Σύστημα</string>
     <string name="accent_custom">Προσαρμοσμένο</string>

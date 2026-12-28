@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Действие Nebula</string>
+    <string name="no_room_in_dock">В док-панели нет места</string>
     <string name="drawer_grid_value_land">%1$s, альбомная %2$s</string>
     <string name="drawer_grid_land_note">«Авто» в альбомной ориентации — это книжная сетка, расширенная под экран</string>
     <string name="grid_portrait">Книжная</string>

@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Azione di Nebula</string>
+    <string name="no_room_in_dock">Non c’è spazio nel dock</string>
     <string name="drawer_grid_value_land">%1$s, in orizzontale %2$s</string>
     <string name="drawer_grid_land_note">In orizzontale, “Auto” usa la griglia verticale, allargata per riempire lo spazio</string>
     <string name="grid_portrait">Verticale</string>

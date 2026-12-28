@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Acción de Nebula</string>
+    <string name="no_room_in_dock">No hay sitio en el dock</string>
     <string name="drawer_grid_value_land">%1$s, horizontal %2$s</string>
     <string name="drawer_grid_land_note">En horizontal, con Auto se usa la cuadrícula vertical, ensanchada para encajar</string>
     <string name="grid_portrait">Vertical</string>

@@ -4,6 +4,7 @@
      Supernova brings one of them into strings.xml, delete it here: the build stops on
      a text defined twice. -->
 <resources>
+    <string name="no_room_in_dock">ドックに空きがありません</string>
     <string name="accent_system">システム</string>
     <string name="accent_custom">カスタム</string>
     <string name="accent_presets">アクセント</string>

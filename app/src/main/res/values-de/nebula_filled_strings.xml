@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Nebula-Aktion</string>
+    <string name="no_room_in_dock">Kein Platz im Dock</string>
     <string name="drawer_grid_value_land">%1$s, Querformat %2$s</string>
     <string name="drawer_grid_land_note">Querformat auf „Auto“ übernimmt das Raster des Hochformats und verbreitert es passend</string>
     <string name="grid_portrait">Hochformat</string>

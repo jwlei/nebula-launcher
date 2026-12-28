@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Nebula 操作</string>
+    <string name="no_room_in_dock">Dock 栏没有空位</string>
     <string name="drawer_grid_value_land">%1$s，横屏 %2$s</string>
     <string name="drawer_grid_land_note">横屏设为“自动”时使用竖屏网格，并加宽以适应屏幕</string>
     <string name="grid_portrait">竖屏</string>

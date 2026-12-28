@@ -594,8 +594,17 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
-    <string name="drawer_top_rows">Rader med nylige apper</string>
+    <string name="drawer_top_rows">Antall rader</string>
     <string name="drawer_top_rows_note">Færre vises på en lav skjerm, så applisten får litt plass</string>
+    <string name="drawer_top_row_about">Vis de festede appene dine, deretter nylig åpnede apper, over applisten</string>
+    <string name="drawer_top_row_fill">Fyll med nylige apper</string>
+    <string name="drawer_top_row_fill_summary">Nylig åpnede apper tar plassene i øverste rad som de festede appene dine ikke bruker. Av: raden viser bare festede apper.</string>
+    <string name="drawer_top_row_excluded">Ikke foreslå i øverste rad</string>
+    <string name="top_row_pin">Fest til øverste rad</string>
+    <string name="top_row_unpin">Løsne fra øverste rad</string>
+    <string name="top_row_dont_suggest">Ikke foreslå</string>
+    <string name="top_row_not_suggested">%1$s blir ikke foreslått i øverste rad</string>
+    <string name="top_row_suggested_again">%1$s kan foreslås i øverste rad igjen</string>
     <string name="drawer_screen_corners">Hjørnene følger skjermen</string>
     <string name="drawer_screen_corners_summary">Like runde som hjørnene på skjermen mens skuffen åpnes, og rette når den er åpen</string>
     <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
@@ -1298,8 +1307,13 @@
     <string name="group_all_hidden">skjult</string>
     <string name="needs_all_tab_shown">Brukes ikke mens Skjul fanen Alle er på</string>
     <string name="group_folder_letter_hint">Mappene ligger ved bokstaven sin i applisten. Velg Øverst i listen under Plassering av mapper på Appskuff-siden for å bruke rekkefølgen her. Dra en opp til Faner for å gjøre den til en fane.</string>
-    <string name="group_smart_hint">Mapper merket Smart er laget for deg etter appkategori. Slå av Smarte mapper på Appskuff-siden for å fjerne dem.</string>
-    <string name="smart_folders_about">Lager mapper etter appkategori. Slår du den av, fjernes de du ikke har endret.</string>
+    <string name="group_smart_hint">Mapper og faner merket Smart ble laget for deg, etter appkategori. Slå av Smarte mapper på siden Appskuff for å fjerne dem.</string>
+    <string name="smart_folders_about">Lager mapper eller faner i appskuffen etter appkategori. Trykk for å velge hvilke. Når du slår det av, fjernes de du ikke har endret.</string>
+    <string name="smart_sheet_about">Velg appkategoriene som skal lages. Hver av dem tar inn appene sine selv, også de du installerer senere.</string>
+    <string name="smart_make_as">Lag dem som</string>
+    <string name="smart_as_folders_hint">Mapper ligger i applisten og tar appene sine ut av den.</string>
+    <string name="smart_as_tabs_hint">Faner ligger i fanelinjen i skuffen. Appene deres blir også værende i hovedlisten.</string>
+    <string name="smart_none">Ingen av appene dine er i en kategori ennå.</string>
     <string name="letter_heading_size">Størrelse på bokstaven over hver gruppe</string>
     <string name="letter_sort">Sortering under hver bokstav</string>
     <!-- How many rows of a letter's apps go first, as sorted; the value is a number or All. -->
@@ -1454,7 +1468,7 @@
     <string name="drawer_sort_keywords">mest brukt, rekkefølge på apper, sortere apper</string>
     <string name="drawer_keyboard_keywords">tastaturet åpnes automatisk, tastaturet spretter opp, ikke åpne tastaturet, stopp tastaturet</string>
     <string name="default_launcher_keywords">launcher, standard launcher, hjem-app, standardapp, home app</string>
-    <string name="smart_folders_keywords">automatiske mapper, mapper som lages av seg selv, appkategorier</string>
+    <string name="smart_folders_keywords">automatiske mapper, mapper som lages av seg selv, appkategorier, automatiske faner, smarte faner, foreslå mapper</string>
     <string name="home_button_keywords">hjem-knapp, hjemknapp, hjemtast, home-knapp, home button</string>
     <string name="theme_colors_keywords">endre farger, bytt farger, fargevalg, fargetema</string>
     <string name="home_page_transition_keywords">sveipeanimasjon, animasjon mellom sider, bla mellom sider</string>

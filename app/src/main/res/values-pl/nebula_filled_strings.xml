@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Akcja Nebula</string>
+    <string name="no_room_in_dock">Brak miejsca w docku</string>
     <string name="drawer_grid_value_land">%1$s, poziomo %2$s</string>
     <string name="drawer_grid_land_note">Przy ustawieniu „Automatycznie” w poziomie używana jest siatka pionowa, poszerzona do ekranu</string>
     <string name="grid_portrait">Pionowo</string>

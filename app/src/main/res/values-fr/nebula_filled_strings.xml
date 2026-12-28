@@ -5,6 +5,7 @@
      a text defined twice. -->
 <resources>
     <string name="action_shortcut_label">Action de Nebula</string>
+    <string name="no_room_in_dock">Pas de place dans le dock</string>
     <string name="drawer_grid_value_land">%1$s, paysage %2$s</string>
     <string name="drawer_grid_land_note">En Auto, le paysage reprend la grille du portrait, élargie pour remplir l’écran</string>
     <string name="grid_portrait">Portrait</string>
