@@ -888,14 +888,6 @@ class AppCatalog(
         }
     }
 
-    fun uninstallIntent(packageName: String, userSerial: Long): Intent {
-        return Intent(Intent.ACTION_DELETE).apply {
-            data = Uri.parse("package:$packageName")
-            userForSerial(userSerial)?.let { putExtra(Intent.EXTRA_USER, it) }
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
-    }
-
     // The activity an icon brought in from elsewhere should launch: the one
     // it names while the app still has it, else the app's first launcher
     // activity. An app that is not here keeps what it names.

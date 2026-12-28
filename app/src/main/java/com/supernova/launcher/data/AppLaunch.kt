@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.Rect
+import android.net.Uri
 import android.os.Bundle
 
 // Launches an app by the activity it names, or, when the app has since
@@ -81,3 +82,10 @@ internal fun Context.listedProfile(serial: Long): android.os.UserHandle? {
 // match can recover a profile. In particular, -1 means an unknown user.
 internal fun <T> matchingProfile(serial: Long, profiles: List<T>, serialOf: (T) -> Long): T? =
     if (serial < 0) null else profiles.singleOrNull { serialOf(it) == serial }
+
+fun AppCatalog.uninstallIntent(packageName: String, userSerial: Long): Intent =
+    Intent(Intent.ACTION_DELETE).apply {
+        data = Uri.parse("package:$packageName")
+        userForSerial(userSerial)?.let { putExtra(Intent.EXTRA_USER, it) }
+        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+    }

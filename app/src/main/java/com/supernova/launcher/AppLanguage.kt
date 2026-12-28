@@ -81,13 +81,6 @@ object AppLanguage {
             ?: languages.indexOfFirst { Locale.forLanguageTag(it.tag).language == language }
     }
 
-    // Android can include a script or a region in a Chinese locale tag.
-    private fun Locale.isTraditionalChinese(): Boolean = language == "zh" && when (script) {
-        "Hant" -> true
-        "" -> country in setOf("TW", "HK", "MO")
-        else -> false
-    }
-
     // The name a tag is shown by: its own name when Super Launcher ships it,
     // else (set from outside the app) the name Java gives it in itself.
     fun nameOf(tag: String): String {
@@ -176,4 +169,11 @@ object AppLanguage {
         fontScale = 0f
         setLocales(LocaleList.forLanguageTags(tags))
     }
+}
+
+// Android can include a script or a region in a Chinese locale tag.
+private fun Locale.isTraditionalChinese(): Boolean = language == "zh" && when (script) {
+    "Hant" -> true
+    "" -> country in setOf("TW", "HK", "MO")
+    else -> false
 }

@@ -115,6 +115,7 @@ import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.PageNumbers
 import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.uninstallIntent
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.DialogMoveToDrawerBinding
 import com.supernova.launcher.databinding.ItemIconBinding

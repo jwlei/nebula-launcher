@@ -291,7 +291,7 @@ class FeedController(
         val list = ui?.feedRecycler
         val canSwipeRight = isOpen && !dragging && !cardDrag.holding && resizing == null &&
             list != null && list.scrollState != RecyclerView.SCROLL_STATE_DRAGGING &&
-            (ev.actionMasked != MotionEvent.ACTION_DOWN || !list.canScrollRightAt(ev.rawX, ev.rawY))
+            (ev.actionMasked != MotionEvent.ACTION_DOWN || !list.canScrollAt(ev.rawX, ev.rawY, -side.toInt()))
         if (rightSwipe.onTouch(ev.actionMasked, (ev.x - downX) * side, ev.y - downY, canSwipeRight)) {
             stopTracking()
             return TouchResult.SWIPE_RIGHT
@@ -380,21 +380,6 @@ class FeedController(
             }
         }
         return if (dragging) TouchResult.CONSUMED else TouchResult.PASS
-    }
-
-    // A horizontal widget that can follow the finger owns the whole swipe,
-    // even if it reaches its edge before the lift.
-    private val location = IntArray(2)
-
-    private fun View.canScrollRightAt(x: Float, y: Float): Boolean {
-        if (!isVisible) return false
-        getLocationOnScreen(location)
-        val insideX = x >= location[0] && x < location[0] + width
-        val insideY = y >= location[1] && y < location[1] + height
-        return insideX && insideY && (
-            canScrollHorizontally(-side.toInt()) ||
-                this is ViewGroup && (0 until childCount).any { getChildAt(it).canScrollRightAt(x, y) }
-            )
     }
 
     private fun stopTracking() {
@@ -1003,4 +988,17 @@ internal class FeedRightSwipe(private val touchSlop: Int) {
                 ?.takeUnless { it.action == GestureAction.NONE || it.action == GestureAction.OPEN_FEED }
         }
     }
+}
+
+// A horizontal widget that can follow the finger owns the whole swipe,
+// even if it reaches its edge before the lift.
+private fun View.canScrollAt(x: Float, y: Float, direction: Int): Boolean {
+    if (!isVisible) return false
+    val location = IntArray(2).also(::getLocationOnScreen)
+    val insideX = x >= location[0] && x < location[0] + width
+    val insideY = y >= location[1] && y < location[1] + height
+    return insideX && insideY && (
+        canScrollHorizontally(direction) ||
+            this is ViewGroup && (0 until childCount).any { getChildAt(it).canScrollAt(x, y, direction) }
+        )
 }

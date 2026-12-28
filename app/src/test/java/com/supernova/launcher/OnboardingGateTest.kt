@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.StoreKeys
+import com.supernova.launcher.data.writeRestored
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

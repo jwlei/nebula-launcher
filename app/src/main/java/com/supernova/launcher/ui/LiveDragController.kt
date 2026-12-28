@@ -43,6 +43,7 @@ import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
+import com.supernova.launcher.data.uninstallIntent
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHostView

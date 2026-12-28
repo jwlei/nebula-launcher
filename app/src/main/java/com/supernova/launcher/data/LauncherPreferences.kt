@@ -45,20 +45,6 @@ class LauncherPreferences(private val context: Context) {
         // device-local state, not settings, and stay out of both.
         fun writeAll(target: MutablePreferences, prefs: LauncherPrefs) = PrefStoreFormat.write(target, prefs)
 
-        // A confirmed restore completes setup even when the restored layout is empty.
-        internal fun writeRestored(target: MutablePreferences, prefs: LauncherPrefs) {
-            writeAll(target, prefs)
-            target.remove(StoreKeys.retiredFolderSortAz)
-            writeOnboardingComplete(target)
-        }
-
-        private fun writeOnboardingComplete(target: MutablePreferences) {
-            target[StoreKeys.onboardingDone] = true
-            target[StoreKeys.homePromptShown] = true
-            // Nebula: a finished first run is never opened again on a step.
-            target.remove(StoreKeys.onboardingStep)
-        }
-
         // updateDrawerGroups inside an edit that writes more than the groups.
         internal fun editDrawerGroups(
             prefs: MutablePreferences,
@@ -567,4 +553,18 @@ class LauncherPreferences(private val context: Context) {
     suspend fun onboardingStep(): Int? = context.supernovaStore.data.first()[StoreKeys.onboardingStep]
 
     suspend fun keepOnboardingStep(step: Int) = put(StoreKeys.onboardingStep, step)
+}
+
+// A confirmed restore completes setup even when the restored layout is empty.
+internal fun LauncherPreferences.Companion.writeRestored(target: MutablePreferences, prefs: LauncherPrefs) {
+    writeAll(target, prefs)
+    target.remove(StoreKeys.retiredFolderSortAz)
+    writeOnboardingComplete(target)
+}
+
+private fun writeOnboardingComplete(target: MutablePreferences) {
+    target[StoreKeys.onboardingDone] = true
+    target[StoreKeys.homePromptShown] = true
+    // Nebula: a finished first run is never opened again on a step.
+    target.remove(StoreKeys.onboardingStep)
 }
