@@ -60,6 +60,9 @@ data class DrawerExtras(
     // Under App drawer's Top row, Rows of recent apps: how many
     // (ui/DrawerTopRows). One as it always was.
     val drawerTopRows: Int = 1,
+    // The apps pinned to the top row, the ones never suggested there, and
+    // whether recent apps fill the rest (TopRowPins).
+    val topRow: TopRowPins = TopRowPins(),
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
     val drawerScreenCorners: Boolean = false,
     // Animations' App drawer closing, under App drawer opening

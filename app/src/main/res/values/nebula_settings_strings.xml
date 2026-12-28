@@ -746,9 +746,23 @@
     <string name="drawer_remember_scroll_summary">Reopens where you left the list</string>
     <string name="drawer_remember_every_tab">For every tab</string>
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
-    <!-- Under App drawer's Top row: how many rows of recently opened apps, 1 to 5; the note shows from 2 up. -->
-    <string name="drawer_top_rows">Rows of recent apps</string>
+    <!-- Under App drawer's Top row: how many rows of pinned and recently opened apps, 1 to 5; the note shows from 2 up. -->
+    <string name="drawer_top_rows">Number of rows</string>
     <string name="drawer_top_rows_note">Fewer show on a short screen, so the app list keeps some room</string>
+    <!-- App drawer's Top row, the switch's own line: what the row shows. -->
+    <string name="drawer_top_row_about">Show your pinned apps, then recently opened apps, above the app list</string>
+    <!-- Under Top row: off, the row holds only the apps pinned to it. -->
+    <string name="drawer_top_row_fill">Fill with recent apps</string>
+    <string name="drawer_top_row_fill_summary">Recently opened apps take the places in the top row that your pinned apps leave. Off, the row shows only pinned apps.</string>
+    <!-- Under Top row, and the title of its app list: the apps ticked never fill the top row (an app's Don't suggest). -->
+    <string name="drawer_top_row_excluded">Don\'t suggest in the top row</string>
+    <!-- A drawer app's long-press menu, and a screen reader's actions on it. Don't suggest is on an app the top row shows that isn't pinned. -->
+    <string name="top_row_pin">Pin to top row</string>
+    <string name="top_row_unpin">Unpin from top row</string>
+    <string name="top_row_dont_suggest">Don\'t suggest</string>
+    <!-- Said in a bar with Undo: %1$s is the app's name. -->
+    <string name="top_row_not_suggested">%1$s won\'t be suggested in the top row</string>
+    <string name="top_row_suggested_again">%1$s can be suggested in the top row again</string>
     <string name="drawer_screen_corners">Corners follow the screen</string>
     <string name="drawer_screen_corners_summary">As round as your screen\'s corners while the drawer opens, and square once it is open</string>
     <string name="drawer_screen_corners_keywords">rounded corners, corner radius, square corners, display corners</string>

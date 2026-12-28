@@ -5150,7 +5150,7 @@ class LauncherActivity :
                 ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editDrawerApp(app, source) }
                 ActionKind.MOVE_ITEM, ActionKind.REMOVE -> null
             }
-        }
+        } + topRowMenu.actions(app)
     }
 
     // The drawer menu's Add to Home: the app goes to the first free cell
@@ -5262,6 +5262,9 @@ class LauncherActivity :
             emptyList()
         }
 
+    // Nebula: Pin to top row, Unpin from top row and Don't suggest.
+    private val topRowMenu by lazy { com.supernova.launcher.ui.TopRowMenu(binding.root, viewModel, drawer) }
+
     // Nebula: with the A-Z list, on or off its favorites.
     private fun addFavoriteRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
         if (!homePieces.listShows || app.privateSpace) return
@@ -5322,6 +5325,7 @@ class LauncherActivity :
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
                 .app(menu, app, this, offerAdd = false)
+            topRowMenu.pin(this, app)
             if (!homeClosed) {
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
                     addDrawerAppToHome(app, source)
@@ -5330,6 +5334,7 @@ class LauncherActivity :
             addDrawerPlaces(this, extras, app, inFolder = source != null)
         }
         if (source == null) addRemoveFromNewRow(menu, app)
+        topRowMenu.rows(menu, app, anchor)
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             openAppInfo(app.packageName, app.className, app.userSerial)
         }

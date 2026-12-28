@@ -13,7 +13,8 @@ fun DrawerExtras.withKeysMoved(app: (String) -> String, shortcut: (String) -> St
             names = dock.names.mapKeys { entry(it.key) },
             gestures = dock.gestures.mapKeys { entry(it.key) }
         ),
-        orders = orders.mapValues { (_, keys) -> keys.map(app).distinct() }
+        orders = orders.mapValues { (_, keys) -> keys.map(app).distinct() },
+        topRow = topRow.withKeysMoved(app)
     )
 }
 

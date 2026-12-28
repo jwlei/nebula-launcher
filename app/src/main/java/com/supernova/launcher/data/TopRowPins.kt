@@ -1,0 +1,77 @@
+package com.supernova.launcher.data
+
+import kotlinx.serialization.Serializable
+
+// Nebula: the drawer's top row as a favourites row (DrawerExtras.topRow): the
+// apps pinned to it come first, in the order they were pinned, and the apps
+// used lately fill the places they leave. Every key is an app's
+// "serial/package/class", as a hidden app's is.
+@Serializable
+data class TopRowPins(
+    val pins: List<String> = emptyList(),
+    // Don't suggest: never one of the apps that fill the row.
+    val excluded: Set<String> = emptySet(),
+    // Top row's Fill with recent apps. Off, the row is the pinned apps alone.
+    val fill: Boolean = true
+) {
+    fun holds(key: String): Boolean = key in pins
+
+    // At the end; already pinned, where it was.
+    fun withPin(key: String): TopRowPins = if (holds(key)) this else copy(pins = pins + key)
+
+    fun withoutPin(key: String): TopRowPins = copy(pins = pins - key)
+
+    fun withExcluded(key: String, on: Boolean): TopRowPins =
+        copy(excluded = if (on) excluded + key else excluded - key)
+
+    // What the row is made from. visible: every app the drawer lists, so a pin
+    // that is hidden or locked away keeps its pin and shows nothing. suggested:
+    // the apps used lately, the first to fill with. rest: what completes the
+    // last row when those run out, so it is never cut short while there are
+    // apps for it; asked for only then.
+    class Apps<T : Any>(val visible: List<T>, val suggested: List<T>, val rest: () -> List<T>)
+
+    // The row's apps in order. More pins than places: the first ones show.
+    fun <T : Any> row(apps: Apps<T>, columns: Int, rows: Int, keyOf: (T) -> String): List<T> {
+        val slots = (columns * rows).coerceAtLeast(0)
+        val byKey = apps.visible.associateBy(keyOf)
+        val pinned = pins.distinct().mapNotNull(byKey::get).take(slots)
+        if (!fill || slots == 0) return pinned
+        val taken = pins.toHashSet().apply { addAll(excluded) }
+        val shown = pinned.toMutableList()
+        fun fillTo(count: Int, from: List<T>) = from.forEach { app ->
+            if (shown.size < count && taken.add(keyOf(app))) shown.add(app)
+        }
+        fillTo(slots, apps.suggested)
+        // Nothing pinned and nothing used yet: no row, as before there were pins.
+        if (shown.isNotEmpty()) {
+            val whole = fullRows(shown.size, columns).coerceAtMost(slots)
+            if (shown.size < whole) fillTo(whole, apps.rest())
+        }
+        return shown
+    }
+
+    // An uninstalled app leaves both lists (PackageRemoval).
+    fun withoutPackages(gone: Collection<Pair<String, Long>>): TopRowPins {
+        if (gone.isEmpty()) return this
+        val prefixes = gone.map { (packageName, userSerial) -> "$userSerial/$packageName/" }
+        val stays = { key: String -> prefixes.none(key::startsWith) }
+        return copy(pins = pins.filter(stays), excluded = excluded.filterTo(LinkedHashSet(), stays))
+    }
+
+    // The apps either list names: package and user serial.
+    fun packages(): Set<Pair<String, Long>> = (pins + excluded).mapNotNullTo(LinkedHashSet()) { key ->
+        key.split('/').takeIf { it.size >= 2 }?.let { (serial, name) -> serial.toLongOrNull()?.let { name to it } }
+    }
+
+    // Each app's key changed as `app` says (DrawerExtras.withKeysMoved).
+    fun withKeysMoved(app: (String) -> String): TopRowPins =
+        copy(pins = pins.map(app).distinct(), excluded = excluded.mapTo(LinkedHashSet(), app))
+
+    companion object {
+        fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
+
+        // The count rounded up to whole rows.
+        private fun fullRows(count: Int, columns: Int): Int = (count + columns - 1) / columns * columns
+    }
+}

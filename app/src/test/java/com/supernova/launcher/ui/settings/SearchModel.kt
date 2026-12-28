@@ -234,8 +234,11 @@ internal object SearchModel {
             R.string.grid_rows, R.string.grid_cols, R.string.grid_portrait, R.string.grid_landscape
         ),
         row(R.string.drawer_grow).describedBy(R.string.drawer_grow_how).searchableBy(R.string.drawer_grow_keywords),
-        toggle(R.string.drawer_frequent_row, R.string.drawer_frequent_row_summary),
+        toggle(R.string.drawer_frequent_row, R.string.drawer_top_row_about),
         row(R.string.drawer_top_rows).searchableBy(R.string.drawer_frequent_row).nested(),
+        toggle(R.string.drawer_top_row_fill, R.string.drawer_top_row_fill_summary)
+            .searchableBy(R.string.drawer_frequent_row).nested(),
+        row(R.string.drawer_top_row_excluded).searchableBy(R.string.drawer_frequent_row).nested(),
         toggle(R.string.smart_folders, R.string.smart_folders_about),
         row(R.string.padding_margins),
         row(R.string.index_apps_padding_h).nested(),

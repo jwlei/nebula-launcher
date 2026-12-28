@@ -1023,9 +1023,11 @@ object SettingsCatalogue {
                     R.string.drawer_frequent_row,
                     get = { it.drawerFrequentRow },
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
-                    subtitle = R.string.drawer_frequent_row_summary
+                    subtitle = R.string.drawer_top_row_about
                 ),
                 DrawerTopRowsRow.row(context, viewModel),
+                DrawerTopRowPinsRows.fill(viewModel),
+                DrawerTopRowPinsRows.excluded(context, viewModel),
                 SettingItem.Toggle(
                     R.string.smart_folders,
                     get = { it.smartFolders },

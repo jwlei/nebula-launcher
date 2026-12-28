@@ -724,7 +724,7 @@ class DrawerController(
 
     // Whether the All tab's header holds the top row (updateFrequentRow).
     private fun allTopRowShows(prefs: LauncherPrefs): Boolean =
-        prefs.drawerFrequentRow && viewModel.recentApps(columnCount(prefs)).isNotEmpty()
+        prefs.drawerFrequentRow && topRowApps(prefs).isNotEmpty()
 
     // The header a tab's list shows when it is at most the sort strip: any
     // group tab, and the All tab without its top row. Null for no strip.
@@ -3834,7 +3834,7 @@ class DrawerController(
                 onAppClick(view, app)
             }.apply {
                 hideLabel = app.hideLabel
-                actions = { appActions(app) }
+                actions = { appActions(app) + TopRowMenu.suggestedActions(binding.root, viewModel, app) }
             }
         }
         val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
@@ -3846,9 +3846,13 @@ class DrawerController(
         fitTopRows()
     }
 
-    // Nebula: as many as its rows hold, the newest first.
+    // Nebula: as many as its rows hold: the pinned apps, then the newest.
     private fun topRowApps(prefs: LauncherPrefs): List<LaunchableApp> =
-        viewModel.recentApps(TopRows.slots(prefs, columnCount(prefs)))
+        viewModel.topRowApps(prefs, columnCount(prefs))
+
+    // Nebula: whether the view is one of the top rows' cells (TopRowMenu).
+    fun inTopRow(view: View): Boolean = generateSequence(view as android.view.ViewParent?) { it.parent }
+        .any { it === binding.drawerFrequentRow || it === topRows.more }
 
     // Nebula: as many top rows as leave the list the room of two of its own
     // under them; true when that is another number than showed.

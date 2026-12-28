@@ -462,6 +462,7 @@ class LauncherViewModel(
                     persist { repository.removeItemsForPackage(change.packageName, change.userSerial) }
                     // Nebula: and out of the drawer dock, whose cell would stay blank.
                     dropFromDrawerDock(change.packageName, change.userSerial)
+                    dropFromTopRow(change.packageName, change.userSerial)
                     editNewApps { NewApps.without(it, change.packageName, change.userSerial) }
                 }
                 is AppChange.Added -> {
@@ -620,7 +621,9 @@ class LauncherViewModel(
             .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
         // Nebula: and the drawer dock's, whose cell would stay blank.
-        val docked = com.supernova.launcher.data.DrawerExtras.of(preferences.snapshot()).dock.packages()
+        // And the top row's pins and its Don't suggest list (TopRowPins).
+        val extras = com.supernova.launcher.data.DrawerExtras.of(preferences.snapshot())
+        val docked = extras.dock.packages() + extras.topRow.packages()
         val unlisted = (placed + docked)
             .distinct()
             .filter { (pkg, serial) -> "$serial/$pkg" !in listed }
@@ -632,7 +635,9 @@ class LauncherViewModel(
         }
         gone.forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
         if (gone.any { it in docked }) {
-            preferences.updateDrawerExtras { extras -> extras.copy(dock = extras.dock.withoutPackages(gone)) }
+            preferences.updateDrawerExtras {
+                it.copy(dock = it.dock.withoutPackages(gone), topRow = it.topRow.withoutPackages(gone))
+            }
         }
     }
 
