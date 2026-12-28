@@ -1,0 +1,81 @@
+<p><b>Legyen a sajátja. Maradjon a sajátja. Maradjon gyors.</b></p>
+
+<p>A Nebula Launcher androidos kezdőképernyő, amelyen saját ízlése szerint rendszerezheti és találhatja meg az alkalmazásait, mindent elérhet egy kézzel, és az utolsó szegélyig és elmosásig alakíthatja a megjelenését. Nincs internetengedélye, így semmi, amit rajta végez, nem hagyja el a telefonját. És könnyűre készült, ezért gyorsan indul és gyors is marad.</p>
+
+<p><b>Rendszerezze és találja meg az alkalmazásait</b></p>
+<ul>
+<li>A fiók rendezése név vagy használat szerint, betűnként csoportosítva vagy húzással kialakított sorrendben</li>
+<li>Lapok és mappák a fiókban, benne minden lapon közös vagy laponként külön dokkolóval</li>
+<li>Betűkereső: koppintson egy betűre, és csak az azzal kezdődő alkalmazások jelennek meg</li>
+<li>Ábécésáv a fiókban a betűk közötti ugráshoz</li>
+<li>Keresés, amely beállítási oldalakat és webcímeket is megnyit, időzítőt és ébresztést állít be, eseményeket hoz létre, és a kínai és japán alkalmazásneveket a hangzásuk alapján is megtalálja</li>
+</ul>
+
+<p><b>Használja egy kézzel</b></p>
+<ul>
+<li>Keresősáv és lapok a fiók tetején vagy alján</li>
+<li>Betűk, Rendezőgomb és Betűkereső gomb bal vagy jobb oldalt</li>
+<li>Alulról, a hüvelykujjától felfelé sorakozó alkalmazások és keresési találatok</li>
+<li>Keresőablak közvetlenül a billentyűzet felett, és mindig alul megnyíló mappák</li>
+</ul>
+
+<p><b>Legyen a sajátja</b></p>
+<ul>
+<li>Élő előnézetek: minden beállítási oldal módosítás közben, a saját háttérképén mutatja, mit változtat meg, visszavonással és visszaállítással</li>
+<li>Dokkoló, fiók, mappák, menük, keresősávok és modulok: mindegyikhez külön szín, fedettség, elmosás és sarkok</li>
+<li>Üveghatású ikonok, mappák és keresősávok, átlátszó vagy matt változatban; valamint tiszta fekete</li>
+<li>Szegélyek körben vagy csak egyes oldalakon, bármilyen színben; színátmenetek a háttérképből</li>
+<li>Árnyékok a dokkolókhoz, keresősávokhoz, menükhöz és modulokhoz: szín, erősség és irány</li>
+<li>Material You: a háttérkép színei az egész indítóban, vagy bármely választott szín</li>
+<li>Ikoncsomagok, ikonalakok, színezett ikonok és saját betűtípus az alkalmazásnevekhez</li>
+<li>Választható animációk az alkalmazásfiókhoz, az alkalmazásokhoz, a mappákhoz, a kezdőképernyő oldalaihoz, a menükhöz és a kereséshez</li>
+<li>Mappaikonok sokféle elrendezésben, háttérrel vagy anélkül, minden mappához közösen vagy egyenként</li>
+<li>Hét sablon: kész megjelenések, amelyekből kiindulhat, és amelyeket átalakíthat</li>
+<li>Saját témák: mentse el a teljes megjelenést egy néven, és váltson a témák között</li>
+<li>Beállítás hat lépésben, mindegyik előnézettel a saját háttérképén</li>
+</ul>
+
+<p><b>Maradjon a sajátja</b></p>
+<ul>
+<li>Nincs internetengedély: a Nebula semmit sem tud sehová elküldeni</li>
+<li>Nincs fiók, nincs hirdetés, nincs analitika, és nincs szükség a Google Play-szolgáltatásokra</li>
+<li>Privát alkalmazások ujjlenyomat, arcfelismerés vagy PIN-kód mögött</li>
+<li>Minden más engedély választható, és csak az a funkció használja, amely kéri</li>
+<li>Nyílt forráskódú, AGPL-3.0 licenc alatt</li>
+</ul>
+
+<p><b>Maradjon gyors</b></p>
+<ul>
+<li>Kis alkalmazás, amelyet összeállításkor zsugorítunk és optimalizálunk</li>
+<li>Előre lefordított indítási kód, így a friss telepítés is gyorsan indul</li>
+<li>Gyorsítótárazott, a fő szálon kívül betöltött ikonok</li>
+<li>Semmi sem fut a háttérben, hacsak be nem kapcsol egy olyan funkciót, amelyhez szükséges</li>
+</ul>
+
+<p><b>Kezdőképernyő és fiók</b></p>
+<ul>
+<li>Állítható rács, ikonméret, feliratok és margók</li>
+<li>Modulokhoz hasonlóan átméretezhető ikonok és mappák, egy cellától a teljes oldalig</li>
+<li>Dokkoló legfeljebb három sorral, kapszula, lekerekített vagy szögletes formában</li>
+<li>Modulkötegek, valamint Óra, Naptár, Médialejátszó, Akkumulátor, Egy pillantásra, Fotókeret, Képernyőidő és Nyitott mappa modulok</li>
+<li>Finompozicionálás a modulokhoz, és az oldalon bárhová elhelyezhető keresősáv</li>
+<li>Ablakban, teljes képernyőn vagy széltől szélig megnyíló mappák, közösen vagy egyenként beállított megjelenéssel</li>
+<li>Munka lap és rejtett alkalmazások</li>
+<li>Kézmozdulatok a kezdőképernyőn és az egyes ikonokon</li>
+<li>Képernyőolvasóval is használható: minden húzás és kézmozdulat a képernyőolvasó menüjében is megtalálható</li>
+</ul>
+
+<p><b>Az Öné marad</b></p>
+<ul>
+<li>A teljes beállítás biztonsági mentése fájlba és visszaállítása</li>
+<li>Automatikus mentések sablon alkalmazása, visszaállítás vagy importálás előtt, így bármelyik visszavonható</li>
+<li>Biztonsági mentések importálása innen: Supernova by tanujnotes, vagy a kiválasztott részek a Nova Launcher, a Lawnchair vagy a Smart Launcher mentéséből</li>
+<li>Tizenhét nyelven</li>
+</ul>
+
+<p>A Nebula a Supernova by tanujnotes független forkja, amely a népszerű Nova Launcher által ihletett nyílt forráskódú indító; a Nebula az eredeti mellé települ. A Nova Launcher a tulajdonosának védjegye; a Nebula nem áll kapcsolatban vele.</p>
+
+<p><b>Engedélyek</b></p>
+<p>Névjegyek a kereséshez és a hírfolyamhoz, naptár az eseménykártyához és a Naptár modulhoz, telefon a közvetlen tárcsázás parancsikonjaihoz, értesítési hozzáférés a jelvényekhez és az aktuális lejátszáshoz, használati hozzáférés a Képernyőidő modulhoz. A kisegítő szolgáltatást vagy az eszközadminisztrátort azok a kézmozdulatok használják, amelyek zárolják a képernyőt, megnyitják a legutóbbi alkalmazásokat, a gyorsbeállításokat vagy a bekapcsológomb menüjét, illetve képernyőképet készítenek; a kisegítő szolgáltatás emellett képet készít a háttérképről az elmosáshoz. Nem olvassa a képernyő tartalmát, sem azt, amit beír. Mindezek ki vannak kapcsolva, amíg be nem kapcsolja a funkciót.</p>
+
+<p>Forráskód, hibajegyek és az adatvédelmi irányelvek: https://github.com/jwlei/nebula-launcher</p>

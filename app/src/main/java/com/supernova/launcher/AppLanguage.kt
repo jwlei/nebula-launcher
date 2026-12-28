@@ -50,7 +50,7 @@ object AppLanguage {
     // bar TRANSLATING.md sets for a new one), whose pages mix in English;
     // the picker marks them partial. AppLanguageTest counts res and fails
     // when this goes stale.
-    val PARTIAL = setOf("cs", "hu", "nl", "zh-TW")
+    val PARTIAL = emptySet<String>()
 
     // Nebula: the languages whose texts were in part translated with AI:
     // what Nebula adds to Supernova's own texts, and what Supernova's
@@ -58,7 +58,8 @@ object AppLanguage {
     // December 2026). The picker marks them, and Settings says so under
     // Language while the app is in one, with the way to send a correction
     // (TRANSLATING.md). AppLanguageTest holds this to res.
-    val AI_ASSISTED = setOf("de", "es", "fr", "it", "pl", "pt-BR", "tr", "el", "ru", "ja", "zh-CN")
+    val AI_ASSISTED =
+        setOf("cs", "de", "es", "fr", "it", "hu", "nl", "pl", "pt-BR", "tr", "el", "ru", "ja", "zh-CN", "zh-TW")
 
     // Whether the app is shown in one of them now, picked here or the phone's.
     fun aiAssisted(context: Context): Boolean =
