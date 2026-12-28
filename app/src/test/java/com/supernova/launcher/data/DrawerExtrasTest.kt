@@ -69,7 +69,8 @@ class DrawerExtrasTest {
             "menuHintLook" to "SPARKLES",
             "menuAnimation" to "SPARKLES",
             "folderAnimation" to "ORIGAMI",
-            "folderNameAt" to "MIDDLE"
+            "folderNameAt" to "MIDDLE",
+            "smartKind" to "STACKS"
         ).forEach { (key, name) ->
             assertEquals(key, DrawerExtras(locked = true), DrawerExtras.decode("""{"locked":true,"$key":"$name"}"""))
         }
@@ -117,5 +118,14 @@ class DrawerExtrasTest {
                 DrawerExtras(folderNameAt = it, folderLooks = mapOf("g1" to FolderLook(nameAt = it)))
             }
         changed.forEach { assertEquals(it.encode(), it, DrawerExtras.decode(it.encode())) }
+    }
+
+    // Smart folders' Folders or Tabs comes back as chosen; a store from
+    // before the choice makes folders, as it always did.
+    @Test
+    fun theSmartKindComesBackAsChosen() {
+        val stored = DrawerExtras(smartKind = SmartKind.TABS)
+        assertEquals(stored, DrawerExtras.decode(stored.encode()))
+        assertEquals(SmartKind.FOLDERS, DrawerExtras.decode("""{"locked":true}""").smartKind)
     }
 }

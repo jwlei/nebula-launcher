@@ -49,8 +49,8 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
             folders.forEach { add(row(it, apps, 0, false)) }
             add(GroupListRow.Add(DrawerGroupType.FOLDER))
             if (folders.isNotEmpty()) add(GroupListRow.Caption(folderHint(prefs)))
-            // Nebula: what Smart on a folder means, and what stops them.
-            if (folders.any { it.smart }) add(GroupListRow.Caption(R.string.group_smart_hint))
+            // Nebula: what Smart on a folder or a tab means, and what stops them.
+            if (groups.any { it.smart }) add(GroupListRow.Caption(R.string.group_smart_hint))
         }
     }
 

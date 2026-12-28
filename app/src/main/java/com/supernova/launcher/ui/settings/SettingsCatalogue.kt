@@ -109,6 +109,8 @@ object SettingsCatalogue {
         val showChanged: () -> Unit = {},
         // Nebula: an icon pack for the apps in some places (PlacedIconsSheet).
         val showPlacedIcons: () -> Unit = {},
+        // Nebula: what Smart folders would make, to tick (SmartGroupsSheet).
+        val showSmartGroups: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
         val editHomeButton: () -> Unit = {},
         // Nebula: the action picker for a gesture kept elsewhere than the
@@ -1027,9 +1029,12 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.smart_folders,
                     get = { it.smartFolders },
-                    set = { viewModel.setSmartFolders(it) },
-                    subtitle = R.string.smart_folders_about
-                ),
+                    // Nebula: On shows what it would make first, and so
+                    // does a tap on the row; a Reset or an Undo asks nothing.
+                    set = { if (it) actions.showSmartGroups() else viewModel.setSmartFolders(false) },
+                    subtitle = R.string.smart_folders_about,
+                    onOpen = actions.showSmartGroups
+                ).resettable(RowReset.of({ it.smartFolders }) { viewModel.setSmartFolders(it) }),
                 // Nebula (I1): the drawer's room, folded. Named as Search by
                 // index names the same room round a letter's apps.
                 SettingsFold.head(R.string.padding_margins) {

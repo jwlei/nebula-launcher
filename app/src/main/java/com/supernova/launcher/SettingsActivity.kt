@@ -686,6 +686,15 @@ class SettingsActivity : AppCompatActivity() {
                         .PlacedIconsSheet(this, viewModel, binding.root) { frame.undoAnchor }.show()
                 }
             },
+            // Nebula: the switch shows what is stored, on only once the
+            // sheet's Apply has turned it on.
+            showSmartGroups = {
+                afterAppsLoad {
+                    val stored = { adapter.updatePrefs(viewModel.state.value.prefs) }
+                    stored()
+                    com.supernova.launcher.ui.settings.groups.SmartGroupsSheet.show(this, viewModel, stored)
+                }
+            },
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,
             openStylePicker = { surfaceId ->

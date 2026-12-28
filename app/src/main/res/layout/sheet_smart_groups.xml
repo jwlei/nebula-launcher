@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: Smart folders, before anything is made (ui/settings/groups/
+     SmartGroupsSheet): folders or tabs, and a tick for each app category
+     with its apps. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_md">
+
+    <include layout="@layout/sheet_handle" />
+
+    <TextView
+        style="@style/SheetTitle"
+        android:text="@string/smart_folders" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_ml"
+        android:layout_marginTop="@dimen/space_sm"
+        android:text="@string/smart_sheet_about"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <TextView
+        android:id="@+id/smartKindLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_ml"
+        android:layout_marginTop="@dimen/space_md"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/smart_make_as"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/smartKind"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_ml"
+        android:layout_marginTop="@dimen/space_sm"
+        app:selectionRequired="true"
+        app:singleSelection="true">
+
+        <Button
+            android:id="@+id/smartKindFolders"
+            style="@style/Widget.Supernova.Button.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/group_folders_header" />
+
+        <Button
+            android:id="@+id/smartKindTabs"
+            style="@style/Widget.Supernova.Button.Segment"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/group_tabs_header" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+
+    <!-- What the kind chosen does with its apps, or that tabs don't show. -->
+    <TextView
+        android:id="@+id/smartKindHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/space_ml"
+        android:layout_marginTop="@dimen/space_sm"
+        android:accessibilityLiveRegion="polite"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <!-- The categories take the room that is left, and scroll in it. -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- A tick for each category, added in code. -->
+            <LinearLayout
+                android:id="@+id/smartCategories"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_md" />
+
+            <TextView
+                android:id="@+id/smartNone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/space_ml"
+                android:layout_marginVertical="@dimen/space_md"
+                android:text="@string/smart_none"
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/text_body"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:gravity="end"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_ml">
+
+        <Button
+            android:id="@+id/smartCancel"
+            style="@style/Widget.Supernova.Button.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/cancel" />
+
+        <!-- The sheet's one filled button, as Save is on the Edit sheets. -->
+        <Button
+            android:id="@+id/smartConfirm"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_sm"
+            tools:ignore="ButtonStyle" />
+    </LinearLayout>
+</LinearLayout>

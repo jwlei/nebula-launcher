@@ -115,7 +115,10 @@ data class DrawerExtras(
     val tabFit: com.supernova.launcher.ui.DrawerTabFit = com.supernova.launcher.ui.DrawerTabFit.SWIPE,
     // Under Sort button, Button placement: its side of the tab bar
     // (ui/DrawerSortPlace). Right of the tabs, as it was over the list.
-    val sortSide: com.supernova.launcher.ui.DrawerSortSide = com.supernova.launcher.ui.DrawerSortSide.END
+    val sortSide: com.supernova.launcher.ui.DrawerSortSide = com.supernova.launcher.ui.DrawerSortSide.END,
+    // Smart folders' Make them as, in its sheet: what a category is made as,
+    // now and by a later app install (SmartGroupPlan). Folders, as always.
+    val smartKind: SmartKind = SmartKind.FOLDERS
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: one app category in the Smart folders sheet: its tick, named
+     with how many apps it has, over the first of their icons. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_sm">
+
+    <CheckBox
+        android:id="@+id/smartTick"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:paddingStart="@dimen/space_ms"
+        android:paddingEnd="0dp"
+        android:textColor="@color/textPrimary"
+        android:textSize="@dimen/text_body" />
+
+    <!-- The tick says how many; the pictures are for the eye, and a tap on
+         them is a tap on the tick. -->
+    <LinearLayout
+        android:id="@+id/smartIcons"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:layout_marginStart="44dp"
+        android:gravity="center_vertical"
+        android:importantForAccessibility="noHideDescendants"
+        android:orientation="horizontal" />
+</LinearLayout>

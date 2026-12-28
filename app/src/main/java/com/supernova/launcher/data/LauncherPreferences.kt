@@ -256,6 +256,25 @@ class LauncherPreferences(private val context: Context) {
         }
     }
 
+    // Nebula: the Smart folders sheet's Confirm, in one edit: the switch on,
+    // the kind chosen, the categories deleted and back, and the smart groups
+    // as ticked. A folder that goes, or is a tab from now on, leaves the
+    // drawer dock and whatever held it.
+    suspend fun confirmSmartGroups(outcome: SmartGroupPlan.Outcome, kind: SmartKind) {
+        context.supernovaStore.edit { prefs ->
+            prefs[Pref.smartFolders.key] = true
+            val dismissed = prefs[Pref.smartFoldersDismissed.key].orEmpty() - outcome.revive + outcome.dismiss
+            prefs[Pref.smartFoldersDismissed.key] = dismissed
+            val stored = prefs[Pref.drawerGroups.key].orEmpty()
+            val made = withSmartGroups(stored, outcome.groups, dismissed)
+            val gone = SmartGroupPlan.foldersGone(
+                stored.mapNotNull(DrawerGroup::decode), made.mapNotNull(DrawerGroup::decode), outcome.dismiss
+            )
+            prefs[Pref.drawerGroups.key] = SmartGroupPlan.withoutFolders(made, gone)
+            editDrawerExtras(prefs) { it.copy(smartKind = kind, dock = it.dock.withoutFolders(gone)) }
+        }
+    }
+
     suspend fun dismissSmartGroup(key: String) {
         context.supernovaStore.edit {
             it[Pref.smartFoldersDismissed.key] = it[Pref.smartFoldersDismissed.key].orEmpty() + key

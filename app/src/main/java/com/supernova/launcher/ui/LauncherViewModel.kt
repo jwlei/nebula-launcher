@@ -2189,6 +2189,9 @@ class LauncherViewModel(
     // toggle owns the whole lifecycle - on generates, off removes only groups
     // carrying the smart marker. Turning them on again brings back the ones
     // the user deleted, too.
+    // Nebula: or TAB groups (SmartKind). On from the settings row goes by
+    // its sheet (confirmSmartGroups); this is Off, and On for a row's Reset
+    // and Undo, which ask nothing.
     fun setSmartFolders(value: Boolean) {
         persist {
             preferences.set(Pref.smartFolders, value)
@@ -2208,11 +2211,27 @@ class LauncherViewModel(
     // they grow as apps install, and turning Smart Folders on again brings
     // the big ones back too.
     // Nebula: from, the settings to read; the store's own right after a
-    // Reset to default, which the state has not caught up with yet.
+    // Reset to default, which the state has not caught up with yet. What is
+    // made, and as folders or tabs, is SmartGroupPlan's to say; the store
+    // leaves out the deleted ones itself, in the same edit.
     private suspend fun regenerateSmartFolders(freshInstall: Boolean = false, from: LauncherPrefs? = null) {
         val prefs = from ?: state.value.prefs
         val groups = if (from == null) drawerGroups() else from.drawerGroups.mapNotNull(DrawerGroup::decode)
-        val generated = withContext(Dispatchers.Default) {
+        val proposals = smartProposals(prefs, groups, dismissed = emptySet()).first
+        val made = com.supernova.launcher.data.SmartGroupPlan.pass(
+            proposals, DrawerExtras.of(prefs).smartKind,
+            maxApps = if (freshInstall) SMART_FOLDER_FRESH_INSTALL_MAX_APPS else Int.MAX_VALUE
+        )
+        preferences.replaceSmartGroups(made.groups, dismiss = made.dismiss)
+    }
+
+    // Nebula: the categories with an app to hold, and those apps by key.
+    private suspend fun smartProposals(
+        prefs: LauncherPrefs,
+        groups: List<DrawerGroup>,
+        dismissed: Set<String>
+    ): Pair<List<com.supernova.launcher.data.SmartGroupPlan.Proposal>, Map<String, LaunchableApp>> =
+        withContext(Dispatchers.Default) {
             val hidden = prefs.hiddenApps
             val locked = prefs.lockedApps
             // Fresh enumeration: the install hook fires before appsFlow updates.
@@ -2224,42 +2243,48 @@ class LauncherViewModel(
                 // the folders on the personal list. Nebula: there is none
                 // while the tab bar is hidden (workTabActive).
                 .filter { !prefs.drawerWorkTab || prefs.drawerTabBar == DrawerTabBar.NONE || !it.work }
-            // Apps the user already placed in a folder group stay theirs.
-            val claimed = groups
-                .filter { it.type == DrawerGroupType.FOLDER && !it.smart }
-                .flatMap { it.members }
-                .toSet()
-            val byCategory = linkedMapOf<com.supernova.launcher.data.SmartCategory, MutableSet<String>>()
-            apps.forEach { app ->
-                val key = hiddenKey(app)
-                if (key in claimed) return@forEach
-                val category = com.supernova.launcher.data.AppCategories.categoryOf(
+            val categories = apps.map { app ->
+                hiddenKey(app) to com.supernova.launcher.data.AppCategories.categoryOf(
                     app.packageName, catalog.appCategory(app.packageName)
-                ) ?: return@forEach
-                byCategory.getOrPut(category) { mutableSetOf() }.add(key)
-            }
-            // Nebula: the minimum is for making one; a smart folder already
-            // there stays with fewer (SmartFolderKeep).
-            val existing = groups.filter { it.smart }.mapTo(HashSet()) { LauncherPreferences.smartKey(it) }
-            byCategory.filter { (category, members) ->
-                com.supernova.launcher.data.SmartFolderKeep.keeps(
-                    members.size, category.key in existing, SMART_FOLDER_MIN_APPS
-                )
-            }.map { (category, members) ->
-                DrawerGroup(
-                    name = smartFolderName(category),
-                    members = members,
-                    type = DrawerGroupType.FOLDER,
-                    smart = true,
-                    id = category.key
                 )
             }
+            val names = com.supernova.launcher.data.SmartCategory.entries.associate { it.key to smartFolderName(it) }
+            com.supernova.launcher.data.SmartGroupPlan.proposals(
+                categories, groups, dismissed, names, SMART_FOLDER_MIN_APPS
+            ) to apps.associateBy(::hiddenKey)
         }
-        val (kept, tooBig) = generated.partition {
-            !freshInstall || it.members.size <= SMART_FOLDER_FRESH_INSTALL_MAX_APPS
-        }
-        // The store drops the dismissed ones itself, in the same edit.
-        preferences.replaceSmartGroups(kept, dismiss = tooBig.mapTo(mutableSetOf()) { it.id })
+
+    // Nebula: what the Smart folders sheet opens on: the categories with
+    // their ticks, their apps for the pictures, and folders or tabs as
+    // chosen last. turningOn: the switch is off, and Confirm turns it on.
+    class SmartPreview(
+        val proposals: List<com.supernova.launcher.data.SmartGroupPlan.Proposal>,
+        val apps: Map<String, LaunchableApp>,
+        val kind: com.supernova.launcher.data.SmartKind,
+        val turningOn: Boolean
+    )
+
+    suspend fun smartPreview(): SmartPreview {
+        val prefs = state.value.prefs
+        val on = prefs.smartFolders
+        // Turning them on brings back the ones deleted before, as it always did.
+        val dismissed = if (on) prefs.smartFoldersDismissed else emptySet()
+        val (proposals, apps) = smartProposals(prefs, drawerGroups(), dismissed)
+        return SmartPreview(proposals, apps, DrawerExtras.of(prefs).smartKind, turningOn = !on)
+    }
+
+    // The sheet's Confirm: exactly the ticked categories, as kind.
+    fun confirmSmartGroups(
+        preview: SmartPreview,
+        ticked: Set<com.supernova.launcher.data.SmartCategory>,
+        kind: com.supernova.launcher.data.SmartKind
+    ) = persist {
+        preferences.confirmSmartGroups(
+            com.supernova.launcher.data.SmartGroupPlan.confirmed(
+                preview.proposals, ticked, kind, everyOther = preview.turningOn
+            ),
+            kind
+        )
     }
 
     private fun smartFolderName(category: com.supernova.launcher.data.SmartCategory): String =
