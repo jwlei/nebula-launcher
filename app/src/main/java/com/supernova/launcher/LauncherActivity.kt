@@ -1686,8 +1686,7 @@ class LauncherActivity :
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
-                // A wallpaper without colours must not inherit the previous one's dark-text hint.
-                com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                com.supernova.launcher.ui.WallpaperStatusIcons.announce(colors)
                 val turned = com.supernova.launcher.ui.LabelShadow.readAgain(this)
                 if (waitsUnseen(colors, turned)) return@OnColorsChangedListener
                 com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()

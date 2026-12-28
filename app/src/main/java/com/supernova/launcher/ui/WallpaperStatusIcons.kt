@@ -12,12 +12,13 @@ import com.supernova.launcher.ui.theme.ThemedColors
 // Nebula: whether dark text and dark icons read on the home wallpaper. One
 // rule for the status and navigation bar icons ("Match wallpaper",
 // SystemBarIcons) and the labels straight on the wallpaper (WallpaperLabels,
-// LabelShadow): the system's dark-text hint when it gives one
-// (WallpaperColors.HINT_SUPPORTS_DARK_TEXT, which the system's own launchers
-// theme by; hidden API before Android 12, read by reflection); else the
+// LabelShadow): never where the system hints at a dark theme alone; else by the
 // lightness of Nebula's own copy of the wallpaper (the blur's backdrop), or of
-// the system's main colours; else light or dark mode. The system gives some
-// pale wallpapers no hint (seen on Android 17: hints 4, "from a bitmap" alone).
+// the system's main colours; with neither to read, by the system's dark-text
+// hint (WallpaperColors.HINT_SUPPORTS_DARK_TEXT; hidden API before Android 12,
+// read by reflection); else by light or dark mode. The hint alone is not enough:
+// it can ask for dark text on a dark wallpaper (#741), and some pale wallpapers
+// get none (seen on Android 17: hints 4, "from a bitmap" alone).
 object WallpaperStatusIcons {
     // Android's WallpaperColors.HINT_SUPPORTS_DARK_TEXT and
     // HINT_SUPPORTS_DARK_THEME, public from API 31.
@@ -30,14 +31,32 @@ object WallpaperStatusIcons {
     // where the announcement carried them (#502), so it stands in for one.
     @Volatile
     var announced: WallpaperColors? = null
+        private set
 
-    fun darkIcons(context: Context): Boolean {
+    // Null too: a wallpaper without colours must not inherit the previous
+    // one's dark-text hint.
+    fun announce(colors: WallpaperColors?) {
+        announced = colors
+    }
+
+    // underShade: the same for the status bar's icons with the screen's top
+    // edge darkened (EdgeShade.underTop).
+    data class Reading(val darkText: Boolean, val underShade: Boolean)
+
+    fun read(context: Context): Reading {
         val colors = runCatching {
             WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         }.getOrNull() ?: announced
         val main = colors?.let { listOfNotNull(it.primaryColor, it.secondaryColor, it.tertiaryColor) }
             ?.map { it.toArgb() }.orEmpty()
-        return darkText(colors?.let(::hints), main, picture(context), ThemedColors.isNight(context))
+        return reading(colors?.let(::hints), main, picture(context), ThemedColors.isNight(context))
+    }
+
+    // Of a wallpaper nothing is known about, the shade is: light icons on it.
+    internal fun reading(hints: Int?, main: List<Int>, picture: Int?, night: Boolean): Reading {
+        val seen = picture != null || main.isNotEmpty()
+        val shaded = seen && darkText(hints, main.map(EdgeShade::underTop), picture?.let(EdgeShade::underTop), night)
+        return Reading(darkText(hints, main, picture, night), shaded)
     }
 
     // hints: the system's colour hints, null when it gave no colours; ones that
@@ -49,7 +68,8 @@ object WallpaperStatusIcons {
         val known = hints?.takeIf { it and HINTS != 0 }?.let(::darkIconsForHints)
         val lightness = picture?.let(ContrastRatio::luminance)
             ?: main.takeIf { it.isNotEmpty() }?.let { colors -> colors.sumOf(ContrastRatio::luminance) / colors.size }
-        return known ?: lightness?.let { it > EVEN } ?: !night
+        if (known == false) return false
+        return lightness?.let { it > EVEN } ?: known ?: !night
     }
 
     // The lightness at which black and white stand equally far from a

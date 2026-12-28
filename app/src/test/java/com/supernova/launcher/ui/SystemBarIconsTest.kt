@@ -20,9 +20,28 @@ class SystemBarIconsTest {
     @Test
     fun automaticStatusIconsRespectBlackBandAndScrimBehindDrawer() {
         val prefs = LauncherPrefs(showScrims = true)
-        assertFalse(SystemBarIcons.lightStatusBar(prefs, false, null) { true })
+        // The wallpaper is asked about as the top shade leaves it.
+        assertFalse(SystemBarIcons.lightStatusBar(prefs, false, null) { shaded -> !shaded })
         assertTrue(SystemBarIcons.lightStatusBar(prefs, false, true) { false })
         assertFalse(SystemBarIcons.lightStatusBar(prefs.copy(transparentStatus = false), false, true) { true })
+    }
+
+    // Nebula: half black at the very top and 45% behind the icons, the shade
+    // leaves a pale wallpaper light enough for dark icons (white at 0.26, where
+    // black and white read alike at 0.179), and a mid-light one not.
+    @Test
+    fun aPaleWallpaperKeepsDarkIconsUnderTheTopShade() {
+        val prefs = LauncherPrefs(showScrims = true)
+        fun darkIcons(argb: Long): Boolean {
+            val read = WallpaperStatusIcons.reading(1, listOf(argb.toInt()), argb.toInt(), night = false)
+            assertTrue(read.darkText)
+            return SystemBarIcons.lightStatusBar(prefs, false, null) { if (it) read.underShade else read.darkText }
+        }
+        assertTrue(darkIcons(0xFFFFFFFF))
+        assertTrue(darkIcons(0xFFF6DCC8))
+        assertFalse(darkIcons(0xFFB0B0B0))
+        // Nothing known of the wallpaper: light icons go by the shade.
+        assertFalse(WallpaperStatusIcons.reading(null, emptyList(), null, night = false).underShade)
     }
 
     @Test
