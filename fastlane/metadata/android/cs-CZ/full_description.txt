@@ -1,4 +1,4 @@
-<p>Super Launcher je domovská obrazovka, kterou si můžete přizpůsobit podle toho, jak telefon používáte. Funguje zcela offline: bez účtu, sledování, reklam a oprávnění k internetu.</p>
+<p>Nebula je domovská obrazovka, kterou si můžete přizpůsobit podle toho, jak telefon používáte. Funguje zcela offline: bez účtu, sledování, reklam a oprávnění k internetu.</p>
 
 <p><b>Domovská obrazovka a dok</b></p>
 <ul>

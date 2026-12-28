@@ -1,4 +1,4 @@
-<p>Super Launcher is een startscherm dat je kunt vormen naar hoe jij je telefoon gebruikt. Het werkt volledig offline: geen account, geen tracking, geen advertenties en geen internetrechten.</p>
+<p>Nebula is een startscherm dat je kunt vormen naar hoe jij je telefoon gebruikt. Het werkt volledig offline: geen account, geen tracking, geen advertenties en geen internetrechten.</p>
 
 <p><b>Startscherm en dock</b></p>
 <ul>

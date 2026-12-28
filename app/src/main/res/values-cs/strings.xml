@@ -1,6 +1,6 @@
 <resources>
     <!-- Název na obrazovce zkratek, kterou zobrazují jiné aplikace (KWGT, Tasker a výběry zkratek jiných launcherů); ladicí sestavení ho mění. -->
-    <string name="action_shortcut_label">Akce aplikace Super Launcher</string>
+    <string name="action_shortcut_label">Akce aplikace Nebula</string>
     <string name="settings">Nastavení</string>
     <string name="default_launcher">Výchozí launcher</string>
     <string name="add_page">Přidat stránku</string>
@@ -68,7 +68,7 @@
     <string name="widget_finish_setup">%1$s\nKlepnutím dokončíte nastavení</string>
     <string name="export_backup">Exportovat zálohu</string>
     <string name="import_backup">Importovat zálohu</string>
-    <string name="import_backup_subtitle">Záloha aplikace Super Launcher nebo záložní soubor z jiného launcheru</string>
+    <string name="import_backup_subtitle">Záloha aplikace Nebula nebo záložní soubor z jiného launcheru</string>
     <string name="backup_exported">Záloha exportována</string>
     <!-- Tyto čtyři věty následují po sobě v jedné zprávě, proto je každá samostatnou větou. -->
     <plurals name="backup_imported_count">
@@ -97,10 +97,10 @@
         <item quantity="other">Možná bude potřeba znovu nastavit %1$d widgetů.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Vynechána %1$d položka, pro kterou Super Launcher nemá místo.</item>
-        <item quantity="few">Vynechány %1$d položky, pro které Super Launcher nemá místo.</item>
-        <item quantity="many">Vynecháno %1$d položky, pro které Super Launcher nemá místo.</item>
-        <item quantity="other">Vynecháno %1$d položek, pro které Super Launcher nemá místo.</item>
+        <item quantity="one">Vynechána %1$d položka, pro kterou Nebula nemá místo.</item>
+        <item quantity="few">Vynechány %1$d položky, pro které Nebula nemá místo.</item>
+        <item quantity="many">Vynecháno %1$d položky, pro které Nebula nemá místo.</item>
+        <item quantity="other">Vynecháno %1$d položek, pro které Nebula nemá místo.</item>
     </plurals>
     <string name="backup_export_failed">Export se nezdařil: %1$s</string>
     <string name="backup_import_failed">Import se nezdařil: %1$s</string>
@@ -131,16 +131,16 @@
     <string name="badges_need_access_summary">Klepnutím povolíte zobrazování odznaků</string>
     <string name="popup_needs_access_summary">Klepnutím povolíte zobrazování oznámení v nabídce</string>
     <string name="notification_access_title">Povolit přístup k oznámením</string>
-    <string name="notification_access_badges">Odznaky se počítají z oznámení, proto Super Launcher potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
-    <string name="notification_access_popup">Nabídka po dlouhém stisku zobrazuje oznámení aplikace, proto Super Launcher potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
-    <string name="notification_access_media">Karta médií zobrazuje přehrávaný obsah z oznámení, proto Super Launcher potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
+    <string name="notification_access_badges">Odznaky se počítají z oznámení, proto Nebula potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
+    <string name="notification_access_popup">Nabídka po dlouhém stisku zobrazuje oznámení aplikace, proto Nebula potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
+    <string name="notification_access_media">Karta médií zobrazuje přehrávaný obsah z oznámení, proto Nebula potřebuje přístup k oznámením. Čtou se pouze v tomto telefonu.</string>
     <string name="permission_in_app_info">Android se už znovu nezeptá. Povolte to v Informacích o aplikaci v části Oprávnění</string>
-    <string name="notification_access_restricted">Pokud je přepínač přístupu k oznámením neaktivní, Android ho blokuje, protože Super Launcher nebyl nainstalován z Obchodu Play. Otevřete Informace o aplikaci, klepněte na nabídku \u22ee vpravo nahoře, vyberte Povolit omezená nastavení a znovu otevřete obrazovku přístupu k oznámením.</string>
+    <string name="notification_access_restricted">Pokud je přepínač přístupu k oznámením neaktivní, Android ho blokuje, protože Nebula nebyl nainstalován z Obchodu Play. Otevřete Informace o aplikaci, klepněte na nabídku \u22ee vpravo nahoře, vyberte Povolit omezená nastavení a znovu otevřete obrazovku přístupu k oznámením.</string>
     <string name="open_settings">Otevřít nastavení</string>
     <string name="not_now">Teď ne</string>
     <string name="continue_label">Pokračovat</string>
     <string name="accessibility_needed_title">Používat službu zpřístupnění?</string>
-    <string name="accessibility_needed_message">Super Launcher používá službu zpřístupnění Androidu pouze k uzamčení obrazovky, otevření přehledu posledních aplikací a rychlého nastavení, když jim přiřadíte gesto.\n\nNečte obsah obrazovky ani to, co píšete, a neshromažďuje žádná data. Super Launcher nemá přístup k internetu, takže z telefonu nic neodesílá.\n\nPokud souhlasíte, na další obrazovce Super Launcher zapněte. Kdykoli ji tam můžete vypnout.</string>
+    <string name="accessibility_needed_message">Nebula používá službu zpřístupnění Androidu pouze k uzamčení obrazovky, otevření přehledu posledních aplikací a rychlého nastavení, když jim přiřadíte gesto.\n\nNečte obsah obrazovky ani to, co píšete, a neshromažďuje žádná data. Nebula nemá přístup k internetu, takže z telefonu nic neodesílá.\n\nPokud souhlasíte, na další obrazovce Nebula zapněte. Kdykoli ji tam můžete vypnout.</string>
     <string name="accessibility_agree">Souhlasím</string>
     <string name="accessibility_decline">Nesouhlasím</string>
     <string name="gestures_need_accessibility">Vyžaduje službu zpřístupnění</string>
@@ -184,7 +184,7 @@
         <item quantity="other">%d zástupců</item>
     </plurals>
     <string name="gestures">Gesta</string>
-    <string name="accessibility_description">Aplikace Super Launcher umožňuje pomocí gest uzamknout obrazovku, otevřít přehled posledních aplikací a rychlé nastavení. Nečte obrazovku ani neshromažďuje data. Její použití je volitelné.</string>
+    <string name="accessibility_description">Aplikace Nebula umožňuje pomocí gest uzamknout obrazovku, otevřít přehled posledních aplikací a rychlé nastavení. Nečte obrazovku ani neshromažďuje data. Její použití je volitelné.</string>
     <string name="hidden_apps">Skryté aplikace</string>
     <string name="drawer_groups">Skupiny nabídky aplikací</string>
     <string name="drawer_style">Styl nabídky aplikací</string>
@@ -378,7 +378,7 @@
     <string name="badge_test_channel">Testovací oznámení</string>
     <string name="badge_test_title">Testovací oznámení</string>
     <string name="badge_test_text">Nastavení Supernovy má nový odznak. Klepnutím ho odstraníte.</string>
-    <string name="badge_test_blocked">Super Launcher nemá povoleno odesílat oznámení</string>
+    <string name="badge_test_blocked">Nebula nemá povoleno odesílat oznámení</string>
     <string name="shortcut_unusable">Tohoto zástupce nelze použít</string>
     <string name="pos_top_right">Vpravo nahoře</string>
     <string name="pos_top_left">Vlevo nahoře</string>
@@ -664,7 +664,7 @@
     <string name="about_whats_new_none">Tato sestava neobsahuje poznámky k vydání.</string>
     <string name="about_report_issue">Nahlásit problém</string>
     <string name="about_report_issue_summary">Otevře nové hlášení na GitHubu</string>
-    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Nebula %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Žádná aplikace nedokáže otevřít odkazy</string>
     <string name="about_source">Zdrojový kód</string>
     <string name="about_privacy">Zásady ochrany soukromí</string>
@@ -689,9 +689,9 @@
     <string name="crash_log_share_button">Sdílet</string>
     <!-- Tlačítko: odstraní záznam o pádu. Zachovejte krátký text. -->
     <string name="crash_log_clear">Vymazat</string>
-    <string name="crash_log_subject">Protokol o pádu Super Launcher</string>
+    <string name="crash_log_subject">Protokol o pádu Nebula</string>
     <string name="crash_log_share_failed">Protokol pádů se nepodařilo sdílet: %1$s</string>
-    <string name="about_license_text">Super Launcher je svobodný software vydaný pod licencí GNU Affero General Public License v3.0. Podle podmínek této licence ho můžete šířit a upravovat; neposkytuje se na něj žádná záruka. Úplné znění je v souboru LICENSE ve zdrojovém repozitáři.</string>
+    <string name="about_license_text">Nebula je svobodný software vydaný pod licencí GNU Affero General Public License v3.0. Podle podmínek této licence ho můžete šířit a upravovat; neposkytuje se na něj žádná záruka. Úplné znění je v souboru LICENSE ve zdrojovém repozitáři.</string>
     <string name="section_home_subtitle">Mřížka, ikony, popisky a stránky</string>
     <string name="section_dock_subtitle">Ikony, pozadí a stránky</string>
     <string name="section_drawer_subtitle">Rozvržení, styl a skupiny</string>
@@ -894,7 +894,7 @@
     <string name="export_png">Exportovat PNG</string>
     <string name="export_png_saved">PNG uloženo</string>
     <string name="export_png_failed">PNG se nepodařilo uložit: %1$s</string>
-    <string name="export_png_lost">PNG se nepodařilo uložit: Super Launcher se restartoval, když byl otevřen výběr souboru</string>
+    <string name="export_png_lost">PNG se nepodařilo uložit: Nebula se restartoval, když byl otevřen výběr souboru</string>
     <string name="labs_export_icons">Exportovat ikony</string>
     <string name="labs_export_icons_summary">Uložit všechny ikony aplikací a soubor appfilter.xml do archivu ZIP</string>
     <string name="labs_export_icons_failed">Ikony se nepodařilo exportovat: %1$s</string>
@@ -1051,7 +1051,7 @@
     <string name="lock_method">Způsob uzamčení obrazovky</string>
     <string name="lock_method_accessibility">Služba zpřístupnění</string>
     <string name="lock_method_device_admin">Správce zařízení</string>
-    <string name="lock_admin_explanation">Umožní aplikaci Super Launcher uzamknout obrazovku. Nikdy nemaže data ani nespravuje hesla.</string>
+    <string name="lock_admin_explanation">Umožní aplikaci Nebula uzamknout obrazovku. Nikdy nemaže data ani nespravuje hesla.</string>
     <string name="lock_admin_note">Správce zařízení uzamkne obrazovku okamžitě, ale poté se vypne biometrické odemykání. Před odinstalací správce vypněte.</string>
     <string name="lock_method_root">Root</string>
     <string name="root_asking">Žádost o přístup root…</string>
@@ -1203,7 +1203,7 @@
     <string name="onboarding_import_lead">Přecházíte z jiného launcheru?</string>
     <!-- Zachovejte značky u: podtrhávají text jako odkaz. -->
     <string name="onboarding_import_action"><u>Importovat nastavení</u></string>
-    <string name="onboarding_privacy_line">Super Launcher neshromažďuje žádná data. Nic neopouští váš telefon.</string>
+    <string name="onboarding_privacy_line">Nebula neshromažďuje žádná data. Nic neopouští váš telefon.</string>
     <string name="onboarding_privacy_link"><u>Zásady ochrany soukromí</u></string>
     <string name="onboarding_previous">Předchozí</string>
     <string name="onboarding_skip">Přeskočit</string>
@@ -1260,14 +1260,14 @@
     <string name="reset_failed">Obnovení se nezdařilo: %1$s</string>
     <string name="quick_start">Rychlý start</string>
     <string name="quick_start_subtitle">Znovu spustit úvodní nastavení</string>
-    <string name="restart_launcher">Restartovat Super Launcher</string>
-    <!-- Kořenový seznam je pod hlavičkou Super Launcher (#360); Záloha ponechává dlouhý název. -->
+    <string name="restart_launcher">Restartovat Nebula</string>
+    <!-- Kořenový seznam je pod hlavičkou Nebula (#360); Záloha ponechává dlouhý název. -->
     <string name="restart_link">Restartovat</string>
     <string name="restart_launcher_subtitle">Zavřít a znovu otevřít launcher</string>
-    <!-- Nastavení > Jazyk (#462): vlastní jazyk Super Launcher nebo jazyk telefonu. -->
+    <!-- Nastavení > Jazyk (#462): vlastní jazyk Nebula nebo jazyk telefonu. -->
     <string name="app_language">Jazyk</string>
     <string name="app_language_system">Výchozí systémový</string>
-    <string name="restart_launcher_q">Restartovat Super Launcher?</string>
+    <string name="restart_launcher_q">Restartovat Nebula?</string>
     <string name="restart_launcher_message">Nastavení a plocha se zavřou a znovu otevřou. O nic nepřijdete.</string>
     <string name="restart">Restartovat</string>
     <!-- Řádek vyskakovací nabídky, který přímo přejde na widgety jedné aplikace. -->

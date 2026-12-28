@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_shortcut_label">Super Launcher-művelet</string>
+    <string name="action_shortcut_label">Nebula-művelet</string>
     <string name="settings">Beállítások</string>
     <string name="default_launcher">Alapértelmezett indító</string>
     <string name="add_page">Oldal hozzáadása</string>
@@ -62,7 +62,7 @@
     <string name="widget_finish_setup">%1$s\nKoppintson a beállítás befejezéséhez</string>
     <string name="export_backup">Biztonsági mentés exportálása</string>
     <string name="import_backup">Biztonsági mentés importálása</string>
-    <string name="import_backup_subtitle">A Super Launcher vagy más indító biztonsági mentése</string>
+    <string name="import_backup_subtitle">A Nebula vagy más indító biztonsági mentése</string>
     <string name="backup_exported">Biztonsági mentés exportálva</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d elem visszaállítva.</item>
@@ -110,16 +110,16 @@
     <string name="badges_need_access_summary">Koppintson az engedélyezéshez a jelvények megjelenítéséhez</string>
     <string name="popup_needs_access_summary">Koppintson az engedélyezéshez, hogy a menü megjeleníthesse az értesítéseket</string>
     <string name="notification_access_title">Értesítésekhez való hozzáférés engedélyezése</string>
-    <string name="notification_access_badges">A Super Launcher az értesítésekből számítja ki a jelvényeken látható számot, ezért hozzáférést kér az értesítésekhez. Csak ezen a telefonon olvassa őket.</string>
-    <string name="notification_access_popup">A hosszan megnyomva megnyíló menü felsorolja az alkalmazás értesítéseit, ezért a Super Launcher hozzáférést kér hozzájuk. Csak ezen a telefonon olvassa őket.</string>
-    <string name="notification_access_media">A médiakártya az értesítések alapján mutatja az éppen lejátszott tartalmat, ezért a Super Launcher hozzáférést kér az értesítésekhez. Csak ezen a telefonon olvassa őket.</string>
+    <string name="notification_access_badges">A Nebula az értesítésekből számítja ki a jelvényeken látható számot, ezért hozzáférést kér az értesítésekhez. Csak ezen a telefonon olvassa őket.</string>
+    <string name="notification_access_popup">A hosszan megnyomva megnyíló menü felsorolja az alkalmazás értesítéseit, ezért a Nebula hozzáférést kér hozzájuk. Csak ezen a telefonon olvassa őket.</string>
+    <string name="notification_access_media">A médiakártya az értesítések alapján mutatja az éppen lejátszott tartalmat, ezért a Nebula hozzáférést kér az értesítésekhez. Csak ezen a telefonon olvassa őket.</string>
     <string name="permission_in_app_info">Az Android nem kérdezi meg újra. Itt, az Engedélyek alatt engedélyezheti</string>
-    <string name="notification_access_restricted">Ha a kapcsoló szürke, az Android letiltotta a hozzáférést, mert a Super Launcher nem a Play Áruházból lett telepítve. Nyissa meg az alkalmazás adatait, koppintson a jobb felső ⋮ menüre, válassza a Korlátozott beállítások engedélyezése lehetőséget, majd nyissa meg újra az értesítésekhez való hozzáférés képernyőjét.</string>
+    <string name="notification_access_restricted">Ha a kapcsoló szürke, az Android letiltotta a hozzáférést, mert a Nebula nem a Play Áruházból lett telepítve. Nyissa meg az alkalmazás adatait, koppintson a jobb felső ⋮ menüre, válassza a Korlátozott beállítások engedélyezése lehetőséget, majd nyissa meg újra az értesítésekhez való hozzáférés képernyőjét.</string>
     <string name="open_settings">Beállítások megnyitása</string>
     <string name="not_now">Most nem</string>
     <string name="continue_label">Folytatás</string>
     <string name="accessibility_needed_title">Használja a kisegítő lehetőségek API-ját?</string>
-    <string name="accessibility_needed_message">A Super Launcher az Android kisegítő lehetőségeinek API-ját kizárólag a képernyő zárolására, a legutóbbi alkalmazások és a gyorsbeállítások megnyitására használja, amikor Ön az ezekhez rendelt kézmozdulatot végzi.\n\nNem olvassa a képernyő tartalmát vagy a beírt szöveget, és nem gyűjt adatokat.\n\nHa elfogadja, kapcsolja be a Super Launchert a következő képernyőn. Ugyanott bármikor kikapcsolhatja.</string>
+    <string name="accessibility_needed_message">A Nebula az Android kisegítő lehetőségeinek API-ját kizárólag a képernyő zárolására, a legutóbbi alkalmazások és a gyorsbeállítások megnyitására használja, amikor Ön az ezekhez rendelt kézmozdulatot végzi.\n\nNem olvassa a képernyő tartalmát vagy a beírt szöveget, és nem gyűjt adatokat.\n\nHa elfogadja, kapcsolja be a Super Launchert a következő képernyőn. Ugyanott bármikor kikapcsolhatja.</string>
     <string name="accessibility_agree">Elfogadom</string>
     <string name="accessibility_decline">Elutasítom</string>
     <string name="gestures_need_accessibility">Kisegítő szolgáltatás szükséges</string>
@@ -155,7 +155,7 @@
         <item quantity="other">%d parancsikon</item>
     </plurals>
     <string name="gestures">Kézmozdulatok</string>
-    <string name="accessibility_description">A Super Launcher kézmozdulatokkal zárolhatja a képernyőt, és megnyithatja a legutóbbi alkalmazásokat vagy a gyorsbeállításokat. Nem olvassa a képernyőt, és nem gyűjt adatokat. Használata választható.</string>
+    <string name="accessibility_description">A Nebula kézmozdulatokkal zárolhatja a képernyőt, és megnyithatja a legutóbbi alkalmazásokat vagy a gyorsbeállításokat. Nem olvassa a képernyőt, és nem gyűjt adatokat. Használata választható.</string>
     <string name="hidden_apps">Rejtett alkalmazások</string>
     <string name="drawer_groups">Fiókcsoportok</string>
     <string name="drawer_style">Alkalmazásfiók stílusa</string>
@@ -325,8 +325,8 @@
     <string name="badge_test_summary">Értesítés küldése a Beállítások ikonjának jelvényéhez</string>
     <string name="badge_test_channel">Tesztértesítések</string>
     <string name="badge_test_title">Tesztértesítés</string>
-    <string name="badge_test_text">Megjelent a jelvény a Super Settings ikonján. Koppintson a törléséhez.</string>
-    <string name="badge_test_blocked">A Super Launcher nem küldhet értesítéseket</string>
+    <string name="badge_test_text">Megjelent a jelvény a Nebula Settings ikonján. Koppintson a törléséhez.</string>
+    <string name="badge_test_blocked">A Nebula nem küldhet értesítéseket</string>
     <string name="shortcut_unusable">A parancsikon nem használható</string>
     <string name="pos_top_right">Jobb felső</string>
     <string name="pos_top_left">Bal felső</string>
@@ -576,7 +576,7 @@
     <string name="about_whats_new_none">Ehhez a kiadáshoz nincs változáslista.</string>
     <string name="about_report_issue">Hiba bejelentése</string>
     <string name="about_report_issue_summary">Új hibajegyet nyit a GitHubon</string>
-    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Nebula %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Nincs alkalmazás a hivatkozások megnyitásához</string>
     <string name="about_source">Forráskód</string>
     <string name="about_privacy">Adatvédelmi irányelvek</string>
@@ -595,9 +595,9 @@
     <string name="crash_log_share">Összeomlási napló megosztása</string>
     <string name="crash_log_share_button">Megosztás</string>
     <string name="crash_log_clear">Törlés</string>
-    <string name="crash_log_subject">A Super Launcher összeomlási naplója</string>
+    <string name="crash_log_subject">A Nebula összeomlási naplója</string>
     <string name="crash_log_share_failed">Nem sikerült megosztani az összeomlási naplót: %1$s</string>
-    <string name="about_license_text">A Super Launcher szabad szoftver, a GNU Affero General Public License 3.0 feltételei szerint terjeszthető és módosítható. A szoftverre nincs garancia. A licenc teljes szövege a forráskódtár LICENSE fájljában található.</string>
+    <string name="about_license_text">A Nebula szabad szoftver, a GNU Affero General Public License 3.0 feltételei szerint terjeszthető és módosítható. A szoftverre nincs garancia. A licenc teljes szövege a forráskódtár LICENSE fájljában található.</string>
     <string name="section_home_subtitle">Rács, ikonok, feliratok és oldalak</string>
     <string name="section_dock_subtitle">Ikonok, háttér és oldalak</string>
     <string name="section_drawer_subtitle">Elrendezés, stílus és csoportok</string>
@@ -777,7 +777,7 @@
     <string name="export_png">PNG exportálása</string>
     <string name="export_png_saved">PNG mentve</string>
     <string name="export_png_failed">A PNG mentése sikertelen: %1$s</string>
-    <string name="export_png_lost">A PNG nem menthető, mert a Super Launcher újraindult, miközben a fájlválasztó nyitva volt</string>
+    <string name="export_png_lost">A PNG nem menthető, mert a Nebula újraindult, miközben a fájlválasztó nyitva volt</string>
     <string name="labs_export_icons">Ikonok exportálása</string>
     <string name="labs_export_icons_summary">Az összes alkalmazásikon és az appfilter.xml mentése ZIP-fájlba</string>
     <string name="labs_export_icons_failed">Az ikonok exportálása sikertelen: %1$s</string>
@@ -908,11 +908,11 @@
     <string name="action_open_feed">Hírfolyamoldal</string>
     <string name="action_voice_search">Hangalapú keresés</string>
     <string name="action_private_space">Privát tér</string>
-    <string name="settings_launcher_label">Super beállítások</string>
+    <string name="settings_launcher_label">Nebula beállítások</string>
     <string name="lock_method">Képernyőzárolás módja</string>
     <string name="lock_method_accessibility">Kisegítő szolgáltatás</string>
     <string name="lock_method_device_admin">Eszközadminisztrátor</string>
-    <string name="lock_admin_explanation">Lehetővé teszi a Super Launcher számára a képernyő zárolását. Soha nem töröl adatokat és nem kezel jelszavakat.</string>
+    <string name="lock_admin_explanation">Lehetővé teszi a Nebula számára a képernyő zárolását. Soha nem töröl adatokat és nem kezel jelszavakat.</string>
     <string name="lock_admin_note">Az eszközadminisztrátor azonnal zárol, de közvetlenül utána a biometrikus feloldás nem használható. Eltávolítás előtt kapcsolja ki az adminisztrátori jogosultságot.</string>
     <string name="lock_method_root">Root</string>
     <string name="root_asking">Root-hozzáférés kérése…</string>
@@ -1042,7 +1042,7 @@
     <string name="onboarding_design_home">Kezdőképernyő megtervezése</string>
     <string name="onboarding_import_lead">Másik alkalmazásindítóról vált?</string>
     <string name="onboarding_import_action"><u>Beállítások importálása</u></string>
-    <string name="onboarding_privacy_line">A Super Launcher nem gyűjt adatokat.</string>
+    <string name="onboarding_privacy_line">A Nebula nem gyűjt adatokat.</string>
     <string name="onboarding_privacy_link"><u>Adatvédelmi irányelvek</u></string>
     <string name="onboarding_previous">Előző</string>
     <string name="onboarding_skip">Kihagyás</string>
@@ -1089,7 +1089,7 @@
     <string name="reset_failed">Sikertelen visszaállítás: %1$s</string>
     <string name="quick_start">Gyorsindítás</string>
     <string name="quick_start_subtitle">A kezdeti beállítások megismétlése</string>
-    <string name="restart_launcher">A Super Launcher újraindítása</string>
+    <string name="restart_launcher">A Nebula újraindítása</string>
     <string name="restart_link">Újraindítás</string>
     <string name="restart_launcher_subtitle">Az alkalmazásindító bezárása és újbóli megnyitása</string>
     <string name="app_language">Nyelv</string>

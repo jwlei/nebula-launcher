@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="action_shortcut_label">Super Launcher-actie</string>
+    <string name="action_shortcut_label">Nebula-actie</string>
     <string name="settings">Instellingen</string>
     <string name="default_launcher">Standaardlauncher</string>
     <string name="add_page">Pagina toevoegen</string>
@@ -62,7 +62,7 @@
     <string name="widget_finish_setup">%1$s\nTik om het instellen af te ronden</string>
     <string name="export_backup">Back-up exporteren</string>
     <string name="import_backup">Back-up importeren</string>
-    <string name="import_backup_subtitle">Een back-up van Super Launcher of een back-upbestand van een andere launcher</string>
+    <string name="import_backup_subtitle">Een back-up van Nebula of een back-upbestand van een andere launcher</string>
     <string name="backup_exported">Back-up geëxporteerd</string>
     <plurals name="backup_imported_count">
         <item quantity="one">%1$d item hersteld.</item>
@@ -81,8 +81,8 @@
         <item quantity="other">%1$d widgets moeten mogelijk opnieuw worden ingesteld.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">%1$d item weggelaten waarvoor Super Launcher geen plek heeft.</item>
-        <item quantity="other">%1$d items weggelaten waarvoor Super Launcher geen plek heeft.</item>
+        <item quantity="one">%1$d item weggelaten waarvoor Nebula geen plek heeft.</item>
+        <item quantity="other">%1$d items weggelaten waarvoor Nebula geen plek heeft.</item>
     </plurals>
     <string name="backup_export_failed">Exporteren mislukt: %1$s</string>
     <string name="backup_import_failed">Importeren mislukt: %1$s</string>
@@ -110,16 +110,16 @@
     <string name="badges_need_access_summary">Tik om toegang te geven, zodat badges zichtbaar zijn</string>
     <string name="popup_needs_access_summary">Tik om toegang te geven, zodat het menu meldingen kan tonen</string>
     <string name="notification_access_title">Toegang tot meldingen toestaan</string>
-    <string name="notification_access_badges">Badges worden op basis van je meldingen geteld. Daarvoor heeft Super Launcher toegang tot meldingen nodig. Ze worden alleen op deze telefoon gelezen.</string>
-    <string name="notification_access_popup">Het contextmenu toont de meldingen van een app. Daarvoor heeft Super Launcher toegang tot meldingen nodig. Ze worden alleen op deze telefoon gelezen.</string>
-    <string name="notification_access_media">De mediakaart toont op basis van je meldingen wat er wordt afgespeeld. Daarvoor heeft Super Launcher toegang tot meldingen nodig. Ze worden alleen op deze telefoon gelezen.</string>
+    <string name="notification_access_badges">Badges worden op basis van je meldingen geteld. Daarvoor heeft Nebula toegang tot meldingen nodig. Ze worden alleen op deze telefoon gelezen.</string>
+    <string name="notification_access_popup">Het contextmenu toont de meldingen van een app. Daarvoor heeft Nebula toegang tot meldingen nodig. Ze worden alleen op deze telefoon gelezen.</string>
+    <string name="notification_access_media">De mediakaart toont op basis van je meldingen wat er wordt afgespeeld. Daarvoor heeft Nebula toegang tot meldingen nodig. Ze worden alleen op deze telefoon gelezen.</string>
     <string name="permission_in_app_info">Android vraagt het niet nog een keer. Sta het hier toe, onder Rechten</string>
-    <string name="notification_access_restricted">Is de schakelaar voor toegang tot meldingen grijs? Dan blokkeert Android die omdat Super Launcher niet via de Play Store is geïnstalleerd. Open App-info, tik rechtsboven op het menu \u22ee, kies Beperkte instellingen toestaan en open daarna het scherm voor toegang tot meldingen opnieuw.</string>
+    <string name="notification_access_restricted">Is de schakelaar voor toegang tot meldingen grijs? Dan blokkeert Android die omdat Nebula niet via de Play Store is geïnstalleerd. Open App-info, tik rechtsboven op het menu \u22ee, kies Beperkte instellingen toestaan en open daarna het scherm voor toegang tot meldingen opnieuw.</string>
     <string name="open_settings">Instellingen openen</string>
     <string name="not_now">Niet nu</string>
     <string name="continue_label">Doorgaan</string>
     <string name="accessibility_needed_title">Accessibility API gebruiken?</string>
-    <string name="accessibility_needed_message">Super Launcher gebruikt de Accessibility API van Android alleen om het scherm te vergrendelen, Recente apps te openen en Snelle instellingen te openen als je een gebaar gebruikt waaraan zo\'n actie is gekoppeld.\n\nSuper Launcher leest niet wat er op het scherm staat of wat je typt en verzamelt geen gegevens.\n\nAls je akkoord gaat, zet je Super Launcher aan op het volgende scherm. Je kunt dit daar altijd weer uitzetten.</string>
+    <string name="accessibility_needed_message">Nebula gebruikt de Accessibility API van Android alleen om het scherm te vergrendelen, Recente apps te openen en Snelle instellingen te openen als je een gebaar gebruikt waaraan zo\'n actie is gekoppeld.\n\nNebula leest niet wat er op het scherm staat of wat je typt en verzamelt geen gegevens.\n\nAls je akkoord gaat, zet je Nebula aan op het volgende scherm. Je kunt dit daar altijd weer uitzetten.</string>
     <string name="accessibility_agree">Akkoord</string>
     <string name="accessibility_decline">Weigeren</string>
     <string name="gestures_need_accessibility">Toegankelijkheidsservice vereist</string>
@@ -155,7 +155,7 @@
         <item quantity="other">%d snelkoppelingen</item>
     </plurals>
     <string name="gestures">Gebaren</string>
-    <string name="accessibility_description">Hiermee kan Super Launcher via je gebaren het scherm vergrendelen, Recente apps openen en Snelle instellingen openen. Leest het scherm niet en verzamelt geen gegevens. Optioneel.</string>
+    <string name="accessibility_description">Hiermee kan Nebula via je gebaren het scherm vergrendelen, Recente apps openen en Snelle instellingen openen. Leest het scherm niet en verzamelt geen gegevens. Optioneel.</string>
     <string name="hidden_apps">Verborgen apps</string>
     <string name="drawer_groups">Groepen in de app-lade</string>
     <string name="drawer_style">Stijl van de app-lade</string>
@@ -325,8 +325,8 @@
     <string name="badge_test_summary">Stuur een melding voor een badge op het icoon Instellingen</string>
     <string name="badge_test_channel">Testmeldingen</string>
     <string name="badge_test_title">Testmelding</string>
-    <string name="badge_test_text">Super-instellingen heeft nu een badge. Tik om die te wissen.</string>
-    <string name="badge_test_blocked">Super Launcher mag geen meldingen sturen</string>
+    <string name="badge_test_text">Nebula-instellingen heeft nu een badge. Tik om die te wissen.</string>
+    <string name="badge_test_blocked">Nebula mag geen meldingen sturen</string>
     <string name="shortcut_unusable">Die snelkoppeling kan niet worden gebruikt</string>
     <string name="pos_top_right">Rechtsboven</string>
     <string name="pos_top_left">Linksboven</string>
@@ -576,7 +576,7 @@
     <string name="about_whats_new_none">Geen releaseopmerkingen in deze build.</string>
     <string name="about_report_issue">Probleem melden</string>
     <string name="about_report_issue_summary">Opent een nieuw issue op GitHub</string>
-    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Nebula %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">Er is hier geen app die links opent</string>
     <string name="about_source">Broncode</string>
     <string name="about_privacy">Privacybeleid</string>
@@ -595,9 +595,9 @@
     <string name="crash_log_share">Crashlogboek delen</string>
     <string name="crash_log_share_button">Delen</string>
     <string name="crash_log_clear">Wissen</string>
-    <string name="crash_log_subject">Crashlogboek van Super Launcher</string>
+    <string name="crash_log_subject">Crashlogboek van Nebula</string>
     <string name="crash_log_share_failed">Kan het crashlogboek niet delen: %1$s</string>
-    <string name="about_license_text">Super Launcher is vrije software, uitgebracht onder de GNU Affero General Public License v3.0. Je mag de software verspreiden en aanpassen volgens de voorwaarden van die licentie; er wordt geen garantie gegeven. De volledige tekst staat in het bestand LICENSE in de broncoderepository.</string>
+    <string name="about_license_text">Nebula is vrije software, uitgebracht onder de GNU Affero General Public License v3.0. Je mag de software verspreiden en aanpassen volgens de voorwaarden van die licentie; er wordt geen garantie gegeven. De volledige tekst staat in het bestand LICENSE in de broncoderepository.</string>
     <string name="section_home_subtitle">Raster, iconen, labels en pagina\'s</string>
     <string name="section_dock_subtitle">Iconen, achtergrond en pagina\'s</string>
     <string name="section_drawer_subtitle">Indeling, stijl en groepen</string>
@@ -777,7 +777,7 @@
     <string name="export_png">PNG exporteren</string>
     <string name="export_png_saved">PNG opgeslagen</string>
     <string name="export_png_failed">Kan de PNG niet opslaan: %1$s</string>
-    <string name="export_png_lost">Kan de PNG niet opslaan: Super Launcher is opnieuw gestart terwijl de bestandskiezer open was</string>
+    <string name="export_png_lost">Kan de PNG niet opslaan: Nebula is opnieuw gestart terwijl de bestandskiezer open was</string>
     <string name="labs_export_icons">Iconen exporteren</string>
     <string name="labs_export_icons_summary">Sla alle app-iconen en een appfilter.xml op in een zip</string>
     <string name="labs_export_icons_failed">Kan iconen niet exporteren: %1$s</string>
@@ -908,11 +908,11 @@
     <string name="action_open_feed">Feedpagina</string>
     <string name="action_voice_search">Gesproken zoekopdracht</string>
     <string name="action_private_space">Privégedeelte</string>
-    <string name="settings_launcher_label">Super-instellingen</string>
+    <string name="settings_launcher_label">Nebula-instellingen</string>
     <string name="lock_method">Methode voor schermvergrendeling</string>
     <string name="lock_method_accessibility">Toegankelijkheidsservice</string>
     <string name="lock_method_device_admin">Apparaatbeheer</string>
-    <string name="lock_admin_explanation">Hiermee kan Super Launcher het scherm vergrendelen. Er worden nooit gegevens gewist of wachtwoorden beheerd.</string>
+    <string name="lock_admin_explanation">Hiermee kan Nebula het scherm vergrendelen. Er worden nooit gegevens gewist of wachtwoorden beheerd.</string>
     <string name="lock_admin_note">Apparaatbeheer vergrendelt direct, maar daarna kun je niet meteen biometrisch ontgrendelen; zet apparaatbeheer uit voordat je de app verwijdert.</string>
     <string name="lock_method_root">Root</string>
     <string name="root_asking">Roottoegang vragen…</string>
@@ -1042,7 +1042,7 @@
     <string name="onboarding_design_home">Mijn startscherm ontwerpen</string>
     <string name="onboarding_import_lead">Kom je van een andere launcher?</string>
     <string name="onboarding_import_action"><u>Je instellingen importeren</u></string>
-    <string name="onboarding_privacy_line">Super Launcher verzamelt geen gegevens.</string>
+    <string name="onboarding_privacy_line">Nebula verzamelt geen gegevens.</string>
     <string name="onboarding_privacy_link"><u>Privacybeleid</u></string>
     <string name="onboarding_previous">Vorige</string>
     <string name="onboarding_skip">Overslaan</string>
@@ -1089,12 +1089,12 @@
     <string name="reset_failed">Resetten mislukt: %1$s</string>
     <string name="quick_start">Snel aan de slag</string>
     <string name="quick_start_subtitle">Doorloop de eerste configuratie opnieuw</string>
-    <string name="restart_launcher">Super Launcher opnieuw starten</string>
+    <string name="restart_launcher">Nebula opnieuw starten</string>
     <string name="restart_link">Opnieuw starten</string>
     <string name="restart_launcher_subtitle">Sluit en heropen de launcher</string>
     <string name="app_language">Taal</string>
     <string name="app_language_system">Systeemstandaard</string>
-    <string name="restart_launcher_q">Super Launcher opnieuw starten?</string>
+    <string name="restart_launcher_q">Nebula opnieuw starten?</string>
     <string name="restart_launcher_message">Instellingen en het startscherm worden gesloten en weer geopend. Er gaat niets verloren.</string>
     <string name="restart">Opnieuw starten</string>
     <string name="widgets_row">Widgets</string>

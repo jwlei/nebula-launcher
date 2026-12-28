@@ -2,7 +2,7 @@
 <resources>
     <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
          shortcut pickers) for placing a launcher action; debug builds rename it. -->
-    <string name="action_shortcut_label">Super Launcher 動作</string>
+    <string name="action_shortcut_label">Nebula 動作</string>
     <string name="settings">設定</string>
     <string name="default_launcher">預設啟動器</string>
     <string name="add_page">新增頁面</string>
@@ -68,7 +68,7 @@
     <string name="widget_finish_setup">%1$s\n輕觸即可完成設定</string>
     <string name="export_backup">匯出備份</string>
     <string name="import_backup">匯入備份</string>
-    <string name="import_backup_subtitle">Super Launcher 備份，或其他啟動器的備份檔案</string>
+    <string name="import_backup_subtitle">Nebula 備份，或其他啟動器的備份檔案</string>
     <string name="backup_exported">已匯出備份</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
@@ -85,7 +85,7 @@
         <item quantity="other">有 %1$d 個小工具可能需要重新設定。</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="other">有 %1$d 個項目在 Super Launcher 中沒有對應的位置，因此未匯入。</item>
+        <item quantity="other">有 %1$d 個項目在 Nebula 中沒有對應的位置，因此未匯入。</item>
     </plurals>
     <string name="backup_export_failed">匯出失敗：%1$s</string>
     <string name="backup_import_failed">匯入失敗：%1$s</string>
@@ -116,16 +116,16 @@
     <string name="badges_need_access_summary">輕觸即可授權，讓標記正常顯示</string>
     <string name="popup_needs_access_summary">輕觸即可授權，讓選單列出通知</string>
     <string name="notification_access_title">授予通知存取權</string>
-    <string name="notification_access_badges">標記數量是根據你的通知計算，因此 Super Launcher 需要通知存取權。通知只會在這支手機上讀取。</string>
-    <string name="notification_access_popup">長按選單會列出應用程式的通知，因此 Super Launcher 需要通知存取權。通知只會在這支手機上讀取。</string>
-    <string name="notification_access_media">媒體卡片會根據你的通知顯示正在播放的內容，因此 Super Launcher 需要通知存取權。通知只會在這支手機上讀取。</string>
+    <string name="notification_access_badges">標記數量是根據你的通知計算，因此 Nebula 需要通知存取權。通知只會在這支手機上讀取。</string>
+    <string name="notification_access_popup">長按選單會列出應用程式的通知，因此 Nebula 需要通知存取權。通知只會在這支手機上讀取。</string>
+    <string name="notification_access_media">媒體卡片會根據你的通知顯示正在播放的內容，因此 Nebula 需要通知存取權。通知只會在這支手機上讀取。</string>
     <string name="permission_in_app_info">Android 不會再次詢問。請在這裡的「權限」中允許</string>
-    <string name="notification_access_restricted">如果通知存取權的開關呈現灰色，表示 Super Launcher 不是從 Play 商店安裝，因此遭到 Android 封鎖。請開啟「應用程式資訊」，輕觸右上方的 \u22ee 選單，選擇「允許受限制的設定」，然後再次開啟通知存取權畫面。</string>
+    <string name="notification_access_restricted">如果通知存取權的開關呈現灰色，表示 Nebula 不是從 Play 商店安裝，因此遭到 Android 封鎖。請開啟「應用程式資訊」，輕觸右上方的 \u22ee 選單，選擇「允許受限制的設定」，然後再次開啟通知存取權畫面。</string>
     <string name="open_settings">開啟設定</string>
     <string name="not_now">暫時不要</string>
     <string name="continue_label">繼續</string>
     <string name="accessibility_needed_title">要使用無障礙 API 嗎？</string>
-    <string name="accessibility_needed_message">Super Launcher 只會用 Android 的無障礙 API 來鎖定螢幕、開啟「最近使用的應用程式」和開啟「快速設定」，而且只在你使用設為這些動作的手勢時才會執行。\n\nSuper Launcher 不會讀取螢幕上的內容或你輸入的文字，也不會收集任何資料。\n\n如果你同意，請在下一個畫面開啟 Super Launcher。你隨時可以在該處關閉。</string>
+    <string name="accessibility_needed_message">Nebula 只會用 Android 的無障礙 API 來鎖定螢幕、開啟「最近使用的應用程式」和開啟「快速設定」，而且只在你使用設為這些動作的手勢時才會執行。\n\nNebula 不會讀取螢幕上的內容或你輸入的文字，也不會收集任何資料。\n\n如果你同意，請在下一個畫面開啟 Nebula。你隨時可以在該處關閉。</string>
     <string name="accessibility_agree">同意</string>
     <string name="accessibility_decline">拒絕</string>
     <string name="gestures_need_accessibility">需要無障礙服務</string>
@@ -160,7 +160,7 @@
         <item quantity="other">%d 個捷徑</item>
     </plurals>
     <string name="gestures">手勢</string>
-    <string name="accessibility_description">讓 Super Launcher 能依你的手勢鎖定螢幕、開啟「最近使用的應用程式」和開啟「快速設定」。這項服務不會讀取螢幕內容，也不會收集任何資料。可自由選擇是否開啟。</string>
+    <string name="accessibility_description">讓 Nebula 能依你的手勢鎖定螢幕、開啟「最近使用的應用程式」和開啟「快速設定」。這項服務不會讀取螢幕內容，也不會收集任何資料。可自由選擇是否開啟。</string>
     <string name="hidden_apps">隱藏的應用程式</string>
     <string name="drawer_groups">抽屜群組</string>
     <string name="drawer_style">抽屜樣式</string>
@@ -343,11 +343,11 @@
     <string name="badge_on_corner_summary">一半在圖示外，減少遮住圖示的範圍</string>
     <string name="badge_size">標記大小</string>
     <string name="badge_test">測試通知標記</string>
-    <string name="badge_test_summary">發出一則通知，讓「Super 設定」圖示顯示標記</string>
+    <string name="badge_test_summary">發出一則通知，讓「Nebula 設定」圖示顯示標記</string>
     <string name="badge_test_channel">測試通知</string>
     <string name="badge_test_title">測試通知</string>
-    <string name="badge_test_text">「Super 設定」現在有標記了。輕觸即可清除。</string>
-    <string name="badge_test_blocked">Super Launcher 未獲准發出通知</string>
+    <string name="badge_test_text">「Nebula 設定」現在有標記了。輕觸即可清除。</string>
+    <string name="badge_test_blocked">Nebula 未獲准發出通知</string>
     <string name="shortcut_unusable">無法使用該捷徑</string>
     <string name="pos_top_right">右上</string>
     <string name="pos_top_left">左上</string>
@@ -619,7 +619,7 @@
     <string name="about_whats_new_none">這個版本沒有版本資訊。</string>
     <string name="about_report_issue">回報問題</string>
     <string name="about_report_issue_summary">在 GitHub 上建立新的問題回報</string>
-    <string name="about_device_details">Super Launcher %1$s、Android %2$s（API %3$d）、%4$s</string>
+    <string name="about_device_details">Nebula %1$s、Android %2$s（API %3$d）、%4$s</string>
     <string name="about_no_browser">這支手機上沒有可開啟連結的應用程式</string>
     <string name="about_source">原始碼</string>
     <string name="about_privacy">隱私權政策</string>
@@ -638,9 +638,9 @@
     <string name="crash_log_share_button">分享</string>
     <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">清除</string>
-    <string name="crash_log_subject">Super Launcher 當機記錄</string>
+    <string name="crash_log_subject">Nebula 當機記錄</string>
     <string name="crash_log_share_failed">無法分享當機記錄：%1$s</string>
-    <string name="about_license_text">Super Launcher 是自由軟體，依 GNU Affero 通用公共授權條款 v3.0 發布。你可以依該授權條款重新散布和修改；本軟體不提供任何擔保。完整條款請見原始碼儲存庫中的 LICENSE 檔案。</string>
+    <string name="about_license_text">Nebula 是自由軟體，依 GNU Affero 通用公共授權條款 v3.0 發布。你可以依該授權條款重新散布和修改；本軟體不提供任何擔保。完整條款請見原始碼儲存庫中的 LICENSE 檔案。</string>
     <string name="section_home_subtitle">網格、圖示、名稱和頁面</string>
     <string name="section_dock_subtitle">圖示、背景和頁面</string>
     <string name="section_drawer_subtitle">版面配置、樣式和群組</string>
@@ -845,7 +845,7 @@
     <string name="export_png">匯出 PNG</string>
     <string name="export_png_saved">已儲存 PNG</string>
     <string name="export_png_failed">無法儲存 PNG：%1$s</string>
-    <string name="export_png_lost">無法儲存 PNG：檔案選擇器開啟期間，Super Launcher 重新啟動了</string>
+    <string name="export_png_lost">無法儲存 PNG：檔案選擇器開啟期間，Nebula 重新啟動了</string>
     <string name="labs_export_icons">匯出圖示</string>
     <string name="labs_export_icons_summary">將所有應用程式圖示和 appfilter.xml 儲存成 ZIP 檔</string>
     <string name="labs_export_icons_failed">無法匯出圖示：%1$s</string>
@@ -997,11 +997,11 @@
     <string name="action_open_feed">資訊頁</string>
     <string name="action_voice_search">語音搜尋</string>
     <string name="action_private_space">私人空間</string>
-    <string name="settings_launcher_label">Super 設定</string>
+    <string name="settings_launcher_label">Nebula 設定</string>
     <string name="lock_method">鎖定螢幕的方式</string>
     <string name="lock_method_accessibility">無障礙服務</string>
     <string name="lock_method_device_admin">裝置管理員</string>
-    <string name="lock_admin_explanation">允許 Super Launcher 鎖定螢幕，但絕不會清除資料或管理密碼。</string>
+    <string name="lock_admin_explanation">允許 Nebula 鎖定螢幕，但絕不會清除資料或管理密碼。</string>
     <string name="lock_admin_note">裝置管理員可立即鎖定螢幕，但鎖定後會無法使用生物特徵辨識解鎖；解除安裝前請先關閉裝置管理員。</string>
     <string name="lock_method_root">Root</string>
     <string name="root_asking">正在要求 Root 權限…</string>
@@ -1151,7 +1151,7 @@
     <string name="onboarding_import_lead">從其他啟動器轉換過來嗎？</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>匯入你的設定</u></string>
-    <string name="onboarding_privacy_line">Super Launcher 不收集任何資料。</string>
+    <string name="onboarding_privacy_line">Nebula 不收集任何資料。</string>
     <string name="onboarding_privacy_link"><u>隱私權政策</u></string>
     <string name="onboarding_previous">上一步</string>
     <string name="onboarding_skip">略過</string>
@@ -1208,14 +1208,14 @@
     <string name="reset_failed">重設失敗：%1$s</string>
     <string name="quick_start">快速入門</string>
     <string name="quick_start_subtitle">重新執行初次設定</string>
-    <string name="restart_launcher">重新啟動 Super Launcher</string>
-    <!-- The root list sits under the Super Launcher header (#360); Backup keeps the long form. -->
+    <string name="restart_launcher">重新啟動 Nebula</string>
+    <!-- The root list sits under the Nebula header (#360); Backup keeps the long form. -->
     <string name="restart_link">重新啟動</string>
     <string name="restart_launcher_subtitle">關閉啟動器並重新開啟</string>
-    <!-- Settings > Language (#462): Super Launcher's own language, or the phone's. -->
+    <!-- Settings > Language (#462): Nebula's own language, or the phone's. -->
     <string name="app_language">語言</string>
     <string name="app_language_system">系統預設</string>
-    <string name="restart_launcher_q">要重新啟動 Super Launcher 嗎？</string>
+    <string name="restart_launcher_q">要重新啟動 Nebula 嗎？</string>
     <string name="restart_launcher_message">設定和主畫面會關閉並重新開啟，不會遺失任何內容。</string>
     <string name="restart">重新啟動</string>
     <!-- Popup row jumping straight to one app's widgets. -->
