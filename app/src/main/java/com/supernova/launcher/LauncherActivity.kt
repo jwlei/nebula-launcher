@@ -293,9 +293,10 @@ class LauncherActivity :
         com.supernova.launcher.ui.OverhangHold(
             binding.workspacePager,
             free = {
-                homePagesInFront() && !desktopLocked && !drag.isArmed && drag.activeItemPopup == null &&
+                homePagesInFront() && !drag.isArmed && drag.activeItemPopup == null &&
                     widgets.activeResizeFrame == null
             },
+            mayHold = { !desktopLocked },
             widget = { id ->
                 viewModel.state.value.model.items.firstOrNull { it.id == id }
                     ?.takeIf { it.takesFinePositioning }

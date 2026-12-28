@@ -16,14 +16,18 @@ import kotlin.math.hypot
 // no touch, as Android looks for a view only inside its parents, so one put
 // wholly above the page could not be taken hold of again.
 //
-// Observes the activity's stream and takes nothing from it: a tap or a swipe
-// there does what it did. Only a finger that stays for a long press is told to
-// `hold`, with the widget's view on its page. The status bar, while shown,
-// takes its own touches: the launcher never hears of those.
+// Observes the activity's stream and takes nothing from it: a swipe there
+// does what it did. A finger that stays for a long press is told to `hold`,
+// with the widget's view on its page, and one lifted before that, where it
+// came down, is handed to the widget as a tap of its own, so a button on that
+// part of it works. The status bar, while shown, takes its own touches: the
+// launcher never hears of those.
 class OverhangHold(
     private val pager: ViewPager2,
-    // Whether the home page is what a press lands on, free to be changed.
+    // Whether the home page is what a press lands on.
     private val free: () -> Boolean,
+    // Whether its layout may be changed: a locked one still takes a tap.
+    private val mayHold: () -> Boolean,
     // The widget an item on the page is, null for anything else.
     private val widget: (itemId: String) -> LauncherItem?,
     // What lies over the page there and has holds of its own.
@@ -41,6 +45,11 @@ class OverhangHold(
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> press(ev)
             MotionEvent.ACTION_MOVE -> if (hypot(ev.x - downX, ev.y - downY) > slop) letGo()
+            MotionEvent.ACTION_UP -> {
+                val tapped = pressed?.second
+                letGo()
+                if (tapped != null && atRest() && tapped.isShown) tap(tapped, ev)
+            }
             else -> letGo()
         }
     }
@@ -64,7 +73,21 @@ class OverhangHold(
     private fun fire() {
         val (item, view) = pressed ?: return
         pressed = null
-        if (atRest() && view.isShown && pager.hasWindowFocus()) hold(item, view)
+        val shown = view.isShown && pager.hasWindowFocus()
+        if (atRest() && mayHold() && shown) hold(item, view)
+    }
+
+    // A press and a lift on the widget, where the finger was, in its own
+    // pixels: what it would have had of the tap inside the page's cells.
+    private fun tap(view: View, up: MotionEvent) {
+        val at = IntArray(2).also(view::getLocationOnScreen)
+        val (x, y) = up.rawX - at[0] to up.rawY - at[1]
+        val steps = listOf(MotionEvent.ACTION_DOWN to up.downTime, MotionEvent.ACTION_UP to up.eventTime)
+        steps.forEach { (action, time) ->
+            val event = MotionEvent.obtain(up.downTime, time, action, x, y, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
     }
 
     private fun atRest() = pager.scrollState == ViewPager2.SCROLL_STATE_IDLE && free()
