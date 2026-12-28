@@ -1267,6 +1267,7 @@ class LauncherActivity :
                 // A widget's resize frame next: it sits on the page, under
                 // whatever else is open.
                 widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
+                dockResize.isUp -> dockResize.dismiss()
                 ::editMode.isInitialized && editMode.isOpen -> editMode.back()
                 desktopPreviews.isShowing -> desktopPreviews.dismiss()
                 // Nebula: a query typed in the window goes first, as in the
@@ -1373,6 +1374,7 @@ class LauncherActivity :
         activeFolderPopup?.dismissForAction(animate = false)
         activeFolderPopup = null
         widgets.dismissResizeFrame()
+        dockResize.dismiss()
         finePositioning.dismiss()
         if (desktopPreviews.isShowing) desktopPreviews.dismiss(instant = true)
         // Edit mode's page zoom, sheet height and chip row were all worked
@@ -2043,7 +2045,8 @@ class LauncherActivity :
         // first page the feed would take a rightward one for its pull, and
         // the drawer pull an upward one, each cancelling the frame a few
         // pixels in; a downward one would fire the swipe-down on the lift.
-        if (widgets.trackResizeDrag(ev)) return true
+        // Nebula: and so is one on a docked widget's frame (DockResize).
+        if (widgets.trackResizeDrag(ev) || dockResize.track(ev)) return true
         if (::feed.isInitialized) {
             when (feed.onTouch(ev)) {
                 // The feed owns the rest of this stream (edge-swipe drag).
@@ -2369,7 +2372,9 @@ class LauncherActivity :
         // so this one stands for the gesture.
         if (inDock) gestureDetector.suppressSwipe(up = false, down = false, sideways = true)
         val free = !drag.isArmed && !drag.isActive && drag.activeItemPopup == null
-        dockPageDrag.onDown(ev, canStart = inDock && free)
+        // Nebula: a docked stack that turns sideways keeps a swipe that
+        // starts on it, as a page's keeps it from the page turn.
+        dockPageDrag.onDown(ev, canStart = inDock && free && !widgets.stackAt(ev.rawX, ev.rawY))
     }
 
     // A sideways drag on a paged dock carries its page with the finger
@@ -3545,6 +3550,7 @@ class LauncherActivity :
         // after the slots: the height it spaces from is theirs.
         applyDockChrome(prefs)
         dockSlide.afterRebuild(leaving, slide, Animations.duration(prefs, DOCK_SLIDE_MS))
+        dockResize.onDockBuilt()
     }
 
     // Nebula: a widget in its dock slot, which is laid out over the widget's
@@ -3621,7 +3627,7 @@ class LauncherActivity :
                 // Nebula: a docked widget's cells and margin, and the id a
                 // restored one gets back, which swaps its placeholder for it.
                 ":${item.spanX}x${item.spanY}:${item.appWidgetId}:${item.widgetMargins}:${item.widgetPadding}" +
-                ":${item.widgetScale}" +
+                ":${item.widgetScale}:${item.stacked}:${item.stackStyle}" +
                 PausedIcon.mark(state, item) +
                 FolderIconDrawable.customIconKey(item) +
                 // A folder's icon is drawn from its members, which are not
@@ -4223,6 +4229,7 @@ class LauncherActivity :
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
+        if (dockResize.dismiss()) closed = true
         if (finePositioning.dismiss()) closed = true
         if (homePieces.home(animate, keepPage)) closed = true
         reopenDockIfAutoClosed()
@@ -5666,18 +5673,17 @@ class LauncherActivity :
                 }
                 if (!locked) {
                     folderWidgets.addRows(menu, shown.widgetProvider, shown.appWidgetId)
-                    // Nebula: in the dock it is sized a cell at a time, and
-                    // has neither a page's fine steps nor a stack.
+                    // Nebula: in the dock its frame counts the dock's cells
+                    // (DockResize), and it has none of a page's fine steps.
                     val docked = item.container == ContainerType.DOCK
-                    if (docked) addDockWidgetSizeRows(menu, item)
-                    if (!docked) menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
-                        widgets.showResizeFrame(item, anchor)
+                    menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
+                        if (docked) dockResize.show(item.id) else widgets.showResizeFrame(item, anchor)
                     }
                     // Nebula: nudged in small steps, past the grid's edge too.
                     if (!docked) menu.addRow(getString(R.string.fine_position), R.drawable.ic_menu_fine_position) {
                         finePositioning.show(item, widgets.stackView(item) ?: anchor)
                     }
-                    if (!docked) widgetStacks.addRows(menu, item)
+                    widgetStacks.addRows(menu, item)
                     // The quickmenu pair, for a widget that overlaps other
                     // items: which of them draws on top and takes the touch.
                     // Each row is offered only when it would change something.
@@ -7518,22 +7524,9 @@ class LauncherActivity :
 
     override fun dockWidgetCells(payload: DragPayload, rank: Int): List<Int> = dockWidgetDrops.cells(payload, rank)
 
-    // Nebula: a docked widget's menu rows for its size, a cell at a time: a
-    // page's resize frame counts a page's cells, and the dock's are its own.
-    private fun addDockWidgetSizeRows(menu: SupernovaPopupMenu, item: LauncherItem) {
-        val state = viewModel.state.value
-        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.prefs)
-        val block = com.supernova.launcher.data.DockSpans.shown(state.model.items, grid)
-            .firstOrNull { it.item.id == item.id } ?: return
-        block.resizes(grid).forEach { (resize, span) ->
-            val (_, label) = com.supernova.launcher.ui.ItemMoveActions.DOCK_SIZES.getValue(resize)
-            menu.addRow(getString(label), R.drawable.ic_menu_resize) {
-                viewModel.resizeDockWidget(item.id, span.first, span.second) { saved ->
-                    if (!saved) Toast.makeText(this, R.string.no_room_in_dock, Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-    }
+    // Nebula: a docked widget's resize frame (DockResize), as a page
+    // widget's: opened from its menu's Resize, down at a press elsewhere.
+    private val dockResize by lazy { com.supernova.launcher.ui.DockResize(binding.dockBar, viewModel) }
 
     // Nebula: where an icon dropped on a dock slot goes: there, or off a
     // docked widget's cells onto a free slot of that page (DockSpans.landing).

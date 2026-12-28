@@ -9,9 +9,7 @@ import com.supernova.launcher.data.DockSpans
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
-import com.supernova.launcher.widget.BlurPanels
 import com.supernova.launcher.widget.ListLauncherProvider
-import com.supernova.launcher.widget.WidgetStackProvider
 
 // Nebula: a widget dropped on the home screen's dock, one already placed or
 // one from the picker. Where it goes and what moves aside is DockSpans';
@@ -25,8 +23,9 @@ class DockWidgetDrops(
 ) {
 
     // Whether the dock takes what is dragged: any icon, folder or shortcut,
-    // and a widget that is one widget (DockSpans.canDock). The picker's
-    // Widget stack, List launcher and Blur panel are a page's.
+    // and any widget, a stack and a Blur panel among them, but a piece of the
+    // home screen (DockSpans.canDock) and the picker's List launcher, which
+    // becomes one.
     fun takes(payload: DragPayload): Boolean = when (payload) {
         is DragPayload.NewShortcut -> false
         is DragPayload.NewWidget -> takes(payload.info)
@@ -35,9 +34,7 @@ class DockWidgetDrops(
         else -> true
     }
 
-    private fun takes(info: AppWidgetProviderInfo): Boolean =
-        !WidgetStackProvider.isStack(context, info) && !ListLauncherProvider.isList(context, info) &&
-            !BlurPanels.isPanel(info)
+    private fun takes(info: AppWidgetProviderInfo): Boolean = !ListLauncherProvider.isList(context, info)
 
     // The dock cells the widget would be on after a drop on `hit`; empty for
     // anything but a widget, and where the drop would be refused.

@@ -94,10 +94,48 @@ class DockSpansTest {
     }
 
     @Test
-    fun aStackDoesNotDock() {
+    fun aStackAndABlurPanelDockLikeAnyWidget() {
         val stack = pageWidget("w", 2, 1).copy(stackStyle = StackStyle())
-        val before = model(stack)
+        val docked = DockSpans.docked(model(stack), "w", hit = 0, grid = row, page = 5 to 6)
+        assertEquals(listOf(0, 1), DockSpans.cellsOf(docked, "w", row))
+        assertEquals(StackStyle(), docked.item("w").stackStyle)
+        val panelClass = com.supernova.launcher.widget.BlurPanels.PROVIDER_CLASS
+        val panel = pageWidget("b", 3, 1).copy(widgetProvider = "p/$panelClass")
+        assertEquals(true, panel.isBlurPanel)
+        val blurred = DockSpans.docked(model(panel), "b", hit = 4, grid = row, page = 5 to 6)
+        assertEquals(listOf(2, 3, 4), DockSpans.cellsOf(blurred, "b", row))
+    }
+
+    @Test
+    fun aPieceOfTheHomeScreenDoesNotDock() {
+        val list = pageWidget("w", 2, 1).copy(widgetProvider = com.supernova.launcher.modes.HomePiece.LIST.provider)
+        val before = model(list)
         assertSame(before, DockSpans.docked(before, "w", hit = 0, grid = row, page = 5 to 6))
+    }
+
+    @Test
+    fun theFramesDragMovesIconsAsideAndGivesThemTheirSlotsBack() {
+        val before = model(widget("w", 1, spanX = 1), app("a", 2), app("b", 3))
+        val home = mapOf("a" to 2, "b" to 3)
+        val wide = DockSpans.placed(before, "w", DockSpans.Cells(1, 3, 1), row, home)
+        assertEquals(listOf(1, 2, 3), DockSpans.cellsOf(wide, "w", row))
+        assertEquals(setOf(0, 4), setOf(wide.item("a").rank, wide.item("b").rank))
+        // Narrower again in the same drag: both are back where they were.
+        val back = DockSpans.placed(wide, "w", DockSpans.Cells(1, 1, 1), row, home)
+        assertEquals(listOf(2, 3), listOf(back.item("a").rank, back.item("b").rank))
+        // The left edge dragged left: its own cell moves with it.
+        val left = DockSpans.placed(before, "w", DockSpans.Cells(0, 2, 1), row, home)
+        assertEquals(listOf(0, 1), DockSpans.cellsOf(left, "w", row))
+    }
+
+    @Test
+    fun theFrameStopsWhereThereIsNoRoom() {
+        val before = model(widget("w", 0, spanX = 2), widget("v", 2, spanX = 3))
+        assertSame(before, DockSpans.placed(before, "w", DockSpans.Cells(0, 3, 1), row, emptyMap()))
+        val full = model(widget("w", 0), app("a", 1), app("b", 2), app("c", 3), app("d", 4))
+        assertSame(full, DockSpans.placed(full, "w", DockSpans.Cells(0, 2, 1), row, mapOf("a" to 1)))
+        // Off the page's edge.
+        assertSame(before, DockSpans.placed(before, "w", DockSpans.Cells(0, 2, 2), row, emptyMap()))
     }
 
     @Test

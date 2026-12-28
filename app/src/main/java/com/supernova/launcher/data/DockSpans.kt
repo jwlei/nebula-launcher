@@ -53,11 +53,14 @@ object DockSpans {
 
     enum class Resize { WIDER, NARROWER, TALLER, SHORTER }
 
-    // The widgets the dock takes: one widget, not a stack of them, nor a
-    // piece of the home screen or a Blur panel, which belong to a page.
-    fun canDock(item: LauncherItem): Boolean =
-        item.itemType == ItemType.WIDGET && !WidgetStacks.isStack(item) && item.homePiece == null &&
-            !item.isBlurPanel
+    // The cells a docked widget is asked onto: `anchor` its bottom-left one.
+    data class Cells(val anchor: Int, val spanX: Int, val spanY: Int)
+
+    // The widgets the dock takes: any widget, a stack of them and a Blur
+    // panel too. Not a piece of the home screen (the List launcher, a style's
+    // own pieces, the search bar set free), each of which there is one of and
+    // which its page's layout keeps (modes/HomePiece).
+    fun canDock(item: LauncherItem): Boolean = item.itemType == ItemType.WIDGET && item.homePiece == null
 
     // What the dock draws, in rank order. Nothing is stored for a dock that
     // changed its columns, rows or pages (an icon past the last slot waits
@@ -126,6 +129,21 @@ object DockSpans {
         return DockFit.fitted(model, widget, anchor, DockFit.Size(wide, tall), grid) ?: model
     }
 
+    // A docked widget on the cells its resize frame is dragged to, at each
+    // step of the drag. `home`: the dock's other items' ranks as the drag
+    // began. They go back there first, so an icon that stepped aside as the
+    // widget grew has its slot again when it is made smaller in the same
+    // drag; then what is in the way steps aside as for a drop. The same
+    // model when there is no room.
+    fun placed(model: LauncherModel, itemId: String, cells: Cells, grid: Grid, home: Map<String, Int>): LauncherModel {
+        val widget = model.items.firstOrNull {
+            it.id == itemId && it.container == ContainerType.DOCK && it.itemType == ItemType.WIDGET
+        } ?: return model
+        val back = DockFit.atHome(model, itemId, grid, home)
+        val size = DockFit.Size(cells.spanX.coerceAtLeast(1), cells.spanY.coerceAtLeast(1))
+        return DockFit.fitted(back, widget, cells.anchor, size, grid) ?: model
+    }
+
     // Where an icon, folder or shortcut dropped on `rank` goes: there, or,
     // when that is one of a widget's cells, the first free slot of the same
     // page; null when that page has none. A widget never trades places with
@@ -151,6 +169,19 @@ private object DockFit {
 
         // This size, then narrower ones, then shorter ones, down to a cell.
         fun andSmaller(): List<Size> = (wide downTo 1).map { Size(it, tall) } + (tall - 1 downTo 1).map { Size(1, it) }
+    }
+
+    // The dock's other items back on the ranks they had (`home`), where no
+    // item that came since is on one of them.
+    fun atHome(model: LauncherModel, widgetId: String, grid: DockSpans.Grid, home: Map<String, Int>): LauncherModel {
+        fun homed(item: LauncherItem) =
+            item.container == ContainerType.DOCK && item.id != widgetId && item.id in home
+        val newcomers = model.items.filter { it.container == ContainerType.DOCK && it.id != widgetId && !homed(it) }
+        val theirs = DockSpans.shown(newcomers, grid).flatMapTo(HashSet()) { it.cells(grid) }
+        val wanted = model.items.filter(::homed).map { home.getValue(it.id) }
+        val clear = wanted.none { it in theirs } && wanted.size == wanted.toSet().size
+        if (!clear) return model
+        return model.copy(items = model.items.map { if (homed(it)) it.copy(rank = home.getValue(it.id)) else it })
     }
 
     // The block's bottom-left cell with `hit` in its middle, inside the page.

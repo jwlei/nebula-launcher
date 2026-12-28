@@ -431,6 +431,12 @@ class LauncherRepository(private val context: Context) {
         return added
     }
 
+    // Nebula: a docked widget on the cells its resize frame is dragged to
+    // (DockSpans.placed).
+    suspend fun placeDockWidget(itemId: String, cells: DockSpans.Cells, grid: DockSpans.Grid, home: Map<String, Int>) {
+        mutate { current -> DockSpans.placed(current, itemId, cells, grid, home) }
+    }
+
     // Nebula: a docked widget at another size, in the dock's cells.
     suspend fun resizeDockWidget(itemId: String, spanX: Int, spanY: Int, grid: DockSpans.Grid): Boolean {
         var saved = false

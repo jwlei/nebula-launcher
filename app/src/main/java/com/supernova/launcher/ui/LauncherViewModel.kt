@@ -1192,6 +1192,11 @@ class LauncherViewModel(
         viewModelScope.launch { if (!repository.addWidgetToDock(widget, hit, grid)) onRefused() }
     }
 
+    fun placeDockWidget(itemId: String, cells: com.supernova.launcher.data.DockSpans.Cells, home: Map<String, Int>) {
+        val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
+        persist { repository.placeDockWidget(itemId, cells, grid, home) }
+    }
+
     fun resizeDockWidget(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit = {}) {
         val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
         viewModelScope.launch { done(repository.resizeDockWidget(itemId, spanX, spanY, grid)) }

@@ -330,11 +330,12 @@ class WidgetResizeFrame(
     }
 }
 
-private fun within(position: Float, size: Int, margin: Float) = position >= -margin && position <= size + margin
+// Nebula: both shared with the dock's frame (ui/DockResize).
+internal fun within(position: Float, size: Int, margin: Float) = position >= -margin && position <= size + margin
 
 // Which edge's band a position along one axis is in: -1 the start, 1 the end,
 // 0 neither. On a widget narrower than two bands, the nearer edge.
-private fun edgeOf(position: Float, size: Int, band: Float): Int = when {
+internal fun edgeOf(position: Float, size: Int, band: Float): Int = when {
     position < band && position <= size - position -> -1
     position > size - band -> 1
     else -> 0

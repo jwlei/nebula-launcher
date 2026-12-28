@@ -1033,7 +1033,7 @@ class LiveDragController(
 
     // A shortcut row from the add sheet goes to the home screen only.
     // Nebula: a widget docks, on cells of its own (DockSpans), but for a
-    // stack of them and what belongs to a page (DockWidgetDrops.takes).
+    // piece of the home screen, which a page keeps (DockWidgetDrops.takes).
     private fun dockable(payload: DragPayload): Boolean = host.docks(payload)
 
     // What the drag layer carries: an icon drawn at the size it is seen (the
@@ -1204,8 +1204,8 @@ class LiveDragController(
             }
         }
         if (overOrigin(x, y)) return DragTarget.None
-        // For what never docks (a shortcut row from the add sheet, a widget
-        // stack) the dock is no target: a release over it counts as a release
+        // For what never docks (a shortcut row from the add sheet, a piece
+        // of the home screen) the dock is no target: a release over it counts as a release
         // over nothing, and a placed widget flies back.
         val dockable = activeDragPayload?.let(::dockable) != false
         if (dockable) dockHit(x, y)?.let { return it }

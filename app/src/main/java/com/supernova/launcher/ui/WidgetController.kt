@@ -243,7 +243,8 @@ class WidgetController(
 
         // Nebula: on the home screen's dock, dropped on the cell of rank
         // `hit` at the size the picker showed it (DockSpans.added).
-        data class Dock(val hit: Int, val spanX: Int, val spanY: Int) : Target
+        // asStack: the first widget of a Widget stack placed from the picker.
+        data class Dock(val hit: Int, val spanX: Int, val spanY: Int, val asStack: Boolean = false) : Target
     }
 
     // Kept in the view model: a dark-mode, font-size or language change
@@ -1088,7 +1089,13 @@ class WidgetController(
         val stack = com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info)
         val list = com.supernova.launcher.widget.ListLauncherProvider.isList(activity, info)
         val workspace = target as? Target.Workspace
+        val dock = target as? Target.Dock
         when {
+            // Nebula: a stack dropped on the dock, placed there the same way.
+            stack && dock != null && !dock.asStack -> {
+                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
+                showPickerForCard { bind(it, dock.copy(asStack = true)) }
+            }
             stack && workspace != null && !workspace.asStack -> {
                 Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
                 showPickerForCard { bind(it, workspace.copy(asStack = true)) }
@@ -1451,7 +1458,8 @@ class WidgetController(
             widgetProvider = info.provider?.flattenToString().orEmpty(),
             label = info.loadLabel(activity.packageManager)?.toString().orEmpty()
                 .ifBlank { activity.getString(R.string.widget) },
-            userSerial = serialOf(info.profile)
+            userSerial = serialOf(info.profile),
+            stackStyle = if (target.asStack) com.supernova.launcher.data.StackStyle() else null
         )
         viewModel.addWidgetToDock(widget, target.hit) {
             releaseId(widgetId)

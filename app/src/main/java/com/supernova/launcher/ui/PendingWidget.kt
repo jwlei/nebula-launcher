@@ -52,6 +52,7 @@ internal data class PendingWidget(
             is WidgetController.Target.Dock -> {
                 putString(KIND, KIND_DOCK)
                 putIntArray(CELL, intArrayOf(target.hit, target.spanX, target.spanY))
+                putBoolean(AS_STACK, target.asStack)
             }
         }
     }
@@ -99,7 +100,9 @@ internal data class PendingWidget(
             KIND_DRAWER_DOCK -> WidgetController.Target.DrawerDock(state.getString(REF), state.getInt(INDEX))
             // hit, spanX, spanY
             KIND_DOCK -> state.getIntArray(CELL)?.toList()?.takeIf { it.size == CELL_FIELDS }
-                ?.let { (hit, spanX, spanY) -> WidgetController.Target.Dock(hit, spanX, spanY) }
+                ?.let { (hit, spanX, spanY) ->
+                    WidgetController.Target.Dock(hit, spanX, spanY, state.getBoolean(AS_STACK))
+                }
             else -> null
         }
 
