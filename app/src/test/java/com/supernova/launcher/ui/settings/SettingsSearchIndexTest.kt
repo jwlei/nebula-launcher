@@ -111,6 +111,53 @@ class SettingsSearchIndexTest {
         assertTrue(index.search("ecran", LauncherPrefs()).single().byDescription)
     }
 
+    // The marks of other scripts are no accents: が is not か.
+    @Test
+    fun marksThatAreLettersStay() {
+        listOf("が" to "か", "ปี" to "ปุ", "की" to "कि").forEach { (written, other) ->
+            val index = SettingsSearchIndex(listOf(entry(written, toggle())))
+            assertEquals(1, index.search(written, LauncherPrefs()).size, written)
+            assertEquals(0, index.search(other, LauncherPrefs()).size, other)
+        }
+        // Typed as a letter and its mark apart, it is the same letter.
+        assertEquals("が", SettingsSearchIndex.fold("か\u3099"))
+        assertEquals("ecran й".replace("й", "и"), SettingsSearchIndex.fold("Écran Й"))
+    }
+
+    private val shown = entry("画面の設定", toggle())
+    private val pageOnly = SettingsSearchIndex.Entry(1, toggle(), "画面", "明るさ", "明るさ 画面")
+
+    @Test
+    fun aJapaneseRowIsFoundByItsReading() {
+        val index = SettingsSearchIndex(listOf(entry("壁紙", toggle()), shown))
+        listOf("がめん", "ガメン", "ｶﾞﾒﾝ", "gamen", "gamen settei", "がめん\u3000せってい", "画面 settei").forEach {
+            assertEquals(listOf("画面の設定"), index.search(it, LauncherPrefs()).map { hit -> hit.entry.itemLabel }, it)
+            assertNull(index.find(it, LauncherPrefs()).corrected, it)
+        }
+        assertFalse(index.search("gamen", LauncherPrefs()).single().byDescription)
+        assertTrue(index.search("おんがく", LauncherPrefs()).isEmpty())
+        assertTrue(SearchMatch.finds("settei", "変更した設定"))
+    }
+
+    @Test
+    fun aReadingComesAfterEveryDirectMatch() {
+        val greyed = entry("がめん", toggle().waitsOn(3) { true })
+        val mentioned = entry("Shade", toggle(), "がめん の明るさ")
+        val index = SettingsSearchIndex(listOf(pageOnly, shown, mentioned, greyed))
+        assertEquals(
+            listOf("がめん", "Shade", "画面の設定", "明るさ"),
+            index.search("がめん", LauncherPrefs()).map { it.entry.itemLabel }
+        )
+        val ruledOut = SettingsSearchIndex(listOf(entry("画面", toggle(visibleIf = { false }))))
+        assertTrue(ruledOut.search("gamen", LauncherPrefs()).isEmpty())
+    }
+
+    @Test
+    fun whatWasReadIsMarked() {
+        assertEquals(listOf(3..4), SearchMatch.marks("画面の設定", SearchMatch.words("settei")))
+        assertEquals(listOf(0..1, 3..4), SearchMatch.marks("画面の設定", SearchMatch.words("gamen 設定")))
+    }
+
     // Nebula: å is a letter of its own, typed whole or as a with a ring.
     @Test
     fun aWithARingIsNotAnA() {

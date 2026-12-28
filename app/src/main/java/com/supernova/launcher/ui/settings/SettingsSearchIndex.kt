@@ -48,11 +48,13 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             else -> SearchMatch.Lead.NONE
         }
 
-        internal fun rank(words: List<List<String>>, byDescription: Boolean, prefs: LauncherPrefs): Int {
-            val greyed = row.waitingOn(prefs) != null || row.blockedBy(prefs) != null
-            val found = SearchMatch.Found(words, byDescription, greyed)
-            return SearchMatch.rank(title, page, ownWords, found, lead)
-        }
+        internal fun rank(words: List<List<String>>, byDescription: Boolean, prefs: LauncherPrefs): Int =
+            SearchMatch.rank(title, page, ownWords, SearchMatch.Found(words, byDescription, greyed(prefs)), lead)
+
+        internal fun readingRank(words: List<List<String>>, prefs: LauncherPrefs): Int =
+            ReadingMatch.rank(title, SearchMatch.Found(words, greyed = greyed(prefs)))
+
+        private fun greyed(prefs: LauncherPrefs) = row.waitingOn(prefs) != null || row.blockedBy(prefs) != null
 
         @get:StringRes
         val itemTitleRes: Int get() = row.title
@@ -193,6 +195,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
                 val rank = entry.rank(words, byDescription = !byTitle, prefs)
                 found += Hit(entry, byDescription = !byTitle, leads = rank < SearchMatch.LINKS) to rank
+            } else if (words.all { ReadingMatch.holds(entry.haystack, it) }) {
+                found += Hit(entry, byDescription = false) to entry.readingRank(words, prefs)
             }
         }
         // Nebula: a page linked from two pages is one hit, the first (U12).
@@ -208,7 +212,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         val inside = filter { it.entry.inside && it.entry.row is SettingItem.StyleTarget }.map { it.entry.row }.toSet()
         return filterNot { hit ->
             !hit.entry.inside && hit.entry.row in inside &&
-                words.none { forms -> forms.any(hit.entry.title::contains) }
+                words.none { ReadingMatch.holds(hit.entry.title, it) }
         }
     }
 
@@ -235,16 +239,21 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
     companion object {
 
-        private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
+        private val WORD_BREAK = Regex("[^\\p{L}\\p{M}\\p{N}]+")
 
         // Nebula: lowercased, without accents, and ß as ss, on both sides,
         // so "grosse" finds Größe and "ecran" finds Écran. Not å, a letter of
         // its own as æ and ø are: as an a, "lås" was in every "Plassering".
+        // Only the accents of European letters: the marks of other scripts are
+        // letters there, が from か and the vowels of Thai and Hindi.
         internal fun fold(text: String): String =
             Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
                 .replace("a\u030A", "å")
-                .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
+                .filterNot { it in ACCENTS }
                 .replace("ß", "ss")
+                .let { Normalizer.normalize(it, Normalizer.Form.NFC) }
+
+        private val ACCENTS = '\u0300'..'\u036F'
 
         // Short and filler words would pull in most descriptions.
         private const val MIN_DESCRIPTION_WORD = 3
