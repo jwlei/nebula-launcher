@@ -80,8 +80,8 @@ class TextFitTest {
         faults(context, FrameLayout(context).apply { addView(bar) })
     }
 
-    // Side by side in halves or one under the other, on the narrowest phones
-    // too, and the first on the same line however small the two get.
+    // Side by side in halves, or with a large font one under the other, on the
+    // narrowest phones too, and the first on the same line however small the two get.
     @Test
     fun theSettingsTitlesStandWholeInTheMiddleOfTheirHalves() = eachLanguage(TITLE_SCALES) { context ->
         TITLE_WIDTHS_DP.flatMap { width -> titleFaults(context, width).map { "$it at $width dp" } }
@@ -103,6 +103,7 @@ class TextFitTest {
         val wanted = if (sideBySide) row.width - middles[0] else row.width / 2f
         return cut + listOfNotNull(
             "the titles touch".takeUnless { apart },
+            "the titles take two lines".takeIf { !sideBySide && context.resources.configuration.fontScale == 1f },
             "the titles are not in the middle".takeUnless { abs(middles[1] - wanted) <= 1 },
             "a title is wider than its place".takeIf {
                 listOf(first, second).any { it.paint.measureText(it.text.toString()) > it.width }

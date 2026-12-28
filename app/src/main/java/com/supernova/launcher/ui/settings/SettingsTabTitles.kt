@@ -18,16 +18,18 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionIn
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.CollectionItemInfoCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.Motion
+import com.supernova.launcher.ui.TabLine
 import com.supernova.launcher.ui.theme.ContrastRatio
 import kotlin.math.abs
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 // Nebula: the Settings and Theme tabs as the large title over the two main
 // lists (activity_settings): the names side by side, the one showing in the
-// title's colour with a mark in the accent (TitleMark), the other dimmed. Each
+// title's colour over a short line in the accent (TabLine), the other dimmed. Each
 // is centred in its own half of the width, over the two lock buttons, and the
 // half takes its taps. They scroll away with the list. A sideways swipe over
-// the rows goes between them too (SettingsTabSwipe), the mark and the colours
+// the rows goes between them too (SettingsTabSwipe), the line and the colours
 // following the finger.
 class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(context, attrs) {
 
@@ -45,20 +47,26 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
             if (another) goTo(value)
         }
 
-    // How long the mark takes from one title to the other after a tap, 0 to
+    // How long the line takes from one title to the other after a tap, 0 to
     // jump: the launcher's animation settings (SettingsActivity).
     var moveMs: () -> Long = { 0L }
 
-    // Where the mark is, from the first title (0) to the second (1).
+    // Where the line is, from the first title (0) to the second (1).
     private var shownAt = 0f
     private var move: ValueAnimator? = null
 
-    private val mark = TitleMark.PILL
-    private val look = resources.run { TitleMark.Look(displayMetrics.density, getDimensionPixelSize(R.dimen.space_sm)) }
+    private val density = resources.displayMetrics.density
+    private val mark = TabLine.shape(density)
 
     private lateinit var titles: List<TextView>
     private val gap = resources.getDimensionPixelSize(R.dimen.space_sm)
-    private val leastSize = resources.getDimension(R.dimen.text_headline)
+
+    // At the usual font size the two are side by side in every language, on
+    // the narrowest phones too. A larger one is not made that much smaller
+    // again: from a page title's size on they take two lines.
+    private val leastSize = resources.getDimension(
+        if (resources.configuration.fontScale > 1f) R.dimen.text_headline else R.dimen.text_body
+    )
     private val ink = context.getColor(R.color.settingsText)
     private var dimmed = ink
 
@@ -83,7 +91,7 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     }
 
     // The next tab's page slides in beside the one showing: at is how far
-    // from the first tab to the second that is, and the mark and the colours
+    // from the first tab to the second that is, and the line and the colours
     // go along.
     fun follow(at: Float) {
         move?.cancel()
@@ -111,19 +119,24 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     }
 
     // The page's colour, which the title of the other tab is dimmed toward,
-    // and the accent, the mark's.
+    // and the accent, the line's.
     fun wear(@ColorInt page: Int, @ColorInt accent: Int) {
         dimmed = DimTitle.of(ink, page)
-        look.wear(accent)
+        mark.setTint(accent)
         show(shownAt)
     }
 
+    // In the middle of the room a title has under its letters, so it takes none
+    // of its own.
     override fun onDraw(canvas: Canvas) {
-        val (first, second) = titles.map { title ->
-            val half = widthOf(title, title.textSize) / 2f
-            TitleMark.Spot((title.left + title.right) / 2f, half, title.top.toFloat(), title.bottom.toFloat())
-        }
-        mark.draw(canvas, first, second, shownAt, look)
+        val (first, second) = titles
+        fun middle(title: View) = (title.left + title.right) / 2f
+        fun top(title: View) = title.bottom - (title.paddingBottom + TabLine.HEIGHT_DP * density) / 2
+        val (left, right) = TabLine.ends(middle(first), middle(second), shownAt, TabLine.WIDTH_DP * density)
+        val top = (top(first) + (top(second) - top(first)) * shownAt).roundToInt()
+        val height = (TabLine.HEIGHT_DP * density).roundToInt()
+        mark.setBounds(left.roundToInt(), top, right.roundToInt(), top + height)
+        mark.draw(canvas)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -199,9 +212,8 @@ internal data class TitlePair(val size: Float, val sideBySide: Boolean) {
     companion object {
         fun half(room: Int, gap: Int): Int = (room - gap) / 2
 
-        // Side by side at the full size, else smaller, down to the size a
-        // page's title has (least), so neither leaves its half; else one under
-        // the other. widestAt: the longer title's width at a size.
+        // Side by side at the full size, else smaller, down to the least one,
+        // so neither leaves its half; else one under the other. widestAt: the longer title's width at a size.
         fun of(room: Int, gap: Int, full: Float, least: Float, widestAt: (Float) -> Int): TitlePair {
             val sizes = generateSequence(full) { it - 1 }.takeWhile { it > least } + least
             sizes.firstOrNull { widestAt(it) <= half(room, gap) }?.let { return TitlePair(it, sideBySide = true) }

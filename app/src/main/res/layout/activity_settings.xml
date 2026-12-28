@@ -126,11 +126,11 @@
             app:elevation="0dp">
 
             <!-- Padding, not margins: a hidden child's margins still count
-                 toward the bar's scroll range. The two main lists share one
-                 grid (item_setting_section): a 16dp gutter holds the titles,
-                 the search bar and the cards; the titles sit 8dp under the
+                 toward the bar's scroll range. The search bar and the
+                 lock buttons under it (item_setting_lock_buttons) keep 16dp
+                 clear at each side, 8dp more than the cards; the titles sit 8dp under the
                  status bar and 14dp over the bar (8dp above and under them
-                 is their own padding, where their mark is, and 6dp the
+                 is their own padding, where their line is, and 6dp the
                  bar's own, which it keeps once pinned). -->
             <com.supernova.launcher.ui.settings.SettingsTabTitles
                 android:id="@+id/settingsTabs"
@@ -199,12 +199,12 @@
             <!-- The search pill is the search field itself: type
                  into it and the list below turns into results. 44dp tall,
                  in 48dp a finger can hit; its magnifier sits over the
-                 cards' icon tiles, 16dp in. -->
+                 lock buttons' locks and the cards' icon tiles, 8dp in. -->
             <FrameLayout
                 android:id="@+id/rootSearch"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/settings_gutter"
+                android:paddingHorizontal="@dimen/space_md"
                 android:paddingVertical="@dimen/space_xs"
                 android:visibility="gone">
 
@@ -215,7 +215,7 @@
                     android:background="@drawable/bg_settings_search"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingStart="@dimen/space_md"
+                    android:paddingStart="@dimen/space_sm"
                     android:paddingEnd="@dimen/space_xs">
 
                     <ImageView

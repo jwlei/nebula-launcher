@@ -1,6 +1,5 @@
 package com.supernova.launcher
 
-import android.graphics.Color
 import android.graphics.Rect
 import android.view.View
 import android.widget.TextView
@@ -139,29 +138,39 @@ class SettingsTabsTest {
         }
     }
 
-    // In a tint of the accent, behind the title showing, and halfway between the two
-    // halfway through a swipe.
+    // In the accent, under the middle of the title showing, and from the one to
+    // the other halfway through a swipe.
     @Test
-    fun theMarkIsBehindTheTitleShowing() {
+    fun theLineIsUnderTheTitleShowing() {
         val accent = AccentTheme.settingsColor(context, runBlocking { context.appGraph.preferences.snapshot() })
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
-                val middles = listOf(R.id.tabSettings, R.id.tabStyle)
+                val (first, second) = listOf(R.id.tabSettings, R.id.tabStyle)
                     .map { id -> activity.findViewById<View>(id).run { (left + right) / 2 } }
-                // Over the letters.
-                val y = activity.findViewById<View>(R.id.tabSettings).paddingTop
-                listOf(0f to middles[0], 0.5f to middles.sum() / 2, 1f to middles[1]).forEach { (at, x) ->
-                    tabs.follow(at)
-                    val shown = tabs.drawToBitmap()
-                    val tint = shown.getPixel(x, y)
-                    assertTrue("at $at", Color.alpha(tint) in 1 until OPAQUE)
-                    // As near as so faint a colour is kept.
-                    listOf(Color::red, Color::green, Color::blue).forEach { part ->
-                        assertEquals("at $at", part(accent).toFloat(), part(tint).toFloat(), TINT_ROUNDING)
+                val between = (first + second) / 2
+                val y = activity.findViewById<View>(R.id.tabSettings).run { bottom - paddingBottom / 2 }
+                listOf(0f to listOf(first), 0.5f to listOf(first, between, second), 1f to listOf(second))
+                    .forEach { (at, under) ->
+                        tabs.follow(at)
+                        val shown = tabs.drawToBitmap()
+                        for (x in listOf(first, between, second)) {
+                            assertEquals("at $at, $x", x in under, shown.getPixel(x, y) == accent)
+                        }
                     }
-                    (middles - x).forEach { assertEquals("at $at", 0, Color.alpha(shown.getPixel(it, y))) }
-                }
+            }
+        }
+    }
+
+    // As wide as the two lock buttons under it, in the first row.
+    @Test
+    fun theSearchBarLinesUpWithTheLockButtons() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                fun edges(id: Int) = Rect().also { activity.findViewById<View>(id).getGlobalVisibleRect(it) }
+                val search = edges(R.id.rootSearchPill)
+                val locks = edges(R.id.lockHome).apply { union(edges(R.id.lockDrawer)) }
+                assertEquals(locks.left to locks.right, search.left to search.right)
             }
         }
     }
@@ -178,9 +187,9 @@ class SettingsTabsTest {
         }
     }
 
-    // Without animations the mark is there at once.
+    // Without animations the line is there at once.
     @Test
-    fun aTapMovesTheMarkInTheTimeAnimationsHave() {
+    fun aTapMovesTheLineInTheTimeAnimationsHave() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
@@ -236,7 +245,7 @@ class SettingsTabsTest {
     private fun SettingsActivity.assertHas(row: Int) =
         assertTrue((rows().adapter as SettingsAdapter).positionOf(RowSpot(row)) >= 0)
 
-    // A tab's title tapped, its mark there without a move to wait for.
+    // A tab's title tapped, its line there without a move to wait for.
     private fun SettingsActivity.tapAtOnce(title: Int) {
         findViewById<SettingsTabTitles>(R.id.settingsTabs).moveMs = { 0L }
         findViewById<View>(title).performClick()
@@ -264,7 +273,5 @@ class SettingsTabsTest {
         const val ROW_DOWN = 10
         const val TOUCH_DP = 48
         const val SLOW_MS = 5000L
-        const val OPAQUE = 255
-        const val TINT_ROUNDING = 5f
     }
 }
