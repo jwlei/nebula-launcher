@@ -594,17 +594,28 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
+    <string name="drawer_favorites_row">Favorittrad</string>
+    <string name="drawer_top_row_show_on">Vis på</string>
+    <string name="drawer_top_row_every_tab">Alle faner</string>
+    <string name="drawer_top_row_all_how">bare på fanen med alle apper</string>
+    <string name="drawer_top_row_every_tab_how">hver fane har sine egne festede apper og fylles med sine egne nylige apper</string>
+    <string name="drawer_top_row_position">Plassering</string>
+    <string name="drawer_top_row_top_how">over applisten, og ruller bort med den</string>
+    <string name="drawer_top_row_bottom_how">under applisten, over dokk, faner eller søkefelt der; den forsvinner når du ruller og kommer tilbake ved starten av listen</string>
     <string name="drawer_top_rows">Antall rader</string>
-    <string name="drawer_top_rows_note">Færre vises på en lav skjerm, så applisten får litt plass</string>
-    <string name="drawer_top_row_about">Vis de festede appene dine, deretter nylig åpnede apper, over applisten</string>
+    <string name="drawer_top_rows_note">Færre vises når festede og nylige apper ikke fyller alle, eller på en lav skjerm</string>
+    <string name="drawer_top_row_about">De festede appene dine, deretter nylig åpnede apper, over eller under applisten</string>
+    <string name="drawer_top_row_keep">Behold festede apper i applisten også</string>
+    <string name="drawer_top_row_keep_summary">Av: apper som er festet til favorittraden vises bare der, og forlater applisten på den fanen. Søk finner dem fortsatt.</string>
     <string name="drawer_top_row_fill">Fyll med nylige apper</string>
-    <string name="drawer_top_row_fill_summary">Nylig åpnede apper tar plassene i øverste rad som de festede appene dine ikke bruker. Av: raden viser bare festede apper.</string>
-    <string name="drawer_top_row_excluded">Ikke foreslå i øverste rad</string>
-    <string name="top_row_pin">Fest til øverste rad</string>
-    <string name="top_row_unpin">Løsne fra øverste rad</string>
+    <string name="drawer_top_row_fill_summary">Nylig åpnede apper tar plassene i favorittraden som de festede appene dine ikke bruker. Av: raden viser bare festede apper.</string>
+    <string name="drawer_top_row_excluded">Ikke foreslå i favorittraden</string>
+    <string name="top_row_pin">Fest til favorittraden</string>
+    <string name="top_row_unpin">Løsne fra favorittraden</string>
+    <string name="top_row_unpinned">%1$s er løsnet fra favorittraden</string>
     <string name="top_row_dont_suggest">Ikke foreslå</string>
-    <string name="top_row_not_suggested">%1$s blir ikke foreslått i øverste rad</string>
-    <string name="top_row_suggested_again">%1$s kan foreslås i øverste rad igjen</string>
+    <string name="top_row_not_suggested">%1$s blir ikke foreslått i favorittraden</string>
+    <string name="top_row_suggested_again">%1$s kan foreslås i favorittraden igjen</string>
     <string name="drawer_screen_corners">Hjørnene følger skjermen</string>
     <string name="drawer_screen_corners_summary">Like runde som hjørnene på skjermen mens skuffen åpnes, og rette når den er åpen</string>
     <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
@@ -856,6 +867,7 @@
     <string name="drop_overlap_none">Ikke tillatt</string>
     <string name="drop_overlap_widgets">Bare oppå moduler</string>
     <string name="drop_overlap_anything">Oppå alt</string>
+    <string name="drop_overlap_where">%1$s · Startskjermsider, dokk og skuffedokk</string>
     <string name="old_style_as_is">Som de er</string>
     <string name="was_old_style_icons">Gammeldagse ikoner, Reshape legacy icons</string>
     <string name="index_button_shadow">Knappeskygge</string>
@@ -1313,6 +1325,9 @@
     <string name="smart_make_as">Lag dem som</string>
     <string name="smart_as_folders_hint">Mapper ligger i applisten og tar appene sine ut av den.</string>
     <string name="smart_as_tabs_hint">Faner ligger i fanelinjen i skuffen. Appene deres blir også værende i hovedlisten.</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_health">Helse</string>
+    <string name="category_tools">Verktøy</string>
     <string name="smart_none">Ingen av appene dine er i en kategori ennå.</string>
     <string name="letter_heading_size">Størrelse på bokstaven over hver gruppe</string>
     <string name="letter_sort">Sortering under hver bokstav</string>
@@ -1624,4 +1639,5 @@
     <!-- Edit of a home screen icon or folder resized to more than one cell. -->
     <string name="tile_background">Bakgrunn på flisen</string>
     <string name="tile_background_note">En plate bak ikonet og navnet, i samme stil som widgetene</string>
+    <string name="about_license_lists">Applistene som Smarte mapper sorterer etter, kommer fra Lawnchair, opphavsrett 2024 Lawnchair, under Apache License 2.0.</string>
 </resources>
