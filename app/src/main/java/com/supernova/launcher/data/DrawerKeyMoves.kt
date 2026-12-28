@@ -17,8 +17,15 @@ fun DrawerExtras.withKeysMoved(app: (String) -> String, shortcut: (String) -> St
             gestures = dock.gestures.mapKeys { entry(it.key) }
         ),
         orders = orders.mapValues { (_, keys) -> keys.map(app).distinct() },
-        topRow = topRow.withKeysMoved(app)
+        topRow = topRow.withKeysMoved(app),
+        shortcuts = shortcuts.map { it.moved(shortcut) }
     )
+}
+
+private fun DrawerShortcut.moved(shortcut: (String) -> String): DrawerShortcut {
+    val (serial, pkg, id) = DrawerDock.shortcutKey(userSerial, packageName, id)
+        .let { movedEntry(it, { app -> app }, shortcut) }.let(DrawerDock::shortcutOf) ?: return this
+    return copy(userSerial = serial, packageName = pkg, id = id)
 }
 
 // Two entries that became one app are one, and the empty cells keep a key each.

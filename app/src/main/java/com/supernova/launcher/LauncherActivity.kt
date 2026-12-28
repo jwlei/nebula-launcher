@@ -108,6 +108,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.ownMargins
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.StillLaunch
+import com.supernova.launcher.data.DrawerShortcuts
 import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.PageNumbers
@@ -4529,6 +4530,11 @@ class LauncherActivity :
     }
 
     private fun launchApp(app: LaunchableApp, anchor: View? = null, shownAs: String? = null) {
+        // Nebula: a shortcut in the drawer's list (DrawerShortcuts).
+        DrawerShortcuts.idOf(app.className)?.let { id ->
+            launchShortcut(app.packageName, id, app.userSerial, anchor) { viewModel.noteLaunch(app) }
+            return
+        }
         // Nebula: a locked app asks for the phone's lock first (AppLock).
         val key = viewModel.hiddenKey(app)
         val asked = com.supernova.launcher.ui.LockPrompt { shownAs }
@@ -4852,7 +4858,8 @@ class LauncherActivity :
         packageName: String,
         shortcutId: String,
         userSerial: Long,
-        anchor: View? = null
+        anchor: View? = null,
+        onOpened: () -> Unit = {}
     ) {
         // A paused work app's shortcut can't start (an app itself gets the
         // system's own prompt): offer to turn work apps back on instead.
@@ -4862,7 +4869,7 @@ class LauncherActivity :
         }
         // Nebula: a private app's shortcut opens the app, so it asks as the app does.
         if (com.supernova.launcher.ui.PackageLock.guard(this, viewModel, userSerial, packageName) {
-                launchShortcut(packageName, shortcutId, userSerial, anchor)
+                launchShortcut(packageName, shortcutId, userSerial, anchor, onOpened)
             }
         ) return
         val launcherApps = getSystemService(LauncherApps::class.java) ?: return
@@ -4871,6 +4878,7 @@ class LauncherActivity :
             runLogged("launch shortcut") {
                 launcherApps.startShortcut(packageName, shortcutId, bounds, options, user)
             }.onSuccess {
+                onOpened()
                 maybeAutoCloseDock()
                 maybeAutoCloseDrawer()
             }.onFailure {
@@ -5166,7 +5174,10 @@ class LauncherActivity :
 
     // The installed app a package and user resolve to (a shortcut's owner).
     override fun installedApp(packageName: String, userSerial: Long): LaunchableApp? =
-        viewModel.state.value.apps.firstOrNull { it.packageName == packageName && it.userSerial == userSerial }
+        viewModel.state.value.apps.firstOrNull {
+            it.packageName == packageName && it.userSerial == userSerial &&
+                !DrawerShortcuts.isOne(it)
+        }
 
     // A drawer shortcut's home item, worked out as it is placed: filed under
     // the activity the shortcut belongs to (else its app), with the
@@ -5246,7 +5257,8 @@ class LauncherActivity :
         val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
         val kinds = com.supernova.launcher.ui.IconActionPlan.drawer(
             toHome = !desktopLocked && !app.privateSpace,
-            uninstallable = PopupExtraRow.UNINSTALL in extras && !isSystemApp(app)
+            uninstallable = PopupExtraRow.UNINSTALL in extras && !isSystemApp(app) &&
+                !DrawerShortcuts.isOne(app)
         )
         return kinds.mapNotNull { kind ->
             when (kind) {
@@ -5262,7 +5274,71 @@ class LauncherActivity :
                 ActionKind.EDIT -> IconAction(R.id.a11y_edit, R.string.edit) { editDrawerApp(app, source) }
                 ActionKind.MOVE_ITEM, ActionKind.REMOVE -> null
             }
-        } + topRowMenu.actions(app)
+        } + topRowMenu.actions(app) + listOfNotNull(
+            IconAction(R.id.a11y_remove, R.string.remove) { removeDrawerShortcut(app) }
+                .takeIf { DrawerShortcuts.isOne(app) && !drawerLocked }
+        )
+    }
+
+    // Nebula: a shortcut taken out of the drawer's list, with an Undo.
+    private fun removeDrawerShortcut(app: LaunchableApp) {
+        val back = com.supernova.launcher.ui.DrawerShortcutEdits.remove(viewModel, app) ?: return
+        if (com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
+            drawer.undo.offer(getString(R.string.item_removed), onUndo = back)
+        }
+    }
+
+    // Nebula: the menu of a shortcut in the drawer's list: where it can go, as
+    // an app, and Remove in place of what is only an app's.
+    private fun showDrawerShortcutMenu(
+        anchor: View, app: LaunchableApp, source: android.widget.PopupWindow?, more: (SupernovaPopupMenu) -> Unit
+    ): SupernovaPopupMenu {
+        val menu = newItemPopup(forItem = true)
+        val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
+                .app(menu, app, this, offerAdd = false)
+            if (!desktopLocked && !app.privateSpace) {
+                add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
+                    addDrawerAppToHome(app, source)
+                }
+            }
+            addDrawerPlaces(this, extras, app, inFolder = source != null)
+        }
+        topRowMenu.rows(menu, app, anchor)
+        if (!drawerLocked) {
+            menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+                source?.dismissForAction()
+                removeDrawerShortcut(app)
+            }
+        }
+        menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
+            openAppInfo(app.packageName, app.className, app.userSerial)
+        }
+        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+            editDrawerApp(app, source, inDock = drawer.inDock(anchor))
+        }
+        more(menu)
+        menu.show(anchor, menuTouchX)
+        return menu
+    }
+
+    // Nebula: Move to drawer, for an app's shortcut on the home screen.
+    private fun addShortcutToDrawerRow(menu: SupernovaPopupMenu, item: LauncherItem) {
+        val edits = com.supernova.launcher.ui.DrawerShortcutEdits
+        if (!edits.offered(viewModel.state.value.prefs, item)) return
+        menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_export) {
+            val shortcut = edits.of(item) ?: return@addRow
+            val before = viewModel.state.value.model
+            val taken = com.supernova.launcher.data.ItemRemoval.taken(before, item.id)
+            val home = HomePlace.of(before)
+            edits.add(viewModel, shortcut, item)
+            viewModel.removeItem(item.id)
+            showHomeUndo(getString(R.string.added_to_drawer), taken, home) {
+                viewModel.restoreFolder(taken, home)
+                edits.remove(viewModel, DrawerShortcuts.entry(shortcut))
+            }
+        }
     }
 
     // The drawer menu's Add to Home: the app goes to the first free cell
@@ -5416,6 +5492,7 @@ class LauncherActivity :
         source: android.widget.PopupWindow? = null,
         more: (SupernovaPopupMenu) -> Unit = {}
     ): SupernovaPopupMenu {
+        if (DrawerShortcuts.isOne(app)) return showDrawerShortcutMenu(anchor, app, source, more)
         val menu = newItemPopup(forItem = true)
         // Nebula: the card or search window a launch from this menu closes.
         val closeSource = {
@@ -5807,6 +5884,7 @@ class LauncherActivity :
                     }
                 }
                 if (!locked) addResizeRow(menu, item, anchor)
+                addShortcutToDrawerRow(menu, item)
                 // A launcher action or a picked activity has no package, and
                 // the row did nothing for it.
                 item.packageName?.let { pkg ->
@@ -6942,13 +7020,7 @@ class LauncherActivity :
         val apps = viewModel.visibleApps()
         if (apps.isEmpty()) return
         fun keyOf(pkg: String?, cls: String?, serial: Long) = "$serial/$pkg/$cls"
-        val memberByKey = HashMap<String, LauncherItem>()
-        // App icons only. A pinned shortcut carries its app's package and
-        // class, and ticked the app as if it were in the folder - unticking
-        // it then took the shortcut out.
-        viewModel.folderMembers(folder.id).filter { it.itemType == ItemType.APP }.forEach { member ->
-            memberByKey.putIfAbsent(keyOf(member.packageName, member.className, member.userSerial), member)
-        }
+        val memberByKey = DrawerShortcuts.byKey(viewModel.folderMembers(folder.id))
         val checked = apps
             .map { keyOf(it.packageName, it.className, it.userSerial) in memberByKey }
             .toBooleanArray()

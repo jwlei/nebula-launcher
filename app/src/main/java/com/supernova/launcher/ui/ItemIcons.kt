@@ -54,7 +54,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val shown = if (shortcutId == null) withLock(paused, prefs, "$userSerial/$packageName/$className") else paused
         val target = packageName
             ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
-            ?.let { badgeTarget(it, userSerial, shortcutId) }
+            ?.let { badgeTarget(it, userSerial, shortcutId, className) }
         // Nebula: one just gone is still drawn, on its way out (BadgePops).
         val held = BadgePops.shown(listOfNotNull(target), SupernovaNotificationListener.badgeState.value)
         if (shown == null || packageName == null || held.count <= 0) return shown
@@ -89,7 +89,11 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         userSerial: Long
     ): Boolean = BadgedApps.shows(prefs.badgeApps, "$userSerial/$packageName/${className.orEmpty()}")
 
-    private fun badgeTarget(packageName: String, userSerial: Long, shortcutId: String?): BadgeTarget {
+    // className: a drawer shortcut's names it (DrawerShortcuts).
+    private fun badgeTarget(
+        packageName: String, userSerial: Long, ownId: String?, className: String? = null
+    ): BadgeTarget {
+        val shortcutId = ownId ?: com.supernova.launcher.data.DrawerShortcuts.idOf(className)
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
         return BadgeTarget("${user.hashCode()}/$packageName", shortcutId)
     }
@@ -114,7 +118,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     fun badgeCount(packageName: String, className: String?, userSerial: Long): Int {
         val prefs = viewModel.state.value.prefs
         if (!prefs.badges || !badgeAllowed(prefs, packageName, className, userSerial)) return 0
-        return SupernovaNotificationListener.badgeState.value.count(badgeTarget(packageName, userSerial, null))
+        val target = badgeTarget(packageName, userSerial, null, className)
+        return SupernovaNotificationListener.badgeState.value.count(target)
     }
 
     // Wraps an icon in a badge with these apps' count, or not at all. Folders
@@ -142,7 +147,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         if (!prefs.badges || !prefs.folderBadges) return emptyList()
         return members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
-                badgeTarget(app.packageName, app.userSerial, null)
+                badgeTarget(app.packageName, app.userSerial, null, app.className)
             } else {
                 null
             }

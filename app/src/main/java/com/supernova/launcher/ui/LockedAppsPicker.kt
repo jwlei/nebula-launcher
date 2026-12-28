@@ -27,7 +27,10 @@ object LockedAppsPicker {
     // app, as one entry makes them all private (PrivateKeys).
     fun show(activity: Activity, viewModel: LauncherViewModel) {
         val stored = viewModel.state.value.prefs.lockedApps
-        val apps = oneEach(viewModel.appsForPicking() + viewModel.lockedAppsForCard(), stored, viewModel::hiddenKey)
+        // Nebula: a shortcut in the drawer goes with its app.
+        val listed = (viewModel.appsForPicking() + viewModel.lockedAppsForCard())
+            .filterNot(com.supernova.launcher.data.DrawerShortcuts::isOne)
+        val apps = oneEach(listed, stored, viewModel::hiddenKey)
             .sortedWith(LabelOrder.by<LaunchableApp> { it.label })
         val checked = apps.map { PrivateKeys.covers(stored, viewModel.hiddenKey(it)) }.toBooleanArray()
         val look = PickerLook.of(activity, viewModel.state.value.prefs)

@@ -18,14 +18,14 @@ internal object ShortcutPins {
 
     // The app shortcuts a layout holds, by app and user. Launcher actions
     // and intent items (intentUri) are no app shortcuts.
-    fun wanted(items: List<LauncherItem>): Map<Owner, Set<String>> =
-        items.asSequence()
+    fun wanted(items: List<LauncherItem>, listed: List<DrawerShortcut> = emptyList()): Map<Owner, Set<String>> =
+        (items.asSequence()
             .filter { it.itemType == ItemType.SHORTCUT && it.intentUri == null }
             .mapNotNull { item ->
                 val pkg = item.packageName ?: return@mapNotNull null
                 val id = item.shortcutId ?: return@mapNotNull null
                 Owner(pkg, item.userSerial) to id
-            }
+            } + listed.map { Owner(it.packageName, it.userSerial) to it.id })
             .groupBy({ it.first }, { it.second })
             .mapValues { it.value.toSet() }
 
@@ -33,12 +33,13 @@ internal object ShortcutPins {
     // pinned plus the missing ones; ids the app no longer has are skipped by
     // the system. Needs the home role, so it is a no-op until then.
     // False when it could not: no home role yet.
-    fun repin(context: Context, items: List<LauncherItem>): Boolean {
+    // listed: those in the drawer's list.
+    fun repin(context: Context, items: List<LauncherItem>, listed: List<DrawerShortcut> = emptyList()): Boolean {
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         val users = context.getSystemService(UserManager::class.java)
         val isHome = runCatching { launcherApps?.hasShortcutHostPermission() == true }.getOrDefault(false)
         if (launcherApps == null || users == null || !isHome) return false
-        wanted(items).forEach { (owner, ids) ->
+        wanted(items, listed).forEach { (owner, ids) ->
             val user = users.getUserForSerialNumber(owner.userSerial) ?: return@forEach
             runLogged("re-pin shortcuts") {
                 val query = LauncherApps.ShortcutQuery()

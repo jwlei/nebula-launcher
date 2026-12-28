@@ -573,10 +573,14 @@ class SearchController(
                 context = context,
                 matchedApps = { query ->
                     appProvider.search(query).mapNotNull { (it as? SearchResult.App)?.app }
+                        // Nebula: found as itself, in the apps.
+                        .filterNot(com.supernova.launcher.data.DrawerShortcuts::isOne)
                 },
                 userForSerial = { viewModel.appCatalog().userForSerial(it) },
                 iconOf = { viewModel.appCatalog().shortcutIcon(it) },
-                searchableApps = { viewModel.searchableApps() },
+                searchableApps = {
+                    viewModel.searchableApps().filterNot(com.supernova.launcher.data.DrawerShortcuts::isOne)
+                },
                 nonDefaultApps = { com.supernova.launcher.search.NonDefaultApps.of(context.applicationContext) },
                 homeShortcuts = {
                     viewModel.state.value.model.items.mapNotNullTo(HashSet(), ShortcutSearchProvider::homeKey)

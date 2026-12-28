@@ -579,7 +579,7 @@ class AppCatalog(
     // one that has them (Google Calendar), else its launcher icon.
     private fun appOwnIcon(packageName: String, className: String, user: UserHandle): Drawable? {
         val info = resolveActivity(packageName, className, user)
-            ?: return OwnSettings.icon(context, packageName, className, user)
+            ?: return DrawerShortcuts.icon(context, packageName, className, user, iconRenderer.resolutionScale)
         return dynamicIcons.forDay(info, today()) ?: info.unbadgedIcon(context, iconRenderer.resolutionScale)
     }
 

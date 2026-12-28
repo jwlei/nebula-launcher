@@ -129,7 +129,9 @@ data class DrawerExtras(
     val smartConfirmed: Set<String> = emptySet(),
     // Home screen's Darken screen edges: which, while showScrims is on
     // (ui/EdgeShade). Both, as that switch had them.
-    val edgeShade: com.supernova.launcher.ui.EdgeShade = com.supernova.launcher.ui.EdgeShade.BOTH
+    val edgeShade: com.supernova.launcher.ui.EdgeShade = com.supernova.launcher.ui.EdgeShade.BOTH,
+    // The shortcuts in the drawer's list, beside the apps (DrawerShortcuts).
+    val shortcuts: List<DrawerShortcut> = emptyList()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

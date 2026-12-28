@@ -386,6 +386,8 @@
     <string name="existing_folder">现有文件夹</string>
     <string name="add_to_existing_folder">添加到现有文件夹</string>
     <string name="added_to_folder">已添加到“%1$s”</string>
+    <string name="pin_shortcut_where">将“%1$s”添加到</string>
+    <string name="added_to_drawer">已添加到应用抽屉</string>
     <string name="tray_empty">点按下方的应用即可选择</string>
     <string name="tray_take_out">取出“%1$s”</string>
     <string name="tray_save">%1$s (%2$d)</string>

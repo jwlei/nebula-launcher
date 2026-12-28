@@ -19,8 +19,8 @@ enum class SmartKind {
 object SmartGroupPlan {
 
     // One category with an app to hold. [apps] are its apps' keys in the
-    // order given, [held] the folders its group in the drawer holds, which
-    // stay in it. [ticked]: it is made, by a pass and unless the sheet says
+    // order given, [held] the folders its group in the drawer holds, and the
+    // shortcuts put in it, which stay in it. [ticked]: it is made, by a pass and unless the sheet says
     // otherwise.
     data class Proposal(
         val category: SmartCategory,
@@ -66,7 +66,9 @@ object SmartGroupPlan {
             val group = existing[category.key]
             Proposal(
                 category, name, keys,
-                held = group?.members.orEmpty().filterTo(LinkedHashSet()) { TabFolders.idOf(it) != null },
+                held = group?.members.orEmpty().filterTo(LinkedHashSet()) {
+                    TabFolders.idOf(it) != null || DrawerShortcuts.isKey(it)
+                },
                 exists = group != null,
                 ticked = category.key !in dismissed && SmartFolderKeep.keeps(keys.size, group != null, minApps)
             )

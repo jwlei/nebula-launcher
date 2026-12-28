@@ -177,6 +177,7 @@ class StoredFieldsTest {
             // The settings that share one text.
             Holder(DrawerExtras.serializer()),
             Holder(DrawerDock.serializer()),
+            Holder(DrawerShortcut.serializer()),
             Holder(DockGesture.serializer(), """{"target":"a"}"""),
             Holder(TopRowPins.serializer()),
             Holder(AllTab.serializer()),

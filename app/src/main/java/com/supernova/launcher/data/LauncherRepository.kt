@@ -1810,7 +1810,8 @@ class LauncherRepository(private val context: Context) {
                 // Never over a layout this build couldn't read: an edit to the
                 // empty stand-in would replace it for good.
                 val current = decode(context.supernovaStore.data.first()[StoreKeys.model]) ?: return@withLock
-                val next = AppItemEdits.stampNew(current, LargeIcons.withSmallIconsOffDesktop(block(current)))
+                val edited = shortcutsPlaced(block(current))
+                val next = AppItemEdits.stampNew(current, LargeIcons.withSmallIconsOffDesktop(edited))
                 if (next == current) return@withLock
                 context.supernovaStore.edit { prefs ->
                     prefs[StoreKeys.model] = json.encodeToString(next)
@@ -1837,6 +1838,14 @@ class LauncherRepository(private val context: Context) {
             val next = block(shown)
             if (next == shown) current else next
         }
+    }
+
+    // Nebula: a shortcut of the drawer's list is one on the home screen too,
+    // by whichever way it came there (DrawerShortcuts.placed).
+    private fun shortcutsPlaced(model: LauncherModel): LauncherModel = DrawerShortcuts.placed(model) { item, id ->
+        context.getSystemService(android.os.UserManager::class.java)?.getUserForSerialNumber(item.userSerial)
+            ?.let { user -> DrawerShortcuts.picture(context, item.packageName.orEmpty(), id, user) }
+            ?.let { GalleryIconCodec.encode(it) }
     }
 
     private fun id(): String = UUID.randomUUID().toString()

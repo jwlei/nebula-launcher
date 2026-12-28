@@ -386,6 +386,8 @@
     <string name="existing_folder">既存のフォルダ</string>
     <string name="add_to_existing_folder">既存のフォルダに追加</string>
     <string name="added_to_folder">%1$sに追加しました</string>
+    <string name="pin_shortcut_where">「%1$s」の追加先</string>
+    <string name="added_to_drawer">アプリドロワーに追加しました</string>
     <string name="tray_empty">下のアプリをタップして選択</string>
     <string name="tray_take_out">%1$sを外す</string>
     <string name="tray_save">%1$s（%2$d）</string>

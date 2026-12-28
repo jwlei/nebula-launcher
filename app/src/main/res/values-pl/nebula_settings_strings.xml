@@ -392,6 +392,8 @@
     <string name="existing_folder">Istniejący folder</string>
     <string name="add_to_existing_folder">Dodaj do istniejącego folderu</string>
     <string name="added_to_folder">Dodano do: %1$s</string>
+    <string name="pin_shortcut_where">Dodaj „%1$s” do</string>
+    <string name="added_to_drawer">Dodano do menu aplikacji</string>
     <string name="tray_empty">Dotykaj aplikacji poniżej, aby je wybrać</string>
     <string name="tray_take_out">Wyjmij: %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>

@@ -116,12 +116,16 @@ data class TopRowPins(
     fun withoutPackages(gone: Collection<Pair<String, Long>>): TopRowPins {
         if (gone.isEmpty()) return this
         val prefixes = gone.map { (packageName, userSerial) -> "$userSerial/$packageName/" }
-        val stays = { key: String -> prefixes.none(key::startsWith) }
-        return copy(
-            pins = pins.filter(stays), excluded = excluded.filterTo(LinkedHashSet(), stays),
-            tabs = tabs.mapValues { (_, keys) -> keys.filter(stays) }.filterValues { it.isNotEmpty() }
-        )
+        return keeping { key -> prefixes.none(key::startsWith) }
     }
+
+    // One entry out of every list.
+    fun without(key: String): TopRowPins = keeping { it != key }
+
+    private fun keeping(stays: (String) -> Boolean): TopRowPins = copy(
+        pins = pins.filter(stays), excluded = excluded.filterTo(LinkedHashSet(), stays),
+        tabs = tabs.mapValues { (_, keys) -> keys.filter(stays) }.filterValues { it.isNotEmpty() }
+    )
 
     // The apps any of the lists names: package and user serial.
     fun packages(): Set<Pair<String, Long>> =

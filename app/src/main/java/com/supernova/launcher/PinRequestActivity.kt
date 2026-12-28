@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.pm.LauncherApps.PinItemRequest
+import android.content.pm.ShortcutInfo
 import android.os.Bundle
 import android.os.UserManager
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,8 +15,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.widget.SupernovaWidgetHost
+import com.supernova.launcher.data.DrawerShortcut
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PinPlacement
 import com.supernova.launcher.data.WidgetIdSources
+import com.supernova.launcher.data.withShortcut
+import com.supernova.launcher.ui.DrawerLock
 import com.supernova.launcher.ui.OutsideIntent
 import com.supernova.launcher.ui.PendingStarts
 import com.supernova.launcher.ui.PinAnswer
@@ -83,8 +88,8 @@ class PinRequestActivity : AppCompatActivity() {
         }
 
         val request = pinRequest()
-        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.desktopLocked)) {
-            PinAnswer.ASK_SHORTCUT -> request?.let(::confirmShortcut)
+        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.desktopLocked, DrawerLock.on(prefs))) {
+            PinAnswer.ASK_SHORTCUT -> request?.let { confirmShortcut(it, prefs) }
             PinAnswer.ASK_WIDGET -> request?.let(::confirmWidget)
             PinAnswer.LOCKED -> giveUp(R.string.desktop_locked_toast)
             PinAnswer.NONE -> finish()
@@ -98,66 +103,86 @@ class PinRequestActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    private fun confirmShortcut(request: PinItemRequest) {
+    // Nebula: on the home screen or in the drawer's list, whichever isn't locked.
+    private fun confirmShortcut(request: PinItemRequest, prefs: LauncherPrefs) {
         val shortcut = request.shortcutInfo
         if (shortcut == null) {
             finish()
             return
         }
-        val label = shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.pin_shortcut_title, label))
-            .setPositiveButton(R.string.add_to_home) { _, _ ->
-                if (request.accept()) {
-                    // The shortcut's own picture (a contact's photo, say), as
-                    // the create-shortcut path keeps it; without it the icon
-                    // fell back to the app's.
-                    val icon = runCatching {
-                        getSystemService(LauncherApps::class.java)
-                            ?.getShortcutIconDrawable(shortcut, resources.displayMetrics.densityDpi)
-                    }.getOrNull()
-                    val icon64 = icon?.let { com.supernova.launcher.data.GalleryIconCodec.encode(it) }
-                    lifecycleScope.launch {
-                        val placement = findPlacement(spanX = 1, spanY = 1)
-                        if (placement == null) {
-                            giveUp(R.string.no_room_anywhere)
-                            return@launch
-                        }
-                        repository.addShortcutToWorkspace(
-                            app = com.supernova.launcher.data.LaunchableApp(
-                                packageName = shortcut.`package`,
-                                className = shortcut.activity?.className.orEmpty(),
-                                label = label.toString(),
-                                // A work app's shortcut opens in the work
-                                // profile; saved as personal it failed to.
-                                userSerial = getSystemService(UserManager::class.java)
-                                    ?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
-                            ),
-                            shortcutId = shortcut.id,
-                            label = label.toString(),
-                            page = placement.page,
-                            cellX = placement.cellX,
-                            cellY = placement.cellY,
-                            cols = placement.cols,
-                            rows = placement.rows,
-                            iconBase64 = icon64,
-                            // The cell is free by the items' real positions. A
-                            // merge goes by stored cells, stale on a free-form
-                            // icon, and folded the new icon into a folder.
-                            mergeFolders = false
-                        )
-                        say(getString(R.string.added_to_page, placement.page + 1))
-                        finish()
-                    }
-                } else {
-                    say(getString(R.string.shortcut_unusable))
-                    finish()
-                }
-            }
+        val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.`package`).toString()
+        val drawer = !DrawerLock.on(prefs)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(getString(if (drawer) R.string.pin_shortcut_where else R.string.pin_shortcut_title, label))
             .setNegativeButton(R.string.cancel) { _, _ -> finish() }
             .setOnCancelListener { finish() }
-            .show()
+        if (!prefs.desktopLocked) {
+            dialog.setPositiveButton(if (drawer) R.string.add_to_home_short else R.string.add_to_home) { _, _ ->
+                accept(request) { addToHome(shortcut, label) }
+            }
+        }
+        if (drawer) {
+            dialog.setNeutralButton(R.string.settings_section_drawer) { _, _ ->
+                accept(request) { addToDrawer(shortcut, label) }
+            }
+        }
+        dialog.show()
+    }
+
+    // Accepting pins the shortcut to this launcher, which can then start it.
+    private fun accept(request: PinItemRequest, add: suspend () -> Unit) {
+        if (request.accept()) lifecycleScope.launch { add() } else giveUp(R.string.shortcut_unusable)
+    }
+
+    private suspend fun addToDrawer(shortcut: ShortcutInfo, label: String) {
+        val added = DrawerShortcut(
+            serialOf(shortcut), shortcut.`package`, shortcut.id, label, System.currentTimeMillis()
+        )
+        withContext(NonCancellable) { preferences.updateDrawerExtras { it.withShortcut(added) } }
+        say(getString(R.string.added_to_drawer))
+        finish()
+    }
+
+    // A work app's shortcut opens in the work profile; saved as personal it
+    // failed to.
+    private fun serialOf(shortcut: ShortcutInfo): Long =
+        getSystemService(UserManager::class.java)?.getSerialNumberForUser(shortcut.userHandle) ?: 0L
+
+    private suspend fun addToHome(shortcut: ShortcutInfo, label: String) {
+        // The shortcut's own picture (a contact's photo, say), as the
+        // create-shortcut path keeps it; without it the icon fell back to
+        // the app's.
+        val icon = runCatching {
+            getSystemService(LauncherApps::class.java)
+                ?.getShortcutIconDrawable(shortcut, resources.displayMetrics.densityDpi)
+        }.getOrNull()
+        val placement = findPlacement(spanX = 1, spanY = 1)
+        if (placement == null) {
+            giveUp(R.string.no_room_anywhere)
+            return
+        }
+        repository.addShortcutToWorkspace(
+            app = com.supernova.launcher.data.LaunchableApp(
+                packageName = shortcut.`package`,
+                className = shortcut.activity?.className.orEmpty(),
+                label = label,
+                userSerial = serialOf(shortcut)
+            ),
+            shortcutId = shortcut.id,
+            label = label,
+            page = placement.page,
+            cellX = placement.cellX,
+            cellY = placement.cellY,
+            cols = placement.cols,
+            rows = placement.rows,
+            iconBase64 = icon?.let { com.supernova.launcher.data.GalleryIconCodec.encode(it) },
+            // The cell is free by the items' real positions. A merge goes by
+            // stored cells, stale on a free-form icon, and folded the new
+            // icon into a folder.
+            mergeFolders = false
+        )
+        say(getString(R.string.added_to_page, placement.page + 1))
+        finish()
     }
 
     private fun confirmWidget(request: PinItemRequest) {

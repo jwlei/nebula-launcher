@@ -165,10 +165,17 @@ class LauncherViewModel(
         prefs
     }
 
+    // Nebula: with the shortcuts in the drawer's list (DrawerShortcuts).
+    private val listedAppsFlow = combine(
+        appsFlow,
+        preferences.flow.map { com.supernova.launcher.data.DrawerExtras.of(it).shortcuts }.distinctUntilChanged(),
+        com.supernova.launcher.data.DrawerShortcuts::listed
+    )
+
     val state = combine(
         repository.modelFlow,
         preferences.flow,
-        combine(appsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
+        combine(listedAppsFlow, privateSpaceFlow, pausedAppsFlow, ::Triple),
         currentPageFlow,
         combine(iconGeneration, iconChanges, preferences.newAppsFlow, ::Triple)
     ) { model, prefs, (apps, privateSpace, pausedApps), page, (generation, changes, newApps) ->
@@ -466,6 +473,7 @@ class LauncherViewModel(
                     // Nebula: and out of the drawer dock, whose cell would stay blank.
                     dropFromDrawerDock(change.packageName, change.userSerial)
                     dropFromTopRow(change.packageName, change.userSerial)
+                    dropDrawerShortcuts(change.packageName, change.userSerial)
                     editNewApps { NewApps.without(it, change.packageName, change.userSerial) }
                 }
                 is AppChange.Added -> {
@@ -628,7 +636,8 @@ class LauncherViewModel(
         // Nebula: and the drawer dock's, whose cell would stay blank.
         // And the top row's pins and its Don't suggest list (TopRowPins).
         val extras = com.supernova.launcher.data.DrawerExtras.of(preferences.snapshot())
-        val docked = extras.dock.packages() + extras.topRow.packages()
+        val docked = extras.dock.packages() + extras.topRow.packages() +
+            extras.shortcuts.map { it.packageName to it.userSerial }
         val unlisted = (placed + docked)
             .distinct()
             .filter { (pkg, serial) -> "$serial/$pkg" !in listed }
@@ -641,7 +650,11 @@ class LauncherViewModel(
         gone.forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
         if (gone.any { it in docked }) {
             preferences.updateDrawerExtras {
-                it.copy(dock = it.dock.withoutPackages(gone), topRow = it.topRow.withoutPackages(gone))
+                it.copy(
+                    dock = it.dock.withoutPackages(gone),
+                    topRow = it.topRow.withoutPackages(gone),
+                    shortcuts = it.shortcuts.filterNot { one -> (one.packageName to one.userSerial) in gone }
+                )
             }
         }
     }
@@ -2547,9 +2560,12 @@ class LauncherViewModel(
         if (shortcutsRepinned) return
         shortcutsRepinned = true
         val items = state.value.model.items
+        val listed = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).shortcuts
         viewModelScope.launch(Dispatchers.IO) {
             // Not the home app yet: nothing was pinned, so try again later.
-            if (!com.supernova.launcher.data.ShortcutPins.repin(getApplication(), items)) shortcutsRepinned = false
+            if (!com.supernova.launcher.data.ShortcutPins.repin(getApplication(), items, listed)) {
+                shortcutsRepinned = false
+            }
         }
     }
 

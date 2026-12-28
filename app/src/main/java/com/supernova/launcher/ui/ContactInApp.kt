@@ -12,7 +12,10 @@ internal object ContactInApp {
     // Null for an app search doesn't show: hidden, or private.
     fun app(viewModel: LauncherViewModel, packageName: String): LaunchableApp? {
         val own = viewModel.appCatalog().ownSerial
-        return viewModel.searchableApps().firstOrNull { it.packageName == packageName && it.userSerial == own }
+        return viewModel.searchableApps().firstOrNull {
+            it.packageName == packageName && it.userSerial == own &&
+                !com.supernova.launcher.data.DrawerShortcuts.isOne(it)
+        }
     }
 
     fun open(context: Context, entry: SearchResult.Contact.InApp) {
