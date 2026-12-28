@@ -489,15 +489,17 @@ Only Nebula's own: nothing is commented on or opened in Supernova's repo.
 A commit that answers an issue ends its subject with the number, `(#3)`,
 with no "Fixes" or "Closes": GitHub would close the issue the moment `main`
 gets the commit, before the release is out and without a word to the
-reporter. What tells the reporter is a comment, twice:
+reporter. What tells the reporter is one comment, never a second about the
+same fix:
 
 - When the first test build with the fix is out. The test build's page
   (`nebula-dev`) is replaced with every build, so the comment names the build
   that first had the fix and links the page, which always holds the newest.
   The issue stays open and gets the label `fixed on dev`, which is also what
   keeps the next test build from saying it again.
-- When a public release brings it. The comment links that release, the issue
-  is closed, and the label comes off.
+- When a public release brings it, the issue is closed and the label comes
+  off, with no new comment. Only an issue no test build's comment has answered
+  gets one then, with a link to the release.
 
 So the open issues without `fixed on dev` are what is still wrong.
 
