@@ -624,8 +624,8 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      links to (`ReleaseNotesTest` checks the form). The README and the store
      text hold the whole feature list.
      When `CHANGELOG.md`'s entry lists more changes than the file does, the
-     file ends with a blank line and then "And many other improvements and
-     fixes that didn't fit here. See the full changelog." (`MORE` in
+     file ends with a blank line and then "Plus many smaller improvements and
+     fixes. The full changelog lists them all." (`MORE` in
      `release.py`, whose `check` and `publish public` stop when the line is
      missing, or is there with nothing more to read). The app shows it over
      its Full changelog button, and the release page makes it a link.
