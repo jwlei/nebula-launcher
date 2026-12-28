@@ -391,6 +391,7 @@ class WidgetController(
             appWidgetHost.appWidgetIds
                 .filter {
                     it !in referenced && it != pendingWidget?.widgetId && it !in reboundIds &&
+                        it !in com.supernova.launcher.widget.PinnedWidgetIds &&
                         !viewModel.isSearchBarWidgetCommittedHere(it)
                 }
                 // Nebula: with the looks they had (KeptLooks), unless the

@@ -14,16 +14,25 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.widget.SupernovaWidgetHost
+import com.supernova.launcher.data.PinPlacement
 import com.supernova.launcher.data.WidgetIdSources
-import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.ui.OutsideIntent
+import com.supernova.launcher.ui.PendingStarts
+import com.supernova.launcher.ui.PinAnswer
+import com.supernova.launcher.ui.WidgetPickerGroups
+import com.supernova.launcher.widget.PinnedWidgetIds
+import com.supernova.launcher.widget.WidgetFeatures
 import com.supernova.launcher.widget.WidgetSizing
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 // Handles "add to home screen" requests from other apps. The system routes
 // these here only while Super Launcher is the default launcher.
+// Nebula: many small functions, each one step of adding a shortcut or a widget.
+@Suppress("TooManyFunctions")
 class PinRequestActivity : AppCompatActivity() {
 
     private val repository get() = appGraph.repository
@@ -32,26 +41,20 @@ class PinRequestActivity : AppCompatActivity() {
     // never receive its updates in the launcher.
     private val widgetHost by lazy { AppWidgetHost(applicationContext, SupernovaWidgetHost.HOST_ID) }
 
-    // A widget waiting on the system's bind dialog, and the spans it will
-    // take. Kept across a recreate: the dialog's answer can come back to a
-    // new instance of this screen.
+    // A widget waiting on the system's bind dialog or its own setup screen,
+    // and the spans it will take. Kept across a recreate: the answer can come
+    // back to a new instance of this screen.
     private var pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var pendingSpanX = 2
     private var pendingSpanY = 2
 
     private val bindLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val widgetId = pendingWidgetId
-        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-        val request = pinRequest()
-        val info = request?.getAppWidgetProviderInfo(this)
-        if (result.resultCode == RESULT_OK && request != null && info != null &&
-            widgetId != AppWidgetManager.INVALID_APPWIDGET_ID
-        ) {
-            acceptWidget(request, info, widgetId, pendingSpanX, pendingSpanY)
-        } else {
-            if (widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) widgetHost.deleteAppWidgetId(widgetId)
-            finish()
-        }
+        if (result.resultCode == RESULT_OK) setUpWidget() else dropWidget()
+    }
+
+    // Nebula: for a setup screen the system's own launch refused (setUpWidget).
+    private val setupLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        onWidgetSetUp(result.resultCode)
     }
 
     // Nebula: none when another app started this with something else under
@@ -65,27 +68,34 @@ class PinRequestActivity : AppCompatActivity() {
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
         // found no theme colours and this screen crashed on open.
-        AccentTheme.apply(this, runBlocking { preferences.flow.first() })
+        val prefs = runBlocking { preferences.flow.first() }
+        AccentTheme.apply(this, prefs)
 
         if (savedInstanceState != null) {
             pendingWidgetId = savedInstanceState.getInt(KEY_PENDING_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             pendingSpanX = savedInstanceState.getInt(KEY_SPAN_X, 2)
             pendingSpanY = savedInstanceState.getInt(KEY_SPAN_Y, 2)
-            // The bind dialog's answer is on its way to bindLauncher.
-            if (pendingWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) return
+            // The bind dialog's or the setup screen's answer is on its way.
+            if (pendingWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+                PinnedWidgetIds.hold(pendingWidgetId)
+                return
+            }
         }
 
         val request = pinRequest()
-        if (request == null || !request.isValid) {
-            finish()
-            return
+        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.desktopLocked)) {
+            PinAnswer.ASK_SHORTCUT -> request?.let(::confirmShortcut)
+            PinAnswer.ASK_WIDGET -> request?.let(::confirmWidget)
+            PinAnswer.LOCKED -> giveUp(R.string.desktop_locked_toast)
+            PinAnswer.NONE -> finish()
         }
+    }
 
-        when (request.requestType) {
-            PinItemRequest.REQUEST_TYPE_SHORTCUT -> confirmShortcut(request)
-            PinItemRequest.REQUEST_TYPE_APPWIDGET -> confirmWidget(request)
-            else -> finish()
-        }
+    // Nebula: closed for good with a widget still on its way (another app's
+    // request takes this screen's place): its id goes back.
+    override fun onDestroy() {
+        if (isFinishing) releasePending()
+        super.onDestroy()
     }
 
     private fun confirmShortcut(request: PinItemRequest) {
@@ -110,6 +120,10 @@ class PinRequestActivity : AppCompatActivity() {
                     val icon64 = icon?.let { com.supernova.launcher.data.GalleryIconCodec.encode(it) }
                     lifecycleScope.launch {
                         val placement = findPlacement(spanX = 1, spanY = 1)
+                        if (placement == null) {
+                            giveUp(R.string.no_room_anywhere)
+                            return@launch
+                        }
                         repository.addShortcutToWorkspace(
                             app = com.supernova.launcher.data.LaunchableApp(
                                 packageName = shortcut.`package`,
@@ -148,8 +162,8 @@ class PinRequestActivity : AppCompatActivity() {
 
     private fun confirmWidget(request: PinItemRequest) {
         val info = request.getAppWidgetProviderInfo(this)
-        if (info == null) {
-            finish()
+        if (info == null || !allowed(info)) {
+            giveUp(R.string.widget_bind_failed)
             return
         }
         val label = info.loadLabel(packageManager).orEmpty().ifBlank { getString(R.string.widget) }
@@ -162,10 +176,21 @@ class PinRequestActivity : AppCompatActivity() {
             .show()
     }
 
-    // Bind, then accept. Accepting only hands the id back to the app that
-    // asked; the widget is only live once bound to its provider, and a
-    // pinned widget used to stay an empty placeholder for good. Binding
-    // needs the user's say-so once per launcher, through the system's
+    // Nebula: what the widget picker could offer too. A work app's widget only
+    // where the work profile's admin lets its widgets out, or Android refuses
+    // it after the user said yes; the private space's never.
+    private fun allowed(info: AppWidgetProviderInfo): Boolean {
+        val launcherApps = getSystemService(LauncherApps::class.java)
+        val installed = runCatching {
+            AppWidgetManager.getInstance(this).getInstalledProvidersForProfile(info.profile)
+        }.getOrDefault(emptyList())
+        return installed.any { it.provider == info.provider } &&
+            (launcherApps == null || !WidgetPickerGroups.isPrivateSpace(launcherApps, info.profile))
+    }
+
+    // Bind, set up, then accept and place. Accepting only hands the id back to
+    // the app that asked; the widget is only live once bound to its provider.
+    // Binding needs the user's say-so once per launcher, through the system's
     // dialog, unless it was given before.
     private suspend fun bindWidget(request: PinItemRequest, info: AppWidgetProviderInfo) {
         // Nebula: with the grid of the screen whose layout shows: placed by
@@ -175,9 +200,18 @@ class PinRequestActivity : AppCompatActivity() {
         )
         val (cellWidth, cellHeight) = estimatedCellSizePx(prefs.gridCols, prefs.gridRows, prefs.desktopPaddingH, prefs.desktopPaddingV)
         val (spanX, spanY) = WidgetSizing.defaultSpans(this, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        // Nebula: asked before an id is given out, as for a picked widget.
+        if (!request.isValid || findPlacement(spanX, spanY) == null) {
+            giveUp(if (request.isValid) R.string.no_room_anywhere else R.string.widget_bind_failed)
+            return
+        }
         // Nebula: never one the layout has already (WidgetIdSources.newId).
         val held = WidgetIdSources.referenced(repository.modelFlow.first(), preferences.flow.first())
         val widgetId = WidgetIdSources.newId(held, widgetHost::allocateAppWidgetId, widgetHost::deleteAppWidgetId)
+        PinnedWidgetIds.hold(widgetId)
+        pendingWidgetId = widgetId
+        pendingSpanX = spanX
+        pendingSpanY = spanY
         // Nebula: a new id has no look of its own yet (KeptLooks).
         com.supernova.launcher.widget.KeptLooks.forget(this, listOf(widgetId))
         val options = WidgetSizing.initialBindOptions(spanX, spanY, cellWidth, cellHeight, resources.displayMetrics.density)
@@ -185,12 +219,9 @@ class PinRequestActivity : AppCompatActivity() {
             AppWidgetManager.getInstance(this).bindAppWidgetIdIfAllowed(widgetId, info.profile, info.provider, options)
         }.getOrDefault(false)
         if (bound) {
-            acceptWidget(request, info, widgetId, spanX, spanY)
+            setUpWidget()
             return
         }
-        pendingWidgetId = widgetId
-        pendingSpanX = spanX
-        pendingSpanY = spanY
         val launched = runCatching {
             bindLauncher.launch(
                 Intent(AppWidgetManager.ACTION_APPWIDGET_BIND).apply {
@@ -200,43 +231,115 @@ class PinRequestActivity : AppCompatActivity() {
                 }
             )
         }.isSuccess
-        if (!launched) {
-            pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
-            widgetHost.deleteAppWidgetId(widgetId)
-            say(getString(R.string.widget_bind_failed))
-            finish()
+        if (!launched) dropWidget(R.string.widget_bind_failed)
+    }
+
+    // Nebula: the widget's own setup screen where it has one it needs, as for
+    // a picked widget (WidgetController.proceedToConfigure): through the host,
+    // which opens one that isn't exported too, else directly.
+    private fun setUpWidget() {
+        val widgetId = pendingWidgetId
+        val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)
+        if (info == null || !WidgetFeatures.needsSetup(info)) {
+            placeWidget(info)
+            return
+        }
+        val opened = runCatching {
+            widgetHost.startAppWidgetConfigureActivityForResult(
+                this, widgetId, 0, REQUEST_SET_UP_WIDGET, PendingStarts.options()
+            )
+        }.isSuccess || runCatching {
+            setupLauncher.launch(
+                Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                    .setComponent(info.configure)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+            )
+        }.isSuccess
+        if (!opened) dropWidget(R.string.widget_configure_failed)
+    }
+
+    // The host's launch of a setup screen answers here (its API predates
+    // the result contracts).
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_SET_UP_WIDGET) onWidgetSetUp(resultCode)
+    }
+
+    private fun onWidgetSetUp(resultCode: Int) {
+        if (resultCode == RESULT_OK) {
+            placeWidget(AppWidgetManager.getInstance(this).getAppWidgetInfo(pendingWidgetId))
+        } else {
+            dropWidget()
         }
     }
 
-    private fun acceptWidget(request: PinItemRequest, info: AppWidgetProviderInfo, widgetId: Int, spanX: Int, spanY: Int) {
-        val extras = Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId) }
-        if (!request.isValid || !runLogged("accept pin request") { request.accept(extras) }.getOrDefault(false)) {
-            widgetHost.deleteAppWidgetId(widgetId)
-            say(getString(R.string.widget_bind_failed))
-            finish()
-            return
-        }
-        val label = info.loadLabel(packageManager).orEmpty().ifBlank { getString(R.string.widget) }
-        val userManager = getSystemService(android.os.UserManager::class.java)
-        val serial = info.profile?.let { userManager?.getSerialNumberForUser(it) } ?: 0L
+    // Accepted here only, once the widget is bound and set up and has a
+    // place. Carried through when this screen is recreated meanwhile: an
+    // accepted widget that never reached the page was gone.
+    private fun placeWidget(info: AppWidgetProviderInfo?) {
         lifecycleScope.launch {
-            val placement = findPlacement(spanX, spanY)
-            repository.addWidget(
-                page = placement.page,
-                cellX = placement.cellX,
-                cellY = placement.cellY,
-                cols = placement.cols,
-                rows = placement.rows,
-                appWidgetId = widgetId,
-                provider = info.provider?.flattenToString().orEmpty(),
-                label = label,
-                spanX = spanX,
-                spanY = spanY,
-                userSerial = serial
-            )
-            say(getString(R.string.added_to_page, placement.page + 1))
-            finish()
+            withContext(NonCancellable) {
+                val placement = findPlacement(pendingSpanX, pendingSpanY)
+                when {
+                    // Closed meanwhile, its id given back.
+                    pendingWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID -> finish()
+                    info == null -> dropWidget(R.string.widget_bind_failed)
+                    placement == null -> dropWidget(R.string.no_room_anywhere)
+                    !accepted(pendingWidgetId) -> dropWidget(R.string.widget_bind_failed)
+                    else -> addAcceptedWidget(info, placement)
+                }
+            }
         }
+    }
+
+    private fun accepted(widgetId: Int): Boolean {
+        val request = pinRequest()?.takeIf { it.isValid } ?: return false
+        val extras = Bundle().apply { putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId) }
+        return runLogged("accept pin request") { request.accept(extras) }.getOrDefault(false)
+    }
+
+    private suspend fun addAcceptedWidget(info: AppWidgetProviderInfo, placement: Placement) {
+        val widgetId = pendingWidgetId
+        // The page's from here on, whatever becomes of this screen.
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        // A work app's widget keeps its profile, for a restore to find it by.
+        val serial = info.profile?.let { getSystemService(UserManager::class.java)?.getSerialNumberForUser(it) } ?: 0L
+        repository.addWidget(
+            page = placement.page,
+            cellX = placement.cellX,
+            cellY = placement.cellY,
+            cols = placement.cols,
+            rows = placement.rows,
+            appWidgetId = widgetId,
+            provider = info.provider?.flattenToString().orEmpty(),
+            label = info.loadLabel(packageManager).orEmpty().ifBlank { getString(R.string.widget) },
+            spanX = pendingSpanX,
+            spanY = pendingSpanY,
+            userSerial = serial
+        )
+        say(getString(R.string.added_to_page, placement.page + 1))
+        finish()
+    }
+
+    // Nebula: the add ended without the widget: its id goes back to Android,
+    // with a word on why unless the user called it off.
+    private fun dropWidget(why: Int? = null) {
+        releasePending()
+        if (why == null) finish() else giveUp(why)
+    }
+
+    private fun releasePending() {
+        val widgetId = pendingWidgetId
+        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+        pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+        widgetHost.deleteAppWidgetId(widgetId)
+        PinnedWidgetIds.release(widgetId)
+    }
+
+    private fun giveUp(why: Int) {
+        say(getString(why))
+        finish()
     }
 
     // Where the item went, or why nothing did, as the launcher's own adds
@@ -266,31 +369,21 @@ class PinRequestActivity : AppCompatActivity() {
 
     private data class Placement(val page: Int, val cellX: Int, val cellY: Int, val cols: Int, val rows: Int)
 
-    // Span-aware free area, searching the default page first and then the
-    // rest; the repository relocates again as a backstop if things moved.
-    // With every page full a new page takes it: the request is already
-    // accepted, and the repository drops an item that has no room.
-    private suspend fun findPlacement(spanX: Int, spanY: Int): Placement {
+    // Where it goes on the screen whose layout shows (PinPlacement); null when
+    // there is no room anywhere. The repository relocates again as a backstop
+    // if things moved.
+    private suspend fun findPlacement(spanX: Int, spanY: Int): Placement? {
         val model = repository.modelFlow.first()
         val prefs = com.supernova.launcher.modes.ScreenLayouts.onScreen(preferences.flow.first(), model.screen)
-        val defaultPage = model.defaultPage.coerceIn(0, (model.pageCount - 1).coerceAtLeast(0))
-        val pages = listOf(defaultPage) + (0 until model.pageCount).filterNot { it == defaultPage }
-
-        for (page in pages) {
-            val cell = WorkspaceGeometry.findFreeCell(model, page, spanX, spanY, prefs.gridCols, prefs.gridRows)
-            if (cell != null) {
-                return Placement(page, cell.first, cell.second, prefs.gridCols, prefs.gridRows)
-            }
-        }
-        repository.addPage()
-        val newPage = (repository.modelFlow.first().pageCount - 1).coerceAtLeast(0)
-        return Placement(newPage, 0, 0, prefs.gridCols, prefs.gridRows)
+        val spot = PinPlacement.find(model, spanX, spanY, prefs.gridCols, prefs.gridRows) ?: return null
+        return Placement(spot.page, spot.cellX, spot.cellY, prefs.gridCols, prefs.gridRows)
     }
 
     private companion object {
         const val KEY_PENDING_ID = "pending_widget_id"
         const val KEY_SPAN_X = "pending_span_x"
         const val KEY_SPAN_Y = "pending_span_y"
+        const val REQUEST_SET_UP_WIDGET = 1
         const val PAGE_HEIGHT_SHARE = 0.72f
     }
 }

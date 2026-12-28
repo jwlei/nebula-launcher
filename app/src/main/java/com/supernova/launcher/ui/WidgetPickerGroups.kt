@@ -283,7 +283,7 @@ object WidgetPickerGroups {
         }
     }
 
-    private fun isPrivateSpace(launcherApps: LauncherApps, user: android.os.UserHandle): Boolean =
+    fun isPrivateSpace(launcherApps: LauncherApps, user: android.os.UserHandle): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && runCatching {
             launcherApps.getLauncherUserInfo(user)?.userType == UserManager.USER_TYPE_PROFILE_PRIVATE
         }.getOrDefault(false)

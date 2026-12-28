@@ -196,6 +196,29 @@ class SourceRulesTest {
         assertTrue(overlay.elevationDp() < sheet.elevationDp())
     }
 
+    @Test
+    fun `other apps' pin requests reach PinRequestActivity`() {
+        // Nebula: Android sends each to the launcher's activity with that
+        // action, and tells the app that asked it isn't supported when there
+        // is none: a misspelt one failed without a word. The values of
+        // LauncherApps.ACTION_CONFIRM_PIN_SHORTCUT and _APPWIDGET.
+        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+            .newDocumentBuilder().parse(File(main, "AndroidManifest.xml"))
+        fun Element.all(tag: String) =
+            getElementsByTagName(tag).let { found -> (0 until found.length).map { found.item(it) as Element } }
+        val screen = doc.documentElement.all("activity").single { it.androidAttr("name") == ".PinRequestActivity" }
+        val filter = screen.all("intent-filter").single()
+        assertEquals("true", screen.androidAttr("exported"))
+        assertEquals(
+            listOf(
+                "android.content.pm.action.CONFIRM_PIN_SHORTCUT",
+                "android.content.pm.action.CONFIRM_PIN_APPWIDGET"
+            ),
+            filter.all("action").map { it.androidAttr("name") }
+        )
+        assertEquals(listOf("android.intent.category.DEFAULT"), filter.all("category").map { it.androidAttr("name") })
+    }
+
     private fun viewWithId(layout: String, id: String): Element {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File(layouts, layout))
