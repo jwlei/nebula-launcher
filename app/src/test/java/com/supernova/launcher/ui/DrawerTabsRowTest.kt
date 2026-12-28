@@ -21,24 +21,45 @@ class DrawerTabsRowTest {
         Places(tabs, before, after)
 
     @Test
-    fun centredTabsAreInTheMiddleWithOrWithoutTheButtons() {
+    fun centredTabsAndTheirButtonsAreInTheMiddleTogether() {
         assertEquals(at(100), places(tabs = 200))
-        assertEquals(at(100, after = listOf(300)), places(tabs = 200, after = one))
-        assertEquals(at(100, before = listOf(60)), places(tabs = 200, before = one))
+        assertEquals(at(80, after = listOf(280)), places(tabs = 200, after = one))
+        assertEquals(at(120, before = listOf(80)), places(tabs = 200, before = one))
         assertEquals(at(100, before = listOf(60), after = listOf(300)), places(tabs = 200, one, one))
-        assertEquals(at(100, after = listOf(300, 340)), places(tabs = 200, after = two))
-        assertEquals(at(100, before = listOf(30, 70)), places(tabs = 200, before = two))
+        assertEquals(at(65, after = listOf(265, 305)), places(tabs = 200, after = two))
+        assertEquals(at(135, before = listOf(65, 105)), places(tabs = 200, before = two))
+    }
+
+    // Issue 35, as measured on a Pixel 10 Pro XL: All, five tabs and the Sort
+    // button had 134 px free before them and 2 px after.
+    @Test
+    fun sixTabsAndTheSortButtonHaveAsMuchRoomOnBothSides() {
+        val right = Places.of(room = 1344, tabs = 1076, before = emptyList(), after = listOf(132), centered = true)
+        assertEquals(at(68, after = listOf(1144)), right)
+        assertEquals(68, 1344 - (1144 + 132))
+        val left = Places.of(room = 1344, tabs = 1076, before = listOf(132), after = emptyList(), centered = true)
+        assertEquals(at(200, before = listOf(68)), left)
+    }
+
+    // Tabs that don't fit are as wide as what the buttons leave, and scroll.
+    @Test
+    fun tabsThatFillTheRowBeginAtItsStart() {
+        for (centered in listOf(true, false)) {
+            assertEquals(at(0, after = listOf(360)), places(tabs = 360, after = one, centered = centered))
+            assertEquals(at(40, before = listOf(0)), places(tabs = 360, before = one, centered = centered))
+            assertEquals(at(0, after = listOf(330, 370)), places(tabs = 330, after = two, centered = centered))
+            assertEquals(at(40, listOf(0), listOf(360)), places(tabs = 320, one, one, centered = centered))
+        }
     }
 
     @Test
-    fun wideTabsMoveOverJustEnoughForTheButtons() {
-        assertEquals(at(10, after = listOf(360)), places(tabs = 350, after = one))
-        assertEquals(at(40, before = listOf(0)), places(tabs = 350, before = one))
-        assertEquals(at(0, after = listOf(360)), places(tabs = 360, after = one))
-        assertEquals(at(10, after = listOf(330, 370)), places(tabs = 320, after = two))
-        assertEquals(at(70, before = listOf(0, 40)), places(tabs = 320, before = two))
-        // One on each side leaves the tabs what is between them.
-        assertEquals(at(40, before = listOf(0), after = listOf(360)), places(tabs = 320, one, one))
+    fun aRightToLeftRowIsItsMirror() {
+        fun left(start: Int, width: Int) = Places.fromLeft(start, width, room = 400, rtl = true)
+        val row = places(tabs = 200, after = one)
+        assertEquals(120, left(row.tabs, 200))
+        assertEquals(80, left(row.after.single(), 40))
+        assertEquals(200, left(places(tabs = 200, after = one, centered = false).tabs, 200))
+        assertEquals(80, Places.fromLeft(row.tabs, 200, room = 400, rtl = false))
     }
 
     @Test
