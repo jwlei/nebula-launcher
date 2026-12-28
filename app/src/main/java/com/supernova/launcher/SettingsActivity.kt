@@ -110,7 +110,10 @@ import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
 
-    private enum class Tab { SETTINGS, STYLE }
+    private enum class Tab(@androidx.annotation.StringRes val title: Int) {
+        SETTINGS(R.string.settings),
+        STYLE(R.string.style_tab)
+    }
 
     private lateinit var binding: ActivitySettingsBinding
     private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph) }
@@ -268,7 +271,7 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {
         com.supernova.launcher.ui.settings.LookUndo(
-            this, viewModel, resets.hold, { binding.root }, anchor = { frame.undoAnchor }
+            this, viewModel, resets.hold, { binding.root }
         )
     }
     private val ownFont =
@@ -563,8 +566,7 @@ class SettingsActivity : AppCompatActivity() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
-        // Nebula: the tab bar at the foot takes the navigation bar.
-        frame = SettingsFrame(window, binding, ::contentGutter)
+        frame = SettingsFrame(binding, ::contentGutter)
         whatsNewCard = com.supernova.launcher.ui.settings
             .WhatsNewCard(this, viewModel, lifecycleScope, ::showWhatsNew, ::whatsNewChanged)
         updateGuideCard = com.supernova.launcher.ui.settings
@@ -617,8 +619,7 @@ class SettingsActivity : AppCompatActivity() {
                     ThemeEngine.applyMode(this, viewModel.state.value.prefs)
                     recreateForAccent(viewModel.state.value.prefs)
                 }
-            },
-            anchor = { frame.undoAnchor }
+            }
         )
         adapter.checksNests =
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -687,7 +688,7 @@ class SettingsActivity : AppCompatActivity() {
             showPlacedIcons = {
                 afterAppsLoad {
                     com.supernova.launcher.ui.settings
-                        .PlacedIconsSheet(this, viewModel, binding.root) { frame.undoAnchor }.show()
+                        .PlacedIconsSheet(this, viewModel, binding.root).show()
                 }
             },
             // Nebula: the switch shows what is stored, on only once the
@@ -1056,7 +1057,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
-        frame.wear(surface, resolved.text, groupCards.cardColor)
+        binding.settingsTabs.wear(surface)
     }
 
     override fun onResume() {
@@ -1585,12 +1586,10 @@ class SettingsActivity : AppCompatActivity() {
         val asPage = ChangedPage.pageTitle(changed, themeFromRow && currentTab == Tab.STYLE && section == null)
         val root = section == null && asPage == null
         tabSwipe.enabled = root && !searchActive
-        frame.showTabs(root)
         // A restored page or a search result can change tabs without a tap.
         binding.settingsTabs.current = currentTab.ordinal
-        binding.rootTitle.isVisible = root
-        binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
-        if (root) sayPage(binding.rootTitle.text)
+        binding.settingsTabs.isVisible = root
+        if (root) sayPage(getText(currentTab.title))
         ChangedPage.toolbar(binding, asPage, searchActive, menu = ChangedPage.canReset(section, itemPage))
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root

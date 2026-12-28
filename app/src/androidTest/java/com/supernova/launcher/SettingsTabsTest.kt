@@ -3,6 +3,9 @@ package com.supernova.launcher
 import android.graphics.Rect
 import android.view.View
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -14,14 +17,15 @@ import androidx.test.uiautomator.Until
 import com.google.android.material.appbar.AppBarLayout
 import com.supernova.launcher.ui.settings.RowSpot
 import com.supernova.launcher.ui.settings.SettingsAdapter
-import com.supernova.launcher.ui.settings.SettingsTabBar
+import com.supernova.launcher.ui.settings.SettingsTabTitles
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-// Nebula: the tabs are a bar at the foot of the screen (SettingsTabBar), and
-// upstream's sideways swipe goes between them.
+// Nebula: the tabs are the large titles over the main lists
+// (SettingsTabTitles), and upstream's sideways swipe goes between them.
 @RunWith(AndroidJUnit4::class)
 class SettingsTabsTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -33,11 +37,11 @@ class SettingsTabsTest {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             swipe(toNext = true)
             assertTrue(shows(R.string.launcher_palette))
-            scenario.onActivity { it.assertShows(1, R.string.style_tab) }
+            scenario.onActivity { it.assertShows(1) }
 
             swipe(toNext = false)
             assertTrue(shows(R.string.default_launcher))
-            scenario.onActivity { it.assertShows(0, R.string.settings) }
+            scenario.onActivity { it.assertShows(0) }
         }
     }
 
@@ -54,7 +58,7 @@ class SettingsTabsTest {
             // The title has come all the way back.
             device.waitForIdle()
             scenario.onActivity { activity ->
-                activity.assertShows(1, R.string.style_tab)
+                activity.assertShows(1)
                 assertEquals(0, activity.findViewById<View>(R.id.settingsAppBar).top)
                 assertEquals(0, activity.rows().computeVerticalScrollOffset())
             }
@@ -62,24 +66,91 @@ class SettingsTabsTest {
     }
 
     @Test
-    fun themeOpensFromTheBarAndSurvivesRecreation() {
+    fun theTitlesScrollAwayAndTheSearchStays() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { it.findViewById<AppBarLayout>(R.id.settingsAppBar).setExpanded(false, false) }
+            instrumentation.waitForIdleSync()
+            scenario.onActivity { activity ->
+                val shown = Rect()
+                assertFalse(activity.findViewById<View>(R.id.settingsTabs).getGlobalVisibleRect(shown))
+                val search = activity.findViewById<View>(R.id.rootSearch)
+                assertTrue(search.getGlobalVisibleRect(shown))
+                assertEquals(search.height, shown.height())
+            }
+        }
+    }
+
+    @Test
+    fun theListHasTheScreenDownToTheNavigationBar() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
-                val bar = activity.findViewById<View>(R.id.settingsTabs)
-                assertTrue(bar.top >= activity.findViewById<View>(R.id.settingsCoordinator).bottom)
+                val coordinator = activity.findViewById<View>(R.id.settingsCoordinator)
+                val root = coordinator.parent as View
+                val insets = requireNotNull(ViewCompat.getRootWindowInsets(root))
+                val bar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+                assertEquals(root.height - root.paddingBottom, coordinator.bottom)
+                // Buttons under the page, or a handle over it that the last row clears.
+                assertTrue(root.paddingBottom + activity.rows().paddingBottom >= bar)
+            }
+        }
+    }
+
+    @Test
+    fun theTitlesAreReadAsTabs() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val tabs = activity.findViewById<View>(R.id.settingsTabs).createAccessibilityNodeInfo()
+                assertEquals(2, tabs.collectionInfo.columnCount)
+                listOf(R.id.tabSettings, R.id.tabStyle).forEachIndexed { place, id ->
+                    val title = activity.findViewById<View>(id)
+                    val info = title.createAccessibilityNodeInfo()
+                    assertEquals(place, info.collectionItemInfo.columnIndex)
+                    assertEquals(place == 0, info.isSelected)
+                    val role = AccessibilityNodeInfoCompat.wrap(info).roleDescription
+                    assertEquals(activity.getString(R.string.tab_short), role)
+                    assertTrue(title.isFocusable && title.isClickable)
+                    assertTrue(title.height >= TOUCH_DP * activity.resources.displayMetrics.density)
+                }
+            }
+        }
+    }
+
+    // The colours cross as the finger moves, and come back if it does.
+    @Test
+    fun theTitlesFollowTheSwipe() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val tabs = activity.findViewById<SettingsTabTitles>(R.id.settingsTabs)
+                val (strong, dimmed) = activity.titleColors()
+                tabs.follow(0.5f)
+                val (first, second) = activity.titleColors()
+                assertEquals(first, second)
+                assertTrue(first != strong && first != dimmed)
+                tabs.follow(1f)
+                assertEquals(dimmed to strong, activity.titleColors())
+                tabs.follow(0f)
+                assertEquals(strong to dimmed, activity.titleColors())
+            }
+        }
+    }
+
+    @Test
+    fun themeOpensFromItsTitleAndSurvivesRecreation() {
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
                 activity.assertHas(R.string.settings_section_icons)
                 // Theme keeps its row in the main list beside its tab.
                 activity.assertHas(R.string.style_tab)
                 activity.findViewById<View>(R.id.tabStyle).performClick()
-                activity.assertShows(1, R.string.style_tab)
+                activity.assertShows(1)
                 activity.assertHas(R.string.launcher_palette)
             }
             scenario.recreate()
             scenario.onActivity { activity ->
-                activity.assertShows(1, R.string.style_tab)
+                activity.assertShows(1)
                 activity.assertHas(R.string.launcher_palette)
                 activity.findViewById<View>(R.id.tabSettings).performClick()
-                activity.assertShows(0, R.string.settings)
+                activity.assertShows(0)
                 activity.assertHas(R.string.default_launcher)
             }
         }
@@ -104,18 +175,26 @@ class SettingsTabsTest {
     private fun SettingsActivity.assertHas(row: Int) =
         assertTrue((rows().adapter as SettingsAdapter).positionOf(RowSpot(row)) >= 0)
 
-    // The bar on that tab, which a screen reader calls selected, and the title its name.
-    private fun SettingsActivity.assertShows(tab: Int, title: Int) {
-        assertEquals(tab, findViewById<SettingsTabBar>(R.id.settingsTabs).current)
+    // That tab's title the strong one, which a screen reader calls selected.
+    private fun SettingsActivity.assertShows(tab: Int) {
+        assertEquals(tab, findViewById<SettingsTabTitles>(R.id.settingsTabs).current)
         assertEquals(tab == 0, findViewById<View>(R.id.tabSettings).isSelected)
         assertEquals(tab == 1, findViewById<View>(R.id.tabStyle).isSelected)
-        assertEquals(getString(title), findViewById<TextView>(R.id.rootTitle).text.toString())
+        val ink = getColor(R.color.settingsText)
+        val (first, second) = titleColors()
+        assertEquals(tab == 0, first == ink)
+        assertEquals(tab == 1, second == ink)
     }
+
+    private fun SettingsActivity.titleColors(): Pair<Int, Int> =
+        findViewById<TextView>(R.id.tabSettings).currentTextColor to
+            findViewById<TextView>(R.id.tabStyle).currentTextColor
 
     private companion object {
         const val TIMEOUT_MS = 5000L
         const val SWIPE_STEPS = 30
         const val EDGE_PART = 5
         const val ROW_DOWN = 10
+        const val TOUCH_DP = 48
     }
 }

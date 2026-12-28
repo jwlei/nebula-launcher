@@ -12,14 +12,6 @@ internal object ChangedPage {
 
     fun shows(searchActive: Boolean, query: CharSequence?): Boolean = searchActive && query.isNullOrBlank()
 
-    // The main list's title: the tab's, or Changed settings over that list.
-    @StringRes
-    fun title(styleTab: Boolean, changed: Boolean): Int = when {
-        changed -> R.string.changed_settings
-        styleTab -> R.string.style_tab
-        else -> R.string.settings
-    }
-
     // Nebula (Q9): shown as a page, as any sub-page is: the toolbar with its
     // back arrow and the list's title, no tabs. Only over the main lists: a
     // page's own search is a search in that page.

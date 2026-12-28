@@ -18,6 +18,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.databinding.ActivitySettingsBinding
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.databinding.ViewEditBarBinding
 import com.supernova.launcher.ui.EditBarView
@@ -29,6 +30,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.xmlpull.v1.XmlPullParser
 import java.util.Locale
+import kotlin.math.roundToInt
 
 // Nebula (#38): the app's texts on the narrowest usual phone, in every
 // language of AppLanguage.LANGUAGES and so in one added later. Every layout is
@@ -77,6 +79,32 @@ class TextFitTest {
         bar.place((WIDTH_DP * context.resources.displayMetrics.density).toInt(), Insets.NONE)
         faults(context, FrameLayout(context).apply { addView(bar) })
     }
+
+    // Whatever the second title needs, the first keeps the start and the line it
+    // has alone, where the pages' own titles are.
+    @Test
+    fun theSettingsTitlesStandApartAndTheFirstStaysPut() = eachLanguage { context ->
+        val views = ActivitySettingsBinding.inflate(LayoutInflater.from(context))
+        val alone = TextView(context, null, 0, R.style.Widget_Supernova_SettingsTitle)
+        alone.text = views.tabSettings.text
+        alone.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        val faults = faults(context, views.root).filter { it in titlesOf(views) }
+        val density = context.resources.displayMetrics.density
+        val first = views.tabSettings
+        val second = views.tabStyle
+        val apart = second.left >= first.right + (TITLE_GAP_DP * density).toInt() || second.top >= first.bottom
+        val start = (TITLE_GAP_DP * density).roundToInt()
+        val top = (TITLE_TOP_DP * density).roundToInt()
+        faults + listOfNotNull(
+            "the titles touch".takeUnless { apart },
+            "the first title moved".takeUnless {
+                first.left == start && first.top + first.baseline == top + alone.baseline
+            }
+        )
+    }
+
+    private fun titlesOf(views: ActivitySettingsBinding) =
+        listOf(views.tabSettings, views.tabStyle).map { "\"${it.text}\"" }
 
     // The media widget's request for access has more lines than an artist. Only
     // some of a view's methods are a widget's to call: a refused one throws.
@@ -178,6 +206,8 @@ class TextFitTest {
         const val CHANGES = 25
         const val COLUMNS = 4
         const val SIDE_DP = 16
+        const val TITLE_GAP_DP = 16
+        const val TITLE_TOP_DP = 24
         const val FIRST_CJK = '\u2E80'
         val FONT_SCALES = listOf(1f, 1.3f)
         val DENSITIES = listOf(420, 480)

@@ -165,7 +165,6 @@ enum class SettingsColors {
         fun resources(scheme: Scheme): Map<Int, Int> = mapOf(
             R.color.settingsPage to scheme.page,
             R.color.settingsCard to scheme.card,
-            R.color.settingsNav to scheme.card,
             R.color.settingsInk to scheme.ink,
             R.color.settingsInkSecondary to scheme.inkSecondary,
             R.color.settingsDivider to scheme.divider,
