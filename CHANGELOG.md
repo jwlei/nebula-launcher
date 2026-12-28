@@ -3,6 +3,130 @@
 What each Nebula release brings, newest first: its highlights, then what it
 added, fixed and adjusted. A line that answers a reported issue links to it.
 
+### 0.3.6.2 (2026-12-28)
+
+Highlights:
+- New animations for apps, the app drawer, folders, menus and search
+- Folder icons: many more layouts, also for individual folders
+- Home screen icons and folders can be resized like widgets
+- Change icon shows an app's icon in all your icon packs at once
+- Settings are easier to find, with a search that understands "make icons bigger"
+
+Added:
+- New animations to pick from on the Animations settings page
+  - App drawer opening: Rows rise, Circle, Card from dock or Slide from side
+  - App drawer closing: Drop away, Into the dock or Fade out
+  - App opening: Icon to card, Rising card or Neighbours part (nearby icons move)
+  - Shrink home screen (switch): it shrinks and darkens as an app opens
+  - Returning home: Icons settle in or Rows settle upward
+  - Home screen page transitions: Wheel, Columns follow or Swap in place
+  - Folder opening: Apps fly out, Unfold or Fan
+  - Long-press menu opening: Rows cascade or Unroll
+  - Search window opening: Grow from search bar
+  - Animate notification dots (switch): a dot grows in and shrinks away
+  - Dropped icons and widgets settle into place with an animation
+- Folder icons
+  - Added more layouts for the small apps inside the icon ([#13](https://github.com/jwlei/nebula-launcher/issues/13))
+  - The size of the small apps can be adjusted
+  - Background can be turned off
+  - Individual folders can have a different icon layout, app size and background
+- Icons
+  - Change icon page: every icon pack's icon for the app, recently used packs on top ([#18](https://github.com/jwlei/nebula-launcher/issues/18))
+  - Transparent, a new choice in Change icon: an invisible icon you can still tap ([#21](https://github.com/jwlei/nebula-launcher/issues/21))
+  - Show transparent icons, a switch that marks where they are with a checkerboard ([#20](https://github.com/jwlei/nebula-launcher/issues/20))
+  - Icon pack settings: a separate icon pack for the home screen, dock or folder apps
+- Home screen icons and folders
+  - Resize in their long-press menu: from one grid cell up to the whole page ([#19](https://github.com/jwlei/nebula-launcher/issues/19))
+  - Resize offers sizes at a tap: one cell (reset), 2 × 2 or 4 × 4 cells
+  - Grid precision, on the Widgets settings page: resize in steps down to 1/8 of a cell
+  - Tile background: a background behind a resized icon or folder, set on its Edit page
+- App drawer
+  - Tab bar setting "Tabs that don't fit": Swipe sideways or Several rows ([#24](https://github.com/jwlei/nebula-launcher/issues/24))
+  - Tabs other than All can have a different sort order, A-Z letters and scrollbar than All
+  - "New apps go to": the All tab, a tab named New, or a tab you pick
+  - A-Z scrollbar: "Fade the other letters' apps" (switch) after you slide along it ([#17](https://github.com/jwlei/nebula-launcher/issues/17))
+  - Sort button: Button placement by the tab bar, by the search bar or in it
+  - Search by index (letter grid) button: can also be placed right of the search bar
+- Search
+  - Contacts: buttons that open a chat in WhatsApp, Signal and similar apps ([#27](https://github.com/jwlei/nebula-launcher/issues/27))
+  - Contacts: calls in those apps are in the contact's long-press menu
+  - App drawer search bar at the bottom: best results at the Top or Bottom of the list
+  - Search settings page: Custom labels, so search results can differ from the app drawer
+  - Search settings: the larger card for the top result and its shortcuts can be turned off
+- New options for the home screen's edit mode
+  - Button labels can be turned off ([#11](https://github.com/jwlei/nebula-launcher/issues/11))
+  - Buttons can be reordered
+  - The edit mode title and Done button can be hidden ([#14](https://github.com/jwlei/nebula-launcher/issues/14))
+  - Page numbers show where a page will land while you drag it
+- "Remove empty pages" can remove every one: turn off "Keep one empty page" ([#22](https://github.com/jwlei/nebula-launcher/issues/22))
+- Home screen double tap also works on empty areas of widgets, including KWGT ([#25](https://github.com/jwlei/nebula-launcher/issues/25))
+- Choosing a gesture's action: swipe sideways between Actions, Apps and Shortcuts ([#23](https://github.com/jwlei/nebula-launcher/issues/23))
+- Custom labels for the home screen: a different label size, font and shadow there
+- Label shadow, on the Icons and labels settings page: color and strength
+- Folder gestures: a tap can open the first app, and a double tap can open the folder
+- Folders opened by a swipe (tap opens the first app): the icon can show all apps inside
+- Long-press menu scroll hint (soft edge, arrow or scrollbar) when the menu must scroll
+- Page dots: the home page can be marked with a house icon
+- Widgets page in Settings: a list of the widgets on your home screen, to open and style
+- Widget pages in Settings: Fine positioning, to move back a widget pushed off its page
+
+Fixed:
+- App icons sometimes became tiny until Nebula was restarted ([#12](https://github.com/jwlei/nebula-launcher/issues/12))
+- Dock and search bar shadows became dark boxes while the app drawer or feed opened ([#16](https://github.com/jwlei/nebula-launcher/issues/16))
+- Home screen search: the cursor was lost when you kept pressing Delete ([#26](https://github.com/jwlei/nebula-launcher/issues/26))
+- Home screen pages still slid into place with animations turned off ([#29](https://github.com/jwlei/nebula-launcher/issues/29))
+- A quick second swipe between home screen pages sometimes stayed on the same page
+- App drawer: the Sort button left an empty row above the apps ([#32](https://github.com/jwlei/nebula-launcher/issues/32))
+- Edit mode: the page dots and the plus button for a new page were not centered ([#10](https://github.com/jwlei/nebula-launcher/issues/10))
+- Holding the home screen to edit it sometimes turned the page when you let go
+- Settings sometimes crashed when the phone was rotated while a page was closing
+- Blurred backgrounds were sometimes stretched after leaving an app in landscape
+- Changing two app drawer or label settings quickly sometimes undid the first one
+- The background flashed when you opened a folder inside another folder
+- Home screen: app names were cut off too early on grids with many columns
+- Home screen widgets moved up behind the status bar could not be dragged back
+- App drawer search bar at the bottom: the first results were cut off at the top
+- Dragging an app in the app drawer: the "Home screen" target covered the top row of apps
+- Some app and app drawer animations still played with animations turned off
+- The Language setting did nothing on phones without a language screen for apps
+- Smaller faults in folder icons, the app drawer, search and with screen readers
+
+Adjusted:
+- Improved the grid shown while you drag or resize on the home screen ([#30](https://github.com/jwlei/nebula-launcher/issues/30))
+  - Dots mark the cell corners across the whole page, brightest near your finger
+  - Lines across the whole screen show every place the item can land
+  - Dark on a light wallpaper and light on a dark one, so it shows on both ([#31](https://github.com/jwlei/nebula-launcher/issues/31))
+  - A frame shows where the item will land, or that it makes a folder or does not fit
+  - Widgets and resized icons: guide lines show what they line up with
+  - Green lines confirm when a widget has equal space on both sides
+- Improved settings search
+  - Finds whole phrases and pages, and says why a row is greyed
+  - Ignores small words: "hide the dock" finds Show dock
+  - Lists a switch before the settings that depend on it
+- Settings pages in a new order, so that settings are easier to find
+  - Home screen, app drawer, dock and folders: Appearance comes before Layout
+  - Custom style (colors and blur for that part alone): now right under Appearance
+  - Tab bar page: new, with all settings for the app drawer's tab bar
+  - Folders page: settings for the folder icon first, then for the open folder
+  - The "Changed settings" list is now on the Backup page
+  - Launcher style (a list as home screen, beta) shows only when turned on in Labs
+- Even row spacing (rows keep room for two-line labels): now one switch for all screens
+- Custom labels (switch) on the App drawer, Folders and Search pages can change it there
+- Icons and labels settings page: lists every screen with labels, with a link to each
+- Improved automatic backups: each has a picture and a list of what a restore changes
+- Improved readability of What's new, which now opens as a full page
+- Improved settings previews: smaller, showing what you change, and tap to enlarge
+- Improved Animations settings page, now sorted into sections
+- Darken and blur behind folders: separate sliders for home screen and app drawer
+- App drawer: its animations can be turned off while other animations stay on
+- App drawer: recent apps at the top can now fill up to five rows
+- "Lock app order" is now "Lock app drawer": tabs, folders and its dock stay put too
+- Page overview (all home pages): can be set to always open as a grid or a carousel
+- "Large icon" in the home screen long-press menu was replaced by "Resize"
+- "Prioritize first icon" is now the folder icon layout "First app larger"
+- App opening animation Blink was removed: if you used it, you now get System default
+- Recent searches also works with "Keyboard learns from searches" turned off
+
 ### 0.3.6.1 (2026-12-24)
 
 Happy holidays, and thank you for using Nebula!

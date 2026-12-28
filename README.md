@@ -93,10 +93,17 @@ additions.
   and resized like a widget.
 - Icons and folders resized like widgets: drag an edge from one cell up to
   the whole grid, in whole cells or parts of one, as Grid precision is set.
+  Resize also offers one cell, 2 × 2 and 4 × 4 at a tap.
   A wide one has its name beside the icon, and a larger one
   can have a background in the widgets' style or in colors, an opacity and
   a blur of its own.
 - Empty pages removed when you leave them, all of them or all but one.
+- A grid while you drag or resize: dots on the cell corners, lines for every
+  place the item can land, and a frame that shows where it will land, that
+  it makes a folder, or that there is no room.
+- Edit mode with buttons you reorder, with or without their labels, and a
+  title and Done button that can be hidden.
+- Page dots, with a house icon for the home page if you like.
 - A dock of up to three rows, as a pill, rounded or square, with adjustable
   margins and padding, and round or square bottom corners.
 - A feed page beside the first home page, with cards for your calendar,
@@ -119,6 +126,10 @@ additions.
 - Tabs that don't fit on the bar are a swipe to the side, or in several rows.
 - The All tab can be moved, renamed and given a different icon.
 - Each tab can remember scroll position.
+- Tabs other than All can have a different sort order, alphabet bar and
+  scrollbar.
+- A Sort button and a Search by index button beside the tab bar, beside the
+  search bar or in it.
 - New apps can go to a tab named New, until you move or clear them, or
   straight to a tab you pick. With the All tab hidden, New shows by itself.
 - Apps at the top or, for easier reach, the bottom of the drawer while they
@@ -169,6 +180,10 @@ additions.
   and strength.
 - App opening animation: with Adaptive icon, an app opens out of the icon you
   tap and settles back on it.
+- Animations you pick, each previewed in Settings: how the app drawer opens
+  and closes, how apps open and how you return home, home page transitions,
+  and how folders, the long-press menu and the search window open. The app
+  drawer's can be turned off alone.
 - Themed icons in your wallpaper's colors or ones you choose, with or
   without a background. An app that ships no themed icon gets one
   generated from its own icon, so the whole screen matches, and any single
@@ -190,6 +205,10 @@ additions.
   full screen edge to edge. They can darken and blur what is behind them.
 - Columns, colors and how they open, for all folders or individual ones. The
   icon can be a preview of the apps inside or one you pick.
+- Folder icon layouts picked from a page of pictures, from a grid or a ring
+  to a carousel or the first app larger, with the size of the apps and the
+  background on or off, for all folders or individual ones.
+- A tap can open a folder's first app and a double tap the folder.
 - The folder's name at the top or the bottom, on the left, in the middle or on
   the right, and page dots when there are more apps than fit.
 - Create a folder from an app's menu, or add the app to one you have.
@@ -313,6 +332,14 @@ additions.
 - **More ways to shape it.** Pill-shaped dock, borders, padding and margins.
 - **Icons and folders of any size.** Resize one on the home screen like a
   widget, wide, tall or large, with a background if you want one.
+- **Animations to pick from.** How the app drawer, apps, folders, home pages,
+  the long-press menu and the search window open and close, each previewed
+  in Settings.
+- **Folder icon layouts.** Many ways to arrange the small apps in a folder's
+  icon, at the size you set, with or without a background, for all folders
+  or individual ones.
+- **A grid while you drag.** Dots, lines and a frame show every place an
+  icon, folder or widget can land, and where it will.
 
 ### Small but useful
 
