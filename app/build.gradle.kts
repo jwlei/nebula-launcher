@@ -1,3 +1,5 @@
+import java.security.KeyStore
+import java.security.MessageDigest
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -18,6 +20,19 @@ val keystoreProperties = Properties().apply {
         .map(rootProject::file)
         .firstOrNull { it.exists() }
         ?.inputStream()?.use(::load)
+}
+
+// Nebula: the SHA-256 of the release key's certificate. Google Play has the app's
+// name registered to this key, and an APK with another can't update Nebula.
+val releaseKeySha256 = rootProject.file("nebula/release-key.sha256").readText().trim()
+
+/** The SHA-256 of the certificate that the key in keystore.properties signs with. */
+fun signingKeySha256(): String {
+    val file = rootProject.file(keystoreProperties.getProperty("storeFile"))
+    val store = KeyStore.getInstance(file, keystoreProperties.getProperty("storePassword").toCharArray())
+    val alias = keystoreProperties.getProperty("keyAlias")
+    val certificate = store.getCertificate(alias) ?: throw GradleException("$file has no key named $alias")
+    return MessageDigest.getInstance("SHA-256").digest(certificate.encoded).joinToString("") { "%02x".format(it) }
 }
 
 // Nebula's own version, written out whole for F-Droid: nebula/release.properties.
@@ -246,6 +261,18 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
 // Unit tests bring detekt along, so a change that passes its tests can't
 // skip the static checks CI runs.
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach { finalizedBy("detekt") }
+
+// Nebula: nothing is signed for release with any key but Nebula's, an APK or a
+// bundle for Google Play. Without a keystore (GitHub, F-Droid) both come out unsigned.
+tasks.matching { it.name == "packageRelease" || it.name == "signReleaseBundle" }.configureEach {
+    doFirst {
+        if (keystoreProperties.isEmpty) return@doFirst
+        val found = signingKeySha256()
+        if (found != releaseKeySha256) {
+            throw GradleException("keystore.properties has the key $found, not Nebula's release key $releaseKeySha256")
+        }
+    }
+}
 
 // Release APKs carry the git revision, which AGP can't read in a git worktree
 // (.git is a file there): the APK then differs from F-Droid's build of the tag.

@@ -8,6 +8,8 @@ name: Reproducible build
 #   pushed, so one F-Droid would refuse is never published.
 # - when the release is published, from its tag, compared here the way F-Droid
 #   compares it.
+# It also checks that a published APK, a test build's too, is signed with
+# Nebula's release key (nebula/release-key.sha256).
 on:
   push:
     branches: [main]
@@ -38,6 +40,22 @@ permissions:
 # Actions are pinned to a commit, with the version it is beside it
 # (.github/dependabot.yml keeps them current).
 jobs:
+  signature:
+    if: github.event_name == 'release' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the released APK's signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'nebula-*.apk' --dir released
+          bash .github/scripts/signing-key.sh released/nebula-*.apk
   compare:
     # The rotating dev pre-release is not what F-Droid builds.
     if: github.event_name != 'release' || !github.event.release.prerelease
