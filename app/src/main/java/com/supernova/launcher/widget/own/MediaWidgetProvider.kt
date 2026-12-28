@@ -16,8 +16,6 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.widget.RemoteViews
-import androidx.core.graphics.get
-import androidx.core.graphics.scale
 import com.supernova.launcher.R
 import com.supernova.launcher.data.appLabel
 import com.supernova.launcher.notification.SupernovaNotificationListener
@@ -211,7 +209,7 @@ object MediaWatch {
     class Now(
         val title: String,
         val artist: String,
-        // A copy no larger than ART_MAX_PX, never the session's own.
+        // A copy no larger than the widgets need, never the session's own.
         val art: Bitmap?,
         val playing: Boolean,
         // The player's own screen, where it offers one.
@@ -240,12 +238,20 @@ object MediaWatch {
 
     private val sessions = MediaSessionManager.OnActiveSessionsChangedListener { adopt(it.orEmpty().filterNotNull()) }
 
+    // Nebula: the track, read as the player is taken up and as it says it
+    // changed. Players report their state as often as every second, and asking
+    // for the track with each brought its whole picture over again.
+    private var track: MediaTrack? = null
+
     private val changes = object : MediaController.Callback() {
-        override fun onPlaybackStateChanged(state: PlaybackState?) = publish()
-        override fun onMetadataChanged(metadata: MediaMetadata?) = publish()
+        override fun onPlaybackStateChanged(state: PlaybackState?) = publish(state)
+        override fun onMetadataChanged(metadata: MediaMetadata?) {
+            track = metadata?.let { MediaTrack.of(it, track) }
+            publish(controller?.playbackState)
+        }
         override fun onSessionDestroyed() {
             detach()
-            publish()
+            publish(null)
         }
     }
 
@@ -311,7 +317,7 @@ object MediaWatch {
         manager?.let { runCatching { it.removeOnActiveSessionsChangedListener(sessions) } }
         manager = null
         detach()
-        publish()
+        publish(null)
     }
 
     private fun adopt(all: List<MediaController>) {
@@ -323,35 +329,35 @@ object MediaWatch {
             detach()
             controller = next?.also { it.registerCallback(changes, main) }
         }
-        publish()
+        // Nebula: also for the player already followed, whose track may have
+        // changed before its callback was heard.
+        val metadata = controller?.let { runCatching { it.metadata }.getOrNull() }
+        track = metadata?.let { MediaTrack.of(it, track) }
+        publish(controller?.playbackState)
     }
 
     private fun detach() {
         controller?.let { runCatching { it.unregisterCallback(changes) } }
         controller = null
+        track = null
     }
 
     // Players report their state as often as every second: the widgets are
     // drawn again only when something they show has changed.
-    private fun publish() {
+    private fun publish(state: PlaybackState?) {
         val active = controller
-        val metadata = active?.let { runCatching { it.metadata }.getOrNull() }
-        val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
-        val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
-            ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty()
-        val picture = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-            ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        val state = active?.playbackState
+        val track = track
         val playing = state?.state == PlaybackState.STATE_PLAYING
-        val named = active != null && (title.isNotBlank() || artist.isNotBlank())
-        val art = picture?.let(::fingerprint)
+        val named = active != null && track != null && (track.title.isNotBlank() || track.artist.isNotBlank())
         // Nebula: the bar moves on its own; only a seek or a new length redraws.
         val progress = state?.let {
-            val length = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-            MediaProgress.of(length, it.position, it.lastPositionUpdateTime, it.playbackSpeed)
+            MediaProgress.of(track?.lengthMs ?: 0L, it.position, it.lastPositionUpdateTime, it.playbackSpeed)
         }
         val next = if (named) {
-            listOf(title, artist, playing, art, active?.sessionToken, progress?.durationMs, progress?.anchor(playing))
+            listOf(
+                track?.title, track?.artist, playing, track?.artKey, active?.sessionToken,
+                progress?.durationMs, progress?.anchor(playing)
+            )
         } else {
             null
         }
@@ -359,40 +365,11 @@ object MediaWatch {
         shown = next
         // Nebula: the player to resume once it stops.
         active?.packageName?.takeIf { named }?.let { pkg -> app?.let { LastPlayer.remember(it, pkg) } }
-        now = if (named) {
-            Now(title, artist, picture?.let(::bounded), playing, active?.sessionActivity, progress)
-        } else {
-            null
+        now = track?.takeIf { named }?.let {
+            Now(it.title, it.artist, it.art, playing, active?.sessionActivity, progress)
         }
         app?.let {
             OwnWidget.MEDIA.redraw(it)
             OwnWidget.GLANCE.redraw(it)
         }
-    }
-
-    // Size and a sparse sample of pixels: enough to tell covers apart.
-    private fun fingerprint(bitmap: Bitmap): Long {
-        var hash = bitmap.width * HASH_STEP + bitmap.height
-        for (i in 0 until SAMPLES) {
-            val x = (bitmap.width - 1) * (i % SAMPLE_SIDE) / (SAMPLE_SIDE - 1)
-            val y = (bitmap.height - 1) * (i / SAMPLE_SIDE) / (SAMPLE_SIDE - 1)
-            hash = hash * HASH_STEP + runCatching { bitmap[x, y] }.getOrDefault(0)
-        }
-        return hash
-    }
-
-    private fun bounded(source: Bitmap): Bitmap {
-        val scale = ART_MAX_PX.toFloat() / maxOf(source.width, source.height)
-        val width = (source.width * minOf(1f, scale)).toInt().coerceAtLeast(1)
-        val height = (source.height * minOf(1f, scale)).toInt().coerceAtLeast(1)
-        // Always a copy: the player may reuse or free its own.
-        return source.scale(width, height).let {
-            if (it === source) source.copy(Bitmap.Config.ARGB_8888, false) else it
-        }
-    }
-
-    private const val ART_MAX_PX = 480
-    private const val SAMPLE_SIDE = 4
-    private const val HASH_STEP = 31L
-    private const val SAMPLES = SAMPLE_SIDE * SAMPLE_SIDE
-}
+    }}
