@@ -4,8 +4,11 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Path
 import android.util.AttributeSet
+import android.view.View
 import android.widget.LinearLayout
 import androidx.core.graphics.withClip
+import androidx.core.view.children
+import com.supernova.launcher.R
 import com.supernova.launcher.ui.backdrop.drawFaded
 import com.supernova.launcher.ui.backdrop.fadesItself
 
@@ -37,6 +40,33 @@ open class DockBar @JvmOverloads constructor(
             field = value
             invalidate()
         }
+
+    // Nebula: the children's places in the order they are drawn, bottom first,
+    // by their tag_dock_layer (DockGridLayout); the touch goes the other way
+    // through it. Worked out anew once they change.
+    private var drawn: IntArray? = null
+    private val order: IntArray
+        get() = drawn?.takeIf { it.size == childCount }
+            ?: children.toList().withIndex().sortedBy { it.value.getTag(R.id.tag_dock_layer) as? Int ?: 0 }
+                .map { it.index }.toIntArray().also { drawn = it }
+
+    init {
+        isChildrenDrawingOrderEnabled = true
+        setOnHierarchyChangeListener(object : OnHierarchyChangeListener {
+            override fun onChildViewAdded(parent: View?, child: View?) {
+                drawn = null
+            }
+
+            override fun onChildViewRemoved(parent: View?, child: View?) {
+                drawn = null
+            }
+        })
+    }
+
+    override fun getChildDrawingOrder(childCount: Int, drawingPosition: Int): Int =
+        order.getOrElse(drawingPosition) { drawingPosition }
+
+    fun inDrawnOrder(): List<View> = order.map(::getChildAt)
 
     private var shape: Path? = null
 

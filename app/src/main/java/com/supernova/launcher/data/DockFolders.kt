@@ -10,14 +10,21 @@ internal object DockFolders {
     // a folder goes into another folder only (#369), never into one it
     // holds, and an item already in that folder stays.
     fun target(current: LauncherModel, moving: LauncherItem, rank: Int): LauncherItem? =
-        current.items.firstOrNull { it.container == ContainerType.DOCK && it.rank == rank && it.id != moving.id }
+        // Nebula: the top icon where several share the slot, whatever widget
+        // is there too: a docked widget goes into no folder.
+        slotIcon(current, rank, moving.id)
             ?.takeIf { slot ->
-                // Nebula: a docked widget goes into no folder.
                 moving.itemType != ItemType.WIDGET && moving.folderId != slot.id && when (slot.itemType) {
                     ItemType.FOLDER -> NestedFolders.canHold(current.items, slot.id, moving)
                     else -> foldable(moving) && foldable(slot)
                 }
             }
+
+    // Nebula: the icon, folder or shortcut in a dock slot, not a widget over
+    // or under it; the top one where a drop put two there (DockLayers).
+    fun slotIcon(current: LauncherModel, rank: Int, movingId: String?): LauncherItem? = current.items.lastOrNull {
+        it.container == ContainerType.DOCK && it.rank == rank && it.itemType != ItemType.WIDGET && it.id != movingId
+    }
 
     // folderId and folderName are the folder it makes's, if it makes one. An
     // item new to the layout (from the drawer) comes in with its own id.

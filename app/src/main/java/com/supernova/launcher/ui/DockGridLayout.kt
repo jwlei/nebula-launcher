@@ -14,10 +14,12 @@ import com.supernova.launcher.data.DockRows
 // lookup, the drag's reveal, the settle) keeps working; the first `columns`
 // are the bottom row, the next ones the row above it. A settings preview has
 // every slot the dock can have, hidden past its size: those take no place.
-// A slot with a widget in it (tag_dock_span, a Span) is laid out over the
-// cells the widget takes, to the right of its own and up from it; the slots
-// of those cells stay in their places, invisible, so each rank still has its
-// box (DockSpans).
+// A widget is not in a slot but on a layer of its own, added after them all
+// (tag_dock_span, a Span) and laid out over the cells it takes, to the right
+// of its own and up from it, so each rank keeps its slot (DockSpans). So is
+// an icon whose slot has another in it. What lies over what, slots with an
+// icon and layers alike, is their tag_dock_layer (DockBar.inDrawnOrder); a
+// slot with none is under them all.
 class DockGridLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -47,22 +49,18 @@ class DockGridLayout @JvmOverloads constructor(
     // Each row's height, bottom row first; kept, as measuring runs often.
     private val rowHeights = IntArray(DockRows.MAX)
 
-    // How many cells across and up a slot is laid out over.
-    class Span(val x: Int, val y: Int)
+    // The cells a layer is laid out over: from the page's slot `slot`, `x`
+    // across and `y` up.
+    class Span(val slot: Int, val x: Int, val y: Int)
 
     private fun spanOf(child: View): Span? = child.getTag(R.id.tag_dock_span) as? Span
 
     private val gridded: Boolean get() = isNotEmpty() && (rows > 1 || children.any { spanOf(it) != null })
 
-    // A slot's own cell on screen: its box, or for a slot laid out over
-    // several cells the bottom-left one of them.
+    // A slot's cell on screen.
     fun cellOnScreen(slot: View): android.graphics.Rect {
         val at = IntArray(2).also(slot::getLocationOnScreen)
-        val span = spanOf(slot)
-        val width = slot.width / (span?.x ?: 1).coerceAtLeast(1)
-        val height = slot.height / (span?.y ?: 1).coerceAtLeast(1)
-        val bottom = at[1] + slot.height
-        return android.graphics.Rect(at[0], bottom - height, at[0] + width, bottom)
+        return android.graphics.Rect(at[0], at[1], at[0] + slot.width, at[1] + slot.height)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -76,18 +74,14 @@ class DockGridLayout @JvmOverloads constructor(
         rowHeights.fill(0)
         // Each row as tall as its tallest slot, then every slot made exactly
         // its row's height, as the single row's MATCH_PARENT slots are.
-        // A slot over several cells asks for no height of its own: it takes
-        // what its rows come to.
+        // A layer asks for no height of its own: it takes what its rows
+        // come to.
         forEachShown { i, child ->
             val row = rowOf(i, cols)
-            if (spanOf(child) == null) {
-                child.measure(MeasureSpec.makeMeasureSpec(cellWidth(i % cols, width), MeasureSpec.EXACTLY), unspecified)
-                rowHeights[row] = maxOf(rowHeights[row], child.measuredHeight)
-            }
-            rowHeights[row] = maxOf(rowHeights[row], child.minimumHeight)
+            child.measure(MeasureSpec.makeMeasureSpec(cellWidth(i % cols, width), MeasureSpec.EXACTLY), unspecified)
+            rowHeights[row] = maxOf(rowHeights[row], child.measuredHeight, child.minimumHeight)
         }
-        forEachShown { i, child ->
-            val span = spanOf(child)
+        forEachPlaced { i, child, span ->
             val column = i % cols
             val row = rowOf(i, cols)
             val across = cellLeft((column + (span?.x ?: 1)).coerceAtMost(cols), width) - cellLeft(column, width)
@@ -111,10 +105,10 @@ class DockGridLayout @JvmOverloads constructor(
         }
         val cols = columns.coerceAtLeast(1)
         val width = r - l
-        forEachShown { i, child ->
+        forEachPlaced { i, child, span ->
             // Row 0 at the bottom: the rows above it come first from the top.
-            // A slot over several rows starts at the top of the highest.
-            val row = (rowOf(i, cols) + (spanOf(child)?.y ?: 1) - 1).coerceAtMost(rowHeights.size - 1)
+            // A layer over several rows starts at the top of the highest.
+            val row = (rowOf(i, cols) + (span?.y ?: 1) - 1).coerceAtMost(rowHeights.size - 1)
             var top = paddingTop
             for (above in row + 1 until rowHeights.size) top += rowHeights[above]
             val left = cellLeft(i % cols, width)
@@ -128,7 +122,16 @@ class DockGridLayout @JvmOverloads constructor(
         var shown = 0
         for (c in 0 until childCount) {
             val child = getChildAt(c)
-            if (child.visibility != GONE && shown < most) action(shown++, child)
+            if (child.visibility != GONE && spanOf(child) == null && shown < most) action(shown++, child)
+        }
+    }
+
+    // The slots drawn, then the layers with the slot each stands on.
+    private inline fun forEachPlaced(action: (Int, View, Span?) -> Unit) {
+        forEachShown { i, child -> action(i, child, null) }
+        for (c in 0 until childCount) {
+            val child = getChildAt(c)
+            spanOf(child)?.let { action(it.slot, child, it) }
         }
     }
 

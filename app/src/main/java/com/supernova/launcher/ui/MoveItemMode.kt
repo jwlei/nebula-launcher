@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DockSpans
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.PlacementSpots
 import com.supernova.launcher.data.PlacementSpots.Spot
@@ -115,7 +116,9 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
         val onPage = PlacementSpots.page(state.model, item, page, cols, rows)
         val slots = host.dockSlots()
         val inDock = if (state.prefs.dockEnabled) {
-            PlacementSpots.dock(state.model, item, slots.map { it.first }) { host.canMergeIntoDock(item.id, it) }
+            PlacementSpots.dock(state.model, item, slots.map { it.first }, DockSpans.Grid.of(state.prefs)) {
+                host.canMergeIntoDock(item.id, it)
+            }
         } else {
             emptyList()
         }

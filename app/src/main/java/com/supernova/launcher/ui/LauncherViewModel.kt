@@ -1004,6 +1004,11 @@ class LauncherViewModel(
     // What overlaps a placed item from below and above on its page.
     fun stacking(item: LauncherItem): WorkspaceGeometry.Stacking {
         val current = state.value
+        // Nebula: or in the dock's cells (DockLayers).
+        if (item.container == com.supernova.launcher.data.ContainerType.DOCK) {
+            val grid = com.supernova.launcher.data.DockSpans.Grid.of(current.prefs)
+            return com.supernova.launcher.data.DockLayers.stacking(current.model, item.id, grid)
+        }
         return WorkspaceGeometry.stacking(current.model, item, current.prefs.gridCols, current.prefs.gridRows)
     }
 
@@ -1174,9 +1179,9 @@ class LauncherViewModel(
         }
     }
 
-    fun moveItemToDock(itemId: String, rank: Int) {
+    fun moveItemToDock(itemId: String, rank: Int, trade: Boolean = false) {
         val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
-        persist { repository.moveItemToDock(itemId, rank, grid) }
+        persist { repository.moveItemToDock(itemId, rank, grid, trade) }
     }
 
     // Nebula: a widget in the dock (DockSpans): dropped there from a page or
@@ -1192,9 +1197,13 @@ class LauncherViewModel(
         viewModelScope.launch { if (!repository.addWidgetToDock(widget, hit, grid)) onRefused() }
     }
 
-    fun placeDockWidget(itemId: String, cells: com.supernova.launcher.data.DockSpans.Cells, home: Map<String, Int>) {
+    fun placeDockWidget(
+        itemId: String,
+        cells: com.supernova.launcher.data.DockSpans.Cells,
+        start: com.supernova.launcher.data.DockSpans.DragStart
+    ) {
         val grid = com.supernova.launcher.data.DockSpans.Grid.of(state.value.prefs)
-        persist { repository.placeDockWidget(itemId, cells, grid, home) }
+        persist { repository.placeDockWidget(itemId, cells, grid, start) }
     }
 
     fun resizeDockWidget(itemId: String, spanX: Int, spanY: Int, done: (Boolean) -> Unit = {}) {

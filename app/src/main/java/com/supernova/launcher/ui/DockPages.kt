@@ -91,8 +91,7 @@ class DockSlide(private val bar: DockBar) {
         if (!bar.isLaidOut || bar.width == 0 || bar.isEmpty()) return null
         val picture = Picture()
         val canvas = picture.beginRecording(bar.width, bar.height)
-        for (i in 0 until bar.childCount) {
-            val child = bar.getChildAt(i)
+        for (child in bar.inDrawnOrder()) {
             if (child.visibility != View.VISIBLE) continue
             canvas.withTranslation(child.left + child.translationX, child.top + child.translationY) {
                 child.draw(this)

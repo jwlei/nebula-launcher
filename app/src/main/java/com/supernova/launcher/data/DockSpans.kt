@@ -5,14 +5,38 @@ import com.supernova.launcher.modes.homePiece
 // Nebula: a widget in the home screen's dock. It is a dock item like any
 // other, stored at the rank of its bottom-left cell (DockRows), and takes
 // spanX cells to the right of it and spanY rows up from it, in whole cells.
+// What may lie over what is Dropping onto other items' choice, as on a page
+// (Overlap); which of two is on top is the list's order (DockLayers).
 // Everything here is the dock's cells alone, pure for tests: what is drawn on
 // which, where a dropped widget goes and what moves aside for it, and where
 // an icon dropped on a widget goes instead.
 object DockSpans {
 
+    // Which items keep others off their cells, as on a page
+    // (WorkspaceGeometry.takesCells): with WIDGETS a widget doesn't, with
+    // ANYTHING none does, and a Blur panel never does.
+    enum class Overlap {
+        NONE, WIDGETS, ANYTHING;
+
+        fun keepsOff(item: LauncherItem): Boolean = when {
+            item.isBlurPanel -> false
+            this == WIDGETS -> item.itemType != ItemType.WIDGET
+            else -> this == NONE
+        }
+
+        companion object {
+            // Both stored switches on reads as over anything (DropOverlap).
+            fun of(prefs: LauncherPrefs): Overlap = when {
+                prefs.overlapWhenPlacing -> ANYTHING
+                prefs.widgetOverlap -> WIDGETS
+                else -> NONE
+            }
+        }
+    }
+
     // The dock's cells: `columns` across and `rows` up, row 0 the bottom one,
-    // on each of `pages`.
-    data class Grid(val columns: Int, val rows: Int, val pages: Int) {
+    // on each of `pages`; and what may be put over what on them.
+    data class Grid(val columns: Int, val rows: Int, val pages: Int, val overlap: Overlap = Overlap.NONE) {
         val perPage: Int get() = columns * rows
         val slots: Int get() = perPage * pages
 
@@ -31,8 +55,10 @@ object DockSpans {
             rank in 0 until slots && column(rank) + spanX <= columns && row(rank) + spanY <= rows
 
         companion object {
-            fun of(prefs: LauncherPrefs): Grid =
-                Grid(prefs.dockCount.coerceAtLeast(1), DockRows.rows(prefs), prefs.dockPages.coerceAtLeast(1))
+            fun of(prefs: LauncherPrefs): Grid = Grid(
+                prefs.dockCount.coerceAtLeast(1), DockRows.rows(prefs), prefs.dockPages.coerceAtLeast(1),
+                Overlap.of(prefs)
+            )
         }
     }
 
@@ -62,39 +88,51 @@ object DockSpans {
     // which its page's layout keeps (modes/HomePiece).
     fun canDock(item: LauncherItem): Boolean = item.itemType == ItemType.WIDGET && item.homePiece == null
 
-    // What the dock draws, in rank order. Nothing is stored for a dock that
-    // changed its columns, rows or pages (an icon past the last slot waits
-    // there, DockRows.leftOut), so a widget is fitted as it is drawn: held
-    // inside its page's edges, and narrower, then shorter, where it would
-    // lie over another item's slot. Its stored size comes back with the room.
-    fun shown(items: List<LauncherItem>, grid: Grid): List<Block> {
-        val drawn = items.filter { it.container == ContainerType.DOCK && it.rank in 0 until grid.slots }
-            .sortedBy { it.rank }
-        val anchors = drawn.mapTo(HashSet()) { it.rank }
-        val claimed = HashSet<Int>()
-        return drawn.map { item ->
-            if (item.itemType != ItemType.WIDGET) return@map Block(item, 1, 1)
-            var wide = item.spanX.coerceIn(1, grid.columns - grid.column(item.rank))
-            var tall = item.spanY.coerceIn(1, grid.rows - grid.row(item.rank))
-            fun blocked() =
-                grid.cells(item.rank, wide, tall).any { it != item.rank && (it in anchors || it in claimed) }
-            while (wide > 1 && blocked()) wide--
-            while (tall > 1 && blocked()) tall--
-            claimed += grid.cells(item.rank, wide, tall)
-            Block(item, wide, tall)
+    // The other items as a widget's resize drag began: the ranks they had,
+    // and those it already lay over or under, which its new cells need not
+    // keep clear of, as on a page.
+    data class DragStart(val home: Map<String, Int> = emptyMap(), val under: Set<String> = emptySet()) {
+        companion object {
+            fun of(model: LauncherModel, itemId: String, grid: Grid): DragStart = DragStart(
+                model.items.filter { it.container == ContainerType.DOCK && it.id != itemId }
+                    .associate { it.id to it.rank },
+                DockLayers.sharing(model, itemId, grid)
+            )
         }
     }
 
-    // The cells under widgets that are not their own slot: no item is drawn
-    // in those, and a press there is the widget's.
-    fun covered(blocks: List<Block>, grid: Grid): Set<Int> =
-        blocks.filter { it.isWidget }.flatMapTo(HashSet()) { block -> block.cells(grid).filter { it != block.rank } }
+    // What the dock draws, in the list's order: a later one is drawn over an
+    // earlier one (DockLayers). Nothing is stored for a dock that
+    // changed its columns, rows or pages (an icon past the last slot waits
+    // there, DockRows.leftOut), so a widget is fitted as it is drawn: held
+    // inside its page's edges, and with nothing allowed over another item
+    // narrower, then shorter, where it would lie over one's slot (but for a
+    // Blur panel). Its stored size comes back with the room.
+    fun shown(items: List<LauncherItem>, grid: Grid): List<Block> {
+        val drawn = items.filter { it.container == ContainerType.DOCK && it.rank in 0 until grid.slots }
+        val keepsClear = { item: LauncherItem -> grid.overlap == Overlap.NONE && !item.isBlurPanel }
+        val anchors = drawn.filter(keepsClear).mapTo(HashSet()) { it.rank }
+        val claimed = HashSet<Int>()
+        val blocks = drawn.sortedBy { it.rank }.associate { item ->
+            if (item.itemType != ItemType.WIDGET) return@associate item.id to Block(item, 1, 1)
+            var wide = item.spanX.coerceIn(1, grid.columns - grid.column(item.rank))
+            var tall = item.spanY.coerceIn(1, grid.rows - grid.row(item.rank))
+            fun blocked() = keepsClear(item) &&
+                grid.cells(item.rank, wide, tall).any { it != item.rank && (it in anchors || it in claimed) }
+            while (wide > 1 && blocked()) wide--
+            while (tall > 1 && blocked()) tall--
+            if (keepsClear(item)) claimed += grid.cells(item.rank, wide, tall)
+            item.id to Block(item, wide, tall)
+        }
+        return drawn.map { blocks.getValue(it.id) }
+    }
 
     // A placed widget dropped on the dock cell `hit`: from a page (of `page`
     // columns and rows) it comes as wide and tall as its whole cells there, as
     // far as the dock has columns and rows, and narrower, then shorter, where
     // the dock has less room left; moved along the dock it keeps its size.
-    // The same model when the dock doesn't take it or has no room.
+    // It lands on top of what it lies over. The same model when the dock
+    // doesn't take it or has no room.
     fun docked(model: LauncherModel, itemId: String, hit: Int, grid: Grid, page: Pair<Int, Int>): LauncherModel {
         val widget = model.items.firstOrNull { it.id == itemId }?.takeIf(::canDock) ?: return model
         val sizes = if (widget.container == ContainerType.DOCK) {
@@ -103,7 +141,8 @@ object DockSpans {
             val (wide, tall) = WorkspaceGeometry.wholeSpans(WorkspaceGeometry.itemRect(widget, page.first, page.second))
             DockFit.Size(wide, tall).within(grid).andSmaller()
         }
-        return DockFit.dropped(model, widget, hit, sizes, grid) ?: model
+        return DockFit.dropped(model, widget, hit, sizes, grid)
+            ?.let { DockLayers.raised(model, it, itemId, grid) } ?: model
     }
 
     // A new widget (from the picker) dropped on `hit`, its spans the size
@@ -126,30 +165,32 @@ object DockSpans {
             minOf(grid.row(widget.rank), grid.rows - tall),
             minOf(grid.column(widget.rank), grid.columns - wide)
         )
-        return DockFit.fitted(model, widget, anchor, DockFit.Size(wide, tall), grid) ?: model
+        val under = DockLayers.sharing(model, itemId, grid)
+        return DockFit.fitted(model, widget, Cells(anchor, wide, tall), grid, under) ?: model
     }
 
     // A docked widget on the cells its resize frame is dragged to, at each
-    // step of the drag. `home`: the dock's other items' ranks as the drag
-    // began. They go back there first, so an icon that stepped aside as the
+    // step of the drag. The dock's other items go back to where they were as
+    // it began first, so an icon that stepped aside as the
     // widget grew has its slot again when it is made smaller in the same
-    // drag; then what is in the way steps aside as for a drop. The same
-    // model when there is no room.
-    fun placed(model: LauncherModel, itemId: String, cells: Cells, grid: Grid, home: Map<String, Int>): LauncherModel {
+    // drag; then what is in the way steps aside as for a drop, or is lain
+    // over. The same model when there is no room.
+    fun placed(model: LauncherModel, itemId: String, cells: Cells, grid: Grid, start: DragStart): LauncherModel {
         val widget = model.items.firstOrNull {
             it.id == itemId && it.container == ContainerType.DOCK && it.itemType == ItemType.WIDGET
         } ?: return model
-        val back = DockFit.atHome(model, itemId, grid, home)
-        val size = DockFit.Size(cells.spanX.coerceAtLeast(1), cells.spanY.coerceAtLeast(1))
-        return DockFit.fitted(back, widget, cells.anchor, size, grid) ?: model
+        val back = DockFit.atHome(model, itemId, grid, start.home)
+        val asked = Cells(cells.anchor, cells.spanX.coerceAtLeast(1), cells.spanY.coerceAtLeast(1))
+        return DockFit.fitted(back, widget, asked, grid, start.under) ?: model
     }
 
-    // Where an icon, folder or shortcut dropped on `rank` goes: there, or,
-    // when that is one of a widget's cells, the first free slot of the same
+    // Where an icon, folder or shortcut dropped on `rank` goes: there, over a
+    // widget too where that is allowed; else, when it is one of a widget's
+    // cells, the first free slot of the same
     // page; null when that page has none. A widget never trades places with
     // an icon: the icon's old place may be a folder, or a cell too small.
     fun landing(model: LauncherModel, rank: Int, movingId: String?, grid: Grid): Int? {
-        val blocks = shown(model.items.filter { it.id != movingId }, grid)
+        val blocks = shown(model.items.filter { it.id != movingId }, grid).filter { grid.overlap.keepsOff(it.item) }
         val underWidget = blocks.filter { it.isWidget }.flatMapTo(HashSet()) { it.cells(grid) }
         if (rank !in underWidget) return rank
         val taken = blocks.flatMapTo(HashSet()) { it.cells(grid) }
@@ -172,15 +213,14 @@ private object DockFit {
     }
 
     // The dock's other items back on the ranks they had (`home`), where no
-    // item that came since is on one of them.
+    // item that came since keeps them off one. Two may have shared a rank.
     fun atHome(model: LauncherModel, widgetId: String, grid: DockSpans.Grid, home: Map<String, Int>): LauncherModel {
         fun homed(item: LauncherItem) =
             item.container == ContainerType.DOCK && item.id != widgetId && item.id in home
         val newcomers = model.items.filter { it.container == ContainerType.DOCK && it.id != widgetId && !homed(it) }
-        val theirs = DockSpans.shown(newcomers, grid).flatMapTo(HashSet()) { it.cells(grid) }
-        val wanted = model.items.filter(::homed).map { home.getValue(it.id) }
-        val clear = wanted.none { it in theirs } && wanted.size == wanted.toSet().size
-        if (!clear) return model
+        val theirs = DockSpans.shown(newcomers, grid).filter { grid.overlap.keepsOff(it.item) }
+            .flatMapTo(HashSet()) { it.cells(grid) }
+        if (model.items.filter(::homed).any { home.getValue(it.id) in theirs }) return model
         return model.copy(items = model.items.map { if (homed(it)) it.copy(rank = home.getValue(it.id)) else it })
     }
 
@@ -199,30 +239,37 @@ private object DockFit {
         sizes: List<Size>,
         grid: DockSpans.Grid
     ): LauncherModel? = sizes.takeIf { hit in 0 until grid.slots }
-        ?.firstNotNullOfOrNull { fitted(model, widget, anchor(hit, it, grid), it, grid) }
+        ?.firstNotNullOfOrNull { fitted(model, widget, DockSpans.Cells(anchor(hit, it, grid), it.wide, it.tall), grid) }
 
-    // The widget on `size` cells from `anchor`. The icons on those cells move
-    // to the free slots of that page, then of the other pages; null when
+    // The widget on `cells`. The icons on those cells move
+    // to the free slots of that page, then of the other pages, then onto
+    // widgets where that is allowed; null when
     // there are too few, another widget is in the way, or the cells run off
-    // the page.
+    // the page. Nothing is in a Blur panel's way, nor what may be lain over,
+    // nor `under`, the items the widget already shared cells with.
     fun fitted(
         model: LauncherModel,
         widget: LauncherItem,
-        anchor: Int,
-        size: Size,
-        grid: DockSpans.Grid
+        cells: DockSpans.Cells,
+        grid: DockSpans.Grid,
+        under: Set<String> = emptySet()
     ): LauncherModel? {
-        val wanted = grid.cells(anchor, size.wide, size.tall).toSet()
+        val (anchor, wide, tall) = cells
+        val wanted = grid.cells(anchor, wide, tall).toSet()
         val others = DockSpans.shown(model.items.filter { it.id != widget.id }, grid)
-        val (inWay, clear) = others.partition { block -> block.cells(grid).any { it in wanted } }
+        val keepOff = others.filter { grid.overlap.keepsOff(it.item) }
+        val (touched, clear) = keepOff.partition { block -> block.cells(grid).any { it in wanted } }
+        val inWay = touched.filter { it.item.id !in under && !widget.isBlurPanel }
         val taken = wanted + clear.flatMap { it.cells(grid) }
+        val covered = DockLayers.covered(others, grid)
         val free = (grid.pageRanks(grid.page(anchor)) + (0 until grid.slots)).distinct().filter { it !in taken }
-        val room = grid.holds(anchor, size.wide, size.tall) && inWay.none { it.isWidget } && free.size >= inWay.size
+            .sortedBy { it in covered }
+        val room = grid.holds(anchor, wide, tall) && inWay.none { it.isWidget } && free.size >= inWay.size
         if (!room) return null
         val moved = inWay.mapIndexed { index, block -> block.item.id to free[index] }.toMap()
         val placed = WidgetUnits.withSteps(
             widget.copy(
-                container = ContainerType.DOCK, rank = anchor, spanX = size.wide, spanY = size.tall,
+                container = ContainerType.DOCK, rank = anchor, spanX = wide, spanY = tall,
                 cellX = 0, cellY = 0, workspaceX = null, workspaceY = null, folderId = null, overhangs = false
             ),
             WidgetUnits.WHOLES
@@ -230,6 +277,7 @@ private object DockFit {
         val items = model.items.map { item ->
             if (item.id == widget.id) placed else moved[item.id]?.let { item.copy(rank = it) } ?: item
         }
-        return model.copy(items = if (model.items.any { it.id == widget.id }) items else items + placed)
+        val next = model.copy(items = if (model.items.any { it.id == widget.id }) items else items + placed)
+        return moved.keys.fold(next) { now, id -> DockLayers.onTop(now, id, grid) }
     }
 }

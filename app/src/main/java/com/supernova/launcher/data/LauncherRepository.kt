@@ -403,13 +403,17 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
     }
 
-    // Nebula: with the dock's grid, an icon dropped on a docked widget's
-    // cells takes a free slot of that page, or stays where it was
-    // (DockSpans.landing).
-    suspend fun moveItemToDock(itemId: String, rank: Int, grid: DockSpans.Grid? = null) {
+    // Nebula: an icon dropped on a docked widget's cells lies over it, or
+    // takes a free slot of that page or stays where it was where that is not
+    // allowed (DockSpans.landing). trade: places with the icon there, though
+    // it may be lain over (a screen reader's step along the dock).
+    suspend fun moveItemToDock(itemId: String, rank: Int, grid: DockSpans.Grid, trade: Boolean) {
         mutate { current ->
-            val landing = if (grid == null) rank else DockSpans.landing(current, rank, itemId, grid)
-            landing?.let { movedToDock(current, itemId, it) } ?: current
+            val over = !trade && grid.overlap == DockSpans.Overlap.ANYTHING
+            DockSpans.landing(current, rank, itemId, grid)?.let { at ->
+                val moved = if (over) DockLayers.laidOver(current, itemId, at) else movedToDock(current, itemId, at)
+                DockLayers.raised(current, moved, itemId, grid)
+            } ?: current
         }
     }
 
@@ -433,8 +437,13 @@ class LauncherRepository(private val context: Context) {
 
     // Nebula: a docked widget on the cells its resize frame is dragged to
     // (DockSpans.placed).
-    suspend fun placeDockWidget(itemId: String, cells: DockSpans.Cells, grid: DockSpans.Grid, home: Map<String, Int>) {
-        mutate { current -> DockSpans.placed(current, itemId, cells, grid, home) }
+    suspend fun placeDockWidget(
+        itemId: String,
+        cells: DockSpans.Cells,
+        grid: DockSpans.Grid,
+        start: DockSpans.DragStart
+    ) {
+        mutate { current -> DockSpans.placed(current, itemId, cells, grid, start) }
     }
 
     // Nebula: a docked widget at another size, in the dock's cells.
@@ -1959,9 +1968,10 @@ class LauncherRepository(private val context: Context) {
             rows: Int,
             preferredPage: Int
         ): LauncherModel {
-            val displaced = current.items.firstOrNull {
-                it.container == ContainerType.DOCK && it.rank == rank
-            }
+            // Nebula: a widget there is lain over (DockSpans.landing), and so
+            // is the icon with Dropping onto other items on Over anything.
+            val displaced = DockFolders.slotIcon(current, rank, null)
+                .takeUnless { WorkspaceGeometry.allowPlacementOverlap }
             val movedOut = if (displaced == null) {
                 current.items
             } else {
@@ -2052,14 +2062,13 @@ class LauncherRepository(private val context: Context) {
                 current, items.filter { it.id !in existing && !(hasBar && it.homePiece == HomePiece.BAR) }
             )
             if (toRestore.isEmpty()) return current
-            val takenRanks = current.items.filter { it.container == ContainerType.DOCK }.map { it.rank }.toMutableSet()
+            val slots = DockLayers.Slots(current)
             val placed = toRestore.map { item ->
                 when (item.container) {
                     ContainerType.WORKSPACE -> resolvePlacement(current, item, cols, rows) ?: item
                     ContainerType.DOCK -> when {
-                        takenRanks.add(item.rank) -> item
-                        else -> (0 until dockSlots).firstOrNull { it !in takenRanks }
-                            ?.let { rank -> takenRanks.add(rank); item.copy(rank = rank) }
+                        slots.take(item) -> item
+                        else -> (0 until dockSlots).map { item.copy(rank = it) }.firstOrNull(slots::take)
                             ?: resolvePlacement(
                                 current,
                                 item.copy(
@@ -2087,9 +2096,7 @@ class LauncherRepository(private val context: Context) {
             // docks on cells of its own, where the dock has room for them
             // (DockSpans.docked, moveWidgetToDock).
             if (moving.itemType == ItemType.WIDGET) return current
-            val swapTarget = current.items.firstOrNull {
-                it.container == ContainerType.DOCK && it.rank == rank && it.id != moving.id
-            }
+            val swapTarget = DockFolders.slotIcon(current, rank, moving.id)
             // The icon in the slot trades places with the one dropped on it,
             // wherever that came from: another dock slot, a page cell (free
             // now), or a folder, whose place it takes. Only the page cell is

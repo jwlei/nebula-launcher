@@ -116,7 +116,7 @@ class DockSpansTest {
     @Test
     fun theFramesDragMovesIconsAsideAndGivesThemTheirSlotsBack() {
         val before = model(widget("w", 1, spanX = 1), app("a", 2), app("b", 3))
-        val home = mapOf("a" to 2, "b" to 3)
+        val home = DockSpans.DragStart(mapOf("a" to 2, "b" to 3))
         val wide = DockSpans.placed(before, "w", DockSpans.Cells(1, 3, 1), row, home)
         assertEquals(listOf(1, 2, 3), DockSpans.cellsOf(wide, "w", row))
         assertEquals(setOf(0, 4), setOf(wide.item("a").rank, wide.item("b").rank))
@@ -131,11 +131,12 @@ class DockSpansTest {
     @Test
     fun theFrameStopsWhereThereIsNoRoom() {
         val before = model(widget("w", 0, spanX = 2), widget("v", 2, spanX = 3))
-        assertSame(before, DockSpans.placed(before, "w", DockSpans.Cells(0, 3, 1), row, emptyMap()))
+        assertSame(before, DockSpans.placed(before, "w", DockSpans.Cells(0, 3, 1), row, DockSpans.DragStart()))
         val full = model(widget("w", 0), app("a", 1), app("b", 2), app("c", 3), app("d", 4))
-        assertSame(full, DockSpans.placed(full, "w", DockSpans.Cells(0, 2, 1), row, mapOf("a" to 1)))
+        val start = DockSpans.DragStart(mapOf("a" to 1))
+        assertSame(full, DockSpans.placed(full, "w", DockSpans.Cells(0, 2, 1), row, start))
         // Off the page's edge.
-        assertSame(before, DockSpans.placed(before, "w", DockSpans.Cells(0, 2, 2), row, emptyMap()))
+        assertSame(before, DockSpans.placed(before, "w", DockSpans.Cells(0, 2, 2), row, DockSpans.DragStart()))
     }
 
     @Test
@@ -213,7 +214,7 @@ class DockSpansTest {
         assertEquals(1 to 2, wide.spanX to wide.spanY)
         val cells = blocks.flatMap { it.cells(tall) }
         assertEquals(cells.size, cells.toSet().size)
-        assertEquals(setOf(4, 6), DockSpans.covered(blocks, tall))
+        assertEquals(setOf(0, 4, 5, 6), DockLayers.covered(blocks, tall))
     }
 
     @Test
@@ -234,5 +235,178 @@ class DockSpansTest {
         val docked = DockSpans.docked(model, "w", hit = 12, grid = tall, page = 5 to 6)
         assertEquals(listOf(8, 9, 12, 13), DockSpans.cellsOf(docked, "w", tall).sorted())
         assertEquals(10, docked.item("a").rank)
+    }
+
+    // --- Dropping onto other items, as on a page.
+
+    private val widgets = row.copy(overlap = DockSpans.Overlap.WIDGETS)
+    private val anything = row.copy(overlap = DockSpans.Overlap.ANYTHING)
+
+    private fun panel(id: String, rank: Int, spanX: Int, spanY: Int = 1) = widget(id, rank, spanX, spanY)
+        .copy(widgetProvider = "p/${com.supernova.launcher.widget.BlurPanels.PROVIDER_CLASS}")
+
+    private fun LauncherModel.order() = items.map { it.id }
+
+    @Test
+    fun theChoiceIsReadFromTheTwoStoredSwitches() {
+        fun of(overWidgets: Boolean, overAnything: Boolean) =
+            DockSpans.Overlap.of(LauncherPrefs(widgetOverlap = overWidgets, overlapWhenPlacing = overAnything))
+        assertEquals(DockSpans.Overlap.NONE, of(overWidgets = false, overAnything = false))
+        assertEquals(DockSpans.Overlap.WIDGETS, of(overWidgets = true, overAnything = false))
+        assertEquals(DockSpans.Overlap.ANYTHING, of(overWidgets = false, overAnything = true))
+        assertEquals(DockSpans.Overlap.ANYTHING, of(overWidgets = true, overAnything = true))
+    }
+
+    @Test
+    fun overWidgetsAWidgetLandsOnAnotherAndIconsStillStepAside() {
+        val before = model(pageWidget("w", 3, 1), widget("v", 0, spanX = 3), app("a", 3))
+        val docked = DockSpans.docked(before, "w", hit = 2, grid = widgets, page = 5 to 6)
+        assertEquals(listOf(1, 2, 3), DockSpans.cellsOf(docked, "w", widgets))
+        // Neither is drawn smaller, and the dropped one is on top.
+        assertEquals(listOf(0, 1, 2), DockSpans.cellsOf(docked, "v", widgets))
+        assertEquals("w", docked.items.last { it.itemType == ItemType.WIDGET }.id)
+        // To the slot with nothing in it, not onto the widget.
+        assertEquals(4, docked.item("a").rank)
+        // Refused with nothing allowed.
+        assertSame(before, DockSpans.docked(before, "v", hit = 9, grid = row, page = 5 to 6))
+        val full = model(pageWidget("w", 1, 1), widget("v", 0, spanX = 5))
+        assertSame(full, DockSpans.docked(full, "w", hit = 2, grid = row, page = 5 to 6))
+    }
+
+    @Test
+    fun anIconWithNoEmptySlotLeftStepsOntoAWidgetAndShows() {
+        val before = model(app("a", 4), pageWidget("w", 1, 1), widget("v", 0, spanX = 4))
+        val docked = DockSpans.docked(before, "w", hit = 4, grid = widgets, page = 5 to 6)
+        assertEquals(0, docked.item("a").rank)
+        assertEquals("a", DockLayers.topAt(docked, 0, null, widgets)?.id)
+    }
+
+    @Test
+    fun overAnythingNothingStepsAside() {
+        val before = model(pageWidget("w", 3, 1), app("a", 1), app("b", 2), widget("v", 3, spanX = 2))
+        val docked = DockSpans.docked(before, "w", hit = 2, grid = anything, page = 5 to 6)
+        assertEquals(listOf(1, 2, 3), DockSpans.cellsOf(docked, "w", anything))
+        assertEquals(listOf(1, 2, 3), listOf("a", "b", "v").map { docked.item(it).rank })
+        assertEquals(listOf("a", "b", "v", "w"), docked.order())
+    }
+
+    @Test
+    fun aBlurPanelLiesOverAndUnderAnythingWithEveryChoice() {
+        val fromPage = pageWidget("p", 5, 1).copy(widgetProvider = panel("p", 0, 5).widgetProvider)
+        val icons = model(app("a", 0), app("b", 1), app("c", 2), app("d", 3), app("e", 4), fromPage)
+        val docked = DockSpans.docked(icons, "p", hit = 2, grid = row, page = 5 to 6)
+        assertEquals(listOf(0, 1, 2, 3, 4), DockSpans.cellsOf(docked, "p", row))
+        assertEquals(listOf(0, 1, 2, 3, 4), listOf("a", "b", "c", "d", "e").map { docked.item(it).rank })
+        val under = model(panel("p", 0, 5), pageWidget("w", 2, 1))
+        val over = DockSpans.docked(under, "w", hit = 0, grid = row, page = 5 to 6)
+        assertEquals(listOf(0, 1), DockSpans.cellsOf(over, "w", row))
+        assertEquals(5, over.block("p", row).spanX)
+        assertEquals(3, DockSpans.landing(under, 3, "x", row))
+    }
+
+    @Test
+    fun anIconLandsOnAWidgetWhereThatIsAllowed() {
+        val model = model(app("x", 4), app("a", 3), widget("w", 0, spanX = 3))
+        assertEquals(1, DockSpans.landing(model, 1, "x", widgets))
+        assertEquals(1, DockSpans.landing(model, 1, "x", anything))
+        // On top of the widget, though it stood before it in the list.
+        val moved = LauncherRepository.movedToDock(model, "x", 0)
+        assertEquals(listOf(0, 0), listOf(moved.item("x").rank, moved.item("w").rank))
+        assertEquals("x", DockLayers.raised(model, moved, "x", widgets).order().last())
+        // On an icon: trades places over widgets only, lies on it over anything.
+        val traded = LauncherRepository.movedToDock(model, "x", 3)
+        assertEquals(listOf(3, 4), listOf(traded.item("x").rank, traded.item("a").rank))
+        val over = DockLayers.laidOver(model, "x", 3)
+        assertEquals(listOf(3, 3), listOf(over.item("x").rank, over.item("a").rank))
+    }
+
+    @Test
+    fun anIconTradedOntoAWidgetIsOnTopOfIt() {
+        val before = model(app("a", 4), widget("w", 0, spanX = 2), app("x", 1))
+        val after = DockLayers.raised(before, LauncherRepository.movedToDock(before, "x", 4), "x", widgets)
+        assertEquals(1, after.item("a").rank)
+        assertEquals("a", DockLayers.topAt(after, 1, null, widgets)?.id)
+    }
+
+    @Test
+    fun theFrameGrowsOverWhatMayBeLainOver() {
+        val before = model(widget("w", 0, spanX = 2), widget("v", 2, spanX = 2), app("a", 4))
+        fun grown(grid: DockSpans.Grid, wide: Int) = DockSpans.placed(
+            before, "w", DockSpans.Cells(0, wide, 1), grid, DockSpans.DragStart.of(before, "w", grid)
+        )
+        assertSame(before, grown(row, 3))
+        val wide = grown(widgets, 4)
+        assertEquals(listOf(0, 1, 2, 3), DockSpans.cellsOf(wide, "w", widgets))
+        assertEquals(listOf(2, 3), DockSpans.cellsOf(wide, "v", widgets))
+        assertEquals(before.order(), wide.order())
+        // Over anything the icon keeps its cell; over widgets only it has nowhere to step to.
+        assertEquals(listOf(0, 1, 2, 3, 4), DockSpans.cellsOf(grown(anything, 5), "w", anything))
+        assertEquals(4, grown(anything, 5).item("a").rank)
+        assertSame(before, grown(widgets, 5))
+    }
+
+    @Test
+    fun anIconAlreadyOnTheWidgetStaysWhenItIsResized() {
+        val before = model(widget("w", 0, spanX = 2), app("a", 1), app("b", 2))
+        val start = DockSpans.DragStart.of(before, "w", widgets)
+        assertEquals(setOf("a"), start.under)
+        val wide = DockSpans.placed(before, "w", DockSpans.Cells(0, 3, 1), widgets, start)
+        assertEquals(listOf(1, 3), listOf(wide.item("a").rank, wide.item("b").rank))
+        val back = DockSpans.placed(wide, "w", DockSpans.Cells(0, 1, 1), widgets, start)
+        assertEquals(listOf(1, 2), listOf(back.item("a").rank, back.item("b").rank))
+        assertEquals(1, DockSpans.resized(before, "w", 3, 1, widgets).item("a").rank)
+    }
+
+    @Test
+    fun frontAndBackSwapTwoThatShareCells() {
+        val before = model(panel("p", 0, 4), widget("w", 1, spanX = 2), app("a", 4))
+        val low = DockLayers.stacking(before, "p", row)
+        assertEquals(false to true, low.below to low.above)
+        val high = DockLayers.stacking(before, "w", row)
+        assertEquals(true to false, high.below to high.above)
+        val alone = DockLayers.stacking(before, "a", row)
+        assertEquals(false to false, alone.below to alone.above)
+        assertEquals("w", DockLayers.topAt(before, 1, null, row)?.id)
+        val sent = before.copy(items = WorkspaceGeometry.restacked(before.items, "w", toFront = false))
+        assertEquals("p", DockLayers.topAt(sent, 1, null, row)?.id)
+        val brought = sent.copy(items = WorkspaceGeometry.restacked(sent.items, "w", toFront = true))
+        assertEquals("w", DockLayers.topAt(brought, 1, null, row)?.id)
+        // Drawn in that order, whatever their ranks are.
+        assertEquals(listOf("w", "p", "a"), DockSpans.shown(sent.items, row).map { it.item.id })
+    }
+
+    @Test
+    fun aSmallerDockKeepsItemsThatLieOverEachOther() {
+        val model = model(panel("p", 0, 5), widget("w", 1, spanX = 3), app("a", 1), app("b", 1))
+        val narrow = DockSpans.Grid(columns = 3, rows = 1, pages = 1, overlap = DockSpans.Overlap.ANYTHING)
+        val blocks = DockSpans.shown(model.items, narrow)
+        assertEquals(listOf("p" to 3, "w" to 2, "a" to 1, "b" to 1), blocks.map { it.item.id to it.spanX })
+        assertEquals("b", DockLayers.inSlots(blocks).getValue(1).item.id)
+        // With nothing allowed the widget gives way as ever, the panel doesn't, and all are drawn.
+        val strict = DockSpans.shown(model.items, narrow.copy(overlap = DockSpans.Overlap.NONE))
+        assertEquals(4, strict.size)
+        assertEquals(3, strict.first { it.item.id == "p" }.spanX)
+        // Rows taken away: each still has a slot or waits, none is dropped.
+        val rows = DockRows.regrid(model(panel("p", 4, 4), widget("w", 4, spanX = 2), app("a", 0)), 4, 2, 1, 1)
+        assertEquals(setOf(0, 1, 2), rows.items.map { it.rank }.toSet())
+    }
+
+    @Test
+    fun anUndoPutsAnItemBackOnTheWidgetItLayOn() {
+        val left = model(panel("p", 0, 5), app("b", 1))
+        val back = LauncherRepository.restored(left, listOf(app("a", 0)), 5, 6, dockSlots = 5)
+        assertEquals(0, back.item("a").rank)
+        val panelBack = LauncherRepository.restored(model(app("a", 0)), listOf(panel("p", 0, 5)), 5, 6, dockSlots = 5)
+        assertEquals(0, panelBack.item("p").rank)
+        // A widget that keeps others off its slot still does.
+        val taken = LauncherRepository.restored(model(widget("w", 0)), listOf(app("a", 0)), 5, 6, dockSlots = 5)
+        assertEquals(1, taken.item("a").rank)
+    }
+
+    @Test
+    fun aFolderIsMadeWithTheIconAndNotTheWidgetInItsSlot() {
+        val model = model(app("a", 1), widget("w", 1), app("x", 3))
+        assertEquals("a", DockFolders.target(model, model.item("x"), 1)?.id)
+        assertNull(DockFolders.target(model(widget("w", 1), app("x", 3)), app("x", 3), 1))
     }
 }

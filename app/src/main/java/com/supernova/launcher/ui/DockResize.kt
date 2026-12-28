@@ -11,7 +11,6 @@ import android.view.View
 import android.view.ViewConfiguration
 import androidx.core.view.children
 import com.supernova.launcher.R
-import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DockSpans
 import com.supernova.launcher.widget.ResizeFrameLook
 import com.supernova.launcher.widget.edgeOf
@@ -27,7 +26,8 @@ import kotlin.math.roundToInt
 // one is drawn over the bar and writes each step it snaps to
 // (DockSpans.placed): the dock is drawn again with the widget on its new
 // cells and the icons in the way moved aside, and they come back as it is
-// made smaller in the same drag. An edge stops where the dock has no room.
+// made smaller in the same drag. An edge stops where the dock has no room,
+// and goes over what may be lain over (Dropping onto other items).
 // The activity hands it every touch first (track), as it does the page's.
 class DockResize(private val bar: DockGridLayout, private val viewModel: LauncherViewModel) {
 
@@ -155,8 +155,8 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
         private var start = Edges(0, 1, 0, 1)
         private var cellWidth = 1
         private var cellHeight = 1
-        // The other items' ranks as the drag began (DockSpans.placed).
-        private var home: Map<String, Int> = emptyMap()
+        // The dock's other items as the drag began (DockSpans.placed).
+        private var others = DockSpans.DragStart()
 
         fun press(rawX: Float, rawY: Float): Press {
             val box = onScreen(cells)?.takeIf { bar.isShown } ?: return Press.OUTSIDE
@@ -179,9 +179,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
             start = Edges.of(cells, grid())
             cellWidth = (box.width() / cells.spanX).coerceAtLeast(1)
             cellHeight = (box.height() / cells.spanY).coerceAtLeast(1)
-            home = viewModel.state.value.model.items
-                .filter { it.container == ContainerType.DOCK && it.id != itemId }
-                .associate { it.id to it.rank }
+            others = DockSpans.DragStart.of(viewModel.state.value.model, itemId, grid())
         }
 
         // The dragged edges go with the finger, a cell at a time, as far as
@@ -198,7 +196,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
             while (asked != now && !fits(asked.cells(page, grid))) asked = asked.towards(now)
             if (asked == now) return
             cells = asked.cells(page, grid)
-            viewModel.placeDockWidget(itemId, cells, home)
+            viewModel.placeDockWidget(itemId, cells, others)
             // A tick for each step it snaps to, as the page's frame has.
             bar.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             bar.invalidate()
@@ -206,7 +204,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
 
         private fun fits(asked: DockSpans.Cells): Boolean {
             val model = viewModel.state.value.model
-            return DockSpans.placed(model, itemId, asked, grid(), home) !== model
+            return DockSpans.placed(model, itemId, asked, grid(), others) !== model
         }
 
         override fun draw(canvas: Canvas) {

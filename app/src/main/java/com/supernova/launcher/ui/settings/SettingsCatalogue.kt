@@ -761,9 +761,9 @@ object SettingsCatalogue {
                 ),
                 // Nebula: with the Widgets page's switch, which was the narrower
                 // of the two, as one choice (DropOverlap).
-                rows.choice(
-                    R.string.drop_overlap, DropOverlap.entries, { DropOverlap.of(it) }, { it.label }
-                ) { viewModel.setAll(it.writes()) }
+                DropOverlap.row(rows, viewModel) {
+                    context.getString(R.string.drop_overlap_where, context.getString(DropOverlap.of(it).label))
+                }
                     // Nothing is dropped on a locked layout.
                     .waitsOn(R.string.lock_home_layout) { it.desktopLocked },
                 SettingItem.Toggle(
@@ -906,6 +906,11 @@ object SettingsCatalogue {
                     subtitle = R.string.dock_hide_on_launch_summary
                 ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Nebula: one choice for pages and the dock, on the page of the first.
+                seeAlso.row(
+                    DropOverlap.row(rows, viewModel) { context.getString(DropOverlap.of(it).label) },
+                    R.string.settings_section_home
+                ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Header(R.string.group_icons_labels),
                 // Size before labels, as the other pages have them (#269).
                 SettingItem.Toggle(

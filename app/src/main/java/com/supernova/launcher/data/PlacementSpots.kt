@@ -100,17 +100,23 @@ object PlacementSpots {
 
     // The dock's slots shown (ranks), in order: an empty one, the icon's own,
     // or one whose icon it can join (mergeable, as a drag's merge asks).
+    // Nebula: grid: a widget's own slot too, where it may be lain over.
     fun dock(
         model: LauncherModel,
         moving: LauncherItem,
         ranks: List<Int>,
+        grid: DockSpans.Grid? = null,
         mergeable: (Int) -> Boolean
     ): List<Dock> {
         if (moving.itemType == ItemType.WIDGET) return emptyList()
-        val docked = model.items.filter { it.container == ContainerType.DOCK }.associateBy { it.rank }
+        val docked = model.items.filter { it.container == ContainerType.DOCK }
+            // An icon that shares its slot with a widget is what is joined there.
+            .sortedBy { it.itemType != ItemType.WIDGET }.associateBy { it.rank }
         return ranks.mapIndexedNotNull { index, rank ->
             val there = docked[rank]
+            val over = grid?.takeIf { there?.itemType == ItemType.WIDGET }
             when {
+                over != null && DockSpans.landing(model, rank, moving.id, over) == rank -> Dock(rank, index + 1, null)
                 there == null || there.id == moving.id -> Dock(rank, index + 1, null)
                 mergeable(rank) -> Dock(rank, index + 1, there)
                 else -> null
