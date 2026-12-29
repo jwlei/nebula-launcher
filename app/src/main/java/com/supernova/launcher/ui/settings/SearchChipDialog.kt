@@ -45,18 +45,13 @@ internal object SearchChipDialog {
             val label = name.text.toString().trim()
             val template = url.text.toString().trim()
             when {
-                label.isEmpty() -> name.showError(R.string.group_name_required)
-                !CustomSearchChip.isValidTemplate(template) -> url.showError(R.string.search_chip_invalid)
+                label.isEmpty() -> DialogField.refuse(name, R.string.group_name_required)
+                !CustomSearchChip.isValidTemplate(template) -> DialogField.refuse(url, R.string.search_chip_invalid)
                 else -> {
                     onDone(CustomSearchChip(label, template, chip?.enabled ?: true))
                     dialog.dismiss()
                 }
             }
         }
-    }
-
-    private fun EditText.showError(message: Int) {
-        requestFocus()
-        error = context.getString(message)
     }
 }

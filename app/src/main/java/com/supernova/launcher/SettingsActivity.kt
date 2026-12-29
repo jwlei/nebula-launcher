@@ -2232,7 +2232,7 @@ class SettingsActivity : AppCompatActivity() {
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val url = input.text?.toString().orEmpty().trim()
             if (!com.supernova.launcher.search.WebEngine.isUsableUrl(url)) {
-                input.error = getString(R.string.search_web_custom_invalid)
+                com.supernova.launcher.ui.DialogField.refuse(input, R.string.search_web_custom_invalid)
                 return@setOnClickListener
             }
             viewModel.set(Pref.searchWebCustomUrl, url)
