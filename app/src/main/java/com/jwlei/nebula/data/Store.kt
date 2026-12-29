@@ -12,7 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 
 // An unreadable file is replaced rather than thrown on every read
 // (StoreRecovery).
-val Context.supernovaStore by preferencesDataStore(
+val Context.nebulaStore by preferencesDataStore(
     name = "supernova_store",
     produceMigrations = {
         listOf(

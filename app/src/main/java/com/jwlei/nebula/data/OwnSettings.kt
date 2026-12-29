@@ -11,8 +11,8 @@ import android.os.UserHandle
 import com.jwlei.nebula.R
 import com.jwlei.nebula.SettingsActivity
 
-// Super Launcher's Settings entry, listed only in Super Launcher itself. Other
-// launchers and pickers see one launcher entry for the app, Super Launcher; a
+// Nebula's Settings entry, listed only in Nebula itself. Other
+// launchers and pickers see one launcher entry for the app, Nebula; a
 // picker that kept one entry per app showed only Settings (#518). The entry
 // keeps the activity-alias's name it had as a launcher entry, so icons,
 // drawer groups and hidden-app choices made then still find it. No launcher

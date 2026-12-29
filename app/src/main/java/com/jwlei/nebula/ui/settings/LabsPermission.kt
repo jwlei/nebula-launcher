@@ -6,12 +6,12 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaAccessibilityService
-import com.jwlei.nebula.SupernovaDeviceAdmin
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.NebulaAccessibilityService
+import com.jwlei.nebula.NebulaDeviceAdmin
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.widget.own.ScreenTime
 
-// The Labs Permissions page, for Super Launcher's own: each permission and
+// The Labs Permissions page, for Nebula's own: each permission and
 // special access it can use, what for, and whether it has it now. Every one
 // is optional and asked for where its feature is switched on; this is the
 // place to see them together and change them.
@@ -48,10 +48,10 @@ enum class LabsPermission(
     val applies: Boolean get() = this != POST_NOTIFICATIONS || runtime.isNotEmpty()
 
     fun granted(context: Context): Boolean = when (this) {
-        NOTIFICATIONS -> SupernovaNotificationListener.isEnabled(context)
+        NOTIFICATIONS -> NebulaNotificationListener.isEnabled(context)
         USAGE_ACCESS -> ScreenTime.granted(context)
-        ACCESSIBILITY -> SupernovaAccessibilityService.isEnabled(context)
-        DEVICE_ADMIN -> SupernovaDeviceAdmin.isActive(context)
+        ACCESSIBILITY -> NebulaAccessibilityService.isEnabled(context)
+        DEVICE_ADMIN -> NebulaDeviceAdmin.isActive(context)
         else -> runtime.all { has(context, it) }
     }
 

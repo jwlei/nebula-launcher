@@ -2,7 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureDefaults
@@ -28,7 +28,7 @@ internal object GestureServiceRow {
             },
             onClick = explain,
             look = SettingItem.RowLook(icon = R.drawable.ic_settings_warn, warn = true),
-            visibleIf = { names(it).isNotEmpty() && !SupernovaAccessibilityService.isEnabled(context) }
+            visibleIf = { names(it).isNotEmpty() && !NebulaAccessibilityService.isEnabled(context) }
         ).apply { describedBy(R.string.gestures_need_accessibility_summary) }
     }
 

@@ -4,7 +4,7 @@ import android.view.View
 
 // Nebula: what a widget's view holds when Nebula draws the widget itself, in
 // place of what its provider would send (RemoteViews): an open folder
-// (FolderWidgetView). SupernovaWidgetHostView asks for it once and keeps it.
+// (FolderWidgetView). NebulaWidgetHostView asks for it once and keeps it.
 interface HostedContent {
     val view: View
 

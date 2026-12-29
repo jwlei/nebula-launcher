@@ -7,9 +7,9 @@ import android.view.View
 // the folder, the shortcut). Widgets and empty cells have no row.
 // open: the activity's own way to open a menu, so that Back, Home and a tap
 // beside it close this one too.
-class DrawerDockOverflow(private val open: (View, (SupernovaPopupMenu) -> Unit) -> SupernovaPopupMenu?) {
+class DrawerDockOverflow(private val open: (View, (NebulaPopupMenu) -> Unit) -> NebulaPopupMenu?) {
 
-    private var menu: SupernovaPopupMenu? = null
+    private var menu: NebulaPopupMenu? = null
 
     fun show(anchor: View, entries: List<FrequentAppsRowView.Entry>) {
         val rows = entries.filter { it.content == null }

@@ -59,7 +59,7 @@ class TopRowMenu(
 ) {
 
     // anchor: the icon held, which says whether it is one of the row's.
-    fun rows(menu: SupernovaPopupMenu, app: LaunchableApp, anchor: View) {
+    fun rows(menu: NebulaPopupMenu, app: LaunchableApp, anchor: View) {
         if (!offered(app)) return
         val context = host.context
         val inRow = drawer.inTopRow(anchor)

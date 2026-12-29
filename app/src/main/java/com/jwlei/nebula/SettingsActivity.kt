@@ -55,7 +55,7 @@ import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.gesture.GestureDefaults
 import com.jwlei.nebula.gesture.HomeButtonAction
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.Animations
 import com.jwlei.nebula.ui.ChoiceMenu
 import com.jwlei.nebula.ui.FolderIconDrawable
@@ -103,7 +103,7 @@ import com.jwlei.nebula.ui.theme.PaletteSourceMode
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.ThemeEngine
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -313,7 +313,7 @@ class SettingsActivity : AppCompatActivity() {
                     .setMessage(R.string.device_admin_off_message)
                     .setPositiveButton(R.string.turn_off) { _, _ ->
                         getSystemService(android.app.admin.DevicePolicyManager::class.java)
-                            ?.removeActiveAdmin(SupernovaDeviceAdmin.component(this))
+                            ?.removeActiveAdmin(NebulaDeviceAdmin.component(this))
                         // The admin goes a moment after the call returns.
                         binding.root.postDelayed({ render() }, 500)
                     }
@@ -323,7 +323,7 @@ class SettingsActivity : AppCompatActivity() {
                 runLogged("ask for device admin") {
                     startActivity(
                         Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                            .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, SupernovaDeviceAdmin.component(this))
+                            .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, NebulaDeviceAdmin.component(this))
                             .putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.lock_admin_explanation))
                     )
                 }
@@ -1283,7 +1283,7 @@ class SettingsActivity : AppCompatActivity() {
     // Style sheet) hidden as well. Without the accessibility service there
     // is no picture to take: why it is wanted first, then its screen.
     fun captureWallpaper(over: List<android.view.Window> = emptyList()) {
-        if (com.jwlei.nebula.SupernovaAccessibilityService.isEnabled(this)) {
+        if (com.jwlei.nebula.NebulaAccessibilityService.isEnabled(this)) {
             backdropCapture.now(over)
         } else {
             com.jwlei.nebula.ui.PermissionPrompts.explainAccessibility(this)
@@ -1527,7 +1527,7 @@ class SettingsActivity : AppCompatActivity() {
         if (isHomeRoleNeeded()) requestHomeRole() else openHomeSettings()
     }
 
-    // Super Launcher's language, apart from the phone's (#462, AppLanguage):
+    // Nebula's language, apart from the phone's (#462, AppLanguage):
     // the phone's, or one of those the app ships, each named in itself.
     // Nebula: Android 13 and later keep it in the phone's settings for the
     // app, which the row opens there. A phone without that screen (HyperOS)
@@ -1557,7 +1557,7 @@ class SettingsActivity : AppCompatActivity() {
                 else -> it.name
             }
         }
-        // A language set from outside (adb) that Super Launcher doesn't ship
+        // A language set from outside (adb) that Nebula doesn't ship
         // ticks nothing.
         val selected = if (current == null) 0 else AppLanguage.indexOf(current).let { if (it < 0) -1 else it + 1 }
         showChoice(R.string.app_language, labels, selected) { which ->
@@ -2712,7 +2712,7 @@ class SettingsActivity : AppCompatActivity() {
         ).map { (name, note) -> NotedOption.of(getString(name), getString(note), muted) }
         val current = methods.indexOf(viewModel.state.value.prefs.lockMethod)
         showChoice(R.string.lock_how, labels, current) { which ->
-            if (methods[which] != LockMethod.DEVICE_ADMIN || SupernovaDeviceAdmin.isActive(this)) {
+            if (methods[which] != LockMethod.DEVICE_ADMIN || NebulaDeviceAdmin.isActive(this)) {
                 viewModel.set(Pref.lockMethod, methods[which])
                 return@showChoice
             }
@@ -2748,13 +2748,13 @@ class SettingsActivity : AppCompatActivity() {
 
     private val deviceAdminLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            if (SupernovaDeviceAdmin.isActive(this)) viewModel.set(Pref.lockMethod, LockMethod.DEVICE_ADMIN)
+            if (NebulaDeviceAdmin.isActive(this)) viewModel.set(Pref.lockMethod, LockMethod.DEVICE_ADMIN)
             render()
         }
 
     private fun launchDeviceAdminRequest() {
         val intent = Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-            .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, SupernovaDeviceAdmin.component(this))
+            .putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, NebulaDeviceAdmin.component(this))
             .putExtra(
                 android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
                 getString(R.string.lock_admin_explanation)
@@ -2803,10 +2803,10 @@ class SettingsActivity : AppCompatActivity() {
     // file headed with the version and device a report needs, or clear it
     // once it has been sent so the next report holds only new crashes.
     private fun showCrashLog() {
-        val count = SupernovaApp.crashCount(this)
+        val count = NebulaApp.crashCount(this)
         // No crash, but the log may still hold failures the app carried on
         // from (Diagnostics), which are worth sending too.
-        val recovered = count == 0 && SupernovaApp.crashLog(this).length() > 0
+        val recovered = count == 0 && NebulaApp.crashLog(this).length() > 0
         if (count == 0 && !recovered) {
             Toast.makeText(this, R.string.crash_log_none, Toast.LENGTH_SHORT).show()
             return
@@ -2822,7 +2822,7 @@ class SettingsActivity : AppCompatActivity() {
             )
             .setPositiveButton(R.string.crash_log_share_button) { _, _ -> shareCrashLog() }
             .setNeutralButton(R.string.crash_log_clear) { _, _ ->
-                SupernovaApp.crashLog(this).delete()
+                NebulaApp.crashLog(this).delete()
                 render()
             }
             .setNegativeButton(R.string.cancel, null)
@@ -2834,12 +2834,12 @@ class SettingsActivity : AppCompatActivity() {
     // FileProvider exposes.
     private fun shareCrashLog() {
         runLogged("share crash log") {
-            val header = "${getString(R.string.app_name)} ${SupernovaApp.versionLabel(this)}\n" +
+            val header = "${getString(R.string.app_name)} ${NebulaApp.versionLabel(this)}\n" +
                 "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), " +
                 "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n"
             val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
             val file = java.io.File(dir, com.jwlei.nebula.ui.ExportNames.CRASH_LOG)
-            file.writeText(header + SupernovaApp.crashLog(this).readText())
+            file.writeText(header + NebulaApp.crashLog(this).readText())
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val send = Intent(Intent.ACTION_SEND)
                 .setType("text/plain")
@@ -3012,7 +3012,7 @@ class SettingsActivity : AppCompatActivity() {
                     // addressed purely by id, so a local instance works.
                     runLogged("delete widget ids") {
                         val host = android.appwidget.AppWidgetHost(
-                            applicationContext, SupernovaWidgetHost.HOST_ID
+                            applicationContext, NebulaWidgetHost.HOST_ID
                         )
                         widgetIds.forEach(host::deleteAppWidgetId)
                     }
@@ -3067,7 +3067,7 @@ class SettingsActivity : AppCompatActivity() {
     // The Test notification badge. The badge only shows with notification
     // access, so that is asked for first, as switching badges on does.
     private fun postTestBadge() {
-        if (!SupernovaNotificationListener.isEnabled(this)) {
+        if (!NebulaNotificationListener.isEnabled(this)) {
             com.jwlei.nebula.ui.PermissionPrompts
                 .explainNotificationAccess(this, R.string.notification_access_badges)
             return
@@ -3086,7 +3086,7 @@ class SettingsActivity : AppCompatActivity() {
         if (posted) {
             val app = applicationContext
             window.decorView.postDelayed({
-                SupernovaNotificationListener.reportNow(app) { Diagnostics.note("badge test", it) }
+                NebulaNotificationListener.reportNow(app) { Diagnostics.note("badge test", it) }
             }, BADGE_REPORT_DELAY_MS)
         }
         if (!posted) Toast.makeText(this, R.string.badge_test_blocked, Toast.LENGTH_LONG).show()

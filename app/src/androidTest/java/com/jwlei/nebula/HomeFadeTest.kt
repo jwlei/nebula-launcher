@@ -20,7 +20,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import androidx.viewpager2.widget.ViewPager2
 import com.jwlei.nebula.data.Pref
-import com.jwlei.nebula.data.supernovaStore
+import com.jwlei.nebula.data.nebulaStore
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.ui.DrawerStyle
@@ -57,7 +57,7 @@ class HomeFadeTest {
     @Before
     fun hangAWidgetBehindTheStatusBar() {
         runBlocking {
-            storeBefore = context.supernovaStore.data.first()
+            storeBefore = context.nebulaStore.data.first()
             preferences.set(Pref.disableAnimations, false)
             preferences.set(Pref.feedEnabled, true)
             preferences.set(Pref.drawerStyle, DrawerStyle.entries.first { it != DrawerStyle.PAGED_GRID })
@@ -99,7 +99,7 @@ class HomeFadeTest {
         if (::widget.isInitialized) onMain { (widget.parent as? ViewGroup)?.removeView(widget) }
         device.pressHome()
         runBlocking {
-            context.supernovaStore.edit { store ->
+            context.nebulaStore.edit { store ->
                 store.clear()
                 store += storeBefore
             }

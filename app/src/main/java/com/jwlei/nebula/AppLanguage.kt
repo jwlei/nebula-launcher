@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
-// Super Launcher's own language, apart from the phone's (#462): Settings >
+// Nebula's own language, apart from the phone's (#462): Settings >
 // Language on Android 12 and older, where the phone has no per-app
 // language. AppCompat stores the choice (autoStoreLocales in the manifest)
 // and puts it into its activities; after an upgrade to 13 it hands it to
@@ -21,7 +21,7 @@ object AppLanguage {
 
     class Language(val tag: String, val name: String)
 
-    // The languages Super Launcher ships, one per res/values-xx folder plus
+    // The languages Nebula ships, one per res/values-xx folder plus
     // res/values (en-US, res/resources.properties), with the tags the
     // generated locale config uses, so Android's own list and this one tick
     // the same entry. Each is named in itself, for someone who can't read
@@ -81,7 +81,7 @@ object AppLanguage {
             ?: languages.indexOfFirst { Locale.forLanguageTag(it.tag).language == language }
     }
 
-    // The name a tag is shown by: its own name when Super Launcher ships it,
+    // The name a tag is shown by: its own name when Nebula ships it,
     // else (set from outside the app) the name Java gives it in itself.
     fun nameOf(tag: String): String {
         LANGUAGES.getOrNull(indexOf(tag))?.let { return it.name }
@@ -95,19 +95,19 @@ object AppLanguage {
     // out, Settings offers it there too (SettingsActivity.chooseLanguage).
     val offered: Boolean get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
 
-    // Puts Super Launcher in `tag`, or back on the phone's language for null.
+    // Puts Nebula in `tag`, or back on the phone's language for null.
     // AppCompat makes every open screen again in it.
     fun set(context: Context, tag: String?) {
         if (tag == current()) return
         val locales = tag?.let(LocaleListCompat::forLanguageTags) ?: LocaleListCompat.getEmptyLocaleList()
         // Before the screens are made again, so they read the app's strings
         // (app list, smart folders) in the new language too.
-        (context.applicationContext as? SupernovaApp)?.useLanguage(locales.toLanguageTags())
+        (context.applicationContext as? NebulaApp)?.useLanguage(locales.toLanguageTags())
         AppCompatDelegate.setApplicationLocales(locales)
         keepPhoneDefault(context)
     }
 
-    // Super Launcher's own language, for what it formats itself (dates, numbers):
+    // Nebula's own language, for what it formats itself (dates, numbers):
     // the process default stays the phone's (keepPhoneDefault).
     fun locale(context: Context): Locale = context.resources.configuration.locales[0]
 
@@ -115,13 +115,13 @@ object AppLanguage {
     // default (Locale.getDefault) on every activity create, start and
     // configuration change. That default is shared with other apps' code
     // the launcher runs: their widgets format dates with it (a clock
-    // widget's TextClock showed its date in Super Launcher's language, #485).
+    // widget's TextClock showed its date in Nebula's language, #485).
     // Puts the phone's back right after AppCompat, in the same main-thread
-    // step, so no widget formats in between. Super Launcher's own strings come
+    // step, so no widget formats in between. Nebula's own strings come
     // from its resources and stay in its language.
     fun keepPhoneDefault(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
-        val app = context.applicationContext as? SupernovaApp ?: return
+        val app = context.applicationContext as? NebulaApp ?: return
         val phone = app.phoneLocales
         if (needsReset(Locale.getDefault(), phone[0])) LocaleList.setDefault(phone)
     }
@@ -131,10 +131,10 @@ object AppLanguage {
 
     // Android 12 and older: AppCompat's language reaches its activities
     // only, never the Application, which the view model, the app list and
-    // the services read their strings from. SupernovaApp hands out
+    // the services read their strings from. NebulaApp hands out
     // resources in it once the first activity has loaded the stored choice,
     // which AppCompat does as that activity is created.
-    fun install(app: SupernovaApp) {
+    fun install(app: NebulaApp) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return
         app.registerActivityLifecycleCallbacks(object : ActivityEvents() {
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {

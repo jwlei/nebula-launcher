@@ -20,7 +20,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_supernova" />
+        android:src="@drawable/ic_nebula_app" />
 
     <com.jwlei.nebula.ui.FadingTextView
         android:id="@+id/appLabel"

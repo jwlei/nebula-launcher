@@ -19,7 +19,7 @@ import java.io.File
 // Backup export and import through the system file picker, for every screen
 // that offers them (Settings, the first-run wizard). A field of the activity,
 // so both pickers are registered before it starts.
-// An import takes Super Launcher's own backup or another launcher's backup file,
+// An import takes Nebula's own backup or another launcher's backup file,
 // told apart by what is inside.
 //
 // Export and a confirmed restore finish across recreation. Preview belongs to
@@ -85,7 +85,7 @@ class BackupTransfer(
 
     // The file is read before anything changes, so an unreadable one fails
     // here; a readable one is confirmed, since it replaces the layout (and,
-    // for Super Launcher's own, every setting).
+    // for Nebula's own, every setting).
     private fun import(uri: Uri) = read {
         viewModel().readBackupFile(uri) to activity.displayName(uri)
     }

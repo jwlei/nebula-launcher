@@ -6,7 +6,7 @@ import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.theme.AccentTheme
 import android.content.Context
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaApp
+import com.jwlei.nebula.NebulaApp
 import android.graphics.Color
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.GlassPrefs
@@ -224,7 +224,7 @@ object SettingsCatalogue {
             on: (LauncherPrefs) -> Boolean
         ): SettingItem.Row =
             warningRow(context, R.string.feed_media_needs_access, summary, actions.openNotificationAccess) {
-                on(it) && !com.jwlei.nebula.notification.SupernovaNotificationListener.isEnabled(context)
+                on(it) && !com.jwlei.nebula.notification.NebulaNotificationListener.isEnabled(context)
             }
 
         // One of `values`, each named by a string resource; the subtitle is
@@ -2222,7 +2222,7 @@ object SettingsCatalogue {
                     actions.requestDeviceAdmin
                 ) {
                     it.lockMethod == LockMethod.DEVICE_ADMIN &&
-                        !com.jwlei.nebula.SupernovaDeviceAdmin.isActive(context)
+                        !com.jwlei.nebula.NebulaDeviceAdmin.isActive(context)
                 }
             ) + RootLockRow.section(context, viewModel, actions.pickRootLock)
         ),
@@ -2329,7 +2329,7 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.crash_log,
                     subtitle = {
-                        val count = SupernovaApp.crashCount(context)
+                        val count = NebulaApp.crashCount(context)
                         if (count == 0) {
                             context.getString(R.string.crash_log_none)
                         } else {
@@ -2372,7 +2372,7 @@ object SettingsCatalogue {
                 ).describedBy(R.string.labs_export_icons_summary)
             )
         ),
-        // Every access Super Launcher can ask for, each with its state; a tap
+        // Every access Nebula can ask for, each with its state; a tap
         // grants it or opens the system screen that does.
         SettingsSection(
             R.string.permissions,

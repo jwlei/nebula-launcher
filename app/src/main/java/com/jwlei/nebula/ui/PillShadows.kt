@@ -8,7 +8,7 @@ import com.jwlei.nebula.ui.backdrop.BackdropDrawable
 import com.jwlei.nebula.ui.backdrop.ShadowPainter
 import com.jwlei.nebula.ui.theme.SurfaceShadows
 
-// Nebula: the shadows of a Pills menu's rows (SupernovaPopupMenu), painted in
+// Nebula: the shadows of a Pills menu's rows (NebulaPopupMenu), painted in
 // one pass under all of them: a pill painting its own laid it over the pill
 // before it and under the see-through one after it, 4dp away. shadow: the one
 // to paint now, told whether any pill shows a blur; null for none.

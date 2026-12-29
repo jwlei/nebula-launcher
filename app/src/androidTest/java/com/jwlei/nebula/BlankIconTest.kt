@@ -111,7 +111,7 @@ class BlankIconTest {
     }
 
     private fun tile(large: Boolean, marksCells: Boolean): ItemIconBinding {
-        val themed = ContextThemeWrapper(context, R.style.Theme_Supernova)
+        val themed = ContextThemeWrapper(context, R.style.Theme_Nebula)
         val tile = ItemIconBinding.inflate(LayoutInflater.from(themed))
         tile.icon.setImageDrawable(blank)
         tile.root.marksCells = marksCells

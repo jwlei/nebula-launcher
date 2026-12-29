@@ -68,7 +68,7 @@ class PrivateSpaceCard(
         fun decorate(icon: Drawable?, item: LauncherItem): Drawable?
 
         // The title row's menu, opened modal from its button.
-        fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit)
+        fun showMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit)
 
         fun onShown(card: PopupWindow, adapter: FolderMemberAdapter)
 
@@ -238,7 +238,7 @@ class PrivateSpaceCard(
         }
     }
 
-    private fun addMenuRows(menu: SupernovaPopupMenu) {
+    private fun addMenuRows(menu: NebulaPopupMenu) {
         val catalog = viewModel.appCatalog()
         catalog.privateSpaceInstall()?.let { sender ->
             menu.addRow(activity.getString(R.string.private_space_install_apps), R.drawable.ic_menu_add) {

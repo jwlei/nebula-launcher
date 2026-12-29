@@ -240,7 +240,7 @@ object BlurPanels {
     fun redraw(id: Int? = null) {
         val views = synchronized(drawn) { drawn.filterValues { id == null || it == id }.keys.toList() }
         views.forEach { view ->
-            if (view is SupernovaWidgetHostView) {
+            if (view is NebulaWidgetHostView) {
                 WidgetLooks.apply(view)
             } else {
                 (view.background as? BlurPanelDrawable)?.refresh()

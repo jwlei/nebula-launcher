@@ -6,10 +6,10 @@ import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.core.app.NotificationManagerCompat
 import com.jwlei.nebula.HomeRole
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.ui.settings.BackdropSettings
@@ -40,16 +40,16 @@ internal object UpdateGuideGate {
 
     fun isDone(context: Context, step: UpdateGuide.Step): Boolean = when (step) {
         UpdateGuide.Step.HOME -> !HomeRole.isNeeded(context) && !HomeRole.isHeldButUnset(context)
-        UpdateGuide.Step.NOTIFICATIONS -> SupernovaNotificationListener.isEnabled(context)
-        UpdateGuide.Step.ACCESSIBILITY -> SupernovaAccessibilityService.isEnabled(context)
+        UpdateGuide.Step.NOTIFICATIONS -> NebulaNotificationListener.isEnabled(context)
+        UpdateGuide.Step.ACCESSIBILITY -> NebulaAccessibilityService.isEnabled(context)
     }
 
     private fun phone(context: Context, prefs: LauncherPrefs) = UpdateGuide.Phone(
         packageName = context.packageName,
         isHome = isDone(context, UpdateGuide.Step.HOME),
-        notificationAccess = SupernovaNotificationListener.isEnabled(context),
+        notificationAccess = NebulaNotificationListener.isEnabled(context),
         oldListenerListed = context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context),
-        accessibility = SupernovaAccessibilityService.isEnabled(context),
+        accessibility = NebulaAccessibilityService.isEnabled(context),
         blursWallpaper = BackdropSettings.blurs(prefs) && Backdrop.saved(context) != null
     )
 

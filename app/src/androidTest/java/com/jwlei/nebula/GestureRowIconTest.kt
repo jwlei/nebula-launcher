@@ -27,7 +27,7 @@ class GestureRowIconTest {
         instrumentation.runOnMainSync {
             // Never shown: its inflater makes the sheet's buttons Material ones,
             // as an activity's does.
-            val dialog = AppCompatDialog(instrumentation.targetContext, R.style.Theme_Supernova).apply { create() }
+            val dialog = AppCompatDialog(instrumentation.targetContext, R.style.Theme_Nebula).apply { create() }
             val context = dialog.context
             val shared = createBitmap(ICON_PX, ICON_PX).apply { eraseColor(Color.RED) }.toDrawable(context.resources)
             val home = ImageView(context).apply { setImageDrawable(shared) }

@@ -697,7 +697,7 @@
     <issue
         id="UseCompatLoadingForDrawables"
         message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="            ItemType.APP -> if (app == null) getDrawable(R.drawable.ic_supernova) else appItemIcon(item, app, onLate)"
+        errorLine1="            ItemType.APP -> if (app == null) getDrawable(R.drawable.ic_nebula_app) else appItemIcon(item, app, onLate)"
         errorLine2="                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/jwlei/nebula/LauncherActivity.kt"
@@ -708,7 +708,7 @@
     <issue
         id="UseCompatLoadingForDrawables"
         message="Use `AppCompatResources.getDrawable()`"
-        errorLine1="                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) } ?: getDrawable(R.drawable.ic_supernova)"
+        errorLine1="                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) } ?: getDrawable(R.drawable.ic_nebula_app)"
         errorLine2="                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/jwlei/nebula/LauncherActivity.kt"
@@ -722,7 +722,7 @@
         errorLine1="        return if (value.resourceId != 0) context.getDrawable(value.resourceId) else null"
         errorLine2="                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/ui/SupernovaPopupMenu.kt"
+            file="src/main/java/com/jwlei/nebula/ui/NebulaPopupMenu.kt"
             line="623"
             column="43"/>
     </issue>
@@ -1591,7 +1591,7 @@
         errorLine1="        setBackgroundDrawable(ColorDrawable(0))"
         errorLine2="                              ~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/ui/SupernovaPopupMenu.kt"
+            file="src/main/java/com/jwlei/nebula/ui/NebulaPopupMenu.kt"
             line="199"
             column="31"/>
     </issue>
@@ -1602,7 +1602,7 @@
         errorLine1="            topMargin = if (content.childCount > 0) context.dp(6) else 0"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/ui/SupernovaPopupMenu.kt"
+            file="src/main/java/com/jwlei/nebula/ui/NebulaPopupMenu.kt"
             line="386"
             column="29"/>
     </issue>
@@ -1613,7 +1613,7 @@
         errorLine1="            topMargin = if (content.childCount > 0) context.dp(6) else 0"
         errorLine2="                            ~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/ui/SupernovaPopupMenu.kt"
+            file="src/main/java/com/jwlei/nebula/ui/NebulaPopupMenu.kt"
             line="386"
             column="29"/>
     </issue>
@@ -1624,7 +1624,7 @@
         errorLine1="        (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.childCount > 0) context.dp(2) else 0"
         errorLine2="                                                                        ~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/ui/SupernovaPopupMenu.kt"
+            file="src/main/java/com/jwlei/nebula/ui/NebulaPopupMenu.kt"
             line="406"
             column="73"/>
     </issue>
@@ -1635,7 +1635,7 @@
         errorLine1="            child.visibility == View.VISIBLE &amp;&amp; scrollsVertically(child)"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/widget/SupernovaWidgetHost.kt"
+            file="src/main/java/com/jwlei/nebula/widget/NebulaWidgetHost.kt"
             line="223"
             column="13"/>
     </issue>
@@ -1741,11 +1741,11 @@
 
     <issue
         id="ClickableViewAccessibility"
-        message="Custom view `SupernovaWidgetHostView` overrides `onTouchEvent` but not `performClick`"
+        message="Custom view `NebulaWidgetHostView` overrides `onTouchEvent` but not `performClick`"
         errorLine1="    override fun onTouchEvent(ev: MotionEvent): Boolean {"
         errorLine2="                 ~~~~~~~~~~~~">
         <location
-            file="src/main/java/com/jwlei/nebula/widget/SupernovaWidgetHost.kt"
+            file="src/main/java/com/jwlei/nebula/widget/NebulaWidgetHost.kt"
             line="171"
             column="18"/>
     </issue>

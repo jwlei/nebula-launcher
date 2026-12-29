@@ -47,7 +47,7 @@
 
         <Button
             android:id="@+id/smartKindFolders"
-            style="@style/Widget.Supernova.Button.Segment"
+            style="@style/Widget.Nebula.Button.Segment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -55,7 +55,7 @@
 
         <Button
             android:id="@+id/smartKindTabs"
-            style="@style/Widget.Supernova.Button.Segment"
+            style="@style/Widget.Nebula.Button.Segment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -114,7 +114,7 @@
 
         <Button
             android:id="@+id/smartCancel"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Nebula.Button.Text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/cancel" />

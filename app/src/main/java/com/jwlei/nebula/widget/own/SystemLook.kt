@@ -8,7 +8,7 @@ import android.widget.RemoteViews
 import androidx.annotation.RequiresApi
 import com.jwlei.nebula.R
 import com.jwlei.nebula.ui.theme.PaletteSourceMode
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import com.jwlei.nebula.widget.WidgetTheme
 import com.jwlei.nebula.widget.widgetColorsOf
 
@@ -54,6 +54,6 @@ internal object SystemLook {
     // Nebula's home screen holds the widget: its id is one of Nebula's host's.
     // Unsure, it is taken as Nebula's, which keeps the look it had.
     fun inNebula(context: Context, widgetId: Int): Boolean = runCatching {
-        widgetId in AppWidgetHost(context, SupernovaWidgetHost.HOST_ID).appWidgetIds
+        widgetId in AppWidgetHost(context, NebulaWidgetHost.HOST_ID).appWidgetIds
     }.getOrDefault(true)
 }

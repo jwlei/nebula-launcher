@@ -91,7 +91,7 @@ data class BadgeState(
 
 // Notification dots are entirely the launcher's job on Android: the platform
 // exposes nothing unless we host a listener ourselves.
-class SupernovaNotificationListener : NotificationListenerService() {
+class NebulaNotificationListener : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
@@ -286,7 +286,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
 
         // The connected service, for clearing a notification from the popup.
         @Volatile
-        private var live: java.lang.ref.WeakReference<SupernovaNotificationListener>? = null
+        private var live: java.lang.ref.WeakReference<NebulaNotificationListener>? = null
 
         // Clears one notification, as a swipe in the shade does (#424).
         fun clear(key: String): Boolean {
@@ -301,7 +301,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
             if (connected || rebindAsked || !isEnabled(context)) return
             rebindAsked = true
             com.jwlei.nebula.runLogged("rebind notification listener") {
-                requestRebind(ComponentName(context, SupernovaNotificationListener::class.java))
+                requestRebind(ComponentName(context, NebulaNotificationListener::class.java))
             }
             com.jwlei.nebula.Diagnostics.note(
                 "badges: listener not connected",
@@ -347,7 +347,7 @@ class SupernovaNotificationListener : NotificationListenerService() {
         fun isEnabled(context: Context): Boolean =
             context.getSystemService(NotificationManager::class.java)
                 ?.isNotificationListenerAccessGranted(
-                    ComponentName(context, SupernovaNotificationListener::class.java)
+                    ComponentName(context, NebulaNotificationListener::class.java)
                 ) == true
 
         fun countFor(packageName: String, userHash: Int): Int =

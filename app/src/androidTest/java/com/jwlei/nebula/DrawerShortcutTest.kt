@@ -18,7 +18,7 @@ import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerShortcuts
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.Pref
-import com.jwlei.nebula.data.supernovaStore
+import com.jwlei.nebula.data.nebulaStore
 import com.jwlei.nebula.fixture.HomeApp
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -56,7 +56,7 @@ class DrawerShortcutTest {
     @Before
     fun askToAddOne() {
         runBlocking {
-            storeBefore = context.supernovaStore.data.first()
+            storeBefore = context.nebulaStore.data.first()
             preferences.set(Pref.drawerStyle, DrawerStyle.entries.first { it != DrawerStyle.PAGED_GRID })
             preferences.set(Pref.drawerSort, DrawerSort.ALPHA)
             preferences.set(Pref.drawerFrequentRow, false)
@@ -89,7 +89,7 @@ class DrawerShortcutTest {
     fun putTheSettingsBack() {
         device.pressHome()
         runBlocking {
-            context.supernovaStore.edit { store ->
+            context.nebulaStore.edit { store ->
                 store.clear()
                 store += storeBefore
             }

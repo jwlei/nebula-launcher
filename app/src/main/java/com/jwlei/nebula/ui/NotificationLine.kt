@@ -4,7 +4,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import com.jwlei.nebula.R
 
-// A notification line of the long-press menu (SupernovaPopupMenu).
+// A notification line of the long-press menu (NebulaPopupMenu).
 // Nebula: app, whose it is, in a folder's menu, by its icon in place of the
 // bell (#39).
 class NotificationLine(

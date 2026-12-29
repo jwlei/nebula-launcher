@@ -46,7 +46,7 @@ import com.jwlei.nebula.data.isLargeIcon
 import com.jwlei.nebula.data.uninstallIntent
 import com.jwlei.nebula.databinding.ActivityLauncherBinding
 import com.jwlei.nebula.runLogged
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import com.jwlei.nebula.widget.WidgetResizeFrame
 import com.jwlei.nebula.widget.WidgetSizing
 import kotlin.math.abs
@@ -294,7 +294,7 @@ class LiveDragController(
     // starts the drag lazily on the first real movement (beginLiveDrag, which
     // must still run inside the touch stream), dismissing the menu. A finger
     // lift instead upgrades the menu to a normal modal popup (makeModal).
-    var activeItemPopup: SupernovaPopupMenu? = null
+    var activeItemPopup: NebulaPopupMenu? = null
     // The windows (null: the activity's) with a finger on them now, as
     // routeGesture saw the presses and lifts. A menu opened in one with none
     // came from an accessibility service's long-press, which no lift or move
@@ -310,7 +310,7 @@ class LiveDragController(
     private var dragSourceView: View? = null
     // Nebula: the widget an icon was lifted out of (an open folder's). Let go
     // over it, the icon goes back to its place there.
-    private var dragOrigin: SupernovaWidgetHostView? = null
+    private var dragOrigin: NebulaWidgetHostView? = null
     // The desktop page the dragged item was picked up from: emptied by the
     // drag, it goes even while in view.
     private var dragSourcePage: Int? = null
@@ -721,7 +721,7 @@ class LiveDragController(
         // False: the menu alone, as under a locked desktop (a drawer folder
         // with none of its apps showing has nothing to put down).
         draggable: Boolean = true,
-        menu: (() -> SupernovaPopupMenu)?
+        menu: (() -> NebulaPopupMenu)?
     ) {
         pendingWindowDrag = null
         lockedArm = null
@@ -885,7 +885,7 @@ class LiveDragController(
         val prefs = viewModel.state.value.prefs
         dragSourceView = anchor
         dragOrigin = generateSequence(anchor.parent) { it.parent }
-            .firstNotNullOfOrNull { it as? SupernovaWidgetHostView }
+            .firstNotNullOfOrNull { it as? NebulaWidgetHostView }
         dragSourcePage = (payload as? DragPayload.ExistingItem)?.itemId?.let(::itemById)
             ?.takeIf { it.container == ContainerType.WORKSPACE }?.page
         dragFromDrawer = payload.isNew

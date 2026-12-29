@@ -10,7 +10,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.edit
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.runLogged
 
 // The special-access grants a setting or a gesture depends on: why it is
@@ -21,7 +21,7 @@ import com.jwlei.nebula.runLogged
 object PermissionPrompts {
 
     fun explainNotificationAccess(activity: Activity, @StringRes message: Int) {
-        if (SupernovaNotificationListener.isEnabled(activity)) return
+        if (NebulaNotificationListener.isEnabled(activity)) return
         MaterialAlertDialogBuilder(activity.dialogColors())
             .setTitle(R.string.notification_access_title)
             .setMessage(message)
@@ -74,9 +74,9 @@ object PermissionPrompts {
         return installer != "com.android.vending"
     }
 
-    // Super Launcher's own entry where the system has one (API 30+), else the list.
+    // Nebula's own entry where the system has one (API 30+), else the list.
     fun openNotificationAccess(context: Context) {
-        val component = ComponentName(context, SupernovaNotificationListener::class.java)
+        val component = ComponentName(context, NebulaNotificationListener::class.java)
         val detail = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component.flattenToString())

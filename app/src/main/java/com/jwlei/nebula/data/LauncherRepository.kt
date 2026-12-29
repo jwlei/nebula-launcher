@@ -55,7 +55,7 @@ class LauncherRepository(private val context: Context) {
     // build can't read shows as an empty one, but stays as it is (decode).
     // The store re-emits on every write to it, a changed setting included:
     // the document is decoded only when its own text has moved.
-    val modelFlow: Flow<LauncherModel> = context.supernovaStore.data
+    val modelFlow: Flow<LauncherModel> = context.nebulaStore.data
         .map { prefs -> prefs[StoreKeys.model] }
         .distinctUntilChanged()
         .map { raw -> decode(raw) ?: LauncherModel(version = CURRENT_MODEL_VERSION) }
@@ -97,11 +97,11 @@ class LauncherRepository(private val context: Context) {
     // the key goes. Not over a layout this build can't read.
     suspend fun retireFolderSortAz() {
         lock.withLock {
-            val values = context.supernovaStore.data.first()
+            val values = context.nebulaStore.data.first()
             val on = values[StoreKeys.retiredFolderSortAz] ?: return
             val current = decode(values[StoreKeys.model]) ?: return
             val sorted = if (on) FolderSort.allSorted(current) else current
-            context.supernovaStore.edit { prefs ->
+            context.nebulaStore.edit { prefs ->
                 if (sorted != current) prefs[StoreKeys.model] = json.encodeToString(sorted)
                 prefs.remove(StoreKeys.retiredFolderSortAz)
             }
@@ -110,7 +110,7 @@ class LauncherRepository(private val context: Context) {
 
     // False while the stored layout can't be decoded: nothing may act on the
     // empty stand-in, like the widget sweep freeing every id it doesn't see.
-    suspend fun modelReadable(): Boolean = decode(context.supernovaStore.data.first()[StoreKeys.model]) != null
+    suspend fun modelReadable(): Boolean = decode(context.nebulaStore.data.first()[StoreKeys.model]) != null
 
     suspend fun addAppToWorkspace(
         app: LaunchableApp,
@@ -226,7 +226,7 @@ class LauncherRepository(private val context: Context) {
 
     // Nebula: the drawer folders' own looks, by their groups' ids.
     private suspend fun drawerFolderLooks(): Map<String, FolderLook> =
-        DrawerExtras.decode(context.supernovaStore.data.first()[Pref.drawerExtras.key].orEmpty()).folderLooks
+        DrawerExtras.decode(context.nebulaStore.data.first()[Pref.drawerExtras.key].orEmpty()).folderLooks
 
     // A launcher action, an activity, or a legacy created shortcut: a SHORTCUT
     // item carrying an intentUri (and an optional snapshot icon) rather than an
@@ -478,7 +478,7 @@ class LauncherRepository(private val context: Context) {
     // build can't read is left as it is, as mutate leaves it.
     private suspend fun moveAppKeys(moves: Map<String, String>) = withContext(Dispatchers.Default) {
         lock.withLock {
-            context.supernovaStore.edit { prefs ->
+            context.nebulaStore.edit { prefs ->
                 prefs[StoreKeys.model]?.let(::decode)?.let { model ->
                     val overrides = AppKeyMoves.movedOverrides(model.appOverrides, moves)
                     if (overrides != model.appOverrides) {
@@ -1221,7 +1221,7 @@ class LauncherRepository(private val context: Context) {
     suspend fun writeAutoBackup(cause: AutoBackupName.Cause): Boolean = withContext(Dispatchers.IO) {
         lock.withLock {
             runLogged("write automatic backup") {
-                writeAutoBackup(context.supernovaStore.data.first(), cause)
+                writeAutoBackup(context.nebulaStore.data.first(), cause)
             }.isSuccess
         }
     }
@@ -1250,7 +1250,7 @@ class LauncherRepository(private val context: Context) {
             ?.sortedByDescending { it.name.removeSuffix(".json") }.orEmpty()
 
     suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
-        encodeBackup(context.supernovaStore.data.first())
+        encodeBackup(context.nebulaStore.data.first())
     }
 
     // Nebula: the drawer dock keeps a widget by its id alone, so the backup
@@ -1312,7 +1312,7 @@ class LauncherRepository(private val context: Context) {
         // Nebula: the apps not on this phone (SkippedApps).
         val droppedApps: List<SkippedApp>,
         val widgetsNeedingRebind: Int,
-        // Another launcher's items Super Launcher has no place for.
+        // Another launcher's items Nebula has no place for.
         val leftOut: Int = 0,
         // Nebula: the parts of another launcher's backup besides its home
         // screen, and whether that came too.
@@ -1387,7 +1387,7 @@ class LauncherRepository(private val context: Context) {
         )
     }
 
-    // One of Super Launcher's own backups, brought up to this build and this
+    // One of Nebula's own backups, brought up to this build and this
     // phone's profiles. Throws for a file that is none.
     private suspend fun readBackup(raw: String): BackupPayload {
         val payload = runCatching { backupJson.decodeFromString<BackupPayload>(raw) }.getOrElse {
@@ -1422,7 +1422,7 @@ class LauncherRepository(private val context: Context) {
         val carried = retired.copy(prefs = prefs)
         // Nebula: before anything is looked up here by its profile.
         val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
-        val now = LauncherPreferences.decode(context.supernovaStore.data.first())
+        val now = LauncherPreferences.decode(context.nebulaStore.data.first())
         return moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
     }
 
@@ -1447,7 +1447,7 @@ class LauncherRepository(private val context: Context) {
 
     // Another launcher's home screen in place of this one: its icons, folders
     // and widgets where they were, the grids sized to hold them. Everything
-    // else stays Super Launcher's: the other settings, per-app looks, feed cards.
+    // else stays Nebula's: the other settings, per-app looks, feed cards.
     internal suspend fun importLayout(
         picked: com.jwlei.nebula.data.imports.PickedLayout,
         currentPrefs: LauncherPrefs,
@@ -1530,7 +1530,7 @@ class LauncherRepository(private val context: Context) {
         // Nebula: private here counts too, in a backup from before it was.
         // Read before the restore below replaces it.
         val unnamed = SkippedApps.unnamed(payload.prefs) +
-            SkippedApps.unnamed(LauncherPreferences.decode(context.supernovaStore.data.first()))
+            SkippedApps.unnamed(LauncherPreferences.decode(context.nebulaStore.data.first()))
         val restoredPrefs = restoredPrefs(payload.prefs, widgetBound)
 
         if (!preview) {
@@ -1575,7 +1575,7 @@ class LauncherRepository(private val context: Context) {
         val extras = DrawerExtras.of(prefs)
         if (extras.dock.widgetIds().isEmpty()) return prefs
         val hostIds = android.appwidget.AppWidgetHost(
-            context, com.jwlei.nebula.widget.SupernovaWidgetHost.HOST_ID
+            context, com.jwlei.nebula.widget.NebulaWidgetHost.HOST_ID
         ).appWidgetIds.toSet()
         val dock = DockWidgetRestore.checked(extras.dock, hostIds, widgetBound)
         return if (dock == extras.dock) prefs else prefs.copy(drawerExtras = extras.copy(dock = dock).encode())
@@ -1583,7 +1583,7 @@ class LauncherRepository(private val context: Context) {
 
     private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
         lock.withLock {
-            context.supernovaStore.edit { prefs ->
+            context.nebulaStore.edit { prefs ->
                 if (snapshotFirst) snapshotBeforeReplace(prefs, AutoBackupName.Cause.RESTORE)
                 prefs[StoreKeys.model] = json.encodeToString(model)
                 LauncherPreferences.writeRestored(prefs, restoredPrefs)
@@ -1624,7 +1624,7 @@ class LauncherRepository(private val context: Context) {
     // with (LauncherViewModel.resetToDefaults), in the same edit.
     suspend fun resetToDefaults(fresh: LauncherPrefs, planted: List<LauncherItem> = emptyList()) {
         lock.withLock {
-            context.supernovaStore.edit { target ->
+            context.nebulaStore.edit { target ->
                 snapshotBeforeReplace(target, AutoBackupName.Cause.RESET)
                 target[StoreKeys.model] =
                     json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION, items = planted))
@@ -1810,11 +1810,11 @@ class LauncherRepository(private val context: Context) {
             lock.withLock {
                 // Never over a layout this build couldn't read: an edit to the
                 // empty stand-in would replace it for good.
-                val current = decode(context.supernovaStore.data.first()[StoreKeys.model]) ?: return@withLock
+                val current = decode(context.nebulaStore.data.first()[StoreKeys.model]) ?: return@withLock
                 val edited = shortcutsPlaced(block(current))
                 val next = AppItemEdits.stampNew(current, LargeIcons.withSmallIconsOffDesktop(edited))
                 if (next == current) return@withLock
-                context.supernovaStore.edit { prefs ->
+                context.nebulaStore.edit { prefs ->
                     prefs[StoreKeys.model] = json.encodeToString(next)
                     if (groups != null) LauncherPreferences.editDrawerGroups(prefs, groups)
                     if (extras != null) LauncherPreferences.editDrawerExtras(prefs, extras)

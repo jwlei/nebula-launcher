@@ -42,7 +42,7 @@ class IndexMenu(
     }
 
     // Each says what it will do, as the drawer's All tab menu does.
-    private fun addRows(menu: SupernovaPopupMenu) {
+    private fun addRows(menu: NebulaPopupMenu) {
         val offered = IndexReveal.offered(host.prefs())
         val shown = reveal
         if (offered.hidden) {

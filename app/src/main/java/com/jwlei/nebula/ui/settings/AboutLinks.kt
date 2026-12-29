@@ -7,7 +7,7 @@ import android.os.Build
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaApp
+import com.jwlei.nebula.NebulaApp
 
 // About's links and its What's new text.
 object AboutLinks {
@@ -26,7 +26,7 @@ object AboutLinks {
     // ids in .github/ISSUE_TEMPLATE/bug_report.yml). The person sees all of
     // it before anything is sent.
     fun newIssueUrl(context: Context): String {
-        val version = SupernovaApp.versionLabel(context).orEmpty()
+        val version = NebulaApp.versionLabel(context).orEmpty()
         val device = "${Build.MANUFACTURER} ${Build.MODEL}, " +
             "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})"
         return context.getString(R.string.about_source_url) + "/issues/new?template=bug_report.yml" +
@@ -43,11 +43,11 @@ object AboutLinks {
     fun translatingUrl(context: Context): String =
         context.getString(R.string.about_source_url) + "/blob/main/TRANSLATING.md"
 
-    // One line a report needs: Super Launcher's version, Android's version and
+    // One line a report needs: Nebula's version, Android's version and
     // the phone's maker and model.
     fun deviceDetails(context: Context): String = context.getString(
         R.string.about_device_details,
-        SupernovaApp.versionLabel(context).orEmpty(),
+        NebulaApp.versionLabel(context).orEmpty(),
         Build.VERSION.RELEASE,
         Build.VERSION.SDK_INT,
         "${Build.MANUFACTURER} ${Build.MODEL}"

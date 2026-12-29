@@ -16,7 +16,7 @@ import com.jwlei.nebula.ui.theme.HexColor
 import com.jwlei.nebula.ui.theme.WallpaperGradient
 
 // Nebula: what a Clock widget's style asks of Nebula's host view
-// (SupernovaWidgetHostView) beyond the widget's own views: the font, the
+// (NebulaWidgetHostView) beyond the widget's own views: the font, the
 // spacing of the digits, the gradient on its text and the shadow. Put on
 // after each update; the widget's updates set none of these, so they stay.
 object ClockDecor {

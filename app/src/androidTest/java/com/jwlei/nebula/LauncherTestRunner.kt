@@ -11,7 +11,7 @@ class LauncherTestRunner : AndroidJUnitRunner() {
     private var disposable = false
 
     override fun onCreate(arguments: Bundle) {
-        disposable = arguments.getString("supernovaDisposable") == "true"
+        disposable = arguments.getString("nebulaDisposable") == "true"
         super.onCreate(arguments)
     }
 
@@ -25,7 +25,7 @@ class LauncherTestRunner : AndroidJUnitRunner() {
                     LauncherItem(
                         id = "fixture-settings",
                         itemType = ItemType.APP,
-                        label = "Super Settings",
+                        label = "Nebula Settings",
                         packageName = targetContext.packageName,
                         className = "com.jwlei.nebula.SettingsLauncherAlias"
                     )

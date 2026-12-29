@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SnapHelper
 import com.jwlei.nebula.feed.CardFill
 import com.jwlei.nebula.feed.FillSnap
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 
 // "Fullscreen" cards in the feed list: their widget is sized to the
 // list's whole box, padding included (CardViewBinder.fillSpace), so the
@@ -166,10 +166,10 @@ class FeedFillPages(
         if (list != null) {
             val gap = list.context.dp(CardViewBinder.CARD_GAP_DP).toFloat()
             onScreen.forEach { row ->
-                val widget = widgetIn(row) as? SupernovaWidgetHostView ?: return@forEach
+                val widget = widgetIn(row) as? NebulaWidgetHostView ?: return@forEach
                 val pulled =
                     if (headerSpace > 0) (row.top.toFloat() / headerSpace).coerceIn(0f, 1f) else 0f
-                widget.cardInset = SupernovaWidgetHostView.CardInset(
+                widget.cardInset = NebulaWidgetHostView.CardInset(
                     x = list.paddingLeft * pulled,
                     y = gap * pulled,
                     radius = cornerRadiusPx() * pulled

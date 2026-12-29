@@ -28,7 +28,7 @@ class FolderBadgeTest {
     @Test
     fun cornerCountsReachAboveBothTheGridAndTheNextRow() = InstrumentationRegistry.getInstrumentation().runOnMainSync {
         val target = InstrumentationRegistry.getInstrumentation().targetContext
-        val context = ContextThemeWrapper(target, R.style.Theme_Supernova)
+        val context = ContextThemeWrapper(target, R.style.Theme_Nebula)
         val density = context.resources.displayMetrics.density
         val popup = FolderParts(context).takeCard()
         val grid = popup.folderGrid

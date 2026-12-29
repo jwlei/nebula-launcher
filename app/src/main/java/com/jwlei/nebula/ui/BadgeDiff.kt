@@ -1,7 +1,7 @@
 package com.jwlei.nebula.ui
 
 // Which apps' notification counts actually changed between two emissions of
-// SupernovaNotificationListener.badgeCounts.
+// NebulaNotificationListener.badgeCounts.
 //
 // The listener rebuilds its whole map on every post and removal, so most
 // emissions carry the same numbers as the last one - and a StateFlow replays

@@ -15,8 +15,8 @@ import com.jwlei.nebula.widget.BlurPanelDrawable
 import com.jwlei.nebula.widget.BlurPanels
 import com.jwlei.nebula.widget.LiveWidgets
 import com.jwlei.nebula.widget.LookText
-import com.jwlei.nebula.widget.SupernovaWidgetHost
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import com.jwlei.nebula.widget.own.OwnWidget
 import kotlin.math.roundToInt
 
@@ -39,11 +39,11 @@ internal class WidgetPagePreview private constructor(
     private val screen: View
 ) : FrameLayout(context) {
 
-    private val host = SupernovaWidgetHost(context.applicationContext, SupernovaWidgetHost.HOST_ID, live = false)
+    private val host = NebulaWidgetHost(context.applicationContext, NebulaWidgetHost.HOST_ID, live = false)
         .also { it.folderContent = shown.folder }
     private val stage = Stage(context)
     private val frame = StackFrame(context)
-    private var copy: SupernovaWidgetHostView? = null
+    private var copy: NebulaWidgetHostView? = null
     private var prefs: LauncherPrefs? = null
     private var cell = WidgetFit.Box(1, 1)
     private var scale = 1f
@@ -70,7 +70,7 @@ internal class WidgetPagePreview private constructor(
     // The widget's content as the system has it now, in a new view.
     private fun fetch(): Boolean {
         val next = runCatching { host.createView(context.applicationContext, shown.id, info) }.getOrNull()
-            as? SupernovaWidgetHostView ?: return false
+            as? NebulaWidgetHostView ?: return false
         next.contentScale = shown.scale()
         copy?.let(frame::removeView)
         copy = next
@@ -79,7 +79,7 @@ internal class WidgetPagePreview private constructor(
     }
 
     // Its cell on the home screen, from what can be read of it.
-    private fun findCell(view: SupernovaWidgetHostView): WidgetFit.Box {
+    private fun findCell(view: NebulaWidgetHostView): WidgetFit.Box {
         val kept = WidgetFit.Room.of(shown.margins(), density)
         val live = LiveWidgets.find(shown.id)
         if (live != null) {

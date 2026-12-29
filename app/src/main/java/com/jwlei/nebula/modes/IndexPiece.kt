@@ -8,7 +8,7 @@ import com.jwlei.nebula.ui.IndexReveal
 import com.jwlei.nebula.ui.IndexSearchPanel
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.LetterApps
-import com.jwlei.nebula.ui.SupernovaPopupMenu
+import com.jwlei.nebula.ui.NebulaPopupMenu
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceId
 
@@ -30,7 +30,7 @@ class IndexPiece(
         override fun toggleHidden() {
             showsHidden = !showsHidden
         }
-        override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) =
+        override fun showMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit) =
             this@IndexPiece.apps.showMenu(anchor, rows)
         override fun letters(reveal: IndexReveal) = reveal.letters(viewModel, apps.across())
         override fun appList(apps: LetterApps, update: Boolean, room: Int): View =

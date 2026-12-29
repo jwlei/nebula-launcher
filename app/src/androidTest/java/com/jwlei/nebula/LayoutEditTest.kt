@@ -50,8 +50,8 @@ import com.jwlei.nebula.data.imports.ImportPick
 import com.jwlei.nebula.data.imports.IntentText
 import com.jwlei.nebula.data.imports.LayoutConverter
 import com.jwlei.nebula.data.imports.PickedLayout
-import com.jwlei.nebula.data.supernovaStore
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.data.nebulaStore
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import kotlinx.serialization.json.Json
 import java.io.File
 import kotlin.math.abs
@@ -100,7 +100,7 @@ class LayoutEditTest {
     @Before
     fun rememberTheLayout() {
         runBlocking {
-            storeBefore = context.supernovaStore.data.first()
+            storeBefore = context.nebulaStore.data.first()
             prefsBefore = graph.preferences.snapshot()
             modelBefore = graph.repository.modelFlow.first()
             backup = graph.repository.exportBackup()
@@ -134,7 +134,7 @@ class LayoutEditTest {
     @After
     fun putTheLayoutBack() {
         runBlocking {
-            context.supernovaStore.edit { store ->
+            context.nebulaStore.edit { store ->
                 store.clear()
                 store += storeBefore
             }
@@ -896,7 +896,7 @@ class LayoutEditTest {
         // Restored the way Settings restores one: apps that are gone and
         // widgets no longer bound are judged for real.
         val manager = AppWidgetManager.getInstance(context)
-        val hostIds = SupernovaWidgetHost(context.applicationContext, SupernovaWidgetHost.HOST_ID).appWidgetIds.toSet()
+        val hostIds = NebulaWidgetHost(context.applicationContext, NebulaWidgetHost.HOST_ID).appWidgetIds.toSet()
         val result = graph.repository.importBackup(
             backup,
             isInstalled = { pkg, serial -> graph.catalog.keepsPlace(pkg, serial) },

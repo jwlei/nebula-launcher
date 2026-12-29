@@ -127,7 +127,7 @@ import com.jwlei.nebula.gesture.GestureTick
 import com.jwlei.nebula.gesture.HomeButtonAction
 import com.jwlei.nebula.gesture.HomeGestureDetector
 import com.google.android.material.snackbar.Snackbar
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.Animations
 import com.jwlei.nebula.ui.AppEditSheet
 import com.jwlei.nebula.ui.AppReturn
@@ -143,7 +143,7 @@ import com.jwlei.nebula.ui.PopupShortcuts
 import com.jwlei.nebula.ui.HomeOrientation
 import com.jwlei.nebula.ui.WallpaperScrollMode
 import com.jwlei.nebula.ui.MenuPlace
-import com.jwlei.nebula.ui.SupernovaPopupMenu
+import com.jwlei.nebula.ui.NebulaPopupMenu
 import com.jwlei.nebula.ui.snapToHalfCell
 import com.jwlei.nebula.ui.BadgeDiff
 import com.jwlei.nebula.ui.BadgeStyle
@@ -474,7 +474,7 @@ class LauncherActivity :
                 override fun decorate(icon: android.graphics.drawable.Drawable?, item: LauncherItem) =
                     itemIcons.withBadge(icon, item)
 
-                override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) {
+                override fun showMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit) {
                     drag.activeItemPopup?.dismiss()
                     val menu = newItemPopup()
                     rows(menu)
@@ -549,7 +549,7 @@ class LauncherActivity :
             showDrawerFolderPopup(from, folder, viewModel.drawerFolderApps(folder))
 
         override fun holdMember(
-            folder: LauncherItem, member: LauncherItem, from: View, more: (SupernovaPopupMenu) -> Unit
+            folder: LauncherItem, member: LauncherItem, from: View, more: (NebulaPopupMenu) -> Unit
         ) = drag.arm(from, DragPayload.ExistingItem(member.id)) {
             // No card to close, and the widget follows its folder by itself.
             folderMemberMenu(folder, member, from, closeFolder = {}, applied = {}).also {
@@ -558,10 +558,10 @@ class LauncherActivity :
             }
         }
 
-        override fun holdApp(app: LaunchableApp, from: View, more: (SupernovaPopupMenu) -> Unit) =
+        override fun holdApp(app: LaunchableApp, from: View, more: (NebulaPopupMenu) -> Unit) =
             drag.arm(from, DragPayload.DrawerApp(app)) { showDrawerItemMenu(from, app, more = more) }
 
-        override fun holdDrawerFolder(folder: DrawerGroup, from: View, more: (SupernovaPopupMenu) -> Unit) {
+        override fun holdDrawerFolder(folder: DrawerGroup, from: View, more: (NebulaPopupMenu) -> Unit) {
             val apps = viewModel.drawerFolderApps(folder)
             val draggable = viewModel.drawerFolderHasContent(folder)
             drag.arm(from, DragPayload.DrawerFolder(folder, apps), draggable = draggable) {
@@ -588,7 +588,7 @@ class LauncherActivity :
         }
     }
 
-    override fun folderContent(widget: com.jwlei.nebula.widget.SupernovaWidgetHostView) =
+    override fun folderContent(widget: com.jwlei.nebula.widget.NebulaWidgetHostView) =
         folderWidgets.view(widget)
 
     override fun chooseFolder(widgetId: Int) = folderWidgets.choose(widgetId)
@@ -598,14 +598,14 @@ class LauncherActivity :
 
     // The app drawer button of Search by index held, in the drawer or on the
     // home screen: its rows, then the page's settings.
-    private fun showIndexMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) =
+    private fun showIndexMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit) =
         privateSpaceCard.host.showMenu(anchor) { menu ->
             rows(menu)
             addPieceRows(menu, HomePiece.INDEX)
         }
 
     // A piece's rows in its menu, beside those every widget has.
-    private fun addPieceRows(menu: SupernovaPopupMenu, piece: HomePiece) {
+    private fun addPieceRows(menu: NebulaPopupMenu, piece: HomePiece) {
         if (piece == HomePiece.BAR) {
             addBarPieceRows(menu)
             return
@@ -624,7 +624,7 @@ class LauncherActivity :
     // The freely placed search bar's own rows: back to the fixed place it
     // had (at the bottom when it never had one), and its settings.
     // The way back takes it off the page: not on a locked home screen.
-    private fun addBarPieceRows(menu: SupernovaPopupMenu) {
+    private fun addBarPieceRows(menu: NebulaPopupMenu) {
         if (!desktopLocked) {
             menu.addRow(getString(R.string.search_bar_place_fixed), R.drawable.ic_menu_to_back) {
                 viewModel.editDesktopBar { it.placedAt(it.fixedPlace) }
@@ -845,7 +845,7 @@ class LauncherActivity :
             } else {
                 binding.root.viewTreeObserver.removeOnPreDrawListener(this)
                 // How many frames would have shown the old home screen.
-                if (held > 0) Log.d("Supernova", "restart_frames_held=$held")
+                if (held > 0) Log.d("Nebula", "restart_frames_held=$held")
                 held = 0
             }
             return !waiting
@@ -1053,7 +1053,7 @@ class LauncherActivity :
     }
 
     // The item as it sits on the home screen, on a transparent background.
-    private fun addExportPngRow(menu: SupernovaPopupMenu, view: View, name: String) {
+    private fun addExportPngRow(menu: NebulaPopupMenu, view: View, name: String) {
         if (!viewModel.state.value.prefs.labsExportPng) return
         menu.addRow(getString(R.string.export_png), R.drawable.ic_menu_export) {
             viewModel.pendingExportPng = runLogged("draw icon for PNG export") {
@@ -1426,13 +1426,13 @@ class LauncherActivity :
                 // Nebula: nothing is read for a home screen that shows none.
                 launch {
                     viewModel.state.map { it.loaded && (it.prefs.badges || it.prefs.popupNotifications) }
-                        .distinctUntilChanged().collect(SupernovaNotificationListener::follow)
+                        .distinctUntilChanged().collect(NebulaNotificationListener::follow)
                 }
                 // Nebula: the first after each start came while the launcher
                 // was away, as did what the listener then catches up with:
                 // drawn at rest (BadgePops).
                 var inView = false
-                SupernovaNotificationListener.badgeState.collect { badges ->
+                NebulaNotificationListener.badgeState.collect { badges ->
                     val previous = renderedBadges
                     val seen = previous.takeIf { inView && !badges.caughtUp }
                     inView = true
@@ -1855,7 +1855,7 @@ class LauncherActivity :
         // language the process default (#485; Android 9 has no post-start).
         AppLanguage.keepPhoneDefault(this)
         MainStallWatch.start()
-        SupernovaNotificationListener.homeShown(this, true)
+        NebulaNotificationListener.homeShown(this, true)
         viewModel.onShown(true)
         startedSinceResume = true
         wearUnseenColors()
@@ -1876,7 +1876,7 @@ class LauncherActivity :
         // one the system dropped: no badge would ever come (#344).
         if (viewModel.state.value.prefs.badges) {
             binding.root.postDelayed({
-                SupernovaNotificationListener.rebindIfDropped(applicationContext)
+                NebulaNotificationListener.rebindIfDropped(applicationContext)
             }, LISTENER_REBIND_CHECK_MS)
         }
     }
@@ -1904,7 +1904,7 @@ class LauncherActivity :
         if (::feed.isInitialized) feed.setInFront(false)
         runCatching { unregisterReceiver(dateChangeReceiver) }
         MainStallWatch.stop()
-        SupernovaNotificationListener.homeShown(this, false)
+        NebulaNotificationListener.homeShown(this, false)
         viewModel.onShown(false)
         super.onStop()
         wearLiveColors()
@@ -4395,7 +4395,7 @@ class LauncherActivity :
     // Where the model's default page sits in the pager (centred when looping).
     private fun defaultPagePosition(): Int = workspaceAdapter.centerPosition(defaultPage())
 
-    // An action another app asked for (a gesture app, Tasker, a Supernova
+    // An action another app asked for (a gesture app, Tasker, a Nebula
     // action shortcut): not a Home press, so none of the home-press logic
     // below. It runs now when the home screen is already in front, or once
     // the window has focus when it is still coming up.
@@ -5012,7 +5012,7 @@ class LauncherActivity :
         if (!com.jwlei.nebula.ui.PackageLock.guard(this, viewModel, userSerial, packageName, open)) open()
     }
 
-    // The resolved POPUP surface styles every SupernovaPopupMenu.
+    // The resolved POPUP surface styles every NebulaPopupMenu.
     private fun popupSurface(): com.jwlei.nebula.ui.theme.ResolvedSurface =
         com.jwlei.nebula.ui.theme.Styles.resolve(this, viewModel.state.value.prefs)
             .of(com.jwlei.nebula.ui.theme.SurfaceId.POPUP)
@@ -5020,8 +5020,8 @@ class LauncherActivity :
     // forItem: an app's, folder's or widget's own menu, whose actions can be
     // a row of icons (popupActionIcons); the smaller menus keep their labels.
     // tiles: its shortcuts can stand on tiles of their own (Group shortcuts).
-    private fun newItemPopup(forItem: Boolean = false, tiles: Boolean = true): SupernovaPopupMenu {
-        val menu = SupernovaPopupMenu(
+    private fun newItemPopup(forItem: Boolean = false, tiles: Boolean = true): NebulaPopupMenu {
+        val menu = NebulaPopupMenu(
             this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
             cardBackground = viewModel.state.value.prefs.popupCardBg,
             style = viewModel.state.value.prefs.popupStyle,
@@ -5049,7 +5049,7 @@ class LauncherActivity :
     // its badge counts (#388). opened: closes what the menu was opened on, as a
     // shortcut's row does; the dock and the drawer go here, as after a launch.
     private fun addNotificationRows(
-        menu: SupernovaPopupMenu, packageName: String?, userSerial: Long, shortcutId: String? = null,
+        menu: NebulaPopupMenu, packageName: String?, userSerial: Long, shortcutId: String? = null,
         opened: () -> Unit = {}
     ) {
         packageName ?: return
@@ -5061,7 +5061,7 @@ class LauncherActivity :
     // its badge counts them; each with its app's icon (#39). The newest of
     // them all has the place an app's own has, and as many lines.
     private fun addFolderNotificationRows(
-        menu: SupernovaPopupMenu, sources: List<MenuNotifications.Source>, opened: () -> Unit = {}
+        menu: NebulaPopupMenu, sources: List<MenuNotifications.Source>, opened: () -> Unit = {}
     ) = addNotificationRows(menu, sources, opened) { source ->
         val app = installedApp(source.packageName, source.userSerial) ?: return@addNotificationRows null
         val icon = viewModel.appCatalog().let { it.cachedIcon(app) ?: it.iconFor(app) }
@@ -5070,7 +5070,7 @@ class LauncherActivity :
     }
 
     private fun addNotificationRows(
-        menu: SupernovaPopupMenu,
+        menu: NebulaPopupMenu,
         sources: List<MenuNotifications.Source>,
         opened: () -> Unit,
         appOf: (MenuNotifications.Source) -> NotificationLine.App?
@@ -5081,14 +5081,14 @@ class LauncherActivity :
             val preview = waiting.preview
             shown += preview.key
             // A swipe clears it, unless the app made it one the shade won't.
-            val clear: (() -> Unit)? = preview.clearKey?.let { key -> { SupernovaNotificationListener.clear(key) } }
+            val clear: (() -> Unit)? = preview.clearKey?.let { key -> { NebulaNotificationListener.clear(key) } }
             val open = open@{
                 // The app's own tap intent; a stale one just no-ops.
                 val sent = runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
                 if (sent.getOrNull() == null) return@open
                 // Nebula: the shade clears one itself as it is tapped; sent from
                 // here it stayed, and its badge with it.
-                preview.tapClearKey?.let(SupernovaNotificationListener::clear)
+                preview.tapClearKey?.let(NebulaNotificationListener::clear)
                 // One that opens no screen (it only tells its app something)
                 // would leave the dock hidden with nothing over the home
                 // screen. Before Android 12 there is no asking.
@@ -5100,7 +5100,7 @@ class LauncherActivity :
             }
             return NotificationLine(preview.title, preview.text, clear, open, appOf(waiting.source))
         }
-        waitingNotifications(sources).take(SupernovaNotificationListener.PREVIEWS_SHOWN)
+        waitingNotifications(sources).take(NebulaNotificationListener.PREVIEWS_SHOWN)
             .forEach { menu.addNotification(lineOf(it)) }
         menu.nextNotification = {
             waitingNotifications(sources).firstOrNull { it.preview.key !in shown }?.let(::lineOf)
@@ -5115,7 +5115,7 @@ class LauncherActivity :
         }
     ) {
         val user = viewModel.appCatalog().userForSerial(it.userSerial) ?: Process.myUserHandle()
-        SupernovaNotificationListener.previewsFor(it.packageName, user.hashCode(), it.shortcutId)
+        NebulaNotificationListener.previewsFor(it.packageName, user.hashCode(), it.shortcutId)
     }
 
     // Nebula: the apps and shortcuts of a home or dock folder, and a drawer folder's.
@@ -5129,7 +5129,7 @@ class LauncherActivity :
     // from the drawer menu (#533). A private space app has none, and with no
     // groups yet there is nothing to tick.
     private fun addDrawerGroupsRow(
-        menu: SupernovaPopupMenu.Fold,
+        menu: NebulaPopupMenu.Fold,
         extras: Set<PopupExtraRow>,
         app: LaunchableApp
     ) {
@@ -5141,7 +5141,7 @@ class LauncherActivity :
 
     // Nebula: the places in the drawer an app can go to, none while it is locked.
     private fun addDrawerPlaces(
-        menu: SupernovaPopupMenu.Fold, extras: Set<PopupExtraRow>, app: LaunchableApp, inFolder: Boolean
+        menu: NebulaPopupMenu.Fold, extras: Set<PopupExtraRow>, app: LaunchableApp, inFolder: Boolean
     ) {
         if (drawerLocked) return
         addDrawerFolderRow(menu, app, inFolder)
@@ -5152,7 +5152,7 @@ class LauncherActivity :
     // search or an open folder, nor for the apps no personal tab shows.
     // Existing folder: one of the drawer folders the app is not in yet,
     // wherever the menu was opened.
-    private fun addDrawerFolderRow(menu: SupernovaPopupMenu.Fold, app: LaunchableApp, inFolder: Boolean) {
+    private fun addDrawerFolderRow(menu: NebulaPopupMenu.Fold, app: LaunchableApp, inFolder: Boolean) {
         val inList = drawerExpanded && !inFolder && !(::search.isInitialized && search.isOpen)
         val elsewhere = app.privateSpace || (app.work && viewModel.workTabActive())
         if (elsewhere) return
@@ -5172,7 +5172,7 @@ class LauncherActivity :
     // Add to > Tab: the drawer's tabs, to move the app to one (TabMove), from
     // the tab it was held in; from anywhere else, as if from All. Only while
     // the drawer has group tabs.
-    private fun addTabRow(menu: SupernovaPopupMenu.Fold, app: LaunchableApp, inList: Boolean) {
+    private fun addTabRow(menu: NebulaPopupMenu.Fold, app: LaunchableApp, inList: Boolean) {
         if (viewModel.drawerTabGroups().isEmpty()) return
         val shown = if (inList) drawer.groupShown else null
         val fromNew = inList && drawer.newTabShown
@@ -5184,7 +5184,7 @@ class LauncherActivity :
     // Nebula: Uninstall, where a menu is set to have it; it ends the menu
     // (MenuPlace), after a home icon's Remove. A system app's is dimmed and
     // says why.
-    private fun addUninstallRow(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
+    private fun addUninstallRow(menu: NebulaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
         if (PopupExtraRow.UNINSTALL !in extras) return
         val system = isSystemApp(app)
         menu.addRow(getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE, dimmed = system) {
@@ -5193,7 +5193,7 @@ class LauncherActivity :
     }
 
     // Nebula: the extra rows of a home, dock or folder app's menu.
-    private fun addHomeExtraRows(menu: SupernovaPopupMenu, app: LaunchableApp) {
+    private fun addHomeExtraRows(menu: NebulaPopupMenu, app: LaunchableApp) {
         val extras = homeExtras()
         addUninstallRow(menu, extras, app)
         addExtraRows(menu, extras, app)
@@ -5201,7 +5201,7 @@ class LauncherActivity :
 
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
     // added by the drawer menu itself so it keeps its historical position.
-    private fun addExtraRows(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
+    private fun addExtraRows(menu: NebulaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
         // Opens the app's page in the store that installed it, or a
         // market:// page any store can take, so the row names no store.
         if (PopupExtraRow.PLAY_STORE in extras) {
@@ -5380,8 +5380,8 @@ class LauncherActivity :
     // Nebula: the menu of a shortcut in the drawer's list: where it can go, as
     // an app, and Remove in place of what is only an app's.
     private fun showDrawerShortcutMenu(
-        anchor: View, app: LaunchableApp, source: android.widget.PopupWindow?, more: (SupernovaPopupMenu) -> Unit
-    ): SupernovaPopupMenu {
+        anchor: View, app: LaunchableApp, source: android.widget.PopupWindow?, more: (NebulaPopupMenu) -> Unit
+    ): NebulaPopupMenu {
         val menu = newItemPopup(forItem = true)
         val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
@@ -5413,7 +5413,7 @@ class LauncherActivity :
     }
 
     // Nebula: Move to drawer, for an app's shortcut on the home screen.
-    private fun addShortcutToDrawerRow(menu: SupernovaPopupMenu, item: LauncherItem) {
+    private fun addShortcutToDrawerRow(menu: NebulaPopupMenu, item: LauncherItem) {
         val edits = com.jwlei.nebula.ui.DrawerShortcutEdits
         if (!edits.offered(viewModel.state.value.prefs, item)) return
         menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_export) {
@@ -5471,7 +5471,7 @@ class LauncherActivity :
     // an app that isn't hidden, while the menu is set to have the row. One
     // that is locked (Search by index shows them) can be taken out instead.
     private fun addLockAppRow(
-        menu: SupernovaPopupMenu,
+        menu: NebulaPopupMenu,
         extras: Set<PopupExtraRow>,
         app: LaunchableApp,
         source: android.widget.PopupWindow?
@@ -5541,14 +5541,14 @@ class LauncherActivity :
 
     // Nebula: their rows: the first few as they are, the rest folded under one.
     private fun addShortcutRows(
-        menu: SupernovaPopupMenu,
+        menu: NebulaPopupMenu,
         shortcuts: PopupShortcuts.Listed<ShortcutInfo>,
         drags: Boolean,
         appEdit: com.jwlei.nebula.data.AppOverride? = null,
         launch: (ShortcutInfo) -> Unit
     ) {
         val users = getSystemService(android.os.UserManager::class.java)
-        fun row(shortcut: ShortcutInfo) = SupernovaPopupMenu.Shortcut(
+        fun row(shortcut: ShortcutInfo) = NebulaPopupMenu.Shortcut(
             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
             icon = { menuShortcutIcon(shortcut, appEdit) },
             onLongPress = if (drags) {
@@ -5567,7 +5567,7 @@ class LauncherActivity :
     private val topRowMenu by lazy { com.jwlei.nebula.ui.TopRowMenu(binding.root, viewModel, drawer) }
 
     // Nebula: with the A-Z list, on or off its favorites.
-    private fun addFavoriteRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
+    private fun addFavoriteRow(menu: NebulaPopupMenu, app: LaunchableApp) {
         if (!homePieces.listShows || app.privateSpace) return
         val favorite = com.jwlei.nebula.modes.FavoriteStore.holds(viewModel, app)
         menu.addRow(
@@ -5610,8 +5610,8 @@ class LauncherActivity :
         anchor: View,
         app: LaunchableApp,
         source: android.widget.PopupWindow? = null,
-        more: (SupernovaPopupMenu) -> Unit = {}
-    ): SupernovaPopupMenu {
+        more: (NebulaPopupMenu) -> Unit = {}
+    ): NebulaPopupMenu {
         if (DrawerShortcuts.isOne(app)) return showDrawerShortcutMenu(anchor, app, source, more)
         val menu = newItemPopup(forItem = true)
         val closeSource = { closeMenuSource(source) }
@@ -5677,7 +5677,7 @@ class LauncherActivity :
 
     // An app shortcut long-pressed in search:
     // Add to Home and its app's App info. A drag pins it where it lands.
-    private fun showShortcutItemMenu(anchor: View, shortcut: DragPayload.DrawerShortcut): SupernovaPopupMenu {
+    private fun showShortcutItemMenu(anchor: View, shortcut: DragPayload.DrawerShortcut): NebulaPopupMenu {
         val menu = newItemPopup()
         if (!desktopLocked && !viewModel.isPrivateSerial(shortcut.userSerial)) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
@@ -5710,8 +5710,8 @@ class LauncherActivity :
         group: DrawerGroup,
         apps: List<LaunchableApp>,
         source: android.widget.PopupWindow? = null,
-        more: (SupernovaPopupMenu) -> Unit = {}
-    ): SupernovaPopupMenu {
+        more: (NebulaPopupMenu) -> Unit = {}
+    ): NebulaPopupMenu {
         val menu = newItemPopup()
         addFolderNotificationRows(menu, notificationSources(group, apps)) { closeMenuSource(source) }
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
@@ -5757,7 +5757,7 @@ class LauncherActivity :
 
     // Nebula: a folder's own page of the Folders settings, a home folder's or
     // a drawer's, which its Edit sheet's Style row also leads to.
-    private fun addFolderStyleRow(menu: SupernovaPopupMenu, target: com.jwlei.nebula.ui.settings.FolderTarget) {
+    private fun addFolderStyleRow(menu: NebulaPopupMenu, target: com.jwlei.nebula.ui.settings.FolderTarget) {
         menu.addRow(getString(R.string.folder_style_menu), R.drawable.ic_menu_folder_settings) {
             startActivity(
                 Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_FOLDER, target.key())
@@ -5769,7 +5769,7 @@ class LauncherActivity :
     // with the group's name, icon, apps and folders. A tab also lists its
     // work apps, which drawerFolderHasContent leaves out while the Work tab
     // is on, so the apps given count too.
-    private fun addGroupToHomeRow(menu: SupernovaPopupMenu.Fold, group: DrawerGroup, apps: List<LaunchableApp>) {
+    private fun addGroupToHomeRow(menu: NebulaPopupMenu.Fold, group: DrawerGroup, apps: List<LaunchableApp>) {
         if (desktopLocked || (apps.isEmpty() && !viewModel.drawerFolderHasContent(group))) return
         menu.add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
             placeTapped(viewModel.state.value.currentPage) { spot ->
@@ -5789,7 +5789,7 @@ class LauncherActivity :
     // a tap still reaches the row as a click.
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun shortcutDrag(
-        menu: SupernovaPopupMenu,
+        menu: NebulaPopupMenu,
         packageName: String,
         shortcut: ShortcutInfo,
         userSerial: Long
@@ -5873,7 +5873,7 @@ class LauncherActivity :
         drawer.reorderDrag(view)?.let(drag::armInPlaceDrag)
     }
 
-    private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): SupernovaPopupMenu {
+    private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): NebulaPopupMenu {
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
         if (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) {
@@ -6045,7 +6045,7 @@ class LauncherActivity :
 
     // Resize, for an icon or folder on the desktop: the widgets' frame, from
     // one cell to the whole grid.
-    private fun addResizeRow(menu: SupernovaPopupMenu, item: LauncherItem, anchor: View) {
+    private fun addResizeRow(menu: NebulaPopupMenu, item: LauncherItem, anchor: View) {
         if (item.container != ContainerType.WORKSPACE) return
         menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
             widgets.showResizeFrame(item, anchor)
@@ -6219,7 +6219,7 @@ class LauncherActivity :
     // Move to drawer, in a home or dock folder's menus: offered on an
     // unlocked desktop, for a folder holding an app, in a folder inside it
     // too (FolderToDrawer.offered). `first` runs before the dialog opens (the open folder closes).
-    private fun addMoveToDrawerRow(menu: SupernovaPopupMenu, folder: LauncherItem, first: () -> Unit = {}) {
+    private fun addMoveToDrawerRow(menu: NebulaPopupMenu, folder: LauncherItem, first: () -> Unit = {}) {
         if (!FolderToDrawer.offered(viewModel.state.value.prefs, viewModel.folderLeaves(folder.id))) return
         menu.addRow(getString(R.string.move_to_drawer), R.drawable.ic_menu_export) {
             first()
@@ -6751,7 +6751,7 @@ class LauncherActivity :
         memberView: View,
         closeFolder: () -> Unit,
         applied: (com.jwlei.nebula.data.LauncherModel) -> Unit
-    ): SupernovaPopupMenu {
+    ): NebulaPopupMenu {
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
         // Nebula: a redraw of the folder can give the app a new view while the menu is up (barHost).
@@ -6823,7 +6823,7 @@ class LauncherActivity :
     // app land: a bar says it did, with an Undo, in the folder's own window
     // while the folder stays (folderMemberMenu's Remove).
     private fun addMoveToHomeRow(
-        menu: SupernovaPopupMenu,
+        menu: NebulaPopupMenu,
         folder: LauncherItem,
         member: LauncherItem,
         barHost: () -> View?,
@@ -6909,7 +6909,7 @@ class LauncherActivity :
         // the screen going off and rotation all close the folder, and the
         // menu used to float on over the home screen, its rows still aimed
         // at the closed folder.
-        var memberMenu: SupernovaPopupMenu? = null
+        var memberMenu: NebulaPopupMenu? = null
 
         // The folder shows its members again once a change is saved - waited
         // for, not guessed at with a delay.
@@ -7237,7 +7237,7 @@ class LauncherActivity :
         var reorder: FolderReorderDrag? = null
         var popup: android.widget.PopupWindow? = null
         // An app's menu open over the card, if any: it closes with the card.
-        var memberMenu: SupernovaPopupMenu? = null
+        var memberMenu: NebulaPopupMenu? = null
         // The group's name as of now: a rename typed into the title is saved
         // as the popup closes, which Edit does before opening the checklist.
         var groupName = group.name
@@ -7419,7 +7419,7 @@ class LauncherActivity :
     // hidden apps, shown in its list for a moment (Show hidden apps) or
     // picked (Hide apps), Edit and Group settings. Either: Set as default tab,
     // unless it is. Handed back so a drag of the tab can close it.
-    private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): SupernovaPopupMenu {
+    private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): NebulaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
         // Nebula: first, for a tab arranged by drag, asked before it goes.
@@ -7475,7 +7475,7 @@ class LauncherActivity :
     }
 
     // Nebula: a tab's rows that put something new in the drawer.
-    private fun addDrawerPlaceRows(menu: SupernovaPopupMenu, anchor: View, group: DrawerGroup?) {
+    private fun addDrawerPlaceRows(menu: NebulaPopupMenu, anchor: View, group: DrawerGroup?) {
         menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
         if (com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).dock.enabled) {
             menu.addRow(getString(R.string.drawer_dock_add_more), R.drawable.ic_menu_add) {
@@ -7485,7 +7485,7 @@ class LauncherActivity :
     }
 
     // Nebula: an app on the New tab taken off it, without a place of its own.
-    private fun addRemoveFromNewRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
+    private fun addRemoveFromNewRow(menu: NebulaPopupMenu, app: LaunchableApp) {
         if (!drawer.newTabShown || app !in viewModel.newApps()) return
         menu.addRow(getString(R.string.new_apps_remove), R.drawable.ic_menu_remove_item, MenuPlace.CONTEXT) {
             drawer.tabMove.clearNew(listOf(app), getString(R.string.new_apps_removed))
@@ -7538,7 +7538,7 @@ class LauncherActivity :
 
         // A widget's order among the ones it shares cells with, and the
         // entry off the dock.
-        private fun showEntryMenu(view: View, key: String): SupernovaPopupMenu {
+        private fun showEntryMenu(view: View, key: String): NebulaPopupMenu {
             val menu = newItemPopup()
             if (DrawerDock.widgetOf(key) != null) addDockOrderRows(menu, key)
             menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item) { takeOff(key) }
@@ -7547,7 +7547,7 @@ class LauncherActivity :
             return menu
         }
 
-        private fun addDockOrderRows(menu: SupernovaPopupMenu, key: String) {
+        private fun addDockOrderRows(menu: NebulaPopupMenu, key: String) {
             val tab = drawer.dockTab
             val order = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).dock.stacking(tab, key)
             if (order.above) {
@@ -7574,7 +7574,7 @@ class LauncherActivity :
 
         override fun addMenu(view: View) = showDrawerDockAddMenu(view)
 
-        override fun openMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit): SupernovaPopupMenu {
+        override fun openMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit): NebulaPopupMenu {
             drag.activeItemPopup?.dismiss()
             val menu = newItemPopup(tiles = false)
             rows(menu)
@@ -7651,7 +7651,7 @@ class LauncherActivity :
 
     // Nebula: the Private apps (AppLock), in every tab's menu and the drawer
     // search bar's: the All tab can be off, and the whole tab bar too.
-    private fun addLockedAppsRow(menu: SupernovaPopupMenu, anchor: View) =
+    private fun addLockedAppsRow(menu: NebulaPopupMenu, anchor: View) =
         menu.addRow(getString(R.string.locked_apps), R.drawable.ic_menu_lock) { openLockedApps(anchor) }
 
     // Settings > Drawer groups, on the group's own page (by its id), or the list.
@@ -7880,10 +7880,10 @@ class LauncherActivity :
         val fresh = when (item.itemType) {
             ItemType.FOLDER -> itemIcons.folderPreviewDrawable(item, onLate, pendingAsNull = shown != null)
             ItemType.WIDGET -> getDrawable(R.drawable.ic_widget)
-            ItemType.APP -> if (app == null) getDrawable(R.drawable.ic_supernova) else appItemIcon(item, app, onLate)
+            ItemType.APP -> if (app == null) getDrawable(R.drawable.ic_nebula_app) else appItemIcon(item, app, onLate)
             ItemType.SHORTCUT -> when (val look = itemIcons.shortcutLook(item, onLate)) {
                 null -> null
-                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) } ?: getDrawable(R.drawable.ic_supernova)
+                else -> look.icon ?: app?.let { appItemIcon(item, it, onLate) } ?: getDrawable(R.drawable.ic_nebula_app)
             }
         }
         // While a late icon renders, the item keeps the picture it last

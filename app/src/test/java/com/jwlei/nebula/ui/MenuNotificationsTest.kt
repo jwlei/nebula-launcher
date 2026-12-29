@@ -5,7 +5,7 @@ import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.notification.NotificationPreview
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.MenuNotifications.Source
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,7 +27,7 @@ class MenuNotificationsTest {
         "10/mail" to listOf(note("report", 30))
     )
 
-    // As SupernovaNotificationListener.previewsFor answers.
+    // As NebulaNotificationListener.previewsFor answers.
     private fun previews(source: Source) = posted["${source.userSerial}/${source.packageName}"].orEmpty()
         .filter { source.shortcutId == null || it.shortcutId == source.shortcutId }
 
@@ -51,7 +51,7 @@ class MenuNotificationsTest {
     @Test
     fun theMenuTakesTheNewestAndRefillsWithTheNext() {
         val all = keys(mail, chat)
-        val shown = all.take(SupernovaNotificationListener.PREVIEWS_SHOWN)
+        val shown = all.take(NebulaNotificationListener.PREVIEWS_SHOWN)
         assertEquals(listOf("ann", "offer"), shown)
         assertEquals("bob", all.first { it !in shown })
     }

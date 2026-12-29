@@ -19,7 +19,7 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
 
-// Another launcher's home screen as Super Launcher items and settings: every icon,
+// Another launcher's home screen as Nebula items and settings: every icon,
 // folder and widget on the page and cells it had, the dock in its slots, and
 // the grids sized to hold them. Settings the backup says nothing about stay
 // as they are.
@@ -30,7 +30,7 @@ internal object LayoutConverter {
         val pageCount: Int,
         val defaultPage: Int,
         val prefs: LauncherPrefs,
-        // Things Super Launcher has no place for: a widget in a folder, an
+        // Things Nebula has no place for: a widget in a folder, an
         // action it doesn't have. Nebula: also a widget not there yet, of an
         // app that is still installing; and no longer a folder in a folder.
         val skipped: Int,
@@ -162,9 +162,9 @@ internal object LayoutConverter {
             )
         }
 
-        // Page numbers as Super Launcher counts them. Ids that only order the
+        // Page numbers as Nebula counts them. Ids that only order the
         // pages close up; real page numbers keep their gaps, past the last
-        // page Super Launcher can have they are left out.
+        // page Nebula can have they are left out.
         private fun pageNumbers(): Map<Int, Int> {
             val used = desktop.map { it.page }.distinct().sorted()
             val numbered = if (layout.literalPages) {
@@ -271,11 +271,11 @@ internal object LayoutConverter {
         }
     }
 
-    // One of the other launcher's items as Super Launcher's own, not yet anywhere.
+    // One of the other launcher's items as Nebula's own, not yet anywhere.
     private class ItemMaker(val phone: Phone) {
         val missing = mutableListOf<SkippedApp>()
 
-        // Null for what Super Launcher can't hold.
+        // Null for what Nebula can't hold.
         // Nebula: its swipes open apps in the same profile here as it does.
         fun make(foreign: ForeignItem): LauncherItem? {
             val item = foreign.copy(
@@ -411,7 +411,7 @@ internal object LayoutConverter {
             val ownAction = intent?.extras?.get(OWN_ACTION)
             return when {
                 intent == null -> null
-                // One of the other launcher's own actions: Super Launcher's twin
+                // One of the other launcher's own actions: Nebula's twin
                 // of it, or nothing.
                 ownAction != null -> ownAction(ownAction, intent.extras[PAGE_NUMBER])?.let {
                     start.copy(itemType = ItemType.SHORTCUT, intentUri = it)

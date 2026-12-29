@@ -11,7 +11,7 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -32,7 +32,7 @@ class WidgetClickTest {
                     sent = options
                 }
             }
-            val host = SupernovaWidgetHost(recording, SupernovaWidgetHost.HOST_ID)
+            val host = NebulaWidgetHost(recording, NebulaWidgetHost.HOST_ID)
             val provider = AppWidgetManager.getInstance(context).installedProviders.firstOrNull()
             org.junit.Assume.assumeNotNull(provider)
             val widget = host.createView(recording, AppWidgetManager.INVALID_APPWIDGET_ID, checkNotNull(provider))

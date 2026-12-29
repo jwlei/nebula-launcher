@@ -111,6 +111,6 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
 // The widget's look, which a Folder widget has before any is stored; a view
 // that is no widget's (a panel's sheet) shows the one stored.
 private fun lookIn(view: View, id: Int): BlurPanelConfig {
-    val provider = (view as? SupernovaWidgetHostView)?.appWidgetInfo?.provider?.flattenToString()
+    val provider = (view as? NebulaWidgetHostView)?.appWidgetInfo?.provider?.flattenToString()
     return WidgetLooks.lookOf(view.context, id, provider) ?: BlurPanels.of(view.context, id)
 }

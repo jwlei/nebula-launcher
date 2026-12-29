@@ -265,7 +265,7 @@
             app:tabPaddingStart="12dp"
             app:tabRippleColor="@android:color/transparent"
             app:tabSelectedTextColor="@color/textPrimary"
-            app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
+            app:tabTextAppearance="@style/TextAppearance.Nebula.DrawerTab"
             app:tabTextColor="@color/textSecondary" />
 
         <ImageView

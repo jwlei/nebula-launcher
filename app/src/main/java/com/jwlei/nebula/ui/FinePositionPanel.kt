@@ -220,7 +220,7 @@ class FinePositionPanel(
         const val TITLE_SP = 13f
         const val TITLE_SPACING = 0.08f
         const val MEDIUM_FAMILY = "sans-serif-medium"
-        // The long-press menu's lift and gutter (SupernovaPopupMenu).
+        // The long-press menu's lift and gutter (NebulaPopupMenu).
         const val ELEVATION_DP = 8f
         const val SHADOW_PAD_DP = 22
         // The least room beside the widget it opens in (as MenuSide's callers).

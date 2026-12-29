@@ -135,7 +135,7 @@ object WidgetLooks {
 
     // The look on the host view, again: whenever it changes (BlurPanels
     // redraws the views it tracks) and when the view gets its widget.
-    fun apply(host: SupernovaWidgetHostView) {
+    fun apply(host: NebulaWidgetHostView) {
         val context = host.context
         val id = host.appWidgetId
         val content = contentOf(host)
@@ -191,7 +191,7 @@ private enum class Content(val tinted: Boolean, val shadowed: Boolean) {
     NONE(false, false)
 }
 
-private fun contentOf(host: SupernovaWidgetHostView): Content {
+private fun contentOf(host: NebulaWidgetHostView): Content {
     val info = host.appWidgetInfo
     return when {
         BlurPanels.isPanel(info) -> Content.NONE
@@ -203,7 +203,7 @@ private fun contentOf(host: SupernovaWidgetHostView): Content {
 }
 
 // An open folder's words in the look's text colour as worn, else its card's.
-private fun wearText(host: SupernovaWidgetHostView, worn: BlurPanelConfig?, card: FolderCard?) {
+private fun wearText(host: NebulaWidgetHostView, worn: BlurPanelConfig?, card: FolderCard?) {
     val text = worn?.contentColor?.let(HexColor::parse) ?: card?.text ?: return
     host.hosted?.wear(text)
 }
@@ -214,7 +214,7 @@ private fun key(name: String, source: LookSource): String =
 
 // The look's background: a folder card's glass, else its colour and blur;
 // none without a look.
-private fun ground(host: SupernovaWidgetHostView, look: BlurPanelConfig?, glass: GlassPillDrawable?) {
+private fun ground(host: NebulaWidgetHostView, look: BlurPanelConfig?, glass: GlassPillDrawable?) {
     val background = host.background
     when {
         look == null -> if (background is BlurPanelDrawable || background is GlassPillDrawable) host.background = null
@@ -225,14 +225,14 @@ private fun ground(host: SupernovaWidgetHostView, look: BlurPanelConfig?, glass:
 }
 
 // The tint, blur and shadow on the content, as far as it takes them as a whole.
-private fun onContent(host: SupernovaWidgetHostView, look: BlurPanelConfig?, content: Content, density: Float) {
+private fun onContent(host: NebulaWidgetHostView, look: BlurPanelConfig?, content: Content, density: Float) {
     host.contentTint = look?.contentColor?.let(HexColor::parse)?.takeIf { Color.alpha(it) > 0 && content.tinted }
     host.contentBlurPx = (look?.contentBlur ?: 0) * BlurPanelConfig.CONTENT_BLUR_MAX_DP * density /
         BlurPanelConfig.BLUR_MAX
     host.contentShadow = look?.contentShadow?.takeIf { it.shown && content.shadowed }
 }
 
-private fun pad(host: SupernovaWidgetHostView, room: WidgetRoom, density: Float) {
+private fun pad(host: NebulaWidgetHostView, room: WidgetRoom, density: Float) {
     fun px(dp: Int) = (dp * density).toInt()
     host.setPadding(px(room.side), px(room.top), px(room.side), px(room.bottom))
 }

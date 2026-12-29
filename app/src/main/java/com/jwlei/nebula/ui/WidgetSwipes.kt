@@ -7,7 +7,7 @@ import com.jwlei.nebula.modes.HomePieces
 // keeps those two alone: a swipe left or right over it turns the page, or
 // runs its gesture where there is no page that way, as on empty space.
 // Content that moves sideways itself says so once it does
-// (SupernovaWidgetHostView.contentOwnsTouch).
+// (NebulaWidgetHostView.contentOwnsTouch).
 internal object WidgetSwipes {
 
     // stack: what the stack the widget is in keeps, along its own axis.

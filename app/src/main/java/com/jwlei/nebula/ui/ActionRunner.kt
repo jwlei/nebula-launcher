@@ -9,8 +9,8 @@ import androidx.activity.ComponentActivity
 import com.jwlei.nebula.R
 import com.jwlei.nebula.RootLock
 import com.jwlei.nebula.SettingsActivity
-import com.jwlei.nebula.SupernovaAccessibilityService
-import com.jwlei.nebula.SupernovaDeviceAdmin
+import com.jwlei.nebula.NebulaAccessibilityService
+import com.jwlei.nebula.NebulaDeviceAdmin
 import com.jwlei.nebula.data.LaunchTarget
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LockMethod
@@ -102,8 +102,8 @@ class ActionRunner(
                 val query = bound.payload
                 if (query.isNullOrBlank()) false else { host.openSearch(query); true }
             }
-            GestureAction.RECENTS -> globalAction { SupernovaAccessibilityService.showRecents() }
-            GestureAction.QUICK_SETTINGS -> globalAction { SupernovaAccessibilityService.showQuickSettings() }
+            GestureAction.RECENTS -> globalAction { NebulaAccessibilityService.showRecents() }
+            GestureAction.QUICK_SETTINGS -> globalAction { NebulaAccessibilityService.showQuickSettings() }
             GestureAction.ASSISTANT -> {
                 if (!AssistantLaunch.start(activity)) {
                     Toast.makeText(activity, R.string.assistant_unavailable, Toast.LENGTH_SHORT).show()
@@ -225,17 +225,17 @@ class ActionRunner(
     private fun lockScreen(): Boolean {
         when (viewModel.state.value.prefs.lockMethod) {
             // Selected but not yet granted: send the user to enable it.
-            LockMethod.DEVICE_ADMIN -> if (!SupernovaDeviceAdmin.lock(activity)) promptDeviceAdmin()
+            LockMethod.DEVICE_ADMIN -> if (!NebulaDeviceAdmin.lock(activity)) promptDeviceAdmin()
             // su runs off the main thread and says itself why it failed.
             LockMethod.ROOT -> RootLock.lock(activity)
-            LockMethod.ACCESSIBILITY -> globalAction { SupernovaAccessibilityService.lockScreen() }
+            LockMethod.ACCESSIBILITY -> globalAction { NebulaAccessibilityService.lockScreen() }
         }
         return true
     }
 
     private fun promptDeviceAdmin() {
         val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, SupernovaDeviceAdmin.component(activity))
+            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, NebulaDeviceAdmin.component(activity))
             .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, activity.getString(R.string.lock_admin_explanation))
         runLogged("ask for device admin") { activity.startActivity(intent) }
     }

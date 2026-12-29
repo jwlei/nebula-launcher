@@ -101,7 +101,7 @@ class NebulaBrandingTest {
     }
 
     // Upstream drew these two anew in 0.3.6, out of its own icon's shapes.
-    private val ownDrawings = listOf("ic_action_settings.xml", "ic_supernova.xml")
+    private val ownDrawings = listOf("ic_action_settings.xml", "ic_nebula_app.xml")
 
     @Test
     fun `the settings tile and the placeholder icon keep Nebula's drawing`() {

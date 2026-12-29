@@ -105,17 +105,17 @@ object MenuMotion {
     // (a window animation's length is the style's, not the code's).
     private fun exitStyle(left: Boolean, top: Boolean, fast: Boolean): Int = if (fast) {
         when {
-            top && left -> R.style.Animation_Supernova_Menu_TopLeft_Fast
-            top -> R.style.Animation_Supernova_Menu_TopRight_Fast
-            left -> R.style.Animation_Supernova_Menu_BottomLeft_Fast
-            else -> R.style.Animation_Supernova_Menu_BottomRight_Fast
+            top && left -> R.style.Animation_Nebula_Menu_TopLeft_Fast
+            top -> R.style.Animation_Nebula_Menu_TopRight_Fast
+            left -> R.style.Animation_Nebula_Menu_BottomLeft_Fast
+            else -> R.style.Animation_Nebula_Menu_BottomRight_Fast
         }
     } else {
         when {
-            top && left -> R.style.Animation_Supernova_Menu_TopLeft
-            top -> R.style.Animation_Supernova_Menu_TopRight
-            left -> R.style.Animation_Supernova_Menu_BottomLeft
-            else -> R.style.Animation_Supernova_Menu_BottomRight
+            top && left -> R.style.Animation_Nebula_Menu_TopLeft
+            top -> R.style.Animation_Nebula_Menu_TopRight
+            left -> R.style.Animation_Nebula_Menu_BottomLeft
+            else -> R.style.Animation_Nebula_Menu_BottomRight
         }
     }
 }

@@ -11,12 +11,12 @@ import android.view.View
 // open: shows a menu at the press's x in window coordinates, or else at the
 // anchor, with the rows `rows` puts in it.
 class CardMenus(
-    private val open: (anchor: View, touchX: Float?, rows: (SupernovaPopupMenu) -> Unit) -> SupernovaPopupMenu
+    private val open: (anchor: View, touchX: Float?, rows: (NebulaPopupMenu) -> Unit) -> NebulaPopupMenu
 ) {
 
-    private var shown: SupernovaPopupMenu? = null
+    private var shown: NebulaPopupMenu? = null
 
-    fun show(anchor: View, at: PointF?, rows: (SupernovaPopupMenu) -> Unit) {
+    fun show(anchor: View, at: PointF?, rows: (NebulaPopupMenu) -> Unit) {
         shown = open(anchor, at?.x, rows)
     }
 

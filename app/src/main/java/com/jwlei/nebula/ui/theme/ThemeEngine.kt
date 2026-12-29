@@ -30,26 +30,26 @@ enum class ThemeMode {
 // ThemeOverlay defined in themes.xml.
 @kotlinx.serialization.Serializable(with = AccentColor.Names::class)
 enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
-    BLUE(R.color.accentBlue, R.style.ThemeOverlay_Supernova_Blue),
-    INDIGO(R.color.accentIndigo, R.style.ThemeOverlay_Supernova_Indigo),
-    PURPLE(R.color.accentPurple, R.style.ThemeOverlay_Supernova_Purple),
-    PINK(R.color.accentPink, R.style.ThemeOverlay_Supernova_Pink),
-    RED(R.color.accentRed, R.style.ThemeOverlay_Supernova_Red),
-    ORANGE(R.color.accentOrange, R.style.ThemeOverlay_Supernova_Orange),
-    AMBER(R.color.accentAmber, R.style.ThemeOverlay_Supernova_Amber),
-    GREEN(R.color.accentGreen, R.style.ThemeOverlay_Supernova_Green),
-    TEAL(R.color.accentTeal, R.style.ThemeOverlay_Supernova_Teal),
-    CYAN(R.color.accentCyan, R.style.ThemeOverlay_Supernova_Cyan),
+    BLUE(R.color.accentBlue, R.style.ThemeOverlay_Nebula_Blue),
+    INDIGO(R.color.accentIndigo, R.style.ThemeOverlay_Nebula_Indigo),
+    PURPLE(R.color.accentPurple, R.style.ThemeOverlay_Nebula_Purple),
+    PINK(R.color.accentPink, R.style.ThemeOverlay_Nebula_Pink),
+    RED(R.color.accentRed, R.style.ThemeOverlay_Nebula_Red),
+    ORANGE(R.color.accentOrange, R.style.ThemeOverlay_Nebula_Orange),
+    AMBER(R.color.accentAmber, R.style.ThemeOverlay_Nebula_Amber),
+    GREEN(R.color.accentGreen, R.style.ThemeOverlay_Nebula_Green),
+    TEAL(R.color.accentTeal, R.style.ThemeOverlay_Nebula_Teal),
+    CYAN(R.color.accentCyan, R.style.ThemeOverlay_Nebula_Cyan),
 
     // Nebula: the system's Material You accent, which follows the wallpaper
     // or the colour picked in the system's settings (resources -v31). Blue
     // before Android 12, where the picker doesn't offer it.
-    SYSTEM(R.color.accentSystem, R.style.ThemeOverlay_Supernova_System),
+    SYSTEM(R.color.accentSystem, R.style.ThemeOverlay_Nebula_System),
 
     // Nebula: any colour, from the colour picker (LauncherPrefs.accentCustom),
     // laid over the Custom overlay's colours where Android 11+ lets them be
     // rewritten, else the nearest of the fixed ones (ThemeEngine.applyAccent).
-    CUSTOM(R.color.accentCustom, R.style.ThemeOverlay_Supernova_Custom);
+    CUSTOM(R.color.accentCustom, R.style.ThemeOverlay_Nebula_Custom);
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<AccentColor>("AccentColor", entries, BLUE)

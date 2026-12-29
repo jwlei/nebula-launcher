@@ -2,7 +2,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
-    <!-- The Activities picker (widget sheet > Super Launcher > Activities) lists
+    <!-- The Activities picker (widget sheet > Nebula > Activities) lists
          every installed package, as a launcher's does: the activity people
          pick is often in one with no drawer icon (a system settings screen),
          which no <queries> entry can name ahead of time. -->
@@ -36,7 +36,7 @@
          silently unless the caller holds this (install-time) permission. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Only for Settings > Icons & labels > Test notification badge, which
-         posts one notification from Super Launcher itself; asked for from that
+         posts one notification from Nebula itself; asked for from that
          row. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Feed page (Phase 7). Runtime-gated and requested contextually (feed
@@ -97,7 +97,7 @@
     </queries>
 
     <application
-        android:name=".SupernovaApp"
+        android:name=".NebulaApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -105,7 +105,7 @@
         android:label="@string/app_label"
         android:roundIcon="@mipmap/ic_nebula"
         android:supportsRtl="false"
-        android:theme="@style/Theme.Supernova">
+        android:theme="@style/Theme.Nebula">
 
         <!-- First-run wizard. Mirrors SettingsActivity's declaration, plus:
              excluded from recents (it's a transient overlay on the launcher),
@@ -151,7 +151,7 @@
         </service>
 
         <service
-            android:name=".notification.SupernovaNotificationListener"
+            android:name=".notification.NebulaNotificationListener"
             android:exported="true"
             android:label="@string/app_label"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
@@ -161,7 +161,7 @@
         </service>
 
         <service
-            android:name=".SupernovaAccessibilityService"
+            android:name=".NebulaAccessibilityService"
             android:exported="true"
             android:label="@string/app_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -233,9 +233,9 @@
             android:launchMode="singleTask"
             android:taskAffinity="${applicationId}.settings" />
 
-        <!-- The "Super Settings" entry in Super Launcher's own drawer
+        <!-- The "Nebula Settings" entry in Nebula's own drawer
              (OwnSettings), hideable via Hide apps. No LAUNCHER filter: other
-             launchers and pickers see one entry for the app, Super Launcher itself,
+             launchers and pickers see one entry for the app, Nebula itself,
              where a picker that kept one entry per app showed only Settings
              (#518). The alias stays, under its name, so icons, groups and
              hidden-app choices made when it was a launcher entry still find it.
@@ -293,7 +293,7 @@
             android:label="@string/blur_panel_title"
             android:noHistory="true"
             android:taskAffinity="${applicationId}.blurpanel"
-            android:theme="@style/Theme.Supernova.Transparent">
+            android:theme="@style/Theme.Nebula.Transparent">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
@@ -418,7 +418,7 @@
             android:exported="false"
             android:noHistory="false"
             android:taskAffinity="${applicationId}.calendarwidget"
-            android:theme="@style/Theme.Supernova.Transparent" />
+            android:theme="@style/Theme.Nebula.Transparent" />
 
         <!-- Nebula: where the taps of Nebula's own widgets that open another
              app land, to open it from there behind its lock (see the class).
@@ -497,7 +497,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity="${applicationId}.photowidget"
-            android:theme="@style/Theme.Supernova.Transparent" />
+            android:theme="@style/Theme.Nebula.Transparent" />
 
         <receiver
             android:name="com.jwlei.nebula.widget.own.ScreenTimeWidgetProvider"
@@ -516,7 +516,7 @@
         <!-- Device admin (force-lock only) backing the device-admin screen
              lock method, as an alternative to the accessibility service. -->
         <receiver
-            android:name=".SupernovaDeviceAdmin"
+            android:name=".NebulaDeviceAdmin"
             android:description="@string/lock_admin_explanation"
             android:exported="true"
             android:permission="android.permission.BIND_DEVICE_ADMIN">
@@ -540,7 +540,7 @@
             android:launchMode="singleTop"
             android:noHistory="true"
             android:taskAffinity="${applicationId}.applyiconpack"
-            android:theme="@style/Theme.Supernova.Transparent">
+            android:theme="@style/Theme.Nebula.Transparent">
             <intent-filter>
                 <action android:name="com.supernova.launcher.APPLY_ICON_THEME" />
                 <action android:name="com.anddoes.launcher.SET_THEME" />
@@ -558,9 +558,9 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:excludeFromRecents="true"
             android:exported="false"
-            android:theme="@style/Theme.Supernova.WallpaperCrop" />
+            android:theme="@style/Theme.Nebula.WallpaperCrop" />
 
-        <!-- "Super Launcher action": the launcher's actions as shortcuts other apps
+        <!-- "Nebula action": the launcher's actions as shortcuts other apps
              place (#591) - KWGT's touch actions, Tasker, other launchers'
              shortcut pickers. What it answers opens LauncherActivity, which
              runs only the actions offered here (ExternalActions). -->
@@ -570,7 +570,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_nebula"
             android:label="@string/action_shortcut_label"
-            android:theme="@style/Theme.Supernova.Overlay">
+            android:theme="@style/Theme.Nebula.Overlay">
             <intent-filter>
                 <action android:name="android.intent.action.CREATE_SHORTCUT" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -584,7 +584,7 @@
             android:excludeFromRecents="true"
             android:exported="true"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.Supernova.Transparent">
+            android:theme="@style/Theme.Nebula.Transparent">
             <intent-filter>
                 <action android:name="android.content.pm.action.CONFIRM_PIN_SHORTCUT" />
                 <action android:name="android.content.pm.action.CONFIRM_PIN_APPWIDGET" />

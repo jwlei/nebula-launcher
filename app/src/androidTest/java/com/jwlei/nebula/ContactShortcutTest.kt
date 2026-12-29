@@ -27,7 +27,7 @@ class ContactShortcutTest {
     fun longPressPicksUpTheBoundContactAndKeepsItsLookupUri() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Nebula)
             val parent = RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }
             val contact = SearchResult.Contact(42, "lookup_key", "Ada", LetterTileDrawable('A'), "123")
             var tapped = false

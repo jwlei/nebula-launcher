@@ -11,7 +11,7 @@ import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
-import com.jwlei.nebula.data.supernovaStore
+import com.jwlei.nebula.data.nebulaStore
 import com.jwlei.nebula.ui.DrawerStyle
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +45,7 @@ class DrawerGridSaveTest {
             instrumentation.waitForIdleSync()
             // Keep the store occupied until the activity's view model has been cleared.
             val busy = launch(Dispatchers.IO) {
-                context.supernovaStore.edit {
+                context.nebulaStore.edit {
                     ready.complete(Unit)
                     withTimeout(10000) { release.await() }
                 }
@@ -67,7 +67,7 @@ class DrawerGridSaveTest {
             release.complete(Unit)
             busy.join()
             // Queue behind all writes submitted by OK before checking the saved pair.
-            context.supernovaStore.edit { }
+            context.nebulaStore.edit { }
             val saved = prefs.snapshot()
             assertEquals(initial.drawerColumns + delta, saved.drawerColumns)
             assertEquals(initial.drawerColumnsLand + landDelta, saved.drawerColumnsLand)

@@ -48,8 +48,8 @@ import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureDefaults
 import com.jwlei.nebula.runLogged
-import com.jwlei.nebula.widget.SupernovaWidgetHost
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import com.jwlei.nebula.widget.WidgetFeatures
 import com.jwlei.nebula.widget.WidgetHostRestore
 import com.jwlei.nebula.widget.WidgetResizeFrame
@@ -89,7 +89,7 @@ class WidgetController(
 
         // Nebula: what a Folder widget's view holds, and the question which
         // folder it is to show.
-        fun folderContent(widget: SupernovaWidgetHostView): com.jwlei.nebula.widget.HostedContent
+        fun folderContent(widget: NebulaWidgetHostView): com.jwlei.nebula.widget.HostedContent
         fun chooseFolder(widgetId: Int)
 
         // Nebula: what is in the way of an icon being resized to these cells
@@ -106,7 +106,7 @@ class WidgetController(
     }
 
     private val appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(activity)
-    private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID).also {
+    private val appWidgetHost = NebulaWidgetHost(activity, NebulaWidgetHost.HOST_ID).also {
         it.folderContent = host::folderContent
         it.heldIds = { viewModel.state.value.run { WidgetIdSources.referenced(model, prefs) } }
     }
@@ -271,8 +271,8 @@ class WidgetController(
 
     // Touch stream currently owned by a widget's own scrolling content, plus
     // the widget the finger went down on while it is still undecided.
-    private var scrollingWidget: SupernovaWidgetHostView? = null
-    private var touchedWidget: SupernovaWidgetHostView? = null
+    private var scrollingWidget: NebulaWidgetHostView? = null
+    private var touchedWidget: NebulaWidgetHostView? = null
     private val widgetHitRect = Rect()
     private val widgetHitLocation = IntArray(2)
 
@@ -544,11 +544,11 @@ class WidgetController(
 
     // Widget host views are laid out inside the pager pages, so a plain
     // screen-rect test is enough - and it skips the pages parked off-screen.
-    private fun widgetHostUnder(rawX: Float, rawY: Float): SupernovaWidgetHostView? {
+    private fun widgetHostUnder(rawX: Float, rawY: Float): NebulaWidgetHostView? {
         val x = rawX.toInt()
         val y = rawY.toInt()
         for (host in widgetHostViews.values) {
-            if (host !is SupernovaWidgetHostView || !host.isShown) continue
+            if (host !is NebulaWidgetHostView || !host.isShown) continue
             host.getLocationOnScreen(widgetHitLocation)
             widgetHitRect.set(
                 widgetHitLocation[0],
@@ -817,7 +817,7 @@ class WidgetController(
 
     // Nebula: an open folder scrolls the way its stack doesn't turn.
     private fun scrollSideways(views: List<View>, sideways: Boolean) =
-        views.forEach { (it as? SupernovaWidgetHostView)?.hosted?.sideways = sideways }
+        views.forEach { (it as? NebulaWidgetHostView)?.hosted?.sideways = sideways }
 
     // Nebula: a stack's look, from its settings or their preview.
     fun styleStack(stack: WidgetStackView, style: com.jwlei.nebula.data.StackStyle) {
@@ -876,7 +876,7 @@ class WidgetController(
             onHold(v)
             true
         }
-        if (hostView is com.jwlei.nebula.widget.SupernovaWidgetHostView && widgetId != null) {
+        if (hostView is com.jwlei.nebula.widget.NebulaWidgetHostView && widgetId != null) {
             setScale(hostView, widgetId, WidgetScale.percent(item))
             hostView.holdTaps { x, y -> doubleTapBound() && WidgetTaps.emptyThough(hostView, x, y) }
         }
@@ -891,7 +891,7 @@ class WidgetController(
 
     // Nebula: the widget's zoom, and its new box told to it.
     private fun setScale(
-        hostView: com.jwlei.nebula.widget.SupernovaWidgetHostView, widgetId: Int, percent: Int
+        hostView: com.jwlei.nebula.widget.NebulaWidgetHostView, widgetId: Int, percent: Int
     ) {
         val scale = percent / WidgetScale.NONE.toFloat()
         if (hostView.contentScale == scale) return
@@ -909,7 +909,7 @@ class WidgetController(
         val info = (hostView as? AppWidgetHostView)?.appWidgetInfo
         val panel = com.jwlei.nebula.widget.BlurPanels.isPanel(info)
         val radiusDp = if (panel) 0 else viewModel.state.value.prefs.widgetCornerRadius
-        if (hostView is com.jwlei.nebula.widget.SupernovaWidgetHostView) {
+        if (hostView is com.jwlei.nebula.widget.NebulaWidgetHostView) {
             hostView.cornerRadiusPx = if (radiusDp > 0) activity.dp(radiusDp).toFloat() else 0f
             return
         }
@@ -1490,7 +1490,7 @@ class WidgetController(
             listOf(Gesture.DOUBLE_TAP, Gesture.DOUBLE_TAP_SWIPE_UP, Gesture.DOUBLE_TAP_SWIPE_DOWN)
         private const val REQUEST_CONFIGURE_WIDGET = 4001
         private const val REQUEST_RECONFIGURE_WIDGET = 4002
-        private const val PENDING_WIDGET_STATE = "supernova:pending_widget"
+        private const val PENDING_WIDGET_STATE = "nebula:pending_widget"
         // A setup screen that answers "cancel" sooner than this closed itself.
         private const val QUICK_SETUP_CANCEL_MS = 1500L
         private const val MS_PER_S = 1000

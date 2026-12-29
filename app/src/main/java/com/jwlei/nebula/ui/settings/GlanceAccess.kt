@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.PermissionPrompts
 import com.jwlei.nebula.widget.CalendarEvents
 import com.jwlei.nebula.widget.CalendarPermissionActivity
@@ -58,6 +58,6 @@ internal class GlanceAccess(private val context: Context, private val actions: S
 
     private fun granted(need: Need): Boolean = when (need) {
         Need.CALENDAR -> CalendarEvents.granted(context)
-        Need.NOTIFICATIONS -> SupernovaNotificationListener.isEnabled(context)
+        Need.NOTIFICATIONS -> NebulaNotificationListener.isEnabled(context)
     }
 }

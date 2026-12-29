@@ -11,7 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.StackStyle
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -206,7 +206,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     // kept for it: given back, a fast one is the home pages' before the
     // folder has seen it go far enough.
     private fun insideTurns(dx: Float): Boolean =
-        (pages.getOrNull(shown) as? SupernovaWidgetHostView)?.hosted?.turns(dx) == true
+        (pages.getOrNull(shown) as? NebulaWidgetHostView)?.hosted?.turns(dx) == true
 
     // Nebula: auto-turn takes up again when a gesture ends, however it ends:
     // a tap the widget under the finger kept, or a swipe the drawer or the

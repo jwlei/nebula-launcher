@@ -14,7 +14,7 @@
             android:name=".UpdateGuideDebugActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:theme="@style/Theme.Supernova" />
+            android:theme="@style/Theme.Nebula" />
 
         <!-- Live wallpapers to try the home screen over (TestLiveWallpaper).
              Debug builds only. Exported to Android alone, which is all that

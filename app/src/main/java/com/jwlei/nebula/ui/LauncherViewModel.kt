@@ -939,7 +939,7 @@ class LauncherViewModel(
     private var language: String? = null
 
     // Called as onDisplayDensity is, for a language change, the phone's or
-    // Super Launcher's own: apps are listed again under their names in it, and
+    // Nebula's own: apps are listed again under their names in it, and
     // the smart folders take theirs.
     fun onLanguage(tags: String) {
         val changed = language != null && language != tags
@@ -1345,8 +1345,8 @@ class LauncherViewModel(
     suspend fun adoptRestoredWidgetIds(oldToNew: Map<Int, Int>): Boolean {
         // Nebula: a widget whose app is still to be installed is taken over too.
         val manager = android.appwidget.AppWidgetManager.getInstance(getApplication())
-        val held = com.jwlei.nebula.widget.SupernovaWidgetHost(
-            getApplication(), com.jwlei.nebula.widget.SupernovaWidgetHost.HOST_ID
+        val held = com.jwlei.nebula.widget.NebulaWidgetHost(
+            getApplication(), com.jwlei.nebula.widget.NebulaWidgetHost.HOST_ID
         ).appWidgetIds.toSet()
         val bound = com.jwlei.nebula.data.RestoredWidgets.takenOver(held) {
             manager.getAppWidgetInfo(it)?.provider?.flattenToString()
@@ -1506,8 +1506,8 @@ class LauncherViewModel(
         viewModelScope.launch {
             withContext(kotlinx.coroutines.NonCancellable) {
                 val context = getApplication<Application>()
-                val host = com.jwlei.nebula.widget.SupernovaWidgetHost(
-                    context, com.jwlei.nebula.widget.SupernovaWidgetHost.HOST_ID
+                val host = com.jwlei.nebula.widget.NebulaWidgetHost(
+                    context, com.jwlei.nebula.widget.NebulaWidgetHost.HOST_ID
                 )
                 val saved = runLogged("save search bar widget") {
                     preferences.setSearchBarWidget(id, provider, expectedId)
@@ -2490,7 +2490,7 @@ class LauncherViewModel(
     // The home screen a fresh install starts with (see
     // DefaultLayoutBuilder): on a phone, the device's phone, messages, maps,
     // browser and camera apps in the dock with the search bar under them,
-    // and a few apps and Super Settings on the first page; on a tablet,
+    // and a few apps and Nebula Settings on the first page; on a tablet,
     // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
     // is still empty: an import brought its own arrangement. The drawer's
     // first smart folders come with it, the small ones only. True when this
@@ -2604,7 +2604,7 @@ class LauncherViewModel(
     // before this view model's state has loaded them.
     // Off the main thread: the decode, an install check per item and the
     // snapshot write are no work for it.
-    // A backup file the user picked: Super Launcher's own, or another launcher's,
+    // A backup file the user picked: Nebula's own, or another launcher's,
     // whose home screen is brought over.
     // Read first, import after: the user confirms in between, told whether the
     // file replaces settings too or only the home screen.
@@ -2711,7 +2711,7 @@ class LauncherViewModel(
     }
 
     // The backup stores a toggle for Android's default widget padding.
-    // Super Launcher's host removes that padding and uses a single inset in dp.
+    // Nebula's host removes that padding and uses a single inset in dp.
     private fun defaultWidgetPadding(provider: String): Int? {
         val component = android.content.ComponentName.unflattenFromString(provider) ?: return null
         val app = getApplication<Application>()
@@ -2722,8 +2722,8 @@ class LauncherViewModel(
     // Whether a widget id is still bound here, to that provider.
     private fun widgetBoundCheck(): (Int, String?) -> Boolean {
         val manager = android.appwidget.AppWidgetManager.getInstance(getApplication())
-        val hostIds = com.jwlei.nebula.widget.SupernovaWidgetHost(
-            getApplication(), com.jwlei.nebula.widget.SupernovaWidgetHost.HOST_ID
+        val hostIds = com.jwlei.nebula.widget.NebulaWidgetHost(
+            getApplication(), com.jwlei.nebula.widget.NebulaWidgetHost.HOST_ID
         ).appWidgetIds.toSet()
         return { id, provider ->
             id in hostIds && provider != null &&

@@ -29,7 +29,7 @@ internal object EmptySpot {
 
     // whole: the tap is most of the widget's, not a button's. Its plain
     // background is then empty too, and not just where it is see-through.
-    fun at(widget: SupernovaWidgetHostView, x: Int, y: Int, whole: Boolean): Boolean =
+    fun at(widget: NebulaWidgetHostView, x: Int, y: Int, whole: Boolean): Boolean =
         runLogged("look for an empty spot in a widget") { isEmpty(drawn(widget, x, y), whole) }.getOrDefault(false)
 
     fun isEmpty(pixels: IntArray, whole: Boolean): Boolean =
@@ -40,7 +40,7 @@ internal object EmptySpot {
 
     // What the widget draws round the point, a pixel a dp, without the
     // background its look has: that is the launcher's.
-    private fun drawn(widget: SupernovaWidgetHostView, x: Int, y: Int): IntArray {
+    private fun drawn(widget: NebulaWidgetHostView, x: Int, y: Int): IntArray {
         val at = widget.screenRect()
         val reach = widget.context.dp(REACH_DP)
         val picture = createBitmap(SIDE, SIDE, Bitmap.Config.ARGB_8888)

@@ -20,7 +20,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.notification.BadgeTarget
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceId
 
@@ -56,7 +56,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
             ?.let { badgeTarget(it, userSerial, shortcutId, className) }
         // Nebula: one just gone is still drawn, on its way out (BadgePops).
-        val held = BadgePops.shown(listOfNotNull(target), SupernovaNotificationListener.badgeState.value)
+        val held = BadgePops.shown(listOfNotNull(target), NebulaNotificationListener.badgeState.value)
         if (shown == null || packageName == null || held.count <= 0) {
             return if (shortcutId == null) withNewDot(shown, packageName, className, userSerial) else shown
         }
@@ -134,13 +134,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         val prefs = viewModel.state.value.prefs
         if (!prefs.badges || !badgeAllowed(prefs, packageName, className, userSerial)) return 0
         val target = badgeTarget(packageName, userSerial, null, className)
-        return SupernovaNotificationListener.badgeState.value.count(target)
+        return NebulaNotificationListener.badgeState.value.count(target)
     }
 
     // Wraps an icon in a badge with these apps' count, or not at all. Folders
     // have no single app, so a Dynamic badge is a dot in the badge color there.
     private fun withSum(icon: Drawable, targets: List<BadgeTarget>): Drawable {
-        val held = BadgePops.shown(targets, SupernovaNotificationListener.badgeState.value)
+        val held = BadgePops.shown(targets, NebulaNotificationListener.badgeState.value)
         if (held.count <= 0) return icon
         return BadgeLook(viewModel.state.value.prefs, context.resources.displayMetrics.density)
             .wrap(icon, held.count).also { it.pop = held.pop }
@@ -155,7 +155,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     // Nebula: that count alone, for a screen reader to say.
     fun folderBadgeCount(members: List<LaunchableApp>): Int =
-        SupernovaNotificationListener.badgeState.value.sum(folderTargets(members))
+        NebulaNotificationListener.badgeState.value.sum(folderTargets(members))
 
     private fun folderTargets(members: List<LaunchableApp>): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs

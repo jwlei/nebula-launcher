@@ -23,8 +23,8 @@ object SettingsContext {
         val dressed = (if (wears(context, look)) null else rewritten(context, look)) ?: return context
         // Material's own overlay came with the colours; the app's theme goes
         // back over it, as in AccentTheme.
-        dressed.theme.applyStyle(R.style.Theme_Supernova, true)
-        dressed.theme.applyStyle(R.style.ThemeOverlay_Supernova_Custom, true)
+        dressed.theme.applyStyle(R.style.Theme_Nebula, true)
+        dressed.theme.applyStyle(R.style.ThemeOverlay_Nebula_Custom, true)
         if (drawsDims(context)) DialogDims.drawDims(dressed.theme)
         return dressed
     }
@@ -44,7 +44,7 @@ object SettingsContext {
     // A context in the settings pages' colours: a menu opened from a sheet
     // in it is a settings menu (MenuPlate.inSettings), solid, with no popup
     // gradient picked for the wallpaper.
-    class Dressed(base: Context) : ContextThemeWrapper(base, R.style.Theme_Supernova)
+    class Dressed(base: Context) : ContextThemeWrapper(base, R.style.Theme_Nebula)
 
     // What the sheets' layouts and styles name.
     private fun colors(look: PickerLook): Map<Int, Int> = mapOf(
@@ -61,6 +61,6 @@ object SettingsContext {
     private fun drawsDims(context: Context): Boolean {
         val value = TypedValue()
         return context.theme.resolveAttribute(MaterialAttr.bottomSheetDialogTheme, value, true) &&
-            value.resourceId == R.style.ThemeOverlay_Supernova_BottomSheet_DrawnDim
+            value.resourceId == R.style.ThemeOverlay_Nebula_BottomSheet_DrawnDim
     }
 }

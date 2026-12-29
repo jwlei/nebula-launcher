@@ -13,7 +13,7 @@ import androidx.core.view.children
 // it red and into `again`, with the menu left open; closing the menu forgets
 // it. refused: this can't be done now, and has said why, so nothing is asked.
 // Not for a menu of icons alone (actionIcons), which has no words to change.
-fun SupernovaPopupMenu.addConfirmRow(
+fun NebulaPopupMenu.addConfirmRow(
     label: CharSequence,
     again: CharSequence,
     @DrawableRes icon: Int,

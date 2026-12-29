@@ -75,7 +75,7 @@ class IconLabelTest {
     // row of eight, set in its cell as LauncherActivity.desktopIconFit does.
     private fun homeIcon(column: Int): ItemIconBinding {
         val context = ContextThemeWrapper(
-            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_Supernova
+            InstrumentationRegistry.getInstrumentation().targetContext, R.style.Theme_Nebula
         )
         val tile = ItemIconBinding.inflate(LayoutInflater.from(context))
         tile.label.text = "Calculator"

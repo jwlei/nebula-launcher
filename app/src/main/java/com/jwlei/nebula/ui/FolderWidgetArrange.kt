@@ -2,7 +2,7 @@ package com.jwlei.nebula.ui
 
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 
 // Nebula: a Folder widget's icons moved about by hand, as on their folder's
 // card: held and dragged over the others, which make room
@@ -12,7 +12,7 @@ import com.jwlei.nebula.widget.SupernovaWidgetHostView
 // keep: what saves a new order, null while it can't be changed. redraw: the
 // widget's, which waits while an icon is in the hand.
 internal class FolderWidgetArrange(
-    private val host: SupernovaWidgetHostView,
+    private val host: NebulaWidgetHostView,
     private val list: FolderWidgetTiles,
     private val keep: () -> ((List<String>) -> Unit)?,
     private val redraw: () -> Unit

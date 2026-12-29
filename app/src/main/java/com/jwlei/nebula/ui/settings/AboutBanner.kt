@@ -9,7 +9,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaApp
+import com.jwlei.nebula.NebulaApp
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ItemSettingAboutBannerBinding
 
@@ -60,7 +60,7 @@ class AboutBanner : SettingItem() {
         }
 
         fun bind() {
-            val version = SupernovaApp.versionLabel(binding.root.context)
+            val version = NebulaApp.versionLabel(binding.root.context)
             binding.aboutVersionText.text = version
             // Spoken as the Version row was: "Version", then the number.
             binding.aboutVersion.contentDescription =

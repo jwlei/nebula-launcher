@@ -13,7 +13,7 @@ import com.jwlei.nebula.gesture.GestureBinding
 
 // A launcher action placed by another app (#591): KWGT's touch actions,
 // Tasker, another launcher's shortcut picker. They take it from the
-// "Super Launcher action" shortcut screen, which answers with an intent that
+// "Nebula action" shortcut screen, which answers with an intent that
 // brings the launcher forward and runs the action there, as a home icon's
 // tap does.
 object ExternalActions {

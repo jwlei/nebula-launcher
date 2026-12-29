@@ -6,7 +6,7 @@ import android.view.accessibility.AccessibilityEvent
 // Optional service: the only way for a third-party launcher to lock the
 // screen on API 28+ without Device Admin. Nothing else depends on it, and
 // gestures bound to lock fall back to prompting the user to enable it.
-class SupernovaAccessibilityService : AccessibilityService() {
+class NebulaAccessibilityService : AccessibilityService() {
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -26,7 +26,7 @@ class SupernovaAccessibilityService : AccessibilityService() {
 
     companion object {
         @Volatile
-        private var instance: SupernovaAccessibilityService? = null
+        private var instance: NebulaAccessibilityService? = null
 
         // Nebula: told once the service is connected, on the main thread.
         var onConnected: (() -> Unit)? = null
@@ -40,7 +40,7 @@ class SupernovaAccessibilityService : AccessibilityService() {
             ).orEmpty()
             // Nebula: this class, not any of the package's: Android can still
             // list the service under a name an earlier version had.
-            val service = android.content.ComponentName(context, SupernovaAccessibilityService::class.java)
+            val service = android.content.ComponentName(context, NebulaAccessibilityService::class.java)
             return flat.split(':').any { android.content.ComponentName.unflattenFromString(it) == service }
         }
 

@@ -19,7 +19,7 @@ import android.widget.RemoteViews
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.appLabel
 import com.jwlei.nebula.feed.MediaCommand
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.widget.LookInk
 import com.jwlei.nebula.widget.WidgetIntents
 import com.jwlei.nebula.widget.WidgetTheme
@@ -44,7 +44,7 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
             MediaWatch.ensure(context)
             val settings = OwnSettings.media.of(context, widgetId)
             val size = OwnViews.size(context, manager, widgetId)
-            val allowed = SupernovaNotificationListener.isEnabled(context)
+            val allowed = NebulaNotificationListener.isEnabled(context)
             val now = MediaWatch.now.takeIf { allowed }
             // Nebula: with nothing playing, the player last heard, to resume.
             val last = if (allowed && now == null) LastPlayer.of(context) else null
@@ -266,11 +266,11 @@ object MediaWatch {
     fun ensure(context: Context) {
         val app = context.applicationContext
         main.post {
-            val allowed = SupernovaNotificationListener.isEnabled(app)
+            val allowed = NebulaNotificationListener.isEnabled(app)
             if (manager != null && !allowed) stop()
             if (manager != null || !allowed || !wanted(app)) return@post
             this.app = app as? Application
-            val listener = ComponentName(app, SupernovaNotificationListener::class.java)
+            val listener = ComponentName(app, NebulaNotificationListener::class.java)
             val found = app.getSystemService(MediaSessionManager::class.java) ?: return@post
             try {
                 found.addOnActiveSessionsChangedListener(sessions, listener, main)
@@ -287,7 +287,7 @@ object MediaWatch {
     fun lookAgain() {
         main.post {
             val app = app ?: return@post
-            val listener = ComponentName(app, SupernovaNotificationListener::class.java)
+            val listener = ComponentName(app, NebulaNotificationListener::class.java)
             try {
                 manager?.let { adopt(it.getActiveSessions(listener)) }
             } catch (_: SecurityException) {

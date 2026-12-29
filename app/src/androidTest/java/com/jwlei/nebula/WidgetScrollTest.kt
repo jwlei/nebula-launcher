@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import com.jwlei.nebula.widget.scrollsVertically
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -23,7 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 // Nebula: what in a widget keeps a swipe from the home screen
-// (SupernovaWidgetHostView.hasScrollableContent and contentOwnsTouch).
+// (NebulaWidgetHostView.hasScrollableContent and contentOwnsTouch).
 @RunWith(AndroidJUnit4::class)
 class WidgetScrollTest {
 
@@ -64,7 +64,7 @@ class WidgetScrollTest {
     }
 
     private val widget by lazy {
-        SupernovaWidgetHostView(context).apply {
+        NebulaWidgetHostView(context).apply {
             layoutParams = ViewGroup.LayoutParams(PAGE, PAGE)
             val tall = View(context).apply { minimumHeight = 3 * PAGE }
             addView(ScrollView(context).apply { addView(tall) })

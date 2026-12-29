@@ -9,7 +9,7 @@ import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
 
 // The icon that starts a menu row, in the long-press menus
-// (SupernovaPopupMenu) and the action menus (ChoiceMenu.showActions) alike:
+// (NebulaPopupMenu) and the action menus (ChoiceMenu.showActions) alike:
 // every row centres its icon on one line and starts its label on another,
 // whatever the icon's size.
 sealed interface MenuIcon {

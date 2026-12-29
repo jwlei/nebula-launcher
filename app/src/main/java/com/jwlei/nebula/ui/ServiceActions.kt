@@ -7,7 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.gesture.ServiceState
 import com.jwlei.nebula.gesture.ServiceStep
 
@@ -35,7 +35,7 @@ internal object ServiceActions {
     }
 
     private fun take(activity: ComponentActivity, service: ServiceState, act: () -> Boolean) {
-        when (ServiceStep.next(SupernovaAccessibilityService.isEnabled(activity), service)) {
+        when (ServiceStep.next(NebulaAccessibilityService.isEnabled(activity), service)) {
             ServiceStep.RUN -> if (!act()) take(activity, ServiceState.REFUSED, act)
             ServiceStep.WAIT -> await(activity, act)
             ServiceStep.EXPLAIN -> PermissionPrompts.explainAccessibility(activity)
@@ -45,7 +45,7 @@ internal object ServiceActions {
     }
 
     private fun connectedOr(otherwise: ServiceState): ServiceState =
-        if (SupernovaAccessibilityService.service() != null) ServiceState.CONNECTED else otherwise
+        if (NebulaAccessibilityService.service() != null) ServiceState.CONNECTED else otherwise
 
     // Until the service connects or the time is up, whichever is first.
     private fun await(activity: ComponentActivity, act: () -> Boolean) {
@@ -59,10 +59,10 @@ internal object ServiceActions {
         endWait = {
             endWait = null
             timer.removeCallbacksAndMessages(null)
-            SupernovaAccessibilityService.onConnected = null
+            NebulaAccessibilityService.onConnected = null
             activity.lifecycle.removeObserver(left)
         }
-        SupernovaAccessibilityService.onConnected = goOn
+        NebulaAccessibilityService.onConnected = goOn
         activity.lifecycle.addObserver(left)
         timer.postDelayed(goOn, ServiceStep.WAIT_MS)
     }

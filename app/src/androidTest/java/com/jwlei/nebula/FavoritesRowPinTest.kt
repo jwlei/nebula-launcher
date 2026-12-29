@@ -17,8 +17,8 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.TopRowPins
-import com.jwlei.nebula.data.supernovaStore
-import com.jwlei.nebula.data.supernovaUsageStore
+import com.jwlei.nebula.data.nebulaStore
+import com.jwlei.nebula.data.nebulaUsageStore
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.ui.DrawerStyle
@@ -52,8 +52,8 @@ class FavoritesRowPinTest {
     @Before
     fun openADrawerWithTheRow() {
         runBlocking {
-            storeBefore = context.supernovaStore.data.first()
-            usageBefore = context.supernovaUsageStore.data.first()
+            storeBefore = context.nebulaStore.data.first()
+            usageBefore = context.nebulaUsageStore.data.first()
             openSomeApps()
             preferences.set(Pref.drawerStyle, DrawerStyle.entries.first { it != DrawerStyle.PAGED_GRID })
             preferences.set(Pref.drawerFrequentRow, true)
@@ -75,11 +75,11 @@ class FavoritesRowPinTest {
         device.pressBack()
         device.pressHome()
         runBlocking {
-            context.supernovaStore.edit { store ->
+            context.nebulaStore.edit { store ->
                 store.clear()
                 store += storeBefore
             }
-            context.supernovaUsageStore.edit { usage ->
+            context.nebulaUsageStore.edit { usage ->
                 usage.clear()
                 usage += usageBefore
             }

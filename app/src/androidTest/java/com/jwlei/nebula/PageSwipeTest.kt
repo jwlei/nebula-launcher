@@ -30,7 +30,7 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.TopRowPins
 import com.jwlei.nebula.data.TopRowPlace
-import com.jwlei.nebula.data.supernovaStore
+import com.jwlei.nebula.data.nebulaStore
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.ui.DrawerStyle
@@ -68,7 +68,7 @@ class PageSwipeTest {
     @Before
     fun showFourPages() {
         runBlocking {
-            storeBefore = context.supernovaStore.data.first()
+            storeBefore = context.nebulaStore.data.first()
             graph.preferences.set(Pref.removeEmptyPages, false)
             graph.preferences.set(Pref.infiniteScroll, false)
             graph.preferences.set(Pref.feedEnabled, false)
@@ -91,7 +91,7 @@ class PageSwipeTest {
     @After
     fun putTheLayoutBack() {
         runBlocking {
-            context.supernovaStore.edit { store ->
+            context.nebulaStore.edit { store ->
                 store.clear()
                 store += storeBefore
             }

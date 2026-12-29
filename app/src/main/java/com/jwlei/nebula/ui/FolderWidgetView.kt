@@ -18,7 +18,7 @@ import com.jwlei.nebula.widget.FolderCard
 import com.jwlei.nebula.widget.FolderCards
 import com.jwlei.nebula.widget.FolderWidgetSettings
 import com.jwlei.nebula.widget.HostedContent
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import java.util.Collections
 import java.util.WeakHashMap
 
@@ -30,12 +30,12 @@ import java.util.WeakHashMap
 //
 // A hold on an icon is the icon's (its menu, and its drag: among the others,
 // FolderWidgetArrange, or out of the widget). Anywhere else it is the
-// widget's: SupernovaWidgetHostView times it. taps: null where the widget is
+// widget's: NebulaWidgetHostView times it. taps: null where the widget is
 // only shown, on its page in Settings.
 @SuppressLint("ViewConstructor")
 class FolderWidgetView(
     context: Context,
-    private val host: SupernovaWidgetHostView,
+    private val host: NebulaWidgetHostView,
     private val viewModel: LauncherViewModel,
     icons: ItemIcons,
     private val taps: Taps?
@@ -175,7 +175,7 @@ class FolderWidgetView(
 
     companion object {
         // The widget as its page in Settings shows it: no taps.
-        fun still(context: Context, viewModel: LauncherViewModel): (SupernovaWidgetHostView) -> HostedContent {
+        fun still(context: Context, viewModel: LauncherViewModel): (NebulaWidgetHostView) -> HostedContent {
             val icons = ItemIcons(context, viewModel)
             return { host -> FolderWidgetView(context, host, viewModel, icons, taps = null) }
         }

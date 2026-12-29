@@ -12,7 +12,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.gesture.GestureAction
 
 // Nebula: what each of DeviceActions does, and its label. ActionRunner and
@@ -58,7 +58,7 @@ object DeviceActionRunner {
     // Through the accessibility service; without it, say why and offer the
     // way there, as Recents and Quick settings do.
     private fun global(activity: ComponentActivity, action: Int) = ServiceActions.run(activity) {
-        SupernovaAccessibilityService.service()?.performGlobalAction(action) == true
+        NebulaAccessibilityService.service()?.performGlobalAction(action) == true
     }
 
     private fun start(activity: Activity, intent: Intent) {

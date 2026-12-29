@@ -160,7 +160,7 @@ class DialogDims(private val window: Window, private val blurring: () -> Boolean
         // WindowInspector below 10 to find the dialogs with.
         fun drawDims(theme: Resources.Theme) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                theme.applyStyle(R.style.ThemeOverlay_Supernova_DrawnDialogDims, true)
+                theme.applyStyle(R.style.ThemeOverlay_Nebula_DrawnDialogDims, true)
             }
         }
     }

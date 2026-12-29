@@ -6,7 +6,7 @@ import androidx.datastore.core.CorruptionException
 import androidx.datastore.preferences.core.Preferences
 import com.jwlei.nebula.Diagnostics
 import com.jwlei.nebula.runLogged
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -55,13 +55,13 @@ object StoreRecovery {
         catalog: AppCatalog
     ): Boolean {
         val lost = corrupted || withContext(Dispatchers.IO) {
-            isBlank(context.supernovaStore.data.first()) && repository.autoBackups().isNotEmpty()
+            isBlank(context.nebulaStore.data.first()) && repository.autoBackups().isNotEmpty()
         }
         if (!lost) return false
         val why = if (corrupted) "settings store unreadable" else "settings store empty"
         val restored = withContext(Dispatchers.IO) {
             val manager = AppWidgetManager.getInstance(context)
-            val bound = SupernovaWidgetHost(context, SupernovaWidgetHost.HOST_ID).appWidgetIds.toSet()
+            val bound = NebulaWidgetHost(context, NebulaWidgetHost.HOST_ID).appWidgetIds.toSet()
             restoreLatest(repository.autoBackups()) { raw ->
                 repository.importBackup(
                     raw,

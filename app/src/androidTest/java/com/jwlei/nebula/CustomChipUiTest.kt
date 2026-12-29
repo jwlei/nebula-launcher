@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
 class CustomChipUiTest {
     @Test
     fun savedProviderReopensWithItsNameAndUrl() = runBlocking<Unit> {
-        assumeTrue(InstrumentationRegistry.getArguments().getString("supernovaDisposable") == "true")
+        assumeTrue(InstrumentationRegistry.getArguments().getString("nebulaDisposable") == "true")
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val device = UiDevice.getInstance(instrumentation)
         val context = instrumentation.targetContext

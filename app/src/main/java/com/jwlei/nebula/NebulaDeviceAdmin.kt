@@ -8,11 +8,11 @@ import android.content.Context
 // Minimal device-admin receiver so screen lock can use DevicePolicyManager
 // (an alternative to the accessibility service). The policy declares only
 // force-lock; no wipe, no password control.
-class SupernovaDeviceAdmin : DeviceAdminReceiver() {
+class NebulaDeviceAdmin : DeviceAdminReceiver() {
 
     companion object {
         fun component(context: Context): ComponentName =
-            ComponentName(context, SupernovaDeviceAdmin::class.java)
+            ComponentName(context, NebulaDeviceAdmin::class.java)
 
         fun isActive(context: Context): Boolean =
             context.getSystemService(DevicePolicyManager::class.java)

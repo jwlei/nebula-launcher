@@ -3,7 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.backdrop.Backdrop
 import com.jwlei.nebula.ui.backdrop.BackdropAge
@@ -21,7 +21,7 @@ object BackdropSettings {
     fun warning(context: Context, prefs: com.jwlei.nebula.data.LauncherPrefs): Int? {
         return when {
             !Backdrop.supported() || !blurs(prefs) -> null
-            !SupernovaAccessibilityService.isEnabled(context) -> R.string.backdrop_warning_service
+            !NebulaAccessibilityService.isEnabled(context) -> R.string.backdrop_warning_service
             BackdropAge.missing(context) -> R.string.backdrop_warning_missing
             BackdropAge.outdated(context) -> R.string.backdrop_warning_outdated
             else -> null
@@ -45,7 +45,7 @@ object BackdropSettings {
 
     @StringRes
     private fun captureState(context: Context): Int = when {
-        !SupernovaAccessibilityService.isEnabled(context) -> R.string.backdrop_capture_needs_service
+        !NebulaAccessibilityService.isEnabled(context) -> R.string.backdrop_capture_needs_service
         BackdropAge.missing(context) -> R.string.backdrop_capture_missing
         BackdropAge.outdated(context) -> R.string.backdrop_capture_outdated
         else -> R.string.backdrop_capture_taken

@@ -31,7 +31,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val hiddenShown: Boolean
         fun toggleHidden()
         // A menu of these rows, and the page's settings, at the anchor.
-        fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit)
+        fun showMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit)
         // A list of the drawer's own showing apps, set out as the drawer is;
         // update: the letter it shows again, whose rows that stay keep still.
         // room: the height the panel holds for them, 0 for as much as they take.

@@ -62,7 +62,7 @@ class SourceRulesTest {
         // (activeItemPopup): one made elsewhere stayed up over the home
         // screen. The settings preview only draws one.
         val allowed = listOf("LauncherActivity.kt", "ui/settings/preview/SettingsPreviewView.kt")
-        val makers = filesMatching(Regex("""(?<!class )\bSupernovaPopupMenu\("""))
+        val makers = filesMatching(Regex("""(?<!class )\bNebulaPopupMenu\("""))
         assertEquals("make a menu with LauncherActivity.newItemPopup", allowed, makers)
     }
 

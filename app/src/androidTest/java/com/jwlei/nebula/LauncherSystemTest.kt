@@ -22,7 +22,7 @@ import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.WidgetController
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -42,7 +42,7 @@ class LauncherSystemTest {
 
     @Before
     fun onDisposableEmulator() {
-        assumeTrue(InstrumentationRegistry.getArguments().getString("supernovaDisposable") == "true")
+        assumeTrue(InstrumentationRegistry.getArguments().getString("nebulaDisposable") == "true")
     }
 
     @Test
@@ -104,7 +104,7 @@ class LauncherSystemTest {
     fun widgetConfigurationResultSurvivesLauncherRecreation() = runBlocking {
         val store = context.appGraph.preferences
         val before = store.snapshot()
-        val host = SupernovaWidgetHost(context, SupernovaWidgetHost.HOST_ID)
+        val host = NebulaWidgetHost(context, NebulaWidgetHost.HOST_ID)
         val originalIds = host.appWidgetIds.toSet()
         val manager = AppWidgetManager.getInstance(context)
         val provider = ComponentName(instrumentation.context.packageName, ConfigurableWidget::class.java.name)

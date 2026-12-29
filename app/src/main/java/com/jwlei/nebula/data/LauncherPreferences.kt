@@ -20,18 +20,18 @@ class LauncherPreferences(private val context: Context) {
     // A plain setting is one key written. The setters that read first or
     // write several keys keep their own edit block.
     private suspend fun <T> put(key: Preferences.Key<T>, value: T) {
-        context.supernovaStore.edit { it[key] = value }
+        context.nebulaStore.edit { it[key] = value }
     }
 
     // Any one setting, held to its range: LauncherPreferences.set(Pref.gridRows, 7).
     suspend fun <T : Any> set(spec: PrefSpec<T>, value: T) {
-        context.supernovaStore.edit { spec.write(it, value) }
+        context.nebulaStore.edit { spec.write(it, value) }
     }
 
     // Several settings in one edit, as the first run's looks write them.
     suspend fun setAll(writes: List<PrefWrite<*>>) {
         if (writes.isEmpty()) return
-        context.supernovaStore.edit { target -> writes.forEach { it.into(target) } }
+        context.nebulaStore.edit { target -> writes.forEach { it.into(target) } }
     }
 
     companion object {
@@ -149,14 +149,14 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun writeAll(prefs: LauncherPrefs) {
-        context.supernovaStore.edit { writeAll(it, prefs) }
+        context.nebulaStore.edit { writeAll(it, prefs) }
     }
 
     // distinctUntilChanged: unrelated store writes (the model document, a
     // gate flag) otherwise re-emit an equal snapshot and re-render the UI.
     // Decoded off the main thread: every store write (a layout edit too)
     // re-reads the whole store, and the collectors are on the main thread.
-    val flow: Flow<LauncherPrefs> = context.supernovaStore.data.map(::decode).distinctUntilChanged()
+    val flow: Flow<LauncherPrefs> = context.nebulaStore.data.map(::decode).distinctUntilChanged()
         .onEach {
             // Pin requests can place items before the launcher view model exists.
             WorkspaceGeometry.allowSubgrid = it.subgrid
@@ -174,7 +174,7 @@ class LauncherPreferences(private val context: Context) {
         private set
 
     suspend fun saveDrawerGroup(group: DrawerGroup) {
-        context.supernovaStore.edit { prefs ->
+        context.nebulaStore.edit { prefs ->
             val others = prefs[Pref.drawerGroups.key].orEmpty()
                 .filterNot { DrawerGroup.decode(it)?.id == group.id }
                 .toSet()
@@ -190,7 +190,7 @@ class LauncherPreferences(private val context: Context) {
     // checklist quickly and the second save, built on a copy without the
     // first app, took it back out. Entries that don't decode are kept.
     suspend fun updateDrawerGroups(transform: (List<DrawerGroup>) -> List<DrawerGroup>) {
-        context.supernovaStore.edit { prefs -> editDrawerGroups(prefs, transform) }
+        context.nebulaStore.edit { prefs -> editDrawerGroups(prefs, transform) }
     }
 
     // Nebula: the groups and what DrawerExtras holds in one edit, for a
@@ -199,7 +199,7 @@ class LauncherPreferences(private val context: Context) {
         groups: (List<DrawerGroup>) -> List<DrawerGroup>,
         extras: (DrawerExtras) -> DrawerExtras
     ) {
-        context.supernovaStore.edit { prefs ->
+        context.nebulaStore.edit { prefs ->
             editDrawerGroups(prefs, groups)
             editDrawerExtras(prefs, extras)
         }
@@ -207,16 +207,16 @@ class LauncherPreferences(private val context: Context) {
 
     // Nebula: what DrawerExtras holds alone, read and written in one edit.
     suspend fun updateDrawerExtras(transform: (DrawerExtras) -> DrawerExtras) {
-        context.supernovaStore.edit { prefs -> editDrawerExtras(prefs, transform) }
+        context.nebulaStore.edit { prefs -> editDrawerExtras(prefs, transform) }
     }
 
     // Nebula: the same for the labels' own settings by place (LabelConfig).
     suspend fun updateLabelConfig(transform: (LabelConfig) -> LabelConfig) {
-        context.supernovaStore.edit { prefs -> editLabelConfig(prefs, transform) }
+        context.nebulaStore.edit { prefs -> editLabelConfig(prefs, transform) }
     }
 
     suspend fun setGestureBinding(gesture: String, encoded: String) {
-        context.supernovaStore.edit { prefs ->
+        context.nebulaStore.edit { prefs ->
             val current = prefs[Pref.gestureBindings.key].orEmpty()
                 .filterNot { it.startsWith("$gesture:") }
                 .toSet()
@@ -225,14 +225,14 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun setAppHidden(key: String, hidden: Boolean) {
-        context.supernovaStore.edit { prefs ->
+        context.nebulaStore.edit { prefs ->
             val current = prefs[Pref.hiddenApps.key].orEmpty()
             prefs[Pref.hiddenApps.key] = if (hidden) current + key else current - key
         }
     }
 
     suspend fun setDesktopPadding(horizontal: Int, vertical: Int) {
-        context.supernovaStore.edit {
+        context.nebulaStore.edit {
             it[Pref.desktopPaddingH.key] = Pref.desktopPaddingH.clamped(horizontal)
             it[Pref.desktopPaddingV.key] = Pref.desktopPaddingV.clamped(vertical)
         }
@@ -240,7 +240,7 @@ class LauncherPreferences(private val context: Context) {
 
     suspend fun setSearchBarWidget(id: Int, provider: String, expectedId: Int? = null): Int {
         var previous = 0
-        context.supernovaStore.edit {
+        context.nebulaStore.edit {
             val current = it[Pref.searchBarWidgetId.key] ?: 0
             if (expectedId != null && current != expectedId) return@edit
             previous = current
@@ -257,7 +257,7 @@ class LauncherPreferences(private val context: Context) {
     // wizard's, and must still leave out the folders that one left out. A
     // pass that started before Smart Folders went off writes nothing.
     suspend fun replaceSmartGroups(groups: List<DrawerGroup>, dismiss: Set<String> = emptySet()) {
-        context.supernovaStore.edit { prefs ->
+        context.nebulaStore.edit { prefs ->
             if (prefs[Pref.smartFolders.key] == false) return@edit
             val dismissed = prefs[Pref.smartFoldersDismissed.key].orEmpty() + dismiss
             if (dismiss.isNotEmpty()) prefs[Pref.smartFoldersDismissed.key] = dismissed
@@ -271,7 +271,7 @@ class LauncherPreferences(private val context: Context) {
     // as ticked. A folder that goes, or is a tab from now on, leaves the
     // drawer dock and whatever held it.
     suspend fun confirmSmartGroups(outcome: SmartGroupPlan.Outcome, kind: SmartKind) {
-        context.supernovaStore.edit { prefs ->
+        context.nebulaStore.edit { prefs ->
             prefs[Pref.smartFolders.key] = true
             val dismissed = prefs[Pref.smartFoldersDismissed.key].orEmpty() - outcome.revive + outcome.dismiss
             prefs[Pref.smartFoldersDismissed.key] = dismissed
@@ -296,13 +296,13 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun dismissSmartGroup(key: String) {
-        context.supernovaStore.edit {
+        context.nebulaStore.edit {
             it[Pref.smartFoldersDismissed.key] = it[Pref.smartFoldersDismissed.key].orEmpty() + key
         }
     }
 
     suspend fun clearDismissedSmartGroups() {
-        context.supernovaStore.edit { it.remove(Pref.smartFoldersDismissed.key) }
+        context.nebulaStore.edit { it.remove(Pref.smartFoldersDismissed.key) }
     }
 
     suspend fun removeSmartGroups() = updateDrawerGroups { groups -> groups.filterNot { it.smart } }
@@ -310,7 +310,7 @@ class LauncherPreferences(private val context: Context) {
     suspend fun setFolderShowCount(value: Boolean) = put(Pref.folderShowCount.key, value)
 
     suspend fun setThemeSchedule(startMinute: Int, endMinute: Int) {
-        context.supernovaStore.edit {
+        context.nebulaStore.edit {
             it[Pref.themeScheduleStart.key] = Pref.themeScheduleStart.clamped(startMinute)
             it[Pref.themeScheduleEnd.key] = Pref.themeScheduleEnd.clamped(endMinute)
         }
@@ -321,12 +321,12 @@ class LauncherPreferences(private val context: Context) {
     // Recent search queries: device-local usage data like launchCounts,
     // newest first, deduplicated case-insensitively, capped at 8.
     suspend fun recentSearches(): List<String> =
-        decodeRecents(context.supernovaUsageStore.data.first()[UsageKeys.searchRecents])
+        decodeRecents(context.nebulaUsageStore.data.first()[UsageKeys.searchRecents])
 
     suspend fun recordSearch(query: String) {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return
-        context.supernovaUsageStore.edit { prefs ->
+        context.nebulaUsageStore.edit { prefs ->
             val current = decodeRecents(prefs[UsageKeys.searchRecents])
             prefs[UsageKeys.searchRecents] =
                 (listOf(trimmed) + current.filterNot { it.equals(trimmed, ignoreCase = true) })
@@ -336,7 +336,7 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun removeRecentSearch(query: String) {
-        context.supernovaUsageStore.edit { prefs ->
+        context.nebulaUsageStore.edit { prefs ->
             prefs[UsageKeys.searchRecents] = decodeRecents(prefs[UsageKeys.searchRecents])
                 .filterNot { it == query }
                 .joinToString("\n")
@@ -347,47 +347,47 @@ class LauncherPreferences(private val context: Context) {
         raw.orEmpty().split('\n').filter { it.isNotBlank() }
 
     // Device-local dock page state for dockRememberPosition.
-    suspend fun searchAppTab(): String? = context.supernovaUsageStore.data.first()[UsageKeys.searchAppTab]
+    suspend fun searchAppTab(): String? = context.nebulaUsageStore.data.first()[UsageKeys.searchAppTab]
 
     suspend fun setSearchAppTab(name: String) {
-        context.supernovaUsageStore.edit { it[UsageKeys.searchAppTab] = name }
+        context.nebulaUsageStore.edit { it[UsageKeys.searchAppTab] = name }
     }
 
     // Nebula: Change icon's line of icon packs, and the What's new card.
     suspend fun recentIconPacks(): List<String> =
-        RecentPacks.decode(context.supernovaUsageStore.data.first()[UsageKeys.recentIconPacks])
+        RecentPacks.decode(context.nebulaUsageStore.data.first()[UsageKeys.recentIconPacks])
 
     suspend fun noteIconPack(pack: String) {
-        context.supernovaUsageStore.edit {
+        context.nebulaUsageStore.edit {
             it[UsageKeys.recentIconPacks] = RecentPacks.noted(it[UsageKeys.recentIconPacks], pack)
         }
     }
 
-    suspend fun whatsNewSeen(): Long? = context.supernovaUsageStore.data.first()[UsageKeys.whatsNewSeen]
+    suspend fun whatsNewSeen(): Long? = context.nebulaUsageStore.data.first()[UsageKeys.whatsNewSeen]
 
     suspend fun setWhatsNewSeen(versionCode: Long) {
-        context.supernovaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
+        context.nebulaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
     }
 
     // Nebula: the "Finish updating" guide (UpdateGuideGate).
     suspend fun updatedAcrossRename(): Boolean =
-        context.supernovaUsageStore.data.first()[UsageKeys.updatedAcrossRename] == true
+        context.nebulaUsageStore.data.first()[UsageKeys.updatedAcrossRename] == true
 
-    suspend fun updateGuide(): String? = context.supernovaUsageStore.data.first()[UsageKeys.updateGuide]
+    suspend fun updateGuide(): String? = context.nebulaUsageStore.data.first()[UsageKeys.updateGuide]
 
     suspend fun keepUpdateGuide(kept: String) {
-        context.supernovaUsageStore.edit { it[UsageKeys.updateGuide] = kept }
+        context.nebulaUsageStore.edit { it[UsageKeys.updateGuide] = kept }
     }
 
     // Nebula: the drawer's New tab (NewApps). Empty first: the screen doesn't
     // wait for this store.
-    val newAppsFlow: Flow<Set<String>> = context.supernovaUsageStore.data
+    val newAppsFlow: Flow<Set<String>> = context.nebulaUsageStore.data
         .map { it[UsageKeys.newApps].orEmpty() }
         .onStart { emit(emptySet()) }
         .distinctUntilChanged()
 
     // Nebula: the keys of the new apps not opened yet, which have a dot.
-    val unopenedFlow: Flow<Set<String>> = context.supernovaUsageStore.data
+    val unopenedFlow: Flow<Set<String>> = context.nebulaUsageStore.data
         .map { usage ->
             NewApps.unopened(usage[UsageKeys.unopened].orEmpty(), System.currentTimeMillis())
                 .mapTo(HashSet()) { it.substringBeforeLast('=') }.toSet()
@@ -396,7 +396,7 @@ class LauncherPreferences(private val context: Context) {
         .distinctUntilChanged()
 
     suspend fun editNewApps(change: (Set<String>) -> Set<String>) {
-        context.supernovaUsageStore.edit { prefs ->
+        context.nebulaUsageStore.edit { prefs ->
             val before = prefs[UsageKeys.newApps].orEmpty()
             val after = change(before)
             if (after != before) prefs[UsageKeys.newApps] = after
@@ -423,7 +423,7 @@ class LauncherPreferences(private val context: Context) {
         val target = NewApps.target(prefs, tabs)
         val placed = NewApps.placed(groups, com.jwlei.nebula.ui.DrawerTabSet.hidesAll(prefs, tabs.isNotEmpty()))
         var fresh = emptySet<String>()
-        context.supernovaUsageStore.edit { usage ->
+        context.nebulaUsageStore.edit { usage ->
             val new = found(usage)
             fresh = NewApps.sorted(new, prefs).mapTo(HashSet(), NewApps::keyOf)
             val marks = usage[UsageKeys.unopened].orEmpty()
@@ -440,27 +440,27 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun setDockPageState(value: Int) {
-        context.supernovaUsageStore.edit { it[UsageKeys.dockPageState] = value.coerceAtLeast(0) }
+        context.nebulaUsageStore.edit { it[UsageKeys.dockPageState] = value.coerceAtLeast(0) }
     }
 
     // 0 unless the remember pref is on, so a stale saved page can't leak.
     suspend fun restoredDockPage(): Int {
-        if (context.supernovaStore.data.first()[Pref.dockRememberPosition.key] != true) return 0
-        return (context.supernovaUsageStore.data.first()[UsageKeys.dockPageState] ?: 0).coerceAtLeast(0)
+        if (context.nebulaStore.data.first()[Pref.dockRememberPosition.key] != true) return 0
+        return (context.nebulaUsageStore.data.first()[UsageKeys.dockPageState] ?: 0).coerceAtLeast(0)
     }
 
     // Read once at process start so the theme is set before any inflation.
     suspend fun snapshot(): LauncherPrefs = flow.first()
 
     // Redraw all icons (Icons and labels): every catalog listening drops its icons.
-    val iconCacheClearsFlow: Flow<Long> = context.supernovaStore.data
+    val iconCacheClearsFlow: Flow<Long> = context.nebulaStore.data
         .map { it[StoreKeys.iconCacheCleared] ?: 0L }
         .distinctUntilChanged()
 
     suspend fun requestIconCacheClear() = put(StoreKeys.iconCacheCleared, System.currentTimeMillis())
 
     // Nebula: the labels' own font file changed: every screen draws again.
-    val labelFontChangesFlow: Flow<Long> = context.supernovaStore.data
+    val labelFontChangesFlow: Flow<Long> = context.nebulaStore.data
         .map { it[StoreKeys.labelFontChanged] ?: 0L }
         .distinctUntilChanged()
 
@@ -468,7 +468,7 @@ class LauncherPreferences(private val context: Context) {
 
     // Launch-count bookkeeping for most-used sort. Encoded "key=count"; one
     // set rewrite per launch, in the usage store's own small file.
-    val launchCountsFlow: Flow<Map<String, Int>> = context.supernovaUsageStore.data.map { values ->
+    val launchCountsFlow: Flow<Map<String, Int>> = context.nebulaUsageStore.data.map { values ->
         values[UsageKeys.launchCounts].orEmpty().mapNotNull { entry ->
             val key = entry.substringBeforeLast('=')
             val count = entry.substringAfterLast('=').toIntOrNull() ?: return@mapNotNull null
@@ -477,14 +477,14 @@ class LauncherPreferences(private val context: Context) {
     }
 
     // App keys, most recently opened first.
-    val recentLaunchesFlow: Flow<List<String>> = context.supernovaUsageStore.data.map { values ->
+    val recentLaunchesFlow: Flow<List<String>> = context.nebulaUsageStore.data.map { values ->
         values[UsageKeys.recentLaunches].orEmpty()
             .sortedByDescending { it.substringAfterLast('=').toLongOrNull() ?: 0L }
             .map { it.substringBeforeLast('=') }
     }
 
     suspend fun recordLaunch(key: String) {
-        context.supernovaUsageStore.edit { prefs ->
+        context.nebulaUsageStore.edit { prefs ->
             val current = prefs[UsageKeys.launchCounts].orEmpty()
             val existing = current.firstOrNull { it.substringBeforeLast('=') == key }
             val count = existing?.substringAfterLast('=')?.toIntOrNull() ?: 0
@@ -500,7 +500,7 @@ class LauncherPreferences(private val context: Context) {
     }
 
     suspend fun homePromptShown(): Boolean {
-        return context.supernovaStore.data.first()[StoreKeys.homePromptShown] ?: false
+        return context.nebulaStore.data.first()[StoreKeys.homePromptShown] ?: false
     }
 
     suspend fun markHomePromptShown() = put(StoreKeys.homePromptShown, true)
@@ -511,7 +511,7 @@ class LauncherPreferences(private val context: Context) {
     // upgrade on a phone changes nothing: the phone profile is the default
     // the store already fell back to.
     suspend fun applyDeviceProfileOnce(profile: DeviceProfile) {
-        context.supernovaStore.edit { values ->
+        context.nebulaStore.edit { values ->
             if (values[StoreKeys.deviceProfileApplied] == true) return@edit
             if (values[Pref.gridCols.key] == null) values[Pref.gridCols.key] = profile.gridCols
             if (values[Pref.gridRows.key] == null) values[Pref.gridRows.key] = profile.gridRows
@@ -528,7 +528,7 @@ class LauncherPreferences(private val context: Context) {
 
     // Onboarding gate twin of homePromptShown: device-local, never backed up.
     suspend fun onboardingDone(): Boolean {
-        return context.supernovaStore.data.first()[StoreKeys.onboardingDone] ?: false
+        return context.nebulaStore.data.first()[StoreKeys.onboardingDone] ?: false
     }
 
     suspend fun markOnboardingDone() = put(StoreKeys.onboardingDone, true)
@@ -536,7 +536,7 @@ class LauncherPreferences(private val context: Context) {
     // Whether the fresh-install home screen has been planted (or its one
     // shot spent).
     suspend fun defaultLayoutSeeded(): Boolean =
-        context.supernovaStore.data.first()[StoreKeys.defaultLayoutSeeded] == true
+        context.nebulaStore.data.first()[StoreKeys.defaultLayoutSeeded] == true
 
     // One-shot claim on the fresh-install layout, true only for the call that
     // took it. A single DataStore edit does the check and the write, so two
@@ -544,7 +544,7 @@ class LauncherPreferences(private val context: Context) {
     // never both plant a copy.
     suspend fun claimDefaultLayoutSeed(): Boolean {
         var claimed = false
-        context.supernovaStore.edit { values ->
+        context.nebulaStore.edit { values ->
             if (values[StoreKeys.defaultLayoutSeeded] == true) return@edit
             values[StoreKeys.defaultLayoutSeeded] = true
             claimed = true
@@ -557,11 +557,11 @@ class LauncherPreferences(private val context: Context) {
     // marked) if the scope is cancelled between them - observed in the wild
     // from an interrupted first run.
     suspend fun markOnboardingComplete() {
-        context.supernovaStore.edit { writeOnboardingComplete(it) }
+        context.nebulaStore.edit { writeOnboardingComplete(it) }
     }
 
     // Nebula: the step a first run was left on (OnboardingResume), or null.
-    suspend fun onboardingStep(): Int? = context.supernovaStore.data.first()[StoreKeys.onboardingStep]
+    suspend fun onboardingStep(): Int? = context.nebulaStore.data.first()[StoreKeys.onboardingStep]
 
     suspend fun keepOnboardingStep(step: Int) = put(StoreKeys.onboardingStep, step)
 }

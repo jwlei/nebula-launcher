@@ -42,7 +42,7 @@ class DrawerTileMeasurementTest {
     fun immersiveGridRecyclesLinesIncludingTheFolderAppBoundary() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Nebula)
             val parent = RecyclerView(context)
             val search = SearchResultsAdapter(context.appGraph.catalog, callbacks).apply { columns = 4 }
             val apps = List(740) { LaunchableApp(context.packageName, LauncherActivity::class.java.name, "App $it") }
@@ -67,7 +67,7 @@ class DrawerTileMeasurementTest {
     fun appCardAndShortcutPillsInvertOnRebindAndKeepTheDividerBorder() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Nebula)
             val parent = RecyclerView(context).apply { layoutManager = GridLayoutManager(context, 4) }
             val search = SearchResultsAdapter(context.appGraph.catalog, callbacks)
             val app = LaunchableApp(context.packageName, LauncherActivity::class.java.name, "Test")
@@ -112,7 +112,7 @@ class DrawerTileMeasurementTest {
     fun searchMatchesDrawerIconSizeAndAlignsShortcutAndProviderLeftEdges() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
-            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Nebula)
             val catalog = context.appGraph.catalog
             val parent = RecyclerView(context).apply { layoutManager = GridLayoutManager(context, 4) }
             val drawer = AppDrawerAdapter(

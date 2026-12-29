@@ -28,7 +28,7 @@ internal fun contextIn(base: Context, tag: String, scale: Float, dpi: Int): Cont
         fontScale = scale
         densityDpi = dpi
     }
-    val dialog = AppCompatDialog(base.createConfigurationContext(config), R.style.Theme_Supernova)
+    val dialog = AppCompatDialog(base.createConfigurationContext(config), R.style.Theme_Nebula)
     dialog.create()
     return dialog.layoutInflater.context
 }

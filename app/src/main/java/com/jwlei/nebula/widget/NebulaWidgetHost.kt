@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 // corner clip and the long-press interception.
 // Nebula: live, the launcher's, whose views a widget's page in Settings
 // finds (LiveWidgets); that page's own host, which never listens, is not.
-class SupernovaWidgetHost(
+class NebulaWidgetHost(
     context: Context,
     hostId: Int,
     private val live: Boolean = true
@@ -51,7 +51,7 @@ class SupernovaWidgetHost(
 
     // Nebula: what a Folder widget's view holds (FolderWidgetView), from
     // whoever this host shows its widgets for.
-    var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
+    var folderContent: ((NebulaWidgetHostView) -> HostedContent)? = null
 
     // Nebula: the ids the layout has, which no new widget may get
     // (WidgetIdSources.newId), from whoever adds widgets through this host.
@@ -67,7 +67,7 @@ class SupernovaWidgetHost(
         appWidget: AppWidgetProviderInfo?
     ): AppWidgetHostView {
         val clicks = WidgetClickContext(context)
-        return SupernovaWidgetHostView(clicks).also {
+        return NebulaWidgetHostView(clicks).also {
             clicks.widget = WeakReference(it)
             it.folderContent = folderContent
             if (live) LiveWidgets.add(it)
@@ -128,7 +128,7 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
 //    swipe gestures can stay off a widget the user is scrolling.
 // Each job above is a framework override or two.
 @Suppress("TooManyFunctions")
-class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
+class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     // Nebula: the marquees (4 below) scroll while the widget can be seen.
     private val marquees by lazy { WidgetMarquees(this, marqueeHolders) }
@@ -403,7 +403,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     // 9. Nebula: a widget Nebula draws itself (HostedContent), a Folder
     //    widget's open folder: made once, and nothing its provider sends for
     //    other launchers replaces it.
-    internal var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
+    internal var folderContent: ((NebulaWidgetHostView) -> HostedContent)? = null
     var hosted: HostedContent? = null
         private set
 

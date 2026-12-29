@@ -667,7 +667,7 @@ class AppCatalog(
         return listedShortcuts.icon(shortcut, shapeFor(edit), customShapeSpec, standIn)
     }
 
-    // Packages that can be the home app: Super Launcher, One UI Home and
+    // Packages that can be the home app: Nebula, One UI Home and
     // the rest. Settings' FallbackHome (the direct-boot placeholder) also
     // answers HOME, but at a negative priority, so it isn't counted.
     fun homePackages(): Set<String> = runCatching {

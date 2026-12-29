@@ -26,7 +26,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.modes.HomeScreens
@@ -220,7 +220,7 @@ class ActionPickerSheet private constructor(
             actions, viewModel.appCatalog().hasPrivateSpace()
         )
         val prefs = HomeScreens.onHome(viewModel.state.value.prefs)
-        val serviceOn = SupernovaAccessibilityService.isEnabled(context)
+        val serviceOn = NebulaAccessibilityService.isEnabled(context)
         val actionRows = ActionGroup.of(offered).flatMap { (group, inGroup) ->
             listOf(label(context, group.title)) + inGroup.map { action ->
                 actionRow(action, ActionNeeds.missing(action, prefs, serviceOn)?.let(context::getString))

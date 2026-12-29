@@ -41,7 +41,7 @@ class TabLineTest {
     }
 
     private fun tabs(): DrawerTabs {
-        val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+        val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Nebula)
         val tabs = DrawerTabs(context)
         listOf("All", "Photography", "Go").forEach { tabs.addTab(tabs.newTab().setText(it)) }
         tabs.mark(DrawerTabStyle.LINE, ACCENT)

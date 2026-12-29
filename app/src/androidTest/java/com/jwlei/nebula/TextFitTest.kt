@@ -77,7 +77,7 @@ class TextFitTest {
 
     private fun titleFaults(context: Context, widthDp: Int): List<String> {
         val views = ActivitySettingsBinding.inflate(LayoutInflater.from(context))
-        val alone = TextView(context, null, 0, R.style.Widget_Supernova_SettingsTitle)
+        val alone = TextView(context, null, 0, R.style.Widget_Nebula_SettingsTitle)
         alone.text = views.tabSettings.text
         alone.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
         val cut = faults(context, views.root, widthDp = widthDp).filter { it in titlesOf(views) }

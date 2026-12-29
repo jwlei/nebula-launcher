@@ -17,7 +17,7 @@ import androidx.annotation.RequiresApi
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import com.jwlei.nebula.SupernovaAccessibilityService
+import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.ui.HomeWallpaperColors
 
 // Nebula: takes the picture of the wallpaper that Backdrop blurs. A launcher
@@ -189,7 +189,7 @@ class BackdropCapture(
         // first, off the main thread, and this is asked again once it is.
         val needed = forced ||
             (auto && Backdrop.pictureRead(activity) { soon(0) } && BackdropAge.due(activity, changed))
-        val service = SupernovaAccessibilityService.service()?.takeIf { needed } ?: return
+        val service = NebulaAccessibilityService.service()?.takeIf { needed } ?: return
         when {
             // Turned with no word of it yet, or while this one wasn't there:
             // made anew as a foldable opened, say.

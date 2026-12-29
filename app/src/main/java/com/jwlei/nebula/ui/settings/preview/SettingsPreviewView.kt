@@ -235,7 +235,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the app whose icon shows what Old-style icons does, kept once found.
     private val sampleKinds = SampleKinds()
     // Nebula: the long-press menu, its room set again as the padding moves.
-    private var popupMenu: com.jwlei.nebula.ui.SupernovaPopupMenu? = null
+    private var popupMenu: com.jwlei.nebula.ui.NebulaPopupMenu? = null
     // Nebula: whether that menu is a short one, for its scroll hint to show.
     private val menuHint = PreviewMenuHint()
     // Nebula: the few rows it has at rest, how many are left out of them,
@@ -1128,7 +1128,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The long-press menu as the popup settings build it, with the rows a
     // home app's menu has (PreviewMenuRows); inert.
     private fun popupPreview(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>): View {
-        val menu = com.jwlei.nebula.ui.SupernovaPopupMenu(
+        val menu = com.jwlei.nebula.ui.NebulaPopupMenu(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
         )

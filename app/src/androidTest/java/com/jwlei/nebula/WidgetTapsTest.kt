@@ -16,7 +16,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.modes.HomePieceFrame
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 import com.jwlei.nebula.widget.WidgetTaps
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
@@ -33,7 +33,7 @@ class WidgetTapsTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context: Context get() = instrumentation.targetContext
 
-    private fun widget(part: View): View = SupernovaWidgetHostView(context).apply {
+    private fun widget(part: View): View = NebulaWidgetHostView(context).apply {
         setOnLongClickListener { true }
         val content = FrameLayout(context).apply { addView(part, FrameLayout.LayoutParams(HALF, HALF)) }
         addView(content, FrameLayout.LayoutParams(SIZE, SIZE))
@@ -83,14 +83,14 @@ class WidgetTapsTest {
 
     // A widget drawn as one picture, all of it one tap, with something on it
     // in its first corner alone (#25: KWGT).
-    private fun picture(ground: Int, taps: () -> Unit = {}): SupernovaWidgetHostView {
+    private fun picture(ground: Int, taps: () -> Unit = {}): NebulaWidgetHostView {
         val big = context.resources.displayMetrics.density.let { (PICTURE_DP * it).toInt() }
         val drawn = Bitmap.createBitmap(big, big, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(drawn)
         canvas.drawColor(ground)
         val black = Paint().apply { color = Color.BLACK }
         for (line in 0 until big / 4 step 4) canvas.drawRect(0f, line.toFloat(), big / 4f, line + 2f, black)
-        return SupernovaWidgetHostView(context).apply {
+        return NebulaWidgetHostView(context).apply {
             val image = ImageView(context).apply {
                 setImageBitmap(drawn)
                 setOnClickListener { taps() }
@@ -121,7 +121,7 @@ class WidgetTapsTest {
     @Test
     fun aPlainButtonKeepsItsTap() = instrumentation.runOnMainSync {
         val big = context.resources.displayMetrics.density.let { (PICTURE_DP * it).toInt() }
-        val widget = SupernovaWidgetHostView(context).apply {
+        val widget = NebulaWidgetHostView(context).apply {
             val button = View(context).apply {
                 setBackgroundColor(Color.RED)
                 setOnClickListener { }
@@ -146,7 +146,7 @@ class WidgetTapsTest {
     // On the screen, as a click is posted to a view that is on one.
     private fun held(taps: () -> Unit, check: (View) -> Unit) {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
-            lateinit var widget: SupernovaWidgetHostView
+            lateinit var widget: NebulaWidgetHostView
             scenario.onActivity { activity ->
                 widget = picture(Color.TRANSPARENT, taps)
                 widget.holdTaps { x, y -> WidgetTaps.emptyThough(widget, x, y) }

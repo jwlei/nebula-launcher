@@ -64,7 +64,7 @@ class LauncherAccessibilityTest {
     @Test
     fun pickerAnnouncesTheAppCountAndStateAsOneRow() {
         instrumentation.runOnMainSync {
-            val parent = FrameLayout(ContextThemeWrapper(context, R.style.Theme_Supernova))
+            val parent = FrameLayout(ContextThemeWrapper(context, R.style.Theme_Nebula))
             val adapter = WidgetPickerAdapter({}, {})
             val group = WidgetPickerGroup("clock", "Clock", null, 2, 0) {
                 WidgetPickerContents(emptyList(), emptyList())

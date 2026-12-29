@@ -88,7 +88,7 @@ class DrawerController(
     // A tab's menu, anchored to the tab: a group tab's (its group as
     // stored), or the All tab's (null). Handed back, so a drag of the tab
     // can close it.
-    private val onTabMenu: (View, DrawerGroup?) -> SupernovaPopupMenu? = { _, _ -> null },
+    private val onTabMenu: (View, DrawerGroup?) -> NebulaPopupMenu? = { _, _ -> null },
     // An empty group tab's "Select apps": the picker for that group.
     private val onSelectTabApps: (DrawerGroup) -> Unit = {},
     // A group tab's picked icon (pack, app icon or photo), null for none.
@@ -375,14 +375,14 @@ class DrawerController(
     var onSurfaceChanged: (() -> Unit)? = null
 
     // The app drawer button of Search by index held: a menu of these rows.
-    var onIndexMenu: ((View, (SupernovaPopupMenu) -> Unit) -> Unit)? = null
+    var onIndexMenu: ((View, (NebulaPopupMenu) -> Unit) -> Unit)? = null
 
     private val indexPanel by lazy {
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
             override val hiddenShown get() = hiddenAppsShown
             override fun toggleHidden() = toggleHiddenApps()
-            override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) = indexList.showMenu(anchor, rows)
+            override fun showMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit) = indexList.showMenu(anchor, rows)
             override fun letters(reveal: IndexReveal) = reveal.letters(viewModel, indexList.across())
             override fun appList(apps: LetterApps, update: Boolean, room: Int) =
                 indexList.show(apps, update, room)
@@ -464,7 +464,7 @@ class DrawerController(
         }
 
         // For the panel it is in, in the drawer or on the home screen.
-        fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) {
+        fun showMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit) {
             onIndexMenu?.invoke(anchor, rows)
         }
 
@@ -1097,7 +1097,7 @@ class DrawerController(
     // A tab the user switches to slides in from its side and fades up:
     // from the right for a later tab (or a swipe left), from the left for
     // an earlier one. Not while the drawer is still opening, a query
-    // filters the list, or Super Launcher's animations are off.
+    // filters the list, or Nebula's animations are off.
     //
     // A swipe's tab (TabSwipeDrag) has already slid in beside the list: the
     // list takes its place and the neighbour goes.
@@ -4021,7 +4021,7 @@ class DrawerController(
         fun addMenu(view: View)
 
         // Its "+n" tapped: a menu of these rows.
-        fun openMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit): SupernovaPopupMenu
+        fun openMenu(anchor: View, rows: (NebulaPopupMenu) -> Unit): NebulaPopupMenu
 
         // An app's or a folder's cell, just built: its own swipes and double
         // tap (DrawerDock.gestures), run as a home dock icon's are.

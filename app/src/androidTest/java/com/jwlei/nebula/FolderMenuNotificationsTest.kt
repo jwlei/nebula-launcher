@@ -14,7 +14,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.MenuPlace
 import com.jwlei.nebula.ui.NotificationLine
-import com.jwlei.nebula.ui.SupernovaPopupMenu
+import com.jwlei.nebula.ui.NebulaPopupMenu
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.ui.theme.SurfaceId
 import org.junit.Assert.assertEquals
@@ -36,7 +36,7 @@ class FolderMenuNotificationsTest {
         ActivityScenario.launch<SettingsActivity>(settings).use { scenario ->
             scenario.onActivity { activity ->
                 val surface = Styles.resolve(activity, LauncherPrefs()).of(SurfaceId.POPUP)
-                val menu = SupernovaPopupMenu(activity, surface, speed = 0f)
+                val menu = NebulaPopupMenu(activity, surface, speed = 0f)
                 var cleared = 0
                 menu.addNotification(NotificationLine("Ann", "Hi", { cleared++ }, {}, chat))
                 menu.addRow("Edit", R.drawable.ic_menu_edit) {}

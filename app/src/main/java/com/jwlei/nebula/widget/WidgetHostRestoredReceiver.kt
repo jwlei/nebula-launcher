@@ -18,7 +18,7 @@ class WidgetHostRestoredReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val ours = intent.action == AppWidgetManager.ACTION_APPWIDGET_HOST_RESTORED &&
-            intent.getIntExtra(AppWidgetManager.EXTRA_HOST_ID, NO_HOST) == SupernovaWidgetHost.HOST_ID
+            intent.getIntExtra(AppWidgetManager.EXTRA_HOST_ID, NO_HOST) == NebulaWidgetHost.HOST_ID
         if (!ours) return
         val oldIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_OLD_IDS)
         val newIds = intent.getIntArrayExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS)

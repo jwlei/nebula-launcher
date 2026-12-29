@@ -7,7 +7,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
+    android:theme="@style/ThemeOverlay.Nebula.SettingsPage"
     android:background="@color/background"
     android:defaultFocusHighlightEnabled="false"
     android:focusable="true"
@@ -142,12 +142,12 @@
 
                 <TextView
                     android:id="@+id/tabSettings"
-                    style="@style/Widget.Supernova.SettingsTitle"
+                    style="@style/Widget.Nebula.SettingsTitle"
                     android:text="@string/settings" />
 
                 <TextView
                     android:id="@+id/tabStyle"
-                    style="@style/Widget.Supernova.SettingsTitle"
+                    style="@style/Widget.Nebula.SettingsTitle"
                     android:text="@string/style_tab" />
             </com.jwlei.nebula.ui.settings.SettingsTabTitles>
 

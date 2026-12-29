@@ -8,7 +8,7 @@ import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherRepository
 
 // The app's one instance of each service, built on first use and held by
-// SupernovaApp for the life of the process. The launcher, Settings and the
+// NebulaApp for the life of the process. The launcher, Settings and the
 // wizard each keep their own LauncherViewModel (right for their lifecycles),
 // but the layer beneath is shared: one app catalog with one icon cache, one
 // repository, one preferences reader. Before this, opening Settings over the
@@ -25,4 +25,4 @@ class AppGraph(val application: Application) {
 }
 
 val Context.appGraph: AppGraph
-    get() = (applicationContext as SupernovaApp).graph
+    get() = (applicationContext as NebulaApp).graph

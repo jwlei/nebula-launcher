@@ -173,7 +173,7 @@ private const val DIVIDER_INSET_DP = 14
 // How much of the menu's width the rule under its CONTEXT rows takes.
 private const val CONTEXT_RULE = 0.7f
 
-class SupernovaPopupMenu(
+class NebulaPopupMenu(
     private val context: Context,
     surface: ResolvedSurface,
     // Animations.factor; 0 and the menu neither grows in nor shrinks away.
@@ -866,7 +866,7 @@ class SupernovaPopupMenu(
         return popup.contentView
     }
 
-    fun show(anchor: View, touchX: Float? = null): SupernovaPopupMenu {
+    fun show(anchor: View, touchX: Float? = null): NebulaPopupMenu {
         // Before measuring: a menu long-pressed out of the drawer or the
         // search overlay opens with the keyboard up otherwise.
         anchor.hideKeyboardForWindow()

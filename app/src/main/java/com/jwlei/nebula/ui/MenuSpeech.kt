@@ -11,7 +11,7 @@ import android.widget.TextView
 import androidx.core.view.children
 import com.jwlei.nebula.R
 
-// What a screen reader is told of a long-press menu (SupernovaPopupMenu).
+// What a screen reader is told of a long-press menu (NebulaPopupMenu).
 internal object MenuSpeech {
 
     // As any menu does: opening takes the screen reader into it, and back puts

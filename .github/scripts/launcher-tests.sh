@@ -18,7 +18,7 @@ export PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}/platform-tools:$PATH"
 
 tests() {
   ./gradlew :app:connectedDebugAndroidTest \
-    -Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true
+    -Pandroid.testInstrumentationRunnerArguments.nebulaDisposable=true
 }
 
 # Even logcat -d waits indefinitely when the emulator disappears.

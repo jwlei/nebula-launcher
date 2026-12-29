@@ -15,7 +15,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.jwlei.nebula.widget.SupernovaWidgetHost
+import com.jwlei.nebula.widget.NebulaWidgetHost
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerShortcut
 import com.jwlei.nebula.data.DrawerShortcuts
@@ -36,7 +36,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 // Handles "add to home screen" requests from other apps. The system routes
-// these here only while Super Launcher is the default launcher.
+// these here only while Nebula is the default launcher.
 // Nebula: many small functions, each one step of adding a shortcut or a widget.
 @Suppress("TooManyFunctions")
 class PinRequestActivity : AppCompatActivity() {
@@ -45,7 +45,7 @@ class PinRequestActivity : AppCompatActivity() {
     private val preferences get() = appGraph.preferences
     // The launcher's own host: a widget id allocated under any other would
     // never receive its updates in the launcher.
-    private val widgetHost by lazy { AppWidgetHost(applicationContext, SupernovaWidgetHost.HOST_ID) }
+    private val widgetHost by lazy { AppWidgetHost(applicationContext, NebulaWidgetHost.HOST_ID) }
 
     // A widget waiting on the system's bind dialog or its own setup screen,
     // and the spans it will take. Kept across a recreate: the answer can come

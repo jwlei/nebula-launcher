@@ -23,7 +23,7 @@ internal class WidgetEffectRows(
 
     fun rows(): List<SettingItem> {
         if (held.panel) return emptyList()
-        // What Android draws effects on a view with (SupernovaWidgetHostView).
+        // What Android draws effects on a view with (NebulaWidgetHostView).
         val effects = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val contentShadow = held.clockDefault != null || effects
         val blur = rows.lookSlider(

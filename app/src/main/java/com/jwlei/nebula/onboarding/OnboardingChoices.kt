@@ -26,7 +26,7 @@ import kotlin.math.abs
 import kotlin.random.Random
 
 // What each first-run step offers, and the settings each choice writes. Every
-// choice is a bundle of settings Super Launcher already has, so Settings shows and
+// choice is a bundle of settings Nebula already has, so Settings shows and
 // changes all of it afterwards.
 internal object OnboardingChoices {
 

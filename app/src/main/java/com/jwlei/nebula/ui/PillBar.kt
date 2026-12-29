@@ -13,7 +13,7 @@ import com.jwlei.nebula.R
 // Nebula: every snackbar is made here, so they are all the one pill the
 // system's launcher shows: centred, as wide as its line needs and no
 // narrower than the system's. The pill's shape, colours and text are the
-// theme's (Widget.Supernova.Snackbar); its width and place are layout
+// theme's (Widget.Nebula.Snackbar); its width and place are layout
 // params, which a style can't set over Material's own layout.
 object PillBar {
 

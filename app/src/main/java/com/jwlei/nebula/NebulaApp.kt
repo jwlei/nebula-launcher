@@ -10,7 +10,7 @@ import com.jwlei.nebula.ui.theme.ThemeMode
 import kotlinx.coroutines.runBlocking
 import java.io.File
 
-class SupernovaApp : Application() {
+class NebulaApp : Application() {
 
     // The app's one set of services (AppGraph); every screen draws from it.
     val graph: AppGraph by lazy { AppGraph(this) }
@@ -58,15 +58,15 @@ class SupernovaApp : Application() {
             val prefs = runBlocking {
                 // Before the first snapshot, so the launcher's first frame is
                 // already on the grid this screen deserves.
-                preferences.applyDeviceProfileOnce(DeviceProfile.forDevice(this@SupernovaApp))
+                preferences.applyDeviceProfileOnce(DeviceProfile.forDevice(this@NebulaApp))
                 // An unreadable store came back empty: the newest automatic
                 // backup goes in before anything reads the settings.
                 com.jwlei.nebula.data.StoreRecovery.recover(
-                    this@SupernovaApp, graph.repository, graph.catalog
+                    this@NebulaApp, graph.repository, graph.catalog
                 )
                 preferences.snapshot()
             }
-            ThemeEngine.applyMode(this@SupernovaApp, prefs)
+            ThemeEngine.applyMode(this@NebulaApp, prefs)
         }
     }
 
@@ -76,10 +76,10 @@ class SupernovaApp : Application() {
             runCatching {
                 // Nebula: a crash that repeats (a widget's update, every half
                 // hour) would otherwise fill the storage: the oldest half goes.
-                trimCrashLog(crashLog(this@SupernovaApp))
-                crashLog(this@SupernovaApp).appendText(
+                trimCrashLog(crashLog(this@NebulaApp))
+                crashLog(this@NebulaApp).appendText(
                     "\n$CRASH_ENTRY${java.time.Instant.now()} ===\n" +
-                        "Version: ${versionLabel(this@SupernovaApp)}\n" +
+                        "Version: ${versionLabel(this@NebulaApp)}\n" +
                         "Thread: ${thread.name}\n" +
                         Log.getStackTraceString(throwable) +
                         "\n"

@@ -17,7 +17,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Another launcher's home screen turned into Super Launcher's items and settings.
+// Another launcher's home screen turned into Nebula's items and settings.
 class LayoutConverterTest {
 
     private var nextId = 0

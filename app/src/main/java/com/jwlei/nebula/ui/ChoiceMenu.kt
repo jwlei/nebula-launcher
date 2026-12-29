@@ -20,7 +20,7 @@ import com.jwlei.nebula.ui.theme.ResolvedSurface
 // away is how a menu is dismissed. Used by the settings screen and by the
 // per-app Edit sheet, which asks the same kind of question about a row.
 //
-// Deliberately not SupernovaPopupMenu: that one is built non-focusable and
+// Deliberately not NebulaPopupMenu: that one is built non-focusable and
 // non-touch-modal so a long-press drag can keep streaming through it, which is
 // exactly wrong for a settings menu, and its rows are icon-led. The look is
 // kept in step by resolving the same POPUP surface, but over Settings, whose

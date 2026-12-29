@@ -9,7 +9,7 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
-import com.jwlei.nebula.notification.SupernovaNotificationListener
+import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.widget.own.ArtPrint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -46,7 +46,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
     private var shown = false
 
     private val listenerComponent by lazy {
-        ComponentName(context, SupernovaNotificationListener::class.java)
+        ComponentName(context, NebulaNotificationListener::class.java)
     }
 
     private val sessionsListener =
@@ -70,7 +70,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
     override fun onShown() {
         if (shown) return
         shown = true
-        if (!SupernovaNotificationListener.isEnabled(context)) {
+        if (!NebulaNotificationListener.isEnabled(context)) {
             state.value = MediaState.NeedsAccess
             return
         }
@@ -124,7 +124,7 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
     // restarts if access changed, so the card shows without reopening the feed.
     fun refresh() {
         if (!shown) return
-        if (SupernovaNotificationListener.isEnabled(context) == (manager != null)) return
+        if (NebulaNotificationListener.isEnabled(context) == (manager != null)) return
         onHidden()
         onShown()
     }

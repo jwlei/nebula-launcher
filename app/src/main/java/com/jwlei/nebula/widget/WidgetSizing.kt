@@ -34,9 +34,9 @@ object WidgetSizing {
 
     // Nebula: the box a widget lays itself out in: its view's, inside its
     // padding (a look's, WidgetLooks), divided by its zoom
-    // (SupernovaWidgetHostView.contentScale), which then fills that room.
+    // (NebulaWidgetHostView.contentScale), which then fills that room.
     fun laidOutSize(hostView: AppWidgetHostView, widthPx: Int, heightPx: Int): SizeF {
-        val scale = (hostView as? SupernovaWidgetHostView)?.contentScale ?: 1f
+        val scale = (hostView as? NebulaWidgetHostView)?.contentScale ?: 1f
         val width = widthPx - hostView.paddingLeft - hostView.paddingRight
         val height = heightPx - hostView.paddingTop - hostView.paddingBottom
         return SizeF(width / scale, height / scale)

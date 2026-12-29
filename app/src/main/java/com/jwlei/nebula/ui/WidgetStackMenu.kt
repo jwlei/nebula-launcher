@@ -15,7 +15,7 @@ class WidgetStackMenu(
     private val widgets: WidgetController,
     private val dock: View
 ) {
-    fun addRows(menu: SupernovaPopupMenu, item: LauncherItem) {
+    fun addRows(menu: NebulaPopupMenu, item: LauncherItem) {
         val size = WidgetStacks.of(item).size
         if (size in 1 until WidgetStacks.MAX && !item.isBlurPanel) {
             menu.addRow(activity.getString(R.string.stack_add), R.drawable.ic_menu_add) { widgets.addToStack(item) }

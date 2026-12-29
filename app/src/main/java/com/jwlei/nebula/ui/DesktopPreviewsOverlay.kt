@@ -53,7 +53,7 @@ class DesktopPreviewsOverlay(
         // The popup menu's look, which the bar wears.
         val surface: () -> ResolvedSurface,
         // Opens the launcher's own menu on a button, with those rows.
-        val showMenu: (anchor: View, rows: (SupernovaPopupMenu) -> Unit) -> Unit
+        val showMenu: (anchor: View, rows: (NebulaPopupMenu) -> Unit) -> Unit
     )
 
     interface Host {

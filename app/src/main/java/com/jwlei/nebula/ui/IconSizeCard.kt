@@ -167,7 +167,7 @@ class IconSizeCard(
         const val TEXT_SP = 15f
         const val MEDIUM_FAMILY = "sans-serif-medium"
         const val UNAVAILABLE = 0.38f
-        // The long-press menu's lift and gutter (SupernovaPopupMenu).
+        // The long-press menu's lift and gutter (NebulaPopupMenu).
         const val ELEVATION_DP = 8f
         const val SHADOW_PAD_DP = 22
     }

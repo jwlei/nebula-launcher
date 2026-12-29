@@ -15,7 +15,7 @@ import kotlin.coroutines.cancellation.CancellationException
 object Diagnostics {
     private const val TAG = "Nebula Launcher"
 
-    // Not SupernovaApp.CRASH_ENTRY: these travel in the shared log without
+    // Not NebulaApp.CRASH_ENTRY: these travel in the shared log without
     // being counted as crashes.
     const val CAUGHT_ENTRY = "--- "
 
@@ -37,7 +37,7 @@ object Diagnostics {
     }
 
     fun install(context: Context) {
-        log = SupernovaApp.crashLog(context)
+        log = NebulaApp.crashLog(context)
     }
 
     fun caught(what: String, failure: Throwable) {

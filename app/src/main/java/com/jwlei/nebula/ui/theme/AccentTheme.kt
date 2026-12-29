@@ -93,7 +93,7 @@ object AccentTheme {
     // (one override replaces the last).
     private fun applyCustom(activity: Activity, accent: Int, also: Map<Int, Int>) {
         val overlay = if (overrideColors(activity, also + CustomAccent.accentColors(activity, accent))) {
-            R.style.ThemeOverlay_Supernova_Custom
+            R.style.ThemeOverlay_Nebula_Custom
         } else {
             CustomAccent.nearest(activity, accent).overlayRes
         }
@@ -107,7 +107,7 @@ object AccentTheme {
     // overridden colour resources stay.
     private fun overrideColors(activity: Activity, colors: Map<Int, Int>): Boolean {
         val applied = CustomAccent.override(activity, colors)
-        if (applied) activity.theme.applyStyle(R.style.Theme_Supernova, true)
+        if (applied) activity.theme.applyStyle(R.style.Theme_Nebula, true)
         return applied
     }
 }

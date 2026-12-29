@@ -11,18 +11,18 @@ import java.util.concurrent.CopyOnWriteArrayList
 // Weak: a view the launcher lets go of drops out by itself.
 object LiveWidgets {
 
-    private val views: MutableMap<SupernovaWidgetHostView, Boolean> = Collections.synchronizedMap(WeakHashMap())
+    private val views: MutableMap<NebulaWidgetHostView, Boolean> = Collections.synchronizedMap(WeakHashMap())
     private val listeners = CopyOnWriteArrayList<Listener>()
 
     class Listener(val id: Int, val onUpdate: (RemoteViews?) -> Unit)
 
-    fun add(view: SupernovaWidgetHostView) {
+    fun add(view: NebulaWidgetHostView) {
         views[view] = true
     }
 
     // The widget's view as laid out, one on a window first: a stack's
     // hidden ones and a view replaced by a new one are not.
-    fun find(id: Int): SupernovaWidgetHostView? {
+    fun find(id: Int): NebulaWidgetHostView? {
         val laidOut = synchronized(views) {
             views.keys.filter { it.appWidgetId == id && it.width > 0 && it.height > 0 }
         }
@@ -38,7 +38,7 @@ object LiveWidgets {
     }
 
     // From a launcher view's update; another view (a preview's) tells no one.
-    internal fun updated(view: SupernovaWidgetHostView, content: RemoteViews?) {
+    internal fun updated(view: NebulaWidgetHostView, content: RemoteViews?) {
         if (listeners.isEmpty() || !views.containsKey(view)) return
         listeners.filter { it.id == view.appWidgetId }.forEach { it.onUpdate(content) }
     }

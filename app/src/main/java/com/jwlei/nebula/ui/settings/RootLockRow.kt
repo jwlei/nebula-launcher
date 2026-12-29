@@ -2,7 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import android.content.Context
 import com.jwlei.nebula.R
-import com.jwlei.nebula.SupernovaDeviceAdmin
+import com.jwlei.nebula.NebulaDeviceAdmin
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.ui.LauncherViewModel
@@ -18,7 +18,7 @@ internal object RootLockRow {
             R.string.lock_with_root,
             get = { it.lockMethod == LockMethod.ROOT },
             set = { on ->
-                val deviceAdmin = SupernovaDeviceAdmin.isActive(context)
+                val deviceAdmin = NebulaDeviceAdmin.isActive(context)
                 if (on) askForRoot() else viewModel.set(Pref.lockMethod, without(deviceAdmin))
             },
             subtitle = R.string.lock_with_root_summary

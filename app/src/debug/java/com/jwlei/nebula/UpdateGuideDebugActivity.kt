@@ -6,7 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.data.UsageKeys
-import com.jwlei.nebula.data.supernovaUsageStore
+import com.jwlei.nebula.data.nebulaUsageStore
 import com.jwlei.nebula.onboarding.UpdateGuide
 import com.jwlei.nebula.onboarding.UpdateGuideActivity
 import com.jwlei.nebula.onboarding.UpdateGuideState
@@ -30,7 +30,7 @@ class UpdateGuideDebugActivity : ComponentActivity() {
             widgets = UpdateGuide.OwnWidgets.valueOf(intent.getStringExtra("widgets") ?: "NONE")
         )
         lifecycleScope.launch {
-            supernovaUsageStore.edit {
+            nebulaUsageStore.edit {
                 if (updated) it[UsageKeys.updatedAcrossRename] = true else it.remove(UsageKeys.updatedAcrossRename)
                 if (updated) it.remove(UsageKeys.updateGuide) else it[UsageKeys.updateGuide] = UpdateGuide.encode(state)
             }

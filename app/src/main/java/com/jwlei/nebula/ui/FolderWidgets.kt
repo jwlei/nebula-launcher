@@ -10,7 +10,7 @@ import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.WidgetStacks
 import com.jwlei.nebula.widget.FolderWidgetProvider
 import com.jwlei.nebula.widget.HostedContent
-import com.jwlei.nebula.widget.SupernovaWidgetHostView
+import com.jwlei.nebula.widget.NebulaWidgetHostView
 
 // Nebula: the launcher's Folder widgets (FolderWidgetProvider): their views,
 // what a tap and a hold in one do, and the rows of their menu. The host
@@ -30,9 +30,9 @@ class FolderWidgets(
 
         // An icon held: the menu it has in its folder's card, more adding its
         // rows last, and the drag that follows once the finger moves.
-        fun holdMember(folder: LauncherItem, member: LauncherItem, from: View, more: (SupernovaPopupMenu) -> Unit)
-        fun holdApp(app: LaunchableApp, from: View, more: (SupernovaPopupMenu) -> Unit)
-        fun holdDrawerFolder(folder: DrawerGroup, from: View, more: (SupernovaPopupMenu) -> Unit)
+        fun holdMember(folder: LauncherItem, member: LauncherItem, from: View, more: (NebulaPopupMenu) -> Unit)
+        fun holdApp(app: LaunchableApp, from: View, more: (NebulaPopupMenu) -> Unit)
+        fun holdDrawerFolder(folder: DrawerGroup, from: View, more: (NebulaPopupMenu) -> Unit)
 
         // The icon just held moves about among the others first, its picture
         // drawn in this layer (FolderWidgetArrange).
@@ -47,7 +47,7 @@ class FolderWidgets(
         fun offerUndo(undo: () -> Unit)
     }
 
-    fun view(widget: SupernovaWidgetHostView): HostedContent =
+    fun view(widget: NebulaWidgetHostView): HostedContent =
         FolderWidgetView(context, widget, viewModel, icons, this)
 
     // The layout, the settings, the apps or their icons changed.
@@ -76,7 +76,7 @@ class FolderWidgets(
         // None for a widget that isn't on a page (a favorite of the A-Z list).
         val placed = items.firstOrNull { it.itemType == ItemType.WIDGET && widgetId in WidgetStacks.ids(it) }
         if (placed != null && host.holdMovesPage(placed, from)) return
-        val more = { menu: SupernovaPopupMenu -> addIconRows(menu, picker(widgetId), item, placed, from) }
+        val more = { menu: NebulaPopupMenu -> addIconRows(menu, picker(widgetId), item, placed, from) }
         val drawerFolder = content.folders[item.id]
         val homeFolder = items.firstOrNull { it.id == item.folderId }
         when {
@@ -91,7 +91,7 @@ class FolderWidgets(
     // the way to the widget's menu, for a widget so full of icons that there
     // is nowhere beside them to hold.
     private fun addIconRows(
-        menu: SupernovaPopupMenu, picker: FolderWidgetPicker, item: LauncherItem, widget: LauncherItem?, from: View
+        menu: NebulaPopupMenu, picker: FolderWidgetPicker, item: LauncherItem, widget: LauncherItem?, from: View
     ) {
         if (!viewModel.state.value.prefs.desktopLocked && picker.canRemove(item.id)) {
             menu.addRow(context.getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
@@ -107,7 +107,7 @@ class FolderWidgets(
     override fun choose(widgetId: Int) = picker(widgetId).choose()
 
     // provider: the widget the menu is for, which may be any.
-    fun addRows(menu: SupernovaPopupMenu, provider: String?, widgetId: Int?) {
+    fun addRows(menu: NebulaPopupMenu, provider: String?, widgetId: Int?) {
         if (widgetId == null || !FolderWidgetProvider.isFolder(provider)) return
         val picker = picker(widgetId)
         menu.addRow(context.getString(R.string.widget_folder_choose), R.drawable.ic_menu_folder_settings) {

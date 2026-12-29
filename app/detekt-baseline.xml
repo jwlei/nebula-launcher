@@ -39,7 +39,7 @@
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun observeState()</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun pressOnItem(rawX: Float, rawY: Float): Boolean</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun resetToHome( animate: Boolean, keepDrawer: Boolean, keepPage: Boolean = false, animateFolder: Boolean = animate ): Boolean</ID>
-    <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): SupernovaPopupMenu</ID>
+    <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): NebulaPopupMenu</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun trackDrawerPull(ev: MotionEvent): Boolean</ID>
     <ID>CyclomaticComplexMethod:LauncherRepository.kt$LauncherRepository$suspend fun moveItemToWorkspace( itemId: String, page: Int, cellX: Int, cellY: Int, cols: Int, rows: Int, workspaceX: Float? = null, workspaceY: Float? = null, displace: List&lt;WorkspaceGeometry.ReorderMove&gt; = emptyList(), mergeFolders: Boolean = true, mergeTargetId: String? = null )</ID>
     <ID>CyclomaticComplexMethod:LauncherRepository.kt$LauncherRepository.Companion$internal fun movedToDock(current: LauncherModel, itemId: String, rank: Int): LauncherModel</ID>
@@ -85,7 +85,7 @@
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun setupSearch()</ID>
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showDrawerFolderPopup( anchor: View, group: DrawerGroup, members: List&lt;LaunchableApp&gt;, outer: List&lt;OuterFolder&gt; = emptyList() )</ID>
     <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showFolderPopup(anchor: View, folder: LauncherItem, outer: List&lt;OuterFolder&gt; = emptyList())</ID>
-    <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): SupernovaPopupMenu</ID>
+    <ID>LongMethod:LauncherActivity.kt$LauncherActivity$private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): NebulaPopupMenu</ID>
     <ID>LongMethod:LiveDragController.kt$LiveDragController$fun routeGesture(ev: MotionEvent, window: android.widget.PopupWindow?): Boolean</ID>
     <ID>LongMethod:LiveDragController.kt$LiveDragController$private fun onLiveDragRelease(rawX: Float, rawY: Float)</ID>
     <ID>LongMethod:SettingsActivity.kt$SettingsActivity$override fun onCreate(savedInstanceState: Bundle?)</ID>
@@ -99,7 +99,7 @@
     <ID>LongParameterList:CardViewBinder.kt$CardViewBinder.Companion$( context: Context, icon: Drawable?, label: CharSequence, textColor: Int, // Search's shortcut pills: menu and drag. Cards leave it off. onLongPress: ((View) -&gt; Unit)? = null, // A card's actions: a full 44dp touch target, the icon larger. tall: Boolean = false, onTap: (View) -&gt; Unit )</ID>
     <ID>LongParameterList:ChoiceMenu.kt$ChoiceMenu$( anchor: View, // Where the finger went down, in window coordinates. A settings row // spans the screen and its value sits at the far end of it, so a menu // pinned to the row's leading edge opens nowhere near the thing that // was pressed. The menu follows the touch instead, and is pushed back // inside the window when the touch is close to an edge. touchX: Float, surface: ResolvedSurface, labels: List&lt;CharSequence&gt;, // Index of the option currently in force, or -1 when the menu is a // plain list of things to do rather than a choice with a value. selected: Int, // Animations.factor; 0 and the menu neither grows in nor shrinks away. speed: Float = 1f, // A settings row opens its menu against its card's end instead of at // the touch, so the tick lands in the column of the chevron that // opened it: the row spans its card, so its end is the card's. alignToAnchorEnd: Boolean = false, // Where the finger went down vertically, in window coordinates: // the menu opens from there, not from the row's edge. Null leaves // the placement to the anchor, as a settings row wants it. touchY: Float? = null, // A colour per option, drawn as a dot before its label; null for none. swatches: List&lt;Int?&gt;? = null, // An icon per option, for a menu of actions; null for none. icons: List&lt;MenuIcon&gt;? = null, onPick: (Int) -&gt; Unit )</ID>
     <ID>LongParameterList:DockSwapTest.kt$DockSwapTest$(id: String, container: ContainerType, page: Int = 0, x: Int = 0, y: Int = 0, rank: Int = 0, folder: String? = null)</ID>
-    <ID>LongParameterList:DrawerController.kt$DrawerController$( private val binding: ActivityLauncherBinding, private val viewModel: LauncherViewModel, // The wallpaper's blur rides the same progress as its scrim. private val wallpaperBlur: WindowBlur.Source, private val decorateIcon: (Drawable?, LaunchableApp) -&gt; Drawable?, private val onAppClick: (View?, LaunchableApp) -&gt; Unit, private val onAppLongPress: (View, LaunchableApp) -&gt; Unit, private val onWebSearch: (String) -&gt; Unit, // Empty-state "Search with" marks hand off to the same opener the overlay // uses, so a drawer search and a global one end up in the same place. private val onChipSearch: (com.jwlei.nebula.search.SearchTarget, String) -&gt; Unit, // Pull to search: the search window over the drawer, which stays open // under it as it was (#619). private val onPullSearch: () -&gt; Unit, // FOLDER-type groups: icon composition and tap handling live in the // activity, which owns FolderPopup and the icon pipeline. // The last argument runs once member icons it had to leave out are in; // null draws every member now. private val buildFolderIcon: (DrawerGroup, List&lt;LaunchableApp&gt;, (() -&gt; Unit)?) -&gt; Drawable, // A drawer folder's badge (its members' summed count), applied at bind // so a count moving needs no new composition. private val decorateFolderIcon: (Drawable, List&lt;LaunchableApp&gt;) -&gt; Drawable = { icon, _ -&gt; icon }, private val onFolderClick: (View, DrawerGroup, List&lt;LaunchableApp&gt;) -&gt; Unit, // A folder long-pressed: its menu, and a drag to the home screen. private val onFolderLongPress: (View, DrawerGroup, List&lt;LaunchableApp&gt;) -&gt; Unit, // A tab's menu, anchored to the tab: a group tab's (its group as // stored), or the All tab's (null). Handed back, so a drag of the tab // can close it. private val onTabMenu: (View, DrawerGroup?) -&gt; SupernovaPopupMenu? = { _, _ -&gt; null }, // An empty group tab's "Select apps": the picker for that group. private val onSelectTabApps: (DrawerGroup) -&gt; Unit = {}, // A group tab's picked icon (pack, app icon or photo), null for none. private val customTabIcon: (DrawerGroup) -&gt; Drawable? = { null }, // The search bar held: its menu (Paste, Search bar settings), anchored // to the pill. private val onSearchBarLongPress: (View) -&gt; Unit = {} )</ID>
+    <ID>LongParameterList:DrawerController.kt$DrawerController$( private val binding: ActivityLauncherBinding, private val viewModel: LauncherViewModel, // The wallpaper's blur rides the same progress as its scrim. private val wallpaperBlur: WindowBlur.Source, private val decorateIcon: (Drawable?, LaunchableApp) -&gt; Drawable?, private val onAppClick: (View?, LaunchableApp) -&gt; Unit, private val onAppLongPress: (View, LaunchableApp) -&gt; Unit, private val onWebSearch: (String) -&gt; Unit, // Empty-state "Search with" marks hand off to the same opener the overlay // uses, so a drawer search and a global one end up in the same place. private val onChipSearch: (com.jwlei.nebula.search.SearchTarget, String) -&gt; Unit, // Pull to search: the search window over the drawer, which stays open // under it as it was (#619). private val onPullSearch: () -&gt; Unit, // FOLDER-type groups: icon composition and tap handling live in the // activity, which owns FolderPopup and the icon pipeline. // The last argument runs once member icons it had to leave out are in; // null draws every member now. private val buildFolderIcon: (DrawerGroup, List&lt;LaunchableApp&gt;, (() -&gt; Unit)?) -&gt; Drawable, // A drawer folder's badge (its members' summed count), applied at bind // so a count moving needs no new composition. private val decorateFolderIcon: (Drawable, List&lt;LaunchableApp&gt;) -&gt; Drawable = { icon, _ -&gt; icon }, private val onFolderClick: (View, DrawerGroup, List&lt;LaunchableApp&gt;) -&gt; Unit, // A folder long-pressed: its menu, and a drag to the home screen. private val onFolderLongPress: (View, DrawerGroup, List&lt;LaunchableApp&gt;) -&gt; Unit, // A tab's menu, anchored to the tab: a group tab's (its group as // stored), or the All tab's (null). Handed back, so a drag of the tab // can close it. private val onTabMenu: (View, DrawerGroup?) -&gt; NebulaPopupMenu? = { _, _ -&gt; null }, // An empty group tab's "Select apps": the picker for that group. private val onSelectTabApps: (DrawerGroup) -&gt; Unit = {}, // A group tab's picked icon (pack, app icon or photo), null for none. private val customTabIcon: (DrawerGroup) -&gt; Drawable? = { null }, // The search bar held: its menu (Paste, Search bar settings), anchored // to the pill. private val onSearchBarLongPress: (View) -&gt; Unit = {} )</ID>
     <ID>LongParameterList:DrawerController.kt$DrawerController$( to: Float, duration: Long, interpolator: android.view.animation.Interpolator, translate: Boolean = true, content: Boolean = true, end: (() -&gt; Unit)? = null )</ID>
     <ID>LongParameterList:FeedAddSheet.kt$FeedAddSheet$( activity: AppCompatActivity, viewModel: LauncherViewModel, // Null where no widget can be bound from here: the row hides. onWidget: (() -&gt; Unit)?, onShortcuts: () -&gt; Unit, requestCalendar: () -&gt; Unit, requestContacts: () -&gt; Unit )</ID>
     <ID>LongParameterList:FeedController.kt$FeedController$( private val binding: ActivityLauncherBinding, private val viewModel: LauncherViewModel, private val scope: CoroutineScope, private val cardBinder: CardViewBinder, private val host: Host, // Whether a swipe that started at (x, y) on the workspace may pull the // feed in like a pager page (first page, no wrap-around, nothing armed). private val canPullFromWorkspace: (x: Float, y: Float) -&gt; Boolean = { _, _ -&gt; false }, // A long-press has armed an item drag (its menu is up): the gesture is // that drag's, wherever it started. private val itemDragArmed: () -&gt; Boolean = { false } )</ID>
@@ -428,21 +428,21 @@
     <ID>MagicNumber:StylePickerSheet.kt$StylePickerSheet$14</ID>
     <ID>MagicNumber:StylePickerSheet.kt$StylePickerSheet$4</ID>
     <ID>MagicNumber:SuggestedShortcuts.kt$SuggestedShortcuts$8</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$0x14</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$0x33</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$0xB3</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$0xFFFFFF</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$11</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$12</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$13</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$13f</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$14f</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$20</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$216</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$220</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$24</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$6</ID>
-    <ID>MagicNumber:SupernovaPopupMenu.kt$SupernovaPopupMenu$8</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$0x14</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$0x33</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$0xB3</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$0xFFFFFF</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$11</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$12</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$13</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$13f</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$14f</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$20</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$216</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$220</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$24</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$6</ID>
+    <ID>MagicNumber:NebulaPopupMenu.kt$NebulaPopupMenu$8</ID>
     <ID>MagicNumber:SurfaceShapes.kt$SurfaceShapes$3</ID>
     <ID>MagicNumber:SurfaceStyleResolver.kt$Styles$0x00FFFFFF</ID>
     <ID>MagicNumber:SurfaceStyleResolver.kt$Styles$24</ID>
@@ -521,7 +521,7 @@
     <ID>MaxLineLength:SettingsActivity.kt$SettingsActivity$private</ID>
     <ID>MaxLineLength:SettingsCatalogue.kt$SettingsCatalogue.Rows$)</ID>
     <ID>MaxLineLength:SolarTimesTest.kt$SolarTimesTest$assertTrue</ID>
-    <ID>MaxLineLength:SupernovaPopupMenu.kt$SupernovaPopupMenu$setPadding(context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP))</ID>
+    <ID>MaxLineLength:NebulaPopupMenu.kt$NebulaPopupMenu$setPadding(context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP))</ID>
     <ID>MaxLineLength:WidgetController.kt$WidgetController$label = info.loadLabel(activity.packageManager)?.toString().orEmpty().ifBlank { activity.getString(R.string.widget) }</ID>
     <ID>MaxLineLength:WidgetController.kt$WidgetController$private</ID>
     <ID>MaxLineLength:WidgetController.kt$WidgetController$runCatching { appWidgetManager.getAppWidgetInfo(widgetId)?.loadLabel(activity.packageManager)?.toString() }.getOrNull()</ID>
@@ -601,8 +601,8 @@
     <ID>ReturnCount:PaletteSource.kt$PaletteFactory$private fun parseSeed(hex: String): Int?</ID>
     <ID>ReturnCount:SearchController.kt$SearchController$private fun gridColumns(): Int</ID>
     <ID>ReturnCount:ShortcutPlacer.kt$ShortcutPlacer$@android.annotation.SuppressLint("DiscouragedApi") @Suppress("DEPRECATION") private fun extractLegacyShortcutIcon(data: Intent): String?</ID>
-    <ID>ReturnCount:SupernovaDeviceAdmin.kt$SupernovaDeviceAdmin.Companion$fun lock(context: Context): Boolean</ID>
-    <ID>ReturnCount:SupernovaPopupMenu.kt$SupernovaPopupMenu$private fun beginGroup(group: Group)</ID>
+    <ID>ReturnCount:NebulaDeviceAdmin.kt$NebulaDeviceAdmin.Companion$fun lock(context: Context): Boolean</ID>
+    <ID>ReturnCount:NebulaPopupMenu.kt$NebulaPopupMenu$private fun beginGroup(group: Group)</ID>
     <ID>ReturnCount:ViewGeometry.kt$internal fun ViewPager2.currentWorkspaceCanvas(): ViewGroup?</ID>
     <ID>ReturnCount:WidgetController.kt$WidgetController$fun bindSearchBarWidget(prefs: LauncherPrefs): View?</ID>
     <ID>ReturnCount:WidgetController.kt$WidgetController$fun reportWidgetSize(item: LauncherItem, view: View)</ID>
@@ -642,8 +642,8 @@
     <ID>TooManyFunctions:SettingsActivity.kt$SettingsActivity : AppCompatActivity</ID>
     <ID>TooManyFunctions:SettingsAdapter.kt$SettingsAdapter : Adapter</ID>
     <ID>TooManyFunctions:SettingsPreviewView.kt$SettingsPreviewView : FrameLayout</ID>
-    <ID>TooManyFunctions:SupernovaNotificationListener.kt$SupernovaNotificationListener : NotificationListenerService</ID>
-    <ID>TooManyFunctions:SupernovaPopupMenu.kt$SupernovaPopupMenu</ID>
+    <ID>TooManyFunctions:NebulaNotificationListener.kt$NebulaNotificationListener : NotificationListenerService</ID>
+    <ID>TooManyFunctions:NebulaPopupMenu.kt$NebulaPopupMenu</ID>
     <ID>TooManyFunctions:WidgetController.kt$WidgetController</ID>
     <ID>TooManyFunctions:WorkspaceDrops.kt$WorkspaceDrops : DropTarget</ID>
     <ID>TooManyFunctions:WorkspaceGeometry.kt$WorkspaceGeometry</ID>

@@ -238,9 +238,9 @@ baselineProfile {
 
 // Gradle uninstalls the app after connected tests, which wipes a launcher's
 // home screen. They run only on CI's throwaway emulator, which passes
-// supernovaDisposable; on a phone, install both APKs and use `am instrument`.
+// nebulaDisposable; on a phone, install both APKs and use `am instrument`.
 val disposableDevice = providers
-    .gradleProperty("android.testInstrumentationRunnerArguments.supernovaDisposable")
+    .gradleProperty("android.testInstrumentationRunnerArguments.nebulaDisposable")
     .orNull == "true"
 tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTest") }.configureEach {
     doFirst {
@@ -248,7 +248,7 @@ tasks.matching { it.name.startsWith("connected") && it.name.endsWith("AndroidTes
             throw GradleException(
                 "Connected tests uninstall the app afterwards. On a phone, install the APKs and run " +
                     "am instrument; on a throwaway emulator pass " +
-                    "-Pandroid.testInstrumentationRunnerArguments.supernovaDisposable=true"
+                    "-Pandroid.testInstrumentationRunnerArguments.nebulaDisposable=true"
             )
         }
     }

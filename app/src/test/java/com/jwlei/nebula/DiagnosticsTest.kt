@@ -41,7 +41,7 @@ class DiagnosticsTest {
         assertEquals("java.lang.IllegalStateException: no such app", lines[1])
         assertTrue(lines[2].startsWith("    at "))
         // Crashes are counted by lines that open with CRASH_ENTRY.
-        assertFalse(entry.lines().any { it.startsWith(SupernovaApp.CRASH_ENTRY) })
+        assertFalse(entry.lines().any { it.startsWith(NebulaApp.CRASH_ENTRY) })
     }
 
     @Test
@@ -58,6 +58,6 @@ class DiagnosticsTest {
             ),
             entry.trim().lines()
         )
-        assertFalse(entry.lines().any { it.startsWith(SupernovaApp.CRASH_ENTRY) })
+        assertFalse(entry.lines().any { it.startsWith(NebulaApp.CRASH_ENTRY) })
     }
 }

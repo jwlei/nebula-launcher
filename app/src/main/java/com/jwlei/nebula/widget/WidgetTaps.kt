@@ -31,8 +31,8 @@ internal object WidgetTaps {
     // list, whose rows can be as empty: a tap on one is on that row.
     fun emptyThough(widget: View, x: Int, y: Int): Boolean {
         val taker = takerAt(widget, x, y)?.takeIf { widget !is HomePieceFrame && it !is AdapterView<*> }
-        val host = generateSequence(taker) { it.parent as? View }.firstOrNull { it is SupernovaWidgetHostView }
-        return taker != null && host is SupernovaWidgetHostView &&
+        val host = generateSequence(taker) { it.parent as? View }.firstOrNull { it is NebulaWidgetHostView }
+        return taker != null && host is NebulaWidgetHostView &&
             EmptySpot.at(host, x, y, whole = area(taker) >= area(host) * MOST)
     }
 
@@ -48,7 +48,7 @@ internal object WidgetTaps {
         }
 
     private fun takerIn(view: View, x: Int, y: Int): View? {
-        val own = view !is SupernovaWidgetHostView && (view.isClickable || view is AdapterView<*>)
+        val own = view !is NebulaWidgetHostView && (view.isClickable || view is AdapterView<*>)
         return if (view is HomePieceFrame) view else takerAt(view, x, y) ?: view.takeIf { own }
     }
 
