@@ -48,7 +48,6 @@ import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.databinding.ActivitySettingsBinding
 import com.jwlei.nebula.databinding.DialogCustomShapeBinding
 import com.jwlei.nebula.databinding.DialogDesktopGridBinding
-import com.jwlei.nebula.databinding.DialogFolderIconBinding
 import com.jwlei.nebula.databinding.ItemIconPackChoiceBinding
 import com.jwlei.nebula.databinding.ItemIconShapeBinding
 import com.jwlei.nebula.databinding.SheetIconPackBinding
@@ -674,7 +673,6 @@ class SettingsActivity : AppCompatActivity() {
             pickWallpaper = wallpapers::show,
             editSearchChips = ::showSearchChipsEditor,
             pickDrawerGrid = ::showDrawerGridDialog,
-            editFolderIcon = ::showFolderIconEditor,
             editBadgedApps = { afterAppsLoad(::showBadgedAppsPicker) },
             postTestBadge = ::postTestBadge,
             editThemeSchedule = ::showThemeScheduleEditor,
@@ -2605,119 +2603,6 @@ class SettingsActivity : AppCompatActivity() {
         return if (landscape) rows + "\n\n" + getString(R.string.drawer_grid_land_note) else rows
     }
 
-    // Folder icon appearance: shape + outline/window-color toggles, all
-    // edited against a live FolderIconDrawable preview.
-    // Only OK commits the prefs.
-    private fun showFolderIconEditor() {
-        val dialogBinding = DialogFolderIconBinding.inflate(layoutInflater)
-        val prefs = viewModel.state.value.prefs
-        var shapeName = prefs.folders.folderIconShape
-        // Nebula: with Material You on, the colour picked over it.
-        var plateColor = com.jwlei.nebula.ui.theme.MaterialOverrides.folderIcon(prefs)
-        fun colored(color: String) =
-            com.jwlei.nebula.ui.theme.MaterialOverrides.withFolderIcon(prefs, color)
-        dialogBinding.outlineCheck.isChecked = prefs.folders.folderIconOutline
-        dialogBinding.matchColorCheck.isChecked = prefs.folders.folderMatchWindowColor
-
-        // Nebula: the apps of the page's own preview, no placeholder tiles.
-        val sampleIcons = com.jwlei.nebula.ui.FolderPictures(this, viewModel).sampleMembers()
-        val resolved = Styles.resolve(this, prefs).of(SurfaceId.FOLDER)
-
-        fun refresh() {
-            dialogBinding.shapeValue.text = if (shapeName.isEmpty()) {
-                getString(R.string.folder_shape_match_icons)
-            } else {
-                getString(EnumLabels.of(IconShape.fromName(shapeName)))
-            }
-            // The plate's own colour only counts while it doesn't match.
-            val colorShown = if (dialogBinding.matchColorCheck.isChecked) View.GONE else View.VISIBLE
-            dialogBinding.colorRow.visibility = colorShown
-            dialogBinding.colorDivider.visibility = colorShown
-            dialogBinding.colorValue.text = plateColorLabel(plateColor)
-            // As Save would leave them.
-            val picked = colored(plateColor).withFolders {
-                copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
-            }
-            dialogBinding.folderIconPreview.setImageDrawable(
-                com.jwlei.nebula.ui.FolderIconDrawable(
-                    sampleIcons,
-                    dp(FOLDER_PREVIEW_DP),
-                    style = prefs.folders.folderPreviewStyle,
-                    plateColor = com.jwlei.nebula.ui.FolderIconDrawable.plateColor(
-                        com.jwlei.nebula.ui.theme.MaterialSurfaces.folderIconMatches(picked),
-                        plateColor, resolved.surface
-                    ),
-                    shape = com.jwlei.nebula.ui.FolderIconDrawable.plateShape(shapeName, prefs),
-                    customSpec = CustomShapeSpec.decode(prefs.icons.iconShapeCustom),
-                    outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
-                    outlineWidthPx = 2f * resources.displayMetrics.density,
-                    prioritizeFirst = prefs.folders.folderPrioritizeFirst,
-                    glass = com.jwlei.nebula.ui.FolderIconDrawable.glassFor(picked),
-                    shadow = prefs.icons.iconShadow
-                ).apply { setAppSize(prefs) }
-            )
-        }
-
-        dialogBinding.shapeRow.setOnClickListener { row ->
-            // Opened over the row's value, at its end, in the dialog's window.
-            val value = dialogBinding.shapeValue
-            val valueX = IntArray(2).also(value::getLocationInWindow)[0] + value.width / 2f
-            val shapes = IconShape.entries.filter { it != IconShape.SYSTEM }
-            val names = listOf("") + shapes.map { it.name }
-            val labels = listOf<CharSequence>(getString(R.string.folder_shape_match_icons)) +
-                shapes.map { getString(EnumLabels.of(it)) }
-            val current = names.indexOf(shapeName).coerceAtLeast(0)
-            val extras = MenuExtras(inDialog = row to valueX)
-            showChoice(getString(R.string.folder_icon_shape), labels, current, extras) { which ->
-                shapeName = names[which]
-                refresh()
-            }
-        }
-        dialogBinding.colorRow.setOnClickListener {
-            val palette = com.jwlei.nebula.ui.theme.PaletteFactory.resolve(
-                this, prefs.colors.paletteSource, prefs.colors.paletteSeed
-            )
-            val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
-            val preview = com.jwlei.nebula.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->
-                colored(color).withFolders { copy(folderMatchWindowColor = false, folderIconShape = shapeName) }
-            }
-            ColorSheet(this, palette, pick, prefs, preview).show { plateColor = it; refresh() }
-        }
-        listOf(
-            dialogBinding.outlineRow to dialogBinding.outlineCheck,
-            dialogBinding.matchColorRow to dialogBinding.matchColorCheck
-        ).forEach { (row, box) ->
-            row.setOnClickListener { box.toggle() }
-            box.setOnCheckedChangeListener { _, _ -> refresh() }
-        }
-        refresh()
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.folder_icon_appearance)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.save) { _, _ ->
-                viewModel.set(Pref.folderIconShape, shapeName)
-                viewModel.set(Pref.folderIconOutline, dialogBinding.outlineCheck.isChecked)
-                viewModel.set(Pref.folderMatchWindowColor, dialogBinding.matchColorCheck.isChecked)
-                saveFolderIconColor(plateColor)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    // Nebula: kept as the folder icon's own colour, or over Material You.
-    private fun saveFolderIconColor(color: String) {
-        val picked = com.jwlei.nebula.ui.theme.MaterialOverrides
-            .withFolderIcon(viewModel.state.value.prefs, color)
-        viewModel.set(Pref.folderPlateColor, picked.folders.folderPlateColor)
-        viewModel.set(Pref.styleConfig, picked.colors.styleConfig)
-    }
-
-    // A curated color by name, any other by hex, and the opacity when it
-    // isn't solid: "Red", "Red, 50%", "#3F51B5".
-    private fun plateColorLabel(stored: String): String =
-        SettingsCatalogue.colorLabel(this, stored, com.jwlei.nebula.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
-
     private fun showLockMethodPicker() {
         // Nebula: Root is under Advanced on the page (RootLockRow), and in
         // force it ticks neither of these.
@@ -3537,9 +3422,6 @@ class SettingsActivity : AppCompatActivity() {
         private const val SHAPE_TILE_CORNER_DP = 18
         private const val SHAPE_TINT_LIGHT = 0x1F
         private const val SHAPE_TINT_DARK = 0x33
-
-        // The folder icon dialog's live preview, on its 128dp card.
-        private const val FOLDER_PREVIEW_DP = 80
 
 
         private const val STATE_SECTION = "settings_section"

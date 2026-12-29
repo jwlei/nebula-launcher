@@ -384,15 +384,16 @@ internal object SearchModel {
 
     private val folders: List<SettingItem> = listOf(
         label(R.string.group_folder_icon),
+        row(R.string.folder_icon_appearance),
         row(R.string.folder_icon_apps).describedBy(R.string.folder_prioritize_first_previews)
-            .searchableBy(R.string.folder_prioritize_first),
-        row(R.string.folder_icon_appearance).findsInside(
-            R.string.folder_icon_shape, R.string.folder_icon_outline, R.string.folder_match_window_color,
-            R.string.folder_plate_color
-        ),
-        toggle(R.string.folder_icon_plate, R.string.folder_icon_plate_summary),
+            .searchableBy(R.string.folder_prioritize_first).nested(),
         row(R.string.folder_app_size).describedBy(R.string.folder_app_size_over)
-            .searchableBy(R.string.folder_preview_style),
+            .searchableBy(R.string.folder_preview_style).nested(),
+        toggle(R.string.folder_icon_plate, R.string.folder_icon_plate_summary).nested(),
+        row(R.string.folder_icon_shape).nested(),
+        toggle(R.string.folder_icon_outline).nested(),
+        toggle(R.string.folder_match_window_color).nested(),
+        row(R.string.folder_plate_color).nested(),
         toggle(R.string.folder_badges),
         label(R.string.group_open_folder),
         row(R.string.folder_mode),

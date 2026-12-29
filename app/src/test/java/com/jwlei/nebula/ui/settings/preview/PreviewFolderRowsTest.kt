@@ -34,7 +34,7 @@ class PreviewFolderRowsTest {
         // What has no row in those groups.
         assertEquals(0, changedBy(noPlate.withBadge { copy(badges = !prefs.badge.badges) }))
         val outlined = noPlate.withFolders { copy(folderIconOutline = !prefs.folders.folderIconOutline) }
-        assertEquals(R.string.folder_icon_appearance, changedBy(outlined))
+        assertEquals(R.string.folder_icon_outline, changedBy(outlined))
     }
 
     @Test

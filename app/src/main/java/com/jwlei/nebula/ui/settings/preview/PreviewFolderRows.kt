@@ -43,7 +43,10 @@ internal class PreviewFolderRows {
             R.string.folder_behind to { FolderBehindParts.of(it.prefs) },
             R.string.folder_icon_apps to { FolderArrangement.of(it.prefs) },
             R.string.folder_icon_plate to { FolderPlate.shown(it.prefs, null) },
-            R.string.folder_icon_appearance to { appearance(it.prefs) },
+            R.string.folder_icon_shape to { it.prefs.folders.folderIconShape },
+            R.string.folder_icon_outline to { it.prefs.folders.folderIconOutline },
+            R.string.folder_match_window_color to { it.prefs.folders.folderMatchWindowColor },
+            R.string.folder_plate_color to { it.prefs.folders.folderPlateColor },
             R.string.swipe_folders_show to { FolderLooks.swipeIcon(it.prefs, null) },
             R.string.folder_badges to { it.prefs.folders.folderBadges }
         )

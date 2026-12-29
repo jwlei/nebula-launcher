@@ -139,7 +139,6 @@ object SettingsCatalogue {
         val pickDrawerGrid: () -> Unit = {},
         // Show keyboard turned on while the drawer field opens global
         // search: asks to turn that off (#482).
-        val editFolderIcon: () -> Unit = {},
         val editBadgedApps: () -> Unit = {},
         val postTestBadge: () -> Unit = {},
         val openPaletteDialog: () -> Unit = {},
@@ -1658,36 +1657,8 @@ object SettingsCatalogue {
                 // Nebula: what is seen all day first, the closed folder's icon;
                 // then the open one, in the groups one folder's own page has
                 // them in (FolderStylePage), each named for which it is about.
-                SettingItem.Header(R.string.group_folder_icon),
-                FolderIconRows.page(context, viewModel, actions.pickChoice),
-                FolderAppSizeRow.row(context, viewModel),
-                FolderPlateRow.row(viewModel),
-                SettingItem.Row(
-                    R.string.folder_icon_appearance,
-                    onClick = actions.editFolderIcon
-                ).findsInside(
-                    R.string.folder_icon_shape, R.string.folder_icon_outline,
-                    R.string.folder_match_window_color, R.string.folder_plate_color
-                ).resettable(
-                    RowReset({ a, b ->
-                        a.folders.folderIconShape != b.folders.folderIconShape ||
-                        a.folders.folderIconOutline != b.folders.folderIconOutline ||
-                            a.folders.folderMatchWindowColor != b.folders.folderMatchWindowColor ||
-                            a.folders.folderPlateColor != b.folders.folderPlateColor
-                    }) {
-                        viewModel.setAll(
-                            listOf(
-                                PrefWrite(Pref.folderIconShape, it.folders.folderIconShape),
-                                PrefWrite(Pref.folderIconOutline, it.folders.folderIconOutline),
-                                PrefWrite(Pref.folderMatchWindowColor, it.folders.folderMatchWindowColor),
-                                PrefWrite(Pref.folderPlateColor, it.folders.folderPlateColor)
-                            )
-                        )
-                    }
-                ).hiddenWhen {
-                    // Nebula: a style with no plate has none to shape or color.
-                    dependsOn(R.string.folder_icon_apps, com.jwlei.nebula.ui.FolderAppSize.plateless(it))
-                }.waitsOn(R.string.folder_icon_plate) { !com.jwlei.nebula.ui.FolderPlate.shown(it, null) },
+                SettingItem.Header(R.string.group_folder_icon)
+            ) + FolderIconLookRows.fold(context, viewModel, rows, actions.pickChoice) + listOf(
                 SwipeIconRows.page(viewModel, rows),
                 SettingItem.Toggle(
                     R.string.folder_badges,
