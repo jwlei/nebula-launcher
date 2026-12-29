@@ -121,6 +121,20 @@ class BackupRoundTripTest {
             drawerActionButtons = "DATE,SETTINGS",
             drawerMatchDesktop = true
         ),
+        folders = FolderPrefs(
+            folderMode = FolderMode.IMMERSIVE,
+            folderDim = 100,
+            folderScroll = FolderScroll.HORIZONTAL,
+            folderPreviewStyle = FolderPreviewStyle.CAROUSEL,
+            folderIconShape = "CIRCLE",
+            folderIconOutline = true,
+            folderMatchWindowColor = true,
+            folderBadges = true,
+            folderPrioritizeFirst = true,
+            folderIconScale = 1.3f,
+            folderMatchDesktop = true,
+            folderShowName = false
+        ),
         iconScale = 1.25f,
         showLabels = false,
         iconPack = "com.example.iconpack",
@@ -141,14 +155,6 @@ class BackupRoundTripTest {
         lockMethod = LockMethod.DEVICE_ADMIN,
         hiddenApps = setOf("0/com.a/com.a.Main"),
         gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS", "DOUBLE_TAP:LOCK_SCREEN"),
-        folderMode = FolderMode.IMMERSIVE,
-        folderDim = 100,
-        folderScroll = FolderScroll.HORIZONTAL,
-        folderPreviewStyle = FolderPreviewStyle.CAROUSEL,
-        folderIconShape = "CIRCLE",
-        folderIconOutline = true,
-        folderMatchWindowColor = true,
-        folderBadges = true,
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
@@ -194,10 +200,6 @@ class BackupRoundTripTest {
         themeScheduleEnd = 360,
         reshapeLegacy = "ON",
         feedBarButtons = "VOICE",
-        folderPrioritizeFirst = true,
-        folderIconScale = 1.3f,
-        folderMatchDesktop = true,
-        folderShowName = false,
         feedEnabled = true,
         feedEdgeSwipe = false,
         feedShowSearch = false,
@@ -375,7 +377,9 @@ class BackupRoundTripTest {
             "number" to FolderLook(columns = 4, rows = 5),
             "auto" to FolderLook(columns = FolderLook.AUTO).withRows(FolderLook.AUTO)
         )
-        val prefs = DrawerExtras.with(nonDefaultPrefs().copy(folderColumns = 3)) { copy(folderLooks = looks) }
+        val prefs = DrawerExtras.with(
+            nonDefaultPrefs().withFolders { copy(folderColumns = 3) }
+        ) { copy(folderLooks = looks) }
         val items = looks.map { (id, look) -> LauncherItem(id = id, itemType = ItemType.FOLDER, folderLook = look) }
         val payload = BackupPayload(
             exportedAtEpochMs = 1, model = sampleModel().copy(items = items), prefs = prefs
@@ -385,7 +389,7 @@ class BackupRoundTripTest {
         val home = decoded.model.items.associate { it.id to it.folderLook }
         for (kept in listOf(home, DrawerExtras.of(decoded.prefs).folderLooks)) {
             fun opens(id: String) = FolderLooks.opening(decoded.prefs, kept.getValue(id)).rows
-            fun columns(id: String) = FolderLooks.prefs(decoded.prefs, kept.getValue(id)).folderColumns
+            fun columns(id: String) = FolderLooks.prefs(decoded.prefs, kept.getValue(id)).folders.folderColumns
             assertEquals(listOf(3, 5, null), looks.keys.map(::opens))
             assertEquals(listOf(3, 4, FolderLook.AUTO), looks.keys.map(::columns))
             assertEquals(listOf(null, 5, FolderLook.AUTO), looks.keys.map { kept.getValue(it)?.rowsSet })
@@ -412,7 +416,7 @@ class BackupRoundTripTest {
         assertEquals(false, decoded.prefs.popupNotifications)
         // New prefs fall back to their declared defaults.
         assertEquals(false, decoded.prefs.themedIcons)
-        assertEquals(true, decoded.prefs.folderBadges)
+        assertEquals(true, decoded.prefs.folders.folderBadges)
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
         assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
         assertEquals(0, decoded.prefs.dock.dockPaddingH)
@@ -484,12 +488,12 @@ class BackupRoundTripTest {
         LauncherPreferences.writeAll(
             target,
             nonDefaultPrefs()
-                .copy(folderColumns = GridLimits.FOLDER_COLUMNS_BIG)
                 .withHome { copy(gridRows = GridLimits.DESKTOP_BIG, gridCols = 16) }
                 .withDock { copy(dockCount = GridLimits.DOCK_BIG) }
                 .withDrawer {
                     copy(drawerColumns = GridLimits.DRAWER_COLUMNS_BIG, drawerRows = GridLimits.DRAWER_ROWS_BIG)
                 }
+                .withFolders { copy(folderColumns = GridLimits.FOLDER_COLUMNS_BIG) }
         )
         assertEquals(GridLimits.DESKTOP_BIG, target[Pref.gridRows.key])
         assertEquals(16, target[Pref.gridCols.key])

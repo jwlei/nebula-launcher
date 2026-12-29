@@ -119,7 +119,7 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
             } else {
                 val folder = item?.itemType == ItemType.FOLDER || payload is DragPayload.DrawerFolder
                 val own = if (folder) {
-                    FolderIconDrawable.plateShape(prefs.folderIconShape, prefs)
+                    FolderIconDrawable.plateShape(prefs.folders.folderIconShape, prefs)
                 } else {
                     item?.let { ownShape(it, model) } ?: prefs.iconShape
                 }

@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.FolderGrow
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderOpen
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderBehindEffect
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderOver
@@ -41,13 +42,13 @@ class PreviewFolderLeadTest {
             page(FolderLook(direction = FolderDirection.ON_ICON)), page(FolderLook(open = FolderOpen.STATIC)),
             page(FolderLook(grow = FolderGrow.TOP)), extras { copy(folderCentred = centred) },
             extras { copy(folderArrow = arrow) },
-            prefs.copy(folderMode = FolderMode.entries.first { it != prefs.folderMode })
+            prefs.withFolders { copy(folderMode = FolderMode.entries.first { it != prefs.folders.folderMode }) }
         ).forEach { assertEquals(FolderLead.PLACE, ledBy(it)) }
     }
 
     @Test
     fun columnsAndRowsShown() {
-        assertEquals(FolderLead.COUNT, ledBy(prefs.copy(folderColumns = 5)))
+        assertEquals(FolderLead.COUNT, ledBy(prefs.withFolders { copy(folderColumns = 5) }))
         assertEquals(FolderLead.COUNT, ledBy(page(FolderGridRows.withRows(FolderLook(), 2))))
     }
 
@@ -56,7 +57,7 @@ class PreviewFolderLeadTest {
         fun room(foot: Int?, top: Int?) = SurfaceSpacing.with(prefs, SurfaceId.FOLDER) {
             it.copy(paddingBottom = foot, paddingTop = top)
         }
-        assertEquals(FolderLead.EDGES, ledBy(prefs.copy(folderPaddingH = 20)))
+        assertEquals(FolderLead.EDGES, ledBy(prefs.withFolders { copy(folderPaddingH = 20) }))
         assertEquals(FolderLead.EDGES, ledBy(SurfaceTemplate.withCorner(prefs, SurfaceId.FOLDER, 4)))
         assertEquals(FolderLead.EDGES, ledBy(room(foot = null, top = 40)))
         assertEquals(FolderLead.FOOT, ledBy(room(foot = 40, top = null)))
@@ -64,7 +65,9 @@ class PreviewFolderLeadTest {
 
     @Test
     fun itsIconAndWhatIsBehindIt() {
-        assertEquals(FolderLead.ICON, ledBy(prefs.copy(folderIconOutline = !prefs.folderIconOutline)))
+        assertEquals(FolderLead.ICON, ledBy(prefs.withFolders {
+            copy(folderIconOutline = !prefs.folders.folderIconOutline)
+        }))
         assertEquals(FolderLead.ICON, ledBy(extras { copy(folderAppSize = 130) }))
         assertEquals(FolderLead.ICON, ledBy(extras { copy(folderIconPlate = !folderIconPlate) }))
         val blurred = FolderBehindEffect.BLUR.set(prefs, FolderOver.DRAWER, 70)
@@ -76,9 +79,11 @@ class PreviewFolderLeadTest {
     fun itStaysTillSomethingElseIsChangedOrThePageIsLeft() {
         val lead = PreviewFolderLead()
         lead.follow(prefs, null)
-        val wide = prefs.copy(folderPaddingH = 20)
+        val wide = prefs.withFolders { copy(folderPaddingH = 20) }
         repeat(2) { assertEquals(FolderLead.EDGES, lead.follow(wide, null)) }
-        assertEquals(FolderLead.FOLDER, lead.follow(wide.copy(folderLabels = !wide.folderLabels), null))
+        assertEquals(FolderLead.FOLDER, lead.follow(wide.withFolders {
+            copy(folderLabels = !wide.folders.folderLabels)
+        }, null))
         lead.follow(prefs, null)
         lead.leave()
         assertEquals(FolderLead.FOLDER, lead.now)
@@ -88,13 +93,13 @@ class PreviewFolderLeadTest {
 
     @Test
     fun severalAtOnceAreAboutTheWholeFolder() =
-        assertEquals(FolderLead.FOLDER, ledBy(prefs.copy(folderPaddingH = 20, folderColumns = 5)))
+        assertEquals(FolderLead.FOLDER, ledBy(prefs.withFolders { copy(folderPaddingH = 20, folderColumns = 5) }))
 
     @Test
     fun aFoldersOwnPageStartsAnewAndLeadsByItsOwnLook() {
         val lead = PreviewFolderLead()
         fun shown(look: FolderLook) = lead.follow(FolderStyleRows.previewed(prefs, look), look)
-        lead.follow(prefs.copy(folderPaddingH = 20), null)
+        lead.follow(prefs.withFolders { copy(folderPaddingH = 20) }, null)
         assertEquals(FolderLead.FOLDER, shown(FolderLook()))
         assertEquals(FolderLead.ICON, shown(FolderLook(iconPlate = false)))
         // One bar for the top and the foot.

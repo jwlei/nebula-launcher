@@ -34,8 +34,8 @@ enum class FolderBehindParts(val darkens: Boolean, val blurs: Boolean) {
 
         // What stores any change of them, in one go.
         fun writes(changed: LauncherPrefs): List<PrefWrite<*>> = listOf(
-            PrefWrite(Pref.folderDim, changed.folderDim),
-            PrefWrite(Pref.folderBehindBlur, changed.folderBehindBlur),
+            PrefWrite(Pref.folderDim, changed.folders.folderDim),
+            PrefWrite(Pref.folderBehindBlur, changed.folders.folderBehindBlur),
             DrawerExtras.of(changed).let { now ->
                 PartWrite.extras(changed) {
                     copy(folderDimBeside = now.folderDimBeside, folderBlurBeside = now.folderBlurBeside)

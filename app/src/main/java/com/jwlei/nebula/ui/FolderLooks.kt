@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
@@ -38,7 +39,7 @@ object FolderLooks {
     // Its window's own colours stay out of it: the plate's are every folder's.
     fun iconPrefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs {
         val apps = own?.iconApps ?: return prefs
-        return prefs.copy(folderPreviewStyle = apps.style, folderPrioritizeFirst = apps.firstLarger)
+        return prefs.withFolders { copy(folderPreviewStyle = apps.style, folderPrioritizeFirst = apps.firstLarger) }
     }
 
     // What the folder's icon shows while Swipe to open folder is on: its own
@@ -53,15 +54,17 @@ object FolderLooks {
 
     // How large a folder's icons are, by the prefs it is drawn with.
     fun iconScale(prefs: LauncherPrefs): Float =
-        if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+        if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
 
     private fun spaced(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
-        val spaced = prefs.copy(
-            folderPaddingH = look.paddingH ?: prefs.folderPaddingH,
-            folderPaddingV = look.paddingV ?: prefs.folderPaddingV,
-            folderMarginH = look.marginH ?: prefs.folderMarginH,
-            folderMarginV = look.marginV ?: prefs.folderMarginV
-        )
+        val spaced = prefs.withFolders {
+            copy(
+                folderPaddingH = look.paddingH ?: prefs.folders.folderPaddingH,
+                folderPaddingV = look.paddingV ?: prefs.folders.folderPaddingV,
+                folderMarginH = look.marginH ?: prefs.folders.folderMarginH,
+                folderMarginV = look.marginV ?: prefs.folders.folderMarginV
+            )
+        }
         if (look.marginH == null && look.marginV == null) return spaced
         // Nebula: its own margins over the Folders page's Padding rows
         // (FolderSpacing.of), which then read the prefs set above.
@@ -76,17 +79,20 @@ object FolderLooks {
 
     private fun applied(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
         val styled = iconPrefs(FolderOwnStyle.prefs(prefs, look), look)
-        return styled.copy(
-            folderIconScale = look.iconScale ?: prefs.folderIconScale,
-            folderMatchDesktop = look.matchIcons ?: prefs.folderMatchDesktop,
-            folderLabels = look.labels ?: prefs.folderLabels,
-            folderCloseOnLaunch = look.closeOnLaunch ?: prefs.folderCloseOnLaunch,
-            folderShowName = look.showName ?: prefs.folderShowName,
-            folderShowCount = look.showCount ?: prefs.folderShowCount,
-            folderScroll = look.scroll ?: prefs.folderScroll,
-            folderColumns = look.columnsSet ?: prefs.folderColumns,
-            labelConfig = labels(prefs, look.labelStyle)
-        )
+        return styled
+            .copy(labelConfig = labels(prefs, look.labelStyle))
+            .withFolders {
+                copy(
+                    folderIconScale = look.iconScale ?: prefs.folders.folderIconScale,
+                    folderMatchDesktop = look.matchIcons ?: prefs.folders.folderMatchDesktop,
+                    folderLabels = look.labels ?: prefs.folders.folderLabels,
+                    folderCloseOnLaunch = look.closeOnLaunch ?: prefs.folders.folderCloseOnLaunch,
+                    folderShowName = look.showName ?: prefs.folders.folderShowName,
+                    folderShowCount = look.showCount ?: prefs.folders.folderShowCount,
+                    folderScroll = look.scroll ?: prefs.folders.folderScroll,
+                    folderColumns = look.columnsSet ?: prefs.folders.folderColumns
+                )
+            }
     }
 
     // The Folders page's label style with the folder's own values over it.

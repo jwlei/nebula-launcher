@@ -3,8 +3,10 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
@@ -25,8 +27,10 @@ class OwnLabelPagesTest {
         drawer = DrawerPrefs(
             drawerLabels = true
         ),
-        showLabels = true,
-        folderLabels = true
+        folders = FolderPrefs(
+            folderLabels = true
+        ),
+        showLabels = true
     )
 
     private fun LauncherPrefs.with(config: LabelConfig) = copy(labelConfig = config.encode())
@@ -64,8 +68,9 @@ class OwnLabelPagesTest {
 
         assertEquals(
             emptyList(), ownLabelPages(all
-                .copy(showLabels = false, folderLabels = false)
-                .withDock { copy(dockEnabled = false) })
+                .copy(showLabels = false)
+                .withDock { copy(dockEnabled = false) }
+                .withFolders { copy(folderLabels = false) })
         )
     }
 

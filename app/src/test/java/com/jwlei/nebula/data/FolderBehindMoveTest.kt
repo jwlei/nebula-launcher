@@ -19,14 +19,15 @@ class FolderBehindMoveTest {
 
     private fun old(extras: String, dim: Int = DIM, mode: FolderMode = FolderMode.WINDOW) =
         LauncherPrefs(
-            drawer = DrawerPrefs(drawerExtras = extras), folderMode = mode, folderDim = dim, folderBehindBlur = BLUR
+            folders = FolderPrefs(folderMode = mode, folderDim = dim, folderBehindBlur = BLUR),
+            drawer = DrawerPrefs(drawerExtras = extras)
         )
 
     private fun carried(extras: String) = FolderBehindMove.carried(old(extras))
 
     // Home darken, home blur, drawer darken, drawer blur.
     private fun drawn(prefs: LauncherPrefs) = FolderOver.entries.flatMap {
-        listOf(FolderBehind.dimOf(prefs, prefs.folderMode, it), FolderBehind.blurOf(prefs, it))
+        listOf(FolderBehind.dimOf(prefs, prefs.folders.folderMode, it), FolderBehind.blurOf(prefs, it))
     }
 
     @Test
@@ -59,7 +60,7 @@ class FolderBehindMoveTest {
         assertEquals(listOf(0, BLUR, FolderBehind.FULL_SCREEN_DIM, BLUR), drawn(drawer))
         assertEquals(FolderBehind.DIM_AUTO, FolderBehindEffect.DARKEN.read(drawer).drawer.now)
         val off = FolderBehindParts.DARKEN_AND_BLUR.picked(unset("""{"folderDimOff":true}"""))
-        assertEquals(FolderBehind.DIM_AUTO, off.folderDim)
+        assertEquals(FolderBehind.DIM_AUTO, off.folders.folderDim)
     }
 
     @Test

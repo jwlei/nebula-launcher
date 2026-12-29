@@ -58,7 +58,8 @@ internal class EachPageRows(private val context: Context, private val actions: S
             ),
             Page(
                 R.string.settings_section_folders, R.drawable.ic_settings_folders, R.string.folder_labels,
-                { it.folderLabels }, { percent(it.folderIconScale).takeUnless { _ -> it.folderMatchDesktop } }
+                { it.folders.folderLabels },
+                { percent(it.folders.folderIconScale).takeUnless { _ -> it.folders.folderMatchDesktop } }
             ),
             Page(
                 R.string.action_index_search, R.drawable.ic_index, R.string.index_apps_match,

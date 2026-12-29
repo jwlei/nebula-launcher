@@ -33,10 +33,10 @@ class EvenRowsMoveTest {
     @Test
     fun `on for the drawer and the folders is on for everything`() {
         val moved = EvenRowsMove.carried(
-            LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folderEvenRows = true)
+            LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folders = FolderPrefs(folderEvenRows = true))
         )
         assertTrue(moved.labelEvenRows)
-        assertFalse(moved.drawer.drawerEvenRows || moved.folderEvenRows)
+        assertFalse(moved.drawer.drawerEvenRows || moved.folders.folderEvenRows)
         assertEquals("", moved.labelConfig)
         assertEquals(listOf(true, true, true, true), shown(moved))
     }
@@ -55,17 +55,19 @@ class EvenRowsMoveTest {
     @Test
     fun `a page's own labels keep their values, and ones switched off give way`() {
         val sized = LabelConfig().with(LabelContext.FOLDER, LabelOverride(size = 14)).encode()
-        val kept = EvenRowsMove.carried(LauncherPrefs(folderEvenRows = true, labelConfig = sized))
+        val kept = EvenRowsMove.carried(
+            LauncherPrefs(folders = FolderPrefs(folderEvenRows = true), labelConfig = sized)
+        )
         assertEquals(LabelOverride(size = 14, evenRows = true), LabelConfig.decode(kept.labelConfig).folder)
         val off = LabelConfig().with(LabelContext.FOLDER, LabelOverride(size = 14, off = true)).encode()
-        val gone = EvenRowsMove.carried(LauncherPrefs(folderEvenRows = true, labelConfig = off))
+        val gone = EvenRowsMove.carried(LauncherPrefs(folders = FolderPrefs(folderEvenRows = true), labelConfig = off))
         assertEquals(LabelOverride(evenRows = true), LabelConfig.decode(gone.labelConfig).folder)
     }
 
     @Test
     fun `Search by index with a layout of its own keeps what it showed`() {
         val own = IndexApps.with(
-            LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folderEvenRows = true)
+            LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folders = FolderPrefs(folderEvenRows = true))
         ) { copy(own = true) }
         val apart = EvenRowsMove.carried(own)
         assertTrue(apart.labelEvenRows)

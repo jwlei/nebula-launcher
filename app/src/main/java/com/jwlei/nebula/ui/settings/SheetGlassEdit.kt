@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PaneGlass
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.theme.SurfaceId
 
 // Nebula: the glass a colour sheet's Glass block edits (SheetGlass): where
@@ -50,6 +51,6 @@ internal class SheetGlassEdit(private val surface: SurfaceId, private val blurSu
     // prefs with the sheet's glass in them, for its page's preview.
     fun shownOn(prefs: LauncherPrefs): LauncherPrefs {
         val glazed = edited?.let { withGlass(prefs, it) } ?: prefs
-        return editedBlur?.let { glazed.copy(folderGlassBlur = it) } ?: glazed
+        return editedBlur?.let { glazed.withFolders { copy(folderGlassBlur = it) } } ?: glazed
     }
 }

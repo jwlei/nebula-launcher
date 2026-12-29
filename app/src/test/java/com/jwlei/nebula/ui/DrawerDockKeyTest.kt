@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.AppOverride
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderLook
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
@@ -53,7 +54,11 @@ class DrawerDockKeyTest {
     // swipe-to-open one shows it, for all folders or for one.
     @Test
     fun aFolderIconSettingRedrawsIt() {
-        assertRedraws(state.copy(prefs = LauncherPrefs(folderPreviewStyle = FolderPreviewStyle.FIRST_ABOVE)))
+        assertRedraws(
+            state.copy(
+                prefs = LauncherPrefs(folders = FolderPrefs(folderPreviewStyle = FolderPreviewStyle.FIRST_ABOVE))
+            )
+        )
         val larger = DrawerExtras(folderAppSize = 130).encode()
         assertRedraws(state.copy(prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = larger))))
         val bare = DrawerExtras(folderIconPlate = false).encode()

@@ -317,16 +317,16 @@ class FolderIconDrawable(
                 .of(com.jwlei.nebula.ui.theme.SurfaceId.FOLDER)
             return FolderIconDrawable(
                 icons, sizePx,
-                style = apps.folderPreviewStyle,
+                style = apps.folders.folderPreviewStyle,
                 plateColor = plateColor(
                     com.jwlei.nebula.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
                     com.jwlei.nebula.ui.theme.MaterialOverrides.folderIcon(prefs), folder.surface
                 ),
-                shape = plateShape(prefs.folderIconShape, prefs),
+                shape = plateShape(prefs.folders.folderIconShape, prefs),
                 customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
-                outlineColor = if (prefs.folderIconOutline) folder.accent else 0,
+                outlineColor = if (prefs.folders.folderIconOutline) folder.accent else 0,
                 outlineWidthPx = 2f * context.resources.displayMetrics.density,
-                prioritizeFirst = apps.folderPrioritizeFirst,
+                prioritizeFirst = apps.folders.folderPrioritizeFirst,
                 glass = glassFor(prefs),
                 shadow = prefs.iconShadow
             ).apply { setAppSize(prefs, own) }

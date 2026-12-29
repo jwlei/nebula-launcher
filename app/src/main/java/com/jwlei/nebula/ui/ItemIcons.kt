@@ -117,7 +117,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // badge allowlist; none unless folder badges are on.
     private fun folderTargets(folder: LauncherItem): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return emptyList()
+        if (!prefs.badges || !prefs.folders.folderBadges) return emptyList()
         return viewModel.folderLeaves(folder.id).mapNotNull { member ->
             member.packageName
                 ?.takeIf { badgeAllowed(prefs, it, member.className, member.userSerial) }
@@ -159,7 +159,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
 
     private fun folderTargets(members: List<LaunchableApp>): List<BadgeTarget> {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.badges || !prefs.folderBadges) return emptyList()
+        if (!prefs.badges || !prefs.folders.folderBadges) return emptyList()
         return members.mapNotNull { app ->
             if (badgeAllowed(prefs, app.packageName, app.className, app.userSerial)) {
                 badgeTarget(app.packageName, app.userSerial, null, app.className)
@@ -229,7 +229,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         } else {
             val drawnAs = FolderLooks.iconPrefs(prefs, folder.folderLook)
             val largeFirst = folder.isLargeIcon &&
-                FolderPreviewPick.firstIsBig(drawnAs.folderPreviewStyle, drawnAs.folderPrioritizeFirst)
+                FolderPreviewPick.firstIsBig(drawnAs.folders.folderPreviewStyle, drawnAs.folders.folderPrioritizeFirst)
             val members = previewMembers(viewModel.folderMembers(folder.id), folder.folderLook)
             composedFolderIcon(
                 members.mapIndexedNotNull { index, member ->
@@ -494,7 +494,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // Nebula: the most members a folder's icon draws, own its own look.
     fun previewLimit(own: FolderLook?): Int {
         val apps = FolderLooks.iconPrefs(viewModel.state.value.prefs, own)
-        return FolderPreviewPick.limit(apps.folderPreviewStyle, apps.folderPrioritizeFirst)
+        return FolderPreviewPick.limit(apps.folders.folderPreviewStyle, apps.folders.folderPrioritizeFirst)
     }
 
     private fun plateResolution(large: Boolean): Float {
@@ -571,13 +571,13 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             members: List<T>
         ): List<T> {
             val columns = FolderPopup.columnsFor(
-                context, members.size, look.columns ?: prefs.folderColumns,
-                look.mode(prefs.folderMode) == FolderMode.IMMERSIVE,
-                if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+                context, members.size, look.columns ?: prefs.folders.folderColumns,
+                look.mode(prefs.folders.folderMode) == FolderMode.IMMERSIVE,
+                if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
             )
             return FolderPreviewPick.shown(
-                members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst,
-                FolderPreviewPick.limit(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
+                members, columns, prefs.folders.folderPreviewStyle, prefs.folders.folderPrioritizeFirst,
+                FolderPreviewPick.limit(prefs.folders.folderPreviewStyle, prefs.folders.folderPrioritizeFirst)
             )
         }
 

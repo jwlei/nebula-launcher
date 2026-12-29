@@ -12,6 +12,7 @@ import com.jwlei.nebula.data.SkippedApp
 import com.jwlei.nebula.data.WidgetUnits
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
@@ -150,10 +151,7 @@ internal object LayoutConverter {
                 .copy(
                     searchBarConfig = search ?: base.searchBarConfig,
                     // Nebula: what overlapped there can be put back so here.
-                widgetOverlap = base.widgetOverlap || layout.overlapWidgets,
-                    folderColumns = grid.folderCols?.let {
-                        Pref.folderColumns.clamped(max(1, it))
-                    } ?: base.folderColumns
+                widgetOverlap = base.widgetOverlap || layout.overlapWidgets
                 )
                 .withHome {
                     copy(
@@ -178,6 +176,13 @@ internal object LayoutConverter {
                             grid.drawerColsLand, Pref.drawerColumnsLand, base.drawer.drawerColumnsLand
                         ),
                         drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawer.drawerRowsLand)
+                    )
+                }
+                .withFolders {
+                    copy(
+                        folderColumns = grid.folderCols?.let {
+                            Pref.folderColumns.clamped(max(1, it))
+                        } ?: base.folders.folderColumns
                     )
                 }
         }

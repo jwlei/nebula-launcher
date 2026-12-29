@@ -44,8 +44,8 @@ internal object FolderIconRows {
             RowReset({ a, b -> FolderArrangement.of(a) != FolderArrangement.of(b) }) {
                 viewModel.setAll(
                     listOf(
-                        PrefWrite(Pref.folderPreviewStyle, it.folderPreviewStyle),
-                        PrefWrite(Pref.folderPrioritizeFirst, it.folderPrioritizeFirst)
+                        PrefWrite(Pref.folderPreviewStyle, it.folders.folderPreviewStyle),
+                        PrefWrite(Pref.folderPrioritizeFirst, it.folders.folderPrioritizeFirst)
                     )
                 )
             }

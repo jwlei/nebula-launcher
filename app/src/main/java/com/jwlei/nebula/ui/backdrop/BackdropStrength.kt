@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceGroup
@@ -38,7 +39,9 @@ object BackdropStrength {
             copy(dockBgBlur = to)
         } },
         SurfaceId.FOLDER to
-            Held(Pref.folderBgBlur, { it.folderBgBlur }) { prefs, to -> prefs.copy(folderBgBlur = to) },
+            Held(Pref.folderBgBlur, { it.folders.folderBgBlur }) { prefs, to ->
+                prefs.withFolders { copy(folderBgBlur = to) }
+            },
         SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.popupBgBlur }) { prefs, to -> prefs.copy(popupBgBlur = to) },
         SurfaceId.SEARCH_BAR to
             Held(Pref.searchBarBgBlur, { it.searchBarBgBlur }) { prefs, to -> prefs.copy(searchBarBgBlur = to) },

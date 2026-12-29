@@ -34,10 +34,12 @@ object FolderPreviewKey {
     fun settings(prefs: LauncherPrefs): List<Any?> {
         val extras = DrawerExtras.of(prefs)
         return listOf(
-            prefs.folderPreviewStyle, prefs.folderPrioritizeFirst,
-            prefs.folderIconShape, prefs.folderIconOutline, prefs.folderMatchWindowColor, prefs.folderPlateColor,
+            prefs.folders.folderPreviewStyle, prefs.folders.folderPrioritizeFirst,
+            prefs.folders.folderIconShape, prefs.folders.folderIconOutline, prefs.folders.folderMatchWindowColor,
+            prefs.folders.folderPlateColor,
             // The window's columns pick the preview's members.
-            prefs.folderColumns, prefs.folderMode, prefs.folderIconScale, prefs.folderMatchDesktop,
+            prefs.folders.folderColumns, prefs.folders.folderMode, prefs.folders.folderIconScale,
+            prefs.folders.folderMatchDesktop,
             extras.folderPage, extras.folderLooks, extras.folderAppSize, extras.folderIconPlate
         )
     }

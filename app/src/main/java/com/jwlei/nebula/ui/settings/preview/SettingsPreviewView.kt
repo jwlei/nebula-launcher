@@ -884,15 +884,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.jwlei.nebula.ui.ScreenCorners.of(rootWindowInsets)
 
     private fun tickFolder(prefs: LauncherPrefs) {
-        val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+        val scale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
         folderBuilt?.let { (viewModel, _) ->
             if (folderLaidOutAnew(prefs, viewModel)) return bind(PreviewKind.FOLDER, prefs, viewModel)
         }
         folderRoom?.lead = folderLead.follow(prefs, folder?.look)
         // The cells grow with the icon size as the window's do, and Nebula's
         // folder padding is room around each icon in them (FolderPopup.cellPadPx).
-        val padH = com.jwlei.nebula.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingH)
-        val padV = com.jwlei.nebula.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingV)
+        val padH = com.jwlei.nebula.ui.FolderPopup.cellPadPx(context, prefs.folders.folderPaddingH)
+        val padV = com.jwlei.nebula.ui.FolderPopup.cellPadPx(context, prefs.folders.folderPaddingV)
         val spacing = com.jwlei.nebula.ui.FolderSpacing.of(prefs)
         val cardH = dp(spacing.cardPadH)
         folderCard?.setPadding(cardH, dp(spacing.cardPadV), cardH, dp(spacing.cardPadBottom))
@@ -917,11 +917,13 @@ class SettingsPreviewView @JvmOverloads constructor(
             icon.setAppSize(prefs)
             view.invalidate()
         }
-        styleLabels(prefs, visible = prefs.folderLabels, context = LabelContext.FOLDER)
-        folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
-        folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
+        styleLabels(prefs, visible = prefs.folders.folderLabels, context = LabelContext.FOLDER)
+        folderNameRow?.visibility = if (prefs.folders.folderShowName) VISIBLE else GONE
+        folderCountView?.visibility = if (prefs.folders.folderShowCount) VISIBLE else GONE
         val glass = com.jwlei.nebula.data.GlassPrefs.folder(prefs)
-        folderCard?.elevation = if (prefs.folderShadow && glass == null) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
+        folderCard?.elevation = if (
+            prefs.folders.folderShadow && glass == null
+        ) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
         // Radius rides the style config, so the slider lands here too, as
         // the window reads it (a folder drawn as another surface keeps the
         // stock card's); so do its opacity and border.
@@ -973,7 +975,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The name's place, as the window has it (FolderPopup.show).
     private fun namePlaceOf(prefs: LauncherPrefs) = com.jwlei.nebula.ui.FolderNamePlace.of(
-        folderOpening, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderLargeTitle, prefs.folderShowName
+        folderOpening, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderLargeTitle, prefs.folders.folderShowName
     )
 
     // The card's corners: the style's, or none for an immersive card, which
@@ -989,7 +991,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun tickFolderBehind(prefs: LauncherPrefs) {
         val over = folder?.over ?: folderPlace.follow(prefs)
         (wallpaper as? com.jwlei.nebula.ui.backdrop.BackdropDrawable)?.apply {
-            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode), over))
+            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folders.folderMode), over))
             strength = FolderBackdrop.blur(context, prefs, over)
         }
         val own = folderOwnBlur ?: return
@@ -1745,7 +1747,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Nebula: a card stands where the settings open it from its icon,
         // with its arrow (FolderStage); a full-screen one is its own stage.
         val look = FolderStage.of(prefs, folderOpening)
-        val fullScreen = folderOpening.mode(prefs.folderMode) == com.jwlei.nebula.ui.FolderMode.IMMERSIVE
+        val fullScreen = folderOpening.mode(prefs.folders.folderMode) == com.jwlei.nebula.ui.FolderMode.IMMERSIVE
         val card = folderCardView(prefs, resolved, pointed = look?.arrow == true, members, grid)
         if (folderOpening.fillsScreen) FolderBackdrop.anchorContents(card, folderOpening.growEdge)
         val edge = folderOpening.growEdge.takeIf { look == null && !fullScreen }
@@ -1784,7 +1786,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         this.folderIcon = image to folderIcon
         // Folder badges: the members' count on the folder's icon.
         image.setImageDrawable(
-            if (prefs.badges && prefs.folderBadges && icons.isNotEmpty()) {
+            if (prefs.badges && prefs.folders.folderBadges && icons.isNotEmpty()) {
                 BadgeLook(prefs, resources.displayMetrics.density).wrap(folderIcon, SAMPLE_COUNT)
             } else {
                 folderIcon
@@ -1834,7 +1836,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The grid the window opens with for a folder of this many apps, at
         // its real cell width, so icons sit as far apart as they will
         // (FolderPopup). Its top rows: as many as it opens with (FolderSample).
-        val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+        val scale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
         val columns = grid.columns
         val cell = com.jwlei.nebula.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
         folderColumnCount = columns

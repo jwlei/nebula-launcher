@@ -71,7 +71,7 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
     private fun icons(): List<SettingItem> = listOf(
         rows.toggle(R.string.folder_labels, {
             val folder = FolderWidgetContents(held.context, held.viewModel).of(value()).look
-            value().showsLabels(FolderLooks.prefs(held.viewModel.state.value.prefs, folder).folderLabels)
+            value().showsLabels(FolderLooks.prefs(held.viewModel.state.value.prefs, folder).folders.folderLabels)
         }) { set(value().copy(labels = it)) },
         rows.toggle(R.string.widget_folder_hint, { value().scrollHint }, R.string.widget_folder_hint_summary) {
             set(value().copy(scrollHint = it))

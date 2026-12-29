@@ -40,8 +40,8 @@ internal object BlurredFinish {
         if (prefs.drawer.drawerBgBlur == BLUR && prefs.drawer.drawerBgOpacity == DRAWER_OPACITY) {
             addAll(drawer(plain.drawer.drawerBgBlur, plain.drawer.drawerBgOpacity))
         }
-        if (prefs.folderGlass == IconGlass.CLEAR && prefs.folderGlassBlur == BLUR) {
-            addAll(folder(plain.folderGlass, plain.folderGlassBlur))
+        if (prefs.folders.folderGlass == IconGlass.CLEAR && prefs.folders.folderGlassBlur == BLUR) {
+            addAll(folder(plain.folders.folderGlass, plain.folders.folderGlassBlur))
         }
         if (prefs.feedBgBlur == BLUR) addAll(feed(plain.feedBgBlur))
     }

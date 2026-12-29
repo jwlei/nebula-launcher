@@ -32,9 +32,9 @@ internal object FolderSample {
         apps: Int?,
         fit: (columns: Int) -> FolderRowsFit.Rows
     ): Grid {
-        val full = opening.mode(prefs.folderMode) == FolderMode.IMMERSIVE
-        val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        val columns = { count: Int -> FolderPopup.columnsFor(context, count, prefs.folderColumns, full, scale) }
+        val full = opening.mode(prefs.folders.folderMode) == FolderMode.IMMERSIVE
+        val scale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
+        val columns = { count: Int -> FolderPopup.columnsFor(context, count, prefs.folders.folderColumns, full, scale) }
         val count = apps ?: appsFor(opening.rows, columns)
         val across = columns(count)
         return Grid(count, across, rows(opening.rows, count, across, fit(across)))

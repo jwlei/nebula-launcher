@@ -888,7 +888,7 @@ class LauncherViewModel(
             prefs.iconScale,
             if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale,
             if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale,
-            if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+            if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
         )
         val largest = scales.maxOrNull()?.coerceIn(1f, MAX_ICON_RESOLUTION) ?: 1f
         return kotlin.math.ceil(largest * 5f - 0.001f) / 5f

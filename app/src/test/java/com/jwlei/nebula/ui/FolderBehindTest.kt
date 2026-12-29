@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -36,7 +37,8 @@ class FolderBehindTest {
     @Test
     fun `a folder takes the amounts of what is on screen under it`() {
         val prefs = FolderBehindEffect.BLUR.set(
-            FolderBehindEffect.DARKEN.set(LauncherPrefs(folderDim = 100), FolderOver.DRAWER, 0), FolderOver.DRAWER, 60
+            FolderBehindEffect.DARKEN.set(LauncherPrefs(folders = FolderPrefs(folderDim = 100)), FolderOver.DRAWER, 0),
+            FolderOver.DRAWER, 60
         )
         fun behind(drawerShown: Boolean) = FolderOver.of(drawerShown).let {
             FolderBehind.dimOf(prefs, FolderMode.WINDOW, it) to FolderBehind.blurOf(prefs, it)

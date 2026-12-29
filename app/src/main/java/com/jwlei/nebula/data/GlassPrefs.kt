@@ -10,11 +10,11 @@ object GlassPrefs {
     fun folder(prefs: LauncherPrefs): PaneGlass? = PaneGlass.of(folderStored(prefs))
 
     fun folderStored(prefs: LauncherPrefs) =
-        PaneGlass.Stored(prefs.folderGlass, prefs.folderGlassFrost, prefs.folderGlassTint)
+        PaneGlass.Stored(prefs.folders.folderGlass, prefs.folders.folderGlassFrost, prefs.folders.folderGlassTint)
 
     // The window's Background blur, in tenths of a percent as every blur in
     // Nebula (BlurTenths): none while its glass is off.
-    fun folderBlur(prefs: LauncherPrefs): Int = if (folder(prefs) == null) 0 else prefs.folderGlassBlur
+    fun folderBlur(prefs: LauncherPrefs): Int = if (folder(prefs) == null) 0 else prefs.folders.folderGlassBlur
 
     fun folderWrites(stored: PaneGlass.Stored): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.folderGlass, stored.style),
@@ -26,7 +26,7 @@ object GlassPrefs {
     // starts it blurred at half, or fully frosted on a phone that can't
     // blur behind a window (blurs: BlurSupport.canBlur).
     fun folderEditWrites(prefs: LauncherPrefs, stored: PaneGlass.Stored, blurs: Boolean): List<PrefWrite<*>> {
-        val turnedOn = prefs.folderGlass == IconGlass.OFF && stored.style != IconGlass.OFF
+        val turnedOn = prefs.folders.folderGlass == IconGlass.OFF && stored.style != IconGlass.OFF
         return when {
             !turnedOn -> folderWrites(stored)
             blurs -> folderWrites(stored) + PrefWrite(Pref.folderGlassBlur, FOLDER_ON_BLUR)

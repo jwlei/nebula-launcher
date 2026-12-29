@@ -96,10 +96,10 @@ internal class FolderStylePage(
             rows.slider(R.string.surface_padding_side, MARGIN, side, { FolderSpacing.of(it).marginH }, dp).nested(),
             SettingsFold.label(R.string.dock_spacing_icons),
             rows.slider(R.string.folder_gap_side, PADDING, own({ it.paddingH }) { l, v -> l.copy(paddingH = v) }, {
-                it.folderPaddingH
+                it.folders.folderPaddingH
             }, dp).nested(),
             rows.slider(R.string.folder_gap_ends, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
-                it.folderPaddingV
+                it.folders.folderPaddingV
             }, dp).nested()
         )
     }
@@ -109,26 +109,26 @@ internal class FolderStylePage(
         // On, the folder has a size of its own; the look stores whether it
         // matches the home screen's, the other way round.
         rows.toggle(R.string.icon_size_own, own({ it.matchIcons?.not() }) { l, v -> l.copy(matchIcons = v?.not()) }) {
-            !it.folderMatchDesktop
+            !it.folders.folderMatchDesktop
         },
         rows.slider(
             R.string.folder_icon_scale, ICON_SCALE,
             own({ l -> l.iconScale?.let { (it * PERCENT).roundToInt() } }) { l, v ->
                 l.copy(iconScale = v?.div(PERCENT))
             },
-            { (it.folderIconScale * PERCENT).roundToInt() }
+            { (it.folders.folderIconScale * PERCENT).roundToInt() }
         ) { context.getString(R.string.opacity_percent, it) }
-            .waitsOn(R.string.icon_size_own) { rows.look().matchIcons ?: it.folderMatchDesktop }
+            .waitsOn(R.string.icon_size_own) { rows.look().matchIcons ?: it.folders.folderMatchDesktop }
             .nested(),
         rows.toggle(
             R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }, R.string.folder_labels_summary
-        ) { it.folderLabels }
+        ) { it.folders.folderLabels }
     )
 
     private fun labels(): List<SettingItem> {
         fun page(prefs: LauncherPrefs): LabelOverride = LabelConfig.decode(prefs.labelConfig).of(LabelContext.FOLDER)
         val labelsOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
-            needsOn(R.string.folder_labels, !(rows.look().labels ?: it.folderLabels))
+            needsOn(R.string.folder_labels, !(rows.look().labels ?: it.folders.folderLabels))
         }
         val fontName: (LabelFont) -> String = { CustomFont.label(context, it) }
         return listOf(
@@ -151,19 +151,19 @@ internal class FolderStylePage(
 
     private fun naming(): List<SettingItem> {
         val nameOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
-            needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folderShowName))
+            needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folders.folderShowName))
         }
         val placeName: (HeaderAt) -> String = { context.getString(EnumLabels.of(it)) }
         return listOf(
             rows.toggle(
                 R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) },
                 R.string.folder_show_name_summary
-            ) { it.folderShowName },
+            ) { it.folders.folderShowName },
             rows.choice(
                 R.string.folder_name_at, HeaderAt.entries, placeName, own({ it.nameAt }) { l, v -> l.copy(nameAt = v) }
             ) { placeName(DrawerExtras.of(it).folderNameAt) }.hiddenWhen(nameOff).nested(),
             rows.toggle(R.string.folder_show_count, own({ it.showCount }) { l, v -> l.copy(showCount = v) }) {
-                it.folderShowCount
+                it.folders.folderShowCount
             }.hiddenWhen(nameOff).nested()
         )
     }

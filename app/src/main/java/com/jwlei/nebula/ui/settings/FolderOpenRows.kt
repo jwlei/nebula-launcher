@@ -60,7 +60,7 @@ internal object FolderOpenRows {
             rows.toggle(
                 R.string.folder_close_on_launch,
                 FolderStyleRows.Own({ it.closeOnLaunch }) { look, v -> look.copy(closeOnLaunch = v) }
-            ) { it.folderCloseOnLaunch }
+            ) { it.folders.folderCloseOnLaunch }
         )
     }
 
@@ -108,7 +108,7 @@ internal object FolderOpenRows {
         set = { on -> viewModel.editDrawerExtras { copy(folderLargeTitle = on) } },
         subtitle = R.string.folder_large_title_summary
     ).hiddenWhen {
-        needsOn(R.string.folder_show_name, !it.folderShowName)
+        needsOn(R.string.folder_show_name, !it.folders.folderShowName)
             ?: dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
     }.nested()
 
@@ -143,7 +143,7 @@ internal object FolderOpenRows {
         FolderOpen.IMMERSIVE -> FolderOpen.IMMERSIVE
         FolderOpen.FULL_SCREEN -> FolderOpen.FULL_SCREEN
         FolderOpen.WINDOW, FolderOpen.SAME_ROW -> FolderOpen.WINDOW
-        null -> if (prefs.folderMode == FolderMode.IMMERSIVE) FolderOpen.FULL_SCREEN else FolderOpen.WINDOW
+        null -> if (prefs.folders.folderMode == FolderMode.IMMERSIVE) FolderOpen.FULL_SCREEN else FolderOpen.WINDOW
     }
 
     // Nebula (F3): how many folders have settings of their own, and a way to

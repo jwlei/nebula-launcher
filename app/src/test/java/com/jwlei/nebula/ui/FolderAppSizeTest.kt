@@ -2,7 +2,9 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderAppSize.Place
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,7 +18,8 @@ class FolderAppSizeTest {
 
     private fun prefs(size: Int, style: FolderPreviewStyle = FolderPreviewStyle.GRID) =
         LauncherPrefs(
-            drawer = DrawerPrefs(drawerExtras = DrawerExtras(folderAppSize = size).encode()), folderPreviewStyle = style
+            folders = FolderPrefs(folderPreviewStyle = style),
+            drawer = DrawerPrefs(drawerExtras = DrawerExtras(folderAppSize = size).encode())
         )
 
     @Test
@@ -114,7 +117,7 @@ class FolderAppSizeTest {
         assertEquals(plateless, FolderPreviewStyle.entries.filter { FolderAppSize.plateless(prefs(130, it)) })
         for (style in plateless) {
             for (size in listOf(70, 100, 150)) assertEquals(100, FolderAppSize.drawn(prefs(size, style)))
-            val prioritized = prefs(130, style).copy(folderPrioritizeFirst = true)
+            val prioritized = prefs(130, style).withFolders { copy(folderPrioritizeFirst = true) }
             assertFalse(FolderAppSize.plateless(prioritized))
             assertEquals(130, FolderAppSize.drawn(prioritized))
         }

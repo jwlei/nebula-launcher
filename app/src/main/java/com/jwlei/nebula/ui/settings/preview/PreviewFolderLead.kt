@@ -81,11 +81,11 @@ internal class PreviewFolderLead {
         val reads = mapOf<FolderLead, (Seen) -> Any?>(
             FolderLead.PLACE to {
                 listOf(
-                    it.prefs.folderMode, it.opening.open, it.opening.direction, it.opening.grow,
+                    it.prefs.folders.folderMode, it.opening.open, it.opening.direction, it.opening.grow,
                     it.extras.folderCentred, it.extras.folderArrow
                 )
             },
-            FolderLead.COUNT to { listOf(it.prefs.folderColumns, it.opening.rows) },
+            FolderLead.COUNT to { listOf(it.prefs.folders.folderColumns, it.opening.rows) },
             FolderLead.EDGES to {
                 listOf(
                     it.room.copy(marginBottom = 0), FolderWindowRows.cornerOf(it.prefs),
@@ -97,7 +97,7 @@ internal class PreviewFolderLead {
                 listOf(
                     FolderArrangement.of(it.prefs), FolderAppSize.of(it.prefs), FolderPlate.shown(it.prefs, it.own),
                     FolderLooks.swipeIcon(it.prefs, it.own), PreviewFolderRows.appearance(it.prefs),
-                    it.prefs.folderBadges
+                    it.prefs.folders.folderBadges
                 )
             },
             FolderLead.BEHIND to { seen -> FolderBehindEffect.entries.map { it.read(seen.prefs) } }

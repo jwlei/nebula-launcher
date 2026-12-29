@@ -6,9 +6,11 @@ import com.jwlei.nebula.data.FolderDirection
 import com.jwlei.nebula.data.FolderGrow
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderOpen
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.settings.BorderCopy
 import com.jwlei.nebula.ui.settings.FolderOpenRows
 import com.jwlei.nebula.ui.settings.FolderStyleLenses
@@ -34,8 +36,15 @@ import org.junit.Test
 class FolderLooksTest {
 
     private val page = LauncherPrefs(
-        folderPaddingH = 4, folderMarginV = 20, folderIconScale = 0.9f, folderLabels = true,
-        folderCloseOnLaunch = true, folderShowName = true, folderScroll = FolderScroll.HORIZONTAL
+        folders = FolderPrefs(
+            folderPaddingH = 4,
+            folderMarginV = 20,
+            folderIconScale = 0.9f,
+            folderLabels = true,
+            folderCloseOnLaunch = true,
+            folderShowName = true,
+            folderScroll = FolderScroll.HORIZONTAL
+        )
     )
 
     @Test
@@ -48,13 +57,13 @@ class FolderLooksTest {
     fun itsOwnValuesTakeThePagesPlaceAndTheRestFollow() {
         val own = FolderLook(paddingH = 10, iconScale = 1.3f, closeOnLaunch = false, scroll = FolderScroll.VERTICAL)
         val drawn = FolderLooks.prefs(page, own)
-        assertEquals(10, drawn.folderPaddingH)
-        assertEquals(1.3f, drawn.folderIconScale)
-        assertEquals(false, drawn.folderCloseOnLaunch)
-        assertEquals(FolderScroll.VERTICAL, drawn.folderScroll)
+        assertEquals(10, drawn.folders.folderPaddingH)
+        assertEquals(1.3f, drawn.folders.folderIconScale)
+        assertEquals(false, drawn.folders.folderCloseOnLaunch)
+        assertEquals(FolderScroll.VERTICAL, drawn.folders.folderScroll)
         // Not its own: the page's.
-        assertEquals(20, drawn.folderMarginV)
-        assertEquals(true, drawn.folderShowName)
+        assertEquals(20, drawn.folders.folderMarginV)
+        assertEquals(true, drawn.folders.folderShowName)
     }
 
     @Test
@@ -90,12 +99,14 @@ class FolderLooksTest {
     // Its bars' first place, Auto, over a page that sets a number.
     @Test
     fun aFolderCanHaveAutoOverThePagesColumnsAndRows() {
-        val prefs = DrawerExtras.with(page.copy(folderColumns = 4)) { copy(folderPage = FolderLook(rows = 3)) }
+        val prefs = DrawerExtras.with(
+            page.withFolders { copy(folderColumns = 4) }
+        ) { copy(folderPage = FolderLook(rows = 3)) }
         val auto = FolderLook(columns = FolderLook.AUTO).withRows(FolderLook.AUTO)
         assertTrue(!auto.isDefault)
         assertNull(FolderLooks.opening(prefs, auto).rows)
         assertEquals(0, FolderLooks.opening(prefs, auto).columns)
-        assertEquals(0, FolderLooks.prefs(prefs, auto).folderColumns)
+        assertEquals(0, FolderLooks.prefs(prefs, auto).folders.folderColumns)
         val follows = FolderLooks.opening(prefs, FolderLook(columns = 2))
         assertEquals(2, follows.columns)
         assertEquals(3, follows.rows)
@@ -116,8 +127,8 @@ class FolderLooksTest {
         for (set in 1..FolderLook.ROWS_MAX) assertEquals(set, FolderLook(rows = set).rowsSet)
         assertEquals(FolderLook.ROWS_MAX, FolderLook(rows = 20).rowsSet)
         for (none in listOf(-3, 0, 99, Int.MAX_VALUE)) assertEquals(FolderLook.AUTO, FolderLook(rows = none).rowsSet)
-        assertEquals(10, FolderLooks.prefs(page, FolderLook(columns = 40)).folderColumns)
-        assertEquals(FolderLook.AUTO, FolderLooks.prefs(page, FolderLook(columns = -1)).folderColumns)
+        assertEquals(10, FolderLooks.prefs(page, FolderLook(columns = 40)).folders.folderColumns)
+        assertEquals(FolderLook.AUTO, FolderLooks.prefs(page, FolderLook(columns = -1)).folders.folderColumns)
         assertEquals(FolderLook.ROWS_MAX, FolderLooks.opening(page, FolderLook(rows = 20)).rows)
         assertNull(FolderLook().rowsSet)
         assertNull(FolderLook().columnsSet)
@@ -236,7 +247,7 @@ class FolderLooksTest {
         assertEquals(1, static.size)
         val full = FolderOpenRows.opensWrites(page, FolderOpen.FULL_SCREEN)
         assertEquals(FolderMode.IMMERSIVE, full.last().value)
-        val immersive = page.copy(folderMode = FolderMode.IMMERSIVE)
+        val immersive = page.withFolders { copy(folderMode = FolderMode.IMMERSIVE) }
         assertEquals(FolderOpen.FULL_SCREEN, FolderOpenRows.pageOpen(FolderLook(), immersive))
         assertEquals(FolderOpen.STATIC, FolderOpenRows.pageOpen(FolderLook(open = FolderOpen.STATIC), page))
     }
@@ -248,11 +259,13 @@ class FolderLooksTest {
         fun applied(prefs: LauncherPrefs, open: FolderOpen): LauncherPrefs {
             val writes = FolderOpenRows.opensWrites(prefs, open)
             return prefs
-                .copy(folderMode = writes.getOrNull(1)?.value as? FolderMode ?: prefs.folderMode)
                 .withDrawer { copy(drawerExtras = writes.first().value as String) }
+                .withFolders {
+                    copy(folderMode = writes.getOrNull(1)?.value as? FolderMode ?: prefs.folders.folderMode)
+                }
         }
         val immersive = applied(page, FolderOpen.IMMERSIVE)
-        assertEquals(FolderMode.IMMERSIVE, immersive.folderMode)
+        assertEquals(FolderMode.IMMERSIVE, immersive.folders.folderMode)
         assertEquals(FolderOpen.IMMERSIVE, FolderOpenRows.pageOpen(FolderLooks.page(immersive), immersive))
         assertTrue(FolderLooks.opening(immersive, null).fillsScreen)
         // Back to plain full screen: the look forgets Immersive.
@@ -303,7 +316,7 @@ class FolderLooksTest {
     @Test
     fun aFoldersIconIsArrangedItsOwnWayElseAsThePages() {
         val ring = FolderArrangement(FolderPreviewStyle.RING_FIVE)
-        val radial = page.copy(folderPreviewStyle = FolderPreviewStyle.RADIAL)
+        val radial = page.withFolders { copy(folderPreviewStyle = FolderPreviewStyle.RADIAL) }
         assertEquals(FolderArrangement(FolderPreviewStyle.GRID), arrangement(page, null))
         assertEquals(FolderArrangement(FolderPreviewStyle.RADIAL), arrangement(radial, FolderLook(columns = 3)))
         assertEquals(ring, arrangement(radial, FolderLook(iconApps = ring)))
@@ -315,12 +328,12 @@ class FolderLooksTest {
     // that of a folder's own choice; one folder can have it alone.
     @Test
     fun aFoldersOwnArrangementWinsOverPrioritizeFirstIcon() {
-        val first = page.copy(folderPrioritizeFirst = true)
+        val first = page.withFolders { copy(folderPrioritizeFirst = true) }
         val fan = FolderArrangement(FolderPreviewStyle.FAN)
         assertEquals(FolderArrangement.FIRST_LARGER, arrangement(first, null))
         assertEquals(fan, arrangement(first, FolderLook(iconApps = fan)))
         val own = FolderLook(iconApps = FolderArrangement.FIRST_LARGER)
-        assertTrue(FolderLooks.iconPrefs(page, own).folderPrioritizeFirst)
+        assertTrue(FolderLooks.iconPrefs(page, own).folders.folderPrioritizeFirst)
     }
 
     // How large they are: its own size, else the page's, else 100, each held
@@ -365,7 +378,7 @@ class FolderLooksTest {
     fun aPreviewOfOneFolderHasItsOwnSizeInItsPrefs() {
         val own = FolderLook(iconAppSize = 130, paddingH = 10)
         assertEquals(130, FolderAppSize.of(FolderStyleRows.previewed(page, own)))
-        assertEquals(10, FolderStyleRows.previewed(page, own).folderPaddingH)
+        assertEquals(10, FolderStyleRows.previewed(page, own).folders.folderPaddingH)
         val bare = FolderStyleRows.previewed(page, FolderLook(iconPlate = false))
         assertFalse(FolderPlate.shown(bare, null))
         assertEquals(FolderAppSize.of(page), FolderAppSize.of(bare))
@@ -411,7 +424,9 @@ class FolderLooksTest {
         val own = FolderLook(open = FolderOpen.IMMERSIVE)
         assertEquals(FolderMode.IMMERSIVE, own.mode(FolderMode.WINDOW))
         assertTrue(FolderLooks.opening(page, own).fillsScreen)
-        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode), FolderOver.HOME))
+        assertEquals(
+            FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folders.folderMode), FolderOver.HOME)
+        )
     }
 
     @Test

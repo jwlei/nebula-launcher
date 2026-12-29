@@ -3,6 +3,7 @@ package com.jwlei.nebula.data.imports
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
@@ -34,10 +35,10 @@ class ImportChangesTest {
     @Test
     fun eachSizedSettingIsNamedOnce() {
         val after = before
-            .copy(folderIconOutline = !before.folderIconOutline)
             .withHome { copy(gridCols = before.home.gridCols + 1, subgrid = !before.home.subgrid) }
             .withDock { copy(dockEnabled = !before.dock.dockEnabled) }
             .withDrawer { copy(drawerRowsLand = before.drawer.drawerRowsLand + 1) }
+            .withFolders { copy(folderIconOutline = !before.folders.folderIconOutline) }
         assertEquals(
             setOf(
                 ImportChange.HOME_GRID, ImportChange.DOCK, ImportChange.DRAWER_GRID, ImportChange.FOLDERS
@@ -80,8 +81,8 @@ class ImportChangesTest {
         listOf(
             ForeignFolderWindow(color = ForeignColor.Fixed(0xFF203040.toInt())),
             ForeignFolderWindow(cornerDp = 3),
-            ForeignFolderWindow(showName = !before.folderShowName),
-            ForeignFolderWindow(shadow = !before.folderShadow)
+            ForeignFolderWindow(showName = !before.folders.folderShowName),
+            ForeignFolderWindow(shadow = !before.folders.folderShadow)
         ).forEach { assertEquals("$it", setOf(ImportChange.FOLDERS), changes(it.appliedTo(before))) }
     }
 

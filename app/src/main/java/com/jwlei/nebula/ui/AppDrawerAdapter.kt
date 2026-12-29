@@ -315,7 +315,7 @@ class AppDrawerAdapter(
                 labelPrefs?.badgeCornerRadius != prefs.badgeCornerRadius ||
                 labelPrefs?.badgeOutline != prefs.badgeOutline ||
                 labelPrefs?.badgeOnCorner != prefs.badgeOnCorner ||
-                labelPrefs?.folderBadges != prefs.folderBadges
+                labelPrefs?.folders?.folderBadges != prefs.folders.folderBadges
             )
         if (this.iconScale == iconScale && this.showLabels == showLabels &&
             !labelStyleChanged && !badgeStyleChanged

@@ -114,7 +114,7 @@ internal class SheetGlass private constructor(
         val frost = PaneGlass.of(glass)?.frost ?: glass.frost
         binding.glassFrost.progress = frost / PaneGlass.FROST_STEP
         show(binding.glassFrostLabel, binding.glassFrost, R.string.glass_frost, frostLabel(frost))
-        val blur = edit.editedBlur ?: prefs.folderGlassBlur
+        val blur = edit.editedBlur ?: prefs.folders.folderGlassBlur
         binding.glassBlur.progress = BackdropSettings.percent(blur)
         show(
             binding.glassBlurLabel, binding.glassBlur, R.string.folder_glass_blur_title,
@@ -186,7 +186,7 @@ internal class SheetGlass private constructor(
             val glass = when (surface) {
                 SurfaceId.SEARCH_BAR -> IconGlass.fromName(bars.desktop.glass)
                 SurfaceId.DRAWER_SEARCH_BAR -> IconGlass.fromName(bars.drawer.glass)
-                SurfaceId.FOLDER -> prefs.folderGlass
+                SurfaceId.FOLDER -> prefs.folders.folderGlass
                 else -> IconGlass.OFF
             }
             return glass != IconGlass.OFF

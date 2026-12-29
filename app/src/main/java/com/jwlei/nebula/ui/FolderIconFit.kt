@@ -73,9 +73,9 @@ object FolderIconFit {
         val icon = FolderLooks.iconPrefs(prefs, own)
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
         return of(
-            icon.folderPreviewStyle, icon.folderPrioritizeFirst,
-            FolderPreviewPick.limit(icon.folderPreviewStyle, icon.folderPrioritizeFirst),
-            IconOutlines.of(FolderIconDrawable.plateShape(prefs.folderIconShape, prefs), custom),
+            icon.folders.folderPreviewStyle, icon.folders.folderPrioritizeFirst,
+            FolderPreviewPick.limit(icon.folders.folderPreviewStyle, icon.folders.folderPrioritizeFirst),
+            IconOutlines.of(FolderIconDrawable.plateShape(prefs.folders.folderIconShape, prefs), custom),
             IconOutlines.of(prefs.iconShape, custom)
         )
     }

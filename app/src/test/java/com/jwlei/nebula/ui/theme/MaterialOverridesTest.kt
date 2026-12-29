@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -86,13 +87,15 @@ class MaterialOverridesTest {
 
     @Test
     fun aFolderIconPickedOverItWinsOverTheOneFromBefore() {
-        val on = LauncherPrefs(folderPlateColor = "#FF123456", styleConfig = StyleConfig(material = true).encode())
+        val on = LauncherPrefs(
+            folders = FolderPrefs(folderPlateColor = "#FF123456"), styleConfig = StyleConfig(material = true).encode()
+        )
         val picked = MaterialOverrides.withFolderIcon(on, "#FF800000")
 
         assertTrue(MaterialSurfaces.folderIconMatches(on))
         assertFalse(MaterialSurfaces.folderIconMatches(picked))
         assertEquals("#FF800000", MaterialOverrides.folderIcon(picked))
-        assertEquals("#FF123456", picked.folderPlateColor)
+        assertEquals("#FF123456", picked.folders.folderPlateColor)
         assertEquals(on, MaterialOverrides.withFolderIcon(picked, ""))
     }
 
@@ -100,8 +103,8 @@ class MaterialOverridesTest {
     @Test
     fun aFolderIconsOwnColourIsTheWindowsOrItsPick() {
         assertFalse(folderIconColored(LauncherPrefs()))
-        assertTrue(folderIconColored(LauncherPrefs(folderMatchWindowColor = true)))
-        assertTrue(folderIconColored(LauncherPrefs(folderPlateColor = "#FF123456")))
+        assertTrue(folderIconColored(LauncherPrefs(folders = FolderPrefs(folderMatchWindowColor = true))))
+        assertTrue(folderIconColored(LauncherPrefs(folders = FolderPrefs(folderPlateColor = "#FF123456"))))
         val material = LauncherPrefs(styleConfig = StyleConfig(material = true).encode())
         assertFalse(folderIconColored(material))
         assertTrue(folderIconColored(MaterialOverrides.withFolderIcon(material, "#FF800000")))

@@ -29,7 +29,7 @@ internal object FolderGridRows {
             rows.slider(
                 R.string.folder_columns_named, COLUMNS,
                 own({ it.columnsSet }) { look, v -> look.copy(columns = v) }.saying(followed),
-                { it.folderColumns }, count
+                { it.folders.folderColumns }, count
             ),
             rows.slider(
                 R.string.folder_look_rows, ROWS,
@@ -39,7 +39,7 @@ internal object FolderGridRows {
             rows.choice(
                 R.string.folder_scroll, FolderScroll.entries, { context.getString(EnumLabels.of(it)) },
                 own({ it.scroll }) { look, v -> look.copy(scroll = v) }
-            ) { context.getString(EnumLabels.of(it.folderScroll)) }
+            ) { context.getString(EnumLabels.of(it.folders.folderScroll)) }
         )
     }
 

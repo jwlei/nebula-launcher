@@ -1,18 +1,20 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 // The choice over the four bars, and the bars: each reads and sets the other.
 class FolderBehindPartsTest {
 
-    private val window = LauncherPrefs(folderMode = FolderMode.WINDOW)
-    private val full = LauncherPrefs(folderMode = FolderMode.IMMERSIVE)
+    private val window = LauncherPrefs(folders = FolderPrefs(folderMode = FolderMode.WINDOW))
+    private val full = LauncherPrefs(folders = FolderPrefs(folderMode = FolderMode.IMMERSIVE))
 
     // From the public release: one amount for both places.
-    private val shared = window.copy(folderDim = DIM, folderBehindBlur = BLUR)
+    private val shared = window.withFolders { copy(folderDim = DIM, folderBehindBlur = BLUR) }
 
     // As the rows store it, and read back.
     private fun LauncherPrefs.stored(to: LauncherPrefs) =
@@ -39,17 +41,17 @@ class FolderBehindPartsTest {
     @Test
     fun aSetupWithOneAmountForBothLooksTheSameInBoth() {
         val old = mapOf(
-            window.copy(folderDim = 0) to FolderBehindParts.NOTHING,
-            window.copy(folderDim = DIM) to FolderBehindParts.DARKEN,
-            window.copy(folderBehindBlur = BLUR) to FolderBehindParts.BLUR,
+            window.withFolders { copy(folderDim = 0) } to FolderBehindParts.NOTHING,
+            window.withFolders { copy(folderDim = DIM) } to FolderBehindParts.DARKEN,
+            window.withFolders { copy(folderBehindBlur = BLUR) } to FolderBehindParts.BLUR,
             shared to FolderBehindParts.DARKEN_AND_BLUR,
-            full.copy(folderDim = DIM, folderBehindBlur = BLUR) to FolderBehindParts.DARKEN_AND_BLUR
+            full.withFolders { copy(folderDim = DIM, folderBehindBlur = BLUR) } to FolderBehindParts.DARKEN_AND_BLUR
         )
         for ((prefs, parts) in old) {
-            val one = listOf(prefs.folderDim.coerceAtLeast(0), prefs.folderBehindBlur)
+            val one = listOf(prefs.folders.folderDim.coerceAtLeast(0), prefs.folders.folderBehindBlur)
             assertEquals(parts, FolderBehindParts.of(prefs))
             assertEquals(one + one, bars(prefs))
-            assertEquals(one + one, drawn(prefs, prefs.folderMode))
+            assertEquals(one + one, drawn(prefs, prefs.folders.folderMode))
         }
     }
 
@@ -74,13 +76,13 @@ class FolderBehindPartsTest {
         assertEquals(listOf(DIM, 0, 0, 0), drawn(home, FolderMode.WINDOW))
         assertEquals(listOf(DIM, 0, FULL, 0), drawn(home, FolderMode.IMMERSIVE))
         val drawer = full.dim(FolderOver.DRAWER, DIM)
-        assertEquals(FolderBehind.DIM_AUTO, drawer.folderDim)
+        assertEquals(FolderBehind.DIM_AUTO, drawer.folders.folderDim)
         assertEquals(listOf(FULL, 0, DIM, 0), drawn(drawer, FolderMode.IMMERSIVE))
 
         val off = full.pick(FolderBehindParts.NOTHING)
         assertEquals(listOf(0, 0, 0, 0), drawn(off, FolderMode.IMMERSIVE))
         assertEquals(full, off.pick(FolderBehindParts.DARKEN))
-        assertEquals(FolderBehind.DIM_AUTO, full.pick(FolderBehindParts.DARKEN_AND_BLUR).folderDim)
+        assertEquals(FolderBehind.DIM_AUTO, full.pick(FolderBehindParts.DARKEN_AND_BLUR).folders.folderDim)
     }
 
     @Test
@@ -136,7 +138,7 @@ class FolderBehindPartsTest {
 
     @Test
     fun whatNeverHadAnAmountStartsWithOneInBoth() {
-        for (prefs in listOf(window, window.copy(folderDim = 0))) {
+        for (prefs in listOf(window, window.withFolders { copy(folderDim = 0) })) {
             val on = prefs.pick(FolderBehindParts.DARKEN_AND_BLUR)
             val start = listOf(FolderBehindEffect.START_DIM, FolderBehindEffect.START_BLUR)
             assertEquals(start + start, bars(on))
@@ -146,8 +148,8 @@ class FolderBehindPartsTest {
     // Each bar's reset, and its undo: the other three stay.
     @Test
     fun eachBarGoesBackOnItsOwn() {
-        val fresh = LauncherPrefs(folderMode = FolderMode.IMMERSIVE)
-        val was = apart.copy(folderMode = FolderMode.IMMERSIVE)
+        val fresh = LauncherPrefs(folders = FolderPrefs(folderMode = FolderMode.IMMERSIVE))
+        val was = apart.withFolders { copy(folderMode = FolderMode.IMMERSIVE) }
         val defaults = listOf(FULL, 0, FULL, 0)
         FolderOver.entries.flatMap { over -> FolderBehindEffect.entries.map { it to over } }
             .forEachIndexed { index, (effect, over) ->

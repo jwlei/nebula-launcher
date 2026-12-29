@@ -37,9 +37,9 @@ class IconLookPrefsTest {
         assertFalse(prefs.dock.dockLabels)
         assertEquals(1.1f, prefs.drawer.drawerIconScale, 0.001f)
         assertTrue(prefs.drawer.drawerLabels)
-        assertEquals(0.8f, prefs.folderIconScale, 0.001f)
-        assertTrue(prefs.folderMatchDesktop)
-        assertFalse(prefs.folderLabels)
+        assertEquals(0.8f, prefs.folders.folderIconScale, 0.001f)
+        assertTrue(prefs.folders.folderMatchDesktop)
+        assertFalse(prefs.folders.folderLabels)
         assertEquals("com.pack.lines", prefs.iconPack)
     }
 

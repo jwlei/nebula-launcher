@@ -24,7 +24,7 @@ internal fun ownLabelPages(prefs: LauncherPrefs): List<Int> {
         R.string.settings_section_drawer.takeIf {
             own(LabelContext.DRAWER, prefs.drawer.drawerLabels || prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST)
         },
-        R.string.settings_section_folders.takeIf { own(LabelContext.FOLDER, prefs.folderLabels) },
+        R.string.settings_section_folders.takeIf { own(LabelContext.FOLDER, prefs.folders.folderLabels) },
         // Set out as the drawer, its labels are the drawer's.
         R.string.action_index_search.takeIf {
             index != null && own(LabelContext.INDEX, index.labels || index.style == DrawerStyle.VERTICAL_LIST)

@@ -73,7 +73,7 @@ internal class FolderWidgetTiles(
         holds = acts.hold != null
         val next = FolderMemberAdapter(
             appCatalog = viewModel.appCatalog(),
-            showLabels = prefs.folderLabels,
+            showLabels = prefs.folders.folderLabels,
             labelPrefs = prefs,
             iconScale = FolderLooks.iconScale(prefs),
             onClick = { item -> acts.tap(item, tileOf(item) ?: this) },

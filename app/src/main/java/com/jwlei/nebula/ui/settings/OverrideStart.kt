@@ -79,7 +79,7 @@ object OverrideStart {
     ) {
         DOCK(Pref.dockMatchDesktop, Pref.dockIconScale, { it.dock.dockIconScale }),
         DRAWER(Pref.drawerMatchDesktop, Pref.drawerIconScale, { it.drawer.drawerIconScale }),
-        FOLDER(Pref.folderMatchDesktop, Pref.folderIconScale, { it.folderIconScale })
+        FOLDER(Pref.folderMatchDesktop, Pref.folderIconScale, { it.folders.folderIconScale })
     }
 
     // A Match icon size switch; off, the page's own size starts as scale says.

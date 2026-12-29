@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.settings.preview
 
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderBehindEffect
 import com.jwlei.nebula.ui.FolderBehindParts
 import com.jwlei.nebula.ui.FolderOver
@@ -10,7 +12,7 @@ import kotlin.test.assertEquals
 // Whose shade and blur the Folders page's preview shows.
 class PreviewFolderPlaceTest {
 
-    private val prefs = LauncherPrefs(folderDim = 40, folderBehindBlur = 50)
+    private val prefs = LauncherPrefs(folders = FolderPrefs(folderDim = 40, folderBehindBlur = 50))
 
     @Test
     fun itIsTheDrawersWhileItsBarsMoveAndTheHomeScreensAfterAnyOtherChange() {
@@ -23,7 +25,9 @@ class PreviewFolderPlaceTest {
         // The home screen's first bar to move leaves the drawer's where it was.
         assertEquals(FolderOver.HOME, place.follow(FolderBehindEffect.DARKEN.set(dragged, FolderOver.HOME, 10)))
         place.follow(dragged)
-        assertEquals(FolderOver.HOME, place.follow(dragged.copy(folderBadges = !dragged.folderBadges)))
+        assertEquals(FolderOver.HOME, place.follow(dragged.withFolders {
+            copy(folderBadges = !dragged.folders.folderBadges)
+        }))
         assertEquals(FolderOver.HOME, place.follow(FolderBehindParts.NOTHING.picked(prefs)))
     }
 

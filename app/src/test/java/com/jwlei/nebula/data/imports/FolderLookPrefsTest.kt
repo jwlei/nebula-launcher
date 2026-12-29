@@ -1,5 +1,6 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.FolderPreviewStyle
 import org.junit.Assert.assertEquals
@@ -90,28 +91,28 @@ class FolderLookPrefsTest {
         val prefs = look.resolved { palette, tone ->
             if (palette == 2 && tone == 7) 0xFF605A7C.toInt() else null
         }.appliedTo(LauncherPrefs())
-        assertEquals(FolderPreviewStyle.STACK, prefs.folderPreviewStyle)
-        assertEquals("SQUIRCLE", prefs.folderIconShape)
-        assertFalse(prefs.folderIconOutline)
-        assertFalse(prefs.folderMatchWindowColor)
-        assertEquals("#A0605A7C", prefs.folderPlateColor)
+        assertEquals(FolderPreviewStyle.STACK, prefs.folders.folderPreviewStyle)
+        assertEquals("SQUIRCLE", prefs.folders.folderIconShape)
+        assertFalse(prefs.folders.folderIconOutline)
+        assertFalse(prefs.folders.folderMatchWindowColor)
+        assertEquals("#A0605A7C", prefs.folders.folderPlateColor)
     }
 
     @Test
     fun aPaletteColourThePhoneHasNoneOfKeepsThePlate() {
-        val base = LauncherPrefs(folderPlateColor = "#FF112233")
+        val base = LauncherPrefs(folders = FolderPrefs(folderPlateColor = "#FF112233"))
         val look = ForeignFolderLook(matchWindow = false, plate = ForeignColor.Palette(0, 3, 0xFF))
-        assertEquals("#FF112233", look.resolved { _, _ -> null }.appliedTo(base).folderPlateColor)
-        assertEquals("#FF112233", look.appliedTo(base).folderPlateColor)
+        assertEquals("#FF112233", look.resolved { _, _ -> null }.appliedTo(base).folders.folderPlateColor)
+        assertEquals("#FF112233", look.appliedTo(base).folders.folderPlateColor)
     }
 
     @Test
     fun whatTheBackupLeavesOutStays() {
-        val base = LauncherPrefs(folderPlateColor = "#FF112233", folderIconOutline = true)
+        val base = LauncherPrefs(folders = FolderPrefs(folderPlateColor = "#FF112233", folderIconOutline = true))
         val prefs = ForeignFolderLook(style = "LINE").appliedTo(base)
-        assertEquals(FolderPreviewStyle.LINE, prefs.folderPreviewStyle)
-        assertEquals("#FF112233", prefs.folderPlateColor)
-        assertTrue(prefs.folderIconOutline)
+        assertEquals(FolderPreviewStyle.LINE, prefs.folders.folderPreviewStyle)
+        assertEquals("#FF112233", prefs.folders.folderPlateColor)
+        assertTrue(prefs.folders.folderIconOutline)
     }
 
     @Test
@@ -127,7 +128,7 @@ class FolderLookPrefsTest {
         assertEquals(ForeignColor.Fixed(0xFF41A446.toInt()), look.nightPlate)
         assertEquals(true, look.prioritizeFirst)
         val prefs = look.inMode(night = false).appliedTo(LauncherPrefs())
-        assertEquals("#FF41A446", prefs.folderPlateColor)
-        assertTrue(prefs.folderPrioritizeFirst)
+        assertEquals("#FF41A446", prefs.folders.folderPlateColor)
+        assertTrue(prefs.folders.folderPrioritizeFirst)
     }
 }

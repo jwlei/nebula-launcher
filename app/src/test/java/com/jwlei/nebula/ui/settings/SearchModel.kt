@@ -388,7 +388,7 @@ internal object SearchModel {
         row(R.string.folder_gap_ends).nested(),
         label(R.string.group_open_folder_apps),
         toggle(R.string.icon_size_own),
-        row(R.string.folder_icon_scale).waitsOn(R.string.icon_size_own) { it.folderMatchDesktop }.nested(),
+        row(R.string.folder_icon_scale).waitsOn(R.string.icon_size_own) { it.folders.folderMatchDesktop }.nested(),
         toggle(R.string.folder_labels, R.string.folder_labels_summary)
     ) + ownLabels() + listOf(
         row(R.string.folder_own_styles_reset).searchableBy(R.string.folder_own_styles_keywords)

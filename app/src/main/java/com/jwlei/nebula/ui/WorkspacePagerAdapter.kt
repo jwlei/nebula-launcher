@@ -439,18 +439,18 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // A rotation changes the padding and the cell arithmetic below,
             // and nothing in the prefs announces it.
             "${host.landscape()}|" +
-            "${prefs.folderPreviewStyle}|${prefs.badgeColor},${prefs.badgePosition},${prefs.badgeScale}|" +
+            "${prefs.folders.folderPreviewStyle}|${prefs.badgeColor},${prefs.badgePosition},${prefs.badgeScale}|" +
             // Folder icon appearance: the dock's signature takes every pref,
             // and without these a page kept its old plates until a restart.
-            "${prefs.folderIconShape},${prefs.folderIconOutline}," +
-            "${prefs.folderMatchWindowColor},${prefs.folderPlateColor}," +
-            "${prefs.folderPrioritizeFirst},${FolderAppSize.of(prefs)},${FolderPlate.shown(prefs, null)}," +
+            "${prefs.folders.folderIconShape},${prefs.folders.folderIconOutline}," +
+            "${prefs.folders.folderMatchWindowColor},${prefs.folders.folderPlateColor}," +
+            "${prefs.folders.folderPrioritizeFirst},${FolderAppSize.of(prefs)},${FolderPlate.shown(prefs, null)}," +
             // Nebula: what a swipe-to-open folder's icon shows; a folder's
             // own choice is in its key (FolderPreviewKey).
             "${FolderLooks.swipeIcon(prefs, null)}," +
             // The window's order and columns pick the preview's members.
-            "${prefs.folderColumns},${prefs.folderMode}," +
-            "${prefs.folderIconScale},${prefs.folderMatchDesktop}," +
+            "${prefs.folders.folderColumns},${prefs.folders.folderMode}," +
+            "${prefs.folders.folderIconScale},${prefs.folders.folderMatchDesktop}," +
             "${prefs.styleConfig}|" +
             "${prefs.badgeTextColor},${prefs.badgeCornerRadius},${prefs.badgeOutline},${prefs.badgeOnCorner}|" +
             // The rest of the badge settings belong here too. They were
@@ -458,7 +458,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // collector rebuilding the world on every return to home - so
             // once that collector started diffing, a toggle flipped in
             // Settings stopped showing up at all.
-            "${prefs.badges},${BadgeStyle.effective(prefs)},${prefs.folderBadges}|" +
+            "${prefs.badges},${BadgeStyle.effective(prefs)},${prefs.folders.folderBadges}|" +
             "${prefs.badgeApps.sorted().joinToString(",")}|" +
             "${state.iconGeneration}"
     }

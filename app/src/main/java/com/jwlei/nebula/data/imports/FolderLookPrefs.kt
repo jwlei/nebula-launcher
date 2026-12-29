@@ -1,5 +1,7 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.withFolders
+
 // How folder icons look, as a backup's preferences state it (#534): the
 // preview's layout, the plate's shape, its outline, and its colour, the
 // folder window's or one of its own. Null where the backup says nothing,
@@ -134,14 +136,16 @@ internal fun ForeignFolderLook.appliedTo(
     prefs: com.jwlei.nebula.data.LauncherPrefs
 ): com.jwlei.nebula.data.LauncherPrefs {
     val plateArgb = ((plate ?: nightPlate) as? ForeignColor.Fixed)?.argb
-    val look = prefs.copy(
-        folderPreviewStyle = style?.let(com.jwlei.nebula.ui.FolderPreviewStyle::fromName)
-            ?: prefs.folderPreviewStyle,
-        folderIconShape = shape ?: prefs.folderIconShape,
-        folderIconOutline = outline ?: prefs.folderIconOutline,
-        folderMatchWindowColor = matchWindow ?: prefs.folderMatchWindowColor,
-        folderPrioritizeFirst = prioritizeFirst ?: prefs.folderPrioritizeFirst
-    )
+    val look = prefs.withFolders {
+        copy(
+            folderPreviewStyle = style?.let(com.jwlei.nebula.ui.FolderPreviewStyle::fromName)
+                ?: prefs.folders.folderPreviewStyle,
+            folderIconShape = shape ?: prefs.folders.folderIconShape,
+            folderIconOutline = outline ?: prefs.folders.folderIconOutline,
+            folderMatchWindowColor = matchWindow ?: prefs.folders.folderMatchWindowColor,
+            folderPrioritizeFirst = prioritizeFirst ?: prefs.folders.folderPrioritizeFirst
+        )
+    }
     // Nebula: over Material You while that is on, as a colour picked for it.
     return plateArgb?.let {
         com.jwlei.nebula.ui.theme.MaterialOverrides.withFolderIcon(look, "#%08X".format(it))

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
@@ -65,17 +66,19 @@ class BlurSupportTest {
     // It was saved fully frosted with no blur, and stayed so afterwards.
     @Test
     fun `folder glass switched on in battery saver starts as on any phone that blurs`() {
-        val before = LauncherPrefs(folderGlass = IconGlass.OFF, folderGlassFrost = 40, folderGlassBlur = 0)
-        val glass = PaneGlass.Stored(IconGlass.CLEAR, before.folderGlassFrost, before.folderGlassTint)
+        val before = LauncherPrefs(
+            folders = FolderPrefs(folderGlass = IconGlass.OFF, folderGlassFrost = 40, folderGlassBlur = 0)
+        )
+        val glass = PaneGlass.Stored(IconGlass.CLEAR, before.folders.folderGlassFrost, before.folders.folderGlassTint)
         fun switchedOn(phone: Phone): LauncherPrefs {
             val edit = SheetGlassEdit(SurfaceId.FOLDER, BlurSupport.decide(phone).canBlur)
             return LauncherPreferences.applied(before, edit.folderWrites(before, glass))
         }
         val saving = switchedOn(pixel.copy(batterySaver = true))
         assertEquals(switchedOn(pixel.copy(blursNow = true)), saving)
-        assertEquals(40, saving.folderGlassFrost)
-        assertEquals(Pref.BG_BLUR_MAX / 2, saving.folderGlassBlur)
-        assertEquals(PaneGlass.FROST_MAX, switchedOn(neverBlurs).folderGlassFrost)
+        assertEquals(40, saving.folders.folderGlassFrost)
+        assertEquals(Pref.BG_BLUR_MAX / 2, saving.folders.folderGlassBlur)
+        assertEquals(PaneGlass.FROST_MAX, switchedOn(neverBlurs).folders.folderGlassFrost)
     }
 
     // One UI's blur goes with its Reduce transparency, not with the switches

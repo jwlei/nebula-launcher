@@ -1,5 +1,6 @@
 package com.jwlei.nebula.data.imports
 
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderScroll
@@ -56,9 +57,9 @@ class FolderWindowPrefsTest {
         assertEquals(ColorSpec(role = PaletteRole.PRIMARY, tone = 80), style.surface)
         assertEquals(0.62f, style.alpha!!, 0.001f)
         assertEquals(listOf(0f, 0f, 0f, 0f), style.cornerRadii)
-        assertEquals(FolderMode.WINDOW, prefs.folderMode)
-        assertEquals(FolderScroll.HORIZONTAL, prefs.folderScroll)
-        assertFalse(prefs.folderShadow)
+        assertEquals(FolderMode.WINDOW, prefs.folders.folderMode)
+        assertEquals(FolderScroll.HORIZONTAL, prefs.folders.folderScroll)
+        assertFalse(prefs.folders.folderShadow)
     }
 
     @Test
@@ -75,10 +76,10 @@ class FolderWindowPrefsTest {
         assertEquals(0.8f, style.alpha!!, 0.001f)
         // Nebula's corners go to 32dp.
         assertEquals(listOf(32f, 32f, 32f, 32f), style.cornerRadii)
-        assertEquals(FolderMode.IMMERSIVE, prefs.folderMode)
-        assertEquals(FolderScroll.VERTICAL, prefs.folderScroll)
-        assertFalse(prefs.folderShowName)
-        assertTrue(prefs.folderShadow)
+        assertEquals(FolderMode.IMMERSIVE, prefs.folders.folderMode)
+        assertEquals(FolderScroll.VERTICAL, prefs.folders.folderScroll)
+        assertFalse(prefs.folders.folderShowName)
+        assertTrue(prefs.folders.folderShadow)
     }
 
     @Test
@@ -100,10 +101,10 @@ class FolderWindowPrefsTest {
     fun aColourWithoutTheRestStillComes() {
         val window = FolderWindowPrefs.read(mapOf("color_scheme_day" to scheme(slot(0xFF102030L))))!!
         assertEquals(ForeignColor.Fixed(0xFF102030.toInt()), window.color)
-        val prefs = window.appliedTo(LauncherPrefs(folderMode = FolderMode.IMMERSIVE))
+        val prefs = window.appliedTo(LauncherPrefs(folders = FolderPrefs(folderMode = FolderMode.IMMERSIVE)))
         assertEquals(ColorSpec(fixed = "#FF102030"), styleOf(prefs).surface)
         assertNull(styleOf(prefs).alpha)
-        assertEquals(FolderMode.IMMERSIVE, prefs.folderMode)
+        assertEquals(FolderMode.IMMERSIVE, prefs.folders.folderMode)
     }
 
     @Test
@@ -194,8 +195,8 @@ class FolderWindowPrefsTest {
         assertEquals(ColorSpec(role = PaletteRole.PRIMARY, tone = 80), style.surface)
         assertNull(style.alpha)
         assertEquals(listOf(21f, 21f, 21f, 21f), style.cornerRadii)
-        assertFalse(prefs.folderShadow)
-        assertTrue(prefs.folderShowName)
+        assertFalse(prefs.folders.folderShadow)
+        assertTrue(prefs.folders.folderShowName)
     }
 
     @Test

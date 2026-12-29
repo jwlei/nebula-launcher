@@ -43,6 +43,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.TabFolders
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.databinding.ActivitySettingsBinding
 import com.jwlei.nebula.databinding.DialogCustomShapeBinding
 import com.jwlei.nebula.databinding.DialogDesktopGridBinding
@@ -2596,13 +2597,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun showFolderIconEditor() {
         val dialogBinding = DialogFolderIconBinding.inflate(layoutInflater)
         val prefs = viewModel.state.value.prefs
-        var shapeName = prefs.folderIconShape
+        var shapeName = prefs.folders.folderIconShape
         // Nebula: with Material You on, the colour picked over it.
         var plateColor = com.jwlei.nebula.ui.theme.MaterialOverrides.folderIcon(prefs)
         fun colored(color: String) =
             com.jwlei.nebula.ui.theme.MaterialOverrides.withFolderIcon(prefs, color)
-        dialogBinding.outlineCheck.isChecked = prefs.folderIconOutline
-        dialogBinding.matchColorCheck.isChecked = prefs.folderMatchWindowColor
+        dialogBinding.outlineCheck.isChecked = prefs.folders.folderIconOutline
+        dialogBinding.matchColorCheck.isChecked = prefs.folders.folderMatchWindowColor
 
         // Nebula: the apps of the page's own preview, no placeholder tiles.
         val sampleIcons = com.jwlei.nebula.ui.FolderPictures(this, viewModel).sampleMembers()
@@ -2620,12 +2621,14 @@ class SettingsActivity : AppCompatActivity() {
             dialogBinding.colorDivider.visibility = colorShown
             dialogBinding.colorValue.text = plateColorLabel(plateColor)
             // As Save would leave them.
-            val picked = colored(plateColor).copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
+            val picked = colored(plateColor).withFolders {
+                copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
+            }
             dialogBinding.folderIconPreview.setImageDrawable(
                 com.jwlei.nebula.ui.FolderIconDrawable(
                     sampleIcons,
                     dp(FOLDER_PREVIEW_DP),
-                    style = prefs.folderPreviewStyle,
+                    style = prefs.folders.folderPreviewStyle,
                     plateColor = com.jwlei.nebula.ui.FolderIconDrawable.plateColor(
                         com.jwlei.nebula.ui.theme.MaterialSurfaces.folderIconMatches(picked),
                         plateColor, resolved.surface
@@ -2634,7 +2637,7 @@ class SettingsActivity : AppCompatActivity() {
                     customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
                     outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                     outlineWidthPx = 2f * resources.displayMetrics.density,
-                    prioritizeFirst = prefs.folderPrioritizeFirst,
+                    prioritizeFirst = prefs.folders.folderPrioritizeFirst,
                     glass = com.jwlei.nebula.ui.FolderIconDrawable.glassFor(picked),
                     shadow = prefs.iconShadow
                 ).apply { setAppSize(prefs) }
@@ -2662,7 +2665,7 @@ class SettingsActivity : AppCompatActivity() {
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
             val preview = com.jwlei.nebula.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->
-                colored(color).copy(folderMatchWindowColor = false, folderIconShape = shapeName)
+                colored(color).withFolders { copy(folderMatchWindowColor = false, folderIconShape = shapeName) }
             }
             ColorSheet(this, palette, pick, prefs, preview).show { plateColor = it; refresh() }
         }
@@ -2692,7 +2695,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun saveFolderIconColor(color: String) {
         val picked = com.jwlei.nebula.ui.theme.MaterialOverrides
             .withFolderIcon(viewModel.state.value.prefs, color)
-        viewModel.set(Pref.folderPlateColor, picked.folderPlateColor)
+        viewModel.set(Pref.folderPlateColor, picked.folders.folderPlateColor)
         viewModel.set(Pref.styleConfig, picked.styleConfig)
     }
 

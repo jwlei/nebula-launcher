@@ -12,6 +12,7 @@ import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderWidgetContent.State
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.widget.FolderCard
@@ -106,7 +107,7 @@ class FolderWidgetView(
         val content = contents.of(settings)
         val state = viewModel.state.value
         val folder = FolderLooks.prefs(state.prefs, content.look)
-        val prefs = folder.copy(folderLabels = settings.showsLabels(folder.folderLabels))
+        val prefs = folder.withFolders { copy(folderLabels = settings.showsLabels(folder.folders.folderLabels)) }
         val next = Shown(settings, content, prefs, state.iconGeneration, state.pausedApps, state.apps.isNotEmpty())
         if (next == shown) return
         shown = next
@@ -147,13 +148,13 @@ class FolderWidgetView(
         said?.let(notice::setText)
         tiles.isVisible = said == null
         hint.isVisible = said == null && next.settings.scrollHint
-        val count = content.items.size.takeIf { next.prefs.folderShowCount }
+        val count = content.items.size.takeIf { next.prefs.folders.folderShowCount }
         header.isVisible = next.settings.header && content.state == State.SHOWN &&
             (content.title.isNotBlank() || count != null)
         header.show(content.title, count, next.settings.headerAt)
         placeHeader(next.settings.headerAt.top)
         val acts = FolderWidgetTiles.Acts(
-            tap = { item, from -> taps?.open(content, item, from, next.prefs.folderLabels) },
+            tap = { item, from -> taps?.open(content, item, from, next.prefs.folders.folderLabels) },
             hold = taps?.let { { item, from -> it.hold(this, content, item, from) } }
         )
         tiles.show(content, next.prefs, next.settings, acts)

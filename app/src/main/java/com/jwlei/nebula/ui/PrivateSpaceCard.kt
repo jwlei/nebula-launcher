@@ -163,9 +163,9 @@ class PrivateSpaceCard(
             title = activity.getString(R.string.action_private_space),
             members = items(appsById),
             adapter = adapter,
-            columnsOverride = prefs.folderColumns,
-            mode = prefs.folderMode,
-            scroll = prefs.folderScroll,
+            columnsOverride = prefs.folders.folderColumns,
+            mode = prefs.folders.folderMode,
+            scroll = prefs.folders.folderScroll,
             surfaceColor = surface.surface,
             // Its title, count, Lock and menu read on the folder's colour.
             textColor = surface.text,
@@ -173,11 +173,11 @@ class PrivateSpaceCard(
             // Whatever the folder setting: the title row carries the
             // space's Lock and menu.
             showTitle = true,
-            showCount = prefs.folderShowCount,
-            shadow = prefs.folderShadow,
+            showCount = prefs.folders.folderShowCount,
+            shadow = prefs.folders.folderShadow,
             glass = com.jwlei.nebula.data.GlassPrefs.folder(prefs),
             blurPercent = com.jwlei.nebula.data.GlassPrefs.folderBlur(prefs),
-            behindDim = FolderBehind.dimOf(prefs, prefs.folderMode, host.cardOver),
+            behindDim = FolderBehind.dimOf(prefs, prefs.folders.folderMode, host.cardOver),
             behindBlur = FolderBehind.blurOf(prefs, host.cardOver),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
@@ -206,12 +206,12 @@ class PrivateSpaceCard(
         val prefs = viewModel.state.value.prefs
         return FolderMemberAdapter(
             appCatalog = viewModel.appCatalog(),
-            showLabels = prefs.folderLabels,
+            showLabels = prefs.folders.folderLabels,
             labelPrefs = prefs,
-            iconScale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale,
+            iconScale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale,
             onClick = { item ->
                 appsById[item.id]?.let { app ->
-                    if (viewModel.state.value.prefs.folderCloseOnLaunch) card?.dismiss()
+                    if (viewModel.state.value.prefs.folders.folderCloseOnLaunch) card?.dismiss()
                     host.launchApp(app)
                 }
             },

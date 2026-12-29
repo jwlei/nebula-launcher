@@ -22,6 +22,8 @@ data class FolderArrangement(
 
         // The Folders page's.
         fun of(prefs: LauncherPrefs): FolderArrangement =
-            if (prefs.folderPrioritizeFirst) FIRST_LARGER else FolderArrangement(prefs.folderPreviewStyle)
+            if (
+                prefs.folders.folderPrioritizeFirst
+            ) FIRST_LARGER else FolderArrangement(prefs.folders.folderPreviewStyle)
     }
 }

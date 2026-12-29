@@ -63,12 +63,12 @@ internal class FolderRowsFit(private val context: Context) {
         val prefs = folder.prefs
         dress(folder)
         val around = FolderGridRoom.Card(
-            immersive = folder.opening.mode(prefs.folderMode) == FolderMode.IMMERSIVE,
-            fill = folder.opening.fillsScreen, named = prefs.folderShowName, around = popup.aroundGrid(card)
+            immersive = folder.opening.mode(prefs.folders.folderMode) == FolderMode.IMMERSIVE,
+            fill = folder.opening.fillsScreen, named = prefs.folders.folderShowName, around = popup.aroundGrid(card)
         )
         val room = FolderGridRoom(screen, around) { context.dp(it) }
         val row = rowHeight(folder, columns, catalog)
-        val dots = if (prefs.folderScroll == FolderScroll.HORIZONTAL) {
+        val dots = if (prefs.folders.folderScroll == FolderScroll.HORIZONTAL) {
             FolderPageDots.heightOf(card.folderPageDots, FolderPageDots.Look.of(context, prefs))
         } else {
             0
@@ -79,11 +79,11 @@ internal class FolderRowsFit(private val context: Context) {
     // The card's padding and its name row, as the window sets them.
     private fun dress(folder: Folder) {
         val prefs = folder.prefs
-        val named = prefs.folderShowName
+        val named = prefs.folders.folderShowName
         popup.spacing = FolderSpacing.of(prefs)
         popup.padCard(card)
         card.folderTitle.visibility = if (named) View.VISIBLE else View.GONE
-        card.folderCount.isVisible = named && prefs.folderShowCount
+        card.folderCount.isVisible = named && prefs.folders.folderShowCount
         card.folderEditButton.isVisible = named
         val largeTitle = DrawerExtras.of(prefs).folderLargeTitle
         popup.placeName(card, FolderNamePlace.of(folder.opening, largeTitle, named))
@@ -93,7 +93,7 @@ internal class FolderRowsFit(private val context: Context) {
         val prefs = folder.prefs
         val spacing = popup.spacing
         val tiles = FolderMemberAdapter(
-            catalog, prefs.folderLabels, prefs, FolderLooks.iconScale(prefs), onClick = {}, onLongPress = null
+            catalog, prefs.folders.folderLabels, prefs, FolderLooks.iconScale(prefs), onClick = {}, onLongPress = null
         )
         val padH = FolderPopup.cellPadPx(context, spacing.paddingH)
         tiles.cellPaddingPx = padH to FolderPopup.cellPadPx(context, spacing.paddingV)

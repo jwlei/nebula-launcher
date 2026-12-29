@@ -38,8 +38,8 @@ object ColorReset {
         PrefWrite(Pref.accentColor, plain.accentColor),
         PrefWrite(Pref.accentCustom, plain.accentCustom),
         PrefWrite(Pref.settingsColors, plain.settingsColors),
-        PrefWrite(Pref.folderPlateColor, plain.folderPlateColor),
-        PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
+        PrefWrite(Pref.folderPlateColor, plain.folders.folderPlateColor),
+        PrefWrite(Pref.folderGlassTint, plain.folders.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
         // The themed icons' colours; whether they sit on a plate stays.
         PrefWrite(Pref.themedIconLook, IconColors().on(ThemedIconLook.of(prefs)).encode()),
@@ -55,8 +55,8 @@ object ColorReset {
         PrefWrite(Pref.dockBgOpacity, plain.dock.dockBgOpacity),
         PrefWrite(Pref.drawerBgOpacity, plain.drawer.drawerBgOpacity),
         PrefWrite(Pref.drawerBgDim, plain.drawer.drawerBgDim),
-        PrefWrite(Pref.folderGlassBlur, plain.folderGlassBlur),
-        PrefWrite(Pref.folderBehindBlur, plain.folderBehindBlur),
+        PrefWrite(Pref.folderGlassBlur, plain.folders.folderGlassBlur),
+        PrefWrite(Pref.folderBehindBlur, plain.folders.folderBehindBlur),
         PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }

@@ -77,5 +77,5 @@ class IconFitHint(private val context: Context) {
 internal fun ownIconSizePages(prefs: LauncherPrefs): List<Int> = listOfNotNull(
     R.string.settings_section_dock.takeIf { prefs.dock.dockEnabled && !prefs.dock.dockMatchDesktop },
     R.string.settings_section_drawer.takeIf { !prefs.drawer.drawerMatchDesktop },
-    R.string.settings_section_folders.takeIf { !prefs.folderMatchDesktop }
+    R.string.settings_section_folders.takeIf { !prefs.folders.folderMatchDesktop }
 )

@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.onboarding.OnboardingChoices.Finish
 import com.jwlei.nebula.onboarding.OnboardingChoices.Look
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -115,7 +116,7 @@ class WizardMaterialsTest {
     @Test
     fun blurSetInSettingsStays() {
         val own = LauncherPrefs(drawer = DrawerPrefs(drawerBgBlur = 100, drawerBgOpacity = 0.5f), feedBgBlur = 50)
-            .copy(folderGlass = IconGlass.CLEAR, folderGlassBlur = 160)
+            .withFolders { copy(folderGlass = IconGlass.CLEAR, folderGlassBlur = 160) }
         val after = own.with(Finish.ORIGINAL.writes(own, night = false))
         assertEquals(100, after.drawer.drawerBgBlur)
         assertEquals(0.5f, after.drawer.drawerBgOpacity)

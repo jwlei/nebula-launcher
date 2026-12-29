@@ -25,7 +25,7 @@ object FolderAppSize {
     // fit: what the plate's shape leaves of the arrangement (FolderIconFit).
     fun drawn(prefs: LauncherPrefs, own: FolderLook? = null, fit: Float = 1f): Int {
         val icon = FolderLooks.iconPrefs(prefs, own)
-        return drawn(of(prefs, own), icon.folderPreviewStyle, icon.folderPrioritizeFirst, fit = fit)
+        return drawn(of(prefs, own), icon.folders.folderPreviewStyle, icon.folders.folderPrioritizeFirst, fit = fit)
     }
 
     // The size they are held at, set to more than there is room for; else null.
@@ -75,7 +75,8 @@ object FolderAppSize {
     fun plateless(style: FolderPreviewStyle, prioritizeFirst: Boolean): Boolean =
         !style.hasPlate && !prioritizeFirst
 
-    fun plateless(prefs: LauncherPrefs): Boolean = plateless(prefs.folderPreviewStyle, prefs.folderPrioritizeFirst)
+    fun plateless(prefs: LauncherPrefs): Boolean =
+        plateless(prefs.folders.folderPreviewStyle, prefs.folders.folderPrioritizeFirst)
 
     // How far from the icon's middle a full arrangement reaches at 100, to
     // either side, as a share of the icon's side: to an app's corners, a

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 
 // Nebula: the colours picked while Material You is on (MaterialSurfaces),
 // which win over it on the surface they were picked for, one colour at a
@@ -58,12 +59,12 @@ object MaterialOverrides {
     // Empty is none.
     fun folderIcon(prefs: LauncherPrefs): String {
         val config = StyleConfig.decode(prefs.styleConfig)
-        return if (config.material) config.folderIconOver.orEmpty() else prefs.folderPlateColor
+        return if (config.material) config.folderIconOver.orEmpty() else prefs.folders.folderPlateColor
     }
 
     fun withFolderIcon(prefs: LauncherPrefs, color: String): LauncherPrefs {
         val config = StyleConfig.decode(prefs.styleConfig)
-        if (!config.material) return prefs.copy(folderPlateColor = color)
+        if (!config.material) return prefs.withFolders { copy(folderPlateColor = color) }
         return prefs.copy(styleConfig = config.copy(folderIconOver = color.ifEmpty { null }).encode())
     }
 

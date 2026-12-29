@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.FolderArrangement
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderBehindParts
 import com.jwlei.nebula.ui.FolderMode
 import kotlin.test.Test
@@ -25,13 +26,13 @@ class PreviewFolderRowsTest {
         assertEquals(0, changedBy(prefs))
         assertEquals(R.string.folder_icon_plate, changedBy(noPlate))
         assertEquals(0, changedBy(noPlate))
-        val shaded = noPlate.copy(folderMode = FolderMode.WINDOW, folderDim = 40)
+        val shaded = noPlate.withFolders { copy(folderMode = FolderMode.WINDOW, folderDim = 40) }
         changedBy(shaded)
         assertEquals(R.string.folder_behind, changedBy(FolderBehindParts.NOTHING.picked(shaded)))
         changedBy(noPlate)
         // What has no row in those groups.
         assertEquals(0, changedBy(noPlate.copy(badges = !prefs.badges)))
-        val outlined = noPlate.copy(folderIconOutline = !prefs.folderIconOutline)
+        val outlined = noPlate.withFolders { copy(folderIconOutline = !prefs.folders.folderIconOutline) }
         assertEquals(R.string.folder_icon_appearance, changedBy(outlined))
     }
 

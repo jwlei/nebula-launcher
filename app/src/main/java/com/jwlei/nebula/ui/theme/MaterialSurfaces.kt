@@ -111,8 +111,8 @@ object MaterialSurfaces {
     // Whether a folder's icon takes the folder window's colour: as set, and
     // in place of a colour picked for it before Material You was on.
     fun folderIconMatches(prefs: LauncherPrefs): Boolean =
-        prefs.folderMatchWindowColor ||
-            (on(prefs) && prefs.folderPlateColor.isNotEmpty() && MaterialOverrides.folderIcon(prefs).isEmpty())
+        prefs.folders.folderMatchWindowColor ||
+            (on(prefs) && prefs.folders.folderPlateColor.isNotEmpty() && MaterialOverrides.folderIcon(prefs).isEmpty())
 
     // Nebula's widgets: a panel as the menus', and light text for what
     // stands straight on the wallpaper, in either mode.

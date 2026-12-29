@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 
 // How icons look in one place (the home pages, the dock, the drawer, an open
 // folder) as a backup states it: their size and whether their names show.
@@ -87,9 +88,6 @@ internal fun ForeignIconLook.appliedTo(prefs: LauncherPrefs): LauncherPrefs {
         .copy(
             iconScale = home,
             showLabels = desktop?.labels ?: prefs.showLabels,
-            folderIconScale = folder.scaleOr(prefs.folderIconScale, home),
-            folderMatchDesktop = folder?.matchDesktop ?: prefs.folderMatchDesktop,
-            folderLabels = folder?.labels ?: prefs.folderLabels,
             iconNormalization = normalize ?: prefs.iconNormalization,
             iconPack = iconPack ?: prefs.iconPack
         )
@@ -105,6 +103,13 @@ internal fun ForeignIconLook.appliedTo(prefs: LauncherPrefs): LauncherPrefs {
                 drawerIconScale = drawer.scaleOr(prefs.drawer.drawerIconScale, home),
                 drawerMatchDesktop = drawer?.matchDesktop ?: prefs.drawer.drawerMatchDesktop,
                 drawerLabels = drawer?.labels ?: prefs.drawer.drawerLabels
+            )
+        }
+        .withFolders {
+            copy(
+                folderIconScale = folder.scaleOr(prefs.folders.folderIconScale, home),
+                folderMatchDesktop = folder?.matchDesktop ?: prefs.folders.folderMatchDesktop,
+                folderLabels = folder?.labels ?: prefs.folders.folderLabels
             )
         }
 }

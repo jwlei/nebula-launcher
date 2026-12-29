@@ -33,7 +33,7 @@ data class FolderSpacing(
             val room = SurfaceRoom.of(prefs, SurfaceId.FOLDER, unset(prefs))
             fun edge(dp: Int) = dp.coerceIn(0, MARGIN_MAX)
             return FolderSpacing(
-                prefs.folderPaddingH, prefs.folderPaddingV,
+                prefs.folders.folderPaddingH, prefs.folders.folderPaddingV,
                 edge(room.paddingSide), edge(room.paddingTop), edge(room.paddingBottom)
             )
         }
@@ -41,7 +41,8 @@ data class FolderSpacing(
         // What the Padding rows read while unset: the margin prefs, the one
         // for top and bottom on both.
         fun unset(prefs: LauncherPrefs) = Spacing(
-            paddingTop = prefs.folderMarginV, paddingBottom = prefs.folderMarginV, paddingSide = prefs.folderMarginH
+            paddingTop = prefs.folders.folderMarginV, paddingBottom = prefs.folders.folderMarginV,
+            paddingSide = prefs.folders.folderMarginH
         )
 
         fun cardPad(marginDp: Int, paddingDp: Int): Int = (marginDp + paddingDp.coerceAtMost(0)).coerceAtLeast(0)

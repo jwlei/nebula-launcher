@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
@@ -64,7 +65,7 @@ class ThemeFilesTest {
     @Test
     fun aThemeCarriesTheBlurBehindAFolderForEachPlace() {
         fun blurs(prefs: LauncherPrefs) = FolderOver.entries.map { FolderBehindEffect.BLUR.shown(prefs, it) }
-        val home = LauncherPrefs(folderBehindBlur = 30)
+        val home = LauncherPrefs(folders = FolderPrefs(folderBehindBlur = 30))
         val both = ThemeFiles.of(home, "Both")
         val apart = ThemeFiles.of(FolderBehindEffect.BLUR.set(home, FolderOver.DRAWER, 70), "Apart")
         assertFalse(ThemeFiles.sameLook(both, apart))

@@ -5,6 +5,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderLooks
 import com.jwlei.nebula.ui.FolderSpacing
 import com.jwlei.nebula.ui.LauncherViewModel
@@ -42,11 +43,11 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         roomRows = listOf(
             SettingsFold.label(R.string.dock_spacing_icons),
             // Below 0 draws the card in closer to the icons.
-            gap(R.string.folder_gap_side, { it.folderPaddingH }, Pref.folderPaddingH) { p, v ->
-                p.copy(folderPaddingH = v)
+            gap(R.string.folder_gap_side, { it.folders.folderPaddingH }, Pref.folderPaddingH) { p, v ->
+                p.withFolders { copy(folderPaddingH = v) }
             },
-            gap(R.string.folder_gap_ends, { it.folderPaddingV }, Pref.folderPaddingV) { p, v ->
-                p.copy(folderPaddingV = v)
+            gap(R.string.folder_gap_ends, { it.folders.folderPaddingV }, Pref.folderPaddingV) { p, v ->
+                p.withFolders { copy(folderPaddingV = v) }
             }
         )
     )

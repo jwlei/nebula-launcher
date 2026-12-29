@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.FolderBehindBeside
 import com.jwlei.nebula.data.FolderOpen
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.settings.FolderOpenRows
 
 // Nebula: the two things done to what is behind an open folder (FolderBehind),
@@ -39,7 +40,7 @@ enum class FolderBehindEffect(val max: Int) {
     }
 
     fun read(prefs: LauncherPrefs): Amounts {
-        val home = if (this == DARKEN) prefs.folderDim else prefs.folderBehindBlur
+        val home = if (this == DARKEN) prefs.folders.folderDim else prefs.folders.folderBehindBlur
         val beside = beside(DrawerExtras.of(prefs))
         return Amounts(Amount(home, beside.homeWas), Amount(beside.drawer ?: home, beside.drawerWas))
     }
@@ -53,9 +54,11 @@ enum class FolderBehindEffect(val max: Int) {
             drawer.now.takeIf { it != home.now }, home.was, drawer.was
         )
         return if (this == DARKEN) {
-            DrawerExtras.with(prefs.copy(folderDim = home.now)) { copy(folderDimBeside = beside) }
+            DrawerExtras.with(prefs.withFolders { copy(folderDim = home.now) }) { copy(folderDimBeside = beside) }
         } else {
-            DrawerExtras.with(prefs.copy(folderBehindBlur = home.now)) { copy(folderBlurBeside = beside) }
+            DrawerExtras.with(
+                prefs.withFolders { copy(folderBehindBlur = home.now) }
+            ) { copy(folderBlurBeside = beside) }
         }
     }
 

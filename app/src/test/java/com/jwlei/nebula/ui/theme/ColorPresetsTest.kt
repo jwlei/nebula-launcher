@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.IconGlass
@@ -272,7 +273,9 @@ class ColorPresetsTest {
 
     @Test
     fun blurredMaterialIsBlurredAndSeeThroughAllOver() {
-        val prefs = LauncherPrefs(folderGlass = IconGlass.CLEAR).wearing(ColorPreset.MATERIAL_HAZE)
+        val prefs = LauncherPrefs(
+            folders = FolderPrefs(folderGlass = IconGlass.CLEAR)
+        ).wearing(ColorPreset.MATERIAL_HAZE)
         for (id in SurfaceGroup.entries.flatMap { it.surfaces } - SurfaceId.INDEX_TILE) {
             assertTrue(BackdropStrength.of(prefs, id) > 0, "$id")
             assertTrue(requireNotNull(prefs.styles().effective(id).alpha) < 1f, "$id")

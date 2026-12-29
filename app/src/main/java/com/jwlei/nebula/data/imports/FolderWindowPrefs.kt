@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.theme.ColorSpec
@@ -91,14 +92,19 @@ internal fun ForeignFolderWindow.appliedTo(prefs: LauncherPrefs): LauncherPrefs 
         val radius = dp.coerceIn(0, WindowPalette.MAX_RADIUS_DP).toFloat()
         style.copy(cornerRadii = List(WindowPalette.CORNERS) { radius })
     } ?: style
-    return painted.copy(
-        styleConfig = config.with(SurfaceId.FOLDER, shaped).encode(),
-        folderMode = immersive?.let { if (it) FolderMode.IMMERSIVE else FolderMode.WINDOW } ?: prefs.folderMode,
-        folderShowName = showName ?: prefs.folderShowName,
-        folderScroll = vertical?.let { if (it) FolderScroll.VERTICAL else FolderScroll.HORIZONTAL }
-            ?: prefs.folderScroll,
-        folderShadow = shadow ?: prefs.folderShadow
-    )
+    return painted
+        .copy(styleConfig = config.with(SurfaceId.FOLDER, shaped).encode())
+        .withFolders {
+            copy(
+                folderMode = immersive?.let {
+                    if (it) FolderMode.IMMERSIVE else FolderMode.WINDOW
+                } ?: prefs.folders.folderMode,
+                folderShowName = showName ?: prefs.folders.folderShowName,
+                folderScroll = vertical?.let { if (it) FolderScroll.VERTICAL else FolderScroll.HORIZONTAL }
+                    ?: prefs.folders.folderScroll,
+                folderShadow = shadow ?: prefs.folders.folderShadow
+            )
+        }
 }
 
 // The window's colour as the folder surface's style: a tone of the accent or

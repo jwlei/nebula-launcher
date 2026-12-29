@@ -38,11 +38,11 @@ internal object ImportChanges {
                 { it.drawer.drawerColumnsLand }, { it.drawer.drawerRowsLand }
             ),
             ImportChange.FOLDERS to was.differs(
-                now, LauncherPrefs::folderColumns, LauncherPrefs::folderPreviewStyle, LauncherPrefs::folderIconShape,
-                LauncherPrefs::folderIconOutline, LauncherPrefs::folderPrioritizeFirst,
+                now, { it.folders.folderColumns }, { it.folders.folderPreviewStyle }, { it.folders.folderIconShape },
+                { it.folders.folderIconOutline }, { it.folders.folderPrioritizeFirst },
                 MaterialSurfaces::folderIconMatches, MaterialOverrides::folderIcon, ::folderWindow,
-                LauncherPrefs::folderMode, LauncherPrefs::folderShowName, LauncherPrefs::folderScroll,
-                LauncherPrefs::folderShadow
+                { it.folders.folderMode }, { it.folders.folderShowName }, { it.folders.folderScroll },
+                { it.folders.folderShadow }
             ),
             // The size each place shows: its own is unread while it matches
             // the home screen's.
@@ -50,11 +50,11 @@ internal object ImportChanges {
                 now, LauncherPrefs::iconScale, LauncherPrefs::iconNormalization,
                 { if (it.dock.dockMatchDesktop) it.iconScale else it.dock.dockIconScale },
                 { if (it.drawer.drawerMatchDesktop) it.iconScale else it.drawer.drawerIconScale },
-                { if (it.folderMatchDesktop) it.iconScale else it.folderIconScale }
+                { if (it.folders.folderMatchDesktop) it.iconScale else it.folders.folderIconScale }
             ),
             ImportChange.LABELS to was.differs(
                 now, LauncherPrefs::showLabels, { it.dock.dockLabels },
-                { it.drawer.drawerLabels }, LauncherPrefs::folderLabels
+                { it.drawer.drawerLabels }, { it.folders.folderLabels }
             ),
             ImportChange.ICON_PACK to was.differs(now, LauncherPrefs::iconPack),
             ImportChange.SEARCH_BAR to was.differs(

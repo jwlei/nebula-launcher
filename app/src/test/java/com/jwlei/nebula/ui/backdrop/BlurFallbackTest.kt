@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.backdrop
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.SurfaceId
 import org.junit.Assert.assertEquals
@@ -14,7 +15,8 @@ import org.junit.Test
 class BlurFallbackTest {
 
     private val blurred = LauncherPrefs()
-        .copy(popupBgBlur = 96, folderBgBlur = 160)
+        .copy(popupBgBlur = 96)
+        .withFolders { copy(folderBgBlur = 160) }
         .withDock { copy(dockBgBlur = 96) }
         .withHome { copy(homeBgBlur = 96) }
 

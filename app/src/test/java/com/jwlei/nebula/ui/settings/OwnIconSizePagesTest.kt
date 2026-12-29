@@ -3,9 +3,11 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -20,7 +22,9 @@ class OwnIconSizePagesTest {
         drawer = DrawerPrefs(
             drawerMatchDesktop = true
         ),
-        folderMatchDesktop = true
+        folders = FolderPrefs(
+            folderMatchDesktop = true
+        )
     )
 
     @Test
@@ -31,9 +35,9 @@ class OwnIconSizePagesTest {
     @Test
     fun eachWithASizeOfItsOwnIsNamed() {
         val own = following
-            .copy(folderMatchDesktop = false)
             .withDock { copy(dockMatchDesktop = false) }
             .withDrawer { copy(drawerMatchDesktop = false) }
+            .withFolders { copy(folderMatchDesktop = false) }
 
         assertEquals(
             listOf(R.string.settings_section_dock, R.string.settings_section_drawer, R.string.settings_section_folders),

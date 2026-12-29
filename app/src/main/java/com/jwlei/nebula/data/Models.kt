@@ -3,9 +3,6 @@ package com.jwlei.nebula.data
 import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.BadgePosition
-import com.jwlei.nebula.ui.FolderMode
-import com.jwlei.nebula.ui.FolderPreviewStyle
-import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.PopupMenuStyle
@@ -239,6 +236,7 @@ data class LauncherPrefs(
     val dock: DockPrefs = DockPrefs(),
     val drawer: DrawerPrefs = DrawerPrefs(),
     val index: IndexPrefs = IndexPrefs(),
+    val folders: FolderPrefs = FolderPrefs(),
     val iconScale: Float = 1f,
     val showLabels: Boolean = true,
     val iconPack: String = "",
@@ -278,7 +276,6 @@ data class LauncherPrefs(
     // it always was.
     val labelShadowColor: String = "",
     val labelShadowStrength: Int = 50,
-    val folderLabels: Boolean = true,
     // ReshapeLegacy name (OFF/AUTO/ON); "" is OFF. ON additionally bakes a
     // plate behind raw legacy icons ("Reshape legacy icons"), on out of the box.
     val reshapeLegacy: String = "ON",
@@ -324,41 +321,6 @@ data class LauncherPrefs(
     val badgeOutline: Boolean = true,
     // The badge centred near the icon's corner, half outside it (#250).
     val badgeOnCorner: Boolean = false,
-    val folderPreviewStyle: FolderPreviewStyle = FolderPreviewStyle.GRID,
-    // Draw the first member large in the preview, remaining members small.
-    val folderPrioritizeFirst: Boolean = false,
-    // 0 = derive from member count.
-    val folderColumns: Int = 0,
-    val folderCloseOnLaunch: Boolean = true,
-    // Scale of member icons inside the open folder window; matchDesktop
-    // follows iconScale instead and hides the slider.
-    val folderIconScale: Float = 1f,
-    val folderMatchDesktop: Boolean = false,
-    // Title text in the open folder window (the edit button stays).
-    val folderShowName: Boolean = true,
-    // The folder window's app count, between its name and its menu button.
-    val folderShowCount: Boolean = false,
-    // WINDOW = anchored popup card; IMMERSIVE = full-screen folder (FolderMode).
-    val folderMode: FolderMode = FolderMode.WINDOW,
-    // Drop shadow under the folder card. Off flattens it onto the wallpaper,
-    // which is what a translucent folder surface usually wants.
-    val folderShadow: Boolean = true,
-    // Nebula: what lies behind an open folder (ui/FolderBehind): its shade
-    // in percent, DIM_AUTO until it is set, and its blur in percent. Over the
-    // home screen; the drawer's own are in DrawerExtras (FolderBehindBeside).
-    val folderDim: Int = com.jwlei.nebula.ui.FolderBehind.DIM_AUTO,
-    val folderBehindBlur: Int = 0,
-    // Nebula: dp added inside the open folder's card, at the sides and at
-    // the top and bottom, as the drawer's padding (0 = the card as it was).
-    val folderPaddingH: Int = 0,
-    val folderPaddingV: Int = 0,
-    // Nebula: dp between the open folder card's edge and its content, at
-    // the sides and at the top and bottom (12 = the card as it was).
-    val folderMarginH: Int = com.jwlei.nebula.ui.FolderSpacing.MARGIN_DEFAULT,
-    val folderMarginV: Int = com.jwlei.nebula.ui.FolderSpacing.MARGIN_DEFAULT,
-    // Nebula: the wallpaper's blur behind an open folder's card, 0 = off
-    // (ui/backdrop).
-    val folderBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
     val popupBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind the home screen's search bar, 0 =
@@ -366,36 +328,6 @@ data class LauncherPrefs(
     val searchBarBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
     val cardsBgBlur: Int = 0,
-    // The open folder's window as glass in place of its colour and shadow:
-    // OFF, or CLEAR for glass as folderGlassFrost and folderGlassTint set it.
-    // FROSTED and SMOKED are the styles it had before those two, read as
-    // their Frost and Tint until one changes (GlassPrefs.folder).
-    val folderGlass: IconGlass = IconGlass.OFF,
-    // How frosted the window's glass is, 0 (clear) to 100 (frosted).
-    val folderGlassFrost: Int = 0,
-    // The colour over the window's glass as ARGB hex, its opacity in it;
-    // "" = none.
-    val folderGlassTint: String = "",
-    // How much the window's glass blurs what lies behind it, in percent,
-    // where the phone blurs (FolderBlur); 0 = none.
-    val folderGlassBlur: Int = 0,
-    // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
-    // (FolderScroll).
-    val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,
-    // IconShape name clipping the folder preview plate; "" = the default
-    // rounded plate.
-    val folderIconShape: String = "",
-    // 2dp FOLDER-accent stroke around the plate.
-    val folderIconOutline: Boolean = false,
-    // Plate uses the resolved FOLDER window surface instead of the
-    // translucent default plate.
-    val folderMatchWindowColor: Boolean = false,
-    // The folder icon plate while it doesn't match the window; "" = the
-    // see-through white default.
-    val folderPlateColor: String = "",
-    // Badge folder icons with the summed unread count of their members.
-    // Nebula: on, as whoever turns badges on expects them on folders too.
-    val folderBadges: Boolean = true,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     // Nebula: Settings' colours, Nebula's own by default (the row's
     // Default), whatever the launcher's look or the wallpaper.
@@ -426,8 +358,6 @@ data class LauncherPrefs(
     // switch for both, read as both until either page's switch is used
     // (LabelStyler.evenRowsWrites).
     val labelEvenRows: Boolean = false,
-    // Even row spacing, the folders' own (labelEvenRows in labels).
-    val folderEvenRows: Boolean = false,
     // Nebula: off, search finds only what is on the phone: no web engine,
     // no "Search with" row, and Enter never leaves for the web.
     val searchWeb: Boolean = true,

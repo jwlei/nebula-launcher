@@ -20,6 +20,7 @@ import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.SearchWindowMode
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.data.withIndex
 import kotlin.math.roundToInt
@@ -1646,16 +1647,17 @@ object SettingsCatalogue {
                     R.string.folder_match_window_color, R.string.folder_plate_color
                 ).resettable(
                     RowReset({ a, b ->
-                        a.folderIconShape != b.folderIconShape || a.folderIconOutline != b.folderIconOutline ||
-                            a.folderMatchWindowColor != b.folderMatchWindowColor ||
-                            a.folderPlateColor != b.folderPlateColor
+                        a.folders.folderIconShape != b.folders.folderIconShape ||
+                        a.folders.folderIconOutline != b.folders.folderIconOutline ||
+                            a.folders.folderMatchWindowColor != b.folders.folderMatchWindowColor ||
+                            a.folders.folderPlateColor != b.folders.folderPlateColor
                     }) {
                         viewModel.setAll(
                             listOf(
-                                PrefWrite(Pref.folderIconShape, it.folderIconShape),
-                                PrefWrite(Pref.folderIconOutline, it.folderIconOutline),
-                                PrefWrite(Pref.folderMatchWindowColor, it.folderMatchWindowColor),
-                                PrefWrite(Pref.folderPlateColor, it.folderPlateColor)
+                                PrefWrite(Pref.folderIconShape, it.folders.folderIconShape),
+                                PrefWrite(Pref.folderIconOutline, it.folders.folderIconOutline),
+                                PrefWrite(Pref.folderMatchWindowColor, it.folders.folderMatchWindowColor),
+                                PrefWrite(Pref.folderPlateColor, it.folders.folderPlateColor)
                             )
                         )
                     }
@@ -1666,7 +1668,7 @@ object SettingsCatalogue {
                 SwipeIconRows.page(viewModel, rows),
                 SettingItem.Toggle(
                     R.string.folder_badges,
-                    get = { it.folderBadges },
+                    get = { it.folders.folderBadges },
                     set = { viewModel.set(Pref.folderBadges, it) }
                 ).blockedWhen { R.string.needs_badges.takeUnless { _ -> it.badges } },
                 // How it opens first, as that decides which of the rows after
@@ -1679,7 +1681,7 @@ object SettingsCatalogue {
             ) + listOf(
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,
-                    get = { it.folderCloseOnLaunch },
+                    get = { it.folders.folderCloseOnLaunch },
                     set = { viewModel.set(Pref.folderCloseOnLaunch, it) }
                 )
             ) + FolderBehindRows(context, viewModel, rows).all() +
@@ -1692,27 +1694,27 @@ object SettingsCatalogue {
                 // Glass has no shadow (FolderPopup).
                 SettingItem.Toggle(
                     R.string.folder_shadow,
-                    get = { it.folderShadow },
+                    get = { it.folders.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { dependsOn(R.string.surface_colors, it.folderGlass != IconGlass.OFF) }
+                ).hiddenWhen { dependsOn(R.string.surface_colors, it.folders.folderGlass != IconGlass.OFF) }
             ) + SettingItem.Header(R.string.group_open_folder_layout) + listOf(
                 SettingItem.Slider(
                     R.string.folder_columns_named,
                     min = 0, max = com.jwlei.nebula.data.GridLimits.FOLDER_COLUMNS,
                     bigGridMax = com.jwlei.nebula.data.GridLimits.FOLDER_COLUMNS_BIG,
-                    get = { it.folderColumns },
+                    get = { it.folders.folderColumns },
                     set = { viewModel.set(Pref.folderColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
-                    preview = { p, v -> p.copy(folderColumns = v) }
+                    preview = { p, v -> p.withFolders { copy(folderColumns = v) } }
                 ),
                 FolderGridRows.rows(context, viewModel),
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
-                    { it.folderScroll }, { EnumLabels.of(it) }
+                    { it.folders.folderScroll }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.folderScroll, it) },
                 SettingItem.Toggle(
                     R.string.folder_show_name,
-                    get = { it.folderShowName },
+                    get = { it.folders.folderShowName },
                     set = { viewModel.set(Pref.folderShowName, it) },
                     subtitle = R.string.folder_show_name_summary
                 ),
@@ -1722,39 +1724,39 @@ object SettingsCatalogue {
                     R.string.folder_name_at, com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt.entries,
                     { com.jwlei.nebula.data.DrawerExtras.of(it).folderNameAt }, { EnumLabels.of(it) }
                 ) { at -> viewModel.editDrawerExtras { copy(folderNameAt = at) } }
-                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
+                    .hiddenWhen { needsOn(R.string.folder_show_name, !it.folders.folderShowName) }.nested(),
                 // It sits in the name's row, which goes with the name.
                 SettingItem.Toggle(
                     R.string.folder_show_count,
-                    get = { it.folderShowCount },
+                    get = { it.folders.folderShowCount },
                     set = { viewModel.setFolderShowCount(it) }
-                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested()
+                ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folders.folderShowName) }.nested()
                 // Nebula (I1): the card's room, folded: its padding on the
                 // template, then the gap between its icons.
             ) + template.room(SurfaceId.FOLDER, folderWindow.own) + listOf(
                 SettingItem.Header(R.string.group_open_folder_apps),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
-                    get = { !it.folderMatchDesktop },
+                    get = { !it.folders.folderMatchDesktop },
                     set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.FOLDER, !it) },
-                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.folderMatchDesktop) }
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.folders.folderMatchDesktop) }
                 ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
                     min = Pref.ICON_PERCENT_MIN, max = 200,
-                    get = { (it.folderIconScale * 100f).roundToInt() },
+                    get = { (it.folders.folderIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.folderIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(folderIconScale = v / 100f) }
-                ).waitsOn(R.string.icon_size_own) { it.folderMatchDesktop }.nested(),
+                    preview = { p, v -> p.withFolders { copy(folderIconScale = v / 100f) } }
+                ).waitsOn(R.string.icon_size_own) { it.folders.folderMatchDesktop }.nested(),
                 SettingItem.Toggle(
                     R.string.folder_labels,
-                    get = { it.folderLabels },
+                    get = { it.folders.folderLabels },
                     set = { viewModel.set(Pref.folderLabels, it) },
                     subtitle = R.string.folder_labels_summary
                 )
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
-                needsOn(R.string.folder_labels, !it.folderLabels)
+                needsOn(R.string.folder_labels, !it.folders.folderLabels)
             } + listOf(
                 FolderOpenRows.ownStyles(context, viewModel, actions)
             )

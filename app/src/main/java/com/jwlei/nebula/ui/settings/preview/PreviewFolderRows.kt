@@ -45,7 +45,7 @@ internal class PreviewFolderRows {
             R.string.folder_icon_plate to { FolderPlate.shown(it.prefs, null) },
             R.string.folder_icon_appearance to { appearance(it.prefs) },
             R.string.swipe_folders_show to { FolderLooks.swipeIcon(it.prefs, null) },
-            R.string.folder_badges to { it.prefs.folderBadges }
+            R.string.folder_badges to { it.prefs.folders.folderBadges }
         )
 
         private val ownRows = listOf<Pair<Int, (Seen) -> Any?>>(
@@ -59,7 +59,8 @@ internal class PreviewFolderRows {
 
         // What Folder icon appearance sets, but for a colour over Material You.
         fun appearance(prefs: LauncherPrefs) = listOf(
-            prefs.folderIconShape, prefs.folderIconOutline, prefs.folderMatchWindowColor, prefs.folderPlateColor
+            prefs.folders.folderIconShape, prefs.folders.folderIconOutline, prefs.folders.folderMatchWindowColor,
+            prefs.folders.folderPlateColor
         )
     }
 }

@@ -460,7 +460,7 @@ class LauncherActivity :
                 }
 
                 override fun launchApp(app: LaunchableApp) =
-                    launchTapped(app, labeled = viewModel.state.value.prefs.folderLabels)
+                    launchTapped(app, labeled = viewModel.state.value.prefs.folders.folderLabels)
 
                 override fun holdApp(view: View, app: LaunchableApp, card: android.widget.PopupWindow?) {
                     drag.arm(view, DragPayload.DrawerApp(app), window = card, draggable = false) {
@@ -1476,7 +1476,7 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         // A folder sums its members' counts, so a member changing is the
         // folder changing - but only while folder badges are on.
-        redrawApps(ChangedApps(icons = false, onFolders = prefs.folderBadges) { pkg, className, userSerial ->
+        redrawApps(ChangedApps(icons = false, onFolders = prefs.folders.folderBadges) { pkg, className, userSerial ->
             // Per-app badge filter: an item excluded there never shows one,
             // so its count moving changes nothing on screen.
             val mayShow = prefs.badgeApps.isEmpty() || "$userSerial/$pkg/${className.orEmpty()}" in prefs.badgeApps
@@ -5604,7 +5604,7 @@ class LauncherActivity :
 
     // Nebula: the card or search window a launch from an item's menu closes.
     private fun closeMenuSource(source: android.widget.PopupWindow?) {
-        if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismissForAction()
+        if (viewModel.state.value.prefs.folders.folderCloseOnLaunch) source?.dismissForAction()
         if (::search.isInitialized && search.isOpen) search.hide()
     }
 
@@ -6873,8 +6873,8 @@ class LauncherActivity :
         if (target.itemType == ItemType.FOLDER) {
             openFolder(target)
         } else {
-            if (look.folderCloseOnLaunch) closeCard()
-            if (target === member) launchTappedItem(target, labeled = look.folderLabels) else launchItem(target)
+            if (look.folders.folderCloseOnLaunch) closeCard()
+            if (target === member) launchTappedItem(target, labeled = look.folders.folderLabels) else launchItem(target)
         }
     }
 
@@ -6935,9 +6935,11 @@ class LauncherActivity :
         }
         val adapter = FolderMemberAdapter(
             appCatalog = viewModel.appCatalog(),
-            showLabels = folderPrefs.folderLabels,
+            showLabels = folderPrefs.folders.folderLabels,
             labelPrefs = folderPrefs,
-            iconScale = if (folderPrefs.folderMatchDesktop) folderPrefs.iconScale else folderPrefs.folderIconScale,
+            iconScale = if (
+                folderPrefs.folders.folderMatchDesktop
+            ) folderPrefs.iconScale else folderPrefs.folders.folderIconScale,
             onClick = { openFolderMember(it, folderPrefs, { popup?.dismissForAction() }, openInPlace) },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
@@ -6965,7 +6967,7 @@ class LauncherActivity :
         // folder's swipe up opens it in place of this card.
         adapter.attachSwipe = { tile, member ->
             attachIconSwipe(tile, member, openFolder = openInPlace) {
-                if (folderPrefs.folderCloseOnLaunch) popup?.dismissForAction()
+                if (folderPrefs.folders.folderCloseOnLaunch) popup?.dismissForAction()
             }
             bindOpenFolderAction(tile, member, openInPlace)
         }
@@ -6984,7 +6986,7 @@ class LauncherActivity :
         val look = com.jwlei.nebula.ui.FolderLooks.opening(prefs, folder.folderLook)
         // Folder settings' Centered, for this show only: the folder keeps its own.
         folderPopup.look = look.centred(
-            prefs.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred
+            prefs.folders.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred
         )
         folderPopup.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.jwlei.nebula.ui.FolderPageDots.Look.of(this, prefs)
@@ -7006,19 +7008,21 @@ class LauncherActivity :
             title = folder.label,
             members = viewModel.folderMembers(folder.id),
             adapter = adapter,
-            columnsOverride = prefs.folderColumns,
-            mode = look.mode(prefs.folderMode),
-            scroll = prefs.folderScroll,
+            columnsOverride = prefs.folders.folderColumns,
+            mode = look.mode(prefs.folders.folderMode),
+            scroll = prefs.folders.folderScroll,
             surfaceColor = styled.surface,
             textColor = styled.text,
             cornerRadiiDp = styled.cornerRadiiDp,
             outline = styled.outline,
-            showTitle = prefs.folderShowName,
-            showCount = prefs.folderShowCount,
-            shadow = prefs.folderShadow,
+            showTitle = prefs.folders.folderShowName,
+            showCount = prefs.folders.folderShowCount,
+            shadow = prefs.folders.folderShadow,
             glass = com.jwlei.nebula.data.GlassPrefs.folder(prefs),
             blurPercent = com.jwlei.nebula.data.GlassPrefs.folderBlur(prefs),
-            behindDim = com.jwlei.nebula.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode), folderOver()),
+            behindDim = com.jwlei.nebula.ui.FolderBehind.dimOf(
+                prefs, look.mode(prefs.folders.folderMode), folderOver()
+            ),
             behindBlur = com.jwlei.nebula.ui.FolderBehind.blurOf(prefs, folderOver()),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
@@ -7246,7 +7250,7 @@ class LauncherActivity :
         var groupName = group.name
         val adapter = FolderMemberAdapter(
             appCatalog = viewModel.appCatalog(),
-            showLabels = prefs.folderLabels,
+            showLabels = prefs.folders.folderLabels,
             labelPrefs = prefs,
             iconScale = com.jwlei.nebula.ui.FolderLooks.iconScale(prefs),
             onClick = { item ->
@@ -7254,7 +7258,7 @@ class LauncherActivity :
                 // returns to this one.
                 val child = held[item.id]
                 val through = outer + OuterFolder.of(group.id, popup)
-                if (child != null || prefs.folderCloseOnLaunch) popup?.dismissForAction()
+                if (child != null || prefs.folders.folderCloseOnLaunch) popup?.dismissForAction()
                 child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it), through) }
                 item.toLaunchableApp()?.let { launchApp(it) }
             },
@@ -7300,7 +7304,7 @@ class LauncherActivity :
         val look = com.jwlei.nebula.ui.FolderLooks.opening(prefs, viewModel.groupFolderLook(group.id))
         // Folder settings' Centered, for this show only: the folder keeps its own.
         folderPopup.look = look.centred(
-            prefs.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred
+            prefs.folders.folderMode, com.jwlei.nebula.data.DrawerExtras.of(prefs).folderCentred
         )
         folderPopup.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.jwlei.nebula.ui.FolderPageDots.Look.of(this, prefs)
@@ -7323,19 +7327,21 @@ class LauncherActivity :
             title = group.name,
             members = items,
             adapter = adapter,
-            columnsOverride = prefs.folderColumns,
-            mode = look.mode(prefs.folderMode),
-            scroll = prefs.folderScroll,
+            columnsOverride = prefs.folders.folderColumns,
+            mode = look.mode(prefs.folders.folderMode),
+            scroll = prefs.folders.folderScroll,
             surfaceColor = styled.surface,
             textColor = styled.text,
             cornerRadiiDp = styled.cornerRadiiDp,
             outline = styled.outline,
-            showTitle = prefs.folderShowName,
-            showCount = prefs.folderShowCount,
-            shadow = prefs.folderShadow,
+            showTitle = prefs.folders.folderShowName,
+            showCount = prefs.folders.folderShowCount,
+            shadow = prefs.folders.folderShadow,
             glass = com.jwlei.nebula.data.GlassPrefs.folder(prefs),
             blurPercent = com.jwlei.nebula.data.GlassPrefs.folderBlur(prefs),
-            behindDim = com.jwlei.nebula.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode), folderOver()),
+            behindDim = com.jwlei.nebula.ui.FolderBehind.dimOf(
+                prefs, look.mode(prefs.folders.folderMode), folderOver()
+            ),
             behindBlur = com.jwlei.nebula.ui.FolderBehind.blurOf(prefs, folderOver()),
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
