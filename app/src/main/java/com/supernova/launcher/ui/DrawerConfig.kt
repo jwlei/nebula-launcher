@@ -65,7 +65,7 @@ enum class DrawerTabStyle {
     CLASSIC,
     BUBBLE,
 
-    // Nebula: a short line that reaches over to the next tab (TabLine).
+    // Nebula: a short line under the label (TabLine).
     LINE;
 
     // Its name in the store and in a backup, read back leniently.

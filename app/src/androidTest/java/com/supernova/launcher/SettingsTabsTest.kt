@@ -138,8 +138,8 @@ class SettingsTabsTest {
         }
     }
 
-    // In the accent, under the middle of the title showing, and from the one to
-    // the other halfway through a swipe.
+    // In the accent, under the middle of the title showing, and halfway between
+    // the two halfway through a swipe.
     @Test
     fun theLineIsUnderTheTitleShowing() {
         val accent = AccentTheme.settingsColor(context, runBlocking { context.appGraph.preferences.snapshot() })
@@ -150,7 +150,7 @@ class SettingsTabsTest {
                     .map { id -> activity.findViewById<View>(id).run { (left + right) / 2 } }
                 val between = (first + second) / 2
                 val y = activity.findViewById<View>(R.id.tabSettings).run { bottom - paddingBottom / 2 }
-                listOf(0f to listOf(first), 0.5f to listOf(first, between, second), 1f to listOf(second))
+                listOf(0f to listOf(first), 0.5f to listOf(between), 1f to listOf(second))
                     .forEach { (at, under) ->
                         tabs.follow(at)
                         val shown = tabs.drawToBitmap()

@@ -130,12 +130,10 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
     // of its own.
     override fun onDraw(canvas: Canvas) {
         val (first, second) = titles
-        fun middle(title: View) = (title.left + title.right) / 2f
-        fun top(title: View) = title.bottom - (title.paddingBottom + TabLine.HEIGHT_DP * density) / 2
-        val (left, right) = TabLine.ends(middle(first), middle(second), shownAt, TabLine.WIDTH_DP * density)
-        val top = (top(first) + (top(second) - top(first)) * shownAt).roundToInt()
-        val height = (TabLine.HEIGHT_DP * density).roundToInt()
-        mark.setBounds(left.roundToInt(), top, right.roundToInt(), top + height)
+        fun between(of: (View) -> Float) = of(first) + (of(second) - of(first)) * shownAt
+        val x = between { (it.left + it.right) / 2f }
+        val y = between { it.bottom - (it.paddingBottom + TabLine.HEIGHT_DP * density) / 2 }
+        mark.bounds = TabLine.at(x, y.roundToInt(), density)
         mark.draw(canvas)
     }
 

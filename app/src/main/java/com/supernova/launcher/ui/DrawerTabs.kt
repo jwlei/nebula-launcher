@@ -52,7 +52,7 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
         when (style) {
             DrawerTabStyle.CLASSIC -> setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
             DrawerTabStyle.BUBBLE -> setSelectedTabIndicator(TabPill.shape(resources.displayMetrics.density))
-            DrawerTabStyle.LINE -> setSelectedTabIndicator(TabLine.Indicator(this))
+            DrawerTabStyle.LINE -> setSelectedTabIndicator(TabLine.Indicator(resources.displayMetrics.density))
         }
         setSelectedTabIndicatorGravity(if (bubble) INDICATOR_GRAVITY_STRETCH else INDICATOR_GRAVITY_BOTTOM)
         isTabIndicatorFullWidth = style != DrawerTabStyle.CLASSIC
