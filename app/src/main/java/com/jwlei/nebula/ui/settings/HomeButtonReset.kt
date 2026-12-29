@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.gesture.HomeButtonAction
 import com.jwlei.nebula.modes.HomeScreens
@@ -20,5 +21,5 @@ internal object HomeButtonReset {
     // A fresh install's settings, in the style now on the home screen: a
     // fresh one itself is on the grid.
     private fun inStyleOf(now: LauncherPrefs, fresh: LauncherPrefs): LauncherPrefs =
-        fresh.copy(homeScreens = HomeScreens(experimental = true, mode = HomeScreens.mode(now)).encode())
+        fresh.withHome { copy(homeScreens = HomeScreens(experimental = true, mode = HomeScreens.mode(now)).encode()) }
 }

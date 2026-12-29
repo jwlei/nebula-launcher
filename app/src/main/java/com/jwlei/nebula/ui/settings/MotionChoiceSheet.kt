@@ -82,7 +82,7 @@ object MotionChoiceSheet {
         val density = activity.resources.displayMetrics.density
         binding.motionTitle.setText(choice.title)
 
-        val columns = viewModel.state.value.prefs.gridCols.coerceIn(MIN_COLUMNS, MAX_COLUMNS)
+        val columns = viewModel.state.value.prefs.home.gridCols.coerceIn(MIN_COLUMNS, MAX_COLUMNS)
         val icons = MotionPreviewParts.sampleIcons(activity, viewModel, columns * ROWS).map { it.second }
         val box = binding.motionPreview
         box.background = MotionPreviewParts.wallpaperBackground(activity, CORNER_DP * density)
@@ -174,7 +174,7 @@ object MotionChoiceSheet {
             val surface = Styles.resolve(activity, prefs).of(SurfaceId.DRAWER).surface
             val view = PageEffectPreviewView(activity, icons, columns, surface)
             val play: (Int) -> Unit = { i ->
-                ChoicePreview.DrawerPage.values.getOrNull(i)?.let { view.show(it.own ?: prefs.scrollEffect) }
+                ChoicePreview.DrawerPage.values.getOrNull(i)?.let { view.show(it.own ?: prefs.home.scrollEffect) }
             }
             Triple(view, play, view::replay)
         }

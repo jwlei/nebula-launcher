@@ -23,8 +23,8 @@ class BackupHomePage private constructor(
         // The page Home goes to, and the dock's first page.
         fun of(setup: Setup, unnamed: Set<String>): BackupHomePage {
             val prefs = setup.prefs
-            val cols = prefs.gridCols.coerceAtLeast(1)
-            val rows = prefs.gridRows.coerceAtLeast(1)
+            val cols = prefs.home.gridCols.coerceAtLeast(1)
+            val rows = prefs.home.gridRows.coerceAtLeast(1)
             val page = setup.model.defaultPage.coerceIn(0, setup.model.pageCount.coerceAtLeast(1) - 1)
             val columns = prefs.dockCount.coerceAtLeast(1)
             val dockRows = DockRows.rows(prefs)
@@ -32,7 +32,7 @@ class BackupHomePage private constructor(
                 Tile(item, rect, members(setup.model, item, unnamed), item.isIn(unnamed))
             return BackupHomePage(
                 cols, rows,
-                WorkspaceGeometry.fitted(setup.model, cols, rows, prefs.subgrid, prefs.widgetPrecision).items
+                WorkspaceGeometry.fitted(setup.model, cols, rows, prefs.home.subgrid, prefs.widgetPrecision).items
                     .filter { it.container == ContainerType.WORKSPACE && it.page == page }
                     .map { tile(it, WorkspaceGeometry.itemRect(it, cols, rows)) },
                 columns, dockRows,

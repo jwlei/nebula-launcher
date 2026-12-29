@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
@@ -23,13 +24,13 @@ class DrawerPageEffectTest {
     @Test
     fun untouchedTheDrawerFollowsTheHomeScreen() {
         assertEquals(DrawerPageEffect.SAME_AS_HOME, LauncherPreferences.decode(emptyPreferences()).drawerPageEffect)
-        assertEquals(ScrollEffect.CUBE, drawerEffect(LauncherPrefs(scrollEffect = ScrollEffect.CUBE)))
+        assertEquals(ScrollEffect.CUBE, drawerEffect(LauncherPrefs(home = HomePrefs(scrollEffect = ScrollEffect.CUBE))))
     }
 
     @Test
     fun anyPickSetsTheDrawerApartNoneToo() {
         fun picked(effect: DrawerPageEffect) =
-            LauncherPrefs(scrollEffect = ScrollEffect.CUBE, drawerPageEffect = effect)
+            LauncherPrefs(home = HomePrefs(scrollEffect = ScrollEffect.CUBE), drawerPageEffect = effect)
         assertEquals(ScrollEffect.NONE, drawerEffect(picked(DrawerPageEffect.NONE)))
         assertEquals(ScrollEffect.DEPTH, drawerEffect(picked(DrawerPageEffect.DEPTH)))
     }

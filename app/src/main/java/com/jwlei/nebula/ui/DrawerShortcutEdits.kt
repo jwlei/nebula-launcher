@@ -24,7 +24,7 @@ internal object DrawerShortcutEdits {
 
     // Whether its menu has Move to drawer: it leaves one and joins the other.
     fun offered(prefs: LauncherPrefs, item: LauncherItem): Boolean =
-        !prefs.desktopLocked && !DrawerLock.on(prefs) && of(item) != null
+        !prefs.home.desktopLocked && !DrawerLock.on(prefs) && of(item) != null
 
     // With the icon picked for it on the home screen, if any.
     fun add(viewModel: LauncherViewModel, shortcut: DrawerShortcut, item: LauncherItem) {

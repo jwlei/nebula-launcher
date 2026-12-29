@@ -27,7 +27,7 @@ object DockSpans {
         companion object {
             // Both stored switches on reads as over anything (DropOverlap).
             fun of(prefs: LauncherPrefs): Overlap = when {
-                prefs.overlapWhenPlacing -> ANYTHING
+                prefs.home.overlapWhenPlacing -> ANYTHING
                 prefs.widgetOverlap -> WIDGETS
                 else -> NONE
             }

@@ -17,7 +17,7 @@ internal object OverlapHint {
 
     // Whether it is due. Over widgets only is a choice made: nothing to tell.
     fun due(prefs: LauncherPrefs, told: Boolean): Boolean =
-        !told && !prefs.desktopLocked && DockSpans.Overlap.of(prefs) == DockSpans.Overlap.NONE
+        !told && !prefs.home.desktopLocked && DockSpans.Overlap.of(prefs) == DockSpans.Overlap.NONE
 
     // True when it was told, in place of whatever else would say why.
     fun tell(context: Context, viewModel: LauncherViewModel): Boolean {

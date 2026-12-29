@@ -47,7 +47,7 @@ class FinePositioning(
         dismiss()
         val view = canvasChild(anchor) ?: return
         val state = viewModel.state.value
-        val (cols, rows) = state.prefs.gridCols to state.prefs.gridRows
+        val (cols, rows) = state.prefs.home.gridCols to state.prefs.home.gridRows
         val shown = WorkspaceGeometry.fitted(state.model, cols, rows).items.firstOrNull { it.id == item.id } ?: return
         val rect = WorkspaceGeometry.itemRect(shown, cols, rows)
         val panel = FinePositionPanel(
@@ -96,7 +96,7 @@ class FinePositioning(
     // Where (dx, dy) steps take the widget, clear of the rest of the page.
     private fun nudged(open: Session, dx: Int, dy: Int): WorkspaceGeometry.CellRect {
         val state = viewModel.state.value
-        val grid = state.prefs.gridCols to state.prefs.gridRows
+        val grid = state.prefs.home.gridCols to state.prefs.home.gridRows
         val model = WorkspaceGeometry.fitted(state.model, grid.first, grid.second)
         val item = model.items.firstOrNull { it.id == open.itemId } ?: return open.rect
         val bounds = FinePlacement.Bounds(grid.first, grid.second, screenAbove(open.view, grid.second))
@@ -181,6 +181,6 @@ private fun screenAbove(widget: View, rows: Int): Float {
 // cells themselves where those are whole.
 private fun precision(state: LauncherUiState, itemId: String, canvas: View): WidgetUnits.Steps {
     val item = state.model.items.firstOrNull { it.id == itemId } ?: return WidgetUnits.WHOLES
-    val (cols, rows) = state.prefs.gridCols.toFloat() to state.prefs.gridRows.toFloat()
+    val (cols, rows) = state.prefs.home.gridCols.toFloat() to state.prefs.home.gridRows.toFloat()
     return WidgetDrag.steps(item, state.prefs, canvas.width / cols, canvas.height / rows)
 }

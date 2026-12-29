@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.HomePrefs
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -22,11 +23,13 @@ class OwnFontTest {
         val labels = LabelConfig().with(LabelContext.DOCK, LabelOverride(font = LabelFont.OWN.name))
             .with(LabelContext.DRAWER, LabelOverride(font = LabelFont.SERIF.name))
         val prefs = com.jwlei.nebula.data.LauncherPrefs(
+            home = HomePrefs(
+                homeScreens = com.jwlei.nebula.modes.HomeScreens(
+                    list = com.jwlei.nebula.modes.HomeList(font = LabelFont.OWN.name)
+                ).encode()
+            ),
             labelFont = LabelFont.OWN,
-            labelConfig = labels.encode(),
-            homeScreens = com.jwlei.nebula.modes.HomeScreens(
-                list = com.jwlei.nebula.modes.HomeList(font = LabelFont.OWN.name)
-            ).encode()
+            labelConfig = labels.encode()
         )
 
         val reset = com.jwlei.nebula.ui.settings.CustomFont.withoutOwn(prefs)
@@ -35,7 +38,7 @@ class OwnFontTest {
         val config = LabelConfig.decode(reset.labelConfig)
         assertEquals(null, config.stored(LabelContext.DOCK).font)
         assertEquals(LabelFont.SERIF.name, config.stored(LabelContext.DRAWER).font)
-        assertEquals("", com.jwlei.nebula.modes.HomeScreens.decode(reset.homeScreens).list.font)
+        assertEquals("", com.jwlei.nebula.modes.HomeScreens.decode(reset.home.homeScreens).list.font)
     }
 
     @Test

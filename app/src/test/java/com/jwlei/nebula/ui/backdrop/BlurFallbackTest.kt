@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.backdrop
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.SurfaceId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,7 +11,9 @@ import org.junit.Test
 
 class BlurFallbackTest {
 
-    private val blurred = LauncherPrefs().copy(popupBgBlur = 96, folderBgBlur = 160, dockBgBlur = 96, homeBgBlur = 96)
+    private val blurred = LauncherPrefs()
+        .copy(popupBgBlur = 96, folderBgBlur = 160, dockBgBlur = 96)
+        .withHome { copy(homeBgBlur = 96) }
 
     @Test
     fun aMenuAndAFolderThatCannotBlurAreFloored() {

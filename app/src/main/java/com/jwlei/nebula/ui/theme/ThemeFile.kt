@@ -287,7 +287,7 @@ object ThemeFiles {
         return listOf(
             PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing, shadows = shadows).encode()),
             PrefWrite(Pref.searchBarConfig, worn.encode()),
-            PrefWrite(Pref.homeScreens, listed.homeScreens),
+            PrefWrite(Pref.homeScreens, listed.home.homeScreens),
             PrefWrite(Pref.themedIconLook, theme.themedIcons.on(ThemedIconLook.of(prefs)).encode())
         ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } } +
             DrawerFolderBlur.writes(prefs, blurred) + corners?.writes(prefs).orEmpty()

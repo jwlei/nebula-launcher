@@ -16,14 +16,14 @@ internal object LockRows {
 
     fun home(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.lock_home_layout,
-        get = { it.desktopLocked },
+        get = { it.home.desktopLocked },
         set = { DesktopLock.setByHand(viewModel, it) },
         subtitle = R.string.lock_home_layout_summary
     )
 
     fun relock(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.desktop_auto_relock,
-        get = { it.desktopAutoRelock },
+        get = { it.home.desktopAutoRelock },
         set = { viewModel.set(Pref.desktopAutoRelock, it) },
         subtitle = R.string.lock_relock_summary
     ).nested()

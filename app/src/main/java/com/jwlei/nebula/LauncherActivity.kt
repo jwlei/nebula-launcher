@@ -732,7 +732,8 @@ class LauncherActivity :
                     val prefs = viewModel.state.value.prefs
                     return workspaceDrops.onDropToWorkspace(
                         DragPayload.ExistingItem(itemId), drop.page, drop.cellX, drop.cellY,
-                        drop.rawCellX / prefs.gridCols, drop.rawCellY / prefs.gridRows, drop.rawCellX, drop.rawCellY
+                        drop.rawCellX / prefs.home.gridCols, drop.rawCellY / prefs.home.gridRows, drop.rawCellX,
+                        drop.rawCellY
                     )
                 }
 
@@ -1745,11 +1746,11 @@ class LauncherActivity :
             com.jwlei.nebula.data.DrawerExtras.of(prefs).showBlankIcons, binding.root
         )
         binding.pageIndicator.configure(
-            prefs.pageIndicatorStyle,
+            prefs.home.pageIndicatorStyle,
             workspaceAdapter.realPageCount,
-            prefs.pageIndicatorAutoHide,
+            prefs.home.pageIndicatorAutoHide,
             com.jwlei.nebula.ui.WallpaperLabels.ink(
-                this, prefs, prefs.pageIndicatorColor.ifEmpty { prefs.labelColor }
+                this, prefs, prefs.home.pageIndicatorColor.ifEmpty { prefs.labelColor }
             ),
             Animations.factor(prefs)
         )
@@ -2440,7 +2441,7 @@ class LauncherActivity :
     private fun feedPullAllowed(x: Float, y: Float): Boolean {
         val prefs = viewModel.state.value.prefs
         if (!prefs.feedEnabled) return false
-        if (prefs.infiniteScroll && workspaceAdapter.realPageCount > 1) return false
+        if (prefs.home.infiniteScroll && workspaceAdapter.realPageCount > 1) return false
         if (workspaceAdapter.realPage(binding.workspacePager.currentItem) != 0) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
         if (homeCoveredAt(x, y)) return false
@@ -3227,7 +3228,7 @@ class LauncherActivity :
                     // Disable-animations forces the NONE transformer path.
                     applyScrollEffect(
                         if (Animations.pageEffects(state.prefs)) {
-                            state.prefs.scrollEffect
+                            state.prefs.home.scrollEffect
                         } else {
                             ScrollEffect.NONE
                         }
@@ -3241,7 +3242,7 @@ class LauncherActivity :
                     com.jwlei.nebula.widget.own.OwnWidgets.followPrivate(this@LauncherActivity, state.prefs)
                     // Unlocked from the "locked" message, or relocked, with
                     // edit mode open: it follows (#539).
-                    if (::editMode.isInitialized) editMode.onLockChanged(state.prefs.desktopLocked)
+                    if (::editMode.isInitialized) editMode.onLockChanged(state.prefs.home.desktopLocked)
                     // Everything above needs no icons, so it runs as soon as
                     // the persisted state decodes. Everything below binds
                     // icons: doing that before the catalog is configured and
@@ -3284,7 +3285,7 @@ class LauncherActivity :
                         if (workspaceAdapter.realPageCount == pending.pageCount) landOnPage(pending.page)
                     }
                     // Nebula: a new wallpaper scroll mode shows at once, not after the next swipe.
-                    if (last != null && last.prefs.wallpaperScrollMode != state.prefs.wallpaperScrollMode) {
+                    if (last != null && last.prefs.home.wallpaperScrollMode != state.prefs.home.wallpaperScrollMode) {
                         val page = workspaceAdapter.realPage(binding.workspacePager.currentItem)
                         updateWallpaperOffset(page.toFloat(), modeChanged = true)
                     }
@@ -3543,7 +3544,7 @@ class LauncherActivity :
     // page). Horizontal edge-swipe gestures fire only when it can't.
     private fun workspaceCanScroll(direction: Int): Boolean {
         val pages = workspaceAdapter.realPageCount
-        if (viewModel.state.value.prefs.infiniteScroll && pages > 1) return true
+        if (viewModel.state.value.prefs.home.infiniteScroll && pages > 1) return true
         val page = workspaceAdapter.realPage(binding.workspacePager.currentItem)
         return if (direction > 0) page < pages - 1 else page > 0
     }
@@ -3897,7 +3898,7 @@ class LauncherActivity :
     // out there is no cell to fit into; renderDock runs again once there is
     // (onCanvasRoomChanged).
     fun desktopDrawnIconBoxPx(prefs: LauncherPrefs): Int = IconFitRoom.desktopDrawnBoxPx(
-        prefs.gridCols, prefs.gridRows, desktopIconBoxPx(prefs), dp(ICON_ITEM_PADDING_DP)
+        prefs.home.gridCols, prefs.home.gridRows, desktopIconBoxPx(prefs), dp(ICON_ITEM_PADDING_DP)
     )
 
     // The icon box a desktop item draws in, sized for the same reason. It has
@@ -3972,7 +3973,7 @@ class LauncherActivity :
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labelColor,
-            prefs.pageIndicatorStyle != IndicatorStyle.NONE, prefs.desktopPaddingV,
+            prefs.home.pageIndicatorStyle != IndicatorStyle.NONE, prefs.home.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
             // The corners a behind-nav dock takes, and the icons it keeps clear of them.
             screenCorners, dockIconBoxPx(prefs)
@@ -4081,8 +4082,8 @@ class LauncherActivity :
                 slot = slot,
                 arrowWanted = arrowWanted,
                 arrowHeight = arrow?.intrinsicHeight ?: 0,
-                indicatorOn = prefs.pageIndicatorStyle != IndicatorStyle.NONE,
-                pagePadding = pagePaddingVPx(prefs.desktopPaddingV, density, isLandscape),
+                indicatorOn = prefs.home.pageIndicatorStyle != IndicatorStyle.NONE,
+                pagePadding = pagePaddingVPx(prefs.home.desktopPaddingV, density, isLandscape),
                 sideBySide = sideBySide,
                 dockLift = frame.lift
             )
@@ -4237,7 +4238,7 @@ class LauncherActivity :
         if (wallpaperZoomBroken) return
         val method = com.jwlei.nebula.ui.WallpaperZoom.method ?: return
         val prefs = viewModel.state.value.prefs
-        if (target > 0f && (!prefs.wallpaperZoom || !Animations.enabled(prefs))) return
+        if (target > 0f && (!prefs.home.wallpaperZoom || !Animations.enabled(prefs))) return
         val token = binding.root.windowToken ?: return
         if (target == wallpaperZoomTarget) return
         wallpaperZoomTarget = target
@@ -6431,7 +6432,7 @@ class LauncherActivity :
     }
 
     private fun emptyPagesRemovable(): Boolean =
-        viewModel.state.value.prefs.removeEmptyPages &&
+        viewModel.state.value.prefs.home.removeEmptyPages &&
             !drag.isArmed && !drag.isActive && drag.settlingItemId == null &&
             !(::editMode.isInitialized && editMode.isOpen) &&
             !desktopPreviews.isShowing && pendingEditAddPage == null && !undoBar.isUp && !moveMode.isActive &&
@@ -7702,7 +7703,7 @@ class LauncherActivity :
     }
 
     private val desktopLocked: Boolean
-        get() = viewModel.state.value.prefs.desktopLocked
+        get() = viewModel.state.value.prefs.home.desktopLocked
 
     private val drawerLocked: Boolean
         get() = com.jwlei.nebula.ui.DrawerLock.on(viewModel.state.value.prefs)
@@ -7820,7 +7821,7 @@ class LauncherActivity :
         // unless it may lie over it: `at` is the slot it lands in.
         dockWidgetDrops.drop(payload, rank)?.let { return it }
         val at = dockLanding(payload, rank) ?: return false
-        val liesOver = viewModel.state.value.prefs.overlapWhenPlacing
+        val liesOver = viewModel.state.value.prefs.home.overlapWhenPlacing
         val moving = (payload as? DragPayload.ExistingItem)?.itemId
         val onAnother = at != rank ||
             com.jwlei.nebula.data.DockFolders.slotIcon(viewModel.state.value.model, at, moving) != null
@@ -8458,7 +8459,7 @@ class LauncherActivity :
                     pickShortcutTarget(target)
                 override fun cellSizePx(): Pair<Int, Int> = currentCellSizePx()
                 override fun grid(): Pair<Int, Int> =
-                    viewModel.state.value.prefs.let { it.gridCols to it.gridRows }
+                    viewModel.state.value.prefs.let { it.home.gridCols to it.home.gridRows }
                 override fun cancelPageDrag() = pageDrag.cancel()
                 override fun restoreScrollEffect() = binding.workspacePager.setPageTransformer(
                     PageTransformers.forEffect(appliedScrollEffect ?: ScrollEffect.NONE)
@@ -8605,12 +8606,12 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         // Mirrors WorkspacePagerAdapter: pages carry the desktopPadding prefs.
         val width = (binding.workspacePager.width.takeIf { it > 0 }
-            ?: resources.displayMetrics.widthPixels) - dp(prefs.desktopPaddingH) * 2
+            ?: resources.displayMetrics.widthPixels) - dp(prefs.home.desktopPaddingH) * 2
         // Nebula: the vertical padding as the pages have it, smaller in landscape.
-        val padV = pagePaddingVPx(prefs.desktopPaddingV, resources.displayMetrics.density, isLandscape)
+        val padV = pagePaddingVPx(prefs.home.desktopPaddingV, resources.displayMetrics.density, isLandscape)
         val height = (binding.workspacePager.height.takeIf { it > 0 }
             ?: resources.displayMetrics.heightPixels) - padV * 2
-        return max(1, width / max(1, prefs.gridCols)) to max(1, height / max(1, prefs.gridRows))
+        return max(1, width / max(1, prefs.home.gridCols)) to max(1, height / max(1, prefs.home.gridRows))
     }
 
     companion object {

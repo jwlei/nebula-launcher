@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import android.view.MotionEvent
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -75,9 +76,9 @@ class FeedRightSwipeTest {
         val target = GestureBinding(GestureAction.LAUNCH_APP, "pkg/cls@0", "App")
         val prefs = LauncherPrefs(gestureBindings = setOf(GestureDefaults.encode(Gesture.SWIPE_RIGHT, target)))
         assertEquals(target, FeedRightSwipe.binding(prefs))
-        assertNull(FeedRightSwipe.binding(prefs.copy(infiniteScroll = true)))
+        assertNull(FeedRightSwipe.binding(prefs.withHome { copy(infiniteScroll = true) }))
         // Nebula: one page alone doesn't loop, and a feed on the right goes by the swipe left.
-        assertEquals(target, FeedRightSwipe.binding(prefs.copy(infiniteScroll = true), pages = 1))
+        assertEquals(target, FeedRightSwipe.binding(prefs.withHome { copy(infiniteScroll = true) }, pages = 1))
         assertNull(FeedRightSwipe.binding(prefs, rtl = true))
         assertNull(FeedRightSwipe.binding(prefs.copy(feedEnabled = false)))
         assertNull(FeedRightSwipe.binding(LauncherPrefs()))

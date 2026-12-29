@@ -55,7 +55,7 @@ class RunHomeTest {
     @Test
     fun theGridKeepsWhatElseIsWrittenWithIt() {
         val listed = HomeScreens.withList(ownWide) { copy(columns = 6) }
-        val both = roomy + PrefWrite(Pref.homeScreens, listed.homeScreens)
+        val both = roomy + PrefWrite(Pref.homeScreens, listed.home.homeScreens)
         val after = LauncherPreferences.applied(ownWide, unfolded.writes(both, ownWide, LauncherModel()))
 
         assertEquals(6, HomeScreens.list(after).columns)
@@ -79,5 +79,5 @@ class RunHomeTest {
     private fun dockItem(rank: Int) =
         LauncherItem(id = "$rank", itemType = ItemType.APP, container = ContainerType.DOCK, rank = rank)
 
-    private fun sizes(prefs: LauncherPrefs) = Triple(prefs.gridCols, prefs.gridRows, prefs.dockCount)
+    private fun sizes(prefs: LauncherPrefs) = Triple(prefs.home.gridCols, prefs.home.gridRows, prefs.dockCount)
 }

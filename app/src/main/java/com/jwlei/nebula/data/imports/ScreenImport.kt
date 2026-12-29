@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.ScreenGrid
 import com.jwlei.nebula.modes.ScreenKind
 import com.jwlei.nebula.modes.ScreenLayouts
@@ -17,8 +18,10 @@ object ScreenImport {
     // The converted settings with their grid and dock moved to that screen.
     fun sized(converted: LauncherPrefs, main: LauncherPrefs, screen: String): LauncherPrefs {
         if (screen.isEmpty()) return converted
-        val grid = ScreenGrid(converted.gridCols, converted.gridRows, converted.dockCount)
-        val kept = converted.copy(gridCols = main.gridCols, gridRows = main.gridRows, dockCount = main.dockCount)
+        val grid = ScreenGrid(converted.home.gridCols, converted.home.gridRows, converted.dockCount)
+        val kept = converted
+            .copy(dockCount = main.dockCount)
+            .withHome { copy(gridCols = main.home.gridCols, gridRows = main.home.gridRows) }
         return ScreenSettings.edited(kept) { withGrid(ScreenKind.of(screen), grid) }
     }
 }

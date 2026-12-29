@@ -77,7 +77,7 @@ internal class AnimationRows(
     // and search to the next.
     fun homePageTransition(): SettingItem = motionRows.choice(
         R.string.home_page_transition, ChoicePreview.PageEffect,
-        { it.scrollEffect }, { EnumLabels.of(it) }
+        { it.home.scrollEffect }, { EnumLabels.of(it) }
     ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations)
 
     fun drawerOpening(): SettingItem = motionRows.choice(

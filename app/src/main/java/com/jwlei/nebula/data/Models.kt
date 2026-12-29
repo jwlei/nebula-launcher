@@ -18,11 +18,9 @@ import com.jwlei.nebula.ui.DrawerTransition
 import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderPreviewStyle
 import com.jwlei.nebula.ui.FolderScroll
-import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
 import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.PopupMenuStyle
-import com.jwlei.nebula.ui.ScrollEffect
 import com.jwlei.nebula.ui.NavBarButtons
 import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.theme.AccentColor
@@ -249,20 +247,14 @@ data class HomeLayout(
 @KeepGeneratedSerializer
 @Serializable(with = FlatPrefs::class)
 data class LauncherPrefs(
-    // Phone grid, 5 columns by 6 rows (see DeviceProfile).
-    val gridRows: Int = 6,
-    val gridCols: Int = 5,
+    val home: HomePrefs = HomePrefs(),
     val dockCount: Int = 5,
     val iconScale: Float = 1f,
     val showLabels: Boolean = true,
-    // WallpaperScrollMode name; "" is ON.
-    val wallpaperScrollMode: String = "",
     val iconPack: String = "",
-    val scrollEffect: ScrollEffect = ScrollEffect.NONE,
     val iconShape: IconShape = IconShape.SYSTEM,
     // JSON CustomShapeSpec backing IconShape.CUSTOM; "" = default 25% ROUND.
     val iconShapeCustom: String = "",
-    val subgrid: Boolean = false,
     val badges: Boolean = false,
     // DOTS/NUMERIC/DYNAMIC; "" is DOTS.
     val badgeStyle: String = "",
@@ -277,25 +269,6 @@ data class LauncherPrefs(
     val gestureBindings: Set<String> = emptySet(),
     // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
     val drawerGroups: Set<String> = emptySet(),
-    // Line by default.
-    val pageIndicatorStyle: IndicatorStyle = IndicatorStyle.DOTS,
-    // The indicator only shows while the page moves; off keeps it up.
-    val pageIndicatorAutoHide: Boolean = true,
-    // Indicator color; "" draws it in the labels' color, as the swipe
-    // arrow is.
-    val pageIndicatorColor: String = "",
-    val infiniteScroll: Boolean = false,
-    // A page left with nothing on it goes once a drag ends or the pager
-    // leaves it; the home page and the page in view always stay.
-    val removeEmptyPages: Boolean = true,
-    // Workspace page padding in dp per axis. None across: the
-    // columns span the whole width, 216px apiece on a 1080px phone.
-    val desktopPaddingH: Int = 0,
-    val desktopPaddingV: Int = 12,
-    val desktopLocked: Boolean = false,
-    // Unlocked from edit mode's padlock or the "locked" message, the layout
-    // locks again after the next app launch or screen off (#539).
-    val desktopAutoRelock: Boolean = true,
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
@@ -317,9 +290,6 @@ data class LauncherPrefs(
     val dockLabels: Boolean = false,
     val dockIconScale: Float = 1f,
     val widgetOverlap: Boolean = false,
-    // Placement drops may land on occupied cells (grid bounds still apply);
-    // auto-placement (new apps, pins) keeps looking for free cells.
-    val overlapWhenPlacing: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = 0,
     // Nebula: Grid precision, steps per cell across for widgets
@@ -539,14 +509,20 @@ data class LauncherPrefs(
     // the sides and at the top and bottom (12 = the card as it was).
     val folderMarginH: Int = com.jwlei.nebula.ui.FolderSpacing.MARGIN_DEFAULT,
     val folderMarginV: Int = com.jwlei.nebula.ui.FolderSpacing.MARGIN_DEFAULT,
-    // Nebula: how strongly each surface draws the wallpaper blurred behind
-    // it, 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
-    val homeBgBlur: Int = 0,
+    // Nebula: the wallpaper's blur behind the dock, 0 = off (ui/backdrop).
     val dockBgBlur: Int = 0,
+    // Nebula: the wallpaper's blur behind an open folder's card, 0 = off
+    // (ui/backdrop).
     val folderBgBlur: Int = 0,
+    // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
     val popupBgBlur: Int = 0,
+    // Nebula: the wallpaper's blur behind the home screen's search bar, 0 =
+    // off (ui/backdrop).
     val searchBarBgBlur: Int = 0,
+    // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
     val cardsBgBlur: Int = 0,
+    // Nebula: the wallpaper's blur behind the drawer's search bar, 0 = off
+    // (ui/backdrop).
     val drawerSearchBarBgBlur: Int = 0,
     // The open folder's window as glass in place of its colour and shadow:
     // OFF, or CLEAR for glass as folderGlassFrost and folderGlassTint set it.
@@ -595,18 +571,11 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
-    // Nebula: which home screen shows, and the A-Z list's settings, as one
-    // JSON (modes/HomeScreens): the fields here are at the JVM's limit.
-    val homeScreens: String = "",
     // Nebula: the drawer's later settings, its dock among them, as one JSON
     // (data/DrawerExtras).
     val drawerExtras: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
-    val showScrims: Boolean = false,
-    val wallpaperZoom: Boolean = true,
-    // New installs go on the home screen. On by default.
-    val autoAddApps: Boolean = true,
     val labelFont: LabelFont = LabelFont.DEFAULT,
     // One line everywhere by default: a wrapped name reads as a
     // broken word ("OpenWeathe" over "r"). Per-surface overrides in
@@ -618,7 +587,9 @@ data class LauncherPrefs(
     // switch for both, read as both until either page's switch is used
     // (LabelStyler.evenRowsWrites).
     val labelEvenRows: Boolean = false,
+    // Even row spacing, the drawer's own (labelEvenRows in labels).
     val drawerEvenRows: Boolean = false,
+    // Even row spacing, the folders' own (labelEvenRows in labels).
     val folderEvenRows: Boolean = false,
     val dockInfiniteScroll: Boolean = false,
     // When on, the dock follows iconScale and the dock scale slider hides.
@@ -705,12 +676,6 @@ data class LauncherPrefs(
     // joined). "" = defaults; "NONE" = explicitly none.
     val popupItemsHome: String = "",
     val popupItemsDrawer: String = "",
-    // Top drop-target bar (Remove / App info / Uninstall) during item drags.
-    // Top drop-target bar (Remove / App info / Uninstall) during item drags.
-    // Off by default: it was removed once by choice, so it returns opt-in.
-    val dropTargets: Boolean = false,
-    // Undo snackbar after a workspace item removal.
-    val undoRemove: Boolean = true,
     // Master animation kill switch consulted via ui/Animations.enabled.
     val disableAnimations: Boolean = false,
     // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.

@@ -26,7 +26,7 @@ internal object FeedSwipe {
     // Round and round, the pages have no end to swipe past; one page alone
     // doesn't loop (LauncherActivity.workspaceCanScroll).
     fun looping(prefs: LauncherPrefs, pages: Int): Int? =
-        R.string.gesture_left_right_looping.takeIf { prefs.infiniteScroll && pages > 1 }
+        R.string.gesture_left_right_looping.takeIf { prefs.home.infiniteScroll && pages > 1 }
 
     // Whether a swipe past the first page opens the feed, as its tip says
     // (GestureHints).

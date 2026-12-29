@@ -1197,7 +1197,7 @@ class LauncherRepository(private val context: Context) {
             val layout = LostWidgets.layout(model, lost.keys, back)
             if (layout != model) stored[StoreKeys.model] = json.encodeToString(layout)
             if (after != before) {
-                Pref.homeScreens.write(stored, after.homeScreens)
+                Pref.homeScreens.write(stored, after.home.homeScreens)
                 Pref.searchBarWidgetId.write(stored, after.searchBarWidgetId)
                 Pref.searchBarWidgetProvider.write(stored, after.searchBarWidgetProvider)
                 LauncherPreferences.editDrawerExtras(stored) { DrawerExtras.of(after) }
@@ -1536,7 +1536,7 @@ class LauncherRepository(private val context: Context) {
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = LauncherModes.switched(
-                named, LauncherMode.GRID, PieceRoom(onScreen.gridCols, onScreen.gridRows)
+                named, LauncherMode.GRID, PieceRoom(onScreen.home.gridCols, onScreen.home.gridRows)
             ).copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
             ),

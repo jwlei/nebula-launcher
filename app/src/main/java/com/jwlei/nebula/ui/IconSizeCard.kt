@@ -203,7 +203,7 @@ class IconSizeChoice(private val activity: Activity, private val viewModel: Laun
         val open = card ?: return
         val state = viewModel.state.value
         val item = state.model.items.firstOrNull { it.id == itemId } ?: return dismiss()
-        val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows)
+        val grid = LargeIcons.Grid(state.prefs.home.gridCols, state.prefs.home.gridRows)
         open.mark(IconSizePresets.sideOf(item)) { IconSizePresets.rect(state.model, item, it, grid) != null }
         if (view.getGlobalVisibleRect(iconRect)) open.show(view, iconRect)
     }
@@ -217,7 +217,7 @@ class IconSizeChoice(private val activity: Activity, private val viewModel: Laun
     private fun pick(side: Int) {
         val state = viewModel.state.value
         val item = state.model.items.firstOrNull { it.id == itemId } ?: return
-        val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows)
+        val grid = LargeIcons.Grid(state.prefs.home.gridCols, state.prefs.home.gridRows)
         IconSizePresets.rect(state.model, item, side, grid)?.let { viewModel.resizeWidget(item.id, it) }
     }
 }

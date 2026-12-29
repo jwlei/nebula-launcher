@@ -1,5 +1,6 @@
 package com.jwlei.nebula.modes
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.gesture.Gesture
 import com.jwlei.nebula.gesture.GestureAction
@@ -16,8 +17,10 @@ class StyleGesturesTest {
     private val lock = GestureBinding(GestureAction.LOCK_SCREEN)
 
     private fun prefs(mode: LauncherMode) = LauncherPrefs(
-        gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS"),
-        homeScreens = HomeScreens(experimental = true, mode = mode).encode()
+        home = HomePrefs(
+            homeScreens = HomeScreens(experimental = true, mode = mode).encode()
+        ),
+        gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS")
     )
 
     private fun swipeUp(prefs: LauncherPrefs) =

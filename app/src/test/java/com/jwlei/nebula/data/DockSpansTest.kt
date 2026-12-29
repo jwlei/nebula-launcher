@@ -250,7 +250,9 @@ class DockSpansTest {
     @Test
     fun theChoiceIsReadFromTheTwoStoredSwitches() {
         fun of(overWidgets: Boolean, overAnything: Boolean) =
-            DockSpans.Overlap.of(LauncherPrefs(widgetOverlap = overWidgets, overlapWhenPlacing = overAnything))
+            DockSpans.Overlap.of(
+                LauncherPrefs(home = HomePrefs(overlapWhenPlacing = overAnything), widgetOverlap = overWidgets)
+            )
         assertEquals(DockSpans.Overlap.NONE, of(overWidgets = false, overAnything = false))
         assertEquals(DockSpans.Overlap.WIDGETS, of(overWidgets = true, overAnything = false))
         assertEquals(DockSpans.Overlap.ANYTHING, of(overWidgets = false, overAnything = true))

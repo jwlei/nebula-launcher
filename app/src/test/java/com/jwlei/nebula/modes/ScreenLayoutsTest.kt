@@ -147,7 +147,7 @@ class ScreenLayoutsTest {
         val plain = LauncherPrefs()
 
         val wide = ScreenLayouts.onScreen(set, ScreenKind.WIDE.key)
-        assertEquals(listOf(8, plain.gridRows, 7), listOf(wide.gridCols, wide.gridRows, wide.dockCount))
+        assertEquals(listOf(8, plain.home.gridRows, 7), listOf(wide.home.gridCols, wide.home.gridRows, wide.dockCount))
         assertEquals(set, ScreenLayouts.onScreen(set, ScreenKind.MAIN.key))
         assertEquals(set, ScreenLayouts.onScreen(set, ScreenKind.LANDSCAPE.key))
     }
@@ -155,7 +155,7 @@ class ScreenLayoutsTest {
     // Nothing set is nothing stored, and the settings survive the pref.
     @Test
     fun theSettingsAreKeptInTheHomeScreensPref() {
-        assertEquals("", prefs(ScreenSettings()).homeScreens)
+        assertEquals("", prefs(ScreenSettings()).home.homeScreens)
         val gridded = ScreenSettings().withGrid(ScreenKind.WIDE, ScreenGrid(cols = 8))
         val cleared = gridded.withGrid(ScreenKind.WIDE, ScreenGrid())
         assertEquals(ScreenSettings(), cleared)

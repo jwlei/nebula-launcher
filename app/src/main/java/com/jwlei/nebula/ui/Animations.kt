@@ -230,7 +230,7 @@ enum class WallpaperScrollMode {
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
         // "" is ON; the old flag was carried in (RetiredPrefs).
-        fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode = named(prefs.wallpaperScrollMode) ?: ON
+        fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode = named(prefs.home.wallpaperScrollMode) ?: ON
 
         // The scroll position offset() takes, from the pager's position. The
         // infinite-scroll wrap (the last position of a copy sliding onto the next

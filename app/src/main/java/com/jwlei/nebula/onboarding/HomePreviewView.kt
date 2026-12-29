@@ -86,14 +86,14 @@ class HomePreviewView @JvmOverloads constructor(
         val gridTop = (chrome.gridTop ?: topInset) + dp(GRID_TOP_DP)
         val gridBottom = chrome.top - dp(GRID_GAP_DP)
         val sidePad = dp(SIDE_PAD_DP)
-        val cols = prefs.gridCols.coerceAtLeast(1)
-        val rows = prefs.gridRows.coerceAtLeast(1)
+        val cols = prefs.home.gridCols.coerceAtLeast(1)
+        val rows = prefs.home.gridRows.coerceAtLeast(1)
         val cellW = (homeWidth - 2 * sidePad) / cols.toFloat()
         val cellH = (gridBottom - gridTop) / rows.toFloat()
 
         // Placed as the home screen places them: an item off this grid
         // takes the cell it would be fitted to there.
-        WorkspaceGeometry.fitted(model, cols, rows, prefs.subgrid, prefs.widgetPrecision).items
+        WorkspaceGeometry.fitted(model, cols, rows, prefs.home.subgrid, prefs.widgetPrecision).items
             .filter { it.container == ContainerType.WORKSPACE && it.page == 0 }
             .forEach { item ->
                 val rect = WorkspaceGeometry.itemRect(item, cols, rows)

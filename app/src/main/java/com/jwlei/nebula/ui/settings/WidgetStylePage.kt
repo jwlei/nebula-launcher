@@ -59,7 +59,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     // is locked; Undo puts back what it had.
     private fun reset() {
         val before = WidgetSnapshot.take(held)
-        val whole = held.stacked() && !held.prefs().desktopLocked
+        val whole = held.stacked() && !held.prefs().home.desktopLocked
         // A panel goes back to the panel's default, any other widget to no look.
         if (held.panel) {
             BlurPanels.save(held.context, held.id, BlurPanelConfig())
@@ -69,7 +69,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
         clock.reset()
         own.reset()
         folderRows.reset()
-        if (!held.prefs().desktopLocked) {
+        if (!held.prefs().home.desktopLocked) {
             stack.reset()
             held.viewModel.setWidgetMargins(held.target.itemId, null)
             held.viewModel.setWidgetScale(held.target.itemId, null)

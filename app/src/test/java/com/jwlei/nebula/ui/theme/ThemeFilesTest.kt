@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
@@ -75,13 +76,15 @@ class ThemeFilesTest {
     fun wearingAThemeLeavesEverythingButTheLook() {
         val spaced = StyleConfig(spacing = mapOf(SurfaceId.DOCK to Spacing(marginSide = 12)))
         val mine = HomeScreens.withList(
-            LauncherPrefs(gridCols = 7, gridRows = 4, iconPack = "com.pack", styleConfig = spaced.encode())
+            LauncherPrefs(
+                home = HomePrefs(gridCols = 7, gridRows = 4), iconPack = "com.pack", styleConfig = spaced.encode()
+            )
         ) { copy(favorites = listOf(Favorite(app = "com.bank/Main")), marginSide = 30) }
 
         val theme = ThemeFiles.of(styled(), "Dusk")
         val after = worn(mine, theme)
 
-        assertEquals(listOf(7, 4, "com.pack"), listOf(after.gridCols, after.gridRows, after.iconPack))
+        assertEquals(listOf(7, 4, "com.pack"), listOf(after.home.gridCols, after.home.gridRows, after.iconPack))
         assertEquals(spaced.spacing, StyleConfig.decode(after.styleConfig).spacing)
         val list = HomeScreens.list(after)
         assertEquals(listOf(Favorite(app = "com.bank/Main")), list.favorites)
@@ -191,7 +194,7 @@ class ThemeFilesTest {
     // theme has no business with: each is left as the phone has it.
     @Test
     fun aFilesBadValuesAreLeftOut() {
-        val mine = LauncherPrefs(gridCols = 7, labelColor = "#FF445566", dockBgOpacity = 0.55f)
+        val mine = LauncherPrefs(home = HomePrefs(gridCols = 7), labelColor = "#FF445566", dockBgOpacity = 0.55f)
         val theme = ThemeFile(
             nebulaTheme = 1,
             prefs = mapOf(
@@ -204,7 +207,7 @@ class ThemeFilesTest {
         )
         val after = worn(mine, theme)
 
-        assertEquals(7, after.gridCols)
+        assertEquals(7, after.home.gridCols)
         assertEquals("#FF445566", after.labelColor)
         assertEquals(0.55f, after.dockBgOpacity)
         assertEquals(mine.dockBgStyle, after.dockBgStyle)

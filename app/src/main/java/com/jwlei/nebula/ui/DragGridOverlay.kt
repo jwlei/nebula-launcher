@@ -90,8 +90,8 @@ internal class DragGridOverlay(private val currentState: () -> LauncherUiState) 
         // The grid views fill the page, so page coordinates are theirs.
         val layout = GridLayout(
             canvas.left.toFloat(), canvas.top.toFloat(),
-            canvas.width / prefs.gridCols.toFloat(), canvas.height / prefs.gridRows.toFloat(),
-            prefs.gridCols, prefs.gridRows, page.resources.displayMetrics.density, screenAround(page)
+            canvas.width / prefs.home.gridCols.toFloat(), canvas.height / prefs.home.gridRows.toFloat(),
+            prefs.home.gridCols, prefs.home.gridRows, page.resources.displayMetrics.density, screenAround(page)
         )
         val timing = DropFrameView.Timing(
             Animations.duration(prefs, SLIDE_MS), Animations.duration(prefs, FADE_MS),

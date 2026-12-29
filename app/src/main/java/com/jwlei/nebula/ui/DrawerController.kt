@@ -3584,7 +3584,7 @@ class DrawerController(
         // Under a locked desktop the drawer still rearranges, but nothing
         // goes on to the home screen: no way there is shown or taken.
         val home = HomeDropMark(
-            root, binding.drawerSheet, rows.area, look, open = !viewModel.state.value.prefs.desktopLocked
+            root, binding.drawerSheet, rows.area, look, open = !viewModel.state.value.prefs.home.desktopLocked
         )
         // Nebula: asked once for the drag, not at each step of it.
         val dockRules by lazy(LazyThreadSafetyMode.NONE) {
@@ -5167,7 +5167,7 @@ class DrawerController(
         if (!prefs.drawerMatchDesktop) return scale
         val box = (context.dp(IconFitRoom.BASE_DP) * scale).toInt()
         val fit = IconFitRoom.desktopFit(
-            prefs.gridCols, prefs.gridRows, box, context.dp(IconFitRoom.PADDING_DP)
+            prefs.home.gridCols, prefs.home.gridRows, box, context.dp(IconFitRoom.PADDING_DP)
         )
         return scale * fit
     }

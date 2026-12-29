@@ -47,7 +47,7 @@ class ComparedHomesTest {
         assertTrue(diff.added.isEmpty() && diff.removed.isEmpty() && !diff.moved && !diff.edited)
         assertFalse(homes.otherScreens || homes.otherStyles)
         assertEquals(emptyList<SetupChanges.Part>(), SetupChanges.between(homes.then, homes.now))
-        assertEquals(9, homes.then.prefs.gridCols)
+        assertEquals(9, homes.then.prefs.home.gridCols)
         assertEquals(listOf("maps"), names(homes.shown))
     }
 
@@ -58,7 +58,7 @@ class ComparedHomesTest {
         assertTrue(PlacedDiff.home(homes.then, homes.now).added.isEmpty())
 
         // The main screen's grid with it, which this one's stands in for.
-        val grid = ComparedHomes(Setup(upright(), screens.copy(gridCols = 4)), Setup(turned(), screens))
+        val grid = ComparedHomes(Setup(upright(), screens.withHome { copy(gridCols = 4) }), Setup(turned(), screens))
         assertTrue(grid.otherScreens)
     }
 

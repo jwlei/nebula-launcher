@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.Gesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -31,17 +33,19 @@ class FeedSwipeTest {
     @Test
     fun withTheFeedOffOrPagesThatLoopNothingIsSaidOfTheFeed() {
         assertFalse(FeedSwipe.pastFeed(Gesture.SWIPE_RIGHT, rtl = false, off, pages = 2))
-        assertFalse(FeedSwipe.pastFeed(Gesture.SWIPE_RIGHT, rtl = false, on.copy(infiniteScroll = true), pages = 2))
+        assertFalse(
+            FeedSwipe.pastFeed(Gesture.SWIPE_RIGHT, rtl = false, on.withHome { copy(infiniteScroll = true) }, pages = 2)
+        )
     }
 
     // Loop home pages takes both, but one page alone doesn't loop.
     @Test
     fun loopingPagesTakeTheSwipesFromTwoPagesUp() {
-        val looping = LauncherPrefs(infiniteScroll = true)
+        val looping = LauncherPrefs(home = HomePrefs(infiniteScroll = true))
 
         assertEquals(R.string.gesture_left_right_looping, FeedSwipe.looping(looping, pages = 2))
         assertNull(FeedSwipe.looping(looping, pages = 1))
-        assertNull(FeedSwipe.looping(LauncherPrefs(infiniteScroll = false), pages = 2))
+        assertNull(FeedSwipe.looping(LauncherPrefs(home = HomePrefs(infiniteScroll = false)), pages = 2))
     }
 
     // Else the feed's tip tells of a swipe that lands on the last page.
@@ -49,8 +53,8 @@ class FeedSwipeTest {
     fun aSwipePastTheFirstPageOpensTheFeedOnlyWhereThePagesEnd() {
         assertTrue(FeedSwipe.opensFeed(on, pages = 2))
         assertFalse(FeedSwipe.opensFeed(off, pages = 2))
-        assertFalse(FeedSwipe.opensFeed(on.copy(infiniteScroll = true), pages = 2))
-        assertTrue(FeedSwipe.opensFeed(on.copy(infiniteScroll = true), pages = 1))
+        assertFalse(FeedSwipe.opensFeed(on.withHome { copy(infiniteScroll = true) }, pages = 2))
+        assertTrue(FeedSwipe.opensFeed(on.withHome { copy(infiniteScroll = true) }, pages = 1))
     }
 
     // The Gestures page's names say where the swipe works; an icon's don't.

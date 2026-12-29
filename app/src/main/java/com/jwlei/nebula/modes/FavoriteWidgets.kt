@@ -79,7 +79,9 @@ object FavoriteWidgets {
     ) {
         val (id, info) = added
         val prefs = viewModel.state.value.prefs
-        val spans = WidgetSizing.defaultSpans(context, info, cell.first, cell.second, prefs.gridCols, prefs.gridRows)
+        val spans = WidgetSizing.defaultSpans(
+            context, info, cell.first, cell.second, prefs.home.gridCols, prefs.home.gridRows
+        )
         val rows = (spans.second * cell.second / context.dp(FavoritesSection.ROW_DP)).coerceIn(1, MAX_ROWS)
         val label = info.loadLabel(context.packageManager).orEmpty().ifBlank { context.getString(R.string.widget) }
         val widget = FavoriteWidget(id, info.provider.flattenToString(), label, spans.first, rows)

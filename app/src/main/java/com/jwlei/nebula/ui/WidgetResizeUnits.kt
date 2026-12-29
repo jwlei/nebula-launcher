@@ -44,7 +44,7 @@ object WidgetResizeUnits {
 
     fun frame(item: LauncherItem, prefs: LauncherPrefs, cellWidth: Float, cellHeight: Float): Frame {
         if (item.itemType != ItemType.WIDGET) {
-            return icon(item, WidgetUnits.steps(prefs.widgetPrecision, prefs.subgrid, cellWidth, cellHeight))
+            return icon(item, WidgetUnits.steps(prefs.widgetPrecision, prefs.home.subgrid, cellWidth, cellHeight))
         }
         val units = of(item, prefs, cellWidth, cellHeight)
         val drag = WidgetDrag.steps(item, prefs, cellWidth, cellHeight)

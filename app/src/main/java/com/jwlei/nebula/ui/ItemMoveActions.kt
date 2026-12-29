@@ -103,8 +103,8 @@ class ItemMoveActions(private val host: Host) {
     }
 
     private fun pageChanges(state: LauncherUiState, widget: LauncherItem): List<WidgetChange> {
-        val cols = state.prefs.gridCols
-        val rows = state.prefs.gridRows
+        val cols = state.prefs.home.gridCols
+        val rows = state.prefs.home.gridRows
         val r = WorkspaceGeometry.itemRect(widget, cols, rows)
         val width = r.right - r.left
         val height = r.bottom - r.top
@@ -122,7 +122,7 @@ class ItemMoveActions(private val host: Host) {
 
     // Nothing while the desktop is locked: it refuses a drag, and so these.
     private fun movable(state: LauncherUiState, itemId: String): LauncherItem? =
-        state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.desktopLocked }
+        state.model.items.firstOrNull { it.id == itemId }.takeUnless { state.prefs.home.desktopLocked }
 
     // Nebula: the host's everyday rows, then the moves of its own.
     private fun actions(context: Context, itemId: String): List<IconAction> =
@@ -132,8 +132,8 @@ class ItemMoveActions(private val host: Host) {
         }
 
     private fun grid(state: LauncherUiState) = AccessibleMoves.Grid(
-        state.prefs.gridCols,
-        state.prefs.gridRows,
+        state.prefs.home.gridCols,
+        state.prefs.home.gridRows,
         if (state.prefs.dockEnabled) DockRows.slots(state.prefs) else 0,
         DockRows.rows(state.prefs),
         state.prefs.dockPages.coerceAtLeast(1)

@@ -80,8 +80,8 @@ class HomeImportTest {
     fun droppingOntoOtherItemsIsTurnedOnWhereItWasAndNeverOff() {
         val over = convert(prefs = mapOf("widget_overlap" to "true", "widget_overlap_when_placing" to "false")).prefs
         assertTrue(over.widgetOverlap)
-        assertFalse(over.overlapWhenPlacing)
-        assertTrue(convert(prefs = mapOf("widget_overlap_when_placing" to "true")).prefs.overlapWhenPlacing)
+        assertFalse(over.home.overlapWhenPlacing)
+        assertTrue(convert(prefs = mapOf("widget_overlap_when_placing" to "true")).prefs.home.overlapWhenPlacing)
         val on = base.copy(widgetOverlap = true)
         val off = BackupContents(mapOf("favorites" to emptyList()), mapOf("widget_overlap" to "false"))
         assertTrue(LayoutConverter.convert(BackupLayouts.layout(off)!!, on, phone).prefs.widgetOverlap)

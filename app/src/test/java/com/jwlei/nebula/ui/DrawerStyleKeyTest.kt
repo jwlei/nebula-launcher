@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -63,7 +64,7 @@ class DrawerStyleKeyTest {
         assertNewStyle("swipe between tabs in pages") { it.copy(drawerExtras = pageTabs) }
         val atBottom = DrawerExtras(grow = DrawerGrow.BOTTOM).encode()
         assertNewStyle("position of the apps") { it.copy(drawerExtras = atBottom) }
-        assertNewStyle("home effect") { it.copy(scrollEffect = other(it.scrollEffect)) }
+        assertNewStyle("home effect") { it.withHome { copy(scrollEffect = other(it.home.scrollEffect)) } }
     }
 
     private inline fun <reified T : Enum<T>> other(now: T): T = enumValues<T>().first { it != now }

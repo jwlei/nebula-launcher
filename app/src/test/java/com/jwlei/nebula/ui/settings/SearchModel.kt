@@ -171,7 +171,7 @@ internal object SearchModel {
         toggle(R.string.desktop_auto_relock, R.string.lock_relock_summary).nested(),
         toggle(R.string.auto_add_apps),
         row(R.string.new_apps_to),
-        row(R.string.drop_overlap).waitsOn(R.string.lock_home_layout) { it.desktopLocked },
+        row(R.string.drop_overlap).waitsOn(R.string.lock_home_layout) { it.home.desktopLocked },
         toggle(R.string.drag_actions, R.string.drop_targets_summary),
         toggle(R.string.show_blank_icons, R.string.show_blank_icons_summary),
         label(R.string.group_system),

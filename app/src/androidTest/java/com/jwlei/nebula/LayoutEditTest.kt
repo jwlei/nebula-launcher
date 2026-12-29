@@ -148,9 +148,9 @@ class LayoutEditTest {
 
     @Test
     fun anIconDragsToAFreeCell() {
-        assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
-        val cols = prefsBefore.gridCols
-        val rows = prefsBefore.gridRows
+        assumeFalse("the desktop is locked", prefsBefore.home.desktopLocked)
+        val cols = prefsBefore.home.gridCols
+        val rows = prefsBefore.home.gridRows
         val page = modelBefore.defaultPage
         val icon = iconsOnPage(page).firstOrNull()
         val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, cols, rows)
@@ -162,8 +162,8 @@ class LayoutEditTest {
         // itself sits before anything is dragged by it.
         val pager = device.findObject(By.res(appId, "workspacePager")).visibleBounds
         val density = context.resources.displayMetrics.density
-        val padH = (prefsBefore.desktopPaddingH * density).toInt()
-        val padV = (prefsBefore.desktopPaddingV * density).toInt()
+        val padH = (prefsBefore.home.desktopPaddingH * density).toInt()
+        val padV = (prefsBefore.home.desktopPaddingV * density).toInt()
         val cellW = (pager.width() - padH * 2) / cols.toFloat()
         val cellH = (pager.height() - padV * 2) / rows.toFloat()
         fun onScreen(cellX: Float, cellY: Float) =
@@ -184,9 +184,9 @@ class LayoutEditTest {
 
     @Test
     fun savingMembersReturnsToTheUpdatedFolder() {
-        assumeFalse(prefsBefore.desktopLocked)
-        val cols = prefsBefore.gridCols
-        val rows = prefsBefore.gridRows
+        assumeFalse(prefsBefore.home.desktopLocked)
+        val cols = prefsBefore.home.gridCols
+        val rows = prefsBefore.home.gridRows
         val page = modelBefore.defaultPage
         val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, cols, rows)
         assumeNotNull("no free cell for the folder", free)
@@ -221,9 +221,9 @@ class LayoutEditTest {
 
     @Test
     fun movingAWidgetKeepsResizeActionsAndItsSize() {
-        assumeFalse(prefsBefore.desktopLocked)
-        val cols = prefsBefore.gridCols
-        val rows = prefsBefore.gridRows
+        assumeFalse(prefsBefore.home.desktopLocked)
+        val cols = prefsBefore.home.gridCols
+        val rows = prefsBefore.home.gridRows
         val page = modelBefore.defaultPage
         val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 2, 2, cols, rows)
         assumeNotNull(free)
@@ -496,11 +496,11 @@ class LayoutEditTest {
 
     @Test
     fun aScreenReaderMovesAnIconWithMoveItem() {
-        assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
+        assumeFalse("the desktop is locked", prefsBefore.home.desktopLocked)
         val page = modelBefore.defaultPage
         // An icon, and a free cell on its page other than its own.
         val choice = iconsOnPage(page).firstNotNullOfOrNull { icon ->
-            PlacementSpots.page(modelBefore, icon, page, prefsBefore.gridCols, prefsBefore.gridRows)
+            PlacementSpots.page(modelBefore, icon, page, prefsBefore.home.gridCols, prefsBefore.home.gridRows)
                 .filterIsInstance<PlacementSpots.Cell>()
                 .firstOrNull { it.cellX != icon.cellX || it.cellY != icon.cellY }
                 ?.let { icon to it }
@@ -550,7 +550,7 @@ class LayoutEditTest {
     // options"), so a screen reader says it opened.
     @Test
     fun theLongPressMenuIsNamed() {
-        assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
+        assumeFalse("the desktop is locked", prefsBefore.home.desktopLocked)
         val icon = iconsOnPage(modelBefore.defaultPage).firstOrNull()
         assumeNotNull("no icon on the main page", icon)
         val node = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon?.label }
@@ -566,11 +566,13 @@ class LayoutEditTest {
     // the card would move it.
     @Test
     fun aFolderAppMovesByItsScreenReaderAction() {
-        assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
+        assumeFalse("the desktop is locked", prefsBefore.home.desktopLocked)
         // A folder of two of its own in a free cell of the main page; the
         // layout goes back as it was after (putTheLayoutBack).
         val page = modelBefore.defaultPage
-        val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, prefsBefore.gridCols, prefsBefore.gridRows)
+        val free = WorkspaceGeometry.findFreeCell(
+            modelBefore, page, 1, 1, prefsBefore.home.gridCols, prefsBefore.home.gridRows
+        )
         assumeNotNull("no free cell on the main page", free)
         val folder = LauncherItem(
             id = "a11y-folder-fixture", itemType = ItemType.FOLDER, label = "Reader folder",
@@ -925,7 +927,7 @@ class LayoutEditTest {
     // The cell an icon is shown in, by its top-left corner; whole numbers
     // for one sitting on the grid.
     private fun cellOf(item: LauncherItem): Pair<Float, Float> =
-        WorkspaceGeometry.itemRect(item, prefsBefore.gridCols, prefsBefore.gridRows).let { it.left to it.top }
+        WorkspaceGeometry.itemRect(item, prefsBefore.home.gridCols, prefsBefore.home.gridRows).let { it.left to it.top }
 
     private fun sitsOn(item: LauncherItem, cellX: Int, cellY: Int): Boolean =
         cellOf(item).let { (x, y) -> abs(x - cellX) < NEAR && abs(y - cellY) < NEAR }

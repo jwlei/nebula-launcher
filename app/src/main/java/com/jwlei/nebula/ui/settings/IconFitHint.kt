@@ -22,7 +22,7 @@ class IconFitHint(private val context: Context) {
 
     // The desktop's icons, and the drawer's while it follows the desktop.
     fun desktop(prefs: LauncherPrefs): CharSequence? {
-        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows)
+        val cell = IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows)
         val fitted = cell != null && IconFitRoom.desktopFitted(
             cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(ICON_PADDING_DP)
         )

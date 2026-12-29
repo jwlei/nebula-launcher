@@ -68,7 +68,7 @@ internal class PlacedFolder(
             onEdit = onEditSwipe,
             toOpen = EditableFolder.ToOpen(opens = { it }) { viewModel.setFolderSwipeToOpen(item.id, it) }
                 .takeIf { isFolder }
-        ).takeUnless { viewModel.state.value.prefs.desktopLocked }
+        ).takeUnless { viewModel.state.value.prefs.home.desktopLocked }
 
     override fun named(typed: String): String = FolderEdits.placedName(item, typed)
 

@@ -155,7 +155,9 @@ internal object OnboardingChoices {
             private const val ROOMY_SCALE = 1.25f
 
             fun of(prefs: LauncherPrefs, profile: DeviceProfile): Density? =
-                entries.firstOrNull { prefs.gridCols == it.cols(profile) && prefs.gridRows == it.rows(profile) }
+                entries.firstOrNull {
+                    prefs.home.gridCols == it.cols(profile) && prefs.home.gridRows == it.rows(profile)
+                }
         }
     }
 

@@ -81,7 +81,7 @@ class DockWidgetDrops(
         val grid = DockSpans.Grid.of(state.prefs)
         return when (payload) {
             is DragPayload.ExistingItem -> itemOf(payload)?.takeIf { it.itemType == ItemType.WIDGET }?.let { item ->
-                val page = state.prefs.gridCols to state.prefs.gridRows
+                val page = state.prefs.home.gridCols to state.prefs.home.gridRows
                 Probe(DockSpans.docked(state.model, item.id, hit, grid, page), item.id)
             }
             is DragPayload.NewWidget -> takes(payload.info).takeIf { it }?.let {

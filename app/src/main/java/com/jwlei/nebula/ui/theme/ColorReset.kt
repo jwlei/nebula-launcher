@@ -32,7 +32,7 @@ object ColorReset {
     fun toPlain(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withoutColors().encode()),
         PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig)).encode()),
-        PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { ListColors().on(this) }.homeScreens),
+        PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { ListColors().on(this) }.home.homeScreens),
         PrefWrite(Pref.paletteSource, plain.paletteSource),
         PrefWrite(Pref.paletteSeed, plain.paletteSeed),
         PrefWrite(Pref.accentColor, plain.accentColor),
@@ -48,7 +48,7 @@ object ColorReset {
         PrefWrite(Pref.labelShadowStrength, plain.labelShadowStrength),
         PrefWrite(Pref.badgeColor, plain.badgeColor),
         PrefWrite(Pref.badgeTextColor, plain.badgeTextColor),
-        PrefWrite(Pref.pageIndicatorColor, plain.pageIndicatorColor),
+        PrefWrite(Pref.pageIndicatorColor, plain.home.pageIndicatorColor),
         PrefWrite(Pref.drawerScrubberColor, plain.drawerScrubberColor),
         PrefWrite(Pref.drawerAlphabetColor, plain.drawerAlphabetColor),
         PrefWrite(Pref.feedShadeColor, plain.feedShadeColor),

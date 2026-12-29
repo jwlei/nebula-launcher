@@ -119,7 +119,7 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
 
     // Why a layout row can't change it now: the home screen is locked, as
     // its menu keeps its margin and scale then.
-    val locked: (LauncherPrefs) -> Int? = { if (it.desktopLocked) R.string.desktop_locked_toast else null }
+    val locked: (LauncherPrefs) -> Int? = { if (it.home.desktopLocked) R.string.desktop_locked_toast else null }
 }
 
 // Nebula: its built-in panel off as next brings a background, which it

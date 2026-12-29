@@ -28,7 +28,7 @@ object DesktopLock {
 
     // True, with the "locked" message, when the layout is locked.
     fun refused(context: Context, viewModel: LauncherViewModel): Boolean {
-        if (!viewModel.state.value.prefs.desktopLocked) return false
+        if (!viewModel.state.value.prefs.home.desktopLocked) return false
         tellLocked(context, viewModel)
         return true
     }
@@ -63,7 +63,7 @@ object DesktopLock {
     // Unlocks for a change made now; true when Relock automatically will
     // lock it again.
     fun unlock(viewModel: LauncherViewModel): Boolean {
-        val relocks = viewModel.state.value.prefs.desktopAutoRelock
+        val relocks = viewModel.state.value.prefs.home.desktopAutoRelock
         viewModel.set(Pref.desktopLocked, false)
         relockPending = relocks
         return relocks
@@ -74,7 +74,7 @@ object DesktopLock {
     fun relockIfPending(viewModel: LauncherViewModel) {
         if (!relockPending) return
         relockPending = false
-        if (!viewModel.state.value.prefs.desktopLocked) viewModel.set(Pref.desktopLocked, true)
+        if (!viewModel.state.value.prefs.home.desktopLocked) viewModel.set(Pref.desktopLocked, true)
     }
 
     // Lock layout set by hand, in Settings or in edit mode: that is the

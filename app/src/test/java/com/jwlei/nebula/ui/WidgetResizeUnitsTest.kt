@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
@@ -13,19 +14,25 @@ class WidgetResizeUnitsTest {
 
     @Test
     fun wholeCellsWithSubgridOff() {
-        assertEquals(WidgetUnits.Steps(1, 1), WidgetResizeUnits.of(widget, LauncherPrefs(subgrid = false), 100f, 100f))
+        assertEquals(
+            WidgetUnits.Steps(1, 1),
+            WidgetResizeUnits.of(widget, LauncherPrefs(home = HomePrefs(subgrid = false)), 100f, 100f)
+        )
     }
 
     @Test
     fun halfCellsWithSubgridOn() {
-        assertEquals(WidgetUnits.Steps(2, 2), WidgetResizeUnits.of(widget, LauncherPrefs(subgrid = true), 100f, 100f))
+        assertEquals(
+            WidgetUnits.Steps(2, 2),
+            WidgetResizeUnits.of(widget, LauncherPrefs(home = HomePrefs(subgrid = true)), 100f, 100f)
+        )
     }
 
     // #536: a widget left on half cells after Subgrid went off.
     @Test
     fun aWidgetOnHalfCellsIsResizedInHalves() {
         val onHalves = WidgetUnits.withSteps(widget, WidgetUnits.Steps(2, 2))
-        val subgridOff = LauncherPrefs(subgrid = false)
+        val subgridOff = LauncherPrefs(home = HomePrefs(subgrid = false))
         assertEquals(WidgetUnits.Steps(2, 2), WidgetResizeUnits.of(onHalves, subgridOff, 100f, 100f))
     }
 

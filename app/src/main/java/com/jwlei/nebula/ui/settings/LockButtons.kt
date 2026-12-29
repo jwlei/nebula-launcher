@@ -22,7 +22,7 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
 
     // Each answers with the text that says what is now locked or unlocked.
     fun toggleHome(): Int {
-        val lock = !viewModel.state.value.prefs.desktopLocked
+        val lock = !viewModel.state.value.prefs.home.desktopLocked
         DesktopLock.setByHand(viewModel, lock)
         return if (lock) R.string.lock_home_done else R.string.unlock_home_done
     }
@@ -42,7 +42,7 @@ class LockButtons(private val viewModel: LauncherViewModel) : SettingItem() {
         fun bind(item: LockButtons, prefs: LauncherPrefs) {
             binding.lockHome.setOnClickListener { say(item.toggleHome()) }
             binding.lockDrawer.setOnClickListener { say(item.toggleDrawer()) }
-            show(binding.lockHome, prefs.desktopLocked, R.string.unlock_home, R.string.lock_home)
+            show(binding.lockHome, prefs.home.desktopLocked, R.string.unlock_home, R.string.lock_home)
             show(binding.lockDrawer, DrawerExtras.of(prefs).locked, R.string.unlock_drawer, R.string.lock_drawer)
         }
 

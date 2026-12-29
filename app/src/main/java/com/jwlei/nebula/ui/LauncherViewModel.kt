@@ -347,7 +347,7 @@ class LauncherViewModel(
             // from the main thread.
             preferences.flow.collect { prefs -> lookRefresh.withLock {
                 WorkspaceGeometry.allowWidgetOverlap = prefs.widgetOverlap
-                WorkspaceGeometry.allowPlacementOverlap = prefs.overlapWhenPlacing
+                WorkspaceGeometry.allowPlacementOverlap = prefs.home.overlapWhenPlacing
                 val packChanged = prefs.iconPack != appliedIconPack
                 val shapeChanged = prefs.iconShape != appliedIconShape ||
                     prefs.iconShapeCustom != appliedIconShapeCustom
@@ -692,11 +692,11 @@ class LauncherViewModel(
             val prefs = com.jwlei.nebula.modes.ScreenLayouts.onScreen(
                 preferences.flow.first(), repository.modelFlow.first().screen
             )
-            if (!prefs.autoAddApps) return@launch
+            if (!prefs.home.autoAddApps) return@launch
             // Nebula: nor a private or hidden app installed again.
             val app = catalog.mainActivityFor(packageName, userSerial)
                 ?.takeIf { com.jwlei.nebula.data.AutoAdd.mayShow(prefs, hiddenKey(it)) } ?: return@launch
-            repository.autoAddApp(app, prefs.gridCols, prefs.gridRows)
+            repository.autoAddApp(app, prefs.home.gridCols, prefs.home.gridRows)
         }
     }
 
@@ -898,7 +898,7 @@ class LauncherViewModel(
     // is on this grid, rounded up to a fifth as iconResolution is.
     fun largeIconResolution(prefs: com.jwlei.nebula.data.LauncherPrefs, normal: Float): Float {
         val screenDp = getApplication<Application>().resources.configuration.smallestScreenWidthDp
-        val blockDp = screenDp / prefs.gridCols.coerceAtLeast(1).toFloat() * largest.side.coerceAtLeast(2)
+        val blockDp = screenDp / prefs.home.gridCols.coerceAtLeast(1).toFloat() * largest.side.coerceAtLeast(2)
         val density = getApplication<Application>().resources.displayMetrics.density
         val large = LargeIcons.Sharpness.resolution(
             blockDp * density, ICON_BASE_DP * density, largest.count,
@@ -1059,7 +1059,7 @@ class LauncherViewModel(
             val grid = com.jwlei.nebula.data.DockSpans.Grid.of(current.prefs)
             return com.jwlei.nebula.data.DockLayers.stacking(current.model, item.id, grid)
         }
-        return WorkspaceGeometry.stacking(current.model, item, current.prefs.gridCols, current.prefs.gridRows)
+        return WorkspaceGeometry.stacking(current.model, item, current.prefs.home.gridCols, current.prefs.home.gridRows)
     }
 
     fun restackItem(itemId: String, toFront: Boolean) = persist { repository.restackItem(itemId, toFront) }
@@ -1094,7 +1094,7 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.addAppToWorkspace(
-                app, page, cellX, cellY, prefs.gridCols, prefs.gridRows,
+                app, page, cellX, cellY, prefs.home.gridCols, prefs.home.gridRows,
                 workspaceX, workspaceY, displace, mergeFolders, mergeTargetId
             )
         }
@@ -1117,7 +1117,7 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.addShortcutToWorkspace(
-                app, shortcutId, label, page, cellX, cellY, prefs.gridCols, prefs.gridRows,
+                app, shortcutId, label, page, cellX, cellY, prefs.home.gridCols, prefs.home.gridRows,
                 workspaceX, workspaceY, iconBase64, displace, mergeFolders, mergeTargetId
             )
         }
@@ -1134,7 +1134,7 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.addShortcutToDock(
-                app, shortcutId, label, iconBase64, rank, prefs.gridCols, prefs.gridRows, preferredPage
+                app, shortcutId, label, iconBase64, rank, prefs.home.gridCols, prefs.home.gridRows, preferredPage
             )
         }
     }
@@ -1160,7 +1160,8 @@ class LauncherViewModel(
         val contents = folderCopy(group, apps)
         viewModelScope.launch {
             repository.addFolderToWorkspace(
-                group, contents, page, cellX, cellY, prefs.gridCols, prefs.gridRows, workspaceX, workspaceY, displace
+                group, contents, page, cellX, cellY, prefs.home.gridCols, prefs.home.gridRows, workspaceX, workspaceY,
+                displace
             )
         }
     }
@@ -1169,7 +1170,7 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         val contents = folderCopy(group, apps)
         viewModelScope.launch {
-            repository.addFolderToDock(group, contents, rank, prefs.gridCols, prefs.gridRows, preferredPage)
+            repository.addFolderToDock(group, contents, rank, prefs.home.gridCols, prefs.home.gridRows, preferredPage)
         }
     }
 
@@ -1188,14 +1189,16 @@ class LauncherViewModel(
         viewModelScope.launch {
             repository.addIntentItemToWorkspace(
                 intentUri, label, iconBase64, page, cellX, cellY,
-                prefs.gridCols, prefs.gridRows, workspaceX, workspaceY, displace
+                prefs.home.gridCols, prefs.home.gridRows, workspaceX, workspaceY, displace
             )
         }
     }
 
     fun addAppToDock(app: LaunchableApp, rank: Int, preferredPage: Int = 0) {
         val prefs = state.value.prefs
-        viewModelScope.launch { repository.addAppToDock(app, rank, prefs.gridCols, prefs.gridRows, preferredPage) }
+        viewModelScope.launch {
+            repository.addAppToDock(app, rank, prefs.home.gridCols, prefs.home.gridRows, preferredPage)
+        }
     }
 
     // A placed widget onto `rect` (in cells, half ones included).
@@ -1206,7 +1209,9 @@ class LauncherViewModel(
         displace: List<WorkspaceGeometry.ReorderMove>
     ) {
         val prefs = state.value.prefs
-        viewModelScope.launch { repository.moveWidget(itemId, page, rect, prefs.gridCols, prefs.gridRows, displace) }
+        viewModelScope.launch {
+            repository.moveWidget(itemId, page, rect, prefs.home.gridCols, prefs.home.gridRows, displace)
+        }
     }
 
     fun moveItemToWorkspace(
@@ -1223,7 +1228,7 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.moveItemToWorkspace(
-                itemId, page, cellX, cellY, prefs.gridCols, prefs.gridRows,
+                itemId, page, cellX, cellY, prefs.home.gridCols, prefs.home.gridRows,
                 workspaceX, workspaceY, displace, mergeFolders, mergeTargetId
             )
         }
@@ -1239,7 +1244,7 @@ class LauncherViewModel(
     fun moveWidgetToDock(itemId: String, hit: Int) {
         val prefs = state.value.prefs
         val grid = com.jwlei.nebula.data.DockSpans.Grid.of(prefs)
-        persist { repository.moveWidgetToDock(itemId, hit, grid, prefs.gridCols to prefs.gridRows) }
+        persist { repository.moveWidgetToDock(itemId, hit, grid, prefs.home.gridCols to prefs.home.gridRows) }
     }
 
     fun addWidgetToDock(widget: LauncherItem, hit: Int, onRefused: () -> Unit) {
@@ -1322,8 +1327,8 @@ class LauncherViewModel(
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.addWidget(
-                page, cellX, cellY, prefs.gridCols, prefs.gridRows, appWidgetId, provider, label, spanX, spanY,
-                displace, userSerial, stackStyle
+                page, cellX, cellY, prefs.home.gridCols, prefs.home.gridRows, appWidgetId, provider, label, spanX,
+                spanY, displace, userSerial, stackStyle
             )
         }
     }
@@ -1357,8 +1362,8 @@ class LauncherViewModel(
         if (moved != null && bound(moved, prefs.searchBarWidgetProvider)) {
             preferences.setSearchBarWidget(moved, prefs.searchBarWidgetProvider)
         }
-        val favorites = com.jwlei.nebula.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).homeScreens
-        if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
+        val favorites = com.jwlei.nebula.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).home.homeScreens
+        if (favorites != prefs.home.homeScreens) preferences.set(Pref.homeScreens, favorites)
         // Nebula: the drawer dock's widgets too, which it keeps by id alone:
         // they follow the map where the new id is a widget of the launcher's.
         preferences.updateDrawerExtras { extras ->
@@ -1384,7 +1389,7 @@ class LauncherViewModel(
     fun placeWidgetFinely(itemId: String, rect: WorkspaceGeometry.CellRect, onRefused: () -> Unit = {}) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            if (!repository.placeWidgetFinely(itemId, rect, prefs.gridCols, prefs.gridRows)) onRefused()
+            if (!repository.placeWidgetFinely(itemId, rect, prefs.home.gridCols, prefs.home.gridRows)) onRefused()
         }
     }
 
@@ -1396,7 +1401,9 @@ class LauncherViewModel(
     ) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            if (repository.resizeWidget(itemId, rect, prefs.gridCols, prefs.gridRows)) onSaved() else onRefused()
+            if (
+                repository.resizeWidget(itemId, rect, prefs.home.gridCols, prefs.home.gridRows)
+            ) onSaved() else onRefused()
         }
     }
 
@@ -1424,7 +1431,7 @@ class LauncherViewModel(
     ) = persist {
         gestureEdits.withLock {
             val changed = com.jwlei.nebula.modes.ScreenSettings.edited(preferences.snapshot(), change)
-            preferences.set(Pref.homeScreens, changed.homeScreens)
+            preferences.set(Pref.homeScreens, changed.home.homeScreens)
         }
     }
 
@@ -1443,7 +1450,7 @@ class LauncherViewModel(
         val piece = com.jwlei.nebula.modes.PiecePlaces.listLauncher(
             page, cell, spans, pieceName(com.jwlei.nebula.modes.HomePiece.LIST)
         )
-        repository.addListLauncher(piece, prefs.gridCols, prefs.gridRows, displace)
+        repository.addListLauncher(piece, prefs.home.gridCols, prefs.home.gridRows, displace)
     }
 
     // Nebula: the home search bar's settings, written back whole.
@@ -1457,10 +1464,10 @@ class LauncherViewModel(
     fun addBarPiece(page: Int, atTop: Boolean) = persist {
         val prefs = state.value.prefs
         val piece = com.jwlei.nebula.modes.PiecePlaces.bar(
-            page, if (atTop) 0 else prefs.gridRows - 1, prefs.gridCols,
+            page, if (atTop) 0 else prefs.home.gridRows - 1, prefs.home.gridCols,
             pieceName(com.jwlei.nebula.modes.HomePiece.BAR)
         )
-        repository.addBarPiece(piece, prefs.gridCols, prefs.gridRows)
+        repository.addBarPiece(piece, prefs.home.gridCols, prefs.home.gridRows)
     }
 
     fun removeBarPiece(onDone: () -> Unit) = persist {
@@ -1473,20 +1480,20 @@ class LauncherViewModel(
         val prefs = com.jwlei.nebula.modes.HomeScreens.withList(preferences.snapshot()) {
             copy(letters = letters.copy(onLeft = left))
         }
-        preferences.set(Pref.homeScreens, prefs.homeScreens)
+        preferences.set(Pref.homeScreens, prefs.home.homeScreens)
     }
 
     // Nebula: the A-Z list's own dock, filled the first time before it shows.
     fun setListDock(on: Boolean) = persist {
         if (on) repository.fillListDock()
         val prefs = com.jwlei.nebula.modes.HomeScreens.withList(preferences.snapshot()) { copy(dock = on) }
-        preferences.set(Pref.homeScreens, prefs.homeScreens)
+        preferences.set(Pref.homeScreens, prefs.home.homeScreens)
     }
 
     private fun pieceRoom(prefs: LauncherPrefs): com.jwlei.nebula.modes.PieceRoom {
         val list = com.jwlei.nebula.modes.HomeScreens.list(prefs)
         return com.jwlei.nebula.modes.PieceRoom(
-            prefs.gridCols, prefs.gridRows, list.dock,
+            prefs.home.gridCols, prefs.home.gridRows, list.dock,
             { java.util.UUID.randomUUID().toString() }, ::pieceName
         )
     }
@@ -1588,7 +1595,7 @@ class LauncherViewModel(
     fun moveFolderToDrawer(folderId: String, target: DrawerTarget, onMoved: (FolderMove) -> Unit) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            repository.moveFolderToDrawer(folderId, target, prefs.gridCols, prefs.gridRows)?.let(onMoved)
+            repository.moveFolderToDrawer(folderId, target, prefs.home.gridCols, prefs.home.gridRows)?.let(onMoved)
         }
     }
 
@@ -1649,7 +1656,7 @@ class LauncherViewModel(
             val prefs = preferences.snapshot()
             val mode = com.jwlei.nebula.modes.HomeScreens.mode(prefs)
             val changed = if (mode == LauncherMode.GRID) null else inStyle(prefs, mode)
-            if (changed == null) onGrid() else preferences.set(Pref.homeScreens, changed.homeScreens)
+            if (changed == null) onGrid() else preferences.set(Pref.homeScreens, changed.home.homeScreens)
         }
     }
 
@@ -2751,7 +2758,7 @@ class LauncherViewModel(
         for (p in (start until shown) + (0 until start)) {
             firstFreeWorkspaceCell(p, spanX, spanY)?.let { return FreeSpot(p, it.first, it.second) }
         }
-        val fits = spanX <= current.prefs.gridCols && spanY <= current.prefs.gridRows
+        val fits = spanX <= current.prefs.home.gridCols && spanY <= current.prefs.home.gridRows
         return if (fits && shown < LauncherRepository.MAX_PAGES) FreeSpot(shown, 0, 0) else null
     }
 
@@ -2763,8 +2770,8 @@ class LauncherViewModel(
             page = page,
             spanX = spanX,
             spanY = spanY,
-            cols = current.prefs.gridCols,
-            rows = current.prefs.gridRows
+            cols = current.prefs.home.gridCols,
+            rows = current.prefs.home.gridRows
         )
     }
 

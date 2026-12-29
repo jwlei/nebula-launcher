@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
@@ -16,7 +17,7 @@ class OpenFromIconTest {
     fun itIsOnUntilTurnedOff() {
         assertTrue(OpenFromIcon.isOn(LauncherPrefs()))
         // Stored before the switch came.
-        assertTrue(OpenFromIcon.isOn(LauncherPrefs(homeScreens = """{"mode":"LIST"}""")))
+        assertTrue(OpenFromIcon.isOn(LauncherPrefs(home = HomePrefs(homeScreens = """{"mode":"LIST"}"""))))
         assertFalse(OpenFromIcon.isOn(OpenFromIcon.with(LauncherPrefs(), false)))
     }
 
@@ -24,13 +25,15 @@ class OpenFromIconTest {
     fun turnedOffAndOnAgainNothingIsStored() {
         val off = OpenFromIcon.with(LauncherPrefs(), false)
 
-        assertFalse(HomeScreens.decode(off.homeScreens).openFromIcon)
-        assertEquals("", OpenFromIcon.with(off, true).homeScreens)
+        assertFalse(HomeScreens.decode(off.home.homeScreens).openFromIcon)
+        assertEquals("", OpenFromIcon.with(off, true).home.homeScreens)
     }
 
     @Test
     fun theOtherHomeScreenSettingsStayAsTheyWere() {
-        val list = LauncherPrefs(homeScreens = HomeScreens(experimental = true, mode = LauncherMode.LIST).encode())
+        val list = LauncherPrefs(
+            home = HomePrefs(homeScreens = HomeScreens(experimental = true, mode = LauncherMode.LIST).encode())
+        )
         val off = OpenFromIcon.with(list, false)
 
         assertEquals(LauncherMode.LIST, HomeScreens.mode(off))

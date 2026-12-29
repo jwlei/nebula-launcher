@@ -18,7 +18,7 @@ enum class EdgeShade(val top: Boolean, val bottom: Boolean) {
     object Names : SettingEnumSerializer<EdgeShade>("EdgeShade", entries, BOTH)
 
     companion object {
-        fun of(prefs: LauncherPrefs): EdgeShade = if (prefs.showScrims) DrawerExtras.of(prefs).edgeShade else NONE
+        fun of(prefs: LauncherPrefs): EdgeShade = if (prefs.home.showScrims) DrawerExtras.of(prefs).edgeShade else NONE
 
         // A wallpaper's colour as the top shade leaves it behind the status
         // bar's icons. The shade (scrim_top) is half black at the screen's top

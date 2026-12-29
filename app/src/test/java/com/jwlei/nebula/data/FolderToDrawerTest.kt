@@ -34,7 +34,7 @@ class FolderToDrawerTest {
 
         assertTrue(FolderToDrawer.offered(open, apps))
         assertFalse(FolderToDrawer.offered(open, listOf(shortcut("s", 0))))
-        assertFalse(FolderToDrawer.offered(open.copy(desktopLocked = true), apps))
+        assertFalse(FolderToDrawer.offered(open.withHome { copy(desktopLocked = true) }, apps))
         assertFalse(FolderToDrawer.offered(DrawerExtras.with(open) { copy(locked = true) }, apps))
     }
 

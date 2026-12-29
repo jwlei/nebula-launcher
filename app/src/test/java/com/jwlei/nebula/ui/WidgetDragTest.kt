@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
@@ -34,7 +35,7 @@ class WidgetDragTest {
     // on whole cells.
     @Test
     fun iconsBetweenCellsLandsOnHalves() {
-        val between = LauncherPrefs(subgrid = true)
+        val between = LauncherPrefs(home = HomePrefs(subgrid = true))
         listOf(null, icon, largeIcon, widget).forEach {
             assertEquals("$it", WidgetUnits.HALVES, landing(it, between))
         }

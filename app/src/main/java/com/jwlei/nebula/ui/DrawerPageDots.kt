@@ -44,7 +44,7 @@ class DrawerPageDots(private val view: PageIndicatorView, private val pager: Vie
         }
         val look = Styles.resolve(view.context, prefs).of(SurfaceId.DRAWER)
         view.configure(
-            prefs.pageIndicatorStyle, count, prefs.pageIndicatorAutoHide,
+            prefs.home.pageIndicatorStyle, count, prefs.home.pageIndicatorAutoHide,
             labelColorOn(look.text, look.textPicked, prefs.labelColor), Animations.factor(prefs)
         )
         place()

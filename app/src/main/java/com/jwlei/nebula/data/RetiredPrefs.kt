@@ -63,10 +63,12 @@ object RetiredPrefs {
     private val rules: List<(LauncherPrefs, Old) -> LauncherPrefs> = listOf(
         { p, old ->
             val on = old.flag("wallpaper_scroll")
-            if (on == null || WallpaperScrollMode.named(p.wallpaperScrollMode) != null) {
+            if (on == null || WallpaperScrollMode.named(p.home.wallpaperScrollMode) != null) {
                 p
             } else {
-                p.copy(wallpaperScrollMode = (if (on) WallpaperScrollMode.ON else WallpaperScrollMode.OFF).name)
+                p.withHome {
+                    copy(wallpaperScrollMode = (if (on) WallpaperScrollMode.ON else WallpaperScrollMode.OFF).name)
+                }
             }
         },
         { p, old ->

@@ -46,7 +46,7 @@ object DrawerStyleKey {
         // The other tabs' sort, letters and scrollbar.
         DrawerExtras.of(prefs).tabOrder,
         // Which the drawer's effect follows until it has its own.
-        prefs.scrollEffect,
+        prefs.home.scrollEffect,
         // Turns the effect between tabs off with the rest (Animations.pageEffects).
         prefs.disableAnimations,
         DrawerExtras.of(prefs).drawerScreenCorners,

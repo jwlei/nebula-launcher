@@ -135,8 +135,13 @@ class BackupProfilesTest {
     @Test
     fun `with no profile to change, everything stays as stored`() {
         val prefs = LauncherPrefs(
-            hiddenApps = setOf("0/com.a/Main"), drawerGroups = setOf("Games|0/com.a/Main"),
-            gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS"), drawerExtras = "{\"dock\":", homeScreens = "{\"list\":"
+            home = HomePrefs(
+                homeScreens = "{\"list\":"
+            ),
+            hiddenApps = setOf("0/com.a/Main"),
+            drawerGroups = setOf("Games|0/com.a/Main"),
+            gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS"),
+            drawerExtras = "{\"dock\":"
         )
         val model = LauncherModel(items = listOf(app("p", 0L)), appOverrides = mapOf("0/com.a/Main" to AppOverride()))
         val payload = BackupPayload(exportedAtEpochMs = 0L, model = model, prefs = prefs)

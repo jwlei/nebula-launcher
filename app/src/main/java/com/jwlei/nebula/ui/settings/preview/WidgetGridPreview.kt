@@ -64,13 +64,15 @@ class WidgetGridPreview(context: Context) : View(context) {
         text.color = look.text
         outline = look.outline
         padding = WidgetRoom.padding(prefs)
-        if (old == null || old.gridCols != prefs.gridCols || old.gridRows != prefs.gridRows) requestLayout()
+        if (
+            old == null || old.home.gridCols != prefs.home.gridCols || old.home.gridRows != prefs.home.gridRows
+        ) requestLayout()
         invalidate()
     }
 
     // The desktop's cell, height over width; square before it is laid out.
     private fun cellShape(prefs: LauncherPrefs): Float {
-        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows) ?: return 1f
+        val cell = IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows) ?: return 1f
         return if (cell.first > 0) cell.second.toFloat() / cell.first else 1f
     }
 
@@ -85,7 +87,7 @@ class WidgetGridPreview(context: Context) : View(context) {
         val wanted = if (prefs == null) {
             most
         } else {
-            val cellWidth = (width - 2 * dp(PAD_DP)) / prefs.gridCols.coerceAtLeast(1).toFloat()
+            val cellWidth = (width - 2 * dp(PAD_DP)) / prefs.home.gridCols.coerceAtLeast(1).toFloat()
             (cellWidth * cellShape(prefs) * WidgetGridSample.ROWS + 2 * dp(PAD_DP)).toInt()
         }
         setMeasuredDimension(width, wanted.coerceAtMost(most))
@@ -94,7 +96,7 @@ class WidgetGridPreview(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         val prefs = prefs ?: return
-        val cols = prefs.gridCols.coerceAtLeast(1)
+        val cols = prefs.home.gridCols.coerceAtLeast(1)
         val rows = WidgetGridSample.ROWS
         val shape = cellShape(prefs)
         // The grid as large as the view holds at the cells' shape, centred.
@@ -105,13 +107,13 @@ class WidgetGridPreview(context: Context) : View(context) {
         val cellH = cellW * shape
         val left = (width - cellW * cols) / 2
         val top = (height - cellH * rows) / 2
-        val steps = WidgetUnits.steps(prefs.widgetPrecision, prefs.subgrid, cellW, cellH)
+        val steps = WidgetUnits.steps(prefs.widgetPrecision, prefs.home.subgrid, cellW, cellH)
 
         grid.set(left, top, left + cellW * cols, top + cellH * rows)
         if (lines) drawLines(canvas, cols, rows, steps)
 
         // Margin and radius in the drawing's scale of the real cell.
-        val realCell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows)?.first?.toFloat()
+        val realCell = IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows)?.first?.toFloat()
             ?: (resources.displayMetrics.widthPixels / cols.toFloat())
         val scale = cellW / realCell
         val room = com.jwlei.nebula.ui.theme.WidgetRoom.margin(prefs)

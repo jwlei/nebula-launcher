@@ -136,7 +136,7 @@ class PrivateCopiesTest {
 
     @Test
     fun undoPutsThemBackOnEveryHomeScreen() {
-        val prefs = LauncherPrefs(gridCols = 5, gridRows = 5, dockCount = 5)
+        val prefs = LauncherPrefs(home = HomePrefs(gridCols = 5, gridRows = 5), dockCount = 5)
         val (left, changes) = PrivateCopies.removedEverywhere(everywhere, key, OWN)
         val back = changes.fold(left) { now, change -> UndoHome.of(prefs, change.home).undone(now, change) }
         assertEquals(LauncherModes.itemsOf(everywhere).toSet(), LauncherModes.itemsOf(back).toSet())

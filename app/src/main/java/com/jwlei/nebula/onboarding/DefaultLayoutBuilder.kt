@@ -143,7 +143,7 @@ object DefaultLayoutBuilder {
             Place(slot.cell, slot.sources.asSequence().map(::resolve))
         }
         var rank = 0
-        return arrange(places, prefs.gridCols, prefs.gridRows, prefs.dockCount).mapNotNull { seat ->
+        return arrange(places, prefs.home.gridCols, prefs.home.gridRows, prefs.dockCount).mapNotNull { seat ->
             val app = apps[seat.packageName] ?: return@mapNotNull null
             LauncherItem(
                 id = UUID.randomUUID().toString(),

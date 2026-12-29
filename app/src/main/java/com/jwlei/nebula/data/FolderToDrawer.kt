@@ -21,7 +21,7 @@ object FolderToDrawer {
     // Whether Move to drawer is in the menu of a folder holding items. Nebula:
     // not while the drawer is locked either, as it takes the folder in.
     fun offered(prefs: LauncherPrefs, items: List<LauncherItem>): Boolean =
-        !prefs.desktopLocked && !DrawerLock.on(prefs) && movable(items).isNotEmpty()
+        !prefs.home.desktopLocked && !DrawerLock.on(prefs) && movable(items).isNotEmpty()
 
     fun memberKey(item: LauncherItem): String = "${item.userSerial}/${item.packageName}/${item.className}"
 

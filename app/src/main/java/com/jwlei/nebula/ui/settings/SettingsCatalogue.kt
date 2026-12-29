@@ -18,6 +18,7 @@ import com.jwlei.nebula.data.OwnSettings
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.SearchWindowMode
+import com.jwlei.nebula.data.withHome
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.BadgeStyle
@@ -612,17 +613,18 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Row(
                     R.string.desktop_grid,
-                    subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
+                    subtitle = { context.getString(R.string.grid_value, it.home.gridCols, it.home.gridRows) },
                     onClick = actions.pickDesktopGrid
                 ).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.icons_between_cells).resettable(
                     RowReset({ a, b ->
-                        a.gridCols != b.gridCols || a.gridRows != b.gridRows || a.subgrid != b.subgrid
+                        a.home.gridCols != b.home.gridCols || a.home.gridRows != b.home.gridRows ||
+                        a.home.subgrid != b.home.subgrid
                     }) {
                         viewModel.setAll(
                             listOf(
-                                PrefWrite(Pref.gridRows, it.gridRows),
-                                PrefWrite(Pref.gridCols, it.gridCols),
-                                PrefWrite(Pref.subgrid, it.subgrid)
+                                PrefWrite(Pref.gridRows, it.home.gridRows),
+                                PrefWrite(Pref.gridCols, it.home.gridCols),
+                                PrefWrite(Pref.subgrid, it.home.subgrid)
                             )
                         )
                     }
@@ -630,23 +632,23 @@ object SettingsCatalogue {
                 // Nebula (I1): the page's room, folded; its summary as every
                 // surface page's ("Padding 8 × 4", across by down).
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.pair(context, R.string.padding, it.desktopPaddingH, it.desktopPaddingV)
+                    SettingsFold.pair(context, R.string.padding, it.home.desktopPaddingH, it.home.desktopPaddingV)
                 },
                 SettingItem.Slider(
                     R.string.home_room_sides,
                     min = 0, max = 48,
-                    get = { it.desktopPaddingH },
-                    set = { viewModel.setDesktopPadding(it, viewModel.state.value.prefs.desktopPaddingV) },
+                    get = { it.home.desktopPaddingH },
+                    set = { viewModel.setDesktopPadding(it, viewModel.state.value.prefs.home.desktopPaddingV) },
                     display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(desktopPaddingH = v) }
+                    preview = { p, v -> p.withHome { copy(desktopPaddingH = v) } }
                 ).nested(),
                 SettingItem.Slider(
                     R.string.home_room_ends,
                     min = 0, max = 48,
-                    get = { it.desktopPaddingV },
-                    set = { viewModel.setDesktopPadding(viewModel.state.value.prefs.desktopPaddingH, it) },
+                    get = { it.home.desktopPaddingV },
+                    set = { viewModel.setDesktopPadding(viewModel.state.value.prefs.home.desktopPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(desktopPaddingV = v) }
+                    preview = { p, v -> p.withHome { copy(desktopPaddingV = v) } }
                 ).nested(),
                 // Nebula: which home screen it is, while Labs has the styles on.
                 LauncherStyleMenu(context, viewModel, actions).picker(),
@@ -697,7 +699,7 @@ object SettingsCatalogue {
                 // that never changes, so search shouldn't find it either.
                 SettingItem.Toggle(
                     R.string.wallpaper_zoom,
-                    get = { it.wallpaperZoom },
+                    get = { it.home.wallpaperZoom },
                     set = { viewModel.set(Pref.wallpaperZoom, it) }
                 ).blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) }
                     .takeIf { com.jwlei.nebula.ui.WallpaperZoom.supported },
@@ -708,12 +710,12 @@ object SettingsCatalogue {
                 },
                 rows.choice(
                     R.string.page_indicator_look, IndicatorStyle.entries - IndicatorStyle.NONE,
-                    { it.pageIndicatorStyle }, { EnumLabels.of(it) }
+                    { it.home.pageIndicatorStyle }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.pageIndicatorStyle, it) }.waitsOn(R.string.page_indicator, indicatorOff)
                     .searchableBy(R.string.page_indicator).nested(),
                 // Default follows the labels' color.
                 rows.color(
-                    R.string.page_indicator_color, { it.pageIndicatorColor }
+                    R.string.page_indicator_color, { it.home.pageIndicatorColor }
                 ) { viewModel.set(Pref.pageIndicatorColor, it) }
                     .waitsOn(R.string.page_indicator, indicatorOff).nested(),
                 // Nebula: only dots have one to mark; the line is one mark for
@@ -723,11 +725,11 @@ object SettingsCatalogue {
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).indicatorHome },
                     set = { on -> viewModel.editDrawerExtras { copy(indicatorHome = on) } },
                     subtitle = R.string.page_indicator_home_summary
-                ).waitsOn(R.string.page_indicator_look) { it.pageIndicatorStyle == IndicatorStyle.LINE }
+                ).waitsOn(R.string.page_indicator_look) { it.home.pageIndicatorStyle == IndicatorStyle.LINE }
                     .waitsOn(R.string.page_indicator, indicatorOff).nested(),
                 SettingItem.Toggle(
                     R.string.page_indicator_auto_hide,
-                    get = { it.pageIndicatorAutoHide },
+                    get = { it.home.pageIndicatorAutoHide },
                     set = { viewModel.set(Pref.pageIndicatorAutoHide, it) },
                     subtitle = R.string.page_indicator_auto_hide_summary
                 ).waitsOn(R.string.page_indicator, indicatorOff).nested(),
@@ -736,7 +738,7 @@ object SettingsCatalogue {
                 seeAlso.row(animations.homePageTransition(), R.string.group_animations),
                 SettingItem.Toggle(
                     R.string.home_infinite_scroll,
-                    get = { it.infiniteScroll },
+                    get = { it.home.infiniteScroll },
                     set = { viewModel.set(Pref.infiniteScroll, it) },
                     subtitle = R.string.home_infinite_scroll_summary
                 ),
@@ -745,7 +747,7 @@ object SettingsCatalogue {
             ) + stylePage.returnHome().map { seeAlso.row(it, R.string.gestures) } + listOfNotNull(
                 SettingItem.Toggle(
                     R.string.remove_empty_pages,
-                    get = { it.removeEmptyPages },
+                    get = { it.home.removeEmptyPages },
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
                     subtitle = R.string.remove_empty_pages_summary_short
                 ),
@@ -754,7 +756,7 @@ object SettingsCatalogue {
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).keepEmptyPage },
                     set = { on -> viewModel.editDrawerExtras { copy(keepEmptyPage = on) } },
                     subtitle = R.string.keep_empty_page_summary
-                ).waitsOn(R.string.remove_empty_pages) { !it.removeEmptyPages }.nested(),
+                ).waitsOn(R.string.remove_empty_pages) { !it.home.removeEmptyPages }.nested(),
                 // Moving and removing things on the home screen: edit mode and the
                 // lock first, then what may land where.
                 SettingItem.Header(R.string.group_editing),
@@ -765,15 +767,15 @@ object SettingsCatalogue {
                 LockRows.relock(viewModel),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
-                    get = { it.autoAddApps },
+                    get = { it.home.autoAddApps },
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
                 // Nebula: with the Widgets page's switch, which was the narrower
                 // of the two, as one choice. Nothing is dropped on a locked layout.
-                DropOverlap.row(context, rows, viewModel).waitsOn(R.string.lock_home_layout) { it.desktopLocked },
+                DropOverlap.row(context, rows, viewModel).waitsOn(R.string.lock_home_layout) { it.home.desktopLocked },
                 SettingItem.Toggle(
                     R.string.drag_actions,
-                    get = { it.dropTargets },
+                    get = { it.home.dropTargets },
                     set = { viewModel.set(Pref.dropTargets, it) },
                     subtitle = R.string.drop_targets_summary
                 ),

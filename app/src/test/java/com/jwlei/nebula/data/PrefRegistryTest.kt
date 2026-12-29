@@ -98,11 +98,11 @@ class PrefRegistryTest {
     fun `an enum setting is its name in the store, read back in any case`() {
         val stored = mutablePreferencesOf(Pref.scrollEffect.key to "cube", Pref.iconShape.key to "NOT_A_SHAPE")
         val read = LauncherPreferences.decode(stored)
-        assertEquals(ScrollEffect.CUBE, read.scrollEffect)
+        assertEquals(ScrollEffect.CUBE, read.home.scrollEffect)
         assertEquals("a name this build doesn't know is the default", LauncherPrefs().iconShape, read.iconShape)
 
         val written = mutablePreferencesOf()
-        LauncherPreferences.writeAll(written, LauncherPrefs(scrollEffect = ScrollEffect.CUBE))
+        LauncherPreferences.writeAll(written, LauncherPrefs(home = HomePrefs(scrollEffect = ScrollEffect.CUBE)))
         assertEquals("CUBE", written[Pref.scrollEffect.key])
     }
 
@@ -117,7 +117,7 @@ class PrefRegistryTest {
             {"scrollEffect":"CUBE","themeMode":"dark","accentColor":"FROM_THE_FUTURE","lockMethod":"DEVICE_ADMIN"}
         """
         val restored = json.decodeFromString(LauncherPrefs.serializer(), old)
-        assertEquals(ScrollEffect.CUBE, restored.scrollEffect)
+        assertEquals(ScrollEffect.CUBE, restored.home.scrollEffect)
         assertEquals(ThemeMode.DARK, restored.themeMode)
         assertEquals(LauncherPrefs().accentColor, restored.accentColor)
         assertEquals(LockMethod.DEVICE_ADMIN, restored.lockMethod)
@@ -151,11 +151,11 @@ class PrefRegistryTest {
     fun `a number outside its range is held to it, read or written`() {
         val stored = mutablePreferencesOf(Pref.gridRows.key to 99, Pref.iconScale.key to 9f)
         val read = LauncherPreferences.decode(stored)
-        assertEquals(GridLimits.DESKTOP_BIG, read.gridRows)
+        assertEquals(GridLimits.DESKTOP_BIG, read.home.gridRows)
         assertEquals(2f, read.iconScale)
 
         val written = mutablePreferencesOf()
-        LauncherPreferences.writeAll(written, LauncherPrefs(gridRows = 1, dockPages = 9))
+        LauncherPreferences.writeAll(written, LauncherPrefs(home = HomePrefs(gridRows = 1), dockPages = 9))
         assertEquals(2, written[Pref.gridRows.key])
         assertEquals(Pref.DOCK_PAGES_MAX, written[Pref.dockPages.key])
     }

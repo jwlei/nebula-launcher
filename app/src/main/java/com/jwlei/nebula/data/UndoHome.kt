@@ -43,7 +43,7 @@ class UndoHome(
         // prefs: as stored, not as the screen that shows draws them.
         fun of(prefs: LauncherPrefs, place: HomePlace): UndoHome {
             val own = ScreenLayouts.onScreen(prefs, place.screen.key)
-            return UndoHome(place, own.gridCols, own.gridRows, DockRows.slots(own))
+            return UndoHome(place, own.home.gridCols, own.home.gridRows, DockRows.slots(own))
         }
     }
 }

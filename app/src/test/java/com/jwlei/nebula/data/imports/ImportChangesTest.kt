@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.SearchBarPlacement
@@ -17,7 +18,9 @@ class ImportChangesTest {
 
     @Test
     fun aListHomeScreenBecomingGridIsNamed() {
-        val list = before.copy(homeScreens = HomeScreens(experimental = true, mode = LauncherMode.LIST).encode())
+        val list = before.withHome {
+            copy(homeScreens = HomeScreens(experimental = true, mode = LauncherMode.LIST).encode())
+        }
         assertEquals(setOf(ImportChange.STYLE), changes(HomeScreens.withMode(list, LauncherMode.GRID), list))
     }
 
@@ -28,13 +31,13 @@ class ImportChangesTest {
 
     @Test
     fun eachSizedSettingIsNamedOnce() {
-        val after = before.copy(
-            gridCols = before.gridCols + 1,
-            subgrid = !before.subgrid,
-            dockEnabled = !before.dockEnabled,
-            drawerRowsLand = before.drawerRowsLand + 1,
-            folderIconOutline = !before.folderIconOutline
-        )
+        val after = before
+            .copy(
+                dockEnabled = !before.dockEnabled,
+                drawerRowsLand = before.drawerRowsLand + 1,
+                folderIconOutline = !before.folderIconOutline
+            )
+            .withHome { copy(gridCols = before.home.gridCols + 1, subgrid = !before.home.subgrid) }
         assertEquals(
             setOf(
                 ImportChange.HOME_GRID, ImportChange.DOCK, ImportChange.DRAWER_GRID, ImportChange.FOLDERS
@@ -88,12 +91,12 @@ class ImportChangesTest {
             id = 1, kind = ForeignKind.APP, place = ForeignPlace.DESKTOP, title = "Clock",
             intent = IntentText.parse("#Intent;component=com.clock/.Main;end")
         )
-        val grid = ForeignGrid(cols = before.gridCols, rows = before.gridRows, dockSlots = before.dockCount)
+        val grid = ForeignGrid(cols = before.home.gridCols, rows = before.home.gridRows, dockSlots = before.dockCount)
         val plain = ForeignLayout(items = listOf(app), grid = grid)
         assertEquals(emptySet<ImportChange>(), changes(LayoutConverter.convert(plain, before).prefs))
         val whole = plain.copy(
             grid = grid.copy(
-                cols = before.gridCols + 1, dockSlots = before.dockCount + 1, drawerCols = before.drawerColumns + 1
+                cols = before.home.gridCols + 1, dockSlots = before.dockCount + 1, drawerCols = before.drawerColumns + 1
             ),
             folderWindow = ForeignFolderWindow(cornerDp = 3),
             iconLook = ForeignIconLook(
@@ -101,7 +104,7 @@ class ImportChangesTest {
                 iconPack = "com.pack"
             ),
             searchPlacement = SearchBarPlacement.DOCK_ABOVE,
-            overlapAnything = !before.overlapWhenPlacing
+            overlapAnything = !before.home.overlapWhenPlacing
         )
         assertEquals(
             ImportChange.entries.toSet() - ImportChange.STYLE,

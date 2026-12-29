@@ -1,5 +1,6 @@
 package com.jwlei.nebula.modes
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,7 +14,7 @@ class EditBarTest {
         val bar = EditBar.of(LauncherPrefs())
         assertEquals(true, bar.labels)
         assertEquals(EditAction.entries, bar.actions)
-        assertEquals("", EditBar.edited(LauncherPrefs()) { withOrder(EditAction.entries) }.homeScreens)
+        assertEquals("", EditBar.edited(LauncherPrefs()) { withOrder(EditAction.entries) }.home.homeScreens)
     }
 
     @Test
@@ -45,12 +46,14 @@ class EditBarTest {
     fun aStoredSwitchForTheCellsIsPassedOver() {
         for (cells in listOf(true, false)) {
             val stored = LauncherPrefs(
-                homeScreens = """{"editBar":{"labels":false,"order":["PAGES","LOCK"],"cells":$cells}}"""
+                home = HomePrefs(
+                    homeScreens = """{"editBar":{"labels":false,"order":["PAGES","LOCK"],"cells":$cells}}"""
+                )
             )
             assertEquals(EditBar(labels = false, order = listOf("PAGES", "LOCK")), EditBar.of(stored))
             assertEquals(
                 """{"editBar":{"order":["PAGES","LOCK"]}}""",
-                EditBar.edited(stored) { copy(labels = true) }.homeScreens
+                EditBar.edited(stored) { copy(labels = true) }.home.homeScreens
             )
         }
     }

@@ -16,7 +16,7 @@ object WidgetPrecisionText {
 
     // "whole cells" or "¼ of a cell"; Same as icons as the step icons take.
     fun step(context: Context, prefs: LauncherPrefs, level: Int): String {
-        val perCell = WidgetUnits.steps(level, prefs.subgrid, 1f, 1f).x
+        val perCell = WidgetUnits.steps(level, prefs.home.subgrid, 1f, 1f).x
         return if (perCell <= 1) {
             context.getString(R.string.widget_precision_whole_cells)
         } else {

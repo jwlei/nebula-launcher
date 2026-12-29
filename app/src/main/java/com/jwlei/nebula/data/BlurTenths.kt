@@ -26,17 +26,18 @@ object BlurTenths {
     fun fromPercent(percent: Int): Int = (percent * PER_PERCENT).coerceIn(0, Pref.BG_BLUR_MAX)
 
     // A backup's settings, from before tenths.
-    fun fromPercent(prefs: LauncherPrefs): LauncherPrefs = prefs.copy(
-        drawerBgBlur = fromPercent(prefs.drawerBgBlur),
-        homeBgBlur = fromPercent(prefs.homeBgBlur),
-        dockBgBlur = fromPercent(prefs.dockBgBlur),
-        folderBgBlur = fromPercent(prefs.folderBgBlur),
-        popupBgBlur = fromPercent(prefs.popupBgBlur),
-        searchBarBgBlur = fromPercent(prefs.searchBarBgBlur),
-        cardsBgBlur = fromPercent(prefs.cardsBgBlur),
-        drawerSearchBarBgBlur = fromPercent(prefs.drawerSearchBarBgBlur),
-        feedBgBlur = fromPercent(prefs.feedBgBlur)
-    )
+    fun fromPercent(prefs: LauncherPrefs): LauncherPrefs = prefs
+        .copy(
+            drawerBgBlur = fromPercent(prefs.drawerBgBlur),
+            dockBgBlur = fromPercent(prefs.dockBgBlur),
+            folderBgBlur = fromPercent(prefs.folderBgBlur),
+            popupBgBlur = fromPercent(prefs.popupBgBlur),
+            searchBarBgBlur = fromPercent(prefs.searchBarBgBlur),
+            cardsBgBlur = fromPercent(prefs.cardsBgBlur),
+            drawerSearchBarBgBlur = fromPercent(prefs.drawerSearchBarBgBlur),
+            feedBgBlur = fromPercent(prefs.feedBgBlur)
+        )
+        .withHome { copy(homeBgBlur = fromPercent(prefs.home.homeBgBlur)) }
 
     // A new install has none to convert and is only marked.
     fun convert(values: Preferences): Preferences = values.toMutablePreferences().apply {

@@ -91,7 +91,7 @@ internal fun workspacePlacement(
 internal fun workspacePlacement(canvas: View, prefs: LauncherPrefs, rawX: Float, rawY: Float): FloatArray {
     val width = canvas.width.takeIf { it > 0 } ?: canvas.resources.displayMetrics.widthPixels
     val height = canvas.height.takeIf { it > 0 } ?: canvas.resources.displayMetrics.heightPixels
-    return workspacePlacement(width, height, prefs.gridCols, prefs.gridRows, prefs.subgrid, rawX, rawY)
+    return workspacePlacement(width, height, prefs.home.gridCols, prefs.home.gridRows, prefs.home.subgrid, rawX, rawY)
 }
 
 // Nebula: where the items missing from a page's canvas go back in, lowest
@@ -253,7 +253,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             .filter { it.container == ContainerType.WORKSPACE }
             .maxOfOrNull { it.page + 1 } ?: 1
         val newCount = max(1, max(model.pageCount, itemMax))
-        val newLooping = state.prefs.infiniteScroll && newCount > 1
+        val newLooping = state.prefs.home.infiniteScroll && newCount > 1
 
         // First bindable refresh: the item count goes 0 -> N, so this needs
         // the wholesale notify below rather than the per-page diff.
@@ -394,7 +394,9 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     private fun pageSignature(state: LauncherUiState, page: Int): String {
-        val pageItems = WorkspaceGeometry.fitted(state.model, state.prefs.gridCols, state.prefs.gridRows).items
+        val pageItems = WorkspaceGeometry.fitted(
+            state.model, state.prefs.home.gridCols, state.prefs.home.gridRows
+        ).items
             .filter { it.container == ContainerType.WORKSPACE && it.page == page }
         // The page adds its items in list order, which is their stacking where
         // they overlap, so a Bring to front or Send to back rebinds it.
@@ -428,8 +430,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     }
             }
         val prefs = state.prefs
-        return "$items|$stack|${prefs.gridRows}x${prefs.gridCols}|${prefs.iconScale}|" +
-            "${prefs.showLabels}|${prefs.subgrid}|${prefs.desktopPaddingH},${prefs.desktopPaddingV}|" +
+        return "$items|$stack|${prefs.home.gridRows}x${prefs.home.gridCols}|${prefs.iconScale}|" +
+            "${prefs.showLabels}|${prefs.home.subgrid}|${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV}|" +
             "${WidgetRoom.margin(prefs)},${prefs.widgetCornerRadius}|" +
             "${prefs.labelSize},${prefs.labelColor},${prefs.labelShadow},${prefs.labelFont},${prefs.labelSingleLine}|" +
             "${prefs.labelShadowColor},${prefs.labelShadowStrength},${LabelConfig.decode(prefs.labelConfig).home}|" +
@@ -596,8 +598,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val state = host.state()
             renderedPages[page] = pageSignature(state, page).also { drawn = it }
             val canvas = binding.workspaceCanvas
-            val rows = state.prefs.gridRows
-            val cols = state.prefs.gridCols
+            val rows = state.prefs.home.gridRows
+            val cols = state.prefs.home.gridCols
 
             val density = itemView.resources.displayMetrics.density
             // The vertical padding is a portrait number: in landscape the
@@ -606,8 +608,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             // landscape has width to spare.
             val landscape = itemView.resources.configuration.orientation ==
                 Configuration.ORIENTATION_LANDSCAPE
-            val padH = (state.prefs.desktopPaddingH * density).toInt()
-            val padV = pagePaddingVPx(state.prefs.desktopPaddingV, density, landscape)
+            val padH = (state.prefs.home.desktopPaddingH * density).toInt()
+            val padV = pagePaddingVPx(state.prefs.home.desktopPaddingV, density, landscape)
             // Margins, not page padding: the drag grid's views around the
             // canvas span the whole page, so the marks on the grid's outer
             // edge are not clipped at the padding.
@@ -706,7 +708,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         // Blur panels first, so they lie under whatever is set over them,
         // then the A-Z list, whose background goes behind its other pieces.
         private fun pageItems(state: LauncherUiState, page: Int): List<LauncherItem> =
-            WorkspaceGeometry.fitted(state.model, state.prefs.gridCols, state.prefs.gridRows).items
+            WorkspaceGeometry.fitted(state.model, state.prefs.home.gridCols, state.prefs.home.gridRows).items
                 .filter { it.container == ContainerType.WORKSPACE && it.page == page }
                 .sortedWith(compareBy({ !it.isBlurPanel }, { it.homePiece != HomePiece.LIST }))
 
@@ -733,8 +735,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         // Nebula: an icon or a folder of more than one cell. With a
         // background it keeps the margin the widgets beside it keep.
         private fun addTile(child: View, item: LauncherItem, state: LauncherUiState) {
-            val cols = state.prefs.gridCols
-            val rows = state.prefs.gridRows
+            val cols = state.prefs.home.gridCols
+            val rows = state.prefs.home.gridRows
             val rect = WorkspaceGeometry.itemRect(item, cols, rows)
             val params = WorkspaceCanvas.WidgetParams(0, 0, 1, 1, cols, rows, 0)
             params.cellX = rect.left
@@ -751,8 +753,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         private fun addWidget(child: View, item: LauncherItem, state: LauncherUiState, index: Int = -1) {
             (child.parent as? ViewGroup)?.removeView(child)
             val canvas = binding.workspaceCanvas
-            val rows = state.prefs.gridRows
-            val cols = state.prefs.gridCols
+            val rows = state.prefs.home.gridRows
+            val cols = state.prefs.home.gridCols
             val density = itemView.resources.displayMetrics.density
             // The canvas sizes and places the widget from these
             // cells at every measure, against the size it has

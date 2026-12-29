@@ -46,17 +46,26 @@ class BackupRoundTripTest {
     // Every field deliberately non-default so a dropped field can't hide
     // behind a default value.
     private fun nonDefaultPrefs() = LauncherPrefs(
-        gridRows = 7,
-        gridCols = 6,
+        home = HomePrefs(
+            gridRows = 7,
+            gridCols = 6,
+            wallpaperScrollMode = "REVERSE",
+            scrollEffect = ScrollEffect.CUBE,
+            subgrid = true,
+            pageIndicatorColor = "#FF1E88E5",
+            showScrims = true,
+            wallpaperZoom = false,
+            autoAddApps = false,
+            dropTargets = true,
+            undoRemove = false,
+            overlapWhenPlacing = true
+        ),
         dockCount = 4,
         iconScale = 1.25f,
         showLabels = false,
-        wallpaperScrollMode = "REVERSE",
         iconPack = "com.example.iconpack",
-        scrollEffect = ScrollEffect.CUBE,
         iconShape = IconShape.HEXAGON,
         iconShapeCustom = """{"radii":[10,20,30,40],"cuts":["ROUND","CUT","SQUIRCLE","ROUND"]}""",
-        subgrid = true,
         widgetPrecision = 4,
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
@@ -124,10 +133,6 @@ class BackupRoundTripTest {
             )
         ).encode(),
         widgetCornerRadius = 8,
-        pageIndicatorColor = "#FF1E88E5",
-        showScrims = true,
-        wallpaperZoom = false,
-        autoAddApps = false,
         labelFont = LabelFont.SERIF,
         labelConfig = """{"dock":{"size":10},"folder":{"shadow":true}}""",
         labelSingleLine = false,
@@ -166,8 +171,6 @@ class BackupRoundTripTest {
         popupStyle = PopupMenuStyle.PILLS,
         popupItemsHome = "PLAY_STORE,CLOSE_APP",
         popupItemsDrawer = "NONE",
-        dropTargets = true,
-        undoRemove = false,
         disableAnimations = true,
         animationSpeed = AnimationSpeed.FAST,
         launchAnimation = LaunchAnimation.SLIDE_UP,
@@ -178,7 +181,6 @@ class BackupRoundTripTest {
         homeOrientation = "LANDSCAPE",
         themeScheduleStart = 1200,
         themeScheduleEnd = 360,
-        overlapWhenPlacing = true,
         reshapeLegacy = "ON",
         drawerPullSearch = com.jwlei.nebula.ui.DrawerPullSearch.INDEX,
         drawerSwipeIndicator = true,
@@ -431,7 +433,7 @@ class BackupRoundTripTest {
              ]}
         """.trimIndent()
         val decoded = json.decodeFromString<BackupPayload>(raw)
-        assertEquals(6, decoded.prefs.gridRows)
+        assertEquals(6, decoded.prefs.home.gridRows)
         assertEquals(listOf("Dusk"), decoded.themes.map { it.name })
     }
 
@@ -477,14 +479,14 @@ class BackupRoundTripTest {
         val target = mutablePreferencesOf()
         LauncherPreferences.writeAll(
             target,
-            nonDefaultPrefs().copy(
-                gridRows = GridLimits.DESKTOP_BIG,
-                gridCols = 16,
-                dockCount = GridLimits.DOCK_BIG,
-                drawerColumns = GridLimits.DRAWER_COLUMNS_BIG,
-                drawerRows = GridLimits.DRAWER_ROWS_BIG,
-                folderColumns = GridLimits.FOLDER_COLUMNS_BIG
-            )
+            nonDefaultPrefs()
+                .copy(
+                    dockCount = GridLimits.DOCK_BIG,
+                    drawerColumns = GridLimits.DRAWER_COLUMNS_BIG,
+                    drawerRows = GridLimits.DRAWER_ROWS_BIG,
+                    folderColumns = GridLimits.FOLDER_COLUMNS_BIG
+                )
+                .withHome { copy(gridRows = GridLimits.DESKTOP_BIG, gridCols = 16) }
         )
         assertEquals(GridLimits.DESKTOP_BIG, target[Pref.gridRows.key])
         assertEquals(16, target[Pref.gridCols.key])

@@ -25,7 +25,9 @@ object WidgetDrag {
     // moves by its precision's steps from where it is (Axis), which keeps
     // its offset, rather than a 600th of a cell at a time.
     fun steps(item: LauncherItem, prefs: LauncherPrefs, cellWidth: Float, cellHeight: Float): WidgetUnits.Steps {
-        val set = WidgetUnits.steps(item.widgetPrecision ?: prefs.widgetPrecision, prefs.subgrid, cellWidth, cellHeight)
+        val set = WidgetUnits.steps(
+            item.widgetPrecision ?: prefs.widgetPrecision, prefs.home.subgrid, cellWidth, cellHeight
+        )
         val own = WidgetUnits.of(item)
         fun axis(set: Int, own: Int) = if (own in WidgetUnits.LEVELS) max(set, own) else set
         return WidgetUnits.Steps(axis(set.x, own.x), axis(set.y, own.y))
@@ -46,7 +48,7 @@ object WidgetDrag {
         newWidget -> WidgetUnits.WHOLES
         item != null && (item.itemType == ItemType.WIDGET || item.isLargeIcon) ->
             steps(item, prefs, cellWidth, cellHeight)
-        else -> WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, prefs.subgrid, cellWidth, cellHeight)
+        else -> WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, prefs.home.subgrid, cellWidth, cellHeight)
     }
 
     // origin: where the widget starts now; size: its span; count: the

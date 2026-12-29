@@ -35,7 +35,7 @@ internal object MakePrivate {
         val state = viewModel.state.value
         val left = PrivateCopies.any(state.model, key, viewModel.appCatalog().ownSerial)
         // With the layout locked its icons stay, so nothing is offered (DesktopLock).
-        if (!left || state.prefs.desktopLocked) {
+        if (!left || state.prefs.home.desktopLocked) {
             done(emptyList())
         } else {
             askToRemove(activity, app) { remove ->

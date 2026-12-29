@@ -104,5 +104,5 @@ class ShufflePickTest {
         assertEquals(packed.drawerColumns, after.drawerColumns)
     }
 
-    private fun sizes(prefs: LauncherPrefs) = Triple(prefs.gridCols, prefs.gridRows, prefs.dockCount)
+    private fun sizes(prefs: LauncherPrefs) = Triple(prefs.home.gridCols, prefs.home.gridRows, prefs.dockCount)
 }

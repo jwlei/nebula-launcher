@@ -53,7 +53,7 @@ internal class RunHome(private val isRerun: Boolean, private val wide: Boolean) 
             )
             withGrid(screen, grid)
         }
-        return others + PrefWrite(Pref.homeScreens, sized.homeScreens)
+        return others + PrefWrite(Pref.homeScreens, sized.home.homeScreens)
     }
 
     companion object {

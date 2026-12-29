@@ -50,7 +50,7 @@ object LauncherSettingsPage {
     // Editing leads here too (SeeAlso).
     internal fun undo(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.undo_offer,
-        get = { it.undoRemove },
+        get = { it.home.undoRemove },
         set = { viewModel.set(Pref.undoRemove, it) },
         subtitle = R.string.undo_offer_summary
     )

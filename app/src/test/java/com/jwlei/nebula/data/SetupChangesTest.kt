@@ -30,7 +30,7 @@ class SetupChangesTest {
     @Test
     fun anItemMovedOrAnotherGridIsTheHomeScreen() {
         assertEquals(listOf(Part.HOME), changes(model.copy(items = listOf(home.copy(cellX = 2), docked, inDock))))
-        assertEquals(listOf(Part.HOME), changes(prefs = prefs.copy(gridCols = 4)))
+        assertEquals(listOf(Part.HOME), changes(prefs = prefs.withHome { copy(gridCols = 4) }))
     }
 
     @Test
@@ -73,14 +73,18 @@ class SetupChangesTest {
 
     @Test
     fun anythingElseIsOtherSettings() {
-        assertEquals(listOf(Part.OTHER), changes(prefs = prefs.copy(infiniteScroll = !prefs.infiniteScroll)))
+        assertEquals(listOf(Part.OTHER), changes(prefs = prefs.withHome {
+            copy(infiniteScroll = !prefs.home.infiniteScroll)
+        }))
         val named = model.copy(appOverrides = mapOf("0/com.maps/x" to AppOverride(customLabel = "Way")))
         assertEquals(listOf(Part.OTHER), changes(named))
     }
 
     @Test
     fun severalPartsAreToldInOrder() {
-        val other = prefs.copy(iconPack = "com.pack", gridRows = 4, infiniteScroll = !prefs.infiniteScroll)
+        val other = prefs
+            .copy(iconPack = "com.pack")
+            .withHome { copy(gridRows = 4, infiniteScroll = !prefs.home.infiniteScroll) }
         assertEquals(listOf(Part.HOME, Part.LOOK, Part.OTHER), changes(prefs = other))
     }
 }

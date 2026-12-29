@@ -2446,8 +2446,8 @@ class SettingsActivity : AppCompatActivity() {
     private fun showDesktopGridDialog() {
         val dialogBinding = DialogDesktopGridBinding.inflate(layoutInflater)
         val prefs = viewModel.state.value.prefs
-        var rows = prefs.gridRows
-        var cols = prefs.gridCols
+        var rows = prefs.home.gridRows
+        var cols = prefs.home.gridCols
         dialogBinding.gridPreview.cellColor = (0x30 shl 24) or (getColor(R.color.textPrimary) and 0xFFFFFF)
 
         fun refresh() {
@@ -2458,8 +2458,8 @@ class SettingsActivity : AppCompatActivity() {
         // A grid set while Big grid was on keeps its size as the cap, so "+"
         // never shrinks it.
         val most = com.jwlei.nebula.data.GridLimits.desktop(prefs)
-        val mostRows = maxOf(most, prefs.gridRows)
-        val mostCols = maxOf(most, prefs.gridCols)
+        val mostRows = maxOf(most, prefs.home.gridRows)
+        val mostCols = maxOf(most, prefs.home.gridCols)
         fun nudge(current: Int, delta: Int, least: Int, most: Int, set: (Int) -> Unit): Boolean {
             val target = (current + delta).coerceIn(least, most)
             if (target == current) return false
@@ -2475,7 +2475,7 @@ class SettingsActivity : AppCompatActivity() {
         StepperSpeech.grid(dialogBinding)
         // Nebula: and a touch a little around them reaches them too.
         com.jwlei.nebula.ui.TouchRoom.grid(dialogBinding)
-        dialogBinding.subgridCheck.isChecked = prefs.subgrid
+        dialogBinding.subgridCheck.isChecked = prefs.home.subgrid
         dialogBinding.subgridToggle.setOnClickListener { dialogBinding.subgridCheck.toggle() }
         refresh()
 

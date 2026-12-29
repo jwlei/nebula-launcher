@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.GlassPrefs
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
@@ -288,10 +289,12 @@ class ColorPresetsTest {
             assertTrue(BackdropStrength.of(clear, id) > 0, "$id")
         }
         // A preset is the whole look: a blur set by hand goes with the rest.
-        assertEquals(0, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.SOFT_BLUR).homeBgBlur)
+        assertEquals(0, LauncherPrefs(home = HomePrefs(homeBgBlur = 50)).wearing(ColorPreset.SOFT_BLUR).home.homeBgBlur)
         // Nor does a surface overridden meanwhile leave it behind.
-        val over = LauncherPrefs(homeBgBlur = 50, styleConfig = clear.styles().withOwn(SurfaceId.DOCK, true).encode())
-        assertEquals(0, over.wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
+        val over = LauncherPrefs(
+            home = HomePrefs(homeBgBlur = 50), styleConfig = clear.styles().withOwn(SurfaceId.DOCK, true).encode()
+        )
+        assertEquals(0, over.wearing(ColorPreset.BLACK_GRAPHITE).home.homeBgBlur)
     }
 
     // Nebula: a preset is written over a reset, so nothing set by hand

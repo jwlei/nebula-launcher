@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
@@ -17,7 +18,7 @@ import kotlin.test.assertTrue
 class LauncherStyleMenuTest {
 
     private fun prefs(mode: LauncherMode, on: Boolean = true) =
-        LauncherPrefs(homeScreens = HomeScreens(experimental = on, mode = mode).encode())
+        LauncherPrefs(home = HomePrefs(homeScreens = HomeScreens(experimental = on, mode = mode).encode()))
 
     private fun row() = SettingItem.SectionLink(1, icon = 0, onClick = {})
 

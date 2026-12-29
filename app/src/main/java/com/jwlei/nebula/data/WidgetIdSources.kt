@@ -31,7 +31,7 @@ object WidgetIdSources {
             DrawerExtras.of(prefs).dock.widgetIds()
         },
         // LauncherPrefs.searchBarWidgetId, stored as Pref.searchBarWidgetId.
-        Source("search bar", listOf("data/Models.kt", "data/Pref.kt")) { _, prefs ->
+        Source("search bar", listOf("data/PrefGroups.kt", "data/Pref.kt")) { _, prefs ->
             listOfNotNull(prefs.searchBarWidgetId.takeIf { it != 0 })
         }
     )

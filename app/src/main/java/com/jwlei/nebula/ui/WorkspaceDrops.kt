@@ -97,7 +97,7 @@ class WorkspaceDrops(
         mergeHover.show(null, viewModel.state.value.prefs)
         if (keepPreview) reorderHoverKey = null else cancelReorderPreview(animate = false)
         previewMoves = emptyList()
-        if (viewModel.state.value.prefs.desktopLocked) return false
+        if (viewModel.state.value.prefs.home.desktopLocked) return false
         val middle = workspaceX to workspaceY
         val aim = dropAim(payload, page, LiveDragController.HoverCell(cellX, cellY, rawCellX, rawCellY), middle)
             ?: return false
@@ -168,7 +168,7 @@ class WorkspaceDrops(
         val prefs = viewModel.state.value.prefs
         return Landing(
             page, rect.left.toInt() to rect.top.toInt(),
-            (rect.left + rect.right) / 2f / prefs.gridCols to (rect.top + rect.bottom) / 2f / prefs.gridRows
+            (rect.left + rect.right) / 2f / prefs.home.gridCols to (rect.top + rect.bottom) / 2f / prefs.home.gridRows
         )
     }
 
@@ -219,8 +219,8 @@ class WorkspaceDrops(
             val (firstX, firstY) = LargeIcons.cellOf(rect)
             viewModel.moveItemToWorkspace(
                 itemId, at.page, firstX, firstY,
-                (rect.left + rect.right) / 2f / prefs.gridCols, (rect.top + rect.bottom) / 2f / prefs.gridRows,
-                at.moves, mergeFolders = false
+                (rect.left + rect.right) / 2f / prefs.home.gridCols,
+                (rect.top + rect.bottom) / 2f / prefs.home.gridRows, at.moves, mergeFolders = false
             )
         } else {
             viewModel.moveItemToWorkspace(
@@ -243,7 +243,7 @@ class WorkspaceDrops(
         val moving = viewModel.state.value.model.items.firstOrNull { it.id == aim?.movingId }
         val byCells = payload is DragPayload.NewWidget || moving?.itemType == ItemType.WIDGET ||
             moving?.isLargeIcon == true
-        val target = iconRectAt(middle.first, middle.second, prefs.gridCols, prefs.gridRows)
+        val target = iconRectAt(middle.first, middle.second, prefs.home.gridCols, prefs.home.gridRows)
         return if (byCells) aim else aim?.copy(target = target)
     }
 
@@ -272,7 +272,7 @@ class WorkspaceDrops(
 
     private fun outcomeOf(payload: DragPayload, aim: DropAim?): DropOutcome? {
         val state = viewModel.state.value
-        if (aim == null || state.prefs.desktopLocked) return null
+        if (aim == null || state.prefs.home.desktopLocked) return null
         val known = reckoned?.takeIf { it.answers(state, payload, aim) }
             ?: Reckoned(state, payload, aim, reckon(state, payload, aim)).also { reckoned = it }
         return known.outcome
@@ -282,7 +282,7 @@ class WorkspaceDrops(
         if (payload is DragPayload.DrawerFolder && !viewModel.drawerFolderHasContent(payload.group)) {
             DropOutcome.GoesBack
         } else {
-            DropOutcome.of(state.model, aim, state.prefs.gridCols to state.prefs.gridRows)
+            DropOutcome.of(state.model, aim, state.prefs.home.gridCols to state.prefs.home.gridRows)
         }
 
     override fun hoverOutcome(payload: DragPayload, page: Int, cell: LiveDragController.HoverCell): DropOutcome? =
@@ -298,17 +298,17 @@ class WorkspaceDrops(
     // pulled onto the page's middle when let go right by it (WidgetDrag).
     private fun widgetDropRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
-        val rect = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
+        val rect = WorkspaceGeometry.itemRect(item, prefs.home.gridCols, prefs.home.gridRows)
         val steps = widgetSteps(item)
         // Nebula: no larger than the page: one out of a dock with more
         // columns than the page has (DockSpans) would find no room on it.
-        val width = (rect.right - rect.left).coerceAtMost(prefs.gridCols.toFloat())
-        val height = (rect.bottom - rect.top).coerceAtMost(prefs.gridRows.toFloat())
+        val width = (rect.right - rect.left).coerceAtMost(prefs.home.gridCols.toFloat())
+        val height = (rect.bottom - rect.top).coerceAtMost(prefs.home.gridRows.toFloat())
         val (cellWidth, cellHeight) = host.cellSizePx()
         val snap = context.resources.displayMetrics.density * WidgetDrag.SNAP_DP
-        val left = WidgetDrag.Axis(rect.left, width, prefs.gridCols, steps.x)
+        val left = WidgetDrag.Axis(rect.left, width, prefs.home.gridCols, steps.x)
             .start(rawCellX - HALF_CELL, snap / cellWidth.coerceAtLeast(1))
-        val top = WidgetDrag.Axis(rect.top, height, prefs.gridRows, steps.y)
+        val top = WidgetDrag.Axis(rect.top, height, prefs.home.gridRows, steps.y)
             .start(rawCellY - HALF_CELL, snap / cellHeight.coerceAtLeast(1))
         return WorkspaceGeometry.CellRect(left, top, left + width, top + height)
     }
@@ -347,8 +347,8 @@ class WorkspaceDrops(
         val targetId = joinedId(payload, page, rawCellX, rawCellY) ?: return null
         val prefs = viewModel.state.value.prefs
         return viewModel.state.value.model.items.firstOrNull { it.id == targetId }?.let { item ->
-            val r = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
-            PointF((r.left + r.right) / 2f / prefs.gridCols, (r.top + r.bottom) / 2f / prefs.gridRows)
+            val r = WorkspaceGeometry.itemRect(item, prefs.home.gridCols, prefs.home.gridRows)
+            PointF((r.left + r.right) / 2f / prefs.home.gridCols, (r.top + r.bottom) / 2f / prefs.home.gridRows)
         }
     }
 
@@ -371,7 +371,7 @@ class WorkspaceDrops(
     // (`rawCellX`, `rawCellY`): on Grid precision's steps, as a widget.
     private fun largeIconRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
-        val grid = LargeIcons.Grid(prefs.gridCols, prefs.gridRows, steps = widgetSteps(item))
+        val grid = LargeIcons.Grid(prefs.home.gridCols, prefs.home.gridRows, steps = widgetSteps(item))
         return LargeIcons.dropRect(item, rawCellX, rawCellY, grid)
     }
 
@@ -423,7 +423,7 @@ class WorkspaceDrops(
             other.container == ContainerType.WORKSPACE && other.page == page && other.id != excludeId &&
                 other.itemType in FOLDER_TARGETS && joinable(other) &&
                 run {
-                    val r = WorkspaceGeometry.itemRect(other, prefs.gridCols, prefs.gridRows)
+                    val r = WorkspaceGeometry.itemRect(other, prefs.home.gridCols, prefs.home.gridRows)
                     abs((r.left + r.right) / 2f - rawCellX) <= FOLDER_CENTER_ZONE &&
                         abs((r.top + r.bottom) / 2f - rawCellY) <= FOLDER_CENTER_ZONE
                 }
@@ -440,13 +440,15 @@ class WorkspaceDrops(
         rawCellY: Float
     ): Pair<WorkspaceGeometry.CellRect, Set<String>>? {
         val prefs = viewModel.state.value.prefs
-        val cols = prefs.gridCols
-        val rows = prefs.gridRows
+        val cols = prefs.home.gridCols
+        val rows = prefs.home.gridRows
         fun snappedIconRect(): WorkspaceGeometry.CellRect {
             // Mirrors the adapter's placement(): subgrid snaps to half-cell
             // centres, otherwise the drop centres on the hovered cell.
             fun snapped(raw: Float, cell: Int, count: Int): Float =
-                if (prefs.subgrid) snapToHalfCell((raw / count).coerceIn(0f, 1f), count) else (cell + HALF_CELL) / count
+                if (prefs.home.subgrid) snapToHalfCell(
+                    (raw / count).coerceIn(0f, 1f), count
+                ) else (cell + HALF_CELL) / count
             val wx = snapped(rawCellX, cellX, cols)
             val wy = snapped(rawCellY, cellY, rows)
             return iconRectAt(wx, wy, cols, rows)
@@ -482,7 +484,7 @@ class WorkspaceDrops(
         rawCellX: Float,
         rawCellY: Float
     ) {
-        if (viewModel.state.value.prefs.desktopLocked) return
+        if (viewModel.state.value.prefs.home.desktopLocked) return
         val aim = hoverAim(payload, page, LiveDragController.HoverCell(cellX, cellY, rawCellX, rawCellY)) ?: return
         val (target, joins) = aim.target to aim.joins
         val key = ReorderHoverKey(canvas, page, target.left, target.top, joins)
@@ -532,9 +534,11 @@ class WorkspaceDrops(
         val (model, prefs) = viewModel.state.value.let { it.model to it.prefs }
         val item = model.items.firstOrNull { it.id == itemId } ?: return emptyList()
         reorderCanvas = canvas
-        reorderCellW = cellSize(canvas.width, prefs.gridCols)
-        reorderCellH = cellSize(canvas.height, prefs.gridRows)
-        val moves = rect?.let { LargeIcons.moves(model, item, it, LargeIcons.Grid(prefs.gridCols, prefs.gridRows)) }
+        reorderCellW = cellSize(canvas.width, prefs.home.gridCols)
+        reorderCellH = cellSize(canvas.height, prefs.home.gridRows)
+        val moves = rect?.let {
+            LargeIcons.moves(model, item, it, LargeIcons.Grid(prefs.home.gridCols, prefs.home.gridRows))
+        }
         return moves.orEmpty().also { previewReorder(offsets(it), animate = true) }
     }
 

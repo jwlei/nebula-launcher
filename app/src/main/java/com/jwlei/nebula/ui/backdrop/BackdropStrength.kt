@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.backdrop
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceGroup
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -28,7 +29,9 @@ object BackdropStrength {
 
     // The others keep theirs in their style (blurInStyle), or have none.
     private val held = mapOf(
-        SurfaceId.HOME to Held(Pref.homeBgBlur, { it.homeBgBlur }) { prefs, to -> prefs.copy(homeBgBlur = to) },
+        SurfaceId.HOME to Held(Pref.homeBgBlur, { it.home.homeBgBlur }) { prefs, to -> prefs.withHome {
+            copy(homeBgBlur = to)
+        } },
         SurfaceId.DOCK to Held(Pref.dockBgBlur, { it.dockBgBlur }) { prefs, to -> prefs.copy(dockBgBlur = to) },
         SurfaceId.FOLDER to
             Held(Pref.folderBgBlur, { it.folderBgBlur }) { prefs, to -> prefs.copy(folderBgBlur = to) },

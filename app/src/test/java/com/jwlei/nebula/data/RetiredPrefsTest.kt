@@ -171,7 +171,9 @@ class RetiredPrefsTest {
     // One written since holds none of them, and comes back as it was.
     @Test
     fun `a new backup is left as it is`() {
-        val prefs = LauncherPrefs(wallpaperScrollMode = "REVERSE", drawerPullSearch = DrawerPullSearch.INDEX)
+        val prefs = LauncherPrefs(
+            home = HomePrefs(wallpaperScrollMode = "REVERSE"), drawerPullSearch = DrawerPullSearch.INDEX
+        )
         val json = Json { encodeDefaults = true }
         val raw = json.encodeToString(LauncherPrefs.serializer(), prefs)
         val old = RetiredPrefs.fromBackup(json.parseToJsonElement(raw).jsonObject)

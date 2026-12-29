@@ -105,15 +105,15 @@ class MoveItemMode(private val root: ViewGroup, private val host: Host) {
     private var spots: List<Spot> = emptyList()
 
     private fun item(id: String): LauncherItem? =
-        host.state().takeUnless { it.prefs.desktopLocked }?.model?.items?.firstOrNull { it.id == id }
+        host.state().takeUnless { it.prefs.home.desktopLocked }?.model?.items?.firstOrNull { it.id == id }
 
     private fun refresh() {
         val layer = overlay ?: return
         val item = itemId?.let(::item) ?: return cancel(silently = true)
         val state = host.state()
         val page = host.shownPage
-        val cols = state.prefs.gridCols
-        val rows = state.prefs.gridRows
+        val cols = state.prefs.home.gridCols
+        val rows = state.prefs.home.gridRows
         val onPage = PlacementSpots.page(state.model, item, page, cols, rows)
         val slots = host.dockSlots()
         val dock = DockSpans.Grid.of(state.prefs)

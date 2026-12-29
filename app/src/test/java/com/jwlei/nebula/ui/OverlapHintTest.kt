@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -16,7 +17,7 @@ class OverlapHintTest {
     @Test
     fun notWithAChoiceMadeNorOnALockedLayout() {
         assertFalse(OverlapHint.due(LauncherPrefs(widgetOverlap = true), told = false))
-        assertFalse(OverlapHint.due(LauncherPrefs(overlapWhenPlacing = true), told = false))
-        assertFalse(OverlapHint.due(LauncherPrefs(desktopLocked = true), told = false))
+        assertFalse(OverlapHint.due(LauncherPrefs(home = HomePrefs(overlapWhenPlacing = true)), told = false))
+        assertFalse(OverlapHint.due(LauncherPrefs(home = HomePrefs(desktopLocked = true)), told = false))
     }
 }

@@ -10,6 +10,7 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
 import com.jwlei.nebula.data.SkippedApp
 import com.jwlei.nebula.data.WidgetUnits
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -85,8 +86,8 @@ internal object LayoutConverter {
         val reached = HashSet<Long>()
         var skipped = 0
         var halfCells = false
-        val cols = gridSize(layout.grid.cols ?: base.gridCols, onPages.maxOfOrNull { it.x + it.spanX })
-        val rows = gridSize(layout.grid.rows ?: base.gridRows, onPages.maxOfOrNull { it.y + it.spanY })
+        val cols = gridSize(layout.grid.cols ?: base.home.gridCols, onPages.maxOfOrNull { it.x + it.spanX })
+        val rows = gridSize(layout.grid.rows ?: base.home.gridRows, onPages.maxOfOrNull { it.y + it.spanY })
         val dockCount = Pref.dockCount.clamped(
             max(
                 layout.grid.dockSlots ?: base.dockCount,
@@ -143,23 +144,30 @@ internal object LayoutConverter {
                 val bars = SearchBarConfig.decode(base.searchBarConfig)
                 bars.copy(desktop = bars.desktop.copy(placement = placement.name)).encode()
             }
-            return iconed.copy(
-                searchBarConfig = search ?: base.searchBarConfig,
-                gridCols = cols,
-                gridRows = rows,
-                dockCount = dockCount,
-                dockPages = Pref.dockPages.clamped(dockPages),
-                dockEnabled = base.dockEnabled || dock.isNotEmpty(),
-                subgrid = base.subgrid || grid.subgrid || halfCells,
-                // Nebula: what overlapped there can be put back so here.
+            return iconed
+                .copy(
+                    searchBarConfig = search ?: base.searchBarConfig,
+                    dockCount = dockCount,
+                    dockPages = Pref.dockPages.clamped(dockPages),
+                    dockEnabled = base.dockEnabled || dock.isNotEmpty(),
+                    // Nebula: what overlapped there can be put back so here.
                 widgetOverlap = base.widgetOverlap || layout.overlapWidgets,
-                overlapWhenPlacing = base.overlapWhenPlacing || layout.overlapAnything,
-                drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawerColumns),
-                drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawerRows),
-                drawerColumnsLand = count(grid.drawerColsLand, Pref.drawerColumnsLand, base.drawerColumnsLand),
-                drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawerRowsLand),
-                folderColumns = grid.folderCols?.let { Pref.folderColumns.clamped(max(1, it)) } ?: base.folderColumns
-            )
+                    drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawerColumns),
+                    drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawerRows),
+                    drawerColumnsLand = count(grid.drawerColsLand, Pref.drawerColumnsLand, base.drawerColumnsLand),
+                    drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawerRowsLand),
+                    folderColumns = grid.folderCols?.let {
+                        Pref.folderColumns.clamped(max(1, it))
+                    } ?: base.folderColumns
+                )
+                .withHome {
+                    copy(
+                        gridCols = cols,
+                        gridRows = rows,
+                        subgrid = base.home.subgrid || grid.subgrid || halfCells,
+                        overlapWhenPlacing = base.home.overlapWhenPlacing || layout.overlapAnything
+                    )
+                }
         }
 
         // Page numbers as Nebula counts them. Ids that only order the

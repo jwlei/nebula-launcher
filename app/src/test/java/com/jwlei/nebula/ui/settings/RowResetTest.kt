@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
@@ -79,7 +80,7 @@ class RowResetTest {
     )
 
     private fun inStyle(mode: LauncherMode) =
-        LauncherPrefs(homeScreens = HomeScreens(experimental = true, mode = mode).encode())
+        LauncherPrefs(home = HomePrefs(homeScreens = HomeScreens(experimental = true, mode = mode).encode()))
 
     // The List's does nothing until it is given something.
     @Test

@@ -93,19 +93,21 @@ class WorkspaceFitTest {
     @Test
     fun aScreensOwnGridFitsIconsToItsWholeCells() {
         val main = LauncherModel(items = List(5) { icon("$it", it, 0, 5, 6) })
-        val prefs = ScreenSettings.edited(LauncherPrefs(gridCols = 5, gridRows = 6)) {
+        val prefs = ScreenSettings.edited(LauncherPrefs(home = HomePrefs(gridCols = 5, gridRows = 6))) {
             with(ScreenKind.WIDE, true).withGrid(ScreenKind.WIDE, ScreenGrid(cols = 6))
         }
         var ids = 0
         val wide = ScreenLayouts.switched(main, ScreenKind.WIDE) { "wide${ids++}" }
         val own = ScreenLayouts.onScreen(prefs, wide.screen)
-        val shown = WorkspaceGeometry.fitted(wide, own.gridCols, own.gridRows, own.subgrid, own.widgetPrecision)
+        val shown = WorkspaceGeometry.fitted(
+            wide, own.home.gridCols, own.home.gridRows, own.home.subgrid, own.widgetPrecision
+        )
         assertEquals(
             List(5) { it.toFloat() },
-            shown.items.map { WorkspaceGeometry.itemRect(it, own.gridCols, own.gridRows).left }
+            shown.items.map { WorkspaceGeometry.itemRect(it, own.home.gridCols, own.home.gridRows).left }
         )
         val back = ScreenLayouts.switched(wide, ScreenKind.MAIN) { "main${ids++}" }
-        assertSame(back, WorkspaceGeometry.fitted(back, prefs.gridCols, prefs.gridRows, prefs.subgrid))
+        assertSame(back, WorkspaceGeometry.fitted(back, prefs.home.gridCols, prefs.home.gridRows, prefs.home.subgrid))
     }
 
     @Test

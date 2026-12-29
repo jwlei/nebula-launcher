@@ -42,12 +42,15 @@ internal class PageTargets(
     fun settings(prefs: LauncherPrefs, mode: LauncherMode): LauncherPrefs {
         val own = ownGestures(HomeScreens.of(prefs), mode)
         val runsSharedHome = own.home.isEmpty() && mode != LauncherMode.LIST
-        return prefs.copy(
-            gestureBindings = if (own.own) prefs.gestureBindings else bindings("", prefs.gestureBindings),
-            homeButtonAction = if (runsSharedHome) binding("/home", prefs.homeButtonAction) else prefs.homeButtonAction,
-            homeScreens = screens(prefs.homeScreens, mode),
-            drawerExtras = extras(prefs.drawerExtras)
-        )
+        return prefs
+            .copy(
+                gestureBindings = if (own.own) prefs.gestureBindings else bindings("", prefs.gestureBindings),
+                homeButtonAction = if (runsSharedHome) binding(
+                    "/home", prefs.homeButtonAction
+                ) else prefs.homeButtonAction,
+                drawerExtras = extras(prefs.drawerExtras)
+            )
+            .withHome { copy(homeScreens = screens(prefs.home.homeScreens, mode)) }
     }
 
     private fun ownGestures(screens: HomeScreens, mode: LauncherMode): ModeGestures =

@@ -26,7 +26,7 @@ object SetupChanges {
         val prefs = setup.prefs
         return listOf(
             compared(onPages(setup)),
-            setup.model.pageCount, setup.model.defaultPage, setup.mode, prefs.gridCols, prefs.gridRows
+            setup.model.pageCount, setup.model.defaultPage, setup.mode, prefs.home.gridCols, prefs.home.gridRows
         )
     }
 
@@ -82,14 +82,21 @@ object SetupChanges {
         val dressed = LauncherPreferences.applied(setup.prefs, ThemeFiles.writes(setup.prefs, theme))
         val extras = DrawerExtras.of(dressed)
         val none = LauncherPrefs()
-        val left = HomeScreens.withMode(dressed, LauncherMode.GRID).copy(
-            gridCols = none.gridCols, gridRows = none.gridRows,
-            dockEnabled = none.dockEnabled, dockCount = none.dockCount,
-            dockRows = none.dockRows, dockPages = none.dockPages,
-            drawerGroups = none.drawerGroups, drawerExtras = none.drawerExtras,
-            themeMode = none.themeMode, iconPack = none.iconPack,
-            iconShape = none.iconShape, iconShapeCustom = none.iconShapeCustom, themedIcons = none.themedIcons
-        )
+        val left = HomeScreens.withMode(dressed, LauncherMode.GRID)
+            .copy(
+                dockEnabled = none.dockEnabled,
+                dockCount = none.dockCount,
+                dockRows = none.dockRows,
+                dockPages = none.dockPages,
+                drawerGroups = none.drawerGroups,
+                drawerExtras = none.drawerExtras,
+                themeMode = none.themeMode,
+                iconPack = none.iconPack,
+                iconShape = none.iconShape,
+                iconShapeCustom = none.iconShapeCustom,
+                themedIcons = none.themedIcons
+            )
+            .withHome { copy(gridCols = none.home.gridCols, gridRows = none.home.gridRows) }
         val dock = extras.dock.copy(
             enabled = false, perTab = false, entries = emptyMap(), places = emptyMap(), providers = emptyMap()
         )

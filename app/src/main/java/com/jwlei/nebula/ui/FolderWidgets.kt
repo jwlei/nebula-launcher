@@ -93,7 +93,7 @@ class FolderWidgets(
     private fun addIconRows(
         menu: NebulaPopupMenu, picker: FolderWidgetPicker, item: LauncherItem, widget: LauncherItem?, from: View
     ) {
-        if (!viewModel.state.value.prefs.desktopLocked && picker.canRemove(item.id)) {
+        if (!viewModel.state.value.prefs.home.desktopLocked && picker.canRemove(item.id)) {
             menu.addRow(context.getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                 host.offerUndo(picker.remove(item.id))
             }

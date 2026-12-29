@@ -6,6 +6,7 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.platform.app.InstrumentationRegistry
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
@@ -55,7 +56,7 @@ class WidgetReturnTest {
                 items = listOf(LauncherItem("test", ItemType.WIDGET, appWidgetId = 1)),
                 pageCount = if (loop) 2 else 1
             ),
-            prefs = LauncherPrefs(infiniteScroll = loop)
+            prefs = LauncherPrefs(home = HomePrefs(infiniteScroll = loop))
         )
         override fun state() = state
         override fun viewForItem(item: LauncherItem) = widget.also { binds++ }

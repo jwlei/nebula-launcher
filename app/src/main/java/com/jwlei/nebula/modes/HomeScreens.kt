@@ -4,6 +4,7 @@ import com.jwlei.nebula.Diagnostics
 import com.jwlei.nebula.data.JsonPref
 import com.jwlei.nebula.data.LastRead
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.LetterGroups
@@ -55,10 +56,10 @@ data class HomeScreens(
 
         fun decode(raw: String): HomeScreens = last.of(raw)
 
-        fun of(prefs: LauncherPrefs): HomeScreens = decode(prefs.homeScreens)
+        fun of(prefs: LauncherPrefs): HomeScreens = decode(prefs.home.homeScreens)
 
         fun edited(prefs: LauncherPrefs, change: HomeScreens.() -> HomeScreens): LauncherPrefs =
-            prefs.copy(homeScreens = of(prefs).change().encode())
+            prefs.withHome { copy(homeScreens = of(prefs).change().encode()) }
 
         fun mode(prefs: LauncherPrefs): LauncherMode =
             of(prefs).let { if (it.experimental) it.mode else LauncherMode.GRID }

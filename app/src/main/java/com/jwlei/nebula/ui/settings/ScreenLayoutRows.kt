@@ -115,11 +115,11 @@ class ScreenLayoutRows(
             ),
             bar(
                 titles.columns, GridLimits.DESKTOP, GridLimits.DESKTOP_BIG, GRID_MIN,
-                { grid(it).cols ?: it.gridCols }
+                { grid(it).cols ?: it.home.gridCols }
             ) { copy(cols = it) },
             bar(
                 titles.rows, GridLimits.DESKTOP, GridLimits.DESKTOP_BIG, GRID_MIN,
-                { grid(it).rows ?: it.gridRows }
+                { grid(it).rows ?: it.home.gridRows }
             ) { copy(rows = it) },
             bar(
                 titles.dock, GridLimits.DOCK, GridLimits.DOCK_BIG, DOCK_MIN,

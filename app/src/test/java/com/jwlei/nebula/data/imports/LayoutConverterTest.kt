@@ -2,6 +2,7 @@ package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.ContainerType
 import com.jwlei.nebula.data.DockSpans
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
@@ -61,23 +62,23 @@ class LayoutConverterTest {
         assertEquals("com.mail", item.packageName)
         assertEquals("com.mail.Main", item.className)
         assertEquals(4, result.pageCount)
-        assertEquals(4, result.prefs.gridCols)
-        assertEquals(5, result.prefs.gridRows)
+        assertEquals(4, result.prefs.home.gridCols)
+        assertEquals(5, result.prefs.home.gridRows)
         assertEquals(4, result.prefs.dockCount)
-        assertFalse(result.prefs.subgrid)
+        assertFalse(result.prefs.home.subgrid)
     }
 
     @Test
     fun halfCellIconsLandWhereTheyWereAndTurnSubgridOn() {
         val result = convert(listOf(app(1, "com.mail/.Main", x = 9.5f, y = 2.5f)), ForeignGrid(cols = 12, rows = 12))
         val item = result.items.single()
-        assertTrue(result.prefs.subgrid)
+        assertTrue(result.prefs.home.subgrid)
         val rect = WorkspaceGeometry.itemRect(item, 12, 12)
         assertEquals(9.5f, rect.left, 0.001f)
         assertEquals(2.5f, rect.top, 0.001f)
         // Already on the grid in use, so nothing moves it.
         val model = LauncherModel(items = result.items)
-        assertEquals(model, WorkspaceGeometry.fitted(model, 12, 12, result.prefs.subgrid))
+        assertEquals(model, WorkspaceGeometry.fitted(model, 12, 12, result.prefs.home.subgrid))
     }
 
     @Test
@@ -106,7 +107,7 @@ class LayoutConverterTest {
         assertTrue(second.halfCells)
         assertEquals(WorkspaceGeometry.CellRect(0.5f, 4f, 3f, 5f), WorkspaceGeometry.itemRect(second, 5, 6))
         // It is resized in half cells, as Subgrid positioning does (#536).
-        assertTrue(result.prefs.subgrid)
+        assertTrue(result.prefs.home.subgrid)
     }
 
     @Test
@@ -128,10 +129,10 @@ class LayoutConverterTest {
 
     @Test
     fun gridGrowsToHoldWhatAnUnstatedOneHeld() {
-        val base = LauncherPrefs(gridCols = 5, gridRows = 6)
+        val base = LauncherPrefs(home = HomePrefs(gridCols = 5, gridRows = 6))
         val result = convert(listOf(app(1, "com.a/.A", x = 6f, y = 7f)), base = base)
-        assertEquals(7, result.prefs.gridCols)
-        assertEquals(8, result.prefs.gridRows)
+        assertEquals(7, result.prefs.home.gridCols)
+        assertEquals(8, result.prefs.home.gridRows)
     }
 
     @Test

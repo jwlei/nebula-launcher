@@ -86,7 +86,7 @@ internal class DrawerDockSettings(
             get = { dock(it).iconScale },
             set = { v -> viewModel.editDrawerDock { copy(iconScale = v) } },
             display = { context.getString(R.string.opacity_percent, it) },
-            preview = { prefs, v -> prefs.withDock { copy(iconScale = v) } }
+            preview = { prefs, v -> prefs.withDrawerDock { copy(iconScale = v) } }
         ),
         // Drawn with the drawer's own labels only (DrawerController.dockCells).
         toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }.blockedWhen { prefs ->
@@ -104,7 +104,7 @@ internal class DrawerDockSettings(
             get = { corner(dock(it)) },
             set = { v -> viewModel.editDrawerDock { withCorner(v) } },
             display = { fullOrDp(context, it, RADIUS_FULL) },
-            preview = { prefs, v -> prefs.withDock { withCorner(v) } }
+            preview = { prefs, v -> prefs.withDrawerDock { withCorner(v) } }
         ).searchableBy(R.string.dock_corner_keywords),
         room = { DrawerDockSpacing.unset(dock(it)) },
         // Its shadow placed by rows, to wait on the background.
@@ -132,7 +132,7 @@ internal class DrawerDockSettings(
     private fun DrawerDock.withCorner(dp: Int): DrawerDock = DrawerDockCorner.with(this, dp)
 
     // The prefs with the dock changed, for the preview while a bar moves.
-    private fun LauncherPrefs.withDock(change: DrawerDock.() -> DrawerDock): LauncherPrefs =
+    private fun LauncherPrefs.withDrawerDock(change: DrawerDock.() -> DrawerDock): LauncherPrefs =
         DrawerExtras.with(this) { copy(dock = dock.change()) }
 
     internal companion object {

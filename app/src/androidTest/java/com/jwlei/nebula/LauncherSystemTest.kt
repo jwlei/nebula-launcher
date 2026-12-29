@@ -93,7 +93,7 @@ class LauncherSystemTest {
             }
         } finally {
             image.recycle()
-            store.set(Pref.showScrims, before.showScrims)
+            store.set(Pref.showScrims, before.home.showScrims)
             store.set(Pref.hideStatusBar, before.hideStatusBar)
             store.set(Pref.transparentStatus, before.transparentStatus)
             store.set(Pref.darkStatusIcons, before.darkStatusIcons)

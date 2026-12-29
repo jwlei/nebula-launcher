@@ -72,7 +72,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
     fun onDockBuilt() {
         val up = frame ?: return
         val cells = cellsOf(up.itemId)
-        val locked = viewModel.state.value.prefs.desktopLocked
+        val locked = viewModel.state.value.prefs.home.desktopLocked
         if (cells == null || locked || slotOf(cells.anchor) == null) {
             dismiss()
             return

@@ -77,7 +77,7 @@ object WidgetUnits {
     // setting's, and never coarser than the steps it already sits on, so
     // nothing it was placed on is rounded off (#536).
     fun forWidget(item: LauncherItem, prefs: LauncherPrefs, cellWidth: Float, cellHeight: Float): Steps {
-        val set = steps(item.widgetPrecision ?: prefs.widgetPrecision, prefs.subgrid, cellWidth, cellHeight)
+        val set = steps(item.widgetPrecision ?: prefs.widgetPrecision, prefs.home.subgrid, cellWidth, cellHeight)
         val own = of(item)
         return Steps(max(set.x, own.x), max(set.y, own.y))
     }

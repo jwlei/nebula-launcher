@@ -179,7 +179,7 @@ class HomeEditController(
         if (isOpen) return
         isOpen = true
         val prefs = viewModel.state.value.prefs
-        locked = prefs.desktopLocked
+        locked = prefs.home.desktopLocked
         val shown = controls ?: EditControls.inflate(binding.editModeStub, viewModel, ::isOpen) {
             onLockChanged(locked = false)
         }.also {

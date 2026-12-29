@@ -101,7 +101,7 @@ class ColorResetTest {
         val after = ColorReset.writes(colored).single { it.spec == Pref.homeScreens }.value as String
 
         val plain = HomeScreens.withList(LauncherPrefs()) { copy(columns = 5, appRows = appRows.copy(gap = 20)) }
-        assertEquals(plain.homeScreens, after)
+        assertEquals(plain.home.homeScreens, after)
     }
 
     // Only their colours: with or without a plate is no colour.

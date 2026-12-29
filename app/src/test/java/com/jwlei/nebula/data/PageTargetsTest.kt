@@ -83,7 +83,7 @@ class PageTargetsTest {
             StyleGestures.withOwn(shared, LauncherMode.LIST, own = true), LauncherMode.LIST, binding(2)
         )
         val list = moving(from = 2, to = 0).settings(own, LauncherMode.LIST)
-        assertEquals(shared, list.copy(homeScreens = shared.homeScreens))
+        assertEquals(shared, list.withHome { copy(homeScreens = shared.home.homeScreens) })
         assertEquals(binding(0), StyleGestures.bindings(list, LauncherMode.LIST)[Gesture.PINCH_OUT])
         assertEquals(binding(0), StyleGestures.home(list, LauncherMode.LIST))
 

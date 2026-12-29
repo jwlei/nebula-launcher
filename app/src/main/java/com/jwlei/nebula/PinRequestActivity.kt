@@ -89,7 +89,7 @@ class PinRequestActivity : AppCompatActivity() {
         }
 
         val request = pinRequest()
-        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.desktopLocked)) {
+        when (PinAnswer.to(request?.requestType, request?.isValid == true, prefs.home.desktopLocked)) {
             PinAnswer.ASK_SHORTCUT -> request?.let { confirmShortcut(it) }
             PinAnswer.ASK_WIDGET -> request?.let(::confirmWidget)
             PinAnswer.LOCKED -> giveUp(R.string.desktop_locked_toast)
@@ -227,8 +227,12 @@ class PinRequestActivity : AppCompatActivity() {
         val prefs = com.jwlei.nebula.modes.ScreenLayouts.onScreen(
             preferences.flow.first(), repository.modelFlow.first().screen
         )
-        val (cellWidth, cellHeight) = estimatedCellSizePx(prefs.gridCols, prefs.gridRows, prefs.desktopPaddingH, prefs.desktopPaddingV)
-        val (spanX, spanY) = WidgetSizing.defaultSpans(this, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val (cellWidth, cellHeight) = estimatedCellSizePx(
+            prefs.home.gridCols, prefs.home.gridRows, prefs.home.desktopPaddingH, prefs.home.desktopPaddingV
+        )
+        val (spanX, spanY) = WidgetSizing.defaultSpans(
+            this, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
         // Nebula: asked before an id is given out, as for a picked widget.
         if (!request.isValid || findPlacement(spanX, spanY) == null) {
             giveUp(if (request.isValid) R.string.no_room_anywhere else R.string.widget_bind_failed)
@@ -404,8 +408,8 @@ class PinRequestActivity : AppCompatActivity() {
     private suspend fun findPlacement(spanX: Int, spanY: Int): Placement? {
         val model = repository.modelFlow.first()
         val prefs = com.jwlei.nebula.modes.ScreenLayouts.onScreen(preferences.flow.first(), model.screen)
-        val spot = PinPlacement.find(model, spanX, spanY, prefs.gridCols, prefs.gridRows) ?: return null
-        return Placement(spot.page, spot.cellX, spot.cellY, prefs.gridCols, prefs.gridRows)
+        val spot = PinPlacement.find(model, spanX, spanY, prefs.home.gridCols, prefs.home.gridRows) ?: return null
+        return Placement(spot.page, spot.cellX, spot.cellY, prefs.home.gridCols, prefs.home.gridRows)
     }
 
     private companion object {

@@ -223,7 +223,7 @@ class LiveDragController(
     private val context: Context get() = binding.root.context
 
     private val desktopLocked: Boolean
-        get() = viewModel.state.value.prefs.desktopLocked
+        get() = viewModel.state.value.prefs.home.desktopLocked
 
     // A press is armed (menu up, finger still down); a drag is in flight.
     val isArmed: Boolean get() = pendingDrag != null
@@ -831,7 +831,9 @@ class LiveDragController(
         if (DesktopLock.refused(context, viewModel)) return false
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        val spans = WidgetSizing.defaultSpans(context, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val spans = WidgetSizing.defaultSpans(
+            context, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
         arm(preview, DragPayload.NewWidget(info, spans.first, spans.second), menu = null)
         return true
     }
@@ -1328,8 +1330,8 @@ class LiveDragController(
         val scale = canvas.screenScale()
         return if (isWidgetPayload(payload)) {
             val prefs = viewModel.state.value.prefs
-            val cellW = canvas.width / max(1, prefs.gridCols)
-            val cellH = canvas.height / max(1, prefs.gridRows)
+            val cellW = canvas.width / max(1, prefs.home.gridCols)
+            val cellH = canvas.height / max(1, prefs.home.gridRows)
             PointF(
                 (visual.left - hitLocation[0]) / scale.x + cellW / 2f,
                 (visual.top - hitLocation[1]) / scale.y + cellH / 2f
@@ -1360,8 +1362,8 @@ class LiveDragController(
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
         drops.onDragOverWorkspace(
             payload, target.page, target.canvas,
-            max(1, target.canvas.width / max(1, prefs.gridCols)),
-            max(1, target.canvas.height / max(1, prefs.gridRows)),
+            max(1, target.canvas.width / max(1, prefs.home.gridCols)),
+            max(1, target.canvas.height / max(1, prefs.home.gridRows)),
             p[0].toInt(), p[1].toInt(), p[4], p[5]
         )
         val scale = target.canvas.screenScale()
@@ -1454,7 +1456,7 @@ class LiveDragController(
         // At the page limit addPage adds nothing, and the request, never
         // answered, used to block every later one until a restart.
         val forward = direction > 0
-        val opens = forward || (page == 0 && viewModel.state.value.prefs.infiniteScroll)
+        val opens = forward || (page == 0 && viewModel.state.value.prefs.home.infiniteScroll)
         if (!opens || activeDragPayload == null) return false
         val added = dragPages.ask(viewModel.state.value.model, page, adapter.realPageCount, forward) ?: return false
         if (forward) {
@@ -1671,8 +1673,8 @@ class LiveDragController(
     // Where the settle flies to: the icon's box where the canvas will lay it
     // out, or the widget's cells inset by the widget padding.
     private fun settleRectOnCanvas(canvas: View, payload: DragPayload, p: FloatArray, prefs: LauncherPrefs): RectF {
-        val cellW = canvas.width / max(1, prefs.gridCols).toFloat()
-        val cellH = canvas.height / max(1, prefs.gridRows).toFloat()
+        val cellW = canvas.width / max(1, prefs.home.gridCols).toFloat()
+        val cellH = canvas.height / max(1, prefs.home.gridRows).toFloat()
         val widget = when (payload) {
             is DragPayload.NewWidget -> payload.spanX to payload.spanY
             is DragPayload.ExistingItem -> itemById(payload.itemId)
@@ -1690,8 +1692,8 @@ class LiveDragController(
             // widget may sit on half cells.
             val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
                 ?: WorkspaceGeometry.cellRect(
-                    clampAnchor(p[0].toInt(), widget.first, prefs.gridCols),
-                    clampAnchor(p[1].toInt(), widget.second, prefs.gridRows),
+                    clampAnchor(p[0].toInt(), widget.first, prefs.home.gridCols),
+                    clampAnchor(p[1].toInt(), widget.second, prefs.home.gridRows),
                     widget.first, widget.second
                 )
             return RectF(
@@ -1710,8 +1712,8 @@ class LiveDragController(
     }
 
     private fun iconRect(canvas: View, p: FloatArray, prefs: LauncherPrefs): RectF {
-        val iconCellW = cellSize(canvas.width, prefs.gridCols)
-        val iconCellH = cellSize(canvas.height, prefs.gridRows)
+        val iconCellW = cellSize(canvas.width, prefs.home.gridCols)
+        val iconCellH = cellSize(canvas.height, prefs.home.gridRows)
         val padPx = context.dp(ICON_ITEM_PADDING_DP)
         val box = fittedIconPx(iconCellW, iconCellH, host.desktopIconBoxPx(prefs), padPx)
         val item = desktopItemFrame(prefs, box)
@@ -1729,8 +1731,8 @@ class LiveDragController(
         val icon = tile?.findViewById<View>(R.id.icon)
         val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
         if (room == null || icon == null || cells == null) return null
-        val left = widgetOrigin(cells.left, prefs.gridCols, canvas.width, room.inset) + icon.left.toFloat()
-        val top = widgetOrigin(cells.top, prefs.gridRows, canvas.height, room.insetTop) + icon.top.toFloat()
+        val left = widgetOrigin(cells.left, prefs.home.gridCols, canvas.width, room.inset) + icon.left.toFloat()
+        val top = widgetOrigin(cells.top, prefs.home.gridRows, canvas.height, room.insetTop) + icon.top.toFloat()
         return RectF(left, top, left + icon.width, top + icon.height)
     }
 
@@ -1949,7 +1951,7 @@ class LiveDragController(
 
     private fun showDropTargetBar() {
         val prefs = viewModel.state.value.prefs
-        if (!prefs.dropTargets) return
+        if (!prefs.home.dropTargets) return
         val payload = activeDragPayload ?: return
         val app = dragPayloadApp(payload)
         // What isn't on the home screen yet has nothing to remove: the same

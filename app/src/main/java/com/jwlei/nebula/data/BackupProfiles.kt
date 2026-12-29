@@ -41,16 +41,17 @@ internal class BackupProfiles(private val here: ProfileKeys) {
         actions = card.actions.map { it.copy(target = here.target(it.target)) }
     )
 
-    private fun prefs(prefs: LauncherPrefs): LauncherPrefs = prefs.copy(
-        hiddenApps = prefs.hiddenApps.mapTo(LinkedHashSet(), here::key),
-        lockedApps = prefs.lockedApps.mapTo(LinkedHashSet(), here::key),
-        badgeApps = prefs.badgeApps.mapTo(LinkedHashSet(), here::key),
-        drawerGroups = prefs.drawerGroups.mapTo(LinkedHashSet(), ::group),
-        gestureBindings = bindings(prefs.gestureBindings),
-        homeButtonAction = here.binding(prefs.homeButtonAction),
-        drawerExtras = extras(prefs.drawerExtras),
-        homeScreens = screens(prefs.homeScreens)
-    )
+    private fun prefs(prefs: LauncherPrefs): LauncherPrefs = prefs
+        .copy(
+            hiddenApps = prefs.hiddenApps.mapTo(LinkedHashSet(), here::key),
+            lockedApps = prefs.lockedApps.mapTo(LinkedHashSet(), here::key),
+            badgeApps = prefs.badgeApps.mapTo(LinkedHashSet(), here::key),
+            drawerGroups = prefs.drawerGroups.mapTo(LinkedHashSet(), ::group),
+            gestureBindings = bindings(prefs.gestureBindings),
+            homeButtonAction = here.binding(prefs.homeButtonAction),
+            drawerExtras = extras(prefs.drawerExtras)
+        )
+        .withHome { copy(homeScreens = screens(prefs.home.homeScreens)) }
 
     // Each is "GESTURE:" and its action.
     private fun bindings(stored: Set<String>): Set<String> = stored.mapTo(LinkedHashSet()) {

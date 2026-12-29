@@ -64,7 +64,7 @@ class FolderWidgetPicker(
     fun arranger(): ((List<String>) -> Unit)? {
         val prefs = viewModel.state.value.prefs
         val from = source()
-        val locked = prefs.desktopLocked || (from?.kind == Kind.DRAWER && DrawerExtras.of(prefs).locked)
+        val locked = prefs.home.desktopLocked || (from?.kind == Kind.DRAWER && DrawerExtras.of(prefs).locked)
         if (from == null || locked) return null
         return when (from.kind) {
             Kind.HOME -> { ids -> viewModel.reorderFolder(from.id, ids) }

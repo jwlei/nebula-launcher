@@ -631,7 +631,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun fitHomeIcons(prefs: LauncherPrefs) {
         homePrefs = prefs
         val box = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
-        val padH = dp(prefs.desktopPaddingH)
+        val padH = dp(prefs.home.desktopPaddingH)
         val screen = resources.displayMetrics.widthPixels
         val cell = homeCell(prefs)
         // The desktop's side padding, at the strip's scale of the screen.
@@ -653,11 +653,11 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The desktop's cell, its width and height in px.
     private fun homeCell(prefs: LauncherPrefs): Pair<Int, Int> {
-        val padH = dp(prefs.desktopPaddingH)
+        val padH = dp(prefs.home.desktopPaddingH)
         val density = resources.displayMetrics.density
-        val padV = com.jwlei.nebula.ui.pagePaddingVPx(prefs.desktopPaddingV, density, false)
-        return IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows, padH, padV)
-            ?: (cellSize(resources.displayMetrics.widthPixels - 2 * padH, prefs.gridCols) to Int.MAX_VALUE)
+        val padV = com.jwlei.nebula.ui.pagePaddingVPx(prefs.home.desktopPaddingV, density, false)
+        return IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows, padH, padV)
+            ?: (cellSize(resources.displayMetrics.widthPixels - 2 * padH, prefs.home.gridCols) to Int.MAX_VALUE)
     }
 
     // Every preview sizes its icon boxes, as the surfaces it shows do, so a
@@ -858,7 +858,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // (LauncherActivity.desktopDrawnIconBoxPx, #383), so those previews
     // shrink by the same scale. 1 before the home screen has been laid out.
     private fun desktopDrawnFit(prefs: LauncherPrefs): Float {
-        val cell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows) ?: return 1f
+        val cell = IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows) ?: return 1f
         return IconFitRoom.desktopFitScale(
             cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(HOME_ITEM_PADDING_DP)
         )
@@ -1336,7 +1336,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The row sits in the middle of the strip, above the page indicator
         // when there is one (#365); its icons keep a common top, as on the
         // home screen, whatever their labels' lines.
-        val indicated = prefs.pageIndicatorStyle != com.jwlei.nebula.ui.IndicatorStyle.NONE
+        val indicated = prefs.home.pageIndicatorStyle != com.jwlei.nebula.ui.IndicatorStyle.NONE
         val middle = FrameLayout(context).apply {
             clipChildren = false
             clipToPadding = false
@@ -1361,9 +1361,9 @@ class SettingsPreviewView @JvmOverloads constructor(
                 com.jwlei.nebula.data.DrawerExtras.of(prefs).indicatorHome
             )
             indicator.configure(
-                prefs.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
+                prefs.home.pageIndicatorStyle, HOME_PREVIEW_PAGES, false,
                 LabelStyler.parseColor(
-                    prefs.pageIndicatorColor.ifEmpty { prefs.labelColor },
+                    prefs.home.pageIndicatorColor.ifEmpty { prefs.labelColor },
                     context.getColor(R.color.onWallpaper)
                 ),
                 0f
@@ -1411,7 +1411,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: no more columns than the home grid can have (GridLimits).
     private fun homeColumns(prefs: LauncherPrefs): Int =
-        prefs.gridCols.coerceAtMost(com.jwlei.nebula.data.GridLimits.desktop(prefs))
+        prefs.home.gridCols.coerceAtMost(com.jwlei.nebula.data.GridLimits.desktop(prefs))
             .coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
 
     // Nebula: the person's home page's top row of icons (HomeRow), or with

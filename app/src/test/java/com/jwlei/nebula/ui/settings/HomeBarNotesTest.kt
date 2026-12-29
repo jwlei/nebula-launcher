@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SearchWindowMode
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
@@ -25,7 +26,7 @@ class HomeBarNotesTest {
     )
 
     private fun LauncherPrefs.styled(mode: LauncherMode) =
-        copy(homeScreens = HomeScreens(experimental = true, mode = mode).encode())
+        withHome { copy(homeScreens = HomeScreens(experimental = true, mode = mode).encode()) }
 
     @Test
     fun theBarOpensTheDrawerUnlessTheWindowFloatsOrTheDrawerHasNoBar() {

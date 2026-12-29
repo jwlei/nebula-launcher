@@ -25,7 +25,7 @@ class EditLockedPanel(
             true
         }
         overlay.editLockedRelock.setOnCheckedChangeListener { _, on ->
-            if (on != viewModel.state.value.prefs.desktopAutoRelock) viewModel.set(Pref.desktopAutoRelock, on)
+            if (on != viewModel.state.value.prefs.home.desktopAutoRelock) viewModel.set(Pref.desktopAutoRelock, on)
             showRelockSummary(on)
         }
     }
@@ -44,7 +44,7 @@ class EditLockedPanel(
                 PressScale.ripple(ink, overlay.root.dp(ROUND_DP))
             )
         )
-        val relock = viewModel.state.value.prefs.desktopAutoRelock
+        val relock = viewModel.state.value.prefs.home.desktopAutoRelock
         overlay.editLockedRelock.isChecked = relock
         showRelockSummary(relock)
     }

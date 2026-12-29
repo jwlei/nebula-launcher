@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.ContainerType
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
@@ -19,7 +20,7 @@ import kotlin.test.assertTrue
 class WallpaperSourcesTest {
 
     private fun offset(mode: WallpaperScrollMode, model: LauncherModel): Float? =
-        WallpaperSources.homeOffset(LauncherPrefs(wallpaperScrollMode = mode.name), model)
+        WallpaperSources.homeOffset(LauncherPrefs(home = HomePrefs(wallpaperScrollMode = mode.name)), model)
 
     @Test
     fun aStillWallpaperHasNoPlaceForTheHomePage() {

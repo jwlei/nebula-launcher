@@ -94,7 +94,7 @@ class LauncherPreferences(private val context: Context) {
             }
             write(Pref.gestureBindings) { it.gestureBindings }
             write(Pref.homeButtonAction) { it.homeButtonAction }
-            write(Pref.homeScreens) { it.homeScreens }
+            write(Pref.homeScreens) { it.home.homeScreens }
             editDrawerExtras(prefs) { DrawerExtras.of(after) }
         }
 
@@ -159,7 +159,7 @@ class LauncherPreferences(private val context: Context) {
     val flow: Flow<LauncherPrefs> = context.nebulaStore.data.map(::decode).distinctUntilChanged()
         .onEach {
             // Pin requests can place items before the launcher view model exists.
-            WorkspaceGeometry.allowSubgrid = it.subgrid
+            WorkspaceGeometry.allowSubgrid = it.home.subgrid
             WorkspaceGeometry.gridPrecision = it.widgetPrecision
             latest = it
         }

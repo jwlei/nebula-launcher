@@ -503,7 +503,7 @@ class WidgetController(
         val (heldX, heldY) = GridShape.handle(frame.cellRect, frame.draggedEdges)
         resizeGrid.show(
             canvas, DragScene(frame.itemId, outcome, resizeMoves, resizeSteps, guides, DragScene.Frame.OWN),
-            PointF(heldX * canvas.width / prefs.gridCols, heldY * canvas.height / prefs.gridRows)
+            PointF(heldX * canvas.width / prefs.home.gridCols, heldY * canvas.height / prefs.home.gridRows)
         )
         frame.even = resizeGrid.hints
         frame.ink = resizeGrid.ink
@@ -631,7 +631,7 @@ class WidgetController(
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
-            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            activity, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows,
             // Nebula: search widgets that don't declare the category too.
             filter = { info ->
                 val label = info.loadLabel(activity.packageManager)
@@ -680,11 +680,13 @@ class WidgetController(
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
                 if (!isWidget) {
-                    val grid = LargeIcons.Grid(state.prefs.gridCols, state.prefs.gridRows, steps = steps.snaps)
+                    val grid = LargeIcons.Grid(
+                        state.prefs.home.gridCols, state.prefs.home.gridRows, steps = steps.snaps
+                    )
                     LargeIcons.room(state.model, saved, rect(cellX, cellY, spanX, spanY), grid)
                 } else WorkspaceGeometry.resizeRoom(
                     state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), steps.snaps,
-                    state.prefs.gridCols, state.prefs.gridRows
+                    state.prefs.home.gridCols, state.prefs.home.gridRows
                 )
             },
             snapDurationMs = Animations.duration(viewModel.state.value.prefs, RESIZE_SNAP_MS),
@@ -694,7 +696,7 @@ class WidgetController(
                 val current = state.model.items.firstOrNull { it.id == item.id }
                 val resized = rect(cellX, cellY, spanX, spanY)
                 if (current != null &&
-                    resized != WorkspaceGeometry.itemRect(current, state.prefs.gridCols, state.prefs.gridRows)
+                    resized != WorkspaceGeometry.itemRect(current, state.prefs.home.gridCols, state.prefs.home.gridRows)
                 ) {
                     viewModel.resizeWidget(item.id, resized, onRefused = {
                         // Nothing was saved, so no rebind is coming: the page
@@ -1107,7 +1109,7 @@ class WidgetController(
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
-            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            activity, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows,
             filterPackage = packageName, prefs = prefs, onPicked = ::onWidgetPicked,
             onPickShortcut = host::pickShortcutTarget,
             icons = WidgetPickerIcons.of(viewModel.appCatalog())
@@ -1119,7 +1121,9 @@ class WidgetController(
         val prefs = viewModel.state.value.prefs
         val page = viewModel.state.value.currentPage
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val spans = WidgetSizing.defaultSpans(
+            activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
 
         // Widgets need a free area of their real span, found before any id is
         // allocated so cancelling costs nothing: this page, else the next
@@ -1162,7 +1166,9 @@ class WidgetController(
         }
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val spans = WidgetSizing.defaultSpans(
+            activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
         viewModel.addListLauncher(target.page, target.cellX to target.cellY, spans, target.displace)
     }
 
@@ -1182,7 +1188,9 @@ class WidgetController(
         if (placedAsOwn(info, target)) return
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val spans = WidgetSizing.defaultSpans(
+            activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
         val widgetId = appWidgetHost.allocateAppWidgetId()
         pendingWidget = PendingWidget(widgetId, info.provider, target)
         WidgetAddTrail.start(widgetId, info.provider.flattenToShortString())
@@ -1226,7 +1234,7 @@ class WidgetController(
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
-            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            activity, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows,
             filter = { info -> oneRowTall(info, cellWidth, cellHeight) },
             prefs = prefs,
             onPicked = { info -> bind(info, Target.DrawerDock(tab, columns)) },
@@ -1236,7 +1244,9 @@ class WidgetController(
 
     private fun oneRowTall(info: AppWidgetProviderInfo, cellWidth: Int, cellHeight: Int): Boolean {
         val prefs = viewModel.state.value.prefs
-        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val spans = WidgetSizing.defaultSpans(
+            activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
         val resizesTall = info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
         val shrinks = resizesTall && info.minResizeHeight <= cellHeight
         return spans.second == 1 || shrinks
@@ -1247,7 +1257,9 @@ class WidgetController(
     private fun placeOnDrawerDock(widgetId: Int, info: AppWidgetProviderInfo, target: Target.DrawerDock) {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        val span = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val span = WidgetSizing.defaultSpans(
+            activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+        )
             .first.coerceIn(1, target.columns.coerceAtLeast(1))
         val extras = com.jwlei.nebula.data.DrawerExtras.of(prefs)
         val key = com.jwlei.nebula.data.DrawerDock.widgetKey(widgetId)
@@ -1291,7 +1303,7 @@ class WidgetController(
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
-            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            activity, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows,
             prefs = prefs, onPicked = onPicked,
             icons = WidgetPickerIcons.of(viewModel.appCatalog()),
             widgetsOnly = { info ->
@@ -1446,7 +1458,9 @@ class WidgetController(
             is Target.Workspace -> {
                 val prefs = viewModel.state.value.prefs
                 val (cellWidth, cellHeight) = host.currentCellSizePx()
-                val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+                val spans = WidgetSizing.defaultSpans(
+                    activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
+                )
                 viewModel.addWidget(
                     page = target.page,
                     cellX = target.cellX,

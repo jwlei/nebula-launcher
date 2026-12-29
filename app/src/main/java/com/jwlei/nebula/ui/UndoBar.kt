@@ -100,7 +100,7 @@ class UndoBar {
 
         // Whether a removal (a home item, a widget, a feed card) says so with
         // Undo: the "Show Undo after removing" setting.
-        fun afterRemove(prefs: LauncherPrefs): Boolean = prefs.undoRemove
+        fun afterRemove(prefs: LauncherPrefs): Boolean = prefs.home.undoRemove
 
         // A bar of its own, for a change that is done once made: nothing waits
         // for it to end, so it takes no other over (show).

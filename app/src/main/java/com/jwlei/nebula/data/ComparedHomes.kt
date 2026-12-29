@@ -53,7 +53,7 @@ class ComparedHomes(backup: Setup, current: Setup) {
         setup.stored
     )
 
-    private fun mainGrid(setup: Setup) = setup.stored.run { listOf(gridCols, gridRows, dockCount) }
+    private fun mainGrid(setup: Setup) = setup.stored.run { listOf(home.gridCols, home.gridRows, dockCount) }
 
     private companion object {
         // Every home screen there is, by its screen's key and its style.

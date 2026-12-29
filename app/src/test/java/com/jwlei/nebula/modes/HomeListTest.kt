@@ -1,6 +1,7 @@
 package com.jwlei.nebula.modes
 
 import com.jwlei.nebula.data.ContainerType
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherItem
@@ -51,7 +52,7 @@ class HomeListTest {
         assertEquals(false, HomeScreens.decode("""{"mode":"LIST"}""").previewsInRow)
         val row = HomeScreens.withPreviewsInRow(LauncherPrefs(), true)
         assertEquals(true, HomeScreens.of(row).previewsInRow)
-        assertEquals("", HomeScreens.withPreviewsInRow(row, false).homeScreens)
+        assertEquals("", HomeScreens.withPreviewsInRow(row, false).home.homeScreens)
     }
 
     // What was stored before the setting came opens as it was left.
@@ -72,7 +73,7 @@ class HomeListTest {
         val picked = HomeScreens.withPreviewsOpen(LauncherPrefs(), PreviewsOpen.ROW)
         assertEquals(PreviewsOpen.ROW, HomeScreens.of(picked).previewsOpen)
         assertEquals(true, HomeScreens.of(HomeScreens.withPreviewsInRow(picked, false)).previewsOpenInRow)
-        assertEquals("", HomeScreens.withPreviewsOpen(picked, PreviewsOpen.LAST).homeScreens)
+        assertEquals("", HomeScreens.withPreviewsOpen(picked, PreviewsOpen.LAST).home.homeScreens)
     }
 
     // The switch this was, turned off, opened them as the grid.
@@ -127,7 +128,9 @@ class HomeListTest {
     @Test
     fun aModeShowsOnlyWhileTheExperimentIsOn() {
         fun prefs(on: Boolean) =
-            LauncherPrefs(homeScreens = HomeScreens(experimental = on, mode = LauncherMode.INDEX).encode())
+            LauncherPrefs(
+                home = HomePrefs(homeScreens = HomeScreens(experimental = on, mode = LauncherMode.INDEX).encode())
+            )
         assertEquals(LauncherMode.INDEX, HomeScreens.mode(prefs(on = true)))
         assertEquals(LauncherMode.GRID, HomeScreens.mode(prefs(on = false)))
         assertEquals(LauncherMode.INDEX, HomeScreens.of(prefs(on = false)).mode)
@@ -140,8 +143,10 @@ class HomeListTest {
     fun theListsDockIsItsOwnSwitch() {
         fun home(dock: Boolean) = HomeScreens.onHome(
             LauncherPrefs(
-                dockEnabled = !dock,
-                homeScreens = HomeScreens(true, LauncherMode.LIST, HomeList(dock = dock)).encode()
+                home = HomePrefs(
+                    homeScreens = HomeScreens(true, LauncherMode.LIST, HomeList(dock = dock)).encode()
+                ),
+                dockEnabled = !dock
             )
         )
         assertTrue(home(dock = true).dockEnabled)
@@ -300,7 +305,7 @@ class HomeListTest {
             ),
             HomeScreens.list(set)
         )
-        assertEquals("", HomeScreens.withList(set) { HomeList() }.homeScreens)
+        assertEquals("", HomeScreens.withList(set) { HomeList() }.home.homeScreens)
     }
 
     @Test

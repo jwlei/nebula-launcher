@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.FolderPopup
 import com.jwlei.nebula.ui.theme.StyleConfig
@@ -15,7 +16,9 @@ import kotlin.test.assertNull
 class StyleEditsTest {
 
     private val dock = SurfaceStyle(borderWidth = 2)
-    private val prefs = LauncherPrefs(gridCols = 7, styleConfig = StyleConfig().with(SurfaceId.DOCK, dock).encode())
+    private val prefs = LauncherPrefs(
+        home = HomePrefs(gridCols = 7), styleConfig = StyleConfig().with(SurfaceId.DOCK, dock).encode()
+    )
 
     private fun corners(radius: Float) = LauncherPrefs().withStyle {
         with(SurfaceId.FOLDER, SurfaceStyle(cornerRadii = List(4) { radius }))

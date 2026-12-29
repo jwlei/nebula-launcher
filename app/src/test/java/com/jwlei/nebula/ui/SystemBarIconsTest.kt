@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -19,7 +20,7 @@ class SystemBarIconsTest {
 
     @Test
     fun automaticStatusIconsRespectBlackBandAndScrimBehindDrawer() {
-        val prefs = LauncherPrefs(showScrims = true)
+        val prefs = LauncherPrefs(home = HomePrefs(showScrims = true))
         // The wallpaper is asked about as the top shade leaves it.
         assertFalse(SystemBarIcons.lightStatusBar(prefs, false, null) { shaded -> !shaded })
         assertTrue(SystemBarIcons.lightStatusBar(prefs, false, true) { false })
@@ -31,7 +32,7 @@ class SystemBarIconsTest {
     // black and white read alike at 0.179), and a mid-light one not.
     @Test
     fun aPaleWallpaperKeepsDarkIconsUnderTheTopShade() {
-        val prefs = LauncherPrefs(showScrims = true)
+        val prefs = LauncherPrefs(home = HomePrefs(showScrims = true))
         fun darkIcons(argb: Long): Boolean {
             val read = WallpaperStatusIcons.reading(1, listOf(argb.toInt()), argb.toInt(), night = false)
             assertTrue(read.darkText)

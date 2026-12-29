@@ -28,7 +28,7 @@ internal object ImportChanges {
         val changed = mapOf(
             ImportChange.STYLE to (HomeScreens.mode(before) != HomeScreens.mode(after)),
             ImportChange.HOME_GRID to was.differs(
-                now, LauncherPrefs::gridCols, LauncherPrefs::gridRows, LauncherPrefs::subgrid
+                now, { it.home.gridCols }, { it.home.gridRows }, { it.home.subgrid }
             ),
             ImportChange.DOCK to was.differs(
                 now, LauncherPrefs::dockCount, LauncherPrefs::dockPages, LauncherPrefs::dockEnabled
@@ -60,7 +60,7 @@ internal object ImportChanges {
             ImportChange.SEARCH_BAR to was.differs(
                 now, { SearchBarConfig.decode(it.searchBarConfig).desktop.placement }
             ),
-            ImportChange.OVERLAP to was.differs(now, LauncherPrefs::widgetOverlap, LauncherPrefs::overlapWhenPlacing)
+            ImportChange.OVERLAP to was.differs(now, LauncherPrefs::widgetOverlap, { it.home.overlapWhenPlacing })
         )
         return changed.filterValues { it }.keys
     }

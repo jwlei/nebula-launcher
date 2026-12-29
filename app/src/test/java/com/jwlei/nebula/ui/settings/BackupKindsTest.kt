@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrefLeaves
+import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.ScreenGrid
 import com.jwlei.nebula.modes.ScreenKind
@@ -22,7 +23,7 @@ import kotlin.test.assertTrue
 class BackupKindsTest {
 
     private val now = LauncherPrefs()
-    private val columns = SettingItem.Slider(1, 1, 9, { it.gridCols }, {}, { "$it" })
+    private val columns = SettingItem.Slider(1, 1, 9, { it.home.gridCols }, {}, { "$it" })
     private val locked = SettingItem.Toggle(2, get = { DrawerExtras.of(it).locked }, set = {})
 
     private fun kinds(then: LauncherPrefs, vararg rows: SettingItem, screen: String = "") =
@@ -50,13 +51,13 @@ class BackupKindsTest {
             extras { withOrder("tab", listOf("a")) } to BackupKind.DRAWER_ORDER,
             extras { withLook("box", FolderLook(showName = true)) } to BackupKind.FOLDER_LOOKS,
             HomeScreens.edited(now) { copy(list = list.copy(favorites = emptyList())) } to BackupKind.FAVORITES,
-            now.copy(infiniteScroll = !now.infiniteScroll) to BackupKind.SMALLER
+            now.withHome { copy(infiniteScroll = !now.home.infiniteScroll) } to BackupKind.SMALLER
         ).forEach { (then, kind) -> assertEquals(setOf(kind), kinds(then, columns, locked), "$kind") }
     }
 
     @Test
     fun aRowThatTellsOfItIsEnoughAndNotOfWhatIsBesideIt() {
-        val then = extras { copy(locked = true) }.copy(gridCols = 4)
+        val then = extras { copy(locked = true) }.withHome { copy(gridCols = 4) }
         assertEquals(emptySet(), kinds(then, columns, locked))
         // One text for both, one of them told.
         val more = extras { copy(locked = true, badgePops = true) }
