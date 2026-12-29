@@ -238,7 +238,7 @@ sealed class SettingItem {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }
 
-        fun maxFor(prefs: LauncherPrefs): Int = bigGridMax?.takeIf { prefs.labsBigGrid } ?: max
+        fun maxFor(prefs: LauncherPrefs): Int = bigGridMax?.takeIf { prefs.labs.labsBigGrid } ?: max
     }
 
     // Choice pickers, action buttons, and in-section links all render as a

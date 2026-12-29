@@ -237,13 +237,7 @@ data class LauncherPrefs(
     val screen: ScreenPrefs = ScreenPrefs(),
     val feed: FeedPrefs = FeedPrefs(),
     val privacy: PrivacyPrefs = PrivacyPrefs(),
-    // Labs' switches.
-    // The app's component name in its edit sheet, for icon theme makers.
-    val labsShowComponent: Boolean = false,
-    // Export PNG in a desktop item's long-press menu.
-    val labsExportPng: Boolean = false,
-    // The grid pickers offer GridLimits' big sizes.
-    val labsBigGrid: Boolean = false
+    val labs: LabsPrefs = LabsPrefs()
 )
 
 object BadgeLimits {

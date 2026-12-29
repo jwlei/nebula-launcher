@@ -634,6 +634,18 @@ data class PrivacyPrefs(
     val unlockLasts: UnlockLasts = UnlockLasts.MINUTE
 )
 
+// Labs' switches.
+@Serializable
+data class LabsPrefs(
+    // Labs' switches.
+    // The app's component name in its edit sheet, for icon theme makers.
+    val labsShowComponent: Boolean = false,
+    // Export PNG in a desktop item's long-press menu.
+    val labsExportPng: Boolean = false,
+    // The grid pickers offer GridLimits' big sizes.
+    val labsBigGrid: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -674,3 +686,5 @@ inline fun LauncherPrefs.withFeed(change: FeedPrefs.() -> FeedPrefs): LauncherPr
 
 inline fun LauncherPrefs.withPrivacy(change: PrivacyPrefs.() -> PrivacyPrefs): LauncherPrefs =
     copy(privacy = privacy.change())
+
+inline fun LauncherPrefs.withLabs(change: LabsPrefs.() -> LabsPrefs): LauncherPrefs = copy(labs = labs.change())

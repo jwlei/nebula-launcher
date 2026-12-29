@@ -228,9 +228,11 @@ class BackupRoundTripTest {
             feedShowCalendar = true,
             feedShowContacts = true
         ),
-        labsShowComponent = true,
-        labsExportPng = true,
-        labsBigGrid = true
+        labs = LabsPrefs(
+            labsShowComponent = true,
+            labsExportPng = true,
+            labsBigGrid = true
+        )
     )
 
     // A pinned app shortcut with its own Edit: hidden label and a picked

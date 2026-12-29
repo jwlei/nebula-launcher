@@ -42,7 +42,7 @@ class SettingsSearchHooksTest {
     @Test
     fun onlyAPageWithSomethingToResetHasTheMenu() {
         val link = SettingItem.Row(R.string.export_backup, onClick = {})
-        val switch = SettingItem.Toggle(R.string.labs_big_grid, get = { it.labsBigGrid }, set = {})
+        val switch = SettingItem.Toggle(R.string.labs_big_grid, get = { it.labs.labsBigGrid }, set = {})
 
         assertTrue(ChangedPage.canReset(SettingsSection(R.string.labs, listOf(link, switch)), item = null))
         assertFalse(ChangedPage.canReset(SettingsSection(R.string.settings_section_backup, listOf(link)), item = null))

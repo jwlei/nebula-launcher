@@ -2377,19 +2377,19 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.labs_tools),
                 SettingItem.Toggle(
                     R.string.labs_show_component,
-                    get = { it.labsShowComponent },
+                    get = { it.labs.labsShowComponent },
                     set = { viewModel.set(Pref.labsShowComponent, it) },
                     subtitle = R.string.labs_show_component_summary
                 ),
                 SettingItem.Toggle(
                     R.string.labs_big_grid,
-                    get = { it.labsBigGrid },
+                    get = { it.labs.labsBigGrid },
                     set = { viewModel.set(Pref.labsBigGrid, it) },
                     subtitle = R.string.labs_big_grid_summary
                 ),
                 SettingItem.Toggle(
                     R.string.labs_export_png,
-                    get = { it.labsExportPng },
+                    get = { it.labs.labsExportPng },
                     set = { viewModel.set(Pref.labsExportPng, it) },
                     subtitle = R.string.labs_export_png_summary
                 ),
