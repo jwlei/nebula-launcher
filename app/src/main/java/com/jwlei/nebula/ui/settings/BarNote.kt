@@ -61,6 +61,8 @@ internal class BarNote @JvmOverloads constructor(
         // What a bar's note says at either end of it, which is all it can
         // say; none for one that stays as it is.
         fun texts(item: SettingItem.Slider, prefs: com.jwlei.nebula.data.LauncherPrefs): List<CharSequence> =
-            item.noteAt?.let { at -> listOfNotNull(at(prefs, item.min), at(prefs, item.maxFor(prefs))) }.orEmpty()
+            item.noteAt?.let { at ->
+                listOfNotNull(at(prefs, item.minFor(prefs)), at(prefs, item.maxFor(prefs)))
+            }.orEmpty()
     }
 }

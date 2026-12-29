@@ -10,6 +10,7 @@ import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockPlate
+import com.jwlei.nebula.ui.DrawerDockWidth
 import com.jwlei.nebula.ui.FrequentAppsRowView
 import com.jwlei.nebula.ui.settings.DrawerDockSpacing
 import com.jwlei.nebula.ui.dp
@@ -25,7 +26,7 @@ import com.jwlei.nebula.ui.theme.SurfaceShapes
 // tick moves only what a bar on the dock's page drags (padding, margins,
 // radius, labels), as SettingsPreviewView's tick may.
 internal class DrawerDockPreview(
-    private val panel: ViewGroup,
+    val panel: ViewGroup,
     private val labels: List<TextView>,
     prefs: LauncherPrefs,
     // The panel's background made one that draws the dock's own blur.
@@ -57,6 +58,7 @@ internal class DrawerDockPreview(
     fun tick(prefs: LauncherPrefs) {
         val dock = dock(prefs)
         val room = DrawerDockSpacing.room(prefs, dock)
+            .copy(marginSide = DrawerDockWidth.margin(prefs, DrawerDockWidth.of(context, prefs)))
         // The dock's padding and the room its row of cells keeps itself.
         val cells = FrequentAppsRowView.Room.VERTICAL_DP
         val inward = context.dp(room.paddingSide)

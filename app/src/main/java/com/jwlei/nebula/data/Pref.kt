@@ -11,6 +11,7 @@ import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.DockBgStyle
+import com.jwlei.nebula.ui.DrawerAppsRoom
 import com.jwlei.nebula.ui.DrawerPageEffect
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerStyle
@@ -281,6 +282,7 @@ object Pref {
     val drawerIconScale = float("drawer_icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)
     val drawerPaddingH = int("drawer_padding_h", 0..DESKTOP_PADDING_MAX)
     val drawerPaddingV = int("drawer_padding_v", 0..DESKTOP_PADDING_MAX)
+    val drawerPaddingBottom = int("drawer_padding_bottom", DrawerAppsRoom.UNSET..DrawerAppsRoom.MAX_DP)
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)

@@ -52,6 +52,8 @@ data class IndexApps(
                     drawerIconScale = iconSize.coerceIn(ICON_MIN, ICON_MAX) / PERCENT,
                     drawerPaddingH = paddingH.coerceIn(0, PADDING_MAX),
                     drawerPaddingV = paddingV.coerceIn(0, PADDING_MAX),
+                    // One value for both ends here.
+                    drawerPaddingBottom = DrawerAppsRoom.UNSET,
                     drawerLabels = labels
                 )
             }

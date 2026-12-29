@@ -3880,30 +3880,8 @@ class LauncherActivity :
     // How tall a dock icon column is with every label line its labels may
     // take filled: an icon dressed as viewForItem dresses a dock icon,
     // measured at the slot's width. Without dock labels, the bare icon.
-    private fun dockColumnHeightPx(prefs: LauncherPrefs): Int {
-        val probe = ItemIconBinding.inflate(LayoutInflater.from(this))
-        val box = dockIconBoxPx(prefs)
-        probe.icon.updateLayoutParams { width = box; height = box }
-        probe.root.setPadding(0, dp(DOCK_ITEM_PADDING_V_DP), 0, dp(DOCK_ITEM_PADDING_V_DP))
-        if (prefs.dock.dockLabels) {
-            LabelStyler.apply(
-                probe.label, prefs, onWallpaper = true,
-                context = com.jwlei.nebula.ui.LabelContext.DOCK
-            )
-            // Never shown: any text gives the line its height.
-            probe.label.setText(R.string.app_name)
-            probe.label.minLines = probe.label.maxLines
-        } else {
-            probe.label.visibility = View.GONE
-        }
-        val width = if (dockSlotWidthPx > 0) {
-            View.MeasureSpec.makeMeasureSpec(dockSlotWidthPx, View.MeasureSpec.EXACTLY)
-        } else {
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        }
-        probe.root.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-        return probe.root.measuredHeight
-    }
+    private fun dockColumnHeightPx(prefs: LauncherPrefs): Int =
+        com.jwlei.nebula.ui.DockContent.columnPx(this, prefs, dockIconBoxPx(prefs), dockSlotWidthPx)
 
     // Everything the dock draws from. renderDock tears the row down with
     // removeAllViews and rebuilds every slot, and it runs on every state
@@ -4026,7 +4004,9 @@ class LauncherActivity :
     // edge to edge, and its icons keep theirs.
     // Nebula: as the first run's home screen has it too (DockFrame.of).
     private fun dockFrame(prefs: LauncherPrefs, edgeToEdge: Boolean, behindNav: Boolean): DockFrame.Frame =
-        DockFrame.of(prefs, resources.displayMetrics.density, edgeToEdge, behindNav)
+        DockFrame.of(
+            prefs, resources.displayMetrics.density, edgeToEdge, behindNav, com.jwlei.nebula.ui.BarWidth.screenDp(this)
+        )
 
     // Use the current margins and padding even on the first frame after
     // a settings change. The laid-out dock still has the old width then.
@@ -4306,7 +4286,9 @@ class LauncherActivity :
         barParams.topMargin = topBar?.barTop ?: 0
         // Sharing its row with the dock, the bar keeps that row's own gaps.
         val barSide = dp(
-            if (shared != null) SIDE_BY_SIDE_GAP_DP else com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs)
+            if (shared != null) SIDE_BY_SIDE_GAP_DP else com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(
+                prefs, com.jwlei.nebula.ui.BarWidth.screenDp(this)
+            )
         )
         barParams.leftMargin = barSide + systemInsets.left
         barParams.rightMargin = barSide + systemInsets.right
@@ -8978,7 +8960,7 @@ class LauncherActivity :
         // The dock keeps item_icon's vertical padding only.
         private const val ICON_ITEM_PADDING_DP = IconFitRoom.PADDING_DP
         private const val DOCK_ITEM_PADDING_V_DP = IconFitRoom.PADDING_DP
-        private const val DOCK_SLOT_PADDING_V_DP = 2
+        private const val DOCK_SLOT_PADDING_V_DP = com.jwlei.nebula.ui.DockContent.SLOT_PADDING_V_DP
         // A dock page turn; Launcher3 settles a flicked page in about this.
         private const val DOCK_SLIDE_MS = 300L
         // Nebula: the dock expanding or folding, and how long a drag is held

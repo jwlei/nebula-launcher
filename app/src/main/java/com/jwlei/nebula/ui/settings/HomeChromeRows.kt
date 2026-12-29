@@ -109,7 +109,7 @@ internal class HomeChromeRows(
                 ?: barElsewhere(SearchBarFoot.isLowest(prefs))
                 ?: needsOff(R.string.dock_bg_behind_nav, edges.behindNav, R.string.settings_section_dock)
                 ?: SettingItem.HiddenBy(
-                    R.string.dock_bg_margin_side, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_dock
+                    R.string.bar_width, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_dock
                 ).takeIf { edges.fullBleed }
         }
     }

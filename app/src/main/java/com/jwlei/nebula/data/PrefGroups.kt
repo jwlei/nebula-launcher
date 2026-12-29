@@ -219,6 +219,9 @@ data class DrawerPrefs(
     // leave.
     val drawerPaddingH: Int = 0,
     val drawerPaddingV: Int = 0,
+    // Nebula: the room under the apps, apart from the one over them
+    // (ui/DrawerAppsRoom); -1: not set, as much as over them.
+    val drawerPaddingBottom: Int = -1,
     // When on, the drawer follows iconScale and its scale slider hides. On
     // by default.
     val drawerMatchDesktop: Boolean = true,

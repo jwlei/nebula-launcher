@@ -553,7 +553,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchBarSurface?.let {
             bar.apply(config, it, com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR), height)
         }
-        barSide = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
+        barSide = homeBarSide(prefs)
         sideBar()
         val room = bar.layoutParams as? LayoutParams ?: return
         room.height = dp(height)
@@ -1704,7 +1704,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun padDrawerField(row: View, prefs: LauncherPrefs) {
         val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
         val room = com.jwlei.nebula.ui.DrawerBarRoom.of(bar, atBottom = !drawerSearchOnTop)
-        row.setPadding(dp(room.side), dp(room.top), dp(room.side), dp(room.bottom))
+        val width = com.jwlei.nebula.ui.BarWidth.drawerBar(prefs, com.jwlei.nebula.ui.BarWidth.screenDp(context))
+        val side = dp(width.drawn(room.side))
+        row.setPadding(side, dp(room.top), side, dp(room.bottom))
     }
 
     // Nebula: while the preview is about the field, it stands at the card's
@@ -1937,8 +1939,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         bar.post { if (dockBar === bar) placeDock(bar, dockPrefs ?: prefs) }
     }
 
+    // What of the dock's foot is behind the navigation bar.
+    private var dockNavFoot = 0
+
     // The prefs the dock was last placed for.
     private var dockPrefs: LauncherPrefs? = null
+
+    private fun homeBarSide(prefs: LauncherPrefs): Int = dp(
+        com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs, com.jwlei.nebula.ui.BarWidth.screenDp(context))
+    )
 
     // Nebula: the dock page's search bar in its look and side inset.
     private fun tickDockSearch(prefs: LauncherPrefs) {
@@ -1949,7 +1958,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val height = com.jwlei.nebula.ui.SearchBarHeight.of(context, config)
         bar.apply(config, look, cast, height)
         bar.layoutParams?.height = dp(height)
-        barSide = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
+        barSide = homeBarSide(prefs)
         sideBar()
     }
 
@@ -1994,22 +2003,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val slot = dockBarSlot(prefs)
         val edges = com.jwlei.nebula.ui.DockShape.edges(prefs, slot, sideBySide = false)
         val behindNav = edges.behindNav
-        val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         val density = resources.displayMetrics.density
-        fun pad(value: Int, own: Int) = com.jwlei.nebula.ui.DockPill.paddingPx(value, own, density)
-        val iconSide = if (bg) dp(DockFrame.iconSide(prefs)) else 0
-        val frame = DockFrame.of(
-            DockFrame.Spec(
-                background = bg,
-                edgeToEdge = edges.toBottom,
-                behindNav = behindNav,
-                side = DockFrame.Room(iconSide + pad(prefs.dock.dockPaddingH, 0), dp(DockFrame.bgSide(prefs))),
-                top = DockFrame.Room(pad(prefs.dock.dockPaddingV, room), DockFrame.ownTop(prefs)?.let { dp(it) }),
-                bottom = DockFrame.Room(
-                    pad(spacing.dockBottomPadding(prefs), room), DockFrame.ownBottom(prefs)?.let { dp(it) }
-                )
-            )
-        )
+        val screen = com.jwlei.nebula.ui.BarWidth.screenDp(context)
+        val frame = DockFrame.of(prefs, density, edgeToEdge = edges.toBottom, behindNav = behindNav, screen)
         // Nebula: on a page, nothing of the dock lies under the arrow in the
         // card's corner (PreviewFold.ROOM_DP); the empty foot of its slots
         // counts as room, a search bar under it has none. A colour sheet's
@@ -2025,7 +2021,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val searchConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val barHeight = com.jwlei.nebula.ui.SearchBarHeight.of(context, searchConfig)
         val iconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
-        val padBottom = frame.padBottom + if (behindNav) nav else 0
+        dockNavFoot = if (behindNav) nav else 0
+        val padBottom = frame.padBottom + dockNavFoot
         bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
         // Nebula: what stands over the foot counts only at an end of the home
         // screen (showEnd); a page's own picture has nothing there.
@@ -2964,10 +2961,11 @@ class SettingsPreviewView @JvmOverloads constructor(
     // theirs on that side (#353).
     private fun applyDrawerPadding(prefs: LauncherPrefs) {
         val side = dp(prefs.drawer.drawerPaddingH)
-        val end = dp(prefs.drawer.drawerPaddingV)
+        val over = dp(prefs.drawer.drawerPaddingV)
+        val under = dp(com.jwlei.nebula.ui.DrawerAppsRoom.bottom(prefs))
         val tabs = drawerTabsView?.takeIf { drawerStack?.shows(DrawerPart.TABS) != false }
-        val top = if (tabs != null && !drawerTabsBelow) 0 else end
-        val bottom = if (tabs != null && drawerTabsBelow) 0 else end
+        val top = if (tabs != null && !drawerTabsBelow) 0 else over
+        val bottom = if (tabs != null && drawerTabsBelow) 0 else under
         // Beside the letter column, as in the drawer.
         val letters = dp(com.jwlei.nebula.ui.AlphabetLook.roomDp(prefs))
         val left = prefs.drawer.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
@@ -2975,8 +2973,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             side + if (left) letters else 0, top, side + if (left) 0 else letters, bottom + dp(DRAWER_ROW_GAP_DP)
         )
         (tabs?.layoutParams as? MarginLayoutParams)?.let { lp ->
-            lp.topMargin = if (drawerTabsBelow) 0 else end
-            lp.bottomMargin = if (drawerTabsBelow) end else 0
+            lp.topMargin = if (drawerTabsBelow) 0 else over
+            lp.bottomMargin = if (drawerTabsBelow) under else 0
             tabs.layoutParams = lp
         }
     }
@@ -3341,9 +3339,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // its margin from the sides and the navigation bar
         // (LauncherActivity, BottomChrome); a navigation bar to stand in
         // before there are insets.
-        const val DOCK_BG_PADDING_V_DP = 8
         const val DOCK_ITEM_PADDING_V_DP = 4
-        const val DOCK_SLOT_PADDING_V_DP = 2
+        const val DOCK_SLOT_PADDING_V_DP = com.jwlei.nebula.ui.DockContent.SLOT_PADDING_V_DP
         const val DEFAULT_NAV_DP = 24
         // The folder window's app count (popup_folder.xml, FolderPopup).
         const val FOLDER_COUNT_ALPHA = 0xB3

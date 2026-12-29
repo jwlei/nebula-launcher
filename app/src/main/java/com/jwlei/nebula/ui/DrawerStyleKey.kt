@@ -34,6 +34,7 @@ object DrawerStyleKey {
     // used: the drawer dock, the page dots, the labels, the tabs' own look,
     // the remembered scroll and how folders open.
     private fun nebulas(prefs: LauncherPrefs): List<Any?> = listOf(
+        prefs.drawer.drawerPaddingBottom,
         prefs.drawer.drawerIndexButton, prefs.drawer.drawerSearchShow,
         // Whether the Sort button is one of the search bar's (paintFieldButtons).
         prefs.drawer.drawerSortButtons, DrawerExtras.of(prefs).sortSide,

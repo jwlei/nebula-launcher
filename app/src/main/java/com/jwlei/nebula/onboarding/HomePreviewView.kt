@@ -16,6 +16,7 @@ import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.WorkspaceGeometry
+import com.jwlei.nebula.ui.BarWidth
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.FadingTextView
@@ -141,7 +142,9 @@ class HomePreviewView @JvmOverloads constructor(
         val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav && !underBar
         val margin = if (behindNav || fullBleed) 0 else dp(SurfaceSpacing.dockBottomMargin(prefs))
         return placed(prefs, placement, homeHeight - bottomInset - margin).apply {
-            frame = DockFrame.of(prefs, resources.displayMetrics.density, behindNav || fullBleed, behindNav)
+            frame = DockFrame.of(
+                prefs, resources.displayMetrics.density, behindNav || fullBleed, behindNav, BarWidth.screenDp(context)
+            )
             reach = if (behindNav) bottomInset else 0
         }
     }
@@ -222,7 +225,7 @@ class HomePreviewView @JvmOverloads constructor(
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         // Nebula: in from the sides as the home screen's (SurfaceSpacing).
-        val side = dp(SurfaceSpacing.barSide(prefs))
+        val side = dp(SurfaceSpacing.barSide(prefs, BarWidth.screenDp(context)))
         addAt(bar, side.toFloat(), top.toFloat(), (homeWidth - 2 * side).toFloat(), dp(BAR_HEIGHT_DP).toFloat())
         val surface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         bar.apply(

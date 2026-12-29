@@ -1487,7 +1487,9 @@ class DrawerController(
         appliedLetterRoom = letterRoom
         val roomLeft = if (prefs.drawer.drawerScrollSide == DrawerScrollSide.LEFT) letterRoom else 0
         val roomRight = letterRoom - roomLeft
-        val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawer.drawerPaddingV))
+        // Nebula: each end by its own (DrawerAppsRoom).
+        val (topPad, bottomPad) =
+            placeTabsInPadding(context.dp(prefs.drawer.drawerPaddingV), context.dp(DrawerAppsRoom.bottom(prefs)))
         // With nothing above it, the list runs up under the status bar and
         // comes to rest below it, as at the bottom (#513). Anything above the
         // list keeps the sheet's own room for the bar.
@@ -1578,7 +1580,10 @@ class DrawerController(
 
     // Nebula: the room the bar's page sets round it (DrawerBarRoom).
     private fun searchRowRoom(bar: DrawerSearchBarConfig) =
-        DrawerBarRoom.of(bar, atBottom = searchAtBottom, lifted = searchRowLifted)
+        DrawerBarRoom.of(bar, atBottom = searchAtBottom, lifted = searchRowLifted).let {
+            val width = BarWidth.drawerBar(viewModel.state.value.prefs, BarWidth.screenDp(context))
+            it.copy(side = width.drawn(it.side))
+        }
 
     private fun searchBarConfig(): DrawerSearchBarConfig =
         SearchBarConfig.decode(viewModel.state.value.prefs.search.searchBarConfig).drawer
@@ -1654,14 +1659,14 @@ class DrawerController(
     // padding sits outside the bar, between it and the search row or the
     // screen edge, and the list drops its own padding on that side. Returns
     // the list's top and bottom padding.
-    private fun placeTabsInPadding(endPad: Int): Pair<Int, Int> {
+    private fun placeTabsInPadding(topPad: Int, bottomPad: Int): Pair<Int, Int> {
         val tabs = binding.drawerTabsRow
         val sheet = binding.drawerSheet
         val shown = tabs.isVisible
         val below = sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
         (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val top = if (below) 0 else endPad
-            val bottom = if (below) endPad else 0
+            val top = if (below) 0 else topPad
+            val bottom = if (below) bottomPad else 0
             if (lp.topMargin != top || lp.bottomMargin != bottom) {
                 lp.topMargin = top
                 lp.bottomMargin = bottom
@@ -1669,7 +1674,7 @@ class DrawerController(
             }
         }
         spaceTopRow()
-        return Pair(if (shown && !below) 0 else endPad, if (shown && below) 0 else endPad)
+        return Pair(if (shown && !below) 0 else topPad, if (shown && below) 0 else bottomPad)
     }
 
     // Under a tab bar the top row keeps as much room above its icons as it
@@ -3907,7 +3912,13 @@ class DrawerController(
     private fun dockCells(prefs: LauncherPrefs, dock: com.jwlei.nebula.data.DrawerDock): DrawerDockRow.Cells {
         val columns = columnCount(prefs)
         val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
-        val dockIconPx = (iconSizePx * dock.iconScale / PERCENT).toInt().coerceAtLeast(1)
+        // Nebula: a dock made narrow keeps its icons in their cells.
+        val inFrom = context.dp(DrawerDockWidth.margin(prefs, DrawerDockWidth.of(context, prefs)))
+        val dockIconPx = (iconSizePx * dock.iconScale / PERCENT).toInt().let {
+            if (inFrom <= 0) it else minOf(
+                it, (gridWidthPx(padded = false) - 2 * (sidePaddingPx() + inFrom)) / columns.coerceAtLeast(1)
+            )
+        }.coerceAtLeast(1)
         val look = FrequentAppsRowView.CellLook(dockIconPx) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
             // On the dock's colours, with the Label color over them as on the drawer's.

@@ -256,6 +256,11 @@ sealed class SettingItem {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }
 
+        // Nebula: the min the same way; null = min.
+        var minBy: ((LauncherPrefs) -> Int)? = null
+
+        fun minFor(prefs: LauncherPrefs): Int = minBy?.invoke(prefs) ?: min
+
         fun maxFor(prefs: LauncherPrefs): Int =
             maxBy?.invoke(prefs) ?: bigGridMax?.takeIf { prefs.labs.labsBigGrid } ?: max
     }

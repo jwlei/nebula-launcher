@@ -754,6 +754,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // moves from the real value rather than from a clamped bar.
         private var max = 0
 
+        // Nebula: and its min, which a value set before it was so keeps too.
+        private var min = 0
+
         // Nebula: the steppers take a touch a little around them too, short
         // of the bar.
         init {
@@ -766,9 +769,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingTitle.setText(item.title)
             val current = item.get(prefs)
             max = maxOf(item.maxFor(prefs), current)
-            binding.settingSeek.max = max - item.min
+            min = minOf(item.minFor(prefs), current)
+            binding.settingSeek.max = max - min
             if (!binding.settingSeek.isPressed) {
-                binding.settingSeek.progress = current - item.min
+                binding.settingSeek.progress = current - min
             }
             binding.settingValue.text = item.display(current)
             binding.settingBarHeader.others = BarHeader.texts(item, prefs)
@@ -794,7 +798,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.stepUp.contentDescription = binding.root.context.getString(R.string.a11y_increase, title)
             binding.settingSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                    val value = item.min + progress
+                    val value = min + progress
                     binding.settingValue.text = item.display(value)
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
                     // A stepper's tap lands here too: its new value is spoken from the stepper.
@@ -813,7 +817,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     previews.isTracking = true
                     binding.settingBarHeader.held = true
                     showPreview()
-                    previews.measuring(item, item.min + seekBar.progress)
+                    previews.measuring(item, min + seekBar.progress)
                 }
 
                 // Committing on release keeps a drag from writing a value (and
@@ -822,14 +826,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     previews.isTracking = false
                     binding.settingBarHeader.held = false
                     previews.measured()
-                    item.set(item.min + seekBar.progress)
+                    item.set(min + seekBar.progress)
                 }
             })
             if (needed != null) {
                 Steppers.tap(binding.stepDown) { onShowNeeded(item, needed) }
                 Steppers.tap(binding.stepUp) { onShowNeeded(item, needed) }
             } else {
-                val commit = { item.set(item.min + binding.settingSeek.progress) }
+                val commit = { item.set(min + binding.settingSeek.progress) }
                 // A tap moves the value by one, as the bar does.
                 Steppers.hold(binding.stepDown, { step(item, -1) }, commit)
                 Steppers.hold(binding.stepUp, { step(item, 1) }, commit)
@@ -867,10 +871,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // written when the press ends, so a hold saves once. Says whether it
         // moved, which stops a hold at the end of the range.
         private fun step(item: SettingItem.Slider, delta: Int): Boolean {
-            val current = item.min + binding.settingSeek.progress
-            val target = (current + delta).coerceIn(item.min, max)
+            val current = min + binding.settingSeek.progress
+            val target = (current + delta).coerceIn(min, max)
             if (target == current) return false
-            binding.settingSeek.progress = target - item.min
+            binding.settingSeek.progress = target - min
             binding.settingValue.text = item.display(target)
             showPreview()
             previews.onTick(item, target)

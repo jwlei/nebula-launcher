@@ -86,6 +86,7 @@ smart_folders_dismissed Set = []
 drawer_icon_scale Float = 1.0
 drawer_padding_h Int = 0
 drawer_padding_v Int = 0
+drawer_padding_bottom Int = -1
 drawer_match_desktop Boolean = true
 drawer_bg_opacity Float = 1.0
 drawer_bg_blur Int = 0

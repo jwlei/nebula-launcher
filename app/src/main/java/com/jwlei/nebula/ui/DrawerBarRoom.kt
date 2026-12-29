@@ -11,9 +11,9 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 // bar does (SearchBarGap).
 internal object DrawerBarRoom {
 
-    // The distances' range is the home bar's (SearchBarGap.MAX_DP), and so is
-    // the side margin's.
-    const val SIDE_MAX_DP = SurfaceSpacing.MARGIN_MAX
+    // The distances' range is the home bar's (SearchBarGap.MAX_DP). How far in
+    // from the sides it can stand goes by the screen (BarWidth.drawn).
+    private const val SIDE_MAX_DP = SurfaceSpacing.SIDE_LIMIT
 
     // What the row has always had (activity_launcher.xml): each also the gap
     // on the bar's inner side while it is at the other end.

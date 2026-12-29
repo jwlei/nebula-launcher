@@ -41,8 +41,8 @@ class DrawerBarRoomTest {
         val high = unset.copy(topGap = 500, bottomGap = 500, sideMargin = 500)
         assertEquals(Room(0, 0, 12), DrawerBarRoom.of(low, atBottom = false))
         assertEquals(Room(0, 16, 0), DrawerBarRoom.of(low, atBottom = true))
-        assertEquals(Room(96, 48, 12), DrawerBarRoom.of(high, atBottom = false))
-        assertEquals(Room(96, 16, 48), DrawerBarRoom.of(high, atBottom = true))
+        assertEquals(Room(480, 48, 12), DrawerBarRoom.of(high, atBottom = false))
+        assertEquals(Room(480, 16, 48), DrawerBarRoom.of(high, atBottom = true))
     }
 
     @Test

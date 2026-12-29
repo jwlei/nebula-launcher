@@ -1,5 +1,7 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.LauncherPrefs
+
 // The room the launcher last laid icons out in, and the one size every
 // surface draws an icon at.
 //
@@ -59,6 +61,12 @@ object IconFitRoom {
     // themselves from a scale rather than a box.
     fun desktopFit(cols: Int, rows: Int, boxPx: Int, paddingPx: Int): Float =
         if (boxPx <= 0) 1f else desktopDrawnBoxPx(cols, rows, boxPx, paddingPx) / boxPx.toFloat()
+
+    // How far the home screen's icons are shrunk to their cells as it is set.
+    fun desktopFit(prefs: LauncherPrefs, density: Float): Float = desktopFit(
+        prefs.home.gridCols, prefs.home.gridRows,
+        (BASE_DP * prefs.icons.iconScale * density).toInt(), (PADDING_DP * density).toInt()
+    )
 
     // A desktop cell of a `cols` x `rows` grid as the launcher last laid its
     // pages out, or null before it has.

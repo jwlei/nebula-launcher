@@ -1,0 +1,98 @@
+package com.jwlei.nebula.ui
+
+import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.ui.settings.DockSidePadding
+import com.jwlei.nebula.ui.theme.SurfaceId
+import com.jwlei.nebula.ui.theme.SurfaceSpacing
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+// The home dock's Width and Height over the room it stores.
+class DockSizeTest {
+
+    private val plain = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.ROUNDED))
+    private val bare = LauncherPrefs(dock = DockPrefs(dockBgStyle = DockBgStyle.NONE))
+
+    private fun frame(prefs: LauncherPrefs) =
+        DockFrame.of(prefs, 1f, edgeToEdge = false, behindNav = false, screenDp = 400)
+
+    // Background and icons go in together, as far from each other as before.
+    @Test
+    fun widthKeepsTheIconsWhereTheyAreInTheBackground() {
+        val inset = DockSidePadding.with(DockWidth.with(plain, 10), 24)
+        assertEquals(14, DockWidth.inset(inset))
+
+        val moved = DockWidth.with(inset, 40)
+        assertEquals(40, DockWidth.side(moved))
+        assertEquals(14, DockWidth.inset(moved))
+        assertEquals(54, frame(moved).margin + frame(moved).padSide)
+        assertEquals(inset.colors.styleConfig, DockWidth.with(moved, 10).colors.styleConfig)
+    }
+
+    @Test
+    fun withoutABackgroundWidthIsTheIconsRoom() {
+        val moved = DockWidth.with(bare, 30)
+        assertEquals(30, DockWidth.side(moved))
+        assertEquals(30, DockSidePadding.of(moved))
+
+        // A background turned on later is as wide, the icons no further in.
+        val filled = moved.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }
+        assertEquals(listOf(30, 0), listOf(DockWidth.side(filled), DockWidth.inset(filled)))
+    }
+
+    @Test
+    fun theSideItHasIsNoChange() = listOf(plain, bare).forEach {
+        assertEquals(it, DockWidth.with(it, DockWidth.side(it)))
+        assertEquals(it, DockHeight.with(it, DockHeight.room(it)))
+    }
+
+    // A background keeps 8dp of its own; a dp of the slider is one at each end.
+    @Test
+    fun heightAddsTheSameOverAndUnder() {
+        assertEquals(8, DockHeight.room(plain))
+        assertEquals(0, DockHeight.room(bare))
+        for (prefs in listOf(plain, bare)) {
+            val taller = DockHeight.with(prefs, DockHeight.room(prefs) + 12)
+            assertEquals(DockHeight.top(prefs) + 12, DockHeight.top(taller))
+            assertEquals(DockHeight.bottom(prefs) + 12, DockHeight.bottom(taller))
+            assertEquals(prefs, DockHeight.with(taller, DockHeight.room(prefs)))
+        }
+    }
+
+    // What is set apart between the two ends, and between the icons and their
+    // background, stays apart.
+    @Test
+    fun heightKeepsWhatIsSetApart() {
+        val apart = SurfaceSpacing.with(plain.withDock { copy(dockPaddingV = 4) }, SurfaceId.DOCK) {
+            it.copy(paddingBottom = 10, bgPaddingTop = 20)
+        }
+        val taller = DockHeight.with(apart, DockHeight.room(apart) + 6)
+        val set = SurfaceSpacing.of(taller, SurfaceId.DOCK)
+
+        assertEquals(10, taller.dock.dockPaddingV)
+        assertEquals(16, set.paddingBottom)
+        assertEquals(26, set.bgPaddingTop)
+        assertEquals(null, set.bgPaddingBottom, "unset stays unset")
+        assertEquals(apart, DockHeight.with(taller, DockHeight.room(apart)))
+    }
+
+    // Reset: the room past what a dock has unset, background or not.
+    @Test
+    fun theRoomAddedIsTheSameWithAndWithoutABackground() {
+        assertEquals(0, DockHeight.extra(plain))
+        val taller = DockHeight.withExtra(plain, 9)
+        assertEquals(9, DockHeight.extra(taller))
+        assertEquals(9, DockHeight.extra(taller.withDock { copy(dockBgStyle = DockBgStyle.NONE) }))
+        assertEquals(plain, DockHeight.withExtra(taller, 0))
+    }
+
+    @Test
+    fun heightStopsAtTheIconsAndAtTheMostPaddingThereIs() {
+        val range = DockHeight.range(plain)
+        assertEquals(0, range.first)
+        assertEquals(SurfaceSpacing.PADDING_MAX, DockHeight.with(plain, 999).dock.dockPaddingV)
+        assertEquals(0, DockHeight.room(DockHeight.with(plain, -99)))
+    }
+}

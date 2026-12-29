@@ -82,7 +82,7 @@ class SearchWordsTest {
             R.string.dock_hide_on_launch, R.string.dock_padding_top, R.string.dock_padding_bottom,
             R.string.dock_bg_padding_top, R.string.dock_bg_padding_bottom, R.string.dock_labels,
             R.string.dock_expandable, R.string.dock_expanded_rows, R.string.dock_close_on_launch,
-            R.string.dock_behind
+            R.string.dock_behind, R.string.bar_width, R.string.search_bar_height
         ),
         R.string.settings_section_drawer to listOf(
             R.string.drawer_style, R.string.drawer_sort, R.string.drawer_favorites_row, R.string.drawer_tabs_folders,
@@ -92,7 +92,7 @@ class SearchWordsTest {
             R.string.drawer_close_on_launch, R.string.drawer_bg_dim, R.string.drawer_remember_position,
             R.string.drawer_sort_button, R.string.drawer_tabs_swipe, R.string.letter_first,
             R.string.letter_line, R.string.letters_room, R.string.letters_marks,
-            R.string.index_apps_padding_h, R.string.index_apps_padding_v, R.string.drawer_labels,
+            R.string.home_room_sides, R.string.drawer_room_top, R.string.drawer_room_bottom, R.string.drawer_labels,
             R.string.drawer_work_tab, R.string.drawer_home_closes
         ),
         R.string.hidden_private_apps to listOf(R.string.choose_hidden_apps, R.string.choose_private_apps),

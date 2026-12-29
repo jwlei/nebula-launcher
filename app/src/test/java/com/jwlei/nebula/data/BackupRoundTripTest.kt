@@ -158,6 +158,7 @@ class BackupRoundTripTest {
             ).encode(),
             drawerPaddingH = 16,
             drawerPaddingV = 10,
+            drawerPaddingBottom = 24,
             drawerPullSearch = com.jwlei.nebula.ui.DrawerPullSearch.INDEX,
             drawerSwipeIndicator = true,
             drawerSwipeHaptic = false,
@@ -454,6 +455,7 @@ class BackupRoundTripTest {
         assertEquals(0, decoded.prefs.dock.dockPaddingH)
         assertEquals(0, decoded.prefs.drawer.drawerPaddingH)
         assertEquals(0, decoded.prefs.drawer.drawerPaddingV)
+        assertEquals(-1, decoded.prefs.drawer.drawerPaddingBottom)
         // Not "no work profiles", which would leave them where they are.
         assertEquals(null, decoded.workProfiles)
     }

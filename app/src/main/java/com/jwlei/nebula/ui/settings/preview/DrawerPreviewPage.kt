@@ -6,6 +6,8 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerSortPlace
 import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.theme.SurfaceId
+import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: what the drawer's preview shows beside its apps, in the order they
 // get the room a page has for it: the first ones first.
@@ -96,7 +98,10 @@ internal class DrawerPreviewPage {
                 DrawerLetters.of(prefs).let { listOf(it.grouped, it.first, it.line, it.headingSp) }
             },
             DrawerPart.SORT to { listOf(it.drawer.drawerSortButtons, DrawerExtras.of(it).sortSide) },
-            DrawerPart.DOCK to { listOf(DrawerExtras.of(it).dock) },
+            // Its style with it: its room, corner and shadow are kept there.
+            DrawerPart.DOCK to {
+                listOf(DrawerExtras.of(it).dock, SurfaceSpacing.of(it, SurfaceId.DRAWER_DOCK))
+            },
             DrawerPart.FAVORITES to {
                 listOf(it.drawer.drawerFrequentRow, DrawerExtras.of(it).topRow, DrawerExtras.of(it).drawerTopRows)
             }

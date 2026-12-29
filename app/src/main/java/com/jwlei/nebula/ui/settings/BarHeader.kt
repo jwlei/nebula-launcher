@@ -88,7 +88,7 @@ internal class BarHeader @JvmOverloads constructor(
         // The value at either end of a bar, the longest number it has, and
         // what the row says while it follows another.
         fun texts(item: SettingItem.Slider, prefs: LauncherPrefs): List<CharSequence> =
-            listOfNotNull(item.display(item.min), item.display(item.maxFor(prefs)), item.following?.invoke())
+            listOfNotNull(item.display(item.minFor(prefs)), item.display(item.maxFor(prefs)), item.following?.invoke())
 
         private fun atMost(width: Int) = MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST)
 

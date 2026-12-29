@@ -130,6 +130,9 @@ internal object SearchModel {
         row(R.string.drawer_dock_entries).searchableBy(R.string.drawer_dock_add),
         toggle(R.string.dock_bg_style),
         row(R.string.style_corner_radius).searchableBy(R.string.dock_corner_keywords),
+        label(R.string.group_layout),
+        width(R.string.surface_margin_side),
+        row(R.string.search_bar_height).searchableBy(R.string.dock_height_keywords),
         row(R.string.drawer_dock_icon_scale),
         toggle(R.string.dock_labels)
     )
@@ -213,6 +216,8 @@ internal object SearchModel {
             .searchableBy(R.string.dock_round_bottom_keywords).nested(),
         toggle(R.string.dock_bg_behind_nav).nested(),
         label(R.string.group_layout),
+        width(R.string.was_dock_bg_margin_side),
+        row(R.string.search_bar_height).searchableBy(R.string.dock_height_keywords),
         row(R.string.dock_columns),
         row(R.string.dock_rows),
         toggle(R.string.dock_expandable, R.string.dock_expandable_summary),
@@ -269,9 +274,12 @@ internal object SearchModel {
             .searchableBy(R.string.drawer_favorites_row).nested(),
         row(R.string.drawer_top_row_excluded).searchableBy(R.string.drawer_favorites_row).nested(),
         toggle(R.string.smart_folders, R.string.smart_folders_about),
-        row(R.string.padding_margins),
-        row(R.string.index_apps_padding_h).nested(),
-        row(R.string.index_apps_padding_v).nested(),
+        row(R.string.home_spacing),
+        row(R.string.home_room_sides).searchableBy(R.string.drawer_padding_h).nested(),
+        drawerGap(R.string.home_room_above_bar, DrawerBarPlacement.TOP, R.string.search_bar_top_gap),
+        row(R.string.drawer_room_top).searchableBy(R.string.drawer_padding_v).nested(),
+        row(R.string.drawer_room_bottom).searchableBy(R.string.drawer_padding_v).nested(),
+        drawerGap(R.string.home_room_below_bar, DrawerBarPlacement.BOTTOM, R.string.was_search_bar_bottom_gap),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
         row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawer.drawerMatchDesktop }.nested(),
@@ -367,26 +375,29 @@ internal object SearchModel {
         toggle(R.string.search_bar_chip_voice).waitsOn(R.string.search_bar_show) { false },
         label(R.string.group_appearance),
         colors(surface).waitsOn(R.string.search_bar_show) { false },
+        label(R.string.group_layout),
+        width(R.string.surface_margin_side).waitsOn(R.string.search_bar_show) { false },
         row(R.string.search_bar_height).searchableBy(R.string.search_bar_height_keywords)
             .waitsOn(R.string.search_bar_show) { false }
     )
 
     // Each bar's own (SearchBarRooms), each hidden but at its place.
     private fun gaps(surface: SurfaceId): List<SettingItem> =
-        if (surface != SurfaceId.SEARCH_BAR) drawerGaps() else listOf(
+        if (surface != SurfaceId.SEARCH_BAR) emptyList() else listOf(
             R.string.search_bar_top_gap to SearchBarPlacement.TOP
         ).map { (title, place) ->
             row(title).searchableBy(R.string.search_bar_gap_keywords)
                 .hiddenWhen { SearchBarRooms.gapHidden(it, place) }.nested()
         }
 
-    private fun drawerGaps(): List<SettingItem> = listOf(
-        R.string.search_bar_top_gap to DrawerBarPlacement.TOP,
-        R.string.search_bar_bottom_gap to DrawerBarPlacement.BOTTOM
-    ).map { (title, place) ->
-        row(title).searchableBy(R.string.drawer_bar_gap_keywords)
+    // In the App drawer page's Spacing, each hidden but at the bar's place.
+    private fun drawerGap(title: Int, place: DrawerBarPlacement, was: Int): SettingItem =
+        row(title).searchableBy(was).searchableBy(R.string.drawer_bar_gap_keywords)
             .hiddenWhen { SearchBarRooms.drawerGapHidden(it, place) }.nested()
-    }
+
+    // Each bar's and each dock's own (BarSizeRows).
+    private fun width(was: Int): SettingItem =
+        row(R.string.bar_width).searchableBy(R.string.bar_width_keywords).searchableBy(was)
 
     private val feed: List<SettingItem> = listOf(
         toggle(R.string.feed_show, R.string.feed_show_summary),

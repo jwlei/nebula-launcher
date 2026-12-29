@@ -82,7 +82,13 @@ class EverydayPhrasesTest {
         "search bar closer to the dock" to R.string.home_room_between,
         "distance from dock" to R.string.home_room_between,
         "distance from top" to R.string.search_bar_top_gap,
-        "distance from bottom" to R.string.search_bar_bottom_gap,
+        "wider search bar" to R.string.bar_width,
+        "narrower search bar" to R.string.bar_width,
+        "dock width" to R.string.bar_width,
+        "background side margin" to R.string.bar_width,
+        "dock height" to R.string.search_bar_height,
+        "taller dock" to R.string.search_bar_height,
+        "space above apps" to R.string.drawer_room_top,
         "thinner search bar" to R.string.search_bar_height,
         "search bar height" to R.string.search_bar_height,
         "search bar thickness" to R.string.search_bar_height,
@@ -178,6 +184,8 @@ class EverydayPhrasesTest {
         // The Feed page, and the link to its search bar.
         "turn off the feed" to (R.string.feed_show by 3),
         // The page of the name.
+        // After the home screen's Space below dock.
+        "distance from bottom" to (R.string.home_room_below_bar by 2),
         "backup" to (R.string.export_backup by 2),
         "faster animations" to (R.string.animation_speed by 2),
         "long press menu" to (R.string.popup_menu_rows by 2),

@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.ui.DockFrame
+import com.jwlei.nebula.ui.DockWidth
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.Spacing
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -17,12 +18,8 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 class SpacingRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
     fun dockIcons(): List<SettingItem> = listOf(
-        row(R.string.dock_padding_side, 0..SurfaceSpacing.MARGIN_MAX, DockSidePadding::of, DockSidePadding::with)
-            .resettable(
-                RowReset(DockSidePadding::differs) {
-                    write(DockSidePadding.copied(from = it, onto = viewModel.state.value.prefs))
-                }
-            ),
+        // In from the background's sides, which the dock's Width sets.
+        row(R.string.dock_padding_side, 0..SurfaceSpacing.MARGIN_MAX, DockWidth::inset, DockWidth::withInset),
         row(
             R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
             { it.dock.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
@@ -31,7 +28,7 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
             R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
             SurfaceSpacing::dockBottomPadding, pinned(set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) })
         )
-    )
+    ).mapIndexed { index, row -> if (index == 0) row else BarSizeRows.followsDock(row) }
 
     // The dock's gap to the navigation bar: Space below dock, on the Home
     // screen page, which shows it while the dock is the lowest thing and its
@@ -42,14 +39,9 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         measure = Measure.BOTTOM_EDGE
     )
 
-    // The background's own room, apart from the icons' (DockFrame): its gap
-    // to the screen's sides, 0 for edge to edge, and how far it reaches over
-    // and under the icons.
+    // The background's own room, apart from the icons' (DockFrame): how far it
+    // reaches over and under them.
     fun dockBackground(): List<SettingItem> = listOf(
-        row(
-            R.string.dock_bg_margin_side, 0..DOCK_MARGIN_MAX, DockFrame::bgSide,
-            pinned(set(SurfaceId.DOCK) { dp -> copy(bgMarginSide = dp) })
-        ),
         row(
             R.string.dock_bg_padding_top, DockFrame.BG_PADDING_MIN..DockFrame.PADDING_MAX, DockFrame::bgTop,
             pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingTop = dp) })
@@ -58,7 +50,7 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
             R.string.dock_bg_padding_bottom, DockFrame.BG_PADDING_MIN..DockFrame.PADDING_MAX, DockFrame::bgBottom,
             pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingBottom = dp) })
         )
-    )
+    ).map(BarSizeRows::followsDock)
 
     // Search by index's gap between its letters; its margins are the
     // template's rows (SurfaceTemplate).
@@ -88,29 +80,27 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     ): SettingItem = SettingItem.Slider(
         title, min = range.first, max = range.last,
         get = get,
-        set = { dp -> write(with(viewModel.state.value.prefs, dp)) },
+        set = { dp -> viewModel.setDockRoom(with(viewModel.state.value.prefs, dp)) },
         display = ::inDp,
         preview = with,
         measure = measure
     )
 
-    private fun write(next: LauncherPrefs) = viewModel.setAll(
-        listOf(
-            PrefWrite(Pref.styleConfig, next.colors.styleConfig),
-            PrefWrite(Pref.dockPaddingH, next.dock.dockPaddingH),
-            PrefWrite(Pref.dockPaddingV, next.dock.dockPaddingV),
-            PrefWrite(Pref.dockMargin, next.dock.dockMargin)
-        )
-    )
-
     private companion object {
-        // Wide enough for a dock no wider than its icons: five 48dp icons
-        // leave a phone's dock some 65dp at each side. The icons shrink to
-        // fit a slot narrower than they are (dockIconBoxPx).
-        const val DOCK_MARGIN_MAX = SurfaceSpacing.MARGIN_MAX
         const val INDEX_GAP_MAX = 48
     }
 }
+
+// Nebula: all that the dock's room is kept in, written at once: one bar may
+// move several of them.
+internal fun LauncherViewModel.setDockRoom(next: LauncherPrefs) = setAll(
+    listOf(
+        PrefWrite(Pref.styleConfig, next.colors.styleConfig),
+        PrefWrite(Pref.dockPaddingH, next.dock.dockPaddingH),
+        PrefWrite(Pref.dockPaddingV, next.dock.dockPaddingV),
+        PrefWrite(Pref.dockMargin, next.dock.dockMargin)
+    )
+)
 
 // Nebula: how Search by index's panel uses its room (SurfaceSpacing).
 fun LauncherViewModel.editIndexRoom(change: (Spacing) -> Spacing) =

@@ -583,6 +583,7 @@ object SettingsCatalogue {
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
         val searchBars = SearchBarRooms(context, rows)
+        val sizes = BarSizeRows(context, viewModel)
         // Nebula: what stands down the home screen under its grid, set in the
         // Home screen page's Spacing fold; the dock's and the bar's pages lead
         // to it.
@@ -596,7 +597,7 @@ object SettingsCatalogue {
             paddingMin = 0,
             parts = SurfaceTemplate.Part.PADDINGS.toSet() + SurfaceTemplate.Part.SHADOW
         )
-        val drawerDock = DrawerDockSettings(context, viewModel, template, actions.editDrawerDock)
+        val drawerDock = DrawerDockSettings(context, viewModel, template, sizes, actions.editDrawerDock)
         // Nebula: Search by index on the template: no corner of its own (it
         // fills the drawer), its side and bottom margins in from the drawer's
         // edges as they were, and the gap between its letters.
@@ -909,9 +910,16 @@ object SettingsCatalogue {
                 // Under the background, as the border is: it is the background's shadow.
                 it.waitsOn(R.string.dock_enabled, dockOff).nested(it.nestLevel + 1)
             } + SettingItem.Header(R.string.group_layout) +
-                // Nebula: its places and pages, then the room around them.
+                // Nebula: its size, its places and pages, then the room around them.
                 (
-                    DockGridRows.rows(context, viewModel, rows) +
+                    listOf(
+                        // Behind the navigation bar the background runs from side to side.
+                        sizes.dockWidth.hiddenWhen {
+                            val behindNav = dockBgHidden(it) == null && DockSpacingFold.behindNav(it, barUnderDock)
+                            needsOff(R.string.dock_bg_behind_nav, behindNav)
+                        },
+                        sizes.dockHeight
+                    ) + DockGridRows.rows(context, viewModel, rows) +
                         DockSpacingFold.rows(
                             context, viewModel, dockBgHidden, barUnderDock,
                             seeAlso.row(homeChrome.belowDock, R.string.settings_section_home)
@@ -1069,28 +1077,8 @@ object SettingsCatalogue {
                     set = { if (it) actions.showSmartGroups() else viewModel.setSmartFolders(false) },
                     subtitle = R.string.smart_folders_about,
                     onOpen = actions.showSmartGroups
-                ).resettable(RowReset.of({ it.drawer.smartFolders }) { viewModel.setSmartFolders(it) }),
-                // Nebula (I1): the drawer's room, folded. Named as Search by
-                // index names the same room round a letter's apps.
-                SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.pair(context, R.string.padding, it.drawer.drawerPaddingH, it.drawer.drawerPaddingV)
-                },
-                SettingItem.Slider(
-                    R.string.index_apps_padding_h,
-                    min = 0, max = 48,
-                    get = { it.drawer.drawerPaddingH },
-                    set = { viewModel.set(Pref.drawerPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.withDrawer { copy(drawerPaddingH = v) } }
-                ).nested(),
-                SettingItem.Slider(
-                    R.string.index_apps_padding_v,
-                    min = 0, max = 48,
-                    get = { it.drawer.drawerPaddingV },
-                    set = { viewModel.set(Pref.drawerPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.withDrawer { copy(drawerPaddingV = v) } }
-                ).nested(),
+                ).resettable(RowReset.of({ it.drawer.smartFolders }) { viewModel.setSmartFolders(it) })
+            ) + DrawerRoomRows(context, viewModel).fold(searchBars.drawerAbove, searchBars.drawerBelow) + listOf(
                 SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
@@ -1427,9 +1415,7 @@ object SettingsCatalogue {
                     set = { on -> rows.editDesktopBar { it.copy(wireframe = on) } },
                     subtitle = R.string.search_bar_wireframe_summary
                 ).hiddenWhen(desktopGlassHidden).waitsOnDesktopBar(),
-                searchBars.home.waitsOnDesktopBar(),
-                // A launcher style has no home bar to be any height.
-                searchBars.homeHeight.waitsOnDesktopBar().shownFor(LauncherMode.GRID)
+                searchBars.home.waitsOnDesktopBar()
                 // Glass and the wireframe draw no border of their own.
             ) + template.border(SurfaceId.SEARCH_BAR, borderColor).map {
                 it.hiddenWhen(desktopGlassHidden).hiddenWhen(desktopWireframeHidden).waitsOnDesktopBar()
@@ -1438,7 +1424,8 @@ object SettingsCatalogue {
                 // under glass or round the wireframe.
                 desktopGlassHidden(it) ?: desktopWireframeHidden(it)
             }.map { it.waitsOnDesktopBar() } +
-                template.spacing(SurfaceId.SEARCH_BAR, searchBars.homeRoom)
+                // A launcher style has no home bar to be any size.
+                BarSizeRows.group(sizes.homeBarWidth, searchBars.homeHeight)
                     .map { it.waitsOnDesktopBar().shownFor(LauncherMode.GRID) }
         ),
         // The drawer field's own page, opened from the App drawer page.
@@ -1449,7 +1436,11 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField()
-            ) + searchBars.drawerGaps.map { it.nested() } + listOf(
+            ) + listOf(searchBars.drawerAbove, searchBars.drawerBelow).map {
+                // Nebula: its distance from the end of the screen it is at, in
+                // the App drawer page's Spacing.
+                seeAlso.row(it, R.string.settings_section_drawer).nested()
+            } + listOf(
                 // Nebula: the end the results start from, the best one first (#27):
                 // only over a bar at the bottom are there two.
                 rows.choice(
@@ -1479,14 +1470,14 @@ object SettingsCatalogue {
                     get = { SearchBarPrefs.drawerBar(it).filled },
                     set = { on -> rows.editDrawerBar { it.copy(filled = on) } }
                 ).hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
-                searchBars.drawer.waitsOnDrawerField(),
-                searchBars.drawerHeight.waitsOnDrawerField()
+                searchBars.drawer.waitsOnDrawerField()
                 // Only a filled field, not glass, draws a border.
             ) + template.border(SurfaceId.DRAWER_SEARCH_BAR, borderColor).map {
                 it.hiddenWhen(drawerGlassHidden).hiddenWhen(drawerOutlineHidden).waitsOnDrawerField()
             } + template.shadow.rows(SurfaceId.DRAWER_SEARCH_BAR, borderColor) {
                 drawerGlassHidden(it) ?: drawerOutlineHidden(it)
-            }.map { it.waitsOnDrawerField() } + searchBars.drawerLayout.map { it.waitsOnDrawerField() }
+            }.map { it.waitsOnDrawerField() } +
+                BarSizeRows.group(sizes.drawerBarWidth, searchBars.drawerHeight).map { it.waitsOnDrawerField() }
         ),
         // Nebula: Search by index's own page, opened from the App drawer and
         // Search pages: its button in the drawer, and the panel however it

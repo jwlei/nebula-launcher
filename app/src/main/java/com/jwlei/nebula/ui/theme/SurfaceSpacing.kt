@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withColors
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.ui.BarWidth
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.IndexFill
 import kotlinx.serialization.Serializable
@@ -49,11 +50,16 @@ object SurfaceSpacing {
     const val PADDING_MIN = -16
     const val PADDING_MAX = 48
     const val MARGIN_MAX = 96
+
+    // The most a side margin set by a Width is read as: a tablet's bars go
+    // further in than a margin slider does, each as far as its screen has room
+    // for (BarWidth.drawn).
+    const val SIDE_LIMIT = 480
     private const val INDEX_SIDE = 24
     private const val INDEX_FOOT = 16
     private const val INDEX_GAP = 12
     private const val INDEX_ROW_GAP = 16
-    private const val BAR_SIDE = 16
+    const val BAR_SIDE = 16
 
     fun of(prefs: LauncherPrefs, surface: SurfaceId): Spacing =
         StyleConfig.decode(prefs.colors.styleConfig).spacing[surface] ?: Spacing()
@@ -114,10 +120,7 @@ object SurfaceSpacing {
     // Search by index: the hidden apps among the rest, with no hold (IndexReveal).
     fun alwaysFindsHidden(prefs: LauncherPrefs): Boolean = of(prefs, SurfaceId.INDEX).alwaysHidden ?: false
 
-    // The home screen's search bar: its sides; BAR_UNSET what its Side
-    // margin row (SurfaceTemplate) reads while it is unset.
-    val BAR_UNSET = Spacing(marginSide = BAR_SIDE)
-
-    fun barSide(prefs: LauncherPrefs): Int =
-        (of(prefs, SurfaceId.SEARCH_BAR).marginSide ?: BAR_SIDE).coerceIn(0, MARGIN_MAX)
+    // The home screen's search bar: its sides, on a screen so wide upright.
+    fun barSide(prefs: LauncherPrefs, screenDp: Int): Int =
+        BarWidth.homeBar(prefs, screenDp).drawn(of(prefs, SurfaceId.SEARCH_BAR).marginSide ?: BAR_SIDE)
 }

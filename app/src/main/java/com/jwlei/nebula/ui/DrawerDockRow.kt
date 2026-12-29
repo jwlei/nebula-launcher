@@ -155,6 +155,7 @@ class DrawerDockRow(private val context: Context) {
         view.visibility = View.VISIBLE
         shownDock = dock
         shownRoom = DrawerDockSpacing.room(prefs, dock)
+            .copy(marginSide = DrawerDockWidth.margin(prefs, DrawerDockWidth.of(context, prefs)))
         shownCells = cells
         place(shownRoom)
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)

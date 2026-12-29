@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.ui.BarWidth
 import com.jwlei.nebula.ui.IndexFill
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -44,12 +45,13 @@ class SurfaceSpacingTest {
         assertEquals(listOf<Int?>(24, 16), listOf(rows.marginSide, rows.marginBottom), "its rows")
     }
 
-    // The home bar's Side margin row reads what it draws until it is set.
+    // The home bar's side is stored once it is another than what it has unset.
     @Test
-    fun theHomeBarsSideMarginRowReadsWhatItDrawsUntilSet() {
-        assertEquals(SurfaceSpacing.barSide(LauncherPrefs()), SurfaceSpacing.BAR_UNSET.marginSide)
-        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.SEARCH_BAR) { it.copy(marginSide = 30) }
-        assertEquals(30, SurfaceSpacing.barSide(set))
+    fun theHomeBarsSideIsUnsetUntilItIsAnother() {
+        assertEquals(SurfaceSpacing.BAR_SIDE, SurfaceSpacing.barSide(LauncherPrefs(), screenDp = 400))
+        val set = BarWidth.withHomeSide(LauncherPrefs(), 30)
+        assertEquals(30, SurfaceSpacing.barSide(set, screenDp = 400))
+        assertEquals(LauncherPrefs(), BarWidth.withHomeSide(set, SurfaceSpacing.BAR_SIDE))
     }
 
     @Test

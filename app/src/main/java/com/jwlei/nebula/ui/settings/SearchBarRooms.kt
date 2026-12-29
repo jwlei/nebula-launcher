@@ -14,14 +14,14 @@ import com.jwlei.nebula.ui.SearchBarHeight
 import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.isShown
 import com.jwlei.nebula.ui.place
-import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: what the search bars have of their own on the template
 // (SurfaceTemplate): each bar's corner and height, kept in its bar's settings
-// (searchBarConfig), and its side margin. The home bar's top and bottom are the
-// dock's and the screen's (BottomChrome): in place of margins there it has its
-// distance from the top while it is there (topGap), and the drawer's has its
-// distance from the end of the screen it is at (drawerGaps).
+// (searchBarConfig); its width is BarSizeRows'. The home bar's top and bottom
+// are the dock's and the screen's (BottomChrome): in place of margins there it
+// has its distance from the top while it is there (topGap), and the drawer's
+// has its distance from the end of the screen it is at (drawerAbove and
+// drawerBelow), on the App drawer page.
 internal class SearchBarRooms(private val context: Context, private val rows: SettingsCatalogue.Rows) {
 
     val home: SettingItem = SettingItem.Slider(
@@ -41,8 +41,7 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         get = { SearchBarGap.top(SearchBarPrefs.desktopBar(it)) },
         set = { v -> rows.editDesktopBar { SearchBarGap.withTop(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } },
-        measure = Measure.BAR_TOP
+        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } }
     ).hiddenWhen { gapHidden(it, SearchBarPlacement.TOP) }.searchableBy(R.string.search_bar_gap_keywords)
 
     // How tall each bar is drawn (SearchBarHeight).
@@ -71,41 +70,28 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
     ).searchableBy(R.string.search_bar_height_keywords)
 
     // The drawer bar's distance from the end of the screen it is at
-    // (DrawerBarRoom), the one row of the two that its place has.
-    val drawerGaps: List<SettingItem> = listOf(
-        drawerRoom(
-            R.string.search_bar_top_gap, SearchBarGap.MAX_DP, DrawerBarRoom::top, DrawerBarRoom::withTop
-        ).hiddenWhen { drawerGapHidden(it, DrawerBarPlacement.TOP) },
-        drawerRoom(
-            R.string.search_bar_bottom_gap, SearchBarGap.MAX_DP, DrawerBarRoom::bottom, DrawerBarRoom::withBottom
-        ).hiddenWhen { drawerGapHidden(it, DrawerBarPlacement.BOTTOM) }
-    ).map { it.searchableBy(R.string.drawer_bar_gap_keywords) }
+    // (DrawerBarRoom), the one row of the two that its place has. In the App
+    // drawer page's Spacing (DrawerRoomRows); the bar's page leads there.
+    val drawerAbove: SettingItem = drawerRoom(
+        R.string.home_room_above_bar, DrawerBarPlacement.TOP, DrawerBarRoom::top, DrawerBarRoom::withTop
+    ).searchableBy(R.string.search_bar_top_gap)
 
-    // The drawer bar's Layout group, as the home bar's (homeRoom), but kept
-    // with the rest of the bar's settings.
-    val drawerLayout: List<SettingItem> = listOf(
-        SettingItem.Header(R.string.group_layout),
-        SettingsFold.head(R.string.padding_margins) {
-            SettingsFold.named(context, R.string.spacing_side to DrawerBarRoom.side(SearchBarPrefs.drawerBar(it)))
-        },
-        SettingsFold.label(R.string.widget_margin),
-        drawerRoom(
-            R.string.surface_margin_side, DrawerBarRoom.SIDE_MAX_DP, DrawerBarRoom::side, DrawerBarRoom::withSide
-        ).nested()
-    )
+    val drawerBelow: SettingItem = drawerRoom(
+        R.string.home_room_below_bar, DrawerBarPlacement.BOTTOM, DrawerBarRoom::bottom, DrawerBarRoom::withBottom
+    ).searchableBy(R.string.was_search_bar_bottom_gap)
 
     private fun drawerRoom(
         @StringRes title: Int,
-        max: Int,
+        place: DrawerBarPlacement,
         get: (DrawerSearchBarConfig) -> Int,
         with: (DrawerSearchBarConfig, Int) -> DrawerSearchBarConfig
     ): SettingItem = SettingItem.Slider(
-        title, min = 0, max = max,
+        title, min = 0, max = SearchBarGap.MAX_DP,
         get = { get(SearchBarPrefs.drawerBar(it)) },
         set = { v -> rows.editDrawerBar { with(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { with(it, v) } }
-    )
+    ).hiddenWhen { drawerGapHidden(it, place) }.searchableBy(R.string.drawer_bar_gap_keywords)
 
     // An unset radius draws as the full pill, so it reads as one.
     val drawer: SettingItem = SettingItem.Slider(
@@ -119,12 +105,6 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
     )
 
-    val homeRoom = SurfaceTemplate.Own(
-        corner = home,
-        room = { SurfaceSpacing.BAR_UNSET },
-        parts = setOf(SurfaceTemplate.Part.MARGIN_SIDE)
-    )
-
     internal companion object {
         // What hides the row of a gap the bar has only at place.
         fun gapHidden(prefs: LauncherPrefs, place: SearchBarPlacement): SettingItem.HiddenBy? {
@@ -133,8 +113,11 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
                 ?: dependsOn(R.string.search_bar_place, bar.place != place)
         }
 
+        // On the App drawer page: both rows it waits on are on the bar's.
         fun drawerGapHidden(prefs: LauncherPrefs, place: DrawerBarPlacement): SettingItem.HiddenBy? =
-            needsOn(R.string.search_bar_show, !DrawerSearchRow.hasField(prefs))
-                ?: dependsOn(R.string.search_bar_place, SearchBarPrefs.drawerBar(prefs).place != place)
+            needsOn(R.string.search_bar_show, !DrawerSearchRow.hasField(prefs), R.string.drawer_search_bar)
+                ?: SettingItem.HiddenBy(
+                    R.string.search_bar_place, SettingItem.HiddenBy.Needs.OTHER, R.string.drawer_search_bar
+                ).takeIf { SearchBarPrefs.drawerBar(prefs).place != place }
     }
 }

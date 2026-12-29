@@ -24,6 +24,7 @@ internal class DrawerDockSettings(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val template: SurfaceTemplate,
+    private val sizes: BarSizeRows,
     private val editEntries: () -> Unit
 ) {
     private val off: (LauncherPrefs) -> Boolean = { !dock(it).enabled }
@@ -74,7 +75,9 @@ internal class DrawerDockSettings(
         ) + template.whose(SurfaceId.DRAWER_DOCK) +
             template.look(SurfaceId.DRAWER_DOCK, borderColor, own) +
             template.shadow.rows(SurfaceId.DRAWER_DOCK, borderColor, noBackground) +
-            template.spacing(SurfaceId.DRAWER_DOCK, own).map {
+            BarSizeRows.group(sizes.drawerDockWidth, sizes.drawerDockHeight) +
+            template.room(SurfaceId.DRAWER_DOCK, own).map {
+                if (it.title in PADDING_ENDS) BarSizeRows.followsDrawerDock(it)
                 if (it.title in PADDINGS) it.hiddenWhen(noBackground) else it
             }
 
@@ -107,8 +110,9 @@ internal class DrawerDockSettings(
             preview = { prefs, v -> prefs.withDrawerDock { withCorner(v) } }
         ).searchableBy(R.string.dock_corner_keywords),
         room = { DrawerDockSpacing.unset(dock(it)) },
-        // Its shadow placed by rows, to wait on the background.
-        parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.SHADOW,
+        // Its shadow placed by rows, to wait on the background; its sides are
+        // its Width (BarSizeRows).
+        parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.SHADOW - SurfaceTemplate.Part.MARGIN_SIDE,
         limits = DrawerDockSpacing.LIMITS
     )
 
@@ -139,6 +143,9 @@ internal class DrawerDockSettings(
         // The padding rows, greyed with no background to pad.
         private val PADDINGS = SurfaceTemplate.Part.titles(SurfaceTemplate.Part.PADDINGS)
 
+        // Those its Height moves.
+        private val PADDING_ENDS = PADDINGS - SurfaceTemplate.Part.PADDING_SIDE.title
+
         const val RADIUS_MAX = 24
 
         // The bar's end, Full: the pill, past any radius it keeps.
@@ -164,7 +171,7 @@ internal object DrawerDockSpacing {
     val LIMITS = mapOf(
         SurfaceTemplate.Part.PADDING_TOP to PADDING, SurfaceTemplate.Part.PADDING_BOTTOM to PADDING,
         SurfaceTemplate.Part.PADDING_SIDE to SIDE, SurfaceTemplate.Part.MARGIN_TOP to MARGIN,
-        SurfaceTemplate.Part.MARGIN_BOTTOM to MARGIN, SurfaceTemplate.Part.MARGIN_SIDE to MARGIN
+        SurfaceTemplate.Part.MARGIN_BOTTOM to MARGIN
     )
 
     fun vertical(dock: DrawerDock): Int = dock.paddingDp.coerceIn(PADDING)

@@ -60,18 +60,30 @@ object DockFrame {
     // Nebula: the frame the home screen gives its dock as set, in px
     // (LauncherActivity), also the first run's home screen's
     // (HomePreviewView). A background gets ROOM above and below the icons,
-    // so they don't touch its edges.
-    fun of(prefs: LauncherPrefs, density: Float, edgeToEdge: Boolean, behindNav: Boolean): Frame {
+    // so they don't touch its edges. screenDp: the screen's width upright,
+    // which the dock's Width stops by (BarWidth.drawn).
+    fun of(
+        prefs: LauncherPrefs,
+        density: Float,
+        edgeToEdge: Boolean,
+        behindNav: Boolean,
+        screenDp: Int = BarWidth.ANY_SCREEN
+    ): Frame {
         fun px(dp: Int): Int = (dp * density).toInt()
         val bg = prefs.dock.dockBgStyle != DockBgStyle.NONE
         val room = if (bg) px(ROOM) else 0
+        val side = DockWidth.side(prefs)
+        // Set for a wider screen, it is that much further out, icons and all.
+        val out = px(side - DockWidth.of(prefs, screenDp, density).drawn(side))
         val iconSide = if (bg) px(iconSide(prefs)) else 0
         return of(
             Spec(
                 background = bg,
                 edgeToEdge = edgeToEdge,
                 behindNav = behindNav,
-                side = Room(iconSide + DockPill.paddingPx(prefs.dock.dockPaddingH, 0, density), px(bgSide(prefs))),
+                side = Room(
+                    iconSide + DockPill.paddingPx(prefs.dock.dockPaddingH, 0, density) - out, px(bgSide(prefs)) - out
+                ),
                 top = Room(DockPill.paddingPx(prefs.dock.dockPaddingV, room, density), ownTop(prefs)?.let(::px)),
                 bottom = Room(
                     DockPill.paddingPx(SurfaceSpacing.dockBottomPadding(prefs), room, density),
@@ -88,7 +100,7 @@ object DockFrame {
         if (own(prefs).bgMarginSide == null) 0 else prefs.dock.dockMargin
 
     fun bgSide(prefs: LauncherPrefs): Int =
-        (own(prefs).bgMarginSide ?: iconSide(prefs)).coerceIn(0, SurfaceSpacing.MARGIN_MAX)
+        (own(prefs).bgMarginSide ?: iconSide(prefs)).coerceIn(0, SurfaceSpacing.SIDE_LIMIT)
 
     // The background's own reach over and under the icons, in dp, null until
     // set: till then it hugs the icons' padding, as it always had.

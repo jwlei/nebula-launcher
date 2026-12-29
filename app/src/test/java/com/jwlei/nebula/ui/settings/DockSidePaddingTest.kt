@@ -9,10 +9,8 @@ import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
-// The dock's Side padding, one row over the two values that were a row each
+// The icons' side in the dock, one number over the two values that were a row each
 // (Horizontal padding and the icons' Side margin).
 class DockSidePaddingTest {
 
@@ -81,22 +79,5 @@ class DockSidePaddingTest {
 
         assertEquals(12, DockSidePadding.of(bare))
         assertEquals(12, DockSidePadding.of(bare.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }))
-    }
-
-    // A margin waiting for a background goes with a reset, though the row
-    // reads 0 already, and an Undo brings it back.
-    @Test
-    fun aResetTakesTheWaitingMarginAndAnUndoReturnsIt() {
-        val before = dock(background = DockBgStyle.NONE, margin = 20, ownSide = 8)
-        val fresh = LauncherPrefs()
-        assertTrue(DockSidePadding.differs(before, fresh))
-
-        val reset = DockSidePadding.copied(from = fresh, onto = before)
-        assertFalse(DockSidePadding.differs(reset, fresh))
-        assertEquals(0, DockSidePadding.of(reset.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }))
-
-        val undone = DockSidePadding.copied(from = before, onto = reset)
-        assertEquals(20, DockSidePadding.of(undone.withDock { copy(dockBgStyle = DockBgStyle.ROUNDED) }))
-        assertEquals(20, SurfaceSpacing.dockBottomMargin(undone))
     }
 }

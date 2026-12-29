@@ -366,8 +366,7 @@
     <string name="dock_padding_top">Top padding</string>
     <string name="dock_padding_bottom">Bottom padding</string>
     <string name="margin_bottom">Bottom margin</string>
-    <!-- The dock background's own room, apart from its icons': its gap to the screen's sides, and how far it reaches over and under the icons. -->
-    <string name="dock_bg_margin_side">Background side margin</string>
+    <!-- The dock background's own room, apart from its icons': how far it reaches over and under them. -->
     <string name="dock_bg_padding_top">Background top padding</string>
     <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
@@ -1135,14 +1134,18 @@
     <string name="search_bar_top_gap">Distance from top</string>
     <!-- Words the settings search finds those two by. -->
     <string name="search_bar_gap_keywords">distance, gap, space, spacing, margin, closer, nearer, dock</string>
-    <!-- The same for the app drawer's search bar at the bottom: how far it is from the screen's lower edge. -->
-    <string name="search_bar_bottom_gap">Distance from bottom</string>
     <!-- Words the settings search finds the distances of the app drawer's search bar by. -->
     <string name="drawer_bar_gap_keywords">distance, gap, space, spacing, margin, closer, nearer</string>
-    <!-- Slider on the page of each search bar, the home screen's and the drawer's: how tall the bar is. -->
+    <!-- Slider on the page of each search bar and each dock, the home screen's and the drawer's: how wide the bar is, in percent of the screen. -->
+    <string name="bar_width">Width</string>
+    <!-- Words the settings search finds it by. -->
+    <string name="bar_width_keywords">width, wide, wider, narrow, narrower, size, margin, padding, screen edge</string>
+    <!-- Slider under Width: how tall the bar is. -->
     <string name="search_bar_height">Height</string>
     <!-- Words the settings search finds it by. -->
     <string name="search_bar_height_keywords">height, thickness, thinner, thicker, fatter, taller, size, padding, margin</string>
+    <!-- Words the settings search finds a dock's Height by. -->
+    <string name="dock_height_keywords">height, tall, taller, thinner, thicker, size, padding, margin</string>
     <!-- The freely placed search bar removed from the page, with Undo. -->
     <string name="search_bar_removed">Search bar turned off</string>
     <!-- A Search window style: the window stands on the keyboard and grows up as its list fills. -->
@@ -1200,6 +1203,10 @@
     <string name="home_room_between">Space between dock and search bar</string>
     <string name="home_room_below_dock">Space below dock</string>
     <string name="home_room_below_bar">Space below search bar</string>
+    <!-- The same on the App drawer page: over the drawer's search bar at the top, and over and under its apps. -->
+    <string name="home_room_above_bar">Space above search bar</string>
+    <string name="drawer_room_top">Space above apps</string>
+    <string name="drawer_room_bottom">Space below apps</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: what happens when an app, folder, shortcut or widget is dropped on, or resized onto, a spot
          another item is in, and the three choices. They read after the title. Moves it aside: what is in the spot
@@ -1248,6 +1255,8 @@
     <string name="was_dock_count">Dock slots</string>
     <string name="was_widget_precision">Widget precision</string>
     <string name="was_dock_padding_side">Horizontal padding, Side margin</string>
+    <string name="was_dock_bg_margin_side">Background side margin</string>
+    <string name="was_search_bar_bottom_gap">Distance from bottom</string>
     <string name="was_dock_remember_position">Remember position</string>
     <string name="was_drawer_infinite">Infinite scroll in the drawer</string>
     <string name="was_drawer_opening">Transition animation</string>
