@@ -73,7 +73,7 @@
 <li>V sedmnácti jazycích</li>
 </ul>
 
-<p>Nebula je nezávislý fork launcheru Supernova by tanujnotes, launcheru s otevřeným zdrojovým kódem inspirovaného oblíbeným Nova Launcherem, a instaluje se vedle původní aplikace. Nova Launcher je ochranná známka svého vlastníka; Nebula s ním není nijak spojena.</p>
+<p>Nebula je nezávislý fork launcheru Supernova by tanujnotes, launcheru s otevřeným zdrojovým kódem inspirovaného oblíbeným Nova Launcherem. Nova Launcher je ochranná známka svého vlastníka; Nebula s ním není nijak spojena.</p>
 
 <p><b>Oprávnění</b></p>
 <p>Kontakty pro vyhledávání a informační stránku, kalendář pro kartu událostí a widget Kalendář, telefon pro zástupce přímé volby, přístup k oznámením pro odznaky a zobrazení toho, co se přehrává, přístup k údajům o využití pro widget Čas u obrazovky. Služba zpřístupnění nebo správce zařízení se používá pro gesta, která uzamknou obrazovku, otevřou nedávné aplikace, rychlé nastavení nebo nabídku napájení nebo pořídí snímek obrazovky, a služba zpřístupnění pořizuje snímek vaší tapety pro rozostření. Nečte obsah obrazovky ani nic z toho, co píšete. Vše je vypnuté, dokud danou funkci nezapnete.</p>

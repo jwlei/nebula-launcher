@@ -73,7 +73,7 @@
 <li>W siedemnastu językach</li>
 </ul>
 
-<p>Nebula to niezależny fork Supernova by tanujnotes, launchera o otwartym kodzie źródłowym inspirowanego popularnym Nova Launcherem, i instaluje się obok oryginału. Nova Launcher jest znakiem towarowym swojego właściciela; Nebula nie jest z nim powiązana.</p>
+<p>Nebula to niezależny fork Supernova by tanujnotes, launchera o otwartym kodzie źródłowym inspirowanego popularnym Nova Launcherem. Nova Launcher jest znakiem towarowym swojego właściciela; Nebula nie jest z nim powiązana.</p>
 
 <p><b>Uprawnienia</b></p>
 <p>Kontakty do wyszukiwania i kanału informacji, kalendarz do karty wydarzeń i widżetu Kalendarz, telefon do skrótów bezpośredniego wybierania numeru, dostęp do powiadomień do plakietek i informacji o tym, co jest odtwarzane, dostęp do danych o użyciu do widżetu Czas przed ekranem. Usługa ułatwień dostępu lub administrator urządzenia służy do gestów, które blokują ekran, otwierają ostatnie aplikacje, szybkie ustawienia lub menu zasilania albo robią zrzut ekranu, a usługa ułatwień dostępu pobiera obraz tapety na potrzeby rozmycia. Nie odczytuje zawartości ekranu ani niczego, co wpisujesz. Wszystko to jest wyłączone, dopóki nie włączysz danej funkcji.</p>
