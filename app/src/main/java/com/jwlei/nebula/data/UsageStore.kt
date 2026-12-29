@@ -36,9 +36,17 @@ internal val usageCorruptionHandler = ReplaceFileCorruptionHandler<Preferences> 
 // LauncherPrefs, never backed up, untouched by a reset.
 val Context.nebulaUsageStore by preferencesDataStore(
     name = RenamedFiles.USAGE,
-    produceMigrations = { context -> listOf(UsageMigration { context.nebulaStore }, RenamedClasses.Migration()) },
+    produceMigrations = { context -> listOf(UsageMigration { context.nebulaStore }, usageRenamed) },
     corruptionHandler = usageCorruptionHandler
 )
+
+// Nebula: after the split above, so an install that never made it counts too.
+// Something in this store means Nebula was in use here before its classes were
+// renamed, and Android has just dropped what it kept by their names: the
+// "Finish updating" guide is due (UpdateGuide). Never on a fresh install, nor
+// on a new phone Android restored to: this store isn't backed up, so there it
+// is empty.
+internal val usageRenamed = RenamedClasses.Migration { it[UsageKeys.updatedAcrossRename] = true }
 
 object UsageKeys {
     // "userSerial/pkg/cls=count" entries, for most-used sort.
@@ -74,9 +82,9 @@ object UsageKeys {
     val unopened: Preferences.Key<Set<String>> = stringSetPreferencesKey("unopened_apps")
 
     // Nebula: the "Finish updating" guide (UpdateGuide): that this install came
-    // across the update that renamed Nebula's classes, which that update's
-    // migration sets and nothing does yet, and what of the guide is left. Here
-    // and not in the main store, which Android restores on a new phone.
+    // across the update that renamed Nebula's classes (usageRenamed), and what
+    // of the guide is left. Here and not in the main store, which Android
+    // restores on a new phone.
     val updatedAcrossRename: Preferences.Key<Boolean> = booleanPreferencesKey("updated_across_rename")
     val updateGuide: Preferences.Key<String> = stringPreferencesKey("update_guide")
 
