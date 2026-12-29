@@ -22,9 +22,11 @@ class FolderPageDots(
             // prefs: the folder's, its own look over the settings (FolderLooks).
             fun of(context: Context, prefs: LauncherPrefs): Look {
                 val folder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
-                return Look(
-                    prefs.home.pageIndicatorStyle, labelColorOn(folder.text, folder.textPicked, prefs.labels.labelColor)
-                )
+                // With the home screen's off, dots: the folder's are asked
+                // for by its own Hint style (FolderHint.DOTS).
+                val style = prefs.home.pageIndicatorStyle.takeUnless { it == IndicatorStyle.NONE }
+                    ?: IndicatorStyle.DOTS
+                return Look(style, labelColorOn(folder.text, folder.textPicked, prefs.labels.labelColor))
             }
         }
     }
@@ -48,9 +50,11 @@ class FolderPageDots(
     }
 
     private fun follow() {
-        val width = grid.computeHorizontalScrollExtent()
+        // Nebula: the way the grid moves.
+        val vertical = grid.layoutManager?.canScrollVertically() == true
+        val width = if (vertical) grid.computeVerticalScrollExtent() else grid.computeHorizontalScrollExtent()
         if (width <= 0) return
-        val offset = grid.computeHorizontalScrollOffset()
+        val offset = if (vertical) grid.computeVerticalScrollOffset() else grid.computeHorizontalScrollOffset()
         view.onPageScrolled(offset / width, offset % width / width.toFloat())
     }
 

@@ -370,6 +370,7 @@
     <string name="widget_folder_columns">Στήλες</string>
     <string name="widget_folder_rows">Γραμμές</string>
     <string name="widget_folder_hint">Ένδειξη κύλισης</string>
+    <string name="folder_direction_horizontal">Οριζόντια</string>
     <string name="widget_folder_hint_summary">Ένα βέλος και μια απαλή άκρη όπου υπάρχουν κι άλλα εικονίδια</string>
     <string name="widget_folder_header">Κεφαλίδα</string>
     <string name="widget_folder_header_at">Θέση κεφαλίδας</string>

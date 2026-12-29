@@ -292,10 +292,14 @@ object EnumLabels {
         FolderMode.IMMERSIVE -> R.string.folder_mode_immersive
     }
 
+    // Nebula: in the long-press menu's words, and the page indicator's.
     @StringRes
-    fun of(scroll: FolderScroll): Int = when (scroll) {
-        FolderScroll.VERTICAL -> R.string.folder_scroll_vertical
-        FolderScroll.HORIZONTAL -> R.string.folder_scroll_horizontal
+    fun of(hint: com.jwlei.nebula.ui.FolderHint): Int = when (hint) {
+        com.jwlei.nebula.ui.FolderHint.SOFT_EDGE -> R.string.menu_hint_soft_edge
+        com.jwlei.nebula.ui.FolderHint.SOFT_ARROW -> R.string.menu_hint_soft_arrow
+        com.jwlei.nebula.ui.FolderHint.ARROW_STRIP -> R.string.menu_hint_arrow_strip
+        com.jwlei.nebula.ui.FolderHint.SCROLLBAR -> R.string.menu_hint_scrollbar
+        com.jwlei.nebula.ui.FolderHint.DOTS -> R.string.indicator_dots
     }
 
     // Nebula: Folders' Behind folders.

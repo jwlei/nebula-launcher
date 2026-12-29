@@ -367,6 +367,7 @@
     <string name="widget_folder_columns">列数</string>
     <string name="widget_folder_rows">行数</string>
     <string name="widget_folder_hint">滚动提示</string>
+    <string name="folder_direction_horizontal">水平</string>
     <string name="widget_folder_hint_summary">还有更多图标时，显示箭头和柔化边缘</string>
     <string name="widget_folder_header">标题</string>
     <string name="widget_folder_header_at">标题位置</string>

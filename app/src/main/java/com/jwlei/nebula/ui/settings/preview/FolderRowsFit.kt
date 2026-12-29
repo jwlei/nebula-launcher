@@ -22,7 +22,7 @@ import com.jwlei.nebula.ui.FolderMode
 import com.jwlei.nebula.ui.FolderNamePlace
 import com.jwlei.nebula.ui.FolderPageDots
 import com.jwlei.nebula.ui.FolderPopup
-import com.jwlei.nebula.ui.FolderScroll
+import com.jwlei.nebula.ui.FolderScrollHint
 import com.jwlei.nebula.ui.FolderSpacing
 import com.jwlei.nebula.ui.dp
 
@@ -68,7 +68,8 @@ internal class FolderRowsFit(private val context: Context) {
         )
         val room = FolderGridRoom(screen, around) { context.dp(it) }
         val row = rowHeight(folder, columns, catalog)
-        val dots = if (prefs.folders.folderScroll == FolderScroll.HORIZONTAL) {
+        val under = FolderScrollHint.dotsUnder(FolderScrollHint.of(prefs), prefs.folders.folderScroll)
+        val dots = if (under) {
             FolderPageDots.heightOf(card.folderPageDots, FolderPageDots.Look.of(context, prefs))
         } else {
             0

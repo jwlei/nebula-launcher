@@ -485,6 +485,8 @@
     <string name="widget_folder_columns">Columns</string>
     <string name="widget_folder_rows">Rows</string>
     <string name="widget_folder_hint">Scroll hint</string>
+    <!-- A choice under Direction, on the Folders page under Folder scrolling: an open folder moves sideways. Beside "Vertical". -->
+    <string name="folder_direction_horizontal">Horizontal</string>
     <string name="widget_folder_hint_summary">An arrow and a soft edge where there are more icons</string>
     <string name="widget_folder_header">Header</string>
     <string name="widget_folder_header_at">Header position</string>

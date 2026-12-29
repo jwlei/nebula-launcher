@@ -375,6 +375,7 @@
     <string name="widget_folder_columns">Sloupce</string>
     <string name="widget_folder_rows">Řádky</string>
     <string name="widget_folder_hint">Náznak posouvání</string>
+    <string name="folder_direction_horizontal">Vodorovně</string>
     <string name="widget_folder_hint_summary">Šipka a měkký okraj tam, kde jsou další ikony</string>
     <string name="widget_folder_header">Záhlaví</string>
     <string name="widget_folder_header_at">Pozice záhlaví</string>

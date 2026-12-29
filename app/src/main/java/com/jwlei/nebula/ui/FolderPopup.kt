@@ -63,10 +63,9 @@ class FolderPopup(private val context: Context) {
     // (FolderPageDots), set and taken as look is; null shows nothing.
     var pageDots: FolderPageDots.Look? = null
 
-    // Nebula: Folder settings' Scroll hint (FolderScrollHint), set and taken as
-    // look is.
-    // Null for none.
-    var scrollHint: MenuHintLook? = MenuHintLook.SOFT_EDGE
+    // Nebula: Folder settings' Scroll hint as this folder shows it
+    // (FolderScrollHint.of), set and taken as look is. Null for none.
+    var scrollHint: FolderHint? = null
 
     // Nebula: what follows once Back has closed the card (FolderBack), for a
     // folder opened inside another; set before show() and taken by the next.
@@ -165,7 +164,13 @@ class FolderPopup(private val context: Context) {
         parts.stop()
         val binding = parts.takeCard()
         val motion = this.motion.also { this.motion = FolderMotion() }
-        val dots = FolderPageDots(binding.folderPageDots, binding.folderGrid, pageDots.also { pageDots = null })
+        val hint = scrollHint.also { scrollHint = null }
+        // Nebula: the dots under the apps are the Dots hint of a folder that
+        // moves sideways; one that moves up and down has them at its side.
+        val dots = FolderPageDots(
+            binding.folderPageDots, binding.folderGrid,
+            pageDots.also { pageDots = null }.takeIf { FolderScrollHint.dotsUnder(hint, scroll) }
+        )
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
         val cardH = context.dp(spacing.cardPadH)
@@ -298,8 +303,8 @@ class FolderPopup(private val context: Context) {
         var closing = false
         // Nebula: what of the card follows how many apps it holds.
         var onCountChanged: (Int) -> Unit = {}
-        when (scroll) {
-            FolderScroll.VERTICAL -> {
+        when {
+            scroll == FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
                 // Nebula: rows of one height, the one Rows shown counts in. A
                 // row of short names was lower than one with a name on two
@@ -311,12 +316,16 @@ class FolderPopup(private val context: Context) {
                     width = gridWidth
                 }
             }
-            FolderScroll.HORIZONTAL -> {
+            // Nebula: pages either way they turn, and sideways the same pages
+            // scrolled, which come to rest anywhere.
+            else -> {
                 val cellHeight = measureCellHeight(adapter, members, gridWidth / columns)
                 val most = maxGridHeight() / cellHeight
                 val mostOverDots = maxGridHeight(dots.heightPx) / cellHeight
                 // Pages filled row by row, the order the preview reads.
-                val grid = PagedGridLayoutManager(columns, pagedRows(members.size, columns, most, mostOverDots))
+                val grid = PagedGridLayoutManager(
+                    columns, pagedRows(members.size, columns, most, mostOverDots), scroll.vertical
+                )
                 binding.folderGrid.layoutManager = grid
                 // Fixed viewport so paging has a page to snap to.
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
@@ -332,17 +341,19 @@ class FolderPopup(private val context: Context) {
                     binding.folderGrid.updateLayoutParams { height = grid.rows * cellHeight }
                     dots.show(pagesOf(count, grid.perPage))
                 }
-                attachColumnPaging(binding.folderGrid, gridWidth, smooth = animate) { page, pages ->
-                    if (!closing && binding.root.hasWindowFocus()) {
-                        val description = context.getString(R.string.page_desc, page + 1, pages)
-                        binding.root.announceForAccessibility(description)
+                val pageLength = if (scroll.vertical) grid.rows * cellHeight else gridWidth
+                if (scroll.paged) {
+                    val turns = PagingAxis(binding.folderGrid, scroll.vertical)
+                    attachColumnPaging(binding.folderGrid, pageLength, smooth = animate, turns) { page, pages ->
+                        if (!closing && binding.root.hasWindowFocus()) {
+                            val description = context.getString(R.string.page_desc, page + 1, pages)
+                            binding.root.announceForAccessibility(description)
+                        }
                     }
                 }
             }
         }
-        FolderScrollHint.wear(
-            binding, FolderScrollHint.shown(scrollHint.also { scrollHint = MenuHintLook.SOFT_EDGE }, scroll), text
-        )
+        FolderScrollHint.wear(binding, hint, scroll, text)
         // A screen reader says it as the card shows, and its page as that
         // changes (#605). Set once its window has focus: set any sooner, the
         // window was not yet the screen reader's, the card never appeared to

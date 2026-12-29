@@ -48,6 +48,7 @@ class NewInstallDefaultsTest {
         assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(fresh.gestures.homeButtonAction).action)
         assertTrue(fresh.drawer.drawerAutoKeyboard)
         assertFalse(DrawerSearchRow.hasIndex(fresh))
+        assertEquals(com.jwlei.nebula.ui.FolderScroll.HORIZONTAL, fresh.folders.folderScroll)
     }
 
     @Test
@@ -56,5 +57,6 @@ class NewInstallDefaultsTest {
         assertEquals(NewInstallDefaults.homeAction, defaults.gestures.homeButtonAction)
         assertFalse(defaults.drawer.drawerAutoKeyboard)
         assertTrue(IndexInBar.inside(defaults))
+        assertEquals(com.jwlei.nebula.ui.FolderScroll.VERTICAL, defaults.folders.folderScroll)
     }
 }

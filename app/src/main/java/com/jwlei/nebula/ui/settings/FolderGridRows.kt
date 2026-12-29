@@ -37,9 +37,9 @@ internal object FolderGridRows {
                 ::pageRows, count
             ),
             rows.choice(
-                R.string.folder_scroll, FolderScroll.entries, { context.getString(EnumLabels.of(it)) },
+                R.string.folder_scroll, FolderScroll.entries, { FolderScrollRows.name(context, it) },
                 own({ it.scroll }) { look, v -> look.copy(scroll = v) }
-            ) { context.getString(EnumLabels.of(it.folders.folderScroll)) }
+            ) { FolderScrollRows.name(context, it.folders.folderScroll) }
         )
     }
 

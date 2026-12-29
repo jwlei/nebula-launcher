@@ -376,6 +376,7 @@
     <string name="widget_folder_columns">Kolumny</string>
     <string name="widget_folder_rows">Wiersze</string>
     <string name="widget_folder_hint">Wskazówka przewijania</string>
+    <string name="folder_direction_horizontal">Poziome</string>
     <string name="widget_folder_hint_summary">Strzałka i miękka krawędź tam, gdzie jest więcej ikon</string>
     <string name="widget_folder_header">Nagłówek</string>
     <string name="widget_folder_header_at">Pozycja nagłówka</string>

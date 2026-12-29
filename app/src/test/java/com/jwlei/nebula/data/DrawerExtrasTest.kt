@@ -3,6 +3,7 @@ package com.jwlei.nebula.data
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.jwlei.nebula.ui.FolderAnimation
 import com.jwlei.nebula.ui.MenuAnimation
+import com.jwlei.nebula.ui.FolderHint
 import com.jwlei.nebula.ui.MenuHintLook
 import com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt
 import org.junit.Assert.assertEquals
@@ -54,7 +55,9 @@ class DrawerExtrasTest {
             // At the foot, for all folders and for one with a look of its own.
             Triple("folderNameAt", HeaderAt.BOTTOM_START, before.folderNameAt),
             Triple("folderScrollHint", true, before.folderScrollHint),
-            Triple("folderHintLook", MenuHintLook.SOFT_EDGE, before.folderHintLook),
+            Triple("folderHintScroll", FolderHint.SOFT_EDGE, before.folderHintScroll),
+            // Pages had their dots.
+            Triple("folderHintPages", FolderHint.DOTS, before.folderHintPages),
             Triple("folderLooks", FolderLook(showName = true), before.lookOf("g1")),
             Triple("badgePops", false, before.badgePops),
             // Like the other dots until marked (Supernova #687).
@@ -69,7 +72,7 @@ class DrawerExtrasTest {
     fun aNameThisBuildDoesNotKnowIsTheDefault() {
         listOf(
             "menuHintLook" to "SPARKLES",
-            "folderHintLook" to "SPARKLES",
+            "folderHintScroll" to "SPARKLES",
             "menuAnimation" to "SPARKLES",
             "folderAnimation" to "ORIGAMI",
             "folderNameAt" to "MIDDLE",

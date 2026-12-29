@@ -291,6 +291,11 @@ private class GridEdgeScroll(
     private val vertical: Boolean
         get() = grid.layoutManager?.canScrollHorizontally() != true
 
+    // Nebula: a grid of pages turns one at a time, whichever way they turn;
+    // one that scrolls up and down row by row is scrolled.
+    private val pages: Boolean
+        get() = grid.layoutManager is PagedGridLayoutManager
+
     private val scroll = object : Runnable {
         override fun run() {
             val step = if (active()) step() else 0
@@ -305,11 +310,9 @@ private class GridEdgeScroll(
     private val flip = object : Runnable {
         override fun run() {
             if (!active() || flipSide == 0) return
-            if (smooth()) {
-                grid.smoothScrollBy(flipSide * grid.width, 0)
-            } else {
-                grid.scrollBy(flipSide * grid.width, 0)
-            }
+            val across = if (vertical) 0 else flipSide * grid.width
+            val down = if (vertical) flipSide * grid.height else 0
+            if (smooth()) grid.smoothScrollBy(across, down) else grid.scrollBy(across, down)
             handler.postDelayed(this, PAGE_FLIP_REPEAT_MS)
         }
     }
@@ -317,7 +320,7 @@ private class GridEdgeScroll(
     fun follow(rawX: Float, rawY: Float) {
         x = rawX
         y = rawY
-        if (vertical) {
+        if (vertical && !pages) {
             if (!scrolling && step() != 0) {
                 scrolling = true
                 grid.postOnAnimation(scroll)
@@ -325,9 +328,14 @@ private class GridEdgeScroll(
             return
         }
         val at = IntArray(2).also(grid::getLocationOnScreen)
-        val side = FolderReorderMath
-            .edgeSide(x, at[0].toFloat(), (at[0] + grid.width).toFloat(), grid.dp(EDGE_DP).toFloat())
-            .takeIf { it != 0 && grid.canScrollHorizontally(it) } ?: 0
+        val band = grid.dp(EDGE_DP).toFloat()
+        val side = if (vertical) {
+            FolderReorderMath.edgeSide(y, at[1].toFloat(), (at[1] + grid.height).toFloat(), band)
+                .takeIf { it != 0 && grid.canScrollVertically(it) }
+        } else {
+            FolderReorderMath.edgeSide(x, at[0].toFloat(), (at[0] + grid.width).toFloat(), band)
+                .takeIf { it != 0 && grid.canScrollHorizontally(it) }
+        } ?: 0
         if (side == flipSide) return
         flipSide = side
         handler.removeCallbacks(flip)

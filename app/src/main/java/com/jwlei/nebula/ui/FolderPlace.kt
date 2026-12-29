@@ -23,6 +23,10 @@ class FolderPlace(private val scrolled: Parcelable?, private val page: Int) {
 
         // The nearest page: a tap may land while a page still turns.
         private fun pageOf(grid: RecyclerView): Int {
+            if (grid.layoutManager?.canScrollVertically() == true) {
+                val height = grid.computeVerticalScrollExtent().coerceAtLeast(1)
+                return (grid.computeVerticalScrollOffset() + height / 2) / height
+            }
             val width = grid.computeHorizontalScrollExtent().coerceAtLeast(1)
             return (grid.computeHorizontalScrollOffset() + width / 2) / width
         }

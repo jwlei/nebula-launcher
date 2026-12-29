@@ -373,6 +373,7 @@
     <string name="widget_folder_columns">Colonnes</string>
     <string name="widget_folder_rows">Lignes</string>
     <string name="widget_folder_hint">Indice de défilement</string>
+    <string name="folder_direction_horizontal">Horizontal</string>
     <string name="widget_folder_hint_summary">Une flèche et un bord adouci là où il y a d’autres icônes</string>
     <string name="widget_folder_header">En-tête</string>
     <string name="widget_folder_header_at">Position de l’en-tête</string>

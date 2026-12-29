@@ -1702,30 +1702,8 @@ object SettingsCatalogue {
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
                     preview = { p, v -> p.withFolders { copy(folderColumns = v) } }
                 ),
-                FolderGridRows.rows(context, viewModel),
-                rows.choice(
-                    R.string.folder_scroll, FolderScroll.entries,
-                    { it.folders.folderScroll }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderScroll, it) },
-                // Nebula: in the long-press menu's words, with the two of its
-                // looks a folder has. Pages have their dots.
-                SettingItem.Toggle(
-                    R.string.widget_folder_hint,
-                    get = { com.jwlei.nebula.data.DrawerExtras.of(it).folderScrollHint },
-                    set = { on -> viewModel.editDrawerExtras { copy(folderScrollHint = on) } }
-                ).hiddenWhen { dependsOn(R.string.folder_scroll, it.folders.folderScroll != FolderScroll.VERTICAL) }
-                    .nested(),
-                rows.choice(
-                    R.string.menu_hint_look, com.jwlei.nebula.ui.FolderScrollHint.looks,
-                    { com.jwlei.nebula.data.DrawerExtras.of(it).folderHintLook }, { EnumLabels.of(it) }
-                ) { look -> viewModel.editDrawerExtras { copy(folderHintLook = look) } }
-                    .hiddenWhen {
-                        dependsOn(R.string.folder_scroll, it.folders.folderScroll != FolderScroll.VERTICAL)
-                            ?: needsOn(
-                                R.string.widget_folder_hint,
-                                !com.jwlei.nebula.data.DrawerExtras.of(it).folderScrollHint
-                            )
-                    }.nested(),
+                FolderGridRows.rows(context, viewModel)
+            ) + FolderScrollRows.page(viewModel, rows) + listOf(
                 SettingItem.Toggle(
                     R.string.folder_show_name,
                     get = { it.folders.folderShowName },

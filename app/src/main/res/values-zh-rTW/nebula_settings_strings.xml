@@ -366,6 +366,7 @@
     <string name="widget_folder_columns">欄數</string>
     <string name="widget_folder_rows">列數</string>
     <string name="widget_folder_hint">捲動提示</string>
+    <string name="folder_direction_horizontal">水平</string>
     <string name="widget_folder_hint_summary">還有更多圖示時，顯示箭頭和柔和邊緣</string>
     <string name="widget_folder_header">標頭</string>
     <string name="widget_folder_header_at">標頭位置</string>

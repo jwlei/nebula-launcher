@@ -7,6 +7,7 @@ import com.jwlei.nebula.gesture.GestureAction
 import com.jwlei.nebula.gesture.GestureBinding
 import com.jwlei.nebula.gesture.GestureDefaults
 import com.jwlei.nebula.ui.DrawerSearchRow
+import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.IndexButtonPlace
 
 // Nebula: defaults for a new install only. They are written once, by the first
@@ -19,6 +20,7 @@ import com.jwlei.nebula.ui.IndexButtonPlace
 // - The drawer opens without the keyboard.
 // - The drawer has the Search by index button, inside its search bar at the
 //   right end (IndexInBar).
+// - An open folder scrolls up and down; it turned pages sideways before.
 internal object NewInstallDefaults {
 
     val homeAction: String = GestureDefaults.encodeBinding(GestureBinding(GestureAction.DEFAULT_PAGE))
@@ -30,7 +32,8 @@ internal object NewInstallDefaults {
             PrefWrite(Pref.homeButtonOnMainPage, true),
             PrefWrite(Pref.drawerAutoKeyboard, false),
             PrefWrite(Pref.searchBarConfig, indexed.search.searchBarConfig),
-            PrefWrite(Pref.drawerSearchShow, indexed.drawer.drawerSearchShow)
+            PrefWrite(Pref.drawerSearchShow, indexed.drawer.drawerSearchShow),
+            PrefWrite(Pref.folderScroll, FolderScroll.VERTICAL)
         )
     }
 }

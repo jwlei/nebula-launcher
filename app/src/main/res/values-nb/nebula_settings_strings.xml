@@ -385,6 +385,7 @@
     <string name="widget_folder_columns">Kolonner</string>
     <string name="widget_folder_rows">Rader</string>
     <string name="widget_folder_hint">Rullehint</string>
+    <string name="folder_direction_horizontal">Vannrett</string>
     <string name="widget_folder_hint_summary">En pil og en myk kant der det er flere ikoner</string>
     <string name="widget_folder_header">Overskrift</string>
     <string name="widget_folder_header_at">Plassering av overskriften</string>

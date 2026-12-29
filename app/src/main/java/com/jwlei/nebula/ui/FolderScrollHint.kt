@@ -1,51 +1,99 @@
 package com.jwlei.nebula.ui
 
+import android.view.Gravity
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SettingEnumSerializer
 import com.jwlei.nebula.databinding.PopupFolderBinding
+import kotlin.math.ceil
+import kotlin.math.roundToInt
 
-// Nebula: an open folder's Scroll hint (DrawerExtras.folderScrollHint): its
-// apps fade out at an edge with more of them past it, and with the arrow look
-// a small arrow is there, as on a Folder widget. Only where they scroll up
-// and down: a folder that turns pages has its dots.
+// Nebula: how an open folder shows that it has more apps than are in sight
+// (Scroll hint and Hint style on the Folders page), whichever way it moves.
+// fadeDp: its apps fade out over so much at an edge with more past it.
+// arrow: a small arrow points there. stripDp: the apps stop so far from that
+// edge, for the arrow alone. Scrollbar and Dots are drawn at the side of a
+// folder that moves up and down, under one that moves sideways.
+@kotlinx.serialization.Serializable(with = FolderHint.Names::class)
+enum class FolderHint(val fadeDp: Int = 0, val arrow: Boolean = false, val stripDp: Int = 0) {
+    SOFT_EDGE(fadeDp = 28),
+    SOFT_ARROW(fadeDp = 28, arrow = true),
+    ARROW_STRIP(arrow = true, stripDp = 20),
+    SCROLLBAR,
+    DOTS;
+
+    object Names : SettingEnumSerializer<FolderHint>("FolderHint", entries, SOFT_EDGE)
+}
+
+// Where the hint goes. Pure, for tests.
+internal object FolderHintMath {
+
+    // How many dots a folder that scrolls has: one for each time what is in
+    // sight fits in all of it, but no more than most.
+    fun dots(extent: Int, range: Int, most: Int = MOST_DOTS): Int =
+        if (extent <= 0 || range <= extent) 1 else ceil(range / extent.toFloat()).toInt().coerceAtMost(most)
+
+    // Which of them is lit: the first at the start, the last at the end.
+    fun lit(hidden: MenuHintMath.Hidden, dots: Int): Int {
+        val past = hidden.above + hidden.below
+        return if (past <= 0 || dots <= 1) 0 else (hidden.above.toFloat() / past * (dots - 1)).roundToInt()
+    }
+
+    const val MOST_DOTS = 9
+}
+
 internal object FolderScrollHint {
 
-    // The looks a folder has of the long-press menu's: the others are drawn
-    // for a menu's rows.
-    val looks = listOf(MenuHintLook.SOFT_EDGE, MenuHintLook.SOFT_ARROW)
-
-    // Null with the hint off.
-    fun of(prefs: LauncherPrefs): MenuHintLook? =
-        DrawerExtras.of(prefs).run { folderHintLook.takeIf { folderScrollHint } }
-
-    // What a card that scrolls so shows. Pure, for tests.
-    fun shown(look: MenuHintLook?, scroll: FolderScroll): MenuHintLook? = when {
-        look == null || scroll != FolderScroll.VERTICAL -> null
-        look in looks -> look
-        else -> MenuHintLook.SOFT_EDGE
+    // Null with the hint off. Pages and scrolling each keep a style of their
+    // own: pages start with their dots, scrolling with a soft edge.
+    fun of(prefs: LauncherPrefs): FolderHint? = DrawerExtras.of(prefs).run {
+        (if (prefs.folders.folderScroll.paged) folderHintPages else folderHintScroll).takeIf { folderScrollHint }
     }
 
-    // A card is used again, so each one is set outright. text: the arrow's.
-    fun wear(binding: PopupFolderBinding, look: MenuHintLook?, text: Int) {
+    // The page dots under the apps (FolderPageDots): the Dots of a folder that
+    // moves sideways. One that moves up and down has them at its side.
+    fun dotsUnder(hint: FolderHint?, scroll: FolderScroll): Boolean = hint == FolderHint.DOTS && !scroll.vertical
+
+    // How much of the apps is out of sight past each end, the way they move.
+    fun hidden(list: RecyclerView): MenuHintMath.Hidden =
+        if (list.layoutManager?.canScrollVertically() == true) {
+            MenuHintMath.hidden(
+                list.computeVerticalScrollOffset(), list.computeVerticalScrollExtent(),
+                list.computeVerticalScrollRange()
+            )
+        } else {
+            MenuHintMath.hidden(
+                list.computeHorizontalScrollOffset(), list.computeHorizontalScrollExtent(),
+                list.computeHorizontalScrollRange()
+            )
+        }
+
+    // A card is used again, so each one is set outright. text: the marks'.
+    fun wear(binding: PopupFolderBinding, hint: FolderHint?, scroll: FolderScroll, text: Int) {
         val grid = binding.folderGrid
-        val edge = grid.context.dp(look?.takesDp ?: 0)
-        grid.fadeTop = edge
-        grid.fadeBottom = edge
-        val arrow = look?.arrow == true
-        val arrows = binding.folderGridFrame.findViewById<FolderWidgetHint>(R.id.folder_scroll_hint)
-            ?: if (arrow) newArrows(binding) else return
-        arrows.isVisible = arrow
-        arrows.wear(text)
+        val fade = grid.context.dp(hint?.fadeDp ?: 0)
+        grid.fadeTop = if (scroll.vertical) fade else 0
+        grid.fadeBottom = grid.fadeTop
+        grid.fadeSides = if (scroll.vertical) 0 else fade
+        grid.strip = grid.context.dp(hint?.stripDp ?: 0)
+        val drawn = hint != null && (hint.arrow || hint == FolderHint.SCROLLBAR || hint == FolderHint.DOTS)
+        val marks = binding.folderGridFrame.findViewById<FolderHintMarks>(R.id.folder_scroll_hint)
+            ?: if (drawn) newMarks(binding) else return
+        marks.isVisible = drawn
+        marks.wear(hint, text)
     }
 
-    private fun newArrows(binding: PopupFolderBinding): FolderWidgetHint {
+    private fun newMarks(binding: PopupFolderBinding): FolderHintMarks {
         val frame = binding.folderGridFrame
-        return FolderWidgetHint(frame.context, binding.folderGrid, onList = true).also {
+        return FolderHintMarks(frame.context, binding.folderGrid).also {
             it.id = R.id.folder_scroll_hint
-            frame.addView(it, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+            // Over the list, which is in the middle too; as large as it
+            // once that is laid out.
+            frame.addView(it, FrameLayout.LayoutParams(0, 0, Gravity.CENTER_HORIZONTAL))
         }
     }
 }

@@ -31,11 +31,12 @@ data class DrawerExtras(
     // Folder settings' Name position, under Show folder name: where on the
     // card the name is (ui/FolderNamePlace), the foot as it always was.
     val folderNameAt: HeaderAt = HeaderAt.BOTTOM_START,
-    // Folder settings' Scroll hint and its Hint style: an open folder that
-    // scrolls up and down fades at an edge with more apps past it, and with
-    // the arrow look has a small arrow there (ui/FolderScrollHint).
+    // Folder settings' Scroll hint and its Hint style: how an open folder
+    // shows that it has more apps than are in sight (ui/FolderHint). A
+    // folder that scrolls and one that turns pages each keep a style.
     val folderScrollHint: Boolean = true,
-    val folderHintLook: com.jwlei.nebula.ui.MenuHintLook = com.jwlei.nebula.ui.MenuHintLook.SOFT_EDGE,
+    val folderHintScroll: com.jwlei.nebula.ui.FolderHint = com.jwlei.nebula.ui.FolderHint.SOFT_EDGE,
+    val folderHintPages: com.jwlei.nebula.ui.FolderHint = com.jwlei.nebula.ui.FolderHint.DOTS,
     // Folder settings' App size in the folder icon, in percent
     // (ui/FolderAppSize). 100 as they always were.
     val folderAppSize: Int = 100,

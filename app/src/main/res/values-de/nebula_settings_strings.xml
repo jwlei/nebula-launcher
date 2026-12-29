@@ -370,6 +370,7 @@
     <string name="widget_folder_columns">Spalten</string>
     <string name="widget_folder_rows">Zeilen</string>
     <string name="widget_folder_hint">Scrollhinweis</string>
+    <string name="folder_direction_horizontal">Horizontal</string>
     <string name="widget_folder_hint_summary">Ein Pfeil und eine weiche Kante, wo es weitere Icons gibt</string>
     <string name="widget_folder_header">Kopfzeile</string>
     <string name="widget_folder_header_at">Position der Kopfzeile</string>
