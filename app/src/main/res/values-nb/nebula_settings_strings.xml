@@ -54,7 +54,7 @@
     <string name="palette_one_color">Én farge</string>
     <string name="palette_from_preset">Forhåndsvalg</string>
     <string name="palette_phone">Telefonens farger (Material You)</string>
-    <string name="palette_from_wallpaper">Farger fra bakgrunnsbildet</string>
+    <string name="palette_from_wallpaper">Bakgrunnsbilde</string>
     <string name="accent_from_palette">Kommer fra paletten for launcheren</string>
     <!-- Under Default in the Launcher palette menu, in small text. -->
     <string name="palette_default_note">Nullstiller aksentfargen når du bytter tilbake</string>
@@ -223,6 +223,31 @@
     <string name="onboarding_home_declined">%1$s er ikke startskjermen din ennå.</string>
     <string name="onboarding_home_hint_default_apps">Knappen åpner Standardapper i Android. Trykk på Startsideapp der, og så %1$s.</string>
     <string name="onboarding_home_hint_list">Knappen åpner nå Androids liste over startsideapper. Trykk på %1$s der.</string>
+    <string name="update_guide_title">Fullfør oppdateringen av Nebula Launcher</string>
+    <string name="update_guide_summary">Noen deler av Nebula er endret under panseret, så Android trenger at noen få ting stilles inn på nytt. Du trenger bare å gjøre dette én gang.\nOppsettet og innstillingene dine er trygge.</string>
+    <string name="update_guide_done_title">Nebula er klar</string>
+    <string name="update_guide_done_summary">Oppsettet og innstillingene dine er slik du forlot dem.</string>
+    <string name="update_guide_home">Startsideapp</string>
+    <string name="update_guide_home_use">Så Hjem-knappen åpner Nebula</string>
+    <string name="update_guide_home_chooser">Trykk på Nebula i Androids liste, og så på Alltid.</string>
+    <string name="update_guide_notifications_use">For merker, varsler i hurtigmenyen og mediekortet</string>
+    <string name="update_guide_accessibility">Tilgjengelighetstjeneste</string>
+    <string name="update_guide_accessibility_use">For bevegelser som å låse skjermen, og for uskarphet</string>
+    <string name="update_guide_to_do">Gjenstår</string>
+    <string name="update_guide_accessibility_button">Slå på tilgjengelighetstjenesten</string>
+    <string name="update_guide_restricted_link"><u>Slik tillater du begrenset tilgang</u></string>
+    <string name="update_guide_restricted_title">Tillat begrenset tilgang</string>
+    <string name="update_guide_restricted_message">Android blokkerer noen brytere for apper som ikke er fra Play Butikk. Hvis bryteren for Nebula er grå:\n\n1. Trykk én gang på den grå bryteren, og lukk meldingen.\n2. Åpne Appinfo med knappen under.\n3. Trykk på \u22ee øverst til høyre, og så på Tillat begrensede innstillinger.\n4. Kom tilbake hit og prøv steget igjen.</string>
+    <string name="update_guide_widgets_restored">Widgetene til Nebula er tilbake på plass på startskjermen.</string>
+    <string name="update_guide_widgets_waiting">Hvis en Nebula-widget viser «Trykk for å fullføre oppsettet», trykker du på den, krysser av for Tillat alltid og trykker på Opprett. Resten kommer tilbake sammen med den.</string>
+    <string name="update_guide_elsewhere">Hvis du har brukt widgeter eller snarveier fra Nebula i andre startskjermapper, må de legges til på nytt der.</string>
+    <string name="update_guide_later">Senere</string>
+    <string name="update_guide_later_where">Du kan fullføre dette øverst i innstillingene</string>
+    <string name="update_guide_card_title">Fullfør oppdateringen av Nebula</string>
+    <plurals name="update_guide_steps_left">
+        <item quantity="one">Engangsoppsett, %1$d steg igjen</item>
+        <item quantity="other">Engangsoppsett, %1$d steg igjen</item>
+    </plurals>
     <string name="reset_colors">Tilbakestill alle farger</string>
     <string name="reset_colors_message">Alle farger, all opasitet og uskarphet du har angitt, går tilbake til forhåndsvalget du valgte sist, eller til Nebulas egne hvis du ikke har valgt noe: flater, aksent, etiketter, merker, glassfarger og Innstillinger.\n\nEgendefinert stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Et forhåndsvalg du har valgt, slår også dokkbakgrunnen på eller av, slik det har den. Ingenting annet endres: skjulte etiketter, størrelser, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="reset_colors_done">Fargene er tilbakestilt</string>
