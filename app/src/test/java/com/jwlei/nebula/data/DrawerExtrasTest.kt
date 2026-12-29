@@ -53,6 +53,7 @@ class DrawerExtrasTest {
             Triple("folderAnimation", FolderAnimation.GROW, before.folderAnimation),
             // At the foot, for all folders and for one with a look of its own.
             Triple("folderNameAt", HeaderAt.BOTTOM_START, before.folderNameAt),
+            Triple("folderScrollHint", true, before.folderScrollHint),
             Triple("folderLooks", FolderLook(showName = true), before.lookOf("g1")),
             Triple("badgePops", false, before.badgePops),
             // Like the other dots until marked (Supernova #687).

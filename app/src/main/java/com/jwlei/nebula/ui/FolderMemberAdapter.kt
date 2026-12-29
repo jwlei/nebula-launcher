@@ -60,6 +60,10 @@ class FolderMemberAdapter(
 
     var cell: Cell? = null
 
+    // Nebula: the least a tile is high, for rows of one height in an open
+    // folder that shows so many rows (FolderPopup); 0 for none.
+    var minHeightPx: Int = 0
+
     // Nebula: the labels' colour in place of the folder surface's (a Folder
     // widget's look).
     var labelColor: Int? = null
@@ -136,6 +140,8 @@ class FolderMemberAdapter(
             width = if (cellWidthPx > 0) cellWidthPx else ViewGroup.LayoutParams.MATCH_PARENT
             cell?.let { height = it.heightPx }
         }
+        // Set outright: tiles come from a pool.
+        binding.root.minimumHeight = minHeightPx
         // The grid stretches every tile in a row to the tallest one, and
         // item_icon centres its content: a one-line label's icon sat lower
         // than a two-line neighbour's (#346). Icons share the row's top and

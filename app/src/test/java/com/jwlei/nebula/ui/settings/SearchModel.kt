@@ -406,6 +406,7 @@ internal object SearchModel {
         label(R.string.group_open_folder_layout),
         row(R.string.folder_columns_named),
         row(R.string.folder_scroll),
+        toggle(R.string.widget_folder_hint, R.string.widget_folder_hint_summary).nested(),
         toggle(R.string.folder_show_name, R.string.folder_show_name_summary),
         row(R.string.padding_margins),
         row(R.string.folder_gap_side).nested(),

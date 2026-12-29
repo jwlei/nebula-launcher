@@ -1736,6 +1736,14 @@ object SettingsCatalogue {
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folders.folderScroll }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.folderScroll, it) },
+                // Nebula: in a Folder widget's words. Pages have their dots.
+                SettingItem.Toggle(
+                    R.string.widget_folder_hint,
+                    get = { com.jwlei.nebula.data.DrawerExtras.of(it).folderScrollHint },
+                    set = { on -> viewModel.editDrawerExtras { copy(folderScrollHint = on) } },
+                    subtitle = R.string.widget_folder_hint_summary
+                ).hiddenWhen { dependsOn(R.string.folder_scroll, it.folders.folderScroll != FolderScroll.VERTICAL) }
+                    .nested(),
                 SettingItem.Toggle(
                     R.string.folder_show_name,
                     get = { it.folders.folderShowName },

@@ -63,6 +63,10 @@ class FolderPopup(private val context: Context) {
     // (FolderPageDots), set and taken as look is; null shows nothing.
     var pageDots: FolderPageDots.Look? = null
 
+    // Nebula: Folder settings' Scroll hint (FolderScrollHint), set and taken as
+    // look is.
+    var scrollHint = true
+
     // Nebula: what follows once Back has closed the card (FolderBack), for a
     // folder opened inside another; set before show() and taken by the next.
     var onBack: (() -> Unit)? = null
@@ -284,7 +288,9 @@ class FolderPopup(private val context: Context) {
         ) { context.dp(it) }
         // A folder's own rows: no more shown than that, the rest scrolled to.
         // One row is less than the least grid, which is for want of room.
-        val ownRows = look.rows?.let { it * measureCellHeight(adapter, members, gridWidth / columns) }
+        adapter.minHeightPx = 0
+        val rowHeight = look.rows?.let { measureCellHeight(adapter, members, gridWidth / columns) }
+        val ownRows = look.rows?.let { rows -> rowHeight?.times(rows) }
         // Nebula: strip: what stands between the apps and the name (dots).
         fun maxGridHeight(strip: Int = 0) = room.height(strip).coerceAtMost(ownRows ?: Int.MAX_VALUE)
 
@@ -294,6 +300,10 @@ class FolderPopup(private val context: Context) {
         when (scroll) {
             FolderScroll.VERTICAL -> {
                 binding.folderGrid.layoutManager = GridLayoutManager(context, columns)
+                // Nebula: rows of one height, the one Rows shown counts in. A
+                // row of short names was lower than one with a name on two
+                // lines, and the card showed the top of the next row (issue 40).
+                adapter.minHeightPx = rowHeight ?: 0
                 // Content-sized up to the cap, scrolling beyond it.
                 binding.folderGrid.maxHeight = maxGridHeight()
                 binding.folderGrid.layoutParams = binding.folderGrid.layoutParams.apply {
@@ -329,6 +339,9 @@ class FolderPopup(private val context: Context) {
                 }
             }
         }
+        FolderScrollHint.wear(
+            binding, FolderScrollHint.shows(scrollHint.also { scrollHint = true }, scroll), text
+        )
         // A screen reader says it as the card shows, and its page as that
         // changes (#605). Set once its window has focus: set any sooner, the
         // window was not yet the screen reader's, the card never appeared to

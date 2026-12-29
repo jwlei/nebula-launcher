@@ -121,4 +121,6 @@
     <item name="a11y_edit_home" type="id" />
     <item name="a11y_move_item" type="id" />
     <item name="a11y_cancel_move" type="id" />
+    <!-- Nebula: an open folder's scroll arrows, over its apps (FolderScrollHint). -->
+    <item name="folder_scroll_hint" type="id" />
 </resources>

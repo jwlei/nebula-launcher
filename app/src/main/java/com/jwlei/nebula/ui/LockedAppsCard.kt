@@ -58,6 +58,7 @@ class LockedAppsCard(
         var watch: Job? = null
         folderPopup.spacing = FolderSpacing.of(prefs)
         folderPopup.pageDots = FolderPageDots.Look.of(activity, prefs)
+        folderPopup.scrollHint = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderScrollHint
         val shown = folderPopup.show(
             anchor = anchor,
             title = activity.getString(R.string.locked_apps),

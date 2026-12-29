@@ -129,6 +129,7 @@ class BackupRoundTripTest {
             drawerExtras = DrawerExtras(
                 folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
                 folderNameAt = HeaderAt.TOP_CENTER,
+                folderScrollHint = false,
                 menuScrollHint = false,
                 homeStepsBack = true,
                 returningHome = ReturningHome.ROWS_RISE,
