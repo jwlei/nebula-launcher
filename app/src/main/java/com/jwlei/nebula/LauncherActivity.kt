@@ -369,6 +369,9 @@ class LauncherActivity :
                     this@LauncherActivity.launchShortcut(packageName, shortcutId, userSerial)
                 override fun launchIntentUri(uri: String) = this@LauncherActivity.launchIntentUri(uri, null)
                 override fun toggleDock() = this@LauncherActivity.toggleDock()
+                override fun toggleDockFold() {
+                    dockFold.on(com.jwlei.nebula.ui.DockFold.Event.TOGGLE)
+                }
                 override fun showMainDockPage() =
                     this@LauncherActivity.showMainDockPage(Animations.scrollPages(viewModel.state.value.prefs))
                 override fun showDesktopPreviews() = desktopPreviews.show()
@@ -695,6 +698,9 @@ class LauncherActivity :
                 viewModel.moveItemToDock(itemId, rank, trade = true)
                 val perPage = com.jwlei.nebula.data.DockRows.perPage(viewModel.state.value.prefs)
                 com.jwlei.nebula.ui.DockPageSpeech.follow(dockPageDragHost, rank / perPage)
+                // Nebula: a step into a row above the fold shows that row.
+                val grid = com.jwlei.nebula.data.DockSpans.Grid.of(viewModel.state.value.prefs)
+                if (grid.row(rank) >= grid.fold) dockFold.on(com.jwlei.nebula.ui.DockFold.Event.SWIPE_UP)
             }
 
             override fun moveWidget(itemId: String, target: com.jwlei.nebula.data.AccessibleMoves.Target.Area) =
@@ -761,6 +767,7 @@ class LauncherActivity :
                 // As a drag's end (onDragFinished): a page it emptied goes,
                 // and a page it added for nothing.
                 override fun moveEnded(dropped: Boolean, fromPage: Int?) {
+                    dockFold.hold(com.jwlei.nebula.ui.DockFold.Hold.EDIT_MODE, up = false)
                     movePages.ended(dropped)
                     if (dropped) binding.root.post { removeEmptyPages(emptied = fromPage) }
                 }
@@ -943,6 +950,18 @@ class LauncherActivity :
     // Page 0 is the main one, drawn in the middle (DockPages).
     private var dockPage = 0
     private val dockSlide by lazy { com.jwlei.nebula.ui.DockSlide(binding.dockBar) }
+    // Nebula: the dock that folds to its rows always showing and expands to
+    // all of them (DockRows): whether it is expanded, the touches that say
+    // so, a drag held over it, and the bar's move from one to the other.
+    private val dockFold = com.jwlei.nebula.ui.DockFold(::onDockFoldChanged)
+    private val dockFoldTouch = com.jwlei.nebula.ui.DockFoldTouch(dockFold)
+    private val dockFoldMotion by lazy { com.jwlei.nebula.ui.DockFoldMotion(binding.dockBar) }
+    private val dockFoldHover = com.jwlei.nebula.ui.DockFoldHover(dockFold) { block ->
+        val run = Runnable(block)
+        binding.dockBar.postDelayed(run, DOCK_HOVER_EXPAND_MS)
+        val callOff: () -> Unit = { binding.dockBar.removeCallbacks(run) }
+        callOff
+    }
     private val dockPageDrag by lazy { com.jwlei.nebula.ui.DockPageDrag(dockSlide, dockPageDragHost) }
     private var appliedDockChrome: List<Any>? = null
 
@@ -1289,7 +1308,9 @@ class LauncherActivity :
                 // A widget's resize frame next: it sits on the page, under
                 // whatever else is open.
                 widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
-                dockResize.isUp -> dockResize.dismiss()
+                // Nebula: a docked widget's frame the same, then the
+                // expanded dock folds (DockFold).
+                backOnDock() -> Unit
                 ::editMode.isInitialized && editMode.isOpen -> editMode.back()
                 desktopPreviews.isShowing -> desktopPreviews.dismiss()
                 // Nebula: a query typed in the window goes first, as in the
@@ -2142,6 +2163,8 @@ class LauncherActivity :
         // the drawer pull an upward one, each cancelling the frame a few
         // pixels in; a downward one would fire the swipe-down on the lift.
         // Nebula: and so is one on a docked widget's frame (DockResize).
+        // Before it, a press off the expanded dock folds it and is used up.
+        if (foldsDockFromOutside(ev)) return true
         if (widgets.trackResizeDrag(ev) || dockResize.track(ev)) return true
         if (::feed.isInitialized) {
             when (val result = feed.onTouch(ev)) {
@@ -2206,6 +2229,7 @@ class LauncherActivity :
             // drawer by letter and the Private apps card are over it too.
             when (swipe.action) {
                 GestureAction.DEFAULT_PAGE, GestureAction.JUMP_TO_PAGE, GestureAction.TOGGLE_DOCK,
+                GestureAction.EXPAND_DOCK,
                 GestureAction.DESKTOP_PREVIEWS, GestureAction.PRIVATE_SPACE, GestureAction.OPEN_DRAWER,
                 GestureAction.INDEX_SEARCH, GestureAction.LOCKED_APPS ->
                     feed.close()
@@ -2394,7 +2418,8 @@ class LauncherActivity :
         }
         if (binding.dockBar.isShown) {
             for (i in 0 until binding.dockBar.childCount) {
-                val slot = binding.dockBar.getChildAt(i) as? ViewGroup ?: continue
+                // Nebula: not one above the fold of a folded dock.
+                val slot = (binding.dockBar.getChildAt(i) as? ViewGroup)?.takeIf { it.isVisible } ?: continue
                 for (c in 0 until slot.childCount) {
                     val child = slot.getChildAt(c)
                     if (child.getTag(R.id.tag_item_id) != null && child.screenRect().contains(x, y)) return true
@@ -2479,6 +2504,40 @@ class LauncherActivity :
     private fun homeCoveredAt(x: Float, y: Float): Boolean =
         desktopPreviews.isShowing || homePieces.claims(x, y).sideways || widgets.stackAt(x, y)
 
+    // Nebula: a press anywhere but on the expanded dock folds it, and the
+    // whole stream is dropped so nothing under the finger opens as well
+    // (DockFoldTouch). Not while something holds the dock open: the press is
+    // that thing's.
+    private fun foldsDockFromOutside(ev: MotionEvent): Boolean = when (ev.actionMasked) {
+        MotionEvent.ACTION_DOWN -> !pressOnDockBar(ev) && dockFoldTouch.pressOutside()
+        else -> dockFoldTouch.swallows(
+            ends = ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL
+        )
+    }
+
+    private fun pressOnDockBar(ev: MotionEvent): Boolean =
+        binding.dockBar.isShown && binding.dockBar.screenRect().contains(ev.rawX.toInt(), ev.rawY.toInt())
+
+    // Nebula: a press on the dock may be the start of the swipe that expands
+    // or folds it. The ways that swipe is the dock's are kept from the home
+    // screen's own swipe and from the drawer's pull, which armed on this
+    // press and would take the stream at the slop.
+    private fun armDockFoldSwipe(ev: MotionEvent, free: Boolean) {
+        if (!pressOnDockBar(ev)) {
+            dockFoldTouch.pressElsewhere()
+            return
+        }
+        val scrolls = widgets.swipeClaims(ev.rawX, ev.rawY)
+        val claimed = setOfNotNull(
+            com.jwlei.nebula.ui.DockFoldTouch.Way.UP.takeIf { scrolls.up },
+            com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN.takeIf { scrolls.down }
+        )
+        val ways = dockFoldTouch.pressOnDock(ev.rawX, ev.rawY, free, claimed)
+        val up = com.jwlei.nebula.ui.DockFoldTouch.Way.UP in ways
+        if (up) drawerPullArmed = false
+        gestureDetector.suppressSwipe(up = up, down = com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN in ways)
+    }
+
     private fun onDockTouchDown(ev: MotionEvent) {
         val prefs = viewModel.state.value.prefs
         val paged = prefs.dock.dockEnabled && prefs.dock.dockPages > 1 && binding.dockBar.isShown
@@ -2492,6 +2551,7 @@ class LauncherActivity :
         // Nebula: a docked stack that turns sideways keeps a swipe that
         // starts on it, as a page's keeps it from the page turn.
         dockPageDrag.onDown(ev, canStart = inDock && free && !widgets.stackAt(ev.rawX, ev.rawY))
+        armDockFoldSwipe(ev, free)
     }
 
     // A sideways drag on a paged dock carries its page with the finger
@@ -2499,10 +2559,15 @@ class LauncherActivity :
     // under the finger and the gesture detector are cancelled, and the rest
     // of the stream goes to the drag (dispatchTouchEvent).
     private fun trackDockSwipe(ev: MotionEvent): Boolean {
+        var took = false
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> onDockTouchDown(ev)
             MotionEvent.ACTION_MOVE -> {
                 val free = !drag.isArmed && drag.activeItemPopup == null
+                // Nebula: a swipe up or down that expands or folds the dock
+                // takes the rest of the stream, as a home swipe does.
+                val min = gestureDetector.minSwipeDistance.toFloat()
+                if (dockFoldTouch.moved(ev.rawX, ev.rawY, min, free)) return takeStreamForSwipe(ev)
                 // An icon's own swipe left or right turns no page.
                 if (free && dockPageDrag.onMoveBeforeOwned(ev, ::iconClaimsSideways)) {
                     val cancel = MotionEvent.obtain(ev)
@@ -2510,12 +2575,12 @@ class LauncherActivity :
                     super.dispatchTouchEvent(cancel)
                     gestureDetector.onTouchEvent(cancel)
                     cancel.recycle()
-                    return true
+                    took = true
                 }
             }
             else -> Unit
         }
-        return false
+        return took
     }
 
     private val dockPageDragHost = object : com.jwlei.nebula.ui.DockPageDrag.Host {
@@ -2747,6 +2812,7 @@ class LauncherActivity :
         drawer.onOpenStateChanged = { open ->
             // Nebula: closed some other way since the launch.
             if (!open) drawerAfterLaunch.forget()
+            if (open) foldDockLeavingHome()
             refreshWindowTitle()
             zoomWallpaperForDrawer(open)
             drawerOverBars = open
@@ -2831,6 +2897,7 @@ class LauncherActivity :
             drawerColumns = { drawer.columns() },
             drawerTiles = { drawer.tileLook() },
             onShown = { fullScreen ->
+                foldDockLeavingHome()
                 holdHomeUnderSearch(fullScreen)
                 searchOverBars = fullScreen
                 applyBarIcons(viewModel.state.value.prefs)
@@ -3075,6 +3142,7 @@ class LauncherActivity :
         feed.onPaneShown = { gestureHints.feedOpened() }
         feed.onOpenStateChanged = { open ->
             if (open) {
+                foldDockLeavingHome()
                 binding.workspacePager.accessibilityPaneTitle = null
                 refreshWindowTitle()
             } else refreshHomePaneTitle()
@@ -3142,7 +3210,11 @@ class LauncherActivity :
         // can't be rewritten from inside a layout pass, so dockChromeWatch
         // applies them after it, before the pass draws.
         binding.dockBar.addOnLayoutChangeListener { _, _, top, _, bottom, _, _, _, _ ->
-            val height = bottom - top
+            // Nebula: of the folded dock, whatever shows above it: the
+            // expanded rows lie over the page and move nothing. The arrow
+            // alone rides the bar's top edge.
+            val height = binding.dockBar.foldedHeight
+            binding.dockSwipeIndicator.translationY = -(bottom - top - height).toFloat()
             if (height > 0 && height != dockHeightPx) {
                 dockHeightPx = height
                 dockChromePending = true
@@ -3590,6 +3662,7 @@ class LauncherActivity :
     }
 
     private fun renderDock(state: LauncherUiState, force: Boolean = false, slide: Int = 0) {
+        syncDockFold(state.prefs)
         val key = dockSignature(state)
         if (!force && renderedDock == key) return
         renderedDock = key
@@ -3616,6 +3689,9 @@ class LauncherActivity :
         val perPage = com.jwlei.nebula.data.DockRows.perPage(prefs)
         binding.dockBar.columns = prefs.dock.dockCount.coerceAtLeast(1)
         binding.dockBar.rows = com.jwlei.nebula.data.DockRows.rows(prefs)
+        // Nebula: all the grid's rows are built; the bar shows those above
+        // the fold only while the dock is expanded (syncDockFold).
+        binding.dockBar.foldRows = dockGrid.fold
         val rankBase = dockPage * perPage
         // Divide the usable width evenly, rounding down to fit the narrowest slot.
         dockSlotWidthPx = dockContentWidth(prefs) / prefs.dock.dockCount.coerceAtLeast(1)
@@ -3662,9 +3738,50 @@ class LauncherActivity :
         // come out uniform at the tallest column's height and every icon lines
         // up whether or not its neighbour's label wrapped. The chrome goes on
         // after the slots: the height it spaces from is theirs.
+        binding.dockBar.syncFold()
         applyDockChrome(prefs)
         dockSlide.afterRebuild(leaving, slide, Animations.duration(prefs, DOCK_SLIDE_MS))
         dockResize.onDockBuilt()
+    }
+
+    // Nebula: what the prefs say of the dock's fold, on every state: a dock
+    // that no longer expands is folded here, and the bar is where the fold
+    // says, at once.
+    private fun syncDockFold(prefs: LauncherPrefs) {
+        val expandable = prefs.dock.dockEnabled && com.jwlei.nebula.data.DockRows.expandable(prefs)
+        val key = expandable to prefs.dock.dockCloseOnLaunch
+        if (key == dockFoldPrefs) return
+        dockFoldPrefs = key
+        dockFold.set(expandable, prefs.dock.dockCloseOnLaunch)
+        dockFoldMotion.show(dockFold.expanded, ms = 0L)
+        com.jwlei.nebula.ui.DockFoldSpeech.sync(binding.dockBar, dockFold, expandable)
+    }
+
+    private var dockFoldPrefs: Pair<Boolean, Boolean>? = null
+
+    // The one place the dock's fold is drawn from (DockFold.onChanged).
+    private fun onDockFoldChanged(expanded: Boolean) {
+        val prefs = viewModel.state.value.prefs
+        dockFoldMotion.show(expanded, Animations.duration(prefs, DOCK_FOLD_MS))
+        syncSwipeArrow(prefs)
+        com.jwlei.nebula.ui.DockFoldSpeech.sync(binding.dockBar, dockFold, expandable = true)
+        com.jwlei.nebula.ui.DockFoldSpeech.announce(binding.dockBar, expanded)
+    }
+
+    private fun backOnDock(): Boolean =
+        dockResize.dismiss() || dockFold.on(com.jwlei.nebula.ui.DockFold.Event.BACK)
+
+    // Home folds the expanded dock, and that was the press's job.
+    private fun foldDockForHome(): Boolean {
+        val was = dockFold.expanded
+        dockFold.on(com.jwlei.nebula.ui.DockFold.Event.HOME)
+        return was && !dockFold.expanded
+    }
+
+    // The home pages are left for the drawer, the search or the feed, or
+    // the dock went out of sight.
+    private fun foldDockLeavingHome() {
+        dockFold.on(com.jwlei.nebula.ui.DockFold.Event.LEFT_HOME)
     }
 
     // Nebula: an item over the dock's slots, on the cells from `slotIndex` on
@@ -4595,7 +4712,7 @@ class LauncherActivity :
                 scroll, keepDrawer = keepsDrawer(keepFolder, fromAnotherApp), keepPage = keepPage,
                 animateFolder = !cameFromBackground, keepFolder = keepFolder
             ) or
-            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
+            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed or foldDockForHome()
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
         // put it there (Remember position off).
@@ -4729,9 +4846,14 @@ class LauncherActivity :
 
     // Overlay-only auto-close: the dock hides after a launch and reappears
     // when home is re-entered (onNewIntent/onResume).
+    // Nebula: and every launch folds the expanded dock, with Close after
+    // launching on (dockCloseOnLaunch): expanded, there is nothing to launch
+    // from but the dock, a folder opened from it, and a gesture.
     private fun maybeAutoCloseDock() {
+        dockFold.on(com.jwlei.nebula.ui.DockFold.Event.LAUNCHED)
         val prefs = viewModel.state.value.prefs
         if (!prefs.dock.dockEnabled || !prefs.dock.dockOverlay || !prefs.dock.dockAutoClose) return
+        foldDockLeavingHome()
         dockAutoClosed = true
         binding.dockBar.visibility = View.GONE
         syncSwipeArrow(prefs)
@@ -4751,6 +4873,7 @@ class LauncherActivity :
     private fun toggleDock() {
         if (!viewModel.state.value.prefs.dock.dockEnabled) return
         dockToggledOff = !dockToggledOff
+        if (dockToggledOff) foldDockLeavingHome()
         binding.dockBar.visibility =
             if (dockToggledOff || dockAutoClosed) View.GONE else View.VISIBLE
         syncSwipeArrow(viewModel.state.value.prefs)
@@ -4764,9 +4887,13 @@ class LauncherActivity :
 
     // It hides and comes back with the dock (auto-close, the dock toggle),
     // keeping its strip as the dock keeps its margins.
+    // Nebula: and not over a folded dock that expands: a swipe up from the
+    // dock expands it then, and opens the drawer once it is expanded, where
+    // the arrow is back, above the rows that came.
     private fun syncSwipeArrow(prefs: LauncherPrefs) {
-        binding.dockSwipeIndicator.visibility =
-            if (swipeArrowWanted(prefs) && binding.dockBar.visibility == View.VISIBLE) View.VISIBLE else View.GONE
+        val expands = dockFold.takes(com.jwlei.nebula.ui.DockFold.Event.SWIPE_UP)
+        val shown = swipeArrowWanted(prefs) && binding.dockBar.visibility == View.VISIBLE && !expands
+        binding.dockSwipeIndicator.visibility = if (shown) View.VISIBLE else View.GONE
     }
 
     // The app-open transition. Single choke point: every app, shortcut and
@@ -6838,6 +6965,8 @@ class LauncherActivity :
         return kinds.mapNotNull { kind ->
             when (kind) {
                 ActionKind.MOVE_ITEM -> IconAction(R.id.a11y_move_item, R.string.a11y_move_item) {
+                    // Nebula: its spots are on the dock's upper rows too.
+                    dockFold.hold(com.jwlei.nebula.ui.DockFold.Hold.EDIT_MODE, up = true)
                     moveMode.start(item.id)
                 }
                 ActionKind.REMOVE -> IconAction(R.id.a11y_remove, R.string.remove) { removeItemWithUndo(item) }
@@ -7920,11 +8049,24 @@ class LauncherActivity :
 
     override fun docks(payload: DragPayload): Boolean = dockWidgetDrops.takes(payload)
 
+    // Nebula: what holds the foldable dock expanded (DockFold.Hold): a drag
+    // over it, and the menu of an item in it, which is any menu that comes
+    // up while it is expanded, a press anywhere else having folded it.
+    override fun onDragOverDock(over: Boolean?) =
+        if (over == null) dockFoldHover.onDragEnded() else dockFoldHover.onDrag(over)
+
+    override fun onItemMenu(up: Boolean) =
+        dockFold.hold(com.jwlei.nebula.ui.DockFold.Hold.ITEM_MENU, up && dockFold.expanded)
+
     override fun dockWidgetCells(payload: DragPayload, rank: Int): List<Int> = dockWidgetDrops.cells(payload, rank)
 
     // Nebula: a docked widget's resize frame (DockResize), as a page
     // widget's: opened from its menu's Resize, down at a press elsewhere.
-    private val dockResize by lazy { com.jwlei.nebula.ui.DockResize(binding.dockBar, viewModel) }
+    private val dockResize by lazy {
+        com.jwlei.nebula.ui.DockResize(binding.dockBar, viewModel) { holds ->
+            dockFold.hold(com.jwlei.nebula.ui.DockFold.Hold.RESIZE, holds)
+        }
+    }
 
     // Nebula: where an icon dropped on a dock slot goes: there, or off a
     // docked widget's cells onto a free slot of that page where it may not
@@ -8344,6 +8486,13 @@ class LauncherActivity :
         // every icon's swipe up went to the drawer while a swipe up opens it.
         // The icon takes it back.
         if (IconGesture.UP in swipes) drawerPullArmed = false
+        // Nebula: nor does it expand or fold the dock the icon is in.
+        dockFoldTouch.iconClaims(
+            setOfNotNull(
+                com.jwlei.nebula.ui.DockFoldTouch.Way.UP.takeIf { IconGesture.UP in swipes },
+                com.jwlei.nebula.ui.DockFoldTouch.Way.DOWN.takeIf { IconGesture.DOWN in swipes }
+            )
+        )
     }
 
     // The rest of the stream never reaches the icon's own handler, so its
@@ -8800,6 +8949,11 @@ class LauncherActivity :
         private const val DOCK_SLOT_PADDING_V_DP = 2
         // A dock page turn; Launcher3 settles a flicked page in about this.
         private const val DOCK_SLIDE_MS = 300L
+        // Nebula: the dock expanding or folding, and how long a drag is held
+        // over the folded dock before it expands, as long as at a page's
+        // edge before the page turns.
+        private const val DOCK_FOLD_MS = 200L
+        private const val DOCK_HOVER_EXPAND_MS = 450L
 
         // The dim behind a dialog that previews on the home screen.
         private const val PREVIEW_DIALOG_DIM = 0.15f

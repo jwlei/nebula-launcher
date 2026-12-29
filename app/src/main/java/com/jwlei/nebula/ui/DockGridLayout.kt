@@ -3,10 +3,12 @@ package com.jwlei.nebula.ui
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.graphics.withClip
 import androidx.core.view.children
 import androidx.core.view.isNotEmpty
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockRows
+import kotlin.math.roundToInt
 
 // Nebula: the dock bar, its slots in rows once the dock has more than one
 // (DockRows); with one it is a plain horizontal LinearLayout. The slots stay
@@ -20,6 +22,10 @@ import com.jwlei.nebula.data.DockRows
 // an icon whose slot has another in it. What lies over what, slots with an
 // icon and layers alike, is their tag_dock_layer (DockBar.inDrawnOrder); a
 // slot with none is under them all.
+// A dock that folds (DockRows.shown) has all its rows here, the grid's; the
+// ones from foldRows up show as far as `reveal` says, the bar growing upward
+// over them from the height of the folded dock (foldedHeight), and with
+// none of them showing they are not drawn or touched.
 class DockGridLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -48,6 +54,61 @@ class DockGridLayout @JvmOverloads constructor(
 
     // Each row's height, bottom row first; kept, as measuring runs often.
     private val rowHeights = IntArray(DockRows.MAX)
+
+    // The rows of the folded dock, the bottom ones: all of them in a dock
+    // that doesn't fold.
+    var foldRows: Int = DockRows.MAX
+        set(value) {
+            val held = value.coerceIn(1, DockRows.MAX)
+            if (field == held) return
+            field = held
+            syncFold()
+            requestLayout()
+        }
+
+    // How much of the rows above the fold shows, 0 folded to 1 expanded.
+    var reveal: Float = 1f
+        set(value) {
+            val held = value.coerceIn(0f, 1f)
+            if (field == held) return
+            val crossed = (field == 0f) != (held == 0f)
+            field = held
+            if (crossed) syncFold()
+            requestLayout()
+            invalidate()
+        }
+
+    private val folds: Boolean get() = foldRows < rows
+
+    // The bar's height with only the folded dock's rows, which the home
+    // screen keeps room for whatever shows above them.
+    val foldedHeight: Int get() = if (gridded && folds && foldedTall > 0) foldedTall else height
+    private var foldedTall = 0
+    // The height the rows above the fold lack of their own while they are
+    // only partly shown.
+    private var tucked = 0
+
+    // The children above the fold are there to see and touch only while
+    // some of their rows show. Called again after the bar's views are
+    // built (renderDock).
+    fun syncFold() {
+        if (!folds) return
+        val cols = columns.coerceAtLeast(1)
+        val wanted = if (reveal > 0f) VISIBLE else INVISIBLE
+        forEachPlaced { i, child, _ ->
+            if (i / cols >= foldRows && child.visibility != wanted) child.visibility = wanted
+        }
+    }
+
+    // Rows on their way in or out are cut at the bar's top edge, where they
+    // come from; what pokes out of the dock's sides and bottom still does.
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        if (folds && reveal > 0f && reveal < 1f) {
+            canvas.withClip(-width, 0, 2 * width, height + width) { super.dispatchDraw(canvas) }
+        } else {
+            super.dispatchDraw(canvas)
+        }
+    }
 
     // The cells a layer is laid out over: from the page's slot `slot`, `x`
     // across and `y` up.
@@ -78,7 +139,8 @@ class DockGridLayout @JvmOverloads constructor(
         // come to.
         forEachShown { i, child ->
             val row = rowOf(i, cols)
-            child.measure(MeasureSpec.makeMeasureSpec(cellWidth(i % cols, width), MeasureSpec.EXACTLY), unspecified)
+            val wide = cellLeft(i % cols + 1, width) - cellLeft(i % cols, width)
+            child.measure(MeasureSpec.makeMeasureSpec(wide, MeasureSpec.EXACTLY), unspecified)
             rowHeights[row] = maxOf(rowHeights[row], child.measuredHeight, child.minimumHeight)
         }
         forEachPlaced { i, child, span ->
@@ -91,7 +153,11 @@ class DockGridLayout @JvmOverloads constructor(
                 MeasureSpec.makeMeasureSpec(up, MeasureSpec.EXACTLY)
             )
         }
-        val height = rowHeights.sum() + paddingTop + paddingBottom
+        val below = if (folds) rowHeights.take(foldRows).sum() else rowHeights.sum()
+        val above = rowHeights.sum() - below
+        tucked = above - (above * reveal).roundToInt()
+        foldedTall = below + paddingTop + paddingBottom
+        val height = foldedTall + above - tucked
         setMeasuredDimension(
             resolveSize(width, widthMeasureSpec),
             resolveSize(maxOf(height, suggestedMinimumHeight), heightMeasureSpec)
@@ -109,7 +175,7 @@ class DockGridLayout @JvmOverloads constructor(
             // Row 0 at the bottom: the rows above it come first from the top.
             // A layer over several rows starts at the top of the highest.
             val row = (rowOf(i, cols) + (span?.y ?: 1) - 1).coerceAtMost(rowHeights.size - 1)
-            var top = paddingTop
+            var top = paddingTop - tucked
             for (above in row + 1 until rowHeights.size) top += rowHeights[above]
             val left = cellLeft(i % cols, width)
             child.layout(left, top, left + child.measuredWidth, top + child.measuredHeight)
@@ -131,7 +197,7 @@ class DockGridLayout @JvmOverloads constructor(
         forEachShown { i, child -> action(i, child, null) }
         for (c in 0 until childCount) {
             val child = getChildAt(c)
-            spanOf(child)?.let { action(it.slot, child, it) }
+            if (child.visibility != GONE) spanOf(child)?.let { action(it.slot, child, it) }
         }
     }
 
@@ -143,6 +209,4 @@ class DockGridLayout @JvmOverloads constructor(
         val inner = width - paddingLeft - paddingRight
         return paddingLeft + inner * column / columns.coerceAtLeast(1)
     }
-
-    private fun cellWidth(column: Int, width: Int): Int = cellLeft(column + 1, width) - cellLeft(column, width)
 }

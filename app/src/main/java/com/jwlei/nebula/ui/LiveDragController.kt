@@ -177,6 +177,12 @@ class LiveDragController(
         fun docks(payload: DragPayload): Boolean
         fun dockWidgetCells(payload: DragPayload, rank: Int): List<Int>
 
+        // Nebula: for the dock that folds (DockFold). Each move of a drag
+        // says whether it is aimed at the dock, and null that the drag is
+        // over; and an item's menu came up or went.
+        fun onDragOverDock(over: Boolean?)
+        fun onItemMenu(up: Boolean)
+
     }
 
     // A drag that stays in the window its item was pressed in for as long as
@@ -295,6 +301,11 @@ class LiveDragController(
     // must still run inside the touch stream), dismissing the menu. A finger
     // lift instead upgrades the menu to a normal modal popup (makeModal).
     var activeItemPopup: NebulaPopupMenu? = null
+        set(value) {
+            val changed = (field == null) != (value == null)
+            field = value
+            if (changed) host.onItemMenu(value != null)
+        }
     // The windows (null: the activity's) with a finger on them now, as
     // routeGesture saw the presses and lifts. A menu opened in one with none
     // came from an accessibility service's long-press, which no lift or move
@@ -1176,6 +1187,7 @@ class LiveDragController(
         }
         if (target is DragTarget.Workspace) hoverWorkspace(target, rawX, rawY)
         showDockMerge(if (target is DragTarget.Dock && dockMerge(target)) target.slot else null)
+        host.onDragOverDock(target is DragTarget.Dock)
         trackEdgeFlip(rawX, rawY)
     }
 
@@ -1270,7 +1282,8 @@ class LiveDragController(
         var nearestGap = Int.MAX_VALUE
         for (i in 0 until bar.childCount) {
             val slot = bar.getChildAt(i)
-            val rank = slot.getTag(R.id.tag_dock_rank) as? Int ?: continue
+            // Nebula: not a slot above the fold of a folded dock (DockFold).
+            val rank = (slot.getTag(R.id.tag_dock_rank) as? Int)?.takeIf { slot.isVisible } ?: continue
             // Nebula: its own cell, where a widget lays it over several.
             val box = bar.cellOnScreen(slot)
             // Zero for the column the aim is in, so it wins outright; the
@@ -1812,6 +1825,7 @@ class LiveDragController(
         val source = currentDragSource(activeDragPayload)
         onDragEnded(accepted, flewBack)
         revealSettled(source)
+        host.onDragOverDock(null)
         if (dragged) host.onDragFinished(sourcePage, addedPage)
     }
 

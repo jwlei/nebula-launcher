@@ -35,6 +35,17 @@ class DockResizeEdgesTest {
         assertEquals(DockSpans.Cells(anchor = 0, spanX = 3, spanY = 2), grown.cells(0, grid))
     }
 
+    // Five rows folded to the bottom two.
+    @Test
+    fun anEdgeStopsAtTheFold() {
+        val folded = DockSpans.Grid(columns = 4, rows = 5, pages = 1, fold = 2)
+        val low = Edges(0, 1, 0, 1)
+        assertEquals(Edges(0, 1, 0, 2), low.dragged(edgeX = 0, edgeY = -1, across = 0, up = 4, grid = folded))
+        val high = Edges(0, 1, 3, 4)
+        assertEquals(Edges(0, 1, 2, 4), high.dragged(edgeX = 0, edgeY = 1, across = 0, up = -3, grid = folded))
+        assertEquals(Edges(0, 1, 3, 5), high.dragged(edgeX = 0, edgeY = -1, across = 0, up = 4, grid = folded))
+    }
+
     @Test
     fun anEdgeNeverPassesTheOneOpposite() {
         val start = Edges(0, 3, 0, 2)

@@ -4,7 +4,8 @@ package com.jwlei.nebula.ui
 // rows always showing alone, or the whole dock with the rest above them. No
 // views here, pure for tests: the activity sets what the prefs say, forwards
 // what happens (on) and what keeps the dock open (hold), reads `expanded`
-// and draws again when told it changed. Nothing is stored: a dock starts
+// and draws again when told it changed (DockFoldTouch, DockFoldHover and
+// DockFoldMotion do the forwarding and the drawing). Nothing is stored: a dock starts
 // folded.
 class DockFold(private val onChanged: (expanded: Boolean) -> Unit = {}) {
 
@@ -15,9 +16,14 @@ class DockFold(private val onChanged: (expanded: Boolean) -> Unit = {}) {
         // A tap on the home screen outside the dock.
         TAP_OUTSIDE,
         BACK,
-        // Home pressed on the home screen, and the home screen left.
+        // Home pressed, and the home pages left for the drawer, the search
+        // or the feed. Not for another app: that is a launch, or the dock is
+        // as it was on the way back.
         HOME,
         LEFT_HOME,
+        // A drag left the dock: the pages under its upper rows are for
+        // dropping on again.
+        DRAG_LEFT,
         // An app, shortcut or the like launched from the dock.
         LAUNCHED,
         // The gesture action that expands a folded dock and folds an
@@ -30,11 +36,13 @@ class DockFold(private val onChanged: (expanded: Boolean) -> Unit = {}) {
     enum class Hold {
         // A drag hovering over the dock.
         DRAG,
-        // The home screen's edit mode.
+        // Move item's spots over the dock (MoveItemMode). Not the home
+        // screen's edit mode, which puts the dock away and shows a drawing
+        // of it (EditHomeChrome).
         EDIT_MODE,
         // The long-press menu of a dock item in the upper rows.
         ITEM_MENU,
-        // A dock widget's resize frame.
+        // The resize frame of a dock widget in the upper rows.
         RESIZE
     }
 
@@ -69,12 +77,21 @@ class DockFold(private val onChanged: (expanded: Boolean) -> Unit = {}) {
             when (event) {
                 Event.SWIPE_UP -> open()
                 Event.SWIPE_DOWN, Event.TAP_OUTSIDE, Event.BACK -> if (holds.isEmpty()) fold()
-                Event.HOME, Event.LEFT_HOME -> foldSoon()
+                Event.HOME, Event.LEFT_HOME, Event.DRAG_LEFT -> foldSoon()
                 Event.LAUNCHED -> if (closeOnLaunch) foldSoon()
                 Event.TOGGLE -> if (!open) open() else if (holds.isEmpty()) fold()
             }
         }
         return expanded != before && event in OWN
+    }
+
+    // Whether the event would be the dock's own as things are (on's true):
+    // asked at a press, to keep the home screen's swipe from running too.
+    fun takes(event: Event): Boolean = expandable && when (event) {
+        Event.SWIPE_UP -> !open
+        Event.SWIPE_DOWN, Event.TAP_OUTSIDE, Event.BACK -> open && holds.isEmpty()
+        Event.TOGGLE -> !open || holds.isEmpty()
+        else -> false
     }
 
     // `hold` is up or has let go. A dock that was folded stays expanded as

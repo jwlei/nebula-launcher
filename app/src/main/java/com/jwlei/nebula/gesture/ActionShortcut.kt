@@ -48,6 +48,7 @@ object ActionShortcut {
         GestureAction.OPEN_SETTINGS,
         GestureAction.DEFAULT_PAGE,
         GestureAction.TOGGLE_DOCK,
+        GestureAction.EXPAND_DOCK,
         GestureAction.TOGGLE_STATUS_BAR,
         GestureAction.DESKTOP_PREVIEWS,
         GestureAction.OPEN_FEED,

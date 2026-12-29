@@ -20,7 +20,7 @@ object ActionIcons {
         GestureAction.LOCK_SCREEN -> R.drawable.ic_action_lock
         GestureAction.OPEN_SETTINGS -> R.drawable.ic_action_settings
         GestureAction.DEFAULT_PAGE -> R.drawable.ic_action_home
-        GestureAction.TOGGLE_DOCK -> R.drawable.ic_action_dock
+        GestureAction.TOGGLE_DOCK, GestureAction.EXPAND_DOCK -> R.drawable.ic_action_dock
         GestureAction.TOGGLE_STATUS_BAR -> R.drawable.ic_action_status_bar
         GestureAction.DESKTOP_PREVIEWS -> R.drawable.ic_action_previews
         GestureAction.OPEN_FEED -> R.drawable.ic_action_feed

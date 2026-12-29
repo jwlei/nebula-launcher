@@ -46,6 +46,8 @@
     <!-- View tag: a dock slot's or layer's place among those drawn over each
          other, the lowest first. -->
     <item name="tag_dock_layer" type="id" />
+    <!-- Nebula: the id of the bar's Expand dock or Fold dock action (DockFoldSpeech). -->
+    <item name="tag_dock_fold_action" type="id" />
     <!-- View tag: the key of the drawer dock entry a cell shows. -->
     <item name="tag_dock_entry" type="id" />
     <!-- View tag: a desktop icon's WorkspaceCanvas.IconFit, how it shrinks

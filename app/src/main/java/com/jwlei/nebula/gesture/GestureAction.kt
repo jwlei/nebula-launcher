@@ -77,7 +77,10 @@ enum class GestureAction {
     SHOW_ALARMS,
 
     // Nebula: the Private apps card, past the phone's lock (ui/AppLock).
-    LOCKED_APPS;
+    LOCKED_APPS,
+
+    // Nebula: the dock that folds expands, and folds again (ui/DockFold).
+    EXPAND_DOCK;
 
     // Actions that mean nothing without a target.
     val needsPayload: Boolean

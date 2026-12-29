@@ -46,6 +46,17 @@ class ActionNeedsTest {
     }
 
     @Test
+    fun expandingTheDockSaysWhenTheDockIsOffOrDoesNotExpand() {
+        assertEquals(R.string.action_dock_no_expand, missing(GestureAction.EXPAND_DOCK))
+        val expands = prefs.withDock { copy(dockRows = 1, dockExpandedRows = 3) }
+        assertNull(missing(GestureAction.EXPAND_DOCK, expands))
+        assertEquals(
+            R.string.action_dock_is_off,
+            missing(GestureAction.EXPAND_DOCK, expands.withDock { copy(dockEnabled = false) })
+        )
+    }
+
+    @Test
     fun theFeedAndTheDockSayWhenTheyAreOff() {
         assertNull(missing(GestureAction.OPEN_FEED))
         assertNull(missing(GestureAction.TOGGLE_DOCK))

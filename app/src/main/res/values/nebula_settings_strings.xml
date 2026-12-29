@@ -1034,6 +1034,13 @@
     <string name="action_open_the_feed">Open the feed</string>
     <string name="action_open_notifications">Open notifications</string>
     <string name="action_show_hide_dock">Show or hide the dock</string>
+    <!-- The dock that expands (Dock, Rows): the action, what it waits on, and for a screen reader the bar's own action and what the dock now is. -->
+    <string name="action_expand_dock">Expand or fold the dock</string>
+    <string name="action_dock_no_expand">The dock is set not to expand</string>
+    <string name="dock_expand_action">Expand dock</string>
+    <string name="dock_fold_action">Fold dock</string>
+    <string name="dock_expanded_desc">Dock expanded</string>
+    <string name="dock_folded_desc">Dock folded</string>
     <string name="action_show_hide_status_bar">Show or hide the status bar</string>
     <string name="action_feed_is_off">The feed is off</string>
     <string name="action_dock_is_off">The dock is off</string>

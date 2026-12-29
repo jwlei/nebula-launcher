@@ -81,6 +81,7 @@ object EnumLabels {
         GestureAction.OPEN_FOLDER -> R.string.open_folder
         GestureAction.TOGGLE_STATUS_BAR -> R.string.action_show_hide_status_bar
         GestureAction.TOGGLE_DOCK -> R.string.action_show_hide_dock
+        GestureAction.EXPAND_DOCK -> R.string.action_expand_dock
         GestureAction.JUMP_TO_PAGE -> R.string.action_jump_to_page
         GestureAction.DESKTOP_PREVIEWS -> R.string.page_overview
         GestureAction.OPEN_FEED -> R.string.action_open_the_feed

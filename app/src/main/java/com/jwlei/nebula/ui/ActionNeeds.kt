@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import androidx.annotation.StringRes
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.gesture.DeviceActions
@@ -24,7 +25,10 @@ internal object ActionNeeds {
     fun missing(action: GestureAction, prefs: LauncherPrefs, serviceOn: Boolean): Int? = when {
         !serviceOn && service(action, prefs) -> R.string.gestures_need_accessibility
         action == GestureAction.OPEN_FEED && !prefs.feed.feedEnabled -> R.string.action_feed_is_off
-        action == GestureAction.TOGGLE_DOCK && !prefs.dock.dockEnabled -> R.string.action_dock_is_off
+        action in DOCK && !prefs.dock.dockEnabled -> R.string.action_dock_is_off
+        action == GestureAction.EXPAND_DOCK && !DockRows.expandable(prefs) -> R.string.action_dock_no_expand
         else -> null
     }
+
+    private val DOCK = setOf(GestureAction.TOGGLE_DOCK, GestureAction.EXPAND_DOCK)
 }

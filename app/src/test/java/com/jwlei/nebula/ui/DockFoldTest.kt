@@ -39,6 +39,34 @@ class DockFoldTest {
     }
 
     @Test
+    fun `what the dock says it takes is what it then takes`() {
+        val own = listOf(Event.SWIPE_UP, Event.SWIPE_DOWN, Event.TAP_OUTSIDE, Event.BACK, Event.TOGGLE)
+        val docks = listOf(
+            "folded" to { fold() }, "expanded" to { expanded() },
+            "held" to { fold().apply { hold(Hold.RESIZE, up = true) } },
+            "plain" to { fold(expandable = false) }
+        )
+        docks.forEach { (name, make) ->
+            Event.entries.forEach { event ->
+                val dock = make()
+                val says = dock.takes(event)
+                assertEquals("$event on a $name dock", says, dock.on(event))
+                if (event !in own) assertFalse("$event", says)
+            }
+        }
+    }
+
+    @Test
+    fun `a drag that leaves the dock folds it`() {
+        val dock = expanded()
+        dock.hold(Hold.DRAG, up = true)
+        dock.hold(Hold.DRAG, up = false)
+        assertTrue(dock.expanded)
+        assertFalse(dock.on(Event.DRAG_LEFT))
+        assertFalse(dock.expanded)
+    }
+
+    @Test
     fun `a swipe down, a tap outside and Back fold the expanded dock and are its own`() {
         listOf(Event.SWIPE_DOWN, Event.TAP_OUTSIDE, Event.BACK).forEach { event ->
             val dock = expanded()
@@ -108,7 +136,7 @@ class DockFoldTest {
     // two the activity hears of first, the dock ends up folded.
     @Test
     fun `Home, leaving and a launch under a hold fold the dock as the hold lets go`() {
-        listOf(Event.HOME, Event.LEFT_HOME, Event.LAUNCHED).forEach { event ->
+        listOf(Event.HOME, Event.LEFT_HOME, Event.DRAG_LEFT, Event.LAUNCHED).forEach { event ->
             val dock = fold()
             dock.hold(Hold.ITEM_MENU, up = true)
             dock.on(event)

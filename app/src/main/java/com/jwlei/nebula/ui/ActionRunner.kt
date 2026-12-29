@@ -42,6 +42,8 @@ class ActionRunner(
         fun launchShortcut(packageName: String, shortcutId: String, userSerial: Long)
         fun launchIntentUri(uri: String)
         fun toggleDock()
+        // Nebula: expands the dock that folds, or folds it (DockFold).
+        fun toggleDockFold()
         // The dock's middle page, the one Home brings back.
         fun showMainDockPage()
         fun showDesktopPreviews()
@@ -133,6 +135,10 @@ class ActionRunner(
             }
             GestureAction.TOGGLE_DOCK -> {
                 host.toggleDock()
+                true
+            }
+            GestureAction.EXPAND_DOCK -> {
+                host.toggleDockFold()
                 true
             }
             GestureAction.JUMP_TO_PAGE -> {

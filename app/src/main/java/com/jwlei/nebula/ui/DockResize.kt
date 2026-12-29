@@ -29,7 +29,13 @@ import kotlin.math.roundToInt
 // made smaller in the same drag. An edge stops where the dock has no room,
 // and goes over what may be lain over (Overlapping apps and widgets).
 // The activity hands it every touch first (track), as it does the page's.
-class DockResize(private val bar: DockGridLayout, private val viewModel: LauncherViewModel) {
+// holdsDock: the frame is up round a widget above the fold of a dock that
+// folds, which stays expanded meanwhile (DockFold.Hold.RESIZE), or it went.
+class DockResize(
+    private val bar: DockGridLayout,
+    private val viewModel: LauncherViewModel,
+    private val holdsDock: (Boolean) -> Unit = {}
+) {
 
     private var frame: Frame? = null
     private var dragging = false
@@ -52,6 +58,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
         // Around a widget at the side of the screen the frame's handle is on
         // that side, where a press would run the system's Back.
         HomeEdgeSwipes.keepSides(bar, true)
+        holdsDock(grid().let { it.row(cells.anchor) >= it.fold })
     }
 
     // Takes the frame down. Returns whether one was up.
@@ -63,6 +70,7 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
         HomeEdgeSwipes.keepSides(bar, false)
         bar.overlay.remove(up)
         bar.invalidate()
+        holdsDock(false)
         return true
     }
 
@@ -245,12 +253,14 @@ class DockResize(private val bar: DockGridLayout, private val viewModel: Launche
 
         // With the edges held (edgeX -1 the left one, 1 the right; edgeY -1
         // the top one on screen, 1 the bottom) moved `across` columns and
-        // `up` rows, never past the dock's edge nor the edge opposite.
+        // `up` rows, never past the dock's edge nor the edge opposite, nor
+        // over the fold of a dock that folds: the frame stops there as at
+        // the dock's edge, with nothing in its way to tell of (OverlapHint).
         fun dragged(edgeX: Int, edgeY: Int, across: Int, up: Int, grid: DockSpans.Grid): Edges = copy(
             left = if (edgeX < 0) (left + across).coerceIn(0, right - 1) else left,
             right = if (edgeX > 0) (right + across).coerceIn(left + 1, grid.columns) else right,
-            top = if (edgeY < 0) (top + up).coerceIn(bottom + 1, grid.rows) else top,
-            bottom = if (edgeY > 0) (bottom + up).coerceIn(0, top - 1) else bottom
+            top = if (edgeY < 0) (top + up).coerceIn(bottom + 1, grid.bandTop(bottom)) else top,
+            bottom = if (edgeY > 0) (bottom + up).coerceIn(grid.bandBottom(bottom), top - 1) else bottom
         )
 
         // One cell nearer `other` at every edge that differs.
