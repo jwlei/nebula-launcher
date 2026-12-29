@@ -128,8 +128,8 @@ object PopupRows {
     // Nebula: whether either menu has other rows in a than in b, the
     // defaults ticked by hand being the defaults.
     fun differ(a: LauncherPrefs, b: LauncherPrefs): Boolean =
-        decode(a.popupItemsHome, homeDefaults) != decode(b.popupItemsHome, homeDefaults) ||
-            decode(a.popupItemsDrawer, drawerDefaults) != decode(b.popupItemsDrawer, drawerDefaults)
+        decode(a.menu.popupItemsHome, homeDefaults) != decode(b.menu.popupItemsHome, homeDefaults) ||
+            decode(a.menu.popupItemsDrawer, drawerDefaults) != decode(b.menu.popupItemsDrawer, drawerDefaults)
 }
 
 // The launcher's own item context menu: a PopupWindow styled by the resolved

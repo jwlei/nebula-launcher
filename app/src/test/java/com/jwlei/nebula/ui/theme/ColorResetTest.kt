@@ -3,11 +3,13 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.MenuPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.ThemedIconLook
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withLabels
+import com.jwlei.nebula.data.withMenu
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
@@ -148,24 +150,22 @@ class ColorResetTest {
         val applied = com.jwlei.nebula.data.LauncherPreferences::applied
         val worn = applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), ColorPreset.BLACK_GRAPHITE))
         val changed = worn
-            .copy(
-                popupBgBlur = 40,
-                styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode()
-            )
+            .copy(styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode())
+            .withMenu { copy(popupBgBlur = 40) }
             .withLabels { copy(labelColor = "#FFFF0000", showLabels = false) }
             .withDrawer { copy(drawerLabels = false) }
         val reset = applied(changed, ColorReset.writes(changed))
 
         assertEquals(ColorPreset.BLACK_GRAPHITE, ColorPresets.of(reset))
         assertEquals(worn.styleConfig, reset.styleConfig)
-        assertEquals(worn.popupBgBlur, reset.popupBgBlur)
+        assertEquals(worn.menu.popupBgBlur, reset.menu.popupBgBlur)
         assertEquals(LauncherPrefs().labels.labelColor, reset.labels.labelColor)
         assertEquals(false, reset.labels.showLabels)
         assertEquals(false, reset.drawer.drawerLabels)
 
-        val plain = LauncherPrefs(labels = LabelPrefs(showLabels = false), popupBgBlur = 40)
+        val plain = LauncherPrefs(menu = MenuPrefs(popupBgBlur = 40), labels = LabelPrefs(showLabels = false))
         val bare = applied(plain, ColorReset.writes(plain))
-        assertEquals(LauncherPrefs().popupBgBlur, bare.popupBgBlur)
+        assertEquals(LauncherPrefs().menu.popupBgBlur, bare.menu.popupBgBlur)
         assertEquals(false, bare.labels.showLabels)
     }
 

@@ -7,6 +7,7 @@ import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withMenu
 import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceGroup
@@ -43,7 +44,9 @@ object BackdropStrength {
             Held(Pref.folderBgBlur, { it.folders.folderBgBlur }) { prefs, to ->
                 prefs.withFolders { copy(folderBgBlur = to) }
             },
-        SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.popupBgBlur }) { prefs, to -> prefs.copy(popupBgBlur = to) },
+        SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.menu.popupBgBlur }) { prefs, to -> prefs.withMenu {
+            copy(popupBgBlur = to)
+        } },
         SurfaceId.SEARCH_BAR to
             Held(Pref.searchBarBgBlur, { it.search.searchBarBgBlur }) { prefs, to -> prefs.withSearch {
                 copy(searchBarBgBlur = to)
@@ -91,10 +94,10 @@ object BackdropStrength {
     private fun unstyled(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
         SurfaceId.INDEX -> of(prefs, SurfaceId.DRAWER)
         // A menu's, as the rest of it is.
-        SurfaceId.INDEX_TILE -> prefs.popupBgBlur
+        SurfaceId.INDEX_TILE -> prefs.menu.popupBgBlur
         SurfaceId.LETTERS -> prefs.search.searchBarBgBlur
         SurfaceId.LIST_PANEL -> prefs.dock.dockBgBlur
-        SurfaceId.LIST_APPS -> prefs.popupBgBlur
+        SurfaceId.LIST_APPS -> prefs.menu.popupBgBlur
         else -> 0
     }
 

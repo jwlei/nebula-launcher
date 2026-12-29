@@ -2076,8 +2076,10 @@ object SettingsCatalogue {
                         val popupRows = com.jwlei.nebula.ui.PopupRows
                         context.getString(
                             R.string.popup_items_summary,
-                            popupRows.offered(popupRows.decode(prefs.popupItemsHome, popupRows.homeDefaults)).size,
-                            popupRows.offered(popupRows.decode(prefs.popupItemsDrawer, popupRows.drawerDefaults)).size
+                            popupRows.offered(popupRows.decode(prefs.menu.popupItemsHome, popupRows.homeDefaults)).size,
+                            popupRows.offered(
+                                popupRows.decode(prefs.menu.popupItemsDrawer, popupRows.drawerDefaults)
+                            ).size
                         )
                     },
                     onClick = actions.editPopupRows
@@ -2085,24 +2087,24 @@ object SettingsCatalogue {
                     RowReset({ a, b -> com.jwlei.nebula.ui.PopupRows.differ(a, b) }) {
                         viewModel.setAll(
                             listOf(
-                                PrefWrite(Pref.popupItemsHome, it.popupItemsHome),
-                                PrefWrite(Pref.popupItemsDrawer, it.popupItemsDrawer)
+                                PrefWrite(Pref.popupItemsHome, it.menu.popupItemsHome),
+                                PrefWrite(Pref.popupItemsDrawer, it.menu.popupItemsDrawer)
                             )
                         )
                     }
                 ),
                 SettingItem.Toggle(
                     R.string.popup_notifications,
-                    get = { it.popupNotifications },
+                    get = { it.menu.popupNotifications },
                     set = { enabled ->
                         viewModel.set(Pref.popupNotifications, enabled)
                         if (enabled) actions.onPopupNotificationsEnabled()
                     }
                 ),
-                rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.popupNotifications },
+                rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.menu.popupNotifications },
                 SettingItem.Toggle(
                     R.string.popup_action_icons,
-                    get = { it.popupActionIcons },
+                    get = { it.menu.popupActionIcons },
                     set = { viewModel.setPopupActionIcons(it) },
                     subtitle = R.string.popup_action_icons_summary
                 ),
@@ -2112,7 +2114,7 @@ object SettingsCatalogue {
                 // Nebula: first, as it decides which of the rows under it apply.
                 rows.choice(
                     R.string.popup_shape, com.jwlei.nebula.ui.PopupMenuStyle.entries,
-                    { it.popupStyle }, { EnumLabels.of(it) },
+                    { it.menu.popupStyle }, { EnumLabels.of(it) },
                     onPick = { viewModel.set(Pref.popupStyle, it) }
                 ),
                 // Nebula: the slab's arrow, as a folder's window has one
@@ -2124,7 +2126,7 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editDrawerExtras { copy(menuArrow = on) } },
                     subtitle = R.string.popup_arrow_summary
                 ).hiddenWhen {
-                    dependsOn(R.string.popup_shape, it.popupStyle == com.jwlei.nebula.ui.PopupMenuStyle.PILLS)
+                    dependsOn(R.string.popup_shape, it.menu.popupStyle == com.jwlei.nebula.ui.PopupMenuStyle.PILLS)
                 }.hiddenWhen {
                     // Nor has a faded border an edge for it to stand on (MenuBubble).
                     val style = StyleConfig.decode(it.styleConfig).effective(SurfaceId.POPUP)
@@ -2133,21 +2135,21 @@ object SettingsCatalogue {
                 // The shape decides whether there is either of these.
                 SettingItem.Toggle(
                     R.string.popup_group_shortcuts,
-                    get = { it.popupGroupShortcuts },
+                    get = { it.menu.popupGroupShortcuts },
                     set = { viewModel.set(Pref.popupGroupShortcuts, it) },
                     subtitle = R.string.popup_group_shortcuts_summary
-                ).hiddenWhen { dependsOn(R.string.popup_shape, !it.popupStyle.canGroup) }
+                ).hiddenWhen { dependsOn(R.string.popup_shape, !it.menu.popupStyle.canGroup) }
                     .waitsOn(R.string.popup_menu_rows, PopupLookWaits::noTiles),
                 SettingItem.Toggle(
                     R.string.popup_card_bg,
-                    get = { it.popupCardBg },
+                    get = { it.menu.popupCardBg },
                     set = { viewModel.set(Pref.popupCardBg, it) },
                     // Grouping draws the shortcuts on tiles of their own.
                 ).hiddenWhen {
                     // Pills are apart already: they have no card.
-                    dependsOn(R.string.popup_shape, it.popupStyle == com.jwlei.nebula.ui.PopupMenuStyle.PILLS)
+                    dependsOn(R.string.popup_shape, it.menu.popupStyle == com.jwlei.nebula.ui.PopupMenuStyle.PILLS)
                 }.hiddenWhen {
-                    needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
+                    needsOff(R.string.popup_group_shortcuts, it.menu.popupGroupShortcuts && it.menu.popupStyle.canGroup)
                 }.waitsOn(R.string.popup_menu_rows, PopupLookWaits::noShortcuts)
             ) + template.room(SurfaceId.POPUP, popupRoom) +
                 SettingItem.Header(R.string.group_menu_opening) +

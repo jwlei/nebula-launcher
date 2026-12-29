@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.MenuPrefs
+import com.jwlei.nebula.data.withMenu
 import com.jwlei.nebula.ui.PopupExtraRow
 import com.jwlei.nebula.ui.PopupRows
 import kotlin.test.Test
@@ -12,7 +14,7 @@ class PopupLookWaitsTest {
 
     private val homeOff = PopupRows.encode(PopupRows.homeDefaults - PopupExtraRow.SHORTCUTS)
     private val drawerOff = PopupRows.encode(PopupRows.drawerDefaults - PopupExtraRow.SHORTCUTS)
-    private val bothOff = LauncherPrefs(popupItemsHome = homeOff, popupItemsDrawer = drawerOff)
+    private val bothOff = LauncherPrefs(menu = MenuPrefs(popupItemsHome = homeOff, popupItemsDrawer = drawerOff))
 
     @Test
     fun bothLooksWorkAsInstalled() {
@@ -22,16 +24,20 @@ class PopupLookWaitsTest {
 
     @Test
     fun shortcutsInOneOfTheMenusAreEnough() {
-        assertFalse(PopupLookWaits.noShortcuts(LauncherPrefs(popupItemsHome = homeOff)))
-        assertFalse(PopupLookWaits.noShortcuts(LauncherPrefs(popupItemsDrawer = drawerOff)))
-        assertFalse(PopupLookWaits.noTiles(LauncherPrefs(popupItemsHome = homeOff, popupNotifications = false)))
+        assertFalse(PopupLookWaits.noShortcuts(LauncherPrefs(menu = MenuPrefs(popupItemsHome = homeOff))))
+        assertFalse(PopupLookWaits.noShortcuts(LauncherPrefs(menu = MenuPrefs(popupItemsDrawer = drawerOff))))
+        assertFalse(
+            PopupLookWaits.noTiles(
+                LauncherPrefs(menu = MenuPrefs(popupItemsHome = homeOff, popupNotifications = false))
+            )
+        )
     }
 
     // The card is for shortcuts alone; the tiles hold notifications too.
     @Test
     fun withShortcutsOffInBothTheTilesStillWorkForNotifications() {
         assertTrue(PopupLookWaits.noShortcuts(bothOff))
-        assertFalse(PopupLookWaits.noTiles(bothOff.copy(popupNotifications = true)))
-        assertTrue(PopupLookWaits.noTiles(bothOff.copy(popupNotifications = false)))
+        assertFalse(PopupLookWaits.noTiles(bothOff.withMenu { copy(popupNotifications = true) }))
+        assertTrue(PopupLookWaits.noTiles(bothOff.withMenu { copy(popupNotifications = false) }))
     }
 }

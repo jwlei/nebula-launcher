@@ -1134,19 +1134,20 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun popupPreview(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>): View {
         val menu = com.jwlei.nebula.ui.NebulaPopupMenu(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
-            cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
+            cardBackground = prefs.menu.popupCardBg, style = prefs.menu.popupStyle,
+            groupShortcuts = prefs.menu.popupGroupShortcuts
         )
         // Its blur follows its colour sheet and stands on the stage, as
         // the other surfaces' do (tickBlurs, stageBackdrop).
         menu.previewBlurs = { blurs += it to SurfaceId.POPUP }
-        menu.actionIcons = prefs.popupActionIcons
+        menu.actionIcons = prefs.menu.popupActionIcons
         menu.room = com.jwlei.nebula.ui.PopupRoom.of(prefs)
         menu.shadow = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         menu.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).menuArrow
         menu.hint = com.jwlei.nebula.ui.MenuHintLook.of(prefs)
         menu.entrance.look = com.jwlei.nebula.ui.MenuAnimation.of(prefs)
         popupMenu = menu
-        val all = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
+        val all = PreviewMenuRows.of(prefs.menu.popupItemsHome, prefs.menu.popupNotifications)
         // One less under the speed pill, which takes about a row's room.
         val few = menuPick.few(all, if (menuSpeed.offersNormal) PreviewMenuPick.ROWS - 1 else PreviewMenuPick.ROWS)
         val shown = if (showsAll) all else few

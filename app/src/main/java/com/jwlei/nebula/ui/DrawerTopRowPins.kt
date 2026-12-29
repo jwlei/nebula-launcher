@@ -95,7 +95,7 @@ class TopRowMenu(
     }
 
     private fun pinsAnywhere(): Boolean = PopupExtraRow.FAVORITES_ROW in
-        PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
 
     private fun offered(app: LaunchableApp): Boolean =
         !DrawerLock.on(viewModel.state.value.prefs) && !app.privateSpace && drawer.rowTakes(app)

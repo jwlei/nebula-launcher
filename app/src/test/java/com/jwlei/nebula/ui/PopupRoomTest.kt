@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.MenuPrefs
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceRoom
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
@@ -16,11 +17,11 @@ class PopupRoomTest {
         assertEquals(SurfaceRoom(paddingTop = 8, paddingBottom = 8), PopupRoom.of(LauncherPrefs()))
         assertEquals(
             SurfaceRoom(paddingTop = 10, paddingBottom = 10),
-            PopupRoom.of(LauncherPrefs(popupStyle = PopupMenuStyle.ANDROID12))
+            PopupRoom.of(LauncherPrefs(menu = MenuPrefs(popupStyle = PopupMenuStyle.ANDROID12)))
         )
         assertEquals(
             SurfaceRoom(paddingTop = 2, paddingBottom = 2),
-            PopupRoom.of(LauncherPrefs(popupStyle = PopupMenuStyle.PILLS))
+            PopupRoom.of(LauncherPrefs(menu = MenuPrefs(popupStyle = PopupMenuStyle.PILLS)))
         )
     }
 

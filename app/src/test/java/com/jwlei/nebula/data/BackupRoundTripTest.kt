@@ -189,18 +189,20 @@ class BackupRoundTripTest {
                 "drawer":{"indexPlace":"BAR_BESIDE_END"},
                 "providers":[{"name":"Books","template":"https://example.org/?q=%s","enabled":false}]}"""
         ),
+        menu = MenuPrefs(
+            popupNotifications = false,
+            popupCardBg = true,
+            popupGroupShortcuts = true,
+            popupStyle = PopupMenuStyle.PILLS,
+            popupItemsHome = "PLAY_STORE,CLOSE_APP",
+            popupItemsDrawer = "NONE"
+        ),
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
         hiddenApps = setOf("0/com.a/com.a.Main"),
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
-        popupNotifications = false,
-        popupCardBg = true,
-        popupGroupShortcuts = true,
-        popupStyle = PopupMenuStyle.PILLS,
-        popupItemsHome = "PLAY_STORE,CLOSE_APP",
-        popupItemsDrawer = "NONE",
         disableAnimations = true,
         animationSpeed = AnimationSpeed.FAST,
         launchAnimation = LaunchAnimation.SLIDE_UP,
@@ -425,7 +427,7 @@ class BackupRoundTripTest {
         val item = decoded.model.items.single()
         assertEquals(null, item.intentUri)
         assertEquals(null, item.iconBase64)
-        assertEquals(false, decoded.prefs.popupNotifications)
+        assertEquals(false, decoded.prefs.menu.popupNotifications)
         // New prefs fall back to their declared defaults.
         assertEquals(false, decoded.prefs.icons.themedIcons)
         assertEquals(true, decoded.prefs.folders.folderBadges)

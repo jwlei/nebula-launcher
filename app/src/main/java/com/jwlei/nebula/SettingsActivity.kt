@@ -3400,10 +3400,10 @@ class SettingsActivity : AppCompatActivity() {
     private fun showPopupRowsDialog() {
         val prefs = viewModel.state.value.prefs
         val homeSelected = com.jwlei.nebula.ui.PopupRows
-            .decode(prefs.popupItemsHome, com.jwlei.nebula.ui.PopupRows.homeDefaults)
+            .decode(prefs.menu.popupItemsHome, com.jwlei.nebula.ui.PopupRows.homeDefaults)
             .toMutableSet()
         val drawerSelected = com.jwlei.nebula.ui.PopupRows
-            .decode(prefs.popupItemsDrawer, com.jwlei.nebula.ui.PopupRows.drawerDefaults)
+            .decode(prefs.menu.popupItemsDrawer, com.jwlei.nebula.ui.PopupRows.drawerDefaults)
             .toMutableSet()
 
         val density = resources.displayMetrics.density

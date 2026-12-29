@@ -11,9 +11,9 @@ internal object PopupLookWaits {
 
     // Card behind shortcuts.
     fun noShortcuts(prefs: LauncherPrefs): Boolean =
-        PopupExtraRow.SHORTCUTS !in PopupRows.decode(prefs.popupItemsHome, PopupRows.homeDefaults) &&
-            PopupExtraRow.SHORTCUTS !in PopupRows.decode(prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        PopupExtraRow.SHORTCUTS !in PopupRows.decode(prefs.menu.popupItemsHome, PopupRows.homeDefaults) &&
+            PopupExtraRow.SHORTCUTS !in PopupRows.decode(prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
 
     // Shortcuts on tiles, which puts the notifications on tiles too.
-    fun noTiles(prefs: LauncherPrefs): Boolean = noShortcuts(prefs) && !prefs.popupNotifications
+    fun noTiles(prefs: LauncherPrefs): Boolean = noShortcuts(prefs) && !prefs.menu.popupNotifications
 }

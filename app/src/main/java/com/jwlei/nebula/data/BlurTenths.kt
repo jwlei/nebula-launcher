@@ -27,11 +27,7 @@ object BlurTenths {
 
     // A backup's settings, from before tenths.
     fun fromPercent(prefs: LauncherPrefs): LauncherPrefs = prefs
-        .copy(
-            popupBgBlur = fromPercent(prefs.popupBgBlur),
-            cardsBgBlur = fromPercent(prefs.cardsBgBlur),
-            feedBgBlur = fromPercent(prefs.feedBgBlur)
-        )
+        .copy(cardsBgBlur = fromPercent(prefs.cardsBgBlur), feedBgBlur = fromPercent(prefs.feedBgBlur))
         .withDrawer {
             copy(
                 drawerBgBlur = fromPercent(prefs.drawer.drawerBgBlur),
@@ -41,6 +37,7 @@ object BlurTenths {
         .withHome { copy(homeBgBlur = fromPercent(prefs.home.homeBgBlur)) }
         .withDock { copy(dockBgBlur = fromPercent(prefs.dock.dockBgBlur)) }
         .withFolders { copy(folderBgBlur = fromPercent(prefs.folders.folderBgBlur)) }
+        .withMenu { copy(popupBgBlur = fromPercent(prefs.menu.popupBgBlur)) }
         .withSearch { copy(searchBarBgBlur = fromPercent(prefs.search.searchBarBgBlur)) }
 
     // A new install has none to convert and is only marked.

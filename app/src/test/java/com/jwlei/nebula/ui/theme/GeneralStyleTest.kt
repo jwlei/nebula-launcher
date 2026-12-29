@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.MenuPrefs
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -154,9 +155,9 @@ class GeneralStyleTest {
     @Test
     fun theIndexButtonsFollowWindowsAndMenus() {
         val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.WINDOWS, blue.copy(blur = 40))
-        val prefs = LauncherPrefs(popupBgBlur = 90, styleConfig = config.encode())
+        val prefs = LauncherPrefs(menu = MenuPrefs(popupBgBlur = 90), styleConfig = config.encode())
         assertEquals(40, BackdropStrength.of(prefs, SurfaceId.INDEX_TILE))
-        assertEquals(90, BackdropStrength.of(LauncherPrefs(popupBgBlur = 90), SurfaceId.INDEX_TILE))
+        assertEquals(90, BackdropStrength.of(LauncherPrefs(menu = MenuPrefs(popupBgBlur = 90)), SurfaceId.INDEX_TILE))
 
         // Their own style starts as they were, the blur too.
         val own = config.withOwn(SurfaceId.INDEX_TILE, true)

@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.MenuPrefs
 import com.jwlei.nebula.data.withBadge
 import com.jwlei.nebula.data.withLabels
 import com.jwlei.nebula.modes.HomeScreens
@@ -313,6 +314,9 @@ class ColorPresetsTest {
     fun aPresetLeavesNothingSetByHandStanding() {
         val styles = LauncherPrefs().styles().withOwn(SurfaceId.DRAWER_DOCK, true).withOwn(SurfaceId.POPUP, true)
         val mine = LauncherPrefs(
+            menu = MenuPrefs(
+                popupBgBlur = 40
+            ),
             dock = DockPrefs(
                 dockBgOpacity = 0.12f
             ),
@@ -320,12 +324,11 @@ class ColorPresetsTest {
                 labelColor = "#FFFF0000",
                 showLabels = false
             ),
-            styleConfig = styles.encode(),
-            popupBgBlur = 40
+            styleConfig = styles.encode()
         )
         val worn = mine.wearing(ColorPreset.BLACK_GRAPHITE)
         val plain = LauncherPrefs()
-        assertEquals(plain.popupBgBlur, worn.popupBgBlur)
+        assertEquals(plain.menu.popupBgBlur, worn.menu.popupBgBlur)
         assertEquals(plain.dock.dockBgOpacity, worn.dock.dockBgOpacity)
         assertEquals(plain.labels.labelColor, worn.labels.labelColor)
         assertEquals(false, worn.styles().isOwn(SurfaceId.DRAWER_DOCK))

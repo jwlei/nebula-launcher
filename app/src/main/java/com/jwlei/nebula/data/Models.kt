@@ -2,7 +2,6 @@ package com.jwlei.nebula.data
 
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.LaunchAnimation
-import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.NavBarButtons
 import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.theme.AccentColor
@@ -240,14 +239,13 @@ data class LauncherPrefs(
     val widgets: WidgetPrefs = WidgetPrefs(),
     val search: SearchPrefs = SearchPrefs(),
     val gestures: GesturePrefs = GesturePrefs(),
+    val menu: MenuPrefs = MenuPrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
     val privateAppsInSearch: Boolean = false,
     val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
-    // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
-    val popupBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
     val cardsBgBlur: Int = 0,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -267,23 +265,6 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
-    // Notification title/text lines at the top of the item popup menu.
-    val popupNotifications: Boolean = true,
-    // App-shortcut rows render inside a rounded inner card (C3). On by
-    // default.
-    val popupCardBg: Boolean = true,
-    // "Visually group shortcuts": the shortcut and notification rows
-    // stand apart from the menu as tiles of their own.
-    val popupGroupShortcuts: Boolean = false,
-    // The menu's own actions (Remove, Widgets, App info...) as one row of
-    // icons, named by their tooltips, instead of a labelled row each.
-    val popupActionIcons: Boolean = false,
-    // Long-press menu layout (ui/PopupMenuStyle name): BLOCK/PILLS/ANDROID12.
-    val popupStyle: PopupMenuStyle = PopupMenuStyle.BLOCK,
-    // Optional popup rows (ui/NebulaPopupMenu PopupRows tokens, comma
-    // joined). "" = defaults; "NONE" = explicitly none.
-    val popupItemsHome: String = "",
-    val popupItemsDrawer: String = "",
     // Master animation kill switch consulted via ui/Animations.enabled.
     val disableAnimations: Boolean = false,
     // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.

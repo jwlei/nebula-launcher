@@ -17,7 +17,7 @@ internal object MenuAnimationRow {
         { DrawerExtras.of(it).menuAnimation }, { EnumLabels.of(it) },
         subtitle = { prefs ->
             val picked = MenuAnimation.of(prefs)
-            val plays = picked.on(prefs.popupStyle) == picked
+            val plays = picked.on(prefs.menu.popupStyle) == picked
             context.getString(if (plays) EnumLabels.of(picked) else R.string.menu_animation_unroll_pills)
         }
     ) { animation ->

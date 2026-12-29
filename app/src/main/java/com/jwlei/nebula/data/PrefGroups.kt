@@ -22,6 +22,7 @@ import com.jwlei.nebula.ui.FolderPreviewStyle
 import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
+import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.ScrollEffect
 import kotlinx.serialization.Serializable
 
@@ -518,6 +519,30 @@ data class GesturePrefs(
     val homeReturnToDefaultPage: Boolean = true
 )
 
+// The long-press menu.
+@Serializable
+data class MenuPrefs(
+    // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
+    val popupBgBlur: Int = 0,
+    // Notification title/text lines at the top of the item popup menu.
+    val popupNotifications: Boolean = true,
+    // App-shortcut rows render inside a rounded inner card (C3). On by
+    // default.
+    val popupCardBg: Boolean = true,
+    // "Visually group shortcuts": the shortcut and notification rows
+    // stand apart from the menu as tiles of their own.
+    val popupGroupShortcuts: Boolean = false,
+    // The menu's own actions (Remove, Widgets, App info...) as one row of
+    // icons, named by their tooltips, instead of a labelled row each.
+    val popupActionIcons: Boolean = false,
+    // Long-press menu layout (ui/PopupMenuStyle name): BLOCK/PILLS/ANDROID12.
+    val popupStyle: PopupMenuStyle = PopupMenuStyle.BLOCK,
+    // Optional popup rows (ui/NebulaPopupMenu PopupRows tokens, comma
+    // joined). "" = defaults; "NONE" = explicitly none.
+    val popupItemsHome: String = "",
+    val popupItemsDrawer: String = ""
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -546,3 +571,5 @@ inline fun LauncherPrefs.withSearch(change: SearchPrefs.() -> SearchPrefs): Laun
 
 inline fun LauncherPrefs.withGestures(change: GesturePrefs.() -> GesturePrefs): LauncherPrefs =
     copy(gestures = gestures.change())
+
+inline fun LauncherPrefs.withMenu(change: MenuPrefs.() -> MenuPrefs): LauncherPrefs = copy(menu = menu.change())

@@ -54,7 +54,7 @@ class FinePositioning(
             activity,
             com.jwlei.nebula.ui.theme.Styles.resolve(activity, state.prefs)
                 .of(com.jwlei.nebula.ui.theme.SurfaceId.POPUP),
-            state.prefs.popupStyle,
+            state.prefs.menu.popupStyle,
             Animations.factor(state.prefs),
             ::nudge
         )

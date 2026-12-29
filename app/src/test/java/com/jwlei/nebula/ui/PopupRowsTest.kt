@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withMenu
 import com.jwlei.nebula.ui.PopupExtraRow.CLOSE_APP
 import com.jwlei.nebula.ui.PopupExtraRow.DRAWER_GROUPS
 import com.jwlei.nebula.ui.PopupExtraRow.FAVORITES_ROW
@@ -78,10 +79,12 @@ class PopupRowsTest {
     @Test
     fun theMenusDifferByTheirRowsNotByHowTheyAreStored() {
         val fresh = LauncherPrefs()
-        val sameByHand = fresh.copy(popupItemsHome = PopupRows.encode(PopupRows.homeDefaults))
+        val sameByHand = fresh.withMenu { copy(popupItemsHome = PopupRows.encode(PopupRows.homeDefaults)) }
 
         assertEquals(false, PopupRows.differ(sameByHand, fresh))
-        assertEquals(true, PopupRows.differ(fresh.copy(popupItemsHome = PopupRows.encode(emptySet())), fresh))
-        assertEquals(true, PopupRows.differ(fresh.copy(popupItemsDrawer = "UNINSTALL"), fresh))
+        assertEquals(
+            true, PopupRows.differ(fresh.withMenu { copy(popupItemsHome = PopupRows.encode(emptySet())) }, fresh)
+        )
+        assertEquals(true, PopupRows.differ(fresh.withMenu { copy(popupItemsDrawer = "UNINSTALL") }, fresh))
     }
 }

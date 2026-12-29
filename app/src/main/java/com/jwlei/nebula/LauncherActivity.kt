@@ -1426,7 +1426,7 @@ class LauncherActivity :
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Nebula: nothing is read for a home screen that shows none.
                 launch {
-                    viewModel.state.map { it.loaded && (it.prefs.badge.badges || it.prefs.popupNotifications) }
+                    viewModel.state.map { it.loaded && (it.prefs.badge.badges || it.prefs.menu.popupNotifications) }
                         .distinctUntilChanged().collect(NebulaNotificationListener::follow)
                 }
                 // Nebula: the first after each start came while the launcher
@@ -5030,11 +5030,11 @@ class LauncherActivity :
     private fun newItemPopup(forItem: Boolean = false, tiles: Boolean = true): NebulaPopupMenu {
         val menu = NebulaPopupMenu(
             this, popupSurface(), Animations.factor(viewModel.state.value.prefs),
-            cardBackground = viewModel.state.value.prefs.popupCardBg,
-            style = viewModel.state.value.prefs.popupStyle,
-            groupShortcuts = tiles && viewModel.state.value.prefs.popupGroupShortcuts
+            cardBackground = viewModel.state.value.prefs.menu.popupCardBg,
+            style = viewModel.state.value.prefs.menu.popupStyle,
+            groupShortcuts = tiles && viewModel.state.value.prefs.menu.popupGroupShortcuts
         )
-        menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
+        menu.actionIcons = forItem && viewModel.state.value.prefs.menu.popupActionIcons
         menu.room = com.jwlei.nebula.ui.PopupRoom.of(viewModel.state.value.prefs)
         menu.arrow = com.jwlei.nebula.data.DrawerExtras.of(viewModel.state.value.prefs).menuArrow
         menu.hint = com.jwlei.nebula.ui.MenuHintLook.of(viewModel.state.value.prefs)
@@ -5082,7 +5082,7 @@ class LauncherActivity :
         opened: () -> Unit,
         appOf: (MenuNotifications.Source) -> NotificationLine.App?
     ) {
-        if (!viewModel.state.value.prefs.popupNotifications) return
+        if (!viewModel.state.value.prefs.menu.popupNotifications) return
         val shown = HashSet<String>()
         fun lineOf(waiting: MenuNotifications.Waiting): NotificationLine {
             val preview = waiting.preview
@@ -5350,7 +5350,7 @@ class LauncherActivity :
     // the menu has no row for it, and for an app that came with the phone,
     // whose row only says it can't.
     private fun drawerAppActions(app: LaunchableApp, source: android.widget.PopupWindow? = null): List<IconAction> {
-        val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        val extras = PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
         val kinds = com.jwlei.nebula.ui.IconActionPlan.drawer(
             toHome = !desktopLocked && !app.privateSpace,
             uninstallable = PopupExtraRow.UNINSTALL in extras && !isSystemApp(app) &&
@@ -5390,7 +5390,7 @@ class LauncherActivity :
         anchor: View, app: LaunchableApp, source: android.widget.PopupWindow?, more: (NebulaPopupMenu) -> Unit
     ): NebulaPopupMenu {
         val menu = newItemPopup(forItem = true)
-        val extras = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        val extras = PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             com.jwlei.nebula.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
                 .app(menu, app, this, offerAdd = false)
@@ -5528,7 +5528,7 @@ class LauncherActivity :
 
     // Nebula: the extra rows a home, dock or folder item's menu is set to have.
     private fun homeExtras(): Set<PopupExtraRow> =
-        PopupRows.decode(viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults)
+        PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsHome, PopupRows.homeDefaults)
 
     // Nebula: the app's shortcuts a menu lists, none while they are set off.
     private fun menuShortcuts(extras: Set<PopupExtraRow>, packageName: String, userSerial: Long) =
@@ -5624,7 +5624,7 @@ class LauncherActivity :
         val closeSource = { closeMenuSource(source) }
         addNotificationRows(menu, app.packageName, app.userSerial, opened = closeSource)
         val extras = PopupRows.decode(
-            viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults
+            viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults
         )
 
         // Drawer menu: Add to home, App info, Uninstall, Edit (+
@@ -7474,7 +7474,7 @@ class LauncherActivity :
         if (!drawerLocked) addDrawerPlaceRows(menu, anchor, group)
         // Nebula: not while there are none, nor with Make private left out
         // of the drawer's menu.
-        val drawerRows = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        val drawerRows = PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
         if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.lockedApps.isNotEmpty()) {
             addLockedAppsRow(menu, anchor)
         }

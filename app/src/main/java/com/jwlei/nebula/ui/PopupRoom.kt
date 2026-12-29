@@ -14,7 +14,7 @@ object PopupRoom {
 
     // What the rows read while unset: what each style always had.
     fun unset(prefs: LauncherPrefs): Spacing {
-        val edge = edgeDp(prefs.popupStyle)
+        val edge = edgeDp(prefs.menu.popupStyle)
         return Spacing(paddingTop = edge, paddingBottom = edge, paddingSide = 0)
     }
 

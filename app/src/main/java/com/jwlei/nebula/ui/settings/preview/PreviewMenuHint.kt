@@ -50,11 +50,11 @@ internal class PreviewMenuHint {
             R.string.menu_hint to { DrawerExtras.of(it).menuScrollHint },
             R.string.menu_hint_look to { DrawerExtras.of(it).menuHintLook },
             R.string.menu_animation to { DrawerExtras.of(it).menuAnimation },
-            R.string.popup_shape to { it.popupStyle },
+            R.string.popup_shape to { it.menu.popupStyle },
             R.string.popup_arrow to { DrawerExtras.of(it).menuArrow },
-            R.string.popup_group_shortcuts to { it.popupGroupShortcuts },
-            R.string.popup_card_bg to { it.popupCardBg },
-            R.string.popup_action_icons to { it.popupActionIcons }
+            R.string.popup_group_shortcuts to { it.menu.popupGroupShortcuts },
+            R.string.popup_card_bg to { it.menu.popupCardBg },
+            R.string.popup_action_icons to { it.menu.popupActionIcons }
         )
     }
 }
