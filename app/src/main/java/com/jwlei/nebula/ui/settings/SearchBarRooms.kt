@@ -5,7 +5,10 @@ import androidx.annotation.StringRes
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
+import com.jwlei.nebula.ui.DrawerBarPlacement
+import com.jwlei.nebula.ui.DrawerBarRoom
 import com.jwlei.nebula.ui.DrawerSearchBarConfig
+import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.SearchBarGap
 import com.jwlei.nebula.ui.SearchBarHeight
 import com.jwlei.nebula.ui.SearchBarPlacement
@@ -15,9 +18,10 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: what the search bars have of their own on the template
 // (SurfaceTemplate): each bar's corner and height, kept in its bar's settings
-// (searchBarConfig), and the home bar's side margin. Its top and bottom are the
+// (searchBarConfig), and its side margin. The home bar's top and bottom are the
 // dock's and the screen's (BottomChrome): in place of margins there it has its
-// distance from the one it is placed by (gaps).
+// distance from the one it is placed by (gaps), and the drawer's has its
+// distance from the end of the screen it is at (drawerGaps).
 internal class SearchBarRooms(private val context: Context, private val rows: SettingsCatalogue.Rows) {
 
     val home: SettingItem = SettingItem.Slider(
@@ -89,6 +93,43 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         preview = preview
     ).searchableBy(R.string.search_bar_height_keywords)
 
+    // The drawer bar's distance from the end of the screen it is at
+    // (DrawerBarRoom), the one row of the two that its place has.
+    val drawerGaps: List<SettingItem> = listOf(
+        drawerRoom(
+            R.string.search_bar_top_gap, SearchBarGap.MAX_DP, DrawerBarRoom::top, DrawerBarRoom::withTop
+        ).hiddenWhen { drawerGapHidden(it, DrawerBarPlacement.TOP) },
+        drawerRoom(
+            R.string.search_bar_bottom_gap, SearchBarGap.MAX_DP, DrawerBarRoom::bottom, DrawerBarRoom::withBottom
+        ).hiddenWhen { drawerGapHidden(it, DrawerBarPlacement.BOTTOM) }
+    ).map { it.searchableBy(R.string.drawer_bar_gap_keywords) }
+
+    // The drawer bar's Layout group, as the home bar's (homeRoom), but kept
+    // with the rest of the bar's settings.
+    val drawerLayout: List<SettingItem> = listOf(
+        SettingItem.Header(R.string.group_layout),
+        SettingsFold.head(R.string.padding_margins) {
+            SettingsFold.named(context, R.string.spacing_side to DrawerBarRoom.side(SearchBarPrefs.drawerBar(it)))
+        },
+        SettingsFold.label(R.string.widget_margin),
+        drawerRoom(
+            R.string.surface_margin_side, DrawerBarRoom.SIDE_MAX_DP, DrawerBarRoom::side, DrawerBarRoom::withSide
+        ).nested()
+    )
+
+    private fun drawerRoom(
+        @StringRes title: Int,
+        max: Int,
+        get: (DrawerSearchBarConfig) -> Int,
+        with: (DrawerSearchBarConfig, Int) -> DrawerSearchBarConfig
+    ): SettingItem = SettingItem.Slider(
+        title, min = 0, max = max,
+        get = { get(SearchBarPrefs.drawerBar(it)) },
+        set = { v -> rows.editDrawerBar { with(it, v) } },
+        display = { context.getString(R.string.padding_dp_value, it) },
+        preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { with(it, v) } }
+    )
+
     // An unset radius draws as the full pill, so it reads as one.
     val drawer: SettingItem = SettingItem.Slider(
         R.string.style_corner_radius, min = 0, max = DrawerSearchBarConfig.MAX_RADIUS,
@@ -114,5 +155,9 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
             return needsOn(R.string.search_bar_show, !bar.isShown)
                 ?: dependsOn(R.string.search_bar_place, bar.place != place)
         }
+
+        fun drawerGapHidden(prefs: LauncherPrefs, place: DrawerBarPlacement): SettingItem.HiddenBy? =
+            needsOn(R.string.search_bar_show, !DrawerSearchRow.hasField(prefs))
+                ?: dependsOn(R.string.search_bar_place, SearchBarPrefs.drawerBar(prefs).place != place)
     }
 }

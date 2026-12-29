@@ -834,6 +834,8 @@
     <string name="search_bar_dock_gap">與 Dock 的距離</string>
     <string name="search_bar_top_gap">與頂端的距離</string>
     <string name="search_bar_gap_keywords">距離, 間距, 間隔, 外距, 靠近, dock</string>
+    <string name="search_bar_bottom_gap">與底端的距離</string>
+    <string name="drawer_bar_gap_keywords">距離, 間距, 間隔, 外距, 靠近</string>
     <string name="search_bar_height">高度</string>
     <string name="search_bar_height_keywords">高度, 厚度, 粗細, 更薄, 更細, 更厚, 更高, 大小, 內距, 外距</string>
     <string name="search_bar_removed">搜尋列已關閉</string>

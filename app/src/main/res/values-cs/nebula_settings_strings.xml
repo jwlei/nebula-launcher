@@ -858,6 +858,8 @@
     <string name="search_bar_dock_gap">Vzdálenost od doku</string>
     <string name="search_bar_top_gap">Vzdálenost shora</string>
     <string name="search_bar_gap_keywords">vzdálenost, mezera, odstup, okraj, blíž, dok</string>
+    <string name="search_bar_bottom_gap">Vzdálenost zdola</string>
+    <string name="drawer_bar_gap_keywords">vzdálenost, mezera, odstup, okraj, blíž</string>
     <string name="search_bar_height">Výška</string>
     <string name="search_bar_height_keywords">výška, tloušťka, tenčí, silnější, vyšší, nižší, velikost, odsazení, okraj</string>
     <string name="search_bar_removed">Vyhledávací pole vypnuto</string>

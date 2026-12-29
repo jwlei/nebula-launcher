@@ -1092,6 +1092,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerPage.follow(prefs)
         drawerStack?.let {
             it.needed = drawerPage.needed(prefs)
+            holdDrawerField(it, prefs)
             it.place = { applyDrawerPadding(prefs) }
             it.requestLayout()
         }
@@ -1346,7 +1347,34 @@ class SettingsPreviewView @JvmOverloads constructor(
         return field
     }
 
+    // Nebula: the room set round the field, as the drawer lays its row out
+    // (DrawerController.padFoot).
+    private fun padDrawerField(row: View, prefs: LauncherPrefs) {
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
+        val room = com.jwlei.nebula.ui.DrawerBarRoom.of(bar, atBottom = !drawerSearchOnTop)
+        row.setPadding(dp(room.side), dp(room.top), dp(room.side), dp(room.bottom))
+    }
+
+    // Nebula: while the preview is about the field, it stands at the card's
+    // edge, which is the screen's, and the room its sliders can still take is
+    // kept free.
+    private fun holdDrawerField(stack: DrawerPreviewStack, prefs: LauncherPrefs) {
+        val row = drawerField?.parent as? LinearLayout
+        val held = row != null && DrawerPart.SEARCH in stack.needed
+        stack.gravity = when {
+            !held -> Gravity.CENTER_VERTICAL
+            drawerSearchOnTop -> Gravity.TOP
+            else -> Gravity.BOTTOM
+        }
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
+        val height = com.jwlei.nebula.ui.SearchBarHeight.of(context, bar)
+        stack.spare = if (row == null || !held) 0 else dp(
+            com.jwlei.nebula.ui.DrawerBarRoom.spare(bar, !drawerSearchOnTop, height, buttons = row.childCount > 1)
+        )
+    }
+
     private fun styleDrawerField(prefs: LauncherPrefs) {
+        (drawerField?.parent as? View)?.let { padDrawerField(it, prefs) }
         val surface = searchBarSurface ?: return
         val config = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
         val density = resources.displayMetrics.density
@@ -2381,20 +2409,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // field, styled as the Drawer search bar page sets it, and Nebula's
     // Search by index and Sort buttons on their sides of it.
     private fun drawerSearchRow(prefs: LauncherPrefs, text: Int): View {
-        // Nebula: 16dp over the field and 12dp under it, at the top or the
-        // foot alike (activity_launcher.xml, DrawerController.padFoot).
-        val side = resources.getDimensionPixelSize(R.dimen.space_md)
-        val gap = resources.getDimensionPixelSize(R.dimen.space_ms)
         val field = newDrawerField(prefs, Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR))
         val row = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(side, side, side, gap)
             // The field's shadow reaches past it, as in the drawer
             // (DrawerController.castFieldShadow).
             clipChildren = false
             clipToPadding = false
             addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
+        padDrawerField(row, prefs)
         // Nebula: one inside the bar is drawn with the field.
         fun add(button: View, start: Boolean) = row.addView(
             button, if (start) 0 else row.childCount,

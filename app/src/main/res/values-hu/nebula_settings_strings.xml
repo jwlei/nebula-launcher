@@ -842,6 +842,8 @@
     <string name="search_bar_dock_gap">Távolság a dokkolótól</string>
     <string name="search_bar_top_gap">Távolság felülről</string>
     <string name="search_bar_gap_keywords">távolság, térköz, hézag, margó, közelebb, dokkoló</string>
+    <string name="search_bar_bottom_gap">Távolság alulról</string>
+    <string name="drawer_bar_gap_keywords">távolság, térköz, hézag, margó, közelebb</string>
     <string name="search_bar_height">Magasság</string>
     <string name="search_bar_height_keywords">magasság, vastagság, vékonyabb, vastagabb, magasabb, méret, belső margó, margó</string>
     <string name="search_bar_removed">Keresősáv kikapcsolva</string>

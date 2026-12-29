@@ -843,6 +843,8 @@
     <string name="search_bar_dock_gap">Απόσταση από το Dock</string>
     <string name="search_bar_top_gap">Απόσταση από επάνω</string>
     <string name="search_bar_gap_keywords">απόσταση, κενό, διάστημα, περιθώριο, πιο κοντά, dock</string>
+    <string name="search_bar_bottom_gap">Απόσταση από κάτω</string>
+    <string name="drawer_bar_gap_keywords">απόσταση, κενό, διάστημα, περιθώριο, πιο κοντά</string>
     <string name="search_bar_height">Ύψος</string>
     <string name="search_bar_height_keywords">ύψος, πάχος, πιο λεπτή, πιο παχιά, ψηλότερη, μέγεθος, εσωτερικό περιθώριο, περιθώριο</string>
     <string name="search_bar_removed">Η γραμμή αναζήτησης απενεργοποιήθηκε</string>

@@ -851,6 +851,8 @@
     <string name="search_bar_dock_gap">Distancia al dock</string>
     <string name="search_bar_top_gap">Distancia desde arriba</string>
     <string name="search_bar_gap_keywords">distancia, espacio, separación, margen, más cerca, dock</string>
+    <string name="search_bar_bottom_gap">Distancia desde abajo</string>
+    <string name="drawer_bar_gap_keywords">distancia, espacio, separación, margen, más cerca</string>
     <string name="search_bar_height">Altura</string>
     <string name="search_bar_height_keywords">altura, grosor, más fina, más delgada, más gruesa, más alta, tamaño, relleno, margen</string>
     <string name="search_bar_removed">Barra de búsqueda desactivada</string>

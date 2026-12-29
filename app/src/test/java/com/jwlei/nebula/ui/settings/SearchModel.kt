@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.DrawerBarPlacement
 import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.theme.SurfaceId
 import java.io.File
@@ -349,15 +350,23 @@ internal object SearchModel {
             .waitsOn(R.string.search_bar_show) { false }
     )
 
-    // The home bar's alone (SearchBarRooms.gaps), each hidden but at its place.
+    // Each bar's own (SearchBarRooms), each hidden but at its place.
     private fun gaps(surface: SurfaceId): List<SettingItem> =
-        if (surface != SurfaceId.SEARCH_BAR) emptyList() else listOf(
+        if (surface != SurfaceId.SEARCH_BAR) drawerGaps() else listOf(
             R.string.search_bar_dock_gap to SearchBarPlacement.DOCK_ABOVE,
             R.string.search_bar_top_gap to SearchBarPlacement.TOP
         ).map { (title, place) ->
             row(title).searchableBy(R.string.search_bar_gap_keywords)
                 .hiddenWhen { SearchBarRooms.gapHidden(it, place) }.nested()
         }
+
+    private fun drawerGaps(): List<SettingItem> = listOf(
+        R.string.search_bar_top_gap to DrawerBarPlacement.TOP,
+        R.string.search_bar_bottom_gap to DrawerBarPlacement.BOTTOM
+    ).map { (title, place) ->
+        row(title).searchableBy(R.string.drawer_bar_gap_keywords)
+            .hiddenWhen { SearchBarRooms.drawerGapHidden(it, place) }.nested()
+    }
 
     private val feed: List<SettingItem> = listOf(
         toggle(R.string.feed_show, R.string.feed_show_summary),

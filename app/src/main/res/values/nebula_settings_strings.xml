@@ -1090,6 +1090,10 @@
     <string name="search_bar_top_gap">Distance from top</string>
     <!-- Words the settings search finds those two by. -->
     <string name="search_bar_gap_keywords">distance, gap, space, spacing, margin, closer, nearer, dock</string>
+    <!-- The same for the app drawer's search bar at the bottom: how far it is from the screen's lower edge. -->
+    <string name="search_bar_bottom_gap">Distance from bottom</string>
+    <!-- Words the settings search finds the distances of the app drawer's search bar by. -->
+    <string name="drawer_bar_gap_keywords">distance, gap, space, spacing, margin, closer, nearer</string>
     <!-- Slider on the page of each search bar, the home screen's and the drawer's: how tall the bar is. -->
     <string name="search_bar_height">Height</string>
     <!-- Words the settings search finds it by. -->

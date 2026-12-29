@@ -386,6 +386,9 @@ DrawerSearchBarConfig.indexButton String = "OFF"
 DrawerSearchBarConfig.indexPlace String? = null
 DrawerSearchBarConfig.resultsUp Boolean = false
 DrawerSearchBarConfig.height Int? = null
+DrawerSearchBarConfig.topGap Int? = null
+DrawerSearchBarConfig.bottomGap Int? = null
+DrawerSearchBarConfig.sideMargin Int? = null
 
 SearchFinds.actions Boolean = true
 SearchFinds.phoneSettings Boolean = true

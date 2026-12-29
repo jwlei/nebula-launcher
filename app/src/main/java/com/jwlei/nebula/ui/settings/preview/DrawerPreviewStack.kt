@@ -25,6 +25,10 @@ internal class DrawerPreviewStack(context: Context) : LinearLayout(context) {
     // The parts that show whatever room they take.
     var needed: Set<DrawerPart> = emptySet()
 
+    // How much taller the search row can still get by the sliders of its page,
+    // left free while the preview is about it.
+    var spare = 0
+
     // The views that come and go with each part, in the stack or its list.
     val parts = mutableMapOf<DrawerPart, List<View>>()
 
@@ -65,7 +69,7 @@ internal class DrawerPreviewStack(context: Context) : LinearLayout(context) {
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         val whole = measuredHeight + hidden
-        val tall = if (room == null) measuredHeight else maxOf(measuredHeight, minOf(room, whole))
+        val tall = if (room == null) measuredHeight else maxOf(measuredHeight, minOf(room, whole + spare))
         setMeasuredDimension(measuredWidth, tall)
         cutOff = (whole - tall).coerceAtLeast(0)
     }
@@ -79,7 +83,7 @@ internal class DrawerPreviewStack(context: Context) : LinearLayout(context) {
             place()
             val padding = list?.run { paddingTop + paddingBottom } ?: 0
             val always = list?.children.orEmpty().filter { line -> parts.values.none { line in it } }
-            DrawerPreviewPage.shown(tall, needed, room - padding - always.sumOf { heightOf(it, width) })
+            DrawerPreviewPage.shown(tall, needed, room - spare - padding - always.sumOf { heightOf(it, width) })
         }
         parts.forEach { (part, views) -> views.forEach { it.visibility = if (part in shown) VISIBLE else GONE } }
         hidden = tall.filterKeys { it !in shown }.values.sum()

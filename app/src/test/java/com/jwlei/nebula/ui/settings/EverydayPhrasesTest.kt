@@ -82,6 +82,7 @@ class EverydayPhrasesTest {
         "search bar closer to the dock" to R.string.search_bar_dock_gap,
         "distance from dock" to R.string.search_bar_dock_gap,
         "distance from top" to R.string.search_bar_top_gap,
+        "distance from bottom" to R.string.search_bar_bottom_gap,
         "thinner search bar" to R.string.search_bar_height,
         "search bar height" to R.string.search_bar_height,
         "search bar thickness" to R.string.search_bar_height,

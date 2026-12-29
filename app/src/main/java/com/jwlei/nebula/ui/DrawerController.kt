@@ -1475,7 +1475,7 @@ class DrawerController(
         // unless the keyboard, which covers that bar, is under it.
         val rowOnNavBar = rowBelowList && keyboardInset == 0
         val listInset = if (sheetOverKeyboard) 0 else barInsets.bottom
-        val liftedRow = if (searchRowLifted) context.dp(SEARCH_ROW_HEIGHT_DP) else 0
+        val liftedRow = if (searchRowLifted) liftedRowPx() else 0
         // The drawer's own padding settings: the sides pull the columns in,
         // top and bottom the rows (the share-out in refreshGridRows and the
         // page cut in pageRows both measure inside it).
@@ -1576,16 +1576,29 @@ class DrawerController(
         }
     }
 
+    // Nebula: the room the bar's page sets round it (DrawerBarRoom).
+    private fun searchRowRoom(bar: DrawerSearchBarConfig) =
+        DrawerBarRoom.of(bar, atBottom = searchAtBottom, lifted = searchRowLifted)
+
+    private fun searchBarConfig(): DrawerSearchBarConfig =
+        SearchBarConfig.decode(viewModel.state.value.prefs.search.searchBarConfig).drawer
+
+    private fun liftedRowPx(): Int {
+        val bar = searchBarConfig()
+        return context.dp(searchRowRoom(bar).rowHeight(SearchBarHeight.of(context, bar), buttons = true))
+    }
+
     // The search row, the tab bar and the dock, each clear of the
     // navigation bar where it is the one resting on it.
     private fun padFoot(rowOnNavBar: Boolean, footOverKeyboard: Boolean) {
         val sheet = binding.drawerSheet
-        // The field, as tall as it is set: 16dp over it, 12dp under it.
+        // The field, as tall as it is set, in the room set for it.
+        val room = searchRowRoom(searchBarConfig())
         binding.drawerSearchRow.setPadding(
-            context.dp(16),
-            context.dp(16),
-            context.dp(16),
-            context.dp(12) + if (rowOnNavBar) barInsets.bottom else 0
+            context.dp(room.side),
+            context.dp(room.top),
+            context.dp(room.side),
+            context.dp(room.bottom) + if (rowOnNavBar) barInsets.bottom else 0
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
         // Over the keyboard, which covers the navigation bar, no room for it.
@@ -5706,8 +5719,6 @@ class DrawerController(
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
         private const val FIELD_BUTTON_TAG = "drawer-action-button"
-        // The row at rest away from the navigation bar: 16 + the 56dp field + 12.
-        const val SEARCH_ROW_HEIGHT_DP = 84
         // How far in from the list's top and bottom edges its rows fade.
         const val LIST_FADE_DP = EdgeFadeRecyclerView.EDGE_DP
         const val FIELD_END_WITH_BUTTONS_DP = 4

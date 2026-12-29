@@ -162,7 +162,12 @@ data class DrawerSearchBarConfig(
     // up, the best one nearest (SearchGrowUp.inDrawer).
     val resultsUp: Boolean = false,
     // Nebula: as the home bar's.
-    val height: Int? = null
+    val height: Int? = null,
+    // Nebula: its distance from the end it is at, one for each, and its side
+    // margin, in dp; null keeps the room it has always had (DrawerBarRoom).
+    val topGap: Int? = null,
+    val bottomGap: Int? = null,
+    val sideMargin: Int? = null
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 

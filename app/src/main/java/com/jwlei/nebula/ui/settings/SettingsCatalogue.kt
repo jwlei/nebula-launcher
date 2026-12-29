@@ -1438,7 +1438,8 @@ object SettingsCatalogue {
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
-                drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
+                drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField()
+            ) + searchBars.drawerGaps.map { it.nested() } + listOf(
                 // Nebula: the end the results start from, the best one first (#27):
                 // only over a bar at the bottom are there two.
                 rows.choice(
@@ -1475,7 +1476,7 @@ object SettingsCatalogue {
                 it.hiddenWhen(drawerGlassHidden).hiddenWhen(drawerOutlineHidden).waitsOnDrawerField()
             } + template.shadow.rows(SurfaceId.DRAWER_SEARCH_BAR, borderColor) {
                 drawerGlassHidden(it) ?: drawerOutlineHidden(it)
-            }.map { it.waitsOnDrawerField() }
+            }.map { it.waitsOnDrawerField() } + searchBars.drawerLayout.map { it.waitsOnDrawerField() }
         ),
         // Nebula: Search by index's own page, opened from the App drawer and
         // Search pages: its button in the drawer, and the panel however it

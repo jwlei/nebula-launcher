@@ -835,6 +835,8 @@
     <string name="search_bar_dock_gap">ドックとの間隔</string>
     <string name="search_bar_top_gap">上端との間隔</string>
     <string name="search_bar_gap_keywords">距離, 間隔, 隙間, 余白, 近づける, ドック</string>
+    <string name="search_bar_bottom_gap">下端との間隔</string>
+    <string name="drawer_bar_gap_keywords">距離, 間隔, 隙間, 余白, 近づける</string>
     <string name="search_bar_height">高さ</string>
     <string name="search_bar_height_keywords">高さ, 太さ, 厚さ, 細く, 薄く, 太く, 高く, サイズ, 余白</string>
     <string name="search_bar_removed">検索バーをオフにしました</string>

@@ -859,6 +859,8 @@
     <string name="search_bar_dock_gap">Отступ от док-панели</string>
     <string name="search_bar_top_gap">Отступ сверху</string>
     <string name="search_bar_gap_keywords">расстояние, интервал, отступ, зазор, ближе, док-панель</string>
+    <string name="search_bar_bottom_gap">Отступ снизу</string>
+    <string name="drawer_bar_gap_keywords">расстояние, интервал, отступ, зазор, ближе</string>
     <string name="search_bar_height">Высота</string>
     <string name="search_bar_height_keywords">высота, толщина, тоньше, толще, выше, ниже, размер, внутренний отступ, поля</string>
     <string name="search_bar_removed">Строка поиска отключена</string>
