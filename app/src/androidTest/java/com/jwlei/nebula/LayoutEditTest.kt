@@ -29,6 +29,7 @@ import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.viewpager2.widget.ViewPager2
 import com.jwlei.nebula.data.ItemType
+import com.jwlei.nebula.ui.FolderBehindLaunch
 import com.jwlei.nebula.ui.FolderCardFollow
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.data.DrawerExtras
@@ -314,15 +315,58 @@ class LayoutEditTest {
             device.pressBack()
             assertTrue("Back lost the drawer, remember $remember", shows("drawerSheet"))
             openAnotherApp()
-            context.startActivity(
-                Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
+            goHome()
             assertTrue(shows("workspacePager"))
             device.waitForIdle()
             assertFalse("Home kept the drawer, remember $remember", device.hasObject(By.res(appId, "drawerSheet")))
         }
     }
+
+    // Nebula: with a folder's Close after launching off, Home from the app
+    // opened in it comes back to the open folder; the next Home closes it.
+    @Test
+    fun homeFromAnAppComesBackToTheFolderItWasOpenedFrom() {
+        assumeFalse(prefsBefore.home.desktopLocked)
+        val cols = prefsBefore.home.gridCols
+        val rows = prefsBefore.home.gridRows
+        val page = modelBefore.defaultPage
+        val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, cols, rows)
+        assumeNotNull("no free cell for the folder", free)
+        val apps = graph.catalog.listLaunchableApps()
+        val settings = apps.first { it.packageName == "com.android.settings" }
+        val name = "Test stays open"
+        runBlocking {
+            graph.preferences.set(Pref.folderCloseOnLaunch, false)
+            graph.preferences.set(Pref.folderLabels, true)
+            graph.repository.addFolderToWorkspace(
+                DrawerGroup(name, emptySet()),
+                listOf(settings, apps.first { it != settings }).map { FolderCopy.App(it) },
+                page, free!!.first, free.second, cols, rows
+            )
+        }
+        assertTrue("the folder didn't appear", device.wait(Until.hasObject(By.descContains(name)), WAIT_MS))
+        device.waitForIdle()
+        device.findObject(By.descContains(name)).click()
+        assertTrue("the folder didn't open", shows("folderGrid"))
+        device.findObject(By.res(appId, "folderGrid")).findObject(By.text(settings.label)).click()
+        assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT_MS))
+        device.waitForIdle()
+        goHome()
+        assertTrue("Home closed the folder", shows("folderGrid"))
+        device.waitForIdle()
+        // Past the moment in which a home intent still counts for the return.
+        Thread.sleep(FolderBehindLaunch.SETTLE_MS * 2)
+        goHome()
+        assertTrue(
+            "Home on the launcher kept the folder",
+            device.wait(Until.gone(By.res(appId, "folderGrid")), WAIT_MS)
+        )
+    }
+
+    private fun goHome() = context.startActivity(
+        Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    )
 
     private fun openAnotherApp() {
         context.startActivity(

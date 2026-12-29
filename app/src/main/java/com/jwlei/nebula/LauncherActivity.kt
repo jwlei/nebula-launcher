@@ -242,6 +242,8 @@ class LauncherActivity :
         inFront = { lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
         close = ::hideDrawer
     )
+    // Nebula: the folder left open behind an app launched from it.
+    private val folderBehindLaunch = com.jwlei.nebula.ui.FolderBehindLaunch<android.widget.PopupWindow>()
     // Circle's and Adaptive icon's launcher-side part (launchWithAnimation).
     private val launchPrelude by lazy { com.jwlei.nebula.ui.LaunchPrelude(binding.root) }
     private var appReturn: AppReturn? = null
@@ -1812,7 +1814,12 @@ class LauncherActivity :
             com.jwlei.nebula.ui.AppLock.relock()
             com.jwlei.nebula.ui.DesktopLock.relockIfPending(viewModel)
             val keepPage = !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage
-            resetToHome(animate = false, keepDrawer = drawerKeptBehindLaunch, keepPage = keepPage)
+            // Nebula: a folder left open behind an app stays, as the drawer does.
+            val keepFolder = keepsFolder(fromAnotherApp = true)
+            resetToHome(
+                animate = false, keepDrawer = drawerKeptBehindLaunch,
+                keepPage = keepPage || keepFolder, keepFolder = keepFolder
+            )
             if (drawerKeptBehindLaunch && ::drawer.isInitialized) drawer.resetPosition()
         }
     }
@@ -1934,6 +1941,7 @@ class LauncherActivity :
         // The launcher is what the user is looking at again, so a drawer still
         // open is one they came back to, not one parked behind an app.
         drawerKeptBehindLaunch = false
+        folderBehindLaunch.resumed(SystemClock.uptimeMillis())
         // Nebula: back with no stop between (a dialog, a quick Back).
         drawerAfterLaunch.resumed()
         reopenDockIfAutoClosed()
@@ -4335,12 +4343,14 @@ class LauncherActivity :
     // and animate = false makes the whole reset instant, for a screen nobody
     // is looking at. animateFolder is the folder card's own say: an open one
     // takes the launcher's focus, so a home press over it doesn't count as
-    // made on the home screen, though that is on show.
+    // made on the home screen, though that is on show. keepFolder spares the
+    // folder card (Nebula: one left open behind an app, FolderBehindLaunch).
     private fun resetToHome(
         animate: Boolean,
         keepDrawer: Boolean,
         keepPage: Boolean = false,
-        animateFolder: Boolean = animate
+        animateFolder: Boolean = animate,
+        keepFolder: Boolean = false
     ): Boolean {
         var closed = false
         homeMenuDialog?.let {
@@ -4353,11 +4363,11 @@ class LauncherActivity :
             closed = true
         }
         drag.activeItemPopup = null
-        activeFolderPopup?.let {
+        activeFolderPopup?.takeUnless { keepFolder }?.let {
             if (animateFolder) it.dismiss(animate = true) else it.dismissForAction(animate = false)
             closed = true
+            activeFolderPopup = null
         }
-        activeFolderPopup = null
         if (::editMode.isInitialized && editMode.isOpen) {
             editMode.exit(animate)
             closed = true
@@ -4538,13 +4548,19 @@ class LauncherActivity :
         // closes at once (#292), and the page stays put, or with Return to
         // default page on lands on the default page at once, as Launcher3's
         // does: scrolled, a slow return showed the pages in between (#292).
-        val keepPage = keepPageForHomePress(onHome, promptClosed)
+        // Nebula: the folder an app was opened from is still open, on its page,
+        // as Back comes back to it. The drawer under it closes all the same.
+        val keepFolder = keepsFolder(fromAnotherApp = pressedInAnotherApp(intent))
+        val keepPage = keepPageForHomePress(onHome, promptClosed, keepFolder)
         val scroll = Animations.scrollPages(viewModel.state.value.prefs) && !cameFromBackground &&
             !movesPageUnseen(onHome, keepPage)
         // A folder card the same swipe closed on its first touch (#110), read
         // after the reset, whose own closes don't count twice.
         val closed = com.jwlei.nebula.ui.OpenDialogs.dismissAll(this) or
-            resetToHome(scroll, keepDrawer = false, keepPage = keepPage, animateFolder = !cameFromBackground) or
+            resetToHome(
+                scroll, keepDrawer = false, keepPage = keepPage,
+                animateFolder = !cameFromBackground, keepFolder = keepFolder
+            ) or
             cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
@@ -4576,10 +4592,25 @@ class LauncherActivity :
             intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT == 0
 
     // Whether a home press leaves the page where it is: one that only closed
-    // the private space's unlock prompt does, and so does one made in another
-    // app unless Return to default page is on (#317).
-    private fun keepPageForHomePress(onHome: Boolean, promptClosed: Boolean): Boolean =
-        promptClosed || (!onHome && !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage)
+    // the private space's unlock prompt does, or that comes back to a folder
+    // open on it (keepFolder), and so does one made in another app unless Return to
+    // default page is on (#317).
+    private fun keepPageForHomePress(onHome: Boolean, promptClosed: Boolean, keepFolder: Boolean): Boolean =
+        promptClosed || keepFolder || (!onHome && !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage)
+
+    // Nebula: behind another app the launcher was stopped, or, with Home
+    // pressed before the app had covered it, is brought to the front.
+    private fun pressedInAnotherApp(intent: Intent): Boolean =
+        startedSinceResume || intent.flags and Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT != 0
+
+    // Nebula: whether the open folder is one to come back to from an app.
+    private fun keepsFolder(fromAnotherApp: Boolean): Boolean =
+        folderBehindLaunch.staysOpen(activeFolderPopup, fromAnotherApp, SystemClock.uptimeMillis())
+
+    // Nebula: a launch, once it is on its way. The private space's card is no
+    // folder, and Home closes it as before.
+    private fun noteFolderBehindLaunch() =
+        folderBehindLaunch.launched(activeFolderPopup?.takeUnless(privateSpaceCard::isCard))
 
     // A page change the user didn't ask for on the home screen itself (Return
     // to default page), made at once rather than scrolled.
@@ -4617,6 +4648,7 @@ class LauncherActivity :
                 viewModel.noteLaunch(app)
                 maybeAutoCloseDock()
                 maybeAutoCloseDrawer()
+                noteFolderBehindLaunch()
             }.onFailure {
                 Toast.makeText(this, getString(R.string.unable_to_launch, app.label), Toast.LENGTH_SHORT).show()
             }.isSuccess
@@ -4947,6 +4979,7 @@ class LauncherActivity :
                 onOpened()
                 maybeAutoCloseDock()
                 maybeAutoCloseDrawer()
+                noteFolderBehindLaunch()
             }.onFailure {
                 // A pin-only shortcut (an app's "add to home screen") doesn't
                 // outlive the install that pinned it: a reinstall and restore
@@ -5003,7 +5036,10 @@ class LauncherActivity :
             intent.sourceBounds = bounds
             if (opensStill()) intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
             runLogged("launch intent item") { startActivity(intent, options) }
-                .onSuccess { maybeAutoCloseDock() }
+                .onSuccess {
+                    maybeAutoCloseDock()
+                    noteFolderBehindLaunch()
+                }
                 .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
                 .isSuccess
         })
@@ -5104,7 +5140,10 @@ class LauncherActivity :
                 // screen. Before Android 12 there is no asking.
                 val opensScreen = android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S ||
                     preview.contentIntent?.isActivity == true
-                if (opensScreen) maybeAutoCloseDock()
+                if (opensScreen) {
+                    maybeAutoCloseDock()
+                    noteFolderBehindLaunch()
+                }
                 maybeAutoCloseDrawer()
                 opened()
             }
