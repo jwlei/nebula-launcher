@@ -1390,7 +1390,6 @@ class SettingsActivity : AppCompatActivity() {
             section.items.filterNot { it is SettingItem.Preview }
         }
         if (section == null) bindPreviewPane(null)
-        groupCards.underToolbar = section != null && section.items.none { it is SettingItem.Preview }
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
 
@@ -1680,6 +1679,7 @@ class SettingsActivity : AppCompatActivity() {
         val prefs = pagePrefs
         val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
+            groupCards.underPreview = false
             folderRows.follow(null, prefs, null)
             binding.previewFrame.visibility = View.GONE
             binding.previewPane.showsWallpaper = false
@@ -1687,6 +1687,7 @@ class SettingsActivity : AppCompatActivity() {
             updatePreviewBlur()
             return false
         }
+        groupCards.underPreview = true
         binding.previewFrame.visibility = View.VISIBLE
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true

@@ -14,13 +14,13 @@
     android:focusableInTouchMode="true"
     android:orientation="vertical">
 
-    <!-- A section's toolbar: a 56dp row right under the status bar,
+    <!-- A section's toolbar: a 48dp row right under the status bar,
          with its buttons 4dp in from the sides. Nebula: over the app
          bar, not in it, so the preview there can scroll away under it. -->
     <LinearLayout
         android:id="@+id/settingsToolbar"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="@dimen/touch_min"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingHorizontal="@dimen/space_xs">
@@ -48,7 +48,7 @@
                 android:id="@+id/settingsTitle"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:autoSizeMaxTextSize="@dimen/text_headline"
+                android:autoSizeMaxTextSize="@dimen/text_settings_titles"
                 android:autoSizeMinTextSize="@dimen/text_caption"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
@@ -58,7 +58,7 @@
                 android:maxLines="1"
                 android:text="@string/settings_title"
                 android:textColor="@color/settingsText"
-                android:textSize="@dimen/text_headline"
+                android:textSize="@dimen/text_settings_titles"
                 android:textStyle="bold" />
         </FrameLayout>
 
@@ -152,7 +152,7 @@
             </com.supernova.launcher.ui.settings.SettingsTabTitles>
 
             <!-- Pinned preview: section screens park their live
-                 preview here, over the list, on a card of its own 8dp under the toolbar, in the cards'
+                 preview here, over the list, on a card of its own 4dp under the toolbar, in the cards'
                  gutter. The frame's padding, not margins, holds it there
                  (margins of a hidden child count toward the bar's scroll
                  range). It stays there while the rows scroll under it. -->
@@ -162,7 +162,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/settings_gutter"
-                android:paddingTop="@dimen/space_sm"
+                android:paddingTop="@dimen/space_xs"
                 android:visibility="gone">
 
                 <com.supernova.launcher.ui.settings.preview.PreviewPane
