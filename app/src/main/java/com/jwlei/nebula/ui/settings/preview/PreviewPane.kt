@@ -171,6 +171,7 @@ class PreviewPane @JvmOverloads constructor(
             ScreenPart.of(width, preview.left + left * preview.scaleX, preview.left + right * preview.scaleX)
         }
         preview.inPart = screenPart != null
+        if (folded) preview.keepBarOffArrow()
     }
 
     // Nebula: the part of the card that stands for the screen, its corners as

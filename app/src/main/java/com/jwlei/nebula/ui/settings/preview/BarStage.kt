@@ -4,8 +4,11 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.DockShape
 import com.jwlei.nebula.ui.SearchBarConfig
+import com.jwlei.nebula.ui.SearchBarGap
 import com.jwlei.nebula.ui.SearchBarPlacement
+import com.jwlei.nebula.ui.settings.PreviewFold
 import com.jwlei.nebula.ui.settings.PreviewKind
+import kotlin.math.ceil
 
 // Nebula: what the home search bar's page shows its bar with: what the bar
 // stands by on the home screen, so its distance can be seen.
@@ -37,14 +40,37 @@ internal enum class BarStage {
         }
 
         // The preview whose room for the sample wallpaper's label this one
-        // has: under the dock's icons, or between the status bar's ends.
+        // has: at the foot, under the dock's icons or the lowest a bar at the
+        // top goes (FOOT_DP).
         fun labelledAs(kind: PreviewKind, prefs: LauncherPrefs): PreviewKind {
             if (kind != PreviewKind.SEARCH_BAR) return kind
             return when (of(prefs, onPage = true)) {
-                DOCK -> PreviewKind.DOCK
-                STATUS_BAR -> PreviewKind.HOME
+                DOCK, STATUS_BAR -> PreviewKind.DOCK
                 ALONE, NOWHERE -> kind
             }
+        }
+
+        // The room under a bar at the top at its lowest, the label's and the
+        // arrow's.
+        const val FOOT_DP = PreviewFold.ROOM_DP
+
+        // How far down from the card's top a bar gap dp from the status bar
+        // is, and what is left under it: the same card at every gap.
+        fun topMarginDp(gap: Int): Int = StatusBand.HEIGHT_DP + gap
+        fun footMarginDp(gap: Int): Int = FOOT_DP + SearchBarGap.MAX_DP - gap
+
+        // On the folded strip, how far in from the card's end the arrow's disc
+        // reaches (activity_settings.xml), and a little more.
+        const val ARROW_REACH_DP = 36
+
+        // That reach in a preview drawn at scale, rounded up.
+        fun arrowRoom(reachPx: Int, scale: Float): Int = if (scale > 0f) ceil(reachPx / scale).toInt() else 0
+
+        // The bar's left and right margins: its own at both sides, and clear
+        // of the arrow at the end.
+        fun sides(own: Int, arrow: Int, rtl: Boolean): Pair<Int, Int> {
+            val end = maxOf(own, arrow)
+            return if (rtl) end to own else own to end
         }
 
         private val BY_DOCK = setOf(SearchBarPlacement.DOCK_ABOVE, SearchBarPlacement.DOCK_BELOW)

@@ -16,6 +16,7 @@ import com.jwlei.nebula.ui.withShown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // What the search bar's page shows by its bar, and which distance it offers.
 class BarStageTest {
@@ -65,9 +66,38 @@ class BarStageTest {
     fun theWallpapersLabelStandsWhereThatPreviewHasRoom() {
         fun label(place: SearchBarPlacement) = BarStage.labelledAs(PreviewKind.SEARCH_BAR, prefs(place))
         assertEquals(PreviewKind.DOCK, label(SearchBarPlacement.DOCK_ABOVE))
-        assertEquals(PreviewKind.HOME, label(SearchBarPlacement.TOP))
+        assertEquals(PreviewKind.DOCK, label(SearchBarPlacement.TOP))
         assertEquals(PreviewKind.SEARCH_BAR, label(SearchBarPlacement.WIDGET))
         assertEquals(PreviewKind.FEED, BarStage.labelledAs(PreviewKind.FEED, prefs(SearchBarPlacement.TOP)))
+    }
+
+    // The label at the foot is 28dp tall, its 4dp off the card's edge with it.
+    @Test
+    fun aBarAtTheTopLeavesTheLabelItsRoom() {
+        for (gap in listOf(0, 6, 48)) {
+            assertEquals(24 + gap, BarStage.topMarginDp(gap))
+            assertTrue(BarStage.footMarginDp(gap) > 28, "gap $gap")
+            // The card is as tall at every gap.
+            assertEquals(102, BarStage.topMarginDp(gap) + BarStage.footMarginDp(gap))
+        }
+    }
+
+    @Test
+    fun onTheStripTheBarEndsShortOfTheArrow() {
+        assertEquals(16 to 36, BarStage.sides(own = 16, arrow = 36, rtl = false))
+        assertEquals(36 to 16, BarStage.sides(own = 16, arrow = 36, rtl = true))
+        // A bar further in than that stays, and so does one on an open card.
+        assertEquals(48 to 48, BarStage.sides(own = 48, arrow = 36, rtl = false))
+        assertEquals(16 to 16, BarStage.sides(own = 16, arrow = 0, rtl = true))
+    }
+
+    // The arrow is not drawn smaller with the preview.
+    @Test
+    fun aPreviewDrawnSmallerLeavesTheArrowMore() {
+        assertEquals(36, BarStage.arrowRoom(36, 1f))
+        assertEquals(72, BarStage.arrowRoom(36, 0.5f))
+        assertEquals(41, BarStage.arrowRoom(36, 0.9f - 0.01f))
+        assertEquals(0, BarStage.arrowRoom(36, 0f))
     }
 
     @Test
