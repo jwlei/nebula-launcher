@@ -82,7 +82,7 @@ object DrawerOpenCurve {
     fun keyboardProgress(progress: Float): Float =
         ((progress - KEYBOARD_START) / (1f - KEYBOARD_START)).coerceIn(0f, 1f)
 
-    // Nebula: dim is Wallpaper dim, 0-100 (LauncherPrefs.drawerBgDim): how
+    // Nebula: dim is Wallpaper dim, 0-100 (LauncherPrefs.drawer.drawerBgDim): how
     // dark the wallpaper is behind the open drawer, or behind a search window
     // (searchHold) while the drawer closes. Its default, 50, is the dim the
     // drawer always had. Upstream dims during the transition alone.

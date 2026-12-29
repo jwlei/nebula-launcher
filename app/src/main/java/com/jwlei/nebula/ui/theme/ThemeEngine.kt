@@ -46,7 +46,7 @@ enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
     // before Android 12, where the picker doesn't offer it.
     SYSTEM(R.color.accentSystem, R.style.ThemeOverlay_Nebula_System),
 
-    // Nebula: any colour, from the colour picker (LauncherPrefs.accentCustom),
+    // Nebula: any colour, from the colour picker (LauncherPrefs.colors.accentCustom),
     // laid over the Custom overlay's colours where Android 11+ lets them be
     // rewritten, else the nearest of the fixed ones (ThemeEngine.applyAccent).
     CUSTOM(R.color.accentCustom, R.style.ThemeOverlay_Nebula_Custom);

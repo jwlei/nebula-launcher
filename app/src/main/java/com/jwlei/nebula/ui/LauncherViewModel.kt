@@ -953,7 +953,8 @@ class LauncherViewModel(
     // theme change re-tints monochrome icons even though no icon-shape pref moved.
     private fun themedIconSignature(prefs: com.jwlei.nebula.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
-        return "${prefs.icons.themedIcons}|${prefs.icons.themedIconsAutogen}|${prefs.colors.paletteSource}|${prefs.colors.paletteSeed}|" +
+        return "${prefs.icons.themedIcons}|${prefs.icons.themedIconsAutogen}|" +
+            "${prefs.colors.paletteSource}|${prefs.colors.paletteSeed}|" +
             "${AccentTheme.accentKey(prefs)}|${prefs.colors.themeMode}|$night|${prefs.icons.themedIconLook}"
     }
 
@@ -1401,9 +1402,11 @@ class LauncherViewModel(
     ) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            if (
-                repository.resizeWidget(itemId, rect, prefs.home.gridCols, prefs.home.gridRows)
-            ) onSaved() else onRefused()
+            if (repository.resizeWidget(itemId, rect, prefs.home.gridCols, prefs.home.gridRows)) {
+                onSaved()
+            } else {
+                onRefused()
+            }
         }
     }
 

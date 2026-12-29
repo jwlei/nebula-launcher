@@ -4210,9 +4210,11 @@ class LauncherActivity :
         com.jwlei.nebula.ui.theme.SurfaceBorder
             .apply(binding.dockBar, resolvedDock.outline, resources.displayMetrics.density)
         // A moving page is held inside the background, corners and all.
-        binding.dockBar.corners = if (
-            prefs.dock.dockBgStyle == DockBgStyle.NONE
-        ) FloatArray(dockRadii.size) else dockRadii
+        binding.dockBar.corners = if (prefs.dock.dockBgStyle == DockBgStyle.NONE) {
+            FloatArray(dockRadii.size)
+        } else {
+            dockRadii
+        }
     }
 
     // Extra top padding that keeps the end icons clear of a behind-nav dock's
@@ -6941,9 +6943,11 @@ class LauncherActivity :
             appCatalog = viewModel.appCatalog(),
             showLabels = folderPrefs.folders.folderLabels,
             labelPrefs = folderPrefs,
-            iconScale = if (
-                folderPrefs.folders.folderMatchDesktop
-            ) folderPrefs.icons.iconScale else folderPrefs.folders.folderIconScale,
+            iconScale = if (folderPrefs.folders.folderMatchDesktop) {
+                folderPrefs.icons.iconScale
+            } else {
+                folderPrefs.folders.folderIconScale
+            },
             onClick = { openFolderMember(it, folderPrefs, { popup?.dismissForAction() }, openInPlace) },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to

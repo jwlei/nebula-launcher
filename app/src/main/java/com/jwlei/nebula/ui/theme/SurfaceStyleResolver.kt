@@ -262,9 +262,8 @@ object Styles {
         val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
-        val drawer = resolved(
-            SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawer.drawerBgOpacity, textFor = readable
-        )
+        val drawerOpacity = prefs.drawer.drawerBgOpacity
+        val drawer = resolved(SurfaceId.DRAWER, drawerLegacy, themeText, drawerOpacity, textFor = readable)
 
         // Nebula: the drawer's, but for what their own style sets (Search by
         // index, the drawer dock).

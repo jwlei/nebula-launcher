@@ -35,26 +35,26 @@ object BackdropStrength {
 
     // The others keep theirs in their style (blurInStyle), or have none.
     private val held = mapOf(
-        SurfaceId.HOME to Held(Pref.homeBgBlur, { it.home.homeBgBlur }) { prefs, to -> prefs.withHome {
-            copy(homeBgBlur = to)
-        } },
-        SurfaceId.DOCK to Held(Pref.dockBgBlur, { it.dock.dockBgBlur }) { prefs, to -> prefs.withDock {
-            copy(dockBgBlur = to)
-        } },
+        SurfaceId.HOME to Held(Pref.homeBgBlur, { it.home.homeBgBlur }) { prefs, to ->
+            prefs.withHome { copy(homeBgBlur = to) }
+        },
+        SurfaceId.DOCK to Held(Pref.dockBgBlur, { it.dock.dockBgBlur }) { prefs, to ->
+            prefs.withDock { copy(dockBgBlur = to) }
+        },
         SurfaceId.FOLDER to
             Held(Pref.folderBgBlur, { it.folders.folderBgBlur }) { prefs, to ->
                 prefs.withFolders { copy(folderBgBlur = to) }
             },
-        SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.menu.popupBgBlur }) { prefs, to -> prefs.withMenu {
-            copy(popupBgBlur = to)
-        } },
+        SurfaceId.POPUP to Held(Pref.popupBgBlur, { it.menu.popupBgBlur }) { prefs, to ->
+            prefs.withMenu { copy(popupBgBlur = to) }
+        },
         SurfaceId.SEARCH_BAR to
-            Held(Pref.searchBarBgBlur, { it.search.searchBarBgBlur }) { prefs, to -> prefs.withSearch {
-                copy(searchBarBgBlur = to)
-            } },
-        SurfaceId.CARDS to Held(Pref.cardsBgBlur, { it.colors.cardsBgBlur }) { prefs, to -> prefs.withColors {
-            copy(cardsBgBlur = to)
-        } },
+            Held(Pref.searchBarBgBlur, { it.search.searchBarBgBlur }) { prefs, to ->
+                prefs.withSearch { copy(searchBarBgBlur = to) }
+            },
+        SurfaceId.CARDS to Held(Pref.cardsBgBlur, { it.colors.cardsBgBlur }) { prefs, to ->
+            prefs.withColors { copy(cardsBgBlur = to) }
+        },
         SurfaceId.DRAWER_SEARCH_BAR to Held(
             Pref.drawerSearchBarBgBlur, { it.drawer.drawerSearchBarBgBlur }
         ) { prefs, to ->

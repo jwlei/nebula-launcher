@@ -846,9 +846,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             slot.visibility = if (index < perPage) VISIBLE else GONE
         }
         sizeIcons(
-            if (
-                prefs.dock.dockMatchDesktop
-            ) prefs.icons.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
+            if (prefs.dock.dockMatchDesktop) {
+                prefs.icons.iconScale * desktopDrawnFit(prefs)
+            } else {
+                prefs.dock.dockIconScale
+            }
         )
         // The dock's own switch alone, as on the real dock, and its colour:
         // the background's text, else the wallpaper's light default.
@@ -923,9 +925,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderNameRow?.visibility = if (prefs.folders.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folders.folderShowCount) VISIBLE else GONE
         val glass = com.jwlei.nebula.data.GlassPrefs.folder(prefs)
-        folderCard?.elevation = if (
-            prefs.folders.folderShadow && glass == null
-        ) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
+        folderCard?.elevation = if (prefs.folders.folderShadow && glass == null) {
+            dp(FOLDER_ELEVATION_DP).toFloat()
+        } else {
+            0f
+        }
         // Radius rides the style config, so the slider lands here too, as
         // the window reads it (a folder drawn as another surface keeps the
         // stock card's); so do its opacity and border.
@@ -1590,9 +1594,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (!com.jwlei.nebula.ui.DockShape.screenCornered(prefs, edges, screenCorners())) return 0
         val width = resources.displayMetrics.widthPixels
         val count = prefs.dock.dockCount.coerceAtLeast(1)
-        val scale = if (
-            prefs.dock.dockMatchDesktop
-        ) prefs.icons.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
+        val scale = if (prefs.dock.dockMatchDesktop) {
+            prefs.icons.iconScale * desktopDrawnFit(prefs)
+        } else {
+            prefs.dock.dockIconScale
+        }
         val slotWidth = (width - 2 * frame.padSide) / count
         val box = IconFitRoom.dockBoxPx((dp(ICON_BASE_DP) * scale).toInt(), slotWidth.coerceAtLeast(1))
         val iconTop = frame.padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)

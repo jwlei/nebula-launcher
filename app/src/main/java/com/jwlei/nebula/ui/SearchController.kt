@@ -12,6 +12,7 @@ import androidx.core.widget.doAfterTextChanged
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.databinding.ActivityLauncherBinding
 import com.jwlei.nebula.databinding.ViewSearchOverlayBinding
 import com.jwlei.nebula.runLogged
@@ -43,6 +44,12 @@ internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<Str
     search.searchWindowMode.floats -> queries.take(WINDOW_HISTORY_LIMIT)
     else -> queries
 }
+
+private fun LauncherViewModel.searchPrefs(): SearchPrefs = state.value.prefs.search
+
+// The colours the search window is drawn from, for the key of what it wears.
+private fun LauncherPrefs.colorKey(): List<Any> =
+    colors.run { listOf(styleConfig, paletteSource, paletteSeed, accentColor, accentCustom) }
 
 // Owns the global search overlay: ViewStub-lazy inflation, the orchestrator
 // and its providers, the results adapter, and IME choreography. Launch paths
@@ -409,7 +416,7 @@ class SearchController(
             windowMode() && barGrow?.fits(bar, growsUp()) == true
 
     private fun barCorner(): Float {
-        val config = SearchBarConfig.decode(viewModel.state.value.prefs.search.searchBarConfig).desktop
+        val config = SearchBarConfig.decode(viewModel.searchPrefs().searchBarConfig).desktop
         return binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
     }
 
@@ -590,9 +597,7 @@ class SearchController(
             PhoneSettingsProvider(context),
             // Nebula: "Open in <app>" for a site an installed app handles.
             com.jwlei.nebula.search.SiteAppProvider(context),
-            ContactSearchProvider(
-                context.applicationContext, { viewModel.state.value.prefs.search.searchContactCards }
-            ) {
+            ContactSearchProvider(context.applicationContext, { viewModel.searchPrefs().searchContactCards }) {
                 ContactInApp.app(viewModel, it)
             }
         )
@@ -646,9 +651,8 @@ class SearchController(
         surface.adapter.settled = surface.orchestrator.settled
         // What stayed put over the empty window's list goes with it.
         surface.head?.clear()
-        surface.adapter.submitResults(
-            surface.lastResults, query, topHit(surface, query), prefs, prefs.search.searchAppsOneRow
-        )
+        val oneRow = prefs.search.searchAppsOneRow
+        surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, oneRow)
     }
 
     // The list's colors and column count, per surface and only when the
@@ -663,8 +667,7 @@ class SearchController(
             it.decorateIcon = decorateIcon
         }
         val key = listOf(
-            prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.colors.accentColor,
-            prefs.colors.accentCustom,
+            prefs.colorKey(),
             prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.labels.labelConfig, columns,
             // The drawer's text turns to the wallpaper's below a third opaque.
             prefs.drawer.drawerBgOpacity
@@ -954,8 +957,7 @@ class SearchController(
         val prefs = viewModel.state.value.prefs
         val key = listOf(
             prefs.search.searchBarConfig, prefs.icons.themedIcons,
-            prefs.colors.styleConfig, prefs.colors.paletteSource, prefs.colors.paletteSeed, prefs.colors.accentColor,
-            prefs.colors.accentCustom,
+            prefs.colorKey(),
             prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.search.searchWindowMode,
             prefs.search.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
         )

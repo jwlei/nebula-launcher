@@ -64,9 +64,9 @@ class WidgetGridPreview(context: Context) : View(context) {
         text.color = look.text
         outline = look.outline
         padding = WidgetRoom.padding(prefs)
-        if (
-            old == null || old.home.gridCols != prefs.home.gridCols || old.home.gridRows != prefs.home.gridRows
-        ) requestLayout()
+        if (old == null || old.home.gridCols != prefs.home.gridCols || old.home.gridRows != prefs.home.gridRows) {
+            requestLayout()
+        }
         invalidate()
     }
 

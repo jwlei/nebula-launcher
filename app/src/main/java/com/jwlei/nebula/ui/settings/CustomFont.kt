@@ -68,17 +68,21 @@ internal object CustomFont {
         return prefs
             .withLabels {
                 copy(
-                    labelFont = if (
-                        prefs.labels.labelFont == LabelFont.OWN
-                    ) LabelFont.DEFAULT else prefs.labels.labelFont,
+                    labelFont = if (prefs.labels.labelFont == LabelFont.OWN) {
+                        LabelFont.DEFAULT
+                    } else {
+                        prefs.labels.labelFont
+                    },
                     labelConfig = if (cleared == labels) prefs.labels.labelConfig else cleared.encode()
                 )
             }
             .withHome {
                 copy(
-                    homeScreens = if (
-                        list == screens.list
-                    ) prefs.home.homeScreens else screens.copy(list = list).encode()
+                    homeScreens = if (list == screens.list) {
+                        prefs.home.homeScreens
+                    } else {
+                        screens.copy(list = list).encode()
+                    }
                 )
             }
     }

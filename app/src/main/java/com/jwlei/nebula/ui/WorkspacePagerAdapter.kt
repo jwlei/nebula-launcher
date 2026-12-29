@@ -431,17 +431,19 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             }
         val prefs = state.prefs
         return "$items|$stack|${prefs.home.gridRows}x${prefs.home.gridCols}|${prefs.icons.iconScale}|" +
-            "${prefs.labels.showLabels}|${prefs.home.subgrid}|${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV}|" +
+            "${prefs.labels.showLabels}|${prefs.home.subgrid}|" +
+            "${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV}|" +
             "${WidgetRoom.margin(prefs)},${prefs.widgets.widgetCornerRadius}|" +
-            "${prefs.labels.labelSize},${prefs.labels.labelColor},${prefs.labels.labelShadow},${prefs.labels.labelFont},${prefs.labels.labelSingleLine}|" +
-            "${prefs.labels.labelShadowColor},${prefs.labels.labelShadowStrength},${LabelConfig.decode(
-                prefs.labels.labelConfig
-            ).home}|" +
+            "${prefs.labels.labelSize},${prefs.labels.labelColor},${prefs.labels.labelShadow}," +
+            "${prefs.labels.labelFont},${prefs.labels.labelSingleLine}|" +
+            "${prefs.labels.labelShadowColor},${prefs.labels.labelShadowStrength}," +
+            "${LabelConfig.decode(prefs.labels.labelConfig).home}|" +
             "${prefs.icons.iconSwipeIndicator}|" +
             // A rotation changes the padding and the cell arithmetic below,
             // and nothing in the prefs announces it.
             "${host.landscape()}|" +
-            "${prefs.folders.folderPreviewStyle}|${prefs.badge.badgeColor},${prefs.badge.badgePosition},${prefs.badge.badgeScale}|" +
+            "${prefs.folders.folderPreviewStyle}|" +
+            "${prefs.badge.badgeColor},${prefs.badge.badgePosition},${prefs.badge.badgeScale}|" +
             // Folder icon appearance: the dock's signature takes every pref,
             // and without these a page kept its old plates until a restart.
             "${prefs.folders.folderIconShape},${prefs.folders.folderIconOutline}," +
@@ -454,7 +456,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             "${prefs.folders.folderColumns},${prefs.folders.folderMode}," +
             "${prefs.folders.folderIconScale},${prefs.folders.folderMatchDesktop}," +
             "${prefs.colors.styleConfig}|" +
-            "${prefs.badge.badgeTextColor},${prefs.badge.badgeCornerRadius},${prefs.badge.badgeOutline},${prefs.badge.badgeOnCorner}|" +
+            "${prefs.badge.badgeTextColor},${prefs.badge.badgeCornerRadius}," +
+            "${prefs.badge.badgeOutline},${prefs.badge.badgeOnCorner}|" +
             // The rest of the badge settings belong here too. They were
             // missing, and the only thing that applied them was the badge
             // collector rebuilding the world on every return to home - so

@@ -19,9 +19,8 @@ object RecentSearches {
         prefs.search.searchHistory && (DrawerExtras.of(prefs).searchHistoryApart || !prefs.search.searchPrivateKeyboard)
 
     // Recent searches turned on or off.
-    fun keeping(prefs: LauncherPrefs, on: Boolean): LauncherPrefs = apart(prefs.withSearch {
-        copy(searchHistory = on)
-    })
+    fun keeping(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
+        apart(prefs.withSearch { copy(searchHistory = on) })
 
     // Keyboard learns from searches turned on or off: what is kept stays as it was.
     fun learning(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =

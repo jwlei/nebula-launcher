@@ -21,7 +21,7 @@ import kotlinx.serialization.json.intOrNull
 // never read, or a flag a newer setting replaced. What one meant is carried
 // into the setting that replaced it, once as the store opens (Migration) and
 // as a backup is read (fromBackup), so neither changes what is drawn. The
-// fields went to make room: LauncherPrefs is at the JVM's argument limit.
+// fields went to make room, while LauncherPrefs was one class at its limit.
 object RetiredPrefs {
 
     private enum class Kind { BOOL, TEXT, INT }
@@ -112,9 +112,11 @@ object RetiredPrefs {
         },
         // Isolate tabs on: every tab that never chose took its apps out of All.
         { p, old ->
-            if (old.on("drawer_isolate_tabs")) p.withDrawer {
-                copy(drawerGroups = p.drawer.drawerGroups.map(::isolated).toSet())
-            } else p
+            if (old.on("drawer_isolate_tabs")) {
+                p.withDrawer { copy(drawerGroups = p.drawer.drawerGroups.map(::isolated).toSet()) }
+            } else {
+                p
+            }
         },
         { p, old ->
             when (old.flag("drawer_pull_to_search")) {
@@ -182,7 +184,7 @@ object RetiredPrefs {
         return target
     }
 
-    private fun fieldOf(key: String): String = key.split('_').let { words ->
+    internal fun fieldOf(key: String): String = key.split('_').let { words ->
         words.first() + words.drop(1).joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
     }
 

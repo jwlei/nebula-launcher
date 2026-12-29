@@ -343,14 +343,17 @@ class BackupRoundTripTest {
     fun aBackupFromBeforeTheGroupsRestoresAndIsWrittenTheSame() {
         val raw = checkNotNull(javaClass.getResource("/settings-before-groups.json")).readText()
         val old = Json.parseToJsonElement(raw).jsonObject
-        assertEquals(old.keys, PrefFields.all.toSet())
+        val retired = RetiredPrefs.keys.map(RetiredPrefs::fieldOf).toSet()
+        assertEquals("gone without RetiredPrefs", emptySet<String>(), old.keys - PrefFields.all.toSet() - retired)
+        val kept = old.filterKeys { it !in retired }
 
         val restored = json.decodeFromString(LauncherPrefs.serializer(), raw)
-        assertEquals(old, json.encodeToJsonElement(LauncherPrefs.serializer(), restored))
-        assertEquals(old, Json.parseToJsonElement(json.encodeToString(LauncherPrefs.serializer(), restored)))
+        val written = Json.parseToJsonElement(json.encodeToString(LauncherPrefs.serializer(), restored)).jsonObject
+        assertEquals("side by side, in no group", PrefFields.all.toSet(), written.keys)
+        assertEquals(kept, written.filterKeys { it in kept })
 
         val stored = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, restored) }
-        Pref.all.forEach { spec ->
+        Pref.all.filter { it.field in kept }.forEach { spec ->
             val inBackup = old.getValue(spec.field)
             val value = checkNotNull(stored[spec.key]) { "${spec.field} wasn't written" }
             val expected = if (value is Set<*>) {

@@ -55,9 +55,11 @@ class IconFitHint(private val context: Context) {
         )
         val rows = prefs.drawer.drawerRows
         val height = IconFitRoom.drawerHeightPx
-        val rowPx = if (
-            prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_GRID && rows > 0 && height > 0
-        ) height / rows else 0
+        val rowPx = if (prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_GRID && rows > 0 && height > 0) {
+            height / rows
+        } else {
+            0
+        }
         return IconFitRoom.drawerFitted(
             width / columns, dp(TILE_PADDING_H_DP), rowPx, (dp(ICON_BASE_DP) * scale).toInt()
         )

@@ -63,7 +63,7 @@ object WorkspaceGeometry {
     @Volatile
     var allowSubgrid: Boolean = false
 
-    // Nebula: Grid precision (LauncherPrefs.widgetPrecision), published the
+    // Nebula: Grid precision (LauncherPrefs.widgets.widgetPrecision), published the
     // same way: a large icon stands on the half cells it gives, with subgrid
     // off too (halvesFor).
     @Volatile

@@ -1456,11 +1456,9 @@ class WidgetController(
         WidgetAddTrail.step("placed")
         when (val target = pending.target) {
             is Target.Workspace -> {
-                val prefs = viewModel.state.value.prefs
-                val (cellWidth, cellHeight) = host.currentCellSizePx()
-                val spans = WidgetSizing.defaultSpans(
-                    activity, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
-                )
+                val grid = viewModel.state.value.prefs.home
+                val (cellW, cellH) = host.currentCellSizePx()
+                val spans = WidgetSizing.defaultSpans(activity, info, cellW, cellH, grid.gridCols, grid.gridRows)
                 viewModel.addWidget(
                     page = target.page,
                     cellX = target.cellX,

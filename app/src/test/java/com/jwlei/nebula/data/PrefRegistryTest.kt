@@ -31,6 +31,16 @@ class PrefRegistryTest {
         assertEquals(fields.toSet(), registered.toSet())
     }
 
+    // Nebula: what a merge adds to LauncherPrefs itself, as upstream has its
+    // settings, must move. And a class with too many settings compiles, then
+    // crashes the app as it loads (PrefGroups.kt has the real limit).
+    @Test
+    fun `every setting stands in a group and no group is near the limit`() {
+        assertEquals("move these to their group in PrefGroups.kt", emptyList<String>(), PrefFields.ungrouped)
+        val full = PrefFields.groups.filterValues { it.size > MOST_IN_A_GROUP }.keys
+        assertEquals("split these in two, as their settings pages are", emptySet<String>(), full)
+    }
+
     // Nebula: a renamed key or a changed type loses what everyone stored, and
     // a changed default changes the setup of everyone who never chose.
     @Test
@@ -209,6 +219,9 @@ class PrefRegistryTest {
     }
 
     private companion object {
+        // Half of what a data class can hold.
+        const val MOST_IN_A_GROUP = 120
+
         // key:NAME,NAME for each enum setting (a long one over several
         // entries). A constant renamed or removed turns the setting of
         // everyone who chose it back to the default.

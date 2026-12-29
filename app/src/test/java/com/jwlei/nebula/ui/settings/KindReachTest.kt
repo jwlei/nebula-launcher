@@ -18,7 +18,10 @@ class KindReachTest {
 
     private fun reach(
         style: StyleConfig, group: SurfaceGroup, dock: DockBgStyle = DockBgStyle.ROUNDED, list: Boolean = false
-    ) = KindReach.of(LauncherPrefs(colors = ColorPrefs(styleConfig = style.encode()), dock = DockPrefs(dockBgStyle = dock)), group, list)
+    ) = KindReach.of(
+        LauncherPrefs(colors = ColorPrefs(styleConfig = style.encode()), dock = DockPrefs(dockBgStyle = dock)),
+        group, list
+    )
 
     @Test
     fun allFollowUntilOneHasItsOwn() {

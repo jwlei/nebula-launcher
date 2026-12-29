@@ -29,7 +29,8 @@ class SearchHeadsTest {
         toggle(10),
         SettingItem.Header(18),
         toggle(11).searchableBy(WORDS)
-    ) + (12..16).map { toggle(it).waitsOn(11) { !it.badge.badges }.nested() } + toggle(17).waitsOn(11) { !it.badge.badges }
+    ) + (12..16).map { toggle(it).waitsOn(11) { !it.badge.badges }.nested() } +
+        toggle(17).waitsOn(11) { !it.badge.badges }
 
     // As on Dock: every row waits on the page's switch, none is nested under it.
     private val dock: List<SettingItem> = listOf(toggle(20)) +

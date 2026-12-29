@@ -6,7 +6,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 
 // Nebula: the accent as the prefs have it, a Custom colour included
-// (AccentColor.CUSTOM, LauncherPrefs.accentCustom), and the settings
+// (AccentColor.CUSTOM, LauncherPrefs.colors.accentCustom), and the settings
 // screens' own. ThemeEngine keeps the fixed accents' overlays.
 object AccentTheme {
 

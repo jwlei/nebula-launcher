@@ -1169,7 +1169,9 @@ object SettingsCatalogue {
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).drawerRememberScroll },
                     set = { on -> viewModel.editDrawerExtras { copy(drawerRememberScroll = on) } },
                     subtitle = R.string.drawer_remember_scroll_summary
-                ).hiddenWhen { dependsOn(R.string.drawer_remember_position, !it.drawer.drawerRememberPosition) }.nested(),
+                ).hiddenWhen {
+                    dependsOn(R.string.drawer_remember_position, !it.drawer.drawerRememberPosition)
+                }.nested(),
                 SettingItem.Toggle(
                     R.string.drawer_remember_every_tab,
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).drawerRememberEveryTab },
@@ -1801,7 +1803,11 @@ object SettingsCatalogue {
                     R.string.icon_shape,
                     subtitle = { context.getString(EnumLabels.of(it.icons.iconShape)) },
                     onClick = actions.pickIconShape
-                ).resettable(RowReset({ a, b -> a.icons.iconShape != b.icons.iconShape }) { viewModel.setIconShape(it.icons.iconShape) }),
+                ).resettable(
+                    RowReset({ a, b -> a.icons.iconShape != b.icons.iconShape }) {
+                        viewModel.setIconShape(it.icons.iconShape)
+                    }
+                ),
                 SettingItem.Slider(
                     R.string.icon_size,
                     min = Pref.ICON_PERCENT_MIN, max = 200,

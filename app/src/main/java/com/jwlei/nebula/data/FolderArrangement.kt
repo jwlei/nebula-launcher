@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 // Nebula: how the apps in a folder's icon are arranged: a style, or the first
 // app larger than the rest, which for all folders is kept as a switch that
-// takes every style's place (LauncherPrefs.folderPrioritizeFirst). One value,
+// takes every style's place (LauncherPrefs.folders.folderPrioritizeFirst). One value,
 // so both are picked in one place and a folder's own (FolderLook.iconApps) is
 // over both (#13).
 @Serializable
@@ -22,8 +22,10 @@ data class FolderArrangement(
 
         // The Folders page's.
         fun of(prefs: LauncherPrefs): FolderArrangement =
-            if (
-                prefs.folders.folderPrioritizeFirst
-            ) FIRST_LARGER else FolderArrangement(prefs.folders.folderPreviewStyle)
+            if (prefs.folders.folderPrioritizeFirst) {
+                FIRST_LARGER
+            } else {
+                FolderArrangement(prefs.folders.folderPreviewStyle)
+            }
     }
 }

@@ -8,12 +8,12 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: the corners of the dock's background, which are two settings. Its
 // Corner radius, 0 to FULL_DP, which is fully round; and Round bottom corners
-// (LauncherPrefs.dockBgPill), whether its bottom corners take that radius too
+// (LauncherPrefs.dock.dockBgPill), whether its bottom corners take that radius too
 // where the dock runs to the bottom edge. Without, they are square there, or
 // the screen's own (DockShape); a dock off the edge is as round all the way
 // round either way. The radius is kept where it was before the two were set
 // apart: with round bottom corners as the pill's own (none for Full), without
-// as LauncherPrefs.dockBgRadius.
+// as LauncherPrefs.dock.dockBgRadius.
 object DockPill {
 
     private const val RADIUS_DP = 999

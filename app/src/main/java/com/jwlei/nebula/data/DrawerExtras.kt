@@ -55,7 +55,7 @@ data class DrawerExtras(
     val drawerRememberEveryTab: Boolean = false,
     // Swipe between tabs in the Horizontal pages style (ui/DrawerPageTabs):
     // a swipe past a tab's last page goes on to the next tab. The other
-    // styles' switch is LauncherPrefs.drawerTabsNoSwipe.
+    // styles' switch is LauncherPrefs.drawer.drawerTabsNoSwipe.
     val drawerPagesSwipeTabs: Boolean = false,
     // Under App drawer's Favorites row, Number of rows: how many
     // (ui/DrawerTopRows). One as it always was.
@@ -67,7 +67,7 @@ data class DrawerExtras(
     // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
     val drawerScreenCorners: Boolean = false,
     // Animations' App drawer closing, under App drawer opening
-    // (LauncherPrefs.drawerTransition).
+    // (LauncherPrefs.drawer.drawerTransition).
     val drawerClosing: com.jwlei.nebula.ui.DrawerClosing = com.jwlei.nebula.ui.DrawerClosing.SAME,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
