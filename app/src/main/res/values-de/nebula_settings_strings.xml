@@ -835,6 +835,9 @@
     <string name="search_bar_place_fixed">Zurück an den festen Platz</string>
     <string name="search_bar_free">Frei platziert, auf einer Seite</string>
     <string name="search_bar_free_hint">Die Suchleiste ist jetzt nur auf einer Seite. Halte sie gedrückt, um sie zu verschieben oder ihre Größe zu ändern.</string>
+    <string name="search_bar_dock_gap">Abstand zum Dock</string>
+    <string name="search_bar_top_gap">Abstand von oben</string>
+    <string name="search_bar_gap_keywords">abstand, lücke, zwischenraum, rand, näher, dock</string>
     <string name="search_bar_removed">Suchleiste ausgeschaltet</string>
     <string name="search_window_low">Fenster über der Tastatur</string>
     <string name="search_window_hint">„Suchen“ im Suchfenster anzeigen</string>

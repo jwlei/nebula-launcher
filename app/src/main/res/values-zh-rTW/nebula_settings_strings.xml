@@ -826,6 +826,9 @@
     <string name="search_bar_place_fixed">恢復固定位置</string>
     <string name="search_bar_free">自由放置，僅在一個頁面</string>
     <string name="search_bar_free_hint">搜尋列現在只在一個頁面上。長按即可移動或調整大小。</string>
+    <string name="search_bar_dock_gap">與 Dock 的距離</string>
+    <string name="search_bar_top_gap">與頂端的距離</string>
+    <string name="search_bar_gap_keywords">距離, 間距, 間隔, 外距, 靠近, dock</string>
     <string name="search_bar_removed">搜尋列已關閉</string>
     <string name="search_window_low">鍵盤上方的視窗</string>
     <string name="search_window_hint">在搜尋視窗中顯示「搜尋」</string>

@@ -827,6 +827,9 @@
     <string name="search_bar_place_fixed">固定位置に戻す</string>
     <string name="search_bar_free">1つのページに自由に配置</string>
     <string name="search_bar_free_hint">検索バーは1つのページだけに表示されます。長押しすると移動やサイズ変更ができます。</string>
+    <string name="search_bar_dock_gap">ドックとの間隔</string>
+    <string name="search_bar_top_gap">上端との間隔</string>
+    <string name="search_bar_gap_keywords">距離, 間隔, 隙間, 余白, 近づける, ドック</string>
     <string name="search_bar_removed">検索バーをオフにしました</string>
     <string name="search_window_low">キーボードの上のウィンドウ</string>
     <string name="search_window_hint">検索ウィンドウに「検索」と表示</string>

@@ -835,6 +835,9 @@
     <string name="search_bar_place_fixed">Sabit yerine döndür</string>
     <string name="search_bar_free">Serbest yerleştirilmiş, tek sayfada</string>
     <string name="search_bar_free_hint">Arama çubuğu artık yalnızca bir sayfada. Taşımak veya yeniden boyutlandırmak için basılı tutun.</string>
+    <string name="search_bar_dock_gap">Dock\'a uzaklık</string>
+    <string name="search_bar_top_gap">Üstten uzaklık</string>
+    <string name="search_bar_gap_keywords">uzaklık, mesafe, boşluk, aralık, daha yakın, dock</string>
     <string name="search_bar_removed">Arama çubuğu kapatıldı</string>
     <string name="search_window_low">Klavyenin üstünde pencere</string>
     <string name="search_window_hint">Arama penceresinde “Ara” yazısını göster</string>

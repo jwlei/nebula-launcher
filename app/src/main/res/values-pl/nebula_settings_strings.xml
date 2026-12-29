@@ -851,6 +851,9 @@
     <string name="search_bar_place_fixed">Wróć na stałe miejsce</string>
     <string name="search_bar_free">Umieszczony dowolnie, na jednej stronie</string>
     <string name="search_bar_free_hint">Pasek wyszukiwania jest teraz tylko na jednej stronie. Przytrzymaj go, aby go przenieść lub zmienić rozmiar.</string>
+    <string name="search_bar_dock_gap">Odstęp od docku</string>
+    <string name="search_bar_top_gap">Odstęp od góry</string>
+    <string name="search_bar_gap_keywords">odległość, odstęp, przerwa, margines, bliżej, dock</string>
     <string name="search_bar_removed">Wyłączono pasek wyszukiwania</string>
     <string name="search_window_low">Okno nad klawiaturą</string>
     <string name="search_window_hint">Pokazuj „Szukaj” w oknie wyszukiwania</string>

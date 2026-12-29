@@ -850,6 +850,9 @@
     <string name="search_bar_place_fixed">Zpět na pevné místo</string>
     <string name="search_bar_free">Volně umístěné, na jedné stránce</string>
     <string name="search_bar_free_hint">Vyhledávací pole je teď jen na jedné stránce. Podržením ho přesunete nebo změníte jeho velikost.</string>
+    <string name="search_bar_dock_gap">Vzdálenost od doku</string>
+    <string name="search_bar_top_gap">Vzdálenost shora</string>
+    <string name="search_bar_gap_keywords">vzdálenost, mezera, odstup, okraj, blíž, dok</string>
     <string name="search_bar_removed">Vyhledávací pole vypnuto</string>
     <string name="search_window_low">Okno nad klávesnicí</string>
     <string name="search_window_hint">Zobrazit „Hledat“ v okně vyhledávání</string>

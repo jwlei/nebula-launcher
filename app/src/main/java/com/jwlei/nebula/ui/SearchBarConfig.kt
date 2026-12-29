@@ -92,7 +92,11 @@ data class DesktopSearchBarConfig(
     // How frosted, 0 (clear) to 100 (frosted).
     val glassFrost: Int = 0,
     // The colour over the glass as ARGB hex, its opacity in it; "" = none.
-    val glassTint: String = ""
+    val glassTint: String = "",
+    // Nebula: its distance in dp from the dock under it (DOCK_ABOVE) and from
+    // the status bar (TOP); null is where it always stood (SearchBarGap).
+    val dockGap: Int? = null,
+    val topGap: Int? = null
 ) {
     // Its Glass setting, as PaneGlass reads and edits it.
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)

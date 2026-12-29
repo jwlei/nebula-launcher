@@ -1382,7 +1382,8 @@ object SettingsCatalogue {
                 }.shownFor(LauncherMode.GRID),
                 HomeBarNotes.replaced(context),
                 HomeBarNotes.noPlace(context),
-                desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID),
+                desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID)
+            ) + searchBars.gaps.map { it.shownFor(LauncherMode.GRID).nested() } + listOf(
                 // Nebula: what is in it, before how it looks.
                 SettingItem.Header(R.string.group_bar_contents),
                 SettingItem.Toggle(

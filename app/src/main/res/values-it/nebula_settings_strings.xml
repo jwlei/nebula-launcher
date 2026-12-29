@@ -843,6 +843,9 @@
     <string name="search_bar_place_fixed">Torna alla posizione fissa</string>
     <string name="search_bar_free">In posizione libera, in una pagina</string>
     <string name="search_bar_free_hint">Ora la barra di ricerca è in una sola pagina. Tienila premuta per spostarla o ridimensionarla.</string>
+    <string name="search_bar_dock_gap">Distanza dal dock</string>
+    <string name="search_bar_top_gap">Distanza dall’alto</string>
+    <string name="search_bar_gap_keywords">distanza, spazio, spaziatura, margine, più vicino, dock</string>
     <string name="search_bar_removed">Barra di ricerca disattivata</string>
     <string name="search_window_low">Finestra sopra la tastiera</string>
     <string name="search_window_hint">Mostra “Cerca” nella finestra di ricerca</string>

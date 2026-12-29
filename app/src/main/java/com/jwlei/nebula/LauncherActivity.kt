@@ -4000,7 +4000,9 @@ class LauncherActivity :
         val barConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dock.dockEnabled)
         val topBar = if (slot == BarSlot.TOP) {
-            BottomChrome.topBar(resources.displayMetrics.density, systemInsets.top)
+            BottomChrome.topBar(
+                resources.displayMetrics.density, systemInsets.top, com.jwlei.nebula.ui.SearchBarGap.top(barConfig)
+            )
         } else {
             null
         }
@@ -4090,7 +4092,8 @@ class LauncherActivity :
                 indicatorOn = prefs.home.pageIndicatorStyle != IndicatorStyle.NONE,
                 pagePadding = pagePaddingVPx(prefs.home.desktopPaddingV, density, isLandscape),
                 sideBySide = sideBySide,
-                dockLift = frame.lift
+                dockLift = frame.lift,
+                barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density)
             )
         )
         val dockParams = binding.dockBar.layoutParams as ViewGroup.MarginLayoutParams
