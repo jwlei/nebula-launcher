@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
@@ -15,7 +16,9 @@ import com.jwlei.nebula.data.IconShape
 
 // One icon shape in Edit's row of shapes: the shape itself, filled, in a
 // box that rings when it is the pick. `outlined` draws it as an outline
-// instead - Default, which follows the launcher's shape.
+// instead - Default, which follows the launcher's shape. Nebula: System, the
+// phone's shape, and Custom are dashed, as in the Icons page's sheet: a phone
+// with round icons had two filled circles in the row, System's and Circle.
 class ShapeSwatchView(context: Context) : View(context) {
 
     var shape: IconShape = IconShape.SYSTEM
@@ -30,6 +33,7 @@ class ShapeSwatchView(context: Context) : View(context) {
         style = Paint.Style.STROKE
         strokeWidth = RING_DP * density
     }
+    private val dash = shapeDash(density)
     private val box = RectF()
 
     override fun onDraw(canvas: Canvas) {
@@ -43,6 +47,8 @@ class ShapeSwatchView(context: Context) : View(context) {
         fill.color = fillColor
         fill.style = if (outlined) Paint.Style.STROKE else Paint.Style.FILL
         fill.strokeWidth = OUTLINE_DP * density
+        fill.pathEffect = dash.takeIf { !outlined && shape.isDashed }
+        if (fill.pathEffect != null) fill.style = Paint.Style.STROKE
         canvas.drawPath(path, fill)
         if (isSelected) {
             val inset = ring.strokeWidth / 2f
@@ -64,6 +70,15 @@ class ShapeSwatchView(context: Context) : View(context) {
         const val CORNER_DP = 14f
     }
 }
+
+// Nebula: the shapes that are no fixed one, drawn in a dashed outline wherever
+// shapes are picked from: the phone's, and the one the user makes.
+val IconShape.isDashed: Boolean get() = this == IconShape.SYSTEM || this == IconShape.CUSTOM
+
+fun shapeDash(density: Float) = DashPathEffect(floatArrayOf(DASH_DP * density, DASH_GAP_DP * density), 0f)
+
+private const val DASH_DP = 5f
+private const val DASH_GAP_DP = 4f
 
 // AdaptiveIconDrawable's mask is drawn in a 100 x 100 box.
 private const val MASK_SIZE = 100f

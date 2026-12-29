@@ -9,6 +9,7 @@ import com.jwlei.nebula.ui.theme.OwnBorder
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceGroup
 import com.jwlei.nebula.ui.theme.SurfaceId
+import com.jwlei.nebula.ui.theme.SurfaceStyle
 import com.jwlei.nebula.ui.theme.ThemeDefaults
 import com.jwlei.nebula.ui.theme.borderOf
 import com.jwlei.nebula.ui.theme.withBorder
@@ -25,6 +26,23 @@ internal object BorderLayer {
 
     fun edit(viewModel: LauncherViewModel, surface: SurfaceId, change: StyleConfig.(OwnBorder) -> OwnBorder) =
         viewModel.editStyle { withBorder(surface, change(borderOf(surface) ?: OwnBorder.NONE)) }
+
+    // The reset of one part of the border in the style the rows set, to the
+    // theme's: part reads it, and put copies it from the snapshot's style.
+    fun <T> partReset(
+        viewModel: LauncherViewModel,
+        surface: SurfaceId,
+        group: SurfaceGroup?,
+        part: (SurfaceStyle) -> T,
+        put: (style: SurfaceStyle, then: SurfaceStyle) -> SurfaceStyle
+    ): RowReset = RowReset(
+        { a, b ->
+            part(BorderSettings.styleOf(a, surface, group)) != part(BorderSettings.styleOf(b, surface, group))
+        },
+        ThemeDefaults::onto
+    ) { then ->
+        BorderSettings.edit(viewModel, surface, group, { it }) { put(it, BorderSettings.styleOf(then, surface, group)) }
+    }
 
     // The row's reset: while the surface follows, its part of the border
     // back to the snapshot's (none set in a theme's: the followed border

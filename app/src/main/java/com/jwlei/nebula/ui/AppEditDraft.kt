@@ -104,7 +104,10 @@ internal class AppEditDraft(
             }
         )
         swatches.forEach { (option, view) ->
-            view.isSelected = option?.name == shape
+            val picked = option?.name == shape
+            // Nebula: the pick in view as the sheet opens and after a reset.
+            if (picked && !view.isSelected) binding.shapeStrip.reveal(view)
+            view.isSelected = picked
             view.fillColor = if (view.isSelected) accent else context.getColor(R.color.textSecondary)
             view.invalidate()
         }
@@ -148,7 +151,6 @@ internal class AppEditDraft(
     private fun bindShapes() {
         val custom = CustomShapeSpec.decode(prefs.icons.iconShapeCustom)
         val size = (SWATCH_DP * context.resources.displayMetrics.density).toInt()
-        val gap = (SWATCH_GAP_DP * context.resources.displayMetrics.density).toInt()
         (listOf<IconShape?>(null) + IconShape.entries).forEach { option ->
             val view = ShapeSwatchView(context).apply {
                 shape = option ?: prefs.icons.iconShape
@@ -168,11 +170,8 @@ internal class AppEditDraft(
                     refresh()
                 }
             }
-            val params = LinearLayout.LayoutParams(size, size).apply {
-                marginStart = gap
-                marginEnd = gap
-            }
-            binding.shapeSwatches.addView(view, params)
+            // Nebula: the row makes the gaps, by its width (SwatchStrip).
+            binding.shapeSwatches.addView(view, LinearLayout.LayoutParams(size, size))
             swatches += option to view
         }
     }
@@ -189,7 +188,6 @@ internal class AppEditDraft(
             ORIGINAL to R.id.variantOriginal
         )
         const val SWATCH_DP = 52
-        const val SWATCH_GAP_DP = 4
         // ShapeSwatchView's ring.
         const val SWATCH_CORNER_DP = 14
     }

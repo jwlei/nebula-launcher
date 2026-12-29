@@ -1302,7 +1302,7 @@
          typed lists. -->
     <string name="changed_settings">Changed settings</string>
     <string name="changed_settings_summary">Every setting that differs from its default</string>
-    <string name="changed_settings_about">These settings differ from their defaults. Tap one to go to it.</string>
+    <string name="changed_settings_about">These settings differ from their defaults. Tap one to go to it, or hold it to reset it.</string>
     <string name="changed_settings_none">Every setting is at its default</string>
 
     <!-- Check for updates (UpdateCheck): on the main list, under the Nebula

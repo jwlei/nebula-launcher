@@ -984,7 +984,7 @@
     <string name="translation_ai_summary">この言語の一部はAIで翻訳されており、変更される場合があります。タップすると、改善に協力できます。</string>
     <string name="changed_settings">変更した設定</string>
     <string name="changed_settings_summary">デフォルトと異なるすべての設定</string>
-    <string name="changed_settings_about">デフォルトから変更されている設定です。タップするとその設定に移動します。</string>
+    <string name="changed_settings_about">デフォルトから変更されている設定です。タップするとその設定に移動し、長押しするとリセットできます。</string>
     <string name="changed_settings_none">すべての設定がデフォルトのままです</string>
     <string name="check_updates">アップデートを確認</string>
     <string name="check_updates_summary">GitHubで最新のリリースを開きます。NebulaはPlayストアやF-Droidで配信されていないため、Obtainiumを使わない場合は自分で確認する必要があります。</string>

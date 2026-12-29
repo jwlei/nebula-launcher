@@ -37,9 +37,10 @@ internal class FolderBehindRows(
             joined(EnumLabels.of(now), cantBlur().takeIf { now.blurs })
         }
     ) { parts -> store { parts.picked(it) } }
-        // As its bars go back, amounts and all.
+        // As its bars go back, amounts and all. With the same amounts stored it
+        // isn't changed, though a shade never set reads by how folders open.
         .resettable(
-            RowReset({ a, b -> FolderBehindParts.of(a) != FolderBehindParts.of(b) }) { from ->
+            RowReset({ a, b -> FolderBehindParts.changed(a, b) }) { from ->
                 store { FolderBehindParts.setFrom(it, from) }
             }
         ).searchableBy(R.string.folder_behind_keywords)
@@ -54,7 +55,8 @@ internal class FolderBehindRows(
 
     // name: with its place, for where the label over it isn't read. A reset
     // goes by what is stored: a shade never set goes back to that, rather than
-    // to the number it reads as.
+    // to the number it reads as. Its default goes with the choice (FolderBehindParts
+    // .defaults): only a bar moved from where that put it is a change of its own.
     private fun bar(
         effect: FolderBehindEffect,
         over: FolderOver,
@@ -70,7 +72,9 @@ internal class FolderBehindRows(
         preview = { prefs, percent -> effect.set(prefs, over, percent) },
         note = note
     ).resettable(
-        RowReset({ a, b -> effect.read(a).at(over).now != effect.read(b).at(over).now }) { from ->
+        RowReset(
+            { a, b -> effect.read(a).at(over).now != effect.read(b).at(over).now }, FolderBehindParts::defaults
+        ) { from ->
             store { effect.setFrom(it, over, from) }
         }
     ).searchableBy(R.string.folder_behind_keywords)
@@ -79,6 +83,7 @@ internal class FolderBehindRows(
             fullName = name
             // From the label or the other bar of its place.
             goesOn = true
+            movedBy = { now, fresh -> FolderBehindParts.of(now).picked(fresh) }
         }
 
     private fun store(change: (LauncherPrefs) -> LauncherPrefs) =

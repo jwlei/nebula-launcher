@@ -71,6 +71,7 @@ class ThemeCards(
                 group = group,
                 subtitle = { prefs -> KindReach.of(viewModel, prefs, group).summary(context) }
             ).describedBy(EnumLabels.membersOf(group)).findsInSheet(null)
+                .resettable(ColorResets.kind(viewModel, group))
         )
         val border = listOfNotNull(
             BorderSettings.toggle(context, viewModel, sample, group).withIcon(R.drawable.ic_style_border),

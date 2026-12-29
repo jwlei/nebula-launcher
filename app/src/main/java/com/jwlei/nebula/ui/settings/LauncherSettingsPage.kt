@@ -82,6 +82,7 @@ object LauncherSettingsPage {
             SettingItem.StyleTarget(
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
             ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings)
+                .resettable(ColorResets.surface(viewModel, SurfaceId.SETTINGS))
         )
 
     private fun app(context: Context, actions: SettingsCatalogue.Actions) =

@@ -1008,7 +1008,7 @@
     <string name="translation_ai_summary">Часть этого перевода сделана с помощью ИИ и может измениться. Нажмите, чтобы помочь его улучшить.</string>
     <string name="changed_settings">Изменённые настройки</string>
     <string name="changed_settings_summary">Все настройки, отличающиеся от значений по умолчанию</string>
-    <string name="changed_settings_about">Эти настройки отличаются от значений по умолчанию. Нажмите на настройку, чтобы перейти к ней.</string>
+    <string name="changed_settings_about">Эти настройки отличаются от значений по умолчанию. Нажмите на настройку, чтобы перейти к ней, или удерживайте её, чтобы сбросить.</string>
     <string name="changed_settings_none">Все настройки по умолчанию</string>
     <string name="check_updates">Проверить обновления</string>
     <string name="check_updates_summary">Открывает последний выпуск на GitHub. Nebula нет в Play Store и F-Droid, поэтому без Obtainium обновления нужно проверять самостоятельно.</string>

@@ -1007,7 +1007,7 @@
     <string name="translation_ai_summary">Části tohoto jazyka přeložila AI a mohou se změnit. Klepnutím je pomůžete vylepšit.</string>
     <string name="changed_settings">Změněná nastavení</string>
     <string name="changed_settings_summary">Všechna nastavení, která se liší od výchozích</string>
-    <string name="changed_settings_about">Tato nastavení se liší od výchozích. Klepnutím na některé k němu přejdete.</string>
+    <string name="changed_settings_about">Tato nastavení se liší od výchozích. Klepnutím na některé k němu přejdete, podržením ho obnovíte.</string>
     <string name="changed_settings_none">Všechna nastavení jsou výchozí</string>
     <string name="check_updates">Zkontrolovat aktualizace</string>
     <string name="check_updates_summary">Otevře nejnovější vydání na GitHubu. Nebula není v Obchodu Play ani na F-Droidu, takže bez aplikace Obtainium musíte aktualizace kontrolovat sami.</string>

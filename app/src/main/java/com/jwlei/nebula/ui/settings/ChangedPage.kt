@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.databinding.ActivitySettingsBinding
 
 // Nebula: the Changed settings list is the main list's search with nothing
@@ -11,6 +12,13 @@ import com.jwlei.nebula.databinding.ActivitySettingsBinding
 internal object ChangedPage {
 
     fun shows(searchActive: Boolean, query: CharSequence?): Boolean = searchActive && query.isNullOrBlank()
+
+    // Whether the list was made before the last change: listed has not one of
+    // the rows changed now, or still has a value put back to its default. A
+    // switch put back stays listed, and so do the rows it holds back.
+    fun isOld(listed: List<SettingItem>, changed: List<SettingItem>, prefs: LauncherPrefs): Boolean =
+        changed.any { it !in listed } ||
+            listed.any { it !is SettingItem.Toggle && it !in changed && it.worksIn(prefs) }
 
     // Nebula (Q9): shown as a page, as any sub-page is: the toolbar with its
     // back arrow and the list's title, no tabs. Only over the main lists: a

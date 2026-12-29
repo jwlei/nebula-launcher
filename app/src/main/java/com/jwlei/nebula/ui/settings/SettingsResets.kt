@@ -45,6 +45,14 @@ class SettingsResets(
         }
     }
 
+    // One row of Changed settings, from a hold on it. No question first: it
+    // is one row, named in the bar that offers Undo.
+    fun offerRow(row: SettingItem, name: CharSequence, anchor: View) =
+        offerOne(anchor, activity.getString(R.string.reset)) {
+            val parts = listOf(name, activity.getString(R.string.option_default))
+            reset(listOf(row), parts.joinToString(activity.getString(R.string.separator)))
+        }
+
     private fun confirm(count: Int, onYes: () -> Unit) {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.reset_page_q)

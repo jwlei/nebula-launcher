@@ -1008,7 +1008,7 @@
     <string name="translation_ai_summary">Część tekstów w tym języku przetłumaczyła AI i mogą się one zmienić. Dotknij, aby pomóc je ulepszyć.</string>
     <string name="changed_settings">Zmienione ustawienia</string>
     <string name="changed_settings_summary">Wszystkie ustawienia różniące się od domyślnych</string>
-    <string name="changed_settings_about">Te ustawienia różnią się od domyślnych. Dotknij jednego, aby do niego przejść.</string>
+    <string name="changed_settings_about">Te ustawienia różnią się od domyślnych. Dotknij jednego, aby do niego przejść, lub przytrzymaj je, aby je zresetować.</string>
     <string name="changed_settings_none">Wszystkie ustawienia są domyślne</string>
     <string name="check_updates">Sprawdź aktualizacje</string>
     <string name="check_updates_summary">Otwiera najnowsze wydanie w serwisie GitHub. Aplikacji Nebula nie ma w Sklepie Play ani F-Droid, więc bez Obtainium musisz sprawdzać samodzielnie.</string>

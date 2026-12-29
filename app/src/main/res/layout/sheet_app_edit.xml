@@ -352,20 +352,25 @@
                         android:textSize="@dimen/text_secondary" />
                 </com.jwlei.nebula.ui.TitleValueRow>
 
-                <HorizontalScrollView
+                <!-- Nebula: more shapes than fit: the last in view is cut in
+                     half and fades out at the edge (SwatchStrip). The fade is
+                     shorter than an icon row's, to leave the half seen. -->
+                <com.jwlei.nebula.ui.SwatchStrip
+                    android:id="@+id/shapeStrip"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_sm"
-                    android:clipToPadding="false"
-                    android:paddingHorizontal="@dimen/space_ms"
+                    android:fadingEdgeLength="16dp"
+                    android:requiresFadingEdge="horizontal"
                     android:scrollbars="none">
 
                     <LinearLayout
                         android:id="@+id/shapeSwatches"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-                </HorizontalScrollView>
+                        android:orientation="horizontal"
+                        android:paddingHorizontal="@dimen/space_ms" />
+                </com.jwlei.nebula.ui.SwatchStrip>
             </LinearLayout>
 
             <!-- Folders only, while a custom icon is chosen: off draws it

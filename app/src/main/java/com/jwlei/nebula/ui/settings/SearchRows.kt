@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.search.SearchTarget
 import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.RecentSearches
@@ -57,6 +58,22 @@ object SearchRows {
         set = { on -> viewModel.write(RecentSearches.keeping(viewModel.state.value.prefs, on)) },
         subtitle = R.string.search_recent_searches_summary
     )
+
+    // Search with: the sites offered. A site the user added isn't deleted by a
+    // reset, which couldn't be told from the row: it is unticked.
+    fun sitesReset(viewModel: LauncherViewModel) = RowReset(
+        { a, b -> SearchTarget.configured(a) != SearchTarget.configured(b) }
+    ) { then -> viewModel.setAll(sitesAs(viewModel.state.value.prefs, then)) }
+
+    internal fun sitesAs(prefs: LauncherPrefs, then: LauncherPrefs): List<PrefWrite<*>> {
+        val ticked = SearchTarget.configured(then)
+        return listOf(
+            PrefWrite(Pref.searchChips, then.search.searchChips),
+            PartWrite.searchBars(prefs) {
+                copy(providers = providers.map { it.copy(enabled = it.copy(enabled = true) in ticked) })
+            }
+        )
+    }
 
     private fun LauncherViewModel.write(prefs: LauncherPrefs) = setAll(RecentSearches.writes(prefs))
 

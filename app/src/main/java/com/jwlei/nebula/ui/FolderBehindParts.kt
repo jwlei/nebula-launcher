@@ -28,6 +28,20 @@ enum class FolderBehindParts(val darkens: Boolean, val blurs: Boolean) {
         fun of(prefs: LauncherPrefs): FolderBehindParts =
             entries.first { parts -> FolderBehindEffect.entries.all { it.isOn(prefs) == parts.has(it) } }
 
+        // Whether the choice reads differently in two setups for what is
+        // stored: a shade never set reads by how folders open, which is that
+        // setting's change and not this one's.
+        fun changed(a: LauncherPrefs, b: LauncherPrefs): Boolean =
+            of(a) != of(b) && FolderBehindEffect.entries.any { effect ->
+                FolderOver.entries.any { effect.read(a).at(it).now != effect.read(b).at(it).now }
+            }
+
+        // The bars' defaults under the choice as it is now: a fresh install's,
+        // with another choice made on them. Back at 0, a bar that was reset
+        // would have turned Blur off in one place.
+        fun defaults(now: LauncherPrefs, fresh: LauncherPrefs): LauncherPrefs =
+            of(now).let { if (it == of(fresh)) fresh else it.picked(fresh) }
+
         // All four as from has them stored: a reset, or its undo.
         fun setFrom(prefs: LauncherPrefs, from: LauncherPrefs): LauncherPrefs =
             FolderBehindEffect.entries.fold(prefs) { out, effect -> effect.write(out, effect.read(from)) }

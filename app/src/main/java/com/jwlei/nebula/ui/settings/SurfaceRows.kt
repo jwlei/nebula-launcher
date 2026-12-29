@@ -119,6 +119,10 @@ object SurfaceRows {
                 viewModel.editStyle { withSameAs(surface, target) }
             }
         }
+    ).resettable(
+        RowReset.of({ StyleConfig.decode(it.colors.styleConfig).sameAs[surface] }) { target ->
+            viewModel.editStyle { withSameAs(surface, target) }
+        }
     ).ownOnly(surface)
 
     // Its own style: the one it had when it was switched off, else started
