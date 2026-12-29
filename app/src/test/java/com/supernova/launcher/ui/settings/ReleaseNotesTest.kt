@@ -35,16 +35,29 @@ class ReleaseNotesTest {
         assertEquals("0.3.4.2", ReleaseNotes.versionOf("0.3.4.2"))
     }
 
-    // Its notes start after the public release their file is named by, and
-    // each test build has news again, though they share a versionCode.
+    // Its notes start after the public release their file is named by.
     @Test
     fun aTestBuildHasWhatIsNewSinceTheLastPublicRelease() {
         assertEquals("0.3.6.1", ReleaseNotes.sinceOf("since-0.3.6.1.txt"))
         assertNull(ReleaseNotes.sinceOf("3601.txt"))
-        val build = ReleaseNotes.testBuild("0.3.6.1", "Added:\n- A dock\n", 3601L, "0.3.6.1-dev.11")
-        assertEquals(ReleaseNotes.Release(3601L, "Added:\n- A dock", since = "0.3.6.1", build = 11), build)
-        val before = ReleaseNotes.Release(3601L, "")
-        val orders = listOf(before, build, build.copy(build = 12), before.copy(code = 3602L)).map { it.order }
+        val build = ReleaseNotes.testBuild("0.3.6.1", "Added:\n- A dock\n", 4911L, "0.5.0-dev.11")
+        assertEquals(ReleaseNotes.Release(4911L, "Added:\n- A dock", since = "0.3.6.1", build = 11), build)
+    }
+
+    // Each test build has news again, and so has the release they lead to,
+    // also a fix release, whose test builds share its versionCode.
+    @Test
+    fun everyBuildIsLaterThanTheOneBeforeIt() {
+        fun test(since: String, code: Long, name: String) = ReleaseNotes.testBuild(since, "", code, name)
+        val orders = listOf(
+            ReleaseNotes.Release(3602L, ""),
+            test("0.3.6.2", 4901L, "0.5.0-dev.1"),
+            test("0.3.6.2", 4902L, "0.5.0-dev.2"),
+            ReleaseNotes.Release(5000L, ""),
+            test("0.5.0", 5001L, "0.5.0.1-dev.1"),
+            test("0.5.0", 5001L, "0.5.0.1-dev.2"),
+            ReleaseNotes.Release(5001L, "")
+        ).map { it.order }
         assertEquals(orders.sorted().distinct(), orders)
     }
 

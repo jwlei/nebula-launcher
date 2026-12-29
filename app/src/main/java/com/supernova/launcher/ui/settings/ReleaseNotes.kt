@@ -1,7 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 // Nebula: What's new for the release installed (0.x.x.y): its own note
-// file, named by its versionCode (upstream's x 100 + revision) and written
+// file, named by its versionCode (0.5.0 is 5000) and written
 // in up to four parts: the Highlights, for someone who reads no further, then
 // what it Added, Fixed and Adjusted. Earlier releases are in the full
 // changelog, which the page links to under it (WhatsNewSheet).
@@ -23,7 +23,7 @@ object ReleaseNotes {
     // What a line is about is set off when it is this short ("App drawer: ...").
     private const val TOPIC_MOST = 32
 
-    // Room for a release's test builds, between its code and the next one's.
+    // Room for the test builds that share a versionCode, between it and the next.
     private const val BUILDS = 10_000L
 
     private val SINCE = Regex("""since-(.+)\.txt""")
@@ -32,9 +32,10 @@ object ReleaseNotes {
     // code: the release the notes are of, by its versionCode. since: the
     // public release a test build's notes start after. build: its number.
     data class Release(val code: Long, val text: String, val since: String? = null, val build: Long = 0) {
-        // Later for each one that has something new to read: a release, then
-        // the test builds that follow it, which share its versionCode.
-        val order: Long get() = code * BUILDS + build
+        // Later for each one that has something new to read. A test build
+        // comes before the release it leads to, also where the two share a
+        // versionCode (a fix release's).
+        val order: Long get() = code * BUILDS + if (since == null) BUILDS - 1 else build
     }
 
     // The public release a test build's note file starts after, by the
