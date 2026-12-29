@@ -652,7 +652,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             drawer && dock != null -> drawnBand(dock, padded = dock.background == null, ends = false)
             kind == PreviewKind.DOCK && bar != null ->
                 drawnBand(bar, padded = bar.background == null, ends = false, foot = dockNavFoot)
-            kind == PreviewKind.SEARCH_BAR -> searchBar?.takeIf { it.visibility == VISIBLE }?.let { drawnBand(it) }
+            kind == PreviewKind.SEARCH_BAR -> searchBar?.takeIf { it.isVisible }?.let { drawnBand(it) }
             else -> null
         }
     }
