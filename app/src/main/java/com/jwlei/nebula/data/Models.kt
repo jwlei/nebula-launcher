@@ -236,12 +236,7 @@ data class LauncherPrefs(
     val colors: ColorPrefs = ColorPrefs(),
     val screen: ScreenPrefs = ScreenPrefs(),
     val feed: FeedPrefs = FeedPrefs(),
-    val hiddenApps: Set<String> = emptySet(),
-    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
-    // whether search has a row that opens them, and how long an unlock holds.
-    val lockedApps: Set<String> = emptySet(),
-    val privateAppsInSearch: Boolean = false,
-    val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
+    val privacy: PrivacyPrefs = PrivacyPrefs(),
     // Labs' switches.
     // The app's component name in its edit sheet, for icon theme makers.
     val labsShowComponent: Boolean = false,

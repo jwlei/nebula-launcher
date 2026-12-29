@@ -40,7 +40,9 @@ class SkippedAppsTest {
     // The preview comes before the lock is asked for.
     @Test
     fun aPrivateOrHiddenAppIsCountedAndNeverNamed() {
-        val prefs = LauncherPrefs(lockedApps = setOf("0/com.bank/Main"), hiddenApps = setOf("0/com.dating/Main"))
+        val prefs = LauncherPrefs(
+            privacy = PrivacyPrefs(lockedApps = setOf("0/com.bank/Main"), hiddenApps = setOf("0/com.dating/Main"))
+        )
         val apps = listOf(app("Bank", "com.bank"), app("Maps", "com.maps"), app("Dating", "com.dating"))
         val told = SkippedApps.told(apps, SkippedApps.unnamed(prefs))
         assertEquals(listOf(null, "Maps", null), names(told))

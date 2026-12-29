@@ -32,7 +32,7 @@ internal object SkippedApps {
         }
 
     // What is told before the lock is asked for must not name these.
-    fun unnamed(prefs: LauncherPrefs): Set<String> = prefs.lockedApps + prefs.hiddenApps
+    fun unnamed(prefs: LauncherPrefs): Set<String> = prefs.privacy.lockedApps + prefs.privacy.hiddenApps
 
     // "Maps, Mail, Notes +2": the first few, and how many more there are, the
     // unnamed ones among them. Empty when none can be named.

@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings.preview
 import com.jwlei.nebula.data.FeedPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withFeed
+import com.jwlei.nebula.data.withPrivacy
 import com.jwlei.nebula.feed.CardAction
 import com.jwlei.nebula.feed.FeedCard
 import com.jwlei.nebula.feed.FeedOrder
@@ -45,7 +46,7 @@ class FeedPreviewCardsTest {
     @Test
     fun aCardOfPrivateAppsAloneIsLeftOut() {
         val chat = FeedCard(id = "chat", actions = listOf(CardAction("APP", "org.chat/org.chat.Main@0")))
-        val locked = noneReadyMade.copy(lockedApps = setOf("0/org.chat/org.chat.Main"))
+        val locked = noneReadyMade.withPrivacy { copy(lockedApps = setOf("0/org.chat/org.chat.Main")) }
         assertEquals(listOf("mail"), keys(locked, emptyList(), chat, mail))
         assertEquals(listOf("chat", "mail"), keys(noneReadyMade, emptyList(), chat, mail))
     }

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
 import com.jwlei.nebula.feed.CardAction
 import com.jwlei.nebula.feed.FeedCard
 import org.junit.Assert.assertEquals
@@ -13,7 +14,7 @@ import org.junit.Test
 // they are locked (PrivateCards).
 class PrivateCardsTest {
 
-    private val prefs = LauncherPrefs(lockedApps = setOf("0/org.chat/org.chat.Main"))
+    private val prefs = LauncherPrefs(privacy = PrivacyPrefs(lockedApps = setOf("0/org.chat/org.chat.Main")))
     private val chat = "org.chat/org.chat.Main@0"
     private val alice = "org.chat|alice@s.chat.net@0"
     private val mail = CardAction("APP", "org.mail/org.mail.Main@0")

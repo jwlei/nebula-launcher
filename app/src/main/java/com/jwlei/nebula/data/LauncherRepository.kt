@@ -1510,14 +1510,14 @@ class LauncherRepository(private val context: Context) {
         } else {
             emptySet()
         }
-        val hiding = currentPrefs.copy(hiddenApps = currentPrefs.hiddenApps + hidden)
+        val hiding = currentPrefs.withPrivacy { copy(hiddenApps = currentPrefs.privacy.hiddenApps + hidden) }
         val brought = ImportResult(
             0, emptyList(), 0,
             home = pick.home,
             tabs = if (pick.tabs) layout.groups.orEmpty().count { !it.folder } else 0,
             folders = pick.folders.size,
             names = names.keys.count { current.appOverrides[it]?.customLabel == null },
-            hidden = (hidden - currentPrefs.hiddenApps).size
+            hidden = (hidden - currentPrefs.privacy.hiddenApps).size
         )
         // Nebula: without its home screen, this one stays exactly as it is,
         // so none of restore's clearing out either.

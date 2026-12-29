@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
 import com.jwlei.nebula.data.SwipeIcon
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -26,12 +27,12 @@ class DrawerDockKeyTest {
 
     @Test
     fun anAppMadePrivateRedrawsIt() {
-        assertRedraws(state.copy(prefs = LauncherPrefs(lockedApps = setOf(chatKey))))
+        assertRedraws(state.copy(prefs = LauncherPrefs(privacy = PrivacyPrefs(lockedApps = setOf(chatKey)))))
     }
 
     @Test
     fun anAppHiddenLeavesItsFolderSoItRedraws() {
-        assertRedraws(state.copy(prefs = LauncherPrefs(hiddenApps = setOf(chatKey))))
+        assertRedraws(state.copy(prefs = LauncherPrefs(privacy = PrivacyPrefs(hiddenApps = setOf(chatKey)))))
     }
 
     @Test

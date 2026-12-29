@@ -10,7 +10,7 @@ internal object DrawerDockKey {
     // page swipe redraws nothing. unlocked: whether the private apps are
     // (AppLock), as a shortcut of one shows only then.
     fun of(state: LauncherUiState, unlocked: Boolean): Int = listOf(
-        state.apps, state.prefs.lockedApps, state.prefs.hiddenApps, state.model.appOverrides,
+        state.apps, state.prefs.privacy.lockedApps, state.prefs.privacy.hiddenApps, state.model.appOverrides,
         // The order of a docked folder's apps, which its icon shows, and how
         // it shows them.
         state.prefs.drawer.drawerSort, FolderPreviewKey.settings(state.prefs), unlocked

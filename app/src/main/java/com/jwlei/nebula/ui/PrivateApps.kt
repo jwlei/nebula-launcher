@@ -14,7 +14,7 @@ object PrivateApps {
     // taking an app off the list asks. The unlock was for this alone: back on
     // the home screen, the apps ask for their own (a restore can bring some in).
     fun beforeClearing(activity: Activity, prefs: LauncherPrefs, go: () -> Unit) {
-        if (prefs.lockedApps.isEmpty() || !AppLock.hasScreenLock(activity)) {
+        if (prefs.privacy.lockedApps.isEmpty() || !AppLock.hasScreenLock(activity)) {
             go()
         } else {
             AppLock.authenticate(activity) {
@@ -27,7 +27,8 @@ object PrivateApps {
     // The packages private in any profile: what a widget of the launcher's
     // own (Screen time, Media) leaves out, as it names an app by package
     // alone and shows on the home screen with nothing unlocked.
-    fun packages(context: Context): Set<String> = packages(context.appGraph.preferences.latest?.lockedApps.orEmpty())
+    fun packages(context: Context): Set<String> =
+        packages(context.appGraph.preferences.latest?.privacy?.lockedApps.orEmpty())
 
     // The keys are "userSerial/package/class".
     fun packages(locked: Set<String>): Set<String> =

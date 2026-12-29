@@ -95,6 +95,11 @@ class BackupRoundTripTest {
             widgetPrecision = 4,
             widgetCornerRadius = 8
         ),
+        privacy = PrivacyPrefs(
+            privateAppsInSearch = true,
+            unlockLasts = UnlockLasts.FIVE_MINUTES,
+            hiddenApps = setOf("0/com.a/com.a.Main")
+        ),
         badge = BadgePrefs(
             badges = true,
             badgeStyle = "DYNAMIC",
@@ -223,9 +228,6 @@ class BackupRoundTripTest {
             feedShowCalendar = true,
             feedShowContacts = true
         ),
-        privateAppsInSearch = true,
-        unlockLasts = UnlockLasts.FIVE_MINUTES,
-        hiddenApps = setOf("0/com.a/com.a.Main"),
         labsShowComponent = true,
         labsExportPng = true,
         labsBigGrid = true
@@ -541,7 +543,7 @@ class BackupRoundTripTest {
         assertEquals(true, target[Pref.subgrid.key])
         assertEquals(true, target[Pref.badges.key])
         assertEquals("DYNAMIC", target[Pref.badgeStyle.key])
-        assertEquals(prefs.hiddenApps, target[Pref.hiddenApps.key])
+        assertEquals(prefs.privacy.hiddenApps, target[Pref.hiddenApps.key])
         assertEquals(prefs.gestures.gestureBindings, target[Pref.gestureBindings.key])
         assertEquals(prefs.drawer.drawerGroups, target[Pref.drawerGroups.key])
     }

@@ -10,6 +10,7 @@ import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withGestures
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.data.withLabels
+import com.jwlei.nebula.data.withPrivacy
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.ScreenGrid
 import com.jwlei.nebula.modes.ScreenKind
@@ -48,8 +49,8 @@ class BackupKindsTest {
     fun whatHasNoRowIsToldByItsKind() {
         val gesture = mapOf("app:0/a/a" to mapOf("SWIPE_UP" to DockGesture("a")))
         listOf(
-            now.copy(hiddenApps = setOf("0/a/a")) to BackupKind.HIDDEN,
-            now.copy(lockedApps = setOf("0/a/a")) to BackupKind.PRIVATE,
+            now.withPrivacy { copy(hiddenApps = setOf("0/a/a")) } to BackupKind.HIDDEN,
+            now.withPrivacy { copy(lockedApps = setOf("0/a/a")) } to BackupKind.PRIVATE,
             now.withGestures { copy(gestureBindings = setOf("SWIPE_UP:OPEN_SEARCH")) } to BackupKind.GESTURES,
             extras { copy(dock = DrawerDock(gestures = gesture)) } to BackupKind.GESTURES,
             extras { copy(dock = DrawerDock().withAdded(null, "app:0/a/a")) } to BackupKind.DRAWER_DOCK,

@@ -58,6 +58,6 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
         // leaves it out (PackageLock.hidesProvider), unless Show Private apps
         // in search is on. Its tap is behind the lock either way (guardStart).
         fun hidden(prefs: LauncherPrefs?, pkg: String): Boolean =
-            PackageLock.hidesProvider(prefs, pkg) && prefs?.privateAppsInSearch != true
+            PackageLock.hidesProvider(prefs, pkg) && prefs?.privacy?.privateAppsInSearch != true
     }
 }

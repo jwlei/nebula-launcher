@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
+import com.jwlei.nebula.data.withPrivacy
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlin.test.Test
@@ -10,8 +12,8 @@ import kotlin.test.assertFalse
 // What the menu of Search by index's app drawer button has a row for.
 class IndexRevealTest {
 
-    private val hidden = LauncherPrefs(hiddenApps = setOf("0/a/a"))
-    private val both = hidden.copy(lockedApps = setOf("0/b/b"))
+    private val hidden = LauncherPrefs(privacy = PrivacyPrefs(hiddenApps = setOf("0/a/a")))
+    private val both = hidden.withPrivacy { copy(lockedApps = setOf("0/b/b")) }
 
     private fun always(prefs: LauncherPrefs) =
         SurfaceSpacing.with(prefs, SurfaceId.INDEX) { it.copy(alwaysHidden = true) }

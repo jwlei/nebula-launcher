@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,14 +25,16 @@ class PrivateWidgetRowsTest {
 
     @Test
     fun aPrivateAppsRowIsLeftOutInItsOwnProfileOnly() {
-        val prefs = LauncherPrefs(lockedApps = setOf("0/org.chat/org.chat.Main", "10/org.bank/org.bank.Home"))
+        val prefs = LauncherPrefs(
+            privacy = PrivacyPrefs(lockedApps = setOf("0/org.chat/org.chat.Main", "10/org.bank/org.bank.Home"))
+        )
         assertEquals(listOf("org.chat.lite", "10/org.chat", "org.bank"), shown(prefs))
     }
 
     // The launcher may itself run in a profile that isn't the first.
     @Test
     fun aRowWithNoSerialIsTheLaunchersOwnProfiles() {
-        val prefs = LauncherPrefs(lockedApps = setOf("11/org.chat/org.chat.Main"))
+        val prefs = LauncherPrefs(privacy = PrivacyPrefs(lockedApps = setOf("11/org.chat/org.chat.Main")))
         assertEquals(listOf("org.chat.lite", "10/org.chat", "org.bank", "10/org.bank"), shown(prefs, ownSerial = 11L))
         assertEquals(rows.map { it.key }, shown(prefs))
     }

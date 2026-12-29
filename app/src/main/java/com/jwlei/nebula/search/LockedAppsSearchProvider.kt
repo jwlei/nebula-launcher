@@ -31,7 +31,7 @@ class LockedAppsSearchProvider(
             label = {
                 shownAs(
                     context.getString(R.string.locked_apps),
-                    viewModel.state.value.prefs.privateAppsInSearch,
+                    viewModel.state.value.prefs.privacy.privateAppsInSearch,
                     viewModel.lockedAppsForCard().isNotEmpty()
                 )
             },

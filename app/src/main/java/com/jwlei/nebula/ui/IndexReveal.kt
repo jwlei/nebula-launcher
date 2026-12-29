@@ -32,8 +32,8 @@ data class IndexReveal(val hidden: Boolean = false, val locked: Boolean = false)
         // What the menu has a row for. The private apps always need it: a list
         // that named them unasked would give away what the lock keeps.
         fun offered(prefs: LauncherPrefs) = IndexReveal(
-            hidden = prefs.hiddenApps.isNotEmpty() && !SurfaceSpacing.alwaysFindsHidden(prefs),
-            locked = prefs.lockedApps.isNotEmpty()
+            hidden = prefs.privacy.hiddenApps.isNotEmpty() && !SurfaceSpacing.alwaysFindsHidden(prefs),
+            locked = prefs.privacy.lockedApps.isNotEmpty()
         )
     }
 }

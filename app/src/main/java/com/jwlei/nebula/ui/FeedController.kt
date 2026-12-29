@@ -502,7 +502,7 @@ class FeedController(
                 // and moves. The first emission is where they stood as it
                 // opened, which the rebuild below shows. Nebula: and an app
                 // made private, which its cards leave out (PrivateCards).
-                viewModel.state.map { Triple(it.model.feedCards, it.model.feedOrder, it.prefs.lockedApps) }
+                viewModel.state.map { Triple(it.model.feedCards, it.model.feedOrder, it.prefs.privacy.lockedApps) }
                     .distinctUntilChanged().drop(1).collect { rebindCards() }
             }
         }

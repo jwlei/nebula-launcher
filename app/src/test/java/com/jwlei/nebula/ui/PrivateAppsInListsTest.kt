@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,7 +19,7 @@ class PrivateAppsInListsTest {
 
     @Test
     fun aPickerListsNeitherPrivateAppsNorThePrivateSpace() {
-        val prefs = LauncherPrefs(lockedApps = setOf("0/b/b.B"))
+        val prefs = LauncherPrefs(privacy = PrivacyPrefs(lockedApps = setOf("0/b/b.B")))
         assertEquals(listOf(maps), AppLock.pickable(listOf(maps, bank, space), prefs, key))
     }
 

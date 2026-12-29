@@ -57,9 +57,11 @@ class AutoAddAppTest {
     @Test
     fun aPrivateOrHiddenAppInstalledAgainIsNotAdded() {
         // Private by another entry of the same app, as the set covers it whole.
-        val locked = LauncherPrefs(lockedApps = setOf("0/p.new/c.other"))
-        val hidden = LauncherPrefs(hiddenApps = setOf("0/p.new/c.new"))
-        val others = LauncherPrefs(hiddenApps = setOf("0/p.x/c.x"), lockedApps = setOf("0/p.y/c.y"))
+        val locked = LauncherPrefs(privacy = PrivacyPrefs(lockedApps = setOf("0/p.new/c.other")))
+        val hidden = LauncherPrefs(privacy = PrivacyPrefs(hiddenApps = setOf("0/p.new/c.new")))
+        val others = LauncherPrefs(
+            privacy = PrivacyPrefs(hiddenApps = setOf("0/p.x/c.x"), lockedApps = setOf("0/p.y/c.y"))
+        )
         assertFalse("private", AutoAdd.mayShow(locked, "0/p.new/c.new"))
         assertTrue("private in another profile", AutoAdd.mayShow(locked, "10/p.new/c.new"))
         assertFalse("hidden", AutoAdd.mayShow(hidden, "0/p.new/c.new"))

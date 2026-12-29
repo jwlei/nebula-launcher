@@ -143,7 +143,7 @@ class DrawerController(
         decorateIcon = { icon, app ->
             val key = viewModel.hiddenKey(app)
             decorateIcon(icon, app).let {
-                if (HiddenMark.marks(hiddenAppsShown, viewModel.state.value.prefs.hiddenApps, key)) {
+                if (HiddenMark.marks(hiddenAppsShown, viewModel.state.value.prefs.privacy.hiddenApps, key)) {
                     HiddenMark.of(context, it)
                 } else {
                     it
@@ -166,7 +166,7 @@ class DrawerController(
         // "paused" after a greyed one's, and the count its badge shows.
         spokenName = { app ->
             val state = viewModel.state.value
-            val marked = HiddenMark.marks(hiddenAppsShown, state.prefs.hiddenApps, viewModel.hiddenKey(app))
+            val marked = HiddenMark.marks(hiddenAppsShown, state.prefs.privacy.hiddenApps, viewModel.hiddenKey(app))
             val name = HiddenMark.spoken(context, app.label, marked).toString()
             val paused = state.pausedApps.isPaused(app.userSerial, app.packageName)
             val count = badgeCount(app)
@@ -4483,7 +4483,7 @@ class DrawerController(
     // an isolated tab holds it: those list visible apps only, so it would
     // show nowhere and could never be unhidden from the drawer (#137).
     private fun peekedHiddenKeys(): Set<String> =
-        if (hiddenAppsShown) viewModel.state.value.prefs.hiddenApps else emptySet()
+        if (hiddenAppsShown) viewModel.state.value.prefs.privacy.hiddenApps else emptySet()
 
     private fun showHiddenApps(show: Boolean) {
         if (show == hiddenAppsShown) return

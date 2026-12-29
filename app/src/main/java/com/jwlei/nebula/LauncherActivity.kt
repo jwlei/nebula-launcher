@@ -3235,7 +3235,7 @@ class LauncherActivity :
                         }
                     )
                     applySystemChrome(state.prefs)
-                    com.jwlei.nebula.ui.AppLock.lasts = state.prefs.unlockLasts
+                    com.jwlei.nebula.ui.AppLock.lasts = state.prefs.privacy.unlockLasts
                     feed.onPrefs(state.prefs)
                     com.jwlei.nebula.ui.backdrop.Backdrop.update(state.prefs)
                     com.jwlei.nebula.ui.LabelShadow.follow(state.prefs)
@@ -3268,9 +3268,9 @@ class LauncherActivity :
                     if (last != null) {
                         val searchOptionsChanged =
                             last.prefs.search.searchShortcuts != state.prefs.search.searchShortcuts ||
-                            last.prefs.hiddenApps != state.prefs.hiddenApps ||
-                            last.prefs.lockedApps != state.prefs.lockedApps ||
-                            last.prefs.privateAppsInSearch != state.prefs.privateAppsInSearch ||
+                            last.prefs.privacy.hiddenApps != state.prefs.privacy.hiddenApps ||
+                            last.prefs.privacy.lockedApps != state.prefs.privacy.lockedApps ||
+                            last.prefs.privacy.privateAppsInSearch != state.prefs.privacy.privateAppsInSearch ||
                             last.prefs.drawer.drawerGroups != state.prefs.drawer.drawerGroups
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
                             last.model.appOverrides != state.model.appOverrides
@@ -7475,7 +7475,7 @@ class LauncherActivity :
         // Nebula: not while there are none, nor with Make private left out
         // of the drawer's menu.
         val drawerRows = PopupRows.decode(viewModel.state.value.prefs.menu.popupItemsDrawer, PopupRows.drawerDefaults)
-        if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.lockedApps.isNotEmpty()) {
+        if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.privacy.lockedApps.isNotEmpty()) {
             addLockedAppsRow(menu, anchor)
         }
         menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {

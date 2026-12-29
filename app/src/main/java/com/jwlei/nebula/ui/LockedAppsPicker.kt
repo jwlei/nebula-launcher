@@ -26,7 +26,7 @@ object LockedAppsPicker {
     // Every app but the private space's, the private ones ticked: one row an
     // app, as one entry makes them all private (PrivateKeys).
     fun show(activity: Activity, viewModel: LauncherViewModel) {
-        val stored = viewModel.state.value.prefs.lockedApps
+        val stored = viewModel.state.value.prefs.privacy.lockedApps
         // Nebula: a shortcut in the drawer goes with its app.
         val listed = (viewModel.appsForPicking() + viewModel.lockedAppsForCard())
             .filterNot(com.jwlei.nebula.data.DrawerShortcuts::isOne)

@@ -1672,7 +1672,7 @@ class LauncherViewModel(
 
     fun setAppHidden(app: LaunchableApp, hidden: Boolean) = persist { preferences.setAppHidden(hiddenKey(app), hidden) }
 
-    fun isAppHidden(app: LaunchableApp): Boolean = hiddenKey(app) in state.value.prefs.hiddenApps
+    fun isAppHidden(app: LaunchableApp): Boolean = hiddenKey(app) in state.value.prefs.privacy.hiddenApps
 
     // Drawer visibility is per launchable activity, not per package: some apps
     // ship several entries and users hide them individually.
@@ -1683,7 +1683,7 @@ class LauncherViewModel(
     // still show or open them once the space is locked.
     fun visibleApps(): List<LaunchableApp> {
         val current = state.value
-        val hidden = current.prefs.hiddenApps
+        val hidden = current.prefs.privacy.hiddenApps
         // Launch counts only order the usage sorts: keyed on them always,
         // every app launch re-sorted the whole list at the next open.
         val sort = current.prefs.drawer.drawerSort
@@ -1691,7 +1691,7 @@ class LauncherViewModel(
             sort == com.jwlei.nebula.ui.DrawerSort.RECENTLY_USED
         // Nebula: locked apps (AppLock) stay out wherever hidden ones do,
         // every entry of a private app's package (PrivateKeys).
-        val locked = current.prefs.lockedApps
+        val locked = current.prefs.privacy.lockedApps
         val inputs = listOf(
             current.apps, hidden, locked, current.model.appOverrides, sort,
             launchCounts.takeIf { byUsage }, recentLaunches.takeIf { byUsage },
@@ -1731,7 +1731,7 @@ class LauncherViewModel(
 
     // Listed only while the space is unlocked (AppCatalog).
     fun privateApps(): List<LaunchableApp> {
-        val hidden = state.value.prefs.hiddenApps
+        val hidden = state.value.prefs.privacy.hiddenApps
         return sortedApps(withOverrides(state.value.apps.filter { it.privateSpace && hiddenKey(it) !in hidden }))
     }
 
@@ -1748,7 +1748,7 @@ class LauncherViewModel(
 
     // Nebula: the locked apps, for their card (LockedAppsCard).
     fun lockedAppsForCard(): List<LaunchableApp> {
-        val locked = com.jwlei.nebula.data.PrivateKeys.apps(state.value.prefs.lockedApps)
+        val locked = com.jwlei.nebula.data.PrivateKeys.apps(state.value.prefs.privacy.lockedApps)
         return sortedApps(
             withOverrides(
                 state.value.apps.filter {
@@ -2354,8 +2354,8 @@ class LauncherViewModel(
         newer: Boolean = true
     ): Pair<List<com.jwlei.nebula.data.SmartGroupPlan.Proposal>, Map<String, LaunchableApp>> =
         withContext(Dispatchers.Default) {
-            val hidden = prefs.hiddenApps
-            val locked = prefs.lockedApps
+            val hidden = prefs.privacy.hiddenApps
+            val locked = prefs.privacy.lockedApps
             // Fresh enumeration: the install hook fires before appsFlow updates.
             val apps = catalog.listLaunchableApps().filterNot {
                 it.privateSpace || hiddenKey(it) in hidden ||

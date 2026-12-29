@@ -88,12 +88,12 @@ class HiddenAppsPage(
         ).searchableBy(R.string.locked_apps),
         SettingItem.Toggle(
             R.string.private_apps_in_search,
-            get = { it.privateAppsInSearch },
+            get = { it.privacy.privateAppsInSearch },
             set = { viewModel.set(Pref.privateAppsInSearch, it) },
             subtitle = R.string.private_apps_in_search_summary
         ),
         SettingsCatalogue.Rows(context, viewModel, actions).choice(
-            R.string.unlock_lasts, UnlockLasts.entries, { it.unlockLasts }, ::label
+            R.string.unlock_lasts, UnlockLasts.entries, { it.privacy.unlockLasts }, ::label
         ) { viewModel.set(Pref.unlockLasts, it) },
         noticeRow(context.getString(R.string.private_apps_note))
     )

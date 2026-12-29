@@ -33,7 +33,7 @@ object AppLock {
     // The same keys as hidden apps: "userSerial/package/class". Nebula: any
     // entry of a private app's package for that user (PrivateKeys).
     fun isLocked(prefs: LauncherPrefs, key: String): Boolean =
-        com.jwlei.nebula.data.PrivateKeys.covers(prefs.lockedApps, key)
+        com.jwlei.nebula.data.PrivateKeys.covers(prefs.privacy.lockedApps, key)
 
     // The apps a list may offer: no private ones, and none in Android's
     // private space, whose own tab is the only place they show.
@@ -62,7 +62,7 @@ object AppLock {
     // every stored entry of the app, whichever of its entries was picked.
     // True when it also turned on Show Private apps in search (write).
     fun setLocked(viewModel: LauncherViewModel, keys: Set<String>, locked: Boolean): Boolean {
-        val now = viewModel.state.value.prefs.lockedApps
+        val now = viewModel.state.value.prefs.privacy.lockedApps
         val unlocked = keys.flatMap { com.jwlei.nebula.data.PrivateKeys.sameApp(now, it) }.toSet()
         return PrivateSet.write(viewModel, now, if (locked) now + keys else now - unlocked)
     }

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,7 +12,9 @@ import org.junit.Test
 // the lock as the app is (PackageLock.locks).
 class PackageLockTest {
 
-    private val prefs = LauncherPrefs(lockedApps = setOf("0/org.chat/org.chat.Main", "10/org.bank/org.bank.Home"))
+    private val prefs = LauncherPrefs(
+        privacy = PrivacyPrefs(lockedApps = setOf("0/org.chat/org.chat.Main", "10/org.bank/org.bank.Home"))
+    )
 
     @Test
     fun aPackageWithAPrivateAppIsLocked() {
@@ -77,7 +80,7 @@ class PackageLockTest {
     fun searchWithLeavesOutAPrivateProvider() {
         AppLock.relock()
         val youtube = com.jwlei.nebula.search.SearchChip.YOUTUBE
-        val private = LauncherPrefs(lockedApps = setOf("0/${youtube.iconPackage}/app.Main"))
+        val private = LauncherPrefs(privacy = PrivacyPrefs(lockedApps = setOf("0/${youtube.iconPackage}/app.Main")))
         assertFalse(youtube in SearchMarks.chipsFor(private))
         assertTrue(youtube in SearchMarks.chipsFor(LauncherPrefs()))
     }

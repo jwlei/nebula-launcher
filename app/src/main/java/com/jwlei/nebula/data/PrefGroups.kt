@@ -623,6 +623,17 @@ data class FeedPrefs(
     val feedShowContacts: Boolean = false
 )
 
+// Hidden and private apps.
+@Serializable
+data class PrivacyPrefs(
+    val hiddenApps: Set<String> = emptySet(),
+    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
+    // whether search has a row that opens them, and how long an unlock holds.
+    val lockedApps: Set<String> = emptySet(),
+    val privateAppsInSearch: Boolean = false,
+    val unlockLasts: UnlockLasts = UnlockLasts.MINUTE
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -660,3 +671,6 @@ inline fun LauncherPrefs.withScreen(change: ScreenPrefs.() -> ScreenPrefs): Laun
     copy(screen = screen.change())
 
 inline fun LauncherPrefs.withFeed(change: FeedPrefs.() -> FeedPrefs): LauncherPrefs = copy(feed = feed.change())
+
+inline fun LauncherPrefs.withPrivacy(change: PrivacyPrefs.() -> PrivacyPrefs): LauncherPrefs =
+    copy(privacy = privacy.change())

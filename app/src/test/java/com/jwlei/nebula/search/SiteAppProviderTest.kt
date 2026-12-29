@@ -1,6 +1,8 @@
 package com.jwlei.nebula.search
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.PrivacyPrefs
+import com.jwlei.nebula.data.withPrivacy
 import com.jwlei.nebula.ui.AppLock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -30,9 +32,21 @@ class SiteAppProviderTest {
     @Test
     fun anOpenInRowLeavesOutAPrivateAppUnlessPrivateAppsShowInSearch() {
         AppLock.relock()
-        val prefs = LauncherPrefs(lockedApps = setOf("0/com.google.android.youtube/com.google.Main"))
-        assertTrue(SiteAppProvider.hidden(prefs.copy(privateAppsInSearch = false), "com.google.android.youtube"))
-        assertFalse(SiteAppProvider.hidden(prefs.copy(privateAppsInSearch = true), "com.google.android.youtube"))
-        assertFalse(SiteAppProvider.hidden(prefs.copy(privateAppsInSearch = false), "com.google.android.apps.maps"))
+        val prefs = LauncherPrefs(
+            privacy = PrivacyPrefs(lockedApps = setOf("0/com.google.android.youtube/com.google.Main"))
+        )
+        assertTrue(
+            SiteAppProvider.hidden(
+                prefs.withPrivacy { copy(privateAppsInSearch = false) }, "com.google.android.youtube"
+            )
+        )
+        assertFalse(
+            SiteAppProvider.hidden(prefs.withPrivacy { copy(privateAppsInSearch = true) }, "com.google.android.youtube")
+        )
+        assertFalse(
+            SiteAppProvider.hidden(
+                prefs.withPrivacy { copy(privateAppsInSearch = false) }, "com.google.android.apps.maps"
+            )
+        )
     }
 }

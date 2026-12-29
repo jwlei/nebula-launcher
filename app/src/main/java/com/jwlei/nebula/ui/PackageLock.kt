@@ -19,7 +19,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 object PackageLock {
 
     fun locks(prefs: LauncherPrefs, userSerial: Long, packageName: String?): Boolean =
-        packageName != null && prefs.lockedApps.any { it.startsWith("$userSerial/$packageName/") }
+        packageName != null && prefs.privacy.lockedApps.any { it.startsWith("$userSerial/$packageName/") }
 
     // Whether an icon's menu leaves the package's shortcuts and
     // notifications out: until the unlock, for as long as that holds.
@@ -30,7 +30,7 @@ object PackageLock {
     // user to go by: private in any profile leaves it out until the unlock.
     fun hidesProvider(prefs: LauncherPrefs?, packageName: String?): Boolean =
         prefs != null && packageName != null && !AppLock.unlocked() &&
-            prefs.lockedApps.any { it.substringAfter('/').startsWith("$packageName/") }
+            prefs.privacy.lockedApps.any { it.substringAfter('/').startsWith("$packageName/") }
 
     // True when the package is private and locked: the phone's lock is
     // asked for and `open` runs after it, so the caller stops there.

@@ -10,7 +10,7 @@ object AutoAdd {
     // brings them before the apps: installed again, such an app stays out.
     // `key` is the sets' own ("userSerial/package/class").
     fun mayShow(prefs: LauncherPrefs, key: String): Boolean =
-        key !in prefs.hiddenApps && !PrivateKeys.covers(prefs.lockedApps, key)
+        key !in prefs.privacy.hiddenApps && !PrivateKeys.covers(prefs.privacy.lockedApps, key)
 
     fun place(current: LauncherModel, app: LaunchableApp, itemId: String, cols: Int, rows: Int): LauncherModel {
         val placed = current.items.any {

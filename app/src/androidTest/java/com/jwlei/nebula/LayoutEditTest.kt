@@ -51,6 +51,7 @@ import com.jwlei.nebula.data.imports.IntentText
 import com.jwlei.nebula.data.imports.LayoutConverter
 import com.jwlei.nebula.data.imports.PickedLayout
 import com.jwlei.nebula.data.nebulaStore
+import com.jwlei.nebula.data.withPrivacy
 import com.jwlei.nebula.widget.NebulaWidgetHost
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -837,7 +838,7 @@ class LayoutEditTest {
     @Test
     fun aMissingPrivateAppIsCountedAndNotNamed() = runBlocking {
         val key = "0/fixture.missing.app/fixture.missing.app.Main"
-        val open = prefsBefore.copy(lockedApps = emptySet(), hiddenApps = emptySet())
+        val open = prefsBefore.withPrivacy { copy(lockedApps = emptySet(), hiddenApps = emptySet()) }
         val missing = LauncherItem(
             id = "missing-fixture", itemType = ItemType.APP, packageName = "fixture.missing.app",
             className = "fixture.missing.app.Main", label = "Fixture bank"
@@ -852,7 +853,7 @@ class LayoutEditTest {
         assertEquals(missing.label, named.droppedApps.single().name)
         assertTrue(told(named), missing.label in told(named))
 
-        val inBackup = preview(open.copy(lockedApps = setOf(key)))
+        val inBackup = preview(open.withPrivacy { copy(lockedApps = setOf(key)) })
         assertEquals(null, inBackup.droppedApps.single().name)
         assertFalse(told(inBackup), missing.label in told(inBackup))
 
@@ -879,7 +880,7 @@ class LayoutEditTest {
                 ForeignLayout(listOf(icon, widget), ForeignGrid()),
                 ImportPick(home = true, tabs = false, names = false, folders = emptySet())
             ),
-            prefsBefore.copy(lockedApps = setOf("0/fixture.missing.app/fixture.missing.app.Main")),
+            prefsBefore.withPrivacy { copy(lockedApps = setOf("0/fixture.missing.app/fixture.missing.app.Main")) },
             LayoutConverter.Phone(
                 widgetName = { _, _ -> null }, installed = { pkg, _ -> pkg != "fixture.missing.app" }
             ),

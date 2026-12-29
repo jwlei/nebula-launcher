@@ -157,7 +157,7 @@ class LockedAppsCard(
 
     // Kept to the locked apps while open; closes once none are left.
     private fun keepCurrent(shown: PopupWindow, adapter: FolderMemberAdapter): Job = activity.lifecycleScope.launch {
-        viewModel.state.map { it.prefs.lockedApps to it.apps }.distinctUntilChanged().collect {
+        viewModel.state.map { it.prefs.privacy.lockedApps to it.apps }.distinctUntilChanged().collect {
             val now = lockedApps()
             if (now.isEmpty()) {
                 shown.dismiss()
@@ -173,7 +173,7 @@ class LockedAppsCard(
     // The locked apps installed now, by their key, in the drawer's order
     // and under the names the user gave them.
     private fun lockedApps(): Map<String, LaunchableApp> {
-        val locked = viewModel.state.value.prefs.lockedApps
+        val locked = viewModel.state.value.prefs.privacy.lockedApps
         if (locked.isEmpty()) return emptyMap()
         // Nebula: lockedAppsForCard is already every entry of a private app.
         return viewModel.lockedAppsForCard().associateBy(viewModel::hiddenKey)

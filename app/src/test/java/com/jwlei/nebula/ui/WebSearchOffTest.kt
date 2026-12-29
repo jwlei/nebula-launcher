@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SearchPrefs
+import com.jwlei.nebula.data.withPrivacy
 import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.search.SearchChip
 import com.jwlei.nebula.search.WebProvider
@@ -30,7 +31,7 @@ class WebSearchOffTest {
     fun onlyGoogleHasAMarkAndNotWhileItsAppIsPrivate() {
         AppLock.relock()
         val google = picked.withSearch { copy(searchWebProvider = WebProvider.GOOGLE) }
-        val private = google.copy(lockedApps = setOf("0/${SearchChip.GOOGLE.iconPackage}/Main"))
+        val private = google.withPrivacy { copy(lockedApps = setOf("0/${SearchChip.GOOGLE.iconPackage}/Main")) }
 
         assertTrue(SearchMarks.marksEngine(google))
         assertFalse(SearchMarks.marksEngine(private))

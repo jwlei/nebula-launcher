@@ -87,8 +87,8 @@ object OwnWidgets {
     // an app are drawn again once the private apps change. At a glance names
     // only what is playing, and is drawn when that does (MediaWatch).
     fun followPrivate(context: Context, prefs: LauncherPrefs) {
-        if (prefs.lockedApps == drawnFor) return
-        drawnFor = prefs.lockedApps
+        if (prefs.privacy.lockedApps == drawnFor) return
+        drawnFor = prefs.privacy.lockedApps
         MediaWatch.lookAgain()
         OwnWidget.MEDIA.redraw(context)
         OwnWidget.SCREEN_TIME.redraw(context)

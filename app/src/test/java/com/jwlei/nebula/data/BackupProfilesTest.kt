@@ -82,6 +82,10 @@ class BackupProfilesTest {
             .withGesture(dockWork, IconGesture.UP, "com.mail/Main@10", "Mail")
         val opens = GestureBinding(GestureAction.LAUNCH_APP, "com.mail/Main@10", "Mail")
         val stored = LauncherPrefs(
+            privacy = PrivacyPrefs(
+                hiddenApps = setOf(work, mine),
+                lockedApps = setOf(work)
+            ),
             badge = BadgePrefs(
                 badgeApps = setOf(work)
             ),
@@ -92,17 +96,15 @@ class BackupProfilesTest {
             gestures = GesturePrefs(
                 gestureBindings = setOf(GestureDefaults.encode(Gesture.PINCH_IN, opens), "SWIPE_UP:OPEN_SETTINGS"),
                 homeButtonAction = GestureDefaults.encodeBinding(opens)
-            ),
-            hiddenApps = setOf(work, mine),
-            lockedApps = setOf(work)
+            )
         )
         val prefs = HomeScreens.withList(stored) {
             copy(favorites = listOf(Favorite(app = work), Favorite(folder = "Both", apps = listOf(mine, work))))
         }
         val after = moved(prefs = prefs).prefs
         val workHere = "12/com.mail/Main"
-        assertEquals(setOf(workHere, mine), after.hiddenApps)
-        assertEquals(setOf(workHere) to setOf(workHere), after.lockedApps to after.badge.badgeApps)
+        assertEquals(setOf(workHere, mine), after.privacy.hiddenApps)
+        assertEquals(setOf(workHere) to setOf(workHere), after.privacy.lockedApps to after.badge.badgeApps)
         assertEquals(
             setOf(workHere, mine, "folder:f1"), DrawerGroup.decode(after.drawer.drawerGroups.single())?.members
         )
@@ -147,6 +149,9 @@ class BackupProfilesTest {
     @Test
     fun `with no profile to change, everything stays as stored`() {
         val prefs = LauncherPrefs(
+            privacy = PrivacyPrefs(
+                hiddenApps = setOf("0/com.a/Main")
+            ),
             drawer = DrawerPrefs(
                 drawerGroups = setOf("Games|0/com.a/Main"),
                 drawerExtras = "{\"dock\":"
@@ -156,8 +161,7 @@ class BackupProfilesTest {
             ),
             home = HomePrefs(
                 homeScreens = "{\"list\":"
-            ),
-            hiddenApps = setOf("0/com.a/Main")
+            )
         )
         val model = LauncherModel(items = listOf(app("p", 0L)), appOverrides = mapOf("0/com.a/Main" to AppOverride()))
         val payload = BackupPayload(exportedAtEpochMs = 0L, model = model, prefs = prefs)

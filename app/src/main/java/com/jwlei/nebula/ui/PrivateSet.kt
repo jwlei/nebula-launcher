@@ -14,7 +14,7 @@ object PrivateSet {
     // private app also turns on Show Private apps in search, the way back
     // to it (PrivateKeys.turnsOnSearch); true when it did, to say so.
     fun write(viewModel: LauncherViewModel, before: Set<String>, after: Set<String>): Boolean {
-        val searchOn = PrivateKeys.turnsOnSearch(before, after, viewModel.state.value.prefs.privateAppsInSearch)
+        val searchOn = PrivateKeys.turnsOnSearch(before, after, viewModel.state.value.prefs.privacy.privateAppsInSearch)
         viewModel.setAll(
             listOfNotNull<PrefWrite<*>>(
                 PrefWrite(Pref.lockedApps, after),
