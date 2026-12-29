@@ -41,7 +41,8 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         get = { SearchBarGap.top(SearchBarPrefs.desktopBar(it)) },
         set = { v -> rows.editDesktopBar { SearchBarGap.withTop(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } }
+        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } },
+        measure = Measure.BAR_TOP
     ).hiddenWhen { gapHidden(it, SearchBarPlacement.TOP) }.searchableBy(R.string.search_bar_gap_keywords)
 
     // How tall each bar is drawn (SearchBarHeight).
@@ -66,7 +67,8 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         get = get,
         set = set,
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = preview
+        preview = preview,
+        measure = Measure.BAR_HEIGHT
     ).searchableBy(R.string.search_bar_height_keywords)
 
     // The drawer bar's distance from the end of the screen it is at
@@ -90,7 +92,8 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         get = { get(SearchBarPrefs.drawerBar(it)) },
         set = { v -> rows.editDrawerBar { with(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { with(it, v) } }
+        preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { with(it, v) } },
+        measure = Measure.DRAWER_BAR
     ).hiddenWhen { drawerGapHidden(it, place) }.searchableBy(R.string.drawer_bar_gap_keywords)
 
     // An unset radius draws as the full pill, so it reads as one.

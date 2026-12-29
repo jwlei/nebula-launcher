@@ -607,6 +607,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // the screen (fitHomeIcons); the search bar's page the bar's distance
     // from the status bar; a page with the dock what is by the dock.
     private fun measureInPicture(measure: Measure): List<Band>? {
+        barBands(measure)?.let { return it }
         val sides = kind == PreviewKind.HOME && measure == Measure.GRID_SIDES
         val barTop = barByEdge && barStage == BarStage.STATUS_BAR && measure == Measure.BAR_TOP
         val strip = homeRow?.parent as? View
@@ -623,6 +624,66 @@ class SettingsPreviewView @JvmOverloads constructor(
             measure != Measure.GRID_BOTTOM -> footBand(measure, this)?.let(::listOf)
             else -> null
         }
+    }
+
+    // A page's own bar, and the drawer's spacing (BarBands).
+    private fun barBands(measure: Measure): List<Band>? = when (measure) {
+        Measure.BAR_WIDTH, Measure.BAR_HEIGHT -> pageBar(measure)?.let { BarBands.bar(measure, it) }
+        Measure.DRAWER_BAR -> drawerField?.takeIf { it.isShown && it.width > 0 }?.let { field ->
+            BarBands.drawerBar(drawnBand(field.parent as View), drawnBand(field), atTop = drawerSearchOnTop)
+        }
+        Measure.DRAWER_SIDES, Measure.DRAWER_TOP, Measure.DRAWER_BOTTOM ->
+            measurePrefs?.let(::drawerAround)?.let { BarBands.drawer(measure, it) }
+        else -> null
+    }
+
+    // The bar whose page this is, as it is seen: without a background a dock is
+    // its icons' room, and behind the navigation bar it ends over that bar. The
+    // drawer's search bar is as wide as its row, the buttons beside it too.
+    private fun pageBar(measure: Measure): Band? {
+        val drawer = kind == PreviewKind.DRAWER
+        val field = drawerField?.takeIf { drawerPage.about == DrawerPart.SEARCH }
+        val row = field?.parent as? View
+        val dock = drawerDock?.panel
+        val bar = dockBar
+        return when {
+            drawer && field != null && row != null && measure == Measure.BAR_WIDTH -> drawnBand(row, padded = true)
+            drawer && field != null -> drawnBand(field)
+            drawer && dock != null -> drawnBand(dock, padded = dock.background == null, ends = false)
+            kind == PreviewKind.DOCK && bar != null ->
+                drawnBand(bar, padded = bar.background == null, ends = false, foot = dockNavFoot)
+            kind == PreviewKind.SEARCH_BAR -> searchBar?.takeIf { it.visibility == VISIBLE }?.let { drawnBand(it) }
+            else -> null
+        }
+    }
+
+    // Where a view is drawn here. padded: without its padding, at its sides,
+    // and at its ends too with ends. foot: what of its lower end is left out.
+    private fun drawnBand(view: View, padded: Boolean = false, ends: Boolean = padded, foot: Int = 0): Band {
+        val sides = if (padded) view.paddingLeft to view.paddingRight else 0 to 0
+        val over = if (ends) view.paddingTop else 0
+        val under = foot + if (ends) view.paddingBottom else 0
+        val upper = drawnAt(view, sides.first.toFloat(), over.toFloat())
+        val lower = drawnAt(view, (view.width - sides.second).toFloat(), (view.height - under).toFloat())
+        return Band(upper.x, upper.y, lower.x, lower.y)
+    }
+
+    private fun drawerAround(prefs: LauncherPrefs): BarBands.Drawer? {
+        val items = drawerItems?.takeIf { it.width > 0 } ?: return null
+        val apps = drawnBand(items, padded = true)
+        val tabs = drawerTabsView?.takeIf { it.isShown && it.height > 0 }?.let { drawnBand(it) }
+        val scale = drawnScale(items)
+        return BarBands.Drawer(
+            apps = apps,
+            ends = when {
+                tabs == null -> apps
+                drawerTabsBelow -> apps.copy(bottom = tabs.bottom)
+                else -> apps.copy(top = tabs.top)
+            },
+            side = dp(prefs.drawer.drawerPaddingH) * scale,
+            over = dp(prefs.drawer.drawerPaddingV) * scale,
+            under = dp(com.jwlei.nebula.ui.DrawerAppsRoom.bottom(prefs)) * scale
+        )
     }
 
     private fun endStretch(measure: Measure, frame: EndFrame, prefs: LauncherPrefs): Stretch? =

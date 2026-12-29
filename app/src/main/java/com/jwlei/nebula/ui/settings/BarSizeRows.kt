@@ -114,7 +114,8 @@ internal class BarSizeRows(private val context: Context, private val viewModel: 
         get = margin::percent,
         set = { write(margin.moved(now, it)) },
         display = { context.getString(R.string.opacity_percent, it) },
-        preview = margin::moved
+        preview = margin::moved,
+        measure = Measure.BAR_WIDTH
     ).apply {
         minBy = { margin.bar(it).leastPercent }
         maxBy = { margin.bar(it).percent(margin.least(it)) }
@@ -139,7 +140,8 @@ internal class BarSizeRows(private val context: Context, private val viewModel: 
             get = get,
             set = { write(with(now, it)) },
             display = { room -> inDp(now.let { held.dp(it) + both(it) + 2 * (room - get(it)) }) },
-            preview = with
+            preview = with,
+            measure = Measure.BAR_HEIGHT
         ).apply {
             minBy = { range(it).first }
             maxBy = { range(it).last }

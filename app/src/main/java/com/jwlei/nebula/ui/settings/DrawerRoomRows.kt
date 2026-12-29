@@ -33,7 +33,8 @@ internal class DrawerRoomRows(private val context: Context, private val viewMode
         get = { it.drawer.drawerPaddingH },
         set = { viewModel.set(Pref.drawerPaddingH, it) },
         display = ::inDp,
-        preview = { p, v -> p.withDrawer { copy(drawerPaddingH = v) } }
+        preview = { p, v -> p.withDrawer { copy(drawerPaddingH = v) } },
+        measure = Measure.DRAWER_SIDES
     ).searchableBy(R.string.drawer_padding_h)
 
     private val top = SettingItem.Slider(
@@ -41,7 +42,8 @@ internal class DrawerRoomRows(private val context: Context, private val viewMode
         get = { it.drawer.drawerPaddingV },
         set = { write(DrawerAppsRoom.withTop(viewModel.state.value.prefs, it)) },
         display = ::inDp,
-        preview = DrawerAppsRoom::withTop
+        preview = DrawerAppsRoom::withTop,
+        measure = Measure.DRAWER_TOP
     ).searchableBy(R.string.drawer_padding_v)
 
     // Reset by what is stored: unset, its number goes with the one above.
@@ -50,7 +52,8 @@ internal class DrawerRoomRows(private val context: Context, private val viewMode
         get = DrawerAppsRoom::bottom,
         set = { write(DrawerAppsRoom.withBottom(viewModel.state.value.prefs, it)) },
         display = ::inDp,
-        preview = DrawerAppsRoom::withBottom
+        preview = DrawerAppsRoom::withBottom,
+        measure = Measure.DRAWER_BOTTOM
     ).resettable(
         RowReset.of({ it.drawer.drawerPaddingBottom }) { viewModel.set(Pref.drawerPaddingBottom, it) }
     ).searchableBy(R.string.drawer_padding_v)

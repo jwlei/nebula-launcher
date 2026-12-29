@@ -20,5 +20,18 @@ enum class Measure {
     BOTTOM_EDGE,
 
     // From the status bar down to a search bar at the top.
-    BAR_TOP
+    BAR_TOP,
+
+    // A search bar's or a dock's own width and height, on its page.
+    BAR_WIDTH,
+    BAR_HEIGHT,
+
+    // The room round the app drawer's apps: at both sides, over them and under
+    // them.
+    DRAWER_SIDES,
+    DRAWER_TOP,
+    DRAWER_BOTTOM,
+
+    // From the end of the screen the drawer's search bar is at to the bar.
+    DRAWER_BAR
 }
