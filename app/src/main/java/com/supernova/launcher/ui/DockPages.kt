@@ -52,9 +52,10 @@ object DockPages {
     // left) with `velocity` lands on the next page, as Launcher3's pages do:
     // a fling that way, or most of the way there without a fling back.
     // Nebula: a fling back past the start stays, by the way the drag setOut
-    // (SwipeTurn).
-    fun turnsOnLift(offset: Float, velocity: Float, setOut: Float, travel: Float, flingVelocity: Float): Boolean {
-        if (travel <= 0f) return false
+    // (SwipeTurn). setOut is null for one that began as the swipe of the icon
+    // under it: that turns no page, however far it comes back.
+    fun turnsOnLift(offset: Float, velocity: Float, setOut: Float?, travel: Float, flingVelocity: Float): Boolean {
+        if (setOut == null || travel <= 0f) return false
         val fling = if (abs(velocity) > flingVelocity) velocity else 0f
         return SwipeTurn.side(offset, fling, setOut, travel * TURN_SHARE) != 0
     }

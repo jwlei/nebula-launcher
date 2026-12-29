@@ -49,27 +49,45 @@ class DockPageDragTest {
     // Nebula: out to the right, where there is no page, and the lift at speed a
     // little left of the press, where the next page is.
     @Test
-    fun aDragBroughtBackPastItsStartStaysOnItsPage() = InstrumentationRegistry.getInstrumentation().runOnMainSync {
+    fun aDragBroughtBackPastItsStartStaysOnItsPage() {
+        assertEquals(emptyList<Int>(), landedAfter(200f, 240f, 280f, 240f, 200f, 160f))
+        assertEquals(listOf(1), landedAfter(200f, 180f, 160f, 140f))
+    }
+
+    // Nebula: the icon pressed has a swipe to the right of its own. Out that way
+    // and back, the page stays however far past the press the finger lifts.
+    @Test
+    fun aDragThatBeganAsTheIconsSwipeStaysOnItsPage() {
+        val right = { dx: Float -> dx > 0f }
+        assertEquals(emptyList<Int>(), landedAfter(300f, 340f, 300f, 260f, iconClaims = right))
+        assertEquals(emptyList<Int>(), landedAfter(300f, 340f, 300f, 200f, 100f, 20f, iconClaims = right))
+        // The other way first, the dock turns as ever, a wobble in the slop or not.
+        assertEquals(listOf(1), landedAfter(300f, 280f, 260f, 240f, iconClaims = right))
+        assertEquals(listOf(1), landedAfter(300f, 304f, 260f, 220f, iconClaims = right))
+    }
+
+    // The pages the dock landed on. xs: the press, then where the finger goes.
+    private fun landedAfter(vararg xs: Float, iconClaims: (Float) -> Boolean = { false }): List<Int> {
+        landed.clear()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { swipe(xs, iconClaims) }
+        return landed.toList()
+    }
+
+    private fun swipe(xs: FloatArray, iconClaims: (Float) -> Boolean) {
         val bar = DockBar(InstrumentationRegistry.getInstrumentation().targetContext)
         bar.addView(View(bar.context))
         val size = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY)
         bar.measure(size, size)
         bar.layout(0, 0, 400, 400)
         val drag = DockPageDrag(DockSlide(bar), host)
-        fun swipe(vararg xs: Float) {
-            touch(100L, MotionEvent.ACTION_DOWN, xs.first()) { drag.onDown(it, canStart = true) }
-            xs.drop(1).forEachIndexed { step, x ->
-                touch(100L, MotionEvent.ACTION_MOVE, x, step) {
-                    if (drag.owns) drag.onOwned(it) else drag.onMoveBeforeOwned(it)
-                }
+        touch(100L, MotionEvent.ACTION_DOWN, xs.first()) { drag.onDown(it, canStart = true) }
+        xs.drop(1).forEachIndexed { step, x ->
+            touch(100L, MotionEvent.ACTION_MOVE, x, step) {
+                if (drag.owns) drag.onOwned(it) else drag.onMoveBeforeOwned(it, iconClaims)
             }
-            touch(100L, MotionEvent.ACTION_UP, xs.last(), xs.size) { drag.onOwned(it) }
         }
-
-        swipe(200f, 240f, 280f, 240f, 200f, 160f)
-        assertEquals(emptyList<Int>(), landed)
-        swipe(200f, 180f, 160f, 140f)
-        assertEquals(listOf(1), landed)
+        assertTrue("the drag never had the finger", drag.owns)
+        touch(100L, MotionEvent.ACTION_UP, xs.last(), xs.size) { drag.onOwned(it) }
     }
 
     private fun touch(down: Long, action: Int, x: Float, step: Int = 0, send: (MotionEvent) -> Unit) {

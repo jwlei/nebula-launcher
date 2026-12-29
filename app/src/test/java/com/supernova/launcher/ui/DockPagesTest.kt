@@ -101,4 +101,15 @@ class DockPagesTest {
             assertTrue(DockPages.turnsOnLift(back * 450f, back * 900f, setOut, travel, fling))
         }
     }
+
+    @Test
+    fun aDragThatBeganAsTheIconsOwnSwipeNeverTurns() {
+        val travel = 1000f
+        val fling = 500f
+        for (offset in listOf(-1000f, -60f, 60f, 450f, 1000f)) {
+            for (velocity in listOf(-900f, 0f, 900f)) {
+                assertFalse(DockPages.turnsOnLift(offset, velocity, null, travel, fling))
+            }
+        }
+    }
 }

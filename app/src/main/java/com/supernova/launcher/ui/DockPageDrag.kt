@@ -48,8 +48,11 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
     // The finger's x the offset counts from: the press, moved on by the slop
     // so the page doesn't jump the slop's width when it starts to follow.
     private var startX = 0f
-    // Nebula: the way the drag set out, below 0 to the left (SwipeTurn).
-    private var setOut = 0f
+    // Nebula: the way the finger first went from the press, and the way the
+    // drag set out by it: null where that is the icon's own swipe
+    // (DockPages.turnsOnLift).
+    private var firstWay: SwipeSetOut? = null
+    private var setOut: Float? = null
     private var origin = 0
     private var target = 0
     private var side = 0
@@ -67,11 +70,14 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
         downTime = ev.downTime
         pointerId = ev.getPointerId(0)
         velocity = VelocityTracker.obtain().also { it.addMovement(ev) }
+        firstWay = SwipeSetOut(host.touchSlop).also { it.down(downX) }
     }
 
     // A move before the drag has the stream. True when it takes it: the
     // caller cancels the views underneath and routes the rest here (onOwned).
-    fun onMoveBeforeOwned(ev: MotionEvent): Boolean {
+    // Nebula: iconClaims says whether a move that way (below 0 left) is the
+    // pressed icon's own swipe, which the drag leaves alone.
+    fun onMoveBeforeOwned(ev: MotionEvent, iconClaims: (Float) -> Boolean = { false }): Boolean {
         // Dismissing an icon menu consumes the new down but lets moves
         // through. They can reuse the long press's pointer id (#653).
         if (downX.isNaN() || ev.downTime != downTime) {
@@ -81,13 +87,16 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
         val index = ev.findPointerIndex(pointerId)
         if (index >= 0) {
             velocity?.addMovement(ev)
+            firstWay?.move(ev.getX(index))
             val dx = ev.getX(index) - downX
             val dy = ev.getY(index) - downY
             val slop = host.touchSlop
+            val free = !iconClaims(dx)
             // Up or down first: the dock's swipe up and the home swipes keep it.
-            if (abs(dy) > slop && abs(dy) >= abs(dx)) {
+            if (free && abs(dy) > slop && abs(dy) >= abs(dx)) {
                 reset()
-            } else if (abs(dx) > slop && abs(dx) >= abs(dy)) {
+            } else if (free && abs(dx) > slop && abs(dx) >= abs(dy)) {
+                setOut = firstWay?.way?.takeUnless(iconClaims)
                 start(ev.getX(index), dx)
             }
         }
@@ -96,8 +105,7 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
 
     private fun start(x: Float, dx: Float) {
         owns = true
-        setOut = sign(dx)
-        startX = downX + setOut * host.touchSlop
+        startX = downX + sign(dx) * host.touchSlop
         origin = host.dockPage
         target = origin
         side = 0

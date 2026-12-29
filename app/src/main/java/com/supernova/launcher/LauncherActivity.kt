@@ -2455,7 +2455,6 @@ class LauncherActivity :
         desktopPreviews.isShowing || homePieces.claims(x, y).sideways || widgets.stackAt(x, y)
 
     private fun onDockTouchDown(ev: MotionEvent) {
-        dockDownX = ev.x
         val prefs = viewModel.state.value.prefs
         val paged = prefs.dockEnabled && prefs.dockPages > 1 && binding.dockBar.isShown
         val inDock = paged && ev.y >= binding.dockBar.top && ev.y <= binding.dockBar.bottom
@@ -2474,15 +2473,13 @@ class LauncherActivity :
     // (DockPageDrag). True from the move it takes the stream on: the views
     // under the finger and the gesture detector are cancelled, and the rest
     // of the stream goes to the drag (dispatchTouchEvent).
-    private var dockDownX = 0f
-
     private fun trackDockSwipe(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> onDockTouchDown(ev)
             MotionEvent.ACTION_MOVE -> {
                 val free = !drag.isArmed && drag.activeItemPopup == null
                 // An icon's own swipe left or right turns no page.
-                if (free && !iconClaimsSideways(ev.x - dockDownX) && dockPageDrag.onMoveBeforeOwned(ev)) {
+                if (free && dockPageDrag.onMoveBeforeOwned(ev, ::iconClaimsSideways)) {
                     val cancel = MotionEvent.obtain(ev)
                     cancel.action = MotionEvent.ACTION_CANCEL
                     super.dispatchTouchEvent(cancel)
