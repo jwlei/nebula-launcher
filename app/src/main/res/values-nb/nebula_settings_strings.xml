@@ -47,6 +47,7 @@
     <string name="preview_at_yours">Forhåndsvisning med din hastighet. Trykk for normal hastighet.</string>
     <string name="preview_at_normal">Forhåndsvisning med normal hastighet. Trykk for din hastighet.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er nederst, under Søkefelt på startskjermen</string>
+    <string name="needs_bar_by_dock">Krever søkefeltet over eller under dokken, under Søkefelt på startskjermen</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Uskarphet trenger et bilde av bakgrunnen din. Slå på tilgjengelighetstjenesten til Nebula for å ta det. Du kan slå den av igjen etterpå. Trykk for å se hvordan.</string>
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>

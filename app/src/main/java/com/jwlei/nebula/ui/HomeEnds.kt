@@ -28,7 +28,9 @@ internal object HomeEnds {
 
     // The top: the status bar's lower edge, a search bar under it (from, to)
     // and where the grid starts, each a depth under the window's top in px.
-    class Head(val status: Int, val bar: Pair<Int, Int>?, val grid: Int)
+    // gridFrom: where the room over the grid starts, the status bar's edge or
+    // a little under the bar.
+    class Head(val status: Int, val bar: Pair<Int, Int>?, val grid: Int, val gridFrom: Int)
 
     fun spec(prefs: LauncherPrefs, seen: Seen): BottomChrome.Spec {
         fun px(dp: Int): Int = (dp * seen.density).toInt()
@@ -75,7 +77,8 @@ internal object HomeEnds {
         return Head(
             status = seen.statusInset,
             bar = top?.let { it.barTop to it.barTop + (seen.barHeightDp * seen.density).toInt() },
-            grid = (top?.pagerTop ?: seen.statusInset) + room
+            grid = (top?.pagerTop ?: seen.statusInset) + room,
+            gridFrom = top?.pagerTop ?: seen.statusInset
         )
     }
 

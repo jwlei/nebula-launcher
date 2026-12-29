@@ -41,6 +41,7 @@
     <string name="preview_at_yours">Aperçu à votre vitesse. Appuyez pour la vitesse normale.</string>
     <string name="preview_at_normal">Aperçu à la vitesse normale. Appuyez pour votre vitesse.</string>
     <string name="needs_bar_off_dock_bottom">Pas quand la barre de recherche est en bas, sur la page Barre de recherche de l’écran d’accueil</string>
+    <string name="needs_bar_by_dock">Nécessite la barre de recherche au-dessus ou en dessous du dock, sur la page Barre de recherche de l’écran d’accueil</string>
     <string name="backdrop_warning_title">Le flou ne peut pas afficher votre fond d’écran</string>
     <string name="backdrop_warning_service">Le flou a besoin d’une image de votre fond d’écran. Activez le service d’accessibilité de Nebula pour la prendre. Vous pourrez ensuite le désactiver. Appuyez pour voir comment.</string>
     <string name="backdrop_warning_missing">Il n’y a pas encore d’image de votre fond d’écran. Appuyez pour la prendre.</string>

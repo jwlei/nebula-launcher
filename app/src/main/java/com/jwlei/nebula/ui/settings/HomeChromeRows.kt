@@ -8,6 +8,7 @@ import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.DockShape
 import com.jwlei.nebula.ui.SearchBarFoot
 import com.jwlei.nebula.ui.SearchBarGap
+import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.isShown
 
 // Nebula: the room between the things at the foot of the home screen, which
@@ -39,7 +40,7 @@ internal class HomeChromeRows(
                 rows.prefs.let { now -> rows.editDesktopBar { SearchBarGap.withStored(it, now, stored) } }
             }
         )
-        .hiddenWhen(::notStacked)
+        .blockedWhen(::needsBoth)
         .shownFor(LauncherMode.GRID)
         .searchableBy(R.string.search_bar_gap_keywords)
 
@@ -78,12 +79,26 @@ internal class HomeChromeRows(
         fun dockOff(prefs: LauncherPrefs): SettingItem.HiddenBy? =
             needsOn(R.string.dock_enabled, !prefs.dock.dockEnabled, R.string.settings_section_dock)
 
+        // Greyed with what it needs while there are not both: the dock, or
+        // the bar by it.
+        fun needsBoth(prefs: LauncherPrefs): Int? = when {
+            !prefs.dock.dockEnabled -> R.string.needs_dock
+            notStacked(prefs) != null -> R.string.needs_bar_by_dock
+            else -> null
+        }
+
         // No bar, no dock, or the bar at the top or placed freely.
         fun notStacked(prefs: LauncherPrefs): SettingItem.HiddenBy? =
             barOff(prefs) ?: dockOff(prefs) ?: barElsewhere(SearchBarFoot.slot(prefs) !in STACKED)
 
         fun barNotLowest(prefs: LauncherPrefs): SettingItem.HiddenBy? =
-            barOff(prefs) ?: barElsewhere(!SearchBarFoot.isLowest(prefs))
+            barOff(prefs)
+                ?: dockOff(prefs)?.takeIf { underDockPicked(prefs) }
+                ?: barElsewhere(!SearchBarFoot.isLowest(prefs))
+
+        // Placed under a dock that is off, the bar is not shown at all.
+        private fun underDockPicked(prefs: LauncherPrefs): Boolean =
+            SearchBarPrefs.desktopBar(prefs).placement == SearchBarPlacement.DOCK_BELOW.name
 
         // A bar under the dock has the row in the dock's place, and a
         // background behind the navigation bar or from edge to edge rests on

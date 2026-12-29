@@ -39,6 +39,7 @@
     <string name="preview_at_yours">以你的速度預覽。輕觸即可切換為正常速度。</string>
     <string name="preview_at_normal">以正常速度預覽。輕觸即可切換為你的速度。</string>
     <string name="needs_bar_off_dock_bottom">搜尋列位於底部時無法使用，請見「主畫面搜尋列」頁面</string>
+    <string name="needs_bar_by_dock">需要將搜尋列放在 Dock 上方或下方，請見「主畫面搜尋列」頁面</string>
     <string name="backdrop_warning_title">模糊效果無法顯示你的桌布</string>
     <string name="backdrop_warning_service">模糊效果需要你的桌布圖片。請開啟 Nebula 的無障礙服務來擷取，之後可以再關閉。輕觸即可查看做法。</string>
     <string name="backdrop_warning_missing">還沒有你的桌布圖片。輕觸即可擷取。</string>

@@ -42,6 +42,7 @@
     <string name="preview_at_yours">Náhled vaší rychlostí. Klepnutím přepnete na běžnou rychlost.</string>
     <string name="preview_at_normal">Náhled běžnou rychlostí. Klepnutím přepnete na vaši rychlost.</string>
     <string name="needs_bar_off_dock_bottom">Nelze, když je vyhledávací pole dole, viz stránka Vyhledávací pole na ploše</string>
+    <string name="needs_bar_by_dock">Vyžaduje vyhledávací pole nad dokem nebo pod ním, viz stránka Vyhledávací pole na ploše</string>
     <string name="backdrop_warning_title">Rozostření nemůže zobrazit vaši tapetu</string>
     <string name="backdrop_warning_service">Rozostření potřebuje snímek vaší tapety. Pořídíte ho zapnutím služby zpřístupnění Nebula. Potom ji můžete zase vypnout. Klepnutím zobrazíte postup.</string>
     <string name="backdrop_warning_missing">Snímek vaší tapety zatím neexistuje. Klepnutím ho pořídíte.</string>

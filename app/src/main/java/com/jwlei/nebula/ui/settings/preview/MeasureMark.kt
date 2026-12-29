@@ -142,7 +142,7 @@ internal class MeasureMark(private val host: View) {
         const val PLATE_PAD_V_DP = 2f
         const val PLATE_GAP_DP = 4f
         const val OPAQUE = 255
-        const val BAND_ALPHA = 0x66
+        const val BAND_ALPHA = 0xB3
         const val HALF = 0.5
     }
 }

@@ -126,7 +126,7 @@ internal class MeasureOutline(private val density: Float) {
 
     private companion object {
         const val SHEET = 0xFF14161A.toInt()
-        const val SHEET_ALPHA = 0xE0
+        const val SHEET_ALPHA = 0xF2
         const val SHEET_CORNER_DP = 12f
         const val LINE_ALPHA = 0xCC
         const val ICON_ALPHA = 0x59

@@ -39,6 +39,7 @@
     <string name="preview_at_yours">設定した速度でのプレビュー。タップすると通常の速度になります。</string>
     <string name="preview_at_normal">通常の速度でのプレビュー。タップすると設定した速度になります。</string>
     <string name="needs_bar_off_dock_bottom">「ホーム画面の検索バー」ページで検索バーを下部に表示している間は使用できません</string>
+    <string name="needs_bar_by_dock">「ホーム画面の検索バー」ページで検索バーをドックの上または下に表示する必要があります</string>
     <string name="backdrop_warning_title">壁紙をぼかして表示できません</string>
     <string name="backdrop_warning_service">ぼかしには壁紙の画像が必要です。取得するには、Nebulaのユーザー補助サービスをオンにしてください。取得後はオフに戻せます。タップすると手順を表示します。</string>
     <string name="backdrop_warning_missing">壁紙の画像がまだありません。タップして取得します。</string>

@@ -41,6 +41,7 @@
     <string name="preview_at_yours">Vista previa a tu velocidad. Toca para verla a velocidad normal.</string>
     <string name="preview_at_normal">Vista previa a velocidad normal. Toca para verla a tu velocidad.</string>
     <string name="needs_bar_off_dock_bottom">No disponible con la barra de búsqueda abajo, en la página Barra de búsqueda de inicio</string>
+    <string name="needs_bar_by_dock">Requiere la barra de búsqueda encima o debajo del dock, en la página Barra de búsqueda de inicio</string>
     <string name="backdrop_warning_title">El desenfoque no puede mostrar tu fondo de pantalla</string>
     <string name="backdrop_warning_service">El desenfoque necesita una imagen de tu fondo de pantalla. Activa el servicio de accesibilidad de Nebula para tomarla. Después puedes volver a desactivarlo. Toca para ver cómo.</string>
     <string name="backdrop_warning_missing">Aún no hay ninguna imagen de tu fondo de pantalla. Toca para tomarla.</string>

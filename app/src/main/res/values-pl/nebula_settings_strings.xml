@@ -42,6 +42,7 @@
     <string name="preview_at_yours">Podgląd z Twoją szybkością. Dotknij, aby zobaczyć normalną.</string>
     <string name="preview_at_normal">Podgląd z normalną szybkością. Dotknij, aby zobaczyć swoją.</string>
     <string name="needs_bar_off_dock_bottom">Nie działa, gdy pasek wyszukiwania jest na dole (strona „Pasek wyszukiwania na pulpicie”)</string>
+    <string name="needs_bar_by_dock">Wymaga paska wyszukiwania nad dockiem lub pod nim (strona „Pasek wyszukiwania na pulpicie”)</string>
     <string name="backdrop_warning_title">Rozmycie nie może pokazać Twojej tapety</string>
     <string name="backdrop_warning_service">Rozmycie potrzebuje zdjęcia Twojej tapety. Włącz usługę ułatwień dostępu Nebula, aby je zrobić. Potem możesz ją znowu wyłączyć. Dotknij, aby zobaczyć, jak to zrobić.</string>
     <string name="backdrop_warning_missing">Nie ma jeszcze zdjęcia Twojej tapety. Dotknij, aby je zrobić.</string>

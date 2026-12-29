@@ -40,6 +40,7 @@
     <string name="preview_at_yours">Vorschau in deinem Tempo. Für normales Tempo tippen.</string>
     <string name="preview_at_normal">Vorschau in normalem Tempo. Für dein Tempo tippen.</string>
     <string name="needs_bar_off_dock_bottom">Nicht, solange die Suchleiste unten ist (Seite „Suchleiste auf dem Startbildschirm“)</string>
+    <string name="needs_bar_by_dock">Benötigt die Suchleiste über oder unter dem Dock (Seite „Suchleiste auf dem Startbildschirm“)</string>
     <string name="backdrop_warning_title">Die Unschärfe kann dein Hintergrundbild nicht zeigen</string>
     <string name="backdrop_warning_service">Die Unschärfe braucht ein Bild deines Hintergrunds. Aktiviere dafür den Bedienungshilfen-Dienst von Nebula. Danach kannst du ihn wieder ausschalten. Tippen, um zu sehen, wie es geht.</string>
     <string name="backdrop_warning_missing">Es gibt noch kein Bild deines Hintergrunds. Zum Aufnehmen tippen.</string>

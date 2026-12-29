@@ -54,7 +54,8 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     fun measuring(item: SettingItem.Slider, value: Int) {
         val measure = item.measure ?: return
         val prefs = shown(latestPrefs).let { item.preview?.invoke(it, value) ?: it }
-        attached?.measuring(measure, item.display(value), prefs)
+        // Not on a preview that has left the screen: its mark would show on its return.
+        attached?.takeIf { it.isAttachedToWindow }?.measuring(measure, item.display(value), prefs)
         if (!isTracking) measured()
     }
 

@@ -40,6 +40,7 @@
     <string name="preview_at_yours">Önizleme sizin hızınızda. Normal hız için dokunun.</string>
     <string name="preview_at_normal">Önizleme normal hızda. Sizin hızınız için dokunun.</string>
     <string name="needs_bar_off_dock_bottom">Ana ekran arama çubuğu sayfasında arama çubuğu alttayken kullanılamaz</string>
+    <string name="needs_bar_by_dock">Ana ekran arama çubuğu sayfasında arama çubuğunun Dock\'un üstünde veya altında olması gerekir</string>
     <string name="backdrop_warning_title">Bulanıklık duvar kağıdınızı gösteremiyor</string>
     <string name="backdrop_warning_service">Bulanıklık için duvar kağıdınızın bir resmi gerekir. Resmi almak için Nebula\'nın erişilebilirlik hizmetini açın. Sonra yeniden kapatabilirsiniz. Nasıl yapılacağını görmek için dokunun.</string>
     <string name="backdrop_warning_missing">Duvar kağıdınızın henüz resmi yok. Almak için dokunun.</string>

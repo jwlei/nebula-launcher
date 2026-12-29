@@ -30,12 +30,30 @@ class MeasureBandsTest {
         val margin: Int? = null
     )
 
-    private fun spec(slot: BarSlot? = null, dock: Dock = Dock(), barGap: Int? = null, pagePadding: Int = 12) =
+    // What a home screen has besides, each as the layout's Spec names it.
+    private class More(
+        val arrowWanted: Boolean = false,
+        val indicatorOn: Boolean = false,
+        val pageRoomSet: Boolean = true,
+        val dockLift: Int = 0,
+        val dockIconFoot: Int = 0,
+        val barGapUnder: Int? = null
+    )
+
+    private fun spec(
+        slot: BarSlot? = null,
+        dock: Dock = Dock(),
+        barGap: Int? = null,
+        pagePadding: Int = 12,
+        more: More = More()
+    ) =
         BottomChrome.Spec(
             density = 1f, landscape = false, navInset = NAV, dockEnabled = dock.on, dockOverlay = dock.overlay,
             dockBehindNav = dock.behindNav, dockFullBleed = false, dockMargin = dock.margin, dockHeight = DOCK,
-            dockIconInset = ICON_INSET, dockBare = dock.bare, slot = slot, arrowWanted = false, arrowHeight = 0,
-            indicatorOn = false, pagePadding = pagePadding, barGap = barGap, pageRoomSet = true
+            dockIconInset = ICON_INSET, dockBare = dock.bare, slot = slot,
+            arrowWanted = more.arrowWanted, arrowHeight = 0, indicatorOn = more.indicatorOn,
+            pagePadding = pagePadding, barGap = barGap, pageRoomSet = more.pageRoomSet, dockLift = more.dockLift,
+            dockIconFoot = more.dockIconFoot, barGapUnder = more.barGapUnder
         )
 
     private fun foot(spec: BottomChrome.Spec) = MeasureBands.foot(spec, BottomChrome.layout(spec))
@@ -66,11 +84,37 @@ class MeasureBandsTest {
     }
 
     @Test
-    fun underAGridThatRunsBehindAnOverlayDockItIsALineOnTheDock() {
-        val spec = spec(dock = Dock(overlay = true))
-        val room = MeasureBands.gridBottom(foot(spec))
-        assertEquals(BottomChrome.layout(spec).dockBottom + DOCK, room.from)
-        assertEquals(0, room.length)
+    fun underAGridThatRunsBehindAnOverlayDockItIsItsRoomOverTheNavigationBar() {
+        val room = MeasureBands.gridBottom(foot(spec(dock = Dock(overlay = true))))
+        assertEquals(NAV, room.from)
+        assertEquals(12, room.length)
+    }
+
+    // The arrow's strip and the room the page indicator keeps are not the
+    // row's: the band is as long as the number on it.
+    @Test
+    fun underTheGridItIsAsLongAsItsNumberWhateverElseIsKeptThere() {
+        val arrow = spec(pagePadding = 12, more = More(arrowWanted = true))
+        val dots = spec(pagePadding = 0, more = More(indicatorOn = true))
+        assertEquals(12, MeasureBands.gridBottom(foot(arrow)).length)
+        assertEquals(0, MeasureBands.gridBottom(foot(dots)).length)
+        val unsetOverBar = spec(slot = BarSlot.ABOVE_DOCK, more = More(pageRoomSet = false))
+        assertEquals(12 + 17, MeasureBands.gridBottom(foot(unsetOverBar)).length)
+        assertEquals(foot(unsetOverBar).bar!!.to, MeasureBands.gridBottom(foot(unsetOverBar)).from)
+    }
+
+    @Test
+    fun underABareDockTheGapToABarIsFromItsIcons() {
+        fun bare(gap: Int) =
+            spec(BarSlot.BELOW_DOCK, Dock(bare = true), more = More(dockIconFoot = 6, barGapUnder = gap))
+        assertEquals(10, MeasureBands.dockToBar(foot(bare(10)))!!.length)
+        assertEquals(0, MeasureBands.dockToBar(foot(bare(0)))!!.length)
+    }
+
+    @Test
+    fun underADockTheLiftOfItsBackgroundIsNotInItsMargin() {
+        val lifted = spec(dock = Dock(margin = 10), more = More(dockLift = 12))
+        assertEquals(10, MeasureBands.bottomEdge(foot(lifted))!!.length)
     }
 
     @Test
@@ -180,8 +224,8 @@ class MeasureBandsTest {
     fun overTheGridItRunsFromABarAtTheTop() {
         val top = BottomChrome.topBar(1f, STATUS, 10, 56)
         val room = MeasureBands.gridTop(HomeEnds.head(prefs(SearchBarPlacement.TOP, top = 20, topGap = 10), seen))
-        assertEquals(top.barTop + 56, room.from)
-        assertEquals(top.pagerTop + 20, room.to)
+        assertEquals(top.pagerTop, room.from)
+        assertEquals(20, room.length)
     }
 
     @Test

@@ -41,6 +41,7 @@
     <string name="preview_at_yours">Prévia na sua velocidade. Toque para ver na velocidade normal.</string>
     <string name="preview_at_normal">Prévia na velocidade normal. Toque para ver na sua velocidade.</string>
     <string name="needs_bar_off_dock_bottom">Não funciona com a barra de pesquisa embaixo, na página Barra de pesquisa da tela inicial</string>
+    <string name="needs_bar_by_dock">Requer a barra de pesquisa acima ou abaixo do dock, na página Barra de pesquisa da tela inicial</string>
     <string name="backdrop_warning_title">O desfoque não consegue mostrar seu papel de parede</string>
     <string name="backdrop_warning_service">O desfoque precisa de uma imagem do seu papel de parede. Ative o serviço de acessibilidade do Nebula para capturá-la. Depois, você pode desativá-lo. Toque para ver como.</string>
     <string name="backdrop_warning_missing">Ainda não há uma imagem do seu papel de parede. Toque para capturá-la.</string>

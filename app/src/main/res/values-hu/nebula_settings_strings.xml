@@ -40,6 +40,7 @@
     <string name="preview_at_yours">Előnézet saját sebességgel. Koppintson a normál sebességhez.</string>
     <string name="preview_at_normal">Előnézet normál sebességgel. Koppintson a saját sebességhez.</string>
     <string name="needs_bar_off_dock_bottom">Nem használható, amíg a keresősáv alul van a Kezdőképernyő keresősávja oldalon</string>
+    <string name="needs_bar_by_dock">A keresősávnak a dokkoló felett vagy alatt kell lennie, a Kezdőképernyő keresősávja oldalon</string>
     <string name="backdrop_warning_title">Az elmosás nem tudja megjeleníteni a háttérképet</string>
     <string name="backdrop_warning_service">Az elmosáshoz kép kell a háttérképről. Az elkészítéséhez kapcsolja be a Nebula kisegítő szolgáltatását. Utána újra kikapcsolhatja. Koppintson a részletekért.</string>
     <string name="backdrop_warning_missing">Még nincs kép a háttérképről. Koppintson az elkészítéséhez.</string>
