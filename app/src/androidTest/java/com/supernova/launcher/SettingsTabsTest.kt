@@ -1,6 +1,7 @@
 package com.supernova.launcher
 
 import android.graphics.Rect
+import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -40,10 +41,12 @@ class SettingsTabsTest {
     fun swipingAcrossRowsSwitchesTabsInBothDirections() {
         ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
             swipe(toNext = true)
+            scenario.awaitTab(1)
             assertTrue(shows(R.string.launcher_palette))
             scenario.onActivity { it.assertShows(1) }
 
             swipe(toNext = false)
+            scenario.awaitTab(0)
             assertTrue(shows(R.string.settings_section_home))
             scenario.onActivity { it.assertShows(0) }
         }
@@ -58,9 +61,10 @@ class SettingsTabsTest {
             }
             instrumentation.waitForIdleSync()
             swipe(toNext = true)
+            scenario.awaitTab(1)
             assertTrue(shows(R.string.launcher_palette))
-            // The title has come all the way back.
-            device.waitForIdle()
+            // The title comes all the way back.
+            scenario.await("the title stayed away") { it.findViewById<View>(R.id.settingsAppBar).top == 0 }
             scenario.onActivity { activity ->
                 activity.assertShows(1)
                 assertEquals(0, activity.findViewById<View>(R.id.settingsAppBar).top)
@@ -238,6 +242,23 @@ class SettingsTabsTest {
         assertTrue(device.swipe(from, bounds.centerY(), to, bounds.centerY(), SWIPE_STEPS))
     }
 
+    // The tab swiped to is there once its page has slid all the way in. Its rows
+    // can be read from the screen before that, in the picture that slides.
+    private fun ActivityScenario<SettingsActivity>.awaitTab(tab: Int) =
+        await("the swipe didn't land on tab $tab") {
+            it.findViewById<SettingsTabTitles>(R.id.settingsTabs).current == tab
+        }
+
+    private fun ActivityScenario<SettingsActivity>.await(message: String, holds: (SettingsActivity) -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + LAND_MS
+        var held = false
+        while (!held) {
+            onActivity { held = holds(it) }
+            if (!held && SystemClock.uptimeMillis() > deadline) throw AssertionError(message)
+            if (!held) SystemClock.sleep(POLL_MS)
+        }
+    }
+
     private fun shows(text: Int) = device.wait(Until.hasObject(By.text(context.getString(text))), TIMEOUT_MS)
 
     private fun SettingsActivity.rows(): RecyclerView = findViewById(R.id.settingsRecycler)
@@ -268,6 +289,9 @@ class SettingsTabsTest {
 
     private companion object {
         const val TIMEOUT_MS = 5000L
+        // Long enough for a device whose animations are set to play slowly.
+        const val LAND_MS = 20_000L
+        const val POLL_MS = 16L
         const val SWIPE_STEPS = 30
         const val EDGE_PART = 5
         const val ROW_DOWN = 10
