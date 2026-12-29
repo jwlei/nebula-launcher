@@ -36,7 +36,17 @@ class DockFoldTouch(private val fold: DockFold) {
         return outside
     }
 
-    // The rest of a stream whose press folded the dock: true to drop the
+    // A press off the expanded dock that something else on the dock took for
+    // its own, as the resize frame's that takes it down: dropped to the lift
+    // too, and the dock stays as it is. True where it is dropped; with a
+    // folded dock the home screen isn't behind anything and has the press.
+    fun usedOutside(): Boolean {
+        armed = emptySet()
+        outside = fold.expanded
+        return outside
+    }
+
+    // The rest of a stream whose press was used up: true to drop the
     // event. `ends` for the lift or a cancel.
     fun swallows(ends: Boolean): Boolean {
         val swallowed = outside

@@ -85,6 +85,13 @@ internal object DockShape {
         return FloatArray(radii.size) { radii[it] * scale }
     }
 
+    // Those radii for a dock that folds, of any height: no rounder than its
+    // folded height draws them, so the folded dock looks the same and the
+    // expanded one keeps its corners. Full, half its height all round, made
+    // the expanded dock near a circle, its corner icons off the background.
+    fun heldToFolded(radii: FloatArray, foldedHeight: Int): FloatArray =
+        if (foldedHeight > 0) fitted(radii, Float.MAX_VALUE, foldedHeight.toFloat()) else radii
+
     // A dock's row of icons, in px: its width, its padding at each side,
     // how many slots it splits into, an icon's box and its top's distance
     // from the dock's top.

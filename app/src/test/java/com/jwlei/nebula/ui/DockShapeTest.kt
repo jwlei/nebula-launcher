@@ -118,6 +118,18 @@ class DockShapeTest {
         assertArrayEquals(FloatArray(4), DockShape.fitted(FloatArray(4), 0f, 0f), 0f)
     }
 
+    @Test
+    fun anExpandedDockKeepsTheFoldedOnesCorners() {
+        val held = DockShape.heldToFolded(FloatArray(4) { 2600f }, foldedHeight = 150)
+        assertArrayEquals(FloatArray(4) { 75f }, held, 0.01f)
+        // Folded it is drawn as before, and expanded no rounder.
+        assertArrayEquals(FloatArray(4) { 75f }, DockShape.fitted(held, 1000f, 150f), 0.01f)
+        assertArrayEquals(FloatArray(4) { 75f }, DockShape.fitted(held, 1000f, 750f), 0.01f)
+        val set = floatArrayOf(60f, 60f, 0f, 0f)
+        assertArrayEquals(set, DockShape.heldToFolded(set, foldedHeight = 150), 0f)
+        assertArrayEquals("not laid out yet", set, DockShape.heldToFolded(set, foldedHeight = 0), 0f)
+    }
+
     // A round top corner pushes the end icons down; none at radius 0, and
     // none for icons well inside the corner's reach.
     @Test

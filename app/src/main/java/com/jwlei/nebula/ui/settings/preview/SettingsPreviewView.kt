@@ -1239,6 +1239,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         (dockBar as? com.jwlei.nebula.ui.DockGridLayout)?.apply {
             columns = prefs.dock.dockCount.coerceAtLeast(1)
             rows = drawn
+            foldRows = com.jwlei.nebula.data.DockRows.shown(prefs)
         }
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < perPage) VISIBLE else GONE
@@ -1270,7 +1271,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // own at its bottom behind the navigation bar (DockShape.radii).
     private fun roundDock(prefs: LauncherPrefs, edges: com.jwlei.nebula.ui.DockShape.Edges) {
         val bg = surfaceBg as? GradientDrawable ?: return
-        val r = com.jwlei.nebula.ui.DockShape.radii(prefs, edges, screenCorners(), dockRadiusPx(prefs, edges))
+        val radii = com.jwlei.nebula.ui.DockShape.radii(prefs, edges, screenCorners(), dockRadiusPx(prefs, edges))
+        // The expanded dock's are the folded one's.
+        val folded = (dockBar as? com.jwlei.nebula.ui.DockGridLayout)?.foldedHeight ?: 0
+        val r = if (dockRowsChange.expanded) com.jwlei.nebula.ui.DockShape.heldToFolded(radii, folded) else radii
         // GradientDrawable wants each corner twice, [TL, TL, TR, TR, ...].
         bg.cornerRadii = r.flatMap { listOf(it, it) }.toFloatArray()
     }
@@ -1899,6 +1903,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipChildren = false
         }
         dockBar = bar
+        // The expanded dock's corners go by the folded one's height, known
+        // once it is laid out (roundDock).
+        bar.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            dockPrefs?.takeIf { dockRowsChange.expanded }?.let { roundDock(it, dockEdges(it)) }
+        }
         dockBackground(prefs, resolved, dockEdges(prefs))?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
             surfaceBg = drawable

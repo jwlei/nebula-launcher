@@ -48,6 +48,18 @@ class DockFoldTouchTest {
     }
 
     @Test
+    fun `a press beside the dock that took the resize frame down is dropped, and the dock stays`() {
+        fold.hold(DockFold.Hold.RESIZE, up = true)
+        assertFalse("the frame's first", touch.pressOutside())
+        fold.hold(DockFold.Hold.RESIZE, up = false)
+        assertTrue(touch.usedOutside())
+        assertTrue(touch.swallows(ends = true))
+        assertTrue(fold.expanded)
+        assertTrue("the next one folds it", touch.pressOutside())
+        assertFalse("beside a folded dock the press goes on", touch.usedOutside())
+    }
+
+    @Test
     fun `the pressed icon's own swipe wins`() {
         touch.pressOnDock(100f, 900f, free = true)
         touch.iconClaims(setOf(Way.UP))

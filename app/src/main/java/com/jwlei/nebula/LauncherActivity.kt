@@ -966,6 +966,7 @@ class LauncherActivity :
             )
         )
     }
+    private val dockFoldLaunch = com.jwlei.nebula.ui.DockFoldLaunch(dockFold)
     private val dockFoldHover = com.jwlei.nebula.ui.DockFoldHover(dockFold) { block ->
         val run = Runnable(block)
         binding.dockBar.postDelayed(run, DOCK_HOVER_EXPAND_MS)
@@ -1987,6 +1988,7 @@ class LauncherActivity :
         // open is one they came back to, not one parked behind an app.
         drawerBehindLaunch.resumed(SystemClock.uptimeMillis())
         folderBehindLaunch.resumed(SystemClock.uptimeMillis())
+        dockFoldLaunch.resumed(SystemClock.uptimeMillis())
         // Nebula: back with no stop between (a dialog, a quick Back).
         drawerAfterLaunch.resumed()
         reopenDockIfAutoClosed()
@@ -2175,7 +2177,7 @@ class LauncherActivity :
         // Nebula: and so is one on a docked widget's frame (DockResize).
         // Before it, a press off the expanded dock folds it and is used up.
         if (foldsDockFromOutside(ev)) return true
-        if (widgets.trackResizeDrag(ev) || dockResize.track(ev)) return true
+        if (widgets.trackResizeDrag(ev) || tracksDockResize(ev)) return true
         if (::feed.isInitialized) {
             when (val result = feed.onTouch(ev)) {
                 // The feed owns the rest of this stream (edge-swipe drag).
@@ -2516,13 +2518,23 @@ class LauncherActivity :
 
     // Nebula: a press anywhere but on the expanded dock folds it, and the
     // whole stream is dropped so nothing under the finger opens as well
-    // (DockFoldTouch). Not while something holds the dock open: the press is
-    // that thing's.
+    // (DockFoldTouch). Not while something holds the dock open, nor with a
+    // docked widget's resize frame up: the press is that thing's.
     private fun foldsDockFromOutside(ev: MotionEvent): Boolean = when (ev.actionMasked) {
-        MotionEvent.ACTION_DOWN -> !pressOnDockBar(ev) && dockFoldTouch.pressOutside()
+        MotionEvent.ACTION_DOWN -> !dockResize.isUp && !pressOnDockBar(ev) && dockFoldTouch.pressOutside()
         else -> dockFoldTouch.swallows(
             ends = ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL
         )
+    }
+
+    // Nebula: a docked widget's resize frame has its touches first, and a
+    // press beside the expanded dock that took it down has done its job: it
+    // opened what was under the finger on the darkened page.
+    private fun tracksDockResize(ev: MotionEvent): Boolean {
+        val wasUp = dockResize.isUp
+        if (dockResize.track(ev)) return true
+        val tookDown = wasUp && !dockResize.isUp && ev.actionMasked == MotionEvent.ACTION_DOWN
+        return tookDown && !pressOnDockBar(ev) && dockFoldTouch.usedOutside()
     }
 
     private fun pressOnDockBar(ev: MotionEvent): Boolean =
@@ -3792,13 +3804,6 @@ class LauncherActivity :
     private fun backOnDock(): Boolean =
         dockResize.dismiss() || dockFold.on(com.jwlei.nebula.ui.DockFold.Event.BACK)
 
-    // Home folds the expanded dock, and that was the press's job.
-    private fun foldDockForHome(): Boolean {
-        val was = dockFold.expanded
-        dockFold.on(com.jwlei.nebula.ui.DockFold.Event.HOME)
-        return was && !dockFold.expanded
-    }
-
     // The home pages are left for the drawer, the search or the feed, or
     // the dock went out of sight.
     private fun foldDockLeavingHome() {
@@ -4143,7 +4148,7 @@ class LauncherActivity :
             swipeArrowWanted(prefs), prefs.labels.labelColor,
             prefs.home.pageIndicatorStyle != IndicatorStyle.NONE, prefs.home.desktopPaddingV,
             prefs.home.desktopPaddingBottom,
-            systemInsets, dockHeightPx, isLandscape,
+            systemInsets, dockHeightPx, com.jwlei.nebula.data.DockRows.expandable(prefs), isLandscape,
             // The corners a behind-nav dock takes, and the icons it keeps clear of them.
             screenCorners, dockIconBoxPx(prefs)
         )
@@ -4369,7 +4374,11 @@ class LauncherActivity :
         // screen's bottom corners, so its bottom ones take the screen's
         // radius on their side; its top ones are the Background radius the
         // user set. Where the phone reports none, a square bottom as before.
-        val dockRadii = com.jwlei.nebula.ui.DockShape.radii(prefs, edges, screenCorners, dockRadius)
+        // Nebula: one that folds keeps the folded dock's corners expanded.
+        val dockRadii = com.jwlei.nebula.ui.DockShape.radii(prefs, edges, screenCorners, dockRadius).let {
+            val folds = com.jwlei.nebula.data.DockRows.expandable(prefs)
+            if (folds) com.jwlei.nebula.ui.DockShape.heldToFolded(it, dockHeightPx) else it
+        }
         binding.dockBar.background = when (prefs.dock.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
@@ -4733,7 +4742,8 @@ class LauncherActivity :
                 scroll, keepDrawer = keepsDrawer(keepFolder, fromAnotherApp), keepPage = keepPage,
                 animateFolder = !cameFromBackground, keepFolder = keepFolder
             ) or
-            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed or foldDockForHome()
+            cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed or
+            dockFoldLaunch.home(fromAnotherApp, SystemClock.uptimeMillis())
         // A press on the home screen itself also slides the dock back to its
         // main page. One made in another app leaves it, unless onStop already
         // put it there (Remember position off).
@@ -4871,7 +4881,7 @@ class LauncherActivity :
     // launching on (dockCloseOnLaunch): expanded, there is nothing to launch
     // from but the dock, a folder opened from it, and a gesture.
     private fun maybeAutoCloseDock() {
-        dockFold.on(com.jwlei.nebula.ui.DockFold.Event.LAUNCHED)
+        dockFoldLaunch.launched()
         val prefs = viewModel.state.value.prefs
         if (!prefs.dock.dockEnabled || !prefs.dock.dockOverlay || !prefs.dock.dockAutoClose) return
         foldDockLeavingHome()
