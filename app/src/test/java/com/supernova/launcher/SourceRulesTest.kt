@@ -62,6 +62,14 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `no other thread is asked for its stack`() {
+        // Android pauses the thread for it, and ends the app when that takes
+        // too long: under load the freeze's own note crashed the launcher.
+        val asked = Regex("""[tT]hread(\(\))?\.(stackTrace|getStackTrace\(\))|getAllStackTraces|allStackTraces""")
+        assertEquals("another thread's stack can end the app", emptyList<String>(), filesMatching(asked))
+    }
+
+    @Test
     fun `editor sheets open through Sheets`() {
         // Sheets.open starts a sheet expanded; the widget picker tints its own plate.
         val allowed = listOf("ui/Dialogs.kt", "ui/WidgetPickerSheet.kt")
