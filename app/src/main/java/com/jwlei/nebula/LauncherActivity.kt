@@ -7090,7 +7090,7 @@ class LauncherActivity :
         )
         folderPopup.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.jwlei.nebula.ui.FolderPageDots.Look.of(this, prefs)
-        folderPopup.scrollHint = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderScrollHint
+        folderPopup.scrollHint = com.jwlei.nebula.ui.FolderScrollHint.of(prefs)
         folderPopup.largeTitle = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderLargeTitle
         folderPopup.motion = com.jwlei.nebula.ui.FolderMotion.of(
             prefs, inside = outer.isNotEmpty(), itemIcons.inFolderIcon(folder)
@@ -7409,7 +7409,7 @@ class LauncherActivity :
         )
         folderPopup.arrow = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderArrow
         folderPopup.pageDots = com.jwlei.nebula.ui.FolderPageDots.Look.of(this, prefs)
-        folderPopup.scrollHint = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderScrollHint
+        folderPopup.scrollHint = com.jwlei.nebula.ui.FolderScrollHint.of(prefs)
         folderPopup.largeTitle = com.jwlei.nebula.data.DrawerExtras.of(prefs).folderLargeTitle
         folderPopup.motion = com.jwlei.nebula.ui.FolderMotion.of(
             prefs, inside = outer.isNotEmpty(), itemIcons.inFolderIcon(viewModel.groupFolderLook(group.id))

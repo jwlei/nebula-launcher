@@ -1736,14 +1736,25 @@ object SettingsCatalogue {
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folders.folderScroll }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.folderScroll, it) },
-                // Nebula: in a Folder widget's words. Pages have their dots.
+                // Nebula: in the long-press menu's words, with the two of its
+                // looks a folder has. Pages have their dots.
                 SettingItem.Toggle(
                     R.string.widget_folder_hint,
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).folderScrollHint },
-                    set = { on -> viewModel.editDrawerExtras { copy(folderScrollHint = on) } },
-                    subtitle = R.string.widget_folder_hint_summary
+                    set = { on -> viewModel.editDrawerExtras { copy(folderScrollHint = on) } }
                 ).hiddenWhen { dependsOn(R.string.folder_scroll, it.folders.folderScroll != FolderScroll.VERTICAL) }
                     .nested(),
+                rows.choice(
+                    R.string.menu_hint_look, com.jwlei.nebula.ui.FolderScrollHint.looks,
+                    { com.jwlei.nebula.data.DrawerExtras.of(it).folderHintLook }, { EnumLabels.of(it) }
+                ) { look -> viewModel.editDrawerExtras { copy(folderHintLook = look) } }
+                    .hiddenWhen {
+                        dependsOn(R.string.folder_scroll, it.folders.folderScroll != FolderScroll.VERTICAL)
+                            ?: needsOn(
+                                R.string.widget_folder_hint,
+                                !com.jwlei.nebula.data.DrawerExtras.of(it).folderScrollHint
+                            )
+                    }.nested(),
                 SettingItem.Toggle(
                     R.string.folder_show_name,
                     get = { it.folders.folderShowName },

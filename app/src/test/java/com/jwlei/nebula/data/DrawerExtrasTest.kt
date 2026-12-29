@@ -54,6 +54,7 @@ class DrawerExtrasTest {
             // At the foot, for all folders and for one with a look of its own.
             Triple("folderNameAt", HeaderAt.BOTTOM_START, before.folderNameAt),
             Triple("folderScrollHint", true, before.folderScrollHint),
+            Triple("folderHintLook", MenuHintLook.SOFT_EDGE, before.folderHintLook),
             Triple("folderLooks", FolderLook(showName = true), before.lookOf("g1")),
             Triple("badgePops", false, before.badgePops),
             // Like the other dots until marked (Supernova #687).
@@ -68,6 +69,7 @@ class DrawerExtrasTest {
     fun aNameThisBuildDoesNotKnowIsTheDefault() {
         listOf(
             "menuHintLook" to "SPARKLES",
+            "folderHintLook" to "SPARKLES",
             "menuAnimation" to "SPARKLES",
             "folderAnimation" to "ORIGAMI",
             "folderNameAt" to "MIDDLE",

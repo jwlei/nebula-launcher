@@ -65,7 +65,8 @@ class FolderPopup(private val context: Context) {
 
     // Nebula: Folder settings' Scroll hint (FolderScrollHint), set and taken as
     // look is.
-    var scrollHint = true
+    // Null for none.
+    var scrollHint: MenuHintLook? = MenuHintLook.SOFT_EDGE
 
     // Nebula: what follows once Back has closed the card (FolderBack), for a
     // folder opened inside another; set before show() and taken by the next.
@@ -340,7 +341,7 @@ class FolderPopup(private val context: Context) {
             }
         }
         FolderScrollHint.wear(
-            binding, FolderScrollHint.shows(scrollHint.also { scrollHint = true }, scroll), text
+            binding, FolderScrollHint.shown(scrollHint.also { scrollHint = MenuHintLook.SOFT_EDGE }, scroll), text
         )
         // A screen reader says it as the card shows, and its page as that
         // changes (#605). Set once its window has focus: set any sooner, the
