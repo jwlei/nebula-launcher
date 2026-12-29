@@ -12,7 +12,7 @@ import com.jwlei.nebula.widget.WidgetShadow
 // Nebula: what a widget's look does besides its colours, on its page: a blur
 // on its content (from Android 12), a shadow under its background and one
 // under its content (a Clock's text, anything else's from Android 12), each
-// with its colour while it is on. A Blur panel has none of them: it has no content, and
+// with its colour while it is on. A Background panel has none of them: it has no content, and
 // nothing lifts it.
 internal class WidgetEffectRows(
     private val held: HeldWidget,

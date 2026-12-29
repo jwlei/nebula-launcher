@@ -40,7 +40,7 @@ most are off until you turn the feature on.
 ### The wallpaper picture for blur
 
 Android doesn't let a launcher read the wallpaper, so for blur behind the
-dock, folders, menus, cards, search bars and the Blur panel widget, Nebula
+dock, folders, menus, cards, search bars and the Background panel widget, Nebula
 takes a screenshot: through Android's screen capture, which asks you each
 time, or through its accessibility service, as you pick under Capture
 method. It hides its own
@@ -57,7 +57,7 @@ it. That copy stays in memory, is never saved, and goes with the menu.
 
 ## What Nebula stores locally
 
-Your layout, settings, icons, folders, drawer groups, Blur panel widget
+Your layout, settings, icons, folders, drawer groups, Background panel widget
 settings, your other widgets' settings, the shrunk copies of the photos you
 picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the icon packs you picked from last, the apps on the drawer's New tab and the install time of the newest app, the release whose What's new you have seen, the app that last played media, which gesture tips you have seen, your recent searches (only while Recent searches is on, which it is not until you turn it on), the wallpaper picture for
 blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app

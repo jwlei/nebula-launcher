@@ -5,8 +5,8 @@ package com.jwlei.nebula.data
 
 // One more entry, with no place asked for (a menu, the pickers): where one
 // goes in a dock side by side; else in the first empty cells side by side that
-// are as many as it is wide, else over Blur panels alone, else with the others
-// moved along (Room.place). A Blur panel with no empty cells goes behind what
+// are as many as it is wide, else over Background panels alone, else with the others
+// moved along (Room.place). A Background panel with no empty cells goes behind what
 // is there, and another widget over what it may lie over. null: no room.
 fun DrawerDock.adding(
     tab: String?,

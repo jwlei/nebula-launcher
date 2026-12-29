@@ -26,7 +26,7 @@ import com.jwlei.nebula.ui.theme.HexColor
 import com.jwlei.nebula.ui.theme.TonalPalette
 import com.jwlei.nebula.ui.theme.gradientPick
 
-// Nebula: a Blur panel's settings, in the Style sheet's layout and colour:
+// Nebula: a Background panel's settings, in the Style sheet's layout and colour:
 // a sample of the panel on the wallpaper (StyleStage), Blur, Corners and
 // the two margins, then its tint and the tint's opacity in the colour
 // picker. Each change shows at once on the sample and on the panel behind

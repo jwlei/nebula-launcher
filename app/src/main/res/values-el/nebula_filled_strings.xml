@@ -20,7 +20,7 @@
     <string name="border_sides_bottom">Μόνο κάτω</string>
     <string name="border_sides_top_bottom">Επάνω και κάτω</string>
     <string name="border_sides_left_right">Αριστερά και δεξιά</string>
-    <string name="blur_panel_title">Πλαίσιο θολώματος</string>
+    <string name="blur_panel_title">Πλαίσιο φόντου</string>
     <string name="blur_panel_description">Ένα κενό πλαίσιο με θολωμένη ταπετσαρία, για να μπει πίσω από άλλα γραφικά στοιχεία</string>
     <string name="blur_panel_corners">Γωνίες</string>
     <string name="blur_panel_margin_x">Πλευρικά περιθώρια</string>

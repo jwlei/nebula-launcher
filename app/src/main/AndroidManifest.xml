@@ -285,7 +285,7 @@
             android:taskAffinity="${applicationId}.actions"
             android:theme="@android:style/Theme.NoDisplay" />
 
-        <!-- Nebula: the Blur panel widget, a blank panel of blurred wallpaper
+        <!-- Nebula: the Background panel widget, a blank panel of blurred wallpaper
              to set behind other widgets, and its settings screen. -->
         <receiver
             android:name="com.jwlei.nebula.widget.BlurPanelProvider"

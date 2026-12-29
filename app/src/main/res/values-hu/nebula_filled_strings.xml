@@ -18,7 +18,7 @@
     <string name="border_sides_bottom">Csak alul</string>
     <string name="border_sides_top_bottom">Felül és alul</string>
     <string name="border_sides_left_right">Bal és jobb oldalt</string>
-    <string name="blur_panel_title">Elmosott panel</string>
+    <string name="blur_panel_title">Háttérpanel</string>
     <string name="blur_panel_description">Üres panel elmosott háttérképpel, amelyet más modulok mögé helyezhet</string>
     <string name="blur_panel_corners">Sarkok</string>
     <string name="blur_panel_margin_x">Oldalsó margók</string>

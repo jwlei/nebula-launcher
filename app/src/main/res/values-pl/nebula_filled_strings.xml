@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Tylko dolna</string>
     <string name="border_sides_top_bottom">Górna i dolna</string>
     <string name="border_sides_left_right">Lewa i prawa</string>
-    <string name="blur_panel_title">Panel rozmycia</string>
+    <string name="blur_panel_title">Panel tła</string>
     <string name="blur_panel_description">Pusty panel z rozmytą tapetą, który można umieścić za innymi widżetami</string>
     <string name="blur_panel_corners">Rogi</string>
     <string name="blur_panel_margin_x">Marginesy po bokach</string>

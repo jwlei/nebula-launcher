@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">仅底部</string>
     <string name="border_sides_top_bottom">顶部和底部</string>
     <string name="border_sides_left_right">左侧和右侧</string>
-    <string name="blur_panel_title">模糊面板</string>
+    <string name="blur_panel_title">背景面板</string>
     <string name="blur_panel_description">显示模糊壁纸的空白面板，可放在其他微件后面</string>
     <string name="blur_panel_corners">圆角</string>
     <string name="blur_panel_margin_x">左右边距</string>

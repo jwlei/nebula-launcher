@@ -18,7 +18,7 @@
     <string name="border_sides_bottom">僅底部</string>
     <string name="border_sides_top_bottom">頂端和底部</string>
     <string name="border_sides_left_right">左側和右側</string>
-    <string name="blur_panel_title">模糊面板</string>
+    <string name="blur_panel_title">背景面板</string>
     <string name="blur_panel_description">顯示模糊桌布的空白面板，可放在其他小工具後方</string>
     <string name="blur_panel_corners">圓角</string>
     <string name="blur_panel_margin_x">左右外距</string>

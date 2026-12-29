@@ -21,7 +21,7 @@ import com.jwlei.nebula.ui.settings.SliderCommit
 import com.jwlei.nebula.ui.textSizeOf
 
 // Nebula: the colour pickers' labelled bars, one look for all of them
-// (Opacity, Blur, a Blur panel's corners and margins): the name and its
+// (Opacity, Blur, a Background panel's corners and margins): the name and its
 // value on a line, the value at the end, over the bar between a minus and
 // a plus, as a settings page's sliders are.
 object PickerRows {

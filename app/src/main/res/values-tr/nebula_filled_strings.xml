@@ -18,7 +18,7 @@
     <string name="border_sides_bottom">Yalnızca alt</string>
     <string name="border_sides_top_bottom">Üst ve alt</string>
     <string name="border_sides_left_right">Sol ve sağ</string>
-    <string name="blur_panel_title">Bulanık panel</string>
+    <string name="blur_panel_title">Arka plan paneli</string>
     <string name="blur_panel_description">Diğer widget\'ların arkasına koymak için bulanık duvar kağıdından boş bir panel</string>
     <string name="blur_panel_corners">Köşeler</string>
     <string name="blur_panel_margin_x">Yan boşluklar</string>

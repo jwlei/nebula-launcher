@@ -1,6 +1,6 @@
 package com.jwlei.nebula.data
 
-// Nebula: the drawer dock where entries lie over each other: a Blur panel
+// Nebula: the drawer dock where entries lie over each other: a Background panel
 // behind a widget, an app on one. What may lie over what is Dropping on a
 // taken spot's choice, as on a page and in the home screen's dock
 // (DockSpans.Overlap). A dock where nothing does is stored and laid out as it
@@ -8,7 +8,7 @@ package com.jwlei.nebula.data
 // each entry's column in DrawerDock.places, and its list is the order they
 // are drawn in, a later one over an earlier one (DrawerDockLayers). Pure for tests.
 
-// panels: the keys of the Blur panels among the widgets (ui/DrawerDockPanels),
+// panels: the keys of the Background panels among the widgets (ui/DrawerDockPanels),
 // which lie over and under anything with any choice.
 data class DrawerDockRules(
     val overlap: DockSpans.Overlap = DockSpans.Overlap.NONE,

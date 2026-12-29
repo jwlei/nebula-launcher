@@ -13,7 +13,7 @@ import com.jwlei.nebula.ui.theme.ResolvedSurface
 import com.jwlei.nebula.ui.theme.SurfaceBorder
 import com.jwlei.nebula.ui.theme.WidgetRoom
 
-// Nebula: any widget's own look, kept as a Blur panel's is (BlurPanels, by
+// Nebula: any widget's own look, kept as a Background panel's is (BlurPanels, by
 // widget id): a background of tint and blurred wallpaper behind it, padding
 // between that and the widget, a tint, a blur and a shadow on the widget's
 // content, and a shadow under the background. A widget with none stored has
@@ -187,7 +187,7 @@ private enum class Content(val tinted: Boolean, val shadowed: Boolean) {
     // drawn (LookInk), so its pictures and its panel keep theirs.
     WORDS(false, true),
 
-    // A Blur panel has none.
+    // A Background panel has none.
     NONE(false, false)
 }
 

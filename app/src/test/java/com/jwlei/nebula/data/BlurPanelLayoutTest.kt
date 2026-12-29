@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// A Blur panel lies under other items: it never blocks them, and a panel
+// A Background panel lies under other items: it never blocks them, and a panel
 // being moved fits over them (WorkspaceGeometry.isAreaFree, solveReorder).
 class BlurPanelLayoutTest {
 

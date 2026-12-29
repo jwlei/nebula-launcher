@@ -18,7 +18,7 @@
     <string name="border_sides_bottom">Jen dole</string>
     <string name="border_sides_top_bottom">Nahoře a dole</string>
     <string name="border_sides_left_right">Vlevo a vpravo</string>
-    <string name="blur_panel_title">Rozostřený panel</string>
+    <string name="blur_panel_title">Panel pozadí</string>
     <string name="blur_panel_description">Prázdný panel s rozostřenou tapetou, který umístíte za jiné widgety</string>
     <string name="blur_panel_corners">Rohy</string>
     <string name="blur_panel_margin_x">Boční okraje</string>

@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Solo in basso</string>
     <string name="border_sides_top_bottom">In alto e in basso</string>
     <string name="border_sides_left_right">A sinistra e a destra</string>
-    <string name="blur_panel_title">Pannello sfocato</string>
+    <string name="blur_panel_title">Pannello di sfondo</string>
     <string name="blur_panel_description">Un pannello vuoto con lo sfondo sfocato, da mettere dietro altri widget</string>
     <string name="blur_panel_corners">Angoli</string>
     <string name="blur_panel_margin_x">Margini laterali</string>

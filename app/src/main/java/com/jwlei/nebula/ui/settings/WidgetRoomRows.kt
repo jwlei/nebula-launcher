@@ -20,7 +20,7 @@ import com.jwlei.nebula.widget.BlurPanelConfig
 // every surface page (its margin out from it in its cells, kept on its item,
 // and its padding in to what it shows, kept in its look), each side the
 // Widgets surface's until it is set (a Folder widget's padding: its folder's
-// card's); a Blur panel's own margins in place of the padding, which it has
+// card's); a Background panel's own margins in place of the padding, which it has
 // no content for; then its scale and precision, and the way to its Fine
 // positioning at home. The rows kept on the item wait while the home screen
 // is locked, and in a stack say that they are the whole stack's.

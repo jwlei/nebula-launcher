@@ -10,7 +10,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.widget.BlurPanels
 
 // Nebula: what may lie over what in the drawer dock now: Dropping onto other
-// items' choice, and which of the dock's widgets are Blur panels, which the
+// items' choice, and which of the dock's widgets are Background panels, which the
 // system is asked, as the dock keeps a widget by its id alone.
 internal object DrawerDockPanels {
 

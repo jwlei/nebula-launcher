@@ -66,7 +66,7 @@ open class BackdropDrawable(
     private var painter: ShadowPainter? = null
 
     // The view this draws on, for one no view or drawable holds as its own:
-    // the widget Blur panel's, which its wrapper draws by hand.
+    // the widget Background panel's, which its wrapper draws by hand.
     var host: View? = null
 
     // The view this draws on: host, else the end of its callbacks' chain: a
@@ -96,7 +96,7 @@ open class BackdropDrawable(
 
     // Nebula: which wallpaper gradient fills it (WallpaperGradient), or null
     // for none: the surface's style says (SurfaceGradients), unless the
-    // drawable's owner does (a Blur panel's own look).
+    // drawable's owner does (a Background panel's own look).
     var gradient: (() -> GradientPick?)? = null
 
     // The colour last set, which a gradient fill keeps for its alpha.

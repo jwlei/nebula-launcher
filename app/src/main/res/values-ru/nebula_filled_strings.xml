@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Только снизу</string>
     <string name="border_sides_top_bottom">Сверху и снизу</string>
     <string name="border_sides_left_right">Слева и справа</string>
-    <string name="blur_panel_title">Панель размытия</string>
+    <string name="blur_panel_title">Фоновая панель</string>
     <string name="blur_panel_description">Пустая панель с размытыми обоями, которую можно положить под другие виджеты</string>
     <string name="blur_panel_corners">Углы</string>
     <string name="blur_panel_margin_x">Отступы по бокам</string>

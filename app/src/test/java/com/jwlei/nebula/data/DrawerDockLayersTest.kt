@@ -68,7 +68,7 @@ class DrawerDockLayersTest {
     }
 
     @Test
-    fun `a Blur panel lies over and under anything, whatever the choice`() {
+    fun `a Background panel lies over and under anything, whatever the choice`() {
         val dock = DrawerDock().withAdded(null, a).withWidget(null, panel, 2, 4)
         val over = dock.withPlaced(null, panel, 0, 4, none)
         assertEquals(listOf(a to 0, panel to 0), over.at())
@@ -115,7 +115,7 @@ class DrawerDockLayersTest {
     }
 
     @Test
-    fun `a widget picked for a full dock goes over what it may, a Blur panel behind it all`() {
+    fun `a widget picked for a full dock goes over what it may, a Background panel behind it all`() {
         val dock = DrawerDock().withAdded(null, a).withAdded(null, b)
         assertNull(dock.adding(null, clock, 2, widgets, span = 2))
         assertEquals(listOf(a to 0, b to 1, clock to 0), dock.adding(null, clock, 2, anything, span = 2)?.at())

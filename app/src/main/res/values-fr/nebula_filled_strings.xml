@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Bas uniquement</string>
     <string name="border_sides_top_bottom">Haut et bas</string>
     <string name="border_sides_left_right">Gauche et droite</string>
-    <string name="blur_panel_title">Panneau flou</string>
+    <string name="blur_panel_title">Panneau d’arrière-plan</string>
     <string name="blur_panel_description">Un panneau vide de fond d’écran flouté, à placer derrière d’autres widgets</string>
     <string name="blur_panel_corners">Coins</string>
     <string name="blur_panel_margin_x">Marges latérales</string>

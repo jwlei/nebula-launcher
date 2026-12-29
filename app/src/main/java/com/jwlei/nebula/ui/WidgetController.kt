@@ -919,7 +919,7 @@ class WidgetController(
     // update, because API 31+ replaces a one-time outline with the
     // framework's own rounded-corner enforcement.
     private fun applyWidgetCornerRadius(hostView: View) {
-        // A Blur panel rounds itself, inside its margins.
+        // A Background panel rounds itself, inside its margins.
         val info = (hostView as? AppWidgetHostView)?.appWidgetInfo
         val panel = com.jwlei.nebula.widget.BlurPanels.isPanel(info)
         val radiusDp = if (panel) 0 else viewModel.state.value.prefs.widgets.widgetCornerRadius

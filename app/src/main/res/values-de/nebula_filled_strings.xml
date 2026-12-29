@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Nur unten</string>
     <string name="border_sides_top_bottom">Oben und unten</string>
     <string name="border_sides_left_right">Links und rechts</string>
-    <string name="blur_panel_title">Unschärfefläche</string>
+    <string name="blur_panel_title">Hintergrundfläche</string>
     <string name="blur_panel_description">Eine leere Fläche aus unscharfem Hintergrundbild, die du hinter andere Widgets legen kannst</string>
     <string name="blur_panel_corners">Ecken</string>
     <string name="blur_panel_margin_x">Seitenränder</string>

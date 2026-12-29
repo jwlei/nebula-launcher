@@ -1284,7 +1284,7 @@ class LauncherActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         com.jwlei.nebula.ui.OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
-        // Nebula: the Blur panels' looks, so Backdrop.wanted knows whether one blurs.
+        // Nebula: the Background panels' looks, so Backdrop.wanted knows whether one blurs.
         com.jwlei.nebula.widget.BlurPanels.load(this)
         com.jwlei.nebula.ui.DialogDims.drawDims(theme)
         liveLaunchers.removeAll { it.get() == null }
@@ -6249,7 +6249,7 @@ class LauncherActivity :
                 }
                 // The widget's own settings screen, for widgets that offer it
                 // after they are placed.
-                // A Blur panel's are on its page in Settings (Style).
+                // A Background panel's are on its page in Settings (Style).
                 if (!com.jwlei.nebula.widget.BlurPanels.isPanel(shown.widgetProvider) && widgets.isReconfigurable(shown.appWidgetId)) {
                     menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
                         widgets.openWidgetSettings(shown.appWidgetId)

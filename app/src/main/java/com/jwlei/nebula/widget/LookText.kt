@@ -11,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap
 // (BlurPanelConfig.contentColor) goes on, by the kind of widget.
 enum class LookText {
     // Its words, which also wear the text colour of wherever the look takes
-    // its colours from: a Clock and an open folder. A Blur panel, which has
+    // its colours from: a Clock and an open folder. A Background panel, which has
     // no words, is kept as these are.
     WORN,
 

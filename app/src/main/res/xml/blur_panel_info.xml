@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: the Blur panel. Any size from a single cell, resized both ways;
+<!-- Nebula: the Background panel. Any size from a single cell, resized both ways;
      placed at once with the default look, its settings later from the
      widget's menu. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"

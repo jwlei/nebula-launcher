@@ -11,7 +11,7 @@ import kotlinx.serialization.json.Json
 import java.util.Collections
 import java.util.WeakHashMap
 
-// Nebula: the look of a Blur panel, or of any widget (WidgetLooks). color:
+// Nebula: the look of a Background panel, or of any widget (WidgetLooks). color:
 // the background's tint, "#AARRGGBB" over the blur, or with gradient, its
 // alpha on the wallpaper gradient (WallpaperGradient); blur: 0-100 as the
 // surfaces' Background blur; the corners and the margins inside its cells, in
@@ -146,7 +146,7 @@ data class BlurPanelConfig(
     )
 }
 
-// Nebula: the Blur panels' looks, by widget id, kept apart from the layout
+// Nebula: the Background panels' looks, by widget id, kept apart from the layout
 // (the widget ids are the system's). A panel on screen draws through its
 // BlurPanelDrawable, which is told here when its look changes.
 object BlurPanels {

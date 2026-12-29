@@ -13,7 +13,7 @@ import com.jwlei.nebula.ui.theme.SideOutlineDrawable
 import com.jwlei.nebula.ui.theme.SurfaceBorder
 import com.jwlei.nebula.ui.theme.SurfaceId
 
-// Nebula: a Blur panel as its host view draws it: the blurred wallpaper
+// Nebula: a Background panel as its host view draws it: the blurred wallpaper
 // where the panel sits, under its tint, rounded, inset by its margins.
 // A clear tint still shows the blur (clearToo), which is the point.
 class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable() {

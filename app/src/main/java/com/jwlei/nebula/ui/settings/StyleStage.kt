@@ -23,7 +23,7 @@ import com.jwlei.nebula.ui.theme.SurfaceId
 // Nebula: the sample of a style sheet (sheet_style_picker's strip) standing
 // on the wallpaper as the surface does on the home screen: the picture
 // Backdrop keeps, unblurred, else the wallpaper's colours. Shared by the
-// Style sheet (StyleSheetBackdrop) and the Blur panel's sheet.
+// Style sheet (StyleSheetBackdrop) and the Background panel's sheet.
 class StyleStage(
     private val context: Context,
     binding: SheetStylePickerBinding,

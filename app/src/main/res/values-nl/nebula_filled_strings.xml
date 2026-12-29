@@ -18,7 +18,7 @@
     <string name="border_sides_bottom">Alleen onder</string>
     <string name="border_sides_top_bottom">Boven en onder</string>
     <string name="border_sides_left_right">Links en rechts</string>
-    <string name="blur_panel_title">Vervaagd paneel</string>
+    <string name="blur_panel_title">Achtergrondpaneel</string>
     <string name="blur_panel_description">Een leeg paneel met vervaagde achtergrond om achter andere widgets te plaatsen</string>
     <string name="blur_panel_corners">Hoeken</string>
     <string name="blur_panel_margin_x">Zijmarges</string>

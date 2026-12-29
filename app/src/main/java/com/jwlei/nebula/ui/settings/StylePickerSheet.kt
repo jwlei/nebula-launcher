@@ -68,7 +68,7 @@ object StylePickerSheet {
         // All three; a widget's background and content colour (no accent,
         // nor a minimum contrast), which is a Clock's text, solid (its
         // opacity is a row of its page), or a tint over all another app's
-        // widget shows; a Blur panel's background alone.
+        // widget shows; a Background panel's background alone.
         enum class Slots(
             @androidx.annotation.StringRes val text: Int = R.string.style_slot_text,
             val textOpacity: Boolean = true

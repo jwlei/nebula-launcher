@@ -23,7 +23,7 @@ class DockWidgetDrops(
 ) {
 
     // Whether the dock takes what is dragged: any icon, folder or shortcut,
-    // and any widget, a stack and a Blur panel among them, but a piece of the
+    // and any widget, a stack and a Background panel among them, but a piece of the
     // home screen (DockSpans.canDock) and the picker's List launcher, which
     // becomes one.
     fun takes(payload: DragPayload): Boolean = when (payload) {

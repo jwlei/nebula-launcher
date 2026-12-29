@@ -10,13 +10,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // A widget's look (WidgetLooks) is a BlurPanelConfig with padding and a
-// content tint and blur: Blur panels stored before those fields still read.
+// content tint and blur: Background panels stored before those fields still read.
 class WidgetLookTest {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val delta = 0.001f
 
-    // As a Blur panel was first stored: each field that came later reads as off.
+    // As a Background panel was first stored: each field that came later reads as off.
     @Test
     fun aPanelStoredBeforeTheLaterFieldsReadsWithoutThem() {
         val old = json.decodeFromString<BlurPanelConfig>(

@@ -426,7 +426,7 @@
     <string name="border_sides_bottom">Bottom only</string>
     <string name="border_sides_top_bottom">Top and bottom</string>
     <string name="border_sides_left_right">Left and right</string>
-    <string name="blur_panel_title">Blur panel</string>
+    <string name="blur_panel_title">Background panel</string>
     <string name="blur_panel_description">A blank panel of blurred wallpaper to set behind other widgets</string>
     <string name="blur_panel_corners">Corners</string>
     <string name="blur_panel_margin_x">Side margins</string>

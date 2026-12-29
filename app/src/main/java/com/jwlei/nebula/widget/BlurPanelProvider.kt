@@ -6,7 +6,7 @@ import android.content.Context
 import android.widget.RemoteViews
 import com.jwlei.nebula.R
 
-// Nebula: the Blur panel widget, a blank panel of blurred wallpaper to set
+// Nebula: the Background panel widget, a blank panel of blurred wallpaper to set
 // behind other widgets. Its own content is an empty, clear view: Nebula's
 // host view draws the panel (NebulaWidgetHostView, BlurPanelDrawable),
 // since a widget's views can't see the wallpaper.

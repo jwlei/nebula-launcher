@@ -428,7 +428,7 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         setPadding(0, 0, 0, 0)
         // Before its look, which colours its words.
         holdsOwnContent()
-        // 5. Nebula: a Blur panel has no content of its own; the host draws
+        // 5. Nebula: a Background panel has no content of its own; the host draws
         //    it, blurred wallpaper and all (BlurPanelDrawable). Any widget
         //    can have such a background, padding, and a tint and blur on its
         //    content: its look (WidgetLooks), which sets the padding again.

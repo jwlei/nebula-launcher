@@ -11,7 +11,7 @@ import com.jwlei.nebula.ui.theme.PaletteFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
-// Nebula: the Blur panel's settings screen, opened by the widget's
+// Nebula: the Background panel's settings screen, opened by the widget's
 // "Widget settings" (and on placing it before Android 12, which has no
 // optional setup). Just the sheet, over the home screen, so each change
 // shows on the panel itself.

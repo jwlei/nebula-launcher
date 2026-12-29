@@ -18,7 +18,7 @@
     <string name="border_sides_bottom">下のみ</string>
     <string name="border_sides_top_bottom">上下</string>
     <string name="border_sides_left_right">左右</string>
-    <string name="blur_panel_title">ぼかしパネル</string>
+    <string name="blur_panel_title">背景パネル</string>
     <string name="blur_panel_description">他のウィジェットの後ろに置く、壁紙をぼかした無地のパネル</string>
     <string name="blur_panel_corners">角</string>
     <string name="blur_panel_margin_x">左右の余白</string>

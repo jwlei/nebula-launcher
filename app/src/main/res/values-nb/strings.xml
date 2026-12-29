@@ -384,7 +384,7 @@
     <string name="border_sides_bottom">Bare nederst</string>
     <string name="border_sides_top_bottom">Øverst og nederst</string>
     <string name="border_sides_left_right">Venstre og høyre</string>
-    <string name="blur_panel_title">Uskarpt panel</string>
+    <string name="blur_panel_title">Bakgrunnspanel</string>
     <string name="blur_panel_description">Et tomt panel av uskarp bakgrunn å legge bak andre moduler</string>
     <string name="blur_panel_corners">Hjørner</string>
     <string name="blur_panel_margin_x">Sidemarger</string>

@@ -14,7 +14,7 @@ object DockSpans {
 
     // Which items keep others off their cells, as on a page
     // (WorkspaceGeometry.takesCells): with WIDGETS a widget doesn't, with
-    // ANYTHING none does, and a Blur panel never does.
+    // ANYTHING none does, and a Background panel never does.
     enum class Overlap {
         NONE, WIDGETS, ANYTHING;
 
@@ -126,7 +126,7 @@ object DockSpans {
     // there, DockRows.leftOut), so a widget is fitted as it is drawn: held
     // inside its page's edges and its band (Grid.fold), and with nothing
     // allowed over another item narrower, then shorter, where it would lie
-    // over one's slot (but for a Blur panel). Its stored size comes back with
+    // over one's slot (but for a Background panel). Its stored size comes back with
     // the room.
     fun shown(items: List<LauncherItem>, grid: Grid): List<Block> {
         val drawn = items.filter { it.container == ContainerType.DOCK && it.rank in 0 until grid.slots }
@@ -272,7 +272,7 @@ private object DockFit {
     // to the free slots of that page, then of the other pages, then onto
     // widgets where that is allowed; null when
     // there are too few, another widget is in the way, or the cells run off
-    // the page. Nothing is in a Blur panel's way, nor what may be lain over,
+    // the page. Nothing is in a Background panel's way, nor what may be lain over,
     // nor `under`, the items the widget already shared cells with.
     fun fitted(
         model: LauncherModel,

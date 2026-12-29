@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Só embaixo</string>
     <string name="border_sides_top_bottom">Em cima e embaixo</string>
     <string name="border_sides_left_right">Esquerda e direita</string>
-    <string name="blur_panel_title">Painel de desfoque</string>
+    <string name="blur_panel_title">Painel de fundo</string>
     <string name="blur_panel_description">Um painel vazio com o papel de parede desfocado, para colocar atrás de outros widgets</string>
     <string name="blur_panel_corners">Cantos</string>
     <string name="blur_panel_margin_x">Margens laterais</string>

@@ -24,7 +24,7 @@
     <string name="border_sides_bottom">Solo abajo</string>
     <string name="border_sides_top_bottom">Arriba y abajo</string>
     <string name="border_sides_left_right">Izquierda y derecha</string>
-    <string name="blur_panel_title">Panel de desenfoque</string>
+    <string name="blur_panel_title">Panel de fondo</string>
     <string name="blur_panel_description">Un panel vacío con el fondo de pantalla desenfocado para poner detrás de otros widgets</string>
     <string name="blur_panel_corners">Esquinas</string>
     <string name="blur_panel_margin_x">Márgenes laterales</string>

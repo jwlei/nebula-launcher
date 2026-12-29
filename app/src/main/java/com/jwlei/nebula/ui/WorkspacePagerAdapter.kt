@@ -711,7 +711,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
         // As fitted to the grid in use: after a grid change, an item that
         // no longer lines up shows on a free cell (WorkspaceGeometry.fitted).
-        // Blur panels first, so they lie under whatever is set over them,
+        // Background panels first, so they lie under whatever is set over them,
         // then the A-Z list, whose background goes behind its other pieces.
         private fun pageItems(state: LauncherUiState, page: Int): List<LauncherItem> =
             WorkspaceGeometry.fitted(state.model, state.prefs.home.gridCols, state.prefs.home.gridRows).items

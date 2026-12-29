@@ -210,7 +210,7 @@ object WorkspaceGeometry {
             a.top + EPSILON < b.bottom - EPSILON &&
             b.top + EPSILON < a.bottom - EPSILON
 
-    // A Blur panel lies under anything and anything over it: one being
+    // A Background panel lies under anything and anything over it: one being
     // moved (among excludeIds) fits wherever the page has room for it.
     // placing: also when overlap-when-placing is on.
     private fun overlapsFreely(model: LauncherModel, excludeIds: Set<String>, placing: Boolean): Boolean =
@@ -218,7 +218,7 @@ object WorkspaceGeometry {
             excludeIds.isNotEmpty() && model.items.any { it.id in excludeIds && it.isBlurPanel }
 
     // Nebula: whether an item keeps others off the cells it takes on `page`:
-    // not a Blur panel, nor a widget while Widget overlap is on.
+    // not a Background panel, nor a widget while Widget overlap is on.
     fun takesCells(item: LauncherItem, page: Int): Boolean =
         item.container == ContainerType.WORKSPACE && item.page == page &&
             !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) && !item.isBlurPanel
