@@ -45,9 +45,9 @@
     <string name="backdrop_warning_missing">Δεν υπάρχει ακόμα εικόνα της ταπετσαρίας σας. Πατήστε για λήψη.</string>
     <string name="backdrop_warning_outdated">Το θόλωμα δείχνει την προηγούμενη ταπετσαρία σας. Πατήστε για λήψη νέας εικόνας.</string>
     <string name="palette_one_color">Ένα χρώμα</string>
-    <string name="palette_from_preset">Από το έτοιμο στυλ</string>
+    <string name="palette_from_preset">Έτοιμο στυλ</string>
     <string name="palette_phone">Χρώματα τηλεφώνου (Material You)</string>
-    <string name="palette_from_wallpaper">Χρώματα ταπετσαρίας</string>
+    <string name="palette_from_wallpaper">Ταπετσαρία</string>
     <string name="accent_from_palette">Προέρχεται από την παλέτα εφαρμογής εκκίνησης</string>
     <string name="palette_default_note">Η επιστροφή σε αυτή επαναφέρει το χρώμα έμφασης</string>
     <string name="material_surfaces">Material You</string>

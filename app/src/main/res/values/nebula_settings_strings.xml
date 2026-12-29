@@ -73,7 +73,7 @@
     <string name="palette_one_color">One color</string>
     <string name="palette_from_preset">From the preset</string>
     <string name="palette_phone">Phone colors (Material You)</string>
-    <string name="palette_from_wallpaper">Wallpaper colors</string>
+    <string name="palette_from_wallpaper">Wallpaper</string>
     <!-- Under Accent color while a Launcher palette sets it. -->
     <string name="accent_from_palette">Comes from the launcher palette</string>
     <!-- Under Default in the Launcher palette menu, in small text. -->

@@ -48,7 +48,7 @@
     <string name="palette_one_color">Uma cor</string>
     <string name="palette_from_preset">Da predefinição</string>
     <string name="palette_phone">Cores do celular (Material You)</string>
-    <string name="palette_from_wallpaper">Cores do papel de parede</string>
+    <string name="palette_from_wallpaper">Papel de parede</string>
     <string name="accent_from_palette">Vem da paleta do launcher</string>
     <string name="palette_default_note">Voltar ao padrão redefine a cor de destaque</string>
     <string name="material_surfaces">Material You</string>

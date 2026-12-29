@@ -52,16 +52,16 @@
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>
     <string name="backdrop_warning_outdated">Uskarpheten viser den forrige bakgrunnen din. Trykk for å ta et nytt bilde.</string>
     <string name="palette_one_color">Én farge</string>
-    <string name="palette_from_preset">Fra forhåndsvalget</string>
+    <string name="palette_from_preset">Forhåndsvalg</string>
     <string name="palette_phone">Telefonens farger (Material You)</string>
     <string name="palette_from_wallpaper">Farger fra bakgrunnsbildet</string>
-    <string name="accent_from_palette">Kommer fra launcherpaletten</string>
+    <string name="accent_from_palette">Kommer fra paletten for launcheren</string>
     <!-- Under Default in the Launcher palette menu, in small text. -->
     <string name="palette_default_note">Nullstiller aksentfargen når du bytter tilbake</string>
     <string name="material_surfaces">Material You</string>
-    <string name="material_colors_row">Farger fra launcherpaletten, til du velger en her</string>
-    <string name="material_colors_yours">Dine farger, over launcherpaletten</string>
-    <string name="material_sheet_pick">En farge du velger her, brukes i stedet for launcherpalettens. Standard går tilbake til den.</string>
+    <string name="material_colors_row">Farger fra paletten for launcheren, til du velger en her</string>
+    <string name="material_colors_yours">Dine farger, over paletten for launcheren</string>
+    <string name="material_sheet_pick">En farge du velger her, brukes i stedet for den fra paletten for launcheren. Standard går tilbake til den.</string>
     <string name="settings_look">Utseende på Innstillinger</string>
     <string name="settings_own_colors">Bakgrunn, tekst og aksent</string>
     <string name="search_web_bar">Søk på nettet</string>
@@ -829,8 +829,8 @@
     <string name="search_window_animation_bar">Voks ut fra søkefeltet</string>
     <string name="search_window_animation_how">Når du trykker på feltet på startskjermen, og vinduet åpnes i samme ende av skjermen</string>
     <string name="search_window_animation_keywords">åpne, lukke, åpning, lukking, utvide, overgang</string>
-    <string name="launcher_palette">Launcherpalett</string>
-    <string name="was_launcher_palette">Palett for startskjermappen, Color palette</string>
+    <string name="launcher_palette">Palett for launcheren</string>
+    <string name="was_launcher_palette">Palett for startskjermappen, Launcherpalett, Color palette</string>
     <string name="home_page_transition">Sideovergang på startskjermen</string>
     <string name="drawer_page_transition">Sveipeovergang i skuffen</string>
     <string name="drawer_effect_same_as_home">Som på startskjermen</string>

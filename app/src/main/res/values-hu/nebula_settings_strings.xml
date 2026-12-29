@@ -47,7 +47,7 @@
     <string name="palette_one_color">Egy szín</string>
     <string name="palette_from_preset">A sablonból</string>
     <string name="palette_phone">A telefon színei (Material You)</string>
-    <string name="palette_from_wallpaper">A háttérkép színei</string>
+    <string name="palette_from_wallpaper">Háttérkép</string>
     <string name="accent_from_palette">Az indító palettájából származik</string>
     <string name="palette_default_note">Visszaváltáskor a kiemelőszín is visszaáll</string>
     <string name="material_surfaces">Material You</string>

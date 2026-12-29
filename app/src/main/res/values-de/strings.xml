@@ -229,7 +229,7 @@
     <string name="reshape">Form anpassen</string>
     <string name="reshape_summary">Passt das Icon an die Icon-Form an</string>
     <string name="folder_menu">Ordneroptionen</string>
-    <string name="reset">Zurücksetzen</string>
+    <string name="reset">Reset</string>
     <string name="pick_icon">Icon auswählen</string>
     <string name="no_icons_in_pack">Keine Icons in diesem Paket gefunden</string>
     <string name="search_icons_hint">Icons suchen</string>

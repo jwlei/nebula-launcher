@@ -48,7 +48,7 @@
     <string name="palette_one_color">Une couleur</string>
     <string name="palette_from_preset">Du préréglage</string>
     <string name="palette_phone">Couleurs du téléphone (Material You)</string>
-    <string name="palette_from_wallpaper">Couleurs du fond d’écran</string>
+    <string name="palette_from_wallpaper">Fond d’écran</string>
     <string name="accent_from_palette">Vient de la palette du lanceur</string>
     <string name="palette_default_note">Y revenir réinitialise la couleur d’accentuation</string>
     <string name="material_surfaces">Material You</string>

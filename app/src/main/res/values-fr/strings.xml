@@ -265,7 +265,7 @@
     <string name="private_space_open_settings">Paramètres de l’espace privé</string>
     <string name="private_space_missing">Aucun espace privé sur ce téléphone</string>
     <string name="group_name">Nom du groupe</string>
-    <string name="edit_group_apps">Sélectionner des applis</string>
+    <string name="edit_group_apps">Choisir des applis</string>
     <string name="hide_app">Masquer du tiroir</string>
     <string name="unhide_app">Réafficher</string>
     <string name="set_swipe_up_action">Définir l’action du balayage vers le haut</string>

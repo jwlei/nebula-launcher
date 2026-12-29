@@ -196,7 +196,7 @@
     <string name="unlock_drawer">App-Drawer entsperren</string>
     <string name="reset_order_title">Eigene App-Reihenfolge zurücksetzen?</string>
     <string name="reset_order_message">Die Apps folgen wieder der Sortierung. Die Reihenfolge, die du durch Ziehen festgelegt hast, geht verloren.</string>
-    <string name="reset_order_confirm">Zurücksetzen</string>
+    <string name="reset_order_confirm">Reset</string>
     <string name="custom_order_set">Die Sortierung ist jetzt „Eigene“, in deiner Reihenfolge</string>
     <string name="drawer_dock_add_app">App oder Verknüpfung hinzufügen</string>
     <string name="drawer_dock_add_widget">Widget hinzufügen</string>

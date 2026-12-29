@@ -194,8 +194,8 @@
     <string name="reset_order">Redefinir ordem personalizada dos apps</string>
     <string name="lock_home">Bloquear layout</string>
     <string name="unlock_home">Desbloquear layout</string>
-    <string name="lock_drawer">Bloquear gaveta de apps</string>
-    <string name="unlock_drawer">Desbloquear gaveta de apps</string>
+    <string name="lock_drawer">Bloquear gaveta</string>
+    <string name="unlock_drawer">Desbloquear gaveta</string>
     <string name="reset_order_title">Redefinir a ordem personalizada dos apps?</string>
     <string name="reset_order_message">Os apps voltam à ordem de classificação. A ordem que você criou arrastando será perdida.</string>
     <string name="reset_order_confirm">Redefinir</string>

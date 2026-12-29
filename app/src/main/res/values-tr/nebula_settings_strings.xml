@@ -47,7 +47,7 @@
     <string name="palette_one_color">Tek renk</string>
     <string name="palette_from_preset">Hazır stilden</string>
     <string name="palette_phone">Telefon renkleri (Material You)</string>
-    <string name="palette_from_wallpaper">Duvar kağıdı renkleri</string>
+    <string name="palette_from_wallpaper">Duvar kağıdı</string>
     <string name="accent_from_palette">Başlatıcı paletinden gelir</string>
     <string name="palette_default_note">Geri dönmek vurgu rengini sıfırlar</string>
     <string name="material_surfaces">Material You</string>

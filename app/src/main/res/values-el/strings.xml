@@ -253,7 +253,7 @@
     <string name="reshape">Αναδιαμόρφωση</string>
     <string name="reshape_summary">Προσαρμογή του εικονιδίου στο σχήμα εικονιδίων</string>
     <string name="folder_menu">Επιλογές φακέλου</string>
-    <string name="reset">Επαναφορά</string>
+    <string name="reset">Reset</string>
     <string name="pick_icon">Επιλογή εικονιδίου</string>
     <string name="no_icons_in_pack">Δεν βρέθηκαν εικονίδια σε αυτό το πακέτο</string>
     <string name="search_icons_hint">Αναζήτηση εικονιδίων</string>

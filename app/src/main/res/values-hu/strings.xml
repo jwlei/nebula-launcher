@@ -259,7 +259,7 @@
     <string name="private_space_open_settings">Privát terület beállításai</string>
     <string name="private_space_missing">Ezen a telefonon nincs privát terület</string>
     <string name="group_name">Csoport neve</string>
-    <string name="edit_group_apps">Alkalmazások kiválasztása</string>
+    <string name="edit_group_apps">Appok kiválasztása</string>
     <string name="hide_app">Elrejtés a fiókból</string>
     <string name="unhide_app">Elrejtés megszüntetése</string>
     <string name="set_swipe_up_action">Felfelé húzás művelete</string>

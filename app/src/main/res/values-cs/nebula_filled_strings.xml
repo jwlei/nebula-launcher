@@ -158,8 +158,8 @@
     <string name="reset_order">Obnovit vlastní pořadí aplikací</string>
     <string name="lock_home">Uzamknout rozvržení</string>
     <string name="unlock_home">Odemknout rozvržení</string>
-    <string name="lock_drawer">Uzamknout nabídku aplikací</string>
-    <string name="unlock_drawer">Odemknout nabídku aplikací</string>
+    <string name="lock_drawer">Uzamknout nabídku</string>
+    <string name="unlock_drawer">Odemknout nabídku</string>
     <string name="reset_order_title">Obnovit vlastní pořadí aplikací?</string>
     <string name="reset_order_message">Aplikace se vrátí k pořadí řazení. Pořadí, které jste vytvořili přetahováním, se ztratí.</string>
     <string name="reset_order_confirm">Obnovit</string>

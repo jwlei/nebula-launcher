@@ -47,13 +47,13 @@
     <string name="palette_one_color">Eén kleur</string>
     <string name="palette_from_preset">Van de preset</string>
     <string name="palette_phone">Telefoonkleuren (Material You)</string>
-    <string name="palette_from_wallpaper">Achtergrondkleuren</string>
-    <string name="accent_from_palette">Komt uit het launcherpalet</string>
+    <string name="palette_from_wallpaper">Achtergrond</string>
+    <string name="accent_from_palette">Komt uit het palet van de launcher</string>
     <string name="palette_default_note">Terugschakelen reset de accentkleur</string>
     <string name="material_surfaces">Material You</string>
-    <string name="material_colors_row">Kleuren uit het launcherpalet, tot je hier een kleur kiest</string>
-    <string name="material_colors_yours">Jouw kleuren, in plaats van het launcherpalet</string>
-    <string name="material_sheet_pick">Een kleur die je hier kiest, vervangt die van het launcherpalet. Standaard gaat ernaar terug.</string>
+    <string name="material_colors_row">Kleuren uit het palet van de launcher, tot je hier een kleur kiest</string>
+    <string name="material_colors_yours">Jouw kleuren, in plaats van het palet van de launcher</string>
+    <string name="material_sheet_pick">Een kleur die je hier kiest, vervangt die uit het palet van de launcher. Standaard gaat ernaar terug.</string>
     <string name="settings_look">Look van Instellingen</string>
     <string name="settings_own_colors">Achtergrond, tekst en accent</string>
     <string name="search_web_bar">Op internet zoeken</string>
@@ -811,7 +811,7 @@
     <string name="search_window_animation_bar">Groeien vanuit zoekbalk</string>
     <string name="search_window_animation_how">Als je op de balk op het startscherm tikt en het venster aan dezelfde kant van het scherm opent</string>
     <string name="search_window_animation_keywords">openen, sluiten, uitklappen, overgang</string>
-    <string name="launcher_palette">Launcherpalet</string>
+    <string name="launcher_palette">Palet van de launcher</string>
     <string name="home_page_transition">Overgang van startschermpagina\'s</string>
     <string name="drawer_page_transition">Overgang bij vegen in app-lade</string>
     <string name="drawer_effect_same_as_home">Zelfde als startscherm</string>
@@ -874,7 +874,7 @@
     <string name="was_dock_hide_on_launch">Automatisch sluiten</string>
     <string name="was_style_gestures_own">Aparte gebaren voor deze stijl</string>
     <string name="was_list_home_favorites_only">Alleen op je favorieten</string>
-    <string name="was_launcher_palette">Kleurenpalet</string>
+    <string name="was_launcher_palette">Kleurenpalet, Launcherpalet</string>
     <string name="was_status_dock_shade">Schaduw tonen, Schaduw van statusbalk en dock, Boven- en onderrand donkerder maken</string>
     <string name="was_search_chips">Knoppen voor zoekbronnen</string>
     <string name="was_index_rows">Rijen</string>

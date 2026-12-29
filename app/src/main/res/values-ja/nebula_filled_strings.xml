@@ -155,8 +155,8 @@
     <string name="reset_order">アプリのカスタム順をリセット</string>
     <string name="lock_home">レイアウトをロック</string>
     <string name="unlock_home">レイアウトのロックを解除</string>
-    <string name="lock_drawer">アプリドロワーをロック</string>
-    <string name="unlock_drawer">アプリドロワーのロックを解除</string>
+    <string name="lock_drawer">ドロワーをロック</string>
+    <string name="unlock_drawer">ドロワーのロックを解除</string>
     <string name="reset_order_title">アプリのカスタム順をリセットしますか？</string>
     <string name="reset_order_message">アプリは元の並び順に戻ります。ドラッグして決めた順序は失われます。</string>
     <string name="reset_order_confirm">リセット</string>
