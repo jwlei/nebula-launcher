@@ -40,27 +40,12 @@ val nebulaRelease = Properties().apply {
     rootProject.file("nebula/release.properties").inputStream().use(::load)
 }
 
-// Nebula: the versionCode a public release's name stands for (docs/MAINTAINING.md):
-// 0.5.0 is 5000, its fix 0.5.0.1 is 5001, 0.5.1 is 5200 and 0.6.0 is 6000. That
-// leaves the hundred under each release for its test builds, and the hundred from
-// it for its fixes, so no two builds share a code. Null for a name with no code.
-fun nebulaCodeOf(name: String): Int? {
-    val parts = name.split(".").map { it.toIntOrNull() ?: return null }
-    if (parts.size !in 3..4) return null
-    val (major, minor, patch) = parts
-    if (major < 0 || minor !in 0..9 || patch !in 0..4) return null
-    val fix = parts.getOrNull(3) ?: return major * 10_000 + minor * 1_000 + patch * 200
-    return if (fix in 1..99) major * 10_000 + minor * 1_000 + patch * 200 + fix else null
-}
-
 // Nebula: -PnebulaDev=2 makes the second test build towards the release that
 // nebula/release.properties names (0.5.0-dev.2). Without it, as F-Droid builds,
-// the build is that public release.
+// the build is that public release. The versionCode is the file's either way.
 val nebulaDev = providers.gradleProperty("nebulaDev").orNull?.let {
-    val name = nebulaRelease.getProperty("versionName")
-    requireNotNull(it.toIntOrNull()?.takeIf { build -> build in 1..99 }) {
-        "-PnebulaDev=$it: the test builds of $name are numbered 1 to 99, the versionCodes there are under it. " +
-            "After 99, release $name or name a later release in nebula/release.properties, and start at 1 again"
+    requireNotNull(it.toIntOrNull()?.takeIf { build -> build > 0 }) {
+        "-PnebulaDev takes the test build's number, 1 or up, not '$it'"
     }
 }
 
@@ -94,23 +79,16 @@ android {
         // which .github/scripts/upstream-release.sh reads, and a merge moves them
         // by itself as long as nothing of Nebula's stands next to them.
         val releaseName: String = nebulaRelease.getProperty("versionName")
-        val releaseCode = nebulaRelease.getProperty("versionCode").toInt()
-        require(releaseCode == nebulaCodeOf(releaseName)) {
-            "nebula/release.properties: $releaseName has versionCode ${nebulaCodeOf(releaseName)}, not $releaseCode " +
-                "(\"Releasing\" in docs/MAINTAINING.md)"
-        }
-        // A test build has a code of its own in the hundred under its release. A
-        // fix release has no room under it (5000, 5001): its test builds carry its
-        // own code, and are installed by hand, never uploaded to Google Play.
-        val isFix = releaseName.count { it == '.' } == 3
-        val code = if (nebulaDev == null || isFix) releaseCode else releaseCode - 100 + nebulaDev
+        // A plain counter: each published build has the next number, test builds
+        // and public releases alike, whatever its name (docs/MAINTAINING.md).
+        val code = nebulaRelease.getProperty("versionCode").toInt()
         // Never under a release already out, nor a test build level with one.
         // Each public release leaves its notes as <versionCode>.txt.
         val shippedCode = rootProject.file("fastlane/metadata/android/en-US/changelogs").list().orEmpty()
             .mapNotNull { it.removeSuffix(".txt").toIntOrNull() }.filter { it >= 100 }.maxOrNull() ?: 0
         require(if (nebulaDev == null) code >= shippedCode else code > shippedCode) {
-            "versionCode $code is not above $shippedCode, which is already released: " +
-                "name the next release in nebula/release.properties"
+            "nebula/release.properties: versionCode $code is not above $shippedCode, which a public release has " +
+                "already. Every published build takes the next number (\"Releasing\" in docs/MAINTAINING.md)"
         }
         versionCode = code
         versionName = if (nebulaDev == null) releaseName else "$releaseName-dev.$nebulaDev"

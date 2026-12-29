@@ -174,7 +174,7 @@ conflict on the next merge.
 | Settings look: Settings' own Color palette (Default, a fresh install's, is Nebula's own, whatever the launcher's look or the wallpaper, and so are the pickers that wear Settings' colours (`PickerLook`); Follow the theme takes the launcher's Material tones, else its Windows and menus colour made solid; Black in dark mode that on black; System goes over everything else there) and style, on Language and app. A stored `DEFAULT` from before reads as Follow the theme (an alias in `SettingsColors.Names`), Nebula's own is `NEBULA` | `ui/settings/LauncherSettingsPage.kt`; `ui/theme/SettingsColors.kt` (Follow the theme's scheme is worked out in `Styles.resolve` and kept as `ResolvedStyles.settings`; Material 3 tones laid over the settings colour resources by `AccentTheme.applySettingsAccent`, and read by `Styles.resolve` for the Settings default; `CustomAccent.textColors` takes its text); `ui/settings/SettingsColorsRow.kt`, its Color palette row; pref `settingsColors`; the `settingsBase*` colours in `nebula_settings_colors.xml`; `SettingsActivity.recreateForAccent` recreates on a change |
 | A Settings window preview, light or dark | `ui/settings/preview/SettingsWindowPreview.kt`; shown by `StyleSheetBackdrop` for the Settings style and by `SolidColorSheet` when a pick has `windowPrefs` (Settings colors); the card colour rule is `SettingsColors.cardOn`, shared with `SettingsActivity`; mirrored in a right-to-left language (`startText`, `mirrored`), its hairlines Settings' own (`SettingsColors.CARD_DIVIDER_ALPHA`) |
 | Material You, or the wallpaper's or a picked colour's tones: the Theme page's Color palette, over the colours picked before it for a surface, its border or the accent, and for the Clock and Calendar widgets; one picked while it is on wins over it | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), put on by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `ui/settings/PaletteRow.kt`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml`; `MaterialSurfaces.accent`, read by `AccentTheme`; `ui/theme/MaterialOverrides.kt`, the colours picked over it, kept in `StyleConfig.over` for a surface, `generalOver` for a kind (worn by each of its surfaces with no style of its own) and `folderIconOver`, read and written by the colour sheet, `BorderSettings` and `SettingsActivity.showFolderIconEditor`; the row's Default puts the palette and the accent back to a fresh install's too, so it is one look however it is reached. Under it the accent is the palette's (PRIMARY tone 40 by day, 80 by night): the phone's `accentSystem` for System, read off the palette by `AccentTheme` for Wallpaper, One colour and System before Android 12 (`LauncherActivity` recreates when a new wallpaper moves it). Wallpaper and One colour palettes are Material's HCT ramps (`PaletteFactory.fromWallpaper`, `fromSeed`), one fixed `FALLBACK_SEED` where there is no colour. An accent picked over a preset takes the preset's accents off (`ColorPresets.accentPicked`) |
-| Nebula's own version, apart from upstream's: the public release being worked toward, and `-dev.<n>` on its test builds (`-PnebulaDev=<n>`, 1 to 99), each with a versionCode of its own under the release's; never under a release already out ("Releasing") | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| Nebula's own version, apart from upstream's: the public release being worked toward, and `-dev.<n>` on its test builds (`-PnebulaDev=<n>`), and a versionCode that is one more for each published build; never under a release already out ("Releasing") | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | A surface drawn as another: with its Custom style on, a Same look as row under it opens a page of previews (the surface in its own style, then in each other surface's look) and draws it as the one picked, which it then follows, its own style kept for when it is its own again; Custom style off drops the pick; a pick that would come round to the surface is none | `ui/theme/SameAs.kt` (`shownAs`, `leadsTo`, `withSameAs`), kept in `StyleConfig.sameAs`, read by `StyleConfig.effective`, `MaterialOverrides.picked`, `BackdropStrength.of` and `drawnAs` in `SurfaceStyleResolver`; the row `SurfaceRows.sameAs`, its page `ui/settings/SameAsSheet.kt` on `SampleSheet` (full page) |
 | A check that an upstream merge kept the strings Nebula added | `nebula/check-strings.ps1` |
 | The drawer dock's own blur, the wallpaper's picture behind it once it overrides the theme (the drawer's shows through it until then), and Copy from on the home screen's colours | `SurfaceId.DRAWER_DOCK` (`blurInStyle`), `BackdropStrength.picture`, `DrawerDockRow.show`, `DrawerDockPreview`; `StyleCopy.offeredFor`, `Look.ontoFill` |
@@ -529,42 +529,48 @@ A security problem comes in through GitHub's private reports instead
 ## Releasing
 
 Nebula has a version of its own: from 0.5.0 on it does not follow Supernova's.
-`nebula/release.properties` names the public release being worked toward, its
-two lines written out whole, because F-Droid reads them with a regex and can't
-run Gradle.
+`nebula/release.properties` holds the next build to publish, its two lines
+written out whole, because F-Droid reads them with a regex and can't run
+Gradle:
+
+- `versionName` is the public release being worked toward: `0.5.0`, then `0.5.1`
+  or `0.6.0`, or `0.5.0.1` for a fix. A test build adds `-dev.<n>`, where n counts
+  the test builds towards that release, for people to read.
+- `versionCode` is a plain counter, for Android and the stores. Every build that
+  is published takes the next number: a test build on GitHub or in Google
+  Play's closed test, a public release and a fix release alike. It says nothing
+  about the name.
+
+For example:
 
 | Build | versionName | versionCode |
 |---|---|---|
-| Test builds towards 0.5.0 | `0.5.0-dev.1`, `0.5.0-dev.2`, ... | 4901, 4902, ... up to 4999 |
-| Nebula 0.5.0 | `0.5.0` | 5000 |
-| Fix releases on it | `0.5.0.1`, `0.5.0.2`, ... | 5001, 5002, ... up to 5099 |
-| Test builds of a fix release, by hand only | `0.5.0.1-dev.1`, `0.5.0.1-dev.2`, ... | the fix's own: 5001 |
-| Test builds towards 0.5.1, then 0.5.1 | `0.5.1-dev.1`, ..., `0.5.1` | 5101, ..., 5200 |
-| Test builds towards 0.6.0, then 0.6.0 | `0.6.0-dev.1`, ..., `0.6.0` | 5901, ..., 6000 |
+| The first test build towards 0.5.0 | `0.5.0-dev.1` | 4901 |
+| The second | `0.5.0-dev.2` | 4902 |
+| Nebula 0.5.0 | `0.5.0` | 4903 |
+| The first test build towards 0.5.1 | `0.5.1-dev.1` | 4904 |
+| A fix on 0.5.0 that can't wait | `0.5.0.1` | 4905 |
+| Nebula 0.5.1 | `0.5.1` | 4906 |
 
-The rule: `x.y.z.f` has versionCode x × 10000 + y × 1000 + z × 200 + f, and test
-build n of `x.y.z` has that release's code - 100 + n.
+The number moves on in the commit a build is made from, so each published build's
+commit, and its tag, hold its own number, and at a public release's tag the two
+lines are that release's own, which is what F-Droid reads there. `release.py`
+sets it:
 
-- The hundred from a release's code is for its fixes and the hundred under it for
-  its test builds, so no two builds that can go to Google Play share a code (Play
-  takes each code once, and only a higher one than a track has). That is why z
-  counts in steps of 200: with 100, the test builds of 0.5.1 would have the codes
-  of 0.5.0's fixes.
-- The room that leaves: y goes to 9, z to 4, f to 99, and a release has 99 test
-  builds. After those, publish it or name a later release.
-- A fix release has no test builds on Play: there is no code between 5000 and
-  5001, and steps wide enough to make one would spend the numbers on builds that
-  hardly happen, a fix being small and wanted soon. A test build of a fix
-  carries the fix's own code, so it installs over the public release, and the
-  fix over it, by hand. No store offers the fix to a phone on its test build.
-- The build fails when the two lines disagree with the rule, when a test build's
-  number is not 1 to 99, when a public build's code is under a release already
-  out, and when a test build's is not above it. What is out is the highest
-  `<versionCode>.txt` in `fastlane/metadata/android/en-US/changelogs`, so there
-  are no more test builds towards a release once its notes file is there.
-- `release.py next <version>` sets the two lines after a public release, and
-  `release.py fix` sets them to the next fix on the last public release. Until
-  one of them has, `release.py` makes no test build.
+- `release.py bump` before each build. It leaves a number no build has gone out
+  with, so nothing is skipped when a build failed or was never published.
+- `release.py next <version>` names the release to work toward after a public one,
+  and `release.py fix` the next fix on the last public release. Both take a new
+  number too, so the first build after them needs no bump.
+
+No number goes out twice: `release.py` makes no build whose number is not above
+that of every published one, which it reads from `nebula/release.properties` at
+each build's tag and at the commit the `nebula-dev` pre-release names. Gradle
+itself knows only the public releases, by the highest `<versionCode>.txt` in
+`fastlane/metadata/android/en-US/changelogs`: it refuses a public build under
+that, and a test build that is not above it. So a build made by hand with
+Gradle alone can repeat a test build's number, and is not for publishing (Play
+would refuse it).
 
 Up to 0.3.6.2 (3602) the version was Supernova's with its versionCode × 100, a
 fix added one, and test builds were named after the release they followed and
@@ -585,15 +591,14 @@ build is named after the release it leads to, and n starts at 1 with each. The
 tag of each build (`nebula-v0.5.0-dev.2`) stays on the PC that made it.
 
 What installs over what goes by versionCode, not the name. Every build has the
-same app id and key, and Android refuses only a lower code. So each test build
-installs over the one before it, and the public release over all of its test
-builds, by hand or from a store, which offers only a higher code. Not the other
-way: a phone on 0.5.0 can't go back to 0.5.0-dev.7, and one on 0.6.0-dev.1 (5901)
-can't take 0.5.0.1 (5001) and stays on test builds until 0.6.0.
+same app id and key, and Android refuses only a lower code. The code only rises, so
+each build installs over every one made before it, by hand or from a store,
+which offers only a higher code. Not the other way: a phone on 0.5.0 can't go
+back to 0.5.0-dev.7.
 
 A **fix release** is a public release for what can't wait for the next one.
-`release.py fix` adds one to the last public release (0.5.0 to `0.5.0.1`, 5000 to
-5001); the change goes in the commit that carries its notes, and the rest is a
+`release.py fix` names it after the last public release (0.5.0 to `0.5.0.1`) and
+gives it the next versionCode; the change goes in the commit that carries its notes, and the rest is a
 public release like any other. When it is out, `release.py next` names the
 release that was being worked toward again, and its test builds count on. Its
 notes file holds only what is new since the last public release: What's new

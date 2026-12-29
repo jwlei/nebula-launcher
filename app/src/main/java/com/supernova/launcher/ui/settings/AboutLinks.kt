@@ -72,7 +72,7 @@ object AboutLinks {
         val code = info?.let(androidx.core.content.pm.PackageInfoCompat::getLongVersionCode) ?: 0L
         val testBuild = files.firstNotNullOfOrNull { name ->
             ReleaseNotes.sinceOf(name)?.let { since ->
-                read(context, name)?.let { ReleaseNotes.testBuild(since, it, code, info?.versionName.orEmpty()) }
+                read(context, name)?.let { ReleaseNotes.testBuild(since, it, code) }
             }
         }
         if (testBuild != null) return testBuild

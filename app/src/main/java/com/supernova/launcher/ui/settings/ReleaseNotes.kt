@@ -1,7 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 // Nebula: What's new for the release installed (0.x.x.y): its own note
-// file, named by its versionCode (0.5.0 is 5000) and written
+// file, named by its versionCode and written
 // in up to four parts: the Highlights, for someone who reads no further, then
 // what it Added, Fixed and Adjusted. Earlier releases are in the full
 // changelog, which the page links to under it (WhatsNewSheet).
@@ -23,27 +23,25 @@ object ReleaseNotes {
     // What a line is about is set off when it is this short ("App drawer: ...").
     private const val TOPIC_MOST = 32
 
-    // Room for the test builds that share a versionCode, between it and the next.
-    private const val BUILDS = 10_000L
+    // What a phone keeps as read is a versionCode times this: test builds once
+    // shared a code, and their number was added.
+    private const val ORDER_STEP = 10_000L
 
     private val SINCE = Regex("""since-(.+)\.txt""")
-    private val BUILD = Regex("""-dev\.(\d+)""")
 
     // code: the release the notes are of, by its versionCode. since: the
-    // public release a test build's notes start after. build: its number.
-    data class Release(val code: Long, val text: String, val since: String? = null, val build: Long = 0) {
-        // Later for each one that has something new to read. A test build
-        // comes before the release it leads to, also where the two share a
-        // versionCode (a fix release's).
-        val order: Long get() = code * BUILDS + if (since == null) BUILDS - 1 else build
+    // public release a test build's notes start after.
+    data class Release(val code: Long, val text: String, val since: String? = null) {
+        // Later for each one that has something new to read: every build,
+        // test or public, has a higher versionCode than the one before it.
+        val order: Long get() = code * ORDER_STEP
     }
 
     // The public release a test build's note file starts after, by the
     // file's name; null for any other file.
     fun sinceOf(fileName: String): String? = SINCE.matchEntire(fileName)?.groupValues?.get(1)
 
-    fun testBuild(since: String, text: String, code: Long, versionName: String): Release =
-        Release(code, text.trim(), since, BUILD.find(versionName)?.groupValues?.get(1)?.toLongOrNull() ?: 0)
+    fun testBuild(since: String, text: String, code: Long): Release = Release(code, text.trim(), since)
 
     // topic: how many of the text's first letters say what it is about.
     data class Line(val text: String, val nested: Boolean = false, val listed: Boolean = true, val topic: Int = 0)
