@@ -832,7 +832,8 @@
     <string name="drawer_closing_dock">Hacia el dock</string>
     <string name="drawer_closing_fade">Desvanecer</string>
     <string name="drawer_close_on_launch">Cerrar al abrir una app</string>
-    <string name="drawer_close_on_launch_summary">Si se desactiva, el cajón sigue abierto cuando vuelves atrás o cierras la app. El botón de inicio siempre lo cierra.</string>
+    <string name="drawer_close_on_launch_summary">Si se desactiva, el cajón sigue abierto cuando vuelves atrás o cierras la app. El botón de inicio lo cierra, salvo que una carpeta suya siga abierta.</string>
+    <string name="folder_close_on_launch_summary">Si se desactiva, la carpeta sigue abierta cuando vuelves. En el cajón, también mantiene abierto el cajón.</string>
     <string name="dock_hide_on_launch">Ocultar al abrir una app</string>
     <string name="dock_hide_on_launch_summary">El dock reaparece al volver a la pantalla de inicio</string>
     <string name="search_bar_hint">Mostrar “Buscar” en la barra de inicio</string>

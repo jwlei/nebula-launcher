@@ -815,7 +815,8 @@
     <string name="drawer_closing_dock">收進 Dock</string>
     <string name="drawer_closing_fade">淡出</string>
     <string name="drawer_close_on_launch">開啟應用程式後關閉</string>
-    <string name="drawer_close_on_launch_summary">關閉時，返回或關閉應用程式後，抽屜仍保持開啟。按主畫面按鈕一律會關閉抽屜。</string>
+    <string name="drawer_close_on_launch_summary">關閉時，返回或關閉應用程式後，抽屜仍保持開啟。按主畫面按鈕會關閉抽屜，除非其中有資料夾保持開啟。</string>
+    <string name="folder_close_on_launch_summary">關閉時，返回後資料夾仍保持開啟。如果資料夾在抽屜中，抽屜也會保持開啟。</string>
     <string name="dock_hide_on_launch">開啟應用程式後隱藏</string>
     <string name="dock_hide_on_launch_summary">返回主畫面時，Dock 會再次顯示</string>
     <string name="search_bar_hint">在主畫面搜尋列中顯示「搜尋」</string>

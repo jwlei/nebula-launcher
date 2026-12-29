@@ -823,7 +823,8 @@
     <string name="drawer_closing_dock">Vissza a dokkolóba</string>
     <string name="drawer_closing_fade">Elhalványulás</string>
     <string name="drawer_close_on_launch">Bezárás indítás után</string>
-    <string name="drawer_close_on_launch_summary">Kikapcsolva a fiók még nyitva van, amikor visszalép vagy bezárja az alkalmazást. A kezdőgomb mindig bezárja.</string>
+    <string name="drawer_close_on_launch_summary">Kikapcsolva a fiók még nyitva van, amikor visszalép vagy bezárja az alkalmazást. A kezdőgomb bezárja, kivéve ha egy mappa nyitva marad benne.</string>
+    <string name="folder_close_on_launch_summary">Kikapcsolva a mappa még nyitva van, amikor visszatér. A fiókban a fiókot is nyitva tartja.</string>
     <string name="dock_hide_on_launch">Elrejtés indítás után</string>
     <string name="dock_hide_on_launch_summary">A dokkoló újra megjelenik, amikor visszatér a kezdőképernyőre</string>
     <string name="search_bar_hint">„Keresés” felirat a kezdőképernyő sávjában</string>

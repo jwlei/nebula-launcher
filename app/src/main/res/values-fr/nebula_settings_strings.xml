@@ -832,7 +832,8 @@
     <string name="drawer_closing_dock">Vers le dock</string>
     <string name="drawer_closing_fade">Fondu</string>
     <string name="drawer_close_on_launch">Fermer après le lancement</string>
-    <string name="drawer_close_on_launch_summary">Si désactivé, le tiroir est toujours ouvert quand vous revenez en arrière ou fermez l’appli. Le bouton d’accueil le ferme toujours.</string>
+    <string name="drawer_close_on_launch_summary">Si désactivé, le tiroir est toujours ouvert quand vous revenez en arrière ou fermez l’appli. Le bouton d’accueil le ferme, sauf si un dossier y reste ouvert.</string>
+    <string name="folder_close_on_launch_summary">Si désactivé, le dossier est toujours ouvert quand vous revenez. Dans le tiroir, il garde aussi le tiroir ouvert.</string>
     <string name="dock_hide_on_launch">Masquer après le lancement</string>
     <string name="dock_hide_on_launch_summary">Le dock réapparaît quand vous revenez à l’écran d’accueil</string>
     <string name="search_bar_hint">Afficher « Rechercher » dans la barre de l’écran d’accueil</string>

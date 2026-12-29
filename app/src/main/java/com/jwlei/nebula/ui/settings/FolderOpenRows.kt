@@ -59,7 +59,8 @@ internal object FolderOpenRows {
                 .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested(),
             rows.toggle(
                 R.string.folder_close_on_launch,
-                FolderStyleRows.Own({ it.closeOnLaunch }) { look, v -> look.copy(closeOnLaunch = v) }
+                FolderStyleRows.Own({ it.closeOnLaunch }) { look, v -> look.copy(closeOnLaunch = v) },
+                about = R.string.folder_close_on_launch_summary
             ) { it.folders.folderCloseOnLaunch }
         )
     }

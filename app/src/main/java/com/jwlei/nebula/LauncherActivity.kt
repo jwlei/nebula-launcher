@@ -240,7 +240,7 @@ class LauncherActivity :
     private val drawerAfterLaunch = com.jwlei.nebula.ui.DrawerAfterLaunch(
         later = { ms, check -> binding.root.postDelayed(check, ms) },
         inFront = { lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) },
-        close = ::hideDrawer
+        close = ::closeDrawerAfterLaunch
     )
     // Nebula: the folder left open behind an app launched from it.
     private val folderBehindLaunch = com.jwlei.nebula.ui.FolderBehindLaunch<android.widget.PopupWindow>()
@@ -1816,11 +1816,13 @@ class LauncherActivity :
             val keepPage = !viewModel.state.value.prefs.gestures.homeReturnToDefaultPage
             // Nebula: a folder left open behind an app stays, as the drawer does.
             val keepFolder = keepsFolder(fromAnotherApp = true)
+            val underFolder = keepsDrawer(keepFolder)
             resetToHome(
-                animate = false, keepDrawer = drawerKeptBehindLaunch,
+                animate = false, keepDrawer = drawerKeptBehindLaunch || underFolder,
                 keepPage = keepPage || keepFolder, keepFolder = keepFolder
             )
-            if (drawerKeptBehindLaunch && ::drawer.isInitialized) drawer.resetPosition()
+            // Nebula: under a folder it stays at the folder's place.
+            if (drawerKeptBehindLaunch && !underFolder && ::drawer.isInitialized) drawer.resetPosition()
         }
     }
 
@@ -4527,7 +4529,8 @@ class LauncherActivity :
         // default page is on. Either way it closes the drawer: one left open
         // behind an app (drawerAutoClose off) is for coming back by Back, by
         // closing the app or from the recents, and Remember position is only
-        // about where the drawer next opens (#673).
+        // about where the drawer next opens (#673). Nebula: but not one with a
+        // folder kept open in it (keepsDrawer).
         val cameFromBackground = startedSinceResume
         val onHome = pressedOnHome(intent)
         // Read before the reset moves the pager off it.
@@ -4552,7 +4555,7 @@ class LauncherActivity :
         // default page on lands on the default page at once, as Launcher3's
         // does: scrolled, a slow return showed the pages in between (#292).
         // Nebula: the folder an app was opened from is still open, on its page,
-        // as Back comes back to it. The drawer under it closes all the same.
+        // as Back comes back to it, and so is the drawer a folder in it is over.
         val keepFolder = keepsFolder(fromAnotherApp = pressedInAnotherApp(intent))
         val keepPage = keepPageForHomePress(onHome, promptClosed, keepFolder)
         val scroll = Animations.scrollPages(viewModel.state.value.prefs) && !cameFromBackground &&
@@ -4561,7 +4564,7 @@ class LauncherActivity :
         // after the reset, whose own closes don't count twice.
         val closed = com.jwlei.nebula.ui.OpenDialogs.dismissAll(this) or
             resetToHome(
-                scroll, keepDrawer = false, keepPage = keepPage,
+                scroll, keepDrawer = keepsDrawer(keepFolder), keepPage = keepPage,
                 animateFolder = !cameFromBackground, keepFolder = keepFolder
             ) or
             cardSwipeClose.takeFor(SystemClock.uptimeMillis()) or promptClosed
@@ -4609,6 +4612,15 @@ class LauncherActivity :
     // Nebula: whether the open folder is one to come back to from an app.
     private fun keepsFolder(fromAnotherApp: Boolean): Boolean =
         folderBehindLaunch.staysOpen(activeFolderPopup, fromAnotherApp, SystemClock.uptimeMillis())
+
+    // Nebula: whether the drawer stays too, under the folder that does.
+    private fun keepsDrawer(keepFolder: Boolean): Boolean =
+        keepFolder && folderBehindLaunch.holdsDrawer(activeFolderPopup)
+
+    // Nebula: a folder of the drawer's was opened: over the drawer, or from a
+    // widget or search over the home screen, with no drawer to hold.
+    private fun noteDrawerFolder(popup: android.widget.PopupWindow?) =
+        folderBehindLaunch.openedInDrawer(popup.takeIf { folderOver() == com.jwlei.nebula.ui.FolderOver.DRAWER })
 
     // Nebula: a launch, once it is on its way. The private space's card is no
     // folder, and Home closes it as before.
@@ -4663,6 +4675,7 @@ class LauncherActivity :
     // lands back in the drawer - and the screen turning off while that app is
     // in front leaves it alone too. A launch with no drawer open (home, dock,
     // gestures, the feed) leaves this nothing to do.
+    // Nebula: on or off, a folder kept open in it holds it (closeDrawerAfterLaunch).
     private fun maybeAutoCloseDrawer() {
         if (!::drawer.isInitialized || !drawer.isExpanded) return
         if (viewModel.state.value.prefs.drawer.drawerAutoClose) {
@@ -4672,6 +4685,12 @@ class LauncherActivity :
         } else {
             drawerKeptBehindLaunch = true
         }
+    }
+
+    // Nebula: asked as it closes, not at the launch: a folder that closes with
+    // the launch may only be gone after it.
+    private fun closeDrawerAfterLaunch(instant: Boolean) {
+        if (!folderBehindLaunch.holdsDrawer(activeFolderPopup)) hideDrawer(instant)
     }
 
     // Overlay-only auto-close: the dock hides after a launch and reappears
@@ -7430,6 +7449,7 @@ class LauncherActivity :
         if (!look.fillsScreen) reorder = drawerFolderDrag(popup, adapter, group)
         activeFolderPopup = popup
         activeFolderAdapter = adapter
+        noteDrawerFolder(popup)
         followDrawerFolder(popup, adapter, group.id, held)
     }
 

@@ -386,7 +386,7 @@ internal object SearchModel {
         row(R.string.folder_mode),
         row(R.string.folder_card_side),
         row(R.string.folder_card_across),
-        toggle(R.string.folder_close_on_launch),
+        toggle(R.string.folder_close_on_launch, R.string.folder_close_on_launch_summary),
         row(R.string.folder_behind).searchableBy(R.string.folder_behind_keywords),
         label(R.string.group_open_folder_look),
         colors(SurfaceId.FOLDER),

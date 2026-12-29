@@ -832,7 +832,8 @@
     <string name="drawer_closing_dock">Nel dock</string>
     <string name="drawer_closing_fade">Dissolvenza</string>
     <string name="drawer_close_on_launch">Chiudi dopo l’avvio di un’app</string>
-    <string name="drawer_close_on_launch_summary">Se è disattivata, il cassetto è ancora aperto quando torni indietro o chiudi l’app. Il pulsante Home lo chiude sempre.</string>
+    <string name="drawer_close_on_launch_summary">Se è disattivata, il cassetto è ancora aperto quando torni indietro o chiudi l’app. Il pulsante Home lo chiude, a meno che una cartella al suo interno resti aperta.</string>
+    <string name="folder_close_on_launch_summary">Se è disattivata, la cartella è ancora aperta quando torni. Nel cassetto, tiene aperto anche il cassetto.</string>
     <string name="dock_hide_on_launch">Nascondi dopo l’avvio di un’app</string>
     <string name="dock_hide_on_launch_summary">Il dock riappare quando torni alla schermata Home</string>
     <string name="search_bar_hint">Mostra “Cerca” nella barra della Home</string>

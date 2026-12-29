@@ -839,7 +839,8 @@
     <string name="drawer_closing_dock">Do doku</string>
     <string name="drawer_closing_fade">Zmizet do ztracena</string>
     <string name="drawer_close_on_launch">Zavřít po spuštění</string>
-    <string name="drawer_close_on_launch_summary">Po vypnutí je nabídka aplikací stále otevřená, když se vrátíte zpět nebo aplikaci zavřete. Tlačítko plochy ji vždy zavře.</string>
+    <string name="drawer_close_on_launch_summary">Po vypnutí je nabídka aplikací stále otevřená, když se vrátíte zpět nebo aplikaci zavřete. Tlačítko plochy ji zavře, pokud v ní nezůstala otevřená složka.</string>
+    <string name="folder_close_on_launch_summary">Po vypnutí je složka po návratu stále otevřená. V nabídce aplikací nechá otevřenou i nabídku.</string>
     <string name="dock_hide_on_launch">Skrýt po spuštění</string>
     <string name="dock_hide_on_launch_summary">Dok se vrátí, když se vrátíte na plochu</string>
     <string name="search_bar_hint">Zobrazit „Hledat“ v poli na ploše</string>

@@ -832,7 +832,8 @@
     <string name="drawer_closing_dock">Voltar para o dock</string>
     <string name="drawer_closing_fade">Esmaecer</string>
     <string name="drawer_close_on_launch">Fechar ao abrir um app</string>
-    <string name="drawer_close_on_launch_summary">Quando desativado, a gaveta continua aberta quando você volta ou fecha o app. O botão Início sempre a fecha.</string>
+    <string name="drawer_close_on_launch_summary">Quando desativado, a gaveta continua aberta quando você volta ou fecha o app. O botão Início a fecha, a menos que uma pasta nela continue aberta.</string>
+    <string name="folder_close_on_launch_summary">Quando desativado, a pasta continua aberta quando você volta. Na gaveta, ela também mantém a gaveta aberta.</string>
     <string name="dock_hide_on_launch">Ocultar ao abrir um app</string>
     <string name="dock_hide_on_launch_summary">O dock reaparece quando você volta à tela inicial</string>
     <string name="search_bar_hint">Mostrar “Pesquisar” na barra da tela inicial</string>

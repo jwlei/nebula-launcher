@@ -5,10 +5,23 @@ package com.jwlei.nebula.ui
 // as Back does. A folder that closes as it launches is gone by launched(), so
 // the setting needs no asking here.
 //
+// A folder in the app drawer holds the drawer open under it for as long as it
+// is open itself, whatever the drawer's own Close after launching: closed, it
+// left the folder floating over the home screen.
+//
 // W is the folder's window: only the one the launch left open is kept.
 class FolderBehindLaunch<W : Any>(private val settleMs: Long = SETTLE_MS) {
     private var window: W? = null
     private var backAt: Long? = null
+    private var inDrawer: W? = null
+
+    // A drawer folder was opened over the open drawer. A home folder never is.
+    fun openedInDrawer(opened: W?) {
+        inDrawer = opened
+    }
+
+    // Whether the drawer goes only when the folder open now does.
+    fun holdsDrawer(open: W?): Boolean = open != null && open === inDrawer
 
     // An app was opened, with this folder still showing, or none.
     fun launched(open: W?) {

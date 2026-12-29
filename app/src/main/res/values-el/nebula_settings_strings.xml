@@ -824,7 +824,8 @@
     <string name="drawer_closing_dock">Μέσα στο Dock</string>
     <string name="drawer_closing_fade">Σταδιακό σβήσιμο</string>
     <string name="drawer_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
-    <string name="drawer_close_on_launch_summary">Όταν είναι ανενεργό, το συρτάρι είναι ακόμα ανοιχτό όταν πηγαίνετε πίσω ή κλείνετε την εφαρμογή. Το κουμπί αρχικής το κλείνει πάντα.</string>
+    <string name="drawer_close_on_launch_summary">Όταν είναι ανενεργό, το συρτάρι είναι ακόμα ανοιχτό όταν πηγαίνετε πίσω ή κλείνετε την εφαρμογή. Το κουμπί αρχικής το κλείνει, εκτός αν μένει ανοιχτός ένας φάκελος μέσα του.</string>
+    <string name="folder_close_on_launch_summary">Όταν είναι ανενεργό, ο φάκελος είναι ακόμα ανοιχτός όταν επιστρέφετε. Στο συρτάρι, κρατά ανοιχτό και το συρτάρι.</string>
     <string name="dock_hide_on_launch">Απόκρυψη μετά την εκκίνηση</string>
     <string name="dock_hide_on_launch_summary">Το Dock επανέρχεται όταν επιστρέφετε στην αρχική οθόνη</string>
     <string name="search_bar_hint">Εμφάνιση του «Αναζήτηση» στη γραμμή της αρχικής οθόνης</string>

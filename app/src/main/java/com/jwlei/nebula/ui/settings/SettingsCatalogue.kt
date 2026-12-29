@@ -1695,7 +1695,8 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,
                     get = { it.folders.folderCloseOnLaunch },
-                    set = { viewModel.set(Pref.folderCloseOnLaunch, it) }
+                    set = { viewModel.set(Pref.folderCloseOnLaunch, it) },
+                    subtitle = R.string.folder_close_on_launch_summary
                 )
             ) + FolderBehindRows(context, viewModel, rows).all() +
                 SettingItem.Header(R.string.group_open_folder_look) + template.whose(SurfaceId.FOLDER) + listOf(

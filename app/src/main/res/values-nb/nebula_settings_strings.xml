@@ -840,7 +840,8 @@
     <string name="drawer_closing_dock">Inn i dokken</string>
     <string name="drawer_closing_fade">Ton ut</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
-    <string name="drawer_close_on_launch_summary">Når dette er av, er skuffen fortsatt åpen når du går tilbake eller lukker appen. Hjem-knappen lukker den alltid.</string>
+    <string name="drawer_close_on_launch_summary">Når dette er av, er skuffen fortsatt åpen når du går tilbake eller lukker appen. Hjem-knappen lukker den, med mindre en mappe i den holdes åpen.</string>
+    <string name="folder_close_on_launch_summary">Når dette er av, er mappen fortsatt åpen når du kommer tilbake. I skuffen holder den også skuffen åpen.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>
     <string name="dock_hide_on_launch_summary">Dokken kommer tilbake når du går til startskjermen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>

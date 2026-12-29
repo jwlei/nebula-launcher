@@ -824,7 +824,8 @@
     <string name="drawer_closing_dock">Ins Dock</string>
     <string name="drawer_closing_fade">Ausblenden</string>
     <string name="drawer_close_on_launch">Nach App-Start schließen</string>
-    <string name="drawer_close_on_launch_summary">Wenn aus, ist der Drawer noch geöffnet, wenn du zurückgehst oder die App schließt. Die Home-Taste schließt ihn immer.</string>
+    <string name="drawer_close_on_launch_summary">Wenn aus, ist der Drawer noch geöffnet, wenn du zurückgehst oder die App schließt. Die Home-Taste schließt ihn, außer ein Ordner darin bleibt geöffnet.</string>
+    <string name="folder_close_on_launch_summary">Wenn aus, ist der Ordner noch geöffnet, wenn du zurückkommst. Im Drawer bleibt dann auch der Drawer geöffnet.</string>
     <string name="dock_hide_on_launch">Nach App-Start ausblenden</string>
     <string name="dock_hide_on_launch_summary">Das Dock erscheint wieder, wenn du zum Startbildschirm zurückkehrst</string>
     <string name="search_bar_hint">„Suchen“ in der Leiste auf dem Startbildschirm anzeigen</string>

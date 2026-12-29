@@ -823,7 +823,8 @@
     <string name="drawer_closing_dock">In het dock</string>
     <string name="drawer_closing_fade">Uitfaden</string>
     <string name="drawer_close_on_launch">Sluiten na openen van app</string>
-    <string name="drawer_close_on_launch_summary">Als dit uitstaat, is de app-lade nog open wanneer je teruggaat of de app sluit. De startknop sluit de app-lade altijd.</string>
+    <string name="drawer_close_on_launch_summary">Als dit uitstaat, is de app-lade nog open wanneer je teruggaat of de app sluit. De startknop sluit de app-lade, tenzij een map erin open blijft.</string>
+    <string name="folder_close_on_launch_summary">Als dit uitstaat, is de map nog open wanneer je terugkomt. In de app-lade blijft dan ook de app-lade open.</string>
     <string name="dock_hide_on_launch">Verbergen na openen van app</string>
     <string name="dock_hide_on_launch_summary">Het dock komt terug als je teruggaat naar het startscherm</string>
     <string name="search_bar_hint">“Zoeken” tonen in de balk op het startscherm</string>
