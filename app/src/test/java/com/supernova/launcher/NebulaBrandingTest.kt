@@ -39,7 +39,7 @@ class NebulaBrandingTest {
     // File names and headers written in code, which the script doesn't reach.
     @Test
     fun `no file it hands out has upstream's name`() {
-        // Log tags ("Super Launcher") and a thread's name (RootLock) may keep it;
+        // A thread's name (RootLock) may keep it;
         // AppNames lists upstream's old labels to replace them.
         val named = Regex(""""(?:Supernova[ _$]|supernova-|Super ?Launcher[ _$]|super-launcher(?:"|-[^"]*\.))""")
         val code = File(src, "main/java").walkTopDown().filter { it.extension == "kt" && it.name != "AppNames.kt" }

@@ -2004,7 +2004,7 @@ class LauncherActivity :
 
     override fun onPostResume() {
         super.onPostResume()
-        Log.i("Super Launcher", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
+        Log.i("Nebula Launcher", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
     }
 
     // First of all: a drawer tab or home page swipe still settling holds the
@@ -4270,7 +4270,7 @@ class LauncherActivity :
         val statusBarManagerClass = runCatching {
             Class.forName("android.app.StatusBarManager")
         }.getOrElse { error ->
-            Log.w("Super Launcher", "Unable to resolve StatusBarManager", error)
+            Log.w("Nebula Launcher", "Unable to resolve StatusBarManager", error)
             return
         }
 
@@ -4293,7 +4293,7 @@ class LauncherActivity :
             }
         }
 
-        Log.w("Super Launcher", "Unable to expand notification shade from launcher", lastError)
+        Log.w("Nebula Launcher", "Unable to expand notification shade from launcher", lastError)
     }
 
     private fun hideDrawer(instant: Boolean = false) {

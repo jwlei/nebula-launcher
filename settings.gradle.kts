@@ -14,6 +14,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Super Launcher"
+rootProject.name = "Nebula Launcher"
 include(":app")
 include(":baselineprofile")

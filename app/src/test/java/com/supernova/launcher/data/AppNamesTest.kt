@@ -35,12 +35,12 @@ class AppNamesTest {
             items = listOf(launcher, settings, settings.copy(id = "es", label = "Ajustes de Supernova")) + unchanged,
             pageCount = 1
         )
-        val restored = AppNames.restored(model, pkg, "Super Launcher", "Super Settings")
-        assertEquals("Super Launcher", labels(restored)["app"])
-        assertEquals("Super Settings", labels(restored)["settings"])
-        assertEquals("Super Settings", labels(restored)["es"])
+        val restored = AppNames.restored(model, pkg, "Nebula Launcher", "Nebula Settings")
+        assertEquals("Nebula Launcher", labels(restored)["app"])
+        assertEquals("Nebula Settings", labels(restored)["settings"])
+        assertEquals("Nebula Settings", labels(restored)["es"])
         assertEquals(unchanged, restored.items.drop(3))
-        assertEquals(restored, AppNames.restored(restored, pkg, "Super Launcher", "Super Settings"))
+        assertEquals(restored, AppNames.restored(restored, pkg, "Nebula Launcher", "Nebula Settings"))
     }
 
     @Test
