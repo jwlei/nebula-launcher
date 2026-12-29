@@ -112,7 +112,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             kind == PreviewKind.FEED ||
             (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims || kind == PreviewKind.EDIT ||
             // Nebula: a corner of its window runs off the card (FolderRoom).
-            kind == PreviewKind.FOLDER
+            kind == PreviewKind.FOLDER || barByEdge
 
     // Nebula: the Home strip's shades lie along the card's edges.
     private var homeScrims = false
@@ -125,7 +125,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // it, not the card's usual minimum, which left most of it empty (#334).
     // Nebula: so too the feed's, whose shade covers the card.
     val keepsPaneHeight: Boolean
-        get() = fillsPane && kind != PreviewKind.DOCK && kind != PreviewKind.FEED
+        get() = fillsPane && kind != PreviewKind.DOCK && kind != PreviewKind.FEED && kind != PreviewKind.SEARCH_BAR
 
     private val iconViews = mutableListOf<PreviewIcon>()
     // The icons', the drawer's and the dock's icon size bars tick this view
@@ -188,6 +188,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Desktop search bar preview: the bar itself, and the surface it wears,
     // resolved once at bind so a slider frame only re-applies the config.
     private var searchBar: SearchBarView? = null
+    // Nebula: what stands by the bar on its own page.
+    private var barStage = BarStage.ALONE
+    private val barByEdge: Boolean
+        get() = kind == PreviewKind.SEARCH_BAR && (barStage == BarStage.DOCK || barStage == BarStage.STATUS_BAR)
     private var searchBarSurface: com.jwlei.nebula.ui.theme.ResolvedSurface? = null
     // Drawer field preview: the field's pill and start icon, on the drawer's
     // own surface (searchBarSurface holds the DRAWER colours for it).
@@ -304,7 +308,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.FOLDER -> buildFolder(prefs, viewModel)
             PreviewKind.DRAWER -> buildDrawer(prefs, viewModel)
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
-            PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
+            PreviewKind.SEARCH_BAR -> buildSearchBar(prefs, viewModel)
             PreviewKind.INDEX -> buildIndex(prefs, viewModel)
             PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel, listPage, ::listRoom).also {
                 addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
@@ -510,23 +514,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DRAWER -> tickDrawer(prefs)
             // Nebula: built whole by bind (SearchPreview); no slider on its page.
             PreviewKind.SEARCH -> Unit
-            PreviewKind.SEARCH_BAR -> searchBarSurface?.let { surface ->
-                val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
-                // None leaves the strip empty, as the drawer's Hidden does.
-                searchBar?.visibility =
-                    if (com.jwlei.nebula.ui.SearchBarPlacement.fromName(config.placement) ==
-                        com.jwlei.nebula.ui.SearchBarPlacement.NONE
-                    ) INVISIBLE else VISIBLE
-                searchBar?.apply(
-                    config, surface, com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
-                )
-                val inset = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
-                (searchBar?.layoutParams as? LayoutParams)?.let { room ->
-                    room.leftMargin = inset
-                    room.rightMargin = inset
-                    searchBar?.layoutParams = room
-                }
-            }
+            PreviewKind.SEARCH_BAR -> if (barStage == BarStage.DOCK) tickDock(prefs) else tickSearchBar(prefs)
             PreviewKind.INDEX -> {
                 tickSheet(prefs, SurfaceId.INDEX)
                 // Its tiles are made anew, and their blurs with them.
@@ -546,6 +534,31 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         tickDim(prefs)
         tickBlurs(prefs)
+    }
+
+    private fun tickSearchBar(prefs: LauncherPrefs) {
+        val bar = searchBar ?: return
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        // None leaves the strip empty, as the drawer's Hidden does.
+        val none = com.jwlei.nebula.ui.SearchBarPlacement.fromName(config.placement) ==
+            com.jwlei.nebula.ui.SearchBarPlacement.NONE
+        bar.visibility = if (none || barStage == BarStage.NOWHERE) INVISIBLE else VISIBLE
+        searchBarSurface?.let {
+            bar.apply(config, it, com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR))
+        }
+        val inset = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
+        val room = bar.layoutParams as? LayoutParams ?: return
+        room.leftMargin = inset
+        room.rightMargin = inset
+        if (barStage == BarStage.STATUS_BAR) {
+            statusBand?.show(prefs)
+            // Nebula: what its gap leaves of the largest is under it, so the
+            // card keeps its height as the slider moves.
+            val gap = com.jwlei.nebula.ui.SearchBarGap.top(config)
+            room.topMargin = dp(StatusBand.HEIGHT_DP) + dp(gap)
+            room.bottomMargin = dp(SEARCH_BAR_PAD_DP) + dp(com.jwlei.nebula.ui.SearchBarGap.MAX_DP) - dp(gap)
+        }
+        bar.layoutParams = room
     }
 
     // The Home strip, or the Widgets page's grid, on the home screen's
@@ -709,11 +722,13 @@ class SettingsPreviewView @JvmOverloads constructor(
             ?: dockColumn?.let { (it.cutOff * drawnScale(it)).toInt() } ?: 0
 
     // Nebula: the height in it of what its card folded to a strip shows; null
-    // for its top. The dock's bottom row, which the first icons are, and the
+    // for its top. The search bar itself where something stands by it. The
+    // dock's bottom row, which the first icons are, and the
     // drawer's first apps where no search bar is at its top: a letter or a
     // tab over them had the strip to itself.
     val stripMiddle: Int?
         get() = when {
+            barByEdge -> searchBar
             dockColumn != null -> iconViews.firstOrNull()
             drawerStack != null && !drawerSearchOnTop -> listIconViews.firstOrNull() ?: iconViews.firstOrNull()
             else -> null
@@ -1211,7 +1226,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // list under the finger.
     // The bar as the home screen shows it, over the wallpaper, at its real
     // height and side inset; its buttons stay inert here.
-    private fun buildSearchBar(prefs: LauncherPrefs) {
+    // Nebula: on its page with the dock or the status bar it stands by
+    // (BarStage), the dock's as the Dock page has it.
+    private fun buildSearchBar(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
+        barStage = BarStage.of(prefs, onPage = pane != null)
+        if (barStage == BarStage.DOCK) return buildDock(prefs, viewModel)
+        if (barStage == BarStage.STATUS_BAR) {
+            statusBand = StatusBand(context).also {
+                addView(it, LayoutParams(LayoutParams.MATCH_PARENT, dp(StatusBand.HEIGHT_DP), Gravity.TOP))
+            }
+        }
         searchBarSurface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         val bar = SearchBarView(context).apply {
             interactive = false
@@ -1562,6 +1586,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             maxOf(navBarInset(), dp(com.jwlei.nebula.ui.settings.PreviewFold.ROOM_DP - foot))
         }
         val cornerRoom = dockCornerRoom(prefs, edges, frame)
+        val searchConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        val iconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         val padBottom = frame.padBottom + if (behindNav) nav else 0
         bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
         val chrome = com.jwlei.nebula.ui.BottomChrome.layout(
@@ -1571,8 +1597,11 @@ class SettingsPreviewView @JvmOverloads constructor(
                 dockMargin = dp(spacing.dockBottomMargin(prefs)),
                 // Nothing stands on the dock here, so its height is left out:
                 // the bar above it is placed from its top.
-                dockHeight = 0, dockIconInset = 0, dockBare = !bg, slot = slot,
-                arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift
+                dockHeight = 0,
+                dockIconInset = iconInset,
+                dockBare = !bg, slot = slot,
+                arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift,
+                barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density)
             )
         )
         (bar.layoutParams as? MarginLayoutParams)?.let { params ->
@@ -1580,9 +1609,19 @@ class SettingsPreviewView @JvmOverloads constructor(
             params.rightMargin = frame.margin
             bar.layoutParams = params
         }
-        placeDockSearch(bar, slot, chrome)
+        val gap = chrome.barBottom - chrome.dockBottom + if (bg) 0 else iconInset
+        placeDockSearch(bar, slot, chrome, spareOver(prefs, gap))
         roundDock(prefs, edges)
     }
+
+    // On the bar's own page what its gap, in px, leaves of the largest is over
+    // it, so the card keeps its height as the slider moves.
+    private fun spareOver(prefs: LauncherPrefs, gap: Int): Int =
+        if (kind == PreviewKind.SEARCH_BAR) {
+            (dp(com.jwlei.nebula.ui.SearchBarGap.dockMax(prefs)) - gap).coerceAtLeast(0)
+        } else {
+            0
+        }
 
     // Nebula: the room a behind-nav dock keeps its end icons clear of its
     // rounded top corners with, as the home screen does (DockShape.cornerRoomPx).
@@ -1610,10 +1649,12 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The dock's and the search bar's distances from the bottom (chrome),
     // the bar shown above or under the dock, or hidden in no slot by it.
+    // spare: more wallpaper over a bar above it.
     private fun placeDockSearch(
         bar: View,
         slot: com.jwlei.nebula.ui.BottomChrome.BarSlot?,
-        chrome: com.jwlei.nebula.ui.BottomChrome.Result
+        chrome: com.jwlei.nebula.ui.BottomChrome.Result,
+        spare: Int
     ) {
         val dock = bar.layoutParams as? MarginLayoutParams ?: return
         val search = searchBar
@@ -1627,8 +1668,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             content.removeView(search)
             content.addView(search, content.indexOfChild(bar) + if (below) 1 else 0)
             (search.layoutParams as? MarginLayoutParams)?.let { params ->
-                params.topMargin = if (above) dp(DOCK_WALLPAPER_ABOVE_DP) else 0
-                params.bottomMargin = if (above) chrome.barBottom - chrome.dockBottom else chrome.barBottom
+                val gap = chrome.barBottom - chrome.dockBottom
+                params.topMargin = if (above) dp(DOCK_WALLPAPER_ABOVE_DP) + spare else 0
+                params.bottomMargin = if (above) gap else chrome.barBottom
                 search.layoutParams = params
             }
             if (below) dock.bottomMargin = chrome.dockBottom - chrome.barBottom - dp(SEARCH_BAR_HEIGHT_DP)

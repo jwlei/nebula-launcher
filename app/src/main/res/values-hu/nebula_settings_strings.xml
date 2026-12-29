@@ -834,6 +834,9 @@
     <string name="search_bar_place_fixed">Vissza a rögzített helyre</string>
     <string name="search_bar_free">Szabadon elhelyezve, egy oldalon</string>
     <string name="search_bar_free_hint">A keresősáv most csak egy oldalon látható. Az áthelyezéshez vagy átméretezéshez nyomja meg hosszan.</string>
+    <string name="search_bar_dock_gap">Távolság a dokkolótól</string>
+    <string name="search_bar_top_gap">Távolság felülről</string>
+    <string name="search_bar_gap_keywords">távolság, térköz, hézag, margó, közelebb, dokkoló</string>
     <string name="search_bar_removed">Keresősáv kikapcsolva</string>
     <string name="search_window_low">Ablak a billentyűzet felett</string>
     <string name="search_window_hint">„Keresés” felirat a keresőablakban</string>

@@ -367,6 +367,8 @@ DesktopSearchBarConfig.hint Boolean = true
 DesktopSearchBarConfig.glass String = "OFF"
 DesktopSearchBarConfig.glassFrost Int = 0
 DesktopSearchBarConfig.glassTint String = ""
+DesktopSearchBarConfig.dockGap Int? = null
+DesktopSearchBarConfig.topGap Int? = null
 
 DrawerSearchBarConfig.enabled Boolean = true
 DrawerSearchBarConfig.placement String = ""

@@ -827,6 +827,9 @@
     <string name="search_bar_place_fixed">恢复到固定位置</string>
     <string name="search_bar_free">自由放置，仅在一个页面上</string>
     <string name="search_bar_free_hint">搜索栏现在仅显示在一个页面上。按住即可移动或调整大小。</string>
+    <string name="search_bar_dock_gap">与 Dock 栏的距离</string>
+    <string name="search_bar_top_gap">与顶部的距离</string>
+    <string name="search_bar_gap_keywords">距离, 间距, 间隔, 边距, 靠近, dock</string>
     <string name="search_bar_removed">搜索栏已关闭</string>
     <string name="search_window_low">键盘上方的窗口</string>
     <string name="search_window_hint">在搜索窗口中显示“搜索”</string>

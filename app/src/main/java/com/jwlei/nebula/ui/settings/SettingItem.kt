@@ -234,11 +234,15 @@ sealed class SettingItem {
         // longer than its numbers (BarHeader.texts).
         var following: (() -> CharSequence)? = null
 
+        // Nebula: the max where it goes with another setting; null = max.
+        var maxBy: ((LauncherPrefs) -> Int)? = null
+
         init {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }
 
-        fun maxFor(prefs: LauncherPrefs): Int = bigGridMax?.takeIf { prefs.labs.labsBigGrid } ?: max
+        fun maxFor(prefs: LauncherPrefs): Int =
+            maxBy?.invoke(prefs) ?: bigGridMax?.takeIf { prefs.labs.labsBigGrid } ?: max
     }
 
     // Choice pickers, action buttons, and in-section links all render as a

@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.theme.SurfaceId
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
@@ -336,13 +337,24 @@ internal object SearchModel {
     // The home screen's and the drawer's: the same rows, each on its page.
     private fun searchBar(surface: SurfaceId, hint: Int): List<SettingItem> = listOf(
         toggle(R.string.search_bar_show),
-        row(R.string.search_bar_place).waitsOn(R.string.search_bar_show) { false },
+        row(R.string.search_bar_place).waitsOn(R.string.search_bar_show) { false }
+    ) + gaps(surface) + listOf(
         label(R.string.group_bar_contents),
         toggle(hint).waitsOn(R.string.search_bar_show) { false },
         toggle(R.string.search_bar_chip_voice).waitsOn(R.string.search_bar_show) { false },
         label(R.string.group_appearance),
         colors(surface).waitsOn(R.string.search_bar_show) { false }
     )
+
+    // The home bar's alone (SearchBarRooms.gaps), each hidden but at its place.
+    private fun gaps(surface: SurfaceId): List<SettingItem> =
+        if (surface != SurfaceId.SEARCH_BAR) emptyList() else listOf(
+            R.string.search_bar_dock_gap to SearchBarPlacement.DOCK_ABOVE,
+            R.string.search_bar_top_gap to SearchBarPlacement.TOP
+        ).map { (title, place) ->
+            row(title).searchableBy(R.string.search_bar_gap_keywords)
+                .hiddenWhen { SearchBarRooms.gapHidden(it, place) }.nested()
+        }
 
     private val feed: List<SettingItem> = listOf(
         toggle(R.string.feed_show, R.string.feed_show_summary),

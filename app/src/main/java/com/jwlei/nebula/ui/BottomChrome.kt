@@ -33,6 +33,8 @@ internal object BottomChrome {
         return bottomRow && prefs.dock.dockBgStyle != DockBgStyle.NONE && toEdges
     }
 
+    // Nebula: barGap is an above-dock bar's gap to the dock, in px (null: the
+    // band's, SearchBarGap).
     class Spec(
         val density: Float,
         val landscape: Boolean,
@@ -67,7 +69,8 @@ internal object BottomChrome {
         // Nebula: how much lower the dock's bottom edge sits so its icons
         // stay put when the background reaches further under them than the
         // icons' padding does (DockFrame), in px; negative raises it.
-        val dockLift: Int = 0
+        val dockLift: Int = 0,
+        val barGap: Int? = null
     )
 
     class Result(
@@ -118,8 +121,15 @@ internal object BottomChrome {
         } else when (slot) {
             // Over the dock, the band sits on the dock as the dock sits on it
             // below: the layout is the same two rows in either order.
-            BarSlot.ABOVE_DOCK ->
-                dockTop + if (s.landscape) dp(DOCK_SEARCH_BAR_GAP_DP) else dp(BAR_BAND_TO_DOCK_DP) + barMargin
+            // Nebula: a gap of its own is from what is seen of the dock: its
+            // icons with no background, else the background's top edge, and
+            // never over icons that one drawn in under them leaves higher.
+            BarSlot.ABOVE_DOCK -> dockTop + when {
+                s.barGap != null && s.dockBare -> s.barGap - s.dockIconInset
+                s.barGap != null -> maxOf(s.barGap, -s.dockIconInset)
+                s.landscape -> dp(DOCK_SEARCH_BAR_GAP_DP)
+                else -> dp(BAR_BAND_TO_DOCK_DP) + barMargin
+            }
             BarSlot.BELOW_DOCK -> barMargin + s.navInset
             BarSlot.BOTTOM -> (if (s.landscape) dp(16) else barMargin) + s.navInset
             BarSlot.TOP, null -> dp(16) + s.navInset
@@ -210,9 +220,10 @@ internal object BottomChrome {
     // and the workspace's top margin, just under the bar.
     class Top(val barTop: Int, val pagerTop: Int)
 
-    fun topBar(density: Float, statusInset: Int): Top {
+    // Nebula: gapDp, its distance from the status bar (SearchBarGap).
+    fun topBar(density: Float, statusInset: Int, gapDp: Int = TOP_BAR_GAP_DP): Top {
         fun dp(value: Int): Int = (value * density).toInt()
-        val barTop = statusInset + dp(TOP_BAR_GAP_DP)
+        val barTop = statusInset + dp(gapDp)
         return Top(barTop, barTop + dp(SEARCH_BAR_HEIGHT_DP) + dp(TOP_BAR_TO_GRID_DP))
     }
 
@@ -221,12 +232,12 @@ internal object BottomChrome {
 
     // The band a bar at the bottom centres in
     // and how much more a below-dock bar's dock clears it by.
-    private const val BAR_BAND_DP = 90
-    private const val BAR_BAND_TO_DOCK_DP = 6
+    const val BAR_BAND_DP = 90
+    const val BAR_BAND_TO_DOCK_DP = 6
     // The gap between the dock and an above-dock search bar in landscape.
     private const val DOCK_SEARCH_BAR_GAP_DP = 4
     // A top bar's gap under the status bar, and the workspace's under it.
-    private const val TOP_BAR_GAP_DP = 6
+    const val TOP_BAR_GAP_DP = 6
     private const val TOP_BAR_TO_GRID_DP = 6
     // The strip the swipe arrow adds above the dock.
     private const val SWIPE_ARROW_STRIP_DP = 16

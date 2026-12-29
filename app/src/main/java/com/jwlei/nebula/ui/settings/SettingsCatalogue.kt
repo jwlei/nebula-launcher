@@ -320,6 +320,9 @@ object SettingsCatalogue {
             )
         }
 
+        // What a row whose value goes with another setting writes by.
+        val prefs: LauncherPrefs get() = viewModel.state.value.prefs
+
         // Every row on a search bar's page edits one field of its slice of
         // the searchBarConfig JSON (SearchBarPrefs, editSearchBars).
         fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) {
@@ -1382,7 +1385,8 @@ object SettingsCatalogue {
                 }.shownFor(LauncherMode.GRID),
                 HomeBarNotes.replaced(context),
                 HomeBarNotes.noPlace(context),
-                desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID),
+                desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID)
+            ) + searchBars.gaps.map { it.shownFor(LauncherMode.GRID).nested() } + listOf(
                 // Nebula: what is in it, before how it looks.
                 SettingItem.Header(R.string.group_bar_contents),
                 SettingItem.Toggle(

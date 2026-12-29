@@ -851,6 +851,9 @@
     <string name="search_bar_place_fixed">Вернуть на постоянное место</string>
     <string name="search_bar_free">Свободно, на одной странице</string>
     <string name="search_bar_free_hint">Теперь строка поиска только на одной странице. Удерживайте её, чтобы переместить или изменить размер.</string>
+    <string name="search_bar_dock_gap">Отступ от док-панели</string>
+    <string name="search_bar_top_gap">Отступ сверху</string>
+    <string name="search_bar_gap_keywords">расстояние, интервал, отступ, зазор, ближе, док-панель</string>
     <string name="search_bar_removed">Строка поиска отключена</string>
     <string name="search_window_low">Окно над клавиатурой</string>
     <string name="search_window_hint">Надпись «Поиск» в окне поиска</string>

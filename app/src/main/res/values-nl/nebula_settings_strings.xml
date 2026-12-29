@@ -834,6 +834,9 @@
     <string name="search_bar_place_fixed">Terug naar vaste plek</string>
     <string name="search_bar_free">Vrij geplaatst, op één pagina</string>
     <string name="search_bar_free_hint">De zoekbalk staat nu op maar één pagina. Houd hem ingedrukt om hem te verplaatsen of het formaat te wijzigen.</string>
+    <string name="search_bar_dock_gap">Afstand tot het dock</string>
+    <string name="search_bar_top_gap">Afstand tot boven</string>
+    <string name="search_bar_gap_keywords">afstand, ruimte, tussenruimte, marge, dichterbij, dock</string>
     <string name="search_bar_removed">Zoekbalk uitgezet</string>
     <string name="search_window_low">Venster boven het toetsenbord</string>
     <string name="search_window_hint">“Zoeken” tonen in het zoekvenster</string>

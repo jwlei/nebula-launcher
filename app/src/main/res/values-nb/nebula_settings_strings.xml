@@ -851,6 +851,9 @@
     <string name="search_bar_place_fixed">Tilbake til fast plass</string>
     <string name="search_bar_free">Plassert fritt, på én side</string>
     <string name="search_bar_free_hint">Søkefeltet er nå bare på én side. Hold det inne for å flytte det eller endre størrelsen.</string>
+    <string name="search_bar_dock_gap">Avstand fra dokken</string>
+    <string name="search_bar_top_gap">Avstand fra toppen</string>
+    <string name="search_bar_gap_keywords">avstand, mellomrom, luft, marg, nærmere, dokk</string>
     <string name="search_bar_removed">Søkefeltet er slått av</string>
     <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>

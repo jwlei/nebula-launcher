@@ -1695,7 +1695,9 @@ class SettingsActivity : AppCompatActivity() {
         // Theme's samples stand in a box with a wallpaper of its own.
         binding.previewPane.showsWallpaper = preview.kind != PreviewKind.THEME && preview.kind != PreviewKind.SETTINGS
         // Nebula: says so when it stands on the sample wallpaper.
-        com.jwlei.nebula.ui.settings.preview.SampleLabel.bind(binding.previewFrame, preview.kind) {
+        com.jwlei.nebula.ui.settings.preview.SampleLabel.bind(
+            binding.previewFrame, com.jwlei.nebula.ui.settings.preview.BarStage.labelledAs(preview.kind, prefs)
+        ) {
             captureWallpaper()
         }
         // Same guard as the in-list holder: never rebuild mid slider drag.

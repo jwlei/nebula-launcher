@@ -835,6 +835,9 @@
     <string name="search_bar_place_fixed">Επιστροφή σε σταθερή θέση</string>
     <string name="search_bar_free">Ελεύθερα τοποθετημένη, σε μία σελίδα</string>
     <string name="search_bar_free_hint">Η γραμμή αναζήτησης βρίσκεται πλέον μόνο σε μία σελίδα. Κρατήστε την πατημένη για μετακίνηση ή αλλαγή μεγέθους.</string>
+    <string name="search_bar_dock_gap">Απόσταση από το Dock</string>
+    <string name="search_bar_top_gap">Απόσταση από επάνω</string>
+    <string name="search_bar_gap_keywords">απόσταση, κενό, διάστημα, περιθώριο, πιο κοντά, dock</string>
     <string name="search_bar_removed">Η γραμμή αναζήτησης απενεργοποιήθηκε</string>
     <string name="search_window_low">Παράθυρο πάνω από το πληκτρολόγιο</string>
     <string name="search_window_hint">Εμφάνιση του «Αναζήτηση» στο παράθυρο αναζήτησης</string>
