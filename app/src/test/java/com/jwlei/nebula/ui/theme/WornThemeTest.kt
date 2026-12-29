@@ -10,7 +10,7 @@ class WornThemeTest {
 
     private val file = File.createTempFile("worn", ".json").apply { delete() }.also { it.deleteOnExit() }
     private val themes = SavedThemes(file)
-    private val worn = WornTheme(themes)
+    private val worn = WornTheme(themes, ThemeNames("My theme"))
 
     private val solid = LauncherPrefs()
     private val clear = LauncherPrefs(dockBgOpacity = 0.25f)
@@ -48,5 +48,12 @@ class WornThemeTest {
         watched.rename("Day", "Night")
         watched.delete("Night")
         assertEquals(3, told)
+    }
+
+    @Test
+    fun aThemeSavedUnderTheNameOfferedIsNamedInTheAppsLanguage() {
+        themes.save(ThemeFiles.of(clear, "My theme"))
+        assertEquals("Моя тема", WornTheme(themes, ThemeNames("Моя тема")).name(clear))
+        assertEquals("My theme", worn.name(clear))
     }
 }

@@ -302,7 +302,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />
 
-                <LinearLayout
+                <com.jwlei.nebula.ui.TitleValueRow
                     android:id="@+id/glassTintRow"
                     style="@style/SheetRow">
 
@@ -313,7 +313,7 @@
                     <TextView
                         android:id="@+id/glassTintValue"
                         style="@style/SheetRowValue" />
-                </LinearLayout>
+                </com.jwlei.nebula.ui.TitleValueRow>
             </LinearLayout>
         </LinearLayout>
 

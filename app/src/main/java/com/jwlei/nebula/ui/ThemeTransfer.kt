@@ -14,6 +14,7 @@ import com.jwlei.nebula.ui.settings.ThemesSheet
 import com.jwlei.nebula.ui.theme.SavedThemes
 import com.jwlei.nebula.ui.theme.ThemeFile
 import com.jwlei.nebula.ui.theme.ThemeFiles
+import com.jwlei.nebula.ui.theme.ThemeNames
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,6 +40,9 @@ class ThemeTransfer(
     // An import writes off the main thread.
     private val store by lazy { SavedThemes(activity.applicationContext) { activity.runOnUiThread(onSaved) } }
 
+    // The names My themes shows them by.
+    private val names by lazy { ThemeNames(activity) }
+
     // The theme the file picker is open for.
     private var exporting: ThemeFile? = null
 
@@ -58,7 +62,7 @@ class ThemeTransfer(
 
     override fun wear(theme: ThemeFile, kept: Boolean) {
         val app = activity.applicationContext
-        val done = app.getString(R.string.theme_applied, theme.name)
+        val done = app.getString(R.string.theme_applied, names.of(theme, store.all()))
         val failed = app.getString(R.string.preset_failed)
         val writes = ThemeFiles.writes(viewModel().state.value.prefs, theme)
         val look = looks()
@@ -75,7 +79,7 @@ class ThemeTransfer(
     override fun share(theme: ThemeFile) = working(R.string.backup_export_failed) {
         val uri = withContext(Dispatchers.IO) {
             val dir = File(activity.cacheDir, "share").apply { mkdirs() }
-            val file = File(dir, ExportNames.theme(theme.name))
+            val file = File(dir, ExportNames.theme(names.of(theme, store.all())))
             file.writeText(ThemeFiles.encode(theme))
             FileProvider.getUriForFile(activity, "${activity.packageName}.fileprovider", file)
         }
@@ -88,7 +92,7 @@ class ThemeTransfer(
 
     override fun export(theme: ThemeFile) {
         exporting = theme
-        exportLauncher.launch(ExportNames.theme(theme.name))
+        exportLauncher.launch(ExportNames.theme(names.of(theme, store.all())))
     }
 
     override fun makeBackup(onEnd: () -> Unit) = backup.exportThen(onEnd)
@@ -115,7 +119,7 @@ class ThemeTransfer(
         if (added == null) {
             toast(activity.getString(R.string.theme_not_a_theme))
         } else {
-            toast(activity.getString(R.string.theme_imported, added.name))
+            toast(activity.getString(R.string.theme_imported, names.of(added, store.all())))
             if (!activity.isFinishing && !activity.isDestroyed) show()
         }
     }

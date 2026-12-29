@@ -38,25 +38,32 @@
         android:paddingStart="@dimen/space_lg"
         android:paddingEnd="@dimen/space_sm">
 
-        <TextView
+        <com.jwlei.nebula.ui.TitleValueRow
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/folder_icon_shape"
-            android:textColor="@color/textPrimary"
-            android:textSize="@dimen/text_body" />
+            app:underGap="@dimen/space_xxs"
+            app:underPadding="@dimen/space_sm">
 
-        <TextView
-            android:id="@+id/shapeValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_md"
-            android:ellipsize="end"
-            android:maxWidth="140dp"
-            android:maxLines="1"
-            android:textColor="@color/textSecondary"
-            android:textSize="@dimen/text_secondary" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/folder_icon_shape"
+                android:textColor="@color/textPrimary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/shapeValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:ellipsize="end"
+                android:maxWidth="140dp"
+                android:maxLines="1"
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/text_secondary" />
+        </com.jwlei.nebula.ui.TitleValueRow>
 
         <ImageView
             android:layout_width="48dp"
@@ -157,25 +164,32 @@
         android:paddingStart="@dimen/space_lg"
         android:paddingEnd="@dimen/space_sm">
 
-        <TextView
+        <com.jwlei.nebula.ui.TitleValueRow
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/folder_plate_color"
-            android:textColor="@color/textPrimary"
-            android:textSize="@dimen/text_body" />
+            app:underGap="@dimen/space_xxs"
+            app:underPadding="@dimen/space_sm">
 
-        <TextView
-            android:id="@+id/colorValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/space_md"
-            android:ellipsize="end"
-            android:maxWidth="140dp"
-            android:maxLines="1"
-            android:textColor="@color/textSecondary"
-            android:textSize="@dimen/text_secondary" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/folder_plate_color"
+                android:textColor="@color/textPrimary"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/colorValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:ellipsize="end"
+                android:maxWidth="140dp"
+                android:maxLines="1"
+                android:textColor="@color/textSecondary"
+                android:textSize="@dimen/text_secondary" />
+        </com.jwlei.nebula.ui.TitleValueRow>
 
         <ImageView
             android:layout_width="48dp"

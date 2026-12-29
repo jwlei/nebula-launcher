@@ -21,6 +21,7 @@ import com.jwlei.nebula.ui.theme.PresetSampleView
 import com.jwlei.nebula.ui.theme.SavedThemes
 import com.jwlei.nebula.ui.theme.ThemeFile
 import com.jwlei.nebula.ui.theme.ThemeFiles
+import com.jwlei.nebula.ui.theme.ThemeNames
 
 // Nebula: My themes, the looks the user saved (SavedThemes), each drawn as
 // it would look, large, in a page-tall carousel, the one worn now ringed. As
@@ -47,26 +48,30 @@ class ThemesSheet(
         fun makeBackup(onEnd: () -> Unit)
     }
 
+    private val names = ThemeNames(activity)
+
     fun show() {
         val now = prefs()
         val look = PickerLook.of(activity, now)
-        val themes = store.all()
+        val named = names.of(store.all())
+        val themes = named.map { it.theme }
         val current = ThemeFiles.of(now, "")
         val kept = themes.any { ThemeFiles.sameLook(it, current) } || ColorPresets.isUntouched(now)
-        val saved = themes.map { theme ->
+        val saved = named.map { shown ->
+            val theme = shown.theme
             val worn = LauncherPreferences.applied(now, ThemeFiles.writes(now, theme))
             SampleSheet.Sample(
-                theme.name, PresetSampleView(activity, worn),
+                shown.name, PresetSampleView(activity, worn),
                 chosen = ThemeFiles.sameLook(theme, current),
-                onHold = { menu(look, theme) }
+                onHold = { menu(look, shown) }
             ) { host.wear(theme, kept) }
         }
         val saveName = activity.getString(R.string.theme_save_tile)
         val save = SampleSheet.Sample(saveName, glyph(look, SAVE_GLYPH), direct = true) {
-            val names = themes.map { it.name }
-            val free = SavedThemes.freeName(activity.getString(R.string.theme_default_name), names)
-            askName(R.string.theme_name_title, free, ThemeNameCheck.Rule(names, replacing = true)) { name ->
-                store.save(ThemeFiles.of(prefs(), name))
+            val taken = ThemeNames.taken(named)
+            val free = SavedThemes.freeName(activity.getString(R.string.theme_default_name), taken)
+            askName(R.string.theme_name_title, free, ThemeNameCheck.Rule(taken, replacing = true)) { name ->
+                store.save(ThemeFiles.of(prefs(), ThemeNames.kept(named, name)))
                 show()
             }
         }
@@ -75,8 +80,8 @@ class ThemesSheet(
         val all = listOf(save) + saved + bring
         val set = SampleSheet.Apply(activity.getString(R.string.theme_set)) { index, close ->
             // Save and Import are never picked: a tap runs them.
-            themes.getOrNull(index - 1)?.let { theme ->
-                confirm(theme) {
+            named.getOrNull(index - 1)?.let { shown ->
+                confirm(shown.name) {
                     close()
                     all[index].onPick()
                 }
@@ -88,35 +93,36 @@ class ThemesSheet(
     }
 
     // A theme replaces every colour picked, as a preset does: asked first.
-    private fun confirm(theme: ThemeFile, onYes: () -> Unit) {
+    private fun confirm(name: String, onYes: () -> Unit) {
         MaterialAlertDialogBuilder(activity)
-            .setTitle(activity.getString(R.string.theme_set_q, theme.name))
+            .setTitle(activity.getString(R.string.theme_set_q, name))
             .setMessage(R.string.theme_set_message)
             .setPositiveButton(R.string.theme_set) { _, _ -> onYes() }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }
 
-    private fun menu(look: PickerLook, theme: ThemeFile) {
+    private fun menu(look: PickerLook, shown: ThemeNames.Named) {
+        val theme = shown.theme
         val rows = listOf<Pair<Int, () -> Unit>>(
             R.string.theme_share to { host.share(theme) },
             R.string.theme_export to { host.export(theme) },
-            R.string.theme_update to { confirmUpdate(theme) },
-            R.string.theme_rename to { rename(theme) },
-            R.string.theme_delete to { confirmDelete(theme) }
+            R.string.theme_update to { confirmUpdate(shown) },
+            R.string.theme_rename to { rename(shown) },
+            R.string.theme_delete to { confirmDelete(shown) }
         )
-        PickSheet(look, theme.name, rows.map { activity.getString(it.first) })
+        PickSheet(look, shown.name, rows.map { activity.getString(it.first) })
             .one(onCancel = ::show) { index -> rows[index].second() }
     }
 
     // The look the theme holds is gone for good, so it is asked first. Make a
     // backup leaves the question open to come back to, and Replace waits for
     // it: the backup has to be written with the theme's old look in it.
-    private fun confirmUpdate(theme: ThemeFile) {
+    private fun confirmUpdate(shown: ThemeNames.Named) {
         val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(activity.getString(R.string.theme_update_q, theme.name))
+            .setTitle(activity.getString(R.string.theme_update_q, shown.name))
             .setMessage(R.string.theme_update_message)
-            .setPositiveButton(R.string.theme_update_yes) { _, _ -> update(theme) }
+            .setPositiveButton(R.string.theme_update_yes) { _, _ -> update(shown.theme) }
             .setNegativeButton(R.string.cancel) { _, _ -> show() }
             .setNeutralButton(R.string.theme_update_backup, null)
             .show()
@@ -141,21 +147,21 @@ class ThemesSheet(
         show()
     }
 
-    private fun rename(theme: ThemeFile) {
-        val others = store.all().map { it.name } - theme.name
+    private fun rename(shown: ThemeNames.Named) {
+        val others = ThemeNames.taken(names.of(store.all()).filter { it.theme.name != shown.theme.name })
         val rule = ThemeNameCheck.Rule(others, replacing = false)
-        askName(R.string.theme_rename, theme.name, rule, onCancel = ::show) { name ->
-            if (name != theme.name) store.rename(theme.name, name)
+        askName(R.string.theme_rename, shown.name, rule, onCancel = ::show) { name ->
+            if (name != shown.name) store.rename(shown.theme.name, name)
             show()
         }
     }
 
-    private fun confirmDelete(theme: ThemeFile) {
+    private fun confirmDelete(shown: ThemeNames.Named) {
         MaterialAlertDialogBuilder(activity)
-            .setTitle(activity.getString(R.string.theme_delete_q, theme.name))
+            .setTitle(activity.getString(R.string.theme_delete_q, shown.name))
             .setMessage(R.string.theme_delete_message)
             .setPositiveButton(R.string.theme_delete) { _, _ ->
-                store.delete(theme.name)
+                store.delete(shown.theme.name)
                 show()
             }
             .setNegativeButton(R.string.cancel) { _, _ -> show() }

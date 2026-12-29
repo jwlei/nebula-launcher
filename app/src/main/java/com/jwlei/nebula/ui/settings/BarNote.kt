@@ -1,9 +1,12 @@
 package com.jwlei.nebula.ui.settings
 
 import android.content.Context
+import android.graphics.text.LineBreakConfig
+import android.os.Build
 import android.text.StaticLayout
 import android.util.AttributeSet
 import android.view.View
+import androidx.annotation.RequiresApi
 import androidx.appcompat.widget.AppCompatTextView
 
 // Nebula: the note under a bar. One that changes as the bar is dragged
@@ -44,7 +47,15 @@ internal class BarNote @JvmOverloads constructor(
             .setIncludePad(includeFontPadding)
             .setBreakStrategy(breakStrategy)
             .setHyphenationFrequency(hyphenationFrequency)
+            .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setLineBreakConfig(lineBreaks()) }
             .build().height
+
+    // As the theme has the view break Japanese (Widget.Nebula.TextView).
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun lineBreaks(): LineBreakConfig = LineBreakConfig.Builder()
+        .setLineBreakStyle(lineBreakStyle)
+        .setLineBreakWordStyle(lineBreakWordStyle)
+        .build()
 
     companion object {
         // What a bar's note says at either end of it, which is all it can

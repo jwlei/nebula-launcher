@@ -6,10 +6,10 @@ import com.jwlei.nebula.data.LauncherPrefs
 // Theme page, which are bound again with every change. The themes are read
 // from their file only once it has changed, and the look compared only for
 // new settings.
-class WornTheme(private val store: SavedThemes) {
+class WornTheme(private val store: SavedThemes, private val names: ThemeNames) {
 
     private var stamp: Any? = null
-    private var themes: List<ThemeFile> = emptyList()
+    private var themes: List<ThemeNames.Named> = emptyList()
     private var asked: LauncherPrefs? = null
     private var name: String? = null
 
@@ -17,7 +17,7 @@ class WornTheme(private val store: SavedThemes) {
     fun name(prefs: LauncherPrefs): String? {
         val now = store.stamp()
         if (now == stamp && prefs === asked) return name
-        if (now != stamp) themes = store.all()
+        if (now != stamp) themes = names.of(store.all())
         stamp = now
         asked = prefs
         // The look is only written out as a theme with one to compare it to.
@@ -25,5 +25,5 @@ class WornTheme(private val store: SavedThemes) {
         return name
     }
 
-    private fun worn(look: ThemeFile): String? = themes.firstOrNull { ThemeFiles.sameLook(it, look) }?.name
+    private fun worn(look: ThemeFile): String? = themes.firstOrNull { ThemeFiles.sameLook(it.theme, look) }?.name
 }
