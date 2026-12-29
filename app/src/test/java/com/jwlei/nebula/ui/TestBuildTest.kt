@@ -12,6 +12,11 @@ class TestBuildTest {
     }
 
     @Test
+    fun `a canary shows its version`() {
+        assertEquals("0.5.0-canary.1", TestBuild.of("0.5.0-canary.1"))
+    }
+
+    @Test
     fun `a public release shows none`() {
         assertNull(TestBuild.of("0.3.5"))
         assertNull(TestBuild.of(null))

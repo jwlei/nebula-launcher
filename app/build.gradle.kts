@@ -43,17 +43,25 @@ val nebulaRelease = Properties().apply {
 // Nebula: -PnebulaDev=2 makes the second test build towards the release that
 // nebula/release.properties names (0.5.0-dev.2). Without it, as F-Droid builds,
 // the build is that public release. The versionCode is the file's either way.
-val nebulaDev = providers.gradleProperty("nebulaDev").orNull?.let {
+// -PnebulaCanary=1 makes a canary the same way (0.5.0-canary.1): a test build
+// for the few who ask for it, published apart from the others.
+fun testBuildNumber(property: String): Int? = providers.gradleProperty(property).orNull?.let {
     requireNotNull(it.toIntOrNull()?.takeIf { build -> build > 0 }) {
-        "-PnebulaDev takes the test build's number, 1 or up, not '$it'"
+        "-P$property takes the test build's number, 1 or up, not '$it'"
     }
 }
+val nebulaDev = testBuildNumber("nebulaDev")
+val nebulaCanary = testBuildNumber("nebulaCanary")
+require(nebulaDev == null || nebulaCanary == null) { "a build is -PnebulaDev or -PnebulaCanary, not both" }
+
+// What a test build adds to the release's name; null for a public release.
+val nebulaTestBuild: String? = nebulaDev?.let { "dev.$it" } ?: nebulaCanary?.let { "canary.$it" }
 
 // Nebula: -PnebulaNotes=<folder>, for a test build: what it changed since the
 // last public release, as since-<that version>.txt, shown as its What's new in
 // place of the release's own (ReleaseNotes).
 val nebulaNotes = providers.gradleProperty("nebulaNotes").orNull?.also {
-    require(nebulaDev != null) { "-PnebulaNotes is for a test build: it takes -PnebulaDev too" }
+    require(nebulaTestBuild != null) { "-PnebulaNotes is for a test build: it takes -PnebulaDev or -PnebulaCanary too" }
     require(rootProject.file(it).isDirectory) { "-PnebulaNotes takes the folder with the notes, not '$it'" }
 }
 
@@ -85,12 +93,12 @@ android {
         // Each public release leaves its notes as <versionCode>.txt.
         val shippedCode = rootProject.file("fastlane/metadata/android/en-US/changelogs").list().orEmpty()
             .mapNotNull { it.removeSuffix(".txt").toIntOrNull() }.filter { it >= 100 }.maxOrNull() ?: 0
-        require(if (nebulaDev == null) code >= shippedCode else code > shippedCode) {
+        require(if (nebulaTestBuild == null) code >= shippedCode else code > shippedCode) {
             "nebula/release.properties: versionCode $code is not above $shippedCode, which a public release has " +
                 "already. Every published build takes the next number (\"Releasing\" in docs/MAINTAINING.md)"
         }
         versionCode = code
-        versionName = if (nebulaDev == null) releaseName else "$releaseName-dev.$nebulaDev"
+        versionName = if (nebulaTestBuild == null) releaseName else "$releaseName-$nebulaTestBuild"
     }
 
     signingConfigs {
