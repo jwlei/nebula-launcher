@@ -270,6 +270,41 @@
     <string name="onboarding_home_declined">%1$s is not your home screen yet.</string>
     <string name="onboarding_home_hint_default_apps">The button opens Android\'s Default apps. Tap Home app there, then %1$s.</string>
     <string name="onboarding_home_hint_list">The button now opens Android\'s list of home apps. Tap %1$s there.</string>
+    <!-- The guide shown once after an update that changed parts of Nebula under the hood, which made Android forget what it was allowed. The app's full name once, in its title. -->
+    <string name="update_guide_title">Finish updating Nebula Launcher</string>
+    <string name="update_guide_summary">Some parts of Nebula have changed under the hood, so Android needs a few things set again. You only need to do this once.\nYour layout and settings are safe.</string>
+    <string name="update_guide_done_title">Nebula is all set</string>
+    <string name="update_guide_done_summary">Your layout and settings are as you left them.</string>
+    <!-- Its steps, each a name over what it is for. -->
+    <string name="update_guide_home">Home app</string>
+    <string name="update_guide_home_use">So the Home button opens Nebula</string>
+    <!-- Under it where the button opens Android's own list of home apps, "Select a Home app": Always is that list's button. -->
+    <string name="update_guide_home_chooser">Tap Nebula in Android\'s list, then Always.</string>
+    <string name="update_guide_notifications_use">For badges, notifications in the long-press menu and the media card</string>
+    <string name="update_guide_accessibility">Accessibility service</string>
+    <string name="update_guide_accessibility_use">For gestures such as locking the screen, and for blur</string>
+    <!-- Said by a screen reader for a step's mark. -->
+    <string name="update_guide_to_do">To do</string>
+    <!-- The button for the accessibility step. -->
+    <string name="update_guide_accessibility_button">Turn on accessibility service</string>
+    <!-- A small link under a step, and the dialog it opens. \u22ee is the menu button's sign. -->
+    <string name="update_guide_restricted_link"><u>How to allow restricted access</u></string>
+    <string name="update_guide_restricted_title">Allow restricted access</string>
+    <string name="update_guide_restricted_message">Android blocks some switches for apps that are not from the Play Store. If the switch for Nebula is grayed out:\n\n1. Tap the grayed-out switch once, then close the message.\n2. Open App info with the button below.\n3. Tap \u22ee at the top right, then Allow restricted settings.\n4. Come back here and try the step again.</string>
+    <!-- Shown only when Nebula put its own widgets back on its home screen. -->
+    <string name="update_guide_widgets_restored">Nebula\'s widgets on your home screen are back in place.</string>
+    <!-- "Tap to finish setup" is widget_finish_setup's second line; "Always allow" and "Create" are Android's own words, in its dialog. -->
+    <string name="update_guide_widgets_waiting">If a Nebula widget shows \"Tap to finish setup\", tap it, tick Always allow, then Create. The rest come back with it.</string>
+    <string name="update_guide_elsewhere">If you\'ve used any of Nebula\'s widgets or shortcuts in other launchers, those need to be added again.</string>
+    <string name="update_guide_later">Later</string>
+    <!-- A toast after Later. -->
+    <string name="update_guide_later_where">You can finish this at the top of Settings</string>
+    <!-- The card in Settings while the guide is not finished. -->
+    <string name="update_guide_card_title">Finish updating Nebula</string>
+    <plurals name="update_guide_steps_left">
+        <item quantity="one">One-time setup, %1$d step left</item>
+        <item quantity="other">One-time setup, %1$d steps left</item>
+    </plurals>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
     <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nCustom style is switched off everywhere, and the borders set under it go with it. A preset you picked also turns the dock\'s background on or off, as it comes with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
@@ -508,6 +543,8 @@
 
     <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
     <string name="popup_row_shortcuts">App shortcuts</string>
+    <!-- In an app's long-press menu, under its first four shortcuts: a row that opens the rest of them. -->
+    <string name="popup_more_shortcuts">More shortcuts</string>
     <!-- An icon's Edit sheet: what its changes reach. -->
     <string name="edit_scope_home">Changes only this icon. The app drawer keeps its own name and icon.</string>
     <string name="edit_scope_drawer">Changes the app in the drawer. Icons on Home keep their name, but take a new icon unless they have their own.</string>
@@ -612,8 +649,8 @@
     <string name="group_animations_apps">Opening apps</string>
     <string name="group_animations_pages">Pages and app drawer</string>
     <string name="group_animations_windows">Search, folders and menus</string>
-    <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
-    <string name="needs_feed_off_swipe">Opens the feed. To use this swipe, turn the feed off on the Feed page</string>
+    <!-- Nebula: under the action picked for the swipe the feed opens with (right, or left in a right-to-left language), while the feed is on (FeedSwipe). "this" is that action. -->
+    <string name="gesture_past_open_feed">The first swipe opens the feed. The next one, on the open feed, does this.</string>
     <string name="app_language_keywords" translatable="false">language</string>
     <string name="permission_asks_reset">Show permission explanations again</string>
     <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>
@@ -1019,7 +1056,7 @@
     <string name="drawer_closing_dock">Into the dock</string>
     <string name="drawer_closing_fade">Fade out</string>
     <string name="drawer_close_on_launch">Close after launching</string>
-    <string name="drawer_close_on_launch_summary">When off, you come back to the open drawer. With the Home button, only if Remember position is on.</string>
+    <string name="drawer_close_on_launch_summary">When off, the drawer is still open when you go back or close the app. The Home button always closes it.</string>
     <string name="dock_hide_on_launch">Hide after launching</string>
     <string name="dock_hide_on_launch_summary">The dock comes back when you return to the home screen</string>
     <string name="search_bar_hint">Show “Search” in the home screen bar</string>

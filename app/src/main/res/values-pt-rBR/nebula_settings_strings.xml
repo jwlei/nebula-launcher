@@ -396,6 +396,7 @@
     <string name="tray_take_out">Tirar %1$s</string>
     <string name="tray_save">%1$s (%2$d)</string>
     <string name="popup_row_shortcuts">Atalhos do app</string>
+    <string name="popup_more_shortcuts">Mais atalhos</string>
     <string name="edit_scope_home">Muda somente este ícone. A gaveta de apps mantém o nome e o ícone dela.</string>
     <string name="edit_scope_drawer">Muda o app na gaveta. Os ícones na tela inicial mantêm o nome, mas recebem o novo ícone, a menos que tenham um próprio.</string>
     <string name="labels_off_here">Os rótulos estão desativados aqui</string>
@@ -479,7 +480,7 @@
     <string name="group_animations_apps">Abertura de apps</string>
     <string name="group_animations_pages">Páginas e gaveta de apps</string>
     <string name="group_animations_windows">Pesquisa, pastas e menus</string>
-    <string name="needs_feed_off_swipe">Abre o feed. Para usar este gesto, desative o feed na página Feed</string>
+    <string name="gesture_past_open_feed">O primeiro deslize abre o feed. O próximo, com o feed aberto, faz isto.</string>
     <string name="permission_asks_reset">Mostrar de novo as explicações das permissões</string>
     <string name="permission_asks_reset_summary">Cada explicação aparece mais uma vez antes do próximo pedido</string>
     <string name="permission_asks_reset_done">As explicações vão aparecer de novo</string>
@@ -799,7 +800,7 @@
     <string name="drawer_closing_dock">Voltar para o dock</string>
     <string name="drawer_closing_fade">Esmaecer</string>
     <string name="drawer_close_on_launch">Fechar ao abrir um app</string>
-    <string name="drawer_close_on_launch_summary">Quando desativado, você volta para a gaveta aberta. Com o botão Início, somente se Lembrar posição estiver ativado.</string>
+    <string name="drawer_close_on_launch_summary">Quando desativado, a gaveta continua aberta quando você volta ou fecha o app. O botão Início sempre a fecha.</string>
     <string name="dock_hide_on_launch">Ocultar ao abrir um app</string>
     <string name="dock_hide_on_launch_summary">O dock reaparece quando você volta à tela inicial</string>
     <string name="search_bar_hint">Mostrar “Pesquisar” na barra da tela inicial</string>

@@ -55,7 +55,7 @@ class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
             val settings = OwnSettings.photo.of(context, widgetId)
             val files = PhotoStore.files(context, widgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_photo)
-            val size = OwnViews.size(manager, widgetId)
+            val size = OwnViews.size(context, manager, widgetId)
             val density = context.resources.displayMetrics.density
             val scale = minOf(1f, MAX_PX / (maxOf(size.widthDp, size.heightDp) * density))
             val circle = settings.shape == PhotoSettings.Shape.CIRCLE

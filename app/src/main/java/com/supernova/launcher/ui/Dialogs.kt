@@ -15,6 +15,7 @@ import android.widget.LinearLayout
 import androidx.activity.ComponentDialog
 import androidx.activity.addCallback
 import androidx.core.view.doOnLayout
+import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -220,6 +221,7 @@ object DialogField {
                 )
             )
         }
+        input.doAfterTextChanged { field.error = null }
         return FrameLayout(context).apply {
             setPadding(context.dp(24), context.dp(8), context.dp(24), 0)
             addView(
@@ -230,6 +232,15 @@ object DialogField {
                 )
             )
         }
+    }
+
+    // Nebula: what is wrong with a wrapped field's text, on a line under it
+    // until the text changes. The field's own error is a bubble, which lay
+    // over the dialog's buttons.
+    fun refuse(input: EditText, message: Int) {
+        input.requestFocus()
+        generateSequence(input.parent) { it.parent }.filterIsInstance<TextInputLayout>().first().error =
+            input.context.getString(message)
     }
 
     private const val FIELD_PAD_H_DP = 16

@@ -1430,7 +1430,9 @@ class LauncherRepository(private val context: Context) {
     // that replaced them (RetiredPrefs).
     private fun withRetiredPrefs(raw: String, payload: BackupPayload): BackupPayload {
         val prefs = runCatching { json.parseToJsonElement(raw).jsonObject["prefs"]?.jsonObject }.getOrNull()
-        return payload.copy(prefs = RetiredPrefs.carried(payload.prefs, RetiredPrefs.fromBackup(prefs)))
+        val carried = RetiredPrefs.carried(payload.prefs, RetiredPrefs.fromBackup(prefs))
+        // And the search providers of one of Supernova's (OwnProviders).
+        return payload.copy(prefs = OwnProviders.carried(carried, prefs))
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it
@@ -1584,8 +1586,7 @@ class LauncherRepository(private val context: Context) {
             context.supernovaStore.edit { prefs ->
                 if (snapshotFirst) snapshotBeforeReplace(prefs, AutoBackupName.Cause.RESTORE)
                 prefs[StoreKeys.model] = json.encodeToString(model)
-                LauncherPreferences.writeAll(prefs, restoredPrefs)
-                prefs.remove(StoreKeys.retiredFolderSortAz)
+                LauncherPreferences.writeRestored(prefs, restoredPrefs)
             }
         }
         ShortcutPins.repin(context, LauncherModes.itemsOf(model))

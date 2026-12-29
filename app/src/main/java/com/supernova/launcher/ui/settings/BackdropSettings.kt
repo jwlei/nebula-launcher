@@ -19,17 +19,19 @@ object BackdropSettings {
     // of an earlier wallpaper. Null while it can, or while nothing blurs.
     @StringRes
     fun warning(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int? {
-        val blurs = com.supernova.launcher.ui.backdrop.BackdropStrength.surfaces
-            .any { com.supernova.launcher.ui.backdrop.BackdropStrength.picture(prefs, it) > 0 } ||
-            com.supernova.launcher.widget.BlurPanels.anyBlur
         return when {
-            !Backdrop.supported() || !blurs -> null
+            !Backdrop.supported() || !blurs(prefs) -> null
             !SupernovaAccessibilityService.isEnabled(context) -> R.string.backdrop_warning_service
             BackdropAge.missing(context) -> R.string.backdrop_warning_missing
             BackdropAge.outdated(context) -> R.string.backdrop_warning_outdated
             else -> null
         }
     }
+
+    fun blurs(prefs: com.supernova.launcher.data.LauncherPrefs): Boolean =
+        com.supernova.launcher.ui.backdrop.BackdropStrength.surfaces
+            .any { com.supernova.launcher.ui.backdrop.BackdropStrength.picture(prefs, it) > 0 } ||
+            com.supernova.launcher.widget.BlurPanels.anyBlur
 
     // The Permissions page's row for the wallpaper's picture, under
     // Accessibility: whether it is taken, and a tap that takes it.

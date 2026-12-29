@@ -22,6 +22,9 @@ internal object SearchPhrase {
         "jeg", "meg", "hvordan", "kan"
     )
 
+    // The one a Japanese keyboard types.
+    private const val WIDE_SPACE = '\u3000'
+
     // Words that say something is to be changed.
     private val FILLERS = SMALL + setOf(
         "want", "where", "what", "when", "please", "all", "every",
@@ -35,7 +38,7 @@ internal object SearchPhrase {
     // "hide the dock" is looked for as "hide dock". A query of nothing else
     // stays as typed, since "a" and "in" are also how a word being typed begins.
     fun typed(query: String): List<String> {
-        val words = SettingsSearchIndex.fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        val words = SettingsSearchIndex.fold(query.trim()).split(' ', WIDE_SPACE).filter { it.isNotEmpty() }
         return words.filter { it !in SMALL }.ifEmpty { words }
     }
 

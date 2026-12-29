@@ -24,6 +24,7 @@ import com.supernova.launcher.feed.ContactsCardSource
 import com.supernova.launcher.feed.FeedCard
 import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
+import com.supernova.launcher.feed.MediaCommand
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.CalendarEvents
 
@@ -200,12 +201,16 @@ class FeedAdapter(
             binding.mediaPlayPause.contentDescription = binding.root.context.getString(
                 if (state.isPlaying) R.string.widget_media_pause else R.string.widget_media_resume
             )
-            val controls = state.controller.transportControls
             binding.mediaPlayPause.setOnClickListener {
-                runLogged("media play or pause") { if (state.isPlaying) controls.pause() else controls.play() }
+                val command = if (state.isPlaying) MediaCommand.PAUSE else MediaCommand.PLAY
+                runLogged("media play or pause") { command.send(state.controller) }
             }
-            binding.mediaNext.setOnClickListener { runLogged("media next") { controls.skipToNext() } }
-            binding.mediaPrev.setOnClickListener { runLogged("media previous") { controls.skipToPrevious() } }
+            binding.mediaNext.setOnClickListener {
+                runLogged("media next") { MediaCommand.NEXT.send(state.controller) }
+            }
+            binding.mediaPrev.setOnClickListener {
+                runLogged("media previous") { MediaCommand.PREVIOUS.send(state.controller) }
+            }
         }
     }
 

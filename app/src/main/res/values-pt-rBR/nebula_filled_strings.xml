@@ -206,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Espaço vazio</string>
     <string name="drawer_dock_drag">Arraste para mover</string>
     <string name="drawer_dock_shared_hint">O mesmo dock em todas as abas. Ative Um dock por aba na página Dock da gaveta para dar a esta aba um dock próprio.</string>
+    <string name="search_chip_add">Adicionar serviço de pesquisa</string>
+    <string name="search_chip_edit">Editar %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Digite um URL HTTPS com %s no lugar da pesquisa</string>
 </resources>

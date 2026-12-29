@@ -3,6 +3,7 @@ package com.supernova.launcher.data
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
@@ -61,18 +62,16 @@ class GlassPainter {
         val bleed = (size * bleedFraction).roundToInt()
         val bounds = Rect(-bleed, -bleed, size + bleed, size + bleed)
         val back = icon.background?.let { layerPixels(it, bounds, mask, size) }
-        var front = icon.foreground?.let { layerPixels(it, bounds, mask, size) }
-        val frontTile = front?.let { frontTile(it, size, bleed) }
-        var backing = frontTile?.second?.backing
-        if (frontTile != null) {
-            front = frontTile.first
-        } else {
-            val backOriginal = back?.copyOf()
-            val cleared = back?.let { layer ->
-                BakedBacking.clear(layer, size)?.also { BakedBacking.clearTexture(layer, it.backing) }
-            }
+        val layer = icon.foreground
+        val tile = layer != null && isFrontTile(layer, mask, size, bleedFraction)
+        val front = layer?.let { layerPixels(it, bounds, mask, size) }
+        val frontTile = front?.takeIf { tile }?.let { BakedBacking.clear(it, size) }
+        var backing = frontTile?.backing
+        if (frontTile == null && back != null) {
+            val backOriginal = back.copyOf()
+            val cleared = BakedBacking.clear(back, size)?.also { BakedBacking.clearTexture(back, it.backing) }
             backing = cleared?.backing
-            if (front != null && cleared != null && backOriginal != null) {
+            if (front != null && cleared != null) {
                 BakedBacking.clearMatching(front, size, backOriginal, cleared.taken)
             }
         }
@@ -105,21 +104,27 @@ class GlassPainter {
         }
     }
 
-    // The foreground less its own tile, and what was cleared, when it has
-    // one; null for a foreground that is a logo. What Android shows of the
-    // layers is their middle two thirds (72 of 108dp): the whole icon, at
+    // Android shows the middle two thirds of the layers (72 of 108dp), at
     // the platform's bleed. A foreground tile is drawn to fill it, where a logo
     // keeps to the safe zone inside it, so a backing that reaches its sides
     // and fills half of it is the icon's background. Nebula: half of it
     // with solid pixels (BakedBacking.covers, solidIn).
-    private fun frontTile(front: IntArray, size: Int, bleed: Int): Pair<IntArray, BakedBacking.Cleared>? {
+    private fun isFrontTile(layer: Drawable, mask: Path, outputSize: Int, bleedFraction: Float): Boolean {
+        val size = BakedBacking.SAMPLE_SIZE
+        val scale = size.toFloat() / outputSize
+        val sampleMask = Path().also { mask.transform(Matrix().apply { setScale(scale, scale) }, it) }
+        val bleed = (size * bleedFraction).roundToInt()
+        val bounds = Rect(-bleed, -bleed, size + bleed, size + bleed)
+        val sample = layerPixels(layer, bounds, sampleMask, size)
         val inset = ((size - (size + 2 * bleed) * VIEWPORT) / 2).roundToInt().coerceAtLeast(0)
         val shown = intArrayOf(inset, inset, size - 1 - inset, size - 1 - inset)
         val slack = (size * BakedBacking.TILE_SLACK).roundToInt()
-        val copy = front.copyOf()
-        return BakedBacking.clear(copy, size)
-            ?.takeIf { BakedBacking.spans(it, shown, slack) && BakedBacking.covers(it, shown, MIN_TILE_COVER, front) }
-            ?.let { copy to it }
+        // As it was drawn: clear() empties what it takes.
+        val original = sample.copyOf()
+        val cleared = BakedBacking.clear(sample, size) ?: return false
+        return BakedBacking.spans(cleared, shown, slack) && BakedBacking.covers(
+            cleared, shown, MIN_TILE_COVER, mask = maskPixels(sampleMask, size), solidIn = original
+        )
     }
 
     // One layer as it shows inside the mask, read back.

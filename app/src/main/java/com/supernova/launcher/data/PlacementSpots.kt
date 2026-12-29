@@ -38,8 +38,9 @@ object PlacementSpots {
     }
 
     // A dock slot: empty, or holding an icon the moved one would make a
-    // folder with or go into (target).
-    data class Dock(val rank: Int, val position: Int, val target: LauncherItem?) : Spot {
+    // folder with or go into (target). Nebula: hit is the slot a drag would
+    // let go over to land here: a widget lands around it (dockForWidget).
+    data class Dock(val rank: Int, val position: Int, val target: LauncherItem?, val hit: Int = rank) : Spot {
         val intoFolder: Boolean get() = target?.itemType == ItemType.FOLDER
     }
 
@@ -121,6 +122,26 @@ object PlacementSpots {
                 mergeable(rank) -> Dock(rank, index + 1, there)
                 else -> null
             }
+        }
+    }
+
+    // Nebula: where a widget can go in the dock's slots shown (ranks), as a
+    // drop there puts it (DockSpans.docked): each spot at the first slot it
+    // would take, its widest there. page: the home pages' columns and rows.
+    fun dockForWidget(
+        model: LauncherModel,
+        widget: LauncherItem,
+        ranks: List<Int>,
+        grid: DockSpans.Grid,
+        page: Pair<Int, Int>
+    ): List<Dock> {
+        val landings = ranks.mapNotNull { hit ->
+            DockSpans.docked(model, widget.id, hit, grid, page).takeIf { it !== model }
+                ?.items?.first { it.id == widget.id }?.let { hit to it }
+        }.groupBy { (_, landed) -> landed.rank }
+        return ranks.mapIndexedNotNull { index, rank ->
+            landings[rank]?.maxBy { (_, landed) -> landed.spanX * landed.spanY }
+                ?.let { (hit, _) -> Dock(rank, index + 1, null, hit) }
         }
     }
 

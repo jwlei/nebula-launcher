@@ -16,15 +16,11 @@ import kotlin.test.assertTrue
 class SettingsSearchHooksTest {
 
     @Test
-    fun theChangedListIsASearchWithNothingTypedAndHasItsOwnTitle() {
+    fun theChangedListIsASearchWithNothingTyped() {
         assertTrue(ChangedPage.shows(searchActive = true, query = ""))
         assertTrue(ChangedPage.shows(searchActive = true, query = null))
         assertFalse(ChangedPage.shows(searchActive = true, query = "dock"))
         assertFalse(ChangedPage.shows(searchActive = false, query = ""))
-
-        assertEquals(R.string.changed_settings, ChangedPage.title(styleTab = true, changed = true))
-        assertEquals(R.string.style_tab, ChangedPage.title(styleTab = true, changed = false))
-        assertEquals(R.string.settings, ChangedPage.title(styleTab = false, changed = false))
     }
 
     @Test

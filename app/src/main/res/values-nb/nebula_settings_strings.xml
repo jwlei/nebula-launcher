@@ -413,6 +413,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
 
     <string name="popup_row_shortcuts">Appsnarveier</string>
+    <string name="popup_more_shortcuts">Flere snarveier</string>
     <string name="edit_scope_home">Endrer bare dette ikonet. Appskuffen beholder sitt eget navn og ikon.</string>
     <string name="edit_scope_drawer">Endrer appen i skuffen. Ikoner på startskjermen beholder navnet, men får det nye ikonet hvis de ikke har sitt eget.</string>
     <string name="labels_off_here">Etiketter er slått av her</string>
@@ -478,7 +479,6 @@
     <string name="section_drawer_summary">Oppsett, søkefelt, faner, mapper og dokk</string>
     <string name="section_search_summary">Hva søket finner, søkemotor og søkefelt</string>
     <string name="launcher_settings">Språk og app</string>
-    <string name="needs_feed_off_swipe">Åpner feeden. Slå av feeden under Feed for å bruke dette sveipet</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>
@@ -809,7 +809,7 @@
     <string name="drawer_closing_dock">Inn i dokken</string>
     <string name="drawer_closing_fade">Ton ut</string>
     <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
-    <string name="drawer_close_on_launch_summary">Når dette er av, kommer du tilbake til den åpne skuffen. Med Hjem-knappen bare når Husk hvor du var er på.</string>
+    <string name="drawer_close_on_launch_summary">Når dette er av, er skuffen fortsatt åpen når du går tilbake eller lukker appen. Hjem-knappen lukker den alltid.</string>
     <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>
     <string name="dock_hide_on_launch_summary">Dokken kommer tilbake når du går til startskjermen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>
@@ -940,6 +940,7 @@
     <string name="group_animations_apps">Åpning av apper</string>
     <string name="group_animations_pages">Sider og appskuff</string>
     <string name="group_animations_windows">Søk, mapper og menyer</string>
+    <string name="gesture_past_open_feed">Det første sveipet åpner feeden. Det neste, i den åpne feeden, gjør dette.</string>
     <string name="themes">Mine temaer</string>
     <string name="themes_summary">Lagre utseendet ditt, bytt mellom utseender, del ett som en fil</string>
     <string name="themes_about">Trykk på et tema, så Bruk tema for å ta det i bruk. Hold på det for mer. Farger, glass, kantlinjer og hjørner endres. Oppsettet og appene dine blir som de er.</string>

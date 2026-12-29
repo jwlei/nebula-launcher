@@ -204,4 +204,7 @@
     <string name="drawer_dock_empty_cell">Leerer Platz</string>
     <string name="drawer_dock_drag">Zum Verschieben ziehen</string>
     <string name="drawer_dock_shared_hint">Dasselbe Dock in jedem Tab. Aktiviere auf der Seite „Drawer-Dock“ die Option „Ein Dock pro Tab“, um diesem Tab ein eigenes zu geben.</string>
+    <string name="search_chip_add">Anbieter hinzufügen</string>
+    <string name="search_chip_edit">%1$s bearbeiten</string>
+    <string name="search_chip_invalid" formatted="false">Gib eine HTTPS-URL ein, mit %s an der Stelle des Suchbegriffs</string>
 </resources>

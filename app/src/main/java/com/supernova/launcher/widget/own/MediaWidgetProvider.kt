@@ -18,6 +18,7 @@ import android.provider.Settings
 import android.widget.RemoteViews
 import com.supernova.launcher.R
 import com.supernova.launcher.data.appLabel
+import com.supernova.launcher.feed.MediaCommand
 import com.supernova.launcher.notification.SupernovaNotificationListener
 import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetIntents
@@ -42,7 +43,7 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
             MediaWatch.ensure(context)
             val settings = OwnSettings.media.of(context, widgetId)
-            val size = OwnViews.size(manager, widgetId)
+            val size = OwnViews.size(context, manager, widgetId)
             val allowed = SupernovaNotificationListener.isEnabled(context)
             val now = MediaWatch.now.takeIf { allowed }
             // Nebula: with nothing playing, the player last heard, to resume.
@@ -306,13 +307,16 @@ object MediaWatch {
         ensure(context)
         val app = context.applicationContext
         main.post {
-            val controls = controller?.transportControls
+            val command = when (button) {
+                Button.PLAY -> if (now?.playing == true) MediaCommand.PAUSE else MediaCommand.PLAY
+                Button.PREVIOUS -> MediaCommand.PREVIOUS
+                Button.NEXT -> MediaCommand.NEXT
+            }
+            val player = controller
             when {
+                player != null -> command.send(player)
                 // Nebula: nothing playing, so play resumes the last player.
-                controls == null -> if (button == Button.PLAY) LastPlayer.resume(app) else Unit
-                button == Button.PLAY -> if (now?.playing == true) controls.pause() else controls.play()
-                button == Button.PREVIOUS -> controls.skipToPrevious()
-                else -> controls.skipToNext()
+                button == Button.PLAY -> LastPlayer.resume(app)
             }
         }
     }

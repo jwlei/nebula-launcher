@@ -16,6 +16,7 @@ import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
+import com.supernova.launcher.search.ContactAction
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
 import com.supernova.launcher.search.PhoneSettingsProvider
@@ -25,7 +26,7 @@ import com.supernova.launcher.search.SearchOrchestrator
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.WebProvider
-import com.supernova.launcher.search.SearchChip
+import com.supernova.launcher.search.SearchTarget
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.search.viewIntent
 import com.supernova.launcher.ui.theme.Styles
@@ -565,7 +566,7 @@ class SearchController(
             },
             WebSearchProvider(
                 provider = { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) },
-                chips = { SearchChip.decode(viewModel.state.value.prefs.searchChips) }
+                chips = { SearchTarget.configured(viewModel.state.value.prefs) }
             )
         )
         val async = listOf(
@@ -747,7 +748,7 @@ class SearchController(
             surface.dismiss()
         },
         onContactMessage = { number ->
-            start("message contact", PhoneIntents.message(number))
+            start("message contact", ContactAction.message(number).intent())
             surface.dismiss()
         },
         onChip = { chip, query ->

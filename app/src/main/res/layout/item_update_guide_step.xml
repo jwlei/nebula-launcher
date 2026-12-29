@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: one step of the "Finish updating" guide (UpdateGuideActivity): its
+     icon, its name over what it is for, and its mark; under them a note (the
+     home app's, after a no) and the restricted settings link, where wanted. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_update_guide_step"
+    android:clipToOutline="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/stepRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:minHeight="72dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_md"
+        android:paddingVertical="@dimen/space_ms">
+
+        <ImageView
+            android:id="@+id/stepIcon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            app:tint="@android:color/white" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_md"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/stepTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/stepUse"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/onboardingSummary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/stepNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:textColor="@android:color/white"
+                android:textSize="14sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/stepMark"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="@drawable/bg_update_guide_mark"
+            android:importantForAccessibility="no"
+            android:padding="4dp"
+            app:tint="@color/onboardingBackground" />
+    </LinearLayout>
+
+    <!-- Its text starts under the step's name. -->
+    <TextView
+        android:id="@+id/stepLink"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="40dp"
+        android:layout_marginTop="-12dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:paddingHorizontal="@dimen/space_md"
+        android:text="@string/update_guide_restricted_link"
+        android:textColor="@color/onboardingTextQuiet"
+        android:textSize="13sp"
+        android:visibility="gone" />
+</LinearLayout>

@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -71,6 +72,13 @@ object UsageKeys {
 
     // Nebula: "key=epochMillis" for each new app not opened yet, which has a dot.
     val unopened: Preferences.Key<Set<String>> = stringSetPreferencesKey("unopened_apps")
+
+    // Nebula: the "Finish updating" guide (UpdateGuide): that this install came
+    // across the update that renamed Nebula's classes, which that update's
+    // migration sets and nothing does yet, and what of the guide is left. Here
+    // and not in the main store, which Android restores on a new phone.
+    val updatedAcrossRename: Preferences.Key<Boolean> = booleanPreferencesKey("updated_across_rename")
+    val updateGuide: Preferences.Key<String> = stringPreferencesKey("update_guide")
 
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)
 }

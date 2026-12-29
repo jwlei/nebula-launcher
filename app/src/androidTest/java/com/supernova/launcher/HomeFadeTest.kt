@@ -63,6 +63,8 @@ class HomeFadeTest {
             preferences.set(Pref.drawerStyle, DrawerStyle.entries.first { it != DrawerStyle.PAGED_GRID })
             preferences.set(Pref.drawerTransition, DrawerTransition.SLIDE_UP)
             preferences.set(Pref.drawerAutoKeyboard, false)
+            // From the top of its list, a swipe down moves the drawer.
+            preferences.set(Pref.drawerRememberPosition, false)
         }
         context.startActivity(
             Intent(context, LauncherActivity::class.java).setAction(Intent.ACTION_MAIN)
@@ -111,7 +113,11 @@ class HomeFadeTest {
     fun whileTheDrawerIsSwipedShut() {
         context.startActivity(ExternalActions.intentFor(context, GestureBinding(GestureAction.OPEN_DRAWER)))
         assertTrue("the drawer didn't open", shows("drawerSheet"))
-        device.waitForIdle()
+        // All the way up: the home screen follows a swipe down only once the
+        // opening has played out, which takes as long as the device's animator
+        // scale makes it.
+        val sheet = onMain { pager.rootView.findViewById<View>(R.id.drawerSheet) }
+        await("the drawer didn't come to rest") { sheet.translationY == 0f }
         SystemClock.sleep(REST_MS)
         drag(HALF, HIGH, HALF, HIGH + SHUT) { assertWhole() }
     }
@@ -162,6 +168,14 @@ class HomeFadeTest {
             held()
         } finally {
             send(MotionEvent.ACTION_UP, 1f)
+        }
+    }
+
+    private fun await(message: String, holds: () -> Boolean) {
+        val deadline = SystemClock.uptimeMillis() + START_MS
+        while (!onMain(holds)) {
+            if (SystemClock.uptimeMillis() > deadline) throw AssertionError(message)
+            SystemClock.sleep(STEP_MS)
         }
     }
 

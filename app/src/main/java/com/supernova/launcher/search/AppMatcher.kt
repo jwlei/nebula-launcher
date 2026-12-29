@@ -1,5 +1,15 @@
 package com.supernova.launcher.search
 
+import java.text.Normalizer
+
+// Contacts, app labels and settings share the same accent folding. Avoid
+// normalization on the common ASCII path while filtering on every keystroke.
+internal fun String.searchKey(): String {
+    if (all { it <= '\u007f' }) return lowercase()
+    // Recompose syllables (e.g. Korean) before the typo length check.
+    return Normalizer.normalize(ContactRanking.fold(this), Normalizer.Form.NFC).lowercase()
+}
+
 // Label matching shared by the drawer filter, the search window and card
 // search. It is forgiving in three ways beyond a plain prefix, and the
 // bolding shows each: a query may start at any
@@ -15,10 +25,12 @@ object AppMatcher {
     const val TIER_PREFIX = 0
     const val TIER_WORD_PREFIX = 1
     const val TIER_SUBSTRING = 2
+    const val TIER_READING = 3
+    const val TIER_APPROXIMATE = 6
     // A run across word starts.
-    const val TIER_LOOSE = 3
+    const val TIER_LOOSE = 7
     // One typo off a word start.
-    const val TIER_TYPO = 4
+    const val TIER_TYPO = 8
 
     fun matches(label: String, query: String): Boolean = match(label, query) != null
 
@@ -49,6 +61,7 @@ object AppMatcher {
         }
         val at = l.indexOf(q)
         if (at >= 0) return Match(TIER_SUBSTRING, listOf(at until at + q.length))
+        JapaneseSearch.match(l, q)?.let { return it }
         runsFrom(l, starts, 0, q, 0)?.let { return Match(TIER_LOOSE, it) }
         if (q.length >= TYPO_MIN_CHARS) oneTypo(l, starts, q)?.let { return Match(TIER_TYPO, listOf(it)) }
         return null
@@ -56,7 +69,7 @@ object AppMatcher {
 
     private fun isSeparator(c: Char): Boolean = c == ' ' || c == '-' || c == '_' || c == '.' || c == '&' || c == '+' || c == '/'
 
-    private fun wordStarts(l: String): List<Int> {
+    internal fun wordStarts(l: String): List<Int> {
         val starts = ArrayList<Int>(4)
         for (i in l.indices) {
             if (!isSeparator(l[i]) && (i == 0 || isSeparator(l[i - 1]))) starts.add(i)

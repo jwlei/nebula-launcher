@@ -39,6 +39,31 @@ class DrawerTileMeasurementTest {
     )
 
     @Test
+    fun immersiveGridRecyclesLinesIncludingTheFolderAppBoundary() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.runOnMainSync {
+            val context = ContextThemeWrapper(instrumentation.targetContext, R.style.Theme_Supernova)
+            val parent = RecyclerView(context)
+            val search = SearchResultsAdapter(context.appGraph.catalog, callbacks).apply { columns = 4 }
+            val apps = List(740) { LaunchableApp(context.packageName, LauncherActivity::class.java.name, "App $it") }
+            val folders = List(5) { SearchResult.Folder(null, "$it", "Folder $it", null) }
+            search.submitZeroState(LauncherPrefs(), emptyList(), emptyList(), apps, folders)
+            // Divider, 186 full lines, then one final tile.
+            assertEquals(188, search.itemCount)
+            assertEquals(search.itemCount, (0 until search.itemCount).map(search::getItemId).distinct().size)
+            val holder = search.createViewHolder(parent, search.getItemViewType(1))
+            fun labels(position: Int): List<String> {
+                search.onBindViewHolder(holder, position)
+                val grid = holder.itemView as ViewGroup
+                return List(grid.childCount) { grid.getChildAt(it).findViewById<android.widget.TextView>(R.id.appLabel).text.toString() }
+            }
+            assertEquals(listOf("Folder 4", "App 0", "App 1", "App 2"), labels(2))
+            assertEquals(listOf("App 739"), labels(187))
+            assertEquals(List(4) { "Folder $it" }, labels(1))
+        }
+    }
+
+    @Test
     fun appCardAndShortcutPillsInvertOnRebindAndKeepTheDividerBorder() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.runOnMainSync {
@@ -139,7 +164,9 @@ class DrawerTileMeasurementTest {
             search.drawerIconTop = null
             val normal = row(0).findViewById<View>(R.id.appIcon)
             assertEquals(context.dp(12), (normal.parent as View).top + normal.top)
-            val providers = row(search.itemCount - 1) as android.view.ViewGroup
+            val rows = row(search.itemCount - 1) as android.view.ViewGroup
+            // SearchMarksView groups providers into rows. Measure the buttons in the first row.
+            val providers = rows.getChildAt(0) as android.view.ViewGroup
             val first = providers.getChildAt(0)
             val last = providers.getChildAt(providers.childCount - 1)
             assertEquals(action.width, first.width - first.paddingLeft - first.paddingRight)

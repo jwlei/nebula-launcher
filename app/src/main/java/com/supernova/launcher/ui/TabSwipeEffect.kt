@@ -8,12 +8,16 @@ import androidx.viewpager2.widget.ViewPager2
 // The list and the neighbour beside it (DrawerController's peek) turn as a
 // pager turns two pages: the list at the swipe's offset, the neighbour a
 // page to its side, with the same transformers (PageTransformers). None
-// leaves the plain slide as it always was.
+// leaves the plain slide as it always was. In the Horizontal pages style the
+// two are pages: the one showing, and the next tab's.
 internal class TabSwipeEffect {
 
     private var turn: ViewPager2.PageTransformer? = null
 
     private var movesItems = false
+
+    // What a swipe has turned so far.
+    private var turned = emptyList<View>()
 
     fun use(effect: ScrollEffect) {
         movesItems = effect.movesItems
@@ -30,6 +34,9 @@ internal class TabSwipeEffect {
             GridItems.on(list)
             GridItems.on(peek)
         }
+        val now = listOf(list, peek)
+        if (now != turned) reset()
+        turned = now
         val position = offset / width
         turn.transformPage(list, position)
         // Turned where it lies, a page to the side.
@@ -39,9 +46,8 @@ internal class TabSwipeEffect {
     }
 
     // Both back to a plain list, once the swipe lands or goes back.
-    fun reset(list: View, peek: View?) {
-        if (turn == null) return
-        PageTransformers.resetTransforms(list)
-        peek?.let(PageTransformers::resetTransforms)
+    fun reset() {
+        turned.forEach(PageTransformers::resetTransforms)
+        turned = emptyList()
     }
 }

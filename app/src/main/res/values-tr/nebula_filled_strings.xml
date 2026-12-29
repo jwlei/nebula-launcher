@@ -167,4 +167,7 @@
     <string name="drawer_dock_empty_cell">Boş alan</string>
     <string name="drawer_dock_drag">Taşımak için sürükleyin</string>
     <string name="drawer_dock_shared_hint">Her sekmede aynı dock. Bu sekmeye kendi dock\'unu vermek için Çekmece dock\'u sayfasında Her sekmeye ayrı dock\'u açın.</string>
+    <string name="search_chip_add">Sağlayıcı ekle</string>
+    <string name="search_chip_edit">%1$s sağlayıcısını düzenle</string>
+    <string name="search_chip_invalid" formatted="false">Aramanın geleceği yerde %s olan bir HTTPS URL\'si girin</string>
 </resources>

@@ -110,7 +110,10 @@ import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
 
-    private enum class Tab { SETTINGS, STYLE }
+    private enum class Tab(@androidx.annotation.StringRes val title: Int) {
+        SETTINGS(R.string.settings),
+        STYLE(R.string.style_tab)
+    }
 
     private lateinit var binding: ActivitySettingsBinding
     private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph) }
@@ -167,6 +170,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: the preview scrolling away with the rows (U3).
     private lateinit var whatsNewCard: com.supernova.launcher.ui.settings.WhatsNewCard
+    private lateinit var updateGuideCard: com.supernova.launcher.ui.settings.UpdateGuideCard
     private lateinit var previewFold: com.supernova.launcher.ui.settings.PreviewFold
 
     // Nebula: what opens a folded preview: a bar in the hand, and a change on
@@ -267,7 +271,7 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {
         com.supernova.launcher.ui.settings.LookUndo(
-            this, viewModel, resets.hold, { binding.root }, anchor = { frame.undoAnchor }
+            this, viewModel, resets.hold, { binding.root }
         )
     }
     private val ownFont =
@@ -562,10 +566,11 @@ class SettingsActivity : AppCompatActivity() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
-        // Nebula: the tab bar at the foot takes the navigation bar.
-        frame = SettingsFrame(window, binding, ::contentGutter)
+        frame = SettingsFrame(binding, ::contentGutter)
         whatsNewCard = com.supernova.launcher.ui.settings
             .WhatsNewCard(this, viewModel, lifecycleScope, ::showWhatsNew, ::whatsNewChanged)
+        updateGuideCard = com.supernova.launcher.ui.settings
+            .UpdateGuideCard(this, viewModel, lifecycleScope, ::whatsNewChanged)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets.also(frame::fit) }
         // A finger drag on the list takes the keyboard down. Nebula: not on a
         // search's results while it is set to stay (ResultsKeyboard); they
@@ -614,8 +619,7 @@ class SettingsActivity : AppCompatActivity() {
                     ThemeEngine.applyMode(this, viewModel.state.value.prefs)
                     recreateForAccent(viewModel.state.value.prefs)
                 }
-            },
-            anchor = { frame.undoAnchor }
+            }
         )
         adapter.checksNests =
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -684,7 +688,7 @@ class SettingsActivity : AppCompatActivity() {
             showPlacedIcons = {
                 afterAppsLoad {
                     com.supernova.launcher.ui.settings
-                        .PlacedIconsSheet(this, viewModel, binding.root) { frame.undoAnchor }.show()
+                        .PlacedIconsSheet(this, viewModel, binding.root).show()
                 }
             },
             // Nebula: the switch shows what is stored, on only once the
@@ -933,6 +937,9 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: a tab tapped or swiped to, the one showing included, is a
         // way in (tapTab); one that only follows the page (applyHeader) isn't.
         binding.settingsTabs.onPick = { tapTab(Tab.entries[it]) }
+        binding.settingsTabs.moveMs = {
+            Animations.duration(viewModel.state.value.prefs, com.supernova.launcher.ui.Motion.MEDIUM_MS)
+        }
 
         applySettingsSurface(pagePrefs)
         render()
@@ -1053,7 +1060,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
-        frame.wear(surface, resolved.text, groupCards.cardColor)
+        binding.settingsTabs.wear(surface, appliedAccent)
     }
 
     override fun onResume() {
@@ -1063,6 +1070,7 @@ class SettingsActivity : AppCompatActivity() {
         // The default-home row depends on role state that can change while
         // the activity is backgrounded.
         render()
+        updateGuideCard.refresh()
         itemPage?.resumed()
     }
 
@@ -1451,6 +1459,7 @@ class SettingsActivity : AppCompatActivity() {
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
+            add(updateGuideCard)
             add(whatsNewCard)
             add(com.supernova.launcher.ui.settings.LockButtons(viewModel))
             add(blurWarning())
@@ -1580,12 +1589,10 @@ class SettingsActivity : AppCompatActivity() {
         val asPage = ChangedPage.pageTitle(changed, themeFromRow && currentTab == Tab.STYLE && section == null)
         val root = section == null && asPage == null
         tabSwipe.enabled = root && !searchActive
-        frame.showTabs(root)
         // A restored page or a search result can change tabs without a tap.
         binding.settingsTabs.current = currentTab.ordinal
-        binding.rootTitle.isVisible = root
-        binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
-        if (root) sayPage(binding.rootTitle.text)
+        binding.settingsTabs.isVisible = root
+        if (root) sayPage(getText(currentTab.title))
         ChangedPage.toolbar(binding, asPage, searchActive, menu = ChangedPage.canReset(section, itemPage))
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
@@ -2225,7 +2232,7 @@ class SettingsActivity : AppCompatActivity() {
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val url = input.text?.toString().orEmpty().trim()
             if (!com.supernova.launcher.search.WebEngine.isUsableUrl(url)) {
-                input.error = getString(R.string.search_web_custom_invalid)
+                com.supernova.launcher.ui.DialogField.refuse(input, R.string.search_web_custom_invalid)
                 return@setOnClickListener
             }
             viewModel.set(Pref.searchWebCustomUrl, url)
@@ -2549,10 +2556,7 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
             .setPositiveButton(R.string.save) { _, _ ->
-                viewModel.set(Pref.drawerRows, portrait[0])
-                viewModel.set(Pref.drawerColumns, portrait[1])
-                viewModel.set(Pref.drawerRowsLand, landscape[0])
-                viewModel.set(Pref.drawerColumnsLand, landscape[1])
+                viewModel.setDrawerGrid(portrait[0], portrait[1], landscape[0], landscape[1])
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -3114,20 +3118,9 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs), title, labels
     )
 
-    // Multi-select over the whole chip set; the stored order follows the enum,
-    // which is the order the row draws them in.
     private fun showSearchChipsEditor() {
-        val all = com.supernova.launcher.search.SearchChip.entries
-        val selected = com.supernova.launcher.search.SearchChip
-            .decode(viewModel.state.value.prefs.searchChips)
-        val checked = BooleanArray(all.size) { all[it] in selected }
-
-        val names = all.map { getString(EnumLabels.of(it)) }
-        pickSheet(getString(R.string.search_with_sites), names).many(checked) { ticks ->
-            viewModel.set(
-                Pref.searchChips,
-                com.supernova.launcher.search.SearchChip.encode(all.filterIndexed { index, _ -> ticks[index] })
-            )
+        com.supernova.launcher.ui.settings.SearchChipsEditor(this, viewModel.state.value.prefs).show { writes ->
+            viewModel.setAll(writes)
         }
     }
 

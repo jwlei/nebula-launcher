@@ -28,9 +28,6 @@ import java.io.File
 class BackupTransfer(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,
-    // Once a backup has been restored, seen through like the restore itself:
-    // what has to land with it even if the screen goes.
-    private val onRestored: suspend () -> Unit = {},
     // After a backup has been restored, with the activity still alive.
     private val onImported: () -> Unit = {}
 ) {
@@ -168,7 +165,7 @@ class BackupTransfer(
             // restore that changes the accent recreates Settings.
             val outcome = withContext(NonCancellable) {
                 runCatching {
-                    viewModel().importPicked(picked, pick).also { onRestored() }
+                    viewModel().importPicked(picked, pick)
                 }.onSuccess { result ->
                     Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
                 }.onFailure {

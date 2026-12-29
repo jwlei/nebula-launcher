@@ -40,9 +40,8 @@ import kotlinx.coroutines.withContext
 internal class PlacedIconsSheet(
     private val activity: AppCompatActivity,
     private val viewModel: LauncherViewModel,
-    // Where the Undo bar shows, and what it sits above.
-    private val host: View,
-    private val anchor: () -> View?
+    // Where the Undo bar shows.
+    private val host: View
 ) {
     private val look = PickerLook.of(activity, viewModel.state.value.prefs)
     private val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
@@ -171,7 +170,7 @@ internal class PlacedIconsSheet(
             } else {
                 activity.resources.getQuantityString(done, before.size, before.size)
             }
-            val bar = PillBar.make(host, text, UndoBar.DURATION_MS).apply { anchorView = anchor() }
+            val bar = PillBar.make(host, text, UndoBar.DURATION_MS)
             if (before.isNotEmpty()) {
                 bar.setAction(R.string.undo) {
                     activity.lifecycleScope.launch {

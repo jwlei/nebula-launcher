@@ -42,7 +42,7 @@ Nebula Launcher is a home screen you can shape down to the last border and blur,
 • Back up and restore your whole setup to a file
 • Automatic backups before a preset, a reset or an import
 • Import a backup from Supernova, or parts of one from Nova Launcher, Lawnchair or Smart Launcher
-• In thirteen languages
+• In seventeen languages
 
 Nebula is an independent fork of Supernova by tanujnotes, an open source launcher.
 

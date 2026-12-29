@@ -52,6 +52,21 @@ class DrawerPageDots(private val view: PageIndicatorView, private val pager: Vie
         if (pager.scrollState == ViewPager2.SCROLL_STATE_IDLE) moveTo(pager.currentItem, 0f)
     }
 
+    // Under a swipe to another tab (offset px, `gone` of the way there) the
+    // marks stay where they are, as under a page turn, and fade: that tab has
+    // pages of its own.
+    fun follow(offset: Float, gone: Float) {
+        view.animate().cancel()
+        view.translationX = -offset
+        view.alpha = (1f - gone * FADE_AHEAD).coerceIn(0f, 1f)
+    }
+
+    // The swipe is over, on the new tab or back.
+    fun settle(durationMs: Long) {
+        view.translationX = 0f
+        view.animate().alpha(1f).setDuration(durationMs).start()
+    }
+
     private fun moveTo(position: Int, offset: Float) {
         if (pages == 0) return
         view.onPageScrolled(drawerDotAt(position, pages, pager.adapter?.itemCount ?: 0), offset)
@@ -67,6 +82,9 @@ class DrawerPageDots(private val view: PageIndicatorView, private val pager: Vie
     companion object {
         // The room under the pages, over the bars at the drawer's foot.
         const val ROOM_DP = 18
+
+        // Gone halfway there, where the tab's name lights up too.
+        private const val FADE_AHEAD = 2f
     }
 }
 

@@ -213,6 +213,8 @@ internal class RowDrag(
     private val plate: Int,
     private val onMoved: (Int) -> Unit
 ) {
+    // What the row stands on when it is not dragged, if it has a plate of its own.
+    private val resting = row.background
     private var startY = 0f
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
@@ -253,7 +255,7 @@ internal class RowDrag(
         val to = target(dy)
         rows.forEach { it.translationY = 0f }
         row.elevation = 0f
-        row.background = null
+        row.background = resting
         if (commit && to != index) onMoved(to)
     }
 

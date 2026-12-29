@@ -1,5 +1,8 @@
 package com.supernova.launcher.ui
 
+import android.content.Intent
+import androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia
+import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -7,7 +10,9 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 // Where the home page sits across a wallpaper that scrolls with the pages:
 // the same from edit mode and from Settings, which has no pager to ask.
@@ -46,5 +51,32 @@ class WallpaperSourcesTest {
     @Test
     fun aHomePageThatIsGoneIsTheLastOne() {
         assertEquals(1f, offset(WallpaperScrollMode.ON, LauncherModel(pageCount = 2, defaultPage = 7)))
+    }
+
+    @Test
+    fun eachChoiceOpensItsOwnPicker() {
+        val opened = mutableListOf<String>()
+        val choices = WallpaperSources.choices({ opened += "apps" }, { opened += "photos" }, { opened += "files" })
+
+        choices.forEach { (_, open) -> open() }
+
+        assertEquals(
+            listOf(R.string.wallpaper_apps, R.string.photo_from_gallery, R.string.wallpaper_from_files),
+            choices.map { it.first }
+        )
+        assertEquals(listOf("apps", "photos", "files"), opened)
+    }
+
+    @Test
+    fun aGalleryAppStandsInOnlyWhereThePhoneHasNoPhotoPicker() {
+        assertTrue(WallpaperPhotoPicker.prefersGallery(Intent.ACTION_OPEN_DOCUMENT) { true })
+        assertFalse(WallpaperPhotoPicker.prefersGallery(Intent.ACTION_OPEN_DOCUMENT) { false })
+        assertFalse(WallpaperPhotoPicker.prefersGallery("android.provider.action.PICK_IMAGES") { true })
+    }
+
+    @Test
+    fun thePhotoPickerOpensOnItsAlbums() {
+        assertEquals(PickVisualMedia.DefaultTab.AlbumsTab, WallpaperPhotoPicker.ALBUMS.defaultTab)
+        assertEquals(PickVisualMedia.ImageOnly, WallpaperPhotoPicker.ALBUMS.mediaType)
     }
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the settings search bar, drawn 4dp thinner than what a finger can hit. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/bg_settings_pill"
+    android:insetTop="2dp"
+    android:insetBottom="2dp" />

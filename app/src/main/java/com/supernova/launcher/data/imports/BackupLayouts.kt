@@ -284,8 +284,8 @@ private class SplitLayout(contents: BackupContents) {
             compareBy<Map.Entry<Long?, List<Row>>>({ !fitsDock(it.value) }, { it.value.size })
         )
         val dock = layouts.filter { it.key != home?.key }.values.filter(::fitsDock).maxByOrNull { it.size }.orEmpty()
-        // Nebula: a widget's row is no dock page, as the widget goes onto a
-        // home page: under the icons, it would leave the first one empty.
+        // Nebula: a widget's row under the icons is no dock page, as the widget
+        // goes onto a home page: it would leave the first one empty.
         val dockBottom = dock.filter { provider(widgets[it.long("idWidget")]) == null }
             .maxOfOrNull { it.float("cellY") ?: 0f } ?: 0f
         val pages = home?.value.orEmpty()

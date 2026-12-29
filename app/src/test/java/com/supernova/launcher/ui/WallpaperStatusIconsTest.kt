@@ -1,7 +1,10 @@
 package com.supernova.launcher.ui
 
+import android.app.WallpaperColors
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -16,11 +19,41 @@ class WallpaperStatusIconsTest {
     }
 
     @Test
-    fun theSystemsHintDecidesWhenItGivesOne() {
-        // Dark text hint on dark colours, at night: still dark.
-        assertTrue(WallpaperStatusIcons.darkText(hints = 1, main = listOf(DARK), picture = DARK, night = true))
-        // Dark theme hint on pale colours, by day: light.
+    fun aDarkThemeHintDecides() {
+        // On pale colours, by day: light text.
         assertFalse(WallpaperStatusIcons.darkText(hints = 2, main = listOf(PALE), picture = PALE, night = false))
+    }
+
+    // The system can ask for dark text on a dark wallpaper (#741).
+    @Test
+    fun aDarkTextHintLosesToAWallpaperThatReadsDark() {
+        assertFalse(WallpaperStatusIcons.darkText(hints = 1, main = listOf(PALE), picture = DARK, night = false))
+        assertFalse(WallpaperStatusIcons.darkText(hints = 1, main = listOf(DARK), picture = null, night = false))
+    }
+
+    @Test
+    fun aDarkSubjectOnAPaleWallpaperKeepsTheDarkTextHint() {
+        // The subject is the most striking colour, so the system lists it first.
+        assertTrue(WallpaperStatusIcons.darkText(hints = 1, main = listOf(DARK), picture = PALE, night = true))
+        assertTrue(WallpaperStatusIcons.darkText(hints = 1, main = listOf(DARK, PALE), picture = null, night = true))
+    }
+
+    @Test
+    fun aDarkTextHintWithNothingToReadIsTrusted() {
+        assertTrue(WallpaperStatusIcons.darkText(hints = 1, main = emptyList(), picture = null, night = true))
+    }
+
+    // Else it inherits the previous wallpaper's dark-text hint (#741).
+    @Test
+    fun aWallpaperWithoutColoursClearsTheAnnouncedOnes() {
+        try {
+            WallpaperStatusIcons.announce(someColors())
+            assertNotNull(WallpaperStatusIcons.announced)
+            WallpaperStatusIcons.announce(null)
+            assertNull(WallpaperStatusIcons.announced)
+        } finally {
+            WallpaperStatusIcons.announce(null)
+        }
     }
 
     @Test
@@ -57,7 +90,16 @@ class WallpaperStatusIconsTest {
     @Test
     fun wallpaperChoiceReadsBackByName() {
         assertEquals(StatusBarIcons.WALLPAPER, StatusBarIcons.fromName("WALLPAPER"))
-        assertEquals(StatusBarIcons.AUTO, StatusBarIcons.fromName("SOMETHING_ELSE"))
+        assertEquals(StatusBarIcons.AUTO, StatusBarIcons.fromName("AUTO"))
+        assertEquals(StatusBarIcons.WALLPAPER, StatusBarIcons.fromName("SOMETHING_ELSE"))
+    }
+
+    // Made without its constructor, which the test's android.jar has no code for.
+    private fun someColors(): WallpaperColors {
+        val type = Class.forName("sun.misc.Unsafe")
+        val unsafe = type.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
+        val made = type.getMethod("allocateInstance", Class::class.java).invoke(unsafe, WallpaperColors::class.java)
+        return made as WallpaperColors
     }
 
     private companion object {

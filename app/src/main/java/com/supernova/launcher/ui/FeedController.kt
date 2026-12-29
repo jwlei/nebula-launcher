@@ -11,6 +11,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -22,6 +23,10 @@ import com.supernova.launcher.feed.ContactsCardSource
 import com.supernova.launcher.feed.FeedCard
 import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
+import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
+import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.ui.settings.FeedSwipe
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.widget.CalendarEvents
@@ -33,6 +38,9 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+
+// The same horizontal bias for opening, closing and going beyond the feed.
+private const val DIRECTION_BIAS = 2f
 
 // Owns the feed page: a ViewStub-lazy sibling overlay pane on the workspace's
 // left (never a page inside the pager's infinite-scroll trick), following the
@@ -96,7 +104,7 @@ class FeedController(
         fun addShortcutsCard()
     }
 
-    enum class TouchResult { PASS, TAKE_OVER, CONSUMED }
+    enum class TouchResult { PASS, TAKE_OVER, CONSUMED, SWIPE_RIGHT }
 
     private val context get() = binding.root.context
 
@@ -159,6 +167,7 @@ class FeedController(
     private var downY = 0f
     private var velocityTracker: VelocityTracker? = null
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val rightSwipe = FeedRightSwipe(touchSlop)
     private val minFlingVelocity = ViewConfiguration.get(context).scaledMinimumFlingVelocity * 4
 
     private var appliedStyle: List<Any?>? = null
@@ -277,6 +286,17 @@ class FeedController(
     val isTracking: Boolean get() = edgeTracking || pullTracking || dragging
 
     fun onTouch(ev: MotionEvent): TouchResult {
+        // The feed is the leftmost page. Observe a further right swipe
+        // through the lift, even after the closing drag has stood down.
+        // Nebula: right, or left where the feed comes in from the right.
+        val list = ui?.feedRecycler
+        val canSwipeRight = isOpen && !dragging && !cardDrag.holding && resizing == null &&
+            list != null && list.scrollState != RecyclerView.SCROLL_STATE_DRAGGING &&
+            (ev.actionMasked != MotionEvent.ACTION_DOWN || !list.canScrollAt(ev.rawX, ev.rawY, -side.toInt()))
+        if (rightSwipe.onTouch(ev.actionMasked, (ev.x - downX) * side, ev.y - downY, canSwipeRight)) {
+            stopTracking()
+            return TouchResult.SWIPE_RIGHT
+        }
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 edgeTracking = false
@@ -883,8 +903,6 @@ class FeedController(
     private fun hasFullPageCard(): Boolean = FeedOrder.fullscreen(viewModel.feedCards()) != null
 
     private companion object {
-        // Horizontal must beat vertical by this much before a drag is ours.
-        const val DIRECTION_BIAS = 2f
         const val EDGE_GUTTER_DP = 24
         // The card list's own padding, inside the system bars.
         const val LIST_SIDE_DP = 12
@@ -939,4 +957,49 @@ internal fun emptyFeed(
             FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts && contacts != null }
         )
     )
+}
+
+// Only a fresh press on the open feed can go beyond it (#749). Once a
+// scroll or a closing swipe starts, curving right cannot reclaim the lift.
+internal class FeedRightSwipe(private val touchSlop: Int) {
+    private var tracking = false
+
+    fun onTouch(action: Int, dx: Float, dy: Float, allowed: Boolean): Boolean {
+        val horizontal = dx > abs(dy) * DIRECTION_BIAS
+        val swiped = tracking && allowed && action == MotionEvent.ACTION_UP &&
+            dx >= touchSlop * SWIPE_SLOP_FACTOR && horizontal
+        tracking = when (action) {
+            MotionEvent.ACTION_DOWN -> allowed
+            MotionEvent.ACTION_MOVE -> tracking && allowed && dx >= -touchSlop &&
+                (abs(dy) <= touchSlop || horizontal)
+            else -> false
+        }
+        return swiped
+    }
+
+    companion object {
+        // Home's swipe distance, with the feed's stricter horizontal bias.
+        private const val SWIPE_SLOP_FACTOR = 3
+
+        // Nebula: the swipe that opens the feed, left in a right-to-left
+        // language, and nothing where the home pages loop (FeedSwipe).
+        fun binding(prefs: LauncherPrefs, rtl: Boolean = false, pages: Int = 2): GestureBinding? {
+            if (!FeedSwipe.opensFeed(prefs, pages)) return null
+            return GestureDefaults.decode(prefs.gestureBindings)[FeedSwipe.taken(rtl)]
+                ?.takeUnless { it.action == GestureAction.NONE || it.action == GestureAction.OPEN_FEED }
+        }
+    }
+}
+
+// A horizontal widget that can follow the finger owns the whole swipe,
+// even if it reaches its edge before the lift.
+private fun View.canScrollAt(x: Float, y: Float, direction: Int): Boolean {
+    if (!isVisible) return false
+    val location = IntArray(2).also(::getLocationOnScreen)
+    val insideX = x >= location[0] && x < location[0] + width
+    val insideY = y >= location[1] && y < location[1] + height
+    return insideX && insideY && (
+        canScrollHorizontally(direction) ||
+            this is ViewGroup && (0 until childCount).any { getChildAt(it).canScrollAt(x, y, direction) }
+        )
 }

@@ -343,8 +343,8 @@ data class LauncherPrefs(
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
     // NONE hides tabs entirely, so the drawer always shows the All list.
     val drawerTabBar: DrawerTabBar = DrawerTabBar.TOP,
-    // Tab type: CLASSIC (a bar under the label) or BUBBLE (a pill
-    // behind it); DrawerTabStyle names.
+    // Tab type: CLASSIC (a bar under the label), BUBBLE (a pill
+    // behind it) or LINE (a short line under it); DrawerTabStyle names.
     val drawerTabStyle: DrawerTabStyle = DrawerTabStyle.CLASSIC,
     // What each tab shows (DrawerTabContent names), and where the tabs sit
     // in their row (DrawerTabAlign names).
@@ -667,7 +667,7 @@ data class LauncherPrefs(
     val searchBarWidgetId: Int = 0,
     val searchBarWidgetProvider: String = "",
     // Which alternate-target chips the results row offers, in order
-    // (SearchChip names); "" = the built-in four, "NONE" = no row.
+    // (SearchChip names); "" = the built-in four, "NONE" = no presets.
     val searchChips: String = "",
     // Home re-press action (HomeButtonAction); "" = nothing.
     // The app drawer by default.
@@ -712,8 +712,6 @@ data class LauncherPrefs(
     // App-launch transition style (ui/LaunchAnimation name). REVEAL is the
     // pre-phase-6 clip-reveal behavior; Adaptive icon is the default.
     val launchAnimation: LaunchAnimation = LaunchAnimation.ADAPTIVE_ICON,
-    // System chrome: status bar hidden on the launcher, forced icon tint
-    // (ui/StatusBarIcons name; AUTO follows the theme), nav bar transparency.
     val hideStatusBar: Boolean = false,
     // Nebula: the icons follow what is under the bars (the open drawer or
     // search, else the wallpaper) until another choice is made; the theme's

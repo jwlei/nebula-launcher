@@ -28,7 +28,7 @@
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- The popup menu's optional Close app / Relaunch rows. -->
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
-    <!-- Wallpapers > Image from files sets the framed image itself, on the
+    <!-- Wallpapers sets a framed gallery or file image directly on the
          home screen, the lock screen or both (install-time). -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <!-- The drawer popup's Uninstall row and the Uninstall drop target fire
@@ -114,6 +114,14 @@
              finished or skipped, so leaving via Home isn't a trap. -->
         <activity
             android:name=".onboarding.OnboardingActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop" />
+
+        <!-- Nebula: what is left to set up again after the update that renamed
+             its classes (UpdateGuide), over the launcher as the first run is. -->
+        <activity
+            android:name=".onboarding.UpdateGuideActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTop" />
@@ -541,7 +549,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Wallpapers > Image from files: frame the image, then set it on
+        <!-- Wallpapers: frame a gallery or file image, then set it on
              the home screen, the lock screen or both. It opens over the
              launcher in the home task, so Home closes it. Rotation only
              re-fits the image. -->

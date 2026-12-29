@@ -37,4 +37,13 @@ class PageRowsTest {
         assertEquals(listOf(listOf(1, 2)), PageRows(2, 3).cut(listOf(1, 2), columns = 4))
         assertEquals(emptyList<List<Int>>(), PageRows(2, 3).cut(emptyList<Int>(), columns = 4))
     }
+
+    // A tile 280 px tall, 250 with its name on one line.
+    @Test
+    fun `a page's rows share its height, the first page's what the row leaves`() {
+        val measured = intArrayOf(280, 250)
+        val tiles = PageTileSizes.of(measured, PageRows(first = 4, rest = 6), pagePx = 1800, favoritesPx = 600)
+        assertEquals(PageTileSizes(firstPx = 300, restPx = 300, contentPx = 280, compactPx = 250), tiles)
+        assertEquals(PageTileSizes(), PageTileSizes.of(null, PageRows(6, 6), pagePx = 1800, favoritesPx = 0))
+    }
 }

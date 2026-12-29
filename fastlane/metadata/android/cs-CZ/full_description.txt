@@ -1,0 +1,81 @@
+<p><b>Přizpůsobte si ho. Mějte ho jen pro sebe. A ať zůstane rychlý.</b></p>
+
+<p>Nebula Launcher pro Android je plocha, na které si aplikace uspořádáte a najdete po svém, se vším na dosah jedné ruky, a kterou si upravíte do posledního ohraničení a rozostření. Nemá oprávnění k přístupu na internet, takže nic, co na ní děláte, neopustí váš telefon. A je navržená tak, aby byla lehká, takže se rychle spustí a zůstane svižná.</p>
+
+<p><b>Uspořádejte a najděte své aplikace</b></p>
+<ul>
+<li>Nabídka aplikací seřazená podle názvu, podle používání, seskupená podle písmen nebo v pořadí, které si určíte přetažením</li>
+<li>Karty a složky v nabídce aplikací a v ní dok, společný pro všechny karty nebo samostatný pro každou z nich</li>
+<li>Hledání v rejstříku: klepnutím na písmeno zobrazíte jen aplikace, které jím začínají</li>
+<li>Lišta s abecedou v nabídce aplikací pro přechod na písmeno</li>
+<li>Vyhledávání, které také otevírá stránky nastavení a webové adresy, nastavuje časovače a budíky, vytváří události a najde čínské a japonské názvy aplikací podle výslovnosti</li>
+</ul>
+
+<p><b>Ovládejte ho jednou rukou</b></p>
+<ul>
+<li>Vyhledávací pole a karty v horní nebo dolní části nabídky aplikací</li>
+<li>Písmena, tlačítko řazení a tlačítko Hledání v rejstříku vlevo nebo vpravo</li>
+<li>Aplikace a výsledky vyhledávání, které přibývají odspodu, u vašeho palce</li>
+<li>Okno vyhledávání hned nad klávesnicí a složky, které se vždy otevírají dole</li>
+</ul>
+
+<p><b>Přizpůsobte si ho</b></p>
+<ul>
+<li>Živé náhledy: každá stránka nastavení ukazuje, co mění, na vaší vlastní tapetě a přímo při změně, s možností vrátit změnu nebo obnovit výchozí nastavení</li>
+<li>Dok, nabídka aplikací, složky, nabídky, vyhledávací pole a widgety: barva, neprůhlednost, rozostření a rohy pro každý prvek zvlášť</li>
+<li>Skleněné ikony, složky a vyhledávací pole, průhledné nebo matné; také čistě černé</li>
+<li>Ohraničení kolem dokola nebo jen na některých stranách, v libovolné barvě; přechody z vaší tapety</li>
+<li>Stíny doků, vyhledávacích polí, nabídek a widgetů: barva, síla a směr</li>
+<li>Material You: barvy vaší tapety v celém launcheru, nebo libovolná barva, kterou si vyberete</li>
+<li>Balíčky ikon, tvary ikon, tónované ikony a vlastní písmo pro názvy aplikací</li>
+<li>Animace podle vašeho výběru pro nabídku aplikací, aplikace, složky, stránky plochy, nabídky a vyhledávání</li>
+<li>Ikony složek v mnoha rozvrženích, s pozadím nebo bez něj, pro všechny složky nebo pro každou zvlášť</li>
+<li>Sedm předvoleb: hotové vzhledy, od kterých můžete začít a které si upravíte</li>
+<li>Moje motivy: uložte si celý vzhled pod názvem a přepínejte mezi nimi</li>
+<li>Úvodní nastavení v šesti krocích, každý s náhledem na vaší tapetě</li>
+</ul>
+
+<p><b>Mějte ho jen pro sebe</b></p>
+<ul>
+<li>Bez oprávnění k přístupu na internet: Nebula nemůže nikam nic odeslat</li>
+<li>Žádný účet, žádné reklamy, žádná analytika a bez nutnosti Služeb Google Play</li>
+<li>Soukromé aplikace chráněné otiskem prstu, obličejem nebo kódem PIN</li>
+<li>Všechna ostatní oprávnění jsou volitelná a používá je jen funkce, která o ně žádá</li>
+<li>Otevřený zdrojový kód pod licencí AGPL-3.0</li>
+</ul>
+
+<p><b>Ať zůstane rychlý</b></p>
+<ul>
+<li>Malá aplikace, zmenšená a optimalizovaná při sestavení</li>
+<li>Spouštěcí kód zkompilovaný předem, takže se i nová instalace spustí rychle</li>
+<li>Ikony uložené v mezipaměti a načítané mimo hlavní vlákno</li>
+<li>Na pozadí nic neběží, pokud nezapnete funkci, která to potřebuje</li>
+</ul>
+
+<p><b>Plocha a nabídka aplikací</b></p>
+<ul>
+<li>Nastavitelná mřížka, velikost ikon, popisky a okraje</li>
+<li>Ikony a složky s měnitelnou velikostí jako u widgetů, od jedné buňky až po celou stránku</li>
+<li>Dok s až třemi řádky, ve tvaru pilulky, zaoblený nebo hranatý</li>
+<li>Stohy widgetů a widgety Hodiny, Kalendář, Přehrávač médií, Baterie, Rychlý přehled, Fotorámeček, Čas u obrazovky a Otevřená složka</li>
+<li>Jemné umístění widgetů a vyhledávací pole, které můžete dát kamkoli na stránku</li>
+<li>Složky, které se otevírají jako okno, na celou obrazovku nebo od okraje k okraji, se vzhledem společným pro všechny nebo pro každou zvlášť</li>
+<li>Karta Práce a skryté aplikace</li>
+<li>Gesta na ploše i na jednotlivých ikonách</li>
+<li>Funguje se čtečkami obrazovky: každé přetažení a gesto je také v nabídce čtečky</li>
+</ul>
+
+<p><b>Vaše nastavení vám zůstane</b></p>
+<ul>
+<li>Zálohování a obnovení celého nastavení do souboru</li>
+<li>Automatické zálohy před použitím předvolby, obnovením výchozího nastavení nebo importem, takže vše můžete vzít zpět</li>
+<li>Import záloh z launcheru Supernova by tanujnotes nebo vybraných částí z launcherů Nova Launcher, Lawnchair či Smart Launcher</li>
+<li>V sedmnácti jazycích</li>
+</ul>
+
+<p>Nebula je nezávislý fork launcheru Supernova by tanujnotes, launcheru s otevřeným zdrojovým kódem inspirovaného oblíbeným Nova Launcherem, a instaluje se vedle původní aplikace. Nova Launcher je ochranná známka svého vlastníka; Nebula s ním není nijak spojena.</p>
+
+<p><b>Oprávnění</b></p>
+<p>Kontakty pro vyhledávání a informační stránku, kalendář pro kartu událostí a widget Kalendář, telefon pro zástupce přímé volby, přístup k oznámením pro odznaky a zobrazení toho, co se přehrává, přístup k údajům o využití pro widget Čas u obrazovky. Služba zpřístupnění nebo správce zařízení se používá pro gesta, která uzamknou obrazovku, otevřou nedávné aplikace, rychlé nastavení nebo nabídku napájení nebo pořídí snímek obrazovky, a služba zpřístupnění pořizuje snímek vaší tapety pro rozostření. Nečte obsah obrazovky ani nic z toho, co píšete. Vše je vypnuté, dokud danou funkci nezapnete.</p>
+
+<p>Zdrojový kód, hlášení problémů a zásady ochrany soukromí: https://github.com/jwlei/nebula-launcher</p>

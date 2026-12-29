@@ -63,7 +63,10 @@ enum class DrawerTabBar {
 @kotlinx.serialization.Serializable(with = DrawerTabStyle.Names::class)
 enum class DrawerTabStyle {
     CLASSIC,
-    BUBBLE;
+    BUBBLE,
+
+    // Nebula: a short line under the label (TabLine).
+    LINE;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerTabStyle>("DrawerTabStyle", entries, CLASSIC)

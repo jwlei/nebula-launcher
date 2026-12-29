@@ -34,19 +34,28 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private var markColor = 0
     private var ownMarks: List<Drawable> = emptyList()
 
-    // The selected tab's mark for the Tab type: a short bar under the label,
-    // or a pill behind it. Returns its colour.
+    // Whether the mark slides to a tab picked, else it is there at once.
+    var slides: () -> Boolean = { true }
+
+    override fun selectTab(tab: Tab?, updateIndicator: Boolean) {
+        super.selectTab(tab, updateIndicator)
+        val stays = tab == null || !updateIndicator || slides()
+        if (!stays) setScrollPosition(selectedTabPosition, 0f, true)
+    }
+
+    // The selected tab's mark for the Tab type: a short bar under the label, a
+    // pill behind it, or a short line under it. Returns its colour.
     fun mark(style: DrawerTabStyle, accent: Int): Int {
         val bubble = style == DrawerTabStyle.BUBBLE
         this.style = style
         markColor = if (bubble) ColorUtils.setAlphaComponent(accent, BUBBLE_ALPHA) else accent
-        if (bubble) {
-            setSelectedTabIndicator(TabPill.shape(resources.displayMetrics.density))
-        } else {
-            setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
+        when (style) {
+            DrawerTabStyle.CLASSIC -> setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
+            DrawerTabStyle.BUBBLE -> setSelectedTabIndicator(TabPill.shape(resources.displayMetrics.density))
+            DrawerTabStyle.LINE -> setSelectedTabIndicator(TabLine.Indicator(resources.displayMetrics.density))
         }
         setSelectedTabIndicatorGravity(if (bubble) INDICATOR_GRAVITY_STRETCH else INDICATOR_GRAVITY_BOTTOM)
-        isTabIndicatorFullWidth = bubble
+        isTabIndicatorFullWidth = style != DrawerTabStyle.CLASSIC
         setSelectedTabIndicatorColor(markColor)
         showMarks()
         return markColor
@@ -66,7 +75,11 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
 
     private fun ownMark(): Drawable {
         val density = resources.displayMetrics.density
-        val mark = if (style == DrawerTabStyle.BUBBLE) TabPill.shape(density) else TabPill.underline(density)
+        val mark = when (style) {
+            DrawerTabStyle.CLASSIC -> TabPill.underline(density)
+            DrawerTabStyle.BUBBLE -> TabPill.shape(density)
+            DrawerTabStyle.LINE -> TabLine.under(density)
+        }
         return mark.apply { setTint(markColor) }
     }
 

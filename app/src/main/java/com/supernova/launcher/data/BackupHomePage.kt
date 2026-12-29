@@ -32,7 +32,7 @@ class BackupHomePage private constructor(
                 Tile(item, rect, members(setup.model, item, unnamed), item.isIn(unnamed))
             return BackupHomePage(
                 cols, rows,
-                WorkspaceGeometry.fitted(setup.model, cols, rows).items
+                WorkspaceGeometry.fitted(setup.model, cols, rows, prefs.subgrid, prefs.widgetPrecision).items
                     .filter { it.container == ContainerType.WORKSPACE && it.page == page }
                     .map { tile(it, WorkspaceGeometry.itemRect(it, cols, rows)) },
                 columns, dockRows,

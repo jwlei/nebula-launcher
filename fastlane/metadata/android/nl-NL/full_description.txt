@@ -1,0 +1,81 @@
+<p><b>Maak het van jou. Houd het van jou. Houd het snel.</b></p>
+
+<p>Nebula Launcher voor Android is een startscherm waarop je je apps op jouw manier ordent en vindt, met alles binnen bereik van één hand, en dat je tot de laatste rand en vervaging zelf vormgeeft. Het heeft geen internetrechten, dus niets van wat je ermee doet, verlaat je telefoon. En het is licht gebouwd, dus het start snel en blijft snel.</p>
+
+<p><b>Orden en vind je apps</b></p>
+<ul>
+<li>De app-lade gesorteerd op naam, op gebruik, gegroepeerd op letter of in een volgorde die je zelf sleept</li>
+<li>Tabbladen en mappen in de app-lade, met een dock erin dat alle tabbladen delen of één per tabblad</li>
+<li>Zoeken op index: tik op een letter om alleen de apps te zien die ermee beginnen</li>
+<li>Alfabetbalk in de app-lade, om naar een letter te springen</li>
+<li>Zoeken dat ook instellingenpagina's en webadressen opent, timers en alarmen zet, afspraken maakt en Chinese en Japanse app-namen op klank vindt</li>
+</ul>
+
+<p><b>Gebruik het met één hand</b></p>
+<ul>
+<li>Zoekbalk en tabbladen boven- of onderaan de app-lade</li>
+<li>Letters, sorteerknop en de knop Zoeken op index links of rechts</li>
+<li>Apps en zoekresultaten die van onderaf opbouwen, bij je duim</li>
+<li>Een zoekvenster vlak boven het toetsenbord, en mappen die altijd onderaan openen</li>
+</ul>
+
+<p><b>Maak het van jou</b></p>
+<ul>
+<li>Live voorbeelden: elke instellingenpagina toont wat die verandert, op je eigen achtergrond, terwijl je het wijzigt, met ongedaan maken en resetten</li>
+<li>Dock, app-lade, mappen, menu's, zoekbalken en widgets: kleur, dekking, vervaging en hoeken voor elk</li>
+<li>Glazen iconen, mappen en zoekbalken, helder of matglas; ook puur zwart</li>
+<li>Randen rondom of aan sommige zijden, in elke kleur; kleurverlopen uit je achtergrond</li>
+<li>Schaduwen voor docks, zoekbalken, menu's en widgets: kleur, sterkte en richting</li>
+<li>Material You: de kleuren van je achtergrond in de hele launcher, of elke kleur die je kiest</li>
+<li>Icoonpakketten, icoonvormen, getinte iconen en je eigen lettertype voor app-namen</li>
+<li>Animaties naar keuze voor de app-lade, apps, mappen, startschermpagina's, menu's en zoeken</li>
+<li>Mapiconen in veel indelingen, met of zonder achtergrond, voor alle mappen of per map</li>
+<li>Zeven presets: kant-en-klare looks om mee te beginnen en aan te passen</li>
+<li>Mijn thema's: bewaar een hele look onder een naam en wissel ertussen</li>
+<li>Instellen in zes stappen, elk met een voorbeeld op je achtergrond</li>
+</ul>
+
+<p><b>Houd het van jou</b></p>
+<ul>
+<li>Geen internetrechten: Nebula kan niets ergens naartoe sturen</li>
+<li>Geen account, geen advertenties, geen analytics en geen Google Play-services nodig</li>
+<li>Privé-apps achter je vingerafdruk, gezicht of pincode</li>
+<li>Alle andere rechten zijn optioneel en worden alleen gebruikt door de functie die erom vraagt</li>
+<li>Open source onder de AGPL-3.0</li>
+</ul>
+
+<p><b>Houd het snel</b></p>
+<ul>
+<li>Een kleine app, verkleind en geoptimaliseerd tijdens het bouwen</li>
+<li>Opstartcode die vooraf is gecompileerd, zodat een nieuwe installatie snel start</li>
+<li>Iconen in de cache en buiten de hoofdthread geladen</li>
+<li>Niets op de achtergrond actief, tenzij je een functie aanzet die dat nodig heeft</li>
+</ul>
+
+<p><b>Startscherm en app-lade</b></p>
+<ul>
+<li>Aanpasbaar raster, icoongrootte, labels en marges</li>
+<li>Iconen en mappen waarvan je het formaat wijzigt zoals bij widgets, van één cel tot de hele pagina</li>
+<li>Een dock met maximaal drie rijen, als pil, afgerond of vierkant</li>
+<li>Widgetstapels, en de widgets Klok, Agenda, Mediaspeler, Batterij, In één oogopslag, Fotolijst, Schermtijd en Open map</li>
+<li>Widgets nauwkeurig plaatsen, en een zoekbalk die je overal op een pagina kunt zetten</li>
+<li>Mappen die openen als venster, op volledig scherm of van rand tot rand, met een look voor alle mappen of per map</li>
+<li>Een tabblad Werk en verborgen apps</li>
+<li>Gebaren op het startscherm en op afzonderlijke iconen</li>
+<li>Werkt met schermlezers: elke sleepbeweging en elk gebaar staat ook in het menu van de schermlezer</li>
+</ul>
+
+<p><b>Van jou om te bewaren</b></p>
+<ul>
+<li>Maak een back-up van je hele configuratie naar een bestand en zet die terug</li>
+<li>Automatische back-ups vóór een preset, een reset of een import, zodat je die altijd kunt terugdraaien</li>
+<li>Importeer back-ups van Supernova by tanujnotes, of de onderdelen die je kiest uit Nova Launcher, Lawnchair of Smart Launcher</li>
+<li>In zeventien talen</li>
+</ul>
+
+<p>Nebula is een onafhankelijke fork van Supernova by tanujnotes, de opensourcelauncher geïnspireerd op de populaire Nova Launcher, en wordt naast het origineel geïnstalleerd. Nova Launcher is een handelsmerk van de eigenaar; Nebula is er niet mee verbonden.</p>
+
+<p><b>Rechten</b></p>
+<p>Contacten voor zoeken en de feed, agenda voor de afsprakenkaart en de widget Agenda, telefoon voor snelkoppelingen om direct te bellen, toegang tot meldingen voor badges en wat er wordt afgespeeld, toegang tot gebruiksgegevens voor de widget Schermtijd. De toegankelijkheidsservice of apparaatbeheer wordt gebruikt voor gebaren die het scherm vergrendelen, recente apps, snelle instellingen of het aan/uit-menu openen, of een screenshot maken, en de toegankelijkheidsservice maakt een opname van je achtergrond voor vervaging. Die leest geen scherminhoud en niets van wat je typt. Dit staat allemaal uit tot je de functie aanzet.</p>
+
+<p>Broncode, issues en het privacybeleid: https://github.com/jwlei/nebula-launcher</p>

@@ -14,7 +14,9 @@ package com.supernova.launcher.ui.settings
 // - within those, the rows that work now before those another setting greys;
 // - then found without the description before found by it;
 // - then by the page's name: is one of the words, starts with the first,
-//   holds one (C2: "dock" lists the dock's rows before the drawer dock's).
+//   holds one (C2: "dock" lists the dock's rows before the drawer dock's);
+// - after all of those, a Japanese row found by how it is read, in kana or
+//   romaji (ReadingMatch).
 internal object SearchMatch {
 
     // The query's words, each as the forms it is looked for in.
@@ -38,7 +40,7 @@ internal object SearchMatch {
     fun finds(query: String, text: String): Boolean {
         val folded = SettingsSearchIndex.fold(text)
         val words = words(query)
-        return words.isNotEmpty() && words.all { forms -> forms.any(folded::contains) }
+        return words.isNotEmpty() && words.all { ReadingMatch.holds(folded, it) }
     }
 
     // What a hit is a way to, besides a row: a page of the main list, or a
@@ -89,15 +91,17 @@ internal object SearchMatch {
 
     // Nebula: the letters of label that the words were found by, for the
     // results to embolden: each word's first form that the label holds, a
-    // synonym too ("transparent" marks Opacity). None where folding changed
-    // the label's length, since the places would no longer line up.
+    // synonym too ("transparent" marks Opacity), or what is read as the word.
+    // None where folding changed the label's length, since the places would no
+    // longer line up.
     fun marks(label: String, words: List<List<String>>): List<IntRange> {
         val folded = SettingsSearchIndex.fold(label)
         if (folded.length != label.length) return emptyList()
-        return words.mapNotNull { forms ->
-            forms.firstNotNullOfOrNull { form ->
+        return words.flatMap { forms ->
+            val written = forms.firstNotNullOfOrNull { form ->
                 folded.indexOf(form).takeIf { it >= 0 }?.let { it until it + form.length }
             }
+            written?.let(::listOf) ?: ReadingMatch.of(folded, forms)?.ranges.orEmpty()
         }
     }
 
@@ -147,4 +151,7 @@ internal object SearchMatch {
     private const val PAGE_NONE = 3
     // After the links to pages, whose ranks are their title ranks.
     internal const val LINKS = TITLE_NONE + 1
+
+    // Past every rank there is.
+    internal const val END = LINKS + (TITLE_NONE + 1) * TITLE_STEP
 }

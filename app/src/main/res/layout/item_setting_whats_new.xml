@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: after an update, until it is opened or dismissed: the first row of
-     Settings' two main lists, under the search bar (ui/settings/WhatsNewCard).
+     Settings' two main lists, under the search bar (ui/settings/WhatsNewCard),
+     and the "Finish updating" card while that guide is not finished (UpdateGuideCard).
      In a frame, as the list takes a row's own background off. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -37,6 +38,7 @@
                 android:textSize="@dimen/text_body" />
 
             <TextView
+                android:id="@+id/whatsNewCardHint"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/whats_new_card_hint"

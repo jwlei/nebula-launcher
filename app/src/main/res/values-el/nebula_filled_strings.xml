@@ -206,4 +206,7 @@
     <string name="drawer_dock_empty_cell">Κενός χώρος</string>
     <string name="drawer_dock_drag">Σύρετε για μετακίνηση</string>
     <string name="drawer_dock_shared_hint">Το ίδιο Dock σε κάθε καρτέλα. Ενεργοποιήστε το «Ένα Dock ανά καρτέλα» στη σελίδα Dock συρταριού για να αποκτήσει αυτή η καρτέλα το δικό της.</string>
+    <string name="search_chip_add">Προσθήκη παρόχου</string>
+    <string name="search_chip_edit">Επεξεργασία: %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Εισαγάγετε μια διεύθυνση URL HTTPS με %s στη θέση της αναζήτησης</string>
 </resources>

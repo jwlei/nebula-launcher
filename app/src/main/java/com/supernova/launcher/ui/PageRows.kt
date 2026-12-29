@@ -26,3 +26,25 @@ internal data class PageRows(val first: Int, val rest: Int) {
         }
     }
 }
+
+// Nebula: how tall the rows of those pages are, and what the tiles in them were
+// measured at (AppDrawerAdapter.measureTile); 0 for not measured. For the pages
+// showing and for the one a tab swipe brings in.
+internal data class PageTileSizes(
+    val firstPx: Int = 0,
+    val restPx: Int = 0,
+    val contentPx: Int = 0,
+    val compactPx: Int = 0
+) {
+    companion object {
+        // Each page's rows share its height out, the first page's what its
+        // favorites row (favoritesPx) leaves of it. measured: a tile's height
+        // whole, and with its name on one line.
+        fun of(measured: IntArray?, rows: PageRows, pagePx: Int, favoritesPx: Int): PageTileSizes {
+            val (content, compact) = measured ?: return PageTileSizes()
+            // The rows are held to the ones that fit already, turned too.
+            fun share(px: Int, among: Int) = DrawerTileFit.rowHeight(px, among, compact, false)
+            return PageTileSizes(share(pagePx - favoritesPx, rows.first), share(pagePx, rows.rest), content, compact)
+        }
+    }
+}

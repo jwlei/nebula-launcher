@@ -53,11 +53,13 @@ object LargeIconSteps {
         WidgetUnits.onStep(rect.right - rect.left, 1) && WidgetUnits.onStep(rect.bottom - rect.top, 1) &&
             (rect.right - rect.left).roundToInt() == 1 && (rect.bottom - rect.top).roundToInt() == 1
 
-    // Of one cell again it is an ordinary icon, which stands on whole or half
-    // cells only: from between them it goes to the nearest whole one.
+    // Of one cell again it is an ordinary icon, which stands on whole cells,
+    // or with Icons between cells on half ones too (WorkspaceGeometry.fitted):
+    // from anywhere else it goes to the nearest whole one.
     private fun ordinaryCell(rect: WorkspaceGeometry.CellRect, grid: LargeIcons.Grid): WorkspaceGeometry.CellRect {
+        val steps = if (WorkspaceGeometry.allowSubgrid) 2 else 1
         fun start(at: Float, count: Int): Float =
-            if (WidgetUnits.onStep(at, 2)) at else at.roundToInt().coerceIn(0, count - 1).toFloat()
+            if (WidgetUnits.onStep(at, steps)) at else at.roundToInt().coerceIn(0, count - 1).toFloat()
         val left = start(rect.left, grid.cols)
         val top = start(rect.top, grid.rows)
         return WorkspaceGeometry.CellRect(left, top, left + 1f, top + 1f)

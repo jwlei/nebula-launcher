@@ -74,6 +74,7 @@ class PageEffectPreviewView(
         drawerSurface?.let { surface ->
             addView(View(context).apply { setBackgroundColor(surface) }, LayoutParams(MATCH, MATCH))
         }
+        PageTransformers.attachImmediateJumpSync(pager)
         addView(pager, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }

@@ -3,6 +3,7 @@ package com.supernova.launcher.data
 import com.supernova.launcher.data.WorkspaceGeometry.CellRect
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -67,6 +68,12 @@ class LargeIconHalfCellsTest {
     fun strictPlacement() {
         WorkspaceGeometry.allowWidgetOverlap = false
         WorkspaceGeometry.allowPlacementOverlap = false
+        WorkspaceGeometry.allowSubgrid = true
+    }
+
+    @After
+    fun subgridOff() {
+        WorkspaceGeometry.allowSubgrid = false
     }
 
     @Test
@@ -100,15 +107,67 @@ class LargeIconHalfCellsTest {
         assertEquals(1 to 2, LargeIcons.cellOf(CellRect(1.001f, 1.499f, 3.001f, 3.499f)))
     }
 
-    // Subgrid turned off changes no stored spot, for an icon of either size.
+    // With subgrid, and without it as long as Grid precision has half cells.
     @Test
     fun `on any half cell of the grid it is left where it is`() {
         for (x in 0..(cols - 2) * 2) {
             for (y in 0..(rows - 2) * 2) {
                 val m = model(icon("big", x / 2f, y / 2f, span = 2))
-                assertSame("$x,$y", m, WorkspaceGeometry.fitted(m, cols, rows))
+                assertSame("$x,$y", m, WorkspaceGeometry.fitted(m, cols, rows, subgrid = true))
+                assertSame("$x,$y", m, WorkspaceGeometry.fitted(m, cols, rows, subgrid = false, precision = 2))
             }
         }
+    }
+
+    @Test
+    fun `with no half cells for icons or for it, it is shown on whole ones`() {
+        val m = model(icon("big", 1.5f, 2.5f, span = 2))
+        val fitted = WorkspaceGeometry.fitted(m, cols, rows, subgrid = false, precision = WidgetUnits.SAME_AS_ICONS)
+        assertRect(2f, 3f, 2, rect(fitted, "big"))
+        assertSame(m, WorkspaceGeometry.fitted(m, cols, rows, subgrid = false, precision = 2))
+    }
+
+    // Down, a precision's steps are those nearest in length (WidgetUnits.steps).
+    @Test
+    fun `whole cells across are halves down where cells are tall`() {
+        val down = model(icon("big", 1f, 2.5f, span = 2))
+        assertSame(down, WorkspaceGeometry.fitted(down, cols, rows, subgrid = false, precision = 1))
+        val across = model(icon("big", 1.5f, 2f, span = 2))
+        val fitted = WorkspaceGeometry.fitted(across, cols, rows, subgrid = false, precision = 1)
+        assertRect(2f, 2f, 2, rect(fitted, "big"))
+    }
+
+    @Test
+    fun `the precision is a large icon's only, one of a cell goes by subgrid`() {
+        val m = model(icon("a", 1.5f, 2.5f))
+        assertRect(2f, 3f, 1, rect(WorkspaceGeometry.fitted(m, cols, rows, subgrid = false, precision = 2), "a"))
+    }
+
+    // 2 x 2 on columns 3 and 4 of 6 comes to stand between cells on 5.
+    @Test
+    fun `a grid change leaves it on whole cells`() {
+        val m = model(
+            LauncherItem(
+                id = "big", itemType = ItemType.APP, cellX = 2, cellY = 0, spanX = 2, spanY = 2,
+                workspaceX = 0.5f, workspaceY = 1f / rows
+            )
+        )
+        assertSame(m, WorkspaceGeometry.fitted(m, 6, rows, subgrid = false))
+        assertRect(2f, 0f, 2, rect(WorkspaceGeometry.fitted(m, cols, rows, subgrid = false), "big"))
+    }
+
+    // LargeIconSteps.ordinaryCell: stored where it is then shown.
+    @Test
+    fun `resized back to one cell on a half cell it is an icon like any other`() {
+        val m = model(icon("a", 1.5f, 2.5f, span = 2))
+        val back = CellRect(1.5f, 2.5f, 2.5f, 3.5f)
+        assertRect(1.5f, 2.5f, 1, rect(LargeIcons.withCells(m, "a", back, halves)!!, "a"))
+
+        WorkspaceGeometry.allowSubgrid = false
+        val next = LargeIcons.withCells(m, "a", back, whole)!!
+        assertRect(2f, 3f, 1, rect(next, "a"))
+        assertEquals(2 to 3, next.item("a").let { it.cellX to it.cellY })
+        assertSame(next, WorkspaceGeometry.fitted(next, cols, rows))
     }
 
     @Test

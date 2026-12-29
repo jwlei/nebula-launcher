@@ -208,4 +208,7 @@
     <string name="drawer_dock_empty_cell">Puste miejsce</string>
     <string name="drawer_dock_drag">Przeciągnij, aby przenieść</string>
     <string name="drawer_dock_shared_hint">Ten sam dock w każdej zakładce. Aby ta zakładka miała własny, włącz „Osobny dock w każdej zakładce” na stronie „Dock w menu aplikacji”.</string>
+    <string name="search_chip_add">Dodaj dostawcę</string>
+    <string name="search_chip_edit">Edytuj: %1$s</string>
+    <string name="search_chip_invalid" formatted="false">Wpisz adres URL HTTPS z %s w miejscu wyszukiwanego tekstu</string>
 </resources>

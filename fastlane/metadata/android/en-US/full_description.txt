@@ -70,7 +70,7 @@
 <li>Back up and restore your whole setup to a file</li>
 <li>Automatic backups before a preset, a reset or an import, so any of them can be taken back</li>
 <li>Import backups from Supernova by tanujnotes, or the parts you pick from Nova Launcher, Lawnchair or Smart Launcher</li>
-<li>In thirteen languages</li>
+<li>In seventeen languages</li>
 </ul>
 
 <p>Nebula is an independent fork of Supernova by tanujnotes, the open source launcher inspired by the popular Nova Launcher, and installs beside the original. Nova Launcher is a trademark of its owner; Nebula is not affiliated with it.</p>

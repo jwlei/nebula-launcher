@@ -17,10 +17,9 @@ internal object GestureServiceRow {
 
     // pages: how many home pages there are now (FeedSwipe).
     fun of(context: Context, pages: () -> Int, explain: () -> Unit): SettingItem.Row {
-        val taken = listOf(Gesture.SWIPE_LEFT, Gesture.SWIPE_RIGHT)
-            .associateWith { FeedSwipe.reason(context, it, pages) }
+        val sideways = setOf(Gesture.SWIPE_LEFT, Gesture.SWIPE_RIGHT)
         fun names(prefs: LauncherPrefs): List<Int> =
-            waiting(HomeScreens.onHome(prefs)) { gesture -> taken[gesture]?.invoke(prefs) != null }
+            waiting(HomeScreens.onHome(prefs)) { it in sideways && FeedSwipe.looping(prefs, pages()) != null }
         return SettingItem.Row(
             R.string.gestures_need_accessibility,
             subtitle = { prefs ->

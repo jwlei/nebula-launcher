@@ -47,7 +47,6 @@ internal class AppEditDraft(
     private val prefs: LauncherPrefs = viewModel.state.value.prefs
     private val accent = AccentTheme.color(context, prefs)
     private val swatches = mutableListOf<Pair<IconShape?, ShapeSwatchView>>()
-    private var savedEdit: AppOverride? = null
     private var previewJob: Job? = null
 
     // The edit the sheet would save now. The name is the one typed, kept
@@ -91,7 +90,6 @@ internal class AppEditDraft(
         bindShapes()
         binding.editLabel.doAfterTextChanged { refresh() }
         binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> refresh() }
-        savedEdit = edit()
         refresh()
     }
 
@@ -116,7 +114,6 @@ internal class AppEditDraft(
         if (binding.previewLabel.visibility != View.GONE) {
             binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
         }
-        renderSave()
         renderPreview()
     }
 
@@ -135,27 +132,6 @@ internal class AppEditDraft(
     // Nebula: the icon itself in the Icon row, for its name in the pack.
     private fun showIconRow(drawn: Boolean) =
         IconRowValue.show(binding, viewModel, FolderEditSheet.IconChoice(pack, icon, photo, raw = false), drawn)
-
-    // Save counts what changed since the sheet opened: name, hidden name,
-    // icon, style, shape, and each gesture.
-    private fun renderSave() {
-        val before = savedEdit ?: return
-        val now = edit()
-        val gesturesChanged = gestures?.changes()?.size ?: 0
-        val count = gesturesChanged + listOf(
-            now.customLabel != before.customLabel,
-            now.hideLabel != before.hideLabel,
-            now.iconPackPackage != before.iconPackPackage || now.iconDrawableName != before.iconDrawableName ||
-                now.iconBase64 != before.iconBase64,
-            now.iconVariant != before.iconVariant,
-            now.iconShape != before.iconShape
-        ).count { it }
-        binding.saveButton.text = if (count == 0) {
-            context.getString(R.string.save)
-        } else {
-            context.resources.getQuantityString(R.plurals.save_changes, count, count)
-        }
-    }
 
     private fun bindVariants() {
         val ids = VARIANT_IDS

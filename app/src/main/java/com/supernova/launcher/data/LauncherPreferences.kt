@@ -157,7 +157,12 @@ class LauncherPreferences(private val context: Context) {
     // Decoded off the main thread: every store write (a layout edit too)
     // re-reads the whole store, and the collectors are on the main thread.
     val flow: Flow<LauncherPrefs> = context.supernovaStore.data.map(::decode).distinctUntilChanged()
-        .onEach { latest = it }
+        .onEach {
+            // Pin requests can place items before the launcher view model exists.
+            WorkspaceGeometry.allowSubgrid = it.subgrid
+            WorkspaceGeometry.gridPrecision = it.widgetPrecision
+            latest = it
+        }
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
 
     // The settings as last read, for whoever can't wait for the flow: a
@@ -364,6 +369,16 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaUsageStore.edit { it[UsageKeys.whatsNewSeen] = versionCode }
     }
 
+    // Nebula: the "Finish updating" guide (UpdateGuideGate).
+    suspend fun updatedAcrossRename(): Boolean =
+        context.supernovaUsageStore.data.first()[UsageKeys.updatedAcrossRename] == true
+
+    suspend fun updateGuide(): String? = context.supernovaUsageStore.data.first()[UsageKeys.updateGuide]
+
+    suspend fun keepUpdateGuide(kept: String) {
+        context.supernovaUsageStore.edit { it[UsageKeys.updateGuide] = kept }
+    }
+
     // Nebula: the drawer's New tab (NewApps). Empty first: the screen doesn't
     // wait for this store.
     val newAppsFlow: Flow<Set<String>> = context.supernovaUsageStore.data
@@ -542,16 +557,25 @@ class LauncherPreferences(private val context: Context) {
     // marked) if the scope is cancelled between them - observed in the wild
     // from an interrupted first run.
     suspend fun markOnboardingComplete() {
-        context.supernovaStore.edit {
-            it[StoreKeys.onboardingDone] = true
-            it[StoreKeys.homePromptShown] = true
-            // Nebula: a finished first run is never opened again on a step.
-            it.remove(StoreKeys.onboardingStep)
-        }
+        context.supernovaStore.edit { writeOnboardingComplete(it) }
     }
 
     // Nebula: the step a first run was left on (OnboardingResume), or null.
     suspend fun onboardingStep(): Int? = context.supernovaStore.data.first()[StoreKeys.onboardingStep]
 
     suspend fun keepOnboardingStep(step: Int) = put(StoreKeys.onboardingStep, step)
+}
+
+// A confirmed restore completes setup even when the restored layout is empty.
+internal fun LauncherPreferences.Companion.writeRestored(target: MutablePreferences, prefs: LauncherPrefs) {
+    writeAll(target, prefs)
+    target.remove(StoreKeys.retiredFolderSortAz)
+    writeOnboardingComplete(target)
+}
+
+private fun writeOnboardingComplete(target: MutablePreferences) {
+    target[StoreKeys.onboardingDone] = true
+    target[StoreKeys.homePromptShown] = true
+    // Nebula: a finished first run is never opened again on a step.
+    target.remove(StoreKeys.onboardingStep)
 }

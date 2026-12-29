@@ -26,7 +26,7 @@ object LabelShadow {
     @Volatile
     private var lightFor: Any? = null
     @Volatile
-    private var light: Boolean? = null
+    private var reading: WallpaperStatusIcons.Reading? = null
 
     // The colour and strength picked for every text shadow (Labels page), for
     // the places that draw one without the prefs at hand.
@@ -106,26 +106,25 @@ object LabelShadow {
     // Nebula: also whether labels on it turn dark (WallpaperLabels).
     // Read again for new colours, a new backdrop picture or a mode change
     // (with no colours known, light or dark mode decides).
-    internal fun lightWallpaper(context: Context): Boolean {
+    // underShade: as the status bar's icons see it with the top edge darkened.
+    internal fun lightWallpaper(context: Context, underShade: Boolean = false): Boolean {
         val key = listOf(
             WallpaperStatusIcons.announced,
             com.supernova.launcher.ui.backdrop.Backdrop.raw,
             context.resources.configuration.uiMode
         )
-        val cached = light
-        if (cached != null && key == lightFor) return cached
-        // Dark status icons are what the system picks for a light wallpaper.
-        val read = WallpaperStatusIcons.darkIcons(context)
-        light = read
-        lightFor = key
-        return read
+        val read = reading?.takeIf { key == lightFor } ?: WallpaperStatusIcons.read(context).also {
+            reading = it
+            lightFor = key
+        }
+        return if (underShade) read.underShade else read.darkText
     }
 
     // Nebula: the wallpaper read again though nothing says it is another: some
     // phones announce none. True when labels on it have to turn, dark or light.
     internal fun readAgain(context: Context): Boolean {
-        val before = light
-        light = null
+        val before = reading?.darkText
+        reading = null
         return lightWallpaper(context) != before && before != null
     }
 }

@@ -1,6 +1,7 @@
 package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.DockSpans
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
@@ -76,7 +77,7 @@ class LayoutConverterTest {
         assertEquals(2.5f, rect.top, 0.001f)
         // Already on the grid in use, so nothing moves it.
         val model = LauncherModel(items = result.items)
-        assertEquals(model, WorkspaceGeometry.fitted(model, 12, 12))
+        assertEquals(model, WorkspaceGeometry.fitted(model, 12, 12, result.prefs.subgrid))
     }
 
     @Test
@@ -223,9 +224,44 @@ class LayoutConverterTest {
     }
 
     @Test
-    fun aWidgetInTheDockGoesOntoTheHomePageInTheLowestFreeRow() {
+    fun aOneRowWidgetStaysInTheDockWithItsWidth() {
+        fun widget(page: Int, x: Float) = ForeignItem(
+            50L + page, ForeignKind.WIDGET, ForeignPlace.DOCK, page = page, x = x, spanX = 3f,
+            widgetProvider = "com.w/com.w.P"
+        )
+        val result = convert(
+            listOf(
+                docked(1, "com.a/.A", x = 0f), widget(page = 0, x = 1f), docked(2, "com.b/.B", x = 4f),
+                // An icon under it keeps its slot, and the widget goes beside.
+                widget(page = 1, x = 0f), docked(3, "com.c/.C", x = 1f, page = 1)
+            ),
+            ForeignGrid(cols = 5, rows = 6, dockSlots = 5)
+        )
+        assertTrue(result.items.all { it.container == ContainerType.DOCK })
+        val (widgets, icons) = result.items.partition { it.itemType == ItemType.WIDGET }
+        assertEquals(listOf(listOf(1, 3, 1), listOf(7, 3, 1)), widgets.map { listOf(it.rank, it.spanX, it.spanY) })
+        assertEquals(mapOf("com.a" to 0, "com.b" to 4, "com.c" to 6), icons.associate { it.packageName to it.rank })
+        assertEquals(0, result.skipped)
+        // Drawn as wide as that: nothing is in its way.
+        val shown = DockSpans.shown(result.items, DockSpans.Grid.of(result.prefs)).filter { it.isWidget }
+        assertEquals(listOf(3, 3), shown.map { it.spanX })
+    }
+
+    @Test
+    fun theDockGrowsToAWidgetsWidth() {
         val widget = ForeignItem(
-            5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 1f, spanX = 3f, widgetProvider = "com.w/com.w.P"
+            5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 4f, spanX = 3f, widgetProvider = "com.w/com.w.P"
+        )
+        val result = convert(listOf(widget), ForeignGrid(dockSlots = 5))
+        assertEquals(7, result.prefs.dockCount)
+        assertEquals(4 to 3, result.items.single().let { it.rank to it.spanX })
+    }
+
+    @Test
+    fun aTallWidgetInTheDockGoesOntoTheHomePageInTheLowestFreeRow() {
+        val widget = ForeignItem(
+            5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 1f, spanX = 3f, spanY = 2f,
+            widgetProvider = "com.w/com.w.P"
         )
         val result = convert(
             listOf(
@@ -239,7 +275,7 @@ class LayoutConverterTest {
         )
         val placed = result.items.single { it.itemType == ItemType.WIDGET }
         assertEquals(ContainerType.WORKSPACE, placed.container)
-        assertEquals(listOf(0, 2, 5, 3, 1), listOf(placed.page, placed.cellX, placed.cellY, placed.spanX, placed.spanY))
+        assertEquals(listOf(0, 2, 4, 3, 2), listOf(placed.page, placed.cellX, placed.cellY, placed.spanX, placed.spanY))
         val inDock = result.items.filter { it.container == ContainerType.DOCK }
         assertEquals(mapOf("com.a" to 0, "com.b" to 4), inDock.associate { it.packageName to it.rank })
         assertEquals(0, result.skipped)
@@ -251,17 +287,19 @@ class LayoutConverterTest {
             100L + page, ForeignKind.WIDGET, ForeignPlace.DESKTOP, page = page, spanX = 2f, spanY = 2f,
             widgetProvider = "com.w/com.w.Big"
         )
-        // Half the dock's width is half the page's.
+        // Half the dock's width is half the page's; the icons leave it no room.
+        val icons = Array(3) { docked(20L + it, "com.d$it/.D", x = it.toFloat()) }
         val widget = ForeignItem(
             5, ForeignKind.WIDGET, ForeignPlace.DOCK, x = 2f, spanX = 2f, widgetProvider = "com.w/com.w.P"
         )
         val grid = ForeignGrid(cols = 2, rows = 2, dockSlots = 4)
         fun placed(result: LayoutConverter.Result) = result.items.single { it.widgetProvider == "com.w/com.w.P" }
 
-        val next = placed(convert(listOf(filling(0), app(1, "com.a/.A", page = 1, x = 1f, y = 1f), widget), grid))
+        val beside = app(1, "com.a/.A", page = 1, x = 1f, y = 1f)
+        val next = placed(convert(listOf(filling(0), beside, widget, *icons), grid))
         assertEquals(listOf(1, 0, 1, 1, 1), listOf(next.page, next.cellX, next.cellY, next.spanX, next.spanY))
 
-        val own = convert(listOf(filling(0), filling(1), widget), grid)
+        val own = convert(listOf(filling(0), filling(1), widget, *icons), grid)
         assertEquals(listOf(2, 1, 1), placed(own).let { listOf(it.page, it.cellX, it.cellY) })
         assertEquals(3, own.pageCount)
     }
