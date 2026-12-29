@@ -194,8 +194,8 @@
     <string name="reset_order">Reimposta ordine personalizzato delle app</string>
     <string name="lock_home">Blocca layout</string>
     <string name="unlock_home">Sblocca layout</string>
-    <string name="lock_drawer">Blocca cassetto</string>
-    <string name="unlock_drawer">Sblocca cassetto</string>
+    <string name="lock_drawer">Blocca cassetto app</string>
+    <string name="unlock_drawer">Sblocca cassetto app</string>
     <string name="reset_order_title">Reimpostare l’ordine personalizzato delle app?</string>
     <string name="reset_order_message">Le app tornano all’ordinamento scelto. L’ordine creato trascinandole va perso.</string>
     <string name="reset_order_confirm">Reimposta</string>

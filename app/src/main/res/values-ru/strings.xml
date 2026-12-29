@@ -637,10 +637,10 @@
     <string name="desktop_padding_h">Отступы страниц по горизонтали</string>
     <string name="desktop_padding_v">Отступы страниц по вертикали</string>
     <string name="padding_dp_value">%1$d dp</string>
-    <string name="desktop_locked">Заблокировать макет</string>
+    <string name="desktop_locked">Закрепить макет</string>
     <string name="widget_overlap">Разрешить размещать элементы поверх виджетов</string>
     <string name="widget_padding">Отступы виджетов</string>
-    <string name="desktop_locked_toast">Макет заблокирован</string>
+    <string name="desktop_locked_toast">Макет закреплён</string>
     <string name="page_indicator">Индикатор страниц</string>
     <string name="page_indicator_auto_hide">Автоскрытие индикатора страниц</string>
     <string name="page_indicator_auto_hide_summary">Показывать только при перелистывании страниц</string>

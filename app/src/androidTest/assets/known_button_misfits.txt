@@ -24,7 +24,8 @@ en-US | Settings, drawer lock | unlock_drawer | 320@1.3
 es | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3
 es | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 es | New folder or tab | cancel + edit_group_apps | 320@1.3
-es | Settings, drawer lock | unlock_drawer | 320@1.3
+es | Settings, drawer lock | lock_drawer | 320@1.3 360@1.3
+es | Settings, drawer lock | unlock_drawer | 320@1.3 360@1.3
 es | Settings, home lock | unlock_home | 320@1.3
 fr | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3 360@1.3
 fr | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
@@ -37,6 +38,8 @@ hu | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 hu | New folder or tab | cancel + edit_group_apps | 320@1.3
 it | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3
 it | Edit sheet | reset + cancel + save | 320@1.0 320@1.3
+it | Settings, drawer lock | lock_drawer | 320@1.3
+it | Settings, drawer lock | unlock_drawer | 320@1.3
 ja | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3
 ja | Edit sheet | reset + cancel + save | 320@1.0 320@1.3
 ja | Settings, drawer lock | unlock_drawer | 320@1.3
@@ -66,10 +69,10 @@ pt-BR | Settings, home lock | unlock_home | 320@1.3
 ru | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3 360@1.3
 ru | Edit sheet | reset + cancel + save | 320@1.0 320@1.3 360@1.3
 ru | New folder or tab | cancel + edit_group_apps | 320@1.3
-ru | Settings, drawer lock | lock_drawer | 320@1.0 320@1.3 360@1.3
-ru | Settings, drawer lock | unlock_drawer | 320@1.0 320@1.3 360@1.3 411@1.3
-ru | Settings, home lock | lock_home | 320@1.0 320@1.3 360@1.3
-ru | Settings, home lock | unlock_home | 320@1.0 320@1.3 360@1.3 411@1.3
+ru | Settings, drawer lock | lock_drawer | 320@1.3
+ru | Settings, drawer lock | unlock_drawer | 320@1.3
+ru | Settings, home lock | lock_home | 320@1.3
+ru | Settings, home lock | unlock_home | 320@1.3
 tr | Card editor | card_menu_remove + cancel + save | 320@1.0 320@1.3
 tr | Edit sheet | reset + cancel + save | 320@1.0 320@1.3
 tr | New folder or tab | cancel + edit_group_apps | 320@1.3
