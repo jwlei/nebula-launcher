@@ -135,7 +135,9 @@ class DockRowsTest {
     }
 
     private fun rows(always: Int, expanded: Int) =
-        LauncherPrefs(dock = DockPrefs(dockCount = 4, dockRows = always, dockExpandedRows = expanded))
+        LauncherPrefs(
+            dock = DockPrefs(dockCount = 4, dockRows = always, dockExpandable = true, dockExpandedRows = expanded)
+        )
 
     @Test
     fun `the grid has the expanded dock's rows, the folded dock the rows always showing`() {
@@ -155,5 +157,62 @@ class DockRowsTest {
             assertEquals("$expanded", 3, DockRows.shown(plain))
             assertEquals("$expanded", false, DockRows.expandable(plain))
         }
+    }
+
+    @Test
+    fun `with Expandable dock off the dock is its rows, up to five`() {
+        val off = rows(always = 2, expanded = 4).withDock { copy(dockExpandable = false) }
+        assertEquals(2, DockRows.rows(off))
+        assertEquals(false, DockRows.expandable(off))
+        assertEquals(5, DockRows.rows(off.withDock { copy(dockRows = 5) }))
+        assertEquals(false, DockExpandable.canExpand(off.withDock { copy(dockRows = 5) }))
+        assertEquals(true, DockExpandable.canExpand(off))
+    }
+
+    private fun LauncherPrefs.storing(writes: List<PrefWrite<*>>) = LauncherPreferences.applied(this, writes)
+
+    private fun LauncherPrefs.turned(on: Boolean) = storing(DockExpandable.expandableWrites(this, on))
+
+    @Test
+    fun `turned on the first time the dock expands to two rows more, five at most`() {
+        val fresh = LauncherPrefs()
+        mapOf(1 to 3, 2 to 4, 3 to 5, 4 to 5).forEach { (always, expanded) ->
+            val on = fresh.withDock { copy(dockRows = always) }.turned(on = true)
+            assertEquals("$always", true, DockRows.expandable(on))
+            assertEquals("$always", expanded, DockRows.rows(on))
+        }
+    }
+
+    @Test
+    fun `turned off and on again the dock expands to what it did`() {
+        val off = rows(always = 1, expanded = 5).turned(on = false)
+        assertEquals(1, DockRows.rows(off))
+        assertEquals("kept", 5, off.dock.dockExpandedRows)
+        assertEquals(5, DockRows.rows(off.turned(on = true)))
+        // Unless the rows always showing have reached it meanwhile.
+        val low = rows(always = 1, expanded = 2).turned(on = false)
+        assertEquals(5, DockRows.rows(low.storing(DockExpandable.rowsWrites(low, 3)).turned(on = true)))
+    }
+
+    @Test
+    fun `Dock rows raised to the expanded size pushes it one row up`() {
+        fun raised(to: Int, from: LauncherPrefs) =
+            from.storing(DockExpandable.rowsWrites(from, to)).dock.dockExpandedRows
+        val folding = rows(always = 1, expanded = 3)
+        assertEquals("below it", 3, raised(2, folding))
+        assertEquals("to it", 4, raised(3, folding))
+        assertEquals("past it", 5, raised(4, folding))
+        assertEquals("all five", 5, raised(5, folding))
+        val off = folding.withDock { copy(dockExpandable = false) }
+        assertEquals("with the switch off it waits", 3, raised(4, off))
+    }
+
+    @Test
+    fun `the expanded size goes back to what the switch first sets, and is no change with it off`() {
+        val fresh = LauncherPrefs()
+        val folding = rows(always = 2, expanded = 5)
+        assertEquals(4, DockExpandable.expandedDefault(folding, fresh).dock.dockExpandedRows)
+        val off = folding.withDock { copy(dockExpandable = false) }
+        assertEquals(5, DockExpandable.expandedDefault(off, fresh).dock.dockExpandedRows)
     }
 }

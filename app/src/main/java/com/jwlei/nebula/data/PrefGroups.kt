@@ -105,12 +105,20 @@ data class DockPrefs(
     // Nebula: rows of icons on each dock page that always show, 1 to 5
     // (DockRows).
     val dockRows: Int = 1,
-    // Nebula: the rows of the whole dock once it is expanded, up to 5. Not
-    // above dockRows (0 as it starts): the dock doesn't expand.
+    // Nebula: the dock's Expandable dock switch: a swipe up on the dock shows
+    // the rows above the ones always showing (DockRows, ui/DockFold).
+    val dockExpandable: Boolean = false,
+    // Nebula: the rows of the whole dock once it is expanded, up to 5, read
+    // only while dockExpandable is on and kept while it is off. 0 until the
+    // switch is first turned on, which sets it (DockExpandable.expandableWrites).
     val dockExpandedRows: Int = 0,
-    // Nebula: the expanded dock folds after an app is launched from it, as a
-    // folder closes (folderCloseOnLaunch).
+    // Nebula: the expanded dock folds after an app is launched from it.
     val dockCloseOnLaunch: Boolean = true,
+    // Nebula: how dark and how blurred the home screen is behind the
+    // expanded dock, in percent, 0 for not at all (ui/DockBehind). The
+    // dock's own: nothing of the folders' is read for it.
+    val dockBehindDim: Int = 40,
+    val dockBehindBlur: Int = 0,
     val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
     val dockBgOpacity: Float = 0.3f,
     // The dock background's corner radius, in dp.

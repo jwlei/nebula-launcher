@@ -911,7 +911,7 @@ object SettingsCatalogue {
             } + SettingItem.Header(R.string.group_layout) +
                 // Nebula: its places and pages, then the room around them.
                 (
-                    DockGridRows.rows(context, viewModel) +
+                    DockGridRows.rows(context, viewModel, rows) +
                         DockSpacingFold.rows(
                             context, viewModel, dockBgHidden, barUnderDock,
                             seeAlso.row(homeChrome.belowDock, R.string.settings_section_home)

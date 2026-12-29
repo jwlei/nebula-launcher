@@ -1,7 +1,5 @@
 package com.jwlei.nebula.ui
 
-import com.jwlei.nebula.data.LauncherPrefs
-
 // Nebula: whether the home screen's foldable dock is expanded (DockRows): the
 // rows always showing alone, or the whole dock with the rest above them. No
 // views here, pure for tests: the activity sets what the prefs say, forwards
@@ -124,15 +122,7 @@ class DockFold(private val onChanged: (expanded: Boolean) -> Unit = {}) {
         if (expanded != before) onChanged(expanded)
     }
 
-    companion object {
-        private val OWN = setOf(Event.SWIPE_UP, Event.SWIPE_DOWN, Event.TAP_OUTSIDE, Event.BACK, Event.TOGGLE)
-
-        // How dark the home screen is behind the expanded dock, in percent:
-        // as behind an open folder there. That is the Folders page's Darken
-        // on the home screen, and until it is set what a folder that covers
-        // the page has (FolderBehind.dimFor), as the expanded dock lies over
-        // the page the way such a folder does. No setting of its own.
-        fun shadePercent(prefs: LauncherPrefs): Int =
-            FolderBehind.dimFor(FolderBehindEffect.DARKEN.read(prefs).at(FolderOver.HOME).now, fullScreen = true)
+    private companion object {
+        val OWN = setOf(Event.SWIPE_UP, Event.SWIPE_DOWN, Event.TAP_OUTSIDE, Event.BACK, Event.TOGGLE)
     }
 }

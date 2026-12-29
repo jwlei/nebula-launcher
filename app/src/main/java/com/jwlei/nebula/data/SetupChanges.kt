@@ -90,6 +90,7 @@ object SetupChanges {
                     dockEnabled = none.dock.dockEnabled,
                     dockCount = none.dock.dockCount,
                     dockRows = none.dock.dockRows,
+                    dockExpandable = none.dock.dockExpandable,
                     dockExpandedRows = none.dock.dockExpandedRows,
                     dockPages = none.dock.dockPages
                 )

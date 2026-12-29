@@ -1034,9 +1034,9 @@
     <string name="action_open_the_feed">Open the feed</string>
     <string name="action_open_notifications">Open notifications</string>
     <string name="action_show_hide_dock">Show or hide the dock</string>
-    <!-- The dock that expands (Dock, Rows): the action, what it waits on, and for a screen reader the bar's own action and what the dock now is. -->
+    <!-- The dock that expands (Dock > Expandable dock): the action, what it waits on, and for a screen reader the bar's own action and what the dock now is. -->
     <string name="action_expand_dock">Expand or fold the dock</string>
-    <string name="action_dock_no_expand">The dock is set not to expand</string>
+    <string name="action_dock_no_expand">Expandable dock is off</string>
     <string name="dock_expand_action">Expand dock</string>
     <string name="dock_fold_action">Fold dock</string>
     <string name="dock_expanded_desc">Dock expanded</string>
@@ -1064,16 +1064,28 @@
     </plurals>
     <!-- Under Dock pages, with more than one. -->
     <string name="dock_pages_note">Swipe across the dock to change page</string>
-    <!-- The dock that can expand. Under Dock rows, which is the rows that always show: how many rows the dock has
-         after a swipe up on it. A bar: Off, then each number above Dock rows up to 5. -->
+    <!-- The dock that can expand. Under Dock rows, which is the rows that always show: the switch, and what it
+         says while Dock rows is 5. Its rows are folded under it. -->
+    <string name="dock_expandable">Expandable dock</string>
+    <string name="dock_expandable_summary">Swipe up on the dock for more rows, down to fold it back</string>
+    <string name="dock_expandable_all_rows">The dock already shows all five rows</string>
+    <!-- Words the settings search finds Expandable dock by. -->
+    <string name="dock_expandable_keywords">expandable dock, expanding dock, foldable dock, fold, unfold, collapse, hidden rows, swipe up on the dock</string>
+    <!-- Under Expandable dock: how many rows the dock has after a swipe up on it. A bar: each number above Dock rows up to 5. -->
     <string name="dock_expanded_rows">Rows when expanded</string>
-    <!-- Under Rows when expanded, while it is not Off. -->
-    <string name="dock_expanded_rows_note">Swipe up on the dock to show all its rows, and down to fold it back</string>
-    <!-- Words the settings search finds Rows when expanded by. -->
-    <string name="dock_expanded_rows_keywords">expandable dock, expanding dock, foldable dock, fold, unfold, collapse, hidden rows, swipe up on the dock</string>
-    <!-- Under Rows when expanded: the expanded dock folds to Dock rows when an app is opened from it. -->
+    <!-- Under Expandable dock: the expanded dock folds to Dock rows when an app is opened from it. -->
     <string name="dock_close_on_launch">Close after launching</string>
     <string name="dock_close_on_launch_summary">When off, the dock is still expanded when you come back.</string>
+    <!-- Under Expandable dock: what is done to the home screen behind the expanded dock. A choice of Nothing, Darken,
+         Blur, Darken and blur (folder_behind_nothing and the next three), and under it a bar for each amount; the
+         two longer names are the bars' where the choice's title isn't read with them. -->
+    <string name="dock_behind">Behind the expanded dock</string>
+    <string name="dock_behind_dim">Darken</string>
+    <string name="dock_behind_blur">Blur</string>
+    <string name="dock_behind_dim_full">Darken behind the expanded dock</string>
+    <string name="dock_behind_blur_full">Blur behind the expanded dock</string>
+    <string name="dock_behind_blur_unsupported">Needs Android 12 or newer</string>
+    <string name="dock_behind_keywords" translatable="false">dim, scrim, shade, darken background, background blur, backdrop</string>
     <string name="dock_remember_page">Remember dock page</string>
     <string name="dock_remember_page_summary">When off, the dock goes back to its main page when you leave the home screen</string>
     <!-- Under Display as overlay. -->

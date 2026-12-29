@@ -198,6 +198,11 @@ internal object SearchModel {
 
     private val dockOff: (LauncherPrefs) -> Boolean = { !it.dock.dockEnabled }
 
+    private fun behindDock(title: Int, name: Int): SettingItem = row(title)
+        .searchableBy(R.string.dock_behind_keywords)
+        .nested(2, partOf = R.string.dock_behind)
+        .apply { fullName = name }
+
     // Every row but the switch waits on it.
     private val dock: List<SettingItem> = listOf(toggle(R.string.dock_enabled)) + listOf(
         label(R.string.group_appearance),
@@ -210,8 +215,12 @@ internal object SearchModel {
         label(R.string.group_layout),
         row(R.string.dock_columns),
         row(R.string.dock_rows),
-        row(R.string.dock_expanded_rows),
-        toggle(R.string.dock_close_on_launch, R.string.dock_close_on_launch_summary),
+        toggle(R.string.dock_expandable, R.string.dock_expandable_summary),
+        row(R.string.dock_expanded_rows).nested(),
+        toggle(R.string.dock_close_on_launch, R.string.dock_close_on_launch_summary).nested(),
+        row(R.string.dock_behind).searchableBy(R.string.dock_behind_keywords).nested(),
+        behindDock(R.string.dock_behind_dim, R.string.dock_behind_dim_full),
+        behindDock(R.string.dock_behind_blur, R.string.dock_behind_blur_full),
         row(R.string.dock_pages),
         toggle(R.string.dock_infinite),
         toggle(R.string.dock_remember_page, R.string.dock_remember_page_summary),

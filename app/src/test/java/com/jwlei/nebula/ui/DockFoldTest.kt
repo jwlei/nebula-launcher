@@ -1,7 +1,5 @@
 package com.jwlei.nebula.ui
 
-import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.DockFold.Event
 import com.jwlei.nebula.ui.DockFold.Hold
 import org.junit.Assert.assertEquals
@@ -19,14 +17,6 @@ class DockFoldTest {
 
     private fun expanded(closeOnLaunch: Boolean = true) =
         fold(closeOnLaunch = closeOnLaunch).apply { on(Event.SWIPE_UP) }
-
-    @Test
-    fun `the home screen is as dark behind the expanded dock as behind a folder there`() {
-        val unset = LauncherPrefs()
-        assertEquals(FolderBehind.FULL_SCREEN_DIM, DockFold.shadePercent(unset))
-        assertEquals(30, DockFold.shadePercent(unset.withFolders { copy(folderDim = 30) }))
-        assertEquals("Darken set to none", 0, DockFold.shadePercent(unset.withFolders { copy(folderDim = 0) }))
-    }
 
     @Test
     fun `a dock that doesn't expand never does and takes no event`() {

@@ -46,7 +46,9 @@ class BackupHomePageTest {
             app("low", ContainerType.DOCK, rank = 1), app("above", ContainerType.DOCK, rank = 6),
             app("next", ContainerType.DOCK, rank = 16)
         )
-        val prefs = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 1, dockExpandedRows = 3, dockPages = 2))
+        val prefs = LauncherPrefs(
+            dock = DockPrefs(dockCount = 5, dockRows = 1, dockExpandable = true, dockExpandedRows = 3, dockPages = 2)
+        )
         val page = BackupHomePage.of(Setup(LauncherModel(items = items), prefs), emptySet())
         assertEquals(1, page.dockRows)
         val low = WorkspaceGeometry.cellRect(1, 0, 1, 1)

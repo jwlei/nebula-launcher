@@ -1191,6 +1191,29 @@ class SettingsPreviewView @JvmOverloads constructor(
         return com.jwlei.nebula.ui.theme.ContrastRatio.over(tint, page)
     }
 
+    // Nebula: the home screen behind the expanded dock, darkened and blurred
+    // as the Dock page's Behind the expanded dock says (DockBehind), with
+    // what draws it behind the Folders preview's folder (tickFolderBehind).
+    // Only while the preview shows the expanded dock; no blur where the
+    // phone has none.
+    private fun tickDockBehind(prefs: LauncherPrefs) {
+        val behind = dockRowsChange.expanded
+        (wallpaper as? com.jwlei.nebula.ui.backdrop.BackdropDrawable)?.apply {
+            setColor(
+                if (behind) {
+                    com.jwlei.nebula.ui.FolderBehind.shade(com.jwlei.nebula.ui.DockBehind.dim(prefs))
+                } else {
+                    android.graphics.Color.TRANSPARENT
+                }
+            )
+            strength = if (behind && com.jwlei.nebula.ui.DockBehind.canBlur) {
+                FolderBackdrop.strength(com.jwlei.nebula.ui.DockBehind.blur(prefs))
+            } else {
+                0
+            }
+        }
+    }
+
     private fun tickDock(prefs: LauncherPrefs) {
         tickSurface(prefs, SurfaceId.DOCK)
         // Nebula: its shadow, as the dock paints it (CastShadow).
@@ -1200,6 +1223,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         dockPrefs = prefs
         dockRowsChange.follow(prefs)
         dockColumn?.rowsChanged = dockRowsChange.shown
+        tickDockBehind(prefs)
         tickDockSearch(prefs)
         dockBar?.let { bar ->
             placeDock(bar, prefs)

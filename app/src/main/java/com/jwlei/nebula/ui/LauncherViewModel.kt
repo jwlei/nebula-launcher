@@ -225,19 +225,24 @@ class LauncherViewModel(
     // from the stored prefs rather than the shown screen's. Nothing is done
     // to a widget the new rows or fold leave less room: it is drawn as tall
     // as fits and keeps its stored height (DockSpans.shown).
-    fun setDockRows(rows: Int) = reshapeDock(Pref.dockRows, rows)
+    // Expandable dock's switch changes the grid's rows too, and Dock rows
+    // may take the expanded size with it (DockExpandable.rowsWrites).
+    fun setDockRows(rows: Int) = reshapeDock { com.jwlei.nebula.data.DockExpandable.rowsWrites(it, rows) }
 
-    fun setDockExpandedRows(rows: Int) = reshapeDock(Pref.dockExpandedRows, rows)
+    fun setDockExpandable(on: Boolean) = reshapeDock { com.jwlei.nebula.data.DockExpandable.expandableWrites(it, on) }
 
-    private fun reshapeDock(spec: PrefSpec<Int>, value: Int) = persist {
+    fun setDockExpandedRows(rows: Int) = reshapeDock { listOf(PrefWrite(Pref.dockExpandedRows, rows)) }
+
+    private fun reshapeDock(writesFor: (LauncherPrefs) -> List<PrefWrite<*>>) = persist {
         val prefs = preferences.snapshot()
-        val next = com.jwlei.nebula.data.LauncherPreferences.applied(prefs, listOf(PrefWrite(spec, value)))
+        val writes = writesFor(prefs)
+        val next = com.jwlei.nebula.data.LauncherPreferences.applied(prefs, writes)
         val countOf = { screen: String ->
             com.jwlei.nebula.modes.ScreenLayouts.onScreen(prefs, screen).dock.dockCount
         }
         val from = com.jwlei.nebula.data.DockRows.rows(prefs)
         repository.regridDock(countOf, from, com.jwlei.nebula.data.DockRows.rows(next), prefs.dock.dockPages)
-        preferences.set(spec, value)
+        preferences.setAll(writes)
     }
 
     // OK commits both orientations together.

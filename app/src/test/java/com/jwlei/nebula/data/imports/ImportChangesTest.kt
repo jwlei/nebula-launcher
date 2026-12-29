@@ -51,7 +51,9 @@ class ImportChangesTest {
     @Test
     fun theDocksRowsNameTheDock() {
         assertEquals(setOf(ImportChange.DOCK), changes(before.withDock { copy(dockRows = 2) }))
-        assertEquals(setOf(ImportChange.DOCK), changes(before.withDock { copy(dockExpandedRows = 3) }))
+        assertEquals(setOf(ImportChange.DOCK), changes(before.withDock {
+            copy(dockExpandable = true, dockExpandedRows = 3)
+        }))
     }
 
     @Test

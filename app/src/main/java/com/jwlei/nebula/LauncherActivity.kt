@@ -955,7 +955,17 @@ class LauncherActivity :
     // so, a drag held over it, and the bar's move from one to the other.
     private val dockFold = com.jwlei.nebula.ui.DockFold(::onDockFoldChanged)
     private val dockFoldTouch = com.jwlei.nebula.ui.DockFoldTouch(dockFold)
-    private val dockFoldMotion by lazy { com.jwlei.nebula.ui.DockFoldMotion(binding.dockBar, binding.dockDim) }
+    private val dockFoldMotion by lazy {
+        com.jwlei.nebula.ui.DockFoldMotion(
+            binding.dockBar, binding.dockSwipeIndicator, binding.dockDim,
+            com.jwlei.nebula.ui.DockFoldMotion.Behind(
+                listOf(
+                    binding.workspacePager, binding.pageIndicator, binding.desktopSearchBar, binding.desktopSearchWidget
+                ),
+                windowBlur.source()
+            )
+        )
+    }
     private val dockFoldHover = com.jwlei.nebula.ui.DockFoldHover(dockFold) { block ->
         val run = Runnable(block)
         binding.dockBar.postDelayed(run, DOCK_HOVER_EXPAND_MS)
@@ -3749,22 +3759,23 @@ class LauncherActivity :
     // says, at once.
     private fun syncDockFold(prefs: LauncherPrefs) {
         val expandable = prefs.dock.dockEnabled && com.jwlei.nebula.data.DockRows.expandable(prefs)
-        val key = expandable to prefs.dock.dockCloseOnLaunch
+        val behind = com.jwlei.nebula.ui.DockBehind.dim(prefs) to com.jwlei.nebula.ui.DockBehind.blur(prefs)
+        val key = Triple(expandable, prefs.dock.dockCloseOnLaunch, behind)
         if (key == dockFoldPrefs) return
         dockFoldPrefs = key
         dockFold.set(expandable, prefs.dock.dockCloseOnLaunch)
-        dockFoldMotion.show(dockFold.expanded, ms = 0L)
+        dockFoldMotion.show(dockFold.expanded, ms = 0L, behind.first, behind.second)
         com.jwlei.nebula.ui.DockFoldSpeech.sync(binding.dockBar, dockFold, expandable)
     }
 
-    private var dockFoldPrefs: Pair<Boolean, Boolean>? = null
+    private var dockFoldPrefs: Triple<Boolean, Boolean, Pair<Int, Int>>? = null
 
     // The one place the dock's fold is drawn from (DockFold.onChanged).
     private fun onDockFoldChanged(expanded: Boolean) {
         val prefs = viewModel.state.value.prefs
         dockFoldMotion.show(
             expanded, Animations.duration(prefs, DOCK_FOLD_MS),
-            com.jwlei.nebula.ui.DockFold.shadePercent(prefs)
+            com.jwlei.nebula.ui.DockBehind.dim(prefs), com.jwlei.nebula.ui.DockBehind.blur(prefs)
         )
         syncSwipeArrow(prefs)
         com.jwlei.nebula.ui.DockFoldSpeech.sync(binding.dockBar, dockFold, expandable = true)

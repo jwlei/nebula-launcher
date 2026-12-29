@@ -39,6 +39,7 @@ data class NeededRow(
             R.string.needs_animations_off to NeededRow(R.string.disable_animations, R.string.group_animations),
             R.string.needs_dock to NeededRow(R.string.dock_enabled, R.string.settings_section_dock),
             R.string.needs_bar_by_dock to NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),
+            R.string.dock_expandable_all_rows to NeededRow(R.string.dock_rows),
             R.string.needs_bar_off_dock_bottom to
                 NeededRow(R.string.search_bar_place, R.string.desktop_search_bar),
             R.string.needs_drawer_search_bar to NeededRow(R.string.search_bar_show, R.string.drawer_search_bar),
@@ -65,7 +66,8 @@ data class NeededRow(
         // The reasons that are the phone's nature, or a widget's place on the
         // home screen: these rows take no tap.
         val LEADS_NOWHERE: Set<Int> = setOf(
-            R.string.needs_wide_screen, R.string.needs_built_in_bar, R.string.folder_behind_blur_unsupported
+            R.string.needs_wide_screen, R.string.needs_built_in_bar, R.string.folder_behind_blur_unsupported,
+            R.string.dock_behind_blur_unsupported
         )
     }
 }

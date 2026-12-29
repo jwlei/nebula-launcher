@@ -26,7 +26,8 @@ internal object ActionNeeds {
         !serviceOn && service(action, prefs) -> R.string.gestures_need_accessibility
         action == GestureAction.OPEN_FEED && !prefs.feed.feedEnabled -> R.string.action_feed_is_off
         action in DOCK && !prefs.dock.dockEnabled -> R.string.action_dock_is_off
-        action == GestureAction.EXPAND_DOCK && !DockRows.expandable(prefs) -> R.string.action_dock_no_expand
+        action == GestureAction.EXPAND_DOCK && !prefs.dock.dockExpandable -> R.string.action_dock_no_expand
+        action == GestureAction.EXPAND_DOCK && !DockRows.expandable(prefs) -> R.string.dock_expandable_all_rows
         else -> null
     }
 

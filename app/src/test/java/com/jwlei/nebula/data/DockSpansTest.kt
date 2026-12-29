@@ -433,7 +433,8 @@ class DockSpansTest {
 
     @Test
     fun theGridOfThePrefsHasTheRowsAlwaysShowingAsItsFold() {
-        val folding = DockSpans.Grid.of(LauncherPrefs(dock = DockPrefs(dockRows = 2, dockExpandedRows = 5)))
+        val expands = DockPrefs(dockRows = 2, dockExpandable = true, dockExpandedRows = 5)
+        val folding = DockSpans.Grid.of(LauncherPrefs(dock = expands))
         assertEquals(5 to 2, folding.rows to folding.fold)
         val plain = DockSpans.Grid.of(LauncherPrefs(dock = DockPrefs(dockRows = 3)))
         assertEquals(3 to 3, plain.rows to plain.fold)

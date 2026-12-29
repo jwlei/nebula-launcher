@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import androidx.core.view.children
 import com.jwlei.nebula.data.DockRows
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.DockBehind
 import com.jwlei.nebula.ui.DockGridLayout
 
 // Nebula: the dock page's preview at the screen's width: the dock, with the
@@ -104,9 +105,11 @@ internal object DockRowsFit {
 // Nebula: whether the dock's rows are what was changed last on the dock's
 // page: its preview then shows the whole of the dock it draws. That is the
 // folded dock, the rows always showing (Dock rows), and the expanded one
-// while Rows when expanded is what was changed, to a size the dock expands
-// to. Another change, folding the preview or leaving the page brings the
-// folded dock at its real size back.
+// while Expandable dock turned on, Rows when expanded or Behind the expanded
+// dock (its choice or either bar, DockBehind) is what was changed, on a dock
+// that expands: the preview's home screen is then darkened and blurred
+// behind it as the real one is. Another change, folding the preview or
+// leaving the page brings the folded dock at its real size back.
 internal class DockRowsChange {
     private var last: LauncherPrefs? = null
 
@@ -133,8 +136,10 @@ internal class DockRowsChange {
             before != prefs -> {
                 val folded = DockRows.shown(before) != DockRows.shown(prefs)
                 val whole = DockRows.rows(before) != DockRows.rows(prefs)
-                shown = folded || whole
-                expanded = whole && !folded && DockRows.expandable(prefs)
+                val behind = DockBehind.dim(before) != DockBehind.dim(prefs) ||
+                    DockBehind.blur(before) != DockBehind.blur(prefs)
+                shown = folded || whole || behind
+                expanded = (whole || behind) && !folded && DockRows.expandable(prefs)
             }
         }
     }

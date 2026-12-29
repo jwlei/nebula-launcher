@@ -6,9 +6,11 @@ import com.jwlei.nebula.modes.LauncherModes
 // rank page * perPage + row * dockCount + column, so with one row a rank
 // means what it always has. Row 0 is the bottom row, the one a single-row
 // dock has; the rows added go above it (ui/DockGridLayout).
-// The dock can fold: pref dockRows is the rows always showing, the bottom
-// ones, and dockExpandedRows the rows of the whole dock, the rest shown above
-// them while it is expanded (ui/DockFold). Items are stored on the whole
+// The dock can fold, with Expandable dock on (pref dockExpandable): pref
+// dockRows is the rows always showing, the bottom ones, and dockExpandedRows
+// the rows of the whole dock, the rest shown above them while it is expanded
+// (ui/DockFold). Off, the dock is its dockRows rows, up to five all the same,
+// and dockExpandedRows waits as stored. Items are stored on the whole
 // dock's grid, so the fold is only which rows are drawn; a widget stays on
 // one side of it (DockSpans.Grid.fold).
 object DockRows {
@@ -16,13 +18,18 @@ object DockRows {
     const val MAX = 5
 
     // The grid's rows, the whole dock's: what every rank is counted with.
-    fun rows(prefs: LauncherPrefs): Int = maxOf(shown(prefs), prefs.dock.dockExpandedRows.coerceIn(0, MAX))
+    fun rows(prefs: LauncherPrefs): Int =
+        if (prefs.dock.dockExpandable) {
+            maxOf(shown(prefs), prefs.dock.dockExpandedRows.coerceIn(0, MAX))
+        } else {
+            shown(prefs)
+        }
 
     // The rows of the folded dock, which always show.
     fun shown(prefs: LauncherPrefs): Int = prefs.dock.dockRows.coerceIn(1, MAX)
 
-    // Whether there are rows to expand to: an expanded size not above the
-    // rows always showing is a dock that doesn't fold.
+    // Whether there are rows to expand to: the switch on, and an expanded
+    // size above the rows always showing.
     fun expandable(prefs: LauncherPrefs): Boolean = rows(prefs) > shown(prefs)
 
     fun perPage(prefs: LauncherPrefs): Int = perPage(prefs.dock.dockCount, rows(prefs))

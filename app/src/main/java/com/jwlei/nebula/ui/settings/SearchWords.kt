@@ -50,7 +50,7 @@ internal object SearchWords {
         R.string.drawer_dock to listOf(R.string.drop_overlap),
         R.string.dock_count_keywords to listOf(R.string.dock_columns),
         R.string.dock_overlay_keywords to listOf(R.string.dock_overlay),
-        R.string.dock_expanded_rows_keywords to listOf(R.string.dock_expanded_rows),
+        R.string.dock_expandable_keywords to listOf(R.string.dock_expandable),
         // The ends' own words, which the titles were made of in Norwegian.
         R.string.tab_bar_top to listOf(R.string.dock_padding_top, R.string.dock_bg_padding_top),
         R.string.tab_bar_bottom to listOf(R.string.dock_padding_bottom, R.string.dock_bg_padding_bottom),
