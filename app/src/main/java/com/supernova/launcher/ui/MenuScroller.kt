@@ -36,6 +36,9 @@ internal class MenuScroller(context: Context, wear: MenuHintPaint.Wear, speed: F
     // edge, and where along it. Null for none.
     var pointer: Pair<Boolean, Float>? = null
 
+    // A fold opened or closed: to its rows, or back to where the menu stood.
+    val folds = FoldGlide(this, speed)
+
     private val paint = MenuHintPaint(this, wear)
     private val bar = ScrollbarFade(this, held = { false }, durationMs = { (Motion.SHORT_MS * speed).toLong() })
 
@@ -67,9 +70,10 @@ internal class MenuScroller(context: Context, wear: MenuHintPaint.Wear, speed: F
     fun fit(room: Int): Int {
         val rows = (getChildAt(0) as? LinearLayout)?.takeIf { look == MenuHintLook.CUT_ROW } ?: return room
         val least = (LEAST_DP * resources.displayMetrics.density).toInt()
+        val scrolled = folds.target(room) ?: scrollY
         // The menu's own foot is above the room for the pills' shadows.
         return rimPx + MenuCutRow.height(
-            MenuCutRow.rows(rows), rows.measuredHeight - rimPx, room - rimPx, scrollY, least
+            MenuCutRow.rows(rows), rows.measuredHeight - rimPx, room - rimPx, scrolled, least
         )
     }
 
@@ -82,6 +86,7 @@ internal class MenuScroller(context: Context, wear: MenuHintPaint.Wear, speed: F
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
+        folds.laidOut()
         // As the menu opens, and as a fold in it makes it longer.
         if (hidden().any) bar.used()
         invalidate()

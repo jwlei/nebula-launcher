@@ -466,7 +466,7 @@ class SupernovaPopupMenu(
     private var placed: Placement? = null
 
     // The rows that open others under them (Add to, More shortcuts).
-    private val folds = MenuFolds(subTextColor, speed, opensUp = { placed?.above == true }, ::refit)
+    private val folds = MenuFolds(subTextColor, speed, scroller, opensUp = { placed?.above == true }, ::refit)
 
     private fun refit() {
         val at = placed ?: return

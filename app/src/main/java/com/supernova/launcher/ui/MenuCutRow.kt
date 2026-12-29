@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.children
@@ -20,6 +21,16 @@ internal object MenuCutRow {
         // It fits, or stands at its end: nothing below to hint at.
         if (from + room >= content) return room
         return rows.map { (it.first + it.last) / 2 - from }.lastOrNull { it in least..room } ?: room
+    }
+
+    // A row's top in all, the menu's rows, once measured: in a card or on
+    // tiles too.
+    fun top(row: View, all: View): Int {
+        if (row === all) return 0
+        val group = row.parent as ViewGroup
+        val over = group.children.takeWhile { it !== row }.filterNot { it.isGone }
+            .sumOf { it.marginTop + it.measuredHeight + it.marginBottom }
+        return top(group, all) + group.paddingTop + over + row.marginTop
     }
 
     // Where the menu's rows are once measured, those in a card or on tiles
