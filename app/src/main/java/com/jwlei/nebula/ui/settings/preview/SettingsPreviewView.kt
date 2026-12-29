@@ -1675,7 +1675,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 dockBare = !bg, slot = slot,
                 arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
-                barHeight = barHeight
+                barHeight = barHeight,
+                barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
+                dockIconFoot = frame.padBottom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
+                barFoot = com.jwlei.nebula.ui.SearchBarFoot.px(searchConfig, density)
             )
         )
         (bar.layoutParams as? MarginLayoutParams)?.let { params ->

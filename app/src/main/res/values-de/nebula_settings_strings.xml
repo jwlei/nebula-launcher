@@ -896,6 +896,10 @@
     <string name="home_room_top">Abstand über dem Raster</string>
     <string name="home_room_bottom">Abstand unter dem Raster</string>
     <string name="home_room_bottom_note">Bis zum Dock oder zur Suchleiste. Die Seitenanzeige behält ihren Platz.</string>
+    <string name="home_spacing">Abstände</string>
+    <string name="home_room_between">Abstand Dock zu Suchleiste</string>
+    <string name="home_room_below_dock">Abstand unter dem Dock</string>
+    <string name="home_room_below_bar">Abstand unter der Suchleiste</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
     <string name="drop_overlap">Überlappende Apps und Widgets</string>
     <string name="drop_overlap_none">Nicht erlaubt</string>

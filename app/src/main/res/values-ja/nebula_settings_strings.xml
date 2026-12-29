@@ -888,6 +888,10 @@
     <string name="home_room_top">グリッドの上の余白</string>
     <string name="home_room_bottom">グリッドの下の余白</string>
     <string name="home_room_bottom_note">ドックまたは検索バーまでの間隔です。ページインジケーターの場所は確保されます。</string>
+    <string name="home_spacing">間隔</string>
+    <string name="home_room_between">ドックと検索バーの間隔</string>
+    <string name="home_room_below_dock">ドックの下の余白</string>
+    <string name="home_room_below_bar">検索バーの下の余白</string>
     <string name="drag_actions">ドラッグ中に操作を表示</string>
     <string name="drop_overlap">アプリとウィジェットの重なり</string>
     <string name="drop_overlap_none">許可しない</string>

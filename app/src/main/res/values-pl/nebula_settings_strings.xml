@@ -912,6 +912,10 @@
     <string name="home_room_top">Odstęp nad siatką</string>
     <string name="home_room_bottom">Odstęp pod siatką</string>
     <string name="home_room_bottom_note">Do docku lub paska wyszukiwania. Wskaźnik stron zachowuje swoje miejsce.</string>
+    <string name="home_spacing">Odstępy</string>
+    <string name="home_room_between">Odstęp docku od paska wyszukiwania</string>
+    <string name="home_room_below_dock">Odstęp pod dockiem</string>
+    <string name="home_room_below_bar">Odstęp pod paskiem wyszukiwania</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
     <string name="drop_overlap">Nakładanie się aplikacji i widżetów</string>
     <string name="drop_overlap_none">Niedozwolone</string>

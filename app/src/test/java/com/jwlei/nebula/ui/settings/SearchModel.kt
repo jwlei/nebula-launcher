@@ -139,10 +139,17 @@ internal object SearchModel {
         link(R.string.widgets_page),
         label(R.string.group_layout),
         row(R.string.desktop_grid).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.icons_between_cells),
-        row(R.string.padding_margins),
+        row(R.string.home_spacing),
         row(R.string.home_room_sides).nested(),
         row(R.string.home_room_top).nested(),
-        row(R.string.home_room_bottom).searchableBy(R.string.search_bar_gap_keywords).nested(),
+        row(R.string.home_room_bottom).nested(),
+        // Down the screen from there (HomeChromeRows), each hidden but where it acts.
+        row(R.string.home_room_between).searchableBy(R.string.search_bar_gap_keywords)
+            .hiddenWhen { HomeChromeRows.notStacked(it) }.nested(),
+        row(R.string.home_room_below_dock).searchableBy(R.string.search_bar_gap_keywords)
+            .hiddenWhen { HomeChromeRows.dockNotLowest(it) }.nested(),
+        row(R.string.home_room_below_bar).searchableBy(R.string.search_bar_gap_keywords)
+            .hiddenWhen { HomeChromeRows.barNotLowest(it) }.nested(),
         link(R.string.launcher_style),
         label(R.string.group_icons_labels),
         link(R.string.settings_section_icons),
@@ -356,7 +363,6 @@ internal object SearchModel {
     // Each bar's own (SearchBarRooms), each hidden but at its place.
     private fun gaps(surface: SurfaceId): List<SettingItem> =
         if (surface != SurfaceId.SEARCH_BAR) drawerGaps() else listOf(
-            R.string.search_bar_dock_gap to SearchBarPlacement.DOCK_ABOVE,
             R.string.search_bar_top_gap to SearchBarPlacement.TOP
         ).map { (title, place) ->
             row(title).searchableBy(R.string.search_bar_gap_keywords)

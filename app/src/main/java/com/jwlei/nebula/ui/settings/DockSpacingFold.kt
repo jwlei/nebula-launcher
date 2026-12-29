@@ -7,18 +7,21 @@ import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula (H2): the Dock page's "Padding & margins", one fold: its margins,
-// the background's side one before the bottom one that waits on it, then the
-// icons' room (side, top, bottom) and, with a background, how far that
+// the background's side one, then a row that leads to the bottom one on the
+// Home screen page (Space below dock, HomeChromeRows), then the icons' room
+// (side, top, bottom) and, with a background, how far that
 // reaches over and under them. The icons' side is
 // one row over the two values the page had a row each for (DockSidePadding).
 internal object DockSpacingFold {
 
     // barUnder: why a row does nothing while the search bar is under the dock.
+    // below: the row that leads to Space below dock.
     fun rows(
         context: Context,
         viewModel: LauncherViewModel,
         bgHidden: (LauncherPrefs) -> SettingItem.HiddenBy?,
-        barUnder: (LauncherPrefs) -> Int?
+        barUnder: (LauncherPrefs) -> Int?,
+        below: SettingItem
     ): List<SettingItem> {
         val spacing = SpacingRows(context, viewModel)
         val (side, reach) = spacing.dockBackground().mapIndexed { index, row ->
@@ -35,7 +38,7 @@ internal object DockSpacingFold {
             R.string.padding_margins,
             summary = { summary(context, it) },
             rows = listOf(SettingsFold.label(R.string.widget_margin)) + side + listOf(
-                spacing.dockBottomMargin(barUnder),
+                below,
                 SettingsFold.label(R.string.dock_spacing_icons)
             ) + spacing.dockIcons() +
                 SettingsFold.label(R.string.dock_spacing_background) { bgHidden(it) == null } +

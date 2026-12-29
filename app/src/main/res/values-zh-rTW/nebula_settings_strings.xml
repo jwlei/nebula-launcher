@@ -887,6 +887,10 @@
     <string name="home_room_top">網格上方的空間</string>
     <string name="home_room_bottom">網格下方的空間</string>
     <string name="home_room_bottom_note">到 Dock 或搜尋列的距離。頁面指示器會保留自己的位置。</string>
+    <string name="home_spacing">間距</string>
+    <string name="home_room_between">Dock 與搜尋列的間距</string>
+    <string name="home_room_below_dock">Dock 下方的空間</string>
+    <string name="home_room_below_bar">搜尋列下方的空間</string>
     <string name="drag_actions">拖曳時顯示操作</string>
     <string name="drop_overlap">應用程式和小工具重疊</string>
     <string name="drop_overlap_none">不允許</string>

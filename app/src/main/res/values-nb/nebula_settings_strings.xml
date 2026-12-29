@@ -918,6 +918,10 @@
     <string name="home_room_top">Avstand over rutenettet</string>
     <string name="home_room_bottom">Avstand under rutenettet</string>
     <string name="home_room_bottom_note">Ned til dokken eller søkefeltet. Sideindikatoren beholder plassen sin.</string>
+    <string name="home_spacing">Avstander</string>
+    <string name="home_room_between">Avstand mellom dokk og søkefelt</string>
+    <string name="home_room_below_dock">Avstand under dokken</string>
+    <string name="home_room_below_bar">Avstand under søkefeltet</string>
     <string name="drag_actions">Vis handlinger mens du drar</string>
     <string name="drop_overlap">Overlappende apper og moduler</string>
     <string name="drop_overlap_none">Ikke tillatt</string>

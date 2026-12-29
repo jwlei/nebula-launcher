@@ -20,7 +20,7 @@ import com.jwlei.nebula.ui.theme.SurfaceSpacing
 // (SurfaceTemplate): each bar's corner and height, kept in its bar's settings
 // (searchBarConfig), and its side margin. The home bar's top and bottom are the
 // dock's and the screen's (BottomChrome): in place of margins there it has its
-// distance from the one it is placed by (gaps), and the drawer's has its
+// distance from the top while it is there (topGap), and the drawer's has its
 // distance from the end of the screen it is at (drawerGaps).
 internal class SearchBarRooms(private val context: Context, private val rows: SettingsCatalogue.Rows) {
 
@@ -32,41 +32,17 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
     )
 
-    // Its distance from the dock or the top (SearchBarGap), the one row of the
-    // two that its place has.
-    val gaps: List<SettingItem> = listOf(
-        gap(
-            R.string.search_bar_dock_gap, SearchBarPlacement.DOCK_ABOVE, SearchBarGap::dock,
-            { prefs, bar, dp -> SearchBarGap.withDock(bar, prefs, dp) },
-            max = SearchBarGap::dockMax
-        )
-            // By what is stored: unset, the number read goes with the dock's
-            // background and padding, which is no change to this row.
-            .resettable(
-                RowReset.of({ SearchBarPrefs.desktopBar(it).dockGap }) { stored ->
-                    rows.editDesktopBar { it.copy(dockGap = stored) }
-                }
-            )
-            .hiddenWhen { needsOn(R.string.dock_enabled, !it.dock.dockEnabled, R.string.settings_section_dock) },
-        gap(
-            R.string.search_bar_top_gap, SearchBarPlacement.TOP, { SearchBarGap.top(SearchBarPrefs.desktopBar(it)) },
-            { _, bar, dp -> SearchBarGap.withTop(bar, dp) }
-        )
-    )
-
-    private fun gap(
-        @StringRes title: Int,
-        place: SearchBarPlacement,
-        get: (LauncherPrefs) -> Int,
-        with: (LauncherPrefs, DesktopSearchBarConfig, Int) -> DesktopSearchBarConfig,
-        max: ((LauncherPrefs) -> Int)? = null
-    ): SettingItem = SettingItem.Slider(
-        title, min = 0, max = SearchBarGap.MAX_DP,
-        get = get,
-        set = { v -> rows.prefs.let { now -> rows.editDesktopBar { with(now, it, v) } } },
+    // Its distance from the top (SearchBarGap), while it is placed there. Its
+    // distances from the dock and from the navigation bar are on the Home
+    // screen page, with the rest of what stands down that screen
+    // (HomeChromeRows).
+    val topGap: SettingItem = SettingItem.Slider(
+        R.string.search_bar_top_gap, min = 0, max = SearchBarGap.MAX_DP,
+        get = { SearchBarGap.top(SearchBarPrefs.desktopBar(it)) },
+        set = { v -> rows.editDesktopBar { SearchBarGap.withTop(it, v) } },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { with(p, it, v) } }
-    ).apply { maxBy = max }.hiddenWhen { gapHidden(it, place) }.searchableBy(R.string.search_bar_gap_keywords)
+        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { SearchBarGap.withTop(it, v) } }
+    ).hiddenWhen { gapHidden(it, SearchBarPlacement.TOP) }.searchableBy(R.string.search_bar_gap_keywords)
 
     // How tall each bar is drawn (SearchBarHeight).
     val homeHeight: SettingItem = height(

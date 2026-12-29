@@ -10,11 +10,12 @@ import com.jwlei.nebula.ui.GridRoom
 import com.jwlei.nebula.ui.LauncherViewModel
 
 // Nebula: the room round the home screen's grid, in a fold: at the sides, over
-// it, and under it to the dock or the search bar (GridRoom).
+// it, and under it to the dock or the search bar (GridRoom). more: the rows
+// that go on down the screen from there (HomeChromeRows).
 internal class HomeRoomRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
-    fun fold(): List<SettingItem> = SettingsFold.of(
-        R.string.padding_margins,
+    fun fold(more: List<SettingItem> = emptyList()): List<SettingItem> = SettingsFold.of(
+        R.string.home_spacing,
         summary = {
             SettingsFold.named(
                 context,
@@ -23,7 +24,7 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
                 R.string.tab_bar_bottom to GridRoom.bottom(it)
             )
         },
-        rows = listOf(sides, top, bottom)
+        rows = listOf(sides, top, bottom) + more
     )
 
     private val sides = SettingItem.Slider(
@@ -54,7 +55,6 @@ internal class HomeRoomRows(private val context: Context, private val viewModel:
         .resettable(
             RowReset.of({ it.home.desktopPaddingBottom }) { viewModel.set(Pref.desktopPaddingBottom, it) }
         )
-        .searchableBy(R.string.search_bar_gap_keywords)
 
     private fun inDp(dp: Int): String = context.getString(R.string.padding_dp_value, dp)
 

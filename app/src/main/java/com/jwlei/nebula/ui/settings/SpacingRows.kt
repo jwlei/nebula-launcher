@@ -6,7 +6,6 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
-import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DockFrame
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.Spacing
@@ -14,8 +13,7 @@ import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: the bars for room in and around a surface (SurfaceSpacing): the
-// dock's padding and margins, and Search by index's gap. Always on their page;
-// greyed where the dock's background leaves no edge to keep clear of.
+// dock's padding and margins, and Search by index's gap.
 class SpacingRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
     fun dockIcons(): List<SettingItem> = listOf(
@@ -35,13 +33,13 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         )
     )
 
-    // The dock's gap to the screen's bottom. barUnder: why it does nothing
-    // while the search bar is under the dock, which then stands on the bar
-    // whatever its background's edges (BottomChrome, DockShape.edges).
-    fun dockBottomMargin(barUnder: (LauncherPrefs) -> Int?): SettingItem = row(
-        R.string.margin_bottom, 0..SurfaceSpacing.MARGIN_MAX,
+    // The dock's gap to the navigation bar: Space below dock, on the Home
+    // screen page, which shows it while the dock is the lowest thing and its
+    // background leaves an edge to keep clear (HomeChromeRows).
+    fun dockBottomMargin(): SettingItem = row(
+        R.string.home_room_below_dock, 0..SurfaceSpacing.MARGIN_MAX,
         SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) })
-    ).blockedWhen(barUnder).waitsOnFloatingDock(barUnder)
+    )
 
     // The background's own room, apart from the icons' (DockFrame): its gap
     // to the screen's sides, 0 for edge to edge, and how far it reaches over
@@ -67,14 +65,6 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         R.string.index_gap, 0..INDEX_GAP_MAX,
         { SurfaceSpacing.index(it).gap }, set(SurfaceId.INDEX) { dp -> copy(gap = dp) }
     )
-
-    // A background that runs to the screen's edges rests on the navigation
-    // bar, or runs under it, so nothing is under it to keep clear of.
-    private fun SettingItem.waitsOnFloatingDock(barUnder: (LauncherPrefs) -> Int?): SettingItem {
-        fun free(prefs: LauncherPrefs) = prefs.dock.dockBgStyle != DockBgStyle.NONE && barUnder(prefs) == null
-        return waitsOn(R.string.dock_bg_margin_side) { free(it) && DockFrame.bgSide(it) == 0 }
-            .waitsOn(R.string.dock_bg_behind_nav) { free(it) && it.dock.dockBgBehindNav }
-    }
 
     // Each dock bar first writes down what the background and icons show
     // (DockFrame.pin), so moving one leaves the other where it is.

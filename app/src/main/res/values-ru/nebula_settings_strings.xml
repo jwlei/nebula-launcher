@@ -912,6 +912,10 @@
     <string name="home_room_top">Место над сеткой</string>
     <string name="home_room_bottom">Место под сеткой</string>
     <string name="home_room_bottom_note">До док-панели или строки поиска. Индикатор страниц сохраняет своё место.</string>
+    <string name="home_spacing">Расстояния</string>
+    <string name="home_room_between">Место между док-панелью и поиском</string>
+    <string name="home_room_below_dock">Место под док-панелью</string>
+    <string name="home_room_below_bar">Место под строкой поиска</string>
     <string name="drag_actions">Показывать действия при перетаскивании</string>
     <string name="drop_overlap">Наложение приложений и виджетов</string>
     <string name="drop_overlap_none">Запрещено</string>

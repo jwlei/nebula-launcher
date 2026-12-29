@@ -4124,7 +4124,10 @@ class LauncherActivity :
                 sideBySide = sideBySide,
                 dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
-                barHeight = barHeight
+                barHeight = barHeight,
+                barGapUnder = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
+                dockIconFoot = padBottom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
+                barFoot = com.jwlei.nebula.ui.SearchBarFoot.px(barConfig, density)
             )
         )
         val dockParams = binding.dockBar.layoutParams as ViewGroup.MarginLayoutParams

@@ -904,6 +904,10 @@
     <string name="home_room_top">Spazio sopra la griglia</string>
     <string name="home_room_bottom">Spazio sotto la griglia</string>
     <string name="home_room_bottom_note">Fino al dock o alla barra di ricerca. L’indicatore di pagina mantiene il suo spazio.</string>
+    <string name="home_spacing">Spaziatura</string>
+    <string name="home_room_between">Spazio tra dock e barra di ricerca</string>
+    <string name="home_room_below_dock">Spazio sotto il dock</string>
+    <string name="home_room_below_bar">Spazio sotto la barra di ricerca</string>
     <string name="drag_actions">Mostra azioni durante il trascinamento</string>
     <string name="drop_overlap">Sovrapposizione di app e widget</string>
     <string name="drop_overlap_none">Non consentito</string>

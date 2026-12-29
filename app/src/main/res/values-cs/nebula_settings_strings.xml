@@ -911,6 +911,10 @@
     <string name="home_room_top">Místo nad mřížkou</string>
     <string name="home_room_bottom">Místo pod mřížkou</string>
     <string name="home_room_bottom_note">Až k doku nebo vyhledávacímu poli. Indikátor stránky si své místo ponechá.</string>
+    <string name="home_spacing">Rozestupy</string>
+    <string name="home_room_between">Místo mezi dokem a vyhledáváním</string>
+    <string name="home_room_below_dock">Místo pod dokem</string>
+    <string name="home_room_below_bar">Místo pod vyhledávacím polem</string>
     <string name="drag_actions">Zobrazovat akce při přetahování</string>
     <string name="drop_overlap">Překrývání aplikací a widgetů</string>
     <string name="drop_overlap_none">Nepovoleno</string>

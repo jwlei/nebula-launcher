@@ -1,12 +1,15 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.BottomChrome.BarSlot
+import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: how far the home search bar stands from what it is placed by: the
-// dock under it, or the status bar over it. The dock's is from its
-// background's top edge, or with no background from its top icons, the first
-// thing seen there. Each place keeps its own, so moving the bar brings no gap
-// over that was picked against the other.
+// dock it is stacked with, or the status bar over it. The dock's is from its
+// background's edge, or with no background from its nearest icons, the first
+// thing seen there, and is the one gap whichever of the two is on top. Each
+// place keeps its own, so moving the bar brings no gap over that was picked
+// against the other; its distance from the navigation bar is SearchBarFoot's.
 internal object SearchBarGap {
 
     // The sliders' top; the dock's can be further out (dockMax).
@@ -25,13 +28,22 @@ internal object SearchBarGap {
     // later, smaller Top padding doesn't pull it in.
     private const val STORED_MAX_DP = DOCK_DP + ICON_ROOM_DP + DockFrame.PADDING_MAX
 
-    // What an unset gap to the dock comes to with this dock.
-    fun dockUnset(prefs: LauncherPrefs): Int =
-        if (prefs.dock.dockBgStyle != DockBgStyle.NONE) {
-            DOCK_DP
-        } else {
-            DOCK_DP + ICON_ROOM_DP + prefs.dock.dockPaddingV.coerceIn(0, DockFrame.PADDING_MAX)
+    // What an unset gap to the dock comes to with this dock, on the side of
+    // it the bar is at.
+    // Under the dock its icons are what stay put, so a background that
+    // reaches its own way under them changes the gap to it (the frame's lift,
+    // in dp at a density of 1).
+    fun dockUnset(prefs: LauncherPrefs): Int {
+        val under = SearchBarFoot.slot(prefs) == BarSlot.BELOW_DOCK
+        val padding = if (under) SurfaceSpacing.dockBottomPadding(prefs) else prefs.dock.dockPaddingV
+        return when {
+            prefs.dock.dockBgStyle == DockBgStyle.NONE ->
+                DOCK_DP + ICON_ROOM_DP + padding.coerceIn(0, DockFrame.PADDING_MAX)
+            under -> (DOCK_DP + DockFrame.of(prefs, 1f, edgeToEdge = false, behindNav = false).lift)
+                .coerceIn(0, STORED_MAX_DP)
+            else -> DOCK_DP
         }
+    }
 
     // The dock slider's top: a bar can always go back to where it began.
     fun dockMax(prefs: LauncherPrefs): Int = maxOf(MAX_DP, dockUnset(prefs))

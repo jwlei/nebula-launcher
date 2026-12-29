@@ -94,6 +94,9 @@ internal object OldNames {
         R.string.home_room_sides to R.string.was_home_room_sides,
         R.string.home_room_top to R.string.was_home_room_ends,
         R.string.home_room_bottom to R.string.was_home_room_ends,
+        // The rows these were on the home search bar's page and the Dock page.
+        R.string.home_room_between to R.string.search_bar_dock_gap,
+        R.string.home_room_below_dock to R.string.margin_bottom,
         R.string.home_steps_back to R.string.was_home_steps_back,
         R.string.drag_actions to R.string.was_drag_actions,
         R.string.drop_overlap to R.string.was_drop_overlap,

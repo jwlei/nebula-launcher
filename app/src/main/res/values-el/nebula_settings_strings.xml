@@ -896,6 +896,10 @@
     <string name="home_room_top">Χώρος πάνω από το πλέγμα</string>
     <string name="home_room_bottom">Χώρος κάτω από το πλέγμα</string>
     <string name="home_room_bottom_note">Έως το Dock ή τη γραμμή αναζήτησης. Η ένδειξη σελίδας διατηρεί τον χώρο της.</string>
+    <string name="home_spacing">Αποστάσεις</string>
+    <string name="home_room_between">Χώρος μεταξύ Dock και αναζήτησης</string>
+    <string name="home_room_below_dock">Χώρος κάτω από το Dock</string>
+    <string name="home_room_below_bar">Χώρος κάτω από την αναζήτηση</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
     <string name="drop_overlap">Επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
     <string name="drop_overlap_none">Δεν επιτρέπεται</string>

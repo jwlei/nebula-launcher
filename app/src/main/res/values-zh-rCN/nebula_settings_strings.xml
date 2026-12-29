@@ -888,6 +888,10 @@
     <string name="home_room_top">网格上方的边距</string>
     <string name="home_room_bottom">网格下方的边距</string>
     <string name="home_room_bottom_note">到 Dock 栏或搜索栏的距离。页面指示器会保留自己的位置。</string>
+    <string name="home_spacing">间距</string>
+    <string name="home_room_between">Dock 栏与搜索栏的间距</string>
+    <string name="home_room_below_dock">Dock 栏下方的边距</string>
+    <string name="home_room_below_bar">搜索栏下方的边距</string>
     <string name="drag_actions">拖动时显示操作</string>
     <string name="drop_overlap">应用和微件重叠</string>
     <string name="drop_overlap_none">不允许</string>

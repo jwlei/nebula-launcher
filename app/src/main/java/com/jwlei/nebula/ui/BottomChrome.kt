@@ -74,7 +74,15 @@ internal object BottomChrome {
         val barHeight: Int = SEARCH_BAR_HEIGHT_DP,
         // Nebula: pagePadding is the whole room under the grid (GridRoom), with
         // no band of the bar's in it.
-        val pageRoomSet: Boolean = false
+        val pageRoomSet: Boolean = false,
+        // Nebula: a below-dock bar's gap to the dock, in px (null: the band's),
+        // and from the dock's bottom edge up to its icons' bottom, which that
+        // gap is measured by.
+        val barGapUnder: Int? = null,
+        val dockIconFoot: Int = 0,
+        // Nebula: how far the lowest bar stands over the navigation bar, in px
+        // (null: where its band puts it, SearchBarFoot).
+        val barFoot: Int? = null
     )
 
     class Result(
@@ -108,13 +116,20 @@ internal object BottomChrome {
         // instead of margin: the slab runs to the window edge, the icons stay
         // above the bar.
         val sharedRow = s.sideBySide && slot != null
+        // Nebula: a bar under the dock stands in its band, or as far over the
+        // navigation bar as it is set to (barFoot), and the dock stands on it:
+        // by the band, or by a gap of the bar's own (gapUnder), which is to
+        // the background's edge, so the lift that edge has is not added.
+        val barFloor = (s.barFoot ?: barMargin) + s.navInset
+        val ownGap = gapUnder(s).takeIf { slot == BarSlot.BELOW_DOCK && !sharedRow }
+        val dockLift = if (ownGap == null) s.dockLift else 0
         val dockBottom = when {
             sharedRow -> dp(10) + s.navInset
-            slot == BarSlot.BELOW_DOCK -> barMargin + dp(s.barHeight) + barToDock + s.navInset
+            slot == BarSlot.BELOW_DOCK -> barFloor + dp(s.barHeight) + (ownGap ?: barToDock)
             s.dockBehindNav -> 0
             s.dockFullBleed -> s.navInset
             else -> (s.dockMargin ?: dp(10)) + s.navInset
-        }.let { if (s.dockBehindNav) it else (it + s.dockLift).coerceAtLeast(0) }
+        }.let { if (s.dockBehindNav) it else (it + dockLift).coerceAtLeast(0) }
         // Where the dock's top edge sits, and the one number everything
         // stacked on the dock is spaced from.
         val dockTop = dockBottom + s.dockHeight
@@ -137,8 +152,8 @@ internal object BottomChrome {
                 s.landscape -> dp(DOCK_SEARCH_BAR_GAP_DP)
                 else -> dp(BAR_BAND_TO_DOCK_DP) + barMargin
             }
-            BarSlot.BELOW_DOCK -> barMargin + s.navInset
-            BarSlot.BOTTOM -> (if (s.landscape) dp(16) else barMargin) + s.navInset
+            BarSlot.BELOW_DOCK -> barFloor
+            BarSlot.BOTTOM -> (s.barFoot ?: if (s.landscape) dp(16) else barMargin) + s.navInset
             BarSlot.TOP, null -> dp(16) + s.navInset
         }
         val barEdge = barBottom + dp(s.barHeight)
@@ -224,6 +239,17 @@ internal object BottomChrome {
         }
         val indicatorBottom = indicatorCenter - (PageIndicatorView.HEIGHT_DP * s.density / 2).toInt()
         return Result(dockBottom, barBottom, arrowBottom, indicatorBottom, pagerBottom)
+    }
+
+    // Nebula: how far over a bar under it the dock's bottom edge stands by a
+    // gap of the bar's own, null with none. As over the dock, the gap is from
+    // what is seen of it: its icons with no background, else the background's
+    // bottom edge, and never under icons that one drawn in over them leaves
+    // lower.
+    private fun gapUnder(s: Spec): Int? = when {
+        s.barGapUnder == null -> null
+        s.dockBare -> s.barGapUnder - s.dockIconFoot
+        else -> maxOf(s.barGapUnder, -s.dockIconFoot)
     }
 
     // A bar pinned at the top: its top margin, just under the status bar,

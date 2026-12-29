@@ -1162,6 +1162,10 @@
     <string name="home_room_top">Space above grid</string>
     <string name="home_room_bottom">Space below grid</string>
     <string name="home_room_bottom_note">Down to the dock or search bar. The page indicator keeps its own room.</string>
+    <string name="home_spacing">Spacing</string>
+    <string name="home_room_between">Space between dock and search bar</string>
+    <string name="home_room_below_dock">Space below dock</string>
+    <string name="home_room_below_bar">Space below search bar</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: what an app or widget may lie over when it is dropped or resized, and the three choices. -->
     <string name="drop_overlap">Overlapping apps and widgets</string>

@@ -896,6 +896,10 @@
     <string name="home_room_top">Izgaranın üstündeki boşluk</string>
     <string name="home_room_bottom">Izgaranın altındaki boşluk</string>
     <string name="home_room_bottom_note">Dock\'a veya arama çubuğuna kadar. Sayfa göstergesi kendi yerini korur.</string>
+    <string name="home_spacing">Boşluklar</string>
+    <string name="home_room_between">Dock ile arama çubuğu arası</string>
+    <string name="home_room_below_dock">Dock\'un altındaki boşluk</string>
+    <string name="home_room_below_bar">Arama çubuğunun altındaki boşluk</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
     <string name="drop_overlap">Üst üste binen uygulamalar ve widget\'lar</string>
     <string name="drop_overlap_none">İzin verilmez</string>

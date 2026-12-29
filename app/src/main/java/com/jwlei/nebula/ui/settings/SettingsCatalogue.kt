@@ -583,6 +583,10 @@ object SettingsCatalogue {
         val widgetsPage = WidgetsPage(context, viewModel, rows, template, actions)
         val editMode = EditModePage(context, viewModel, rows)
         val searchBars = SearchBarRooms(context, rows)
+        // Nebula: what stands down the home screen under its grid, set in the
+        // Home screen page's Spacing fold; the dock's and the bar's pages lead
+        // to it.
+        val homeChrome = HomeChromeRows(context, rows, SpacingRows(context, viewModel))
         val folderWindow = FolderWindowRows(context, viewModel)
         // Nebula: the long-press menu has no corner or margins of its own on
         // the template; its padding, each side its style's until set, and
@@ -645,7 +649,7 @@ object SettingsCatalogue {
                 ),
                 // Nebula (I1): the page's room, folded; its summary as every
                 // the dock's ("Side 0 · Top 12 · Bottom 12").
-            ) + HomeRoomRows(context, viewModel).fold() + listOf(
+            ) + HomeRoomRows(context, viewModel).fold(homeChrome.all) + listOf(
                 // Nebula: which home screen it is, while Labs has the styles on.
                 LauncherStyleMenu(context, viewModel, actions).picker(),
                 SettingItem.Header(R.string.group_icons_labels),
@@ -908,7 +912,10 @@ object SettingsCatalogue {
                 // Nebula: its places and pages, then the room around them.
                 (
                     DockGridRows.rows(context, viewModel) +
-                        DockSpacingFold.rows(context, viewModel, dockBgHidden, barUnderDock)
+                        DockSpacingFold.rows(
+                            context, viewModel, dockBgHidden, barUnderDock,
+                            seeAlso.row(homeChrome.belowDock, R.string.settings_section_home)
+                        )
                     ).map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
                 // Whether it takes room from the home screen at all.
                 SettingItem.Toggle(
@@ -1389,7 +1396,13 @@ object SettingsCatalogue {
                 HomeBarNotes.replaced(context),
                 HomeBarNotes.noPlace(context),
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar().shownFor(LauncherMode.GRID)
-            ) + searchBars.gaps.map { it.shownFor(LauncherMode.GRID).nested() } + listOf(
+            ) + listOf(
+                searchBars.topGap.shownFor(LauncherMode.GRID).nested(),
+                // Nebula: its distance from the dock and from the navigation
+                // bar, where they are set: on the Home screen page.
+                seeAlso.row(homeChrome.between, R.string.settings_section_home).nested(),
+                seeAlso.row(homeChrome.belowBar, R.string.settings_section_home).nested()
+            ) + listOf(
                 // Nebula: what is in it, before how it looks.
                 SettingItem.Header(R.string.group_bar_contents),
                 SettingItem.Toggle(
