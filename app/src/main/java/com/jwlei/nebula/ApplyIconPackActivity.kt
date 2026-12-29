@@ -110,8 +110,9 @@ class ApplyIconPackActivity : AppCompatActivity() {
 
     companion object {
         // Extras the common pack dashboards put the package in. Nebula's own
-        // comes first; the rest are what the templates already send.
+        // comes first, then Supernova's; the rest are what the templates already send.
         private val PACK_EXTRAS = listOf(
+            "com.jwlei.nebula.extra.ICON_THEME_PACKAGE",
             "com.supernova.launcher.extra.ICON_THEME_PACKAGE",
             "com.anddoes.launcher.THEME_PACKAGE_NAME",
             "org.adw.launcher.theme.NAME",

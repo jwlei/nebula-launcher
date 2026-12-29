@@ -542,6 +542,8 @@
             android:taskAffinity="${applicationId}.applyiconpack"
             android:theme="@style/Theme.Nebula.Transparent">
             <intent-filter>
+                <action android:name="com.jwlei.nebula.APPLY_ICON_THEME" />
+                <!-- Supernova's, which icon packs already send: theirs find Nebula by it. -->
                 <action android:name="com.supernova.launcher.APPLY_ICON_THEME" />
                 <action android:name="com.anddoes.launcher.SET_THEME" />
                 <action android:name="org.adw.launcher.SET_THEME" />
