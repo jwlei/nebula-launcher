@@ -36,7 +36,7 @@ class DensityTest {
         assertEquals(5, prefs.home.gridRows)
         assertEquals(4, prefs.dock.dockCount)
         assertEquals(4, prefs.drawer.drawerColumns)
-        assertEquals(1.25f, prefs.iconScale, 0.001f)
+        assertEquals(1.25f, prefs.icons.iconScale, 0.001f)
         assertEquals(1.25f, prefs.dock.dockIconScale, 0.001f)
     }
 
@@ -61,7 +61,7 @@ class DensityTest {
         for (profile in listOf(DeviceProfile.PHONE, DeviceProfile.MEDIUM, DeviceProfile.EXPANDED)) {
             val shares = OnboardingChoices.Density.entries.map {
                 val prefs = LauncherPreferences.applied(LauncherPrefs(), it.writes(profile))
-                prefs.iconScale * prefs.home.gridCols
+                prefs.icons.iconScale * prefs.home.gridCols
             }
             shares.forEach { assertEquals(shares.first(), it, 0.001f, "on $profile") }
         }
@@ -73,6 +73,6 @@ class DensityTest {
         val prefs = LauncherPreferences.applied(LauncherPrefs(), packed)
         assertEquals(6, prefs.home.gridCols)
         assertEquals(5, prefs.dock.dockCount)
-        assertEquals(1.25f * 4 / 6, prefs.iconScale, 0.001f)
+        assertEquals(1.25f * 4 / 6, prefs.icons.iconScale, 0.001f)
     }
 }

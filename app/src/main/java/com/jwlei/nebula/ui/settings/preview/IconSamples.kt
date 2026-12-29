@@ -61,7 +61,7 @@ internal class SampleKinds {
     // onFound: on the main thread, only when either is another than before.
     fun find(viewModel: LauncherViewModel, apps: List<LaunchableApp>, onFound: () -> Unit) {
         val prefs = viewModel.state.value.prefs
-        val key = prefs.iconPack to prefs.themedIconsAutogen
+        val key = prefs.icons.iconPack to prefs.icons.themedIconsAutogen
         if (key == searched || apps.isEmpty()) return
         searched = key
         search?.cancel()
@@ -72,7 +72,7 @@ internal class SampleKinds {
             val before = oldStyle to themed
             val found = withContext(Dispatchers.Default) {
                 own.firstOrNull { app -> iconOf(context, app).let { it != null && it !is AdaptiveIconDrawable } } to
-                    own.firstOrNull { ownLook(catalog, it, prefs.iconPack) && themes(context, it, key.second) }
+                    own.firstOrNull { ownLook(catalog, it, prefs.icons.iconPack) && themes(context, it, key.second) }
             }
             oldStyle = found.first
             themed = found.second

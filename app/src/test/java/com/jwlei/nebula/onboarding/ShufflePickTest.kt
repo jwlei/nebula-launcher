@@ -48,7 +48,7 @@ class ShufflePickTest {
             .picked(OnboardingChoices.shapeWrites(IconShape.CIRCLE))
             .picked(Density.ROOMY.writes(profile))
             .presetPicked()
-        assertEquals(IconShape.CIRCLE, after.iconShape)
+        assertEquals(IconShape.CIRCLE, after.icons.iconShape)
         assertEquals(Density.ROOMY, Density.of(after, profile))
         // Shuffle's own go, as before.
         assertEquals(Finish.of(fresh), Finish.of(after))
@@ -64,7 +64,7 @@ class ShufflePickTest {
             .presetPicked()
         assertEquals(Finish.TINTED, Finish.of(after))
         assertEquals(Names.SERIF, Names.of(after))
-        assertEquals(fresh.iconShape, after.iconShape)
+        assertEquals(fresh.icons.iconShape, after.icons.iconShape)
         assertEquals(Density.of(fresh, profile), Density.of(after, profile))
     }
 
@@ -74,7 +74,7 @@ class ShufflePickTest {
             .picked(OnboardingChoices.shapeWrites(IconShape.CIRCLE))
             .shuffledTo(IconShape.FLOWER, Finish.ORIGINAL, Density.ROOMY, Names.MONO)
             .presetPicked()
-        assertEquals(IconShape.CIRCLE, after.iconShape)
+        assertEquals(IconShape.CIRCLE, after.icons.iconShape)
         assertEquals(Density.of(fresh, profile), Density.of(after, profile))
         assertEquals(Names.of(fresh), Names.of(after))
     }
@@ -100,7 +100,7 @@ class ShufflePickTest {
         val shuffled = packed.on(there, Density.BALANCED.writes(there.profile))
         val after = shuffled.on(here, pick.left(here.run().shown(shuffled), here, night = true))
         assertEquals(sizes(here.run().shown(shuffled)), sizes(here.run().shown(after)))
-        assertEquals(packed.iconScale, after.iconScale)
+        assertEquals(packed.icons.iconScale, after.icons.iconScale)
         assertEquals(packed.drawer.drawerColumns, after.drawer.drawerColumns)
     }
 

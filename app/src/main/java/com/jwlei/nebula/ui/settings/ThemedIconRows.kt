@@ -25,7 +25,9 @@ internal object ThemedIconRows {
 
     // Under the switch, and gone with it. Found by the switch's name too.
     private fun SettingItem.underThemedIcons(): SettingItem =
-        hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested().searchableBy(R.string.themed_icons)
+        hiddenWhen {
+            needsOn(R.string.themed_icons, !it.icons.themedIcons)
+        }.nested().searchableBy(R.string.themed_icons)
 
     fun colors(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions): SettingItem =
         SettingItem.Row(

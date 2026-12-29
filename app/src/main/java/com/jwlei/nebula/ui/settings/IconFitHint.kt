@@ -25,9 +25,9 @@ class IconFitHint(private val context: Context) {
     fun desktop(prefs: LauncherPrefs): CharSequence? {
         val cell = IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows)
         val fitted = cell != null && IconFitRoom.desktopFitted(
-            cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(ICON_PADDING_DP)
+            cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.icons.iconScale).toInt(), dp(ICON_PADDING_DP)
         )
-        return note(fitted || (prefs.drawer.drawerMatchDesktop && drawerFitted(prefs, prefs.iconScale)))
+        return note(fitted || (prefs.drawer.drawerMatchDesktop && drawerFitted(prefs, prefs.icons.iconScale)))
     }
 
     // Nebula: the pages whose icons the home screen's size does not change.

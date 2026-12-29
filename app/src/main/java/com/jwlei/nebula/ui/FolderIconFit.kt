@@ -71,12 +71,12 @@ object FolderIconFit {
     fun of(prefs: LauncherPrefs, own: FolderLook? = null): Float {
         if (!FolderPlate.shown(prefs, own)) return 1f
         val icon = FolderLooks.iconPrefs(prefs, own)
-        val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
+        val custom = CustomShapeSpec.decode(prefs.icons.iconShapeCustom)
         return of(
             icon.folders.folderPreviewStyle, icon.folders.folderPrioritizeFirst,
             FolderPreviewPick.limit(icon.folders.folderPreviewStyle, icon.folders.folderPrioritizeFirst),
             IconOutlines.of(FolderIconDrawable.plateShape(prefs.folders.folderIconShape, prefs), custom),
-            IconOutlines.of(prefs.iconShape, custom)
+            IconOutlines.of(prefs.icons.iconShape, custom)
         )
     }
 

@@ -328,7 +328,7 @@ object IconPickerSheet {
         // Nebula: handed back, so a row can ignore taps until the sheet is up.
         return scope.launch {
             val packs = viewModel.availableIconPacks()
-            val applied = viewModel.state.value.prefs.iconPack
+            val applied = viewModel.state.value.prefs.icons.iconPack
             val recent = RecentPacks.line(viewModel.recentIconPacks(), applied, packs.map { it.packageName })
             var page: IconPickerPage? = null
             // Nebula: a pick, here or in a grid opened from here, closes the page.

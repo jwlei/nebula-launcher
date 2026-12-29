@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.HomePrefs
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
@@ -84,14 +85,15 @@ class ThemeFilesTest {
         val spaced = StyleConfig(spacing = mapOf(SurfaceId.DOCK to Spacing(marginSide = 12)))
         val mine = HomeScreens.withList(
             LauncherPrefs(
-                home = HomePrefs(gridCols = 7, gridRows = 4), iconPack = "com.pack", styleConfig = spaced.encode()
+                home = HomePrefs(gridCols = 7, gridRows = 4), icons = IconPrefs(iconPack = "com.pack"),
+                styleConfig = spaced.encode()
             )
         ) { copy(favorites = listOf(Favorite(app = "com.bank/Main")), marginSide = 30) }
 
         val theme = ThemeFiles.of(styled(), "Dusk")
         val after = worn(mine, theme)
 
-        assertEquals(listOf(7, 4, "com.pack"), listOf(after.home.gridCols, after.home.gridRows, after.iconPack))
+        assertEquals(listOf(7, 4, "com.pack"), listOf(after.home.gridCols, after.home.gridRows, after.icons.iconPack))
         assertEquals(spaced.spacing, StyleConfig.decode(after.styleConfig).spacing)
         val list = HomeScreens.list(after)
         assertEquals(listOf(Favorite(app = "com.bank/Main")), list.favorites)
@@ -181,7 +183,7 @@ class ThemeFilesTest {
     // A file holds no app, no layout and no spacing: it can be handed on.
     @Test
     fun aThemeFileHoldsOnlyTheLook() {
-        val mine = HomeScreens.withList(styled(LauncherPrefs(iconPack = "com.pack"))) {
+        val mine = HomeScreens.withList(styled(LauncherPrefs(icons = IconPrefs(iconPack = "com.pack")))) {
             copy(favorites = listOf(Favorite(app = "com.bank/Main")))
         }
         val file = ThemeFiles.encode(ThemeFiles.of(mine, "Dusk"))
@@ -262,9 +264,9 @@ class ThemeFilesTest {
     @Test
     fun aThemeCarriesTheThemedIconsColours() {
         val red = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#800000")
-        val look = LauncherPrefs(themedIconLook = red.encode())
+        val look = LauncherPrefs(icons = IconPrefs(themedIconLook = red.encode()))
         val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(look, "Red")))!!
-        val bare = LauncherPrefs(themedIconLook = ThemedIconLook(plate = false).encode())
+        val bare = LauncherPrefs(icons = IconPrefs(themedIconLook = ThemedIconLook(plate = false).encode()))
         assertEquals(red.copy(plate = false), ThemedIconLook.of(worn(bare, theme)))
 
         val old = ThemeFiles.decode("""{"nebulaTheme":1,"name":"Old"}""")!!

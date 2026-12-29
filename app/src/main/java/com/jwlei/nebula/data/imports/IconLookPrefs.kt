@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withIcons
 
 // How icons look in one place (the home pages, the dock, the drawer, an open
 // folder) as a backup states it: their size and whether their names show.
@@ -83,14 +84,16 @@ private fun ForeignCells?.scaleOr(current: Float, home: Float): Float =
 
 // The settings with the backup's icon sizes, labels and icon pack in place.
 internal fun ForeignIconLook.appliedTo(prefs: LauncherPrefs): LauncherPrefs {
-    val home = desktop?.scale?.let(Pref.iconScale::clamped) ?: prefs.iconScale
+    val home = desktop?.scale?.let(Pref.iconScale::clamped) ?: prefs.icons.iconScale
     return prefs
-        .copy(
-            iconScale = home,
-            showLabels = desktop?.labels ?: prefs.showLabels,
-            iconNormalization = normalize ?: prefs.iconNormalization,
-            iconPack = iconPack ?: prefs.iconPack
-        )
+        .copy(showLabels = desktop?.labels ?: prefs.showLabels)
+        .withIcons {
+            copy(
+                iconScale = home,
+                iconNormalization = normalize ?: prefs.icons.iconNormalization,
+                iconPack = this@appliedTo.iconPack ?: prefs.icons.iconPack
+            )
+        }
         .withDock {
             copy(
                 dockIconScale = dock.scaleOr(prefs.dock.dockIconScale, home),

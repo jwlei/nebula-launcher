@@ -57,11 +57,11 @@ internal object PrefLeaves {
             .copy(
                 labelConfig = LabelConfig.decode(prefs.labelConfig).encode(),
                 searchBarConfig = SearchBarConfig.decode(prefs.searchBarConfig).encode(),
-                styleConfig = StyleConfig.decode(prefs.styleConfig).encode(),
-                themedIconLook = ThemedIconLook.of(prefs).encode()
+                styleConfig = StyleConfig.decode(prefs.styleConfig).encode()
             )
             .withDrawer { copy(drawerExtras = DrawerExtras.of(prefs).encode()) }
             .withHome { copy(homeScreens = HomeScreens.of(prefs).encode()) }
+            .withIcons { copy(themedIconLook = ThemedIconLook.of(prefs).encode()) }
         LauncherPreferences.writeAll(it, even)
     }
 

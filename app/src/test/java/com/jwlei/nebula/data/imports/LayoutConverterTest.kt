@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.DockSpans
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.HomePrefs
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
@@ -490,8 +491,8 @@ class LayoutConverterTest {
     @Test
     fun otherSettingsStayAsTheyWere() {
         val base = LauncherPrefs(
-            drawer = DrawerPrefs(drawerColumns = 4), folders = FolderPrefs(folderColumns = 3), iconScale = 1.3f,
-            showLabels = false
+            icons = IconPrefs(iconScale = 1.3f), drawer = DrawerPrefs(drawerColumns = 4),
+            folders = FolderPrefs(folderColumns = 3), showLabels = false
         )
         val grid = ForeignGrid(drawerCols = 6, drawerRows = 7, drawerColsLand = 10, drawerRowsLand = 4)
         val result = convert(listOf(app(1, "com.a/.A")), grid, base)

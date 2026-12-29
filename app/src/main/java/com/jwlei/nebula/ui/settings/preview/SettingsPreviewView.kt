@@ -497,7 +497,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         when (kind) {
             PreviewKind.ICON_ROW, PreviewKind.ICONS -> {
                 // Nebula: the size the desktop draws, its cell's fit taken in.
-                sizeIcons(prefs.iconScale * desktopDrawnFit(prefs))
+                sizeIcons(prefs.icons.iconScale * desktopDrawnFit(prefs))
                 styleIconLabels(prefs)
                 tickIconMarks(prefs)
                 popupMenu?.room = com.jwlei.nebula.ui.PopupRoom.of(prefs)
@@ -630,7 +630,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // been laid out, the cell is the display's width shared by the columns.
     private fun fitHomeIcons(prefs: LauncherPrefs) {
         homePrefs = prefs
-        val box = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
+        val box = (dp(ICON_BASE_DP) * prefs.icons.iconScale).toInt()
         val padH = dp(prefs.home.desktopPaddingH)
         val screen = resources.displayMetrics.widthPixels
         val cell = homeCell(prefs)
@@ -643,7 +643,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // touch.
         val slot = (strip - 2 * inset).takeIf { it > 0 }?.let { cellSize(it, homeColumns(prefs)) } ?: cell.first
         val fit = IconFitRoom.desktopFitScale(minOf(cell.first, slot), cell.second, box, dp(HOME_ITEM_PADDING_DP))
-        sizeIcons(prefs.iconScale * fit)
+        sizeIcons(prefs.icons.iconScale * fit)
         if (fit >= 1f) return
         for (label in labelViews) {
             label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.textSize * fit)
@@ -846,7 +846,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             slot.visibility = if (index < perPage) VISIBLE else GONE
         }
         sizeIcons(
-            if (prefs.dock.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
+            if (
+                prefs.dock.dockMatchDesktop
+            ) prefs.icons.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
         )
         // The dock's own switch alone, as on the real dock, and its colour:
         // the background's text, else the wallpaper's light default.
@@ -860,7 +862,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun desktopDrawnFit(prefs: LauncherPrefs): Float {
         val cell = IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows) ?: return 1f
         return IconFitRoom.desktopFitScale(
-            cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(HOME_ITEM_PADDING_DP)
+            cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.icons.iconScale).toInt(), dp(HOME_ITEM_PADDING_DP)
         )
     }
 
@@ -884,7 +886,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.jwlei.nebula.ui.ScreenCorners.of(rootWindowInsets)
 
     private fun tickFolder(prefs: LauncherPrefs) {
-        val scale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
+        val scale = if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
         folderBuilt?.let { (viewModel, _) ->
             if (folderLaidOutAnew(prefs, viewModel)) return bind(PreviewKind.FOLDER, prefs, viewModel)
         }
@@ -951,7 +953,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val inDrawer = folder?.over == com.jwlei.nebula.ui.FolderOver.DRAWER
         val scale =
             if (inDrawer && !prefs.drawer.drawerMatchDesktop) prefs.drawer.drawerIconScale
-            else prefs.iconScale * desktopDrawnFit(prefs)
+            else prefs.icons.iconScale * desktopDrawnFit(prefs)
         return (dp(ICON_BASE_DP) * scale).toInt()
     }
 
@@ -1040,7 +1042,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             it.requestLayout()
         }
         val scale = if (prefs.drawer.drawerMatchDesktop) {
-            prefs.iconScale * desktopDrawnFit(prefs)
+            prefs.icons.iconScale * desktopDrawnFit(prefs)
         } else {
             prefs.drawer.drawerIconScale
         }
@@ -1189,7 +1191,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 }
             )
         }
-        swipeIcon?.foreground = if (prefs.iconSwipeIndicator) {
+        swipeIcon?.foreground = if (prefs.icons.iconSwipeIndicator) {
             // Nebula: the home screen's colour for it (SwipeIndicatorDrawable.colorFor).
             com.jwlei.nebula.ui.SwipeIndicatorDrawable(
                 resources.displayMetrics.density,
@@ -1589,7 +1591,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val count = prefs.dock.dockCount.coerceAtLeast(1)
         val scale = if (
             prefs.dock.dockMatchDesktop
-        ) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
+        ) prefs.icons.iconScale * desktopDrawnFit(prefs) else prefs.dock.dockIconScale
         val slotWidth = (width - 2 * frame.padSide) / count
         val box = IconFitRoom.dockBoxPx((dp(ICON_BASE_DP) * scale).toInt(), slotWidth.coerceAtLeast(1))
         val iconTop = frame.padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
@@ -1836,7 +1838,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The grid the window opens with for a folder of this many apps, at
         // its real cell width, so icons sit as far apart as they will
         // (FolderPopup). Its top rows: as many as it opens with (FolderSample).
-        val scale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
+        val scale = if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
         val columns = grid.columns
         val cell = com.jwlei.nebula.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
         folderColumnCount = columns

@@ -120,7 +120,7 @@ data class IndexApps(
             sort = prefs.drawer.drawerSort,
             columns = prefs.drawer.drawerColumns,
             iconSize = (
-                (if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale) * PERCENT
+                (if (prefs.drawer.drawerMatchDesktop) prefs.icons.iconScale else prefs.drawer.drawerIconScale) * PERCENT
             )
                 .roundToInt(),
             paddingH = prefs.drawer.drawerPaddingH,

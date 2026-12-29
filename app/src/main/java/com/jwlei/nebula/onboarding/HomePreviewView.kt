@@ -248,7 +248,7 @@ class HomePreviewView @JvmOverloads constructor(
         column.gravity = Gravity.CENTER
         column.clipChildren = false
         val labelRoom = if (labels) dp(LABEL_ROOM_DP) else 0
-        val scale = if (labelContext == LabelContext.DOCK) dockScale(prefs) else prefs.iconScale
+        val scale = if (labelContext == LabelContext.DOCK) dockScale(prefs) else prefs.icons.iconScale
         val size = minOf(dp(ICON_DP) * scale, cellW - dp(ICON_INSET_DP), cellH - labelRoom - dp(ICON_INSET_DP))
             .roundToInt().coerceAtLeast(1)
         val image = ImageView(context)
@@ -306,7 +306,7 @@ class HomePreviewView @JvmOverloads constructor(
 // Nebula: the dock's icons' size, the desktop's while it matches them, as
 // LauncherActivity sizes them. Out of the class, which is full.
 private fun dockScale(prefs: LauncherPrefs): Float =
-    if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale
+    if (prefs.dock.dockMatchDesktop) prefs.icons.iconScale else prefs.dock.dockIconScale
 
 private fun widgetPlate(context: Context, prefs: LauncherPrefs, radius: Float): View = View(context).apply {
     val look = Styles.resolve(context, prefs).of(SurfaceId.WIDGETS)

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -41,7 +42,9 @@ class DrawerColumnsTest {
                 drawerMatchDesktop = true,
                 drawerIconScale = 1f
             ),
-            iconScale = 1.5f
+            icons = IconPrefs(
+                iconScale = 1.5f
+            )
         )
         assertEquals(3, DrawerColumns.count(prefs, phone))
     }

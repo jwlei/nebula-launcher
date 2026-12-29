@@ -99,7 +99,9 @@ class PrefRegistryTest {
         val stored = mutablePreferencesOf(Pref.scrollEffect.key to "cube", Pref.iconShape.key to "NOT_A_SHAPE")
         val read = LauncherPreferences.decode(stored)
         assertEquals(ScrollEffect.CUBE, read.home.scrollEffect)
-        assertEquals("a name this build doesn't know is the default", LauncherPrefs().iconShape, read.iconShape)
+        assertEquals(
+            "a name this build doesn't know is the default", LauncherPrefs().icons.iconShape, read.icons.iconShape
+        )
 
         val written = mutablePreferencesOf()
         LauncherPreferences.writeAll(written, LauncherPrefs(home = HomePrefs(scrollEffect = ScrollEffect.CUBE)))
@@ -154,7 +156,7 @@ class PrefRegistryTest {
         val stored = mutablePreferencesOf(Pref.gridRows.key to 99, Pref.iconScale.key to 9f)
         val read = LauncherPreferences.decode(stored)
         assertEquals(GridLimits.DESKTOP_BIG, read.home.gridRows)
-        assertEquals(2f, read.iconScale)
+        assertEquals(2f, read.icons.iconScale)
 
         val written = mutablePreferencesOf()
         LauncherPreferences.writeAll(

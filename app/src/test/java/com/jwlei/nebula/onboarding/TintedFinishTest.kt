@@ -3,6 +3,7 @@ package com.jwlei.nebula.onboarding
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.IconGlass
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
@@ -70,10 +71,10 @@ class TintedFinishTest {
 
     @Test
     fun glassTurnsTheGlassOnAsItWasSetAndOthersTurnItOff() {
-        val set = LauncherPrefs(iconGlass = IconGlass.OFF, iconGlassFrost = 40)
+        val set = LauncherPrefs(icons = IconPrefs(iconGlass = IconGlass.OFF, iconGlassFrost = 40))
         val glass = applied(OnboardingChoices.Finish.GLASS, set)
-        assertEquals(IconGlass.CLEAR, glass.iconGlass)
-        assertEquals(40, glass.iconGlassFrost)
+        assertEquals(IconGlass.CLEAR, glass.icons.iconGlass)
+        assertEquals(40, glass.icons.iconGlassFrost)
         assertEquals(IconGlass.CLEAR, bars(glass).desktop.glassStored.style)
         assertEquals(IconGlass.CLEAR, bars(glass).drawer.glassStored.style)
         assertEquals(OnboardingChoices.Finish.GLASS, OnboardingChoices.Finish.of(glass))
@@ -82,14 +83,17 @@ class TintedFinishTest {
         assertNull(GlassPrefs.icons(original))
         assertNull(bars(original).desktop.pane)
         assertNull(bars(original).drawer.pane)
-        assertEquals(40, original.iconGlassFrost)
+        assertEquals(40, original.icons.iconGlassFrost)
         assertEquals(OnboardingChoices.Finish.ORIGINAL, OnboardingChoices.Finish.of(original))
     }
 
     @Test
     fun anOldGlassStyleIsTheGlassFinish() {
         for (style in listOf(IconGlass.FROSTED, IconGlass.CLEAR, IconGlass.SMOKED)) {
-            assertEquals(OnboardingChoices.Finish.GLASS, OnboardingChoices.Finish.of(LauncherPrefs(iconGlass = style)))
+            assertEquals(
+                OnboardingChoices.Finish.GLASS,
+                OnboardingChoices.Finish.of(LauncherPrefs(icons = IconPrefs(iconGlass = style)))
+            )
         }
     }
 

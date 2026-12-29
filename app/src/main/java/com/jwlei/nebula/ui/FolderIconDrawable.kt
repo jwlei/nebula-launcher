@@ -135,7 +135,7 @@ class FolderIconDrawable(
     }
 
     private fun fitOnPlate(prefs: LauncherPrefs): Float {
-        val icon = IconOutlines.of(prefs.iconShape, CustomShapeSpec.decode(prefs.iconShapeCustom))
+        val icon = IconOutlines.of(prefs.icons.iconShape, CustomShapeSpec.decode(prefs.icons.iconShapeCustom))
         return FolderIconFit.of(style, prioritizeFirst, members.size, IconOutlines.of(shape, customSpec), icon)
     }
 
@@ -323,12 +323,12 @@ class FolderIconDrawable(
                     com.jwlei.nebula.ui.theme.MaterialOverrides.folderIcon(prefs), folder.surface
                 ),
                 shape = plateShape(prefs.folders.folderIconShape, prefs),
-                customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
+                customSpec = CustomShapeSpec.decode(prefs.icons.iconShapeCustom),
                 outlineColor = if (prefs.folders.folderIconOutline) folder.accent else 0,
                 outlineWidthPx = 2f * context.resources.displayMetrics.density,
                 prioritizeFirst = apps.folders.folderPrioritizeFirst,
                 glass = glassFor(prefs),
-                shadow = prefs.iconShadow
+                shadow = prefs.icons.iconShadow
             ).apply { setAppSize(prefs, own) }
         }
 
@@ -349,7 +349,7 @@ class FolderIconDrawable(
         // The plate's shape: the folder's own pick, else the icons' -
         // "" (Default) follows the icon shape.
         fun plateShape(folderIconShape: String, prefs: LauncherPrefs): IconShape =
-            if (folderIconShape.isEmpty()) prefs.iconShape else IconShape.fromName(folderIconShape)
+            if (folderIconShape.isEmpty()) prefs.icons.iconShape else IconShape.fromName(folderIconShape)
 
         // The icons' glass, unless the folder's icon has a colour of its own:
         // the glass hid it, and Color did nothing (upstream #761).

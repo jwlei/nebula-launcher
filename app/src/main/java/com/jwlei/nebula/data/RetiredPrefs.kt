@@ -79,8 +79,8 @@ object RetiredPrefs {
             }
         },
         { p, old ->
-            if (old.on("icon_normalize") && ReshapeLegacy.named(p.reshapeLegacy) == null) {
-                p.copy(reshapeLegacy = ReshapeLegacy.AUTO.name)
+            if (old.on("icon_normalize") && ReshapeLegacy.named(p.icons.reshapeLegacy) == null) {
+                p.withIcons { copy(reshapeLegacy = ReshapeLegacy.AUTO.name) }
             } else {
                 p
             }

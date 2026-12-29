@@ -41,7 +41,7 @@ internal data class BeforeShuffle(
         private const val PARTS = 4
 
         fun of(prefs: LauncherPrefs, profile: DeviceProfile) = BeforeShuffle(
-            prefs.iconShape,
+            prefs.icons.iconShape,
             OnboardingChoices.Finish.of(prefs),
             OnboardingChoices.Density.of(prefs, profile),
             OnboardingChoices.Names.of(prefs)

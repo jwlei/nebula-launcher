@@ -36,7 +36,7 @@ internal class PreviewIcons(context: Context, private val source: (component: St
     private val missing = ConcurrentHashMap.newKeySet<String>()
     private val rendered = ConcurrentHashMap<Pair<String, Look>, Drawable>()
 
-    fun handles(prefs: LauncherPrefs): Boolean = prefs.iconPack.isEmpty() && !prefs.themedIcons
+    fun handles(prefs: LauncherPrefs): Boolean = prefs.icons.iconPack.isEmpty() && !prefs.icons.themedIcons
 
     // Each component's icon in prefs' look, keyed by component; null until
     // every one of them has been drawn.
@@ -55,7 +55,7 @@ internal class PreviewIcons(context: Context, private val source: (component: St
         val look = lookOf(prefs)
         renderer.reshapeLegacy = look.reshape
         // Onboarding never changes it, so the look leaves it out.
-        renderer.normalizeSize = prefs.iconNormalization
+        renderer.normalizeSize = prefs.icons.iconNormalization
         renderer.shadow = look.shadow
         val custom = CustomShapeSpec.decode(look.custom)
         for (component in components) {
@@ -76,10 +76,10 @@ internal class PreviewIcons(context: Context, private val source: (component: St
     }
 
     private fun lookOf(prefs: LauncherPrefs) = Look(
-        prefs.iconShape,
-        prefs.iconShapeCustom,
+        prefs.icons.iconShape,
+        prefs.icons.iconShapeCustom,
         GlassPrefs.icons(prefs),
         ReshapeLegacy.fromPrefs(prefs),
-        prefs.iconShadow
+        prefs.icons.iconShadow
     )
 }

@@ -208,7 +208,7 @@ class PrivateSpaceCard(
             appCatalog = viewModel.appCatalog(),
             showLabels = prefs.folders.folderLabels,
             labelPrefs = prefs,
-            iconScale = if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale,
+            iconScale = if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale,
             onClick = { item ->
                 appsById[item.id]?.let { app ->
                     if (viewModel.state.value.prefs.folders.folderCloseOnLaunch) card?.dismiss()

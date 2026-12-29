@@ -30,7 +30,7 @@ class DeviceProfileTest {
         assertEquals(5, prefs.home.gridRows)
         assertEquals(6, prefs.dock.dockCount)
         listOf(
-            prefs.iconScale, prefs.dock.dockIconScale, prefs.drawer.drawerIconScale, prefs.folders.folderIconScale
+            prefs.icons.iconScale, prefs.dock.dockIconScale, prefs.drawer.drawerIconScale, prefs.folders.folderIconScale
         ).forEach {
             assertEquals(1.2f, it)
         }

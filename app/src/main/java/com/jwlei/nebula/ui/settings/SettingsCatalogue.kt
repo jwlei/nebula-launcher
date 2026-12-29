@@ -22,6 +22,7 @@ import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withIcons
 import com.jwlei.nebula.data.withIndex
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
@@ -551,7 +552,7 @@ object SettingsCatalogue {
         // Nebula: a pack's own icons are finished as they are: a theme or
         // glass reaches only the apps it has none for (AppCatalog.drawEdited).
         val packCovers: (LauncherPrefs) -> CharSequence? = { prefs ->
-            context.getString(R.string.icon_pack_covers).takeIf { prefs.iconPack.isNotEmpty() }
+            context.getString(R.string.icon_pack_covers).takeIf { prefs.icons.iconPack.isNotEmpty() }
         }
         val stylePage = LauncherStylePage(viewModel)
         val homePages = { viewModel.state.value.model.pageCount }
@@ -661,7 +662,9 @@ object SettingsCatalogue {
                 SettingItem.SectionLink(
                     R.string.settings_section_icons,
                     icon = R.drawable.ic_settings_icons,
-                    subtitle = { context.getString(R.string.icons_link_state, (it.iconScale * 100f).roundToInt()) },
+                    subtitle = {
+                        context.getString(R.string.icons_link_state, (it.icons.iconScale * 100f).roundToInt())
+                    },
                     onClick = { actions.openSection(R.string.settings_section_icons) }
                 ),
                 // Nebula: its labels, and their own look, as the dock, drawer
@@ -1775,31 +1778,33 @@ object SettingsCatalogue {
                     // stores - "Simply Minimal Icons", not
                     // "com.italiano.simplyminimal".
                     subtitle = { prefs ->
-                        prefs.iconPack.ifEmpty { null }
+                        prefs.icons.iconPack.ifEmpty { null }
                             ?.let { viewModel.appCatalog().iconPackLabel(it) }
                             ?: context.getString(R.string.icon_pack_system)
                     },
                     onClick = actions.pickIconPack
                 ).resettable(
-                    RowReset({ a, b -> a.iconPack != b.iconPack }) { viewModel.set(Pref.iconPack, it.iconPack) }
+                    RowReset({ a, b -> a.icons.iconPack != b.icons.iconPack }) {
+                        viewModel.set(Pref.iconPack, it.icons.iconPack)
+                    }
                 ),
                 SettingItem.Row(
                     R.string.icon_shape,
-                    subtitle = { context.getString(EnumLabels.of(it.iconShape)) },
+                    subtitle = { context.getString(EnumLabels.of(it.icons.iconShape)) },
                     onClick = actions.pickIconShape
-                ).resettable(RowReset({ a, b -> a.iconShape != b.iconShape }) { viewModel.setIconShape(it.iconShape) }),
+                ).resettable(RowReset({ a, b -> a.icons.iconShape != b.icons.iconShape }) { viewModel.setIconShape(it.icons.iconShape) }),
                 SettingItem.Slider(
                     R.string.icon_size,
                     min = Pref.ICON_PERCENT_MIN, max = 200,
-                    get = { (it.iconScale * 100f).roundToInt() },
+                    get = { (it.icons.iconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.iconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(iconScale = v / 100f) },
+                    preview = { p, v -> p.withIcons { copy(iconScale = v / 100f) } },
                     note = { fitHint.desktop(it) ?: fitHint.ownSizes(it) }
                 ),
                 SettingItem.Toggle(
                     R.string.themed_icons,
-                    get = { it.themedIcons },
+                    get = { it.icons.themedIcons },
                     set = { viewModel.set(Pref.themedIcons, it) },
                     // System monochrome layers exist only on Android 13+.
                     visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU },
@@ -1809,11 +1814,11 @@ object SettingsCatalogue {
                 ).describedBy(R.string.themed_icons_summary),
                 SettingItem.Toggle(
                     R.string.themed_icons_all,
-                    get = { it.themedIconsAutogen },
+                    get = { it.icons.themedIconsAutogen },
                     set = { viewModel.set(Pref.themedIconsAutogen, it) },
                     visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU },
                     subtitle = R.string.themed_icons_all_summary
-                ).hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested(),
+                ).hiddenWhen { needsOn(R.string.themed_icons, !it.icons.themedIcons) }.nested(),
                 // Nebula: the themed icons' colours and background.
                 ThemedIconRows.colors(context, viewModel, actions),
                 ThemedIconRows.plate(viewModel)
@@ -1829,12 +1834,12 @@ object SettingsCatalogue {
                 ) + listOf(
                 SettingItem.Toggle(
                     R.string.icon_shadow,
-                    get = { it.iconShadow },
+                    get = { it.icons.iconShadow },
                     set = { viewModel.set(Pref.iconShadow, it) }
                 ),
                 SettingItem.Toggle(
                     R.string.icon_swipe_indicator,
-                    get = { it.iconSwipeIndicator },
+                    get = { it.icons.iconSwipeIndicator },
                     set = { viewModel.set(Pref.iconSwipeIndicator, it) },
                     subtitle = R.string.icon_swipe_mark_summary
                 ).searchableBy(R.string.icon_swipe_indicator_keywords),

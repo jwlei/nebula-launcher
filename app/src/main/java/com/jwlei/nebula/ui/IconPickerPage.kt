@@ -130,7 +130,7 @@ internal class IconPickerPage(
     // the one on its card.
     private fun note(pack: IconPack, icons: Int): String? = listOfNotNull(
         context.getString(R.string.sample_in_use)
-            .takeIf { pack.packageName == viewModel.state.value.prefs.iconPack },
+            .takeIf { pack.packageName == viewModel.state.value.prefs.icons.iconPack },
         context.resources.getQuantityString(R.plurals.icon_pack_icons, icons, icons).takeIf { icons > 1 }
     ).joinToString(" · ").ifEmpty { null }
 

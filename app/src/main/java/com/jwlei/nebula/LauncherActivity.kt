@@ -3801,7 +3801,9 @@ class LauncherActivity :
 
     // The dock's icon box before any slot squeezes it.
     private fun dockBoxPx(prefs: LauncherPrefs): Int =
-        (dp(ICON_BASE_DP) * if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale).toInt()
+        (
+            dp(ICON_BASE_DP) * if (prefs.dock.dockMatchDesktop) prefs.icons.iconScale else prefs.dock.dockIconScale
+        ).toInt()
 
     // A dock slot's width: roomy, about a portrait dock's spacing, or as
     // tight as an icon (and its label) still reads at.
@@ -3904,7 +3906,7 @@ class LauncherActivity :
     // The icon box a desktop item draws in, sized for the same reason. It has
     // no slot to stay inside: the canvas places an item by its centre, and a
     // big icon's item may be larger than its cell.
-    override fun desktopIconBoxPx(prefs: LauncherPrefs): Int = (dp(ICON_BASE_DP) * prefs.iconScale).toInt()
+    override fun desktopIconBoxPx(prefs: LauncherPrefs): Int = (dp(ICON_BASE_DP) * prefs.icons.iconScale).toInt()
 
     // Dock visibility, background, scrims, the desktop search bar, and the
     // workspace/indicator insets that depend on them; guarded so repeat
@@ -3964,14 +3966,14 @@ class LauncherActivity :
             prefs.dock.dockEnabled, prefs.dock.dockBgStyle, prefs.dock.dockBgOpacity, prefs.dock.dockBgRadius,
             prefs.dock.dockBgPill, prefs.dock.dockMargin,
             prefs.dock.dockOverlay, com.jwlei.nebula.ui.EdgeShade.of(prefs),
-            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
+            prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.icons.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
             // Nebula: a restored bar widget waiting for its app is tried again as apps come.
             viewModel.state.value.iconGeneration.takeIf { widgets.searchBarWidgetWaits } ?: 0,
             prefs.dock.dockPaddingH, prefs.dock.dockPaddingV,
             prefs.dock.dockBgBehindNav,
             // What a landscape dock's width is worked out from.
-            prefs.dock.dockCount, prefs.iconScale, prefs.dock.dockIconScale, prefs.dock.dockMatchDesktop,
+            prefs.dock.dockCount, prefs.icons.iconScale, prefs.dock.dockIconScale, prefs.dock.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labelColor,
             prefs.home.pageIndicatorStyle != IndicatorStyle.NONE, prefs.home.desktopPaddingV,
             systemInsets, dockHeightPx, isLandscape,
@@ -6939,7 +6941,7 @@ class LauncherActivity :
             labelPrefs = folderPrefs,
             iconScale = if (
                 folderPrefs.folders.folderMatchDesktop
-            ) folderPrefs.iconScale else folderPrefs.folders.folderIconScale,
+            ) folderPrefs.icons.iconScale else folderPrefs.folders.folderIconScale,
             onClick = { openFolderMember(it, folderPrefs, { popup?.dismissForAction() }, openInPlace) },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
@@ -8061,7 +8063,7 @@ class LauncherActivity :
         // icon's foreground so it costs no layout and can't move the label.
         // A swipe-to-open folder has a swipe too.
         iconBinding.icon.foreground =
-            if (prefs.iconSwipeIndicator && item.boundGestures.isNotEmpty()) {
+            if (prefs.icons.iconSwipeIndicator && item.boundGestures.isNotEmpty()) {
                 com.jwlei.nebula.ui.SwipeIndicatorDrawable(
                     resources.displayMetrics.density,
                     com.jwlei.nebula.ui.SwipeIndicatorDrawable.colorFor(this, prefs)

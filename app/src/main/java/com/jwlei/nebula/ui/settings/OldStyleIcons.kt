@@ -28,15 +28,17 @@ internal object OldStyleIcons {
     // icons have their own sizing, so it is a pack's art alone it shrinks.
     fun fit(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.fit_large_icons,
-        get = { it.iconNormalization },
+        get = { it.icons.iconNormalization },
         set = { viewModel.set(Pref.iconNormalization, it) },
         subtitle = R.string.fit_large_icons_summary
     ).hiddenWhen {
-        dependsOn(R.string.old_style_icons, ReshapeLegacy.fromPrefs(it) != ReshapeLegacy.OFF && it.iconPack.isEmpty())
+        dependsOn(
+            R.string.old_style_icons, ReshapeLegacy.fromPrefs(it) != ReshapeLegacy.OFF && it.icons.iconPack.isEmpty()
+        )
     }
 
     // Theme every app's icon on: every icon is themed.
     fun allThemed(prefs: LauncherPrefs): Boolean =
         android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
-            prefs.themedIcons && prefs.themedIconsAutogen
+            prefs.icons.themedIcons && prefs.icons.themedIconsAutogen
 }

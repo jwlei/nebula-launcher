@@ -37,7 +37,8 @@ object GlassPrefs {
     // The icons' glass, or null while it is off.
     fun icons(prefs: LauncherPrefs): PaneGlass? = PaneGlass.of(iconStored(prefs))
 
-    fun iconStored(prefs: LauncherPrefs) = PaneGlass.Stored(prefs.iconGlass, prefs.iconGlassFrost, prefs.iconGlassTint)
+    fun iconStored(prefs: LauncherPrefs) =
+        PaneGlass.Stored(prefs.icons.iconGlass, prefs.icons.iconGlassFrost, prefs.icons.iconGlassTint)
 
     fun iconWrites(stored: PaneGlass.Stored): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.iconGlass, stored.style),

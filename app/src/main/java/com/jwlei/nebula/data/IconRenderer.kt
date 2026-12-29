@@ -36,7 +36,7 @@ enum class ReshapeLegacy {
         fun named(name: String): ReshapeLegacy? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
         // "" is OFF; the old normalize flag was carried in (RetiredPrefs).
-        fun fromPrefs(prefs: LauncherPrefs): ReshapeLegacy = named(prefs.reshapeLegacy) ?: OFF
+        fun fromPrefs(prefs: LauncherPrefs): ReshapeLegacy = named(prefs.icons.reshapeLegacy) ?: OFF
     }
 }
 

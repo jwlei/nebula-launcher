@@ -54,7 +54,7 @@ object FolderLooks {
 
     // How large a folder's icons are, by the prefs it is drawn with.
     fun iconScale(prefs: LauncherPrefs): Float =
-        if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
+        if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
 
     private fun spaced(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
         val spaced = prefs.withFolders {

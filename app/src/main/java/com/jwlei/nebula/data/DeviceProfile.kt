@@ -25,9 +25,9 @@ data class DeviceProfile(
     // install on this screen starts with, and what Reset to default returns
     // to.
     fun applyTo(prefs: LauncherPrefs): LauncherPrefs = prefs
-        .copy(iconScale = iconScale)
         .withHome { copy(gridCols = this@DeviceProfile.gridCols, gridRows = this@DeviceProfile.gridRows) }
         .withDock { copy(dockCount = this@DeviceProfile.dockCount, dockIconScale = iconScale) }
+        .withIcons { copy(iconScale = this@DeviceProfile.iconScale) }
         .withDrawer { copy(drawerIconScale = iconScale) }
         .withFolders { copy(folderIconScale = iconScale) }
 

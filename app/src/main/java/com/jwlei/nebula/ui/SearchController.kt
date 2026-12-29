@@ -948,7 +948,7 @@ class SearchController(
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
         val prefs = viewModel.state.value.prefs
         val key = listOf(
-            prefs.searchBarConfig, prefs.themedIcons,
+            prefs.searchBarConfig, prefs.icons.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
             prefs.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)

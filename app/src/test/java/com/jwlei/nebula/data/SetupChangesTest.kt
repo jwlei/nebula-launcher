@@ -68,7 +68,7 @@ class SetupChangesTest {
         val preset = ColorPreset.entries.first { it != ColorPresets.of(prefs) }
         val worn = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
         listOf(
-            prefs.copy(iconPack = "com.pack"), prefs.copy(themeMode = ThemeMode.DARK),
+            prefs.withIcons { copy(iconPack = "com.pack") }, prefs.copy(themeMode = ThemeMode.DARK),
             prefs.copy(accentColor = AccentColor.RED), worn
         ).forEach { assertEquals(listOf(Part.LOOK), changes(prefs = it)) }
     }
@@ -85,7 +85,7 @@ class SetupChangesTest {
     @Test
     fun severalPartsAreToldInOrder() {
         val other = prefs
-            .copy(iconPack = "com.pack")
+            .withIcons { copy(iconPack = "com.pack") }
             .withHome { copy(gridRows = 4, infiniteScroll = !prefs.home.infiniteScroll) }
         assertEquals(listOf(Part.HOME, Part.LOOK, Part.OTHER), changes(prefs = other))
     }

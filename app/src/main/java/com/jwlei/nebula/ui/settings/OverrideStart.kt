@@ -100,8 +100,8 @@ object OverrideStart {
     // was never set, so it is not gone back to.
     fun scale(prefs: LauncherPrefs, page: Scale): Switch {
         val kept = page.own(prefs)
-        val set = kept != prefs.iconScale && kept != page.own(LauncherPrefs())
-        if (!set) return Switch(listOf(PrefWrite(page.matches, false), PrefWrite(page.scale, prefs.iconScale)))
+        val set = kept != prefs.icons.iconScale && kept != page.own(LauncherPrefs())
+        if (!set) return Switch(listOf(PrefWrite(page.matches, false), PrefWrite(page.scale, prefs.icons.iconScale)))
         return Switch(listOf(PrefWrite(page.matches, false)))
     }
 }

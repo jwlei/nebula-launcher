@@ -348,13 +348,13 @@ class LauncherViewModel(
             preferences.flow.collect { prefs -> lookRefresh.withLock {
                 WorkspaceGeometry.allowWidgetOverlap = prefs.widgetOverlap
                 WorkspaceGeometry.allowPlacementOverlap = prefs.home.overlapWhenPlacing
-                val packChanged = prefs.iconPack != appliedIconPack
-                val shapeChanged = prefs.iconShape != appliedIconShape ||
-                    prefs.iconShapeCustom != appliedIconShapeCustom
+                val packChanged = prefs.icons.iconPack != appliedIconPack
+                val shapeChanged = prefs.icons.iconShape != appliedIconShape ||
+                    prefs.icons.iconShapeCustom != appliedIconShapeCustom
                 val reshape = com.jwlei.nebula.data.ReshapeLegacy.fromPrefs(prefs)
                 val normalizeChanged = reshape != appliedReshape
-                val sizeNormalizeChanged = prefs.iconNormalization != appliedSizeNormalize
-                val shadowChanged = prefs.iconShadow != appliedShadow
+                val sizeNormalizeChanged = prefs.icons.iconNormalization != appliedSizeNormalize
+                val shadowChanged = prefs.icons.iconShadow != appliedShadow
                 val iconGlass = com.jwlei.nebula.data.GlassPrefs.icons(prefs)
                 val glassChanged = iconGlass != appliedGlass
                 val themedSig = themedIconSignature(prefs)
@@ -372,12 +372,12 @@ class LauncherViewModel(
                 if (changes.none { it }) return@collect
                 appliedResolution = resolution
                 appliedLargeResolution = largeResolution
-                appliedIconPack = prefs.iconPack
-                appliedIconShape = prefs.iconShape
-                appliedIconShapeCustom = prefs.iconShapeCustom
+                appliedIconPack = prefs.icons.iconPack
+                appliedIconShape = prefs.icons.iconShape
+                appliedIconShapeCustom = prefs.icons.iconShapeCustom
                 appliedReshape = reshape
-                appliedSizeNormalize = prefs.iconNormalization
-                appliedShadow = prefs.iconShadow
+                appliedSizeNormalize = prefs.icons.iconNormalization
+                appliedShadow = prefs.icons.iconShadow
                 appliedGlass = iconGlass
                 appliedThemedSig = themedSig
                 appliedNight = night
@@ -387,17 +387,17 @@ class LauncherViewModel(
                     // Before the pack: a pack loads in the mode and palette
                     // it is set to.
                     val lookChanged = applyLook(prefs)
-                    if (packChanged) catalog.applyIconPack(prefs.iconPack)
+                    if (packChanged) catalog.applyIconPack(prefs.icons.iconPack)
                     if (shapeChanged) {
                         catalog.applyIconShape(
-                            prefs.iconShape,
-                            CustomShapeSpec.decode(prefs.iconShapeCustom)
+                            prefs.icons.iconShape,
+                            CustomShapeSpec.decode(prefs.icons.iconShapeCustom)
                         )
                     }
                     if (normalizeChanged || sizeNormalizeChanged) {
-                        catalog.applyReshapeLegacy(reshape, prefs.iconNormalization)
+                        catalog.applyReshapeLegacy(reshape, prefs.icons.iconNormalization)
                     }
-                    if (shadowChanged) catalog.applyIconShadow(prefs.iconShadow)
+                    if (shadowChanged) catalog.applyIconShadow(prefs.icons.iconShadow)
                     if (glassChanged) {
                         catalog.applyIconGlass(iconGlass)
                     }
@@ -885,10 +885,10 @@ class LauncherViewModel(
     // fifth as many.
     fun iconResolution(prefs: com.jwlei.nebula.data.LauncherPrefs): Float {
         val scales = listOf(
-            prefs.iconScale,
-            if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale,
-            if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale,
-            if (prefs.folders.folderMatchDesktop) prefs.iconScale else prefs.folders.folderIconScale
+            prefs.icons.iconScale,
+            if (prefs.dock.dockMatchDesktop) prefs.icons.iconScale else prefs.dock.dockIconScale,
+            if (prefs.drawer.drawerMatchDesktop) prefs.icons.iconScale else prefs.drawer.drawerIconScale,
+            if (prefs.folders.folderMatchDesktop) prefs.icons.iconScale else prefs.folders.folderIconScale
         )
         val largest = scales.maxOrNull()?.coerceIn(1f, MAX_ICON_RESOLUTION) ?: 1f
         return kotlin.math.ceil(largest * 5f - 0.001f) / 5f
@@ -953,8 +953,8 @@ class LauncherViewModel(
     // theme change re-tints monochrome icons even though no icon-shape pref moved.
     private fun themedIconSignature(prefs: com.jwlei.nebula.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
-        return "${prefs.themedIcons}|${prefs.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
-            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night|${prefs.themedIconLook}"
+        return "${prefs.icons.themedIcons}|${prefs.icons.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
+            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night|${prefs.icons.themedIconLook}"
     }
 
     // The launcher's own dark or light, Schedule's and Auto's windows
@@ -995,11 +995,11 @@ class LauncherViewModel(
         val look = iconLook(prefs)
         val packEvicted = catalog.applyNight(isNightMode(prefs), look.systemColors)
         val themedEvicted = catalog.applyThemedIcons(
-            prefs.themedIcons,
+            prefs.icons.themedIcons,
             com.jwlei.nebula.data.ThemedTint(look.plate, look.glyph, look.bare),
-            prefs.themedIconsAutogen
+            prefs.icons.themedIconsAutogen
         )
-        val outdated = look.outdates(drawnLook, iconPack = prefs.iconPack.isNotBlank())
+        val outdated = look.outdates(drawnLook, iconPack = prefs.icons.iconPack.isNotBlank())
         drawnLook = look
         return packEvicted || themedEvicted || outdated
     }
@@ -1009,7 +1009,7 @@ class LauncherViewModel(
         val (plate, glyph) = themedIconColors(prefs, worn)
         return com.jwlei.nebula.ui.theme.IconLook(
             plate, glyph, com.jwlei.nebula.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate,
-            themed = prefs.themedIcons, autogen = prefs.themedIconsAutogen
+            themed = prefs.icons.themedIcons, autogen = prefs.icons.themedIconsAutogen
         )
     }
 

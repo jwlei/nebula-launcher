@@ -71,6 +71,19 @@ class BackupRoundTripTest {
             dockPaddingV = 4,
             dockBgBehindNav = true
         ),
+        icons = IconPrefs(
+            iconScale = 1.25f,
+            iconPack = "com.example.iconpack",
+            iconShape = IconShape.HEXAGON,
+            iconShapeCustom = """{"radii":[10,20,30,40],"cuts":["ROUND","CUT","SQUIRCLE","ROUND"]}""",
+            iconShadow = true,
+            iconGlass = IconGlass.SMOKED,
+            iconSwipeIndicator = false,
+            themedIcons = true,
+            themedIconsAutogen = false,
+            themedIconLook = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#3366CC", plate = false).encode(),
+            reshapeLegacy = "ON"
+        ),
         drawer = DrawerPrefs(
             drawerGroups = setOf("Games|0/com.a/com.a.Main"),
             drawerRows = 4,
@@ -135,23 +148,13 @@ class BackupRoundTripTest {
             folderMatchDesktop = true,
             folderShowName = false
         ),
-        iconScale = 1.25f,
         showLabels = false,
-        iconPack = "com.example.iconpack",
-        iconShape = IconShape.HEXAGON,
-        iconShapeCustom = """{"radii":[10,20,30,40],"cuts":["ROUND","CUT","SQUIRCLE","ROUND"]}""",
         widgetPrecision = 4,
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
         badges = true,
         badgeStyle = "DYNAMIC",
         badgeApps = setOf("0/com.a/com.a.Main"),
-        iconShadow = true,
-        iconGlass = IconGlass.SMOKED,
-        iconSwipeIndicator = false,
-        themedIcons = true,
-        themedIconsAutogen = false,
-        themedIconLook = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#3366CC", plate = false).encode(),
         lockMethod = LockMethod.DEVICE_ADMIN,
         hiddenApps = setOf("0/com.a/com.a.Main"),
         gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS", "DOUBLE_TAP:LOCK_SCREEN"),
@@ -198,7 +201,6 @@ class BackupRoundTripTest {
         homeOrientation = "LANDSCAPE",
         themeScheduleStart = 1200,
         themeScheduleEnd = 360,
-        reshapeLegacy = "ON",
         feedBarButtons = "VOICE",
         feedEnabled = true,
         feedEdgeSwipe = false,
@@ -415,7 +417,7 @@ class BackupRoundTripTest {
         assertEquals(null, item.iconBase64)
         assertEquals(false, decoded.prefs.popupNotifications)
         // New prefs fall back to their declared defaults.
-        assertEquals(false, decoded.prefs.themedIcons)
+        assertEquals(false, decoded.prefs.icons.themedIcons)
         assertEquals(true, decoded.prefs.folders.folderBadges)
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
         assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)

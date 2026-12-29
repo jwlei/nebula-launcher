@@ -24,7 +24,7 @@ class ThemedIconLookTest {
     fun ofReadsTheLookFromThePrefs() {
         val look = ThemedIconLook(ThemedIconLook.Source.WHITE)
 
-        assertEquals(look, ThemedIconLook.of(LauncherPrefs(themedIconLook = look.encode())))
+        assertEquals(look, ThemedIconLook.of(LauncherPrefs(icons = IconPrefs(themedIconLook = look.encode()))))
         assertEquals(ThemedIconLook(), ThemedIconLook.of(LauncherPrefs()))
     }
 

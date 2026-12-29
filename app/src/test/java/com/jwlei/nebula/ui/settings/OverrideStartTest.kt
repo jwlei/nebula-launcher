@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
@@ -163,7 +164,9 @@ class OverrideStartTest {
 
     @Test
     fun anIconSizeSetBeforeIsBack() {
-        val prefs = LauncherPrefs(dock = DockPrefs(dockIconScale = 0.8f, dockMatchDesktop = true), iconScale = 1.2f)
+        val prefs = LauncherPrefs(
+            icons = IconPrefs(iconScale = 1.2f), dock = DockPrefs(dockIconScale = 0.8f, dockMatchDesktop = true)
+        )
         val start = OverrideStart.scale(prefs, OverrideStart.Scale.DOCK)
         val switched = on(prefs, start)
 
@@ -173,7 +176,7 @@ class OverrideStartTest {
     // The pref's default is no size anyone set: nothing to go back to.
     @Test
     fun anIconSizeNeverSetStartsAtTheHomeScreens() {
-        val prefs = LauncherPrefs(dock = DockPrefs(dockMatchDesktop = true), iconScale = 1.2f)
+        val prefs = LauncherPrefs(icons = IconPrefs(iconScale = 1.2f), dock = DockPrefs(dockMatchDesktop = true))
         val start = OverrideStart.scale(prefs, OverrideStart.Scale.DOCK)
         val switched = on(prefs, start)
 

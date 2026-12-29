@@ -146,12 +146,12 @@ internal class AppEditDraft(
     // Default first, drawn as an outline of the launcher's own shape, then
     // every shape.
     private fun bindShapes() {
-        val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
+        val custom = CustomShapeSpec.decode(prefs.icons.iconShapeCustom)
         val size = (SWATCH_DP * context.resources.displayMetrics.density).toInt()
         val gap = (SWATCH_GAP_DP * context.resources.displayMetrics.density).toInt()
         (listOf<IconShape?>(null) + IconShape.entries).forEach { option ->
             val view = ShapeSwatchView(context).apply {
-                shape = option ?: prefs.iconShape
+                shape = option ?: prefs.icons.iconShape
                 this.custom = custom
                 outlined = option == null
                 ringColor = accent

@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.theme
 
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
@@ -109,7 +110,7 @@ class ColorResetTest {
     @Test
     fun theThemedIconsTakeTheThemesColoursAndKeepTheirPlate() {
         val picked = ThemedIconLook(ThemedIconLook.Source.OWN, seed = "#800000", plate = false)
-        val writes = ColorReset.writes(LauncherPrefs(themedIconLook = picked.encode()))
+        val writes = ColorReset.writes(LauncherPrefs(icons = IconPrefs(themedIconLook = picked.encode())))
 
         val after = writes.single { it.spec == Pref.themedIconLook }.value as String
         assertEquals(ThemedIconLook(plate = false), ThemedIconLook.decode(after))

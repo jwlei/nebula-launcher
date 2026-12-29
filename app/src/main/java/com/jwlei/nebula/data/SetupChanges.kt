@@ -72,8 +72,8 @@ object SetupChanges {
     private fun look(setup: Setup): List<Any?> {
         val prefs = setup.prefs
         return listOf(
-            ThemeFiles.of(prefs, ""), prefs.themeMode, prefs.iconPack, prefs.iconShape, prefs.iconShapeCustom,
-            prefs.themedIcons
+            ThemeFiles.of(prefs, ""), prefs.themeMode, prefs.icons.iconPack, prefs.icons.iconShape,
+            prefs.icons.iconShapeCustom, prefs.icons.themedIcons
         )
     }
 
@@ -84,13 +84,7 @@ object SetupChanges {
         val extras = DrawerExtras.of(dressed)
         val none = LauncherPrefs()
         val left = HomeScreens.withMode(dressed, LauncherMode.GRID)
-            .copy(
-                themeMode = none.themeMode,
-                iconPack = none.iconPack,
-                iconShape = none.iconShape,
-                iconShapeCustom = none.iconShapeCustom,
-                themedIcons = none.themedIcons
-            )
+            .copy(themeMode = none.themeMode)
             .withHome { copy(gridCols = none.home.gridCols, gridRows = none.home.gridRows) }
             .withDock {
                 copy(
@@ -101,6 +95,14 @@ object SetupChanges {
                 )
             }
             .withDrawer { copy(drawerGroups = none.drawer.drawerGroups, drawerExtras = none.drawer.drawerExtras) }
+            .withIcons {
+                copy(
+                    iconPack = none.icons.iconPack,
+                    iconShape = none.icons.iconShape,
+                    iconShapeCustom = none.icons.iconShapeCustom,
+                    themedIcons = none.icons.themedIcons
+                )
+            }
         val dock = extras.dock.copy(
             enabled = false, perTab = false, entries = emptyMap(), places = emptyMap(), providers = emptyMap()
         )

@@ -49,6 +49,6 @@ data class ThemedIconLook(
 
         fun decode(stored: String): ThemedIconLook = json.decode(stored)
 
-        fun of(prefs: LauncherPrefs): ThemedIconLook = decode(prefs.themedIconLook)
+        fun of(prefs: LauncherPrefs): ThemedIconLook = decode(prefs.icons.themedIconLook)
     }
 }

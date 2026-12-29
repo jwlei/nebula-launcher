@@ -2,6 +2,7 @@ package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerPrefs
+import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,7 +29,7 @@ class IconLookPrefsTest {
                 "icon_theme" to "Lines:ADW:com.pack.lines:false:"
             )
         )
-        assertEquals(0.8f, prefs.iconScale, 0.001f)
+        assertEquals(0.8f, prefs.icons.iconScale, 0.001f)
         assertFalse(prefs.showLabels)
         // The dock and the folder follow the home pages' size.
         assertEquals(0.8f, prefs.dock.dockIconScale, 0.001f)
@@ -40,19 +41,19 @@ class IconLookPrefsTest {
         assertEquals(0.8f, prefs.folders.folderIconScale, 0.001f)
         assertTrue(prefs.folders.folderMatchDesktop)
         assertFalse(prefs.folders.folderLabels)
-        assertEquals("com.pack.lines", prefs.iconPack)
+        assertEquals("com.pack.lines", prefs.icons.iconPack)
     }
 
     @Test
     fun aPercentageScaleIsAFraction() {
         val prefs = applied(mapOf("desktop_cellspecs" to "120:true"))
-        assertEquals(1.2f, prefs.iconScale, 0.001f)
+        assertEquals(1.2f, prefs.icons.iconScale, 0.001f)
         assertTrue(prefs.showLabels)
     }
 
     @Test
     fun aScaleBelowTheMinimumUsesTheSmallestSize() {
-        assertEquals(0.5f, applied(mapOf("desktop_cellspecs" to "0.3:true")).iconScale, 0.001f)
+        assertEquals(0.5f, applied(mapOf("desktop_cellspecs" to "0.3:true")).icons.iconScale, 0.001f)
     }
 
     @Test
@@ -66,8 +67,8 @@ class IconLookPrefsTest {
             ),
             LauncherPrefs(drawer = DrawerPrefs(drawerMatchDesktop = false))
         )
-        assertFalse(prefs.iconNormalization)
-        assertEquals(0.6f, prefs.iconScale)
+        assertFalse(prefs.icons.iconNormalization)
+        assertEquals(0.6f, prefs.icons.iconScale)
         assertEquals(0.5f, prefs.dock.dockIconScale)
         assertFalse(prefs.dock.dockMatchDesktop)
         assertTrue(prefs.drawer.drawerMatchDesktop)
@@ -76,25 +77,27 @@ class IconLookPrefsTest {
 
     @Test
     fun aPackThisPhoneLacksKeepsTheIcons() {
-        val base = LauncherPrefs(iconPack = "com.pack.other")
+        val base = LauncherPrefs(icons = IconPrefs(iconPack = "com.pack.other"))
         val prefs = applied(mapOf("icon_theme" to "Gone:ADW:com.pack.gone:false:"), base)
-        assertEquals("com.pack.other", prefs.iconPack)
+        assertEquals("com.pack.other", prefs.icons.iconPack)
     }
 
     @Test
     fun theAppsOwnIconsClearThePack() {
-        val base = LauncherPrefs(iconPack = "com.pack.other")
-        assertEquals("", applied(mapOf("icon_theme" to "System:BUILTIN::false:"), base).iconPack)
+        val base = LauncherPrefs(icons = IconPrefs(iconPack = "com.pack.other"))
+        assertEquals("", applied(mapOf("icon_theme" to "System:BUILTIN::false:"), base).icons.iconPack)
     }
 
     @Test
     fun whatTheBackupLeavesOutStays() {
-        val base = LauncherPrefs(dock = DockPrefs(dockLabels = true), iconScale = 1.3f, iconPack = "com.pack.lines")
+        val base = LauncherPrefs(
+            icons = IconPrefs(iconScale = 1.3f, iconPack = "com.pack.lines"), dock = DockPrefs(dockLabels = true)
+        )
         val prefs = applied(mapOf("drawer_cellspecs" to "1.0:false"), base)
-        assertEquals(1.3f, prefs.iconScale, 0.001f)
+        assertEquals(1.3f, prefs.icons.iconScale, 0.001f)
         assertTrue(prefs.dock.dockLabels)
         assertFalse(prefs.drawer.drawerLabels)
-        assertEquals("com.pack.lines", prefs.iconPack)
+        assertEquals("com.pack.lines", prefs.icons.iconPack)
     }
 
     @Test
@@ -115,7 +118,7 @@ class IconLookPrefsTest {
             iconLook = ForeignIconLook(iconPack = "com.pack.lines", desktop = ForeignCells(labels = false))
         )
         val prefs = LayoutConverter.convert(layout, LauncherPrefs()).prefs
-        assertEquals("com.pack.lines", prefs.iconPack)
+        assertEquals("com.pack.lines", prefs.icons.iconPack)
         assertFalse(prefs.showLabels)
     }
 }

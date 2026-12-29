@@ -47,16 +47,16 @@ internal object ImportChanges {
             // The size each place shows: its own is unread while it matches
             // the home screen's.
             ImportChange.ICON_SIZES to was.differs(
-                now, LauncherPrefs::iconScale, LauncherPrefs::iconNormalization,
-                { if (it.dock.dockMatchDesktop) it.iconScale else it.dock.dockIconScale },
-                { if (it.drawer.drawerMatchDesktop) it.iconScale else it.drawer.drawerIconScale },
-                { if (it.folders.folderMatchDesktop) it.iconScale else it.folders.folderIconScale }
+                now, { it.icons.iconScale }, { it.icons.iconNormalization },
+                { if (it.dock.dockMatchDesktop) it.icons.iconScale else it.dock.dockIconScale },
+                { if (it.drawer.drawerMatchDesktop) it.icons.iconScale else it.drawer.drawerIconScale },
+                { if (it.folders.folderMatchDesktop) it.icons.iconScale else it.folders.folderIconScale }
             ),
             ImportChange.LABELS to was.differs(
                 now, LauncherPrefs::showLabels, { it.dock.dockLabels },
                 { it.drawer.drawerLabels }, { it.folders.folderLabels }
             ),
-            ImportChange.ICON_PACK to was.differs(now, LauncherPrefs::iconPack),
+            ImportChange.ICON_PACK to was.differs(now, { it.icons.iconPack }),
             ImportChange.SEARCH_BAR to was.differs(
                 now, { SearchBarConfig.decode(it.searchBarConfig).desktop.placement }
             ),

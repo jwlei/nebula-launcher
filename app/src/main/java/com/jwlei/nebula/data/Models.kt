@@ -237,12 +237,8 @@ data class LauncherPrefs(
     val drawer: DrawerPrefs = DrawerPrefs(),
     val index: IndexPrefs = IndexPrefs(),
     val folders: FolderPrefs = FolderPrefs(),
-    val iconScale: Float = 1f,
+    val icons: IconPrefs = IconPrefs(),
     val showLabels: Boolean = true,
-    val iconPack: String = "",
-    val iconShape: IconShape = IconShape.SYSTEM,
-    // JSON CustomShapeSpec backing IconShape.CUSTOM; "" = default 25% ROUND.
-    val iconShapeCustom: String = "",
     val badges: Boolean = false,
     // DOTS/NUMERIC/DYNAMIC; "" is DOTS.
     val badgeStyle: String = "",
@@ -276,38 +272,6 @@ data class LauncherPrefs(
     // it always was.
     val labelShadowColor: String = "",
     val labelShadowStrength: Int = 50,
-    // ReshapeLegacy name (OFF/AUTO/ON); "" is OFF. ON additionally bakes a
-    // plate behind raw legacy icons ("Reshape legacy icons"), on out of the box.
-    val reshapeLegacy: String = "ON",
-    // Normalize icon size (#332): with Reshape legacy Off, legacy icons and
-    // a pack's art shrink to the Material icon guidelines. On out of the
-    // box, as in the reference.
-    val iconNormalization: Boolean = true,
-    // On by default. The shadow falls outside the icon, which keeps
-    // its size (ShadowedIconDrawable).
-    val iconShadow: Boolean = true,
-    // Icon backgrounds as glass: OFF, or CLEAR for glass as iconGlassFrost
-    // and iconGlassTint set it. FROSTED and SMOKED are the styles from before
-    // those two, read as their Frost and Tint until one changes
-    // (GlassPrefs.icons).
-    val iconGlass: IconGlass = IconGlass.OFF,
-    // How frosted the icons' glass is, 0 (clear) to 100 (frosted).
-    val iconGlassFrost: Int = 0,
-    // The colour over the icons' glass as ARGB hex, its opacity in it;
-    // "" = none.
-    val iconGlassTint: String = "",
-    // A short bar under any icon that has a swipe action bound. An icon swipe
-    // is invisible without it, so it stays on by default; it only ever draws
-    // on icons that actually carry one.
-    val iconSwipeIndicator: Boolean = true,
-    // Draw adaptive icons' monochrome layer, palette-tinted (API 33+).
-    val themedIcons: Boolean = false,
-    // Synthesize a monochrome layer for apps that ship none (D8). On, so
-    // Themed icons alone themes every app.
-    val themedIconsAutogen: Boolean = true,
-    // Nebula: the themed icons' colours and plate, as one JSON
-    // (data/ThemedIconLook).
-    val themedIconLook: String = "",
     // Screen-lock mechanism: ACCESSIBILITY (default), DEVICE_ADMIN or ROOT.
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     val badgeColor: String = "",

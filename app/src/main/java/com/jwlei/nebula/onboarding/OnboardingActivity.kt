@@ -676,7 +676,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun buildShapes(): View {
         setTexts(R.string.onboarding_shape_title, "")
-        liveText = binding.onboardingSubtitle to { prefs -> getString(EnumLabels.of(prefs.iconShape)) }
+        liveText = binding.onboardingSubtitle to { prefs -> getString(EnumLabels.of(prefs.icons.iconShape)) }
         val accent = AccentTheme.color(this, prefs)
         val views = OnboardingChoices.SHAPES.map { shape ->
             val swatch = ShapeSwatchView(this)
@@ -687,7 +687,7 @@ class OnboardingActivity : AppCompatActivity() {
             val onChosen = { chosen: Boolean ->
                 swatch.color = if (chosen) ColorUtils.blendARGB(accent, Color.WHITE, ACCENT_LIFT) else SHAPE_IDLE
             }
-            val isChosen = { prefs: LauncherPrefs -> prefs.iconShape == shape }
+            val isChosen = { prefs: LauncherPrefs -> prefs.icons.iconShape == shape }
             tiles.tile(label, holder, SHAPE_TILE_DP, isChosen, showLabel = false, onChosen = onChosen) {
                 choose(OnboardingChoices.shapeWrites(shape))
             }
@@ -701,7 +701,7 @@ class OnboardingActivity : AppCompatActivity() {
         setTexts(R.string.onboarding_finish_title, getString(R.string.onboarding_finish_summary))
         // Nebula: each finish drawn on a corner of a home screen, with what
         // it does beside it (FinishSampleView).
-        val shape = prefs.iconShape
+        val shape = prefs.icons.iconShape
         val accent = AccentTheme.color(this, prefs)
         val wallpaper = wallpaperColors ?: (Color.GRAY to Color.DKGRAY)
         val views = PresetStep.finishes(prefs, blurs).map { finish ->
@@ -808,7 +808,7 @@ class OnboardingActivity : AppCompatActivity() {
     // What the steps came to.
     private fun summary(prefs: LauncherPrefs): CharSequence = listOfNotNull(
         PresetStep.pickedName(prefs, shuffle.on, isRerun)?.let(::getString),
-        getString(EnumLabels.of(prefs.iconShape)),
+        getString(EnumLabels.of(prefs.icons.iconShape)),
         OnboardingChoices.Finish.of(prefs)?.let { getString(it.labelRes) },
         colourName(prefs),
         OnboardingChoices.Density.of(prefs, profile)?.let { getString(it.labelRes) },

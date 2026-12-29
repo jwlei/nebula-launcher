@@ -121,9 +121,9 @@ internal class ItemRing(private val shape: Path, private val box: RectF, private
                 val own = if (folder) {
                     FolderIconDrawable.plateShape(prefs.folders.folderIconShape, prefs)
                 } else {
-                    item?.let { ownShape(it, model) } ?: prefs.iconShape
+                    item?.let { ownShape(it, model) } ?: prefs.icons.iconShape
                 }
-                IconOutlines.path(own, CustomShapeSpec.decode(prefs.iconShapeCustom), box.width().roundToInt())
+                IconOutlines.path(own, CustomShapeSpec.decode(prefs.icons.iconShapeCustom), box.width().roundToInt())
             }
             return ItemRing(shape, box, density)
         }

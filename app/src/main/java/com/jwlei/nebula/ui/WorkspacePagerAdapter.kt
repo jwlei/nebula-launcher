@@ -430,12 +430,12 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     }
             }
         val prefs = state.prefs
-        return "$items|$stack|${prefs.home.gridRows}x${prefs.home.gridCols}|${prefs.iconScale}|" +
+        return "$items|$stack|${prefs.home.gridRows}x${prefs.home.gridCols}|${prefs.icons.iconScale}|" +
             "${prefs.showLabels}|${prefs.home.subgrid}|${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV}|" +
             "${WidgetRoom.margin(prefs)},${prefs.widgetCornerRadius}|" +
             "${prefs.labelSize},${prefs.labelColor},${prefs.labelShadow},${prefs.labelFont},${prefs.labelSingleLine}|" +
             "${prefs.labelShadowColor},${prefs.labelShadowStrength},${LabelConfig.decode(prefs.labelConfig).home}|" +
-            "${prefs.iconSwipeIndicator}|" +
+            "${prefs.icons.iconSwipeIndicator}|" +
             // A rotation changes the padding and the cell arithmetic below,
             // and nothing in the prefs announces it.
             "${host.landscape()}|" +

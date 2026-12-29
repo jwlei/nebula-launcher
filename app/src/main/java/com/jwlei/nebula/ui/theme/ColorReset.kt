@@ -40,7 +40,7 @@ object ColorReset {
         PrefWrite(Pref.settingsColors, plain.settingsColors),
         PrefWrite(Pref.folderPlateColor, plain.folders.folderPlateColor),
         PrefWrite(Pref.folderGlassTint, plain.folders.folderGlassTint),
-        PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
+        PrefWrite(Pref.iconGlassTint, plain.icons.iconGlassTint),
         // The themed icons' colours; whether they sit on a plate stays.
         PrefWrite(Pref.themedIconLook, IconColors().on(ThemedIconLook.of(prefs)).encode()),
         PrefWrite(Pref.labelColor, plain.labelColor),

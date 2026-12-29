@@ -99,10 +99,12 @@ internal object OnboardingChoices {
         }
 
         companion object {
-            fun of(prefs: LauncherPrefs): Finish? = if (BlurredFinish.isOn(prefs) && !prefs.themedIcons) {
+            fun of(prefs: LauncherPrefs): Finish? = if (BlurredFinish.isOn(prefs) && !prefs.icons.themedIcons) {
                 BLURRED
             } else {
-                entries.firstOrNull { it.glass == (GlassPrefs.icons(prefs) != null) && it.themed == prefs.themedIcons }
+                entries.firstOrNull {
+                    it.glass == (GlassPrefs.icons(prefs) != null) && it.themed == prefs.icons.themedIcons
+                }
             }
 
             // Nebula: whether the phone tints an icon at all (Android 13 on:
@@ -220,7 +222,7 @@ internal object OnboardingChoices {
             compose(prefs, profile, night, shape, finish, density, names)
 
         fun matches(prefs: LauncherPrefs, profile: DeviceProfile): Boolean =
-            prefs.iconShape == shape && Finish.of(prefs) == finish && Density.of(prefs, profile) == density &&
+            prefs.icons.iconShape == shape && Finish.of(prefs) == finish && Density.of(prefs, profile) == density &&
                 Names.of(prefs) == names
 
         companion object {

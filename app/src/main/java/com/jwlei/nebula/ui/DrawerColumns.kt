@@ -48,7 +48,7 @@ object DrawerColumns {
 
     // The icon size asked for: the grid is laid out against it.
     fun iconScale(prefs: LauncherPrefs): Float =
-        if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale
+        if (prefs.drawer.drawerMatchDesktop) prefs.icons.iconScale else prefs.drawer.drawerIconScale
 
     fun count(prefs: LauncherPrefs, window: Window): Int {
         if (window.landscape && prefs.drawer.drawerColumnsLand > 0) return prefs.drawer.drawerColumnsLand

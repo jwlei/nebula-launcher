@@ -2309,8 +2309,8 @@ class SettingsActivity : AppCompatActivity() {
     // made by looking at the shapes rather than by reading their names.
     private fun showIconShapePicker() {
         val prefs = viewModel.state.value.prefs
-        val current = prefs.iconShape
-        val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
+        val current = prefs.icons.iconShape
+        val custom = CustomShapeSpec.decode(prefs.icons.iconShapeCustom)
         val colors = com.jwlei.nebula.ui.SettingsContext.of(this, prefs)
         val inflater = android.view.LayoutInflater.from(colors)
         val sheetBinding = SheetIconShapeBinding.inflate(inflater)
@@ -2364,7 +2364,7 @@ class SettingsActivity : AppCompatActivity() {
     // the spec and iconShape=CUSTOM together.
     private fun showCustomShapeEditor() {
         val dialogBinding = DialogCustomShapeBinding.inflate(layoutInflater)
-        val spec = CustomShapeSpec.decode(viewModel.state.value.prefs.iconShapeCustom)
+        val spec = CustomShapeSpec.decode(viewModel.state.value.prefs.icons.iconShapeCustom)
         // Working state, indexed in spec order [TL, TR, BR, BL].
         val radii = intArrayOf(spec.radiusAt(0), spec.radiusAt(1), spec.radiusAt(2), spec.radiusAt(3))
         val cuts = arrayOf(spec.cutAt(0), spec.cutAt(1), spec.cutAt(2), spec.cutAt(3))
@@ -2634,12 +2634,12 @@ class SettingsActivity : AppCompatActivity() {
                         plateColor, resolved.surface
                     ),
                     shape = com.jwlei.nebula.ui.FolderIconDrawable.plateShape(shapeName, prefs),
-                    customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
+                    customSpec = CustomShapeSpec.decode(prefs.icons.iconShapeCustom),
                     outlineColor = if (dialogBinding.outlineCheck.isChecked) resolved.accent else 0,
                     outlineWidthPx = 2f * resources.displayMetrics.density,
                     prioritizeFirst = prefs.folders.folderPrioritizeFirst,
                     glass = com.jwlei.nebula.ui.FolderIconDrawable.glassFor(picked),
-                    shadow = prefs.iconShadow
+                    shadow = prefs.icons.iconShadow
                 ).apply { setAppSize(prefs) }
             )
         }
@@ -3262,7 +3262,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             val packages = listOf("") + packs.map { it.packageName }
             val labels = listOf(getString(R.string.icon_pack_system)) + packs.map { it.label }
-            val current = packages.indexOf(viewModel.state.value.prefs.iconPack).coerceAtLeast(0)
+            val current = packages.indexOf(viewModel.state.value.prefs.icons.iconPack).coerceAtLeast(0)
 
             val colors = com.jwlei.nebula.ui.SettingsContext.of(
                 this@SettingsActivity, viewModel.state.value.prefs

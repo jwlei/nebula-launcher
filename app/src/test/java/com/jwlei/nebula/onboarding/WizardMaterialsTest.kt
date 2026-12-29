@@ -155,7 +155,7 @@ class WizardMaterialsTest {
                 OnboardingChoices.shuffleWrites(fresh, DeviceProfile.PHONE, night = true, accents, Random(seed))
             )
             val back = shuffled.with(before.writes(shuffled, DeviceProfile.PHONE, night = true))
-            assertEquals(fresh.iconShape, back.iconShape, "seed $seed")
+            assertEquals(fresh.icons.iconShape, back.icons.iconShape, "seed $seed")
             assertEquals(Finish.of(fresh), Finish.of(back), "seed $seed")
             assertEquals(
                 OnboardingChoices.Density.of(fresh, DeviceProfile.PHONE),

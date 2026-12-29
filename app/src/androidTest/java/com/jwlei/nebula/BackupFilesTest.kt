@@ -136,7 +136,7 @@ class BackupFilesTest {
         assertEquals("com.example.mail/com.example.mail.Main@0", result.items.first().swipeActionDown)
         assertEquals("com.example.mail/com.example.mail.Main@10", result.items.last().swipeAction)
         assertEquals("NONE", SearchBarConfig.decode(result.prefs.searchBarConfig).desktop.placement)
-        assertEquals(0.6f, result.prefs.iconScale, 0.001f)
+        assertEquals(0.6f, result.prefs.icons.iconScale, 0.001f)
     }
 
     @Test
