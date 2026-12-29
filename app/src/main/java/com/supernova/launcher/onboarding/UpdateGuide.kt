@@ -73,9 +73,9 @@ internal object UpdateGuide {
 
     // The step that has the help with Android's restricted settings. Android
     // blocks both switches the same way and one yes allows both, so it is
-    // under one of them: the accessibility service while that is to do.
+    // under the first of them still to do, where people meet the block.
     fun restrictedHelpUnder(toDo: Collection<Step>): Step? =
-        listOf(Step.ACCESSIBILITY, Step.NOTIFICATIONS).firstOrNull { it in toDo }
+        listOf(Step.NOTIFICATIONS, Step.ACCESSIBILITY).firstOrNull { it in toDo }
 
     // No release before the rename noted what it was allowed, so this reads it
     // off what Android still lists and what was set up. Of the settings, only

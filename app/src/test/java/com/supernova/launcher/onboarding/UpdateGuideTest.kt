@@ -132,9 +132,9 @@ class UpdateGuideTest {
     }
 
     @Test
-    fun `the restricted access help is under accessibility, or notifications where only that is left`() {
-        assertEquals(Step.ACCESSIBILITY, UpdateGuide.restrictedHelpUnder(Step.entries))
-        assertEquals(Step.ACCESSIBILITY, UpdateGuide.restrictedHelpUnder(listOf(Step.ACCESSIBILITY)))
+    fun `the restricted access help is under the first of the two access steps still to do`() {
+        assertEquals(Step.NOTIFICATIONS, UpdateGuide.restrictedHelpUnder(Step.entries))
+        assertEquals(Step.ACCESSIBILITY, UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.ACCESSIBILITY)))
         assertEquals(Step.NOTIFICATIONS, UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.NOTIFICATIONS)))
         assertNull(UpdateGuide.restrictedHelpUnder(listOf(Step.HOME)))
     }
