@@ -423,6 +423,15 @@
         <item name="cornerRadius">22dp</item>
     </style>
 
+    <!-- Nebula: the button that stands apart at the start of a sheet's row of
+         three (Reset, Remove). AppCompat's 88dp for each button is all the row
+         has on a 320dp phone, and rounded to pixels one too many: 84dp spares
+         a few, enough for the Spanish Save too, a little wider than 88dp.
+         The others keep theirs, so a row of two is as it was (#38). -->
+    <style name="Widget.Supernova.Button.Text.Apart">
+        <item name="android:minWidth">84dp</item>
+    </style>
+
     <!-- A quiet tonal button: the surface tint with the text in the accent.
          For secondary actions that still deserve a shape (Reset, Delete). -->
     <style name="Widget.Supernova.Button.Tonal" parent="Widget.Supernova.Button">

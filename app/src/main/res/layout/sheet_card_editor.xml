@@ -231,7 +231,7 @@
 
         <Button
             android:id="@+id/cardRemove"
-            style="@style/Widget.Supernova.Button.Text"
+            style="@style/Widget.Supernova.Button.Text.Apart"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/card_menu_remove" />
