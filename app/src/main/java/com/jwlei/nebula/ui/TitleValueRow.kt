@@ -138,7 +138,7 @@ private fun measureEnd(view: View, room: Int, mode: Int) {
     )
 }
 
-private fun isWhole(view: TextView): Boolean {
+internal fun isWhole(view: TextView): Boolean {
     val layout = view.layout ?: return true
     val lines = 0 until layout.lineCount
     return lines.none { layout.getEllipsisCount(it) > 0 } &&

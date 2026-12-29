@@ -802,7 +802,7 @@
     <string name="action_open_notifications">Άνοιγμα ειδοποιήσεων</string>
     <string name="action_show_hide_dock">Εμφάνιση ή απόκρυψη του Dock</string>
     <string name="action_expand_dock">Ανάπτυξη ή σύμπτυξη του Dock</string>
-    <string name="action_dock_no_expand">Το αναπτυσσόμενο Dock είναι ανενεργό</string>
+    <string name="action_dock_no_expand">Το επεκτάσιμο Dock είναι ανενεργό</string>
     <string name="dock_expand_action">Ανάπτυξη του Dock</string>
     <string name="dock_fold_action">Σύμπτυξη του Dock</string>
     <string name="dock_expanded_desc">Το Dock είναι ανεπτυγμένο</string>
@@ -825,10 +825,10 @@
         <item quantity="other">%d στοιχεία δεν χωράνε. Θα επιστρέψουν όταν υπάρχει χώρος.</item>
     </plurals>
     <string name="dock_pages_note">Σύρετε κατά μήκος του Dock για αλλαγή σελίδας</string>
-    <string name="dock_expandable">Αναπτυσσόμενο Dock</string>
+    <string name="dock_expandable">Επεκτάσιμο Dock</string>
     <string name="dock_expandable_summary">Σύρετε προς τα πάνω στο Dock για περισσότερες γραμμές, προς τα κάτω για σύμπτυξη</string>
     <string name="dock_expandable_all_rows">Το Dock εμφανίζει ήδη και τις πέντε γραμμές</string>
-    <string name="dock_expandable_keywords">αναπτυσσόμενο dock, επέκταση dock, ανάπτυξη, σύμπτυξη, κρυφές γραμμές, σύρσιμο προς τα πάνω στο dock</string>
+    <string name="dock_expandable_keywords">επεκτάσιμο dock, αναπτυσσόμενο dock, επέκταση dock, ανάπτυξη, σύμπτυξη, κρυφές γραμμές, σύρσιμο προς τα πάνω στο dock</string>
     <string name="dock_expanded_rows">Γραμμές σε ανάπτυξη</string>
     <string name="dock_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
     <string name="dock_close_on_launch_summary">Όταν είναι ανενεργό, το Dock είναι ακόμα ανεπτυγμένο όταν επιστρέφετε.</string>

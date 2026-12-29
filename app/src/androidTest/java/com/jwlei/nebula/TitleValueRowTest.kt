@@ -16,6 +16,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.databinding.ItemSettingGroupRowBinding
 import com.jwlei.nebula.databinding.ItemSettingLockButtonsBinding
+import com.jwlei.nebula.databinding.ItemSettingSliderBinding
+import com.jwlei.nebula.databinding.ItemSettingToggleBinding
 import com.jwlei.nebula.databinding.SheetAppEditBinding
 import com.jwlei.nebula.ui.TitleValueRow
 import org.junit.Assert.assertEquals
@@ -104,6 +106,59 @@ class TitleValueRowTest {
         }
     }
 
+    // The Dock page's Expandable dock and what is under it, and Dropping on a
+    // taken spot with its choices: titles wrap, but only between words.
+    @Test
+    fun theExpandableDocksRowsKeepTheirWordsWhole() = eachPhone { context, width ->
+        val whole = width - 2 * GUTTER_DP
+        val room = whole - NESTED_DP
+        toggles.flatMap { (title, subtitle) ->
+            val row = ItemSettingToggleBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+            row.settingTitle.setText(title)
+            row.settingSubtitle.setText(subtitle)
+            row.settingSubtitle.isVisible = true
+            // The switch the others are under has all the width, and its pill.
+            val head = title == R.string.dock_expandable
+            row.settingNest.root.isVisible = head
+            row.settingNestDivider.isVisible = head
+            // Closed, it says how many: Rows when expanded and the four after it.
+            row.settingNest.nestCount.text = context.resources.getQuantityString(R.plurals.setting_nest_options, 5, 5)
+            layOut(context, row.root, if (head) whole else room)
+            wordsCut(row.settingTitle, row.settingSubtitle)
+        } + bars.flatMap { title ->
+            val row = ItemSettingSliderBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+            row.settingTitle.setText(title)
+            row.settingValue.text = "100 %"
+            layOut(context, row.root, room)
+            wordsCut(row.settingTitle, row.settingValue)
+        } + choices.flatMap { (title, value) ->
+            val row = ItemSettingGroupRowBinding.inflate(LayoutInflater.from(context), FrameLayout(context), false)
+            row.settingTitle.setText(title)
+            row.settingSubtitle.setText(value)
+            row.settingSubtitle.isVisible = true
+            layOut(context, row.root, room)
+            wordsCut(row.settingTitle, row.settingSubtitle)
+        }
+    }
+
+    private val toggles = listOf(
+        R.string.dock_expandable to R.string.dock_expandable_summary,
+        R.string.dock_expandable to R.string.dock_expandable_all_rows,
+        R.string.dock_close_on_launch to R.string.dock_close_on_launch_summary
+    )
+    private val bars = listOf(
+        R.string.dock_rows, R.string.dock_expanded_rows, R.string.dock_behind_dim, R.string.dock_behind_blur,
+        R.string.dock_behind_dim_full, R.string.dock_behind_blur_full
+    )
+    private val choices = listOf(
+        R.string.dock_behind to R.string.folder_behind_darken_blur,
+        R.string.drop_overlap to R.string.drop_overlap_none,
+        R.string.drop_overlap to R.string.drop_overlap_widgets,
+        R.string.drop_overlap to R.string.drop_overlap_anything
+    )
+
+    private fun wordsCut(vararg texts: TextView): List<String> = texts.filter(::cut).map { "\"${it.text}\"" }
+
     // Beside its value a title of a language without spaces keeps to one line.
     private fun faults(title: TextView, value: TextView): List<String> {
         val torn = beside(title, value) && title.lineCount > 1 && title.text.any { it >= FIRST_CJK }
@@ -145,6 +200,9 @@ class TitleValueRowTest {
     private companion object {
         const val NARROW_DP = 320
         const val USUAL_DP = 411
+
+        // What a row two levels under another gives up, or more.
+        const val NESTED_DP = 32
         val WIDTHS_DP = listOf(NARROW_DP, 360)
     }
 }

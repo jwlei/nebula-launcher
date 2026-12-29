@@ -814,7 +814,7 @@
     <string name="action_open_notifications">Открыть уведомления</string>
     <string name="action_show_hide_dock">Показать или скрыть док-панель</string>
     <string name="action_expand_dock">Развернуть или свернуть док-панель</string>
-    <string name="action_dock_no_expand">Раскрывающаяся док-панель отключена</string>
+    <string name="action_dock_no_expand">Раздвижная док-панель отключена</string>
     <string name="dock_expand_action">Развернуть док-панель</string>
     <string name="dock_fold_action">Свернуть док-панель</string>
     <string name="dock_expanded_desc">Док-панель развёрнута</string>
@@ -841,10 +841,10 @@
         <item quantity="other">Не помещается %d элемента. Они вернутся, когда появится место.</item>
     </plurals>
     <string name="dock_pages_note">Чтобы сменить страницу, проведите по док-панели</string>
-    <string name="dock_expandable">Раскрывающаяся док-панель</string>
+    <string name="dock_expandable">Раздвижная док-панель</string>
     <string name="dock_expandable_summary">Проведите по док-панели вверх, чтобы увидеть больше рядов, и вниз, чтобы свернуть её</string>
     <string name="dock_expandable_all_rows">Док-панель уже показывает все пять рядов</string>
-    <string name="dock_expandable_keywords">раскрывающаяся док-панель, расширяемая док-панель, развернуть, свернуть, раскрыть, скрытые ряды, провести вверх по док-панели</string>
+    <string name="dock_expandable_keywords">раздвижная док-панель, раскрывающаяся док-панель, развернуть, свернуть, раскрыть, скрытые ряды, провести вверх по док-панели</string>
     <string name="dock_expanded_rows">Ряды в развёрнутом виде</string>
     <string name="dock_close_on_launch">Закрывать после запуска</string>
     <string name="dock_close_on_launch_summary">Если отключить, док-панель останется развёрнутой, когда вы вернётесь.</string>
