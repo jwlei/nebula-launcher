@@ -11,10 +11,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// Nebula: the first row of Settings' two main lists after an update, saying
-// there is a What's new to read. Opened or dismissed once, here or in About, it
-// is gone until the next release or test build (UsageKeys.whatsNewSeen). Like LockButtons it
-// stands outside the cards, untitled, so search and group labels pass it by.
+// Nebula: the first row of Settings' main list after an update (under
+// UpdateGuideCard; the Theme tab has neither), saying there is a What's new to
+// read. Opened or dismissed once, here or in About, it is gone until the next
+// release or test build (UsageKeys.whatsNewSeen). Like LockButtons it stands
+// outside the cards, untitled, so search and group labels pass it by.
 class WhatsNewCard(
     private val context: Context,
     private val viewModel: LauncherViewModel,

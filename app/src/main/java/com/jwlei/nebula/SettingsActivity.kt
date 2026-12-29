@@ -1392,8 +1392,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Nebula: blur that can't show the wallpaper says so on Theme too, where
-    // the looks that blur are picked.
-    private fun styleRows(): List<SettingItem> = listOf(whatsNewCard, styleWarning) + styleSection.items
+    // the looks that blur are picked. What's new and Finish updating are about
+    // the app, not its look: they are on the root list alone.
+    private fun styleRows(): List<SettingItem> = listOf(styleWarning) + styleSection.items
 
     // Nebula: Launcher style and the picked style's card, on the root list.
     private lateinit var styleMenu: LauncherStyleMenu
