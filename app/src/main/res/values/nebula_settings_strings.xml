@@ -593,7 +593,7 @@
     <string name="import_change_labels">icon labels</string>
     <string name="import_change_icon_pack">the icon pack</string>
     <string name="import_change_search_bar">the place of the search bar</string>
-    <string name="import_change_overlap">overlapping apps and widgets</string>
+    <string name="import_change_overlap">dropping on a taken spot</string>
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
@@ -641,7 +641,7 @@
     <string name="hint_swipe_down_notifications">Tip: swipe down on Home for your notifications</string>
     <string name="hint_feed">Tip: your feed is one swipe past your first page</string>
     <!-- Beside a button that opens the setting (open_settings). -->
-    <string name="hint_overlap">Tip: apps and widgets can overlap each other</string>
+    <string name="hint_overlap">Tip: dropped items can go on top instead</string>
     <!-- Under Show drawer dock, first on the Drawer dock page: what it is and where. -->
     <string name="drawer_dock_note">A row of apps, folders, shortcuts and widgets at the bottom of the drawer</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
@@ -1185,13 +1185,16 @@
     <string name="home_room_below_dock">Space below dock</string>
     <string name="home_room_below_bar">Space below search bar</string>
     <string name="drag_actions">Show actions while dragging</string>
-    <!-- Home screen: what an app or widget may lie over when it is dropped or resized, and the three choices. -->
-    <string name="drop_overlap">Overlapping apps and widgets</string>
-    <string name="drop_overlap_none">Not allowed</string>
-    <string name="drop_overlap_widgets">Over widgets only</string>
-    <string name="drop_overlap_anything">Over anything</string>
-    <!-- Under that row: the choice, then where it applies. -->
-    <string name="drop_overlap_where">%1$s · Home screen pages, dock and drawer dock</string>
+    <!-- Home screen: what happens when an app, folder, shortcut or widget is dropped on, or resized onto, a spot
+         another item is in, and the three choices. They read after the title. Moves it aside: what is in the spot
+         moves out of the way, or the dropped item lands beside it. On top of widgets only: the dropped item stays
+         where it is let go when what is there is a widget, and a widget is what lies underneath. -->
+    <string name="drop_overlap">Dropping on a taken spot</string>
+    <string name="drop_overlap_none">Moves it aside</string>
+    <string name="drop_overlap_widgets">On top of widgets only</string>
+    <string name="drop_overlap_anything">On top of anything</string>
+    <!-- Under that row: the choice, then where it applies; on a line of its own, what no choice changes. -->
+    <string name="drop_overlap_where">%1$s · Home screen pages, dock and drawer dock\nOn the home screen, an app dropped on the middle of another still makes a folder</string>
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>
     <string name="settings_palette">Settings palette</string>
@@ -1832,7 +1835,7 @@
     <string name="was_home_room_ends">Vertical page padding</string>
     <string name="was_home_steps_back">Home steps back</string>
     <string name="was_drag_actions">Drag drop targets</string>
-    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets, Dropping onto other items</string>
+    <string name="was_drop_overlap">Allow overlap when placing, Allow placing items over widgets, Dropping onto other items, Overlapping apps and widgets</string>
     <string name="was_previews_remember">Remember previews layout</string>
     <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
     <string name="was_folder_card_across">Across the screen, At the icon</string>

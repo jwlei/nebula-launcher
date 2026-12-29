@@ -2037,7 +2037,7 @@ class LauncherRepository(private val context: Context) {
             preferredPage: Int
         ): LauncherModel {
             // Nebula: a widget there is lain over (DockSpans.landing), and so
-            // is the icon with Overlapping apps and widgets on Over anything.
+            // is the icon with Dropping on a taken spot on On top of anything.
             val displaced = DockFolders.slotIcon(current, rank, null)
                 .takeUnless { WorkspaceGeometry.allowPlacementOverlap }
             val movedOut = if (displaced == null) {

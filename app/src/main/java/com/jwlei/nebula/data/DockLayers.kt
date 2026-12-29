@@ -45,7 +45,7 @@ object DockLayers {
         }
 
     // An icon, folder or shortcut put over whatever is in the slot, which
-    // stays (Over anything), where LauncherRepository.movedToDock trades.
+    // stays (On top of anything), where LauncherRepository.movedToDock trades.
     fun laidOver(model: LauncherModel, itemId: String, rank: Int): LauncherModel {
         val moving = model.items.firstOrNull { it.id == itemId && it.itemType != ItemType.WIDGET } ?: return model
         val laid = moving.copy(

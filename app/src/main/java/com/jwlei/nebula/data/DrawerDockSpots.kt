@@ -1,8 +1,8 @@
 package com.jwlei.nebula.data
 
 // Nebula: the drawer dock where entries lie over each other: a Blur panel
-// behind a widget, an app on one. What may lie over what is Dropping onto
-// other items' choice, as on a page and in the home screen's dock
+// behind a widget, an app on one. What may lie over what is Dropping on a
+// taken spot's choice, as on a page and in the home screen's dock
 // (DockSpans.Overlap). A dock where nothing does is stored and laid out as it
 // always was, side by side (DrawerDockCells); one where something does has
 // each entry's column in DrawerDock.places, and its list is the order they
