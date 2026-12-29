@@ -21,10 +21,8 @@ class UpdateGuideTest {
     private val laidOut = LauncherModel(items = listOf(app))
     private val locks = LauncherPrefs(gestureBindings = setOf("DOUBLE_TAP:LOCK_SCREEN"))
 
-    private fun phone(
-        isHome: Boolean = false, notifications: Boolean = false, accessibility: Boolean = false,
-        blurs: Boolean = false, oldListener: Boolean = false
-    ) = UpdateGuide.Phone(OWN, isHome, notifications, oldListener, accessibility, blurs)
+    private fun phone(vararg done: Step, blurs: Boolean = false, oldListener: Boolean = false) =
+        UpdateGuide.Phone(OWN, done.toSet(), oldListener, blurs)
 
     private fun state(
         prefs: LauncherPrefs = LauncherPrefs(),
@@ -41,7 +39,7 @@ class UpdateGuideTest {
 
     @Test
     fun `the home app is asked for only where it was set up and is lost`() {
-        assertEquals(emptyList(), state(phone = phone(isHome = true)).steps)
+        assertEquals(emptyList(), state(phone = phone(Step.HOME)).steps)
         assertEquals(emptyList(), state(model = LauncherModel()).steps)
     }
 
@@ -49,20 +47,37 @@ class UpdateGuideTest {
     fun `badges need notification access`() {
         val badges = LauncherPrefs(badges = true)
         assertEquals(listOf(Step.HOME, Step.NOTIFICATIONS), state(badges).steps)
-        assertEquals(listOf(Step.HOME), state(badges, phone = phone(notifications = true)).steps)
+        assertEquals(listOf(Step.HOME), state(badges, phone = phone(Step.NOTIFICATIONS)).steps)
     }
 
     @Test
     fun `an old listener still listed tells of notification access without badges`() {
         assertTrue(state(phone = phone(oldListener = true)).hadNotificationAccess)
-        assertFalse(state(phone = phone(oldListener = true, notifications = true)).hadNotificationAccess)
+        assertFalse(state(phone = phone(Step.NOTIFICATIONS, oldListener = true)).hadNotificationAccess)
     }
 
     @Test
     fun `a gesture only the service can do needs it`() {
         assertEquals(listOf(Step.HOME, Step.ACCESSIBILITY), state(locks).steps)
-        assertEquals(listOf(Step.HOME), state(locks, phone = phone(accessibility = true)).steps)
+        assertEquals(listOf(Step.HOME), state(locks, phone = phone(Step.ACCESSIBILITY)).steps)
         assertFalse(state(locks.copy(lockMethod = LockMethod.DEVICE_ADMIN)).hadAccessibility)
+    }
+
+    @Test
+    fun `device admin is asked for only where it locked the screen and is lost`() {
+        val admin = locks.copy(lockMethod = LockMethod.DEVICE_ADMIN)
+        assertEquals(listOf(Step.HOME, Step.DEVICE_ADMIN), state(admin).steps)
+        assertEquals(listOf(Step.HOME), state(admin, phone = phone(Step.DEVICE_ADMIN)).steps)
+        for (other in LockMethod.entries - LockMethod.DEVICE_ADMIN) {
+            assertFalse(state(locks.copy(lockMethod = other)).hadDeviceAdmin)
+        }
+        assertFalse(state().hadDeviceAdmin)
+    }
+
+    @Test
+    fun `the steps come in one order, device admin after accessibility`() {
+        val all = LauncherPrefs(badges = true, homeButtonAction = "RECENTS", lockMethod = LockMethod.DEVICE_ADMIN)
+        assertEquals(listOf(Step.HOME, Step.NOTIFICATIONS, Step.ACCESSIBILITY, Step.DEVICE_ADMIN), state(all).steps)
     }
 
     @Test
@@ -136,13 +151,13 @@ class UpdateGuideTest {
         assertEquals(Step.NOTIFICATIONS, UpdateGuide.restrictedHelpUnder(Step.entries))
         assertEquals(Step.ACCESSIBILITY, UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.ACCESSIBILITY)))
         assertEquals(Step.NOTIFICATIONS, UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.NOTIFICATIONS)))
-        assertNull(UpdateGuide.restrictedHelpUnder(listOf(Step.HOME)))
+        assertNull(UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.DEVICE_ADMIN)))
     }
 
     @Test
     fun `what is left is kept as it was`() {
         val some = UpdateGuideState(hadAccessibility = true, widgets = OwnWidgets.WAITING, later = true)
-        val all = UpdateGuideState(true, true, true, OwnWidgets.RESTORED, true)
+        val all = UpdateGuideState(true, true, true, true, OwnWidgets.RESTORED, true)
         for (state in listOf(UpdateGuideState(), some, all)) {
             assertEquals(state, UpdateGuide.decode(UpdateGuide.encode(state)))
         }

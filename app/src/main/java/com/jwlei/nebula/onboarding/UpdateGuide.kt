@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.WidgetStacks
 import com.jwlei.nebula.data.gestureTarget
 import com.jwlei.nebula.gesture.ActionShortcut
@@ -13,13 +14,14 @@ import com.jwlei.nebula.ui.ActionNeeds
 import com.jwlei.nebula.ui.settings.GestureServiceRow
 
 // Nebula: what the update that renamed Nebula's classes took from this phone.
-// Android keeps the home app, notification access and the accessibility service
-// by class name. Worked out once, as the guide first comes up, and kept: a step
+// Android keeps the home app, notification access, the accessibility service and
+// the device admin by class name. Worked out once, as the guide first comes up, and kept: a step
 // done since stays on the page, ticked, where asking again would leave it out.
 internal data class UpdateGuideState(
     val wasHome: Boolean = false,
     val hadNotificationAccess: Boolean = false,
     val hadAccessibility: Boolean = false,
+    val hadDeviceAdmin: Boolean = false,
     val widgets: UpdateGuide.OwnWidgets = UpdateGuide.OwnWidgets.NONE,
     // Left with Later or Back: only the card in Settings opens it from then on.
     val later: Boolean = false
@@ -28,7 +30,8 @@ internal data class UpdateGuideState(
         get() = listOfNotNull(
             UpdateGuide.Step.HOME.takeIf { wasHome },
             UpdateGuide.Step.NOTIFICATIONS.takeIf { hadNotificationAccess },
-            UpdateGuide.Step.ACCESSIBILITY.takeIf { hadAccessibility }
+            UpdateGuide.Step.ACCESSIBILITY.takeIf { hadAccessibility },
+            UpdateGuide.Step.DEVICE_ADMIN.takeIf { hadDeviceAdmin }
         )
 }
 
@@ -36,7 +39,7 @@ internal data class UpdateGuideState(
 // (UpdateGuideActivity) and its store (UpdateGuideGate).
 internal object UpdateGuide {
 
-    enum class Step { HOME, NOTIFICATIONS, ACCESSIBILITY }
+    enum class Step { HOME, NOTIFICATIONS, ACCESSIBILITY, DEVICE_ADMIN }
 
     // Nebula's widgets on its own home screen. They come back by themselves
     // where Android was once told to always allow it; elsewhere each waits as
@@ -46,12 +49,11 @@ internal object UpdateGuide {
     // What the phone says now, beside the settings and the layout.
     class Phone(
         val packageName: String,
-        val isHome: Boolean,
-        val notificationAccess: Boolean,
+        // The steps with nothing to do here.
+        val done: Set<Step>,
         // Android lists a listener of Nebula's that is on and is not today's:
         // it keeps the old name after the update.
         val oldListenerListed: Boolean,
-        val accessibility: Boolean,
         // Blur is on over a picture of the wallpaper, which only the
         // accessibility service can have taken.
         val blursWallpaper: Boolean
@@ -81,11 +83,13 @@ internal object UpdateGuide {
     // off what Android still lists and what was set up. Of the settings, only
     // those that are off until someone turns them on count: notifications in
     // the long-press menu and the media card are on for everyone, and would
-    // send people to an access they never gave.
+    // send people to an access they never gave. Device admin is a method for
+    // Lock screen that only became the one in use once Android had turned it on.
     fun stateAfterUpdate(prefs: LauncherPrefs, model: LauncherModel, phone: Phone) = UpdateGuideState(
-        wasHome = !phone.isHome && model.items.isNotEmpty(),
-        hadNotificationAccess = !phone.notificationAccess && (phone.oldListenerListed || prefs.badges),
-        hadAccessibility = !phone.accessibility && usesService(prefs, model, phone)
+        wasHome = Step.HOME !in phone.done && model.items.isNotEmpty(),
+        hadNotificationAccess = Step.NOTIFICATIONS !in phone.done && (phone.oldListenerListed || prefs.badges),
+        hadAccessibility = Step.ACCESSIBILITY !in phone.done && usesService(prefs, model, phone),
+        hadDeviceAdmin = Step.DEVICE_ADMIN !in phone.done && prefs.lockMethod == LockMethod.DEVICE_ADMIN
     )
 
     // isBound: whether a widget's id still leads to a widget.
@@ -128,6 +132,7 @@ internal object UpdateGuide {
             wasHome = HOME in on,
             hadNotificationAccess = NOTIFICATIONS in on,
             hadAccessibility = ACCESSIBILITY in on,
+            hadDeviceAdmin = DEVICE_ADMIN in on,
             widgets = when {
                 RESTORED in on -> OwnWidgets.RESTORED
                 WAITING in on -> OwnWidgets.WAITING
@@ -140,6 +145,7 @@ internal object UpdateGuide {
     private const val HOME = "home"
     private const val NOTIFICATIONS = "notifications"
     private const val ACCESSIBILITY = "accessibility"
+    private const val DEVICE_ADMIN = "device_admin"
     private const val RESTORED = "restored"
     private const val WAITING = "waiting"
     private const val LATER = "later"
@@ -148,6 +154,7 @@ internal object UpdateGuide {
         HOME to { it.wasHome },
         NOTIFICATIONS to { it.hadNotificationAccess },
         ACCESSIBILITY to { it.hadAccessibility },
+        DEVICE_ADMIN to { it.hadDeviceAdmin },
         RESTORED to { it.widgets == OwnWidgets.RESTORED },
         WAITING to { it.widgets == OwnWidgets.WAITING },
         LATER to { it.later }

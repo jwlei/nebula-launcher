@@ -224,6 +224,8 @@
     <string name="update_guide_accessibility_use">Ekranı kilitleme gibi hareketler ve bulanıklık için</string>
     <string name="update_guide_to_do">Yapılacak</string>
     <string name="update_guide_accessibility_button">Erişilebilirlik hizmetini aç</string>
+    <string name="update_guide_device_admin_use">Ekranı bir hareketle kilitlemek için</string>
+    <string name="update_guide_device_admin_button">Cihaz yöneticisini aç</string>
     <string name="update_guide_restricted_link"><u>Kısıtlı erişime nasıl izin verilir</u></string>
     <string name="update_guide_restricted_title">Kısıtlı erişime izin verin</string>
     <string name="update_guide_restricted_message">Android, Play Store\'dan gelmeyen uygulamalar için bazı anahtarları engeller. Nebula\'nın anahtarı griyse:\n\n1. Gri anahtara bir kez dokunun, ardından mesajı kapatın.\n2. Aşağıdaki düğmeyle Uygulama bilgileri\'ni açın.\n3. Sağ üstte \u22ee simgesine, ardından Kısıtlanmış ayarlara izin ver seçeneğine dokunun.\n4. Buraya dönün ve adımı yeniden deneyin.</string>

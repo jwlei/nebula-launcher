@@ -19,6 +19,7 @@ import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.HomeRole
+import com.jwlei.nebula.NebulaDeviceAdmin
 import com.jwlei.nebula.R
 import com.jwlei.nebula.appGraph
 import com.jwlei.nebula.data.LauncherModel
@@ -99,6 +100,7 @@ class UpdateGuideActivity : AppCompatActivity() {
             UpdateGuide.Step.HOME -> askForHome()
             UpdateGuide.Step.NOTIFICATIONS -> PermissionPrompts.openNotificationAccess(this)
             UpdateGuide.Step.ACCESSIBILITY -> PermissionPrompts.explainAccessibility(this, withRestrictedHelp = false)
+            UpdateGuide.Step.DEVICE_ADMIN -> NebulaDeviceAdmin.ask(this)
         }
     }
 
@@ -185,6 +187,10 @@ class UpdateGuideActivity : AppCompatActivity() {
             UpdateGuide.Step.ACCESSIBILITY to Look(
                 R.drawable.ic_settings_gestures, R.string.update_guide_accessibility,
                 R.string.update_guide_accessibility_use, R.string.update_guide_accessibility_button
+            ),
+            UpdateGuide.Step.DEVICE_ADMIN to Look(
+                R.drawable.ic_menu_lock, R.string.permission_device_admin,
+                R.string.update_guide_device_admin_use, R.string.update_guide_device_admin_button
             )
         )
     }

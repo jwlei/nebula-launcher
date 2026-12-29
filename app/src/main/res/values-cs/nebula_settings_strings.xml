@@ -227,6 +227,8 @@
     <string name="update_guide_accessibility_use">Pro gesta, jako je uzamčení obrazovky, a pro rozostření</string>
     <string name="update_guide_to_do">Zbývá udělat</string>
     <string name="update_guide_accessibility_button">Zapnout službu zpřístupnění</string>
+    <string name="update_guide_device_admin_use">Pro uzamčení obrazovky gestem</string>
+    <string name="update_guide_device_admin_button">Zapnout správce zařízení</string>
     <string name="update_guide_restricted_link"><u>Jak povolit omezený přístup</u></string>
     <string name="update_guide_restricted_title">Povolení omezeného přístupu</string>
     <string name="update_guide_restricted_message">Android blokuje některé přepínače u aplikací, které nejsou z Obchodu Play. Pokud je přepínač u aplikace Nebula zašedlý:\n\n1. Klepněte jednou na zašedlý přepínač a zprávu zavřete.\n2. Tlačítkem níže otevřete Informace o aplikaci.\n3. Vpravo nahoře klepněte na \u22ee a pak na Povolit omezená nastavení.\n4. Vraťte se sem a zkuste krok znovu.</string>

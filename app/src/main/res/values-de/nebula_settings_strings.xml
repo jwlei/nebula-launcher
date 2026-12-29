@@ -224,6 +224,8 @@
     <string name="update_guide_accessibility_use">Für Gesten wie das Sperren des Bildschirms und für Unschärfe</string>
     <string name="update_guide_to_do">Noch offen</string>
     <string name="update_guide_accessibility_button">Bedienungshilfen-Dienst aktivieren</string>
+    <string name="update_guide_device_admin_use">Zum Sperren des Bildschirms per Geste</string>
+    <string name="update_guide_device_admin_button">Geräteadministrator aktivieren</string>
     <string name="update_guide_restricted_link"><u>So lässt du eingeschränkten Zugriff zu</u></string>
     <string name="update_guide_restricted_title">Eingeschränkten Zugriff zulassen</string>
     <string name="update_guide_restricted_message">Android sperrt einige Schalter für Apps, die nicht aus dem Play Store stammen. Wenn der Schalter für Nebula ausgegraut ist:\n\n1. Tippe einmal auf den ausgegrauten Schalter und schließe dann die Meldung.\n2. Öffne „App-Info“ mit der Schaltfläche unten.\n3. Tippe oben rechts auf \u22ee und dann auf „Eingeschränkte Einstellungen zulassen“.\n4. Komm hierher zurück und versuche den Schritt noch einmal.</string>

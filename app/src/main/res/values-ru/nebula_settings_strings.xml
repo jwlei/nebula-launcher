@@ -228,6 +228,8 @@
     <string name="update_guide_accessibility_use">Для жестов, таких как блокировка экрана, и для размытия</string>
     <string name="update_guide_to_do">Нужно сделать</string>
     <string name="update_guide_accessibility_button">Включить сервис специальных возможностей</string>
+    <string name="update_guide_device_admin_use">Для блокировки экрана жестом</string>
+    <string name="update_guide_device_admin_button">Включить администратора устройства</string>
     <string name="update_guide_restricted_link"><u>Как разрешить ограниченный доступ</u></string>
     <string name="update_guide_restricted_title">Разрешить ограниченный доступ</string>
     <string name="update_guide_restricted_message">Android блокирует некоторые переключатели для приложений не из Google Play. Если переключатель Nebula неактивен:\n\n1. Нажмите один раз на неактивный переключатель, затем закройте сообщение.\n2. Откройте «О приложении» кнопкой ниже.\n3. Нажмите \u22ee справа вверху, затем «Разрешить ограниченные настройки».\n4. Вернитесь сюда и повторите шаг.</string>

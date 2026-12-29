@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.core.app.NotificationManagerCompat
 import com.jwlei.nebula.HomeRole
 import com.jwlei.nebula.NebulaAccessibilityService
+import com.jwlei.nebula.NebulaDeviceAdmin
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.notification.NebulaNotificationListener
@@ -42,14 +43,13 @@ internal object UpdateGuideGate {
         UpdateGuide.Step.HOME -> !HomeRole.isNeeded(context) && !HomeRole.isHeldButUnset(context)
         UpdateGuide.Step.NOTIFICATIONS -> NebulaNotificationListener.isEnabled(context)
         UpdateGuide.Step.ACCESSIBILITY -> NebulaAccessibilityService.isEnabled(context)
+        UpdateGuide.Step.DEVICE_ADMIN -> NebulaDeviceAdmin.isActive(context)
     }
 
     private fun phone(context: Context, prefs: LauncherPrefs) = UpdateGuide.Phone(
         packageName = context.packageName,
-        isHome = isDone(context, UpdateGuide.Step.HOME),
-        notificationAccess = NebulaNotificationListener.isEnabled(context),
+        done = UpdateGuide.Step.entries.filterTo(mutableSetOf()) { isDone(context, it) },
         oldListenerListed = context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context),
-        accessibility = NebulaAccessibilityService.isEnabled(context),
         blursWallpaper = BackdropSettings.blurs(prefs) && Backdrop.saved(context) != null
     )
 

@@ -15,7 +15,8 @@ import kotlinx.coroutines.launch
 // Nebula: opens the "Finish updating" guide in a debug build, as nothing turns
 // it on yet. With a state of its own:
 //   adb shell am start -n com.jwlei.nebula.debug/com.jwlei.nebula.UpdateGuideDebugActivity
-//     --ez home true --ez notifications true --ez accessibility true --es widgets RESTORED (or WAITING)
+//     --ez home true --ez notifications true --ez accessibility true --ez admin true
+//     --es widgets RESTORED (or WAITING)
 // or, with --ez updated true, as the update itself will: the marker is set, and
 // the home screen opens the guide with what it reads off this phone.
 class UpdateGuideDebugActivity : ComponentActivity() {
@@ -27,6 +28,7 @@ class UpdateGuideDebugActivity : ComponentActivity() {
             wasHome = on("home"),
             hadNotificationAccess = on("notifications"),
             hadAccessibility = on("accessibility"),
+            hadDeviceAdmin = on("admin"),
             widgets = UpdateGuide.OwnWidgets.valueOf(intent.getStringExtra("widgets") ?: "NONE")
         )
         lifecycleScope.launch {

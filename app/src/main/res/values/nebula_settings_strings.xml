@@ -287,6 +287,9 @@
     <string name="update_guide_to_do">To do</string>
     <!-- The button for the accessibility step. -->
     <string name="update_guide_accessibility_button">Turn on accessibility service</string>
+    <!-- The device admin step, shown to who locked the screen that way: what it is for, and its button. -->
+    <string name="update_guide_device_admin_use">For locking the screen with a gesture</string>
+    <string name="update_guide_device_admin_button">Turn on device admin</string>
     <!-- A small link under a step, and the dialog it opens. \u22ee is the menu button's sign. -->
     <string name="update_guide_restricted_link"><u>How to allow restricted access</u></string>
     <string name="update_guide_restricted_title">Allow restricted access</string>

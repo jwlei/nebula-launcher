@@ -224,6 +224,8 @@
     <string name="update_guide_accessibility_use">Για χειρονομίες όπως το κλείδωμα της οθόνης και για το θόλωμα</string>
     <string name="update_guide_to_do">Εκκρεμεί</string>
     <string name="update_guide_accessibility_button">Ενεργοποίηση υπηρεσίας προσβασιμότητας</string>
+    <string name="update_guide_device_admin_use">Για κλείδωμα της οθόνης με χειρονομία</string>
+    <string name="update_guide_device_admin_button">Ενεργοποίηση διαχειριστή συσκευής</string>
     <string name="update_guide_restricted_link"><u>Πώς να επιτρέψετε την περιορισμένη πρόσβαση</u></string>
     <string name="update_guide_restricted_title">Να επιτρέπεται η περιορισμένη πρόσβαση</string>
     <string name="update_guide_restricted_message">Το Android αποκλείει ορισμένους διακόπτες για εφαρμογές που δεν προέρχονται από το Play Store. Αν ο διακόπτης για το Nebula είναι γκριζαρισμένος:\n\n1. Πατήστε μία φορά τον γκριζαρισμένο διακόπτη και κλείστε το μήνυμα.\n2. Ανοίξτε τις Πληροφορίες εφαρμογής με το κουμπί παρακάτω.\n3. Πατήστε \u22ee επάνω δεξιά και μετά Να επιτρέπονται οι περιορισμένες ρυθμίσεις.\n4. Επιστρέψτε εδώ και δοκιμάστε ξανά το βήμα.</string>

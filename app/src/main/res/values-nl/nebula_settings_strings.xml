@@ -223,6 +223,8 @@
     <string name="update_guide_accessibility_use">Voor gebaren zoals het scherm vergrendelen, en voor vervaging</string>
     <string name="update_guide_to_do">Nog te doen</string>
     <string name="update_guide_accessibility_button">Toegankelijkheidsservice aanzetten</string>
+    <string name="update_guide_device_admin_use">Om het scherm met een gebaar te vergrendelen</string>
+    <string name="update_guide_device_admin_button">Apparaatbeheer aanzetten</string>
     <string name="update_guide_restricted_link"><u>Beperkte toegang toestaan: zo werkt het</u></string>
     <string name="update_guide_restricted_title">Beperkte toegang toestaan</string>
     <string name="update_guide_restricted_message">Android blokkeert sommige schakelaars voor apps die niet uit de Play Store komen. Als de schakelaar voor Nebula grijs is:\n\n1. Tik één keer op de grijze schakelaar en sluit de melding.\n2. Open App-info met de knop hieronder.\n3. Tik rechtsboven op \u22ee en daarna op Beperkte instellingen toestaan.\n4. Kom hier terug en probeer de stap opnieuw.</string>

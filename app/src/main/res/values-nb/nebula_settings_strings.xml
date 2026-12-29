@@ -235,6 +235,8 @@
     <string name="update_guide_accessibility_use">For bevegelser som å låse skjermen, og for uskarphet</string>
     <string name="update_guide_to_do">Gjenstår</string>
     <string name="update_guide_accessibility_button">Slå på tilgjengelighetstjenesten</string>
+    <string name="update_guide_device_admin_use">For å låse skjermen med en bevegelse</string>
+    <string name="update_guide_device_admin_button">Slå på enhetsadministrator</string>
     <string name="update_guide_restricted_link"><u>Slik tillater du begrenset tilgang</u></string>
     <string name="update_guide_restricted_title">Tillat begrenset tilgang</string>
     <string name="update_guide_restricted_message">Android blokkerer noen brytere for apper som ikke er fra Play Butikk. Hvis bryteren for Nebula er grå:\n\n1. Trykk én gang på den grå bryteren, og lukk meldingen.\n2. Åpne Appinfo med knappen under.\n3. Trykk på \u22ee øverst til høyre, og så på Tillat begrensede innstillinger.\n4. Kom tilbake hit og prøv steget igjen.</string>

@@ -226,6 +226,8 @@
     <string name="update_guide_accessibility_use">Per gesti come il blocco dello schermo e per la sfocatura</string>
     <string name="update_guide_to_do">Da fare</string>
     <string name="update_guide_accessibility_button">Attiva servizio di accessibilità</string>
+    <string name="update_guide_device_admin_use">Per bloccare lo schermo con un gesto</string>
+    <string name="update_guide_device_admin_button">Attiva amministrazione del dispositivo</string>
     <string name="update_guide_restricted_link"><u>Come consentire l’accesso con limitazioni</u></string>
     <string name="update_guide_restricted_title">Consenti l’accesso con limitazioni</string>
     <string name="update_guide_restricted_message">Android blocca alcuni interruttori per le app che non provengono dal Play Store. Se l’interruttore di Nebula è disattivato e grigio:\n\n1. Tocca una volta l’interruttore grigio, poi chiudi il messaggio.\n2. Apri Informazioni app con il pulsante qui sotto.\n3. Tocca \u22ee in alto a destra, poi Consenti impostazioni con limitazioni.\n4. Torna qui e riprova il passaggio.</string>

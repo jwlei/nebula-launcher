@@ -226,6 +226,8 @@
     <string name="update_guide_accessibility_use">Para gestos como bloquear la pantalla y para el desenfoque</string>
     <string name="update_guide_to_do">Pendiente</string>
     <string name="update_guide_accessibility_button">Activar servicio de accesibilidad</string>
+    <string name="update_guide_device_admin_use">Para bloquear la pantalla con un gesto</string>
+    <string name="update_guide_device_admin_button">Activar administrador de dispositivos</string>
     <string name="update_guide_restricted_link"><u>Cómo permitir el acceso restringido</u></string>
     <string name="update_guide_restricted_title">Permitir el acceso restringido</string>
     <string name="update_guide_restricted_message">Android bloquea algunos interruptores en las apps que no son de Play Store. Si el interruptor de Nebula está atenuado:\n\n1. Toca una vez el interruptor atenuado y cierra el mensaje.\n2. Abre Información de la app con el botón de abajo.\n3. Toca \u22ee arriba a la derecha y luego Permitir ajustes restringidos.\n4. Vuelve aquí y repite el paso.</string>

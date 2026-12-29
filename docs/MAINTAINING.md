@@ -418,7 +418,7 @@ of it can be cut short and run again:
 | Nebula's classes, `supernova://action/` and the `supernova:` icon sources, in both stores, in every backup read and in the app list's cache | `data/RenamedClasses.kt` |
 | Nebula's own widgets, which Android drops with their old class: bound anew in their places, with their looks and photos | `data/LostWidgets.kt`, `widget/RenamedWidgets.kt`, `widget/MovedLooks.kt`, started by `NebulaApp.finishRename` |
 | Its actions pinned in other launchers, pointed at the new class | `ActionShortcutActivity.repoint` |
-| What Android asks the user for again (home app, notification access, accessibility) | The Finish updating guide, turned on by `UsageKeys.updatedAcrossRename` |
+| What Android asks the user for again (home app, notification access, accessibility, device admin) | The Finish updating guide, turned on by `UsageKeys.updatedAcrossRename` |
 
 Keep all of it: someone may update from an old build, or restore an old
 backup, years from now. `RenamedClasses.names` is the fixed list of what had an

@@ -221,6 +221,8 @@
     <string name="update_guide_accessibility_use">用於鎖定螢幕等手勢，以及模糊效果</string>
     <string name="update_guide_to_do">待完成</string>
     <string name="update_guide_accessibility_button">開啟無障礙服務</string>
+    <string name="update_guide_device_admin_use">用於透過手勢鎖定螢幕</string>
+    <string name="update_guide_device_admin_button">開啟裝置管理員</string>
     <string name="update_guide_restricted_link"><u>如何允許受限制的存取權</u></string>
     <string name="update_guide_restricted_title">允許受限制的存取權</string>
     <string name="update_guide_restricted_message">對於並非來自 Play 商店的應用程式，Android 會封鎖部分開關。如果 Nebula 的開關呈現灰色：\n\n1. 輕觸一次灰色開關，然後關閉訊息。\n2. 使用下方按鈕開啟「應用程式資訊」。\n3. 輕觸右上角的 \u22ee，然後輕觸「允許受限制的設定」。\n4. 返回這裡，再試一次這個步驟。</string>

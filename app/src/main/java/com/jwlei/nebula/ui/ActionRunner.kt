@@ -1,6 +1,5 @@
 package com.jwlei.nebula.ui
 
-import android.app.admin.DevicePolicyManager
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.view.View
@@ -225,18 +224,11 @@ class ActionRunner(
     private fun lockScreen(): Boolean {
         when (viewModel.state.value.prefs.lockMethod) {
             // Selected but not yet granted: send the user to enable it.
-            LockMethod.DEVICE_ADMIN -> if (!NebulaDeviceAdmin.lock(activity)) promptDeviceAdmin()
+            LockMethod.DEVICE_ADMIN -> if (!NebulaDeviceAdmin.lock(activity)) NebulaDeviceAdmin.ask(activity)
             // su runs off the main thread and says itself why it failed.
             LockMethod.ROOT -> RootLock.lock(activity)
             LockMethod.ACCESSIBILITY -> globalAction { NebulaAccessibilityService.lockScreen() }
         }
         return true
-    }
-
-    private fun promptDeviceAdmin() {
-        val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-            .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, NebulaDeviceAdmin.component(activity))
-            .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, activity.getString(R.string.lock_admin_explanation))
-        runLogged("ask for device admin") { activity.startActivity(intent) }
     }
 }

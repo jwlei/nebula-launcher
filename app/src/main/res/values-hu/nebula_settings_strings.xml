@@ -223,6 +223,8 @@
     <string name="update_guide_accessibility_use">Az olyan kézmozdulatokhoz, mint a képernyő zárolása, és az elmosáshoz</string>
     <string name="update_guide_to_do">Teendő</string>
     <string name="update_guide_accessibility_button">Kisegítő szolgáltatás bekapcsolása</string>
+    <string name="update_guide_device_admin_use">A képernyő zárolásához kézmozdulattal</string>
+    <string name="update_guide_device_admin_button">Eszközadminisztrátor bekapcsolása</string>
     <string name="update_guide_restricted_link"><u>A korlátozott hozzáférés engedélyezése</u></string>
     <string name="update_guide_restricted_title">Korlátozott hozzáférés engedélyezése</string>
     <string name="update_guide_restricted_message">Az Android letilt néhány kapcsolót azoknál az alkalmazásoknál, amelyek nem a Play Áruházból származnak. Ha a Nebula kapcsolója szürke:\n\n1. Koppintson egyszer a szürke kapcsolóra, majd zárja be az üzenetet.\n2. Nyissa meg az Alkalmazásinformációt az alábbi gombbal.\n3. Koppintson jobb felül a \u22ee ikonra, majd a Korlátozott beállítások engedélyezése elemre.\n4. Térjen vissza ide, és próbálja újra a lépést.</string>
