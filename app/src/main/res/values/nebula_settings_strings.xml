@@ -1858,6 +1858,8 @@
     <string name="private_apps_keywords">password, pin code, fingerprint, app lock, lock apps</string>
     <string name="search_bar_show_keywords">google bar, google search bar, remove</string>
     <string name="web_engine_keywords">google, duckduckgo, brave, bing, ecosia, startpage, qwant, yahoo, yandex, kagi, browser</string>
+    <!-- The button on a search bar that opens Google Lens; a name, the same in every language. -->
+    <string name="search_bar_chip_lens" translatable="false">Google Lens</string>
     <string name="voice_search_keywords">microphone</string>
     <string name="recent_searches_keywords">search history</string>
     <string name="index_letters_keywords">a-z, alphabet, letter grid, first letter</string>

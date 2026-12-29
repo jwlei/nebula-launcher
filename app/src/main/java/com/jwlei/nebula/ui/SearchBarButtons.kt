@@ -31,7 +31,7 @@ object SearchBarButtons {
     // How both bars' settings pages list them.
     val ROWS = listOf(
         SearchBarChip.DATE, SearchBarChip.ASSISTANT, SearchBarChip.PLAY_STORE,
-        SearchBarChip.VOICE, SearchBarChip.SETTINGS
+        SearchBarChip.VOICE, SearchBarChip.LENS, SearchBarChip.SETTINGS
     )
 
     // Sized like the magnifier on the left: a 36dp box with 8dp of padding
@@ -53,6 +53,7 @@ object SearchBarButtons {
         // Any store the phone has, not the Play Store alone (AppStores, #357).
         SearchBarChip.PLAY_STORE -> R.string.search_bar_chip_store
         SearchBarChip.SETTINGS -> R.string.settings
+        SearchBarChip.LENS -> R.string.search_bar_chip_lens
     }
 
     // The date is text, so it has no icon.
@@ -63,6 +64,7 @@ object SearchBarButtons {
         SearchBarChip.DATE -> null
         SearchBarChip.PLAY_STORE -> R.drawable.ic_play_store
         SearchBarChip.SETTINGS -> R.drawable.ic_tab_settings
+        SearchBarChip.LENS -> R.drawable.ic_lens
     }
 
     // The drawer's stored list ("PLAY_STORE,SETTINGS"); unknown names drop.
@@ -143,6 +145,7 @@ object SearchBarButtons {
             }
             SearchBarChip.PLAY_STORE -> AppStores.open(anchor, prefs)
             SearchBarChip.SETTINGS -> context.startActivity(Intent(context, SettingsActivity::class.java))
+            SearchBarChip.LENS -> LensSearch.start(context)
         }
     }
 

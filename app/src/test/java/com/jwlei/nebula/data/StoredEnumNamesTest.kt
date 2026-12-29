@@ -114,7 +114,7 @@ class StoredEnumNamesTest {
             "MEDIA_PLAY_PAUSE MEDIA_NEXT MEDIA_PREVIOUS VOLUME_PANEL SHOW_ALARMS LOCKED_APPS",
         // SearchBarConfig
         SearchBarPlacement.entries to "NONE DOCK_ABOVE DOCK_BELOW PERSISTENT TOP WIDGET",
-        SearchBarChip.entries to "VOICE ASSISTANT DATE PLAY_STORE SETTINGS",
+        SearchBarChip.entries to "VOICE ASSISTANT DATE PLAY_STORE SETTINGS LENS",
         DrawerBarPlacement.entries to "TOP BOTTOM HIDDEN",
         IndexButtonPlace.entries to "TABS_START TABS_END BAR_START BAR_BESIDE_END BAR_END",
         SearchWindowAnimation.entries to "FADE BAR",

@@ -8620,6 +8620,7 @@ class LauncherActivity :
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (com.jwlei.nebula.ui.LensSearch.answered(this, requestCode)) return
         widgets.onActivityResult(requestCode, resultCode, data)
     }
 
