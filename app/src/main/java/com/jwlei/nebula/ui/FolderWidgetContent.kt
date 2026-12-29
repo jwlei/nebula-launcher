@@ -7,6 +7,8 @@ import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherItem
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.widget.FolderWidgetProvider
 import com.jwlei.nebula.widget.FolderWidgetSettings
 import com.jwlei.nebula.widget.FolderWidgetSettings.Kind
@@ -23,6 +25,13 @@ data class FolderWidgetContent(
 ) {
     // UNSET: no folder picked yet. GONE: the one picked no longer exists.
     enum class State { SHOWN, UNSET, GONE }
+
+    // What the widget is drawn from: its folder's settings, with the widget's
+    // own over them. launcher: everyone's.
+    fun prefs(launcher: LauncherPrefs, settings: FolderWidgetSettings): LauncherPrefs {
+        val own = FolderLooks.prefs(FolderLooks.prefs(launcher, look), settings.look)
+        return own.withFolders { copy(folderLabels = settings.showsLabels(own.folders.folderLabels)) }
+    }
 }
 
 // Nebula: reads it from the layout, the drawer's groups and the installed apps

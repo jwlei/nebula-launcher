@@ -383,7 +383,6 @@
     <string name="widget_folder_rows">Ряды</string>
     <string name="widget_folder_hint">Подсказка о прокрутке</string>
     <string name="folder_direction_horizontal">Горизонтально</string>
-    <string name="widget_folder_hint_summary">Стрелка и мягкий край там, где есть ещё иконки</string>
     <string name="widget_folder_header">Заголовок</string>
     <string name="widget_folder_header_at">Положение заголовка</string>
     <string name="widget_folder_top_start">Слева сверху</string>

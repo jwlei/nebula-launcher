@@ -48,6 +48,9 @@ internal object FolderHintMath {
 
 internal object FolderScrollHint {
 
+    // The room a Folder widget keeps for the dots under its icons.
+    const val DOTS_UNDER_DP = 14
+
     // Null with the hint off. Pages and scrolling each keep a style of their
     // own: pages start with their dots, scrolling with a soft edge.
     fun of(prefs: LauncherPrefs): FolderHint? = DrawerExtras.of(prefs).run {

@@ -45,9 +45,9 @@ internal object FolderScrollRows {
         if (prefs.folders.folderScroll.paged) folderHintPages else folderHintScroll
     }
 
-    private fun kind(paged: Boolean): Int = if (paged) R.string.group_pages else R.string.list_scrolling
+    fun kind(paged: Boolean): Int = if (paged) R.string.group_pages else R.string.list_scrolling
 
-    private fun direction(vertical: Boolean): Int =
+    fun direction(vertical: Boolean): Int =
         if (vertical) R.string.folder_scroll_vertical else R.string.folder_direction_horizontal
 
     // All of it in a row's value: "Scrolling · Vertical".

@@ -14,8 +14,15 @@ import androidx.recyclerview.widget.RecyclerView
 // Laid over the list and kept as large as it is (a view that filled what the
 // list is in made the card as large as the screen), since the list fades or
 // cuts whatever it draws at its edges itself. The dots are drawn beside it.
+// A Folder widget's marks are the same.
+// dotsUnder: it also draws the dots of one that moves sideways, in the list's
+// bottom padding; an open folder has its page dots for that.
 @SuppressLint("ViewConstructor") // Only ever made in code.
-internal class FolderHintMarks(context: Context, private val list: RecyclerView) : View(context) {
+internal class FolderHintMarks(
+    context: Context,
+    private val list: RecyclerView,
+    private val dotsUnder: Boolean = false
+) : View(context) {
 
     private val unit = resources.displayMetrics.density
     private val arrow = HintArrow(unit)
@@ -55,8 +62,8 @@ internal class FolderHintMarks(context: Context, private val list: RecyclerView)
             when {
                 hint.arrow -> arrows(this, hint, hidden, vertical)
                 hint == FolderHint.SCROLLBAR -> bar(this, hidden, vertical)
-                // Sideways they are the page dots under the apps.
                 hint == FolderHint.DOTS && vertical -> dots(this, hidden)
+                hint == FolderHint.DOTS && dotsUnder -> dotsBelow(this, hidden)
             }
         }
     }
@@ -109,11 +116,21 @@ internal class FolderHintMarks(context: Context, private val list: RecyclerView)
         val out = if (beside >= radius * 2) beside else -radius * 2
         val x = if (rtl) -out else list.width + out
         val first = list.height / 2f - step * (count - 1) / 2
-        ink.color = color
-        for (dot in 0 until count) {
-            ink.alpha = if (dot == lit) Color.alpha(color) else (Color.alpha(color) * DOT_DIM).toInt()
-            canvas.drawCircle(x, first + dot * step, radius, ink)
-        }
+        for (dot in 0 until count) canvas.drawCircle(x, first + dot * step, radius, dotInk(dot == lit))
+    }
+
+    private fun dotsBelow(canvas: Canvas, hidden: MenuHintMath.Hidden) {
+        val count = FolderHintMath.dots(list.computeHorizontalScrollExtent(), list.computeHorizontalScrollRange())
+        val lit = FolderHintMath.lit(hidden, count)
+        val step = DOT_STEP_DP * unit
+        val first = list.width / 2f - step * (count - 1) / 2
+        val y = list.height - list.paddingBottom / 2f
+        for (dot in 0 until count) canvas.drawCircle(first + dot * step, y, DOT_DP * unit / 2, dotInk(dot == lit))
+    }
+
+    private fun dotInk(lit: Boolean): Paint = ink.also {
+        it.color = color
+        it.alpha = if (lit) Color.alpha(color) else (Color.alpha(color) * DOT_DIM).toInt()
     }
 
     private companion object {

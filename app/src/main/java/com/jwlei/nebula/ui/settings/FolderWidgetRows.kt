@@ -1,7 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
-import com.jwlei.nebula.ui.FolderLooks
 import com.jwlei.nebula.ui.FolderWidgetContent
 import com.jwlei.nebula.ui.FolderWidgetContents
 import com.jwlei.nebula.ui.FolderWidgetPicker
@@ -11,14 +10,23 @@ import com.jwlei.nebula.widget.FolderWidgetSettings
 import com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt
 
 // Nebula: a Folder widget's rows on its page: the folder it shows, its
-// columns and rows, its icons' labels, the scroll hint and its header. Kept by widget id
-// (FolderWidgetSettings), and the widget drawn again, with every change.
-internal class FolderWidgetRows(private val held: HeldWidget, private val rows: HeldRows) {
+// columns and rows, its icons (FolderWidgetIconRows), how it scrolls
+// (FolderWidgetScrollRows) and its header. Kept by widget id (FolderWidgetSettings), and the widget
+// drawn again, with every change.
+internal class FolderWidgetRows(
+    private val held: HeldWidget,
+    private val rows: HeldRows,
+    actions: SettingsCatalogue.Actions
+) {
 
     private val shown: Boolean = FolderWidgetProvider.isFolder(held.provider)
     private val picker = FolderWidgetPicker(held.context, held.viewModel, held.id, held::refresh)
 
-    fun rows(): List<SettingItem> = if (shown) folder() + grid() + icons() + header() else emptyList()
+    private val icons = FolderWidgetIconRows(held, rows, actions, ::value, ::set)
+    private val scrolling = FolderWidgetScrollRows(held, rows, ::value, ::set)
+
+    fun rows(): List<SettingItem> =
+        if (shown) folder() + grid() + icons.rows() + scrolling.rows() + header() else emptyList()
 
     // Back to the defaults, with the folder it shows kept.
     fun reset() {
@@ -67,22 +75,12 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
             count.toString()
         }
 
-    // The labels are the folder's until they are set here.
-    private fun icons(): List<SettingItem> = listOf(
-        rows.toggle(R.string.folder_labels, {
-            val folder = FolderWidgetContents(held.context, held.viewModel).of(value()).look
-            value().showsLabels(FolderLooks.prefs(held.viewModel.state.value.prefs, folder).folders.folderLabels)
-        }) { set(value().copy(labels = it)) },
-        rows.toggle(R.string.widget_folder_hint, { value().scrollHint }, R.string.widget_folder_hint_summary) {
-            set(value().copy(scrollHint = it))
-        }
-    )
-
     private fun header(): List<SettingItem> = listOf(
         rows.toggle(R.string.widget_folder_header, { value().header }) { set(value().copy(header = it)) },
         rows.choice(R.string.widget_folder_header_at, PLACES, { value().headerAt }) {
             set(value().copy(headerAt = it))
-        }.hiddenWhen { needsOn(R.string.widget_folder_header, !value().header) }.nested()
+        }.hiddenWhen { needsOn(R.string.widget_folder_header, !value().header) }.nested(),
+        icons.count().hiddenWhen { needsOn(R.string.widget_folder_header, !value().header) }.nested()
     )
 
     private companion object {

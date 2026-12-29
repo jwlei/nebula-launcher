@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Color
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -12,7 +13,6 @@ import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
-import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.ui.FolderWidgetContent.State
 import com.jwlei.nebula.ui.theme.Styles
 import com.jwlei.nebula.widget.FolderCard
@@ -65,7 +65,8 @@ class FolderWidgetView(
     private val contents = FolderWidgetContents(context, viewModel)
     private val header = FolderWidgetHeader(context)
     private val tiles = FolderWidgetTiles(context, viewModel, icons)
-    private val hint = FolderWidgetHint(context, tiles)
+    private val marks = FolderHintMarks(context, tiles, dotsUnder = true)
+    private var textColor = Color.WHITE
     private val notice = TextView(context).apply {
         gravity = Gravity.CENTER
         setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_secondary))
@@ -87,7 +88,7 @@ class FolderWidgetView(
         val body = FrameLayout(context)
         body.addView(tiles, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         body.addView(notice, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
-        body.addView(hint, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        body.addView(marks, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         if (taps != null) notice.setOnClickListener { taps.choose(widgetId) }
@@ -106,8 +107,7 @@ class FolderWidgetView(
         val settings = FolderWidgetSettings.store.of(context, widgetId)
         val content = contents.of(settings)
         val state = viewModel.state.value
-        val folder = FolderLooks.prefs(state.prefs, content.look)
-        val prefs = folder.withFolders { copy(folderLabels = settings.showsLabels(folder.folders.folderLabels)) }
+        val prefs = content.prefs(state.prefs, settings)
         val next = Shown(settings, content, prefs, state.iconGeneration, state.pausedApps, state.apps.isNotEmpty())
         if (next == shown) return
         shown = next
@@ -127,7 +127,8 @@ class FolderWidgetView(
         header.wear(text)
         notice.setTextColor(text)
         tiles.wear(text)
-        hint.wear(text)
+        textColor = text
+        marks.wear(shown?.settings?.hint, text)
     }
 
     override fun turns(dx: Float): Boolean = tiles.scroll.turns(dx)
@@ -147,7 +148,8 @@ class FolderWidgetView(
         notice.isVisible = said != null
         said?.let(notice::setText)
         tiles.isVisible = said == null
-        hint.isVisible = said == null && next.settings.scrollHint
+        marks.isVisible = said == null
+        marks.wear(next.settings.hint, textColor)
         val count = content.items.size.takeIf { next.prefs.folders.folderShowCount }
         header.isVisible = next.settings.header && content.state == State.SHOWN &&
             (content.title.isNotBlank() || count != null)

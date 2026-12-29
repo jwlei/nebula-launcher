@@ -380,7 +380,6 @@
     <string name="widget_folder_rows">Filas</string>
     <string name="widget_folder_hint">Indicador de desplazamiento</string>
     <string name="folder_direction_horizontal">Horizontal</string>
-    <string name="widget_folder_hint_summary">Una flecha y un borde difuminado donde hay más iconos</string>
     <string name="widget_folder_header">Encabezado</string>
     <string name="widget_folder_header_at">Posición del encabezado</string>
     <string name="widget_folder_top_start">Arriba a la izquierda</string>

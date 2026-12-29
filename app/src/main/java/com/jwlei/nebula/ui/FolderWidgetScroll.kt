@@ -6,20 +6,22 @@ import android.view.ViewConfiguration
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.jwlei.nebula.R
+import com.jwlei.nebula.widget.FolderWidgetSettings
 import kotlin.math.abs
 
-// Nebula: the way to a Folder widget's icons that don't fit: up and down, or
-// sideways a page at a time, each page filled row by row as an open folder's
-// is. Sideways is for a widget in a stack that turns on swipes up and down
-// (HostedContent.sideways). Where every icon shows, nothing scrolls: a swipe
-// over the widget is then the home screen's.
-internal class FolderWidgetScroll(private val list: EdgeFadeRecyclerView) {
+// Nebula: the way to a Folder widget's icons that don't fit, as an open
+// folder has it (FolderScroll): scrolled or a page at a time, up and down or
+// sideways, each page filled row by row. Where every icon shows, nothing
+// scrolls: a swipe over the widget is then the home screen's.
+internal class FolderWidgetScroll(private val list: BoundedRecyclerView) {
 
+    // Its stack turns on swipes up and down (HostedContent.sideways).
     var sideways = false
+    var settings = FolderWidgetSettings()
 
-    // Whether an edge with more icons past it fades (FolderWidgetSettings
-    // .scrollHint).
-    var hint = true
+    val way: FolderScroll get() = settings.moves(sideways)
+
+    val dotsUnder: Boolean get() = FolderScrollHint.dotsUnder(settings.hint, way)
 
     private val columns = Columns(list.context)
     private val slop = ViewConfiguration.get(list.context).scaledTouchSlop
@@ -33,7 +35,9 @@ internal class FolderWidgetScroll(private val list: EdgeFadeRecyclerView) {
         get() {
             val page = pages
             val icon = if (page != null) {
-                list.computeHorizontalScrollOffset() / list.width.coerceAtLeast(1) * page.perPage
+                val vertical = page.canScrollVertically()
+                val length = if (vertical) list.height else list.width
+                PagingAxis(list, vertical).offset / length.coerceAtLeast(1) * page.perPage
             } else {
                 columns.findFirstVisibleItemPosition().coerceAtLeast(0)
             }
@@ -51,44 +55,49 @@ internal class FolderWidgetScroll(private val list: EdgeFadeRecyclerView) {
             override fun onInterceptTouchEvent(list: RecyclerView, ev: MotionEvent): Boolean {
                 if (ev.actionMasked == MotionEvent.ACTION_DOWN) downX = ev.x
                 val dx = ev.x - downX
-                val resting = pages != null && list.scrollState == RecyclerView.SCROLL_STATE_IDLE
+                val resting = across && list.scrollState == RecyclerView.SCROLL_STATE_IDLE
                 return resting && abs(dx) > slop && !turns(dx)
             }
         })
     }
 
-    // Whether a swipe that way (dx < 0: left) brings another page.
-    fun turns(dx: Float): Boolean = pages != null && list.canScrollHorizontally(if (dx < 0f) 1 else -1)
+    private val across: Boolean get() = pages?.canScrollHorizontally() == true
 
-    // width: the list's, a page's.
-    fun lay(grid: FolderWidgetGrid, width: Int, from: Place, smooth: Boolean) {
+    // Whether a swipe that way (dx < 0: left) brings more of it.
+    fun turns(dx: Float): Boolean = across && list.canScrollHorizontally(if (dx < 0f) 1 else -1)
+
+    // page: the room the icons have, a page's size.
+    fun lay(grid: FolderWidgetGrid, page: FolderWidgetGrid.Box, from: Place, smooth: Boolean) {
         list.clearOnScrollListeners()
         list.onFlingListener = null
-        val paged = sideways && grid.scrolls
-        if (paged) {
-            list.layoutManager = PagedGridLayoutManager(grid.columns, grid.rows).apply {
+        val way = way
+        if (grid.scrolls && way != FolderScroll.VERTICAL) {
+            list.layoutManager = PagedGridLayoutManager(grid.columns, grid.rows, way.vertical).apply {
                 startPage = from.icon / perPage
             }
-            attachColumnPaging(list, width, smooth) { page, count ->
-                list.announceForAccessibility(list.context.getString(R.string.page_desc, page + 1, count))
-            }
+            if (way.paged) settleOnPages(if (way.vertical) page.height else page.width, way.vertical, smooth)
         } else {
             if (list.layoutManager !== columns) list.layoutManager = columns
             columns.spanCount = grid.columns
             columns.scrolls = grid.scrolls
             columns.scrollToPositionWithOffset(from.icon, from.offset)
         }
-        fade(upDown = hint && grid.scrolls && !paged, across = hint && paged)
+        wearHint(settings.hint.takeIf { grid.scrolls }, way.vertical)
     }
 
-    private fun fade(upDown: Boolean, across: Boolean) {
-        val edge = list.context.dp(FADE_DP)
-        list.fadeTop = if (upDown) edge else 0
+    private fun settleOnPages(length: Int, vertical: Boolean, smooth: Boolean) =
+        attachColumnPaging(list, length, smooth, PagingAxis(list, vertical)) { page, count ->
+            list.announceForAccessibility(list.context.getString(R.string.page_desc, page + 1, count))
+        }
+
+    // What the list does itself of the hint; the rest is drawn over it
+    // (FolderHintMarks).
+    private fun wearHint(hint: FolderHint?, vertical: Boolean) {
+        val fade = if (hint != null && hint.fadeDp > 0) list.context.dp(FADE_DP) else 0
+        list.fadeTop = if (vertical) fade else 0
         list.fadeBottom = list.fadeTop
-        // The platform's own fading edge, which goes by what is left to
-        // scroll to, will do at the sides: the list has no padding there.
-        list.isHorizontalFadingEdgeEnabled = across
-        list.setFadingEdgeLength(edge)
+        list.fadeSides = if (vertical) 0 else fade
+        list.strip = list.context.dp(hint?.stripDp ?: 0)
     }
 
     private class Columns(context: Context) : GridLayoutManager(context, 1) {
@@ -97,7 +106,7 @@ internal class FolderWidgetScroll(private val list: EdgeFadeRecyclerView) {
     }
 
     private companion object {
-        // Shorter than the drawer's: a widget may be one row high.
+        // Shorter than an open folder's: a widget may be one row high.
         const val FADE_DP = 16
     }
 }

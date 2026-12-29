@@ -446,10 +446,14 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private var downX = 0f
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
+    private val hostedPages = HostedPages(this, touchSlop)
     private val longPressCheck = Runnable {
         val waiting = parent != null && hasWindowFocus() && !longPressFired
         // Nebula: held on an icon in an open folder, that icon has its own.
-        if (waiting && hosted?.holdsPress != true) longPressFired = performLongClick()
+        if (waiting && hosted?.holdsPress != true) {
+            hostedPages.release()
+            longPressFired = performLongClick()
+        }
     }
 
     // Nebula: on the home screen, a tap on an empty spot waits for a second
@@ -465,6 +469,7 @@ class NebulaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         tapHold?.onTouch(ev) ?: super.dispatchTouchEvent(ev)
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+        hostedPages.onIntercept(ev, hosted)
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 longPressFired = false

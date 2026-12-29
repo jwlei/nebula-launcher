@@ -377,7 +377,6 @@
     <string name="widget_folder_rows">Satırlar</string>
     <string name="widget_folder_hint">Kaydırma ipucu</string>
     <string name="folder_direction_horizontal">Yatay</string>
-    <string name="widget_folder_hint_summary">Daha fazla simge olan yerde bir ok ve yumuşak bir kenar</string>
     <string name="widget_folder_header">Başlık</string>
     <string name="widget_folder_header_at">Başlık konumu</string>
     <string name="widget_folder_top_start">Sol üst</string>

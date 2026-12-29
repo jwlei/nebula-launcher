@@ -374,7 +374,6 @@
     <string name="widget_folder_rows">行数</string>
     <string name="widget_folder_hint">スクロールのヒント</string>
     <string name="folder_direction_horizontal">横</string>
-    <string name="widget_folder_hint_summary">続きのアイコンがある場所に、矢印とぼかした端を表示します</string>
     <string name="widget_folder_header">ヘッダー</string>
     <string name="widget_folder_header_at">ヘッダーの位置</string>
     <string name="widget_folder_top_start">左上</string>

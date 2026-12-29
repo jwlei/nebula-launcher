@@ -380,7 +380,6 @@
     <string name="widget_folder_rows">Linhas</string>
     <string name="widget_folder_hint">Indicação de rolagem</string>
     <string name="folder_direction_horizontal">Horizontal</string>
-    <string name="widget_folder_hint_summary">Uma seta e uma borda suave onde há mais ícones</string>
     <string name="widget_folder_header">Cabeçalho</string>
     <string name="widget_folder_header_at">Posição do cabeçalho</string>
     <string name="widget_folder_top_start">Superior esquerdo</string>

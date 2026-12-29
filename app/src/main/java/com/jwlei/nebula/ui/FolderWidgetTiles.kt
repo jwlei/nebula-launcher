@@ -21,7 +21,7 @@ internal class FolderWidgetTiles(
     context: Context,
     private val viewModel: LauncherViewModel,
     private val icons: ItemIcons
-) : EdgeFadeRecyclerView(context) {
+) : BoundedRecyclerView(context) {
 
     // What a tap and a hold on an icon do, given its tile. No hold where the
     // widget is only shown.
@@ -68,7 +68,7 @@ internal class FolderWidgetTiles(
         // stays where it was scrolled to.
         if (settings.source?.isFolderOf(this.settings.source) != true) fromStart = true
         this.settings = settings
-        scroll.hint = settings.scrollHint
+        scroll.settings = settings
         smooth = Animations.enabled(prefs)
         holds = acts.hold != null
         val next = FolderMemberAdapter(
@@ -132,7 +132,12 @@ internal class FolderWidgetTiles(
         val from = if (fromStart) FolderWidgetScroll.Place(0) else scroll.place
         fromStart = false
         shown.members.maxByOrNull { it.shownLabel.length }?.let { longest ->
-            scroll.lay(fit(shown, longest, box), box.width, from, smooth)
+            val whole = fit(shown, longest, box)
+            // Dots under a grid that moves sideways take a strip off its room.
+            val strip = if (whole.scrolls && scroll.dotsUnder) dp(FolderScrollHint.DOTS_UNDER_DP) else 0
+            val room = Box(width, (height - strip).coerceAtLeast(1))
+            setPadding(0, 0, 0, strip)
+            scroll.lay(if (strip > 0) fit(shown, longest, room) else whole, room, from, smooth)
         }
         // Set again even when it is the same one: its tiles are made anew,
         // at their cells' new size.

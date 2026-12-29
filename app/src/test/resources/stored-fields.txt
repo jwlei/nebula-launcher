@@ -545,6 +545,9 @@ FolderWidgetSettings.header Boolean = true
 FolderWidgetSettings.headerAt FolderWidgetSettings.HeaderAt = "TOP_START"
 FolderWidgetSettings.labels Boolean? = null
 FolderWidgetSettings.scrollHint Boolean = true
+FolderWidgetSettings.hintLook String = "SOFT_ARROW"
+FolderWidgetSettings.scroll String? = null
+FolderWidgetSettings.look FolderLook? = null
 
 FolderWidgetSettings.Source.kind FolderWidgetSettings.Kind required
 FolderWidgetSettings.Source.id String = ""

@@ -21,7 +21,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     private val stack = StackRows(held, rows)
     private val effects = WidgetEffectRows(held, rows, host.actions)
     private val own = OwnWidgetRows(held, rows, host.actions)
-    private val folderRows = FolderWidgetRows(held, rows)
+    private val folderRows = FolderWidgetRows(held, rows, host.actions)
 
     override val section: SettingsSection by lazy {
         SettingsSection(

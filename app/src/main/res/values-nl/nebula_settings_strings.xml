@@ -376,7 +376,6 @@
     <string name="widget_folder_rows">Rijen</string>
     <string name="widget_folder_hint">Scrollhint</string>
     <string name="folder_direction_horizontal">Horizontaal</string>
-    <string name="widget_folder_hint_summary">Een pijl en een zachte rand waar meer iconen zijn</string>
     <string name="widget_folder_header">Kop</string>
     <string name="widget_folder_header_at">Positie van kop</string>
     <string name="widget_folder_top_start">Linksboven</string>

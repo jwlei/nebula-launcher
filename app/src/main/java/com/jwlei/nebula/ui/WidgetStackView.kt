@@ -191,13 +191,15 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private fun decide(ev: MotionEvent) {
         val vertical = PageSwipeGuard.isVerticalSwipe(ev.x - downX, ev.y - downY, slop) ?: return
         decided = true
-        if (turns && vertical == this.vertical) {
+        // An open folder that moves sideways goes first, to its last page.
+        val inside = !vertical && insideTurns(ev.x - downX)
+        if (turns && vertical == this.vertical && !inside) {
             swiping = true
             setOut = sign(if (vertical) ev.y - downY else ev.x - downX)
             // From here, so the widget doesn't jump by the slop.
             downX = ev.x
             downY = ev.y
-        } else if (vertical || !insideTurns(ev.x - downX)) {
+        } else if (!inside) {
             parent?.requestDisallowInterceptTouchEvent(false)
         }
     }

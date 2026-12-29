@@ -1,5 +1,8 @@
 package com.jwlei.nebula.widget
 
+import com.jwlei.nebula.data.FolderLook
+import com.jwlei.nebula.ui.FolderHint
+import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.widget.own.SettingsOf
 import kotlinx.serialization.Serializable
 
@@ -18,10 +21,27 @@ data class FolderWidgetSettings(
     val headerAt: HeaderAt = HeaderAt.TOP_START,
     // The names under its icons; null as the folder has them.
     val labels: Boolean? = null,
-    // What says there are more icons than show: arrows at that edge, and a
-    // fade there (FolderWidgetHint, FolderWidgetScroll).
-    val scrollHint: Boolean = true
+    // What says there are more icons than show, and how: an open folder's
+    // Scroll hint and Hint style (FolderHint), of the widget's own.
+    val scrollHint: Boolean = true,
+    val hintLook: FolderHint = FolderHint.SOFT_ARROW,
+    // How it moves to them, as an open folder does; null as it does until
+    // that is picked (moves).
+    val scroll: FolderScroll? = null,
+    // The widget's own icon size, spaces, label style and app count, over its
+    // folder's, each null to follow it (FolderWidgetContent.prefs). The rest of a
+    // folder's look a widget has as every widget does, or not at all.
+    val look: FolderLook? = null
 ) {
+    val hint: FolderHint? get() = hintLook.takeIf { scrollHint }
+
+    // stackUpDown: it is in a stack that turns on swipes up and down, which
+    // keeps those: it then moves sideways whatever was picked.
+    fun moves(stackUpDown: Boolean): FolderScroll = when {
+        !stackUpDown -> scroll ?: FolderScroll.VERTICAL
+        else -> scroll?.with(vertical = false) ?: FolderScroll.HORIZONTAL
+    }
+
     // The folder it shows: one on the home screen or the dock by its item's
     // id, one in the app drawer by its group's, or one that is this widget's
     // alone, its name and apps ("serial/package/class") kept here.

@@ -3,6 +3,12 @@ package com.jwlei.nebula.widget
 import com.jwlei.nebula.widget.FolderWidgetSettings.HeaderAt
 import com.jwlei.nebula.widget.FolderWidgetSettings.Kind
 import com.jwlei.nebula.widget.FolderWidgetSettings.Source
+import com.jwlei.nebula.data.FolderLook
+import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.ui.FolderHint
+import com.jwlei.nebula.ui.FolderLooks
+import com.jwlei.nebula.ui.FolderScroll
+import com.jwlei.nebula.ui.FolderWidgetContent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -34,12 +40,48 @@ class FolderWidgetSettingsTest {
         assertTrue(new.copy(labels = true).showsLabels(folder = false))
     }
 
+    // The widget's own over its folder's, over the Folders page's.
+    @Test
+    fun whatIsNotSetOnTheWidgetIsItsFolders() {
+        val launcher = LauncherPrefs()
+        val folder = FolderLook(paddingH = 10, paddingV = 20, labels = false)
+        val own = FolderWidgetSettings(look = FolderLook(paddingH = 3, showCount = true))
+        val content = FolderWidgetContent(FolderWidgetContent.State.SHOWN, look = folder)
+        val drawn = content.prefs(launcher, own).folders
+        assertEquals(3, drawn.folderPaddingH)
+        assertEquals(20, drawn.folderPaddingV)
+        assertTrue(drawn.folderShowCount)
+        assertFalse(drawn.folderLabels)
+        assertEquals(FolderLooks.prefs(launcher, folder), content.prefs(launcher, FolderWidgetSettings()))
+    }
+
+    // As it always moved: the arrow and soft edge, up and down, and sideways
+    // by pages in a stack that keeps the swipes up and down.
+    @Test
+    fun untilSetItScrollsAndHintsAsItAlwaysDid() {
+        val new = store.decode(null)
+        assertEquals(FolderHint.SOFT_ARROW, new.hint)
+        assertNull(new.copy(scrollHint = false).hint)
+        assertEquals(FolderScroll.VERTICAL, new.moves(stackUpDown = false))
+        assertEquals(FolderScroll.HORIZONTAL, new.moves(stackUpDown = true))
+    }
+
+    @Test
+    fun aStackThatTurnsUpAndDownLeavesItOnlySideways() {
+        val moves = FolderScroll.entries.associateWith { FolderWidgetSettings(scroll = it) }
+        moves.forEach { (picked, set) ->
+            assertEquals(picked, set.moves(stackUpDown = false))
+            assertEquals(picked.with(vertical = false), set.moves(stackUpDown = true))
+        }
+    }
+
     @Test
     fun settingsComeBackAsSaved() {
         val own = FolderWidgetSettings(
             Source(Kind.OWN, name = "Work", apps = listOf("0/com.a/com.a.Main", "10/com.b/com.b.Main")),
             columns = 4, rows = 2, header = false, headerAt = HeaderAt.BOTTOM_CENTER,
-            labels = false, scrollHint = false
+            labels = false, scrollHint = false, hintLook = FolderHint.DOTS, scroll = FolderScroll.VERTICAL_PAGES,
+            look = FolderLook(iconScale = 1.2f, paddingH = 4, showCount = true)
         )
         assertEquals(own, store.decode(store.encode(own)))
     }

@@ -19,7 +19,7 @@ import androidx.core.graphics.withClip
 // and the floating search window both size a card this way.
 // Nebula: its rows can fade out at its edges as the drawer's do
 // (EdgeFadeRecyclerView), which the full-screen search window has.
-class BoundedRecyclerView @JvmOverloads constructor(
+open class BoundedRecyclerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : EdgeFadeRecyclerView(context, attrs) {

@@ -14,10 +14,13 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.jwlei.nebula.ui.EdgeFadeRecyclerView
+import com.jwlei.nebula.ui.BoundedRecyclerView
+import com.jwlei.nebula.ui.FolderHint
+import com.jwlei.nebula.ui.FolderHintMarks
+import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.FolderWidgetGrid
-import com.jwlei.nebula.ui.FolderWidgetHint
 import com.jwlei.nebula.ui.FolderWidgetScroll
+import com.jwlei.nebula.widget.FolderWidgetSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -52,14 +55,20 @@ class FolderWidgetScrollTest {
     }
 
     private val around by lazy { Around(context) }
-    private val list by lazy { EdgeFadeRecyclerView(context) }
+    private val list by lazy { BoundedRecyclerView(context) }
 
     // Five icons, two to a page.
-    private fun laid(sideways: Boolean, from: Int = 0, hint: Boolean = true): FolderWidgetScroll {
+    private fun laid(
+        sideways: Boolean = false,
+        from: Int = 0,
+        set: FolderWidgetSettings = FolderWidgetSettings()
+    ): FolderWidgetScroll {
         val scroll = FolderWidgetScroll(list)
         scroll.sideways = sideways
-        scroll.hint = hint
-        scroll.lay(FolderWidgetGrid(2, 1, CELL, CELL, scrolls = true), 2 * CELL, FolderWidgetScroll.Place(from), smooth = false)
+        scroll.settings = set
+        val grid = FolderWidgetGrid(2, 1, CELL, CELL, scrolls = true)
+        val page = FolderWidgetGrid.Box(2 * CELL, CELL)
+        scroll.lay(grid, page, FolderWidgetScroll.Place(from), smooth = false)
         list.adapter = Tiles()
         around.addView(list, FrameLayout.LayoutParams(2 * CELL, CELL))
         around.measure(
@@ -121,7 +130,7 @@ class FolderWidgetScrollTest {
     // The arrows, as they are drawn: whether anything is at the middle of
     // each edge.
     private fun arrows(): Map<String, Boolean> {
-        val hint = FolderWidgetHint(context, list).apply { wear(Color.WHITE) }
+        val hint = FolderHintMarks(context, list).apply { wear(FolderHint.SOFT_ARROW, Color.WHITE) }
         around.addView(hint, FrameLayout.LayoutParams(2 * CELL, CELL))
         hint.layout(0, 0, 2 * CELL, CELL)
         val drawn = Bitmap.createBitmap(2 * CELL, CELL, Bitmap.Config.ARGB_8888)
@@ -162,7 +171,32 @@ class FolderWidgetScrollTest {
         laid(sideways = false)
         assertTrue(list.fadeBottom > 0)
         around.removeAllViews()
-        laid(sideways = false, hint = false)
+        laid(set = FolderWidgetSettings(scrollHint = false))
+        assertEquals(0, list.fadeBottom)
+    }
+
+    // Each way an open folder can move, picked for the widget.
+    @Test
+    fun itMovesTheWayPicked() = instrumentation.runOnMainSync {
+        FolderScroll.entries.forEach { way ->
+            around.removeAllViews()
+            val scroll = laid(set = FolderWidgetSettings(scroll = way))
+            assertEquals("$way up and down", way.vertical, list.canScrollVertically(1))
+            assertEquals("$way sideways", !way.vertical, scroll.turns(-1f))
+            assertEquals("$way settles on pages", way.paged, list.onFlingListener != null)
+        }
+    }
+
+    @Test
+    fun aPickedPageUpAndDownStaysInViewWhenLaidOutAgain() = instrumentation.runOnMainSync {
+        val scroll = laid(from = 3, set = FolderWidgetSettings(scroll = FolderScroll.VERTICAL_PAGES))
+        assertEquals(2, scroll.place.icon)
+    }
+
+    @Test
+    fun sidewaysTheSidesFadeAndNotTheTop() = instrumentation.runOnMainSync {
+        laid(set = FolderWidgetSettings(scroll = FolderScroll.HORIZONTAL))
+        assertTrue(list.fadeSides > 0)
         assertEquals(0, list.fadeBottom)
     }
 
