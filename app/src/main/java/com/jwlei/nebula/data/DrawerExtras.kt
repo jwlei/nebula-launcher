@@ -165,11 +165,11 @@ data class DrawerExtras(
         // (LauncherPreferences.editDrawerExtras).
         fun reads(stored: String): Boolean = json.reads(stored)
 
-        fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
+        fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawer.drawerExtras)
 
         // prefs with these changed: what a row writes, and what its preview draws.
         fun with(prefs: LauncherPrefs, change: DrawerExtras.() -> DrawerExtras): LauncherPrefs =
-            prefs.copy(drawerExtras = of(prefs).change().encode())
+            prefs.withDrawer { copy(drawerExtras = of(prefs).change().encode()) }
     }
 }
 

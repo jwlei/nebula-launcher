@@ -19,6 +19,7 @@ import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.SearchWindowMode
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
@@ -707,7 +708,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_pages),
                 OffSwitch.INDICATOR.row(context, viewModel, R.string.page_indicator) { prefs ->
                     context.getString(R.string.page_indicator_drawer_note)
-                        .takeIf { prefs.drawerStyle == DrawerStyle.PAGED_GRID }
+                        .takeIf { prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID }
                 },
                 rows.choice(
                     R.string.page_indicator_look, IndicatorStyle.entries - IndicatorStyle.NONE,
@@ -970,10 +971,10 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.drawer_bg_dim,
                     min = 0, max = DrawerOpenCurve.DIM_MAX,
-                    get = { it.drawerBgDim },
+                    get = { it.drawer.drawerBgDim },
                     set = { viewModel.set(Pref.drawerBgDim, it) },
                     display = { offOrPercent(context, it) },
-                    preview = { p, v -> p.copy(drawerBgDim = v) },
+                    preview = { p, v -> p.withDrawer { copy(drawerBgDim = v) } },
                     // Behind a solid drawer only its opening shows it.
                     note = { prefs ->
                         context.getString(R.string.drawer_bg_dim_note)
@@ -986,7 +987,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_layout),
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
-                    { it.drawerStyle }, { EnumLabels.of(it) }
+                    { it.drawer.drawerStyle }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.drawerStyle, it) },
                 SettingItem.Row(
                     R.string.drawer_grid,
@@ -998,13 +999,13 @@ object SettingsCatalogue {
                             cols.takeIf { it > 0 }?.toString() ?: auto,
                             rows.takeIf { it > 0 }?.toString() ?: auto
                         )
-                        val portrait = grid(prefs.drawerRows, prefs.drawerColumns)
+                        val portrait = grid(prefs.drawer.drawerRows, prefs.drawer.drawerColumns)
                         // The landscape grid (#472) shows once it is set.
-                        if (prefs.drawerRowsLand > 0 || prefs.drawerColumnsLand > 0) {
+                        if (prefs.drawer.drawerRowsLand > 0 || prefs.drawer.drawerColumnsLand > 0) {
                             context.getString(
                                 R.string.drawer_grid_value_land,
                                 portrait,
-                                grid(prefs.drawerRowsLand, prefs.drawerColumnsLand)
+                                grid(prefs.drawer.drawerRowsLand, prefs.drawer.drawerColumnsLand)
                             )
                         } else {
                             portrait
@@ -1015,24 +1016,26 @@ object SettingsCatalogue {
                     R.string.grid_rows, R.string.grid_cols, R.string.grid_portrait, R.string.grid_landscape
                 ).resettable(
                     RowReset({ a, b ->
-                        a.drawerRows != b.drawerRows || a.drawerColumns != b.drawerColumns ||
-                            a.drawerRowsLand != b.drawerRowsLand || a.drawerColumnsLand != b.drawerColumnsLand
+                        a.drawer.drawerRows != b.drawer.drawerRows ||
+                        a.drawer.drawerColumns != b.drawer.drawerColumns ||
+                            a.drawer.drawerRowsLand != b.drawer.drawerRowsLand ||
+                            a.drawer.drawerColumnsLand != b.drawer.drawerColumnsLand
                     }) {
                         viewModel.setAll(
                             listOf(
-                                PrefWrite(Pref.drawerRows, it.drawerRows),
-                                PrefWrite(Pref.drawerColumns, it.drawerColumns),
-                                PrefWrite(Pref.drawerRowsLand, it.drawerRowsLand),
-                                PrefWrite(Pref.drawerColumnsLand, it.drawerColumnsLand)
+                                PrefWrite(Pref.drawerRows, it.drawer.drawerRows),
+                                PrefWrite(Pref.drawerColumns, it.drawer.drawerColumns),
+                                PrefWrite(Pref.drawerRowsLand, it.drawer.drawerRowsLand),
+                                PrefWrite(Pref.drawerColumnsLand, it.drawer.drawerColumnsLand)
                             )
                         )
                     }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 // Nebula: at the top or the bottom while they leave room.
                 DrawerGrowRow.row(context, viewModel, rows),
                 SettingItem.Toggle(
                     R.string.drawer_favorites_row,
-                    get = { it.drawerFrequentRow },
+                    get = { it.drawer.drawerFrequentRow },
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
                     subtitle = R.string.drawer_top_row_about
                 ),
@@ -1044,59 +1047,60 @@ object SettingsCatalogue {
                 DrawerTopRowPinsRows.excluded(context, viewModel),
                 SettingItem.Toggle(
                     R.string.smart_folders,
-                    get = { it.smartFolders },
+                    get = { it.drawer.smartFolders },
                     // Nebula: On shows what it would make first, and so
                     // does a tap on the row; a Reset or an Undo asks nothing.
                     set = { if (it) actions.showSmartGroups() else viewModel.setSmartFolders(false) },
                     subtitle = R.string.smart_folders_about,
                     onOpen = actions.showSmartGroups
-                ).resettable(RowReset.of({ it.smartFolders }) { viewModel.setSmartFolders(it) }),
+                ).resettable(RowReset.of({ it.drawer.smartFolders }) { viewModel.setSmartFolders(it) }),
                 // Nebula (I1): the drawer's room, folded. Named as Search by
                 // index names the same room round a letter's apps.
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.pair(context, R.string.padding, it.drawerPaddingH, it.drawerPaddingV)
+                    SettingsFold.pair(context, R.string.padding, it.drawer.drawerPaddingH, it.drawer.drawerPaddingV)
                 },
                 SettingItem.Slider(
                     R.string.index_apps_padding_h,
                     min = 0, max = 48,
-                    get = { it.drawerPaddingH },
+                    get = { it.drawer.drawerPaddingH },
                     set = { viewModel.set(Pref.drawerPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(drawerPaddingH = v) }
+                    preview = { p, v -> p.withDrawer { copy(drawerPaddingH = v) } }
                 ).nested(),
                 SettingItem.Slider(
                     R.string.index_apps_padding_v,
                     min = 0, max = 48,
-                    get = { it.drawerPaddingV },
+                    get = { it.drawer.drawerPaddingV },
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(drawerPaddingV = v) }
+                    preview = { p, v -> p.withDrawer { copy(drawerPaddingV = v) } }
                 ).nested(),
                 SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
                     R.string.icon_size_own,
-                    get = { !it.drawerMatchDesktop },
+                    get = { !it.drawer.drawerMatchDesktop },
                     set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.DRAWER, !it) },
-                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.drawerMatchDesktop) }
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.drawer.drawerMatchDesktop) }
                 ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
                     min = Pref.ICON_PERCENT_MIN, max = 200,
-                    get = { (it.drawerIconScale * 100f).roundToInt() },
+                    get = { (it.drawer.drawerIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(drawerIconScale = v / 100f) },
+                    preview = { p, v -> p.withDrawer { copy(drawerIconScale = v / 100f) } },
                     note = { fitHint.drawer(it) }
-                ).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
+                ).waitsOn(R.string.icon_size_own) { it.drawer.drawerMatchDesktop }.nested(),
                 SettingItem.Toggle(
                     R.string.drawer_labels,
-                    get = { it.drawerLabels },
+                    get = { it.drawer.drawerLabels },
                     set = { viewModel.set(Pref.drawerLabels, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 // The list style always shows its labels, and has no grid rows.
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.DRAWER) {
                     needsOn(
-                        R.string.drawer_labels, !it.drawerLabels && it.drawerStyle != DrawerStyle.VERTICAL_LIST
+                        R.string.drawer_labels,
+                        !it.drawer.drawerLabels && it.drawer.drawerStyle != DrawerStyle.VERTICAL_LIST
                     )
                 } + listOf(
                 // Nebula: what the list goes by, the button that changes it
@@ -1105,12 +1109,12 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_drawer_order),
                 rows.choice(
                     R.string.drawer_sort, DrawerSort.entries,
-                    { it.drawerSort }, { EnumLabels.of(it) },
+                    { it.drawer.drawerSort }, { EnumLabels.of(it) },
                     subtitle = { context.getString(DrawerRowValues.sort(it)) }
                 ) { viewModel.set(Pref.drawerSort, it) },
                 SettingItem.Toggle(
                     R.string.drawer_sort_button,
-                    get = { it.drawerSortButtons },
+                    get = { it.drawer.drawerSortButtons },
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
                     subtitle = R.string.drawer_sort_buttons_summary
                 ),
@@ -1121,16 +1125,18 @@ object SettingsCatalogue {
                 // Pages have none: the label goes too, over the lock it would
                 // have been left with.
                 SettingItem.Header(
-                    R.string.drawer_scrollbar, visibleIf = { it.drawerStyle != DrawerStyle.PAGED_GRID }
+                    R.string.drawer_scrollbar, visibleIf = { it.drawer.drawerStyle != DrawerStyle.PAGED_GRID }
                 ) +
                 DrawerScrollbarRows(context, viewModel, rows, letterRows).items() + tabOrder.scrollbar() + listOf(
                 // Pages in the scrollbar's place, for the style that has them.
-                SettingItem.Header(R.string.group_pages, visibleIf = { it.drawerStyle == DrawerStyle.PAGED_GRID }),
+                SettingItem.Header(
+                    R.string.group_pages, visibleIf = { it.drawer.drawerStyle == DrawerStyle.PAGED_GRID }
+                ),
                 SettingItem.Toggle(
                     R.string.drawer_infinite,
-                    get = { it.drawerInfiniteScroll },
+                    get = { it.drawer.drawerInfiniteScroll },
                     set = { viewModel.set(Pref.drawerInfiniteScroll, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) }
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle != DrawerStyle.PAGED_GRID) }
                     // Nebula: a page swipe that goes on to the next tab wins.
                     .blockedWhen(tabRows.noPageLoop),
                 // Nebula (K1): as the main list's Lock app drawer.
@@ -1140,7 +1146,7 @@ object SettingsCatalogue {
                 // Nebula: the tab, and under it each tab's scroll (DrawerMemory).
                 SettingItem.Toggle(
                     R.string.drawer_remember_position,
-                    get = { it.drawerRememberPosition },
+                    get = { it.drawer.drawerRememberPosition },
                     set = { viewModel.set(Pref.drawerRememberPosition, it) },
                     subtitle = R.string.drawer_remember_tab_summary
                 ),
@@ -1149,7 +1155,7 @@ object SettingsCatalogue {
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).drawerRememberScroll },
                     set = { on -> viewModel.editDrawerExtras { copy(drawerRememberScroll = on) } },
                     subtitle = R.string.drawer_remember_scroll_summary
-                ).hiddenWhen { dependsOn(R.string.drawer_remember_position, !it.drawerRememberPosition) }.nested(),
+                ).hiddenWhen { dependsOn(R.string.drawer_remember_position, !it.drawer.drawerRememberPosition) }.nested(),
                 SettingItem.Toggle(
                     R.string.drawer_remember_every_tab,
                     get = { com.jwlei.nebula.data.DrawerExtras.of(it).drawerRememberEveryTab },
@@ -1157,18 +1163,18 @@ object SettingsCatalogue {
                     subtitle = R.string.drawer_remember_every_tab_summary
                 ).hiddenWhen {
                     val scroll = com.jwlei.nebula.data.DrawerExtras.of(it).drawerRememberScroll
-                    dependsOn(R.string.drawer_remember_position, !it.drawerRememberPosition)
+                    dependsOn(R.string.drawer_remember_position, !it.drawer.drawerRememberPosition)
                         ?: dependsOn(R.string.drawer_remember_scroll, !scroll)
                 }.nested(2),
                 SettingItem.Toggle(
                     R.string.drawer_close_on_launch,
-                    get = { it.drawerAutoClose },
+                    get = { it.drawer.drawerAutoClose },
                     set = { viewModel.set(Pref.drawerAutoClose, it) },
                     subtitle = R.string.drawer_close_on_launch_summary
                 ),
                 SettingItem.Toggle(
                     R.string.drawer_auto_keyboard,
-                    get = { it.drawerAutoKeyboard },
+                    get = { it.drawer.drawerAutoKeyboard },
                     set = { viewModel.set(Pref.drawerAutoKeyboard, it) }
                 ).blockedWhen {
                     R.string.needs_drawer_search_bar.takeUnless { _ -> DrawerSearchRow.hasField(it) }
@@ -1177,7 +1183,7 @@ object SettingsCatalogue {
                 // drawer (and, for the arrow, a dock to draw it on).
                 SettingItem.Toggle(
                     R.string.drawer_swipe_indicator,
-                    get = { it.drawerSwipeIndicator },
+                    get = { it.drawer.drawerSwipeIndicator },
                     set = { viewModel.set(Pref.drawerSwipeIndicator, it) },
                     subtitle = R.string.drawer_swipe_indicator_summary
                 ).blockedWhen {
@@ -1191,7 +1197,7 @@ object SettingsCatalogue {
                 },
                 SettingItem.Toggle(
                     R.string.drawer_swipe_vibrate,
-                    get = { it.drawerSwipeHaptic },
+                    get = { it.drawer.drawerSwipeHaptic },
                     set = { viewModel.set(Pref.drawerSwipeHaptic, it) },
                     subtitle = R.string.drawer_swipe_haptic_summary
                 ).blockedWhen {
@@ -1202,12 +1208,12 @@ object SettingsCatalogue {
                 // Off, or what the pull opens: search to type in, or Search by index.
                 rows.choiceText(
                     R.string.drawer_pull_to_search, com.jwlei.nebula.ui.DrawerPullSearch.entries,
-                    { it.drawerPullSearch },
+                    { it.drawer.drawerPullSearch },
                     { context.getString(PULL_LABELS.getValue(it)) },
                     // Nebula: the pull is up from the list's end, where most
                     // apps' is down from the top.
                     subtitle = {
-                        context.getString(PULL_LABELS.getValue(it.drawerPullSearch)) +
+                        context.getString(PULL_LABELS.getValue(it.drawer.drawerPullSearch)) +
                             context.getString(R.string.separator) + context.getString(R.string.drawer_pull_how)
                     }
                 ) { viewModel.set(Pref.drawerPullSearch, it) }.describedBy(R.string.drawer_pull_how)
@@ -2644,9 +2650,9 @@ private fun feedBarButton(viewModel: LauncherViewModel, button: SearchBarChip) =
 
 private fun drawerButton(viewModel: LauncherViewModel, button: SearchBarChip) = SettingItem.Toggle(
     SearchBarButtons.label(button),
-    get = { button in SearchBarButtons.decode(it.drawerActionButtons) },
+    get = { button in SearchBarButtons.decode(it.drawer.drawerActionButtons) },
     set = { on ->
-        val now = SearchBarButtons.decode(viewModel.state.value.prefs.drawerActionButtons)
+        val now = SearchBarButtons.decode(viewModel.state.value.prefs.drawer.drawerActionButtons)
         viewModel.set(Pref.drawerActionButtons, SearchBarButtons.encode(SearchBarButtons.toggled(now, button, on)))
     }
 ).waitsOnDrawerField().foundByOldName(button)

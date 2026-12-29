@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerScrollStyle
 import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.DrawerTabOrder
@@ -15,8 +17,11 @@ import kotlin.test.assertNull
 class ScrollbarHidesTest {
 
     private val list = LauncherPrefs(
-        drawerStyle = DrawerStyle.VERTICAL_LIST, drawerFastScroller = true,
-        drawerScrollStyle = DrawerScrollStyle.SCROLLBAR
+        drawer = DrawerPrefs(
+            drawerStyle = DrawerStyle.VERTICAL_LIST,
+            drawerFastScroller = true,
+            drawerScrollStyle = DrawerScrollStyle.SCROLLBAR
+        )
     )
     private val hides = listOf(::noScrollbar, ::noLetterColumn)
 
@@ -24,15 +29,15 @@ class ScrollbarHidesTest {
 
     @Test
     fun aPagedDrawerHasNoneWhateverItsSwitchSays() {
-        val paged = list.copy(drawerStyle = DrawerStyle.PAGED_GRID)
-        for (prefs in listOf(paged, paged.copy(drawerFastScroller = false))) {
+        val paged = list.withDrawer { copy(drawerStyle = DrawerStyle.PAGED_GRID) }
+        for (prefs in listOf(paged, paged.withDrawer { copy(drawerFastScroller = false) })) {
             hides.forEach { assertEquals(R.string.drawer_style to Needs.OTHER, it(prefs).named()) }
         }
     }
 
     @Test
     fun elseItsSwitchBringsItBack() {
-        val off = list.copy(drawerFastScroller = false)
+        val off = list.withDrawer { copy(drawerFastScroller = false) }
         hides.forEach { assertEquals(R.string.drawer_scrollbar to Needs.ON, it(off).named()) }
     }
 
@@ -52,7 +57,7 @@ class ScrollbarHidesTest {
         // All's plain bar is still there for its colour.
         assertNull(noPlainBar(letters))
 
-        val off = list.copy(drawerFastScroller = false)
+        val off = list.withDrawer { copy(drawerFastScroller = false) }
         val bar = off.others { copy(own = true, scrollbar = true) }
         assertNull(noScrollbar(bar))
         assertNull(noPlainBar(bar))
@@ -77,7 +82,7 @@ class ScrollbarHidesTest {
 
     @Test
     fun whereEveryListHasTheLettersThePlainBarHasNoRows() {
-        val letters = list.copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET)
+        val letters = list.withDrawer { copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET) }
         assertEquals(R.string.scroller_style to Needs.OTHER, noPlainBar(letters).named())
         assertEquals(R.string.scroller_style to Needs.OTHER, noPlainBar(letters.others { copy(own = true) }).named())
     }

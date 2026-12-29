@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -61,8 +63,10 @@ class DrawerGrowTest {
 
     @Test
     fun `the List style stays at the top`() {
-        val bottom = LauncherPrefs(drawerExtras = DrawerExtras(grow = DrawerGrow.BOTTOM).encode())
-        val at = DrawerStyle.entries.filter { DrawerGrow.shown(bottom.copy(drawerStyle = it)) == DrawerGrow.BOTTOM }
+        val bottom = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(grow = DrawerGrow.BOTTOM).encode()))
+        val at = DrawerStyle.entries.filter {
+            DrawerGrow.shown(bottom.withDrawer { copy(drawerStyle = it) }) == DrawerGrow.BOTTOM
+        }
         assertEquals(listOf(DrawerStyle.VERTICAL_GRID, DrawerStyle.PAGED_GRID), at)
         assertEquals(DrawerGrow.TOP, DrawerGrow.shown(LauncherPrefs()))
     }

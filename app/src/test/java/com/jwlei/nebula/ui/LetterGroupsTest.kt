@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -72,7 +74,10 @@ class LetterGroupsTest {
     @Test
     fun `the old folders first switch keeps its meaning and every place reads back`() {
         assertEquals(DrawerFolderPlace.TOP, DrawerFolderPlace.of(LauncherPrefs()))
-        assertEquals(DrawerFolderPlace.LETTER_SORTED, DrawerFolderPlace.of(LauncherPrefs(drawerFoldersFirst = false)))
+        assertEquals(
+            DrawerFolderPlace.LETTER_SORTED,
+            DrawerFolderPlace.of(LauncherPrefs(drawer = DrawerPrefs(drawerFoldersFirst = false)))
+        )
         DrawerFolderPlace.entries.forEach { place ->
             assertEquals(place, DrawerFolderPlace.of(DrawerFolderPlace.with(LauncherPrefs(), place)))
         }
@@ -80,18 +85,20 @@ class LetterGroupsTest {
 
     @Test
     fun `headings need a list and an order that is not dragged by hand`() {
-        val on = DrawerLetters.with(LauncherPrefs(drawerSort = DrawerSort.MOST_USED)) { copy(grouped = true) }
+        val on = DrawerLetters.with(
+            LauncherPrefs(drawer = DrawerPrefs(drawerSort = DrawerSort.MOST_USED))
+        ) { copy(grouped = true) }
         assertTrue(DrawerLetters.headed(on))
         assertTrue(DrawerLetters.lettered(on))
-        assertFalse(DrawerLetters.headed(on.copy(drawerStyle = DrawerStyle.PAGED_GRID)))
-        assertFalse(DrawerLetters.headed(on.copy(drawerSort = DrawerSort.CUSTOM)))
-        assertFalse(DrawerLetters.lettered(LauncherPrefs(drawerSort = DrawerSort.MOST_USED)))
+        assertFalse(DrawerLetters.headed(on.withDrawer { copy(drawerStyle = DrawerStyle.PAGED_GRID) }))
+        assertFalse(DrawerLetters.headed(on.withDrawer { copy(drawerSort = DrawerSort.CUSTOM) }))
+        assertFalse(DrawerLetters.lettered(LauncherPrefs(drawer = DrawerPrefs(drawerSort = DrawerSort.MOST_USED))))
     }
 
     @Test
     fun `letter settings are stored with the drawer's extras and cost nothing at their defaults`() {
         val set = DrawerLetters.with(LauncherPrefs()) { copy(grouped = true, first = 3, headingSp = 20) }
         assertEquals(DrawerLetters(grouped = true, first = 3, headingSp = 20), DrawerExtras.of(set).letters)
-        assertEquals("", DrawerLetters.with(set) { DrawerLetters() }.drawerExtras)
+        assertEquals("", DrawerLetters.with(set) { DrawerLetters() }.drawer.drawerExtras)
     }
 }

@@ -82,11 +82,15 @@ class BackupProfilesTest {
             .withGesture(dockWork, IconGesture.UP, "com.mail/Main@10", "Mail")
         val opens = GestureBinding(GestureAction.LAUNCH_APP, "com.mail/Main@10", "Mail")
         val stored = LauncherPrefs(
-            hiddenApps = setOf(work, mine), lockedApps = setOf(work), badgeApps = setOf(work),
-            drawerGroups = setOf(DrawerGroup("Work", setOf(work, mine, "folder:f1")).encode()),
+            drawer = DrawerPrefs(
+                drawerGroups = setOf(DrawerGroup("Work", setOf(work, mine, "folder:f1")).encode()),
+                drawerExtras = DrawerExtras(dock = dock).withOrder(null, listOf(mine, work)).encode()
+            ),
+            hiddenApps = setOf(work, mine),
+            lockedApps = setOf(work),
+            badgeApps = setOf(work),
             gestureBindings = setOf(GestureDefaults.encode(Gesture.PINCH_IN, opens), "SWIPE_UP:OPEN_SETTINGS"),
-            homeButtonAction = GestureDefaults.encodeBinding(opens),
-            drawerExtras = DrawerExtras(dock = dock).withOrder(null, listOf(mine, work)).encode()
+            homeButtonAction = GestureDefaults.encodeBinding(opens)
         )
         val prefs = HomeScreens.withList(stored) {
             copy(favorites = listOf(Favorite(app = work), Favorite(folder = "Both", apps = listOf(mine, work))))
@@ -95,7 +99,9 @@ class BackupProfilesTest {
         val workHere = "12/com.mail/Main"
         assertEquals(setOf(workHere, mine), after.hiddenApps)
         assertEquals(setOf(workHere) to setOf(workHere), after.lockedApps to after.badgeApps)
-        assertEquals(setOf(workHere, mine, "folder:f1"), DrawerGroup.decode(after.drawerGroups.single())?.members)
+        assertEquals(
+            setOf(workHere, mine, "folder:f1"), DrawerGroup.decode(after.drawer.drawerGroups.single())?.members
+        )
         val bindings = GestureDefaults.decode(after.gestureBindings)
         assertEquals("com.mail/Main@12", bindings.getValue(Gesture.PINCH_IN).payload)
         assertEquals(GestureAction.OPEN_SETTINGS, bindings.getValue(Gesture.SWIPE_UP).action)
@@ -116,17 +122,19 @@ class BackupProfilesTest {
     fun `a drawer folder's manual order keeps its work apps in place`() {
         val order = listOf("10/com.mail/Main", "0/com.clock/Main", "10/com.chat/Main")
         val folder = DrawerGroup("Work", order.toSet(), type = DrawerGroupType.FOLDER, memberOrder = order)
-        val after = moved(prefs = LauncherPrefs(drawerGroups = setOf(folder.encode()))).prefs
+        val after = moved(prefs = LauncherPrefs(drawer = DrawerPrefs(drawerGroups = setOf(folder.encode())))).prefs
         assertEquals(
             listOf("12/com.mail/Main", "0/com.clock/Main", "12/com.chat/Main"),
-            DrawerGroup.decode(after.drawerGroups.single())?.memberOrder
+            DrawerGroup.decode(after.drawer.drawerGroups.single())?.memberOrder
         )
     }
 
     @Test
     fun `an icon the All tab took from a work app follows`() {
         val icon = AllTab().withIcon(AppIconSource.PACK, "10/com.mail/Main", null)
-        val after = moved(prefs = LauncherPrefs(drawerExtras = DrawerExtras(allTab = icon).encode())).prefs
+        val after = moved(
+            prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(allTab = icon).encode()))
+        ).prefs
         assertEquals("12/com.mail/Main", DrawerExtras.of(after).allTab.iconName)
     }
 
@@ -135,13 +143,15 @@ class BackupProfilesTest {
     @Test
     fun `with no profile to change, everything stays as stored`() {
         val prefs = LauncherPrefs(
+            drawer = DrawerPrefs(
+                drawerGroups = setOf("Games|0/com.a/Main"),
+                drawerExtras = "{\"dock\":"
+            ),
             home = HomePrefs(
                 homeScreens = "{\"list\":"
             ),
             hiddenApps = setOf("0/com.a/Main"),
-            drawerGroups = setOf("Games|0/com.a/Main"),
-            gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS"),
-            drawerExtras = "{\"dock\":"
+            gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS")
         )
         val model = LauncherModel(items = listOf(app("p", 0L)), appOverrides = mapOf("0/com.a/Main" to AppOverride()))
         val payload = BackupPayload(exportedAtEpochMs = 0L, model = model, prefs = prefs)

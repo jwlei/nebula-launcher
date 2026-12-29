@@ -65,7 +65,7 @@ internal class AnimationRows(
         // right under the home screen's they follow until set apart.
         motionRows.choice(
             R.string.drawer_page_transition, ChoicePreview.DrawerPage,
-            { it.drawerPageEffect },
+            { it.drawer.drawerPageEffect },
             { effect -> effect.own?.let { EnumLabels.of(it) } ?: R.string.drawer_effect_same_as_home }
         ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
             .searchableBy(R.string.drawer_swipe_keywords),
@@ -82,7 +82,7 @@ internal class AnimationRows(
 
     fun drawerOpening(): SettingItem = motionRows.choice(
         R.string.drawer_opening, ChoicePreview.Drawer,
-        { it.drawerTransition }, { EnumLabels.of(it) }
+        { it.drawer.drawerTransition }, { EnumLabels.of(it) }
     ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
         .blockedWhen(phoneAnimationsOff)
 

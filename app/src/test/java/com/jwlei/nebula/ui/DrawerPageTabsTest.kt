@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -53,12 +55,12 @@ class DrawerPageTabsTest {
 
     @Test
     fun `pages loop unless the swipe has tabs to go to`() {
-        val loops = LauncherPrefs(drawerInfiniteScroll = true)
+        val loops = LauncherPrefs(drawer = DrawerPrefs(drawerInfiniteScroll = true))
         val both = DrawerExtras.with(loops) { copy(drawerPagesSwipeTabs = true) }
         assertTrue(DrawerPageTabs.pagesLoop(loops, hasTabs = true))
         assertFalse(DrawerPageTabs.pagesLoop(both, hasTabs = true))
         assertTrue(DrawerPageTabs.pagesLoop(both, hasTabs = false))
-        assertFalse(DrawerPageTabs.pagesLoop(both.copy(drawerInfiniteScroll = false), hasTabs = false))
+        assertFalse(DrawerPageTabs.pagesLoop(both.withDrawer { copy(drawerInfiniteScroll = false) }, hasTabs = false))
     }
 
     @Test

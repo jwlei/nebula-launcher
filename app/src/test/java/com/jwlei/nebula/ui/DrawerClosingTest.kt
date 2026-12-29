@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -51,7 +52,9 @@ class DrawerClosingTest {
     fun `it plays after every opening but None, which closes at once`() {
         for (opening in DrawerTransition.entries) {
             val offered = opening != DrawerTransition.NONE
-            assertEquals(offered, DrawerClosing.offered(LauncherPrefs(drawerTransition = opening)))
+            assertEquals(
+                offered, DrawerClosing.offered(LauncherPrefs(drawer = DrawerPrefs(drawerTransition = opening)))
+            )
             for (closing in DrawerClosing.entries) {
                 assertEquals(if (offered) closing else DrawerClosing.SAME, closing.after(opening))
             }

@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.DrawerGroupType
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.TabFolders
+import com.jwlei.nebula.data.withDrawer
 
 // Nebula: the picked part of another launcher's drawer tabs and folders in
 // the drawer's own. With the tabs, the drawer becomes that launcher's
@@ -20,12 +21,12 @@ internal object DrawerImport {
         phone: LayoutConverter.Phone
     ): LauncherPrefs {
         val picked = groups?.filter { !it.folder || pick == null || it.id in pick.folders }
-        val (smart, own) = base.drawerGroups.partition { DrawerGroup.decode(it)?.smart == true }
+        val (smart, own) = base.drawer.drawerGroups.partition { DrawerGroup.decode(it)?.smart == true }
         val made = when {
             picked == null -> null
             // merged would drop the smart folders: they are kept aside.
             pick == null || pick.tabs -> DrawerGroupConverter.merged(picked, own.toSet(), phone) + smart
-            picked.any { it.folder } -> withFolders(picked, base.drawerGroups, phone)
+            picked.any { it.folder } -> withFolders(picked, base.drawer.drawerGroups, phone)
             else -> null
         }
         return made?.let { withSmartKept(base, it) } ?: base
@@ -38,7 +39,7 @@ internal object DrawerImport {
     // (LauncherViewModel.regenerateSmartFolders); one left empty goes. Those
     // that go are dismissed, so no later pass brings them back.
     private fun withSmartKept(base: LauncherPrefs, groups: Set<String>): LauncherPrefs {
-        val brought = (groups - base.drawerGroups).mapNotNull(DrawerGroup::decode).filterNot { it.smart }
+        val brought = (groups - base.drawer.drawerGroups).mapNotNull(DrawerGroup::decode).filterNot { it.smart }
         val claimed = brought.filter { it.type == DrawerGroupType.FOLDER }.flatMap { it.members }.toSet()
         val smart = groups.mapNotNull { encoded ->
             DrawerGroup.decode(encoded)?.takeIf { it.smart }?.let { encoded to it }
@@ -54,10 +55,12 @@ internal object DrawerImport {
         }
         val gone = smart.filter { (encoded, _) -> left[encoded] == null }
             .map { (_, group) -> LauncherPreferences.smartKey(group) }
-        return base.copy(
-            drawerGroups = groups - left.keys + left.values.filterNotNull(),
-            smartFoldersDismissed = base.smartFoldersDismissed + gone
-        )
+        return base.withDrawer {
+            copy(
+                drawerGroups = groups - left.keys + left.values.filterNotNull(),
+                smartFoldersDismissed = base.drawer.smartFoldersDismissed + gone
+            )
+        }
     }
 
     // The folders added to the stored groups, each in the tab of the same

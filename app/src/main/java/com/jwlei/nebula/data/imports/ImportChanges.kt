@@ -34,8 +34,8 @@ internal object ImportChanges {
                 now, { it.dock.dockCount }, { it.dock.dockPages }, { it.dock.dockEnabled }
             ),
             ImportChange.DRAWER_GRID to was.differs(
-                now, LauncherPrefs::drawerColumns, LauncherPrefs::drawerRows,
-                LauncherPrefs::drawerColumnsLand, LauncherPrefs::drawerRowsLand
+                now, { it.drawer.drawerColumns }, { it.drawer.drawerRows },
+                { it.drawer.drawerColumnsLand }, { it.drawer.drawerRowsLand }
             ),
             ImportChange.FOLDERS to was.differs(
                 now, LauncherPrefs::folderColumns, LauncherPrefs::folderPreviewStyle, LauncherPrefs::folderIconShape,
@@ -49,12 +49,12 @@ internal object ImportChanges {
             ImportChange.ICON_SIZES to was.differs(
                 now, LauncherPrefs::iconScale, LauncherPrefs::iconNormalization,
                 { if (it.dock.dockMatchDesktop) it.iconScale else it.dock.dockIconScale },
-                { if (it.drawerMatchDesktop) it.iconScale else it.drawerIconScale },
+                { if (it.drawer.drawerMatchDesktop) it.iconScale else it.drawer.drawerIconScale },
                 { if (it.folderMatchDesktop) it.iconScale else it.folderIconScale }
             ),
             ImportChange.LABELS to was.differs(
                 now, LauncherPrefs::showLabels, { it.dock.dockLabels },
-                LauncherPrefs::drawerLabels, LauncherPrefs::folderLabels
+                { it.drawer.drawerLabels }, LauncherPrefs::folderLabels
             ),
             ImportChange.ICON_PACK to was.differs(now, LauncherPrefs::iconPack),
             ImportChange.SEARCH_BAR to was.differs(

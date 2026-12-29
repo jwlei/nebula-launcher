@@ -127,7 +127,7 @@ internal class DockEntriesCard(
     private fun add(tab: String?, pick: ActionPick) {
         // The drawer's own count when set; an automatic one is left to the
         // drawer, which shows what fits.
-        val columns = viewModel.state.value.prefs.drawerColumns.takeIf { it > 0 } ?: Int.MAX_VALUE
+        val columns = viewModel.state.value.prefs.drawer.drawerColumns.takeIf { it > 0 } ?: Int.MAX_VALUE
         if (!viewModel.addPickToDrawerDock(context, tab, columns, pick)) {
             Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
         }

@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderOpen
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SwipeIcon
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.settings.BorderCopy
 import com.jwlei.nebula.ui.settings.FolderOpenRows
 import com.jwlei.nebula.ui.settings.FolderStyleLenses
@@ -68,11 +69,13 @@ class FolderLooksTest {
 
     @Test
     fun aPageThatOpensStaticOpensEveryFolderThatFollows() {
-        val prefs = page.copy(
-            drawerExtras = DrawerExtras(
-                folderPage = FolderLook(open = FolderOpen.STATIC, grow = FolderGrow.TOP, rows = 3)
-            ).encode()
-        )
+        val prefs = page.withDrawer {
+            copy(
+                drawerExtras = DrawerExtras(
+                    folderPage = FolderLook(open = FolderOpen.STATIC, grow = FolderGrow.TOP, rows = 3)
+                ).encode()
+            )
+        }
         val follows = FolderLooks.opening(prefs, null)
         assertEquals(FolderOpen.STATIC, follows.open)
         assertEquals(FolderGrow.TOP, follows.growEdge)
@@ -244,10 +247,9 @@ class FolderLooksTest {
     fun thePagesImmersiveIsItsLookOverAFullScreenMode() {
         fun applied(prefs: LauncherPrefs, open: FolderOpen): LauncherPrefs {
             val writes = FolderOpenRows.opensWrites(prefs, open)
-            return prefs.copy(
-                drawerExtras = writes.first().value as String,
-                folderMode = writes.getOrNull(1)?.value as? FolderMode ?: prefs.folderMode
-            )
+            return prefs
+                .copy(folderMode = writes.getOrNull(1)?.value as? FolderMode ?: prefs.folderMode)
+                .withDrawer { copy(drawerExtras = writes.first().value as String) }
         }
         val immersive = applied(page, FolderOpen.IMMERSIVE)
         assertEquals(FolderMode.IMMERSIVE, immersive.folderMode)

@@ -36,7 +36,9 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val tabs = groups.filter { it.type == DrawerGroupType.TAB }
         val folders = groups.filter { it.type == DrawerGroupType.FOLDER }
         val prefs = viewModel.state.value.prefs
-        val tabRows = tabs.map { row(it, apps, TabFolders.inTab(it, folders).size, it.id == prefs.drawerDefaultTab) }
+        val tabRows = tabs.map {
+            row(it, apps, TabFolders.inTab(it, folders).size, it.id == prefs.drawer.drawerDefaultTab)
+        }
         return buildList {
             if (tabs.isNotEmpty()) add(preview(tabs, apps))
             val noTabs = tabs.isEmpty() && !viewModel.hasWorkApps()
@@ -83,19 +85,19 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         val prefs = viewModel.state.value.prefs
         val work = viewModel.workTabActive()
         // With All hidden the bar starts on the first group tab.
-        val opensOn = tabs.firstOrNull { it.id == prefs.drawerDefaultTab }
-            ?: tabs.first().takeIf { prefs.drawerHideAllTab }
+        val opensOn = tabs.firstOrNull { it.id == prefs.drawer.drawerDefaultTab }
+            ?: tabs.first().takeIf { prefs.drawer.drawerHideAllTab }
         val shown = opensOn?.let { tab -> apps.filter { viewModel.hiddenKey(it) in tab.members } }
             ?: mainList(apps, work)
         return GroupListRow.Preview(
-            all = DrawerTabSet.allName(context, prefs).takeUnless { prefs.drawerHideAllTab },
+            all = DrawerTabSet.allName(context, prefs).takeUnless { prefs.drawer.drawerHideAllTab },
             allAt = DrawerExtras.of(prefs).allTab.placeAmong(tabs.map { it.id }),
             work = context.getString(R.string.drawer_work).takeIf { work },
             tabs = tabs.map { it.name },
             tabIds = tabs.map { it.id },
-            defaultTab = prefs.drawerDefaultTab,
+            defaultTab = prefs.drawer.drawerDefaultTab,
             apps = shown.take(PREVIEW_APPS),
-            barHidden = prefs.drawerTabBar == DrawerTabBar.NONE
+            barHidden = prefs.drawer.drawerTabBar == DrawerTabBar.NONE
         )
     }
 
@@ -137,7 +139,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         // unless Folder placement puts each at its letter there.
         fun folderHint(prefs: LauncherPrefs): Int {
             val atLetters = DrawerFolderPlace.of(prefs) != DrawerFolderPlace.TOP &&
-                DrawerLetters.lettered(prefs) && prefs.drawerSort != DrawerSort.CUSTOM
+                DrawerLetters.lettered(prefs) && prefs.drawer.drawerSort != DrawerSort.CUSTOM
             return if (atLetters) R.string.group_folder_letter_hint else R.string.group_folder_hint
         }
     }

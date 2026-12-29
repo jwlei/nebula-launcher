@@ -3,7 +3,9 @@ package com.jwlei.nebula.ui
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.AllTab
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -13,7 +15,7 @@ import org.junit.Test
 // Which tabs the drawer's bar holds, for the drawer and its settings preview.
 class DrawerTabSetTest {
 
-    private val prefs = LauncherPrefs(drawerTabBar = DrawerTabBar.TOP)
+    private val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerTabBar = DrawerTabBar.TOP))
     private fun tabs(has: DrawerTabSet.Has, paged: Boolean = false, prefs: LauncherPrefs = this.prefs) =
         DrawerTabSet.of(prefs, has, paged)
 
@@ -33,7 +35,7 @@ class DrawerTabSetTest {
     fun newAppsBringUpTheBarWithAllBesideThem() {
         val has = DrawerTabSet.Has(groups = false, work = false, private = false, new = true)
         assertEquals(true, tabs(has)?.let { it.new && it.all })
-        assertNull(tabs(has, prefs = prefs.copy(drawerTabBar = DrawerTabBar.NONE)))
+        assertNull(tabs(has, prefs = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }))
     }
 
     @Test
@@ -52,7 +54,7 @@ class DrawerTabSetTest {
 
     @Test
     fun theBarOffDropsGroupsAndWorkAndKeepsAll() {
-        val off = prefs.copy(drawerTabBar = DrawerTabBar.NONE, drawerHideAllTab = true)
+        val off = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE, drawerHideAllTab = true) }
         val has = DrawerTabSet.Has(groups = true, work = true, private = true)
         assertNull(tabs(has, prefs = off))
         assertEquals(listOf(true, false, false, true), shown(tabs(has, paged = true, prefs = off)))
@@ -60,7 +62,7 @@ class DrawerTabSetTest {
 
     @Test
     fun hideAllNeedsAGroupTab() {
-        val hiding = prefs.copy(drawerHideAllTab = true)
+        val hiding = prefs.withDrawer { copy(drawerHideAllTab = true) }
         assertFalse(tabs(DrawerTabSet.Has(groups = true, work = false, private = false), prefs = hiding)!!.all)
         assertTrue(tabs(DrawerTabSet.Has(groups = false, work = true, private = false), prefs = hiding)!!.all)
     }
@@ -69,10 +71,10 @@ class DrawerTabSetTest {
     // hidden. With the bar off, All is what the drawer shows either way.
     @Test
     fun theDefaultTabIsNotCalledAllWhileAllIsHidden() {
-        val hiding = prefs.copy(drawerHideAllTab = true)
+        val hiding = prefs.withDrawer { copy(drawerHideAllTab = true) }
         assertEquals("All", DrawerTabSet.startLabel(prefs, text))
         assertEquals("First tab", DrawerTabSet.startLabel(hiding, text))
-        assertEquals("All", DrawerTabSet.startLabel(hiding.copy(drawerTabBar = DrawerTabBar.NONE), text))
+        assertEquals("All", DrawerTabSet.startLabel(hiding.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }, text))
     }
 
     private val text = { id: Int ->
@@ -88,7 +90,7 @@ class DrawerTabSetTest {
         val named = DrawerExtras.with(prefs) { copy(allTab = AllTab(name = "Everything")) }
         assertEquals("Everything", DrawerTabSet.allName(named, text))
         assertEquals("Everything", DrawerTabSet.startLabel(named, text))
-        assertEquals("First tab", DrawerTabSet.startLabel(named.copy(drawerHideAllTab = true), text))
+        assertEquals("First tab", DrawerTabSet.startLabel(named.withDrawer { copy(drawerHideAllTab = true) }, text))
         assertEquals("All", DrawerTabSet.allName(prefs, text))
     }
 
@@ -119,7 +121,7 @@ class DrawerTabSetTest {
     }
 
     private fun offersDefault(tab: String?, picked: String, prefs: LauncherPrefs = this.prefs) =
-        DrawerTabSet.offersDefault(prefs.copy(drawerDefaultTab = picked), tab, listOf("games", "social"))
+        DrawerTabSet.offersDefault(prefs.withDrawer { copy(drawerDefaultTab = picked) }, tab, listOf("games", "social"))
 
     // null is All, as in the drawer.
     @Test
@@ -140,8 +142,8 @@ class DrawerTabSetTest {
 
     @Test
     fun noTabsMenuOffersTheDefaultWhileThatSettingHasNoSay() {
-        val remembers = prefs.copy(drawerRememberPosition = true)
-        val off = prefs.copy(drawerTabBar = DrawerTabBar.NONE)
+        val remembers = prefs.withDrawer { copy(drawerRememberPosition = true) }
+        val off = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }
         assertFalse(offersDefault("games", picked = "", prefs = remembers))
         assertFalse(offersDefault(null, picked = "games", prefs = remembers))
         assertFalse(offersDefault(null, picked = "games", prefs = off))

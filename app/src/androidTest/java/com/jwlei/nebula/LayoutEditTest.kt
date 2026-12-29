@@ -641,7 +641,10 @@ class LayoutEditTest {
     private fun awaitOwnOrder(): LauncherPrefs? = runBlocking {
         var prefs = graph.preferences.snapshot()
         repeat(POLLS) {
-            if (prefs.drawerSort == DrawerSort.CUSTOM && prefs.drawerExtras != prefsBefore.drawerExtras) return@runBlocking prefs
+            if (
+                prefs.drawer.drawerSort == DrawerSort.CUSTOM &&
+                prefs.drawer.drawerExtras != prefsBefore.drawer.drawerExtras
+            ) return@runBlocking prefs
             delay(POLL_MS)
             prefs = graph.preferences.snapshot()
         }
@@ -727,7 +730,7 @@ class LayoutEditTest {
             graph.preferences.set(Pref.drawerStyle, style)
             // The tab last: once it shows, the drawer has taken in all
             // four, and builds its tabs no more under the finger.
-            graph.preferences.set(Pref.drawerGroups, prefsBefore.drawerGroups + tab.encode())
+            graph.preferences.set(Pref.drawerGroups, prefsBefore.drawer.drawerGroups + tab.encode())
         }
         openDrawer()
         assertTrue("the fixture's tab didn't show", device.wait(Until.hasObject(By.text(tab.name)), WAIT_MS))
@@ -763,7 +766,7 @@ class LayoutEditTest {
         touch(MotionEvent.ACTION_UP, middle, down)
         val joined = runBlocking {
             repeat(POLLS) {
-                val stored = graph.preferences.snapshot().drawerGroups.mapNotNull(DrawerGroup::decode)
+                val stored = graph.preferences.snapshot().drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
                     .firstOrNull { it.id == tab.id }
                 if (stored?.members?.isNotEmpty() == true) return@runBlocking stored
                 delay(POLL_MS)

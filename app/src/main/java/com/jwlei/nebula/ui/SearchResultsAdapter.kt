@@ -1088,7 +1088,7 @@ class SearchResultsAdapter(
     private fun gridAlignment(view: View) =
         SearchGridAlignment(columns, view.dp(gridSideDp()), tileLook?.drawnIconPx ?: 0)
 
-    private fun gridSideDp(): Int = prefs?.drawerPaddingH ?: 0
+    private fun gridSideDp(): Int = prefs?.drawer?.drawerPaddingH ?: 0
 
     private companion object {
         const val ACTION_TAG = "contact-action"

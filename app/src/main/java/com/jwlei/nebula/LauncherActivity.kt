@@ -2335,7 +2335,7 @@ class LauncherActivity :
                     drawer.pullTo(-dy)
                     // The Open App Drawer haptic: one tick as the swipe
                     // takes the drawer.
-                    if (viewModel.state.value.prefs.drawerSwipeHaptic) {
+                    if (viewModel.state.value.prefs.drawer.drawerSwipeHaptic) {
                         com.jwlei.nebula.ui.Haptics.gesture(binding.root)
                     }
                     return true
@@ -3269,7 +3269,7 @@ class LauncherActivity :
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
                             last.prefs.lockedApps != state.prefs.lockedApps ||
                             last.prefs.privateAppsInSearch != state.prefs.privateAppsInSearch ||
-                            last.prefs.drawerGroups != state.prefs.drawerGroups
+                            last.prefs.drawer.drawerGroups != state.prefs.drawer.drawerGroups
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
                             last.model.appOverrides != state.model.appOverrides
                         if (searchOptionsChanged || searchAppsChanged) search.refresh()
@@ -4274,7 +4274,7 @@ class LauncherActivity :
     // as the drawer is: it zoomed on behind a drawer already open or gone.
     private fun zoomWallpaperForDrawer(open: Boolean) {
         animateWallpaperZoom(if (open) 1f else 0f)
-        if (viewModel.state.value.prefs.drawerTransition == com.jwlei.nebula.ui.DrawerTransition.NONE) {
+        if (viewModel.state.value.prefs.drawer.drawerTransition == com.jwlei.nebula.ui.DrawerTransition.NONE) {
             wallpaperZoomAnimator?.takeIf { it.isStarted }?.end()
         }
     }
@@ -4623,7 +4623,7 @@ class LauncherActivity :
     // gestures, the feed) leaves this nothing to do.
     private fun maybeAutoCloseDrawer() {
         if (!::drawer.isInitialized || !drawer.isExpanded) return
-        if (viewModel.state.value.prefs.drawerAutoClose) {
+        if (viewModel.state.value.prefs.drawer.drawerAutoClose) {
             // Nebula: once the app covers it (DrawerAfterLaunch); the keyboard goes now.
             drawer.hideKeyboardIfShowing()
             drawerAfterLaunch.launched()
@@ -4664,7 +4664,7 @@ class LauncherActivity :
     // The swipe indicator belongs to a swipe up that opens the drawer, and
     // points at the dock: it is only wanted with both.
     private fun swipeArrowWanted(prefs: LauncherPrefs): Boolean =
-        prefs.drawerSwipeIndicator && prefs.dock.dockEnabled &&
+        prefs.drawer.drawerSwipeIndicator && prefs.dock.dockEnabled &&
             GestureDefaults.swipeUpOpensDrawer(prefs.gestureBindings)
 
     // It hides and comes back with the dock (auto-close, the dock toggle),

@@ -15,7 +15,9 @@ class SearchBarDefaultsTest {
 
     @Test
     fun theDrawerFieldStartsWithPlayStore() {
-        assertEquals(listOf(SearchBarChip.PLAY_STORE), SearchBarButtons.decode(LauncherPrefs().drawerActionButtons))
+        assertEquals(
+            listOf(SearchBarChip.PLAY_STORE), SearchBarButtons.decode(LauncherPrefs().drawer.drawerActionButtons)
+        )
     }
 
     @Test

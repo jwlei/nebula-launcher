@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -70,7 +72,7 @@ class DrawerSearchRowTest {
         assertEquals(DrawerIndexButton.OFF to DrawerIndexButton.END, places(both))
         assertEquals(
             DrawerIndexButton.OFF to DrawerIndexButton.START,
-            places(both.copy(drawerIndexButton = DrawerIndexButton.START))
+            places(both.withDrawer { copy(drawerIndexButton = DrawerIndexButton.START) })
         )
         assertEquals(
             DrawerIndexButton.START to DrawerIndexButton.OFF, places(inBar(both, DrawerIndexButton.START))
@@ -91,7 +93,9 @@ class DrawerSearchRowTest {
     @Test
     fun withTheTabBarOffTheButtonKeepsToTheSearchBarsEnd() {
         val bottom = LauncherPrefs(
-            drawerTabBar = DrawerTabBar.NONE,
+            drawer = DrawerPrefs(
+                drawerTabBar = DrawerTabBar.NONE
+            ),
             searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(placement = "BOTTOM")).encode()
         )
 
@@ -102,8 +106,10 @@ class DrawerSearchRowTest {
     @Test
     fun aHiddenRowFromBeforeTheTwoSwitchesHoldsNeither() {
         val hidden = LauncherPrefs(
-            searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(enabled = false)).encode(),
-            drawerSearchShow = DrawerSearchShow.BOTH
+            drawer = DrawerPrefs(
+                drawerSearchShow = DrawerSearchShow.BOTH
+            ),
+            searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(enabled = false)).encode()
         )
 
         assertEquals(false to false, holds(hidden))
@@ -117,7 +123,7 @@ class DrawerSearchRowTest {
         assertEquals(IndexButtonPlace.TABS_END, IndexButtonPlace.of(both))
         assertEquals(
             IndexButtonPlace.TABS_START,
-            IndexButtonPlace.of(both.copy(drawerIndexButton = DrawerIndexButton.START))
+            IndexButtonPlace.of(both.withDrawer { copy(drawerIndexButton = DrawerIndexButton.START) })
         )
         assertEquals(IndexButtonPlace.BAR_START, IndexButtonPlace.of(inBar(both, DrawerIndexButton.START)))
         assertEquals(IndexButtonPlace.BAR_END, IndexButtonPlace.of(inBar(both, DrawerIndexButton.END)))
@@ -128,7 +134,7 @@ class DrawerSearchRowTest {
         val old = inBar(prefs(field = true, index = true), DrawerIndexButton.START)
         val tabs = IndexButtonPlace.with(old, IndexButtonPlace.TABS_START)
         assertEquals(DrawerIndexButton.OFF to DrawerIndexButton.START, places(tabs))
-        val startTabs = old.copy(drawerIndexButton = DrawerIndexButton.START)
+        val startTabs = old.withDrawer { copy(drawerIndexButton = DrawerIndexButton.START) }
         val bar = IndexButtonPlace.with(startTabs, IndexButtonPlace.BAR_END)
         assertEquals(DrawerIndexButton.END to DrawerIndexButton.OFF, places(bar))
         // The search bar off: by the tab bar, on the same side.

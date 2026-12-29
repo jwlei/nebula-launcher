@@ -4,6 +4,17 @@
 package com.jwlei.nebula.data
 
 import com.jwlei.nebula.ui.DockBgStyle
+import com.jwlei.nebula.ui.DrawerPageEffect
+import com.jwlei.nebula.ui.DrawerSort
+import com.jwlei.nebula.ui.DrawerStyle
+import com.jwlei.nebula.ui.DrawerIndexButton
+import com.jwlei.nebula.ui.DrawerScrollSide
+import com.jwlei.nebula.ui.DrawerScrollStyle
+import com.jwlei.nebula.ui.DrawerTabAlign
+import com.jwlei.nebula.ui.DrawerTabBar
+import com.jwlei.nebula.ui.DrawerTabContent
+import com.jwlei.nebula.ui.DrawerTabStyle
+import com.jwlei.nebula.ui.DrawerTransition
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.ScrollEffect
 import kotlinx.serialization.Serializable
@@ -106,8 +117,138 @@ data class DockPrefs(
     val dockPaddingV: Int = 0
 )
 
+// The app drawer: its grid, tabs, scrollbar, search field and own folders.
+@Serializable
+data class DrawerPrefs(
+    // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
+    val drawerGroups: Set<String> = emptySet(),
+    val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
+    // 0 = derive from screen width (the pre-setting behavior).
+    val drawerColumns: Int = 0,
+    // Rows for the paged drawer style; 0 = derive from the sheet height.
+    val drawerRows: Int = 0,
+    // The landscape grid (#472), set apart from the portrait one as the
+    // reference does. 0 = Auto: the portrait counts, scaled to the wider,
+    // shorter window (DrawerController.columnCount / pageRows).
+    val drawerColumnsLand: Int = 0,
+    val drawerRowsLand: Int = 0,
+    // Opening the drawer focuses search and shows the IME; the keyboard goes
+    // back down with the sheet on close.
+    val drawerAutoKeyboard: Boolean = true,
+    // Paged drawer style only, the Horizontal Scroll group:
+    // wrap past the last page, and the effect used between pages.
+    val drawerInfiniteScroll: Boolean = false,
+    // Nebula: and between its tabs; the home screen's until one is picked
+    // (DrawerPageEffect, drawerEffect).
+    val drawerPageEffect: DrawerPageEffect = DrawerPageEffect.SAME_AS_HOME,
+    // How the drawer arrives.
+    val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
+    // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
+    // NONE hides tabs entirely, so the drawer always shows the All list.
+    val drawerTabBar: DrawerTabBar = DrawerTabBar.TOP,
+    // Tab type: CLASSIC (a bar under the label), BUBBLE (a pill
+    // behind it) or LINE (a short line under it); DrawerTabStyle names.
+    val drawerTabStyle: DrawerTabStyle = DrawerTabStyle.CLASSIC,
+    // What each tab shows (DrawerTabContent names), and where the tabs sit
+    // in their row (DrawerTabAlign names).
+    val drawerTabContent: DrawerTabContent = DrawerTabContent.LABEL,
+    val drawerTabAlign: DrawerTabAlign = DrawerTabAlign.START,
+    // Nebula: the side of the drawer's tab bar the Search by index button
+    // sits on (DrawerIndexButton names), and which of it and the search
+    // field there are (DrawerSearchShow names).
+    val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
+    val drawerSearchShow: com.jwlei.nebula.ui.DrawerSearchShow = com.jwlei.nebula.ui.DrawerSearchShow.BAR,
+    // A sideways swipe on the list stays on the tab: Swipe between tabs off.
+    val drawerTabsNoSwipe: Boolean = false,
+    val drawerTabsLoop: Boolean = false,
+    // The top row over the drawer list: the recently opened apps.
+    val drawerFrequentRow: Boolean = true,
+    // Keep the scroll position across close/reopen instead of resetting to top.
+    val drawerRememberPosition: Boolean = false,
+    // Hide the drawer when an app is launched from it, which is the default;
+    // false keeps it open behind the launched app.
+    val drawerAutoClose: Boolean = true,
+    // FOLDER-type groups render before apps in the drawer grid; false merges
+    // them into the list alphabetically.
+    val drawerFoldersFirst: Boolean = true,
+    // Auto-generate FOLDER groups from on-device app categories.
+    val smartFolders: Boolean = true,
+    // Smart folders the user deleted, or a fresh install left out as too big,
+    // by name: regenerating on an install leaves them out. Turning Smart
+    // Folders on again clears it.
+    val smartFoldersDismissed: Set<String> = emptySet(),
+    val drawerIconScale: Float = 1f,
+    // Extra padding around the drawer's app list, in dp per axis: the
+    // columns share out what the sides leave, the rows what top and bottom
+    // leave.
+    val drawerPaddingH: Int = 0,
+    val drawerPaddingV: Int = 0,
+    // When on, the drawer follows iconScale and its scale slider hides. On
+    // by default.
+    val drawerMatchDesktop: Boolean = true,
+    val drawerBgOpacity: Float = 1f,
+    // How strongly the wallpaper blurs behind the open drawer, 0-100; 0 is
+    // off, the default. Only offered where the phone can blur behind a
+    // window (WindowBlur.isSupported).
+    val drawerBgBlur: Int = 0,
+    // Nebula: how dark the wallpaper is behind the open drawer, Search by
+    // index and the full-screen search window, 0-100 (DrawerOpenCurve.scrimAlpha).
+    val drawerBgDim: Int = 50,
+    // On by default.
+    val drawerFastScroller: Boolean = true,
+    // Overscrolling past the bottom of the drawer list opens global search,
+    // or Nebula's Search by index; Off by default (DrawerPullSearch).
+    val drawerPullSearch: com.jwlei.nebula.ui.DrawerPullSearch = com.jwlei.nebula.ui.DrawerPullSearch.OFF,
+    // Open App Drawer options, for a swipe up bound to the drawer: a
+    // small arrow above the dock that hints at the swipe, and a haptic tick
+    // when the swipe starts pulling the drawer in. The arrow starts off
+    // and the tick on.
+    val drawerSwipeIndicator: Boolean = false,
+    val drawerSwipeHaptic: Boolean = true,
+    // Fast-scroller active-letter color; "" follows the drawer accent.
+    val drawerScrubberColor: String = "",
+    // Nebula: the scrollbar or the letter column, on either side; the
+    // letters' colour, "" for the drawer's text colour.
+    val drawerScrollStyle: DrawerScrollStyle = DrawerScrollStyle.SCROLLBAR,
+    val drawerScrollSide: DrawerScrollSide = DrawerScrollSide.RIGHT,
+    val drawerAlphabetColor: String = "",
+    // Nebula: the letter column's height (percent of the screen), hidden
+    // until touched, a tick per letter, and the letter in a circle beside it.
+    val drawerAlphabetHeight: Int = 60,
+    val drawerAlphabetAutoHide: Boolean = false,
+    val drawerAlphabetHaptic: Boolean = true,
+    val drawerAlphabetBubble: Boolean = false,
+    // How wide a strip takes the finger, in dp; the list makes room for it.
+    val drawerAlphabetWidth: Int = 32,
+    // The buttons inside the drawer search field (comma-joined
+    // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
+    // until changed.
+    val drawerActionButtons: String = "PLAY_STORE",
+    val drawerSort: DrawerSort = DrawerSort.ALPHA,
+    // The sort button at the top of the drawer's list. Off by default.
+    val drawerSortButtons: Boolean = false,
+    // On by default; it only shows with a work profile.
+    val drawerWorkTab: Boolean = true,
+    // Name of the group tab selected on open ("" = All), and whether the
+    // implicit All tab is suppressed once groups exist.
+    val drawerDefaultTab: String = "",
+    val drawerHideAllTab: Boolean = false,
+    val drawerLabels: Boolean = true,
+    // Nebula: the wallpaper's blur behind the drawer's search bar, 0 = off
+    // (ui/backdrop).
+    val drawerSearchBarBgBlur: Int = 0,
+    // Nebula: the drawer's later settings, its dock among them, as one JSON
+    // (data/DrawerExtras).
+    val drawerExtras: String = "",
+    // Even row spacing, the drawer's own (labelEvenRows in labels).
+    val drawerEvenRows: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
 
 inline fun LauncherPrefs.withDock(change: DockPrefs.() -> DockPrefs): LauncherPrefs = copy(dock = dock.change())
+
+inline fun LauncherPrefs.withDrawer(change: DrawerPrefs.() -> DrawerPrefs): LauncherPrefs =
+    copy(drawer = drawer.change())

@@ -43,4 +43,4 @@ enum class DrawerPageEffect {
     }
 }
 
-fun drawerEffect(prefs: LauncherPrefs): ScrollEffect = prefs.drawerPageEffect.own ?: prefs.home.scrollEffect
+fun drawerEffect(prefs: LauncherPrefs): ScrollEffect = prefs.drawer.drawerPageEffect.own ?: prefs.home.scrollEffect

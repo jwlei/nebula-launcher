@@ -2,6 +2,7 @@ package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerGroupType
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.TabFolders
 import org.junit.Assert.assertEquals
@@ -366,10 +367,10 @@ class DrawerGroupsImportTest {
         )
         val prefs = LayoutConverter.convert(
             ForeignLayout(emptyList(), ForeignGrid(), groups = listOf(group(1, "Work", folder = false, "com.w"))),
-            LauncherPrefs(drawerGroups = stored),
+            LauncherPrefs(drawer = DrawerPrefs(drawerGroups = stored)),
             phone
         ).prefs
-        val byName = prefs.drawerGroups.mapNotNull(DrawerGroup::decode).associateBy { it.name }
+        val byName = prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode).associateBy { it.name }
         assertEquals(setOf("Work", "Mine"), byName.keys)
         assertEquals(setOf("0/com.w/com.w.Main"), byName.getValue("Work").members)
     }
@@ -400,18 +401,18 @@ class DrawerGroupsImportTest {
         )
         val prefs = LayoutConverter.convert(
             ForeignLayout(emptyList(), ForeignGrid(), groups = groups),
-            LauncherPrefs(drawerGroups = stored),
+            LauncherPrefs(drawer = DrawerPrefs(drawerGroups = stored)),
             phone
         ).prefs
-        val byName = prefs.drawerGroups.mapNotNull(DrawerGroup::decode).groupBy { it.name }
+        val byName = prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode).groupBy { it.name }
         assertEquals(setOf("Photos", "Games", "Mine", "Food", "Play", "social"), byName.keys)
-        assertTrue(smart("Photos", "p").encode() in prefs.drawerGroups)
+        assertTrue(smart("Photos", "p").encode() in prefs.drawer.drawerGroups)
         val games = byName.getValue("Games").single()
         assertTrue(games.smart)
         assertEquals(setOf("0/com.h/com.h.Main"), games.members)
         // The ones that went stay gone when the smart folders are made again.
-        assertEquals(setOf("social", "tools"), prefs.smartFoldersDismissed)
-        assertTrue(prefs.smartFolders)
+        assertEquals(setOf("social", "tools"), prefs.drawer.smartFoldersDismissed)
+        assertTrue(prefs.drawer.smartFolders)
     }
 
     @Test
@@ -423,12 +424,12 @@ class DrawerGroupsImportTest {
         // Tables with nothing to bring: that drawer had none.
         val prefs = LayoutConverter.convert(
             ForeignLayout(emptyList(), ForeignGrid(), groups = emptyList()),
-            LauncherPrefs(drawerGroups = stored),
+            LauncherPrefs(drawer = DrawerPrefs(drawerGroups = stored)),
             phone
         ).prefs
-        assertEquals(stored, prefs.drawerGroups)
-        assertEquals(emptySet<String>(), prefs.smartFoldersDismissed)
-        assertTrue(prefs.smartFolders)
+        assertEquals(stored, prefs.drawer.drawerGroups)
+        assertEquals(emptySet<String>(), prefs.drawer.smartFoldersDismissed)
+        assertTrue(prefs.drawer.smartFolders)
     }
 
     @Test
@@ -438,9 +439,9 @@ class DrawerGroupsImportTest {
             DrawerGroup("Photos", setOf("0/p/p.Main"), type = DrawerGroupType.FOLDER, smart = true).encode()
         )
         val prefs = LayoutConverter.convert(
-            ForeignLayout(emptyList(), ForeignGrid()), LauncherPrefs(drawerGroups = stored), phone
+            ForeignLayout(emptyList(), ForeignGrid()), LauncherPrefs(drawer = DrawerPrefs(drawerGroups = stored)), phone
         ).prefs
-        assertEquals(stored, prefs.drawerGroups)
-        assertTrue(prefs.smartFolders)
+        assertEquals(stored, prefs.drawer.drawerGroups)
+        assertTrue(prefs.drawer.smartFolders)
     }
 }

@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerTabBar
 import com.jwlei.nebula.ui.DrawerTabContent
 import com.jwlei.nebula.ui.DrawerTabStyle
@@ -12,8 +14,11 @@ import kotlin.test.assertEquals
 class TabBarPageTest {
 
     private val prefs = LauncherPrefs(
-        drawerTabBar = DrawerTabBar.BOTTOM, drawerTabStyle = DrawerTabStyle.BUBBLE,
-        drawerTabContent = DrawerTabContent.ICON
+        drawer = DrawerPrefs(
+            drawerTabBar = DrawerTabBar.BOTTOM,
+            drawerTabStyle = DrawerTabStyle.BUBBLE,
+            drawerTabContent = DrawerTabContent.ICON
+        )
     )
 
     @Test
@@ -30,7 +35,7 @@ class TabBarPageTest {
     @Test
     fun offOrWithoutTabsItSaysThat() {
         assertEquals(listOf(R.string.tab_bar_empty), TabBarPage.stateOf(prefs, noTabs = true))
-        val off = prefs.copy(drawerTabBar = DrawerTabBar.NONE)
+        val off = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }
         assertEquals(listOf(R.string.mode_off), TabBarPage.stateOf(off, noTabs = true))
     }
 }

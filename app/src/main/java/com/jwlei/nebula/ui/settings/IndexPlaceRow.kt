@@ -32,7 +32,7 @@ internal object IndexPlaceRow {
         placed(context, viewModel, pickChoice, { DrawerExtras.of(it).sortSide.place }) { place ->
             viewModel.editDrawerExtras { copy(sortSide = DrawerSortSide.at(place)) }
         }.searchableBy(R.string.drawer_sort_button).searchableBy(R.string.sort_place_keywords)
-            .waitsOn(R.string.drawer_sort_button) { !it.drawerSortButtons }.nested()
+            .waitsOn(R.string.drawer_sort_button) { !it.drawer.drawerSortButtons }.nested()
 
     private fun placed(
         context: Context,

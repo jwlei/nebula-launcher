@@ -4,6 +4,7 @@ import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerColumns
 import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.IconFitRoom
@@ -26,7 +27,7 @@ class IconFitHint(private val context: Context) {
         val fitted = cell != null && IconFitRoom.desktopFitted(
             cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(ICON_PADDING_DP)
         )
-        return note(fitted || (prefs.drawerMatchDesktop && drawerFitted(prefs, prefs.iconScale)))
+        return note(fitted || (prefs.drawer.drawerMatchDesktop && drawerFitted(prefs, prefs.iconScale)))
     }
 
     // Nebula: the pages whose icons the home screen's size does not change.
@@ -36,7 +37,7 @@ class IconFitHint(private val context: Context) {
         return context.getString(R.string.icon_size_own_on, ListWords.join(context, pages))
     }
 
-    fun drawer(prefs: LauncherPrefs): CharSequence? = note(drawerFitted(prefs, prefs.drawerIconScale))
+    fun drawer(prefs: LauncherPrefs): CharSequence? = note(drawerFitted(prefs, prefs.drawer.drawerIconScale))
 
     private fun note(fitted: Boolean): CharSequence? =
         if (fitted) context.getString(R.string.icon_size_fitted) else null
@@ -44,17 +45,19 @@ class IconFitHint(private val context: Context) {
     // As the drawer lays its grid out (DrawerController.columnCount,
     // refreshGridRows), in portrait.
     private fun drawerFitted(prefs: LauncherPrefs, scale: Float): Boolean {
-        if (prefs.drawerStyle == DrawerStyle.VERTICAL_LIST) return false
+        if (prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) return false
         val metrics = context.resources.displayMetrics
         val window = minOf(metrics.widthPixels, metrics.heightPixels)
-        val width = (window - 2 * dp(prefs.drawerPaddingH)).coerceAtLeast(1)
+        val width = (window - 2 * dp(prefs.drawer.drawerPaddingH)).coerceAtLeast(1)
         val columns = DrawerColumns.count(
-            prefs.copy(drawerMatchDesktop = false, drawerIconScale = scale),
+            prefs.withDrawer { copy(drawerMatchDesktop = false, drawerIconScale = scale) },
             DrawerColumns.Window(window, window, density, DeviceProfile.isWide(context), landscape = false)
         )
-        val rows = prefs.drawerRows
+        val rows = prefs.drawer.drawerRows
         val height = IconFitRoom.drawerHeightPx
-        val rowPx = if (prefs.drawerStyle == DrawerStyle.VERTICAL_GRID && rows > 0 && height > 0) height / rows else 0
+        val rowPx = if (
+            prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_GRID && rows > 0 && height > 0
+        ) height / rows else 0
         return IconFitRoom.drawerFitted(
             width / columns, dp(TILE_PADDING_H_DP), rowPx, (dp(ICON_BASE_DP) * scale).toInt()
         )
@@ -73,6 +76,6 @@ class IconFitHint(private val context: Context) {
 // while there is one.
 internal fun ownIconSizePages(prefs: LauncherPrefs): List<Int> = listOfNotNull(
     R.string.settings_section_dock.takeIf { prefs.dock.dockEnabled && !prefs.dock.dockMatchDesktop },
-    R.string.settings_section_drawer.takeIf { !prefs.drawerMatchDesktop },
+    R.string.settings_section_drawer.takeIf { !prefs.drawer.drawerMatchDesktop },
     R.string.settings_section_folders.takeIf { !prefs.folderMatchDesktop }
 )

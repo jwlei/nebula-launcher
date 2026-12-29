@@ -58,16 +58,18 @@ class PageTargetsTest {
     fun theSettingsFollowTooAndAnythingElseStaysAsStored() {
         val dock = DrawerDock().withGesture("app:0/p/c", IconGesture.LEFT, jump(2), "Page 3")
         val prefs = LauncherPrefs(
+            drawer = DrawerPrefs(
+                drawerExtras = DrawerExtras(dock = dock).encode()
+            ),
             gestureBindings = swipe(2) + "SWIPE_UP:OPEN_DRAWER",
-            homeButtonAction = GestureDefaults.encodeBinding(binding(1)),
-            drawerExtras = DrawerExtras(dock = dock).encode()
+            homeButtonAction = GestureDefaults.encodeBinding(binding(1))
         )
         val after = moving(from = 2, to = 0).settings(prefs, LauncherMode.GRID)
         assertEquals(swipe(0) + "SWIPE_UP:OPEN_DRAWER", after.gestureBindings)
         assertEquals(GestureDefaults.encodeBinding(binding(2)), after.homeButtonAction)
         assertEquals(
             DockGesture(jump(0), "Page 1"),
-            DrawerExtras.decode(after.drawerExtras).dock.gestureOf("app:0/p/c", IconGesture.LEFT)
+            DrawerExtras.decode(after.drawer.drawerExtras).dock.gestureOf("app:0/p/c", IconGesture.LEFT)
         )
         val plain = LauncherPrefs()
         assertEquals(plain, moving(from = 2, to = 0).settings(plain, LauncherMode.GRID))

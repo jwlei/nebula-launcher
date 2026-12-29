@@ -101,7 +101,7 @@ class ShufflePickTest {
         val after = shuffled.on(here, pick.left(here.run().shown(shuffled), here, night = true))
         assertEquals(sizes(here.run().shown(shuffled)), sizes(here.run().shown(after)))
         assertEquals(packed.iconScale, after.iconScale)
-        assertEquals(packed.drawerColumns, after.drawerColumns)
+        assertEquals(packed.drawer.drawerColumns, after.drawer.drawerColumns)
     }
 
     private fun sizes(prefs: LauncherPrefs) = Triple(prefs.home.gridCols, prefs.home.gridRows, prefs.dock.dockCount)

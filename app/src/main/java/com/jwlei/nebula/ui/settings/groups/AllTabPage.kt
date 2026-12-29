@@ -85,7 +85,7 @@ internal class AllTabPage(
         // tab to open on, or to show, instead of All.
         binding.groupOptionsCard.isVisible = viewModel.drawerTabGroups().isNotEmpty()
         binding.groupDefault.settingSwitch.isChecked = DefaultTabPick.of(binding.root.context, viewModel).onAll
-        binding.groupHideAll.settingSwitch.isChecked = prefs.drawerHideAllTab
+        binding.groupHideAll.settingSwitch.isChecked = prefs.drawer.drawerHideAllTab
         // While there is a group tab.
         waitFor(
             binding.groupDefault, GroupWaits.defaultAll(prefs, groups = true), R.string.group_default_tab_summary

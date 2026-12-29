@@ -42,7 +42,11 @@ class LostWidgetsTest {
 
     private val prefs = HomeScreens.withList(
         LauncherPrefs(
-            searchBarWidgetId = 7, searchBarWidgetProvider = OWN, drawerExtras = DrawerExtras(dock).encode()
+            drawer = DrawerPrefs(
+                drawerExtras = DrawerExtras(dock).encode()
+            ),
+            searchBarWidgetId = 7,
+            searchBarWidgetProvider = OWN
         )
     ) { copy(favorites = listOf(Favorite(app = "0/a/b"), Favorite(widget = FavoriteWidget(9, PHOTO, rows = 3)))) }
 

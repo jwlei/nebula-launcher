@@ -17,7 +17,7 @@ internal object DrawerPageTabs {
     // Loop drawer pages, which leaves a tab no last page to swipe past: with
     // tabs to go to, the swipe between them wins.
     fun pagesLoop(prefs: LauncherPrefs, hasTabs: Boolean): Boolean =
-        prefs.drawerInfiniteScroll && !(hasTabs && on(prefs))
+        prefs.drawer.drawerInfiniteScroll && !(hasTabs && on(prefs))
 
     // The tab beside `tab` in a bar of `tabs`, 1 the next and -1 the previous;
     // null past an end, where Loop tabs goes on to the other one. The lists'

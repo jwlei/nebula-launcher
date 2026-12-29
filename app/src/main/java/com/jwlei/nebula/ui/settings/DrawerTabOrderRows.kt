@@ -79,7 +79,7 @@ internal class DrawerTabOrderRows(
         noTabs(prefs) ?: paged(prefs) ?: needsOn(R.string.tab_scrollbar, !DrawerTabOrder.stored(prefs).barOwn)
 
     private fun paged(prefs: LauncherPrefs): SettingItem.HiddenBy? =
-        dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
+        dependsOn(R.string.drawer_style, prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID)
 
     private fun edit(change: DrawerTabOrder.() -> DrawerTabOrder) =
         viewModel.editDrawerExtras(DrawerTabOrder.edit(viewModel.state.value.prefs, change))

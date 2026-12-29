@@ -32,17 +32,19 @@ class EvenRowsMoveTest {
 
     @Test
     fun `on for the drawer and the folders is on for everything`() {
-        val moved = EvenRowsMove.carried(LauncherPrefs(drawerEvenRows = true, folderEvenRows = true))
+        val moved = EvenRowsMove.carried(
+            LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folderEvenRows = true)
+        )
         assertTrue(moved.labelEvenRows)
-        assertFalse(moved.drawerEvenRows || moved.folderEvenRows)
+        assertFalse(moved.drawer.drawerEvenRows || moved.folderEvenRows)
         assertEquals("", moved.labelConfig)
         assertEquals(listOf(true, true, true, true), shown(moved))
     }
 
     @Test
     fun `on for one page stays that page's own`() {
-        val moved = EvenRowsMove.carried(LauncherPrefs(drawerEvenRows = true))
-        assertFalse(moved.labelEvenRows || moved.drawerEvenRows)
+        val moved = EvenRowsMove.carried(LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true)))
+        assertFalse(moved.labelEvenRows || moved.drawer.drawerEvenRows)
         assertEquals(true, own(moved, LabelContext.DRAWER))
         // Search goes by the drawer, as it did.
         val pages = listOf(LabelContext.DRAWER, LabelContext.FOLDER, LabelContext.SEARCH)
@@ -62,7 +64,9 @@ class EvenRowsMoveTest {
 
     @Test
     fun `Search by index with a layout of its own keeps what it showed`() {
-        val own = IndexApps.with(LauncherPrefs(drawerEvenRows = true, folderEvenRows = true)) { copy(own = true) }
+        val own = IndexApps.with(
+            LauncherPrefs(drawer = DrawerPrefs(drawerEvenRows = true), folderEvenRows = true)
+        ) { copy(own = true) }
         val apart = EvenRowsMove.carried(own)
         assertTrue(apart.labelEvenRows)
         assertEquals(false, own(apart, LabelContext.INDEX))

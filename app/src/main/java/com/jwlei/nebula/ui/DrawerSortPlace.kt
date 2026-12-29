@@ -43,7 +43,7 @@ enum class DrawerSortPlace(val searchRow: Boolean = false) {
         fun of(prefs: LauncherPrefs, hasTabs: Boolean): DrawerSortPlace {
             val set = DrawerExtras.of(prefs).sortSide.place
             return when {
-                !prefs.drawerSortButtons -> OFF
+                !prefs.drawer.drawerSortButtons -> OFF
                 set.bar && DrawerSearchRow.hasField(prefs) -> inSearchRow(set)
                 !DrawerTabsRow.shows(prefs, hasTabs) -> LIST
                 set.side == DrawerIndexButton.START -> TABS_START

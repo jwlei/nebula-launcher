@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.LabelConfig
 import com.jwlei.nebula.ui.LabelOverride
@@ -142,10 +143,14 @@ class ColorResetTest {
     fun theResetGoesBackToThePresetPickedAndLeavesTheLabelsAsTheyAre() {
         val applied = com.jwlei.nebula.data.LauncherPreferences::applied
         val worn = applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), ColorPreset.BLACK_GRAPHITE))
-        val changed = worn.copy(
-            popupBgBlur = 40, labelColor = "#FFFF0000", showLabels = false, drawerLabels = false,
-            styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode()
-        )
+        val changed = worn
+            .copy(
+                popupBgBlur = 40,
+                labelColor = "#FFFF0000",
+                showLabels = false,
+                styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode()
+            )
+            .withDrawer { copy(drawerLabels = false) }
         val reset = applied(changed, ColorReset.writes(changed))
 
         assertEquals(ColorPreset.BLACK_GRAPHITE, ColorPresets.of(reset))
@@ -153,7 +158,7 @@ class ColorResetTest {
         assertEquals(worn.popupBgBlur, reset.popupBgBlur)
         assertEquals(LauncherPrefs().labelColor, reset.labelColor)
         assertEquals(false, reset.showLabels)
-        assertEquals(false, reset.drawerLabels)
+        assertEquals(false, reset.drawer.drawerLabels)
 
         val plain = LauncherPrefs(popupBgBlur = 40, showLabels = false)
         val bare = applied(plain, ColorReset.writes(plain))

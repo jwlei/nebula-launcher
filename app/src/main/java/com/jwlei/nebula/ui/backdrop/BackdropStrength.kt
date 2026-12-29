@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefSpec
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.SurfaceGroup
@@ -42,11 +43,15 @@ object BackdropStrength {
         SurfaceId.SEARCH_BAR to
             Held(Pref.searchBarBgBlur, { it.searchBarBgBlur }) { prefs, to -> prefs.copy(searchBarBgBlur = to) },
         SurfaceId.CARDS to Held(Pref.cardsBgBlur, { it.cardsBgBlur }) { prefs, to -> prefs.copy(cardsBgBlur = to) },
-        SurfaceId.DRAWER_SEARCH_BAR to Held(Pref.drawerSearchBarBgBlur, { it.drawerSearchBarBgBlur }) { prefs, to ->
-            prefs.copy(drawerSearchBarBgBlur = to)
+        SurfaceId.DRAWER_SEARCH_BAR to Held(
+            Pref.drawerSearchBarBgBlur, { it.drawer.drawerSearchBarBgBlur }
+        ) { prefs, to ->
+            prefs.withDrawer { copy(drawerSearchBarBgBlur = to) }
         },
         SurfaceId.DRAWER to
-            Held(Pref.drawerBgBlur, { it.drawerBgBlur }) { prefs, to -> prefs.copy(drawerBgBlur = to) }
+            Held(Pref.drawerBgBlur, { it.drawer.drawerBgBlur }) { prefs, to ->
+                prefs.withDrawer { copy(drawerBgBlur = to) }
+            }
     )
 
     // How strongly the surface draws the picture itself: none for the

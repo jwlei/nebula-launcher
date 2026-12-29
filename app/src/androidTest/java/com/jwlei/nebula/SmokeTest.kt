@@ -55,7 +55,7 @@ class SmokeTest {
         // Started while already in front, the launcher takes this as the
         // home button pressed again, which may be set to open the drawer.
         if (device.hasObject(By.res(appId, "drawerSheet"))) {
-            closeDrawerUsingBack(runBlocking { context.appGraph.preferences.snapshot().drawerAutoKeyboard })
+            closeDrawerUsingBack(runBlocking { context.appGraph.preferences.snapshot().drawer.drawerAutoKeyboard })
         }
     }
 
@@ -77,7 +77,7 @@ class SmokeTest {
         assertTrue("the drawer didn't open", shows("drawerSheet"))
 
         device.waitForIdle()
-        closeDrawerUsingBack(prefs.drawerAutoKeyboard)
+        closeDrawerUsingBack(prefs.drawer.drawerAutoKeyboard)
     }
 
     @Test

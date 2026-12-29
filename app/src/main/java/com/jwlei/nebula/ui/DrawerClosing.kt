@@ -25,9 +25,10 @@ enum class DrawerClosing(val ms: Long) {
     object Names : SettingEnumSerializer<DrawerClosing>("DrawerClosing", entries, SAME)
 
     companion object {
-        fun offered(prefs: LauncherPrefs): Boolean = prefs.drawerTransition != DrawerTransition.NONE
+        fun offered(prefs: LauncherPrefs): Boolean = prefs.drawer.drawerTransition != DrawerTransition.NONE
 
-        fun of(prefs: LauncherPrefs): DrawerClosing = DrawerExtras.of(prefs).drawerClosing.after(prefs.drawerTransition)
+        fun of(prefs: LauncherPrefs): DrawerClosing =
+            DrawerExtras.of(prefs).drawerClosing.after(prefs.drawer.drawerTransition)
     }
 }
 

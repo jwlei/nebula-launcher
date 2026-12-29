@@ -1,8 +1,10 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.LabelConfig
@@ -133,9 +135,11 @@ class OverrideStartTest {
 
     @Test
     fun searchByIndexHasItsLayoutAgain() {
-        val drawer = LauncherPrefs(drawerColumns = 6)
-        val kept = IndexApps.with(IndexApps.withOwn(drawer.copy(drawerColumns = 3), true)) { copy(own = false) }
-            .copy(drawerColumns = 6)
+        val drawer = LauncherPrefs(drawer = DrawerPrefs(drawerColumns = 6))
+        val kept = IndexApps.with(
+            IndexApps.withOwn(drawer.withDrawer { copy(drawerColumns = 3) }, true)
+        ) { copy(own = false) }
+            .withDrawer { copy(drawerColumns = 6) }
         val start = OverrideStart.index(kept)
         val switched = on(kept, start)
 
@@ -147,7 +151,7 @@ class OverrideStartTest {
     @Test
     fun searchByIndexKeepsTheOrderUnderItsLetters() {
         for (drawers in DrawerSort.entries) for (picked in DrawerSort.entries + null) {
-            val prefs = IndexApps.with(LauncherPrefs(drawerSort = drawers, drawerColumns = 6)) {
+            val prefs = IndexApps.with(LauncherPrefs(drawer = DrawerPrefs(drawerSort = drawers, drawerColumns = 6))) {
                 copy(letterSort = picked, first = 2)
             }
             val switched = on(prefs, OverrideStart.index(prefs))

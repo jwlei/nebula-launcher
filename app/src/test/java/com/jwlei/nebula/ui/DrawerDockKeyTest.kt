@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.AppOverride
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherModel
@@ -54,14 +55,14 @@ class DrawerDockKeyTest {
     fun aFolderIconSettingRedrawsIt() {
         assertRedraws(state.copy(prefs = LauncherPrefs(folderPreviewStyle = FolderPreviewStyle.FIRST_ABOVE)))
         val larger = DrawerExtras(folderAppSize = 130).encode()
-        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = larger)))
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = larger))))
         val bare = DrawerExtras(folderIconPlate = false).encode()
-        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = bare)))
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = bare))))
         val preview = FolderLook(swipeIcon = SwipeIcon.PREVIEW)
         val page = DrawerExtras(folderPage = preview).encode()
-        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = page)))
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = page))))
         val own = DrawerExtras(folderLooks = mapOf("g1" to preview)).encode()
-        assertRedraws(state.copy(prefs = LauncherPrefs(drawerExtras = own)))
+        assertRedraws(state.copy(prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = own))))
     }
 
     // A rescan that found the same apps, a page swiped: another state object,

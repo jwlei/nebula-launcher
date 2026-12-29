@@ -86,7 +86,7 @@ class GroupEditPage(
     // A tab turned into a folder is no tab to open the drawer on.
     private fun setType(current: DrawerGroup, type: DrawerGroupType) {
         viewModel.setGroupType(current, type)
-        val opensOnIt = viewModel.state.value.prefs.drawerDefaultTab == current.id
+        val opensOnIt = viewModel.state.value.prefs.drawer.drawerDefaultTab == current.id
         if (type == DrawerGroupType.FOLDER && opensOnIt) viewModel.set(Pref.drawerDefaultTab, "")
     }
 
@@ -112,7 +112,7 @@ class GroupEditPage(
         bindApps(next)
         binding.groupKeep.settingSwitch.isChecked = !viewModel.leavesMainList(next)
         binding.groupDefault.root.isVisible = tab
-        binding.groupDefault.settingSwitch.isChecked = viewModel.state.value.prefs.drawerDefaultTab == next.id
+        binding.groupDefault.settingSwitch.isChecked = viewModel.state.value.prefs.drawer.drawerDefaultTab == next.id
         binding.groupHideLabel.root.isVisible = !tab
         binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)

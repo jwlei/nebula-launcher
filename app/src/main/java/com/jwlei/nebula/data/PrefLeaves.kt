@@ -55,12 +55,12 @@ internal object PrefLeaves {
     private fun stored(prefs: LauncherPrefs): Preferences = mutablePreferencesOf().also {
         val even = prefs
             .copy(
-                drawerExtras = DrawerExtras.of(prefs).encode(),
                 labelConfig = LabelConfig.decode(prefs.labelConfig).encode(),
                 searchBarConfig = SearchBarConfig.decode(prefs.searchBarConfig).encode(),
                 styleConfig = StyleConfig.decode(prefs.styleConfig).encode(),
                 themedIconLook = ThemedIconLook.of(prefs).encode()
             )
+            .withDrawer { copy(drawerExtras = DrawerExtras.of(prefs).encode()) }
             .withHome { copy(homeScreens = HomeScreens.of(prefs).encode()) }
         LauncherPreferences.writeAll(it, even)
     }

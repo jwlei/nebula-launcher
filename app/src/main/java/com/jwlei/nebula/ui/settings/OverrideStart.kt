@@ -78,7 +78,7 @@ object OverrideStart {
         val own: (LauncherPrefs) -> Float
     ) {
         DOCK(Pref.dockMatchDesktop, Pref.dockIconScale, { it.dock.dockIconScale }),
-        DRAWER(Pref.drawerMatchDesktop, Pref.drawerIconScale, { it.drawerIconScale }),
+        DRAWER(Pref.drawerMatchDesktop, Pref.drawerIconScale, { it.drawer.drawerIconScale }),
         FOLDER(Pref.folderMatchDesktop, Pref.folderIconScale, { it.folderIconScale })
     }
 

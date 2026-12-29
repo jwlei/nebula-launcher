@@ -28,14 +28,18 @@ object BlurTenths {
     // A backup's settings, from before tenths.
     fun fromPercent(prefs: LauncherPrefs): LauncherPrefs = prefs
         .copy(
-            drawerBgBlur = fromPercent(prefs.drawerBgBlur),
             folderBgBlur = fromPercent(prefs.folderBgBlur),
             popupBgBlur = fromPercent(prefs.popupBgBlur),
             searchBarBgBlur = fromPercent(prefs.searchBarBgBlur),
             cardsBgBlur = fromPercent(prefs.cardsBgBlur),
-            drawerSearchBarBgBlur = fromPercent(prefs.drawerSearchBarBgBlur),
             feedBgBlur = fromPercent(prefs.feedBgBlur)
         )
+        .withDrawer {
+            copy(
+                drawerBgBlur = fromPercent(prefs.drawer.drawerBgBlur),
+                drawerSearchBarBgBlur = fromPercent(prefs.drawer.drawerSearchBarBgBlur)
+            )
+        }
         .withHome { copy(homeBgBlur = fromPercent(prefs.home.homeBgBlur)) }
         .withDock { copy(dockBgBlur = fromPercent(prefs.dock.dockBgBlur)) }
 

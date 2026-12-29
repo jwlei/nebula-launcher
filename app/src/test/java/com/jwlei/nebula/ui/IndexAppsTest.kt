@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -10,8 +12,15 @@ import kotlin.test.assertNull
 class IndexAppsTest {
 
     private val drawer = LauncherPrefs(
-        drawerColumns = 6, drawerRows = 8, drawerMatchDesktop = false, drawerIconScale = 1.3f,
-        drawerPaddingH = 10, drawerLabels = false, drawerSort = DrawerSort.MOST_USED,
+        drawer = DrawerPrefs(
+            drawerColumns = 6,
+            drawerRows = 8,
+            drawerMatchDesktop = false,
+            drawerIconScale = 1.3f,
+            drawerPaddingH = 10,
+            drawerLabels = false,
+            drawerSort = DrawerSort.MOST_USED
+        ),
         labelConfig = LabelConfig().with(LabelContext.DRAWER, LabelOverride(size = 15)).encode()
     )
 
@@ -46,16 +55,16 @@ class IndexAppsTest {
     // As small as the drawer's own bar goes.
     @Test
     fun theyFollowTheDrawersSmallestIcons() {
-        val smallest = drawer.copy(drawerIconScale = 0.5f)
+        val smallest = drawer.withDrawer { copy(drawerIconScale = 0.5f) }
 
-        assertEquals(0.5f, IndexApps.look(smallest).drawerIconScale)
+        assertEquals(0.5f, IndexApps.look(smallest).drawer.drawerIconScale)
         assertEquals(50, IndexApps.stored(IndexApps.withOwn(smallest, true)).iconSize)
     }
 
     @Test
     fun aPagedDrawerStartsThemAsAGrid() {
         fun started(style: DrawerStyle) =
-            IndexApps.stored(IndexApps.withOwn(drawer.copy(drawerStyle = style), true)).style
+            IndexApps.stored(IndexApps.withOwn(drawer.withDrawer { copy(drawerStyle = style) }, true)).style
 
         assertEquals(DrawerStyle.VERTICAL_GRID, started(DrawerStyle.PAGED_GRID))
         assertEquals(DrawerStyle.VERTICAL_LIST, started(DrawerStyle.VERTICAL_LIST))
@@ -113,7 +122,9 @@ class IndexAppsTest {
             DrawerSort.ALPHA_REVERSE,
             IndexApps.letterOrder(IndexApps.with(own) { copy(letterSort = DrawerSort.ALPHA_REVERSE) })
         )
-        assertEquals(DrawerSort.ALPHA, IndexApps.letterOrder(drawer.copy(drawerSort = DrawerSort.CUSTOM)))
+        assertEquals(DrawerSort.ALPHA, IndexApps.letterOrder(drawer.withDrawer {
+            copy(drawerSort = DrawerSort.CUSTOM)
+        }))
     }
 
     @Test
@@ -121,9 +132,9 @@ class IndexAppsTest {
         val prefs = IndexApps.with(IndexApps.withOwn(drawer, true)) { copy(columns = 3, rows = 4, iconSize = 80) }
         val drawn = assertNotNull(IndexApps.of(prefs)).over(prefs)
 
-        assertEquals(listOf(6, 8), listOf(prefs.drawerColumns, prefs.drawerRows))
-        assertEquals(listOf(3, 4), listOf(drawn.drawerColumns, drawn.drawerRows))
-        assertEquals(1.3f to 0.8f, prefs.drawerIconScale to drawn.drawerIconScale)
+        assertEquals(listOf(6, 8), listOf(prefs.drawer.drawerColumns, prefs.drawer.drawerRows))
+        assertEquals(listOf(3, 4), listOf(drawn.drawer.drawerColumns, drawn.drawer.drawerRows))
+        assertEquals(1.3f to 0.8f, prefs.drawer.drawerIconScale to drawn.drawer.drawerIconScale)
     }
 
     // Also with a layout and labels of their own kept from before.
@@ -133,7 +144,7 @@ class IndexAppsTest {
         val labels = LabelConfig.decode(kept.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
         val look = IndexApps.look(IndexApps.withOwn(kept.copy(labelConfig = labels.encode()), false))
 
-        assertEquals(6 to 1.3f, look.drawerColumns to look.drawerIconScale)
+        assertEquals(6 to 1.3f, look.drawer.drawerColumns to look.drawer.drawerIconScale)
         assertEquals(15, LabelConfig.decode(look.labelConfig).of(LabelContext.DRAWER).size)
     }
 

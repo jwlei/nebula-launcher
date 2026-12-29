@@ -71,7 +71,7 @@ class DrawerSortBars(
     fun show(prefs: LauncherPrefs, place: DrawerSortPlace, topRow: Boolean, list: Boolean) {
         this.place = place
         val name = context.getString(
-            R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawerSort))
+            R.string.drawer_sort_apps_desc, context.getString(EnumLabels.of(prefs.drawer.drawerSort))
         )
         (inRows.values + listButton + barButton).forEach { it.contentDescription = name }
         // Nebula: a query leaves its room in the row, so nothing
@@ -101,7 +101,8 @@ class DrawerSortBars(
         val orders = DrawerSort.entries
         ChoiceMenu.show(
             anchor, 0f, popupSurface(prefs), orders.map { context.getString(EnumLabels.of(it)) },
-            selected = orders.indexOf(prefs.drawerSort), speed = Animations.factor(prefs), alignToAnchorEnd = true
+            selected = orders.indexOf(prefs.drawer.drawerSort), speed = Animations.factor(prefs),
+            alignToAnchorEnd = true
         ) { index -> viewModel.setTabSort(tab(), orders[index]) }
     }
 

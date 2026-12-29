@@ -37,8 +37,8 @@ internal object BlurredFinish {
         if (on) drawer(BLUR, DRAWER_OPACITY) + folder(IconGlass.CLEAR, BLUR) + feed(BLUR) else takenOff(prefs)
 
     private fun takenOff(prefs: LauncherPrefs): List<PrefWrite<*>> = buildList {
-        if (prefs.drawerBgBlur == BLUR && prefs.drawerBgOpacity == DRAWER_OPACITY) {
-            addAll(drawer(plain.drawerBgBlur, plain.drawerBgOpacity))
+        if (prefs.drawer.drawerBgBlur == BLUR && prefs.drawer.drawerBgOpacity == DRAWER_OPACITY) {
+            addAll(drawer(plain.drawer.drawerBgBlur, plain.drawer.drawerBgOpacity))
         }
         if (prefs.folderGlass == IconGlass.CLEAR && prefs.folderGlassBlur == BLUR) {
             addAll(folder(plain.folderGlass, plain.folderGlassBlur))

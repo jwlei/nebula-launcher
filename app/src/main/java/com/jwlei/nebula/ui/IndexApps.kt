@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui
 import com.jwlei.nebula.data.GridLimits
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 import kotlinx.serialization.Serializable
@@ -39,18 +40,21 @@ data class IndexApps(
     // draws the drawer's apps does the same for a letter's.
     fun over(prefs: LauncherPrefs): LauncherPrefs {
         val looks = LabelConfig.decode(prefs.labelConfig)
-        return prefs.copy(
-            drawerStyle = style,
-            drawerSort = sort,
-            drawerColumns = columns.coerceIn(0, GridLimits.DRAWER_COLUMNS_BIG),
-            drawerRows = rows.coerceIn(0, GridLimits.DRAWER_ROWS_BIG),
-            drawerMatchDesktop = false,
-            drawerIconScale = iconSize.coerceIn(ICON_MIN, ICON_MAX) / PERCENT,
-            drawerPaddingH = paddingH.coerceIn(0, PADDING_MAX),
-            drawerPaddingV = paddingV.coerceIn(0, PADDING_MAX),
-            drawerLabels = labels,
-            labelConfig = looks.with(LabelContext.DRAWER, looks.stored(LabelContext.INDEX)).encode()
-        )
+        return prefs
+            .copy(labelConfig = looks.with(LabelContext.DRAWER, looks.stored(LabelContext.INDEX)).encode())
+            .withDrawer {
+                copy(
+                    drawerStyle = style,
+                    drawerSort = sort,
+                    drawerColumns = columns.coerceIn(0, GridLimits.DRAWER_COLUMNS_BIG),
+                    drawerRows = rows.coerceIn(0, GridLimits.DRAWER_ROWS_BIG),
+                    drawerMatchDesktop = false,
+                    drawerIconScale = iconSize.coerceIn(ICON_MIN, ICON_MAX) / PERCENT,
+                    drawerPaddingH = paddingH.coerceIn(0, PADDING_MAX),
+                    drawerPaddingV = paddingV.coerceIn(0, PADDING_MAX),
+                    drawerLabels = labels
+                )
+            }
     }
 
     companion object {
@@ -70,7 +74,7 @@ data class IndexApps(
         // or the drawer's. One dragged in the drawer is none of the index's.
         fun letterOrder(prefs: LauncherPrefs): DrawerSort {
             val set = stored(prefs)
-            val order = set.letterSort ?: if (set.own) set.sort else prefs.drawerSort
+            val order = set.letterSort ?: if (set.own) set.sort else prefs.drawer.drawerSort
             return if (order == DrawerSort.CUSTOM) DrawerSort.ALPHA else order
         }
 
@@ -112,13 +116,15 @@ data class IndexApps(
         private fun fromDrawer(prefs: LauncherPrefs) = IndexApps(
             own = true,
             // A letter's few apps have no pages.
-            style = prefs.drawerStyle.takeIf { it == DrawerStyle.VERTICAL_LIST } ?: DrawerStyle.VERTICAL_GRID,
-            sort = prefs.drawerSort,
-            columns = prefs.drawerColumns,
-            iconSize = ((if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale) * PERCENT)
+            style = prefs.drawer.drawerStyle.takeIf { it == DrawerStyle.VERTICAL_LIST } ?: DrawerStyle.VERTICAL_GRID,
+            sort = prefs.drawer.drawerSort,
+            columns = prefs.drawer.drawerColumns,
+            iconSize = (
+                (if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale) * PERCENT
+            )
                 .roundToInt(),
-            paddingH = prefs.drawerPaddingH,
-            labels = prefs.drawerLabels
+            paddingH = prefs.drawer.drawerPaddingH,
+            labels = prefs.drawer.drawerLabels
         )
 
         // The columns for a list `width` wide, as the drawer counts its own:

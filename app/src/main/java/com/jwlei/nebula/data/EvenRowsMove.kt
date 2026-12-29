@@ -18,14 +18,14 @@ object EvenRowsMove {
     // What each page with rows showed. Search by index set out as the drawer
     // goes by the drawer's, then as now.
     private fun shown(prefs: LauncherPrefs): Map<LabelContext, Boolean> = listOfNotNull(
-        LabelContext.DRAWER to (prefs.drawerEvenRows || prefs.labelEvenRows),
+        LabelContext.DRAWER to (prefs.drawer.drawerEvenRows || prefs.labelEvenRows),
         LabelContext.FOLDER to (prefs.folderEvenRows || prefs.labelEvenRows),
         IndexApps.of(prefs)?.let { LabelContext.INDEX to it.evenRows }
     ).toMap()
 
     // A page's own switch is on. Off after the move, so it is made once.
     private fun pending(prefs: LauncherPrefs): Boolean =
-        prefs.drawerEvenRows || prefs.folderEvenRows || IndexApps.stored(prefs).evenRows
+        prefs.drawer.drawerEvenRows || prefs.folderEvenRows || IndexApps.stored(prefs).evenRows
 
     // Null with nothing to carry. On for everything when the drawer and the
     // folders both had it; a page that differs from that keeps what it showed
@@ -44,9 +44,9 @@ object EvenRowsMove {
                 else -> config.with(page, kept.copy(evenRows = on))
             }
         }
-        val plain = prefs.copy(
-            labelEvenRows = all, drawerEvenRows = false, folderEvenRows = false, labelConfig = labels.encode()
-        )
+        val plain = prefs
+            .copy(labelEvenRows = all, folderEvenRows = false, labelConfig = labels.encode())
+            .withDrawer { copy(drawerEvenRows = false) }
         return IndexApps.with(plain) { copy(evenRows = false) }
     }
 

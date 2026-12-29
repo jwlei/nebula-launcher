@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,10 +33,10 @@ class IconLookPrefsTest {
         // The dock and the folder follow the home pages' size.
         assertEquals(0.8f, prefs.dock.dockIconScale, 0.001f)
         assertTrue(prefs.dock.dockMatchDesktop)
-        assertFalse(prefs.drawerMatchDesktop)
+        assertFalse(prefs.drawer.drawerMatchDesktop)
         assertFalse(prefs.dock.dockLabels)
-        assertEquals(1.1f, prefs.drawerIconScale, 0.001f)
-        assertTrue(prefs.drawerLabels)
+        assertEquals(1.1f, prefs.drawer.drawerIconScale, 0.001f)
+        assertTrue(prefs.drawer.drawerLabels)
         assertEquals(0.8f, prefs.folderIconScale, 0.001f)
         assertTrue(prefs.folderMatchDesktop)
         assertFalse(prefs.folderLabels)
@@ -63,14 +64,14 @@ class IconLookPrefsTest {
                 "drawer_cellspecs" to "0.9:true:12:0:true:{sans-serif:NORMAL}:true:true",
                 "icon_normalization" to "false"
             ),
-            LauncherPrefs(drawerMatchDesktop = false)
+            LauncherPrefs(drawer = DrawerPrefs(drawerMatchDesktop = false))
         )
         assertFalse(prefs.iconNormalization)
         assertEquals(0.6f, prefs.iconScale)
         assertEquals(0.5f, prefs.dock.dockIconScale)
         assertFalse(prefs.dock.dockMatchDesktop)
-        assertTrue(prefs.drawerMatchDesktop)
-        assertEquals(0.6f, prefs.drawerIconScale)
+        assertTrue(prefs.drawer.drawerMatchDesktop)
+        assertEquals(0.6f, prefs.drawer.drawerIconScale)
     }
 
     @Test
@@ -92,7 +93,7 @@ class IconLookPrefsTest {
         val prefs = applied(mapOf("drawer_cellspecs" to "1.0:false"), base)
         assertEquals(1.3f, prefs.iconScale, 0.001f)
         assertTrue(prefs.dock.dockLabels)
-        assertFalse(prefs.drawerLabels)
+        assertFalse(prefs.drawer.drawerLabels)
         assertEquals("com.pack.lines", prefs.iconPack)
     }
 

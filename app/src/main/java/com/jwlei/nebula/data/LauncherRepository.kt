@@ -1299,7 +1299,9 @@ class LauncherRepository(private val context: Context) {
             runCatching { manager.getAppWidgetInfo(id) }.getOrNull()?.provider?.flattenToString()
                 ?.let { DrawerDock.widgetKey(id) to it }
         }.toMap()
-        return prefs.copy(drawerExtras = extras.copy(dock = extras.dock.copy(providers = providers)).encode())
+        return prefs.withDrawer {
+            copy(drawerExtras = extras.copy(dock = extras.dock.copy(providers = providers)).encode())
+        }
     }
 
     private fun encodeBackup(values: Preferences): String {
@@ -1433,8 +1435,8 @@ class LauncherRepository(private val context: Context) {
             // From before blur in tenths, and before the index button's
             // switch was drawerSearchShow (IndexButtonMove).
             val prefs = BlurTenths.fromPercent(payload.prefs).let {
-                if (it.drawerIndexButton != com.jwlei.nebula.ui.DrawerIndexButton.OFF) {
-                    it.copy(drawerSearchShow = com.jwlei.nebula.ui.DrawerSearchShow.BOTH)
+                if (it.drawer.drawerIndexButton != com.jwlei.nebula.ui.DrawerIndexButton.OFF) {
+                    it.withDrawer { copy(drawerSearchShow = com.jwlei.nebula.ui.DrawerSearchShow.BOTH) }
                 } else {
                     it
                 }
@@ -1614,7 +1616,9 @@ class LauncherRepository(private val context: Context) {
             context, com.jwlei.nebula.widget.NebulaWidgetHost.HOST_ID
         ).appWidgetIds.toSet()
         val dock = DockWidgetRestore.checked(extras.dock, hostIds, widgetBound)
-        return if (dock == extras.dock) prefs else prefs.copy(drawerExtras = extras.copy(dock = dock).encode())
+        return if (dock == extras.dock) prefs else prefs.withDrawer {
+            copy(drawerExtras = extras.copy(dock = dock).encode())
+        }
     }
 
     private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {

@@ -2,8 +2,10 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerSearchRow
 import com.jwlei.nebula.ui.DrawerStyle
 import com.jwlei.nebula.ui.DrawerTabBar
@@ -23,14 +25,14 @@ class DrawerTabRowsTest {
     private var prefs = LauncherPrefs()
     private val rows = DrawerTabRows(
         has = { has },
-        paged = { prefs.drawerStyle == DrawerStyle.PAGED_GRID },
+        paged = { prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID },
         text = { it.toString() },
         edit = { prefs = DrawerExtras.with(prefs, it) }
     ) { prefs = LauncherPreferences.applied(prefs, listOf(it)) }
     private val swipe = rows.swiping().first() as SettingItem.Toggle
     private val loop = rows.swiping().last() as SettingItem.Toggle
 
-    private val pages = LauncherPrefs(drawerStyle = DrawerStyle.PAGED_GRID)
+    private val pages = LauncherPrefs(drawer = DrawerPrefs(drawerStyle = DrawerStyle.PAGED_GRID))
     private val pagesOn = DrawerExtras.with(pages) { copy(drawerPagesSwipeTabs = true) }
 
     private val none = DrawerTabSet.Has(groups = false, work = false, private = false)
@@ -40,14 +42,14 @@ class DrawerTabRowsTest {
     @Test
     fun swipingIsOnWhileTheStoredSwitchIsOff() {
         assertTrue(swipe.get(LauncherPrefs()))
-        assertTrue(swipe.get(LauncherPrefs(drawerTabsNoSwipe = false)))
-        assertFalse(swipe.get(LauncherPrefs(drawerTabsNoSwipe = true)))
+        assertTrue(swipe.get(LauncherPrefs(drawer = DrawerPrefs(drawerTabsNoSwipe = false))))
+        assertFalse(swipe.get(LauncherPrefs(drawer = DrawerPrefs(drawerTabsNoSwipe = true))))
     }
 
     @Test
     fun aTapWritesTheOppositeOfWhatItShows() {
         swipe.set(false)
-        assertEquals(LauncherPrefs(drawerTabsNoSwipe = true), prefs)
+        assertEquals(LauncherPrefs(drawer = DrawerPrefs(drawerTabsNoSwipe = true)), prefs)
 
         swipe.set(true)
         assertEquals(LauncherPrefs(), prefs)
@@ -58,7 +60,7 @@ class DrawerTabRowsTest {
         assertEquals(emptyList(), orphanNests(rows.swiping()))
         assertTrue(loop.shownIn(prefs))
 
-        val hidden = assertNotNull(loop.hiddenBy(prefs.copy(drawerTabsNoSwipe = true)))
+        val hidden = assertNotNull(loop.hiddenBy(prefs.withDrawer { copy(drawerTabsNoSwipe = true) }))
         assertEquals(R.string.drawer_tabs_swipe, hidden.setting)
         assertEquals(SettingItem.HiddenBy.Needs.ON, hidden.needs)
     }
@@ -68,9 +70,9 @@ class DrawerTabRowsTest {
     fun inPagesSwipingIsOffUntilTurnedOn() {
         assertTrue(swipe.shownIn(pages))
         assertFalse(swipe.get(pages))
-        assertFalse(swipe.get(pages.copy(drawerTabsNoSwipe = false)))
+        assertFalse(swipe.get(pages.withDrawer { copy(drawerTabsNoSwipe = false) }))
         assertTrue(swipe.get(pagesOn))
-        assertTrue(swipe.get(pagesOn.copy(drawerTabsNoSwipe = true)))
+        assertTrue(swipe.get(pagesOn.withDrawer { copy(drawerTabsNoSwipe = true) }))
     }
 
     @Test
@@ -79,9 +81,9 @@ class DrawerTabRowsTest {
         swipe.set(true)
         assertEquals(pagesOn, prefs)
 
-        prefs = prefs.copy(drawerStyle = DrawerStyle.VERTICAL_GRID)
+        prefs = prefs.withDrawer { copy(drawerStyle = DrawerStyle.VERTICAL_GRID) }
         swipe.set(false)
-        assertTrue(prefs.drawerTabsNoSwipe)
+        assertTrue(prefs.drawer.drawerTabsNoSwipe)
         assertTrue(DrawerExtras.of(prefs).drawerPagesSwipeTabs)
     }
 
@@ -89,7 +91,7 @@ class DrawerTabRowsTest {
     fun loopTabsInPagesGoesWithThatSwitch() {
         assertEquals(R.string.drawer_tabs_swipe, loop.hiddenBy(pages)?.setting)
         assertTrue(loop.shownIn(pagesOn))
-        assertTrue(loop.shownIn(pagesOn.copy(drawerTabsNoSwipe = true)))
+        assertTrue(loop.shownIn(pagesOn.withDrawer { copy(drawerTabsNoSwipe = true) }))
     }
 
     @Test
@@ -108,7 +110,7 @@ class DrawerTabRowsTest {
         assertFalse(reset.differs(pages, reset.default(pages, fresh)))
         assertTrue(reset.differs(pagesOn, reset.default(pagesOn, fresh)))
 
-        prefs = pagesOn.copy(drawerTabsNoSwipe = true)
+        prefs = pagesOn.withDrawer { copy(drawerTabsNoSwipe = true) }
         reset.apply(reset.default(prefs, fresh))
         assertEquals(pages, prefs)
     }
@@ -118,33 +120,33 @@ class DrawerTabRowsTest {
     fun loopPagesGivesWayToTabs() {
         assertNull(rows.noPageLoop(pages))
         assertEquals(R.string.needs_no_tab_swipe, rows.noPageLoop(pagesOn))
-        assertNull(rows.noPageLoop(pagesOn.copy(drawerTabBar = DrawerTabBar.NONE)))
+        assertNull(rows.noPageLoop(pagesOn.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }))
 
         has = none
         assertNull(rows.noPageLoop(pagesOn))
         has = none.copy(work = true)
         assertNotNull(rows.noPageLoop(pagesOn))
-        assertNull(rows.noPageLoop(pagesOn.copy(drawerWorkTab = false)))
+        assertNull(rows.noPageLoop(pagesOn.withDrawer { copy(drawerWorkTab = false) }))
     }
 
     // Pages keep the private space's tab with no other, and with the bar off.
     @Test
     fun aPrivateTabAloneIsOneToSwipeToInPages() {
         has = none.copy(private = true)
-        val off = pagesOn.copy(drawerTabBar = DrawerTabBar.NONE)
+        val off = pagesOn.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }
 
         assertTrue(swipe.shownIn(pages))
         assertNull(swipe.waitingOn(off))
         assertNotNull(rows.noPageLoop(off))
-        assertFalse(swipe.shownIn(LauncherPrefs(drawerStyle = DrawerStyle.VERTICAL_GRID)))
+        assertFalse(swipe.shownIn(LauncherPrefs(drawer = DrawerPrefs(drawerStyle = DrawerStyle.VERTICAL_GRID))))
     }
 
     @Test
     fun withTheBarOffTheyWaitOnIt() {
-        val off = prefs.copy(drawerTabBar = DrawerTabBar.NONE)
+        val off = prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }
 
         assertEquals(R.string.drawer_tab_bar_shown, swipe.waitingOn(off))
-        assertNull(swipe.waitingOn(prefs.copy(drawerTabBar = DrawerTabBar.TOP)))
+        assertNull(swipe.waitingOn(prefs.withDrawer { copy(drawerTabBar = DrawerTabBar.TOP) }))
     }
 
     // Left out until there is a tab, and search says where one is made.
@@ -169,7 +171,7 @@ class DrawerTabRowsTest {
         assertEquals(R.string.drawer_tabs_folders, rows.noBar(noButton)?.setting)
 
         has = none.copy(private = true)
-        assertNull(rows.noBar(noButton.copy(drawerStyle = DrawerStyle.PAGED_GRID)))
-        assertNotNull(rows.noBar(noButton.copy(drawerStyle = DrawerStyle.VERTICAL_GRID)))
+        assertNull(rows.noBar(noButton.withDrawer { copy(drawerStyle = DrawerStyle.PAGED_GRID) }))
+        assertNotNull(rows.noBar(noButton.withDrawer { copy(drawerStyle = DrawerStyle.VERTICAL_GRID) }))
     }
 }

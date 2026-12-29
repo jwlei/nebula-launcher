@@ -31,7 +31,7 @@ class NewInstallDefaultsTest {
 
     @Test
     fun theDrawerOpensWithoutTheKeyboard() {
-        assertFalse(started.drawerAutoKeyboard)
+        assertFalse(started.drawer.drawerAutoKeyboard)
     }
 
     @Test
@@ -46,7 +46,7 @@ class NewInstallDefaultsTest {
     @Test
     fun aPhoneSetUpBeforeKeepsTheOldBehaviour() {
         assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(fresh.homeButtonAction).action)
-        assertTrue(fresh.drawerAutoKeyboard)
+        assertTrue(fresh.drawer.drawerAutoKeyboard)
         assertFalse(DrawerSearchRow.hasIndex(fresh))
     }
 
@@ -54,7 +54,7 @@ class NewInstallDefaultsTest {
     fun resetToDefaultGivesThemToo() {
         val defaults = RowReset.fresh(DeviceProfile.PHONE)
         assertEquals(NewInstallDefaults.homeAction, defaults.homeButtonAction)
-        assertFalse(defaults.drawerAutoKeyboard)
+        assertFalse(defaults.drawer.drawerAutoKeyboard)
         assertTrue(IndexInBar.inside(defaults))
     }
 }

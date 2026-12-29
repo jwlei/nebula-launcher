@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,7 +12,7 @@ import kotlin.test.assertEquals
 // over the apps without either (#32).
 class DrawerSortPlaceTest {
 
-    private val on = DrawerSearchRow.withIndex(LauncherPrefs(drawerSortButtons = true), false)
+    private val on = DrawerSearchRow.withIndex(LauncherPrefs(drawer = DrawerPrefs(drawerSortButtons = true)), false)
     private val noBar = DrawerSearchRow.withField(on, false)
 
     private fun LauncherPrefs.side(side: DrawerSortSide) = DrawerExtras.with(this) { copy(sortSide = side) }
@@ -66,7 +68,7 @@ class DrawerSortPlaceTest {
 
     @Test
     fun offItIsNowhere() {
-        val off = on.copy(drawerSortButtons = false)
+        val off = on.withDrawer { copy(drawerSortButtons = false) }
         assertEquals(DrawerSortPlace.OFF, off.placed(tabs = true))
         assertEquals(DrawerSortPlace.OFF, off.placed(tabs = false))
         assertEquals(DrawerSortPlace.OFF, off.side(DrawerSortSide.BAR_END).placed(tabs = true))

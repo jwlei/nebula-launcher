@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderOpen
 import com.jwlei.nebula.data.LauncherPrefs
@@ -11,7 +12,8 @@ import kotlin.test.assertEquals
 // Where Auto and a followed value are on the bars for an open folder's grid.
 class FolderGridRowsTest {
 
-    private fun prefs(look: FolderLook) = LauncherPrefs(drawerExtras = DrawerExtras(folderPage = look).encode())
+    private fun prefs(look: FolderLook) =
+        LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(folderPage = look).encode()))
 
     // The bar's first place is Auto, stored as none, as it always was.
     @Test

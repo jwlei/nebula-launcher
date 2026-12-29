@@ -109,7 +109,9 @@ class PrefRegistryTest {
     @Test
     fun `a backup holds enum settings by name and restores one it doesn't know as the default`() {
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-        val encoded = json.encodeToString(LauncherPrefs.serializer(), LauncherPrefs(drawerSort = DrawerSort.MOST_USED))
+        val encoded = json.encodeToString(
+            LauncherPrefs.serializer(), LauncherPrefs(drawer = DrawerPrefs(drawerSort = DrawerSort.MOST_USED))
+        )
         assertTrue(encoded, "\"drawerSort\":\"MOST_USED\"" in encoded)
         assertTrue(encoded, "\"lockMethod\":\"ACCESSIBILITY\"" in encoded)
 

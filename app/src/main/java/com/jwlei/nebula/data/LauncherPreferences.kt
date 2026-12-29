@@ -420,7 +420,7 @@ class LauncherPreferences(private val context: Context) {
 
     private suspend fun placeNew(found: (MutablePreferences) -> List<LaunchableApp>) {
         val prefs = snapshot()
-        val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        val groups = prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
         val tabs = groups.filter { it.type == DrawerGroupType.TAB }.map { it.id }
         val target = NewApps.target(prefs, tabs)
         val placed = NewApps.placed(groups, com.jwlei.nebula.ui.DrawerTabSet.hidesAll(prefs, tabs.isNotEmpty()))

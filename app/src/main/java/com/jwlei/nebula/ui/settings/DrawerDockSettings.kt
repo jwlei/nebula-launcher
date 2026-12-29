@@ -90,7 +90,7 @@ internal class DrawerDockSettings(
         ),
         // Drawn with the drawer's own labels only (DrawerController.dockCells).
         toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }.blockedWhen { prefs ->
-            R.string.needs_drawer_labels.takeIf { !prefs.drawerLabels }
+            R.string.needs_drawer_labels.takeIf { !prefs.drawer.drawerLabels }
         }
     )
 

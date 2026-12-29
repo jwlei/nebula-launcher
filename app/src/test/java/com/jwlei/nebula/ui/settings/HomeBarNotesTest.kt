@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SearchWindowMode
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
@@ -32,7 +33,7 @@ class HomeBarNotesTest {
     fun theBarOpensTheDrawerUnlessTheWindowFloatsOrTheDrawerHasNoBar() {
         assertTrue(HomeBarTap.opensDrawer(prefs()))
         assertFalse(HomeBarTap.opensDrawer(prefs().copy(searchWindowMode = SearchWindowMode.WINDOW)))
-        assertFalse(HomeBarTap.opensDrawer(prefs().copy(drawerSearchShow = DrawerSearchShow.INDEX)))
+        assertFalse(HomeBarTap.opensDrawer(prefs().withDrawer { copy(drawerSearchShow = DrawerSearchShow.INDEX) }))
     }
 
     @Test

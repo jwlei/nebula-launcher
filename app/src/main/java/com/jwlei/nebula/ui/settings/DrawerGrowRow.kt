@@ -21,7 +21,7 @@ internal object DrawerGrowRow {
         }
     ) { picked -> viewModel.editDrawerExtras { copy(grow = picked) } }
         .describedBy(R.string.drawer_grow_how).searchableBy(R.string.drawer_grow_keywords)
-        .hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) }
+        .hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) }
 
     private fun label(grow: DrawerGrow): Int = when (grow) {
         DrawerGrow.TOP -> R.string.tab_bar_top

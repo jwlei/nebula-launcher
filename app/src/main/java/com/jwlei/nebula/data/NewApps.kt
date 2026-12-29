@@ -20,7 +20,7 @@ object NewApps {
     fun target(prefs: LauncherPrefs, tabs: List<String>): String? {
         val picked = DrawerExtras.of(prefs).newAppsTo
         return when {
-            prefs.drawerTabBar == DrawerTabBar.NONE -> null
+            prefs.drawer.drawerTabBar == DrawerTabBar.NONE -> null
             picked in tabs -> picked
             picked == NEW_TAB || DrawerTabSet.hidesAll(prefs, tabs.isNotEmpty()) -> NEW_TAB
             else -> null
@@ -39,7 +39,7 @@ object NewApps {
     // Those the New tab or the picked tab takes: a work app has the Work tab,
     // the private space its own.
     fun sorted(apps: List<LaunchableApp>, prefs: LauncherPrefs): List<LaunchableApp> =
-        apps.filterNot { it.privateSpace || (it.work && prefs.drawerWorkTab) }
+        apps.filterNot { it.privateSpace || (it.work && prefs.drawer.drawerWorkTab) }
 
     fun keyOf(app: LaunchableApp): String = "${app.userSerial}/${app.packageName}/${app.className}"
 

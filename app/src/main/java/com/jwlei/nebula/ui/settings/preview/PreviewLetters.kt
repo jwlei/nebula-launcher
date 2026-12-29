@@ -36,10 +36,10 @@ internal class PreviewLetters private constructor(
     // rows that go first and the rest falls among them. count: the list's
     // rows, or the grid's columns.
     fun sample(apps: List<LaunchableApp>, count: Int): List<Pair<String, List<List<LaunchableApp>>>> {
-        val list = prefs.drawerStyle == DrawerStyle.VERTICAL_LIST
+        val list = prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST
         val letters = DrawerLetters.of(prefs)
-        val byName = if (prefs.drawerSort.byName) apps else LabelOrder.sorted(apps) { it.label }
-        val rows = if (prefs.drawerSort.ranks) letters.first else LetterGroups.ALL
+        val byName = if (prefs.drawer.drawerSort.byName) apps else LabelOrder.sorted(apps) { it.label }
+        val rows = if (prefs.drawer.drawerSort.ranks) letters.first else LetterGroups.ALL
         val groups = LetterGroups.of(byName, apps, LetterGroups.First(rows, columns = if (list) 1 else count)) {
             LabelSections.of(it.label)
         }.map { (letter, under) -> letter to if (letters.line) under else under.copy(restAt = null) }

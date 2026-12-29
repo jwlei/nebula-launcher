@@ -2501,8 +2501,8 @@ class SettingsActivity : AppCompatActivity() {
         val dialogBinding = DialogDesktopGridBinding.inflate(layoutInflater)
         val prefs = viewModel.state.value.prefs
         // [rows, columns] per orientation.
-        val portrait = intArrayOf(prefs.drawerRows, prefs.drawerColumns)
-        val landscape = intArrayOf(prefs.drawerRowsLand, prefs.drawerColumnsLand)
+        val portrait = intArrayOf(prefs.drawer.drawerRows, prefs.drawer.drawerColumns)
+        val landscape = intArrayOf(prefs.drawer.drawerRowsLand, prefs.drawer.drawerColumnsLand)
         val sidewaysNow = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
         var editing = if (sidewaysNow) landscape else portrait
         dialogBinding.gridPreview.cellColor = (0x30 shl 24) or (getColor(R.color.textPrimary) and 0xFFFFFF)
@@ -2520,10 +2520,11 @@ class SettingsActivity : AppCompatActivity() {
             dialogBinding.gridNote.text = drawerGridNote(sideways)
         }
         val mostRows = maxOf(
-            com.jwlei.nebula.data.GridLimits.drawerRows(prefs), prefs.drawerRows, prefs.drawerRowsLand
+            com.jwlei.nebula.data.GridLimits.drawerRows(prefs), prefs.drawer.drawerRows, prefs.drawer.drawerRowsLand
         )
         val mostCols = maxOf(
-            com.jwlei.nebula.data.GridLimits.drawerColumns(prefs), prefs.drawerColumns, prefs.drawerColumnsLand
+            com.jwlei.nebula.data.GridLimits.drawerColumns(prefs), prefs.drawer.drawerColumns,
+            prefs.drawer.drawerColumnsLand
         )
         fun nudge(index: Int, delta: Int, most: Int): Boolean {
             val current = editing[index]

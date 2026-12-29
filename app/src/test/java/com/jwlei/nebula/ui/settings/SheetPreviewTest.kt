@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerSearchShow
@@ -50,13 +51,15 @@ class SheetPreviewTest {
 
     @Test
     fun theDrawerBarsSheetShowsTheBarWhenTheDrawerHasNone() {
-        val off = SearchBarPrefs.withDrawerBar(LauncherPrefs(drawerSearchShow = DrawerSearchShow.INDEX)) {
+        val off = SearchBarPrefs.withDrawerBar(
+            LauncherPrefs(drawer = DrawerPrefs(drawerSearchShow = DrawerSearchShow.INDEX))
+        ) {
             it.withShown(false)
         }
         val shown = SheetPreview.shownFor(off, SurfaceId.DRAWER_SEARCH_BAR, general = false)
 
         assertEquals(true, SearchBarPrefs.drawerBar(shown).isShown)
-        assertEquals(true, shown.drawerSearchShow.field)
+        assertEquals(true, shown.drawer.drawerSearchShow.field)
         assertSame(off, SheetPreview.shownFor(off, SurfaceId.DRAWER, general = false))
     }
 }

@@ -18,5 +18,5 @@ internal object DrawerTopRowsRow {
         // Whichever of them show, the setting stays: say why some may not.
         note = { prefs -> context.getString(R.string.drawer_top_rows_note).takeIf { TopRows.of(prefs) > 1 } }
     ).searchableBy(R.string.drawer_favorites_row)
-        .hiddenWhen { needsOn(R.string.drawer_favorites_row, !it.drawerFrequentRow) }.nested()
+        .hiddenWhen { needsOn(R.string.drawer_favorites_row, !it.drawer.drawerFrequentRow) }.nested()
 }

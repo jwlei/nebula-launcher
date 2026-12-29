@@ -4,6 +4,7 @@ import android.view.View
 import androidx.activity.ComponentDialog
 import androidx.lifecycle.lifecycleScope
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.settings.preview.ShownFolder
 import com.jwlei.nebula.ui.settings.preview.ShownWidget
@@ -54,5 +55,5 @@ class PagePreview(
 
     // What is hidden until touched shows, or its colour couldn't be seen.
     private fun shownFor(prefs: LauncherPrefs): LauncherPrefs =
-        (item?.shown?.invoke(prefs) ?: prefs).copy(drawerAlphabetAutoHide = false)
+        (item?.shown?.invoke(prefs) ?: prefs).withDrawer { copy(drawerAlphabetAutoHide = false) }
 }

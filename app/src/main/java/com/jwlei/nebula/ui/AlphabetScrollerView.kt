@@ -534,11 +534,11 @@ data class AlphabetLook(
 
         // Nebula: from the drawer's settings, for the drawer and its preview.
         fun of(prefs: com.jwlei.nebula.data.LauncherPrefs) = AlphabetLook(
-            heightFraction = prefs.drawerAlphabetHeight / PERCENT,
-            hideAtRest = prefs.drawerAlphabetAutoHide,
-            haptics = prefs.drawerAlphabetHaptic,
-            bubble = prefs.drawerAlphabetBubble,
-            stripDp = prefs.drawerAlphabetWidth.toFloat(),
+            heightFraction = prefs.drawer.drawerAlphabetHeight / PERCENT,
+            hideAtRest = prefs.drawer.drawerAlphabetAutoHide,
+            haptics = prefs.drawer.drawerAlphabetHaptic,
+            bubble = prefs.drawer.drawerAlphabetBubble,
+            stripDp = prefs.drawer.drawerAlphabetWidth.toFloat(),
             place = DrawerLetters.of(prefs).place,
             fadeOthers = DrawerLetters.of(prefs).fadeOthers
         )
@@ -547,15 +547,16 @@ data class AlphabetLook(
         // aren't there, nor while they hide until touched, unless it is kept
         // for them (DrawerLetters.keepRoom).
         fun roomDp(prefs: com.jwlei.nebula.data.LauncherPrefs): Int {
-            val there = prefs.drawerFastScroller && lettered(prefs) && prefs.drawerStyle != DrawerStyle.PAGED_GRID
-            val roomy = !prefs.drawerAlphabetAutoHide || DrawerLetters.of(prefs).keepRoom
-            return if (there && roomy) prefs.drawerAlphabetWidth - OVER_LIST_DP else 0
+            val there =
+                prefs.drawer.drawerFastScroller && lettered(prefs) && prefs.drawer.drawerStyle != DrawerStyle.PAGED_GRID
+            val roomy = !prefs.drawer.drawerAlphabetAutoHide || DrawerLetters.of(prefs).keepRoom
+            return if (there && roomy) prefs.drawer.drawerAlphabetWidth - OVER_LIST_DP else 0
         }
 
         // The letter column picked, over a list in name order (or dragged into
         // its own from there) or grouped by letter. Else, sorted by date or use,
         // the list has no letters to go by, and the scrollbar stands in.
         fun lettered(prefs: com.jwlei.nebula.data.LauncherPrefs): Boolean =
-            prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET && DrawerLetters.lettered(prefs)
+            prefs.drawer.drawerScrollStyle == DrawerScrollStyle.ALPHABET && DrawerLetters.lettered(prefs)
     }
 }

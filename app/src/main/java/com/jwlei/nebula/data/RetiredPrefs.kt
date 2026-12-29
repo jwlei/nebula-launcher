@@ -110,14 +110,16 @@ object RetiredPrefs {
         },
         // Isolate tabs on: every tab that never chose took its apps out of All.
         { p, old ->
-            if (old.on("drawer_isolate_tabs")) p.copy(drawerGroups = p.drawerGroups.map(::isolated).toSet()) else p
+            if (old.on("drawer_isolate_tabs")) p.withDrawer {
+                copy(drawerGroups = p.drawer.drawerGroups.map(::isolated).toSet())
+            } else p
         },
         { p, old ->
             when (old.flag("drawer_pull_to_search")) {
                 null -> p
-                false -> p.copy(drawerPullSearch = DrawerPullSearch.OFF)
-                true -> p.takeIf { it.drawerPullSearch != DrawerPullSearch.OFF }
-                    ?: p.copy(drawerPullSearch = DrawerPullSearch.TYPE)
+                false -> p.withDrawer { copy(drawerPullSearch = DrawerPullSearch.OFF) }
+                true -> p.takeIf { it.drawer.drawerPullSearch != DrawerPullSearch.OFF }
+                    ?: p.withDrawer { copy(drawerPullSearch = DrawerPullSearch.TYPE) }
             }
         },
         { p, old ->

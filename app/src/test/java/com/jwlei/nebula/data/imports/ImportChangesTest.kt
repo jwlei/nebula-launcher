@@ -2,6 +2,7 @@ package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
@@ -33,9 +34,10 @@ class ImportChangesTest {
     @Test
     fun eachSizedSettingIsNamedOnce() {
         val after = before
-            .copy(drawerRowsLand = before.drawerRowsLand + 1, folderIconOutline = !before.folderIconOutline)
+            .copy(folderIconOutline = !before.folderIconOutline)
             .withHome { copy(gridCols = before.home.gridCols + 1, subgrid = !before.home.subgrid) }
             .withDock { copy(dockEnabled = !before.dock.dockEnabled) }
+            .withDrawer { copy(drawerRowsLand = before.drawer.drawerRowsLand + 1) }
         assertEquals(
             setOf(
                 ImportChange.HOME_GRID, ImportChange.DOCK, ImportChange.DRAWER_GRID, ImportChange.FOLDERS
@@ -46,7 +48,9 @@ class ImportChangesTest {
 
     @Test
     fun theDrawerGridAloneIsNamedAlone() {
-        assertEquals(setOf(ImportChange.DRAWER_GRID), changes(before.copy(drawerColumns = before.drawerColumns + 1)))
+        assertEquals(setOf(ImportChange.DRAWER_GRID), changes(before.withDrawer {
+            copy(drawerColumns = before.drawer.drawerColumns + 1)
+        }))
     }
 
     private fun look(cells: ForeignCells) = ForeignIconLook(desktop = cells)
@@ -97,7 +101,7 @@ class ImportChangesTest {
         val whole = plain.copy(
             grid = grid.copy(
                 cols = before.home.gridCols + 1, dockSlots = before.dock.dockCount + 1,
-                drawerCols = before.drawerColumns + 1
+                drawerCols = before.drawer.drawerColumns + 1
             ),
             folderWindow = ForeignFolderWindow(cornerDp = 3),
             iconLook = ForeignIconLook(

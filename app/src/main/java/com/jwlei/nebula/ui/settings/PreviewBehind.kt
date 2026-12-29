@@ -26,7 +26,7 @@ object PreviewBehind {
         kind !in PreviewFrame.ON_DRAWER -> Color.TRANSPARENT
         floats(kind, prefs) -> context.getColor(R.color.searchBackdrop)
         else -> ColorUtils.setAlphaComponent(
-            Color.BLACK, (DrawerOpenCurve.scrimAlpha(1f, prefs.drawerBgDim) * OPAQUE).toInt()
+            Color.BLACK, (DrawerOpenCurve.scrimAlpha(1f, prefs.drawer.drawerBgDim) * OPAQUE).toInt()
         )
     }
 

@@ -19,7 +19,7 @@ class PartWrite private constructor(
 
     companion object {
         fun extras(prefs: LauncherPrefs, change: DrawerExtras.() -> DrawerExtras) =
-            PartWrite(Pref.drawerExtras, DrawerExtras.with(prefs, change).drawerExtras) {
+            PartWrite(Pref.drawerExtras, DrawerExtras.with(prefs, change).drawer.drawerExtras) {
                 LauncherPreferences.editDrawerExtras(it, change)
             }
 

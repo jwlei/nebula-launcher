@@ -34,7 +34,7 @@ class FreshDefaultsTest {
             LauncherPrefs(), OnboardingChoices.start(LauncherPrefs(), null, emptyMap(), profile)
         )
         assertEquals(started.styleConfig, fresh.styleConfig)
-        assertEquals(started.drawerBgOpacity, fresh.drawerBgOpacity)
+        assertEquals(started.drawer.drawerBgOpacity, fresh.drawer.drawerBgOpacity)
         assertEquals(started.dock.dockBgStyle, fresh.dock.dockBgStyle)
         assertEquals(started.paletteSource, fresh.paletteSource)
         assertEquals(

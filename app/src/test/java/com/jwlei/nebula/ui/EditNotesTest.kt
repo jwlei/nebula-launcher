@@ -3,11 +3,13 @@ package com.jwlei.nebula.ui
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.ContainerType
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -17,7 +19,8 @@ import kotlin.test.assertTrue
 class EditNotesTest {
 
     private val shown = LauncherPrefs(
-        dock = DockPrefs(dockLabels = true), showLabels = true, drawerLabels = true, folderLabels = true
+        dock = DockPrefs(dockLabels = true), drawer = DrawerPrefs(drawerLabels = true), showLabels = true,
+        folderLabels = true
     )
 
     private fun placeIn(container: ContainerType) = EditPreviewLook.Place.of(
@@ -46,12 +49,14 @@ class EditNotesTest {
 
     @Test
     fun aDrawerAppsLabelCountsWhereverTheDrawerNamesIt() {
-        val none = shown.copy(drawerLabels = false, folderLabels = false, drawerStyle = DrawerStyle.VERTICAL_GRID)
+        val none = shown
+            .copy(folderLabels = false)
+            .withDrawer { copy(drawerLabels = false, drawerStyle = DrawerStyle.VERTICAL_GRID) }
 
         assertFalse(EditNotes.drawerLabelsShown(none))
-        assertTrue(EditNotes.drawerLabelsShown(none.copy(drawerLabels = true)))
+        assertTrue(EditNotes.drawerLabelsShown(none.withDrawer { copy(drawerLabels = true) }))
         assertTrue(EditNotes.drawerLabelsShown(none.copy(folderLabels = true)))
-        assertTrue(EditNotes.drawerLabelsShown(none.copy(drawerStyle = DrawerStyle.VERTICAL_LIST)))
+        assertTrue(EditNotes.drawerLabelsShown(none.withDrawer { copy(drawerStyle = DrawerStyle.VERTICAL_LIST) }))
     }
 
     @Test

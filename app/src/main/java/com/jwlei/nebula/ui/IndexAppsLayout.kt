@@ -17,17 +17,17 @@ internal class IndexAppsLayout(private val list: RecyclerView, private val adapt
     // look: the prefs with IndexApps in the drawer's place. width: the list's,
     // its padding included. height: what the rows share out, 0 for none.
     fun show(apps: List<LaunchableApp>, look: LauncherPrefs, width: Int, height: Int, update: Boolean = false) {
-        val side = context.dp(look.drawerPaddingH)
-        val ends = context.dp(look.drawerPaddingV)
+        val side = context.dp(look.drawer.drawerPaddingH)
+        val ends = context.dp(look.drawer.drawerPaddingV)
         list.setPadding(side, ends, side, ends)
-        val rows = look.drawerStyle == DrawerStyle.VERTICAL_LIST
+        val rows = look.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST
         val columns = columns(context, look, width)
         adapter.displayMode = if (rows) AppDrawerAdapter.DisplayMode.ROW else AppDrawerAdapter.DisplayMode.TILE
         adapter.tileWidthPx = (width - side * 2).coerceAtLeast(1) / columns
-        adapter.setDisplay(look.drawerIconScale, look.drawerLabels, look)
+        adapter.setDisplay(look.drawer.drawerIconScale, look.drawer.drawerLabels, look)
         setColumns(columns)
         adapter.submit(apps, replace = !update)
-        shareRows(if (rows) 0 else look.drawerRows, height - ends * 2)
+        shareRows(if (rows) 0 else look.drawer.drawerRows, height - ends * 2)
     }
 
     fun setColumns(columns: Int) {
@@ -56,13 +56,14 @@ internal class IndexAppsLayout(private val list: RecyclerView, private val adapt
     companion object {
         // How many apps share a row, set or Auto, in a list that wide.
         fun columns(context: Context, look: LauncherPrefs, width: Int): Int {
-            if (look.drawerStyle == DrawerStyle.VERTICAL_LIST) return 1
+            if (look.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) return 1
             val metrics = context.resources.displayMetrics
             val wide = DeviceProfile.isWide(context)
             val cell = context.dp(if (wide) DrawerColumns.WIDE_CELL_DP else DrawerColumns.MIN_CELL_DP).toInt()
             val portrait = minOf(metrics.widthPixels, metrics.heightPixels).takeIf { isLandscape(context) }
             return IndexApps.columns(
-                look.drawerColumns, width, (cell * look.drawerIconScale.coerceAtLeast(1f)).toInt(), portrait
+                look.drawer.drawerColumns, width, (cell * look.drawer.drawerIconScale.coerceAtLeast(1f)).toInt(),
+                portrait
             )
         }
 

@@ -42,7 +42,8 @@ data class DrawerLetters(
         // Whether the drawer's list has its headings now: pages have no room
         // for them, and an order dragged by hand is not by letter.
         fun headed(prefs: LauncherPrefs): Boolean =
-            of(prefs).grouped && prefs.drawerStyle != DrawerStyle.PAGED_GRID && prefs.drawerSort != DrawerSort.CUSTOM
+            of(prefs).grouped && prefs.drawer.drawerStyle != DrawerStyle.PAGED_GRID &&
+            prefs.drawer.drawerSort != DrawerSort.CUSTOM
 
         // Only at the top of the list: elsewhere folders are under a letter.
         fun marksFolders(prefs: LauncherPrefs): Boolean =
@@ -50,6 +51,6 @@ data class DrawerLetters(
 
         // Whether the drawer's list has letters to go by at all.
         fun lettered(prefs: LauncherPrefs): Boolean =
-            headed(prefs) || prefs.drawerSort.byName || prefs.drawerSort == DrawerSort.CUSTOM
+            headed(prefs) || prefs.drawer.drawerSort.byName || prefs.drawer.drawerSort == DrawerSort.CUSTOM
     }
 }

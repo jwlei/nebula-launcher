@@ -62,7 +62,7 @@ internal class DrawerPreviewPage {
     fun needed(prefs: LauncherPrefs): Set<DrawerPart> = when (val part = about) {
         null -> emptySet()
         // The line under a letter's first apps needs apps on both its sides.
-        DrawerPart.HEADINGS -> if (DrawerLetters.of(prefs).line && prefs.drawerSort.ranks) {
+        DrawerPart.HEADINGS -> if (DrawerLetters.of(prefs).line && prefs.drawer.drawerSort.ranks) {
             setOf(part, DrawerPart.MORE_APPS)
         } else {
             setOf(part)
@@ -79,21 +79,26 @@ internal class DrawerPreviewPage {
     companion object {
         private val groups = listOf<Pair<DrawerPart, (LauncherPrefs) -> List<Any?>>>(
             DrawerPart.SEARCH to {
-                listOf(SearchBarConfig.decode(it.searchBarConfig).drawer, it.drawerActionButtons, it.drawerSearchShow)
+                listOf(
+                    SearchBarConfig.decode(it.searchBarConfig).drawer, it.drawer.drawerActionButtons,
+                    it.drawer.drawerSearchShow
+                )
             },
             DrawerPart.TABS to {
                 listOf(
-                    it.drawerTabBar, it.drawerTabStyle, it.drawerTabContent, it.drawerTabAlign,
-                    it.drawerWorkTab, it.drawerDefaultTab, it.drawerHideAllTab, DrawerExtras.of(it).tabFit
+                    it.drawer.drawerTabBar, it.drawer.drawerTabStyle, it.drawer.drawerTabContent,
+                    it.drawer.drawerTabAlign,
+                    it.drawer.drawerWorkTab, it.drawer.drawerDefaultTab, it.drawer.drawerHideAllTab,
+                    DrawerExtras.of(it).tabFit
                 )
             },
             DrawerPart.HEADINGS to { prefs ->
                 DrawerLetters.of(prefs).let { listOf(it.grouped, it.first, it.line, it.headingSp) }
             },
-            DrawerPart.SORT to { listOf(it.drawerSortButtons, DrawerExtras.of(it).sortSide) },
+            DrawerPart.SORT to { listOf(it.drawer.drawerSortButtons, DrawerExtras.of(it).sortSide) },
             DrawerPart.DOCK to { listOf(DrawerExtras.of(it).dock) },
             DrawerPart.FAVORITES to {
-                listOf(it.drawerFrequentRow, DrawerExtras.of(it).topRow, DrawerExtras.of(it).drawerTopRows)
+                listOf(it.drawer.drawerFrequentRow, DrawerExtras.of(it).topRow, DrawerExtras.of(it).drawerTopRows)
             }
         )
 

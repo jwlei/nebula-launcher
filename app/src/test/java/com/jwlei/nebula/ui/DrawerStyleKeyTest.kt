@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -9,14 +11,14 @@ import org.junit.Test
 
 class DrawerStyleKeyTest {
 
-    private val prefs = LauncherPrefs(drawerBgOpacity = 0f, drawerBgBlur = 0)
+    private val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerBgOpacity = 0f, drawerBgBlur = 0))
 
     // Blur alone moving restyles the drawer, opacity held (#628).
     @Test
     fun blurOnlyChangeIsNewStyle() {
         var last = DrawerStyleKey.of(prefs, 1f)
         for (blur in listOf(100, 50, 0)) {
-            val next = DrawerStyleKey.of(prefs.copy(drawerBgBlur = blur), 1f)
+            val next = DrawerStyleKey.of(prefs.withDrawer { copy(drawerBgBlur = blur) }, 1f)
             assertNotEquals("blur $blur", last, next)
             last = next
         }
@@ -25,14 +27,14 @@ class DrawerStyleKeyTest {
     @Test
     fun opacityOnlyChangeIsNewStyle() {
         assertNotEquals(
-            DrawerStyleKey.of(prefs.copy(drawerBgBlur = 50), 1f),
-            DrawerStyleKey.of(prefs.copy(drawerBgBlur = 50, drawerBgOpacity = 0.5f), 1f)
+            DrawerStyleKey.of(prefs.withDrawer { copy(drawerBgBlur = 50) }, 1f),
+            DrawerStyleKey.of(prefs.withDrawer { copy(drawerBgBlur = 50, drawerBgOpacity = 0.5f) }, 1f)
         )
     }
 
     @Test
     fun samePrefsSameStyle() {
-        val blurred = prefs.copy(drawerBgBlur = 40)
+        val blurred = prefs.withDrawer { copy(drawerBgBlur = 40) }
         assertEquals(DrawerStyleKey.of(blurred, 1f), DrawerStyleKey.of(blurred.copy(), 1f))
     }
 
@@ -41,29 +43,41 @@ class DrawerStyleKeyTest {
     fun eachNebulaSettingIsNewStyle() {
         // The effect between tabs goes and comes with Disable animations.
         assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
-        assertNewStyle("index button") { it.copy(drawerIndexButton = other(it.drawerIndexButton)) }
-        assertNewStyle("search field") { it.copy(drawerSearchShow = other(it.drawerSearchShow)) }
+        assertNewStyle("index button") { it.withDrawer {
+            copy(drawerIndexButton = other(it.drawer.drawerIndexButton))
+        } }
+        assertNewStyle("search field") { it.withDrawer { copy(drawerSearchShow = other(it.drawer.drawerSearchShow)) } }
         // The Sort button may be one of the search bar's.
-        assertNewStyle("sort button") { it.copy(drawerSortButtons = !it.drawerSortButtons) }
+        assertNewStyle("sort button") { it.withDrawer { copy(drawerSortButtons = !it.drawer.drawerSortButtons) } }
         val sortInBar = DrawerExtras(sortSide = DrawerSortSide.BAR_END).encode()
-        assertNewStyle("sort button's place") { it.copy(drawerExtras = sortInBar) }
-        assertNewStyle("letters") { it.copy(drawerScrollStyle = other(it.drawerScrollStyle)) }
-        assertNewStyle("letters' side") { it.copy(drawerScrollSide = other(it.drawerScrollSide)) }
-        assertNewStyle("letters' color") { it.copy(drawerAlphabetColor = "#FF123456") }
-        assertNewStyle("letters' height") { it.copy(drawerAlphabetHeight = it.drawerAlphabetHeight / 2) }
-        assertNewStyle("letters' width") { it.copy(drawerAlphabetWidth = it.drawerAlphabetWidth + 8) }
-        assertNewStyle("letters hidden") { it.copy(drawerAlphabetAutoHide = !it.drawerAlphabetAutoHide) }
-        assertNewStyle("letters' haptic") { it.copy(drawerAlphabetHaptic = !it.drawerAlphabetHaptic) }
-        assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }
+        assertNewStyle("sort button's place") { it.withDrawer { copy(drawerExtras = sortInBar) } }
+        assertNewStyle("letters") { it.withDrawer { copy(drawerScrollStyle = other(it.drawer.drawerScrollStyle)) } }
+        assertNewStyle("letters' side") { it.withDrawer { copy(drawerScrollSide = other(it.drawer.drawerScrollSide)) } }
+        assertNewStyle("letters' color") { it.withDrawer { copy(drawerAlphabetColor = "#FF123456") } }
+        assertNewStyle("letters' height") { it.withDrawer {
+            copy(drawerAlphabetHeight = it.drawer.drawerAlphabetHeight / 2)
+        } }
+        assertNewStyle("letters' width") { it.withDrawer {
+            copy(drawerAlphabetWidth = it.drawer.drawerAlphabetWidth + 8)
+        } }
+        assertNewStyle("letters hidden") { it.withDrawer {
+            copy(drawerAlphabetAutoHide = !it.drawer.drawerAlphabetAutoHide)
+        } }
+        assertNewStyle("letters' haptic") { it.withDrawer {
+            copy(drawerAlphabetHaptic = !it.drawer.drawerAlphabetHaptic)
+        } }
+        assertNewStyle("letters' bubble") { it.withDrawer {
+            copy(drawerAlphabetBubble = !it.drawer.drawerAlphabetBubble)
+        } }
         assertNewStyle("letter headings") { DrawerLetters.with(it) { copy(grouped = true) } }
         assertNewStyle("letter headings' size") { DrawerLetters.with(it) { copy(headingSp = headingSp + 1) } }
         assertNewStyle("other tabs' order") { DrawerTabOrder.with(it) { copy(own = true) } }
         val follows = DrawerExtras(drawerScreenCorners = true).encode()
-        assertNewStyle("corners") { it.copy(drawerExtras = follows) }
+        assertNewStyle("corners") { it.withDrawer { copy(drawerExtras = follows) } }
         val pageTabs = DrawerExtras(drawerPagesSwipeTabs = true).encode()
-        assertNewStyle("swipe between tabs in pages") { it.copy(drawerExtras = pageTabs) }
+        assertNewStyle("swipe between tabs in pages") { it.withDrawer { copy(drawerExtras = pageTabs) } }
         val atBottom = DrawerExtras(grow = DrawerGrow.BOTTOM).encode()
-        assertNewStyle("position of the apps") { it.copy(drawerExtras = atBottom) }
+        assertNewStyle("position of the apps") { it.withDrawer { copy(drawerExtras = atBottom) } }
         assertNewStyle("home effect") { it.withHome { copy(scrollEffect = other(it.home.scrollEffect)) } }
     }
 

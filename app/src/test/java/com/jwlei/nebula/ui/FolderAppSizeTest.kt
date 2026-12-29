@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.FolderAppSize.Place
 import org.junit.Assert.assertEquals
@@ -14,7 +15,9 @@ import kotlin.math.sin
 class FolderAppSizeTest {
 
     private fun prefs(size: Int, style: FolderPreviewStyle = FolderPreviewStyle.GRID) =
-        LauncherPrefs(folderPreviewStyle = style, drawerExtras = DrawerExtras(folderAppSize = size).encode())
+        LauncherPrefs(
+            drawer = DrawerPrefs(drawerExtras = DrawerExtras(folderAppSize = size).encode()), folderPreviewStyle = style
+        )
 
     @Test
     fun itIsTheUsualUntilSetAndHeldToItsRange() {

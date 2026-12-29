@@ -251,7 +251,7 @@ internal object SearchModel {
         row(R.string.index_apps_padding_v).nested(),
         label(R.string.group_icons_labels),
         toggle(R.string.icon_size_own),
-        row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
+        row(R.string.drawer_icon_scale).waitsOn(R.string.icon_size_own) { it.drawer.drawerMatchDesktop }.nested(),
         toggle(R.string.drawer_labels)
     ) + ownLabels() + listOf(
         label(R.string.group_drawer_order),

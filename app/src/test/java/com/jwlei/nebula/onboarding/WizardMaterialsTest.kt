@@ -1,6 +1,7 @@
 package com.jwlei.nebula.onboarding
 
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.GlassPrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPreferences
@@ -90,8 +91,8 @@ class WizardMaterialsTest {
         assertEquals(Finish.BLURRED, Finish.of(prefs))
         assertEquals(BlurredFinish.FROST, GlassPrefs.icons(prefs)?.frost)
         assertEquals(BlurredFinish.FROST, SearchBarConfig.decode(prefs.searchBarConfig).desktop.pane?.frost)
-        assertEquals(BlurredFinish.BLUR, prefs.drawerBgBlur)
-        assertEquals(BlurredFinish.DRAWER_OPACITY, prefs.drawerBgOpacity)
+        assertEquals(BlurredFinish.BLUR, prefs.drawer.drawerBgBlur)
+        assertEquals(BlurredFinish.DRAWER_OPACITY, prefs.drawer.drawerBgOpacity)
         assertEquals(BlurredFinish.BLUR, GlassPrefs.folderBlur(prefs))
         assertEquals(BlurredFinish.BLUR, prefs.feedBgBlur)
     }
@@ -105,19 +106,19 @@ class WizardMaterialsTest {
 
         val original = blurred.with(Finish.ORIGINAL.writes(blurred, night = false))
         assertNull(GlassPrefs.icons(original))
-        assertEquals(0, original.drawerBgBlur)
-        assertEquals(1f, original.drawerBgOpacity)
+        assertEquals(0, original.drawer.drawerBgBlur)
+        assertEquals(1f, original.drawer.drawerBgOpacity)
         assertNull(GlassPrefs.folder(original))
         assertEquals(0, original.feedBgBlur)
     }
 
     @Test
     fun blurSetInSettingsStays() {
-        val own = LauncherPrefs(drawerBgBlur = 100, drawerBgOpacity = 0.5f, feedBgBlur = 50)
+        val own = LauncherPrefs(drawer = DrawerPrefs(drawerBgBlur = 100, drawerBgOpacity = 0.5f), feedBgBlur = 50)
             .copy(folderGlass = IconGlass.CLEAR, folderGlassBlur = 160)
         val after = own.with(Finish.ORIGINAL.writes(own, night = false))
-        assertEquals(100, after.drawerBgBlur)
-        assertEquals(0.5f, after.drawerBgOpacity)
+        assertEquals(100, after.drawer.drawerBgBlur)
+        assertEquals(0.5f, after.drawer.drawerBgOpacity)
         assertEquals(50, after.feedBgBlur)
         assertEquals(160, GlassPrefs.folderBlur(after))
     }

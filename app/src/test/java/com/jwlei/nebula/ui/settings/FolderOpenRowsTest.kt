@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.FolderGrow
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.FolderOpen
@@ -18,7 +19,8 @@ import kotlin.test.assertTrue
 // this page see it.
 class FolderOpenRowsTest {
 
-    private fun prefs(look: FolderLook) = LauncherPrefs(drawerExtras = DrawerExtras(folderPage = look).encode())
+    private fun prefs(look: FolderLook) =
+        LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(folderPage = look).encode()))
 
     private val fresh = prefs(FolderLook())
     private val store = MutableStateFlow(fresh)

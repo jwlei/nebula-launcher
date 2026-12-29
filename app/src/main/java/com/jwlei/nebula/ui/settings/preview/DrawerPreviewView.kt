@@ -59,7 +59,7 @@ class DrawerPreviewView(
     private val pill: View
     private val sheet: FrameLayout
     private val cut: DrawerCut
-    private val dim = prefs.drawerBgDim
+    private val dim = prefs.drawer.drawerBgDim
     private val speed = PreviewSpeed.of(context, prefs)
     private var transition = DrawerTransition.SLIDE_UP
     private val room = DrawerRoom().apply { density = context.resources.displayMetrics.density }

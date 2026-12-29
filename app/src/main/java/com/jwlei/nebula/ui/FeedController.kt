@@ -756,7 +756,7 @@ class FeedController(
             prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor,
             // Its text is the drawer's, which turns to the wallpaper's below
             // a third opaque.
-            prefs.drawerBgOpacity
+            prefs.drawer.drawerBgOpacity
         )
         if (key == appliedStyle) return
         appliedStyle = key

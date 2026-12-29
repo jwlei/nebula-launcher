@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.backdrop
 
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.ui.theme.SurfaceId
 import org.junit.Assert.assertEquals
@@ -45,15 +46,15 @@ class BlurFallbackTest {
     // icons: floored where the drawer's blur can't draw, the drawer not.
     @Test
     fun theSearchWindowIsFlooredWhereTheDrawersBlurCannotDraw() {
-        val drawerBlurs = LauncherPrefs().copy(drawerBgBlur = 96)
+        val drawerBlurs = LauncherPrefs().withDrawer { copy(drawerBgBlur = 96) }
         assertTrue(BlurFallback.searchFloored(drawerBlurs, canBlur = false))
         assertTrue(SurfaceId.DRAWER !in BlurFallback.floored(drawerBlurs, canBlur = false))
     }
 
     @Test
     fun theSearchWindowKeepsItsOpacityWhileTheBlurDrawsOrIsOff() {
-        assertFalse(BlurFallback.searchFloored(LauncherPrefs().copy(drawerBgBlur = 96), canBlur = true))
-        assertFalse(BlurFallback.searchFloored(LauncherPrefs().copy(drawerBgBlur = 0), canBlur = false))
+        assertFalse(BlurFallback.searchFloored(LauncherPrefs().withDrawer { copy(drawerBgBlur = 96) }, canBlur = true))
+        assertFalse(BlurFallback.searchFloored(LauncherPrefs().withDrawer { copy(drawerBgBlur = 0) }, canBlur = false))
     }
 
     @Test

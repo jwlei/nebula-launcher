@@ -53,8 +53,8 @@ internal class EachPageRows(private val context: Context, private val actions: S
             ),
             Page(
                 R.string.settings_section_drawer, R.drawable.ic_settings_drawer, R.string.drawer_labels,
-                { it.drawerLabels || it.drawerStyle == DrawerStyle.VERTICAL_LIST },
-                { percent(it.drawerIconScale).takeUnless { _ -> it.drawerMatchDesktop } }
+                { it.drawer.drawerLabels || it.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST },
+                { percent(it.drawer.drawerIconScale).takeUnless { _ -> it.drawer.drawerMatchDesktop } }
             ),
             Page(
                 R.string.settings_section_folders, R.drawable.ic_settings_folders, R.string.folder_labels,
@@ -64,7 +64,7 @@ internal class EachPageRows(private val context: Context, private val actions: S
                 R.string.action_index_search, R.drawable.ic_index, R.string.index_apps_match,
                 { prefs ->
                     val own = IndexApps.of(prefs)
-                    if (own == null) prefs.drawerLabels else own.labels || own.style == DrawerStyle.VERTICAL_LIST
+                    if (own == null) prefs.drawer.drawerLabels else own.labels || own.style == DrawerStyle.VERTICAL_LIST
                 },
                 { IndexApps.of(it)?.iconSize }
             ),

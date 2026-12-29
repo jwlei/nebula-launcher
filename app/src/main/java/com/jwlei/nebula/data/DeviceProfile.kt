@@ -25,9 +25,10 @@ data class DeviceProfile(
     // install on this screen starts with, and what Reset to default returns
     // to.
     fun applyTo(prefs: LauncherPrefs): LauncherPrefs = prefs
-        .copy(iconScale = iconScale, drawerIconScale = iconScale, folderIconScale = iconScale)
+        .copy(iconScale = iconScale, folderIconScale = iconScale)
         .withHome { copy(gridCols = this@DeviceProfile.gridCols, gridRows = this@DeviceProfile.gridRows) }
         .withDock { copy(dockCount = this@DeviceProfile.dockCount, dockIconScale = iconScale) }
+        .withDrawer { copy(drawerIconScale = iconScale) }
 
     companion object {
         // Material's width classes: compact (< 600dp) is a phone, medium

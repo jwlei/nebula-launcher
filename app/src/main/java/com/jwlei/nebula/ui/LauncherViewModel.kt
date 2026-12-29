@@ -458,7 +458,7 @@ class LauncherViewModel(
         viewModelScope.launch {
             val ready = state.first { it.loaded && it.apps.isNotEmpty() }
             persist {
-                if (ready.prefs.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
+                if (ready.prefs.drawer.smartFolders && drawerGroups().none { it.smart }) regenerateSmartFolders()
                 translateSmartFolders()
             }
         }
@@ -500,7 +500,7 @@ class LauncherViewModel(
                 is AppChange.Added -> {
                     maybeAutoAddToHome(change.packageName, change.userSerial)
                     // New installs slot into their smart folder while enabled.
-                    if (state.value.prefs.smartFolders) {
+                    if (state.value.prefs.drawer.smartFolders) {
                         persist { regenerateSmartFolders() }
                     }
                     // It may be the icon pack set, or one an icon was picked
@@ -887,7 +887,7 @@ class LauncherViewModel(
         val scales = listOf(
             prefs.iconScale,
             if (prefs.dock.dockMatchDesktop) prefs.iconScale else prefs.dock.dockIconScale,
-            if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale,
+            if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale,
             if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         )
         val largest = scales.maxOrNull()?.coerceIn(1f, MAX_ICON_RESOLUTION) ?: 1f
@@ -1686,7 +1686,7 @@ class LauncherViewModel(
         val hidden = current.prefs.hiddenApps
         // Launch counts only order the usage sorts: keyed on them always,
         // every app launch re-sorted the whole list at the next open.
-        val sort = current.prefs.drawerSort
+        val sort = current.prefs.drawer.drawerSort
         val byUsage = sort == com.jwlei.nebula.ui.DrawerSort.MOST_USED ||
             sort == com.jwlei.nebula.ui.DrawerSort.RECENTLY_USED
         // Nebula: locked apps (AppLock) stay out wherever hidden ones do,
@@ -1949,7 +1949,7 @@ class LauncherViewModel(
     // labels, which left a renamed app filed under its old name - and out
     // of the A-Z rail's reach.
     private fun sortedApps(apps: List<LaunchableApp>): List<LaunchableApp> =
-        sortedApps(apps, state.value.prefs.drawerSort)
+        sortedApps(apps, state.value.prefs.drawer.drawerSort)
 
     fun sortedApps(apps: List<LaunchableApp>, sort: DrawerSort): List<LaunchableApp> =
         DrawerOrder.sorted(apps, sort, usage())
@@ -1986,9 +1986,9 @@ class LauncherViewModel(
         workPaused() || state.value.apps.any { it.work }
 
     fun drawerGroups(): List<DrawerGroup> {
-        val stored = listOf(state.value.prefs.drawerGroups)
+        val stored = listOf(state.value.prefs.drawer.drawerGroups)
         drawerGroupsMemo?.takeIf { it.matches(stored) }?.let { return it.value }
-        val groups = state.value.prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        val groups = state.value.prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
             .sortedWith(compareBy<DrawerGroup> { it.order }.then(LabelOrder.by { it.name }))
         drawerGroupsMemo = Memo(stored, groups)
         return groups
@@ -2071,10 +2071,10 @@ class LauncherViewModel(
         val items = apps.map(GroupPick::App)
         if (folders.isEmpty()) return DrawerGroupOrder.orderedMembers(group, items, ::memberKey)
         val prefs = state.value.prefs
-        val byName = prefs.drawerSort == DrawerSort.ALPHA || prefs.drawerSort == DrawerSort.ALPHA_REVERSE
+        val byName = prefs.drawer.drawerSort == DrawerSort.ALPHA || prefs.drawer.drawerSort == DrawerSort.ALPHA_REVERSE
         // Nebula: first at their letter is first in a folder too.
         val defaults = if (byName && DrawerFolderPlace.of(prefs) == DrawerFolderPlace.LETTER_SORTED) {
-            val descending = prefs.drawerSort == DrawerSort.ALPHA_REVERSE
+            val descending = prefs.drawer.drawerSort == DrawerSort.ALPHA_REVERSE
             LabelOrder.sorted(folders + items, descending) { it.label }
         } else {
             LabelOrder.sorted(folders) { it.label } + items
@@ -2176,7 +2176,7 @@ class LauncherViewModel(
     // arrangeTabs does.
     fun arrangeGroups(tabs: List<String>, folders: List<String>) {
         placeTabs(tabs) { DrawerGroupOrder.arranged(it, AllTab.groupsIn(tabs), folders, ::retyped) }
-        if (state.value.prefs.drawerDefaultTab in folders) set(Pref.drawerDefaultTab, "")
+        if (state.value.prefs.drawer.drawerDefaultTab in folders) set(Pref.drawerDefaultTab, "")
     }
 
     // Undo of a delete on the Drawer groups page: the group back out of
@@ -2225,11 +2225,11 @@ class LauncherViewModel(
     // With the tab bar hidden there is no Work tab to hold the work apps:
     // they stay on the drawer's one list (#327).
     fun workTabActive(): Boolean =
-        state.value.prefs.drawerWorkTab && hasWorkApps() && drawerTabBarShown()
+        state.value.prefs.drawer.drawerWorkTab && hasWorkApps() && drawerTabBarShown()
 
     // Hidden, the bar leaves the drawer one list of every app: no tab, the
     // Work tab included, can take apps out of it where nobody can reach them.
-    fun drawerTabBarShown(): Boolean = state.value.prefs.drawerTabBar != DrawerTabBar.NONE
+    fun drawerTabBarShown(): Boolean = state.value.prefs.drawer.drawerTabBar != DrawerTabBar.NONE
 
     // A drawer folder's apps as the All list shows them: with the Work tab
     // on, a work app stays in that tab, out of the personal folders.
@@ -2332,7 +2332,7 @@ class LauncherViewModel(
         // The store's own: a pass right after the sheet's Apply must know
         // what was ticked there.
         val prefs = from ?: preferences.snapshot()
-        val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        val groups = prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
         val extras = DrawerExtras.of(prefs)
         val confirmed = extras.smartConfirmed
         val proposals = smartProposals(prefs, groups, dismissed = emptySet(), newer = confirmed.isNotEmpty()).first
@@ -2364,7 +2364,7 @@ class LauncherViewModel(
                 // With the Work tab on, work apps live there and stay out of
                 // the folders on the personal list. Nebula: there is none
                 // while the tab bar is hidden (workTabActive).
-                .filter { !prefs.drawerWorkTab || prefs.drawerTabBar == DrawerTabBar.NONE || !it.work }
+                .filter { !prefs.drawer.drawerWorkTab || prefs.drawer.drawerTabBar == DrawerTabBar.NONE || !it.work }
             val sorter = com.jwlei.nebula.data.AppCategories
             val lists = if (newer) com.jwlei.nebula.data.BundledCategories.of(getApplication()) else null
             val categories = apps.map { app ->
@@ -2393,9 +2393,9 @@ class LauncherViewModel(
 
     suspend fun smartPreview(): SmartPreview {
         val prefs = state.value.prefs
-        val on = prefs.smartFolders
+        val on = prefs.drawer.smartFolders
         // Turning them on brings back the ones deleted before, as it always did.
-        val dismissed = if (on) prefs.smartFoldersDismissed else emptySet()
+        val dismissed = if (on) prefs.drawer.smartFoldersDismissed else emptySet()
         val (proposals, apps) = smartProposals(prefs, drawerGroups(), dismissed)
         return SmartPreview(proposals, apps, DrawerExtras.of(prefs).smartKind, turningOn = !on)
     }
@@ -2514,7 +2514,7 @@ class LauncherViewModel(
         val items = withContext(Dispatchers.Default) { defaultItems(prefs) }
         repository.seedDefaultLayout(items)
         placeDefaultSearchBar()
-        if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
+        if (prefs.drawer.smartFolders) regenerateSmartFolders(freshInstall = true)
         true
     }
 
@@ -2539,7 +2539,7 @@ class LauncherViewModel(
             repository.resetToDefaults(fresh, withContext(Dispatchers.Default) { defaultItems(fresh) })
             // Nebula: and the drawer's first smart folders, the small ones,
             // as a new install's first run makes them (seedDefaultLayout).
-            if (fresh.smartFolders) regenerateSmartFolders(freshInstall = true, from = preferences.snapshot())
+            if (fresh.drawer.smartFolders) regenerateSmartFolders(freshInstall = true, from = preferences.snapshot())
         }
     }
 

@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.AppIndex
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -27,7 +28,7 @@ class IndexLettersTest {
 
     // The apps come in the drawer's order (IndexReveal.apps).
     private fun letters(prefs: LauncherPrefs, columns: Int = 1) =
-        IndexLetters.of(sort(apps, prefs.drawerSort), prefs, columns, ::sort)
+        IndexLetters.of(sort(apps, prefs.drawer.drawerSort), prefs, columns, ::sort)
 
     private fun arranged(letter: String, prefs: LauncherPrefs, columns: Int) =
         letters(prefs, columns).first { it.first == letter }.second
@@ -43,7 +44,7 @@ class IndexLettersTest {
     @Test
     fun withNoOrderPickedEveryOneIsWhereItWas() {
         for (drawers in DrawerSort.entries) {
-            val prefs = LauncherPrefs(drawerSort = drawers)
+            val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerSort = drawers))
             val before = AppIndex.group(sort(apps, drawers)) { it.label }
             assertEquals(before, letters(prefs).map { (letter, its) -> letter to its.items }, "the drawer's $drawers")
 

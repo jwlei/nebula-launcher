@@ -31,7 +31,7 @@ internal class DefaultTabPick(
     }
 
     // ALL too for a picked tab since deleted.
-    val current: String = prefs.drawerDefaultTab.takeIf { it in names } ?: ALL
+    val current: String = prefs.drawer.drawerDefaultTab.takeIf { it in names } ?: ALL
 
     // Whether the drawer opens on the All tab itself.
     val onAll: Boolean get() = current == ALL && !allHidden

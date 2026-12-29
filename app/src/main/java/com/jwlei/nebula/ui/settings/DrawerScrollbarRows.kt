@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.settings
 import android.content.Context
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerScrollSide
 import com.jwlei.nebula.ui.DrawerScrollStyle
 import com.jwlei.nebula.ui.DrawerStyle
@@ -25,11 +26,11 @@ internal class DrawerScrollbarRows(
     private fun bar(): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.drawer_scrollbar,
-            get = { it.drawerFastScroller },
+            get = { it.drawer.drawerFastScroller },
             set = { viewModel.set(Pref.drawerFastScroller, it) }
-        ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID) },
+        ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawer.drawerStyle == DrawerStyle.PAGED_GRID) },
         rows.color(
-            R.string.scroller_color, { it.drawerScrubberColor },
+            R.string.scroller_color, { it.drawer.drawerScrubberColor },
             // The letters' is Selected letter color, below.
         ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen(::noPlainBar)
             .resetsWhile { noLetterColumn(it) != null }.searchableBy(R.string.drawer_scrollbar),
@@ -37,7 +38,7 @@ internal class DrawerScrollbarRows(
         // having a row of their own for it (DrawerTabOrderRows).
         rows.choice(
             R.string.scroller_style, DrawerScrollStyle.entries,
-            { it.drawerScrollStyle }, { EnumLabels.of(it) },
+            { it.drawer.drawerScrollStyle }, { EnumLabels.of(it) },
             subtitle = { context.getString(DrawerRowValues.scrollStyle(it)) }
         ) { viewModel.set(Pref.drawerScrollStyle, it) }.hiddenWhen(::noBar)
             .searchableBy(R.string.drawer_scrollbar)
@@ -45,31 +46,31 @@ internal class DrawerScrollbarRows(
 
     private fun lettersLook(): List<SettingItem> = listOf(
         rows.color(
-            R.string.drawer_alphabet_color, { it.drawerAlphabetColor },
+            R.string.drawer_alphabet_color, { it.drawer.drawerAlphabetColor },
         ) { viewModel.set(Pref.drawerAlphabetColor, it) }.hiddenWhen(::noLetterColumn)
             .searchableBy(R.string.drawer_scrollbar).nested(),
         // Nebula: the same colour as the scrollbar's, which on the
         // letters is the picked one's and its circle's.
         rows.color(
-            R.string.list_mark_color, { it.drawerScrubberColor }
+            R.string.list_mark_color, { it.drawer.drawerScrubberColor }
         ) { viewModel.set(Pref.drawerScrubberColor, it) }.hiddenWhen(::noLetterColumn)
             .resetsWhile { noLetterColumn(it) == null }
             .searchableBy(R.string.drawer_scrollbar).searchableBy(R.string.scroller_color).nested(),
         SettingItem.Slider(
             R.string.scroller_height,
             min = Pref.ALPHABET_HEIGHT_MIN, max = Pref.ALPHABET_HEIGHT_MAX,
-            get = { it.drawerAlphabetHeight },
+            get = { it.drawer.drawerAlphabetHeight },
             set = { viewModel.set(Pref.drawerAlphabetHeight, it) },
             display = { context.getString(R.string.opacity_percent, it) },
-            preview = { p, v -> p.copy(drawerAlphabetHeight = v) }
+            preview = { p, v -> p.withDrawer { copy(drawerAlphabetHeight = v) } }
         ).hiddenWhen(::noLetterColumn).searchableBy(R.string.drawer_scrollbar).nested(),
         SettingItem.Slider(
             R.string.scroller_width,
             min = Pref.ALPHABET_WIDTH_MIN, max = Pref.ALPHABET_WIDTH_MAX,
-            get = { it.drawerAlphabetWidth },
+            get = { it.drawer.drawerAlphabetWidth },
             set = { viewModel.set(Pref.drawerAlphabetWidth, it) },
             display = { context.getString(R.string.padding_dp_value, it) },
-            preview = { p, v -> p.copy(drawerAlphabetWidth = v) },
+            preview = { p, v -> p.withDrawer { copy(drawerAlphabetWidth = v) } },
             note = { context.getString(R.string.scroller_width_note) }
         ).hiddenWhen(::noLetterColumn).searchableBy(R.string.scroller_width_keywords).nested()
     )
@@ -80,12 +81,12 @@ internal class DrawerScrollbarRows(
         // scrollbar's too, so it is out of the letters' own rows.
         SettingItem.Toggle(
             R.string.letters_bubble,
-            get = { it.drawerAlphabetBubble },
+            get = { it.drawer.drawerAlphabetBubble },
             set = { viewModel.set(Pref.drawerAlphabetBubble, it) }
         ).hiddenWhen(::noLetterColumn).searchableBy(R.string.drawer_scrollbar).nested(),
         SettingItem.Toggle(
             R.string.letters_vibrate,
-            get = { it.drawerAlphabetHaptic },
+            get = { it.drawer.drawerAlphabetHaptic },
             set = { viewModel.set(Pref.drawerAlphabetHaptic, it) }
             // Nebula: the scrollbar's thumb ticks at each letter
             // too, so the switch shows for either style.
@@ -94,7 +95,7 @@ internal class DrawerScrollbarRows(
 
     private fun side(): SettingItem = rows.choice(
         R.string.letters_side, DrawerScrollSide.entries,
-        { it.drawerScrollSide }, { EnumLabels.of(it) }
+        { it.drawer.drawerScrollSide }, { EnumLabels.of(it) }
     ) { viewModel.set(Pref.drawerScrollSide, it) }.hiddenWhen(::noScrollbar)
         .searchableBy(R.string.drawer_scrollbar)
 }

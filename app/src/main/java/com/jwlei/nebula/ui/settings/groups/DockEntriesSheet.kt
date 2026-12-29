@@ -27,7 +27,7 @@ internal object DockEntriesSheet {
         // Drawn again as the dock is stored, and once the apps it names are
         // loaded; nothing else, which would end a drag.
         sheet.lifecycleScope.launch {
-            viewModel.state.map { it.prefs.drawerExtras to it.apps }.distinctUntilChanged()
+            viewModel.state.map { it.prefs.drawer.drawerExtras to it.apps }.distinctUntilChanged()
                 .collect { card.bind(null, hints(viewModel)) }
         }
         sheet.show()

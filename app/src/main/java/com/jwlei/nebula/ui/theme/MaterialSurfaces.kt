@@ -65,8 +65,9 @@ object MaterialSurfaces {
     // Search by index the drawer's as drawn.
     private fun pageAlpha(id: SurfaceId, config: StyleConfig, prefs: LauncherPrefs): Float = when (id) {
         SurfaceId.DOCK -> prefs.dock.dockBgOpacity
-        SurfaceId.DRAWER -> prefs.drawerBgOpacity
-        SurfaceId.INDEX, SurfaceId.DRAWER_DOCK -> config.effective(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
+        SurfaceId.DRAWER -> prefs.drawer.drawerBgOpacity
+        SurfaceId.INDEX,
+        SurfaceId.DRAWER_DOCK -> config.effective(SurfaceId.DRAWER).alpha ?: prefs.drawer.drawerBgOpacity
         else -> 1f
     }
 

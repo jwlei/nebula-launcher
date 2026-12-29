@@ -61,6 +61,6 @@ class PartWriteTest {
     fun itsValueIsWhatItComesToOverThePrefsItWasMadeFrom() {
         val write = PartWrite.extras(shown) { copy(locked = true) }
         assertEquals(DrawerExtras(locked = true), DrawerExtras.decode(write.value))
-        assertEquals(write.value, LauncherPreferences.applied(shown, listOf(write)).drawerExtras)
+        assertEquals(write.value, LauncherPreferences.applied(shown, listOf(write)).drawer.drawerExtras)
     }
 }

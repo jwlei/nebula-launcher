@@ -13,6 +13,6 @@ internal object DrawerDockKey {
         state.apps, state.prefs.lockedApps, state.prefs.hiddenApps, state.model.appOverrides,
         // The order of a docked folder's apps, which its icon shows, and how
         // it shows them.
-        state.prefs.drawerSort, FolderPreviewKey.settings(state.prefs), unlocked
+        state.prefs.drawer.drawerSort, FolderPreviewKey.settings(state.prefs), unlocked
     ).hashCode()
 }

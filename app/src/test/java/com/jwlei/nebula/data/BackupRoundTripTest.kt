@@ -71,6 +71,56 @@ class BackupRoundTripTest {
             dockPaddingV = 4,
             dockBgBehindNav = true
         ),
+        drawer = DrawerPrefs(
+            drawerGroups = setOf("Games|0/com.a/com.a.Main"),
+            drawerRows = 4,
+            drawerAutoKeyboard = true,
+            drawerTabBar = DrawerTabBar.BOTTOM,
+            drawerFrequentRow = true,
+            drawerSort = DrawerSort.RECENTLY_USED,
+            drawerSortButtons = true,
+            drawerRememberPosition = true,
+            drawerAutoClose = false,
+            drawerTransition = DrawerTransition.NONE,
+            drawerFoldersFirst = false,
+            smartFolders = true,
+            smartFoldersDismissed = setOf("Games"),
+            // F3: the Folders page opens static, three rows; a drawer folder its own card.
+            drawerExtras = DrawerExtras(
+                folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
+                folderNameAt = HeaderAt.TOP_CENTER,
+                menuScrollHint = false,
+                homeStepsBack = true,
+                returningHome = ReturningHome.ROWS_RISE,
+                returningOnlyUnlocked = true,
+                menuHintLook = MenuHintLook.ARROW_STRIP,
+                drawerClosing = DrawerClosing.INTO_DOCK,
+                tabFit = DrawerTabFit.ROWS,
+                sortSide = DrawerSortSide.BAR_BESIDE_END,
+                menuAnimation = MenuAnimation.UNROLL,
+                folderAppSize = 130,
+                folderIconPlate = false,
+                folderDimBeside = FolderBehindBeside(drawer = 0, drawerWas = 35),
+                folderBlurBeside = FolderBehindBeside(drawer = 60, homeWas = 45),
+                folderAnimation = FolderAnimation.UNFOLD,
+                badgePops = true,
+                folderLooks = mapOf(
+                    "g1" to FolderLook(
+                        open = FolderOpen.WINDOW, showName = false,
+                        iconApps = FolderArrangement(FolderPreviewStyle.GRID_NESTED), iconAppSize = 125,
+                        iconPlate = true
+                    )
+                )
+            ).encode(),
+            drawerPaddingH = 16,
+            drawerPaddingV = 10,
+            drawerPullSearch = com.jwlei.nebula.ui.DrawerPullSearch.INDEX,
+            drawerSwipeIndicator = true,
+            drawerSwipeHaptic = false,
+            drawerScrubberColor = "#FF00FF00",
+            drawerActionButtons = "DATE,SETTINGS",
+            drawerMatchDesktop = true
+        ),
         iconScale = 1.25f,
         showLabels = false,
         iconPack = "com.example.iconpack",
@@ -91,19 +141,6 @@ class BackupRoundTripTest {
         lockMethod = LockMethod.DEVICE_ADMIN,
         hiddenApps = setOf("0/com.a/com.a.Main"),
         gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS", "DOUBLE_TAP:LOCK_SCREEN"),
-        drawerGroups = setOf("Games|0/com.a/com.a.Main"),
-        drawerRows = 4,
-        drawerAutoKeyboard = true,
-        drawerTabBar = DrawerTabBar.BOTTOM,
-        drawerFrequentRow = true,
-        drawerSort = DrawerSort.RECENTLY_USED,
-        drawerSortButtons = true,
-        drawerRememberPosition = true,
-        drawerAutoClose = false,
-        drawerTransition = DrawerTransition.NONE,
-        drawerFoldersFirst = false,
-        smartFolders = true,
-        smartFoldersDismissed = setOf("Games"),
         folderMode = FolderMode.IMMERSIVE,
         folderDim = 100,
         folderScroll = FolderScroll.HORIZONTAL,
@@ -115,40 +152,11 @@ class BackupRoundTripTest {
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
-        // F3: the Folders page opens static, three rows; a drawer folder its own card.
-        drawerExtras = DrawerExtras(
-            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3, swipeIcon = SwipeIcon.PREVIEW),
-            folderNameAt = HeaderAt.TOP_CENTER,
-            menuScrollHint = false,
-            homeStepsBack = true,
-            returningHome = ReturningHome.ROWS_RISE,
-            returningOnlyUnlocked = true,
-            menuHintLook = MenuHintLook.ARROW_STRIP,
-            drawerClosing = DrawerClosing.INTO_DOCK,
-            tabFit = DrawerTabFit.ROWS,
-            sortSide = DrawerSortSide.BAR_BESIDE_END,
-            menuAnimation = MenuAnimation.UNROLL,
-            folderAppSize = 130,
-            folderIconPlate = false,
-            folderDimBeside = FolderBehindBeside(drawer = 0, drawerWas = 35),
-            folderBlurBeside = FolderBehindBeside(drawer = 60, homeWas = 45),
-            folderAnimation = FolderAnimation.UNFOLD,
-            badgePops = true,
-            folderLooks = mapOf(
-                "g1" to FolderLook(
-                    open = FolderOpen.WINDOW, showName = false,
-                    iconApps = FolderArrangement(FolderPreviewStyle.GRID_NESTED), iconAppSize = 125,
-                    iconPlate = true
-                )
-            )
-        ).encode(),
         widgetCornerRadius = 8,
         labelFont = LabelFont.SERIF,
         labelConfig = """{"dock":{"size":10},"folder":{"shadow":true}}""",
         labelSingleLine = false,
         labelEvenRows = true,
-        drawerPaddingH = 16,
-        drawerPaddingV = 10,
         searchWeb = false,
         searchWebProvider = WebProvider.DUCKDUCKGO,
         searchContacts = true,
@@ -185,17 +193,11 @@ class BackupRoundTripTest {
         themeScheduleStart = 1200,
         themeScheduleEnd = 360,
         reshapeLegacy = "ON",
-        drawerPullSearch = com.jwlei.nebula.ui.DrawerPullSearch.INDEX,
-        drawerSwipeIndicator = true,
-        drawerSwipeHaptic = false,
-        drawerScrubberColor = "#FF00FF00",
-        drawerActionButtons = "DATE,SETTINGS",
         feedBarButtons = "VOICE",
         folderPrioritizeFirst = true,
         folderIconScale = 1.3f,
         folderMatchDesktop = true,
         folderShowName = false,
-        drawerMatchDesktop = true,
         feedEnabled = true,
         feedEdgeSwipe = false,
         feedShowSearch = false,
@@ -341,7 +343,7 @@ class BackupRoundTripTest {
         fun opening(name: String) = json.decodeFromString<BackupPayload>(
             """{"version":1,"exportedAtEpochMs":1,"model":{"version":5,"items":[],"pageCount":1,"defaultPage":0},
              "prefs":{"drawerTransition":"$name"}}"""
-        ).prefs.drawerTransition
+        ).prefs.drawer.drawerTransition
 
         for (known in DrawerTransition.entries) assertEquals(known, opening(known.name))
         assertEquals(DrawerTransition.SLIDE_UP, opening("SPIN"))
@@ -414,8 +416,8 @@ class BackupRoundTripTest {
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.lockMethod)
         assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
         assertEquals(0, decoded.prefs.dock.dockPaddingH)
-        assertEquals(0, decoded.prefs.drawerPaddingH)
-        assertEquals(0, decoded.prefs.drawerPaddingV)
+        assertEquals(0, decoded.prefs.drawer.drawerPaddingH)
+        assertEquals(0, decoded.prefs.drawer.drawerPaddingV)
         // Not "no work profiles", which would leave them where they are.
         assertEquals(null, decoded.workProfiles)
     }
@@ -449,14 +451,14 @@ class BackupRoundTripTest {
              "model":{"version":5,"items":[],"pageCount":1,"defaultPage":0},
              "prefs":{"drawerTopRowSort":"INSTALL_DATE","drawerSortButtons":true}}
         """.trimIndent()
-        assertEquals(true, json.decodeFromString<BackupPayload>(raw).prefs.drawerSortButtons)
+        assertEquals(true, json.decodeFromString<BackupPayload>(raw).prefs.drawer.drawerSortButtons)
 
         val store = mutablePreferencesOf(
             androidx.datastore.preferences.core.stringPreferencesKey("drawer_top_row_sort") to "ALPHA",
             Pref.drawerSortButtons.key to true
         )
-        assertEquals(true, LauncherPreferences.decode(store).drawerSortButtons)
-        assertEquals(false, LauncherPreferences.decode(mutablePreferencesOf()).drawerSortButtons)
+        assertEquals(true, LauncherPreferences.decode(store).drawer.drawerSortButtons)
+        assertEquals(false, LauncherPreferences.decode(mutablePreferencesOf()).drawer.drawerSortButtons)
     }
 
     @Test
@@ -482,13 +484,12 @@ class BackupRoundTripTest {
         LauncherPreferences.writeAll(
             target,
             nonDefaultPrefs()
-                .copy(
-                    drawerColumns = GridLimits.DRAWER_COLUMNS_BIG,
-                    drawerRows = GridLimits.DRAWER_ROWS_BIG,
-                    folderColumns = GridLimits.FOLDER_COLUMNS_BIG
-                )
+                .copy(folderColumns = GridLimits.FOLDER_COLUMNS_BIG)
                 .withHome { copy(gridRows = GridLimits.DESKTOP_BIG, gridCols = 16) }
                 .withDock { copy(dockCount = GridLimits.DOCK_BIG) }
+                .withDrawer {
+                    copy(drawerColumns = GridLimits.DRAWER_COLUMNS_BIG, drawerRows = GridLimits.DRAWER_ROWS_BIG)
+                }
         )
         assertEquals(GridLimits.DESKTOP_BIG, target[Pref.gridRows.key])
         assertEquals(16, target[Pref.gridCols.key])
@@ -518,7 +519,7 @@ class BackupRoundTripTest {
         assertEquals("DYNAMIC", target[Pref.badgeStyle.key])
         assertEquals(prefs.hiddenApps, target[Pref.hiddenApps.key])
         assertEquals(prefs.gestureBindings, target[Pref.gestureBindings.key])
-        assertEquals(prefs.drawerGroups, target[Pref.drawerGroups.key])
+        assertEquals(prefs.drawer.drawerGroups, target[Pref.drawerGroups.key])
     }
 
     @Test

@@ -48,16 +48,16 @@ object DrawerColumns {
 
     // The icon size asked for: the grid is laid out against it.
     fun iconScale(prefs: LauncherPrefs): Float =
-        if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
+        if (prefs.drawer.drawerMatchDesktop) prefs.iconScale else prefs.drawer.drawerIconScale
 
     fun count(prefs: LauncherPrefs, window: Window): Int {
-        if (window.landscape && prefs.drawerColumnsLand > 0) return prefs.drawerColumnsLand
+        if (window.landscape && prefs.drawer.drawerColumnsLand > 0) return prefs.drawer.drawerColumnsLand
         // The automatic cell grows with the icon it has to hold, and starts
         // wider on a tablet: ten 48dp icons across a 10" screen is a contact
         // sheet, not a drawer.
         val baseCellDp = if (window.wide) WIDE_CELL_DP else MIN_CELL_DP
         val minCellPx = (window.density * baseCellDp * iconScale(prefs).coerceAtLeast(1f)).toInt().coerceAtLeast(1)
-        val set = prefs.drawerColumns
+        val set = prefs.drawer.drawerColumns
         return when {
             set <= 0 -> (window.widthPx / minCellPx).coerceAtLeast(MIN_AUTO_COLUMNS)
             !window.landscape -> set

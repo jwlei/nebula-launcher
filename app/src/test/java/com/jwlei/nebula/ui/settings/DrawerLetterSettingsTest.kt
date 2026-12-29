@@ -3,8 +3,10 @@ package com.jwlei.nebula.ui.settings
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerFolderPlace
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerScrollStyle
@@ -52,8 +54,12 @@ class DrawerLetterSettingsTest {
         style: DrawerStyle = DrawerStyle.VERTICAL_LIST,
         foldersFirst: Boolean = true
     ) = LauncherPrefs(
-        drawerExtras = others.copy(letters = letters).encode(), drawerSort = sort, drawerStyle = style,
-        drawerFoldersFirst = foldersFirst
+        drawer = DrawerPrefs(
+            drawerExtras = others.copy(letters = letters).encode(),
+            drawerSort = sort,
+            drawerStyle = style,
+            drawerFoldersFirst = foldersFirst
+        )
     )
 
     private fun shown(prefs: LauncherPrefs) = rows.order().filter { it.shownIn(prefs) }.map { it.title }
@@ -114,7 +120,7 @@ class DrawerLetterSettingsTest {
     fun aDraggedListSaysWhyFoldersHaveNoPlaceOfTheirOwn() {
         val folders = row(R.string.folder_place)
         fun LauncherPrefs.dragged(tab: String?) =
-            copy(drawerExtras = DrawerExtras.of(this).withOrder(tab, listOf("b", "a")).encode())
+            withDrawer { copy(drawerExtras = DrawerExtras.of(this@dragged).withOrder(tab, listOf("b", "a")).encode()) }
         val custom = prefs(sort = DrawerSort.CUSTOM)
 
         assertNull(folders.blockedBy(custom))
@@ -128,7 +134,7 @@ class DrawerLetterSettingsTest {
     fun theLettersRowsShowWhileThereAreLetters() {
         for (style in DrawerStyle.entries) for (sort in DrawerSort.entries) for (grouped in listOf(true, false)) {
             val now = prefs(DrawerLetters(grouped = grouped), sort, style)
-                .copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET)
+                .withDrawer { copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET) }
             val letters = style != DrawerStyle.PAGED_GRID && DrawerLetters.lettered(now)
             assertEquals(letters, row(R.string.letters_marks).shownIn(now), "$style $sort $grouped")
         }
@@ -151,23 +157,25 @@ class DrawerLetterSettingsTest {
         val hide = toggle(R.string.scroller_hide)
 
         com.jwlei.nebula.ui.DrawerScrollStyle.entries.forEach {
-            assertTrue(hide.shownIn(prefs().copy(drawerScrollStyle = it)), it.name)
+            assertTrue(hide.shownIn(prefs().withDrawer { copy(drawerScrollStyle = it) }), it.name)
         }
-        assertFalse(hide.shownIn(prefs().copy(drawerFastScroller = false)))
+        assertFalse(hide.shownIn(prefs().withDrawer { copy(drawerFastScroller = false) }))
         assertFalse(hide.shownIn(prefs(style = DrawerStyle.PAGED_GRID)))
 
         hide.set(true)
-        assertTrue(store.value.drawerAlphabetAutoHide)
+        assertTrue(store.value.drawer.drawerAlphabetAutoHide)
     }
 
     @Test
     fun theLettersRoomIsAskedAboutOnlyWhileTheyHide() {
         val keep = toggle(R.string.letters_room)
-        val hidden = prefs().copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET, drawerAlphabetAutoHide = true)
+        val hidden = prefs().withDrawer {
+            copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET, drawerAlphabetAutoHide = true)
+        }
 
         assertTrue(keep.shownIn(hidden))
-        assertFalse(keep.shownIn(hidden.copy(drawerAlphabetAutoHide = false)))
-        assertFalse(keep.shownIn(hidden.copy(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR)))
+        assertFalse(keep.shownIn(hidden.withDrawer { copy(drawerAlphabetAutoHide = false) }))
+        assertFalse(keep.shownIn(hidden.withDrawer { copy(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR) }))
     }
 
     @Test
@@ -283,7 +291,7 @@ class DrawerLetterSettingsTest {
 
     @Test
     fun resettingThePageTakesEveryRowBackAndAnUndoPutsThemAsTheyWere() = runTest {
-        val before = prefs(changed, foldersFirst = false).copy(drawerAlphabetAutoHide = true)
+        val before = prefs(changed, foldersFirst = false).withDrawer { copy(drawerAlphabetAutoHide = true) }
         store.value = before
         val off = RowReset.changed(all, before, fresh)
         assertEquals(all, off)

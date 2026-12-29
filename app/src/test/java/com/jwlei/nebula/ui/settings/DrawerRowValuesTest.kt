@@ -2,7 +2,9 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerFolderPlace
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerScrollStyle
@@ -16,31 +18,37 @@ import kotlin.test.assertTrue
 // What Sort order and Scrollbar style show as their value.
 class DrawerRowValuesTest {
 
-    private val list = LauncherPrefs(drawerStyle = DrawerStyle.VERTICAL_LIST, drawerSort = DrawerSort.ALPHA)
+    private val list = LauncherPrefs(
+        drawer = DrawerPrefs(drawerStyle = DrawerStyle.VERTICAL_LIST, drawerSort = DrawerSort.ALPHA)
+    )
 
     @Test
     fun aSortIsCalledByItsNameButForCustom() {
         for (sort in DrawerSort.entries - DrawerSort.CUSTOM) {
-            assertEquals(EnumLabels.of(sort), DrawerRowValues.sort(list.copy(drawerSort = sort)), sort.name)
+            assertEquals(
+                EnumLabels.of(sort), DrawerRowValues.sort(list.withDrawer { copy(drawerSort = sort) }), sort.name
+            )
         }
     }
 
     @Test
     fun customSaysHowToArrangeTheApps() {
-        val custom = list.copy(drawerSort = DrawerSort.CUSTOM)
+        val custom = list.withDrawer { copy(drawerSort = DrawerSort.CUSTOM) }
 
         for (style in DrawerStyle.entries) {
-            assertEquals(R.string.drawer_sort_drag, DrawerRowValues.sort(custom.copy(drawerStyle = style)), style.name)
+            assertEquals(R.string.drawer_sort_drag, DrawerRowValues.sort(custom.withDrawer {
+                copy(drawerStyle = style)
+            }), style.name)
         }
         // No drag moves an app while the order is locked.
-        val locked = custom.copy(drawerExtras = DrawerExtras(locked = true).encode())
+        val locked = custom.withDrawer { copy(drawerExtras = DrawerExtras(locked = true).encode()) }
         assertEquals(EnumLabels.of(DrawerSort.CUSTOM), DrawerRowValues.sort(locked))
     }
 
     @Test
     fun theLettersSayWhatTheyWaitFor() {
-        val letters = list.copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET)
-        val used = letters.copy(drawerSort = DrawerSort.MOST_USED)
+        val letters = list.withDrawer { copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET) }
+        val used = letters.withDrawer { copy(drawerSort = DrawerSort.MOST_USED) }
 
         assertEquals(EnumLabels.of(DrawerScrollStyle.ALPHABET), DrawerRowValues.scrollStyle(letters))
         assertEquals(R.string.scroller_letters_unsorted, DrawerRowValues.scrollStyle(used))
@@ -51,7 +59,7 @@ class DrawerRowValuesTest {
         // The plain bar needs no letters.
         assertEquals(
             EnumLabels.of(DrawerScrollStyle.SCROLLBAR),
-            DrawerRowValues.scrollStyle(used.copy(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR))
+            DrawerRowValues.scrollStyle(used.withDrawer { copy(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR) })
         )
     }
 

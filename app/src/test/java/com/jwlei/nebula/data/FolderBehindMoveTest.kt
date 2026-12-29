@@ -18,7 +18,9 @@ import org.junit.Test
 class FolderBehindMoveTest {
 
     private fun old(extras: String, dim: Int = DIM, mode: FolderMode = FolderMode.WINDOW) =
-        LauncherPrefs(folderMode = mode, folderDim = dim, folderBehindBlur = BLUR, drawerExtras = extras)
+        LauncherPrefs(
+            drawer = DrawerPrefs(drawerExtras = extras), folderMode = mode, folderDim = dim, folderBehindBlur = BLUR
+        )
 
     private fun carried(extras: String) = FolderBehindMove.carried(old(extras))
 

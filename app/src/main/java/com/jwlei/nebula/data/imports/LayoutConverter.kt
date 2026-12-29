@@ -11,6 +11,7 @@ import com.jwlei.nebula.data.PrefSpec
 import com.jwlei.nebula.data.SkippedApp
 import com.jwlei.nebula.data.WidgetUnits
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
@@ -150,10 +151,6 @@ internal object LayoutConverter {
                     searchBarConfig = search ?: base.searchBarConfig,
                     // Nebula: what overlapped there can be put back so here.
                 widgetOverlap = base.widgetOverlap || layout.overlapWidgets,
-                    drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawerColumns),
-                    drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawerRows),
-                    drawerColumnsLand = count(grid.drawerColsLand, Pref.drawerColumnsLand, base.drawerColumnsLand),
-                    drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawerRowsLand),
                     folderColumns = grid.folderCols?.let {
                         Pref.folderColumns.clamped(max(1, it))
                     } ?: base.folderColumns
@@ -171,6 +168,16 @@ internal object LayoutConverter {
                         dockCount = this@Placement.dockCount,
                         dockPages = Pref.dockPages.clamped(dockPages),
                         dockEnabled = base.dock.dockEnabled || dock.isNotEmpty()
+                    )
+                }
+                .withDrawer {
+                    copy(
+                        drawerColumns = count(grid.drawerCols, Pref.drawerColumns, base.drawer.drawerColumns),
+                        drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawer.drawerRows),
+                        drawerColumnsLand = count(
+                            grid.drawerColsLand, Pref.drawerColumnsLand, base.drawer.drawerColumnsLand
+                        ),
+                        drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawer.drawerRowsLand)
                     )
                 }
         }

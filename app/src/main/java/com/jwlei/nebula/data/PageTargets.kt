@@ -47,10 +47,10 @@ internal class PageTargets(
                 gestureBindings = if (own.own) prefs.gestureBindings else bindings("", prefs.gestureBindings),
                 homeButtonAction = if (runsSharedHome) binding(
                     "/home", prefs.homeButtonAction
-                ) else prefs.homeButtonAction,
-                drawerExtras = extras(prefs.drawerExtras)
+                ) else prefs.homeButtonAction
             )
             .withHome { copy(homeScreens = screens(prefs.home.homeScreens, mode)) }
+            .withDrawer { copy(drawerExtras = extras(prefs.drawer.drawerExtras)) }
     }
 
     private fun ownGestures(screens: HomeScreens, mode: LauncherMode): ModeGestures =

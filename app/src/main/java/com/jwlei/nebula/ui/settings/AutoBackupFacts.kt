@@ -128,7 +128,7 @@ internal class AutoBackupFacts(
     private fun drawer(then: LauncherPrefs): List<String> {
         if (SetupChanges.compared(then) == SetupChanges.compared(now.prefs)) return emptyList()
         val (from, to) = listOf(now.prefs, then).map { prefs ->
-            prefs.drawerGroups.mapNotNull(DrawerGroup::decode).groupingBy { it.type }.eachCount()
+            prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode).groupingBy { it.type }.eachCount()
         }
         fun count(@PluralsRes text: Int, type: DrawerGroupType) = count(text, from[type] ?: 0, to[type] ?: 0)
         return listOfNotNull(

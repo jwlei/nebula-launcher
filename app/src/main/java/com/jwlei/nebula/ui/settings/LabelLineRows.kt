@@ -32,7 +32,7 @@ internal object LabelLineRows {
 
     // A list has no rows of tiles to space evenly.
     fun inList(labelContext: LabelContext, prefs: LauncherPrefs): SettingItem.HiddenBy? = when (labelContext) {
-        LabelContext.DRAWER -> dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.VERTICAL_LIST)
+        LabelContext.DRAWER -> dependsOn(R.string.drawer_style, prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST)
         LabelContext.INDEX ->
             dependsOn(R.string.index_apps_style, IndexApps.stored(prefs).style == DrawerStyle.VERTICAL_LIST)
         else -> null

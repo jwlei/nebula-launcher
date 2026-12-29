@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.ui.LabelConfig
@@ -18,8 +19,10 @@ class EachPageRowsTest {
             dockEnabled = true,
             dockLabels = true
         ),
+        drawer = DrawerPrefs(
+            drawerLabels = true
+        ),
         showLabels = true,
-        drawerLabels = true,
         folderLabels = true
     )
 

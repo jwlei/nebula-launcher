@@ -3,6 +3,7 @@ package com.jwlei.nebula.data.imports
 import com.jwlei.nebula.data.ContainerType
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DockSpans
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherModel
@@ -11,6 +12,7 @@ import com.jwlei.nebula.data.LauncherRepository
 import com.jwlei.nebula.data.NestedFolders
 import com.jwlei.nebula.data.SkippedApp
 import com.jwlei.nebula.data.WorkspaceGeometry
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
 import org.junit.Assert.assertEquals
@@ -486,10 +488,14 @@ class LayoutConverterTest {
 
     @Test
     fun otherSettingsStayAsTheyWere() {
-        val base = LauncherPrefs(iconScale = 1.3f, drawerColumns = 4, folderColumns = 3, showLabels = false)
+        val base = LauncherPrefs(
+            drawer = DrawerPrefs(drawerColumns = 4), iconScale = 1.3f, folderColumns = 3, showLabels = false
+        )
         val grid = ForeignGrid(drawerCols = 6, drawerRows = 7, drawerColsLand = 10, drawerRowsLand = 4)
         val result = convert(listOf(app(1, "com.a/.A")), grid, base)
-        val expected = base.copy(drawerColumns = 6, drawerRows = 7, drawerColumnsLand = 10, drawerRowsLand = 4)
+        val expected = base.withDrawer {
+            copy(drawerColumns = 6, drawerRows = 7, drawerColumnsLand = 10, drawerRowsLand = 4)
+        }
         assertEquals(expected, result.prefs)
     }
 

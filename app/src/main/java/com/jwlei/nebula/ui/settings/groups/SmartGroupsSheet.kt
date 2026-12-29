@@ -69,7 +69,7 @@ internal object SmartGroupsSheet {
             val tabs = kind() == SmartKind.TABS
             views.smartKindHint.setText(
                 when {
-                    tabs && prefs.drawerTabBar == DrawerTabBar.NONE -> R.string.tab_bar_hidden_notice
+                    tabs && prefs.drawer.drawerTabBar == DrawerTabBar.NONE -> R.string.tab_bar_hidden_notice
                     tabs -> R.string.smart_as_tabs_hint
                     else -> R.string.smart_as_folders_hint
                 }

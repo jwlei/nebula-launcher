@@ -1,7 +1,9 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.FastScrollMath.Section
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -30,7 +32,9 @@ class DrawerLetterListTest {
         grouped: Boolean = true,
         first: Int = LetterGroups.ALL
     ) = DrawerFolderPlace.with(
-        DrawerLetters.with(LauncherPrefs(drawerSort = sort)) { copy(grouped = grouped, first = first) }, place
+        DrawerLetters.with(
+            LauncherPrefs(drawer = DrawerPrefs(drawerSort = sort))
+        ) { copy(grouped = grouped, first = first) }, place
     )
 
     private fun sorted(sort: DrawerSort): List<Item> = when {
@@ -41,7 +45,7 @@ class DrawerLetterListTest {
 
     // The rows by name, a letter as [C], and | where the line goes.
     private fun rows(prefs: LauncherPrefs, folders: List<Item> = this.folders, columns: Int = 1): String? =
-        DrawerLetterList(prefs) { byUse }.rows(sorted(prefs.drawerSort), folders, reads, columns)?.let { rows ->
+        DrawerLetterList(prefs) { byUse }.rows(sorted(prefs.drawer.drawerSort), folders, reads, columns)?.let { rows ->
             rows.items.joinToString(" ") { row ->
                 val shown = if (row is LetterHeading) "[${row.letter}]" else (row as Item).name
                 if (row in rows.restStarts) "| $shown" else shown
@@ -182,7 +186,9 @@ class DrawerLetterListTest {
     @Test
     fun `pages and an order dragged by hand have no headings`() {
         val custom = prefs(DrawerSort.CUSTOM, DrawerFolderPlace.LETTER_SORTED)
-        val paged = prefs(DrawerSort.ALPHA, DrawerFolderPlace.TOP).copy(drawerStyle = DrawerStyle.PAGED_GRID)
+        val paged = prefs(DrawerSort.ALPHA, DrawerFolderPlace.TOP).withDrawer {
+            copy(drawerStyle = DrawerStyle.PAGED_GRID)
+        }
         assertNull(rows(custom))
         assertNull(rows(paged))
     }
@@ -218,7 +224,10 @@ class DrawerLetterListTest {
         listOf(DrawerFolderPlace.LETTER_FIRST, DrawerFolderPlace.LETTER_SORTED).forEach { place ->
             assertEquals(sections + private, marked(prefs(DrawerSort.ALPHA, place), firstFolder = 4))
         }
-        assertEquals(sections + private, marked(LauncherPrefs(drawerSort = DrawerSort.CUSTOM), firstFolder = 5))
+        assertEquals(
+            sections + private,
+            marked(LauncherPrefs(drawer = DrawerPrefs(drawerSort = DrawerSort.CUSTOM)), firstFolder = 5)
+        )
     }
 
     @Test

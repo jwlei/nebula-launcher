@@ -49,22 +49,22 @@ internal class TabBarPage(
         SettingItem.Header(R.string.group_appearance),
         rows.choice(
             R.string.drawer_tab_bar, DrawerTabBar.entries - DrawerTabBar.NONE,
-            { it.drawerTabBar }, { EnumLabels.of(it) }
+            { it.drawer.drawerTabBar }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabBar, it) }.hiddenWhen(tabRows.noBar)
             .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_style, DrawerTabStyle.entries,
-            { it.drawerTabStyle }, { EnumLabels.of(it) }
+            { it.drawer.drawerTabStyle }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabStyle, it) }.hiddenWhen(tabRows.noTabs)
             .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_content, DrawerTabContent.entries,
-            { it.drawerTabContent }, { EnumLabels.of(it) }
+            { it.drawer.drawerTabContent }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabContent, it) }.hiddenWhen(tabRows.noTabs)
             .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
             R.string.drawer_tab_align, DrawerTabAlign.entries,
-            { it.drawerTabAlign }, { EnumLabels.of(it) }
+            { it.drawer.drawerTabAlign }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.drawerTabAlign, it) }.hiddenWhen(tabRows.noTabs)
             .waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         rows.choice(
@@ -78,7 +78,7 @@ internal class TabBarPage(
         SettingItem.Header(R.string.group_tabs_header),
         SettingItem.Toggle(
             R.string.drawer_work_tab,
-            get = { it.drawerWorkTab },
+            get = { it.drawer.drawerWorkTab },
             set = { viewModel.set(Pref.drawerWorkTab, it) },
             // Only the work profile decides: a pref clause here showed the switch
             // on phones without one, where turning it off hid it for good.
@@ -96,11 +96,11 @@ internal class TabBarPage(
             }
             // As on a tab's own page (GroupWaits).
         ).hiddenWhen(tabRows.noOwnTabs).blockedWhen {
-            R.string.needs_no_remembered_tab.takeIf { _ -> it.drawerRememberPosition }
+            R.string.needs_no_remembered_tab.takeIf { _ -> it.drawer.drawerRememberPosition }
         }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
         SettingItem.Toggle(
             R.string.drawer_hide_all_tab,
-            get = { it.drawerHideAllTab },
+            get = { it.drawer.drawerHideAllTab },
             set = { viewModel.set(Pref.drawerHideAllTab, it) },
             subtitle = R.string.drawer_hide_all_tab_about
         ).hiddenWhen(tabRows.noOwnTabs).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
@@ -117,11 +117,11 @@ internal class TabBarPage(
             stateOf(prefs, noTabs).joinToString(context.getString(R.string.separator), transform = context::getString)
 
         internal fun stateOf(prefs: LauncherPrefs, noTabs: Boolean): List<Int> = when {
-            prefs.drawerTabBar == DrawerTabBar.NONE -> listOf(R.string.mode_off)
+            prefs.drawer.drawerTabBar == DrawerTabBar.NONE -> listOf(R.string.mode_off)
             noTabs -> listOf(R.string.tab_bar_empty)
             else -> listOf(
-                EnumLabels.of(prefs.drawerTabBar), EnumLabels.of(prefs.drawerTabStyle),
-                EnumLabels.of(prefs.drawerTabContent)
+                EnumLabels.of(prefs.drawer.drawerTabBar), EnumLabels.of(prefs.drawer.drawerTabStyle),
+                EnumLabels.of(prefs.drawer.drawerTabContent)
             )
         }
     }

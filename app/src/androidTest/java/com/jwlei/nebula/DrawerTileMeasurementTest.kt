@@ -15,6 +15,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerGroupType
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.search.SearchResult
@@ -119,9 +120,9 @@ class DrawerTileMeasurementTest {
                 appCatalog = catalog, decorateIcon = { icon, _ -> icon },
                 onClick = { _, _ -> }, onLongPress = { _, _ -> }, onWebSearch = {}
             )
-            val prefs = LauncherPrefs(drawerPaddingH = 12)
+            val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerPaddingH = 12))
             val cell = context.dp(80)
-            val side = context.dp(prefs.drawerPaddingH)
+            val side = context.dp(prefs.drawer.drawerPaddingH)
             val app = LaunchableApp(context.packageName, LauncherActivity::class.java.name, "Test")
             drawer.tileWidthPx = cell
             drawer.setDisplay(1.25f, true, prefs)

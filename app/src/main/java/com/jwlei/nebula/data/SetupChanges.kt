@@ -44,7 +44,7 @@ object SetupChanges {
         items.mapTo(HashSet()) { if (it.itemType == ItemType.APP) it.copy(label = "") else it }
 
     internal fun compared(prefs: LauncherPrefs): Set<DrawerGroup> =
-        prefs.drawerGroups.mapNotNull(DrawerGroup::decode)
+        prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
             .mapTo(HashSet()) { if (it.smart) it.copy(name = "", id = "", order = 0) else it }
 
     // All that isn't the dock's.
@@ -85,8 +85,6 @@ object SetupChanges {
         val none = LauncherPrefs()
         val left = HomeScreens.withMode(dressed, LauncherMode.GRID)
             .copy(
-                drawerGroups = none.drawerGroups,
-                drawerExtras = none.drawerExtras,
                 themeMode = none.themeMode,
                 iconPack = none.iconPack,
                 iconShape = none.iconShape,
@@ -102,6 +100,7 @@ object SetupChanges {
                     dockPages = none.dock.dockPages
                 )
             }
+            .withDrawer { copy(drawerGroups = none.drawer.drawerGroups, drawerExtras = none.drawer.drawerExtras) }
         val dock = extras.dock.copy(
             enabled = false, perTab = false, entries = emptyMap(), places = emptyMap(), providers = emptyMap()
         )

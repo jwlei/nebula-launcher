@@ -20,7 +20,7 @@ data class IndexReveal(val hidden: Boolean = false, val locked: Boolean = false)
             viewModel.visibleApps()
         }
         if (!locked) return listed
-        return viewModel.sortedApps(listed + viewModel.lockedAppsForCard(), prefs.drawerSort)
+        return viewModel.sortedApps(listed + viewModel.lockedAppsForCard(), prefs.drawer.drawerSort)
     }
 
     // Under their letters, as the panel lists them, so many to a row: in the

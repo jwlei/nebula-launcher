@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
@@ -23,14 +24,18 @@ class DrawerPageEffectTest {
 
     @Test
     fun untouchedTheDrawerFollowsTheHomeScreen() {
-        assertEquals(DrawerPageEffect.SAME_AS_HOME, LauncherPreferences.decode(emptyPreferences()).drawerPageEffect)
+        assertEquals(
+            DrawerPageEffect.SAME_AS_HOME, LauncherPreferences.decode(emptyPreferences()).drawer.drawerPageEffect
+        )
         assertEquals(ScrollEffect.CUBE, drawerEffect(LauncherPrefs(home = HomePrefs(scrollEffect = ScrollEffect.CUBE))))
     }
 
     @Test
     fun anyPickSetsTheDrawerApartNoneToo() {
         fun picked(effect: DrawerPageEffect) =
-            LauncherPrefs(home = HomePrefs(scrollEffect = ScrollEffect.CUBE), drawerPageEffect = effect)
+            LauncherPrefs(
+                home = HomePrefs(scrollEffect = ScrollEffect.CUBE), drawer = DrawerPrefs(drawerPageEffect = effect)
+            )
         assertEquals(ScrollEffect.NONE, drawerEffect(picked(DrawerPageEffect.NONE)))
         assertEquals(ScrollEffect.DEPTH, drawerEffect(picked(DrawerPageEffect.DEPTH)))
     }
@@ -39,9 +44,9 @@ class DrawerPageEffectTest {
     fun aDrawerEffectStoredBeforeKeeps() {
         ScrollEffect.entries.forEach { effect ->
             val read = LauncherPreferences.decode(mutablePreferencesOf(Pref.drawerPageEffect.key to effect.name))
-            assertEquals(effect, read.drawerPageEffect.own, effect.name)
+            assertEquals(effect, read.drawer.drawerPageEffect.own, effect.name)
         }
         val unknown = LauncherPreferences.decode(mutablePreferencesOf(Pref.drawerPageEffect.key to "FROM_THE_FUTURE"))
-        assertEquals(DrawerPageEffect.SAME_AS_HOME, unknown.drawerPageEffect)
+        assertEquals(DrawerPageEffect.SAME_AS_HOME, unknown.drawer.drawerPageEffect)
     }
 }

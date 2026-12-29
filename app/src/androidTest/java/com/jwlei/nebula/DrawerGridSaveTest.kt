@@ -30,7 +30,7 @@ class DrawerGridSaveTest {
         val context = instrumentation.targetContext
         val prefs = context.appGraph.preferences
         val initial = prefs.snapshot()
-        assumeTrue(initial.drawerStyle != DrawerStyle.VERTICAL_LIST)
+        assumeTrue(initial.drawer.drawerStyle != DrawerStyle.VERTICAL_LIST)
         val device = UiDevice.getInstance(instrumentation)
         val activity = instrumentation.startActivitySync(
             Intent(context, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -51,8 +51,8 @@ class DrawerGridSaveTest {
                 }
             }
             withTimeout(5000) { ready.await() }
-            val delta = if (initial.drawerColumns > 1) -1 else 1
-            val landDelta = if (initial.drawerColumnsLand > 1) -1 else 1
+            val delta = if (initial.drawer.drawerColumns > 1) -1 else 1
+            val landDelta = if (initial.drawer.drawerColumnsLand > 1) -1 else 1
             instrumentation.runOnMainSync {
                 val dialog = WindowInspector.getGlobalWindowViews().first { it.findViewById<View>(R.id.colsUp) != null }
                 dialog.findViewById<View>(R.id.gridPortrait).performClick()
@@ -69,18 +69,18 @@ class DrawerGridSaveTest {
             // Queue behind all writes submitted by OK before checking the saved pair.
             context.nebulaStore.edit { }
             val saved = prefs.snapshot()
-            assertEquals(initial.drawerColumns + delta, saved.drawerColumns)
-            assertEquals(initial.drawerColumnsLand + landDelta, saved.drawerColumnsLand)
-            assertEquals(initial.drawerRows, saved.drawerRows)
-            assertEquals(initial.drawerRowsLand, saved.drawerRowsLand)
+            assertEquals(initial.drawer.drawerColumns + delta, saved.drawer.drawerColumns)
+            assertEquals(initial.drawer.drawerColumnsLand + landDelta, saved.drawer.drawerColumnsLand)
+            assertEquals(initial.drawer.drawerRows, saved.drawer.drawerRows)
+            assertEquals(initial.drawer.drawerRowsLand, saved.drawer.drawerRowsLand)
         } finally {
             release.complete(Unit)
             instrumentation.runOnMainSync { if (!activity.isDestroyed) activity.finish() }
             prefs.setAll(listOf(
-                PrefWrite(Pref.drawerColumns, initial.drawerColumns),
-                PrefWrite(Pref.drawerRows, initial.drawerRows),
-                PrefWrite(Pref.drawerColumnsLand, initial.drawerColumnsLand),
-                PrefWrite(Pref.drawerRowsLand, initial.drawerRowsLand)
+                PrefWrite(Pref.drawerColumns, initial.drawer.drawerColumns),
+                PrefWrite(Pref.drawerRows, initial.drawer.drawerRows),
+                PrefWrite(Pref.drawerColumnsLand, initial.drawer.drawerColumnsLand),
+                PrefWrite(Pref.drawerRowsLand, initial.drawer.drawerRowsLand)
             ))
         }
     }

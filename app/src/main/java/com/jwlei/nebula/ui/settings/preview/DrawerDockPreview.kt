@@ -71,12 +71,12 @@ internal class DrawerDockPreview(
                 com.jwlei.nebula.ui.backdrop.CastShadow.painted(panel, prefs, SurfaceId.DRAWER_DOCK)
         }
         (panel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val side = context.dp(prefs.drawerPaddingH + room.marginSide) - inward
+            val side = context.dp(prefs.drawer.drawerPaddingH + room.marginSide) - inward
             lp.setMargins(side, context.dp(room.marginTop), side, context.dp(room.marginBottom))
             panel.layoutParams = lp
         }
         // After the drawer's own label styling, which colours them as its own.
-        val shown = prefs.drawerLabels && dock.labels
+        val shown = prefs.drawer.drawerLabels && dock.labels
         labels.forEach {
             it.visibility = if (shown) View.VISIBLE else View.GONE
             it.setTextColor(text)

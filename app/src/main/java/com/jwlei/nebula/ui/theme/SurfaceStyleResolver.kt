@@ -84,7 +84,7 @@ private fun drawnAs(made: Map<SurfaceId, ResolvedSurface>, config: StyleConfig):
     }
 
 private fun drawerAlpha(styles: Map<SurfaceId, SurfaceStyle>, prefs: LauncherPrefs): Float =
-    styles.getValue(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
+    styles.getValue(SurfaceId.DRAWER).alpha ?: prefs.drawer.drawerBgOpacity
 
 // Memoized (config, palette, night) -> ints resolution. Everything renders
 // from plain ints through the existing guarded chrome paths, so resolution
@@ -131,7 +131,7 @@ object Styles {
                 Key(
                     prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
                     prefs.settingsColors.name,
-                    AccentTheme.accentKey(prefs), prefs.drawerBgOpacity,
+                    AccentTheme.accentKey(prefs), prefs.drawer.drawerBgOpacity,
                     prefs.dock.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
                     SystemColors.sample(context),
                     BlurFallback.floored(prefs, BlurFallback.canBlur()),
@@ -262,7 +262,9 @@ object Styles {
         val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
-        val drawer = resolved(SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity, textFor = readable)
+        val drawer = resolved(
+            SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawer.drawerBgOpacity, textFor = readable
+        )
 
         // Nebula: the drawer's, but for what their own style sets (Search by
         // index, the drawer dock).

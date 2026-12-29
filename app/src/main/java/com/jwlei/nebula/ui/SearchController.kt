@@ -662,7 +662,7 @@ class SearchController(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns,
             // The drawer's text turns to the wallpaper's below a third opaque.
-            prefs.drawerBgOpacity
+            prefs.drawer.drawerBgOpacity
         )
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
@@ -699,7 +699,7 @@ class SearchController(
     private fun gridColumns(): Int {
         drawerColumns?.let { return it().coerceAtLeast(1) }
         val prefs = viewModel.state.value.prefs
-        if (prefs.drawerColumns > 0) return prefs.drawerColumns
+        if (prefs.drawer.drawerColumns > 0) return prefs.drawer.drawerColumns
         val metrics = binding.root.resources.displayMetrics
         return (metrics.widthPixels / (72 * metrics.density)).toInt().coerceIn(3, 8)
     }
@@ -951,7 +951,7 @@ class SearchController(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint, prefs.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
+            prefs.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
         )
         if (key == appliedStyle) return
         appliedStyle = key

@@ -28,6 +28,6 @@ enum class DrawerGrow {
 
         // As the style in use has it: the List style is always at the top.
         fun shown(prefs: LauncherPrefs): DrawerGrow =
-            if (prefs.drawerStyle == DrawerStyle.VERTICAL_LIST) TOP else of(prefs)
+            if (prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST) TOP else of(prefs)
     }
 }

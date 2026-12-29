@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui
 
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DrawerIndexButton.END
 import com.jwlei.nebula.ui.DrawerIndexButton.OFF
@@ -19,7 +20,7 @@ import kotlin.test.assertEquals
 class IndexInBarTest {
 
     private fun placed(place: IndexButtonPlace, show: DrawerSearchShow): LauncherPrefs =
-        IndexButtonPlace.with(LauncherPrefs(drawerSearchShow = show), place)
+        IndexButtonPlace.with(LauncherPrefs(drawer = DrawerPrefs(drawerSearchShow = show)), place)
 
     private fun LauncherPrefs.has(
         why: String,

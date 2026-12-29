@@ -58,7 +58,7 @@ class RetiredPrefsTest {
         assertEquals(ReshapeLegacy.ON, ReshapeLegacy.fromPrefs(prefs))
         assertEquals(BadgeStyle.DOTS, BadgeStyle.effective(prefs))
         assertEquals(GestureAction.OPEN_DRAWER, HomeButtonAction.effective(prefs.homeButtonAction).action)
-        assertEquals(DrawerPullSearch.OFF, prefs.drawerPullSearch)
+        assertEquals(DrawerPullSearch.OFF, prefs.drawer.drawerPullSearch)
     }
 
     // A newer setting already chosen wins over the old flag.
@@ -94,7 +94,7 @@ class RetiredPrefsTest {
             booleanPreferencesKey("drawer_isolate_tabs") to true,
             stringSetPreferencesKey("drawer_groups") to setOf(tab, keeps, folder).map { it.encode() }.toSet()
         )
-        val groups = prefs.drawerGroups.mapNotNull(DrawerGroup::decode).associateBy { it.id }
+        val groups = prefs.drawer.drawerGroups.mapNotNull(DrawerGroup::decode).associateBy { it.id }
         assertEquals(false, groups.getValue("t1").keepInMain)
         assertEquals(true, groups.getValue("t2").keepInMain)
         assertNull(groups.getValue("f1").keepInMain)
@@ -103,20 +103,20 @@ class RetiredPrefsTest {
     @Test
     fun `pull to search's switch and choice become one choice`() {
         val pull = booleanPreferencesKey("drawer_pull_to_search")
-        assertEquals(DrawerPullSearch.TYPE, stored(pull to true).drawerPullSearch)
+        assertEquals(DrawerPullSearch.TYPE, stored(pull to true).drawer.drawerPullSearch)
         assertEquals(
             DrawerPullSearch.INDEX,
             stored(
                 booleanPreferencesKey("drawer_pull_to_search") to true,
                 stringPreferencesKey("drawer_pull_search") to "INDEX"
-            ).drawerPullSearch
+            ).drawer.drawerPullSearch
         )
         assertEquals(
             DrawerPullSearch.OFF,
             stored(
                 booleanPreferencesKey("drawer_pull_to_search") to false,
                 stringPreferencesKey("drawer_pull_search") to "INDEX"
-            ).drawerPullSearch
+            ).drawer.drawerPullSearch
         )
     }
 
@@ -161,7 +161,7 @@ class RetiredPrefsTest {
         assertEquals(BadgeStyle.NUMERIC, BadgeStyle.effective(prefs))
         assertEquals(GestureAction.OPEN_SEARCH, HomeButtonAction.effective(prefs.homeButtonAction).action)
         assertEquals(12, DockFrame.bgSide(prefs))
-        assertEquals(DrawerPullSearch.TYPE, prefs.drawerPullSearch)
+        assertEquals(DrawerPullSearch.TYPE, prefs.drawer.drawerPullSearch)
         assertEquals(
             mapOf(SurfaceId.DRAWER to "#FF445566", SurfaceId.FOLDER to "#FF778899"),
             StyleConfig.decode(prefs.styleConfig).baseColors
@@ -172,7 +172,8 @@ class RetiredPrefsTest {
     @Test
     fun `a new backup is left as it is`() {
         val prefs = LauncherPrefs(
-            home = HomePrefs(wallpaperScrollMode = "REVERSE"), drawerPullSearch = DrawerPullSearch.INDEX
+            home = HomePrefs(wallpaperScrollMode = "REVERSE"),
+            drawer = DrawerPrefs(drawerPullSearch = DrawerPullSearch.INDEX)
         )
         val json = Json { encodeDefaults = true }
         val raw = json.encodeToString(LauncherPrefs.serializer(), prefs)

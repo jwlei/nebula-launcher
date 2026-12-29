@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,7 +12,8 @@ import org.junit.Test
 // the drawer has room for, and what the pages under them give up.
 class DrawerTopRowsTest {
 
-    private fun prefs(rows: Int) = LauncherPrefs(drawerExtras = DrawerExtras(drawerTopRows = rows).encode())
+    private fun prefs(rows: Int) =
+        LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(drawerTopRows = rows).encode()))
 
     // The sizes of the rows that many recent apps make.
     private fun rowsOf(recent: Int, columns: Int, set: Int): List<Int> =

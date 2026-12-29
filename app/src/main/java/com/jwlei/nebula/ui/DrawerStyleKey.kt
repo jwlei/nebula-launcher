@@ -12,21 +12,21 @@ object DrawerStyleKey {
     // iconScale: the drawer's icon size as the controller resolves it (its
     // own, or the desktop's when it follows that).
     fun of(prefs: LauncherPrefs, iconScale: Float): List<Any?> = listOf(
-        prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
-        prefs.drawerColumnsLand, prefs.drawerRowsLand,
-        prefs.drawerBgOpacity, prefs.drawerBgBlur,
-        prefs.drawerFastScroller,
+        prefs.drawer.drawerStyle, prefs.drawer.drawerColumns, prefs.drawer.drawerRows,
+        prefs.drawer.drawerColumnsLand, prefs.drawer.drawerRowsLand,
+        prefs.drawer.drawerBgOpacity, prefs.drawer.drawerBgBlur,
+        prefs.drawer.drawerFastScroller,
         prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
-        prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
-        prefs.drawerScrubberColor,
-        prefs.drawerActionButtons, prefs.drawerTransition,
-        prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
+        prefs.searchBarConfig, prefs.drawer.drawerTabBar, prefs.drawer.drawerTabStyle, prefs.drawer.drawerTabAlign,
+        prefs.drawer.drawerScrubberColor,
+        prefs.drawer.drawerActionButtons, prefs.drawer.drawerTransition,
+        prefs.drawer.drawerInfiniteScroll, prefs.drawer.drawerPageEffect,
         // The scrubber's visibility and direction follow the sort.
-        prefs.drawerSort,
+        prefs.drawer.drawerSort,
         // The automatic column count and the page rows follow the icon size
         // (columnCount, syncPages).
         iconScale,
-        prefs.drawerPaddingH, prefs.drawerPaddingV
+        prefs.drawer.drawerPaddingH, prefs.drawer.drawerPaddingV
     ) + nebulas(prefs)
 
     // Nebula: what the pass reads of its own beside upstream's. Not here, as
@@ -34,12 +34,12 @@ object DrawerStyleKey {
     // used: the drawer dock, the page dots, the labels, the tabs' own look,
     // the remembered scroll and how folders open.
     private fun nebulas(prefs: LauncherPrefs): List<Any?> = listOf(
-        prefs.drawerIndexButton, prefs.drawerSearchShow,
+        prefs.drawer.drawerIndexButton, prefs.drawer.drawerSearchShow,
         // Whether the Sort button is one of the search bar's (paintFieldButtons).
-        prefs.drawerSortButtons, DrawerExtras.of(prefs).sortSide,
-        prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
-        prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
-        prefs.drawerAlphabetBubble, prefs.drawerAlphabetWidth,
+        prefs.drawer.drawerSortButtons, DrawerExtras.of(prefs).sortSide,
+        prefs.drawer.drawerScrollStyle, prefs.drawer.drawerScrollSide, prefs.drawer.drawerAlphabetColor,
+        prefs.drawer.drawerAlphabetHeight, prefs.drawer.drawerAlphabetAutoHide, prefs.drawer.drawerAlphabetHaptic,
+        prefs.drawer.drawerAlphabetBubble, prefs.drawer.drawerAlphabetWidth,
         // The list's headings, whose size its rows' heights are kept for, and
         // the line under each letter's first rows.
         DrawerLetters.of(prefs),

@@ -189,7 +189,7 @@ object MotionChoiceSheet {
             val prefs = viewModel.state.value.prefs
             val view = DrawerPreviewView(activity, prefs, icons, columns)
             val play: (Int) -> Unit = { i ->
-                ChoicePreview.DrawerShut.values.getOrNull(i)?.let { view.show(prefs.drawerTransition, it) }
+                ChoicePreview.DrawerShut.values.getOrNull(i)?.let { view.show(prefs.drawer.drawerTransition, it) }
             }
             Triple(view, play, view::replay)
         }

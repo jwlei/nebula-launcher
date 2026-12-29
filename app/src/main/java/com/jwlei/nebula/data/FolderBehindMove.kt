@@ -24,7 +24,7 @@ object FolderBehindMove {
 
     // Null with nothing to carry.
     private fun moved(prefs: LauncherPrefs): LauncherPrefs? {
-        val old = prefs.drawerExtras.takeIf { it.isNotEmpty() }
+        val old = prefs.drawer.drawerExtras.takeIf { it.isNotEmpty() }
             ?.let { runCatching { Json.parseToJsonElement(it).jsonObject }.getOrNull() }
         if (old == null || fields.values.none { (off, on) -> off in old || on in old }) return null
         val bare = DrawerExtras.with(prefs) { this }

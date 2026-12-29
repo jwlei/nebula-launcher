@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withDrawer
 import kotlinx.serialization.Serializable
 
 // Nebula: how the lists of the drawer's other tabs go, apart from All's
@@ -34,12 +35,14 @@ data class DrawerTabOrder(
     // scrolls All's list does the same for another tab's.
     fun over(prefs: LauncherPrefs): LauncherPrefs {
         val ordered = if (own) {
-            DrawerLetters.with(prefs.copy(drawerSort = sort)) { copy(grouped = this@DrawerTabOrder.grouped) }
+            DrawerLetters.with(prefs.withDrawer { copy(drawerSort = sort) }) {
+                copy(grouped = this@DrawerTabOrder.grouped)
+            }
         } else {
             prefs
         }
         return if (barOwn) {
-            ordered.copy(drawerFastScroller = scrollbar, drawerScrollStyle = scrollStyle)
+            ordered.withDrawer { copy(drawerFastScroller = scrollbar, drawerScrollStyle = scrollStyle) }
         } else {
             ordered
         }
@@ -66,10 +69,10 @@ data class DrawerTabOrder(
         fun stored(prefs: LauncherPrefs): DrawerTabOrder = DrawerExtras.of(prefs).tabOrder ?: asAll(prefs)
 
         private fun asAll(prefs: LauncherPrefs) = DrawerTabOrder(
-            sort = prefs.drawerSort,
+            sort = prefs.drawer.drawerSort,
             grouped = DrawerLetters.of(prefs).grouped,
-            scrollbar = prefs.drawerFastScroller,
-            scrollStyle = prefs.drawerScrollStyle
+            scrollbar = prefs.drawer.drawerFastScroller,
+            scrollStyle = prefs.drawer.drawerScrollStyle
         )
 
         fun with(prefs: LauncherPrefs, change: DrawerTabOrder.() -> DrawerTabOrder): LauncherPrefs =

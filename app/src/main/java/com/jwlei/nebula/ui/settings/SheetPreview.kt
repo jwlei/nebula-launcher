@@ -4,6 +4,7 @@ import android.view.View
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerSearchShow
 import com.jwlei.nebula.ui.IndexTileStyle
@@ -118,7 +119,9 @@ class SheetPreview private constructor(
             }
             surface == SurfaceId.DRAWER_SEARCH_BAR ->
                 SearchBarPrefs.withDrawerBar(prefs) { it.withShown(true) }.let {
-                    if (it.drawerSearchShow.field) it else it.copy(drawerSearchShow = DrawerSearchShow.BAR)
+                    if (it.drawer.drawerSearchShow.field) it else it.withDrawer {
+                        copy(drawerSearchShow = DrawerSearchShow.BAR)
+                    }
                 }
             surface == SurfaceId.INDEX_TILE -> prefs.copy(indexTileStyle = IndexTileStyle.FILLED)
             else -> prefs

@@ -38,7 +38,7 @@ object DrawerTabSet {
     // tab of its own. The paged style cuts its pages from a flat list with
     // no room for a header, so it keeps the tab.
     fun privateSection(prefs: LauncherPrefs, has: Has, paged: Boolean): Boolean {
-        val noOtherTabs = prefs.drawerTabBar == DrawerTabBar.NONE || !has.others
+        val noOtherTabs = prefs.drawer.drawerTabBar == DrawerTabBar.NONE || !has.others
         return noOtherTabs && !paged && has.private
     }
 
@@ -47,7 +47,7 @@ object DrawerTabSet {
     // All stays, whatever hides it.
     fun of(prefs: LauncherPrefs, has: Has, paged: Boolean): Tabs? {
         val private = has.private && !privateSection(prefs, has, paged)
-        val off = prefs.drawerTabBar == DrawerTabBar.NONE
+        val off = prefs.drawer.drawerTabBar == DrawerTabBar.NONE
         val nothingToTab = off || !has.others
         if (nothingToTab && !private) return null
         return Tabs(
@@ -58,7 +58,7 @@ object DrawerTabSet {
 
     // Hide the All tab counts only while the bar has a group tab to show instead.
     fun hidesAll(prefs: LauncherPrefs, groups: Boolean): Boolean =
-        prefs.drawerHideAllTab && groups && prefs.drawerTabBar != DrawerTabBar.NONE
+        prefs.drawer.drawerHideAllTab && groups && prefs.drawer.drawerTabBar != DrawerTabBar.NONE
 
     // The place in the bar of the tab the drawer opens on: the one picked
     // (Pref.drawerDefaultTab: the group's id, or its name for one from before
@@ -73,7 +73,7 @@ object DrawerTabSet {
     // default tab itself, which is All while none of those is picked, nor
     // while the Default tab setting has no say (GroupWaits).
     fun offersDefault(prefs: LauncherPrefs, tab: String?, tabs: List<String>): Boolean =
-        GroupWaits.defaultTab(prefs) == null && prefs.drawerDefaultTab.takeIf { it in tabs } != tab
+        GroupWaits.defaultTab(prefs) == null && prefs.drawer.drawerDefaultTab.takeIf { it in tabs } != tab
 
     // All's name: the user's own, else the phone language's.
     fun allName(context: Context, prefs: LauncherPrefs): String = allName(prefs, context::getString)

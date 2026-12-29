@@ -4,7 +4,9 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.AllTab
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerGroup
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerTabBar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +17,7 @@ import org.junit.Test
 // list them.
 class DefaultTabPickTest {
 
-    private val prefs = LauncherPrefs(drawerTabBar = DrawerTabBar.TOP)
+    private val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerTabBar = DrawerTabBar.TOP))
     private val tabs = listOf(DrawerGroup("Games", emptySet(), id = "#1"), DrawerGroup("Social", emptySet(), id = "#2"))
 
     private val text = { id: Int ->
@@ -42,7 +44,7 @@ class DefaultTabPickTest {
     // The first tab is no tab to name a place for: it leads.
     @Test
     fun withAllHiddenTheFirstTabLeadsWhereverAllStood() {
-        val hidden = pick(moved.copy(drawerHideAllTab = true))
+        val hidden = pick(moved.withDrawer { copy(drawerHideAllTab = true) })
         assertEquals(listOf("First tab", "Games", "Social"), hidden.labels())
         assertFalse(hidden.onAll)
     }
@@ -51,9 +53,9 @@ class DefaultTabPickTest {
     @Test
     fun allIsInForceWhileNoTabThatExistsIsPicked() {
         assertEquals(DefaultTabPick.ALL, pick(moved).current)
-        assertEquals(DefaultTabPick.ALL, pick(moved.copy(drawerDefaultTab = "#gone")).current)
-        assertTrue(pick(moved.copy(drawerDefaultTab = "#gone")).onAll)
-        assertEquals("#1", pick(moved.copy(drawerDefaultTab = "#1")).current)
-        assertFalse(pick(moved.copy(drawerDefaultTab = "#1")).onAll)
+        assertEquals(DefaultTabPick.ALL, pick(moved.withDrawer { copy(drawerDefaultTab = "#gone") }).current)
+        assertTrue(pick(moved.withDrawer { copy(drawerDefaultTab = "#gone") }).onAll)
+        assertEquals("#1", pick(moved.withDrawer { copy(drawerDefaultTab = "#1") }).current)
+        assertFalse(pick(moved.withDrawer { copy(drawerDefaultTab = "#1") }).onAll)
     }
 }

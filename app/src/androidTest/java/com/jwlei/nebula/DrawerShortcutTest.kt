@@ -134,7 +134,7 @@ class DrawerShortcutTest {
     }
 
     private fun members() =
-        runBlocking { preferences.snapshot() }.drawerGroups.mapNotNull(DrawerGroup::decode).single().members
+        runBlocking { preferences.snapshot() }.drawer.drawerGroups.mapNotNull(DrawerGroup::decode).single().members
 
     @Test
     fun itsMenuTakesItOutAgain() {

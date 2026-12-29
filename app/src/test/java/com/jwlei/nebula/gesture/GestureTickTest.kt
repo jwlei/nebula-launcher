@@ -1,7 +1,9 @@
 package com.jwlei.nebula.gesture
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -12,7 +14,7 @@ import org.junit.Test
 // the notifications by the switches they had (GestureTick, #6).
 class GestureTickTest {
 
-    private val on = LauncherPrefs(drawerSwipeHaptic = true, swipeDownHaptic = true)
+    private val on = LauncherPrefs(drawer = DrawerPrefs(drawerSwipeHaptic = true), swipeDownHaptic = true)
     private val silent = DrawerExtras.with(on) { copy(gestureHaptic = false) }
     private val app = GestureBinding(GestureAction.LAUNCH_APP, "com.example/com.example.Main@0", "Example")
     private val shortcut = GestureBinding(GestureAction.LAUNCH_SHORTCUT, "com.example|compose@0", "Compose")
@@ -49,13 +51,13 @@ class GestureTickTest {
     @Test
     fun `Vibrate on gestures is on until it is turned off`() {
         assertTrue(GestureTick.onGestures(LauncherPrefs()))
-        assertTrue(GestureTick.onGestures(LauncherPrefs(drawerExtras = "{\"locked\":true}")))
+        assertTrue(GestureTick.onGestures(LauncherPrefs(drawer = DrawerPrefs(drawerExtras = "{\"locked\":true}"))))
     }
 
     // The drawer swipe's switch was every gesture's for a while (0.3.6-dev.5).
     @Test
     fun `the drawer swipe's switch is the swipe up to the drawer's alone`() {
-        val off = on.copy(drawerSwipeHaptic = false)
+        val off = on.withDrawer { copy(drawerSwipeHaptic = false) }
         assertFalse(GestureTick.ticks(Gesture.SWIPE_UP, drawer, off))
         assertTrue(GestureTick.ticks(Gesture.SWIPE_UP, drawer, silent))
         // Another gesture that opens the drawer, and a swipe up that opens

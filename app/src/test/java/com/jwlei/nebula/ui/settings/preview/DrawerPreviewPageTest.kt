@@ -4,6 +4,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.TopRowPlace
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerLetters
 import com.jwlei.nebula.ui.DrawerSort
 import com.jwlei.nebula.ui.DrawerSortSide
@@ -24,7 +25,9 @@ import kotlin.test.assertNull
 class DrawerPreviewPageTest {
 
     private val start = LauncherPrefs()
-    private val tabs = start.copy(drawerTabStyle = DrawerTabStyle.entries.first { it != start.drawerTabStyle })
+    private val tabs = start.withDrawer {
+        copy(drawerTabStyle = DrawerTabStyle.entries.first { it != start.drawer.drawerTabStyle })
+    }
 
     private fun on(page: Int) = DrawerPreviewPage().also {
         it.page = page
@@ -45,9 +48,11 @@ class DrawerPreviewPageTest {
         page.follow(tabs)
         assertEquals(TABS, page.about)
         // One that every part shows leaves it there.
-        page.follow(tabs.copy(drawerIconScale = 1.5f))
+        page.follow(tabs.withDrawer { copy(drawerIconScale = 1.5f) })
         assertEquals(TABS, page.about)
-        page.follow(tabs.copy(drawerIconScale = 1.5f, drawerSortButtons = !start.drawerSortButtons))
+        page.follow(tabs.withDrawer {
+            copy(drawerIconScale = 1.5f, drawerSortButtons = !start.drawer.drawerSortButtons)
+        })
         assertEquals(SORT, page.about)
         // The tabs too, whose row has the button while there is one.
         assertEquals(setOf(SORT, TABS), page.needed(tabs))
@@ -59,7 +64,9 @@ class DrawerPreviewPageTest {
         page.follow(DrawerExtras.with(start) { copy(sortSide = DrawerSortSide.START) })
         assertEquals(SORT, page.about)
         // By the search bar it brings up that instead of the tabs.
-        val inBar = DrawerExtras.with(start.copy(drawerSortButtons = true)) { copy(sortSide = DrawerSortSide.BAR_END) }
+        val inBar = DrawerExtras.with(
+            start.withDrawer { copy(drawerSortButtons = true) }
+        ) { copy(sortSide = DrawerSortSide.BAR_END) }
         assertEquals(setOf(SORT, SEARCH), page.needed(inBar))
     }
 
@@ -67,7 +74,7 @@ class DrawerPreviewPageTest {
     @Test
     fun manyChangesAtOnceAreNoRows() {
         val page = on(R.string.settings_section_drawer)
-        page.follow(tabs.copy(drawerSortButtons = !start.drawerSortButtons))
+        page.follow(tabs.withDrawer { copy(drawerSortButtons = !start.drawer.drawerSortButtons) })
         assertNull(page.about)
     }
 
@@ -82,7 +89,7 @@ class DrawerPreviewPageTest {
 
     @Test
     fun theLineUnderALettersFirstAppsHasAppsUnderIt() {
-        val ranked = start.copy(drawerSort = DrawerSort.entries.first { it.ranks })
+        val ranked = start.withDrawer { copy(drawerSort = DrawerSort.entries.first { it.ranks }) }
         val page = on(R.string.settings_section_drawer)
         page.follow(ranked)
         page.follow(DrawerLetters.with(ranked) { copy(headingSp = 30) })

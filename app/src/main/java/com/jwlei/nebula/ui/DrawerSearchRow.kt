@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withDrawer
 
 // Nebula: the drawer's search bar and its Search by index button as two
 // switches, each on its own page. They are kept as one state: hidden when
@@ -10,9 +11,9 @@ import com.jwlei.nebula.data.LauncherPrefs
 // and its page says so; never in the search bar's place.
 object DrawerSearchRow {
 
-    fun hasField(prefs: LauncherPrefs): Boolean = shown(prefs) && prefs.drawerSearchShow.field
+    fun hasField(prefs: LauncherPrefs): Boolean = shown(prefs) && prefs.drawer.drawerSearchShow.field
 
-    fun hasIndex(prefs: LauncherPrefs): Boolean = shown(prefs) && prefs.drawerSearchShow.index
+    fun hasIndex(prefs: LauncherPrefs): Boolean = shown(prefs) && prefs.drawer.drawerSearchShow.index
 
     // The side of the search bar the button is on, OFF when it isn't there.
     fun besideField(prefs: LauncherPrefs): DrawerIndexButton {
@@ -26,7 +27,7 @@ object DrawerSearchRow {
     fun besideTabs(prefs: LauncherPrefs): DrawerIndexButton {
         if (!hasIndex(prefs) || besideField(prefs) != DrawerIndexButton.OFF) return DrawerIndexButton.OFF
         val own = SearchBarConfig.decode(prefs.searchBarConfig).drawer.indexPlace
-        return own?.side ?: prefs.drawerIndexButton.side
+        return own?.side ?: prefs.drawer.drawerIndexButton.side
     }
 
     // HIDDEN while the search bar is off, whether or not the button is on.
@@ -39,7 +40,7 @@ object DrawerSearchRow {
 
     // Whether the tabs' row is under the list. With the tab bar off, the
     // button alone in it keeps to the search bar's end.
-    fun tabsAtBottom(prefs: LauncherPrefs): Boolean = when (prefs.drawerTabBar) {
+    fun tabsAtBottom(prefs: LauncherPrefs): Boolean = when (prefs.drawer.drawerTabBar) {
         DrawerTabBar.BOTTOM -> true
         DrawerTabBar.TOP -> false
         DrawerTabBar.NONE ->
@@ -57,6 +58,8 @@ object DrawerSearchRow {
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
         val row = bars.copy(drawer = bars.drawer.withShown(field || index))
         val held = DrawerSearchShow.entries.firstOrNull { it.field == field && it.index == index }
-        return prefs.copy(searchBarConfig = row.encode(), drawerSearchShow = held ?: prefs.drawerSearchShow)
+        return prefs
+            .copy(searchBarConfig = row.encode())
+            .withDrawer { copy(drawerSearchShow = held ?: prefs.drawer.drawerSearchShow) }
     }
 }

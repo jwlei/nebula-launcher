@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -13,7 +14,7 @@ class DrawerMemoryTest {
     @Test
     fun `the scroll is kept as it always was until it is turned off`() {
         assertTrue(DrawerExtras().drawerRememberScroll)
-        val memory = DrawerMemory.of(LauncherPrefs(drawerRememberPosition = true))
+        val memory = DrawerMemory.of(LauncherPrefs(drawer = DrawerPrefs(drawerRememberPosition = true)))
         assertTrue(memory.keepsTab)
         assertTrue(memory.keepsScroll)
     }
@@ -21,9 +22,13 @@ class DrawerMemoryTest {
     @Test
     fun `a picked tab starts at the top until every tab is opted into`() {
         assertFalse(DrawerExtras().drawerRememberEveryTab)
-        assertFalse(DrawerMemory.of(LauncherPrefs(drawerRememberPosition = true)).keepsEveryTab)
+        assertFalse(DrawerMemory.of(LauncherPrefs(drawer = DrawerPrefs(drawerRememberPosition = true))).keepsEveryTab)
         val extras = DrawerExtras(drawerRememberEveryTab = true).encode()
-        assertTrue(DrawerMemory.of(LauncherPrefs(drawerRememberPosition = true, drawerExtras = extras)).keepsEveryTab)
+        assertTrue(
+            DrawerMemory.of(
+                LauncherPrefs(drawer = DrawerPrefs(drawerRememberPosition = true, drawerExtras = extras))
+            ).keepsEveryTab
+        )
     }
 
     @Test
@@ -35,14 +40,16 @@ class DrawerMemoryTest {
     @Test
     fun `the tab can be kept without its scroll`() {
         val extras = DrawerExtras(drawerRememberScroll = false).encode()
-        val memory = DrawerMemory.of(LauncherPrefs(drawerRememberPosition = true, drawerExtras = extras))
+        val memory = DrawerMemory.of(
+            LauncherPrefs(drawer = DrawerPrefs(drawerRememberPosition = true, drawerExtras = extras))
+        )
         assertTrue(memory.keepsTab)
         assertFalse(memory.keepsScroll)
     }
 
     @Test
     fun `without the tab kept no scroll is either`() {
-        val memory = DrawerMemory.of(LauncherPrefs(drawerRememberPosition = false))
+        val memory = DrawerMemory.of(LauncherPrefs(drawer = DrawerPrefs(drawerRememberPosition = false)))
         assertFalse(memory.keepsTab)
         assertFalse(memory.keepsScroll)
     }

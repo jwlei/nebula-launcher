@@ -4,6 +4,7 @@ import android.content.Context
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.theme.StyleConfig
 import com.jwlei.nebula.ui.theme.Styles
@@ -75,14 +76,14 @@ object SurfaceOpacity {
         val cleared = prefs.copy(styleConfig = withAlpha(prefs, id, null))
         return when (id) {
             SurfaceId.DOCK -> cleared.withDock { copy(dockBgOpacity = value) }
-            SurfaceId.DRAWER -> cleared.copy(drawerBgOpacity = value)
+            SurfaceId.DRAWER -> cleared.withDrawer { copy(drawerBgOpacity = value) }
             SurfaceId.SEARCH_BAR -> SearchBarPrefs.withDesktopBar(cleared) { it.copy(alpha = value) }
             else -> prefs
         }
     }
 
     private fun pref(prefs: LauncherPrefs, id: SurfaceId): Float = when (id) {
-        SurfaceId.DRAWER -> prefs.drawerBgOpacity
+        SurfaceId.DRAWER -> prefs.drawer.drawerBgOpacity
         SurfaceId.SEARCH_BAR -> SearchBarPrefs.desktopBar(prefs).alpha.coerceIn(0f, 1f)
         // The drawer's as drawn, until its own is set.
         SurfaceId.INDEX, SurfaceId.DRAWER_DOCK -> effective(prefs, SurfaceId.DRAWER) / PERCENT

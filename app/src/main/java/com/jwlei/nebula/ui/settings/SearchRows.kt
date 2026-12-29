@@ -59,7 +59,7 @@ object SearchRows {
     private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
         listOf(
             PrefWrite(Pref.searchBarConfig, row.searchBarConfig),
-            PrefWrite(Pref.drawerSearchShow, row.drawerSearchShow)
+            PrefWrite(Pref.drawerSearchShow, row.drawer.drawerSearchShow)
         )
     )
 }

@@ -3,12 +3,14 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.DockPrefs
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.ThemedIconLook
 import com.jwlei.nebula.data.withDock
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.modes.Favorite
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.DockBgStyle
@@ -111,10 +113,10 @@ class ThemeFilesTest {
             .copy(
                 searchBarConfig = bars.copy(
                 desktop = bars.desktop.copy(radius = 4), drawer = bars.drawer.copy(radius = 10)
-            ).encode(),
-                drawerExtras = DrawerExtras(dock = dock).encode()
+            ).encode()
             )
             .withDock { copy(dockBgPill = false, dockBgRadius = 9) }
+            .withDrawer { copy(drawerExtras = DrawerExtras(dock = dock).encode()) }
         val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Square")))!!
 
         val after = worn(LauncherPrefs(), theme)
@@ -125,7 +127,7 @@ class ThemeFilesTest {
         assertEquals(listOf(6, false), listOf(drawerDock.radiusDp, drawerDock.background))
         // The drawer dock's apps are the phone's.
         val mine = DrawerExtras(dock = DrawerDock(entries = mapOf(DrawerDock.SHARED to listOf("com.bank"))))
-        val kept = worn(LauncherPrefs(drawerExtras = mine.encode()), theme)
+        val kept = worn(LauncherPrefs(drawer = DrawerPrefs(drawerExtras = mine.encode())), theme)
         assertEquals(mine.dock.entries, DrawerExtras.of(kept).dock.entries)
     }
 

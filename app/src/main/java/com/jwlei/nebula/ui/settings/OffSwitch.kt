@@ -58,6 +58,6 @@ class OffSwitch<E : Enum<E>>(
         ) { it.home.pageIndicatorStyle }
         val TAB_BAR = OffSwitch(
             Pref.drawerTabBar, DrawerTabBar.NONE, DrawerTabBar.TOP, DrawerTabBar.entries
-        ) { it.drawerTabBar }
+        ) { it.drawer.drawerTabBar }
     }
 }

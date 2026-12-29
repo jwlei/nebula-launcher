@@ -154,7 +154,7 @@ enum class IndexButtonPlace(val bar: Boolean, val side: DrawerIndexButton) {
                 DrawerIndexButton.START -> BAR_START
                 DrawerIndexButton.END -> BAR_END
                 DrawerIndexButton.OFF ->
-                    if (prefs.drawerIndexButton == DrawerIndexButton.START) TABS_START
+                    if (prefs.drawer.drawerIndexButton == DrawerIndexButton.START) TABS_START
                     else TABS_END
             }
         }

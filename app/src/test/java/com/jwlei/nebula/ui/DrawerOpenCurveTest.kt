@@ -57,7 +57,7 @@ class DrawerOpenCurveTest {
         assertEquals(0.25f, DrawerOpenCurve.scrimAlpha(1f, dim = 25), 0f)
         assertEquals(1f, DrawerOpenCurve.scrimAlpha(1f, dim = 100), 0f)
         assertEquals(1f, DrawerOpenCurve.scrimAlpha(1f, dim = 140), 0f)
-        assertEquals(half, DrawerOpenCurve.scrimAlpha(1f, dim = LauncherPrefs().drawerBgDim), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(1f, dim = LauncherPrefs().drawer.drawerBgDim), 0f)
     }
 
     @Test

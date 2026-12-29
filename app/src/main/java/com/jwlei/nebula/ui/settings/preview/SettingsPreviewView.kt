@@ -948,7 +948,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun folderIconPx(prefs: LauncherPrefs): Int {
         val inDrawer = folder?.over == com.jwlei.nebula.ui.FolderOver.DRAWER
         val scale =
-            if (inDrawer && !prefs.drawerMatchDesktop) prefs.drawerIconScale
+            if (inDrawer && !prefs.drawer.drawerMatchDesktop) prefs.drawer.drawerIconScale
             else prefs.iconScale * desktopDrawnFit(prefs)
         return (dp(ICON_BASE_DP) * scale).toInt()
     }
@@ -1037,17 +1037,17 @@ class SettingsPreviewView @JvmOverloads constructor(
             it.place = { applyDrawerPadding(prefs) }
             it.requestLayout()
         }
-        val scale = if (prefs.drawerMatchDesktop) {
+        val scale = if (prefs.drawer.drawerMatchDesktop) {
             prefs.iconScale * desktopDrawnFit(prefs)
         } else {
-            prefs.drawerIconScale
+            prefs.drawer.drawerIconScale
         }
         sizeIcons(scale)
         val listBox = (dp(DRAWER_LIST_ICON_DP) * scale).toInt()
         for (icon in listIconViews) icon.box = listBox
         // The list always names its rows; the switch is the grid's.
-        val list = prefs.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
-        styleLabels(prefs, visible = list || prefs.drawerLabels, context = LabelContext.DRAWER)
+        val list = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
+        styleLabels(prefs, visible = list || prefs.drawer.drawerLabels, context = LabelContext.DRAWER)
         applyDrawerPadding(prefs)
         styleDrawerField(prefs)
         drawerDock?.let { dock ->
@@ -1248,7 +1248,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             setTextColor((DRAWER_HINT_ALPHA shl 24) or (surface.text and 0xFFFFFF))
         }, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         // The drawer's action buttons, inside the field as the drawer has them.
-        val buttons = SearchBarButtons.decode(prefs.drawerActionButtons)
+        val buttons = SearchBarButtons.decode(prefs.drawer.drawerActionButtons)
         buttons.forEach { button ->
             val width = if (button == SearchBarChip.DATE) LayoutParams.WRAP_CONTENT else dp(DRAWER_BUTTON_DP)
             field.addView(
@@ -2007,7 +2007,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         val content = DrawerPreviewStack(context).also { drawerStack = it }
         if (!showsAll) content.rest = ::restInside
-        val list = prefs.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
+        val list = prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.VERTICAL_LIST
         val columns = drawerColumns(prefs)
         val apps = sampleApps(viewModel, columns)
         val items = LinearLayout(context).apply {
@@ -2131,13 +2131,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the first of the favorites rows, the All tab's, while the row is
     // on: the pinned apps and the recent ones that fill it.
     private fun drawerFavoritesRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, columns: Int): View? {
-        val from = if (!prefs.drawerFrequentRow) emptyList() else
+        val from = if (!prefs.drawer.drawerFrequentRow) emptyList() else
             viewModel.topRowApps(prefs, columns, null, viewModel::visibleApps)
         val apps = sampleApps(viewModel, columns, from).ifEmpty { return null }
         return LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
-            val side = this@SettingsPreviewView.dp(prefs.drawerPaddingH)
+            val side = this@SettingsPreviewView.dp(prefs.drawer.drawerPaddingH)
             setPadding(side, 0, side, 0)
             addDrawerApps(this, apps, list = false, columns)
         }
@@ -2157,7 +2157,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerDockIcons.clear()
         val dock = com.jwlei.nebula.data.DrawerExtras.of(prefs).dock
         if (!dock.enabled) return null
-        val tab = prefs.drawerDefaultTab.takeIf { id -> viewModel.drawerTabGroups().any { it.id == id } }
+        val tab = prefs.drawer.drawerDefaultTab.takeIf { id -> viewModel.drawerTabGroups().any { it.id == id } }
         val shown = PreviewDockCells.of(context, viewModel, dock, tab, columns) ?: PreviewDockCells.Shown(
             apps.reversed().take(DRAWER_DOCK_APPS.coerceAtMost(columns)).map { (app, icon) ->
                 PreviewDockCells.Cell(app.label, icon)
@@ -2207,7 +2207,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     ): View {
         val frame = FrameLayout(context).apply { clipChildren = false }
         frame.addView(items, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-        if (prefs.drawerFastScroller && prefs.drawerStyle != com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID) {
+        if (prefs.drawer.drawerFastScroller && prefs.drawer.drawerStyle != com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID) {
             frame.addView(fastScrollPreview(prefs, resolved))
         }
         return frame
@@ -2219,11 +2219,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         prefs: LauncherPrefs,
         resolved: com.jwlei.nebula.ui.theme.ResolvedSurface
     ): View {
-        val left = prefs.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
+        val left = prefs.drawer.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
         // Nebula: the screen's side, right to left too, as the drawer has it.
         val rtl = resources.configuration.layoutDirection == LAYOUT_DIRECTION_RTL
-        val edge = if (prefs.drawerScrollSide.atStart(rtl)) Gravity.START else Gravity.END
-        val accent = LabelStyler.parseColor(prefs.drawerScrubberColor, resolved.accent)
+        val edge = if (prefs.drawer.drawerScrollSide.atStart(rtl)) Gravity.START else Gravity.END
+        val accent = LabelStyler.parseColor(prefs.drawer.drawerScrubberColor, resolved.accent)
         // Sorted by date or use, the drawer has no letters to go by, and its
         // scrollbar stands in for them here too.
         if (com.jwlei.nebula.ui.AlphabetLook.lettered(prefs)) {
@@ -2245,7 +2245,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 ).takeIf { com.jwlei.nebula.ui.DrawerLetters.marksFolders(prefs) }
                 sections = { listOfNotNull(icon) + all }
                 setColors(
-                    LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent,
+                    LabelStyler.parseColor(prefs.drawer.drawerAlphabetColor, resolved.text), accent,
                     com.jwlei.nebula.ui.FastScrollMath.bubbleInk(accent)
                 )
                 look = letterLook(prefs)
@@ -2319,7 +2319,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val index = com.jwlei.nebula.ui.DrawerSearchRow.besideTabs(prefs)
         val sort = com.jwlei.nebula.ui.DrawerSortPlace.of(prefs, tabs != null)
         val row = com.jwlei.nebula.ui.DrawerTabsRow(context)
-        row.centered = prefs.drawerTabAlign == com.jwlei.nebula.ui.DrawerTabAlign.CENTER
+        row.centered = prefs.drawer.drawerTabAlign == com.jwlei.nebula.ui.DrawerTabAlign.CENTER
         fun add(button: View) = row.addView(button, LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP)))
         if (sort == com.jwlei.nebula.ui.DrawerSortPlace.TABS_START) add(sortButton(text))
         if (index == com.jwlei.nebula.ui.DrawerIndexButton.START) add(indexButton(text, TABS_INDEX_PADDING_DP))
@@ -2361,7 +2361,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace()),
             new = viewModel.newApps().isNotEmpty()
         )
-        val set = sets.of(prefs, has, prefs.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID)
+        val set = sets.of(prefs, has, prefs.drawer.drawerStyle == com.jwlei.nebula.ui.DrawerStyle.PAGED_GRID)
             ?: return null
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.jwlei.nebula.ui.DrawerTabs
@@ -2387,7 +2387,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                     Pair(context.getString(R.string.drawer_new)) { glyph.glyph(context, glyph.NEW) }
             }
         }
-        val content = prefs.drawerTabContent
+        val content = prefs.drawer.drawerTabContent
         entries.forEach { (label, icon) ->
             val tab = tabs.newTab()
             tab.text = if (content.showsLabel) label else null
@@ -2395,7 +2395,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             tabs.addTab(tab, false)
         }
         tabs.press(resolved.text)
-        tabs.getTabAt(sets.opensOn(slots, prefs.drawerDefaultTab) { it.id })?.select()
+        tabs.getTabAt(sets.opensOn(slots, prefs.drawer.drawerDefaultTab) { it.id })?.select()
         return tabs
     }
 
@@ -2423,12 +2423,12 @@ class SettingsPreviewView @JvmOverloads constructor(
             arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(text, dim)
         )
         tabs.isInlineLabel = true
-        tabs.tabGravity = when (prefs.drawerTabAlign) {
+        tabs.tabGravity = when (prefs.drawer.drawerTabAlign) {
             com.jwlei.nebula.ui.DrawerTabAlign.START -> com.google.android.material.tabs.TabLayout.GRAVITY_START
             com.jwlei.nebula.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
         tabs.fit = com.jwlei.nebula.data.DrawerExtras.of(prefs).tabFit
-        tabs.mark(prefs.drawerTabStyle, resolved.accent)
+        tabs.mark(prefs.drawer.drawerTabStyle, resolved.accent)
     }
 
     // The top row of apps over the list (FrequentAppsRowView), at the
@@ -2462,14 +2462,14 @@ class SettingsPreviewView @JvmOverloads constructor(
     // bar moves in with the rows: the gap goes outside it, and the rows drop
     // theirs on that side (#353).
     private fun applyDrawerPadding(prefs: LauncherPrefs) {
-        val side = dp(prefs.drawerPaddingH)
-        val end = dp(prefs.drawerPaddingV)
+        val side = dp(prefs.drawer.drawerPaddingH)
+        val end = dp(prefs.drawer.drawerPaddingV)
         val tabs = drawerTabsView?.takeIf { drawerStack?.shows(DrawerPart.TABS) != false }
         val top = if (tabs != null && !drawerTabsBelow) 0 else end
         val bottom = if (tabs != null && drawerTabsBelow) 0 else end
         // Beside the letter column, as in the drawer.
         val letters = dp(com.jwlei.nebula.ui.AlphabetLook.roomDp(prefs))
-        val left = prefs.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
+        val left = prefs.drawer.drawerScrollSide == com.jwlei.nebula.ui.DrawerScrollSide.LEFT
         drawerItems?.setPadding(
             side + if (left) letters else 0, top, side + if (left) 0 else letters, bottom + dp(DRAWER_ROW_GAP_DP)
         )

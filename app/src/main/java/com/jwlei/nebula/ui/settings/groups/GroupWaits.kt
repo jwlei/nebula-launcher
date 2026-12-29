@@ -13,7 +13,7 @@ internal object GroupWaits {
     // A tab takes its apps out of the main list only while there is a bar to
     // reach it from (LauncherViewModel.isolatedTabKeys); a folder always does.
     fun keep(prefs: LauncherPrefs, tab: Boolean): Int? =
-        R.string.needs_tab_bar_on.takeIf { tab && prefs.drawerTabBar == DrawerTabBar.NONE }
+        R.string.needs_tab_bar_on.takeIf { tab && prefs.drawer.drawerTabBar == DrawerTabBar.NONE }
 
     // The drawer opens on the default tab unless it reopens on the last one.
     fun defaultTab(prefs: LauncherPrefs): Int? =

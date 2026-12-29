@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.ui.DrawerIndexButton
 import com.jwlei.nebula.ui.DrawerPageTabs
 import com.jwlei.nebula.ui.DrawerSearchRow
@@ -61,7 +62,7 @@ internal class DrawerTabRows(
     // have no end of their own to loop from. As the drawer decides it
     // (DrawerPageTabs.pagesLoop), from the tabs it would have.
     val noPageLoop: (LauncherPrefs) -> Int? = { prefs ->
-        val now = has().let { it.copy(work = it.work && prefs.drawerWorkTab) }
+        val now = has().let { it.copy(work = it.work && prefs.drawer.drawerWorkTab) }
         val tabs = DrawerTabSet.of(prefs, now, paged = true) != null
         R.string.needs_no_tab_swipe.takeIf { tabs && DrawerPageTabs.on(prefs) }
     }
@@ -83,7 +84,7 @@ internal class DrawerTabRows(
         ).describedBy(R.string.drawer_tabs_swipe_summary).resettable(swipeReset()),
         SettingItem.Toggle(
             R.string.drawer_tabs_loop,
-            get = { it.drawerTabsLoop },
+            get = { it.drawer.drawerTabsLoop },
             set = { on -> write(PrefWrite(Pref.drawerTabsLoop, on)) },
             subtitle = R.string.drawer_tabs_loop_summary
         ).hiddenWhen { needsOn(R.string.drawer_tabs_swipe, !swipes(it)) }.nested()
@@ -93,7 +94,7 @@ internal class DrawerTabRows(
     }
 
     private fun swipes(prefs: LauncherPrefs): Boolean =
-        if (inPages(prefs)) DrawerPageTabs.on(prefs) else !prefs.drawerTabsNoSwipe
+        if (inPages(prefs)) DrawerPageTabs.on(prefs) else !prefs.drawer.drawerTabsNoSwipe
 
     private fun swipeLists(on: Boolean) = write(PrefWrite(Pref.drawerTabsNoSwipe, !on))
 
@@ -104,19 +105,19 @@ internal class DrawerTabRows(
     // the next row, which may write them too, at the first write it sees.
     private fun swipeReset() = RowReset(
         differs = { a, b -> stored(a) != stored(b) },
-        default = { now, fresh -> fresh.copy(drawerStyle = now.drawerStyle) }
+        default = { now, fresh -> fresh.withDrawer { copy(drawerStyle = now.drawer.drawerStyle) } }
     ) { target ->
         swipePages(DrawerPageTabs.on(target))
-        swipeLists(!target.drawerTabsNoSwipe)
+        swipeLists(!target.drawer.drawerTabsNoSwipe)
     }
 
-    private fun stored(prefs: LauncherPrefs) = DrawerPageTabs.on(prefs) to prefs.drawerTabsNoSwipe
+    private fun stored(prefs: LauncherPrefs) = DrawerPageTabs.on(prefs) to prefs.drawer.drawerTabsNoSwipe
 
     // Horizontal pages keep the private space's tab, with All beside it, when
     // there is no other and when the bar is off (DrawerTabSet).
     private fun privateTab(prefs: LauncherPrefs) = has().private && inPages(prefs)
 
     private companion object {
-        fun inPages(prefs: LauncherPrefs) = prefs.drawerStyle == DrawerStyle.PAGED_GRID
+        fun inPages(prefs: LauncherPrefs) = prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID
     }
 }

@@ -6,6 +6,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.FolderLook
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrefLeaves
+import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.ScreenGrid
@@ -35,7 +36,9 @@ class BackupKindsTest {
     fun theSameSettingsHaveNoneHoweverTheyAreWritten() {
         assertEquals(emptySet(), kinds(now))
         // From a build with a field this one has not, and a default written out.
-        assertEquals(emptySet(), kinds(now.copy(drawerExtras = """{"folderDimIn":"HOME","locked":false}""")))
+        assertEquals(emptySet(), kinds(now.withDrawer {
+            copy(drawerExtras = """{"folderDimIn":"HOME","locked":false}""")
+        }))
         assertEquals(emptyList(), PrefLeaves.of(now, now))
     }
 

@@ -85,7 +85,7 @@ internal object DrawerTopRowPinsRows {
     }.nested()
 
     private fun rowOff(prefs: com.jwlei.nebula.data.LauncherPrefs) =
-        needsOn(R.string.drawer_favorites_row, !prefs.drawerFrequentRow)
+        needsOn(R.string.drawer_favorites_row, !prefs.drawer.drawerFrequentRow)
 
     // Tapped before the app list has come, it opens as that comes.
     private fun pick(context: Context, viewModel: LauncherViewModel) {

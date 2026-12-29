@@ -20,7 +20,7 @@ internal data class DrawerMemory(val tab: Boolean, val scroll: Boolean, val ever
         fun of(prefs: LauncherPrefs): DrawerMemory {
             val extras = DrawerExtras.of(prefs)
             return DrawerMemory(
-                tab = prefs.drawerRememberPosition,
+                tab = prefs.drawer.drawerRememberPosition,
                 scroll = extras.drawerRememberScroll,
                 everyTab = extras.drawerRememberEveryTab
             )

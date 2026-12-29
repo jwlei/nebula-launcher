@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.theme.SurfaceId
 import com.jwlei.nebula.ui.theme.SurfaceRoom
@@ -14,7 +15,7 @@ import org.junit.Test
 class DrawerDockRoomTest {
 
     private val old = DrawerDock(paddingDp = 6, paddingSideDp = -10, marginHDp = 4, marginVDp = 9)
-    private val prefs = LauncherPrefs(drawerExtras = DrawerExtras(dock = old).encode())
+    private val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(dock = old).encode()))
 
     @Test
     fun aDockFromBeforeHasItsOldRoomOnEverySide() {

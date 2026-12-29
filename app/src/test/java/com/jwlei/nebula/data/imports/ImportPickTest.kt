@@ -3,6 +3,7 @@ package com.jwlei.nebula.data.imports
 import com.jwlei.nebula.data.AppOverride
 import com.jwlei.nebula.data.DrawerGroup
 import com.jwlei.nebula.data.DrawerGroupType
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.TabFolders
 import org.junit.Assert.assertEquals
@@ -23,9 +24,9 @@ class ImportPickTest {
         DrawerGroup(name, members.toSet(), 0, type, id = "#$name")
 
     private fun import(here: List<DrawerGroup>, groups: List<ForeignGroup>, vararg folders: Long): List<DrawerGroup> {
-        val base = LauncherPrefs(drawerGroups = here.map { it.encode() }.toSet())
+        val base = LauncherPrefs(drawer = DrawerPrefs(drawerGroups = here.map { it.encode() }.toSet()))
         val pick = ImportPick(home = false, tabs = false, names = false, folders = folders.toSet())
-        return DrawerImport.applied(base, groups, pick, phone).drawerGroups.mapNotNull(DrawerGroup::decode)
+        return DrawerImport.applied(base, groups, pick, phone).drawer.drawerGroups.mapNotNull(DrawerGroup::decode)
     }
 
     @Test

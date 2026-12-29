@@ -1,5 +1,6 @@
 package com.jwlei.nebula.ui.settings
 
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DrawerTabBar
 import org.junit.Assert.assertEquals
@@ -13,8 +14,8 @@ class OffSwitchTest {
 
     @Test
     fun hiddenReadsAsOff() {
-        assertFalse(bar.isOn(LauncherPrefs(drawerTabBar = DrawerTabBar.NONE)))
-        assertTrue(bar.isOn(LauncherPrefs(drawerTabBar = DrawerTabBar.BOTTOM)))
+        assertFalse(bar.isOn(LauncherPrefs(drawer = DrawerPrefs(drawerTabBar = DrawerTabBar.NONE))))
+        assertTrue(bar.isOn(LauncherPrefs(drawer = DrawerPrefs(drawerTabBar = DrawerTabBar.BOTTOM))))
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.DrawerDock
 import com.jwlei.nebula.data.DrawerExtras
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
@@ -81,7 +82,9 @@ class PickedPlateTest {
 
     @Test
     fun aDrawerDockWithoutItsPanelKeepsItsText() {
-        val prefs = LauncherPrefs(drawerExtras = DrawerExtras(dock = DrawerDock(background = false)).encode())
+        val prefs = LauncherPrefs(
+            drawer = DrawerPrefs(drawerExtras = DrawerExtras(dock = DrawerDock(background = false)).encode())
+        )
         assertNull(text(SurfaceId.DRAWER_DOCK, prefs = prefs))
     }
 

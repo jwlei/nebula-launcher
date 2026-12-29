@@ -47,7 +47,7 @@ internal class DrawerLetterSettings(
         set = { on -> edit { copy(grouped = on) } },
         subtitle = R.string.drawer_group_letters_summary
     ).hiddenWhen(::paged).blockedWhen {
-        R.string.needs_sort_not_custom.takeIf { _ -> it.drawerSort == DrawerSort.CUSTOM }
+        R.string.needs_sort_not_custom.takeIf { _ -> it.drawer.drawerSort == DrawerSort.CUSTOM }
     }
 
     private fun headingSize(): SettingItem = SettingItem.Slider(
@@ -91,7 +91,7 @@ internal class DrawerLetterSettings(
     ).resettable(RowReset.of({ DrawerFolderPlace.of(it) }, ::putFolders)).blockedWhen {
         // Dragged, the main list has its folders where they were put. Until
         // then a Custom order is by name, folders placed as set here.
-        val dragged = it.drawerSort == DrawerSort.CUSTOM && !DrawerExtras.of(it).orderOf(null).isNullOrEmpty()
+        val dragged = it.drawer.drawerSort == DrawerSort.CUSTOM && !DrawerExtras.of(it).orderOf(null).isNullOrEmpty()
         R.string.needs_sort_not_custom.takeIf { _ -> dragged }
     }
 
@@ -100,7 +100,7 @@ internal class DrawerLetterSettings(
     fun hiding(): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.scroller_hide,
-            get = { it.drawerAlphabetAutoHide },
+            get = { it.drawer.drawerAlphabetAutoHide },
             set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
             subtitle = R.string.scroller_hide_summary
             // What it was called before its last name.
@@ -111,7 +111,7 @@ internal class DrawerLetterSettings(
             set = { on -> edit { copy(keepRoom = on) } },
             subtitle = R.string.letters_room_summary
         ).hiddenWhen {
-            noLetterColumn(it) ?: needsOn(R.string.scroller_hide, !it.drawerAlphabetAutoHide)
+            noLetterColumn(it) ?: needsOn(R.string.scroller_hide, !it.drawer.drawerAlphabetAutoHide)
         }.nested()
     )
 
@@ -152,7 +152,7 @@ internal class DrawerLetterSettings(
         val lead = DrawerLetters.of(then).foldersLead
         write(
             listOf(
-                PrefWrite(Pref.drawerFoldersFirst, then.drawerFoldersFirst),
+                PrefWrite(Pref.drawerFoldersFirst, then.drawer.drawerFoldersFirst),
                 PartWrite.extras(prefs()) { copy(letters = letters.copy(foldersLead = lead)) }
             )
         )
@@ -183,7 +183,8 @@ internal class DrawerLetterSettings(
     }
 }
 
-private fun paged(prefs: LauncherPrefs) = dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
+private fun paged(prefs: LauncherPrefs) =
+    dependsOn(R.string.drawer_style, prefs.drawer.drawerStyle == DrawerStyle.PAGED_GRID)
 
 // These rows are for every list of the drawer: All's, and the other tabs' while
 // they go their own way (DrawerTabOrder). What keeps such a row away is what
@@ -209,22 +210,22 @@ internal fun noPlainBar(prefs: LauncherPrefs) = everyList(prefs) {
 
 // One list's, prefs being the ones it goes by.
 internal fun noBar(prefs: LauncherPrefs) = paged(prefs)
-    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
+    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawer.drawerFastScroller)
 
 // Last, a list that is by use or date has no letters to go by until it is
 // grouped by them, and the plain bar stands in (AlphabetLook.lettered).
 private fun noColumn(prefs: LauncherPrefs) = noBar(prefs)
-    ?: dependsOn(R.string.scroller_style, prefs.drawerScrollStyle != DrawerScrollStyle.ALPHABET)
+    ?: dependsOn(R.string.scroller_style, prefs.drawer.drawerScrollStyle != DrawerScrollStyle.ALPHABET)
     ?: needsOn(R.string.drawer_group_letters, !DrawerLetters.lettered(prefs))
 
 // What keeps the rows about the headings away: what DrawerLetters.headed asks.
 private fun noHeadings(prefs: LauncherPrefs) = everyList(prefs, ::notHeaded)
 
 private fun notHeaded(prefs: LauncherPrefs) = paged(prefs)
-    ?: dependsOn(R.string.drawer_sort, prefs.drawerSort == DrawerSort.CUSTOM)
+    ?: dependsOn(R.string.drawer_sort, prefs.drawer.drawerSort == DrawerSort.CUSTOM)
     ?: needsOn(R.string.drawer_group_letters, !DrawerLetters.of(prefs).grouped)
 
 // And the rows about what goes first in a letter: a sort by name has nothing to put there.
 private fun noRanks(prefs: LauncherPrefs) = everyList(prefs) {
-    notHeaded(it) ?: dependsOn(R.string.drawer_sort, !it.drawerSort.ranks)
+    notHeaded(it) ?: dependsOn(R.string.drawer_sort, !it.drawer.drawerSort.ranks)
 }

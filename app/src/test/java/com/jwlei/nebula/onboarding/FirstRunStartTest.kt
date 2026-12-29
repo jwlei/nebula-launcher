@@ -34,7 +34,7 @@ class FirstRunStartTest {
         assertTrue(PlainLook.isPicked(styles))
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(started))
         assertEquals(StyleConfig.decode(nebula.styleConfig), styles)
-        assertEquals(nebula.drawerBgOpacity, started.drawerBgOpacity)
+        assertEquals(nebula.drawer.drawerBgOpacity, started.drawer.drawerBgOpacity)
         assertEquals(nebula.dock.dockBgStyle, started.dock.dockBgStyle)
         assertEquals(DockPill.cornerDp(nebula), DockPill.cornerDp(started))
         assertFalse(DrawerExtras.of(started).dock.background)
@@ -78,6 +78,6 @@ class FirstRunStartTest {
     fun resetAllColorsGoesBackToNebulaAndNotToAPlainInstall() {
         val reset = LauncherPreferences.applied(started, ColorReset.writes(started))
         assertEquals(nebula.styleConfig, reset.styleConfig)
-        assertEquals(nebula.drawerBgOpacity, reset.drawerBgOpacity)
+        assertEquals(nebula.drawer.drawerBgOpacity, reset.drawer.drawerBgOpacity)
     }
 }

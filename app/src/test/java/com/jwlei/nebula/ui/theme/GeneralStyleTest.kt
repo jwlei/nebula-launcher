@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.theme
 
 import com.jwlei.nebula.data.DockPrefs
+import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.backdrop.BackdropStrength
 import kotlin.test.Test
@@ -81,7 +82,7 @@ class GeneralStyleTest {
 
     @Test
     fun aGeneralSheetNeverSaysOffWhileASurfaceFollowingItBlurs() {
-        val prefs = LauncherPrefs(drawerBgBlur = 120)
+        val prefs = LauncherPrefs(drawer = DrawerPrefs(drawerBgBlur = 120))
         assertEquals(120, BackdropStrength.of(prefs, SurfaceGroup.PANELS))
 
         // Nor counts one with a style of its own, and Off once set is off.
@@ -133,7 +134,10 @@ class GeneralStyleTest {
     @Test
     fun searchByIndexBlursAsTheDrawerUntilItsOwnBlurIsSet() {
         val own = LauncherPrefs(
-            drawerBgBlur = 120, styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.INDEX, true).encode()
+            drawer = DrawerPrefs(
+                drawerBgBlur = 120
+            ),
+            styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.INDEX, true).encode()
         )
         assertEquals(120, BackdropStrength.of(own, SurfaceId.INDEX))
 
@@ -194,7 +198,7 @@ class GeneralStyleTest {
     // its own style, and starts that with none.
     @Test
     fun theDrawerDockBlursThePictureOnlyUnderItsOwnStyle() {
-        val following = LauncherPrefs(drawerBgBlur = 60)
+        val following = LauncherPrefs(drawer = DrawerPrefs(drawerBgBlur = 60))
         assertEquals(60, BackdropStrength.of(following, SurfaceId.DRAWER_DOCK))
         assertEquals(0, BackdropStrength.picture(following, SurfaceId.DRAWER_DOCK))
 

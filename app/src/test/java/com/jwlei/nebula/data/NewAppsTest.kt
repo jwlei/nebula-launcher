@@ -8,8 +8,8 @@ import org.junit.Test
 // Where a newly installed app goes, and what counts as moved out of New.
 class NewAppsTest {
 
-    private val shown = LauncherPrefs(drawerTabBar = DrawerTabBar.TOP)
-    private val hidden = shown.copy(drawerHideAllTab = true)
+    private val shown = LauncherPrefs(drawer = DrawerPrefs(drawerTabBar = DrawerTabBar.TOP))
+    private val hidden = shown.withDrawer { copy(drawerHideAllTab = true) }
     private val tabs = listOf("games", "work")
 
     private fun LauncherPrefs.to(target: String) = DrawerExtras.with(this) { copy(newAppsTo = target) }
@@ -33,7 +33,7 @@ class NewAppsTest {
 
     @Test
     fun withTheTabBarOffThereIsNoTabToGoTo() {
-        assertNull(NewApps.target(hidden.to("games").copy(drawerTabBar = DrawerTabBar.NONE), tabs))
+        assertNull(NewApps.target(hidden.to("games").withDrawer { copy(drawerTabBar = DrawerTabBar.NONE) }, tabs))
     }
 
     @Test
@@ -84,7 +84,7 @@ class NewAppsTest {
     fun aShortcutAddedToTheDrawerIsSortedAsANewAppIs() {
         val site = DrawerShortcuts.entry(DrawerShortcut(0, "browser", "https://a.b", "Site", 1))
         assertEquals(listOf(site), NewApps.sorted(listOf(site), shown))
-        val work = shown.copy(drawerWorkTab = true)
+        val work = shown.withDrawer { copy(drawerWorkTab = true) }
         assertEquals(emptyList<LaunchableApp>(), NewApps.sorted(listOf(site.copy(work = true)), work))
     }
 }

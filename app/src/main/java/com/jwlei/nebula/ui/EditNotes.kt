@@ -51,7 +51,7 @@ internal object EditNotes {
     // folder it is in, null for none of its own.
     fun labelsShown(prefs: LauncherPrefs, place: EditPreviewLook.Place, folder: FolderLook? = null): Boolean = when {
         place.dock == SurfaceId.DOCK -> prefs.dock.dockLabels
-        place.dock == SurfaceId.DRAWER_DOCK -> prefs.drawerLabels && DrawerExtras.of(prefs).dock.labels
+        place.dock == SurfaceId.DRAWER_DOCK -> prefs.drawer.drawerLabels && DrawerExtras.of(prefs).dock.labels
         place.folderId != null -> FolderLooks.prefs(prefs, folder).folderLabels
         else -> prefs.showLabels
     }
@@ -60,7 +60,7 @@ internal object EditNotes {
     // grid or list (which always has names), in its folders and under a
     // letter of Search by index, set out on its own.
     fun drawerLabelsShown(prefs: LauncherPrefs): Boolean =
-        prefs.drawerLabels || prefs.drawerStyle == DrawerStyle.VERTICAL_LIST || prefs.folderLabels ||
+        prefs.drawer.drawerLabels || prefs.drawer.drawerStyle == DrawerStyle.VERTICAL_LIST || prefs.folderLabels ||
             IndexApps.stored(prefs).let { it.own && it.labels }
 
     fun folderLook(viewModel: LauncherViewModel, place: EditPreviewLook.Place): FolderLook? =

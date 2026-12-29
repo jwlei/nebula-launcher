@@ -22,7 +22,7 @@ class DensityTest {
                 assertEquals(
                     minOf(prefs.home.gridCols, profile.dockCount), prefs.dock.dockCount, "$density on $profile"
                 )
-                assertEquals(prefs.home.gridCols, prefs.drawerColumns, "$density on $profile")
+                assertEquals(prefs.home.gridCols, prefs.drawer.drawerColumns, "$density on $profile")
                 assertEquals(density, OnboardingChoices.Density.of(prefs, profile))
             }
         }
@@ -35,7 +35,7 @@ class DensityTest {
         assertEquals(4, prefs.home.gridCols)
         assertEquals(5, prefs.home.gridRows)
         assertEquals(4, prefs.dock.dockCount)
-        assertEquals(4, prefs.drawerColumns)
+        assertEquals(4, prefs.drawer.drawerColumns)
         assertEquals(1.25f, prefs.iconScale, 0.001f)
         assertEquals(1.25f, prefs.dock.dockIconScale, 0.001f)
     }

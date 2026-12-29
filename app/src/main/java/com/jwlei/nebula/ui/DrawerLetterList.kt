@@ -19,7 +19,7 @@ internal class DrawerLetterList(prefs: LauncherPrefs, ranking: () -> List<Launch
 
     private val letters = DrawerLetters.of(prefs)
     private val place = DrawerFolderPlace.of(prefs)
-    private val sort = prefs.drawerSort
+    private val sort = prefs.drawer.drawerSort
     private val ranks: Map<LaunchableApp, Int> by lazy {
         ranking().withIndex().associate { (index, app) -> app to index }
     }

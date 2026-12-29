@@ -43,7 +43,7 @@ class IndexPreviewPage {
     // height itself, shows no difference.
     private fun ofApps(prefs: LauncherPrefs): List<Any?> = listOf(
         IndexApps.stored(prefs), prefs.labelConfig, position(prefs),
-        SurfaceSpacing.index(prefs).fixedSize && IndexApps.look(prefs).drawerRows > 0
+        SurfaceSpacing.index(prefs).fixedSize && IndexApps.look(prefs).drawer.drawerRows > 0
     )
 
     companion object {

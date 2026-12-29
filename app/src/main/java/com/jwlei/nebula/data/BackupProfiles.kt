@@ -46,11 +46,15 @@ internal class BackupProfiles(private val here: ProfileKeys) {
             hiddenApps = prefs.hiddenApps.mapTo(LinkedHashSet(), here::key),
             lockedApps = prefs.lockedApps.mapTo(LinkedHashSet(), here::key),
             badgeApps = prefs.badgeApps.mapTo(LinkedHashSet(), here::key),
-            drawerGroups = prefs.drawerGroups.mapTo(LinkedHashSet(), ::group),
             gestureBindings = bindings(prefs.gestureBindings),
-            homeButtonAction = here.binding(prefs.homeButtonAction),
-            drawerExtras = extras(prefs.drawerExtras)
+            homeButtonAction = here.binding(prefs.homeButtonAction)
         )
+        .withDrawer {
+            copy(
+                drawerGroups = prefs.drawer.drawerGroups.mapTo(LinkedHashSet(), ::group),
+                drawerExtras = extras(prefs.drawer.drawerExtras)
+            )
+        }
         .withHome { copy(homeScreens = screens(prefs.home.homeScreens)) }
 
     // Each is "GESTURE:" and its action.

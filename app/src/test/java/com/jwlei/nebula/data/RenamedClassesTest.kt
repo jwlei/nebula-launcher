@@ -70,13 +70,15 @@ class RenamedClassesTest {
 
         val prefs = HomeScreens.withList(
             LauncherPrefs(
+                drawer = DrawerPrefs(
+                    drawerGroups = setOf(DrawerGroup("Work", setOf(key), iconPack = pack, iconName = key).encode()),
+                    drawerExtras = DrawerExtras(
+                        DrawerDock(enabled = true, entries = mapOf(DrawerDock.SHARED to listOf("app:$key")))
+                    ).encode()
+                ),
                 hiddenApps = setOf(key),
-                drawerGroups = setOf(DrawerGroup("Work", setOf(key), iconPack = pack, iconName = key).encode()),
                 searchBarWidgetId = 5,
-                searchBarWidgetProvider = widget,
-                drawerExtras = DrawerExtras(
-                    DrawerDock(enabled = true, entries = mapOf(DrawerDock.SHARED to listOf("app:$key")))
-                ).encode()
+                searchBarWidgetProvider = widget
             )
         ) { copy(favorites = listOf(Favorite(app = key), Favorite(widget = FavoriteWidget(4, widget)))) }
 
