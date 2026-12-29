@@ -5,6 +5,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.onboarding.OnboardingChoices
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -42,9 +43,9 @@ class RowReset(
         // Roomy. With no wallpaper to read, its colours are the wallpaper's
         // and the accent the start's own.
         fun fresh(profile: DeviceProfile): LauncherPrefs {
-            val plain = profile.applyTo(LauncherPrefs()).copy(
-                searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
-            )
+            val plain = profile.applyTo(LauncherPrefs()).withSearch {
+                copy(searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode())
+            }
             return LauncherPreferences.applied(plain, OnboardingChoices.start(plain, null, emptyMap(), profile))
         }
 

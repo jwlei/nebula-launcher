@@ -29,7 +29,7 @@ internal object NewInstallDefaults {
             PrefWrite(Pref.homeButtonAction, homeAction),
             PrefWrite(Pref.homeButtonOnMainPage, true),
             PrefWrite(Pref.drawerAutoKeyboard, false),
-            PrefWrite(Pref.searchBarConfig, indexed.searchBarConfig),
+            PrefWrite(Pref.searchBarConfig, indexed.search.searchBarConfig),
             PrefWrite(Pref.drawerSearchShow, indexed.drawer.drawerSearchShow)
         )
     }

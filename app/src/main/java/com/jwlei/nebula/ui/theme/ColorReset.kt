@@ -31,7 +31,7 @@ object ColorReset {
     // then written over (ColorPresets.writes), so it shows everywhere.
     fun toPlain(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withoutColors().encode()),
-        PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig)).encode()),
+        PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.search.searchBarConfig)).encode()),
         PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { ListColors().on(this) }.home.homeScreens),
         PrefWrite(Pref.paletteSource, plain.paletteSource),
         PrefWrite(Pref.paletteSeed, plain.paletteSeed),

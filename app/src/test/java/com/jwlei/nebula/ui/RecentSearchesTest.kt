@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,7 +28,7 @@ class RecentSearchesTest {
         val on = RecentSearches.keeping(fresh, on = true)
         assertTrue(RecentSearches.kept(on))
         // The keyboard is still asked not to learn.
-        assertTrue(on.searchPrivateKeyboard)
+        assertTrue(on.search.searchPrivateKeyboard)
         assertFalse(RecentSearches.kept(RecentSearches.keeping(on, on = false)))
     }
 
@@ -35,17 +36,17 @@ class RecentSearchesTest {
     fun lettingTheKeyboardLearnStartsNoHistory() {
         val learns = RecentSearches.learning(fresh, on = true)
 
-        assertFalse(learns.searchPrivateKeyboard)
+        assertFalse(learns.search.searchPrivateKeyboard)
         assertFalse(RecentSearches.kept(learns))
         assertFalse(RecentSearches.kept(RecentSearches.learning(learns, on = false)))
     }
 
     @Test
     fun aHistoryStaysAsTheKeyboardIsToldToForget() {
-        val both = LauncherPrefs(searchHistory = true, searchPrivateKeyboard = false)
+        val both = LauncherPrefs(search = SearchPrefs(searchHistory = true, searchPrivateKeyboard = false))
         val private = RecentSearches.learning(both, on = false)
 
-        assertTrue(private.searchPrivateKeyboard)
+        assertTrue(private.search.searchPrivateKeyboard)
         assertTrue(RecentSearches.kept(private))
     }
 

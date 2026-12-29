@@ -2,9 +2,11 @@ package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.SearchWindowMode
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
@@ -23,7 +25,9 @@ import kotlin.test.assertTrue
 class HomeBarNotesTest {
 
     private fun prefs(placement: SearchBarPlacement = SearchBarPlacement.PERSISTENT) = LauncherPrefs(
-        searchBarConfig = SearchBarConfig(DesktopSearchBarConfig(placement = placement.name)).encode()
+        search = SearchPrefs(
+            searchBarConfig = SearchBarConfig(DesktopSearchBarConfig(placement = placement.name)).encode()
+        )
     )
 
     private fun LauncherPrefs.styled(mode: LauncherMode) =
@@ -32,7 +36,7 @@ class HomeBarNotesTest {
     @Test
     fun theBarOpensTheDrawerUnlessTheWindowFloatsOrTheDrawerHasNoBar() {
         assertTrue(HomeBarTap.opensDrawer(prefs()))
-        assertFalse(HomeBarTap.opensDrawer(prefs().copy(searchWindowMode = SearchWindowMode.WINDOW)))
+        assertFalse(HomeBarTap.opensDrawer(prefs().withSearch { copy(searchWindowMode = SearchWindowMode.WINDOW) }))
         assertFalse(HomeBarTap.opensDrawer(prefs().withDrawer { copy(drawerSearchShow = DrawerSearchShow.INDEX) }))
     }
 
@@ -40,16 +44,18 @@ class HomeBarNotesTest {
     fun theWindowsNoteIsForABarThatIsThere() {
         assertTrue(HomeBarNotes.isAboutDrawer(prefs()))
         assertFalse(HomeBarNotes.isAboutDrawer(prefs(SearchBarPlacement.NONE)))
-        assertFalse(HomeBarNotes.isAboutDrawer(prefs().copy(searchBarWidgetId = 7)))
+        assertFalse(HomeBarNotes.isAboutDrawer(prefs().withSearch { copy(searchBarWidgetId = 7) }))
         assertFalse(HomeBarNotes.isAboutDrawer(prefs().styled(LauncherMode.INDEX)))
     }
 
     @Test
     fun aWidgetStandsInOnlyForABarInAFixedPlace() {
         assertFalse(HomeBarNotes.isReplaced(prefs()))
-        assertTrue(HomeBarNotes.isReplaced(prefs().copy(searchBarWidgetId = 7)))
-        assertFalse(HomeBarNotes.isReplaced(prefs(SearchBarPlacement.WIDGET).copy(searchBarWidgetId = 7)))
-        assertFalse(HomeBarNotes.isReplaced(prefs(SearchBarPlacement.NONE).copy(searchBarWidgetId = 7)))
+        assertTrue(HomeBarNotes.isReplaced(prefs().withSearch { copy(searchBarWidgetId = 7) }))
+        assertFalse(HomeBarNotes.isReplaced(prefs(SearchBarPlacement.WIDGET).withSearch {
+            copy(searchBarWidgetId = 7)
+        }))
+        assertFalse(HomeBarNotes.isReplaced(prefs(SearchBarPlacement.NONE).withSearch { copy(searchBarWidgetId = 7) }))
     }
 
     @Test
@@ -61,16 +67,21 @@ class HomeBarNotesTest {
     @Test
     fun alsoFindsNamesTheKindsThatAreOn() {
         val none = LauncherPrefs(
-            searchShortcuts = false, searchFolders = false, searchCards = false, searchCalculator = false,
-            searchBarConfig = SearchBarConfig(finds = SearchFinds(actions = false, phoneSettings = false)).encode()
+            search = SearchPrefs(
+                searchShortcuts = false,
+                searchFolders = false,
+                searchCards = false,
+                searchCalculator = false,
+                searchBarConfig = SearchBarConfig(finds = SearchFinds(actions = false, phoneSettings = false)).encode()
+            )
         )
 
         assertEquals(emptyList(), SearchFindsRows.kindsOn(none))
         // Contacts have a row of their own above it.
-        assertEquals(emptyList(), SearchFindsRows.kindsOn(none.copy(searchContacts = true)))
+        assertEquals(emptyList(), SearchFindsRows.kindsOn(none.withSearch { copy(searchContacts = true) }))
         assertEquals(
             listOf(R.string.settings_section_folders, R.string.search_calculator),
-            SearchFindsRows.kindsOn(none.copy(searchFolders = true, searchCalculator = true))
+            SearchFindsRows.kindsOn(none.withSearch { copy(searchFolders = true, searchCalculator = true) })
         )
     }
 }

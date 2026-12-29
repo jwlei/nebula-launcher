@@ -157,7 +157,7 @@ internal class ThemeSamples(
                 SurfaceGroup.PANELS ->
                     sample.shape.cornerRadius = SampleCorners.dockDp(prefs, DOCK_HEIGHT_DP.toFloat()) * density
                 SurfaceGroup.BARS -> sample.shape.cornerRadius = SampleCorners.barDp(
-                    SearchBarConfig.decode(prefs.searchBarConfig).desktop.radius, BAR_HEIGHT_DP.toFloat()
+                    SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.radius, BAR_HEIGHT_DP.toFloat()
                 ) * density
                 else -> Unit
             }
@@ -194,7 +194,9 @@ internal class ThemeSamples(
         prefs: LauncherPrefs
     ): Int {
         if (group != SurfaceGroup.BARS || resolved.styledAlpha != null) return resolved.surface
-        val alpha = (SearchBarConfig.decode(prefs.searchBarConfig).desktop.alpha.coerceIn(0f, 1f) * ALPHA_MAX).toInt()
+        val alpha = (
+            SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.alpha.coerceIn(0f, 1f) * ALPHA_MAX
+        ).toInt()
         return ColorUtils.setAlphaComponent(resolved.surface, alpha)
     }
 

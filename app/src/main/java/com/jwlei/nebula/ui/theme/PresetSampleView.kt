@@ -34,7 +34,7 @@ internal class PresetSampleView(
     private val painter = SamplePainter(this)
     private val styles = Styles.resolve(context, worn)
     private val icons = PresetSampleIcons(GlassPrefs.icons(worn))
-    private val homeBar = SearchBarConfig.decode(worn.searchBarConfig).desktop
+    private val homeBar = SearchBarConfig.decode(worn.search.searchBarConfig).desktop
     // Nebula: where the bar is, if anywhere, as the home screen places it.
     private val barAt = SearchBarPlacement.onHome(worn, homeBar)
     private val barShown = barAt != SearchBarPlacement.NONE && barAt != SearchBarPlacement.WIDGET

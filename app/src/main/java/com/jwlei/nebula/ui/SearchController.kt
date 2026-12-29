@@ -40,7 +40,7 @@ private const val WINDOW_HISTORY_LIMIT = 3
 // Nebula: in either floating window, the one on the keyboard too.
 internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<String> = when {
     !RecentSearches.kept(this) -> emptyList()
-    searchWindowMode.floats -> queries.take(WINDOW_HISTORY_LIMIT)
+    search.searchWindowMode.floats -> queries.take(WINDOW_HISTORY_LIMIT)
     else -> queries
 }
 
@@ -312,7 +312,7 @@ class SearchController(
     fun open(from: View? = null) {
         val ui = ensureInflated()
         applyStyle(ui)
-        ui.searchInput.setSearchImeOptions(viewModel.state.value.prefs.searchPrivateKeyboard)
+        ui.searchInput.setSearchImeOptions(viewModel.state.value.prefs.search.searchPrivateKeyboard)
         if (isOpen) {
             ui.searchInput.requestFocus()
             return
@@ -409,7 +409,7 @@ class SearchController(
             windowMode() && barGrow?.fits(bar, growsUp()) == true
 
     private fun barCorner(): Float {
-        val config = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig).desktop
+        val config = SearchBarConfig.decode(viewModel.state.value.prefs.search.searchBarConfig).desktop
         return binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
     }
 
@@ -590,7 +590,9 @@ class SearchController(
             PhoneSettingsProvider(context),
             // Nebula: "Open in <app>" for a site an installed app handles.
             com.jwlei.nebula.search.SiteAppProvider(context),
-            ContactSearchProvider(context.applicationContext, { viewModel.state.value.prefs.searchContactCards }) {
+            ContactSearchProvider(
+                context.applicationContext, { viewModel.state.value.prefs.search.searchContactCards }
+            ) {
                 ContactInApp.app(viewModel, it)
             }
         )
@@ -644,7 +646,9 @@ class SearchController(
         surface.adapter.settled = surface.orchestrator.settled
         // What stayed put over the empty window's list goes with it.
         surface.head?.clear()
-        surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
+        surface.adapter.submitResults(
+            surface.lastResults, query, topHit(surface, query), prefs, prefs.search.searchAppsOneRow
+        )
     }
 
     // The list's colors and column count, per surface and only when the
@@ -729,7 +733,7 @@ class SearchController(
             }
             else -> {
                 val prefs = surface.prefs()
-                if (!prefs.searchWeb) return
+                if (!prefs.search.searchWeb) return
                 val engine = com.jwlei.nebula.search.WebEngine.of(prefs)
                 if (onOpenUri(engine.searchUrl(query), null)) surface.dismiss()
             }
@@ -794,12 +798,12 @@ class SearchController(
         // Each list has its own switch (#368, #509); the store keeps the
         // queries, so turning Recent searches back on brings them back.
         // Suggested apps covers the tabs too.
-        val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
-        val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
+        val tab = appTab.tab.takeIf { windowMode() && prefs.search.searchRecentApps }
+        val frequent = if (prefs.search.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
         val queries = prefs.visibleRecentQueries(recentQueries)
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
-        val shortcuts = if (prefs.searchShortcuts) {
+        val shortcuts = if (prefs.search.searchShortcuts) {
             SuggestedShortcuts.pills(viewModel)
         } else {
             emptyList()
@@ -948,10 +952,10 @@ class SearchController(
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
         val prefs = viewModel.state.value.prefs
         val key = listOf(
-            prefs.searchBarConfig, prefs.icons.themedIcons,
+            prefs.search.searchBarConfig, prefs.icons.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
+            prefs.labels.labelSize, prefs.labels.labelColor, prefs.labels.labelFont, prefs.search.searchWindowMode,
+            prefs.search.searchWindowHint, prefs.drawer.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
         )
         if (key == appliedStyle) return
         appliedStyle = key

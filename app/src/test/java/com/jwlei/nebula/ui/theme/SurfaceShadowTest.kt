@@ -3,6 +3,7 @@ package com.jwlei.nebula.ui.theme
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.widget.WidgetShadow
@@ -43,9 +44,9 @@ class SurfaceShadowTest {
             assertNull(SurfaceShadows.of(prefs, id), "$id")
         }
         // The home bar's old Shadow switch is its default.
-        val lifted = prefs.copy(
-            searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig(shadow = true)).encode()
-        )
+        val lifted = prefs.withSearch {
+            copy(searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig(shadow = true)).encode())
+        }
         val bar = SurfaceShadows.of(lifted, SurfaceId.SEARCH_BAR)
         assertEquals(ShadowCast(WidgetShadow(strength = 25), builtIn = true), bar)
         // Built in, it is drawn as before: nothing painted.

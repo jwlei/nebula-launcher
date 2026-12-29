@@ -41,7 +41,7 @@ internal class SearchPreview(
         private set
 
     private val ui = ViewSearchOverlayBinding.inflate(LayoutInflater.from(context))
-    private val windowMode = prefs.searchWindowMode.floats
+    private val windowMode = prefs.search.searchWindowMode.floats
     private var shownTab: SearchAppTab? = null
 
     // The window on the keyboard, its field under its list.
@@ -111,7 +111,7 @@ internal class SearchPreview(
             leftOut = typed.results.size - results.size
             // The web's row of marks is the adapter's own, by the settings.
             val shown = if (few) SearchPreviewFew.prefs(prefs, page.about) else prefs
-            adapter.submitResults(results, typed.query, topHit, shown, prefs.searchAppsOneRow)
+            adapter.submitResults(results, typed.query, topHit, shown, prefs.search.searchAppsOneRow)
             SearchWindowLook.complete(ui.searchGhost, typed.query, typed.results)
             return
         }
@@ -119,7 +119,7 @@ internal class SearchPreview(
         ui.searchGhost.text = null
         // As SearchController has it: the floating window's apps are in tabs.
         shownTab = page.tab
-        val tab = page.tab.takeIf { windowMode && prefs.searchRecentApps }
+        val tab = page.tab.takeIf { windowMode && prefs.search.searchRecentApps }
         val empty = SearchPreviewSamples.empty(viewModel, prefs, columns, immersive = !windowMode, tab = tab)
         val recents = page.about == SearchPart.RECENT || empty.frequent.isEmpty()
         val shortcuts = page.about == SearchPart.SHORTCUT

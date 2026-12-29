@@ -145,7 +145,7 @@ internal class FeedPreview(
         val styles = Styles.resolve(context, prefs)
         bar.visibility = if (prefs.feedShowSearch) VISIBLE else GONE
         val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop.copy(chips = buttons)
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.copy(chips = buttons)
         val cast = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
         bar.apply(config, styles.of(SurfaceId.SEARCH_BAR), cast)
         val look = styles.of(SurfaceId.CARDS)

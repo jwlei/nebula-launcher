@@ -80,7 +80,7 @@ internal class DrawerPreviewPage {
         private val groups = listOf<Pair<DrawerPart, (LauncherPrefs) -> List<Any?>>>(
             DrawerPart.SEARCH to {
                 listOf(
-                    SearchBarConfig.decode(it.searchBarConfig).drawer, it.drawer.drawerActionButtons,
+                    SearchBarConfig.decode(it.search.searchBarConfig).drawer, it.drawer.drawerActionButtons,
                     it.drawer.drawerSearchShow
                 )
             },

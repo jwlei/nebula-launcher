@@ -6,6 +6,8 @@ import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPreferences
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.OwnProviders
+import com.jwlei.nebula.data.SearchPrefs
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchMarks
 import kotlinx.serialization.json.Json
@@ -22,9 +24,9 @@ class CustomSearchChipTest {
     private val maps = CustomSearchChip("Maps", "https://maps.example.org/?q=%s", enabled = false)
 
     private fun prefs(vararg providers: CustomSearchChip) =
-        LauncherPrefs(searchBarConfig = SearchBarConfig(providers = providers.toList()).encode())
+        LauncherPrefs(search = SearchPrefs(searchBarConfig = SearchBarConfig(providers = providers.toList()).encode()))
 
-    private val LauncherPrefs.providers get() = SearchBarConfig.decode(searchBarConfig).providers
+    private val LauncherPrefs.providers get() = SearchBarConfig.decode(search.searchBarConfig).providers
 
     @Test
     fun encodedQueryCannotChangeThePathOrAddParameters() {
@@ -58,7 +60,7 @@ class CustomSearchChipTest {
     fun editsAndDisabledProvidersSurviveBackupAndStoreTogetherWithPresets() {
         val edited = books.copy(name = "My books", template = "https://books.example.org/#%s")
         val custom = listOf(edited, maps, books)
-        val prefs = prefs(edited, maps, books).copy(searchChips = "MAPS,GOOGLE")
+        val prefs = prefs(edited, maps, books).withSearch { copy(searchChips = "MAPS,GOOGLE") }
         val backup = BackupPayload(exportedAtEpochMs = 1, model = LauncherModel(), prefs = prefs)
         val restored = Json.decodeFromString<BackupPayload>(Json.encodeToString(backup))
         val store = mutablePreferencesOf()
@@ -71,7 +73,7 @@ class CustomSearchChipTest {
     @Test
     fun customOnlyRowAndRemovalRespectThePresetSelection() {
         fun only(vararg own: CustomSearchChip) =
-            prefs(*own).copy(searchChips = "NONE", searchWebProvider = WebProvider.BING)
+            prefs(*own).withSearch { copy(searchChips = "NONE", searchWebProvider = WebProvider.BING) }
         val prefs = only(books, maps)
         assertEquals(listOf(books), SearchMarks.chipsFor(prefs))
         assertTrue(SearchMarks.hasProviders(prefs))
@@ -99,10 +101,10 @@ class CustomSearchChipTest {
         val stored = """[{"name":"Bad","template":"http://example.org/%s"},{"name":"Host","template":"https://%s.org/"},
             {"name":"Maps","template":"https://maps.example.org/?q=%s","enabled":false}]"""
         val backup = buildJsonObject { put("customSearchChips", stored) }
-        val bars = LauncherPrefs(searchBarConfig = """{"desktop":{"placement":"TOP"}}""")
+        val bars = LauncherPrefs(search = SearchPrefs(searchBarConfig = """{"desktop":{"placement":"TOP"}}"""))
         val read = OwnProviders.carried(bars, backup)
         assertEquals(listOf(maps), read.providers)
-        assertEquals("TOP", SearchBarConfig.decode(read.searchBarConfig).desktop.placement)
+        assertEquals("TOP", SearchBarConfig.decode(read.search.searchBarConfig).desktop.placement)
         // One of Nebula's own is left as it is, and so is one with none.
         assertEquals(prefs(books), OwnProviders.carried(prefs(books), backup))
         assertEquals(bars, OwnProviders.carried(bars, buildJsonObject { put("customSearchChips", "") }))

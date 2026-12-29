@@ -1198,8 +1198,8 @@ class LauncherRepository(private val context: Context) {
             if (layout != model) stored[StoreKeys.model] = json.encodeToString(layout)
             if (after != before) {
                 Pref.homeScreens.write(stored, after.home.homeScreens)
-                Pref.searchBarWidgetId.write(stored, after.searchBarWidgetId)
-                Pref.searchBarWidgetProvider.write(stored, after.searchBarWidgetProvider)
+                Pref.searchBarWidgetId.write(stored, after.search.searchBarWidgetId)
+                Pref.searchBarWidgetProvider.write(stored, after.search.searchBarWidgetProvider)
                 LauncherPreferences.editDrawerExtras(stored) { DrawerExtras.of(after) }
             }
             stored.remove(StoreKeys.renameToFinish)
@@ -1588,7 +1588,7 @@ class LauncherRepository(private val context: Context) {
             restored = validated.items.size,
             droppedApps = SkippedApps.told(SkippedApps.appsOf(layout.skipped), unnamed),
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
-                if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
+                if (payload.prefs.search.searchBarWidgetId != 0 && restoredPrefs.search.searchBarWidgetId == 0) 1 else 0
         )
     }
 
@@ -1597,10 +1597,10 @@ class LauncherRepository(private val context: Context) {
     private fun restoredPrefs(
         prefs: LauncherPrefs,
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
-    ): LauncherPrefs = if (widgetBound(prefs.searchBarWidgetId, prefs.searchBarWidgetProvider)) {
+    ): LauncherPrefs = if (widgetBound(prefs.search.searchBarWidgetId, prefs.search.searchBarWidgetProvider)) {
         prefs
     } else {
-        prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
+        prefs.withSearch { copy(searchBarWidgetId = 0, searchBarWidgetProvider = "") }
     }.let { com.jwlei.nebula.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
         .let { withDockWidgetsChecked(it, widgetBound) }
 

@@ -91,7 +91,7 @@ class WizardMaterialsTest {
         val prefs = LauncherPrefs().with(Finish.BLURRED.writes(LauncherPrefs(), night = false))
         assertEquals(Finish.BLURRED, Finish.of(prefs))
         assertEquals(BlurredFinish.FROST, GlassPrefs.icons(prefs)?.frost)
-        assertEquals(BlurredFinish.FROST, SearchBarConfig.decode(prefs.searchBarConfig).desktop.pane?.frost)
+        assertEquals(BlurredFinish.FROST, SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.pane?.frost)
         assertEquals(BlurredFinish.BLUR, prefs.drawer.drawerBgBlur)
         assertEquals(BlurredFinish.DRAWER_OPACITY, prefs.drawer.drawerBgOpacity)
         assertEquals(BlurredFinish.BLUR, GlassPrefs.folderBlur(prefs))

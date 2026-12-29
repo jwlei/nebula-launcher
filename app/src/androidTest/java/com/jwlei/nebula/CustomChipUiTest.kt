@@ -41,7 +41,10 @@ class CustomChipUiTest {
         fun tap(label: Int) = tap(context.getString(label))
         val field = By.clazz("android.widget.EditText")
         try {
-            store.set(Pref.searchBarConfig, SearchBarConfig.decode(before.searchBarConfig).copy(providers = emptyList()).encode())
+            store.set(
+                Pref.searchBarConfig,
+                SearchBarConfig.decode(before.search.searchBarConfig).copy(providers = emptyList()).encode()
+            )
             val chip = CustomSearchChip("Library", "https://example.org/search?q=%s")
             ActivityScenario.launch<SettingsActivity>(intent).use {
                 tap(R.string.search_with_sites)
@@ -53,7 +56,9 @@ class CustomChipUiTest {
                 tap(R.string.ok)
                 tap(R.string.save)
                 val saved = withTimeout(5000L) {
-                    store.flow.map { SearchBarConfig.decode(it.searchBarConfig).providers }.first { it.isNotEmpty() }
+                    store.flow.map {
+                        SearchBarConfig.decode(it.search.searchBarConfig).providers
+                    }.first { it.isNotEmpty() }
                 }
                 assertEquals(listOf(chip), saved)
             }
@@ -68,13 +73,16 @@ class CustomChipUiTest {
                 tap(chip.name)
                 tap(R.string.save)
                 withTimeout(5000L) {
-                    store.flow.map { SearchBarConfig.decode(it.searchBarConfig).providers }
+                    store.flow.map { SearchBarConfig.decode(it.search.searchBarConfig).providers }
                         .first { it == listOf(chip.copy(enabled = false)) }
                 }
             }
         } finally {
             store.setAll(
-                listOf(PrefWrite(Pref.searchBarConfig, before.searchBarConfig), PrefWrite(Pref.searchChips, before.searchChips))
+                listOf(
+                    PrefWrite(Pref.searchBarConfig, before.search.searchBarConfig),
+                    PrefWrite(Pref.searchChips, before.search.searchChips)
+                )
             )
         }
     }

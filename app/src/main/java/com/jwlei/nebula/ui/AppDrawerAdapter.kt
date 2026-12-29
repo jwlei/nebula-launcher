@@ -289,7 +289,7 @@ class AppDrawerAdapter(
                 labelPrefs?.labels?.labelShadowColor != prefs.labels.labelShadowColor ||
                 labelPrefs?.labels?.labelShadowStrength != prefs.labels.labelShadowStrength ||
                 labelPrefs?.labels?.labelFont != prefs.labels.labelFont ||
-                labelPrefs?.searchWeb != prefs.searchWeb ||
+                labelPrefs?.search?.searchWeb != prefs.search.searchWeb ||
                 labelPrefs?.labels?.labelSingleLine != prefs.labels.labelSingleLine ||
                 labelPrefs?.let { LabelStyler.evenRows(LabelContext.DRAWER, it) } !=
                 LabelStyler.evenRows(LabelContext.DRAWER, prefs) ||
@@ -604,9 +604,9 @@ class AppDrawerAdapter(
     private fun footerTypes(): List<Int> {
         val prefs = labelPrefs
         // Nebula: web search off, so only that nothing was found.
-        if (prefs?.searchWeb == false) return listOf(TYPE_NO_MATCHES)
+        if (prefs?.search?.searchWeb == false) return listOf(TYPE_NO_MATCHES)
         val marks = SearchMarks.hasProviders(prefs)
-        val engine = prefs?.searchWebProvider ?: com.jwlei.nebula.search.WebProvider.GOOGLE
+        val engine = prefs?.search?.searchWebProvider ?: com.jwlei.nebula.search.WebProvider.GOOGLE
         return buildList {
             if (!marks || engine != com.jwlei.nebula.search.WebProvider.GOOGLE) add(TYPE_WEB_ROW)
             if (marks) {

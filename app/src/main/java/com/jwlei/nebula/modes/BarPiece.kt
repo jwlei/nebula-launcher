@@ -48,7 +48,7 @@ class BarPiece(context: Context, prefs: () -> LauncherPrefs, onTap: (View) -> Un
         if (prefs === worn) return
         worn = prefs
         bar.apply(
-            SearchBarConfig.decode(prefs.searchBarConfig).desktop,
+            SearchBarConfig.decode(prefs.search.searchBarConfig).desktop,
             Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR),
             SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
         )

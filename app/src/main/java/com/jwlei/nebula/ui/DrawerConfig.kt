@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.SettingEnumSerializer
+import com.jwlei.nebula.data.withSearch
 
 @kotlinx.serialization.Serializable(with = DrawerStyle.Names::class)
 enum class DrawerStyle {
@@ -149,7 +150,7 @@ enum class IndexButtonPlace(val bar: Boolean, val side: DrawerIndexButton) {
         // two values it replaced: the search bar's side (indexButton), else the
         // tab bar's (drawerIndexButton), so a drawer set up before draws as it did.
         fun of(prefs: LauncherPrefs): IndexButtonPlace {
-            val bar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+            val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
             return bar.indexPlace ?: when (bar.indexButton) {
                 DrawerIndexButton.START -> BAR_START
                 DrawerIndexButton.END -> BAR_END
@@ -160,8 +161,10 @@ enum class IndexButtonPlace(val bar: Boolean, val side: DrawerIndexButton) {
         }
 
         fun with(prefs: LauncherPrefs, place: IndexButtonPlace): LauncherPrefs {
-            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-            return prefs.copy(searchBarConfig = bars.copy(drawer = bars.drawer.copy(indexPlace = place)).encode())
+            val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
+            return prefs.withSearch {
+                copy(searchBarConfig = bars.copy(drawer = bars.drawer.copy(indexPlace = place)).encode())
+            }
         }
     }
 }

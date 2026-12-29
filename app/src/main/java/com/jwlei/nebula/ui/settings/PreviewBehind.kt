@@ -31,5 +31,5 @@ object PreviewBehind {
     }
 
     private fun floats(kind: PreviewKind, prefs: LauncherPrefs): Boolean =
-        kind == PreviewKind.SEARCH && prefs.searchWindowMode.floats
+        kind == PreviewKind.SEARCH && prefs.search.searchWindowMode.floats
 }

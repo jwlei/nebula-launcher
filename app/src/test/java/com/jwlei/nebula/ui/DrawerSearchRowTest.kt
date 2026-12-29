@@ -2,7 +2,9 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withSearch
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,9 +17,11 @@ class DrawerSearchRowTest {
     fun resultsStandOnTheBarOnlyWhereItIsAtTheBottom() {
         fun up(placement: String, picked: Boolean) = SearchGrowUp.inDrawer(
             LauncherPrefs(
-                searchBarConfig = SearchBarConfig(
-                    drawer = DrawerSearchBarConfig(placement = placement, resultsUp = picked)
-                ).encode()
+                search = SearchPrefs(
+                    searchBarConfig = SearchBarConfig(
+                        drawer = DrawerSearchBarConfig(placement = placement, resultsUp = picked)
+                    ).encode()
+                )
             )
         )
         assertTrue(up("BOTTOM", picked = true))
@@ -30,7 +34,7 @@ class DrawerSearchRowTest {
 
     private fun holds(prefs: LauncherPrefs) = DrawerSearchRow.hasField(prefs) to DrawerSearchRow.hasIndex(prefs)
 
-    private fun rowShown(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.searchBarConfig).drawer.isShown
+    private fun rowShown(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer.isShown
 
     @Test
     fun eitherSwitchLeavesTheOtherAsItIs() {
@@ -48,19 +52,23 @@ class DrawerSearchRowTest {
     @Test
     fun theRowGoesWithTheLastOfThemAndComesBackWhereItWas() {
         val bottom = LauncherPrefs(
-            searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(placement = "BOTTOM")).encode()
+            search = SearchPrefs(
+                searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(placement = "BOTTOM")).encode()
+            )
         )
         val off = DrawerSearchRow.withField(bottom, false)
         val index = DrawerSearchRow.withIndex(off, true)
 
         assertFalse(rowShown(off))
         assertTrue(rowShown(index))
-        assertEquals(DrawerBarPlacement.BOTTOM, SearchBarConfig.decode(index.searchBarConfig).drawer.place)
+        assertEquals(DrawerBarPlacement.BOTTOM, SearchBarConfig.decode(index.search.searchBarConfig).drawer.place)
     }
 
     private fun inBar(prefs: LauncherPrefs, side: DrawerIndexButton): LauncherPrefs {
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        return prefs.copy(searchBarConfig = bars.copy(drawer = bars.drawer.copy(indexButton = side)).encode())
+        val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
+        return prefs.withSearch {
+            copy(searchBarConfig = bars.copy(drawer = bars.drawer.copy(indexButton = side)).encode())
+        }
     }
 
     private fun places(prefs: LauncherPrefs) = DrawerSearchRow.besideField(prefs) to DrawerSearchRow.besideTabs(prefs)
@@ -96,7 +104,9 @@ class DrawerSearchRowTest {
             drawer = DrawerPrefs(
                 drawerTabBar = DrawerTabBar.NONE
             ),
-            searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(placement = "BOTTOM")).encode()
+            search = SearchPrefs(
+                searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(placement = "BOTTOM")).encode()
+            )
         )
 
         assertTrue(DrawerSearchRow.tabsAtBottom(DrawerSearchRow.withIndex(bottom, true)))
@@ -106,10 +116,12 @@ class DrawerSearchRowTest {
     @Test
     fun aHiddenRowFromBeforeTheTwoSwitchesHoldsNeither() {
         val hidden = LauncherPrefs(
+            search = SearchPrefs(
+                searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(enabled = false)).encode()
+            ),
             drawer = DrawerPrefs(
                 drawerSearchShow = DrawerSearchShow.BOTH
-            ),
-            searchBarConfig = SearchBarConfig(drawer = DrawerSearchBarConfig(enabled = false)).encode()
+            )
         )
 
         assertEquals(false to false, holds(hidden))
@@ -144,7 +156,7 @@ class DrawerSearchRowTest {
     @Test
     fun aPlaceSurvivesTheStore() {
         val placed = IndexButtonPlace.with(prefs(field = true, index = true), IndexButtonPlace.BAR_START)
-        val read = SearchBarConfig.decode(SearchBarConfig.decode(placed.searchBarConfig).encode())
+        val read = SearchBarConfig.decode(SearchBarConfig.decode(placed.search.searchBarConfig).encode())
         assertEquals(IndexButtonPlace.BAR_START, read.drawer.indexPlace)
     }
 }

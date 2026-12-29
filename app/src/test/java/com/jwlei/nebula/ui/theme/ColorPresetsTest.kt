@@ -37,7 +37,7 @@ class ColorPresetsTest {
         val fresh = LauncherPrefs().wearing(ColorPreset.DEFAULT)
         for (before in ColorPreset.entries) {
             val prefs = LauncherPrefs().wearing(before).wearing(ColorPreset.DEFAULT)
-            assertEquals(fresh.searchBarConfig, prefs.searchBarConfig, "$before")
+            assertEquals(fresh.search.searchBarConfig, prefs.search.searchBarConfig, "$before")
             for (bar in listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)) {
                 assertEquals(SurfaceStyle(), prefs.styles().effective(bar), "$before, $bar")
                 assertEquals(0, BackdropStrength.of(prefs, bar), "$before, $bar")

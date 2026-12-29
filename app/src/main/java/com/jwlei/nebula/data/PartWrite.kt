@@ -29,7 +29,7 @@ class PartWrite private constructor(
             }
 
         fun searchBars(prefs: LauncherPrefs, change: SearchBarConfig.() -> SearchBarConfig) =
-            PartWrite(Pref.searchBarConfig, SearchBarConfig.decode(prefs.searchBarConfig).change().encode()) {
+            PartWrite(Pref.searchBarConfig, SearchBarConfig.decode(prefs.search.searchBarConfig).change().encode()) {
                 val key = Pref.searchBarConfig.key
                 it[key] = SearchBarConfig.decode(it[key].orEmpty()).change().encode()
             }

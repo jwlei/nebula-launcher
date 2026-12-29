@@ -18,11 +18,11 @@ object OwnProviders {
     fun carried(prefs: LauncherPrefs, backup: JsonObject?): LauncherPrefs {
         val raw = (backup?.get(FIELD) as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()
         val brought = CustomSearchChip.decode(raw)
-        val config = SearchBarConfig.decode(prefs.searchBarConfig)
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig)
         return if (brought.isEmpty() || config.providers.isNotEmpty()) {
             prefs
         } else {
-            prefs.copy(searchBarConfig = config.copy(providers = brought).encode())
+            prefs.withSearch { copy(searchBarConfig = config.copy(providers = brought).encode()) }
         }
     }
 }

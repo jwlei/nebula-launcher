@@ -24,7 +24,7 @@ object SearchFindsRows {
     // Under Search app shortcuts, which has none on the card either while off.
     fun topShortcuts(viewModel: LauncherViewModel) = finds(
         viewModel, R.string.search_top_shortcuts, R.string.search_top_shortcuts_summary, { it.topShortcuts }
-    ) { copy(topShortcuts = it) }.hiddenWhen { needsOn(R.string.search_shortcuts, !it.searchShortcuts) }
+    ) { copy(topShortcuts = it) }.hiddenWhen { needsOn(R.string.search_shortcuts, !it.search.searchShortcuts) }
         .hiddenWhen { needsOn(R.string.search_top_card, !SearchTopHit.showsCard(it)) }
 
     // Off, the best match is a tile like the others.
@@ -39,12 +39,12 @@ object SearchFindsRows {
 
     // Each kind's short name, in the fold's order.
     internal fun kindsOn(prefs: LauncherPrefs): List<Int> {
-        val finds = SearchBarConfig.decode(prefs.searchBarConfig).finds
+        val finds = SearchBarConfig.decode(prefs.search.searchBarConfig).finds
         return listOf(
-            R.string.popup_row_shortcuts to prefs.searchShortcuts,
-            R.string.settings_section_folders to prefs.searchFolders,
-            R.string.settings_section_cards to prefs.searchCards,
-            R.string.search_calculator to prefs.searchCalculator,
+            R.string.popup_row_shortcuts to prefs.search.searchShortcuts,
+            R.string.settings_section_folders to prefs.search.searchFolders,
+            R.string.settings_section_cards to prefs.search.searchCards,
+            R.string.search_calculator to prefs.search.searchCalculator,
             R.string.search_quick_actions to finds.actions,
             R.string.search_phone_settings to finds.phoneSettings
         ).filter { (_, on) -> on }.map { (name, _) -> name }
@@ -58,9 +58,9 @@ object SearchFindsRows {
         change: SearchFinds.(Boolean) -> SearchFinds
     ) = SettingItem.Toggle(
         title,
-        get = { get(SearchBarConfig.decode(it.searchBarConfig).finds) },
+        get = { get(SearchBarConfig.decode(it.search.searchBarConfig).finds) },
         set = { on ->
-            val bars = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig)
+            val bars = SearchBarConfig.decode(viewModel.state.value.prefs.search.searchBarConfig)
             viewModel.set(Pref.searchBarConfig, bars.copy(finds = bars.finds.change(on)).encode())
         },
         subtitle = summary

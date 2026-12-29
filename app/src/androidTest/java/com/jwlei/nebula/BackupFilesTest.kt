@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.imports.BackupFiles
 import com.jwlei.nebula.data.imports.LayoutConverter
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
@@ -130,12 +131,14 @@ class BackupFilesTest {
             <string name="searchbar_placement">NONE</string>
         </map>"""
         val layout = other(archive("launcher.db" to db, "prefs.xml" to prefs.toByteArray()))
-        val base = LauncherPrefs(searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode())
+        val base = LauncherPrefs(
+            search = SearchPrefs(searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode())
+        )
         val result = LayoutConverter.convert(layout, base)
         assertTrue(result.items.first().swipeToOpen)
         assertEquals("com.example.mail/com.example.mail.Main@0", result.items.first().swipeActionDown)
         assertEquals("com.example.mail/com.example.mail.Main@10", result.items.last().swipeAction)
-        assertEquals("NONE", SearchBarConfig.decode(result.prefs.searchBarConfig).desktop.placement)
+        assertEquals("NONE", SearchBarConfig.decode(result.prefs.search.searchBarConfig).desktop.placement)
         assertEquals(0.6f, result.prefs.icons.iconScale, 0.001f)
     }
 

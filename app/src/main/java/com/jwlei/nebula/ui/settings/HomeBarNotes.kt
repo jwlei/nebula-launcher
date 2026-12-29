@@ -31,7 +31,7 @@ internal object HomeBarNotes {
     // A widget in the bar's fixed place (Replace in its menu). A bar placed
     // freely is the bar itself.
     fun isReplaced(prefs: LauncherPrefs): Boolean =
-        prefs.searchBarWidgetId != 0 &&
+        prefs.search.searchBarWidgetId != 0 &&
             placement(prefs) !in setOf(SearchBarPlacement.NONE, SearchBarPlacement.WIDGET)
 
     // The List and Index styles have a search of their own.

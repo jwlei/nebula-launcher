@@ -133,7 +133,7 @@ class HomePreviewView @JvmOverloads constructor(
     // off its sides and the screen's foot as its frame and bottom margin
     // say, on the navigation bar when it runs edge to edge.
     private fun chromeFor(prefs: LauncherPrefs): Chrome {
-        val placement = SearchBarPlacement.onHome(prefs, SearchBarConfig.decode(prefs.searchBarConfig).desktop)
+        val placement = SearchBarPlacement.onHome(prefs, SearchBarConfig.decode(prefs.search.searchBarConfig).desktop)
         val dock = prefs.dock.dockEnabled
         val bg = prefs.dock.dockBgStyle != DockBgStyle.NONE
         val underBar = dock && placement.underDock
@@ -226,7 +226,7 @@ class HomePreviewView @JvmOverloads constructor(
         addAt(bar, side.toFloat(), top.toFloat(), (homeWidth - 2 * side).toFloat(), dp(BAR_HEIGHT_DP).toFloat())
         val surface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         bar.apply(
-            SearchBarConfig.decode(prefs.searchBarConfig).desktop, surface,
+            SearchBarConfig.decode(prefs.search.searchBarConfig).desktop, surface,
             com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
         )
     }

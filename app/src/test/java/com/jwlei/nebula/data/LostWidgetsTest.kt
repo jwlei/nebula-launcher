@@ -42,11 +42,13 @@ class LostWidgetsTest {
 
     private val prefs = HomeScreens.withList(
         LauncherPrefs(
+            search = SearchPrefs(
+                searchBarWidgetId = 7,
+                searchBarWidgetProvider = OWN
+            ),
             drawer = DrawerPrefs(
                 drawerExtras = DrawerExtras(dock).encode()
-            ),
-            searchBarWidgetId = 7,
-            searchBarWidgetProvider = OWN
+            )
         )
     ) { copy(favorites = listOf(Favorite(app = "0/a/b"), Favorite(widget = FavoriteWidget(9, PHOTO, rows = 3)))) }
 
@@ -71,7 +73,7 @@ class LostWidgetsTest {
         assertEquals(all.values.toSet() + setOf(20, 21, 22), WidgetIdSources.referenced(layout, settings))
         assertEquals("103", layout.feedCards.first().featuredTarget)
         assertEquals("21", layout.feedCards.last().featuredTarget)
-        assertEquals(OWN, settings.searchBarWidgetProvider)
+        assertEquals(OWN, settings.search.searchBarWidgetProvider)
         assertEquals(3, FavoriteWidgets.of(settings).single().rows)
         val moved = DrawerExtras.of(settings).dock
         assertEquals(listOf("widget:106", "app:0/a/b", "widget:22"), moved.entries[DrawerDock.SHARED])
@@ -89,8 +91,8 @@ class LostWidgetsTest {
         assertNull(layout.feedCards[0].appWidgetId)
         assertEquals(OWN, layout.feedCards[0].widgetProvider)
         assertEquals(-2, FavoriteWidgets.of(settings).single().id)
-        assertEquals(0, settings.searchBarWidgetId)
-        assertEquals("", settings.searchBarWidgetProvider)
+        assertEquals(0, settings.search.searchBarWidgetId)
+        assertEquals("", settings.search.searchBarWidgetProvider)
         val left = DrawerExtras.of(settings).dock
         assertEquals(dock.entries, left.entries)
         assertEquals(mapOf("widget:6" to OWN), left.providers)

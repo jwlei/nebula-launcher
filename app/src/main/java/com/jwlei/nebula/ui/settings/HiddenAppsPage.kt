@@ -55,7 +55,7 @@ class HiddenAppsPage(
         ).searchableBy(R.string.hidden_apps),
         SettingItem.Toggle(
             R.string.hidden_apps_in_search,
-            get = { it.searchHiddenApps },
+            get = { it.search.searchHiddenApps },
             set = { viewModel.set(Pref.searchHiddenApps, it) },
             subtitle = R.string.search_hidden_apps_summary
         ).searchableBy(R.string.search_hidden_apps),

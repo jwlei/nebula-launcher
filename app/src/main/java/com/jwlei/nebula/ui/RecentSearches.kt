@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PartWrite
 import com.jwlei.nebula.data.Pref
 import com.jwlei.nebula.data.PrefWrite
+import com.jwlei.nebula.data.withSearch
 
 // Nebula: whether searches are kept, and the kept ones shown: one rule for
 // both, apart from whether the keyboard may learn from them.
@@ -15,21 +16,23 @@ import com.jwlei.nebula.data.PrefWrite
 object RecentSearches {
 
     fun kept(prefs: LauncherPrefs): Boolean =
-        prefs.searchHistory && (DrawerExtras.of(prefs).searchHistoryApart || !prefs.searchPrivateKeyboard)
+        prefs.search.searchHistory && (DrawerExtras.of(prefs).searchHistoryApart || !prefs.search.searchPrivateKeyboard)
 
     // Recent searches turned on or off.
-    fun keeping(prefs: LauncherPrefs, on: Boolean): LauncherPrefs = apart(prefs.copy(searchHistory = on))
+    fun keeping(prefs: LauncherPrefs, on: Boolean): LauncherPrefs = apart(prefs.withSearch {
+        copy(searchHistory = on)
+    })
 
     // Keyboard learns from searches turned on or off: what is kept stays as it was.
     fun learning(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
-        apart(prefs.copy(searchHistory = kept(prefs), searchPrivateKeyboard = !on))
+        apart(prefs.withSearch { copy(searchHistory = kept(prefs), searchPrivateKeyboard = !on) })
 
     private fun apart(prefs: LauncherPrefs) = DrawerExtras.with(prefs) { copy(searchHistoryApart = true) }
 
     // The three settings of either switch.
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
-        PrefWrite(Pref.searchHistory, prefs.searchHistory),
-        PrefWrite(Pref.searchPrivateKeyboard, prefs.searchPrivateKeyboard),
+        PrefWrite(Pref.searchHistory, prefs.search.searchHistory),
+        PrefWrite(Pref.searchPrivateKeyboard, prefs.search.searchPrivateKeyboard),
         PartWrite.extras(prefs) { copy(searchHistoryApart = true) }
     )
 }

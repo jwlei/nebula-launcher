@@ -66,13 +66,13 @@ internal object SearchPreviewSamples {
         val hit = apps.firstOrNull { it.label.length > SearchTopHit.MIN_CHARS } ?: return null
         val query = hit.label.take(SearchTopHit.MIN_CHARS)
         val results = buildList {
-            if (prefs.searchCalculator) add(calculation(context))
+            if (prefs.search.searchCalculator) add(calculation(context))
             add(SearchResult.App(hit, listOf(query.indices)))
             apps.filter { it != hit }.take(columns * APP_ROWS).mapTo(this) { SearchResult.App(it) }
             // Another app's shortcut: the top hit's card lists its own.
             addAll(others(context, viewModel, prefs, apps.firstOrNull { it.packageName != hit.packageName } ?: hit))
             addAll(asked(context, prefs))
-            if (prefs.searchWeb) add(SearchResult.Web(query, WebEngine.of(prefs)))
+            if (prefs.search.searchWeb) add(SearchResult.Web(query, WebEngine.of(prefs)))
         }
         val own = if (SearchTopHit.showsShortcuts(prefs)) {
             TopHitShortcuts.read(viewModel.appCatalog(), hit)
@@ -102,8 +102,8 @@ internal object SearchPreviewSamples {
     ): Empty {
         val apps = viewModel.visibleApps()
         return Empty(
-            shortcuts = if (prefs.searchShortcuts) SuggestedShortcuts.pills(viewModel) else emptyList(),
-            frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, columns) else emptyList(),
+            shortcuts = if (prefs.search.searchShortcuts) SuggestedShortcuts.pills(viewModel) else emptyList(),
+            frequent = if (prefs.search.searchRecentApps) viewModel.suggestedApps(tab, columns) else emptyList(),
             recents = if (com.jwlei.nebula.ui.RecentSearches.kept(prefs)) {
                 apps.take(RECENT_QUERIES).map { it.label.lowercase() }
             } else {
@@ -124,7 +124,7 @@ internal object SearchPreviewSamples {
     // Quick actions' timer and a page of the phone's settings, from the real
     // providers: none where the phone has no app for it, as in search.
     private fun asked(context: Context, prefs: LauncherPrefs): List<SearchResult> = buildList {
-        val finds = SearchBarConfig.decode(prefs.searchBarConfig).finds
+        val finds = SearchBarConfig.decode(prefs.search.searchBarConfig).finds
         if (finds.actions) {
             val timer = context.getString(R.string.quick_words_timer).substringBefore(',').trim()
             addAll(QuickActionProvider(context).search("$timer $SAMPLE_MINUTES"))
@@ -142,22 +142,22 @@ internal object SearchPreviewSamples {
         prefs: LauncherPrefs,
         app: LaunchableApp
     ): List<SearchResult> = buildList {
-        if (prefs.searchCards) {
+        if (prefs.search.searchCards) {
             viewModel.feedCards().firstOrNull { it.enabled && it.name.isNotBlank() }?.let { add(SearchResult.Card(it)) }
         }
-        if (prefs.searchFolders) {
+        if (prefs.search.searchFolders) {
             add(SearchResult.Folder(null, SAMPLE_ID, context.getString(R.string.search_demo_folder), null))
         }
-        if (prefs.searchShortcuts) {
+        if (prefs.search.searchShortcuts) {
             val label = context.getString(R.string.search_demo_shortcut)
             val icon = viewModel.appCatalog().iconFor(app)
             add(SearchResult.Shortcut(app.packageName, SAMPLE_ID, label, app.userSerial, icon, appName = app.label))
         }
-        if (prefs.searchContacts) {
+        if (prefs.search.searchContacts) {
             val name = context.getString(R.string.search_demo_contact)
             // With a number, a card's call and message buttons show; it is
             // never said or dialled here.
-            val number = "".takeIf { prefs.searchContactCards }
+            val number = "".takeIf { prefs.search.searchContactCards }
             add(SearchResult.Contact(0L, SAMPLE_ID, name, LetterTileDrawable(name.first()), number))
         }
     }

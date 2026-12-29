@@ -26,14 +26,14 @@ object SearchMarks {
     // False with every provider unticked, or web search off: there is no
     // "Search with" to show.
     fun hasProviders(prefs: LauncherPrefs?): Boolean =
-        prefs?.searchWeb != false && SearchTarget.configured(prefs).isNotEmpty() &&
+        prefs?.search?.searchWeb != false && SearchTarget.configured(prefs).isNotEmpty() &&
             chipsFor(prefs).isNotEmpty()
 
     // The web engine leads, so a web search stays reachable even when Google is
     // not one of the chips.
     fun chipsFor(prefs: LauncherPrefs?): List<SearchTarget> {
         val configured = SearchTarget.configured(prefs)
-        val engine = when (prefs?.searchWebProvider ?: WebProvider.GOOGLE) {
+        val engine = when (prefs?.search?.searchWebProvider ?: WebProvider.GOOGLE) {
             WebProvider.GOOGLE -> SearchChip.GOOGLE
             else -> null
         }
@@ -45,7 +45,8 @@ object SearchMarks {
     // Nebula: whether the web engine is among the marks: Google alone has one,
     // and not while its app is private. Without, a web search needs its row.
     fun marksEngine(prefs: LauncherPrefs?): Boolean =
-        (prefs?.searchWebProvider ?: WebProvider.GOOGLE) == WebProvider.GOOGLE && SearchChip.GOOGLE in chipsFor(prefs)
+        (prefs?.search?.searchWebProvider ?: WebProvider.GOOGLE) == WebProvider.GOOGLE &&
+        SearchChip.GOOGLE in chipsFor(prefs)
 
     fun entries(
         context: Context,

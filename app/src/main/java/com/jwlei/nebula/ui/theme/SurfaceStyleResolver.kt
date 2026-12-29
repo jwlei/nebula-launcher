@@ -132,8 +132,8 @@ object Styles {
                     prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
                     prefs.settingsColors.name,
                     AccentTheme.accentKey(prefs), prefs.drawer.drawerBgOpacity,
-                    prefs.dock.dockBgOpacity, prefs.icons.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
-                    SystemColors.sample(context),
+                    prefs.dock.dockBgOpacity, prefs.icons.themedIcons, prefs.search.searchBarConfig,
+                    wallpaperGeneration, SystemColors.sample(context),
                     BlurFallback.floored(prefs, BlurFallback.canBlur()),
                     BlurFallback.searchFloored(prefs, BlurFallback.canBlur()),
                     DrawerExtras.of(prefs).dock.background
@@ -337,7 +337,7 @@ object Styles {
         blankFollows: Boolean
     ): Map<SurfaceId, SurfaceStyle> {
         if (!prefs.icons.themedIcons || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return styles
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
         return listOf(
             SurfaceId.SEARCH_BAR to bars.desktop.glass,
             SurfaceId.DRAWER_SEARCH_BAR to bars.drawer.glass

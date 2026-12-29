@@ -76,9 +76,11 @@ class RenamedClassesTest {
                         DrawerDock(enabled = true, entries = mapOf(DrawerDock.SHARED to listOf("app:$key")))
                     ).encode()
                 ),
-                hiddenApps = setOf(key),
-                searchBarWidgetId = 5,
-                searchBarWidgetProvider = widget
+                search = SearchPrefs(
+                    searchBarWidgetId = 5,
+                    searchBarWidgetProvider = widget
+                ),
+                hiddenApps = setOf(key)
             )
         ) { copy(favorites = listOf(Favorite(app = key), Favorite(widget = FavoriteWidget(4, widget)))) }
 

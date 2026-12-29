@@ -2219,7 +2219,7 @@ class SettingsActivity : AppCompatActivity() {
         val prefs = viewModel.state.value.prefs
         val input = EditText(this).apply {
             hint = getString(R.string.search_web_custom_url)
-            setText(prefs.searchWebCustomUrl.ifEmpty { "https://" })
+            setText(prefs.search.searchWebCustomUrl.ifEmpty { "https://" })
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
             setSingleLine()
         }

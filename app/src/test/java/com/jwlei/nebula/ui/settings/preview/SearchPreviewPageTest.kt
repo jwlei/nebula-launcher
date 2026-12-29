@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui.settings.preview
 
 import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.search.CustomSearchChip
 import com.jwlei.nebula.search.SearchResult
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -23,15 +24,15 @@ class SearchPreviewPageTest {
 
     @Test
     fun aChangedSettingBringsUpTheStateItIsAbout() {
-        val empty = start.copy(searchRecentApps = !start.searchRecentApps)
+        val empty = start.withSearch { copy(searchRecentApps = !start.search.searchRecentApps) }
         page.follow(empty)
         assertFalse(page.typing)
 
-        val typed = empty.copy(searchCalculator = !start.searchCalculator)
+        val typed = empty.withSearch { copy(searchCalculator = !start.search.searchCalculator) }
         page.follow(typed)
         assertTrue(page.typing)
 
-        page.follow(typed.copy(searchWindowHint = !start.searchWindowHint))
+        page.follow(typed.withSearch { copy(searchWindowHint = !start.search.searchWindowHint) })
         assertFalse(page.typing)
     }
 
@@ -39,7 +40,9 @@ class SearchPreviewPageTest {
     @Test
     fun whatElseSearchFindsBringsUpTheResults() {
         page.pick(typing = false)
-        page.follow(start.copy(searchBarConfig = SearchBarConfig(finds = SearchFinds(actions = false)).encode()))
+        page.follow(start.withSearch {
+            copy(searchBarConfig = SearchBarConfig(finds = SearchFinds(actions = false)).encode())
+        })
         assertTrue(page.typing)
     }
 
@@ -48,7 +51,7 @@ class SearchPreviewPageTest {
     fun anOwnProviderBringsUpTheResults() {
         page.pick(typing = false)
         val own = listOf(CustomSearchChip("Books", "https://example.org/?q=%s"))
-        page.follow(start.copy(searchBarConfig = SearchBarConfig(providers = own).encode()))
+        page.follow(start.withSearch { copy(searchBarConfig = SearchBarConfig(providers = own).encode()) })
         assertTrue(page.typing)
         assertEquals(SearchPart.WEB, page.about)
     }
@@ -56,7 +59,7 @@ class SearchPreviewPageTest {
     @Test
     fun aPickedStateStaysThroughASettingBothShow() {
         page.pick(typing = false)
-        page.follow(start.copy(searchShortcuts = !start.searchShortcuts))
+        page.follow(start.withSearch { copy(searchShortcuts = !start.search.searchShortcuts) })
         assertFalse(page.typing)
     }
 
@@ -71,10 +74,12 @@ class SearchPreviewPageTest {
     @Test
     fun itSaysWhatTheLastChangeIsAbout() {
         assertNull(page.about)
-        val contacts = start.copy(searchContacts = !start.searchContacts)
+        val contacts = start.withSearch { copy(searchContacts = !start.search.searchContacts) }
         page.follow(contacts)
         assertEquals(SearchPart.CONTACT, page.about)
-        page.follow(contacts.copy(searchCalculator = !start.searchCalculator, searchFolders = !start.searchFolders))
+        page.follow(contacts.withSearch {
+            copy(searchCalculator = !start.search.searchCalculator, searchFolders = !start.search.searchFolders)
+        })
         assertNull(page.about)
     }
 
@@ -82,7 +87,7 @@ class SearchPreviewPageTest {
     fun theTopResultsSwitchesAreAboutItAndNotTheOtherFinds() {
         fun after(finds: SearchFinds): SearchPart? = SearchPreviewPage().apply {
             follow(start)
-            follow(start.copy(searchBarConfig = SearchBarConfig(finds = finds).encode()))
+            follow(start.withSearch { copy(searchBarConfig = SearchBarConfig(finds = finds).encode()) })
         }.about
         assertEquals(SearchPart.TOP_HIT, after(SearchFinds(topCard = false)))
         assertEquals(SearchPart.TOP_HIT, after(SearchFinds(topShortcuts = false)))

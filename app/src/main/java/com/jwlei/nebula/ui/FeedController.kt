@@ -752,7 +752,7 @@ class FeedController(
         // the key: restyling the search bar never reached the feed's.
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.searchBarConfig,
+            prefs.search.searchBarConfig,
             prefs.feedBarButtons, prefs.icons.themedIcons, prefs.feedShadeColor,
             // Its text is the drawer's, which turns to the wallpaper's below
             // a third opaque.
@@ -777,7 +777,7 @@ class FeedController(
         // buttons (feedBarButtons).
         val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
         pane.feedSearchBar.apply(
-            SearchBarConfig.decode(prefs.searchBarConfig).desktop.copy(chips = buttons),
+            SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.copy(chips = buttons),
             resolved.of(SurfaceId.SEARCH_BAR),
             com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
         )

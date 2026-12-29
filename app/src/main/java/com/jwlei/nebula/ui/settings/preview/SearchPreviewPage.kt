@@ -45,33 +45,36 @@ class SearchPreviewPage {
     }
 
     private fun ofTyping(prefs: LauncherPrefs): List<Any?> = listOf(
-        prefs.searchCalculator, prefs.searchContacts, prefs.searchContactCards, prefs.searchFolders,
-        prefs.searchCards, prefs.searchAppsOneRow, prefs.searchWeb, prefs.searchWebProvider, prefs.searchChips,
-        providers(prefs),
+        prefs.search.searchCalculator, prefs.search.searchContacts, prefs.search.searchContactCards,
+        prefs.search.searchFolders,
+        prefs.search.searchCards, prefs.search.searchAppsOneRow, prefs.search.searchWeb,
+        prefs.search.searchWebProvider, prefs.search.searchChips, providers(prefs),
         finds(prefs)
     )
 
     private fun ofEmpty(prefs: LauncherPrefs): List<Any?> =
-        listOf(prefs.searchRecentApps, RecentSearches.kept(prefs), prefs.searchWindowHint)
+        listOf(prefs.search.searchRecentApps, RecentSearches.kept(prefs), prefs.search.searchWindowHint)
 
     private companion object {
         val parts = mapOf<SearchPart, (LauncherPrefs) -> Any?>(
-            SearchPart.CALCULATION to { it.searchCalculator },
-            SearchPart.CONTACT to { listOf(it.searchContacts, it.searchContactCards) },
-            SearchPart.FOLDER to { it.searchFolders },
-            SearchPart.CARD to { it.searchCards },
-            SearchPart.APPS to { it.searchAppsOneRow },
-            SearchPart.WEB to { listOf(it.searchWeb, it.searchWebProvider, it.searchChips, providers(it)) },
+            SearchPart.CALCULATION to { it.search.searchCalculator },
+            SearchPart.CONTACT to { listOf(it.search.searchContacts, it.search.searchContactCards) },
+            SearchPart.FOLDER to { it.search.searchFolders },
+            SearchPart.CARD to { it.search.searchCards },
+            SearchPart.APPS to { it.search.searchAppsOneRow },
+            SearchPart.WEB to {
+                listOf(it.search.searchWeb, it.search.searchWebProvider, it.search.searchChips, providers(it))
+            },
             SearchPart.FINDS to { finds(it).let { of -> listOf(of.actions, of.phoneSettings) } },
             SearchPart.TOP_HIT to { finds(it).let { of -> listOf(of.topCard, of.topShortcuts) } },
-            SearchPart.SHORTCUT to { it.searchShortcuts },
+            SearchPart.SHORTCUT to { it.search.searchShortcuts },
             SearchPart.RECENT to { RecentSearches.kept(it) }
         )
 
-        fun finds(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.searchBarConfig).finds
+        fun finds(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.search.searchBarConfig).finds
 
         // The user's own, kept with the bars' setup too.
-        fun providers(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.searchBarConfig).providers
+        fun providers(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.search.searchBarConfig).providers
     }
 }
 

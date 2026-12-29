@@ -15,6 +15,7 @@ import com.jwlei.nebula.data.ThemedIconLook
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withLabels
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.modes.Favorite
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.ui.DockBgStyle
@@ -103,8 +104,8 @@ class ThemeFilesTest {
         assertEquals("#FF112233", list.letters.color)
         assertEquals("#FF445566", after.labels.labelColor)
         assertEquals(
-            SearchBarConfig.decode(mine.searchBarConfig).desktop.placement,
-            SearchBarConfig.decode(after.searchBarConfig).desktop.placement
+            SearchBarConfig.decode(mine.search.searchBarConfig).desktop.placement,
+            SearchBarConfig.decode(after.search.searchBarConfig).desktop.placement
         )
     }
 
@@ -112,21 +113,23 @@ class ThemeFilesTest {
     // drawer's dock has a background, go with a theme.
     @Test
     fun aThemeCarriesTheCorners() {
-        val bars = SearchBarConfig.decode(LauncherPrefs().searchBarConfig)
+        val bars = SearchBarConfig.decode(LauncherPrefs().search.searchBarConfig)
         val dock = DrawerExtras().dock.copy(radiusDp = 6, background = false)
         val shaped = styled()
-            .copy(
-                searchBarConfig = bars.copy(
-                desktop = bars.desktop.copy(radius = 4), drawer = bars.drawer.copy(radius = 10)
-            ).encode()
-            )
             .withDock { copy(dockBgPill = false, dockBgRadius = 9) }
+            .withSearch {
+                copy(
+                    searchBarConfig = bars.copy(
+                        desktop = bars.desktop.copy(radius = 4), drawer = bars.drawer.copy(radius = 10)
+                    ).encode()
+                )
+            }
             .withDrawer { copy(drawerExtras = DrawerExtras(dock = dock).encode()) }
         val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Square")))!!
 
         val after = worn(LauncherPrefs(), theme)
         assertEquals(9, DockPill.cornerDp(after))
-        val worn = SearchBarConfig.decode(after.searchBarConfig)
+        val worn = SearchBarConfig.decode(after.search.searchBarConfig)
         assertEquals(listOf(4, 10), listOf(worn.desktop.radius, worn.drawer.radius))
         val drawerDock = DrawerExtras.of(after).dock
         assertEquals(listOf(6, false), listOf(drawerDock.radiusDp, drawerDock.background))

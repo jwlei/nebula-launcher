@@ -34,7 +34,7 @@ object BarPieceSync {
     // The bar is the grid home screen's: a style with its own search has none.
     fun seen(prefs: LauncherPrefs, model: LauncherModel): Seen? {
         if (HomeScreens.mode(prefs) != LauncherMode.GRID) return null
-        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val free = SearchBarPlacement.fromName(bar.placement) == SearchBarPlacement.WIDGET
         return Seen(wants = bar.isShown && free, has = model.items.any { it.homePiece == HomePiece.BAR })
     }

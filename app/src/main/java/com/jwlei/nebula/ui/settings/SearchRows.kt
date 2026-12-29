@@ -14,7 +14,7 @@ object SearchRows {
     // or gesture starts it.
     fun web(viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_web_bar,
-        get = { it.searchWeb },
+        get = { it.search.searchWeb },
         set = { viewModel.set(Pref.searchWeb, it) }
     ).searchableBy(R.string.search_web_keywords)
 
@@ -40,7 +40,7 @@ object SearchRows {
     // the keyboard learns from searches. Stored as it was.
     fun keyboardLearns(viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_keyboard_learns,
-        get = { !it.searchPrivateKeyboard },
+        get = { !it.search.searchPrivateKeyboard },
         set = { on -> viewModel.write(RecentSearches.learning(viewModel.state.value.prefs, on)) },
         subtitle = R.string.search_keyboard_learns_summary
     ).searchableBy(R.string.search_keyboard_learns_keywords)
@@ -58,7 +58,7 @@ object SearchRows {
 
     private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
         listOf(
-            PrefWrite(Pref.searchBarConfig, row.searchBarConfig),
+            PrefWrite(Pref.searchBarConfig, row.search.searchBarConfig),
             PrefWrite(Pref.drawerSearchShow, row.drawer.drawerSearchShow)
         )
     )

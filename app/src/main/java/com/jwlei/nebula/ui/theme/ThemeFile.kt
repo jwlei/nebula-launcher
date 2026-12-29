@@ -117,7 +117,7 @@ data class Corners(
 
     companion object {
         fun of(prefs: LauncherPrefs): Corners {
-            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+            val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
             val dock = DrawerExtras.of(prefs).dock
             val corner = DockPill.cornerDp(prefs)
             return Corners(
@@ -243,7 +243,7 @@ object ThemeFiles {
     // The look those settings draw, under that name.
     fun of(prefs: LauncherPrefs, name: String): ThemeFile {
         val stored = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, prefs) }
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
         return ThemeFile(
             nebulaTheme = FORMAT,
             name = clean(name),
@@ -271,7 +271,7 @@ object ThemeFiles {
         ).spacing
         // Nebula: a shadow the theme has none for stays the phone's (SurfaceShadow).
         val shadows = StyleConfig.decode(prefs.styleConfig).shadows + theme.style.shadows
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
         val glazed = bars.copy(
             desktop = bars.desktop.withGlass(theme.homeBar.stored()).copy(alpha = theme.homeBarAlpha.coerceIn(0f, 1f)),
             drawer = bars.drawer.withGlass(theme.drawerBar.stored())

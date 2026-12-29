@@ -125,9 +125,9 @@ class LauncherSystemTest {
             val replacement = resumedLauncher()
             assertNotSame(original, replacement)
             withTimeout(WAIT_MS) {
-                while (store.snapshot().searchBarWidgetProvider != provider.flattenToString()) delay(50)
+                while (store.snapshot().search.searchBarWidgetProvider != provider.flattenToString()) delay(50)
             }
-            val saved = store.snapshot().searchBarWidgetId
+            val saved = store.snapshot().search.searchBarWidgetId
             assertTrue(saved !in originalIds && manager.getAppWidgetInfo(saved)?.provider == provider)
             withTimeout(WAIT_MS) {
                 while (manager.getAppWidgetOptions(saved).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) !in 1..56) {
@@ -135,8 +135,8 @@ class LauncherSystemTest {
                 }
             }
         } finally {
-            store.set(Pref.searchBarConfig, before.searchBarConfig)
-            store.setSearchBarWidget(before.searchBarWidgetId, before.searchBarWidgetProvider)
+            store.set(Pref.searchBarConfig, before.search.searchBarConfig)
+            store.setSearchBarWidget(before.search.searchBarWidgetId, before.search.searchBarWidgetProvider)
             host.appWidgetIds.filterNot(originalIds::contains).forEach(host::deleteAppWidgetId)
             shell("appwidget revokebind --package ${context.packageName} --user 0")
         }

@@ -10,7 +10,7 @@ internal object SearchGrowUp {
 
     fun inDrawer(prefs: LauncherPrefs): Boolean =
         DrawerSearchRow.fieldPlacement(prefs) == DrawerBarPlacement.BOTTOM &&
-            SearchBarConfig.decode(prefs.searchBarConfig).drawer.resultsUp
+            SearchBarConfig.decode(prefs.search.searchBarConfig).drawer.resultsUp
 
     // header: a row that names those after it. named: a row a header names.
     // A header with none after it stays where it is.

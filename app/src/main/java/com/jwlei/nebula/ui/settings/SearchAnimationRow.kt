@@ -22,7 +22,7 @@ internal object SearchAnimationRow {
         }
     ) { picked ->
         viewModel.set(
-            Pref.searchBarConfig, SearchWindowAnimation.with(viewModel.state.value.prefs.searchBarConfig, picked)
+            Pref.searchBarConfig, SearchWindowAnimation.with(viewModel.state.value.prefs.search.searchBarConfig, picked)
         )
     }
         .describedBy(R.string.search_window_animation_how).searchableBy(R.string.search_window_animation_keywords)

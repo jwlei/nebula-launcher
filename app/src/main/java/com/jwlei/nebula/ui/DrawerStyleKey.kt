@@ -17,8 +17,8 @@ object DrawerStyleKey {
         prefs.drawer.drawerBgOpacity, prefs.drawer.drawerBgBlur,
         prefs.drawer.drawerFastScroller,
         prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.icons.themedIcons,
-        prefs.searchBarConfig, prefs.drawer.drawerTabBar, prefs.drawer.drawerTabStyle, prefs.drawer.drawerTabAlign,
-        prefs.drawer.drawerScrubberColor,
+        prefs.search.searchBarConfig, prefs.drawer.drawerTabBar, prefs.drawer.drawerTabStyle,
+        prefs.drawer.drawerTabAlign, prefs.drawer.drawerScrubberColor,
         prefs.drawer.drawerActionButtons, prefs.drawer.drawerTransition,
         prefs.drawer.drawerInfiniteScroll, prefs.drawer.drawerPageEffect,
         // The scrubber's visibility and direction follow the sort.

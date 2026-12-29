@@ -1,6 +1,8 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
+import com.jwlei.nebula.data.withSearch
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,18 +24,20 @@ class SearchTopHitTest {
 
     @Test
     fun itsCardHasShortcutsUnlessEitherSwitchIsOff() {
-        val prefs = LauncherPrefs(searchShortcuts = true)
+        val prefs = LauncherPrefs(search = SearchPrefs(searchShortcuts = true))
         val cardOff = SearchBarConfig(finds = SearchFinds(topShortcuts = false)).encode()
 
         assertTrue(SearchTopHit.showsShortcuts(prefs))
-        assertFalse(SearchTopHit.showsShortcuts(prefs.copy(searchBarConfig = cardOff)))
-        assertFalse(SearchTopHit.showsShortcuts(prefs.copy(searchShortcuts = false)))
+        assertFalse(SearchTopHit.showsShortcuts(prefs.withSearch { copy(searchBarConfig = cardOff) }))
+        assertFalse(SearchTopHit.showsShortcuts(prefs.withSearch { copy(searchShortcuts = false) }))
     }
 
     // A setup saved before the switch was there keeps the shortcuts.
     @Test
     fun aSetupThatDoesNotNameTheSwitchHasThemShown() {
-        val older = LauncherPrefs(searchShortcuts = true, searchBarConfig = """{"finds":{"actions":false}}""")
+        val older = LauncherPrefs(
+            search = SearchPrefs(searchShortcuts = true, searchBarConfig = """{"finds":{"actions":false}}""")
+        )
 
         assertTrue(SearchTopHit.showsShortcuts(older))
     }
@@ -42,6 +46,6 @@ class SearchTopHitTest {
     fun theCardShowsUntilItsSwitchIsOff() {
         val off = SearchBarConfig(finds = SearchFinds(topCard = false)).encode()
         assertTrue(SearchTopHit.showsCard(LauncherPrefs()))
-        assertFalse(SearchTopHit.showsCard(LauncherPrefs(searchBarConfig = off)))
+        assertFalse(SearchTopHit.showsCard(LauncherPrefs(search = SearchPrefs(searchBarConfig = off))))
     }
 }

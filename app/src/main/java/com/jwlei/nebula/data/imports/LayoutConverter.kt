@@ -14,6 +14,7 @@ import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.gesture.ActionShortcut
 import com.jwlei.nebula.gesture.GestureAction
@@ -145,11 +146,11 @@ internal object LayoutConverter {
             val windowed = layout.folderWindow?.appliedTo(looked) ?: looked
             val iconed = layout.iconLook?.appliedTo(windowed) ?: windowed
             val search = layout.searchPlacement?.let { placement ->
-                val bars = SearchBarConfig.decode(base.searchBarConfig)
+                val bars = SearchBarConfig.decode(base.search.searchBarConfig)
                 bars.copy(desktop = bars.desktop.copy(placement = placement.name)).encode()
             }
             return iconed
-                .copy(searchBarConfig = search ?: base.searchBarConfig)
+                .withSearch { copy(searchBarConfig = search ?: base.search.searchBarConfig) }
                 .withHome {
                     copy(
                         gridCols = cols,

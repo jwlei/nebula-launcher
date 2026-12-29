@@ -26,6 +26,7 @@ import com.jwlei.nebula.data.withHome
 import com.jwlei.nebula.data.withIcons
 import com.jwlei.nebula.data.withIndex
 import com.jwlei.nebula.data.withLabels
+import com.jwlei.nebula.data.withSearch
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.BadgeStyle
@@ -322,14 +323,14 @@ object SettingsCatalogue {
         fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) {
             viewModel.set(
                 Pref.searchBarConfig,
-                SearchBarPrefs.withDesktopBar(viewModel.state.value.prefs, change).searchBarConfig
+                SearchBarPrefs.withDesktopBar(viewModel.state.value.prefs, change).search.searchBarConfig
             )
         }
 
         fun editDrawerBar(change: (DrawerSearchBarConfig) -> DrawerSearchBarConfig) {
             viewModel.set(
                 Pref.searchBarConfig,
-                SearchBarPrefs.withDrawerBar(viewModel.state.value.prefs, change).searchBarConfig
+                SearchBarPrefs.withDrawerBar(viewModel.state.value.prefs, change).search.searchBarConfig
             )
         }
 
@@ -447,7 +448,7 @@ object SettingsCatalogue {
     private val dockOn: (LauncherPrefs) -> Boolean = { HomeScreens.onHome(it).dock.dockEnabled }
     private val dockOff: (LauncherPrefs) -> Boolean = { !dockOn(it) }
     // The engine and its chips matter while search reaches the web.
-    private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.searchWeb }
+    private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.search.searchWeb }
 
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
@@ -533,13 +534,13 @@ object SettingsCatalogue {
         // The choice already shown writes nothing: a bar still stored as
         // Below dock stays so until another place is picked.
         val desktopBarPlacement = { title: Int ->
-            val replaced = viewModel.state.value.prefs.searchBarWidgetId != 0
+            val replaced = viewModel.state.value.prefs.search.searchBarWidgetId != 0
             rows.choice(
                 title, SearchBarPlacement.OFFERED.filterNot { it == SearchBarPlacement.WIDGET && replaced },
                 { SearchBarPrefs.desktopBar(it).place.offered }, { EnumLabels.offered(it) }
             ) { placement ->
                 val free = placement == SearchBarPlacement.WIDGET
-                val stands = viewModel.state.value.prefs.searchBarWidgetId != 0
+                val stands = viewModel.state.value.prefs.search.searchBarWidgetId != 0
                 rows.editDesktopBar {
                     if (it.place.offered == placement || free && stands) it else it.placedAt(placement)
                 }
@@ -1245,7 +1246,7 @@ object SettingsCatalogue {
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,
-                    { it.searchWebProvider },
+                    { it.search.searchWebProvider },
                     { if (it == WebProvider.CUSTOM) context.getString(R.string.search_web_custom) else it.displayName }
                 ) {
                     if (it == WebProvider.CUSTOM) {
@@ -1256,10 +1257,10 @@ object SettingsCatalogue {
                 }.waitsOn(R.string.search_web_bar, webSearchOff),
                 SettingItem.Row(
                     R.string.search_web_custom_url,
-                    subtitle = { it.searchWebCustomUrl },
+                    subtitle = { it.search.searchWebCustomUrl },
                     onClick = { actions.editSearchUrl(false) }
                 ).hiddenWhen {
-                    dependsOn(R.string.search_web_provider, it.searchWebProvider != WebProvider.CUSTOM)
+                    dependsOn(R.string.search_web_provider, it.search.searchWebProvider != WebProvider.CUSTOM)
                 }.waitsOn(R.string.search_web_bar, webSearchOff),
                 SettingItem.Row(
                     R.string.search_with_sites,
@@ -1281,7 +1282,7 @@ object SettingsCatalogue {
                 // them and it is off until asked for.
                 SettingItem.Toggle(
                     R.string.search_contacts,
-                    get = { it.searchContacts },
+                    get = { it.search.searchContacts },
                     set = { enabled ->
                         viewModel.set(Pref.searchContacts, enabled)
                         if (enabled) actions.onSearchContactsEnabled()
@@ -1290,33 +1291,33 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Toggle(
                     R.string.search_contact_cards,
-                    get = { it.searchContactCards },
+                    get = { it.search.searchContactCards },
                     set = { viewModel.set(Pref.searchContactCards, it) }
-                ).hiddenWhen { needsOn(R.string.search_contacts, !it.searchContacts) }.nested(),
+                ).hiddenWhen { needsOn(R.string.search_contacts, !it.search.searchContacts) }.nested(),
                 // Nebula (I2): what else a search finds, folded; the web's
                 // rows and contacts stay in view.
                 SettingsFold.head(R.string.search_also_finds) { prefs -> SearchFindsRows.summary(context, prefs) },
                 SettingItem.Toggle(
                     R.string.search_shortcuts,
-                    get = { it.searchShortcuts },
+                    get = { it.search.searchShortcuts },
                     set = { viewModel.set(Pref.searchShortcuts, it) },
                     subtitle = R.string.search_shortcuts_note
                 ).nested(),
                 SearchFindsRows.topShortcuts(viewModel).nested(2),
                 SettingItem.Toggle(
                     R.string.search_folders,
-                    get = { it.searchFolders },
+                    get = { it.search.searchFolders },
                     set = { viewModel.set(Pref.searchFolders, it) }
                 ).nested(),
                 SettingItem.Toggle(
                     R.string.search_cards,
-                    get = { it.searchCards },
+                    get = { it.search.searchCards },
                     set = { viewModel.set(Pref.searchCards, it) },
                     subtitle = R.string.search_cards_note
                 ).nested(),
                 SettingItem.Toggle(
                     R.string.search_calculator,
-                    get = { it.searchCalculator },
+                    get = { it.search.searchCalculator },
                     set = { viewModel.set(Pref.searchCalculator, it) }
                 ).nested(),
                 SearchFindsRows.quickActions(viewModel).nested(),
@@ -1340,20 +1341,20 @@ object SettingsCatalogue {
                 SearchFindsRows.topCard(viewModel),
                 SettingItem.Toggle(
                     R.string.search_apps_one_row,
-                    get = { it.searchAppsOneRow },
+                    get = { it.search.searchAppsOneRow },
                     set = { viewModel.set(Pref.searchAppsOneRow, it) },
                     subtitle = R.string.search_apps_one_row_note
                 ),
                 SettingItem.Toggle(
                     R.string.search_window_hint,
-                    get = { it.searchWindowHint },
+                    get = { it.search.searchWindowHint },
                     set = { viewModel.set(Pref.searchWindowHint, it) }
                 ),
                 // Kept under its old key and field: the recent apps row, and
                 // in WINDOW mode the tabs that took its place (#590).
                 SettingItem.Toggle(
                     R.string.search_suggested_apps,
-                    get = { it.searchRecentApps },
+                    get = { it.search.searchRecentApps },
                     set = { viewModel.set(Pref.searchRecentApps, it) },
                     subtitle = R.string.search_suggested_apps_note
                 ),
@@ -2681,25 +2682,25 @@ internal fun SettingItem.foundByOldName(button: SearchBarChip): SettingItem =
 // and previews: read one, or a prefs snapshot with one changed.
 internal object SearchBarPrefs {
     fun desktopBar(prefs: LauncherPrefs): DesktopSearchBarConfig =
-        SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
 
     fun withDesktopBar(
         prefs: LauncherPrefs,
         change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig
     ): LauncherPrefs {
-        val full = SearchBarConfig.decode(prefs.searchBarConfig)
-        return prefs.copy(searchBarConfig = full.copy(desktop = change(full.desktop)).encode())
+        val full = SearchBarConfig.decode(prefs.search.searchBarConfig)
+        return prefs.withSearch { copy(searchBarConfig = full.copy(desktop = change(full.desktop)).encode()) }
     }
 
     fun drawerBar(prefs: LauncherPrefs): DrawerSearchBarConfig =
-        SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
 
     fun withDrawerBar(
         prefs: LauncherPrefs,
         change: (DrawerSearchBarConfig) -> DrawerSearchBarConfig
     ): LauncherPrefs {
-        val full = SearchBarConfig.decode(prefs.searchBarConfig)
-        return prefs.copy(searchBarConfig = full.copy(drawer = change(full.drawer)).encode())
+        val full = SearchBarConfig.decode(prefs.search.searchBarConfig)
+        return prefs.withSearch { copy(searchBarConfig = full.copy(drawer = change(full.drawer)).encode()) }
     }
 }
 

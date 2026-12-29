@@ -19,9 +19,9 @@ sealed interface SearchTarget {
 
     companion object {
         fun configured(prefs: LauncherPrefs?): List<SearchTarget> {
-            val presets = SearchChip.decode(prefs?.searchChips.orEmpty())
+            val presets = SearchChip.decode(prefs?.search?.searchChips.orEmpty())
             // Nebula: kept with the search bars' setup.
-            val custom = SearchBarConfig.decode(prefs?.searchBarConfig.orEmpty()).providers
+            val custom = SearchBarConfig.decode(prefs?.search?.searchBarConfig.orEmpty()).providers
             return presets + custom.filter { it.enabled }
         }
     }

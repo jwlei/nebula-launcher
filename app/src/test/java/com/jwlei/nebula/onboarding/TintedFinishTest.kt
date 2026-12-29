@@ -100,7 +100,7 @@ class TintedFinishTest {
     private fun applied(finish: OnboardingChoices.Finish, prefs: LauncherPrefs): LauncherPrefs =
         LauncherPreferences.applied(prefs, finish.writes(prefs, night = false))
 
-    private fun bars(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.searchBarConfig)
+    private fun bars(prefs: LauncherPrefs) = SearchBarConfig.decode(prefs.search.searchBarConfig)
 
     // The tint the Tinted finish gave the bars up to v0.3.0.
     private fun tint(plate: Int, ink: Int): SurfaceStyle {

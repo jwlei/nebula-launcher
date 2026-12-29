@@ -1358,9 +1358,9 @@ class LauncherViewModel(
         }
         if (!repository.adoptRestoredWidgetIds(oldToNew, bound)) return false
         val prefs = preferences.snapshot()
-        val moved = oldToNew[prefs.searchBarWidgetId]
-        if (moved != null && bound(moved, prefs.searchBarWidgetProvider)) {
-            preferences.setSearchBarWidget(moved, prefs.searchBarWidgetProvider)
+        val moved = oldToNew[prefs.search.searchBarWidgetId]
+        if (moved != null && bound(moved, prefs.search.searchBarWidgetProvider)) {
+            preferences.setSearchBarWidget(moved, prefs.search.searchBarWidgetProvider)
         }
         val favorites = com.jwlei.nebula.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).home.homeScreens
         if (favorites != prefs.home.homeScreens) preferences.set(Pref.homeScreens, favorites)
@@ -1456,7 +1456,7 @@ class LauncherViewModel(
     // Nebula: the home search bar's settings, written back whole.
     fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) = set(
         Pref.searchBarConfig,
-        com.jwlei.nebula.ui.settings.SearchBarPrefs.withDesktopBar(state.value.prefs, change).searchBarConfig
+        com.jwlei.nebula.ui.settings.SearchBarPrefs.withDesktopBar(state.value.prefs, change).search.searchBarConfig
     )
 
     // The home search bar as a piece of the home screen that shows, a row
@@ -1738,7 +1738,7 @@ class LauncherViewModel(
     // The apps search matches: the drawer's and the unlocked private
     // space's, plus the hidden ones when the user wants them found.
     fun searchableApps(): List<LaunchableApp> =
-        (if (state.value.prefs.searchHiddenApps) appsForPicking() else visibleApps()) + privateApps()
+        (if (state.value.prefs.search.searchHiddenApps) appsForPicking() else visibleApps()) + privateApps()
 
     // Every app, hidden ones too, under the names the user gave them: what a
     // gesture or icon swipe can open.
@@ -2523,7 +2523,7 @@ class LauncherViewModel(
     // bar the user has already placed. Reads the store rather than the state
     // snapshot, which may not have loaded yet on the wizard's first frame.
     suspend fun placeDefaultSearchBar() {
-        val config = SearchBarConfig.decode(preferences.snapshot().searchBarConfig)
+        val config = SearchBarConfig.decode(preferences.snapshot().search.searchBarConfig)
         if (SearchBarPlacement.fromName(config.desktop.placement) != SearchBarPlacement.NONE) return
         preferences.set(Pref.searchBarConfig, config.copy(desktop = DesktopSearchBarConfig.FRESH).encode())
     }

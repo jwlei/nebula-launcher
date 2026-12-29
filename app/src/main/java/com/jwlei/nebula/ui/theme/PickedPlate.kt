@@ -46,7 +46,7 @@ object PickedPlate {
     // opacity of its own while its style sets none (SearchBarView). The home
     // dock's text is only read where its panel is on (LabelStyler).
     private fun shown(prefs: LauncherPrefs, id: SurfaceId, styled: Float?, alpha: Float): Float {
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
         return when (id) {
             SurfaceId.SEARCH_BAR ->
                 (styled ?: bars.desktop.alpha).takeIf { !bars.desktop.wireframe && isPlain(bars.desktop.glass) }

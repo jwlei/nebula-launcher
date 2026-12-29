@@ -24,7 +24,7 @@ internal object IndexPlaceRow {
         placed(context, viewModel, pickChoice, IndexButtonPlace::of) { place ->
             viewModel.set(
                 com.jwlei.nebula.data.Pref.searchBarConfig,
-                IndexButtonPlace.with(viewModel.state.value.prefs, place).searchBarConfig
+                IndexButtonPlace.with(viewModel.state.value.prefs, place).search.searchBarConfig
             )
         }.searchableBy(R.string.index_place_keywords).waitsOnIndex().nested()
 

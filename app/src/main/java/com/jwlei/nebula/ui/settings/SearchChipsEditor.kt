@@ -28,8 +28,8 @@ import com.jwlei.nebula.ui.settings.groups.RowDrag
 // dialog: the launcher's own providers on one card, the user's on another,
 // which are dragged into order by their handles.
 internal class SearchChipsEditor(private val context: Context, private val prefs: LauncherPrefs) {
-    private val selected = SearchChip.decode(prefs.searchChips).toMutableSet()
-    private val custom = SearchBarConfig.decode(prefs.searchBarConfig).providers.toMutableList()
+    private val selected = SearchChip.decode(prefs.search.searchChips).toMutableSet()
+    private val custom = SearchBarConfig.decode(prefs.search.searchBarConfig).providers.toMutableList()
     private val look = PickerLook.of(context, prefs)
     private val views = SheetPickBinding.inflate(LayoutInflater.from(context))
     private val rows = SearchChipRows(look, views.pickList)

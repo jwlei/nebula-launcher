@@ -1,6 +1,7 @@
 package com.jwlei.nebula.data.imports
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.WidgetPrefs
 import com.jwlei.nebula.data.withWidgets
 import com.jwlei.nebula.gesture.ActionShortcut
@@ -17,7 +18,9 @@ import org.junit.Test
 
 class HomeImportTest {
     private val bars = SearchBarConfig(DesktopSearchBarConfig.FRESH, DrawerSearchBarConfig(enabled = false))
-    private val base = LauncherPrefs(widgets = WidgetPrefs(widgetPadding = 12), searchBarConfig = bars.encode())
+    private val base = LauncherPrefs(
+        search = SearchPrefs(searchBarConfig = bars.encode()), widgets = WidgetPrefs(widgetPadding = 12)
+    )
     private val phone = LayoutConverter.Phone(
         installed = { pkg, _ -> pkg != "missing" },
         widgetPadding = { 8 }
@@ -44,10 +47,12 @@ class HomeImportTest {
         for ((value, placement) in placements) {
             val prefs = convert(prefs = mapOf("searchbar_placement" to value)).prefs
             val expected = bars.copy(desktop = bars.desktop.copy(placement = placement.name))
-            assertEquals(expected, SearchBarConfig.decode(prefs.searchBarConfig))
+            assertEquals(expected, SearchBarConfig.decode(prefs.search.searchBarConfig))
         }
-        assertEquals(bars.encode(), convert().prefs.searchBarConfig)
-        assertEquals(bars.encode(), convert(prefs = mapOf("searchbar_placement" to "unknown")).prefs.searchBarConfig)
+        assertEquals(bars.encode(), convert().prefs.search.searchBarConfig)
+        assertEquals(
+            bars.encode(), convert(prefs = mapOf("searchbar_placement" to "unknown")).prefs.search.searchBarConfig
+        )
     }
 
     @Test

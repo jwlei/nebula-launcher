@@ -46,7 +46,7 @@ internal class SheetGlass private constructor(
         val prefs = prefs()
         when (surface) {
             SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR ->
-                viewModel.set(Pref.searchBarConfig, edit.withGlass(prefs, glass).searchBarConfig)
+                viewModel.set(Pref.searchBarConfig, edit.withGlass(prefs, glass).search.searchBarConfig)
             else -> viewModel.setAll(edit.folderWrites(prefs, glass))
         }
     }
@@ -182,7 +182,7 @@ internal class SheetGlass private constructor(
         fun offered(surface: SurfaceId): Boolean = surface in SURFACES
 
         fun isDrawn(prefs: LauncherPrefs, surface: SurfaceId): Boolean {
-            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+            val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
             val glass = when (surface) {
                 SurfaceId.SEARCH_BAR -> IconGlass.fromName(bars.desktop.glass)
                 SurfaceId.DRAWER_SEARCH_BAR -> IconGlass.fromName(bars.drawer.glass)

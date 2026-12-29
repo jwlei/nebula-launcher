@@ -19,7 +19,7 @@ enum class SearchWindowAnimation {
 
     companion object {
         fun of(prefs: LauncherPrefs): SearchWindowAnimation =
-            SearchBarConfig.decode(prefs.searchBarConfig).windowAnimation
+            SearchBarConfig.decode(prefs.search.searchBarConfig).windowAnimation
 
         // The search bar settings with this choice in them.
         fun with(searchBarConfig: String, animation: SearchWindowAnimation): String =

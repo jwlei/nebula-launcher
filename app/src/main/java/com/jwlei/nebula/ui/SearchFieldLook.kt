@@ -57,14 +57,14 @@ internal object SearchFieldLook {
             barAlpha(config, bar) == OPAQUE
 
     fun elevation(view: View, prefs: LauncherPrefs, bar: ResolvedSurface): Float {
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         return if (lifted(prefs, config, bar)) view.dp(SearchWindowLook.BAR_SHADOW_DP) else 0f
     }
 
     // The window's bar is the home bar opened up: the same glass or fill,
     // radius, opacity (barAlpha), outline and shadow.
     fun background(view: View, prefs: LauncherPrefs, bar: ResolvedSurface): Drawable {
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val radius = view.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
         val alpha = barAlpha(config, bar)
         config.pane?.let { glass -> return GlassPillDrawable(glass, radius).also { it.alpha = alpha } }

@@ -57,13 +57,13 @@ object SearchUnify {
 
     // A backup's settings, carried as the store's are.
     fun carried(prefs: LauncherPrefs): LauncherPrefs {
-        val carried = carried(prefs.searchBarConfig, prefs.searchWeb) ?: return prefs
-        return prefs.copy(searchBarConfig = carried.config, searchWeb = carried.web)
+        val carried = carried(prefs.search.searchBarConfig, prefs.search.searchWeb) ?: return prefs
+        return prefs.withSearch { copy(searchBarConfig = carried.config, searchWeb = carried.web) }
     }
 
     object Migration : DataMigration<Preferences> {
         private fun of(values: Preferences) =
-            carried(values[CONFIG].orEmpty(), values[WEB] ?: LauncherPrefs().searchWeb)
+            carried(values[CONFIG].orEmpty(), values[WEB] ?: LauncherPrefs().search.searchWeb)
 
         override suspend fun shouldMigrate(currentData: Preferences): Boolean = of(currentData) != null
 

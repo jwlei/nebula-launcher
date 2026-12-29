@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.DrawerSearchBarConfig
 import com.jwlei.nebula.ui.SearchBarConfig
@@ -71,11 +72,11 @@ class PickedPlateTest {
             DesktopSearchBarConfig(alpha = 0.2f)
         )
         for (bar in home) {
-            val prefs = LauncherPrefs(searchBarConfig = SearchBarConfig(desktop = bar).encode())
+            val prefs = LauncherPrefs(search = SearchPrefs(searchBarConfig = SearchBarConfig(desktop = bar).encode()))
             assertNull(text(SurfaceId.SEARCH_BAR, prefs = prefs), "$bar")
         }
         for (bar in listOf(DrawerSearchBarConfig(filled = false), DrawerSearchBarConfig(glass = glass))) {
-            val prefs = LauncherPrefs(searchBarConfig = SearchBarConfig(drawer = bar).encode())
+            val prefs = LauncherPrefs(search = SearchPrefs(searchBarConfig = SearchBarConfig(drawer = bar).encode()))
             assertNull(text(SurfaceId.DRAWER_SEARCH_BAR, prefs = prefs), "$bar")
         }
     }

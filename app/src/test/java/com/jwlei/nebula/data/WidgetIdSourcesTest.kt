@@ -48,7 +48,10 @@ class WidgetIdSourcesTest {
         val model = LauncherModel(items = listOf(item), feedCards = listOf(FeedCard(id = "c", appWidgetId = 3)))
         val dock = DrawerDock(enabled = true).withAdded(null, DrawerDock.widgetKey(5))
         val prefs = HomeScreens.withList(
-            LauncherPrefs(drawer = DrawerPrefs(drawerExtras = DrawerExtras(dock).encode()), searchBarWidgetId = 6)
+            LauncherPrefs(
+                search = SearchPrefs(searchBarWidgetId = 6),
+                drawer = DrawerPrefs(drawerExtras = DrawerExtras(dock).encode())
+            )
         ) { copy(favorites = listOf(Favorite(widget = FavoriteWidget(4, "com.c/W")))) }
         assertEquals(setOf(1, 2, 3, 4, 5, 6), WidgetIdSources.referenced(model, prefs))
     }

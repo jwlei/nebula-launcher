@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,9 +25,9 @@ class NoticeRowTest {
 
     @Test
     fun itShowsOnlyWhileItIsTrue() {
-        val row = noticeRow("off") { !it.searchHiddenApps }
+        val row = noticeRow("off") { !it.search.searchHiddenApps }
 
-        assertTrue(row.shownIn(LauncherPrefs(searchHiddenApps = false)))
-        assertFalse(row.shownIn(LauncherPrefs(searchHiddenApps = true)))
+        assertTrue(row.shownIn(LauncherPrefs(search = SearchPrefs(searchHiddenApps = false))))
+        assertFalse(row.shownIn(LauncherPrefs(search = SearchPrefs(searchHiddenApps = true))))
     }
 }

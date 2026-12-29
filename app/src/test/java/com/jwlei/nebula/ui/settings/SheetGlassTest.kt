@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.FolderPrefs
 import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withFolders
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.theme.SurfaceId
 import kotlin.test.Test
@@ -21,8 +22,10 @@ class SheetGlassTest {
         val plain = LauncherPrefs(folders = FolderPrefs(folderGlass = IconGlass.OFF))
 
         assertEquals(emptyList(), drawn(plain))
-        assertEquals(listOf(SurfaceId.SEARCH_BAR), drawn(plain.copy(searchBarConfig = home.encode())))
-        assertEquals(listOf(SurfaceId.DRAWER_SEARCH_BAR), drawn(plain.copy(searchBarConfig = drawer.encode())))
+        assertEquals(listOf(SurfaceId.SEARCH_BAR), drawn(plain.withSearch { copy(searchBarConfig = home.encode()) }))
+        assertEquals(listOf(SurfaceId.DRAWER_SEARCH_BAR), drawn(plain.withSearch {
+            copy(searchBarConfig = drawer.encode())
+        }))
         assertEquals(listOf(SurfaceId.FOLDER), drawn(plain.withFolders { copy(folderGlass = IconGlass.CLEAR) }))
     }
 }

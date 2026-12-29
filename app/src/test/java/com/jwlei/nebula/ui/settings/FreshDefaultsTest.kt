@@ -39,7 +39,7 @@ class FreshDefaultsTest {
         assertEquals(started.paletteSource, fresh.paletteSource)
         assertEquals(
             DesktopSearchBarConfig.FRESH.placement,
-            SearchBarConfig.decode(fresh.searchBarConfig).desktop.placement
+            SearchBarConfig.decode(fresh.search.searchBarConfig).desktop.placement
         )
     }
 }

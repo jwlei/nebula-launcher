@@ -74,7 +74,9 @@ data class WebEngine(val provider: WebProvider, val customUrl: String = "") {
         const val QUERY_MARK = "%s"
 
         fun of(prefs: com.jwlei.nebula.data.LauncherPrefs?): WebEngine =
-            WebEngine(prefs?.searchWebProvider ?: WebProvider.GOOGLE, prefs?.searchWebCustomUrl.orEmpty())
+            WebEngine(
+                prefs?.search?.searchWebProvider ?: WebProvider.GOOGLE, prefs?.search?.searchWebCustomUrl.orEmpty()
+            )
 
         // An http or https address with a host.
         fun isUsableUrl(url: String): Boolean {

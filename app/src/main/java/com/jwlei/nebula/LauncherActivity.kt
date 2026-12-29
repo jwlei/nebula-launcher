@@ -1007,7 +1007,7 @@ class LauncherActivity :
         }.isSuccess
         if (listens) return
         // No recognizer to answer: the phone's own voice search instead.
-        if (viewModel.state.value.prefs.searchWeb) {
+        if (viewModel.state.value.prefs.search.searchWeb) {
             com.jwlei.nebula.ui.VoiceSearch.webSearch(this)
         } else {
             com.jwlei.nebula.ui.VoiceSearch.unavailable(this)
@@ -3266,7 +3266,8 @@ class LauncherActivity :
                     // of them (Hide, Make private, Edit or Rename from one of
                     // its own menus, an install) runs a showing query again.
                     if (last != null) {
-                        val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
+                        val searchOptionsChanged =
+                            last.prefs.search.searchShortcuts != state.prefs.search.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
                             last.prefs.lockedApps != state.prefs.lockedApps ||
                             last.prefs.privateAppsInSearch != state.prefs.privateAppsInSearch ||
@@ -3861,7 +3862,7 @@ class LauncherActivity :
     // Use the current margins and padding even on the first frame after
     // a settings change. The laid-out dock still has the old width then.
     private fun dockContentWidth(prefs: LauncherPrefs): Int {
-        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, bar), prefs.dock.dockEnabled)
         val share = slot != null && slot != BarSlot.TOP && phoneSideBySide(prefs)
         val shared = if (share) sharedRowPx(prefs) else null
@@ -3968,7 +3969,7 @@ class LauncherActivity :
             prefs.dock.dockBgPill, prefs.dock.dockMargin,
             prefs.dock.dockOverlay, com.jwlei.nebula.ui.EdgeShade.of(prefs),
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.icons.themedIcons,
-            prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
+            prefs.search.searchBarConfig, prefs.search.searchBarWidgetId, HomeScreens.mode(prefs),
             // Nebula: a restored bar widget waiting for its app is tried again as apps come.
             viewModel.state.value.iconGeneration.takeIf { widgets.searchBarWidgetWaits } ?: 0,
             prefs.dock.dockPaddingH, prefs.dock.dockPaddingV,
@@ -3995,7 +3996,7 @@ class LauncherActivity :
         // when the dock is off. TOP is pinned under the status bar whatever
         // the dock does. WIDGET has no slot: the bar is a piece of a home
         // screen page then (BarPiece).
-        val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val barConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dock.dockEnabled)
         val topBar = if (slot == BarSlot.TOP) {
             BottomChrome.topBar(resources.displayMetrics.density, systemInsets.top)
@@ -4851,7 +4852,7 @@ class LauncherActivity :
         menu.addRow(getString(R.string.search_bar_replace), R.drawable.ic_menu_resize) {
             widgets.showSearchWidgetPicker()
         }
-        if (viewModel.state.value.prefs.searchBarWidgetId != 0) {
+        if (viewModel.state.value.prefs.search.searchBarWidgetId != 0) {
             menu.addRow(getString(R.string.search_bar_restore), R.drawable.ic_menu_remove) {
                 widgets.restoreBuiltInSearchBar()
             }
@@ -4860,10 +4861,10 @@ class LauncherActivity :
         // widget is (BarPiece); its fixed place is kept for the way back. Not
         // for a widget standing in for the bar: the piece is the bar itself.
         // Nor on a locked home screen, which takes no new item.
-        if (viewModel.state.value.prefs.searchBarWidgetId == 0 && !desktopLocked) {
+        if (viewModel.state.value.prefs.search.searchBarWidgetId == 0 && !desktopLocked) {
             menu.addRow(getString(R.string.search_bar_place_free), R.drawable.ic_menu_fine_position) {
                 val state = viewModel.state.value
-                val bar = SearchBarConfig.decode(state.prefs.searchBarConfig).desktop
+                val bar = SearchBarConfig.decode(state.prefs.search.searchBarConfig).desktop
                 val from = SearchBarPlacement.fromName(bar.placement)
                 barSpot = state.currentPage to (from == SearchBarPlacement.TOP)
                 viewModel.editDesktopBar { it.placedAt(SearchBarPlacement.WIDGET) }

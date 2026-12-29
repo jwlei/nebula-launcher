@@ -581,7 +581,7 @@ class WidgetController(
     // the hosted view, or null when the built-in bar should show.
     fun bindSearchBarWidget(prefs: LauncherPrefs): View? {
         val slot = binding.desktopSearchWidget
-        val id = prefs.searchBarWidgetId
+        val id = prefs.search.searchBarWidgetId
         searchBarWidgetWaits = false
         if (id == 0) {
             if (slot.childCount > 0) slot.removeAllViews()
@@ -644,7 +644,7 @@ class WidgetController(
     }
 
     fun restoreBuiltInSearchBar() {
-        val id = viewModel.state.value.prefs.searchBarWidgetId
+        val id = viewModel.state.value.prefs.search.searchBarWidgetId
         viewModel.setSearchBarWidget(0, "", expectedId = id)
     }
 

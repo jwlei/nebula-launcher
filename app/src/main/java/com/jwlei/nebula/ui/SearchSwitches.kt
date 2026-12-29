@@ -16,15 +16,15 @@ import com.jwlei.nebula.search.WebSearchProvider
 internal object SearchSwitches {
 
     fun on(id: String, prefs: LauncherPrefs, hasCards: Boolean): Boolean = when (id) {
-        MathSearchProvider.ID -> prefs.searchCalculator
+        MathSearchProvider.ID -> prefs.search.searchCalculator
         // "Open in <app>" is a quick action too.
-        QuickActionProvider.ID, SiteAppProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.actions
-        PhoneSettingsProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.phoneSettings
-        ShortcutSearchProvider.ID -> prefs.searchShortcuts
-        FolderSearchProvider.ID -> prefs.searchFolders
-        CardSearchProvider.ID -> prefs.searchCards && hasCards
-        ContactSearchProvider.ID -> prefs.searchContacts
-        WebSearchProvider.ID -> prefs.searchWeb
+        QuickActionProvider.ID, SiteAppProvider.ID -> SearchBarConfig.decode(prefs.search.searchBarConfig).finds.actions
+        PhoneSettingsProvider.ID -> SearchBarConfig.decode(prefs.search.searchBarConfig).finds.phoneSettings
+        ShortcutSearchProvider.ID -> prefs.search.searchShortcuts
+        FolderSearchProvider.ID -> prefs.search.searchFolders
+        CardSearchProvider.ID -> prefs.search.searchCards && hasCards
+        ContactSearchProvider.ID -> prefs.search.searchContacts
+        WebSearchProvider.ID -> prefs.search.searchWeb
         else -> true
     }
 }

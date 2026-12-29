@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings.preview
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withSearch
 import com.jwlei.nebula.search.SearchResult
 
 // Nebula: what the search window's preview shows of a query's results at rest
@@ -30,7 +31,7 @@ internal object SearchPreviewFew {
     // Without the providers' marks under the results, but where they are what
     // the row is about.
     fun prefs(prefs: LauncherPrefs, about: SearchPart?): LauncherPrefs =
-        if (about == SearchPart.WEB) prefs else prefs.copy(searchWeb = false)
+        if (about == SearchPart.WEB) prefs else prefs.withSearch { copy(searchWeb = false) }
 
     private fun partOf(result: SearchResult): SearchPart? = when (result) {
         is SearchResult.Calculation -> SearchPart.CALCULATION

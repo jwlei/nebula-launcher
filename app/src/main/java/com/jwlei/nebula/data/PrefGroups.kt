@@ -3,6 +3,7 @@
 
 package com.jwlei.nebula.data
 
+import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerPageEffect
@@ -441,6 +442,61 @@ data class WidgetPrefs(
     val widgetCornerRadius: Int = 16
 )
 
+// Search, its window and the home screen's search bar.
+@Serializable
+data class SearchPrefs(
+    // Nebula: the wallpaper's blur behind the home screen's search bar, 0 =
+    // off (ui/backdrop).
+    val searchBarBgBlur: Int = 0,
+    // Nebula: off, search finds only what is on the phone: no web engine,
+    // no "Search with" row, and Enter never leaves for the web.
+    val searchWeb: Boolean = true,
+    // Global search: web engine (WebProvider name) and per-provider toggles.
+    val searchWebProvider: WebProvider = WebProvider.GOOGLE,
+    // The search URL for the Custom engine, %s where the query goes.
+    val searchWebCustomUrl: String = "",
+    val searchContacts: Boolean = false,
+    val searchShortcuts: Boolean = true,
+    // Folder names (workspace and drawer groups) as search results. Off by
+    // default.
+    val searchFolders: Boolean = false,
+    // Search window presentation: IMMERSIVE (full-screen, the original) or
+    // WINDOW (floating rounded card).
+    val searchWindowMode: SearchWindowMode = SearchWindowMode.IMMERSIVE,
+    // App results as one horizontal strip instead of vertical rows. On by
+    // default.
+    val searchAppsOneRow: Boolean = true,
+    // Contacts as cards with call/message actions instead of plain rows. On
+    // by default; it only matters once contact search is on.
+    val searchContactCards: Boolean = true,
+    // Custom cards match by name and render as full cards in the results.
+    val searchCards: Boolean = true,
+    val searchCalculator: Boolean = true,
+    // Apps hidden from the drawer still turn up in search. Off by default.
+    val searchHiddenApps: Boolean = false,
+    // Recent searches: kept and shown in the empty search window (#368).
+    val searchHistory: Boolean = true,
+    // The recently opened apps in the empty search window (#509).
+    val searchRecentApps: Boolean = true,
+    // Sets IME_FLAG_NO_PERSONALIZED_LEARNING on the search field. On by
+    // default.
+    val searchPrivateKeyboard: Boolean = true,
+    // The "Search" text in the search window's empty field (#324), as the
+    // drawer field's own switch. On by default.
+    val searchWindowHint: Boolean = true,
+    // Replace (the search-bar menu): an app widget standing in for the
+    // built-in desktop bar. 0 = the built-in bar. The id dies with the host,
+    // so a restore keeps the provider and re-binds.
+    val searchBarWidgetId: Int = 0,
+    val searchBarWidgetProvider: String = "",
+    // Which alternate-target chips the results row offers, in order
+    // (SearchChip names); "" = the built-in four, "NONE" = no presets.
+    val searchChips: String = "",
+    // Desktop/drawer search bar configuration as one JSON document (see
+    // ui/SearchBarConfig); "" = defaults (no desktop bar, local drawer filter).
+    val searchBarConfig: String = ""
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -463,3 +519,6 @@ inline fun LauncherPrefs.withBadge(change: BadgePrefs.() -> BadgePrefs): Launche
 
 inline fun LauncherPrefs.withWidgets(change: WidgetPrefs.() -> WidgetPrefs): LauncherPrefs =
     copy(widgets = widgets.change())
+
+inline fun LauncherPrefs.withSearch(change: SearchPrefs.() -> SearchPrefs): LauncherPrefs =
+    copy(search = search.change())

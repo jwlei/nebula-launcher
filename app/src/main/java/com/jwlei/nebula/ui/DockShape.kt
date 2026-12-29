@@ -44,7 +44,7 @@ internal object DockShape {
     // The edges of a dock that is on, in a row of its own: what the Dock
     // page's preview shows, and what its rows go by.
     fun edgesWhenOn(prefs: LauncherPrefs): Edges {
-        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         return edges(prefs, slot(barPlacement(prefs, bar), dockEnabled = true), sideBySide = false)
     }
 

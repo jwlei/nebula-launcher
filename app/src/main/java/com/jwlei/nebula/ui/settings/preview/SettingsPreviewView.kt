@@ -340,7 +340,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.EDIT -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.jwlei.nebula.ui.SearchBarPlacement.fromName(
-                    SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
+                    SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.placement
                 )
             ) {
                 com.jwlei.nebula.ui.SearchBarPlacement.TOP -> StageMap.TOP
@@ -511,7 +511,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             // Nebula: built whole by bind (SearchPreview); no slider on its page.
             PreviewKind.SEARCH -> Unit
             PreviewKind.SEARCH_BAR -> searchBarSurface?.let { surface ->
-                val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+                val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
                 // None leaves the strip empty, as the drawer's Hidden does.
                 searchBar?.visibility =
                     if (com.jwlei.nebula.ui.SearchBarPlacement.fromName(config.placement) ==
@@ -1246,7 +1246,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             marginEnd = dp(DRAWER_ICON_GAP_DP)
         })
         field.addView(TextView(context).apply {
-            if (SearchBarConfig.decode(prefs.searchBarConfig).drawer.hint) setText(R.string.drawer_search_hint)
+            if (SearchBarConfig.decode(prefs.search.searchBarConfig).drawer.hint) setText(R.string.drawer_search_hint)
             textSize = DRAWER_HINT_SP
             maxLines = 1
             setTextColor((DRAWER_HINT_ALPHA shl 24) or (surface.text and 0xFFFFFF))
@@ -1282,7 +1282,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun styleDrawerField(prefs: LauncherPrefs) {
         val surface = searchBarSurface ?: return
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
         val density = resources.displayMetrics.density
         val max = com.jwlei.nebula.ui.DrawerSearchBarConfig.MAX_RADIUS
         val glass = config.pane
@@ -1483,7 +1483,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val bar = searchBar ?: return
         val look = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         val cast = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
-        bar.apply(SearchBarConfig.decode(prefs.searchBarConfig).desktop, look, cast)
+        bar.apply(SearchBarConfig.decode(prefs.search.searchBarConfig).desktop, look, cast)
         val inset = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
         (bar.layoutParams as? MarginLayoutParams)?.let { room ->
             room.leftMargin = inset
@@ -1513,7 +1513,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.jwlei.nebula.ui.DockShape.edgesWhenOn(prefs)
 
     private fun dockBarSlot(prefs: LauncherPrefs): com.jwlei.nebula.ui.BottomChrome.BarSlot? {
-        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        val bar = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         return com.jwlei.nebula.ui.DockShape.slot(
             com.jwlei.nebula.ui.DockShape.barPlacement(prefs, bar), dockEnabled = true
         )

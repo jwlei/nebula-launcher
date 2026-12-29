@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.SearchPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -30,5 +31,6 @@ class SearchWindowAnimationTest {
         assertEquals(12, SearchBarConfig.decode(config).desktop.radius)
     }
 
-    private fun read(config: String) = SearchWindowAnimation.of(LauncherPrefs(searchBarConfig = config))
+    private fun read(config: String) =
+        SearchWindowAnimation.of(LauncherPrefs(search = SearchPrefs(searchBarConfig = config)))
 }

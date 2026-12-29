@@ -43,10 +43,10 @@ object SearchWindowLook {
     // keyboard is the one at the top.
     fun mode(prefs: LauncherPrefs): SearchWindowMode {
         val told = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
-        return if (prefs.searchWindowMode == SearchWindowMode.WINDOW_LOW && !told) {
+        return if (prefs.search.searchWindowMode == SearchWindowMode.WINDOW_LOW && !told) {
             SearchWindowMode.WINDOW
         } else {
-            prefs.searchWindowMode
+            prefs.search.searchWindowMode
         }
     }
 
@@ -123,9 +123,9 @@ object SearchWindowLook {
     private fun paintField(ui: ViewSearchOverlayBinding, prefs: LauncherPrefs, bar: ResolvedSurface) {
         val context = ui.root.context
         val hint = context.getString(R.string.search_hint)
-        ui.searchInput.hint = hint.takeIf { prefs.searchWindowHint }
+        ui.searchInput.hint = hint.takeIf { prefs.search.searchWindowHint }
         // With its hint off the field keeps its name for TalkBack, as the drawer's does.
-        ui.searchInput.contentDescription = hint.takeIf { !prefs.searchWindowHint }
+        ui.searchInput.contentDescription = hint.takeIf { !prefs.search.searchWindowHint }
         ui.searchInput.setTextColor(bar.text)
         ui.searchInput.setHintTextColor(ColorUtils.setAlphaComponent(bar.text, HINT_ALPHA))
         ui.searchGhost.setTextColor(ColorUtils.setAlphaComponent(bar.text, GHOST_ALPHA))

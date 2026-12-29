@@ -58,7 +58,7 @@ internal object ImportChanges {
             ),
             ImportChange.ICON_PACK to was.differs(now, { it.icons.iconPack }),
             ImportChange.SEARCH_BAR to was.differs(
-                now, { SearchBarConfig.decode(it.searchBarConfig).desktop.placement }
+                now, { SearchBarConfig.decode(it.search.searchBarConfig).desktop.placement }
             ),
             ImportChange.OVERLAP to was.differs(now, { it.widgets.widgetOverlap }, { it.home.overlapWhenPlacing })
         )

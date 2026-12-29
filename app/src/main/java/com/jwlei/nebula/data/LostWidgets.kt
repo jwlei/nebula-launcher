@@ -20,7 +20,7 @@ internal object LostWidgets {
         val placed = LauncherModes.itemsOf(model).flatMap(WidgetStacks::of).map { it.appWidgetId to it.provider } +
             model.feedCards.map { it.appWidgetId to it.widgetProvider } +
             FavoriteWidgets.of(prefs).map { it.id to it.provider } +
-            (prefs.searchBarWidgetId to prefs.searchBarWidgetProvider) +
+            (prefs.search.searchBarWidgetId to prefs.search.searchBarWidgetProvider) +
             DrawerExtras.of(prefs).dock.widgetIds().map { it to dockProvider(it) }
         return placed.mapNotNull { (id, provider) -> provider?.let { (id ?: 0) to it } }
             .filter { (id, provider) -> id > 0 && isLost(id, provider) }
@@ -52,10 +52,10 @@ internal object LostWidgets {
         val waiting = lost.filterKeys { it !in back }
         val remapped = FavoriteWidgets.remapped(prefs, back) { _, _ -> true }
         val favorites = FavoriteWidgets.withStaleCleared(remapped) { id, _ -> id !in waiting }
-        val bar = prefs.searchBarWidgetId
+        val bar = prefs.search.searchBarWidgetId
         val withBar = when (bar) {
-            in back -> favorites.copy(searchBarWidgetId = back.getValue(bar))
-            in waiting -> favorites.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
+            in back -> favorites.withSearch { copy(searchBarWidgetId = back.getValue(bar)) }
+            in waiting -> favorites.withSearch { copy(searchBarWidgetId = 0, searchBarWidgetProvider = "") }
             else -> favorites
         }
         val dock = DrawerExtras.of(prefs).dock

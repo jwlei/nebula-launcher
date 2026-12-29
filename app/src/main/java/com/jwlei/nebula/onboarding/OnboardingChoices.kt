@@ -72,7 +72,7 @@ internal object OnboardingChoices {
         // palette as the themed icons are, in the launcher's dark or light
         // as it is now.
         fun writes(prefs: LauncherPrefs, night: Boolean): List<PrefWrite<*>> {
-            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+            val bars = SearchBarConfig.decode(prefs.search.searchBarConfig)
             val glassed = bars.copy(
                 desktop = bars.desktop.withGlass(pane(bars.desktop.glassStored)),
                 drawer = bars.drawer.withGlass(pane(bars.drawer.glassStored))

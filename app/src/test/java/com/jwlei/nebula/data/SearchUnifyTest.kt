@@ -51,15 +51,19 @@ class SearchUnifyTest {
         assertNull(SearchUnify.carried("", web = true))
         assertNull(SearchUnify.carried("""{"drawer":{"placement":"BOTTOM"}}""", web = false))
         assertNull(SearchUnify.carried("not json", web = true))
-        val prefs = LauncherPrefs(searchBarConfig = """{"desktop":{"radius":4}}""", searchWeb = false)
+        val prefs = LauncherPrefs(
+            search = SearchPrefs(searchBarConfig = """{"desktop":{"radius":4}}""", searchWeb = false)
+        )
         assertEquals(prefs, SearchUnify.carried(prefs))
     }
 
     @Test
     fun aBackupIsCarriedAsTheStoreIs() {
-        val backup = LauncherPrefs(searchBarConfig = """{"desktop":{"web":false,"radius":4}}""", searchWeb = true)
+        val backup = LauncherPrefs(
+            search = SearchPrefs(searchBarConfig = """{"desktop":{"web":false,"radius":4}}""", searchWeb = true)
+        )
         val carried = SearchUnify.carried(backup)
-        assertFalse(carried.searchWeb)
-        assertEquals(4, SearchBarConfig.decode(carried.searchBarConfig).desktop.radius)
+        assertFalse(carried.search.searchWeb)
+        assertEquals(4, SearchBarConfig.decode(carried.search.searchBarConfig).desktop.radius)
     }
 }

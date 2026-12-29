@@ -9,5 +9,5 @@ import com.jwlei.nebula.data.LauncherPrefs
 object HomeBarTap {
 
     fun opensDrawer(prefs: LauncherPrefs): Boolean =
-        !prefs.searchWindowMode.floats && DrawerSearchRow.hasField(prefs)
+        !prefs.search.searchWindowMode.floats && DrawerSearchRow.hasField(prefs)
 }

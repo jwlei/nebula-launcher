@@ -154,7 +154,7 @@ object SurfaceShadows {
     // its old Shadow switch (DesktopSearchBarConfig.shadow) is on.
     fun builtIn(prefs: LauncherPrefs, id: SurfaceId): Boolean = when (id) {
         SurfaceId.POPUP -> true
-        SurfaceId.SEARCH_BAR -> SearchBarConfig.decode(prefs.searchBarConfig).desktop.shadow
+        SurfaceId.SEARCH_BAR -> SearchBarConfig.decode(prefs.search.searchBarConfig).desktop.shadow
         else -> false
     }
 

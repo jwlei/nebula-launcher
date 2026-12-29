@@ -3126,7 +3126,7 @@ class DrawerController(
     private fun applyImeOptions(prefs: LauncherPrefs) {
         val target = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
             EditorInfo.IME_FLAG_NO_FULLSCREEN or
-            (if (prefs.searchPrivateKeyboard) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
+            (if (prefs.search.searchPrivateKeyboard) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
         if (binding.drawerSearch.imeOptions != target) binding.drawerSearch.imeOptions = target
     }
 
@@ -4925,7 +4925,7 @@ class DrawerController(
     }
 
     private fun paintSearchRow(prefs: LauncherPrefs) {
-        val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        val searchConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
         val styles = Styles.resolve(context, prefs)
         // Field styling (C7): filled pill vs outline, radius, start icon.
         val resolvedField = styles.fieldOn(surface)

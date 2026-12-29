@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.IconPrefs
 import com.jwlei.nebula.data.LabelPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.SearchPrefs
 import com.jwlei.nebula.data.ThemedIconLook
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withLabels
@@ -69,7 +70,7 @@ class ColorResetTest {
     fun theSearchBarIsOpaqueAgain() {
         val bar = DesktopSearchBarConfig(radius = 12, glass = "CLEAR", glassFrost = 40)
         val thin = SearchBarConfig(desktop = bar.copy(alpha = 0.2f, glassTint = "#40FF0000"))
-        val writes = ColorReset.writes(LauncherPrefs(searchBarConfig = thin.encode()))
+        val writes = ColorReset.writes(LauncherPrefs(search = SearchPrefs(searchBarConfig = thin.encode())))
 
         val after = writes.single { it.spec == Pref.searchBarConfig }.value as String
         assertEquals(SearchBarConfig(desktop = bar), SearchBarConfig.decode(after))

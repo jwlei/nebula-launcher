@@ -1,6 +1,5 @@
 package com.jwlei.nebula.data
 
-import com.jwlei.nebula.search.WebProvider
 import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.PopupMenuStyle
@@ -239,6 +238,7 @@ data class LauncherPrefs(
     val labels: LabelPrefs = LabelPrefs(),
     val badge: BadgePrefs = BadgePrefs(),
     val widgets: WidgetPrefs = WidgetPrefs(),
+    val search: SearchPrefs = SearchPrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
@@ -253,9 +253,6 @@ data class LauncherPrefs(
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     // Nebula: the wallpaper's blur behind the menu, 0 = off (ui/backdrop).
     val popupBgBlur: Int = 0,
-    // Nebula: the wallpaper's blur behind the home screen's search bar, 0 =
-    // off (ui/backdrop).
-    val searchBarBgBlur: Int = 0,
     // Nebula: the wallpaper's blur behind cards, 0 = off (ui/backdrop).
     val cardsBgBlur: Int = 0,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -275,50 +272,6 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
-    // Nebula: off, search finds only what is on the phone: no web engine,
-    // no "Search with" row, and Enter never leaves for the web.
-    val searchWeb: Boolean = true,
-    // Global search: web engine (WebProvider name) and per-provider toggles.
-    val searchWebProvider: WebProvider = WebProvider.GOOGLE,
-    // The search URL for the Custom engine, %s where the query goes.
-    val searchWebCustomUrl: String = "",
-    val searchContacts: Boolean = false,
-    val searchShortcuts: Boolean = true,
-    // Folder names (workspace and drawer groups) as search results. Off by
-    // default.
-    val searchFolders: Boolean = false,
-    // Search window presentation: IMMERSIVE (full-screen, the original) or
-    // WINDOW (floating rounded card).
-    val searchWindowMode: SearchWindowMode = SearchWindowMode.IMMERSIVE,
-    // App results as one horizontal strip instead of vertical rows. On by
-    // default.
-    val searchAppsOneRow: Boolean = true,
-    // Contacts as cards with call/message actions instead of plain rows. On
-    // by default; it only matters once contact search is on.
-    val searchContactCards: Boolean = true,
-    // Custom cards match by name and render as full cards in the results.
-    val searchCards: Boolean = true,
-    val searchCalculator: Boolean = true,
-    // Apps hidden from the drawer still turn up in search. Off by default.
-    val searchHiddenApps: Boolean = false,
-    // Recent searches: kept and shown in the empty search window (#368).
-    val searchHistory: Boolean = true,
-    // The recently opened apps in the empty search window (#509).
-    val searchRecentApps: Boolean = true,
-    // Sets IME_FLAG_NO_PERSONALIZED_LEARNING on the search field. On by
-    // default.
-    val searchPrivateKeyboard: Boolean = true,
-    // The "Search" text in the search window's empty field (#324), as the
-    // drawer field's own switch. On by default.
-    val searchWindowHint: Boolean = true,
-    // Replace (the search-bar menu): an app widget standing in for the
-    // built-in desktop bar. 0 = the built-in bar. The id dies with the host,
-    // so a restore keeps the provider and re-binds.
-    val searchBarWidgetId: Int = 0,
-    val searchBarWidgetProvider: String = "",
-    // Which alternate-target chips the results row offers, in order
-    // (SearchChip names); "" = the built-in four, "NONE" = no presets.
-    val searchChips: String = "",
     // Home re-press action (HomeButtonAction); "" = nothing.
     // The app drawer by default.
     val homeButtonAction: String = "OPEN_DRAWER",
@@ -329,9 +282,6 @@ data class LauncherPrefs(
     // On (the default): Home from an app, from recents or the screen turning
     // off goes to the default page. Off keeps the page the user left (#317).
     val homeReturnToDefaultPage: Boolean = true,
-    // Desktop/drawer search bar configuration as one JSON document (see
-    // ui/SearchBarConfig); "" = defaults (no desktop bar, local drawer filter).
-    val searchBarConfig: String = "",
     // Notification title/text lines at the top of the item popup menu.
     val popupNotifications: Boolean = true,
     // App-shortcut rows render inside a rounded inner card (C3). On by
