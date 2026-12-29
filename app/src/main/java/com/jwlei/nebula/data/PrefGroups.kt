@@ -102,8 +102,15 @@ data class DockPrefs(
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
-    // Nebula: rows of icons on each dock page, 1 to 3 (DockRows).
+    // Nebula: rows of icons on each dock page that always show, 1 to 5
+    // (DockRows).
     val dockRows: Int = 1,
+    // Nebula: the rows of the whole dock once it is expanded, up to 5. Not
+    // above dockRows (0 as it starts): the dock doesn't expand.
+    val dockExpandedRows: Int = 0,
+    // Nebula: the expanded dock folds after an app is launched from it, as a
+    // folder closes (folderCloseOnLaunch).
+    val dockCloseOnLaunch: Boolean = true,
     val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
     val dockBgOpacity: Float = 0.3f,
     // The dock background's corner radius, in dp.

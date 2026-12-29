@@ -221,8 +221,11 @@ object Pref {
     val desktopAutoRelock = bool("desktop_auto_relock")
     val dockEnabled = bool("dock_enabled")
     val dockPages = int("dock_pages", 1..DOCK_PAGES_MAX)
-    // Nebula: the dock's rows (DockRows).
+    // Nebula: the dock's rows that always show, the rows it expands to and
+    // whether a launch folds it again (DockRows, ui/DockFold).
     val dockRows = int("dock_rows", 1..DockRows.MAX)
+    val dockExpandedRows = int("dock_expanded_rows", 0..DockRows.MAX)
+    val dockCloseOnLaunch = bool("dock_close_on_launch")
     val dockBgStyle = choice("dock_bg_style", DockBgStyle.entries)
     val dockBgOpacity = float("dock_bg_opacity", 0f..1f)
     val dockBgRadius = int("dock_bg_radius", 0..DOCK_BG_RADIUS_MAX)

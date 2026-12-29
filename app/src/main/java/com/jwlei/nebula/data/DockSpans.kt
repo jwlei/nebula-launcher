@@ -35,8 +35,18 @@ object DockSpans {
     }
 
     // The dock's cells: `columns` across and `rows` up, row 0 the bottom one,
-    // on each of `pages`; and what may be put over what on them.
-    data class Grid(val columns: Int, val rows: Int, val pages: Int, val overlap: Overlap = Overlap.NONE) {
+    // on each of `pages`; and what may be put over what on them. `fold` is
+    // the rows of the folded dock (DockRows.shown), the rows from it up drawn
+    // only while the dock is expanded: the two are bands, and a widget stands
+    // in one, never across the line. Equal to `rows` in a dock that doesn't
+    // fold, which is one band.
+    data class Grid(
+        val columns: Int,
+        val rows: Int,
+        val pages: Int,
+        val overlap: Overlap = Overlap.NONE,
+        val fold: Int = rows
+    ) {
         val perPage: Int get() = columns * rows
         val slots: Int get() = perPage * pages
 
@@ -51,13 +61,21 @@ object DockSpans {
         fun cells(rank: Int, spanX: Int, spanY: Int): List<Int> =
             (0 until spanY).flatMap { up -> (0 until spanX).map { along -> rank + up * columns + along } }
 
+        // Whether the block is on its page and in one band.
         fun holds(rank: Int, spanX: Int, spanY: Int): Boolean =
-            rank in 0 until slots && column(rank) + spanX <= columns && row(rank) + spanY <= rows
+            rank in 0 until slots && column(rank) + spanX <= columns && row(rank) + spanY <= bandTop(row(rank))
+
+        private val line: Int get() = fold.coerceIn(1, rows)
+
+        // The band `row` is in: from its bottom row to before bandTop.
+        fun bandBottom(row: Int): Int = if (row >= line) line else 0
+        fun bandTop(row: Int): Int = if (row < line) line else rows
+        fun bandRows(row: Int): Int = bandTop(row) - bandBottom(row)
 
         companion object {
             fun of(prefs: LauncherPrefs): Grid = Grid(
                 prefs.dock.dockCount.coerceAtLeast(1), DockRows.rows(prefs), prefs.dock.dockPages.coerceAtLeast(1),
-                Overlap.of(prefs)
+                Overlap.of(prefs), DockRows.shown(prefs)
             )
         }
     }
@@ -68,11 +86,12 @@ object DockSpans {
         val isWidget: Boolean get() = item.itemType == ItemType.WIDGET
         fun cells(grid: Grid): List<Int> = grid.cells(rank, spanX, spanY)
 
-        // The sizes a drawn widget can be asked to take from the one it has.
+        // The sizes a drawn widget can be asked to take from the one it has:
+        // as tall as its band at most.
         fun resizes(grid: Grid): Map<Resize, Pair<Int, Int>> = buildMap {
             if (spanX < grid.columns) put(Resize.WIDER, spanX + 1 to spanY)
             if (spanX > 1) put(Resize.NARROWER, spanX - 1 to spanY)
-            if (spanY < grid.rows) put(Resize.TALLER, spanX to spanY + 1)
+            if (spanY < grid.bandRows(grid.row(rank))) put(Resize.TALLER, spanX to spanY + 1)
             if (spanY > 1) put(Resize.SHORTER, spanX to spanY - 1)
         }
     }
@@ -105,9 +124,10 @@ object DockSpans {
     // earlier one (DockLayers). Nothing is stored for a dock that
     // changed its columns, rows or pages (an icon past the last slot waits
     // there, DockRows.leftOut), so a widget is fitted as it is drawn: held
-    // inside its page's edges, and with nothing allowed over another item
-    // narrower, then shorter, where it would lie over one's slot (but for a
-    // Blur panel). Its stored size comes back with the room.
+    // inside its page's edges and its band (Grid.fold), and with nothing
+    // allowed over another item narrower, then shorter, where it would lie
+    // over one's slot (but for a Blur panel). Its stored size comes back with
+    // the room.
     fun shown(items: List<LauncherItem>, grid: Grid): List<Block> {
         val drawn = items.filter { it.container == ContainerType.DOCK && it.rank in 0 until grid.slots }
         val keepsClear = { item: LauncherItem -> grid.overlap == Overlap.NONE && !item.isBlurPanel }
@@ -116,7 +136,7 @@ object DockSpans {
         val blocks = drawn.sortedBy { it.rank }.associate { item ->
             if (item.itemType != ItemType.WIDGET) return@associate item.id to Block(item, 1, 1)
             var wide = item.spanX.coerceIn(1, grid.columns - grid.column(item.rank))
-            var tall = item.spanY.coerceIn(1, grid.rows - grid.row(item.rank))
+            var tall = item.spanY.coerceIn(1, grid.bandTop(grid.row(item.rank)) - grid.row(item.rank))
             fun blocked() = keepsClear(item) &&
                 grid.cells(item.rank, wide, tall).any { it != item.rank && (it in anchors || it in claimed) }
             while (wide > 1 && blocked()) wide--
@@ -129,17 +149,18 @@ object DockSpans {
 
     // A placed widget dropped on the dock cell `hit`: from a page (of `page`
     // columns and rows) it comes as wide and tall as its whole cells there, as
-    // far as the dock has columns and rows, and narrower, then shorter, where
-    // the dock has less room left; moved along the dock it keeps its size.
+    // far as the dock has columns and the band of `hit` has rows, and
+    // narrower, then shorter, where the dock has less room left; moved along
+    // the dock it keeps its size, but for a band with fewer rows than it has.
     // It lands on top of what it lies over. The same model when the dock
     // doesn't take it or has no room.
     fun docked(model: LauncherModel, itemId: String, hit: Int, grid: Grid, page: Pair<Int, Int>): LauncherModel {
         val widget = model.items.firstOrNull { it.id == itemId }?.takeIf(::canDock) ?: return model
         val sizes = if (widget.container == ContainerType.DOCK) {
-            listOf(DockFit.Size(widget.spanX, widget.spanY).within(grid))
+            listOf(DockFit.Size(widget.spanX, widget.spanY).within(grid, hit))
         } else {
             val (wide, tall) = WorkspaceGeometry.wholeSpans(WorkspaceGeometry.itemRect(widget, page.first, page.second))
-            DockFit.Size(wide, tall).within(grid).andSmaller()
+            DockFit.Size(wide, tall).within(grid, hit).andSmaller()
         }
         return DockFit.dropped(model, widget, hit, sizes, grid)
             ?.let { DockLayers.raised(model, it, itemId, grid) } ?: model
@@ -148,21 +169,23 @@ object DockSpans {
     // A new widget (from the picker) dropped on `hit`, its spans the size
     // asked for; it shrinks to the room left as one from a page does.
     fun added(model: LauncherModel, widget: LauncherItem, hit: Int, grid: Grid): LauncherModel {
-        val sizes = DockFit.Size(widget.spanX, widget.spanY).within(grid).andSmaller()
+        val sizes = DockFit.Size(widget.spanX, widget.spanY).within(grid, hit).andSmaller()
         return DockFit.dropped(model, widget, hit, sizes, grid) ?: model
     }
 
     // A docked widget at another size, growing to the right and up, and the
-    // other way at the dock's edge. The same model when there is no room.
+    // other way at the dock's edge or the top of its band. The same model
+    // when there is no room.
     fun resized(model: LauncherModel, itemId: String, spanX: Int, spanY: Int, grid: Grid): LauncherModel {
         val widget = model.items.firstOrNull {
             it.id == itemId && it.container == ContainerType.DOCK && it.itemType == ItemType.WIDGET
         }?.takeIf { it.rank in 0 until grid.slots } ?: return model
         val wide = spanX.coerceIn(1, grid.columns)
-        val tall = spanY.coerceIn(1, grid.rows)
+        val row = grid.row(widget.rank)
+        val tall = spanY.coerceIn(1, grid.bandRows(row))
         val anchor = grid.rank(
             grid.page(widget.rank),
-            minOf(grid.row(widget.rank), grid.rows - tall),
+            minOf(row, grid.bandTop(row) - tall),
             minOf(grid.column(widget.rank), grid.columns - wide)
         )
         val under = DockLayers.sharing(model, itemId, grid)
@@ -197,6 +220,21 @@ object DockSpans {
         return grid.pageRanks(grid.page(rank)).firstOrNull { it !in taken }
     }
 
+    // Every widget the dock draws no taller than what its band has from its
+    // bottom row up, stored so: for a dock whose rows or fold changed
+    // (DockRows.reshapeEvery). It keeps its place and its width. The same
+    // model when all fit.
+    fun inBands(model: LauncherModel, grid: Grid): LauncherModel {
+        fun fitted(item: LauncherItem): LauncherItem {
+            val docked = item.container == ContainerType.DOCK && item.itemType == ItemType.WIDGET
+            if (!docked || item.rank !in 0 until grid.slots) return item
+            val room = grid.bandTop(grid.row(item.rank)) - grid.row(item.rank)
+            return if (item.spanY > room) item.copy(spanY = room) else item
+        }
+        val items = model.items.map(::fitted)
+        return if (items == model.items) model else model.copy(items = items)
+    }
+
     // The cells the item is drawn on in this model, empty when it isn't.
     fun cellsOf(model: LauncherModel, itemId: String, grid: Grid): List<Int> =
         shown(model.items, grid).firstOrNull { it.item.id == itemId }?.cells(grid).orEmpty()
@@ -206,7 +244,9 @@ object DockSpans {
 private object DockFit {
 
     data class Size(val wide: Int, val tall: Int) {
-        fun within(grid: DockSpans.Grid): Size = Size(wide.coerceIn(1, grid.columns), tall.coerceIn(1, grid.rows))
+        // No wider than the dock, no taller than the band the cell `hit` is in.
+        fun within(grid: DockSpans.Grid, hit: Int): Size =
+            Size(wide.coerceIn(1, grid.columns), tall.coerceIn(1, grid.bandRows(grid.row(hit))))
 
         // This size, then narrower ones, then shorter ones, down to a cell.
         fun andSmaller(): List<Size> = (wide downTo 1).map { Size(it, tall) } + (tall - 1 downTo 1).map { Size(1, it) }
@@ -224,10 +264,12 @@ private object DockFit {
         return model.copy(items = model.items.map { if (homed(it)) it.copy(rank = home.getValue(it.id)) else it })
     }
 
-    // The block's bottom-left cell with `hit` in its middle, inside the page.
+    // The block's bottom-left cell with `hit` in its middle, inside the page
+    // and the band of `hit`.
     private fun anchor(hit: Int, size: Size, grid: DockSpans.Grid): Int = grid.rank(
         grid.page(hit),
-        (grid.row(hit) - (size.tall - 1) / 2).coerceIn(0, grid.rows - size.tall),
+        (grid.row(hit) - (size.tall - 1) / 2)
+            .coerceIn(grid.bandBottom(grid.row(hit)), grid.bandTop(grid.row(hit)) - size.tall),
         (grid.column(hit) - (size.wide - 1) / 2).coerceIn(0, grid.columns - size.wide)
     )
 

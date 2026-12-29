@@ -218,18 +218,25 @@ class LauncherViewModel(
     internal fun changeDrawerExtras(change: (DrawerExtras) -> DrawerExtras) =
         persist { preferences.updateDrawerExtras(change) }
 
-    // Nebula: the dock's rows, its icons keeping their page, row and column
-    // (DockRows.regrid) rather than flowing onto the new rows. Every screen's
-    // dock is regridded with that screen's own columns, read from the stored
+    // Nebula: the dock's rows that always show, and the rows it expands to
+    // (DockRows). Where the grid gets other rows its icons keep their page,
+    // row and column (DockRows.regrid) rather than flowing onto the new rows,
+    // and a widget the new fold would cut is made shorter. Every screen's
+    // dock is done with that screen's own columns, read from the stored
     // prefs rather than the shown screen's.
-    fun setDockRows(rows: Int) = persist {
+    fun setDockRows(rows: Int) = reshapeDock(Pref.dockRows, rows)
+
+    fun setDockExpandedRows(rows: Int) = reshapeDock(Pref.dockExpandedRows, rows)
+
+    private fun reshapeDock(spec: PrefSpec<Int>, value: Int) = persist {
         val prefs = preferences.snapshot()
-        val from = com.jwlei.nebula.data.DockRows.rows(prefs)
+        val next = com.jwlei.nebula.data.LauncherPreferences.applied(prefs, listOf(PrefWrite(spec, value)))
         val countOf = { screen: String ->
             com.jwlei.nebula.modes.ScreenLayouts.onScreen(prefs, screen).dock.dockCount
         }
-        repository.regridDock(countOf, from, rows, prefs.dock.dockPages)
-        preferences.set(Pref.dockRows, rows)
+        val rows = com.jwlei.nebula.data.DockRows.rows(prefs) to com.jwlei.nebula.data.DockRows.rows(next)
+        repository.reshapeDock(countOf, rows, com.jwlei.nebula.data.DockRows.shown(next), prefs.dock.dockPages)
+        preferences.set(spec, value)
     }
 
     // OK commits both orientations together.

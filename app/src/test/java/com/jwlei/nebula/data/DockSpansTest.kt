@@ -414,4 +414,99 @@ class DockSpansTest {
         assertEquals("a", DockFolders.target(model, model.item("x"), 1)?.id)
         assertNull(DockFolders.target(model(widget("w", 1), app("x", 3)), app("x", 3), 1))
     }
+
+    // A dock of five rows folded to its bottom two (Grid.fold): rows 0 and 1
+    // are one band, rows 2 to 4 the other. Four columns, so row r starts at
+    // rank 4 * r.
+    private val folded = DockSpans.Grid(columns = 4, rows = 5, pages = 1, fold = 2)
+
+    @Test
+    fun aBlockIsHeldOnOneSideOfTheFold() {
+        assertEquals(true, folded.holds(0, 1, 2))
+        assertEquals("from the bottom row over the fold", false, folded.holds(0, 1, 3))
+        assertEquals("from the row under the fold over it", false, folded.holds(4, 1, 2))
+        assertEquals(true, folded.holds(8, 4, 3))
+        assertEquals("out of the top", false, folded.holds(12, 1, 3))
+        // One band where the dock doesn't fold.
+        assertEquals(true, DockSpans.Grid(columns = 4, rows = 5, pages = 1).holds(0, 1, 5))
+    }
+
+    @Test
+    fun theGridOfThePrefsHasTheRowsAlwaysShowingAsItsFold() {
+        val folding = DockSpans.Grid.of(LauncherPrefs(dock = DockPrefs(dockRows = 2, dockExpandedRows = 5)))
+        assertEquals(5 to 2, folding.rows to folding.fold)
+        val plain = DockSpans.Grid.of(LauncherPrefs(dock = DockPrefs(dockRows = 3)))
+        assertEquals(3 to 3, plain.rows to plain.fold)
+    }
+
+    @Test
+    fun aDroppedWidgetIsAsTallAsTheBandItIsDroppedIn() {
+        val before = model(pageWidget("w", 2, 4))
+        val low = DockSpans.docked(before, "w", hit = 5, grid = folded, page = 5 to 6).item("w")
+        assertEquals(2 to 2, low.spanX to low.spanY)
+        assertEquals("the bottom row", 1, low.rank)
+        val high = DockSpans.docked(before, "w", hit = 13, grid = folded, page = 5 to 6).item("w")
+        assertEquals(2 to 3, high.spanX to high.spanY)
+        assertEquals("the first row over the fold", 9, high.rank)
+        // A lower one around the top row of its band stays under the fold.
+        val under = DockSpans.docked(model(pageWidget("v", 1, 2)), "v", hit = 4, grid = folded, page = 5 to 6)
+        assertEquals(listOf(0, 4), DockSpans.cellsOf(under, "v", folded))
+        val picked = DockSpans.added(model(), widget("n", 0, spanX = 1, spanY = 5), hit = 0, grid = folded)
+        assertEquals(2, picked.item("n").spanY)
+    }
+
+    @Test
+    fun aWidgetMovedAcrossTheFoldIsFittedToItsNewBand() {
+        val before = model(widget("w", 8, spanX = 2, spanY = 3))
+        val moved = DockSpans.docked(before, "w", hit = 0, grid = folded, page = 5 to 6).item("w")
+        assertEquals(0, moved.rank)
+        assertEquals(2 to 2, moved.spanX to moved.spanY)
+    }
+
+    @Test
+    fun resizingStopsAtTheFold() {
+        val low = model(widget("w", 4))
+        val grown = DockSpans.resized(low, "w", 1, 3, folded).item("w")
+        assertEquals("two tall, grown down from the fold", 0 to 2, grown.rank to grown.spanY)
+        val high = model(widget("w", 16))
+        val whole = DockSpans.resized(high, "w", 1, 5, folded).item("w")
+        assertEquals("the upper band's three rows", 8 to 3, whole.rank to whole.spanY)
+        // The frame's steps: none over the fold, from either side.
+        val start = DockSpans.DragStart()
+        assertSame(low, DockSpans.placed(low, "w", DockSpans.Cells(4, 1, 2), folded, start))
+        assertSame(high, DockSpans.placed(high, "w", DockSpans.Cells(4, 1, 4), folded, start))
+        assertEquals(2, DockSpans.placed(low, "w", DockSpans.Cells(0, 1, 2), folded, start).item("w").spanY)
+    }
+
+    @Test
+    fun theSizesOfferedStayInsideTheBand() {
+        val low = model(widget("w", 0, spanY = 2)).block("w", folded)
+        assertEquals(setOf(DockSpans.Resize.WIDER, DockSpans.Resize.SHORTER), low.resizes(folded).keys)
+        val high = model(widget("w", 8, spanY = 2)).block("w", folded)
+        assertEquals(true, DockSpans.Resize.TALLER in high.resizes(folded))
+    }
+
+    // From a backup or an import made with another fold.
+    @Test
+    fun aStoredWidgetOverTheFoldIsDrawnUpToIt() {
+        val stored = model(widget("w", 4, spanY = 3))
+        assertEquals(1, stored.block("w", folded).spanY)
+        assertEquals(3, stored.block("w", folded.copy(fold = 5)).spanY)
+    }
+
+    @Test
+    fun aNewFoldMakesTheWidgetsItWouldCutShorter() {
+        val before = model(
+            widget("low", 0, spanX = 2, spanY = 4), widget("high", 12, spanY = 3), widget("fits", 3, spanY = 2),
+            // Waiting past the last slot: as it is until it has a place.
+            widget("out", 40, spanY = 4), app("a", 2)
+        )
+        val after = DockSpans.inBands(before, folded)
+        assertEquals(0 to 2, after.item("low").rank to after.item("low").spanY)
+        assertEquals(2, after.item("low").spanX)
+        assertEquals("up to the top row", 12 to 2, after.item("high").rank to after.item("high").spanY)
+        assertEquals(4, after.item("out").spanY)
+        assertEquals(before.item("fits"), after.item("fits"))
+        assertSame(after, DockSpans.inBands(after, folded))
+    }
 }

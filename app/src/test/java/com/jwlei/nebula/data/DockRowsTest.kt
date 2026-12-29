@@ -118,7 +118,7 @@ class DockRowsTest {
             screens = mapOf("" to ScreenLayout(home = waiting, layouts = mapOf("LIST" to waiting)))
         )
         val columns = mapOf("WIDE" to 7, "" to 5)
-        val moved = DockRows.regridEvery(model, { columns.getValue(it) }, from = 1, to = 2, pages = 2)
+        val moved = DockRows.reshapeEvery(model, { columns.getValue(it) }, rows = 1 to 2, fold = 2, pages = 2)
         assertEquals(mapOf("r6" to 6), ranks(moved))
         assertEquals(6, moved.layouts.getValue("LIST").items.single().rank)
         val main = moved.screens.getValue("")
@@ -132,5 +132,52 @@ class DockRowsTest {
         val model = dock(1).let { it.copy(items = it.items + home) }
         val moved = DockRows.regrid(model, count = 5, from = 1, to = 3, pages = 1)
         assertEquals(7, moved.items.first { it.id == "home" }.rank)
+    }
+
+    private fun rows(always: Int, expanded: Int) =
+        LauncherPrefs(dock = DockPrefs(dockCount = 4, dockRows = always, dockExpandedRows = expanded))
+
+    @Test
+    fun `the grid has the expanded dock's rows, the folded dock the rows always showing`() {
+        val folding = rows(always = 2, expanded = 5)
+        assertEquals(5, DockRows.rows(folding))
+        assertEquals(2, DockRows.shown(folding))
+        assertEquals(true, DockRows.expandable(folding))
+        assertEquals("a page's slots are the whole dock's", 20, DockRows.perPage(folding))
+        assertEquals("held to the most", DockRows.MAX, DockRows.rows(rows(always = 2, expanded = 9)))
+    }
+
+    @Test
+    fun `an expanded size not above the rows always showing is a dock that doesn't fold`() {
+        listOf(0, 2, 3).forEach { expanded ->
+            val plain = rows(always = 3, expanded = expanded)
+            assertEquals("$expanded", 3, DockRows.rows(plain))
+            assertEquals("$expanded", 3, DockRows.shown(plain))
+            assertEquals("$expanded", false, DockRows.expandable(plain))
+        }
+    }
+
+    private fun widget(rank: Int, tall: Int) = LauncherItem(
+        id = "w", itemType = ItemType.WIDGET, container = ContainerType.DOCK, rank = rank, spanY = tall
+    )
+
+    // Three rows, none folded, then the bottom two always showing of the
+    // same three: the grid is as it was, the widget is cut at the fold.
+    @Test
+    fun `a new fold makes a widget across it shorter on every screen`() {
+        val waiting = HomeLayout(items = listOf(widget(rank = 5, tall = 2)))
+        val model = LauncherModel(items = listOf(widget(rank = 0, tall = 3)), layouts = mapOf("LIST" to waiting))
+        val folded = DockRows.reshapeEvery(model, { 5 }, rows = 3 to 3, fold = 2, pages = 1)
+        assertEquals(0 to 2, folded.items.single().let { it.rank to it.spanY })
+        assertEquals(5 to 1, folded.layouts.getValue("LIST").items.single().let { it.rank to it.spanY })
+    }
+
+    // Five rows down to three: the widget keeps its row, and has two fewer
+    // above it.
+    @Test
+    fun `fewer rows make a widget that stood out of them shorter`() {
+        val model = LauncherModel(items = listOf(widget(rank = 10, tall = 3)))
+        val lower = DockRows.reshapeEvery(model, { 5 }, rows = 5 to 3, fold = 3, pages = 1)
+        assertEquals(10 to 1, lower.items.single().let { it.rank to it.spanY })
     }
 }

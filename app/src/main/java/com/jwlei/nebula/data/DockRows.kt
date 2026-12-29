@@ -2,15 +2,28 @@ package com.jwlei.nebula.data
 
 import com.jwlei.nebula.modes.LauncherModes
 
-// Nebula: a dock of up to three rows (pref dockRows). A slot is stored as
+// Nebula: a dock of up to five rows. A slot is stored as
 // rank page * perPage + row * dockCount + column, so with one row a rank
 // means what it always has. Row 0 is the bottom row, the one a single-row
 // dock has; the rows added go above it (ui/DockGridLayout).
+// The dock can fold: pref dockRows is the rows always showing, the bottom
+// ones, and dockExpandedRows the rows of the whole dock, the rest shown above
+// them while it is expanded (ui/DockFold). Items are stored on the whole
+// dock's grid, so the fold is only which rows are drawn; a widget stays on
+// one side of it (DockSpans.Grid.fold).
 object DockRows {
 
-    const val MAX = 3
+    const val MAX = 5
 
-    fun rows(prefs: LauncherPrefs): Int = prefs.dock.dockRows.coerceIn(1, MAX)
+    // The grid's rows, the whole dock's: what every rank is counted with.
+    fun rows(prefs: LauncherPrefs): Int = maxOf(shown(prefs), prefs.dock.dockExpandedRows.coerceIn(0, MAX))
+
+    // The rows of the folded dock, which always show.
+    fun shown(prefs: LauncherPrefs): Int = prefs.dock.dockRows.coerceIn(1, MAX)
+
+    // Whether there are rows to expand to: an expanded size not above the
+    // rows always showing is a dock that doesn't fold.
+    fun expandable(prefs: LauncherPrefs): Boolean = rows(prefs) > shown(prefs)
 
     fun perPage(prefs: LauncherPrefs): Int = perPage(prefs.dock.dockCount, rows(prefs))
 
@@ -38,11 +51,22 @@ object DockRows {
         return nearest.first { count -> drawn.all { place(it.rank, count) == place(it.rank, now) } }
     }
 
-    // Every home screen's dock regridded, other styles' and waiting screens'
-    // too, as the rows are one pref for all of them. Each keeps its own
-    // columns (countOf a screen's key, ScreenLayouts.onScreen).
-    fun regridEvery(model: LauncherModel, countOf: (String) -> Int, from: Int, to: Int, pages: Int): LauncherModel =
-        LauncherModes.onEvery(model) { regrid(it, countOf(it.screen), from, to, pages) }
+    // Every home screen's dock for a new size, other styles' and waiting
+    // screens' too, as the rows are prefs for all of them: regridded from
+    // rows.first to rows.second where that differs, then each widget held to
+    // its side of the fold, `fold` rows up (DockSpans.inBands). Each keeps
+    // its own columns (countOf a screen's key, ScreenLayouts.onScreen).
+    fun reshapeEvery(
+        model: LauncherModel,
+        countOf: (String) -> Int,
+        rows: Pair<Int, Int>,
+        fold: Int,
+        pages: Int
+    ): LauncherModel = LauncherModes.onEvery(model) {
+        val columns = countOf(it.screen).coerceAtLeast(1)
+        val grid = DockSpans.Grid(columns, rows.second.coerceIn(1, MAX), pages.coerceAtLeast(1), fold = fold)
+        DockSpans.inBands(regrid(it, columns, rows.first, rows.second, pages), grid)
+    }
 
     // Each icon keeps its page, row and column. One on a row that is gone
     // takes the first free slot on any page, else waits past the last one, as

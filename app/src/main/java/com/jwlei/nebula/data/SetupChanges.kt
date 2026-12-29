@@ -34,7 +34,7 @@ object SetupChanges {
         val prefs = setup.prefs
         return listOf(
             compared(docked(setup)), prefs.dock.dockEnabled, prefs.dock.dockCount, DockRows.rows(prefs),
-            prefs.dock.dockPages
+            DockRows.shown(prefs), prefs.dock.dockPages
         )
     }
 
@@ -90,6 +90,7 @@ object SetupChanges {
                     dockEnabled = none.dock.dockEnabled,
                     dockCount = none.dock.dockCount,
                     dockRows = none.dock.dockRows,
+                    dockExpandedRows = none.dock.dockExpandedRows,
                     dockPages = none.dock.dockPages
                 )
             }
