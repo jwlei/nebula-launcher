@@ -125,10 +125,23 @@ object PopupRows {
         return (named + LaterPopupRows.offTokens(rows)).joinToString(",")
     }
 
-    // Nebula: whether either menu has other rows in a than in b, the
+    // Nebula: how many of the optional items a home app's menu is set to have,
+    // and a drawer app's. Notifications is one of each: its one tick is for
+    // every menu (popupNotifications).
+    fun homeCount(prefs: LauncherPrefs, sdk: Int = Build.VERSION.SDK_INT): Int =
+        count(prefs, decode(prefs.menu.popupItemsHome, homeDefaults), sdk)
+
+    fun drawerCount(prefs: LauncherPrefs, sdk: Int = Build.VERSION.SDK_INT): Int =
+        count(prefs, decode(prefs.menu.popupItemsDrawer, drawerDefaults), sdk)
+
+    private fun count(prefs: LauncherPrefs, rows: Set<PopupExtraRow>, sdk: Int): Int =
+        offered(rows, sdk).size + if (prefs.menu.popupNotifications) 1 else 0
+
+    // Nebula: whether either menu has other items in a than in b, the
     // defaults ticked by hand being the defaults.
     fun differ(a: LauncherPrefs, b: LauncherPrefs): Boolean =
-        decode(a.menu.popupItemsHome, homeDefaults) != decode(b.menu.popupItemsHome, homeDefaults) ||
+        a.menu.popupNotifications != b.menu.popupNotifications ||
+            decode(a.menu.popupItemsHome, homeDefaults) != decode(b.menu.popupItemsHome, homeDefaults) ||
             decode(a.menu.popupItemsDrawer, drawerDefaults) != decode(b.menu.popupItemsDrawer, drawerDefaults)
 }
 

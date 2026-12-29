@@ -675,6 +675,8 @@
     <string name="popup_shape_roomy">Yuvarlak ve ferah</string>
     <string name="popup_items_summary">İsteğe bağlı: Ana ekranda %1$d · çekmecede %2$d</string>
     <string name="popup_items_note">Bir uygulamanın menüsünde her zaman Düzenle ve Uygulama bilgileri bulunur. Diğer satırlar neye ve nerede bastığınıza bağlıdır. “Favorilere sabitle”, favoriler satırı olan sekmelerde görünür ve o satırdaki uygulamalarda her zaman bulunur.</string>
+    <string name="popup_items_all">Tüm menüler</string>
+    <string name="popup_row_notifications">Bildirimler</string>
     <string name="was_popup_shape">Uzun basma menüsü stili</string>
     <string name="was_popup_card_bg">Kısayolları bir kartta topla</string>
     <string name="was_popup_group_shortcuts">Kısayolları görsel olarak grupla</string>

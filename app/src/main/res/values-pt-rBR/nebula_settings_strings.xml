@@ -680,6 +680,8 @@
     <string name="popup_shape_roomy">Arredondado e espaçoso</string>
     <string name="popup_items_summary">Opcionais: %1$d na tela inicial · %2$d na gaveta</string>
     <string name="popup_items_note">O menu de um app sempre tem Editar e Informações do app. Os outros itens dependem do que você pressiona e de onde. “Fixar nos favoritos” aparece nas abas que têm a linha de favoritos e sempre nos apps dessa linha.</string>
+    <string name="popup_items_all">Todos os menus</string>
+    <string name="popup_row_notifications">Notificações</string>
     <string name="was_popup_shape">Estilo do menu de contexto</string>
     <string name="was_popup_card_bg">Agrupar atalhos em um cartão</string>
     <string name="was_popup_group_shortcuts">Agrupar atalhos visualmente</string>

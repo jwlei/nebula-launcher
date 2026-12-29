@@ -252,7 +252,9 @@ class SearchWordsTest {
         R.string.badge_number_color to listOf("badge number"),
         R.string.badges to listOf("notification count", "dots"),
         R.string.badge_pops to listOf("dots", "badge animation", "notification dot"),
-        R.string.popup_menu_rows to listOf("context menu", "uninstall", "app info", "close app"),
+        R.string.popup_menu_rows to listOf(
+            "context menu", "uninstall", "app info", "close app", "notifications in the long-press menu"
+        ),
         R.string.menu_hint to listOf("scroll", "more", "hint", "scrollbar", "overflow", "arrow"),
         R.string.menu_hint_look to listOf("scroll", "more", "hint", "scrollbar", "fade"),
         R.string.menu_animation to listOf("menu animation", "popup animation", "long-press", "cascade", "unroll"),
@@ -368,7 +370,7 @@ class SearchWordsTest {
         R.string.themed_icons to listOf("monokrom"),
         R.string.badges to listOf("prikk", "merke"),
         R.string.badge_pops to listOf("prikk", "merke", "animasjon", "varselprikker"),
-        R.string.popup_menu_rows to listOf("langt trykk", "avinstaller"),
+        R.string.popup_menu_rows to listOf("langt trykk", "avinstaller", "varsler i hurtigmenyen"),
         R.string.menu_hint to listOf("rulle", "hint", "flere rader", "rullefelt"),
         R.string.menu_hint_look to listOf("rulle", "hint", "scroll"),
         R.string.menu_animation to listOf("menyanimasjon", "langt trykk", "rader"),

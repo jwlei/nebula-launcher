@@ -674,6 +674,8 @@
     <string name="popup_shape_roomy">Rond en ruim</string>
     <string name="popup_items_summary">Optioneel: %1$d op startscherm · %2$d in app-lade</string>
     <string name="popup_items_note">Het menu van een app heeft altijd Bewerken en App-info. De andere rijen hangen af van wat je ingedrukt houdt en waar. Vastmaken aan favorieten staat in tabbladen met de favorietenrij, en altijd bij de apps in die rij.</string>
+    <string name="popup_items_all">Alle menu\'s</string>
+    <string name="popup_row_notifications">Meldingen</string>
     <string name="was_popup_shape">Stijl van contextmenu</string>
     <string name="was_popup_card_bg">Snelkoppelingen op een kaart groeperen</string>
     <string name="was_popup_group_shortcuts">Snelkoppelingen visueel groeperen</string>

@@ -675,6 +675,8 @@
     <string name="popup_shape_roomy">Στρογγυλεμένο και ευρύχωρο</string>
     <string name="popup_items_summary">Προαιρετικά: %1$d στην Αρχική · %2$d στο συρτάρι</string>
     <string name="popup_items_note">Το μενού μιας εφαρμογής έχει πάντα Επεξεργασία και Πληροφορίες εφαρμογής. Τα υπόλοιπα στοιχεία εξαρτώνται από το τι πατάτε και πού. Το «Καρφίτσωμα στα αγαπημένα» εμφανίζεται στις καρτέλες που έχουν τη σειρά αγαπημένων και πάντα στις εφαρμογές αυτής της σειράς.</string>
+    <string name="popup_items_all">Όλα τα μενού</string>
+    <string name="popup_row_notifications">Ειδοποιήσεις</string>
     <string name="was_popup_shape">Στυλ μενού παρατεταμένου πατήματος</string>
     <string name="was_popup_card_bg">Ομαδοποίηση συντομεύσεων σε κάρτα</string>
     <string name="was_popup_group_shortcuts">Οπτική ομαδοποίηση συντομεύσεων</string>

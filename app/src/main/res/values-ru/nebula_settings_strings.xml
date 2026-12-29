@@ -685,6 +685,8 @@
     <string name="popup_shape_roomy">Скруглённое и просторное</string>
     <string name="popup_items_summary">Необязательные: %1$d на главном экране · %2$d в меню приложений</string>
     <string name="popup_items_note">В меню приложения всегда есть «Изменить» и «О приложении». Остальные пункты зависят от того, что и где вы удерживаете. Пункт «Закрепить в избранном» есть на вкладках с рядом избранного и всегда у приложений в этом ряду.</string>
+    <string name="popup_items_all">Все меню</string>
+    <string name="popup_row_notifications">Уведомления</string>
     <string name="was_popup_shape">Стиль контекстного меню</string>
     <string name="was_popup_card_bg">Ярлыки на общей подложке</string>
     <string name="was_popup_group_shortcuts">Визуально группировать ярлыки</string>

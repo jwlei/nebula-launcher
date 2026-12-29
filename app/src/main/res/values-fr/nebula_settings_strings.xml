@@ -680,6 +680,8 @@
     <string name="popup_shape_roomy">Arrondi et spacieux</string>
     <string name="popup_items_summary">Facultatifs : %1$d sur l’accueil · %2$d dans le tiroir</string>
     <string name="popup_items_note">Le menu d’une appli contient toujours Modifier et Infos sur l’appli. Les autres lignes dépendent de l’élément sur lequel vous appuyez et de l’endroit. « Épingler aux favoris » apparaît dans les onglets qui ont la ligne des favoris, et toujours pour les applis de cette ligne.</string>
+    <string name="popup_items_all">Tous les menus</string>
+    <string name="popup_row_notifications">Notifications</string>
     <string name="was_popup_shape">Style du menu d’appui long</string>
     <string name="was_popup_card_bg">Regrouper les raccourcis dans une carte</string>
     <string name="was_popup_group_shortcuts">Regrouper visuellement les raccourcis</string>

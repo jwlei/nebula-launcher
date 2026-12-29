@@ -184,7 +184,6 @@ object SettingsCatalogue {
         // Fired only on a genuine user enable, so the activity can route to
         // the notification-access screen when permission is missing.
         val onBadgesEnabled: () -> Unit = {},
-        val onPopupNotificationsEnabled: () -> Unit = {},
         // Nebula: an override switched on started from what is drawn; a bar
         // offers what it kept before (OverrideStart).
         // Nebula: a bar with Undo for a change kept outside the prefs.
@@ -2089,11 +2088,7 @@ object SettingsCatalogue {
                     subtitle = { prefs ->
                         val popupRows = com.jwlei.nebula.ui.PopupRows
                         context.getString(
-                            R.string.popup_items_summary,
-                            popupRows.offered(popupRows.decode(prefs.menu.popupItemsHome, popupRows.homeDefaults)).size,
-                            popupRows.offered(
-                                popupRows.decode(prefs.menu.popupItemsDrawer, popupRows.drawerDefaults)
-                            ).size
+                            R.string.popup_items_summary, popupRows.homeCount(prefs), popupRows.drawerCount(prefs)
                         )
                     },
                     onClick = actions.editPopupRows
@@ -2101,20 +2096,14 @@ object SettingsCatalogue {
                     RowReset({ a, b -> com.jwlei.nebula.ui.PopupRows.differ(a, b) }) {
                         viewModel.setAll(
                             listOf(
+                                PrefWrite(Pref.popupNotifications, it.menu.popupNotifications),
                                 PrefWrite(Pref.popupItemsHome, it.menu.popupItemsHome),
                                 PrefWrite(Pref.popupItemsDrawer, it.menu.popupItemsDrawer)
                             )
                         )
                     }
                 ),
-                SettingItem.Toggle(
-                    R.string.popup_notifications,
-                    get = { it.menu.popupNotifications },
-                    set = { enabled ->
-                        viewModel.set(Pref.popupNotifications, enabled)
-                        if (enabled) actions.onPopupNotificationsEnabled()
-                    }
-                ),
+                // Nebula: Notifications is one of the items above, no row of its own.
                 rows.needsNotificationAccess(R.string.popup_needs_access_summary) { it.menu.popupNotifications },
                 SettingItem.Toggle(
                     R.string.popup_action_icons,

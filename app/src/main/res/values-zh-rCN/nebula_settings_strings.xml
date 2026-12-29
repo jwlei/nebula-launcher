@@ -670,6 +670,8 @@
     <string name="popup_shape_roomy">圆润宽松</string>
     <string name="popup_items_summary">可选：主屏幕 %1$d 项 · 抽屉 %2$d 项</string>
     <string name="popup_items_note">应用的菜单始终包含“编辑”和“应用信息”。其余项目取决于你长按的内容和位置。“固定到收藏”会显示在有收藏行的标签页中，而收藏行中的应用始终有此项。</string>
+    <string name="popup_items_all">所有菜单</string>
+    <string name="popup_row_notifications">通知</string>
     <string name="was_popup_shape">长按菜单样式</string>
     <string name="was_popup_card_bg">将快捷方式归入一张卡片</string>
     <string name="was_popup_group_shortcuts">快捷方式分组显示</string>

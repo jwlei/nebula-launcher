@@ -41,7 +41,6 @@ internal object OldNames {
         R.string.screen_landscape_use to R.string.was_screen_landscape_use,
         R.string.group_popup to R.string.was_group_popup,
         R.string.popup_menu_rows to R.string.was_group_popup,
-        R.string.popup_notifications to R.string.was_group_popup,
         R.string.popup_shape to R.string.was_popup_shape,
         R.string.popup_card_bg to R.string.was_popup_card_bg,
         R.string.popup_group_shortcuts to R.string.was_popup_group_shortcuts,

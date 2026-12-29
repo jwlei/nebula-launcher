@@ -86,5 +86,18 @@ class PopupRowsTest {
             true, PopupRows.differ(fresh.withMenu { copy(popupItemsHome = PopupRows.encode(emptySet())) }, fresh)
         )
         assertEquals(true, PopupRows.differ(fresh.withMenu { copy(popupItemsDrawer = "UNINSTALL") }, fresh))
+        assertEquals(true, PopupRows.differ(fresh.withMenu { copy(popupNotifications = false) }, fresh))
+    }
+
+    // On for everyone who never touched it, and one of each menu's items.
+    @Test
+    fun notificationsAreAnItemOfBothMenus() {
+        val fresh = LauncherPrefs()
+        val off = fresh.withMenu { copy(popupNotifications = false) }
+
+        assertEquals(PopupRows.homeDefaults.size + 1, PopupRows.homeCount(fresh, sdk = 34))
+        assertEquals(PopupRows.drawerDefaults.size + 1, PopupRows.drawerCount(fresh, sdk = 34))
+        assertEquals(PopupRows.homeDefaults.size, PopupRows.homeCount(off, sdk = 34))
+        assertEquals(PopupRows.drawerDefaults.size, PopupRows.drawerCount(off, sdk = 34))
     }
 }

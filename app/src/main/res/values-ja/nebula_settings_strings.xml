@@ -670,6 +670,8 @@
     <string name="popup_shape_roomy">丸みとゆとりのある形</string>
     <string name="popup_items_summary">任意の項目: ホーム %1$d個 · ドロワー %2$d個</string>
     <string name="popup_items_note">アプリのメニューには常に「編集」と「アプリ情報」が表示されます。その他の項目は、長押しした対象と場所によって変わります。「お気に入りに固定」は、お気に入りの行があるタブで表示され、その行にあるアプリには常に表示されます。</string>
+    <string name="popup_items_all">すべてのメニュー</string>
+    <string name="popup_row_notifications">通知</string>
     <string name="was_popup_shape">長押しメニューのスタイル</string>
     <string name="was_popup_card_bg">ショートカットをカードにまとめる</string>
     <string name="was_popup_group_shortcuts">ショートカットを分けて表示</string>

@@ -680,6 +680,8 @@
     <string name="popup_shape_roomy">Redondeado y amplio</string>
     <string name="popup_items_summary">Opcionales: %1$d en inicio · %2$d en el cajón</string>
     <string name="popup_items_note">El menú de una app siempre incluye Editar e Información de la app. El resto de las opciones depende de lo que mantengas pulsado y de dónde. «Fijar en favoritos» aparece en las pestañas que tienen la fila de favoritos y siempre en las apps de esa fila.</string>
+    <string name="popup_items_all">Todos los menús</string>
+    <string name="popup_row_notifications">Notificaciones</string>
     <string name="was_popup_shape">Estilo del menú contextual</string>
     <string name="was_popup_card_bg">Agrupar accesos directos en una tarjeta</string>
     <string name="was_popup_group_shortcuts">Agrupar visualmente los accesos directos</string>

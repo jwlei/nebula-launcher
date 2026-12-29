@@ -42,6 +42,7 @@ import com.jwlei.nebula.data.LaunchableApp
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.LockMethod
 import com.jwlei.nebula.data.Pref
+import com.jwlei.nebula.data.PrefWrite
 import com.jwlei.nebula.data.TabFolders
 import com.jwlei.nebula.data.withFolders
 import com.jwlei.nebula.databinding.ActivitySettingsBinding
@@ -768,10 +769,6 @@ class SettingsActivity : AppCompatActivity() {
             onBadgesEnabled = {
                 com.jwlei.nebula.ui.PermissionPrompts
                     .explainNotificationAccess(this, R.string.notification_access_badges)
-            },
-            onPopupNotificationsEnabled = {
-                com.jwlei.nebula.ui.PermissionPrompts
-                    .explainNotificationAccess(this, R.string.notification_access_popup)
             },
             explainAccessibility = { com.jwlei.nebula.ui.PermissionPrompts.explainAccessibility(this) },
             requestDeviceAdmin = ::launchDeviceAdminRequest,
@@ -3411,7 +3408,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Popup menu row configuration: two checkbox groups (Home / Drawer), one
-    // per optional row. OK commits both prefs; decode/encode round-trips the
+    // per optional row. Nebula: and Notifications over them, one tick for every
+    // menu. OK commits them all; decode/encode round-trips the
     // "" = defaults convention via the NONE token.
     private fun showPopupRowsDialog() {
         val prefs = viewModel.state.value.prefs
@@ -3438,20 +3436,24 @@ class SettingsActivity : AppCompatActivity() {
             })
         }
 
+        fun checkbox(labelRes: Int, ticked: Boolean, onTick: (Boolean) -> Unit) {
+            column.addView(android.widget.CheckBox(this).apply {
+                text = getString(labelRes)
+                // The box drawable has no inset of its own.
+                setPaddingRelative(dpPx(12), paddingTop, paddingEnd, paddingBottom)
+                isChecked = ticked
+                setOnCheckedChangeListener { _, checked -> onTick(checked) }
+            })
+        }
+
         fun checkboxes(
             choices: List<com.jwlei.nebula.ui.PopupExtraRow>,
             selected: MutableSet<com.jwlei.nebula.ui.PopupExtraRow>
         ) {
             com.jwlei.nebula.ui.PopupRows.offered(choices).forEach { row ->
-                column.addView(android.widget.CheckBox(this).apply {
-                    text = getString(EnumLabels.of(row))
-                    // The box drawable has no inset of its own.
-                    setPaddingRelative(dpPx(12), paddingTop, paddingEnd, paddingBottom)
-                    isChecked = row in selected
-                    setOnCheckedChangeListener { _, checked ->
-                        if (checked) selected.add(row) else selected.remove(row)
-                    }
-                })
+                checkbox(EnumLabels.of(row), row in selected) { checked ->
+                    if (checked) selected.add(row) else selected.remove(row)
+                }
             }
         }
 
@@ -3461,6 +3463,10 @@ class SettingsActivity : AppCompatActivity() {
             setTextColor(getColor(R.color.textSecondary))
             textSizeOf(R.dimen.text_secondary)
         })
+        // Nebula: first, as they top the menu.
+        var notifications = prefs.menu.popupNotifications
+        header(R.string.popup_items_all)
+        checkbox(R.string.popup_row_notifications, notifications) { notifications = it }
         header(R.string.settings_section_home)
         checkboxes(com.jwlei.nebula.ui.PopupRows.homeChoices, homeSelected)
         header(R.string.settings_section_drawer)
@@ -3472,8 +3478,18 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.popup_menu_rows)
             .setView(scroll)
             .setPositiveButton(R.string.save) { _, _ ->
-                viewModel.set(Pref.popupItemsHome, com.jwlei.nebula.ui.PopupRows.encode(homeSelected))
-                viewModel.set(Pref.popupItemsDrawer, com.jwlei.nebula.ui.PopupRows.encode(drawerSelected))
+                viewModel.setAll(
+                    listOf(
+                        PrefWrite(Pref.popupNotifications, notifications),
+                        PrefWrite(Pref.popupItemsHome, com.jwlei.nebula.ui.PopupRows.encode(homeSelected)),
+                        PrefWrite(Pref.popupItemsDrawer, com.jwlei.nebula.ui.PopupRows.encode(drawerSelected))
+                    )
+                )
+                // Nebula: just ticked, it says what it needs, as the switch it was did.
+                if (notifications && !prefs.menu.popupNotifications) {
+                    com.jwlei.nebula.ui.PermissionPrompts
+                        .explainNotificationAccess(this, R.string.notification_access_popup)
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

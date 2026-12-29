@@ -680,6 +680,8 @@
     <string name="popup_shape_roomy">Arrotondato e spazioso</string>
     <string name="popup_items_summary">Facoltative: %1$d nella Home · %2$d nel cassetto</string>
     <string name="popup_items_note">Il menu di un’app contiene sempre “Modifica” e “Informazioni app”. Le altre voci dipendono da cosa tieni premuto e dove. “Fissa nei preferiti” compare nelle schede che hanno la riga dei preferiti e sempre per le app di quella riga.</string>
+    <string name="popup_items_all">Tutti i menu</string>
+    <string name="popup_row_notifications">Notifiche</string>
     <string name="was_popup_shape">Stile del menu contestuale</string>
     <string name="was_popup_card_bg">Raggruppa le scorciatoie in un riquadro</string>
     <string name="was_popup_group_shortcuts">Raggruppa visivamente le scorciatoie</string>

@@ -684,6 +684,8 @@
     <string name="popup_shape_roomy">Zaoblený a prostorný</string>
     <string name="popup_items_summary">Volitelné: %1$d na ploše · %2$d v nabídce aplikací</string>
     <string name="popup_items_note">Nabídka aplikace vždy obsahuje Upravit a Informace o aplikaci. Ostatní řádky závisí na tom, co a kde stisknete. Připnout k oblíbeným se zobrazuje na kartách s řádkem oblíbených a vždy u aplikací v tomto řádku.</string>
+    <string name="popup_items_all">Všechny nabídky</string>
+    <string name="popup_row_notifications">Oznámení</string>
     <string name="was_popup_shape">Styl nabídky po dlouhém stisku, Styl vyskakovací nabídky</string>
     <string name="was_popup_card_bg">Seskupit zástupce na kartě</string>
     <string name="was_popup_group_shortcuts">Vizuálně seskupit zástupce</string>
