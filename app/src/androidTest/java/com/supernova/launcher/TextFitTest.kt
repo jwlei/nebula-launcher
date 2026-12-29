@@ -1,11 +1,9 @@
 package com.supernova.launcher
 
 import android.content.Context
-import android.content.res.Configuration
 import android.content.res.XmlResourceParser
 import android.graphics.Color
 import android.graphics.Rect
-import android.text.Layout
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.MeasureSpec
@@ -13,7 +11,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatDialog
 import androidx.core.graphics.Insets
 import androidx.core.view.descendants
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -29,7 +26,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.xmlpull.v1.XmlPullParser
-import java.util.Locale
 import kotlin.math.abs
 
 // Nebula (#38): the app's texts on the narrowest usual phone, in every
@@ -140,19 +136,6 @@ class TextFitTest {
         assertEquals("", found.joinToString("\n"))
     }
 
-    // An AppCompat dialog's, never shown: its inflater makes the buttons
-    // Material ones, as an activity's does.
-    private fun contextIn(base: Context, tag: String, scale: Float, dpi: Int): Context {
-        val config = Configuration(base.resources.configuration).apply {
-            setLocale(Locale.forLanguageTag(tag))
-            fontScale = scale
-            densityDpi = dpi
-        }
-        val dialog = AppCompatDialog(base.createConfigurationContext(config), R.style.Theme_Supernova)
-        dialog.create()
-        return dialog.layoutInflater.context
-    }
-
     private fun layouts(context: Context): List<Pair<String, Int>> =
         R.layout::class.java.fields.map { it.name to it.getInt(null) }
             .filter { (name, _) -> name != SAMPLE_SONG }
@@ -194,20 +177,6 @@ class TextFitTest {
         if (view !== root) (view.parent as? View)?.let { show(it, root) }
     }
 
-    private fun cut(view: TextView): Boolean {
-        val layout = view.layout ?: return true
-        val room = view.height - view.compoundPaddingTop - view.compoundPaddingBottom
-        val lines = 0 until layout.lineCount
-        return layout.height > room || lines.any { layout.getEllipsisCount(it) > 0 || breaksWord(layout, it) }
-    }
-
-    // A line that ends inside a word; Japanese and Chinese break anywhere.
-    private fun breaksWord(layout: Layout, line: Int): Boolean {
-        val end = layout.getLineEnd(line)
-        if (end !in 1 until layout.text.length) return false
-        return listOf(layout.text[end - 1], layout.text[end]).all { it.isLetter() && it < FIRST_CJK }
-    }
-
     private fun outside(view: View, root: ViewGroup): Boolean {
         val spot = Rect(0, 0, view.width, view.height)
         root.offsetDescendantRectToMyCoords(view, spot)
@@ -220,11 +189,8 @@ class TextFitTest {
         const val CHANGES = 25
         const val COLUMNS = 4
         const val SIDE_DP = 16
-        const val FIRST_CJK = '\u2E80'
-        val FONT_SCALES = listOf(1f, 1.3f)
         val TITLE_SCALES = listOf(1f, 1.3f, 2f)
         val TITLE_WIDTHS_DP = listOf(320, 360)
-        val DENSITIES = listOf(420, 480)
 
         // The picture of the Media widget: its song is cut as a real one is.
         const val SAMPLE_SONG = "widget_media_preview"
