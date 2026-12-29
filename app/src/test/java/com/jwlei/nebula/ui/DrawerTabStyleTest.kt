@@ -17,7 +17,10 @@ class DrawerTabStyleTest {
 
     @Test
     fun eachIsCalledWhatItLooksLike() = assertEquals(
-        listOf(R.string.indicator_line, R.string.tab_style_bubble, R.string.tab_mark_dot, R.string.tab_mark_text),
+        listOf(
+            R.string.tab_mark_line_below, R.string.tab_mark_line_above, R.string.tab_style_bubble,
+            R.string.tab_mark_outline, R.string.tab_mark_dot, R.string.tab_mark_text
+        ),
         DrawerTabStyle.entries.map { EnumLabels.of(it) }
     )
 }

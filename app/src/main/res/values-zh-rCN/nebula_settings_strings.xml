@@ -1575,6 +1575,9 @@
     <string name="set_on_page">%1$s · “%2$s”页面</string>
     <string name="tab_bar_empty">还没有标签页</string>
     <string name="tab_mark">选中标签页指示器</string>
+    <string name="tab_mark_line_below">下方线条</string>
+    <string name="tab_mark_line_above">上方线条</string>
+    <string name="tab_mark_outline">轮廓</string>
     <string name="tab_mark_dot">圆点</string>
     <string name="tab_mark_text">高亮文字</string>
     <string name="needs_tab_bar_on">需要开启“标签栏”页面上的“标签栏”</string>

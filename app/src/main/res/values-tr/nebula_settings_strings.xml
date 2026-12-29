@@ -1596,6 +1596,9 @@
     <string name="set_on_page">%1$s · “%2$s” sayfası</string>
     <string name="tab_bar_empty">Henüz sekme yok</string>
     <string name="tab_mark">Seçili sekme göstergesi</string>
+    <string name="tab_mark_line_below">Altta çizgi</string>
+    <string name="tab_mark_line_above">Üstte çizgi</string>
+    <string name="tab_mark_outline">Dış çizgi</string>
     <string name="tab_mark_dot">Nokta</string>
     <string name="tab_mark_text">Vurgulu metin</string>
     <string name="needs_tab_bar_on">“Sekme çubuğu” sayfasındaki “Sekme çubuğu” gerekir</string>

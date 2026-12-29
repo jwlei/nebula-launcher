@@ -1575,6 +1575,9 @@
     <string name="set_on_page">%1$s · 「%2$s」ページ</string>
     <string name="tab_bar_empty">タブはまだありません</string>
     <string name="tab_mark">選択中のタブの表示</string>
+    <string name="tab_mark_line_below">下線</string>
+    <string name="tab_mark_line_above">上線</string>
+    <string name="tab_mark_outline">枠線</string>
     <string name="tab_mark_dot">ドット</string>
     <string name="tab_mark_text">文字を強調</string>
     <string name="needs_tab_bar_on">「タブバー」ページの「タブバー」が必要です</string>

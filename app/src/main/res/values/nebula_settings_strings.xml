@@ -2060,8 +2060,11 @@
     <string name="set_on_page">%1$s · %2$s page</string>
     <!-- The Tab bar page, linked from App drawer and from Drawer tabs and folders: its state there while the drawer has no tab, and why rows about the tabs or about looping pages are greyed. Tab bar, Remember position and Swipe between tabs as those rows are named. -->
     <string name="tab_bar_empty">No tabs yet</string>
-    <!-- What marks the selected tab of the drawer's tab bar: the setting, and two of its choices beside Line and Bubble. Text highlight: the tab's name itself, in the accent color. -->
+    <!-- What marks the selected tab of the drawer's tab bar: the setting, and its choices beside Bubble. Line below and Line above: a line under or over the tab's name. Outline: a ring round it. Text highlight: the tab's name itself, in the accent color. -->
     <string name="tab_mark">Selected tab indicator</string>
+    <string name="tab_mark_line_below">Line below</string>
+    <string name="tab_mark_line_above">Line above</string>
+    <string name="tab_mark_outline">Outline</string>
     <string name="tab_mark_dot">Dot</string>
     <string name="tab_mark_text">Text highlight</string>
     <string name="needs_tab_bar_on">Needs Tab bar, on the Tab bar page</string>

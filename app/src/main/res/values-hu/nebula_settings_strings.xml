@@ -1594,6 +1594,9 @@
     <string name="set_on_page">%1$s · %2$s oldal</string>
     <string name="tab_bar_empty">Még nincsenek lapok</string>
     <string name="tab_mark">Kijelölt lap jelzése</string>
+    <string name="tab_mark_line_below">Vonal alul</string>
+    <string name="tab_mark_line_above">Vonal felül</string>
+    <string name="tab_mark_outline">Körvonal</string>
     <string name="tab_mark_dot">Pont</string>
     <string name="tab_mark_text">Kiemelt szöveg</string>
     <string name="needs_tab_bar_on">Kapcsolja be a Lapsáv beállítást a Lapsáv oldalon</string>

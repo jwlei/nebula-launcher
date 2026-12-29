@@ -1617,6 +1617,9 @@
     <string name="set_on_page">%1$s · página «%2$s»</string>
     <string name="tab_bar_empty">Aún no hay pestañas</string>
     <string name="tab_mark">Indicador de pestaña activa</string>
+    <string name="tab_mark_line_below">Línea debajo</string>
+    <string name="tab_mark_line_above">Línea encima</string>
+    <string name="tab_mark_outline">Contorno</string>
     <string name="tab_mark_dot">Punto</string>
     <string name="tab_mark_text">Texto resaltado</string>
     <string name="needs_tab_bar_on">Requiere «Barra de pestañas», en la página «Barra de pestañas»</string>

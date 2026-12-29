@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.graphics.ColorUtils
@@ -45,9 +46,8 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
     }
 
     // The bar's colours: its labels and icons in text, those not selected
-    // dimmer, and the selected one's mark in the accent: a line under the label,
-    // a pill behind it, a dot under it, or none, where the label is the mark.
-    // Returns the mark's colour.
+    // dimmer, and the selected one's mark in the accent, or none where the
+    // label is the mark. Returns the mark's colour.
     fun dress(style: DrawerTabStyle, text: Int, accent: Int): Int {
         val dim = ColorUtils.setAlphaComponent(text, DIM_ALPHA)
         val selected = if (style == DrawerTabStyle.TEXT) accent else text
@@ -55,17 +55,26 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
         tabIconTint = ColorStateList(
             arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()), intArrayOf(selected, dim)
         )
-        val bubble = style == DrawerTabStyle.BUBBLE
+        val density = resources.displayMetrics.density
         this.style = style
-        markColor = if (bubble) ColorUtils.setAlphaComponent(accent, BUBBLE_ALPHA) else accent
+        markColor = if (style == DrawerTabStyle.BUBBLE) ColorUtils.setAlphaComponent(accent, BUBBLE_ALPHA) else accent
         when (style) {
-            DrawerTabStyle.CLASSIC -> setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
-            DrawerTabStyle.BUBBLE -> setSelectedTabIndicator(TabPill.shape(resources.displayMetrics.density))
-            DrawerTabStyle.DOT -> setSelectedTabIndicator(TabDot.Indicator(resources.displayMetrics.density))
+            DrawerTabStyle.CLASSIC, DrawerTabStyle.LINE_ABOVE ->
+                setSelectedTabIndicator(R.drawable.tab_indicator_drawer)
+            DrawerTabStyle.BUBBLE -> setSelectedTabIndicator(TabPill.shape(density))
+            DrawerTabStyle.OUTLINE -> setSelectedTabIndicator(TabPill.outline(density))
+            DrawerTabStyle.DOT -> setSelectedTabIndicator(TabDot.Indicator(density))
             DrawerTabStyle.TEXT -> setSelectedTabIndicator(null)
         }
-        setSelectedTabIndicatorGravity(if (bubble) INDICATOR_GRAVITY_STRETCH else INDICATOR_GRAVITY_BOTTOM)
-        isTabIndicatorFullWidth = style != DrawerTabStyle.CLASSIC
+        setSelectedTabIndicatorGravity(
+            when (style) {
+                DrawerTabStyle.BUBBLE, DrawerTabStyle.OUTLINE -> INDICATOR_GRAVITY_STRETCH
+                DrawerTabStyle.LINE_ABOVE -> INDICATOR_GRAVITY_TOP
+                else -> INDICATOR_GRAVITY_BOTTOM
+            }
+        )
+        // A line is as long as the label, the rest have the whole tab.
+        isTabIndicatorFullWidth = style != DrawerTabStyle.CLASSIC && style != DrawerTabStyle.LINE_ABOVE
         setSelectedTabIndicatorColor(markColor)
         showMarks()
         return markColor
@@ -86,8 +95,10 @@ class DrawerTabs @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private fun ownMark(): Drawable? {
         val density = resources.displayMetrics.density
         val mark = when (style) {
-            DrawerTabStyle.CLASSIC -> TabPill.underline(density)
+            DrawerTabStyle.CLASSIC -> TabPill.line(density, Gravity.BOTTOM)
+            DrawerTabStyle.LINE_ABOVE -> TabPill.line(density, Gravity.TOP)
             DrawerTabStyle.BUBBLE -> TabPill.shape(density)
+            DrawerTabStyle.OUTLINE -> TabPill.outline(density)
             DrawerTabStyle.DOT -> TabDot.under(density)
             DrawerTabStyle.TEXT -> null
         }

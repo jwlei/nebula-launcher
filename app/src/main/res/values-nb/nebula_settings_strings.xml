@@ -1691,6 +1691,9 @@
     <string name="tab_fit_rows">Flere rader</string>
     <string name="drawer_tab_fit_keywords">bryt, to rader, flere rader, mer enn én rad, rull faner, alle faner synlige</string>
     <string name="tab_mark">Markering av valgt fane</string>
+    <string name="tab_mark_line_below">Linje under</string>
+    <string name="tab_mark_line_above">Linje over</string>
+    <string name="tab_mark_outline">Omriss</string>
     <string name="tab_mark_dot">Prikk</string>
     <string name="tab_mark_text">Uthevet tekst</string>
     <string name="needs_tab_bar_on">Trenger Fanelinje, på Fanelinje-siden</string>

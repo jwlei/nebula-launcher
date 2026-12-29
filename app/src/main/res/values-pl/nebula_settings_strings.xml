@@ -1638,6 +1638,9 @@
     <string name="set_on_page">%1$s · strona „%2$s”</string>
     <string name="tab_bar_empty">Nie ma jeszcze zakładek</string>
     <string name="tab_mark">Oznaczenie aktywnej zakładki</string>
+    <string name="tab_mark_line_below">Linia pod</string>
+    <string name="tab_mark_line_above">Linia nad</string>
+    <string name="tab_mark_outline">Obrys</string>
     <string name="tab_mark_dot">Kropka</string>
     <string name="tab_mark_text">Wyróżniony tekst</string>
     <string name="needs_tab_bar_on">Wymaga opcji „Pasek zakładek” na stronie „Pasek zakładek”</string>

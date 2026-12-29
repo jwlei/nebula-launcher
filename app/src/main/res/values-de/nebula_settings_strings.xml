@@ -1596,6 +1596,9 @@
     <string name="set_on_page">%1$s · Seite „%2$s“</string>
     <string name="tab_bar_empty">Noch keine Tabs</string>
     <string name="tab_mark">Markierung des aktiven Tabs</string>
+    <string name="tab_mark_line_below">Linie unten</string>
+    <string name="tab_mark_line_above">Linie oben</string>
+    <string name="tab_mark_outline">Umriss</string>
     <string name="tab_mark_dot">Punkt</string>
     <string name="tab_mark_text">Hervorgehobener Text</string>
     <string name="needs_tab_bar_on">Benötigt „Tab-Leiste“ auf der Seite „Tab-Leiste“</string>

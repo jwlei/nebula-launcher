@@ -12,6 +12,7 @@ import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
 import android.view.View
 import androidx.core.graphics.ColorUtils
+import kotlin.math.roundToInt
 
 // Nebula: the pill of the drawer's tabs: what Bubble draws behind
 // the selected one, and what a press on any of them fills, rather than the
@@ -22,6 +23,7 @@ object TabPill {
     private const val INSET_DP = 6f
     // The pill in a tab too low for that inset: never lower than this.
     private const val PILL_DP = 24f
+    private const val OUTLINE_DP = 1.5f
     // tabPaddingStart and tabPaddingEnd.
     private const val BAR_SIDE_DP = 12f
     private const val PRESS_ALPHA = 0x1F
@@ -52,12 +54,24 @@ object TabPill {
         }
     }
 
-    // The line under the selected tab (tab_indicator_drawer) as a tab's own
-    // background: at its foot, as wide as what is between its paddings.
-    fun underline(density: Float): Drawable {
+    // The pill's edge alone, what Outline draws round the selected tab. The
+    // clear fill is set because a tinted shape with none is filled solid.
+    fun outline(density: Float): Drawable {
+        val ring = GradientDrawable().apply {
+            cornerRadius = RADIUS_DP * density
+            setColor(Color.TRANSPARENT)
+            setStroke((OUTLINE_DP * density).roundToInt(), Color.WHITE)
+        }
+        return Inside(ring, density)
+    }
+
+    // The line at the selected tab (tab_indicator_drawer) as a tab's own
+    // background: at its foot or its top (gravity), as wide as what is between
+    // its paddings.
+    fun line(density: Float, gravity: Int): Drawable {
         val side = (BAR_SIDE_DP * density).toInt()
         return LayerDrawable(arrayOf(TabLine.shape(density))).apply {
-            setLayerGravity(0, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
+            setLayerGravity(0, gravity or Gravity.FILL_HORIZONTAL)
             setLayerHeight(0, (TabLine.HEIGHT_DP * density).toInt())
             setLayerInset(0, side, 0, side, 0)
         }

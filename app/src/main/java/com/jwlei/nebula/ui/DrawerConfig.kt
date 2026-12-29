@@ -64,10 +64,16 @@ enum class DrawerTabBar {
 // indicator).
 @kotlinx.serialization.Serializable(with = DrawerTabStyle.Names::class)
 enum class DrawerTabStyle {
-    // A line under the label, as long as it. Called Line in the settings; its
-    // name in the store is the one it had as Classic.
+    // A line under the label, as long as it. Called Line below in the settings;
+    // its name in the store is the one it had as Classic.
     CLASSIC,
+
+    // Nebula: the same line at the top of the bar.
+    LINE_ABOVE,
     BUBBLE,
+
+    // Nebula: the bubble's edge alone.
+    OUTLINE,
 
     // Nebula: a dot under the label (TabDot).
     DOT,

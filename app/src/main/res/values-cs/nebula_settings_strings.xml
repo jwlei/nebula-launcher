@@ -1636,6 +1636,9 @@
     <string name="set_on_page">%1$s · stránka %2$s</string>
     <string name="tab_bar_empty">Zatím žádné karty</string>
     <string name="tab_mark">Ukazatel vybrané karty</string>
+    <string name="tab_mark_line_below">Čára dole</string>
+    <string name="tab_mark_line_above">Čára nahoře</string>
+    <string name="tab_mark_outline">Obrys</string>
     <string name="tab_mark_dot">Tečka</string>
     <string name="tab_mark_text">Zvýrazněný text</string>
     <string name="needs_tab_bar_on">Vyžaduje Panel karet na stránce Panel karet</string>

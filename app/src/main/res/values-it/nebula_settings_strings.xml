@@ -1617,6 +1617,9 @@
     <string name="set_on_page">%1$s · pagina “%2$s”</string>
     <string name="tab_bar_empty">Ancora nessuna scheda</string>
     <string name="tab_mark">Indicatore scheda attiva</string>
+    <string name="tab_mark_line_below">Linea sotto</string>
+    <string name="tab_mark_line_above">Linea sopra</string>
+    <string name="tab_mark_outline">Contorno</string>
     <string name="tab_mark_dot">Punto</string>
     <string name="tab_mark_text">Testo evidenziato</string>
     <string name="needs_tab_bar_on">Richiede “Barra delle schede”, nella pagina “Barra delle schede”</string>

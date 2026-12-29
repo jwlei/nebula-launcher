@@ -1573,6 +1573,9 @@
     <string name="set_on_page">%1$s ·「%2$s」頁面</string>
     <string name="tab_bar_empty">還沒有分頁</string>
     <string name="tab_mark">選取分頁指示器</string>
+    <string name="tab_mark_line_below">下方線條</string>
+    <string name="tab_mark_line_above">上方線條</string>
+    <string name="tab_mark_outline">外框</string>
     <string name="tab_mark_dot">圓點</string>
     <string name="tab_mark_text">醒目文字</string>
     <string name="needs_tab_bar_on">需要在「分頁列」頁面開啟「分頁列」</string>

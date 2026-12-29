@@ -1594,6 +1594,9 @@
     <string name="set_on_page">%1$s · pagina %2$s</string>
     <string name="tab_bar_empty">Nog geen tabbladen</string>
     <string name="tab_mark">Aanduiding actief tabblad</string>
+    <string name="tab_mark_line_below">Lijn onder</string>
+    <string name="tab_mark_line_above">Lijn boven</string>
+    <string name="tab_mark_outline">Omtrek</string>
     <string name="tab_mark_dot">Stip</string>
     <string name="tab_mark_text">Gemarkeerde tekst</string>
     <string name="needs_tab_bar_on">Vereist Tabbladbalk, op de pagina Tabbladbalk</string>
