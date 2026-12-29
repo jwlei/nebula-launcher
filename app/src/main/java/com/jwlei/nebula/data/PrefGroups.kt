@@ -4,6 +4,7 @@
 package com.jwlei.nebula.data
 
 import com.jwlei.nebula.search.WebProvider
+import com.jwlei.nebula.ui.AnimationSpeed
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerPageEffect
@@ -22,8 +23,11 @@ import com.jwlei.nebula.ui.FolderPreviewStyle
 import com.jwlei.nebula.ui.FolderScroll
 import com.jwlei.nebula.ui.IndicatorStyle
 import com.jwlei.nebula.ui.LabelFont
+import com.jwlei.nebula.ui.LaunchAnimation
 import com.jwlei.nebula.ui.PopupMenuStyle
 import com.jwlei.nebula.ui.ScrollEffect
+import com.jwlei.nebula.ui.NavBarButtons
+import com.jwlei.nebula.ui.StatusBarIcons
 import com.jwlei.nebula.ui.theme.AccentColor
 import com.jwlei.nebula.ui.theme.PaletteSourceMode
 import com.jwlei.nebula.ui.theme.ThemeMode
@@ -570,6 +574,32 @@ data class ColorPrefs(
     val styleConfig: String = ""
 )
 
+// The system bars, turning and animations.
+@Serializable
+data class ScreenPrefs(
+    // Master animation kill switch consulted via ui/Animations.enabled.
+    val disableAnimations: Boolean = false,
+    // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.
+    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,
+    // App-launch transition style (ui/LaunchAnimation name). REVEAL is the
+    // pre-phase-6 clip-reveal behavior; Adaptive icon is the default.
+    val launchAnimation: LaunchAnimation = LaunchAnimation.ADAPTIVE_ICON,
+    val hideStatusBar: Boolean = false,
+    // Nebula: the icons follow what is under the bars (the open drawer or
+    // search, else the wallpaper) until another choice is made; the theme's
+    // left them dark over a dark wallpaper or panel in light mode.
+    val darkStatusIcons: StatusBarIcons = StatusBarIcons.WALLPAPER,
+    val transparentNav: Boolean = true,
+    // Nav bar button tint (ui/NavBarButtons); AUTO follows the theme.
+    val navBarButtons: NavBarButtons = NavBarButtons.WALLPAPER,
+    // The status bar's twin of transparentNav: off paints it black over the
+    // wallpaper instead of letting the wallpaper through.
+    val transparentStatus: Boolean = true,
+    // HomeOrientation name (DEFAULT/AUTO_ROTATE/PORTRAIT/LANDSCAPE); "" is
+    // DEFAULT.
+    val homeOrientation: String = ""
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -602,3 +632,6 @@ inline fun LauncherPrefs.withGestures(change: GesturePrefs.() -> GesturePrefs): 
 inline fun LauncherPrefs.withMenu(change: MenuPrefs.() -> MenuPrefs): LauncherPrefs = copy(menu = menu.change())
 
 inline fun LauncherPrefs.withColors(change: ColorPrefs.() -> ColorPrefs): LauncherPrefs = copy(colors = colors.change())
+
+inline fun LauncherPrefs.withScreen(change: ScreenPrefs.() -> ScreenPrefs): LauncherPrefs =
+    copy(screen = screen.change())

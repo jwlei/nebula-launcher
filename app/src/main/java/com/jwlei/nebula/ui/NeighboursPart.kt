@@ -31,7 +31,7 @@ internal class NeighboursPart(
         private const val NEAR_DP = 100f
         private const val FADED = 0.3f
 
-        fun isOn(prefs: LauncherPrefs): Boolean = prefs.launchAnimation == LaunchAnimation.NEIGHBOURS_PART
+        fun isOn(prefs: LauncherPrefs): Boolean = prefs.screen.launchAnimation == LaunchAnimation.NEIGHBOURS_PART
 
         // How far one moves whose middle is that far from the tapped icon's.
         fun pushDp(distanceDp: Float): Float = PUSH_DP * minOf(1f, NEAR_DP / distanceDp)

@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.ScreenPrefs
 import com.jwlei.nebula.modes.HomeScreens
 import com.jwlei.nebula.modes.LauncherMode
 import org.junit.Assert.assertEquals
@@ -42,7 +43,9 @@ class OpenFromIconTest {
 
     @Test
     fun onlyAdaptiveIconHasAnIconToOpenFrom() {
-        val applying = LaunchAnimation.entries.filter { OpenFromIcon.applies(LauncherPrefs(launchAnimation = it)) }
+        val applying = LaunchAnimation.entries.filter {
+            OpenFromIcon.applies(LauncherPrefs(screen = ScreenPrefs(launchAnimation = it)))
+        }
 
         assertEquals(listOf(LaunchAnimation.ADAPTIVE_ICON), applying)
     }

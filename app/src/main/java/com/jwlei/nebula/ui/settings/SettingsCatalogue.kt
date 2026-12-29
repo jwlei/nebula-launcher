@@ -459,7 +459,7 @@ object SettingsCatalogue {
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badge.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { !OffSwitch.INDICATOR.isOn(it) }
-    private val statusBarOff: (LauncherPrefs) -> Boolean = { it.hideStatusBar }
+    private val statusBarOff: (LauncherPrefs) -> Boolean = { it.screen.hideStatusBar }
     // Nebula: the Home button's action in the style on the home screen.
     private val homeButton: (LauncherPrefs) -> GestureBinding = HomeButtonReset::current
 
@@ -815,31 +815,31 @@ object SettingsCatalogue {
                 }.searchableBy(R.string.home_orientation_keywords),
                 SettingItem.Toggle(
                     R.string.hide_status_bar,
-                    get = { it.hideStatusBar },
+                    get = { it.screen.hideStatusBar },
                     set = { viewModel.set(Pref.hideStatusBar, it) }
                 ),
                 SettingItem.Toggle(
                     R.string.transparent_status,
-                    get = { it.transparentStatus },
+                    get = { it.screen.transparentStatus },
                     set = { viewModel.set(Pref.transparentStatus, it) },
                     subtitle = R.string.bar_black_when_off
                 ).waitsOn(R.string.hide_status_bar, statusBarOff),
                 rows.choice(
                     R.string.status_bar_icons, StatusBarIcons.entries,
-                    { it.darkStatusIcons }, { EnumLabels.of(it) }
+                    { it.screen.darkStatusIcons }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.darkStatusIcons, it) }
                     // The navigation buttons can take this color too.
                     .waitsOn(R.string.transparent_status, SystemBarWaits::statusOpaque)
                     .waitsOn(R.string.hide_status_bar, SystemBarWaits::statusHidden).nested(),
                 SettingItem.Toggle(
                     R.string.transparent_nav,
-                    get = { it.transparentNav },
+                    get = { it.screen.transparentNav },
                     set = { viewModel.set(Pref.transparentNav, it) },
                     subtitle = R.string.bar_black_when_off
                 ),
                 rows.choice(
                     R.string.nav_bar_buttons, NavBarButtons.entries,
-                    { it.navBarButtons }, { EnumLabels.of(it) }
+                    { it.screen.navBarButtons }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.navBarButtons, it) }
                     .waitsOn(R.string.transparent_nav, SystemBarWaits::navOpaque).nested()
             )

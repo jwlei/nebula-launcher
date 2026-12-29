@@ -30,9 +30,9 @@ class EditSystemBars(private val activity: Activity, private val binding: Activi
 
     // Mirrors the home screen's own (LauncherActivity.applySystemChrome).
     fun exit(prefs: LauncherPrefs) {
-        paint(clearStatus = prefs.transparentStatus, clearNav = prefs.transparentNav)
-        binding.statusBarBand.isVisible = !prefs.transparentStatus && !prefs.hideStatusBar
-        binding.navBarBand.isVisible = !prefs.transparentNav
+        paint(clearStatus = prefs.screen.transparentStatus, clearNav = prefs.screen.transparentNav)
+        binding.statusBarBand.isVisible = !prefs.screen.transparentStatus && !prefs.screen.hideStatusBar
+        binding.navBarBand.isVisible = !prefs.screen.transparentNav
         icons.isAppearanceLightStatusBars = SystemBarIcons.lightStatusBar(activity, prefs)
         icons.isAppearanceLightNavigationBars = SystemBarIcons.lightNavBar(activity, prefs)
     }

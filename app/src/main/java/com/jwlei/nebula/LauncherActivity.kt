@@ -3357,9 +3357,9 @@ class LauncherActivity :
     private fun applySystemChrome(prefs: LauncherPrefs) {
         applyBarIcons(prefs)
         val key = listOf(
-            prefs.hideStatusBar, prefs.transparentNav,
-            prefs.transparentStatus,
-            prefs.homeOrientation
+            prefs.screen.hideStatusBar, prefs.screen.transparentNav,
+            prefs.screen.transparentStatus,
+            prefs.screen.homeOrientation
         )
         if (appliedSystemChrome == key) return
         appliedSystemChrome = key
@@ -3367,24 +3367,24 @@ class LauncherActivity :
         syncStatusBar(prefs)
 
         window.statusBarColor =
-            if (prefs.transparentStatus) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
+            if (prefs.screen.transparentStatus) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
         // Same contrast scrim story as the nav bar below, on the other edge.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isStatusBarContrastEnforced = !prefs.transparentStatus
+            window.isStatusBarContrastEnforced = !prefs.screen.transparentStatus
         }
         window.navigationBarColor =
-            if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
+            if (prefs.screen.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
         // Without this the system paints its own translucent scrim over a
         // transparent nav bar (API 29+ contrast enforcement), leaving a dim
         // strip instead of true wallpaper.
         // Contrast scrim control is Android 10+; Android 9 keeps its default.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isNavigationBarContrastEnforced = !prefs.transparentNav
+            window.isNavigationBarContrastEnforced = !prefs.screen.transparentNav
         }
         // From targetSdk 35 the window colours above are ignored (the bars
         // are always transparent), so the opaque choice is drawn by hand.
-        binding.statusBarBand.isVisible = !prefs.transparentStatus && !prefs.hideStatusBar
-        binding.navBarBand.isVisible = !prefs.transparentNav
+        binding.statusBarBand.isVisible = !prefs.screen.transparentStatus && !prefs.screen.hideStatusBar
+        binding.navBarBand.isVisible = !prefs.screen.transparentNav
 
         requestedOrientation = homeOrientationRequest(prefs)
     }
@@ -3448,7 +3448,7 @@ class LauncherActivity :
     }
 
     private fun syncStatusBar(prefs: LauncherPrefs) {
-        val hide = prefs.hideStatusBar || feedHidesStatusBar
+        val hide = prefs.screen.hideStatusBar || feedHidesStatusBar
         if (hide) dragStatusBar.letGo()
         applyStatusBarVisibility(hide || dragStatusBar.hidden)
     }
@@ -3537,7 +3537,7 @@ class LauncherActivity :
         }
         if (!hasFocus) dialogDims.onFocusLost()
         // A launched app can restore the status bar; re-hide on return.
-        if (hasFocus && (viewModel.state.value.prefs.hideStatusBar || feedHidesStatusBar)) {
+        if (hasFocus && (viewModel.state.value.prefs.screen.hideStatusBar || feedHidesStatusBar)) {
             applyStatusBarVisibility(true)
         }
     }
@@ -4711,7 +4711,7 @@ class LauncherActivity :
             launch(bounds, none)
             return
         }
-        val style = prefs.launchAnimation
+        val style = prefs.screen.launchAnimation
         if (icon != null && launchOnCard(style, icon, bounds, launch)) return
         // Nebula: no picture of an icon not laid out yet (a tap as the home
         // screen comes back): it opens by the style's own options below.

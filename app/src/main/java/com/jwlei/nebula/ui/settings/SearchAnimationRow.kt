@@ -28,6 +28,6 @@ internal object SearchAnimationRow {
         .describedBy(R.string.search_window_animation_how).searchableBy(R.string.search_window_animation_keywords)
         // Full screen has nothing to grow.
         .waitsOn(R.string.search_window_mode) { !SearchWindowLook.mode(it).floats }
-        .waitsOn(R.string.disable_animations) { it.disableAnimations }
+        .waitsOn(R.string.disable_animations) { it.screen.disableAnimations }
         .blockedWhen(LauncherSettingsPage.phoneAnimationsOff)
 }

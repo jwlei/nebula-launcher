@@ -37,6 +37,6 @@ internal class PreviewSpeed(
         private const val NORMAL = 1f
 
         fun of(context: Context, prefs: LauncherPrefs) =
-            PreviewSpeed(prefs.animationSpeed.factor, Animations.systemScale(context))
+            PreviewSpeed(prefs.screen.animationSpeed.factor, Animations.systemScale(context))
     }
 }

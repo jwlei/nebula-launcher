@@ -37,8 +37,8 @@ object SystemBarIcons {
 
     // The nav bar's own choice, or the status bar's choice applied to the
     // nav bar (its own transparency decides an opaque, black bar).
-    fun navChoice(prefs: LauncherPrefs): StatusBarIcons = when (prefs.navBarButtons) {
-        NavBarButtons.STATUS_BAR -> prefs.darkStatusIcons
+    fun navChoice(prefs: LauncherPrefs): StatusBarIcons = when (prefs.screen.navBarButtons) {
+        NavBarButtons.STATUS_BAR -> prefs.screen.darkStatusIcons
         NavBarButtons.AUTO -> StatusBarIcons.AUTO
         NavBarButtons.WALLPAPER -> StatusBarIcons.WALLPAPER
         NavBarButtons.LIGHT -> StatusBarIcons.LIGHT
@@ -62,12 +62,12 @@ object SystemBarIcons {
         night: Boolean,
         surfaceDarkIcons: Boolean?,
         wallpaperDarkIcons: (shaded: Boolean) -> Boolean
-    ): Boolean = lightBar(prefs.darkStatusIcons, night, prefs.transparentStatus, surfaceDarkIcons) {
+    ): Boolean = lightBar(prefs.screen.darkStatusIcons, night, prefs.screen.transparentStatus, surfaceDarkIcons) {
         wallpaperDarkIcons(EdgeShade.of(prefs).top)
     }
 
     fun lightNavBar(context: Context, prefs: LauncherPrefs, surface: Int? = null): Boolean =
-        lightBar(navChoice(prefs), isNight(context), prefs.transparentNav, surfaceDarkIcons(surface)) {
+        lightBar(navChoice(prefs), isNight(context), prefs.screen.transparentNav, surfaceDarkIcons(surface)) {
             LabelShadow.lightWallpaper(context)
         }
 

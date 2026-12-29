@@ -41,7 +41,7 @@ class SearchHeadsTest {
             toggle(28).nested(2),
             SettingItem.Header(30),
             toggle(31),
-            toggle(32).waitsOn(31) { it.hideStatusBar },
+            toggle(32).waitsOn(31) { it.screen.hideStatusBar },
             toggle(33).waitsOn(32) { false }.nested()
         )
 

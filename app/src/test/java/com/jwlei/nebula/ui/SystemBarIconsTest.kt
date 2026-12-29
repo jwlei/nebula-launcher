@@ -2,6 +2,8 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.HomePrefs
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.ScreenPrefs
+import com.jwlei.nebula.data.withScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -24,7 +26,9 @@ class SystemBarIconsTest {
         // The wallpaper is asked about as the top shade leaves it.
         assertFalse(SystemBarIcons.lightStatusBar(prefs, false, null) { shaded -> !shaded })
         assertTrue(SystemBarIcons.lightStatusBar(prefs, false, true) { false })
-        assertFalse(SystemBarIcons.lightStatusBar(prefs.copy(transparentStatus = false), false, true) { true })
+        assertFalse(
+            SystemBarIcons.lightStatusBar(prefs.withScreen { copy(transparentStatus = false) }, false, true) { true }
+        )
     }
 
     // Nebula: half black at the very top and 45% behind the icons, the shade
@@ -48,7 +52,7 @@ class SystemBarIconsTest {
     @Test
     fun explicitStatusChoicesOverrideTheBackground() {
         fun darkIcons(choice: StatusBarIcons, night: Boolean) =
-            SystemBarIcons.lightStatusBar(LauncherPrefs(darkStatusIcons = choice), night, null) {
+            SystemBarIcons.lightStatusBar(LauncherPrefs(screen = ScreenPrefs(darkStatusIcons = choice)), night, null) {
                 error("Explicit choices should not read the wallpaper")
             }
         assertTrue(darkIcons(StatusBarIcons.LIGHT, night = true))
@@ -60,19 +64,23 @@ class SystemBarIconsTest {
     @Test
     fun navButtonsCanFollowTheStatusBarChoice() {
         val prefs = LauncherPrefs(
-            darkStatusIcons = StatusBarIcons.WALLPAPER,
-            navBarButtons = NavBarButtons.STATUS_BAR
+            screen = ScreenPrefs(
+                darkStatusIcons = StatusBarIcons.WALLPAPER,
+                navBarButtons = NavBarButtons.STATUS_BAR
+            )
         )
         assertEquals(StatusBarIcons.WALLPAPER, SystemBarIcons.navChoice(prefs))
-        assertEquals(StatusBarIcons.DARK, SystemBarIcons.navChoice(prefs.copy(navBarButtons = NavBarButtons.DARK)))
+        assertEquals(StatusBarIcons.DARK, SystemBarIcons.navChoice(prefs.withScreen {
+            copy(navBarButtons = NavBarButtons.DARK)
+        }))
     }
 
     // Nebula: until another choice is made, both bars follow what is under
     // them, not light or dark mode.
     @Test
     fun barsDefaultToWhatIsUnderThem() {
-        assertEquals(StatusBarIcons.WALLPAPER, LauncherPrefs().darkStatusIcons)
-        assertEquals(NavBarButtons.WALLPAPER, LauncherPrefs().navBarButtons)
+        assertEquals(StatusBarIcons.WALLPAPER, LauncherPrefs().screen.darkStatusIcons)
+        assertEquals(NavBarButtons.WALLPAPER, LauncherPrefs().screen.navBarButtons)
         assertEquals(NavBarButtons.AUTO, NavBarButtons.fromName("SOMETHING_ELSE"))
     }
 
@@ -81,10 +89,16 @@ class SystemBarIconsTest {
     @Test
     fun inLightModeTheDefaultReadsADarkWallpaper() {
         val prefs = LauncherPrefs()
-        assertFalse(SystemBarIcons.lightBar(prefs.darkStatusIcons, false, prefs.transparentStatus) { false })
-        assertFalse(SystemBarIcons.lightBar(SystemBarIcons.navChoice(prefs), false, prefs.transparentNav) { false })
+        assertFalse(
+            SystemBarIcons.lightBar(prefs.screen.darkStatusIcons, false, prefs.screen.transparentStatus) { false }
+        )
+        assertFalse(
+            SystemBarIcons.lightBar(SystemBarIcons.navChoice(prefs), false, prefs.screen.transparentNav) { false }
+        )
         // And a pale one still gets dark icons.
-        assertTrue(SystemBarIcons.lightBar(prefs.darkStatusIcons, false, prefs.transparentStatus) { true })
+        assertTrue(
+            SystemBarIcons.lightBar(prefs.screen.darkStatusIcons, false, prefs.screen.transparentStatus) { true }
+        )
     }
 
     // Light mode on a pale wallpaper, a black drawer or search window over
@@ -92,7 +106,9 @@ class SystemBarIconsTest {
     @Test
     fun theDefaultReadsADarkPanelOverAPaleWallpaper() {
         val prefs = LauncherPrefs()
-        assertFalse(SystemBarIcons.lightBar(prefs.darkStatusIcons, false, true, surfaceDarkIcons = false) { true })
+        assertFalse(
+            SystemBarIcons.lightBar(prefs.screen.darkStatusIcons, false, true, surfaceDarkIcons = false) { true }
+        )
     }
 
     @Test

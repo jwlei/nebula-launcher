@@ -9,12 +9,12 @@ import com.jwlei.nebula.ui.NavBarButtons
 // it (Same as status bar).
 internal object SystemBarWaits {
 
-    fun statusHidden(prefs: LauncherPrefs): Boolean = prefs.hideStatusBar && !navTakesStatus(prefs)
+    fun statusHidden(prefs: LauncherPrefs): Boolean = prefs.screen.hideStatusBar && !navTakesStatus(prefs)
 
-    fun statusOpaque(prefs: LauncherPrefs): Boolean = !prefs.transparentStatus && !navTakesStatus(prefs)
+    fun statusOpaque(prefs: LauncherPrefs): Boolean = !prefs.screen.transparentStatus && !navTakesStatus(prefs)
 
-    fun navOpaque(prefs: LauncherPrefs): Boolean = !prefs.transparentNav
+    fun navOpaque(prefs: LauncherPrefs): Boolean = !prefs.screen.transparentNav
 
     private fun navTakesStatus(prefs: LauncherPrefs): Boolean =
-        prefs.navBarButtons == NavBarButtons.STATUS_BAR && prefs.transparentNav
+        prefs.screen.navBarButtons == NavBarButtons.STATUS_BAR && prefs.screen.transparentNav
 }

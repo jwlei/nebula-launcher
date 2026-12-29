@@ -19,7 +19,7 @@ object LauncherSettingsPage {
     // Rows elsewhere that do nothing while the launcher's animations are off
     // say so.
     val animationsOff: (LauncherPrefs) -> Int? = {
-        R.string.needs_animations_off.takeIf { _ -> it.disableAnimations }
+        R.string.needs_animations_off.takeIf { _ -> it.screen.disableAnimations }
     }
 
     // The phone's own animations are off (#555), and so the launcher's,
@@ -28,7 +28,7 @@ object LauncherSettingsPage {
     // to it. With the launcher's switch on too, the row waits on that instead.
     val phoneAnimationsOff: (LauncherPrefs) -> Int? = {
         R.string.needs_phone_animations.takeIf { _ ->
-            !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()
+            !it.screen.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()
         }
     }
 

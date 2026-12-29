@@ -2,6 +2,7 @@ package com.jwlei.nebula.ui
 
 import com.jwlei.nebula.data.DrawerExtras
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.ScreenPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,7 +28,9 @@ class HomeMotionTest {
 
     @Test
     fun `only Neighbours part moves them`() {
-        val moving = LaunchAnimation.entries.filter { NeighboursPart.isOn(LauncherPrefs(launchAnimation = it)) }
+        val moving = LaunchAnimation.entries.filter {
+            NeighboursPart.isOn(LauncherPrefs(screen = ScreenPrefs(launchAnimation = it)))
+        }
 
         assertEquals(listOf(LaunchAnimation.NEIGHBOURS_PART), moving)
     }
@@ -43,7 +46,9 @@ class HomeMotionTest {
     fun `it steps back only once switched on, with any app animation`() {
         assertFalse(HomeStepsBack.isOn(LauncherPrefs()))
         for (animation in LaunchAnimation.entries) {
-            val prefs = DrawerExtras.with(LauncherPrefs(launchAnimation = animation)) { copy(homeStepsBack = true) }
+            val prefs = DrawerExtras.with(
+                LauncherPrefs(screen = ScreenPrefs(launchAnimation = animation))
+            ) { copy(homeStepsBack = true) }
             assertTrue(HomeStepsBack.isOn(prefs))
         }
     }

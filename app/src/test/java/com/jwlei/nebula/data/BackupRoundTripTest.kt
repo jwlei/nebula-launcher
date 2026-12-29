@@ -204,17 +204,19 @@ class BackupRoundTripTest {
             popupItemsHome = "PLAY_STORE,CLOSE_APP",
             popupItemsDrawer = "NONE"
         ),
+        screen = ScreenPrefs(
+            disableAnimations = true,
+            animationSpeed = AnimationSpeed.FAST,
+            launchAnimation = LaunchAnimation.SLIDE_UP,
+            hideStatusBar = true,
+            darkStatusIcons = StatusBarIcons.LIGHT,
+            navBarButtons = NavBarButtons.DARK,
+            transparentNav = false,
+            homeOrientation = "LANDSCAPE"
+        ),
         privateAppsInSearch = true,
         unlockLasts = UnlockLasts.FIVE_MINUTES,
         hiddenApps = setOf("0/com.a/com.a.Main"),
-        disableAnimations = true,
-        animationSpeed = AnimationSpeed.FAST,
-        launchAnimation = LaunchAnimation.SLIDE_UP,
-        hideStatusBar = true,
-        darkStatusIcons = StatusBarIcons.LIGHT,
-        navBarButtons = NavBarButtons.DARK,
-        transparentNav = false,
-        homeOrientation = "LANDSCAPE",
         feedBarButtons = "VOICE",
         feedEnabled = true,
         feedEdgeSwipe = false,
@@ -378,7 +380,7 @@ class BackupRoundTripTest {
         assertNotEquals(raw, old)
 
         val restored = json.decodeFromString<BackupPayload>(old)
-        assertEquals(nonDefaultPrefs().copy(launchAnimation = LaunchAnimation.SYSTEM), restored.prefs)
+        assertEquals(nonDefaultPrefs().withScreen { copy(launchAnimation = LaunchAnimation.SYSTEM) }, restored.prefs)
         val again = json.encodeToString(BackupPayload.serializer(), restored)
         assertEquals(restored, json.decodeFromString<BackupPayload>(again))
     }
@@ -434,7 +436,7 @@ class BackupRoundTripTest {
         assertEquals(false, decoded.prefs.icons.themedIcons)
         assertEquals(true, decoded.prefs.folders.folderBadges)
         assertEquals(LockMethod.ACCESSIBILITY, decoded.prefs.gestures.lockMethod)
-        assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.animationSpeed)
+        assertEquals(com.jwlei.nebula.ui.AnimationSpeed.RELAXED, decoded.prefs.screen.animationSpeed)
         assertEquals(0, decoded.prefs.dock.dockPaddingH)
         assertEquals(0, decoded.prefs.drawer.drawerPaddingH)
         assertEquals(0, decoded.prefs.drawer.drawerPaddingV)

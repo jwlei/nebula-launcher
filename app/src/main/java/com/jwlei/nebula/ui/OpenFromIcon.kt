@@ -21,7 +21,7 @@ internal object OpenFromIcon {
 
     // Whether the switch does anything: the other styles have no icon of
     // their own to open from or settle.
-    fun applies(prefs: LauncherPrefs): Boolean = prefs.launchAnimation == LaunchAnimation.ADAPTIVE_ICON
+    fun applies(prefs: LauncherPrefs): Boolean = prefs.screen.launchAnimation == LaunchAnimation.ADAPTIVE_ICON
 
     // Whether an app opened now, and its return, are tied to its icon.
     fun plays(prefs: LauncherPrefs): Boolean = Animations.enabled(prefs) && applies(prefs) && isOn(prefs)

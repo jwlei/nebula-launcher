@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.DrawerPrefs
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withScreen
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
@@ -42,7 +43,7 @@ class DrawerStyleKeyTest {
     @Test
     fun eachNebulaSettingIsNewStyle() {
         // The effect between tabs goes and comes with Disable animations.
-        assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
+        assertNewStyle("animations") { it.withScreen { copy(disableAnimations = !it.screen.disableAnimations) } }
         assertNewStyle("index button") { it.withDrawer {
             copy(drawerIndexButton = other(it.drawer.drawerIndexButton))
         } }

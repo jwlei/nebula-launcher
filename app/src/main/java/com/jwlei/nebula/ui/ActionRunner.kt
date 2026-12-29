@@ -128,7 +128,7 @@ class ActionRunner(
                 bound.payload != null
             }
             GestureAction.TOGGLE_STATUS_BAR -> {
-                viewModel.set(Pref.hideStatusBar, !viewModel.state.value.prefs.hideStatusBar)
+                viewModel.set(Pref.hideStatusBar, !viewModel.state.value.prefs.screen.hideStatusBar)
                 true
             }
             GestureAction.TOGGLE_DOCK -> {

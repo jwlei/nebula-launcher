@@ -72,8 +72,8 @@ object RetiredPrefs {
             }
         },
         { p, old ->
-            if (old.on("home_rotation") && HomeOrientation.named(p.homeOrientation) == null) {
-                p.copy(homeOrientation = HomeOrientation.AUTO_ROTATE.name)
+            if (old.on("home_rotation") && HomeOrientation.named(p.screen.homeOrientation) == null) {
+                p.withScreen { copy(homeOrientation = HomeOrientation.AUTO_ROTATE.name) }
             } else {
                 p
             }

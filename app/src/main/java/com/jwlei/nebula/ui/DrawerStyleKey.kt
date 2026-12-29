@@ -48,7 +48,7 @@ object DrawerStyleKey {
         // Which the drawer's effect follows until it has its own.
         prefs.home.scrollEffect,
         // Turns the effect between tabs off with the rest (Animations.pageEffects).
-        prefs.disableAnimations,
+        prefs.screen.disableAnimations,
         DrawerExtras.of(prefs).drawerScreenCorners,
         // Which Loop drawer pages gives way to (syncPages).
         DrawerPageTabs.on(prefs),

@@ -36,8 +36,8 @@ internal class StatusBand(context: Context) : View(context) {
     }
 
     fun show(prefs: LauncherPrefs) {
-        visibility = if (prefs.hideStatusBar) INVISIBLE else VISIBLE
-        setBackgroundColor(if (prefs.transparentStatus) Color.TRANSPARENT else Color.BLACK)
+        visibility = if (prefs.screen.hideStatusBar) INVISIBLE else VISIBLE
+        setBackgroundColor(if (prefs.screen.transparentStatus) Color.TRANSPARENT else Color.BLACK)
         ink.color = if (SystemBarIcons.lightStatusBar(context, prefs)) DARK_ICONS else LIGHT_ICONS
         invalidate()
     }

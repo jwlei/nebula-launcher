@@ -23,7 +23,7 @@ internal class AnimationRows(
 ) {
     private val rows = SettingsCatalogue.Rows(context, viewModel, actions)
     private val motionRows = MotionChoiceSheet.Rows(context, viewModel, actions.pickChoice)
-    private val noAnimations: (LauncherPrefs) -> Boolean = { it.disableAnimations }
+    private val noAnimations: (LauncherPrefs) -> Boolean = { it.screen.disableAnimations }
 
     fun all(): List<SettingItem> = general() + openingApps() + pagesAndDrawer() + searchFoldersMenus()
 
@@ -32,12 +32,12 @@ internal class AnimationRows(
         SettingItem.Header(R.string.group_animations_general),
         SettingItem.Toggle(
             R.string.disable_animations,
-            get = { it.disableAnimations },
+            get = { it.screen.disableAnimations },
             set = { viewModel.set(Pref.disableAnimations, it) }
         ),
         rows.choice(
             R.string.animation_speed, com.jwlei.nebula.ui.AnimationSpeed.entries,
-            { it.animationSpeed }, { EnumLabels.of(it) }
+            { it.screen.animationSpeed }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff)
     )
@@ -46,7 +46,7 @@ internal class AnimationRows(
         SettingItem.Header(R.string.group_animations_apps),
         motionRows.choice(
             R.string.launch_animation, ChoicePreview.Launch,
-            { it.launchAnimation }, { EnumLabels.of(it) }
+            { it.screen.launchAnimation }, { EnumLabels.of(it) }
         ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
             .blockedWhen(phoneAnimationsOff),
         openFromIcon(),

@@ -1,9 +1,5 @@
 package com.jwlei.nebula.data
 
-import com.jwlei.nebula.ui.AnimationSpeed
-import com.jwlei.nebula.ui.LaunchAnimation
-import com.jwlei.nebula.ui.NavBarButtons
-import com.jwlei.nebula.ui.StatusBarIcons
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.KeepGeneratedSerializer
 import kotlinx.serialization.Serializable
@@ -238,33 +234,13 @@ data class LauncherPrefs(
     val gestures: GesturePrefs = GesturePrefs(),
     val menu: MenuPrefs = MenuPrefs(),
     val colors: ColorPrefs = ColorPrefs(),
+    val screen: ScreenPrefs = ScreenPrefs(),
     val hiddenApps: Set<String> = emptySet(),
     // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
     // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
     val privateAppsInSearch: Boolean = false,
     val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
-    // Master animation kill switch consulted via ui/Animations.enabled.
-    val disableAnimations: Boolean = false,
-    // Playback speed multiplier (ui/AnimationSpeed): RELAXED or FAST.
-    val animationSpeed: AnimationSpeed = AnimationSpeed.RELAXED,
-    // App-launch transition style (ui/LaunchAnimation name). REVEAL is the
-    // pre-phase-6 clip-reveal behavior; Adaptive icon is the default.
-    val launchAnimation: LaunchAnimation = LaunchAnimation.ADAPTIVE_ICON,
-    val hideStatusBar: Boolean = false,
-    // Nebula: the icons follow what is under the bars (the open drawer or
-    // search, else the wallpaper) until another choice is made; the theme's
-    // left them dark over a dark wallpaper or panel in light mode.
-    val darkStatusIcons: StatusBarIcons = StatusBarIcons.WALLPAPER,
-    val transparentNav: Boolean = true,
-    // Nav bar button tint (ui/NavBarButtons); AUTO follows the theme.
-    val navBarButtons: NavBarButtons = NavBarButtons.WALLPAPER,
-    // The status bar's twin of transparentNav: off paints it black over the
-    // wallpaper instead of letting the wallpaper through.
-    val transparentStatus: Boolean = true,
-    // HomeOrientation name (DEFAULT/AUTO_ROTATE/PORTRAIT/LANDSCAPE); "" is
-    // DEFAULT.
-    val homeOrientation: String = "",
     // Feed page (Phase 7): master toggle, the left-edge-swipe open path, and
     // which built-in sections/cards render. Calendar/contacts stay off by
     // default because they are permission-gated. The page itself starts on.

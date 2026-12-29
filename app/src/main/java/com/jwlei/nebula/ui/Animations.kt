@@ -17,7 +17,7 @@ import com.jwlei.nebula.data.SettingEnumSerializer
 // by themselves; timing the launcher keeps on its own clock reads
 // [systemScale].
 object Animations {
-    fun enabled(prefs: LauncherPrefs): Boolean = !prefs.disableAnimations && ValueAnimator.areAnimatorsEnabled()
+    fun enabled(prefs: LauncherPrefs): Boolean = !prefs.screen.disableAnimations && ValueAnimator.areAnimatorsEnabled()
 
     // The system's animator duration scale: 0 with animations removed, 1 at
     // normal speed, 2 at half speed.
@@ -37,7 +37,7 @@ object Animations {
 
     // Duration multiplier for the launcher's own animations; 0 when disabled.
     fun factor(prefs: LauncherPrefs): Float =
-        if (!enabled(prefs)) 0f else prefs.animationSpeed.factor
+        if (!enabled(prefs)) 0f else prefs.screen.animationSpeed.factor
 
     // Scales a base duration by the animation-speed preference.
     fun duration(prefs: LauncherPrefs, baseMs: Long): Long =
@@ -53,7 +53,7 @@ object Animations {
     // the scroller's settle, neither of which the system scale slows, so it
     // plays with the system's animations removed too, as the reference
     // launcher's does (#191).
-    fun pageEffects(prefs: LauncherPrefs): Boolean = !prefs.disableAnimations
+    fun pageEffects(prefs: LauncherPrefs): Boolean = !prefs.screen.disableAnimations
 }
 
 // Playback speed for launcher-owned animations. RELAXED keeps the tuned
@@ -212,7 +212,7 @@ enum class HomeOrientation {
         fun named(name: String): HomeOrientation? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
         // "" is DEFAULT; the old rotation flag was carried in (RetiredPrefs).
-        fun fromPrefs(prefs: LauncherPrefs): HomeOrientation = named(prefs.homeOrientation) ?: DEFAULT
+        fun fromPrefs(prefs: LauncherPrefs): HomeOrientation = named(prefs.screen.homeOrientation) ?: DEFAULT
     }
 }
 
