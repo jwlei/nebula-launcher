@@ -51,9 +51,9 @@ internal object UpdateGuide {
         val packageName: String,
         // The steps with nothing to do here.
         val done: Set<Step>,
-        // Android lists a listener of Nebula's that is on and is not today's:
-        // it keeps the old name after the update.
-        val oldListenerListed: Boolean,
+        // The steps whose access Android's own lists had under an old name:
+        // at the first start after the update (OldGrants), or still.
+        val listed: Set<Step>,
         // Blur is on over a picture of the wallpaper, which only the
         // accessibility service can have taken.
         val blursWallpaper: Boolean
@@ -80,15 +80,18 @@ internal object UpdateGuide {
         listOf(Step.NOTIFICATIONS, Step.ACCESSIBILITY).firstOrNull { it in toDo }
 
     // No release before the rename noted what it was allowed, so this reads it
-    // off what Android still lists and what was set up. Of the settings, only
+    // off what Android listed after the update and, as newer versions of it
+    // list nothing by then, what was set up. Of the settings, only
     // those that are off until someone turns them on count: notifications in
     // the long-press menu and the media card are on for everyone, and would
     // send people to an access they never gave. Device admin is a method for
     // Lock screen that only became the one in use once Android had turned it on.
     fun stateAfterUpdate(prefs: LauncherPrefs, model: LauncherModel, phone: Phone) = UpdateGuideState(
         wasHome = Step.HOME !in phone.done && model.items.isNotEmpty(),
-        hadNotificationAccess = Step.NOTIFICATIONS !in phone.done && (phone.oldListenerListed || prefs.badges),
-        hadAccessibility = Step.ACCESSIBILITY !in phone.done && usesService(prefs, model, phone),
+        hadNotificationAccess = Step.NOTIFICATIONS !in phone.done &&
+            (Step.NOTIFICATIONS in phone.listed || prefs.badges),
+        hadAccessibility = Step.ACCESSIBILITY !in phone.done &&
+            (Step.ACCESSIBILITY in phone.listed || usesService(prefs, model, phone)),
         hadDeviceAdmin = Step.DEVICE_ADMIN !in phone.done && prefs.lockMethod == LockMethod.DEVICE_ADMIN
     )
 

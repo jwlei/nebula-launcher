@@ -21,8 +21,8 @@ class UpdateGuideTest {
     private val laidOut = LauncherModel(items = listOf(app))
     private val locks = LauncherPrefs(gestureBindings = setOf("DOUBLE_TAP:LOCK_SCREEN"))
 
-    private fun phone(vararg done: Step, blurs: Boolean = false, oldListener: Boolean = false) =
-        UpdateGuide.Phone(OWN, done.toSet(), oldListener, blurs)
+    private fun phone(vararg done: Step, blurs: Boolean = false, listed: Step? = null) =
+        UpdateGuide.Phone(OWN, done.toSet(), setOfNotNull(listed), blurs)
 
     private fun state(
         prefs: LauncherPrefs = LauncherPrefs(),
@@ -52,8 +52,8 @@ class UpdateGuideTest {
 
     @Test
     fun `an old listener still listed tells of notification access without badges`() {
-        assertTrue(state(phone = phone(oldListener = true)).hadNotificationAccess)
-        assertFalse(state(phone = phone(Step.NOTIFICATIONS, oldListener = true)).hadNotificationAccess)
+        assertTrue(state(phone = phone(listed = Step.NOTIFICATIONS)).hadNotificationAccess)
+        assertFalse(state(phone = phone(Step.NOTIFICATIONS, listed = Step.NOTIFICATIONS)).hadNotificationAccess)
     }
 
     @Test
@@ -88,6 +88,16 @@ class UpdateGuideTest {
         )
         assertTrue(state(model = with(app.copy(id = "swiped", swipeActionLeft = action))).hadAccessibility)
         assertTrue(state(phone = phone(blurs = true)).hadAccessibility)
+    }
+
+    @Test
+    fun `a service Android had listed is asked for, whatever Nebula's settings use`() {
+        val listed = phone(listed = Step.ACCESSIBILITY)
+        assertEquals(listOf(Step.HOME, Step.ACCESSIBILITY), state(phone = listed).steps)
+        assertEquals(listOf(Step.HOME, Step.ACCESSIBILITY), state(locks, phone = listed).steps)
+        assertFalse(state(phone = phone(Step.ACCESSIBILITY, listed = Step.ACCESSIBILITY)).hadAccessibility)
+        // Neither listed nor used: nothing tells, and nobody is sent there.
+        assertFalse(state().hadAccessibility)
     }
 
     private fun widget(provider: String, id: Int? = 1) =

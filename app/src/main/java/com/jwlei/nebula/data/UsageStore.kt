@@ -36,7 +36,9 @@ internal val usageCorruptionHandler = ReplaceFileCorruptionHandler<Preferences> 
 // LauncherPrefs, never backed up, untouched by a reset.
 val Context.nebulaUsageStore by preferencesDataStore(
     name = RenamedFiles.USAGE,
-    produceMigrations = { context -> listOf(UsageMigration { context.nebulaStore }, usageRenamed) },
+    produceMigrations = { context ->
+        listOf(UsageMigration { context.nebulaStore }, usageRenamed { OldGrants.read(context) })
+    },
     corruptionHandler = usageCorruptionHandler
 )
 
@@ -45,8 +47,12 @@ val Context.nebulaUsageStore by preferencesDataStore(
 // renamed, and Android has just dropped what it kept by their names: the
 // "Finish updating" guide is due (UpdateGuide). Never on a fresh install, nor
 // on a new phone Android restored to: this store isn't backed up, so there it
-// is empty.
-internal val usageRenamed = RenamedClasses.Migration { it[UsageKeys.updatedAcrossRename] = true }
+// is empty. With it goes what Android had allowed (OldGrants), as the lists
+// that tell are cleaned by a restart.
+internal fun usageRenamed(oldGrants: () -> Set<String>) = RenamedClasses.Migration {
+    it[UsageKeys.updatedAcrossRename] = true
+    it[UsageKeys.oldGrants] = oldGrants()
+}
 
 object UsageKeys {
     // "userSerial/pkg/cls=count" entries, for most-used sort.
@@ -82,10 +88,12 @@ object UsageKeys {
     val unopened: Preferences.Key<Set<String>> = stringSetPreferencesKey("unopened_apps")
 
     // Nebula: the "Finish updating" guide (UpdateGuide): that this install came
-    // across the update that renamed Nebula's classes (usageRenamed), and what
-    // of the guide is left. Here and not in the main store, which Android
-    // restores on a new phone.
+    // across the update that renamed Nebula's classes (usageRenamed), what
+    // Android had allowed it until then (OldGrants), and what of the guide
+    // is left. Here and not in the main store, which Android restores on a new
+    // phone.
     val updatedAcrossRename: Preferences.Key<Boolean> = booleanPreferencesKey("updated_across_rename")
+    val oldGrants: Preferences.Key<Set<String>> = stringSetPreferencesKey("old_grants")
     val updateGuide: Preferences.Key<String> = stringPreferencesKey("update_guide")
 
     val all: List<Preferences.Key<*>> = listOf(launchCounts, recentLaunches, dockPageState, searchRecents)

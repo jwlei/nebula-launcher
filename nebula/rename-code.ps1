@@ -15,7 +15,7 @@ $utf8 = New-Object System.Text.UTF8Encoding($false)
 # What names Supernova on purpose: the code that brings what an older install
 # stored to today's names, and its tests.
 $keep = 'RenamedClasses.kt', 'RenamedClassesTest.kt', 'RenamedFiles.kt', 'RenamedFilesTest.kt',
-    'UsageRenamedTest.kt', 'RenamedStoreTest.kt', 'NebulaBrandingTest.kt'
+    'UsageRenamedTest.kt', 'OldGrantsTest.kt', 'RenamedStoreTest.kt', 'NebulaBrandingTest.kt'
 
 $names = @(
     # Not the two names icon packs and icon pack apps call by: those are kept

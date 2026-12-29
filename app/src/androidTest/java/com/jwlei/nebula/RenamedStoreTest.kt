@@ -57,10 +57,11 @@ class RenamedStoreTest {
             opened(RenamedFiles.SETTINGS, listOf(RenamedClasses.Migration())) { store ->
                 assertEquals("{\"key\":\"$new\"}", store.data.first()[layout])
             }
-            opened(RenamedFiles.USAGE, listOf(usageRenamed)) { store ->
+            opened(RenamedFiles.USAGE, listOf(usageRenamed { setOf("accessibility") })) { store ->
                 val values = store.data.first()
                 assertEquals(setOf("0/$new=4"), values[counts])
                 assertTrue("The guide is due", values[UsageKeys.updatedAcrossRename] == true)
+                assertEquals(setOf("accessibility"), values[UsageKeys.oldGrants])
             }
         }
         assertFalse(file("supernova_store").exists() || file("supernova_usage").exists())

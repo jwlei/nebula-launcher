@@ -373,6 +373,8 @@ class LauncherPreferences(private val context: Context) {
     suspend fun updatedAcrossRename(): Boolean =
         context.nebulaUsageStore.data.first()[UsageKeys.updatedAcrossRename] == true
 
+    suspend fun oldGrants(): Set<String> = context.nebulaUsageStore.data.first()[UsageKeys.oldGrants].orEmpty()
+
     suspend fun updateGuide(): String? = context.nebulaUsageStore.data.first()[UsageKeys.updateGuide]
 
     suspend fun keepUpdateGuide(kept: String) {

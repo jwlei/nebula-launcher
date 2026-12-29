@@ -62,7 +62,7 @@ class NebulaBrandingTest {
         )
         val onPurpose = setOf(
             "RenamedClasses.kt", "RenamedClassesTest.kt", "RenamedFiles.kt", "RenamedFilesTest.kt",
-            "UsageRenamedTest.kt", "RenamedStoreTest.kt", "NebulaBrandingTest.kt"
+            "UsageRenamedTest.kt", "OldGrantsTest.kt", "RenamedStoreTest.kt", "NebulaBrandingTest.kt"
         )
         val left = src.walkTopDown()
             .filter { it.extension in setOf("kt", "java", "xml") && it.name !in onPurpose }

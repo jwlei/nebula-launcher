@@ -15,8 +15,9 @@ import org.junit.Test
 // the update that renamed Nebula's classes.
 class UsageRenamedTest {
 
-    private fun start(stored: Preferences): Preferences = runBlocking {
-        if (usageRenamed.shouldMigrate(stored)) usageRenamed.migrate(stored) else stored
+    private fun start(stored: Preferences, listed: Set<String> = emptySet()): Preferences = runBlocking {
+        val renamed = usageRenamed { listed }
+        if (renamed.shouldMigrate(stored)) renamed.migrate(stored) else stored
     }
 
     private fun isDue(usage: Preferences, setUp: Boolean = true) =
@@ -37,6 +38,16 @@ class UsageRenamedTest {
             .apply { this[UsageKeys.updateGuide] = UpdateGuide.FINISHED }.toPreferences()
         assertFalse(isDue(finished))
         assertEquals(finished, start(finished))
+    }
+
+    // The phone restarts, and Android's lists are empty: what they said stays.
+    @Test
+    fun whatAndroidHadAllowedIsNotedOnce() {
+        val listed = setOf(OldGrants.ACCESSIBILITY)
+        val updated = start(inUse, listed)
+        assertEquals(listed, updated[UsageKeys.oldGrants])
+        assertEquals(listed, start(updated)[UsageKeys.oldGrants])
+        assertNull(start(emptyPreferences(), listed)[UsageKeys.oldGrants])
     }
 
     // Killed before the write: it is worked out again, the same.

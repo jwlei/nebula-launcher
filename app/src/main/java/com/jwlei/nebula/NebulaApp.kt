@@ -7,6 +7,7 @@ import android.util.Log
 import com.jwlei.nebula.data.DeviceProfile
 import com.jwlei.nebula.data.StoreKeys
 import com.jwlei.nebula.data.nebulaStore
+import com.jwlei.nebula.data.nebulaUsageStore
 import com.jwlei.nebula.ui.theme.ThemeEngine
 import com.jwlei.nebula.ui.theme.ThemeMode
 import com.jwlei.nebula.widget.RenamedWidgets
@@ -81,6 +82,9 @@ class NebulaApp : Application() {
     // Android kept by their old names. Before the home screen reads the layout.
     private suspend fun finishRename() {
         if (nebulaStore.data.first()[StoreKeys.renameToFinish] != true) return
+        // Opened here for its migration, which notes what Android still lists
+        // under the old names: those go when the phone restarts (OldGrants).
+        runLogged("note the old grants") { nebulaUsageStore.data.first() }
         runLogged("point shortcuts at the renamed classes") { ActionShortcutActivity.repoint(this) }
         runLogged("put Nebula's own widgets back") { RenamedWidgets(this, graph.repository).putBack() }
     }

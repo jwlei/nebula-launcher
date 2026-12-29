@@ -10,6 +10,7 @@ import com.jwlei.nebula.NebulaAccessibilityService
 import com.jwlei.nebula.NebulaDeviceAdmin
 import com.jwlei.nebula.data.LauncherModel
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.OldGrants
 import com.jwlei.nebula.notification.NebulaNotificationListener
 import com.jwlei.nebula.ui.LauncherViewModel
 import com.jwlei.nebula.ui.backdrop.Backdrop
@@ -35,7 +36,7 @@ internal object UpdateGuideGate {
 
     private suspend fun worked(context: Context, viewModel: LauncherViewModel): UpdateGuideState {
         val now = viewModel.state.first { it.loaded }
-        return UpdateGuide.stateAfterUpdate(now.prefs, now.model, phone(context, now.prefs))
+        return UpdateGuide.stateAfterUpdate(now.prefs, now.model, phone(context, now.prefs, viewModel.oldGrants()))
             .copy(widgets = ownWidgets(context, now.model))
     }
 
@@ -46,10 +47,16 @@ internal object UpdateGuideGate {
         UpdateGuide.Step.DEVICE_ADMIN -> NebulaDeviceAdmin.isActive(context)
     }
 
-    private fun phone(context: Context, prefs: LauncherPrefs) = UpdateGuide.Phone(
+    private fun phone(context: Context, prefs: LauncherPrefs, oldGrants: Set<String>) = UpdateGuide.Phone(
         packageName = context.packageName,
         done = UpdateGuide.Step.entries.filterTo(mutableSetOf()) { isDone(context, it) },
-        oldListenerListed = context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context),
+        listed = setOfNotNull(
+            UpdateGuide.Step.ACCESSIBILITY.takeIf { OldGrants.ACCESSIBILITY in oldGrants },
+            UpdateGuide.Step.NOTIFICATIONS.takeIf {
+                OldGrants.NOTIFICATIONS in oldGrants ||
+                    context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+            }
+        ),
         blursWallpaper = BackdropSettings.blurs(prefs) && Backdrop.saved(context) != null
     )
 

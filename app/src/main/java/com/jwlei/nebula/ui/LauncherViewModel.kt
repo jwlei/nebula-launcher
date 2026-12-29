@@ -1924,6 +1924,8 @@ class LauncherViewModel(
     // Nebula: the "Finish updating" guide (UpdateGuideGate).
     suspend fun updatedAcrossRename(): Boolean = preferences.updatedAcrossRename()
 
+    suspend fun oldGrants(): Set<String> = preferences.oldGrants()
+
     suspend fun updateGuide(): String? = preferences.updateGuide()
 
     suspend fun keepUpdateGuide(kept: String) = preferences.keepUpdateGuide(kept)
