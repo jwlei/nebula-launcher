@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.graphics.Rect
 import android.view.View
 import android.widget.EdgeEffect
 import androidx.core.view.children
@@ -53,9 +54,40 @@ internal fun ViewPager2.fadeWithOverhang() {
     invalidate()
 }
 
+// Nebula: the pages in view while a scroll effect turns them. Each is drawn
+// once into a layer, and the effect moves that. A layer is a picture of the
+// page's own size too, so a page with such a widget goes without: it is moved
+// as it is, and where the effect fades it, its items fade by themselves, as
+// in fadeWithOverhang. Asked on every step of a turn, as a page can come in
+// and get its widgets during one.
+internal fun RecyclerView.layerTurningPages() {
+    for (page in children) {
+        if (!inView(page)) continue
+        val picture = !page.hasOverhang()
+        val type = if (picture) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE
+        if (page.layerType != type) page.setLayerType(type, null)
+        if (page.getHasOverlappingRendering() != picture) {
+            page.forceHasOverlappingRendering(picture)
+            page.invalidate()
+        }
+    }
+}
+
+// Nebula: a home page is cut at its sides alone. A widget hanging over its
+// top or foot (Fine positioning) shows there, behind the status bar or by the
+// dock; one hanging over a side would show on the page beside it. Null for
+// the drawer's pages, and before the page has a size.
+internal fun homePageSides(page: View): Rect? =
+    if (page.width > 0 && PageItems.of(page) is WorkspaceItems) {
+        Rect(0, -page.height, page.width, page.height * 2)
+    } else {
+        null
+    }
+
 // Whether a page in view has an item reaching past its top or foot.
-private fun RecyclerView.showsOverhang(): Boolean =
-    children.any { page -> page.right > 0 && page.left < width && page.hasOverhang() }
+private fun RecyclerView.showsOverhang(): Boolean = children.any { page -> inView(page) && page.hasOverhang() }
+
+private fun RecyclerView.inView(page: View): Boolean = page.right > 0 && page.left < width
 
 private fun View.hasOverhang(): Boolean {
     val canvas = findViewById<WorkspaceCanvas>(R.id.workspaceCanvas) ?: return false

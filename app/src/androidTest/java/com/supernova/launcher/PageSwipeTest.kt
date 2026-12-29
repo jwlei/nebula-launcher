@@ -465,6 +465,40 @@ class PageSwipeTest {
     fun aWidgetBehindTheStatusBarStaysWholeAtTheLastPagesEdge() {
         animations(on = true)
         startOn(PAGES - 1)
+        withAWidgetBehindTheStatusBar { pagerTop ->
+            assertEquals("not behind the status bar", Color.MAGENTA, colorAt(pagerTop / 2))
+            var held = 0
+            drag(FAR, SLOW_MS, restMs = REST_MS) { held = colorAt(pagerTop / 2) }
+            assertEquals("cut while the finger pulls", Color.MAGENTA, held)
+        }
+    }
+
+    // A page's layer and the picture a fading page is drawn into were its own
+    // size, and Wipe cut it at its top. Effects that keep the leaving page
+    // upright and at its height, so the widget stays where it is measured.
+    @Test
+    fun aWidgetBehindTheStatusBarStaysWholeWhileAnEffectTurnsThePage() {
+        animations(on = true)
+        val cut = mutableListOf<String>()
+        for (effect in listOf(ScrollEffect.SIMPLE, ScrollEffect.GLASS, ScrollEffect.WIPE)) {
+            runBlocking { graph.preferences.set(Pref.scrollEffect, effect) }
+            SystemClock.sleep(REST_MS)
+            startOn(PAGES - 2)
+            withAWidgetBehindTheStatusBar { pagerTop ->
+                drag(OUT, SLOW_MS, restMs = REST_MS) {
+                    assertTrue("$effect: not mid-turn", onMain { !restsOn(PAGES - 2) })
+                    val behind = magentaIn(colorAt(pagerTop / 2))
+                    val below = magentaIn(colorAt(pagerTop * 3 / 2))
+                    if (below < SEEN || behind < below - NEAR) cut += "$effect: behind $behind, below $below"
+                }
+                awaitRest()
+            }
+        }
+        assertTrue(cut.joinToString("\n"), cut.isEmpty())
+    }
+
+    // On the page in view, two status bars tall, the upper half behind the bar.
+    private fun withAWidgetBehindTheStatusBar(check: (pagerTop: Int) -> Unit) {
         val pagerTop = onMain { IntArray(2).also(pager::getLocationOnScreen)[1] }
         assumeTrue("no status bar to reach behind", pagerTop > 0)
         val widget = onMain {
@@ -478,14 +512,13 @@ class PageSwipeTest {
         try {
             await("the widget isn't laid out") { widget.height > 0 && !widget.isLayoutRequested }
             SystemClock.sleep(REST_MS)
-            assertEquals("not behind the status bar", Color.MAGENTA, colorAt(pagerTop / 2))
-            var held = 0
-            drag(FAR, SLOW_MS, restMs = REST_MS) { held = colorAt(pagerTop / 2) }
-            assertEquals("cut while the finger pulls", Color.MAGENTA, held)
+            check(pagerTop)
         } finally {
             onMain { (widget.parent as? ViewGroup)?.removeView(widget) }
         }
     }
+
+    private fun magentaIn(color: Int) = minOf(Color.red(color), Color.blue(color)) - Color.green(color)
 
     // What the screen shows at this height, clear of the bar's clock, icons
     // and camera.
@@ -619,6 +652,9 @@ class PageSwipeTest {
         // Past a tab's settle.
         const val SETTLED_MS = 900L
         const val CLEAR_X = 0.35f
+        // Of the widget's colour, half faded or not, and how even it is.
+        const val SEEN = 100
+        const val NEAR = 25
         // Low on the page, off a new layout's icons.
         const val PRESS_Y = 0.6f
     }

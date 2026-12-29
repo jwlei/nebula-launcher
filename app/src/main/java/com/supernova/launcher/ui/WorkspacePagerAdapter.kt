@@ -478,11 +478,9 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         }
     }
 
-    // Nebula: a page is cut at its sides alone. A widget hanging over its
-    // top or foot (Fine positioning) shows there, behind the status bar or
-    // by the dock; one hanging over a side would show on the page beside it.
+    // Nebula: at every size it gets (homePageSides).
     private fun cutSides(page: View) = page.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-        v.clipBounds = android.graphics.Rect(0, -v.height, v.width, v.height * 2)
+        v.clipBounds = homePageSides(v)
     }
 
     // The pager is given its adapter in onCreate, and RecyclerView binds page

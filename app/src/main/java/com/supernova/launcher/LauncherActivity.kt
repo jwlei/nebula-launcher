@@ -84,6 +84,7 @@ import com.supernova.launcher.ui.currentWorkspaceCanvas
 import com.supernova.launcher.ui.dismiss
 import com.supernova.launcher.ui.dismissForAction
 import com.supernova.launcher.ui.describeIcon
+import com.supernova.launcher.ui.layerTurningPages
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.shownFolderName
 import com.supernova.launcher.ui.toLaunchableApp
@@ -2564,7 +2565,9 @@ class LauncherActivity :
                     if (appliedScrollEffect == ScrollEffect.NONE) PageTransformers.resetTransforms(view)
                 }
 
-                override fun onChildViewDetachedFromWindow(view: View) = Unit
+                // Nebula: a page that leaves mid-turn takes no layer into the
+                // cache, where the turn's end doesn't reach it.
+                override fun onChildViewDetachedFromWindow(view: View) = view.setLayerType(View.LAYER_TYPE_NONE, null)
             })
         }
         binding.workspacePager.registerOnPageChangeCallback(pageSettleHold)
@@ -2591,6 +2594,8 @@ class LauncherActivity :
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
                 dispatchWorkspacePageScrolled(position, positionOffset)
+                // Nebula: a page with a widget reaching past it has none.
+                if (pageHardwareLayers) workspacePages()?.layerTurningPages()
             }
 
             override fun onPageScrollStateChanged(state: Int) {
@@ -2635,12 +2640,18 @@ class LauncherActivity :
     private fun setPageHardwareLayers(on: Boolean) {
         if (on == pageHardwareLayers) return
         pageHardwareLayers = on
-        val recycler = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView ?: return
-        val type = if (on) View.LAYER_TYPE_HARDWARE else View.LAYER_TYPE_NONE
-        for (index in 0 until recycler.childCount) {
-            recycler.getChildAt(index).setLayerType(type, null)
+        val recycler = workspacePages() ?: return
+        // Nebula: page by page (layerTurningPages).
+        if (on) {
+            recycler.layerTurningPages()
+        } else {
+            for (index in 0 until recycler.childCount) {
+                recycler.getChildAt(index).setLayerType(View.LAYER_TYPE_NONE, null)
+            }
         }
     }
+
+    private fun workspacePages() = binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView
 
     // Parallax for live and static wallpapers: report our scroll position as a
     // 0..1 offset so the wallpaper pans with the pages. Nebula: once more

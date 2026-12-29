@@ -151,7 +151,8 @@ object PageTransformers {
         // pivot at the corner, and the scaling effects shrank pages into
         // their top-left.
         page.resetPivot()
-        page.clipBounds = null
+        // Nebula: a home page stays cut at its sides.
+        page.clipBounds = homePageSides(page)
         PageItems.of(page)?.putBack()
     }
 
@@ -311,11 +312,10 @@ object PageTransformers {
         // Both sides round the same edge, so no seam or overlap between them.
         val edge = ((if (position < 0f) 1f + position else position) * page.width)
             .roundToInt().coerceIn(0, page.width)
-        page.clipBounds = if (position < 0f) {
-            android.graphics.Rect(0, 0, edge, page.height)
-        } else {
-            android.graphics.Rect(edge, 0, page.width, page.height)
-        }
+        // Nebula: a home page across only, not at its top and foot.
+        val cut = homePageSides(page) ?: android.graphics.Rect(0, 0, page.width, page.height)
+        if (position < 0f) cut.right = edge else cut.left = edge
+        page.clipBounds = cut
     }
 
     private fun zoomFade(page: View, position: Float) {
