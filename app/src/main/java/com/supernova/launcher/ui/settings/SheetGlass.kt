@@ -17,6 +17,7 @@ import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.BlurSupport
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.editSearchBars
 import com.supernova.launcher.ui.settings.color.PickerRows
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -43,11 +44,10 @@ internal class SheetGlass private constructor(
 
     private fun write(glass: PaneGlass.Stored) {
         edit.show(glass)
-        val prefs = prefs()
         when (surface) {
-            SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR ->
-                viewModel.set(Pref.searchBarConfig, edit.withGlass(prefs, glass).searchBarConfig)
-            else -> viewModel.setAll(edit.folderWrites(prefs, glass))
+            SurfaceId.SEARCH_BAR -> viewModel.editSearchBars { copy(desktop = desktop.withGlass(glass)) }
+            SurfaceId.DRAWER_SEARCH_BAR -> viewModel.editSearchBars { copy(drawer = drawer.withGlass(glass)) }
+            else -> viewModel.setAll(edit.folderWrites(prefs(), glass))
         }
     }
 

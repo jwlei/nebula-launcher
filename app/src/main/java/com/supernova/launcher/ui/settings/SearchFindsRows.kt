@@ -3,12 +3,12 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.ListWords
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchFinds
 import com.supernova.launcher.ui.SearchTopHit
+import com.supernova.launcher.ui.editSearchBars
 
 // Nebula: the Search page's switches for what it added to search (SearchFinds).
 object SearchFindsRows {
@@ -59,10 +59,7 @@ object SearchFindsRows {
     ) = SettingItem.Toggle(
         title,
         get = { get(SearchBarConfig.decode(it.searchBarConfig).finds) },
-        set = { on ->
-            val bars = SearchBarConfig.decode(viewModel.state.value.prefs.searchBarConfig)
-            viewModel.set(Pref.searchBarConfig, bars.copy(finds = bars.finds.change(on)).encode())
-        },
+        set = { on -> viewModel.editSearchBars { copy(finds = finds.change(on)) } },
         subtitle = summary
     )
 }

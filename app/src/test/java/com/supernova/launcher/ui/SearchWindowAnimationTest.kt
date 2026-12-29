@@ -16,10 +16,10 @@ class SearchWindowAnimationTest {
     @Test
     fun theChoiceIsKeptBesideTheBarsSettings() {
         val before = SearchBarConfig(desktop = DesktopSearchBarConfig(radius = 12)).encode()
-        val after = SearchWindowAnimation.with(before, SearchWindowAnimation.BAR)
+        val after = with(before, SearchWindowAnimation.BAR)
         assertEquals(SearchWindowAnimation.BAR, read(after))
         assertEquals(12, SearchBarConfig.decode(after).desktop.radius)
-        assertEquals(before, SearchWindowAnimation.with(after, SearchWindowAnimation.FADE))
+        assertEquals(before, with(after, SearchWindowAnimation.FADE))
     }
 
     // A backup from a build with one more way of it keeps the rest.
@@ -29,6 +29,9 @@ class SearchWindowAnimationTest {
         assertEquals(SearchWindowAnimation.FADE, read(config))
         assertEquals(12, SearchBarConfig.decode(config).desktop.radius)
     }
+
+    private fun with(config: String, animation: SearchWindowAnimation) =
+        SearchBarConfig.decode(config).copy(windowAnimation = animation).encode()
 
     private fun read(config: String) = SearchWindowAnimation.of(LauncherPrefs(searchBarConfig = config))
 }

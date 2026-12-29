@@ -2,6 +2,7 @@ package com.supernova.launcher.data
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.mutablePreferencesOf
+import com.supernova.launcher.search.CustomSearchChip
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabOrder
 import com.supernova.launcher.ui.FolderBehindEffect
@@ -10,6 +11,7 @@ import com.supernova.launcher.ui.FolderOver
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelOverride
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.settings.FolderOpenRows
 import com.supernova.launcher.ui.settings.OverrideStart
 import com.supernova.launcher.ui.theme.ColorPreset
@@ -55,6 +57,22 @@ class PartWriteTest {
             assertEquals(what, listOf("app:0/a/a"), DrawerExtras.of(after).dock.entriesFor(null))
             assertEquals(what, 9, LabelConfig.decode(after.labelConfig).stored(LabelContext.DOCK).size)
         }
+    }
+
+    // The user's own search providers, saved just before another row of the
+    // search bars' setup is changed.
+    @Test
+    fun aSearchRowsWriteFromTheOldPrefsLeavesTheProvidersSavedSince() {
+        val books = CustomSearchChip("Books", "https://example.org/?q=%s")
+        val store = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, shown) }
+        listOf(
+            PartWrite.searchBars(shown) { copy(providers = listOf(books)) },
+            PartWrite.searchBars(shown) { copy(finds = finds.copy(topCard = false)) }
+        ).forEach { it.into(store) }
+
+        val bars = SearchBarConfig.decode(LauncherPreferences.decode(store).searchBarConfig)
+        assertEquals(listOf(books), bars.providers)
+        assertEquals(false, bars.finds.topCard)
     }
 
     @Test

@@ -2,11 +2,15 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.PartWrite
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.RecentSearches
+import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.isShown
+import com.supernova.launcher.ui.withShown
 
 object SearchRows {
 
@@ -56,12 +60,15 @@ object SearchRows {
 
     private fun LauncherViewModel.write(prefs: LauncherPrefs) = setAll(RecentSearches.writes(prefs))
 
-    private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
-        listOf(
-            PrefWrite(Pref.searchBarConfig, row.searchBarConfig),
-            PrefWrite(Pref.drawerSearchShow, row.drawerSearchShow)
+    private fun LauncherViewModel.save(row: LauncherPrefs) {
+        val shown = SearchBarConfig.decode(row.searchBarConfig).drawer.isShown
+        setAll(
+            listOf(
+                PartWrite.searchBars(row) { copy(drawer = drawer.withShown(shown)) },
+                PrefWrite(Pref.drawerSearchShow, row.drawerSearchShow)
+            )
         )
-    )
+    }
 }
 
 // A row about the button, greyed while it is off.

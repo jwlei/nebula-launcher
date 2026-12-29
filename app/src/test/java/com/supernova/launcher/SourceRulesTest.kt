@@ -49,6 +49,19 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `a search bars' part is changed where they are stored`() {
+        // The bars, what search finds and the user's own providers are one
+        // text too. These write it all: a new install's setup, a colour reset
+        // and a theme, and the default bar from the store itself.
+        val allowed = listOf(
+            "onboarding/NewInstallDefaults.kt", "onboarding/OnboardingChoices.kt",
+            "ui/LauncherViewModel.kt", "ui/theme/ColorReset.kt", "ui/theme/ThemeFile.kt"
+        )
+        val whole = Regex("""(\bset|(?<!Part)Write)\(\s*(\w+\.)*Prefs?\.searchBarConfig\b""")
+        assertEquals("use editSearchBars, or PartWrite.searchBars in a setAll", allowed, filesMatching(whole))
+    }
+
+    @Test
     fun `editor sheets open through Sheets`() {
         // Sheets.open starts a sheet expanded; the widget picker tints its own plate.
         val allowed = listOf("ui/Dialogs.kt", "ui/WidgetPickerSheet.kt")

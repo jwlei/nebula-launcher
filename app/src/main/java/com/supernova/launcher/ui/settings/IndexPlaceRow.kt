@@ -13,6 +13,7 @@ import com.supernova.launcher.ui.DrawerSortSide
 import com.supernova.launcher.ui.IndexButtonPlace
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.editDrawerExtras
+import com.supernova.launcher.ui.editSearchBars
 
 // Nebula (H3): Search by index's one "Button placement", and the Sort
 // button's: beside the tab bar or beside the drawer's search bar, left or
@@ -22,10 +23,7 @@ internal object IndexPlaceRow {
 
     fun row(context: Context, viewModel: LauncherViewModel, pickChoice: (Choice) -> Unit): SettingItem =
         placed(context, viewModel, pickChoice, IndexButtonPlace::of) { place ->
-            viewModel.set(
-                com.supernova.launcher.data.Pref.searchBarConfig,
-                IndexButtonPlace.with(viewModel.state.value.prefs, place).searchBarConfig
-            )
+            viewModel.editSearchBars { copy(drawer = drawer.copy(indexPlace = place)) }
         }.searchableBy(R.string.index_place_keywords).waitsOnIndex().nested()
 
     fun sort(context: Context, viewModel: LauncherViewModel, pickChoice: (Choice) -> Unit): SettingItem =
