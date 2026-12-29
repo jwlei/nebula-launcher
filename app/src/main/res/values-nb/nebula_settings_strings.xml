@@ -857,6 +857,8 @@
     <string name="search_bar_dock_gap">Avstand fra dokken</string>
     <string name="search_bar_top_gap">Avstand fra toppen</string>
     <string name="search_bar_gap_keywords">avstand, mellomrom, luft, marg, nærmere, dokk</string>
+    <string name="search_bar_height">Høyde</string>
+    <string name="search_bar_height_keywords">høyde, tykkelse, tynnere, tykkere, høyere, lavere, størrelse, luft, marg</string>
     <string name="search_bar_removed">Søkefeltet er slått av</string>
     <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>

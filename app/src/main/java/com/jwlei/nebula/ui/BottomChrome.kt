@@ -34,7 +34,7 @@ internal object BottomChrome {
     }
 
     // Nebula: barGap is an above-dock bar's gap to the dock, in px (null: the
-    // band's, SearchBarGap).
+    // band's, SearchBarGap), barHeight how tall any bar is, in dp.
     class Spec(
         val density: Float,
         val landscape: Boolean,
@@ -70,7 +70,8 @@ internal object BottomChrome {
         // stay put when the background reaches further under them than the
         // icons' padding does (DockFrame), in px; negative raises it.
         val dockLift: Int = 0,
-        val barGap: Int? = null
+        val barGap: Int? = null,
+        val barHeight: Int = SEARCH_BAR_HEIGHT_DP
     )
 
     class Result(
@@ -95,6 +96,9 @@ internal object BottomChrome {
         // which sat the dock right on the bar. Landscape keeps that tight
         // stack: every dp of it comes out of the grid's rows.
         val barMargin = if (s.landscape) dp(8) else (dp(BAR_BAND_DP) - dp(SEARCH_BAR_HEIGHT_DP)) / 2
+        // Nebula: the band is 90dp round a bar of the usual height: a taller
+        // or thinner one keeps the room over and under it, and the band with
+        // the dock and the grid gives or takes the difference.
         val barToDock = if (s.landscape) dp(6) else barMargin + dp(BAR_BAND_TO_DOCK_DP)
 
         // Behind-nav mode is the one place the bottom inset becomes padding
@@ -103,7 +107,7 @@ internal object BottomChrome {
         val sharedRow = s.sideBySide && slot != null
         val dockBottom = when {
             sharedRow -> dp(10) + s.navInset
-            slot == BarSlot.BELOW_DOCK -> barMargin + dp(SEARCH_BAR_HEIGHT_DP) + barToDock + s.navInset
+            slot == BarSlot.BELOW_DOCK -> barMargin + dp(s.barHeight) + barToDock + s.navInset
             s.dockBehindNav -> 0
             s.dockFullBleed -> s.navInset
             else -> (s.dockMargin ?: dp(10)) + s.navInset
@@ -117,7 +121,7 @@ internal object BottomChrome {
         // carries the inset already.
         val barBottom = if (sharedRow) {
             // Beside the dock, centred on its row.
-            dockBottom + (s.dockHeight - dp(SEARCH_BAR_HEIGHT_DP)) / 2
+            dockBottom + (s.dockHeight - dp(s.barHeight)) / 2
         } else when (slot) {
             // Over the dock, the band sits on the dock as the dock sits on it
             // below: the layout is the same two rows in either order.
@@ -134,7 +138,7 @@ internal object BottomChrome {
             BarSlot.BOTTOM -> (if (s.landscape) dp(16) else barMargin) + s.navInset
             BarSlot.TOP, null -> dp(16) + s.navInset
         }
-        val barEdge = barBottom + dp(SEARCH_BAR_HEIGHT_DP)
+        val barEdge = barBottom + dp(s.barHeight)
 
         // The workspace and indicator clear whichever of the dock and the
         // search bar ends up on top - which one that is depends on the slot,
@@ -220,14 +224,21 @@ internal object BottomChrome {
     // and the workspace's top margin, just under the bar.
     class Top(val barTop: Int, val pagerTop: Int)
 
-    // Nebula: gapDp, its distance from the status bar (SearchBarGap).
-    fun topBar(density: Float, statusInset: Int, gapDp: Int = TOP_BAR_GAP_DP): Top {
+    // Nebula: gapDp, its distance from the status bar (SearchBarGap);
+    // heightDp, how tall it is.
+    fun topBar(
+        density: Float,
+        statusInset: Int,
+        gapDp: Int = TOP_BAR_GAP_DP,
+        heightDp: Int = SEARCH_BAR_HEIGHT_DP
+    ): Top {
         fun dp(value: Int): Int = (value * density).toInt()
         val barTop = statusInset + dp(gapDp)
-        return Top(barTop, barTop + dp(SEARCH_BAR_HEIGHT_DP) + dp(TOP_BAR_TO_GRID_DP))
+        return Top(barTop, barTop + dp(heightDp) + dp(TOP_BAR_TO_GRID_DP))
     }
 
-    // The desktop search bar's own height, matching activity_launcher.xml.
+    // The desktop search bar's own height, matching activity_launcher.xml,
+    // until it is set (SearchBarHeight).
     const val SEARCH_BAR_HEIGHT_DP = 56
 
     // The band a bar at the bottom centres in

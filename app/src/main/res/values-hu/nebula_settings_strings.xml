@@ -840,6 +840,8 @@
     <string name="search_bar_dock_gap">Távolság a dokkolótól</string>
     <string name="search_bar_top_gap">Távolság felülről</string>
     <string name="search_bar_gap_keywords">távolság, térköz, hézag, margó, közelebb, dokkoló</string>
+    <string name="search_bar_height">Magasság</string>
+    <string name="search_bar_height_keywords">magasság, vastagság, vékonyabb, vastagabb, magasabb, méret, belső margó, margó</string>
     <string name="search_bar_removed">Keresősáv kikapcsolva</string>
     <string name="search_window_low">Ablak a billentyűzet felett</string>
     <string name="search_window_hint">„Keresés” felirat a keresőablakban</string>

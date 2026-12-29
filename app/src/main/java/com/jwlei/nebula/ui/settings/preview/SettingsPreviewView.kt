@@ -545,20 +545,24 @@ class SettingsPreviewView @JvmOverloads constructor(
         // None leaves the strip empty, as the drawer's Hidden does.
         val none = com.jwlei.nebula.ui.SearchBarPlacement.fromName(config.placement) ==
             com.jwlei.nebula.ui.SearchBarPlacement.NONE
+        val height = com.jwlei.nebula.ui.SearchBarHeight.of(context, config)
         bar.visibility = if (none || barStage == BarStage.NOWHERE) INVISIBLE else VISIBLE
         searchBarSurface?.let {
-            bar.apply(config, it, com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR))
+            bar.apply(config, it, com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR), height)
         }
         barSide = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
         sideBar()
         val room = bar.layoutParams as? LayoutParams ?: return
+        room.height = dp(height)
+        room.topMargin = dp(BarStage.aloneMarginDp(height))
+        room.bottomMargin = room.topMargin
         if (barStage == BarStage.STATUS_BAR) {
             statusBand?.show(prefs)
-            // Nebula: what its gap leaves of the largest is under it, so the
-            // card keeps its height as the slider moves.
+            // Nebula: what its gap and height leave of the largest is under
+            // it, so the card keeps its height as a slider moves.
             val gap = com.jwlei.nebula.ui.SearchBarGap.top(config)
             room.topMargin = dp(BarStage.topMarginDp(gap))
-            room.bottomMargin = dp(BarStage.footMarginDp(gap))
+            room.bottomMargin = dp(BarStage.footMarginDp(gap, height))
         }
         bar.layoutParams = room
     }
@@ -1279,10 +1283,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchBar = bar
         addView(
             bar,
-            LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP)).apply {
-                val pad = dp(SEARCH_BAR_PAD_DP)
-                setMargins(0, pad, 0, pad)
-            }
+            // Its height and margins come with each tick (tickSearchBar).
+            LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP))
         )
     }
 
@@ -1344,15 +1346,22 @@ class SettingsPreviewView @JvmOverloads constructor(
         val surface = searchBarSurface ?: return
         val config = SearchBarConfig.decode(prefs.search.searchBarConfig).drawer
         val density = resources.displayMetrics.density
-        val max = com.jwlei.nebula.ui.DrawerSearchBarConfig.MAX_RADIUS
+        val height = com.jwlei.nebula.ui.SearchBarHeight.of(context, config)
+        drawerField?.let { field ->
+            field.layoutParams?.takeIf { it.height != dp(height) }?.let {
+                it.height = dp(height)
+                field.layoutParams = it
+            }
+        }
+        val corner = com.jwlei.nebula.ui.SearchBarHeight.corner(config, height) * density
         val glass = config.pane
         drawerField?.background = if (glass == null) {
             drawerFieldPill
         } else {
-            com.jwlei.nebula.ui.GlassPillDrawable(glass, (config.radius ?: max).coerceIn(0, max) * density)
+            com.jwlei.nebula.ui.GlassPillDrawable(glass, corner)
         }
         drawerFieldPill?.apply {
-            cornerRadius = (config.radius ?: max).coerceIn(0, max) * density
+            cornerRadius = corner
             if (config.filled) {
                 setColor(surface.surface)
                 // Nebula: the Bars border, as the drawer draws it.
@@ -1543,7 +1552,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         val bar = searchBar ?: return
         val look = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
         val cast = com.jwlei.nebula.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
-        bar.apply(SearchBarConfig.decode(prefs.search.searchBarConfig).desktop, look, cast)
+        val config = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        val height = com.jwlei.nebula.ui.SearchBarHeight.of(context, config)
+        bar.apply(config, look, cast, height)
+        bar.layoutParams?.height = dp(height)
         barSide = dp(com.jwlei.nebula.ui.theme.SurfaceSpacing.barSide(prefs))
         sideBar()
     }
@@ -1614,6 +1626,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val cornerRoom = dockCornerRoom(prefs, edges, frame)
         val searchConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
+        val barHeight = com.jwlei.nebula.ui.SearchBarHeight.of(context, searchConfig)
         val iconInset = frame.padTop + cornerRoom + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         val padBottom = frame.padBottom + if (behindNav) nav else 0
         bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
@@ -1628,7 +1641,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 dockIconInset = iconInset,
                 dockBare = !bg, slot = slot,
                 arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift,
-                barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density)
+                barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(searchConfig, density),
+                barHeight = barHeight
             )
         )
         (bar.layoutParams as? MarginLayoutParams)?.let { params ->
@@ -1637,18 +1651,28 @@ class SettingsPreviewView @JvmOverloads constructor(
             bar.layoutParams = params
         }
         val gap = chrome.barBottom - chrome.dockBottom + if (bg) 0 else iconInset
-        placeDockSearch(bar, slot, chrome, spareOver(prefs, gap))
+        placeDockSearch(bar, slot, chrome, spareOver(prefs, slot, gap, barHeight))
         roundDock(prefs, edges)
     }
 
-    // On the bar's own page what its gap, in px, leaves of the largest is over
-    // it, so the card keeps its height as the slider moves.
-    private fun spareOver(prefs: LauncherPrefs, gap: Int): Int =
-        if (kind == PreviewKind.SEARCH_BAR) {
+    // On the bar's own page what its height and, over the dock, its gap (in
+    // px) leave of the largest is over them both, so the card keeps its
+    // height as a slider moves.
+    private fun spareOver(
+        prefs: LauncherPrefs,
+        slot: com.jwlei.nebula.ui.BottomChrome.BarSlot?,
+        gap: Int,
+        barHeight: Int
+    ): Int {
+        if (kind != PreviewKind.SEARCH_BAR) return 0
+        val thinner = dp(BarStage.spareDp(barHeight))
+        val nearer = if (slot == com.jwlei.nebula.ui.BottomChrome.BarSlot.ABOVE_DOCK) {
             (dp(com.jwlei.nebula.ui.SearchBarGap.dockMax(prefs)) - gap).coerceAtLeast(0)
         } else {
             0
         }
+        return thinner + nearer
+    }
 
     // Nebula: the room a behind-nav dock keeps its end icons clear of its
     // rounded top corners with, as the home screen does (DockShape.cornerRoomPx).
@@ -1676,7 +1700,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The dock's and the search bar's distances from the bottom (chrome),
     // the bar shown above or under the dock, or hidden in no slot by it.
-    // spare: more wallpaper over a bar above it.
+    // spare: more wallpaper over the two.
     private fun placeDockSearch(
         bar: View,
         slot: com.jwlei.nebula.ui.BottomChrome.BarSlot?,
@@ -1689,7 +1713,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val above = slot == com.jwlei.nebula.ui.BottomChrome.BarSlot.ABOVE_DOCK
         val below = slot == com.jwlei.nebula.ui.BottomChrome.BarSlot.BELOW_DOCK
         dock.bottomMargin = chrome.dockBottom
-        dock.topMargin = if (above) 0 else dp(DOCK_WALLPAPER_ABOVE_DP)
+        dock.topMargin = if (above) 0 else dp(DOCK_WALLPAPER_ABOVE_DP) + spare
         if (search != null && content != null) {
             search.visibility = if (above || below) VISIBLE else GONE
             content.removeView(search)
@@ -1700,7 +1724,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 params.bottomMargin = if (above) gap else chrome.barBottom
                 search.layoutParams = params
             }
-            if (below) dock.bottomMargin = chrome.dockBottom - chrome.barBottom - dp(SEARCH_BAR_HEIGHT_DP)
+            if (below) dock.bottomMargin = chrome.dockBottom - chrome.barBottom - search.layoutParams.height
         }
         bar.layoutParams = dock
     }
@@ -2840,10 +2864,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         // At most this much of the screen's height (FitWidthFrame.maxHeight).
         const val SEARCH_MAX_HEIGHT = 0.3f
 
-        // The home bar's height and side inset, with room above and below.
+        // The bars' height until one is set, and side inset.
         const val SEARCH_BAR_HEIGHT_DP = 56
         const val SEARCH_BAR_INSET_DP = 16
-        const val SEARCH_BAR_PAD_DP = 28
         // The drawer field's start icon, hint and box, as the drawer has them.
         const val DRAWER_ICON_DP = 20
         const val DRAWER_ICON_GAP_DP = 12

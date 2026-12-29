@@ -849,6 +849,8 @@
     <string name="search_bar_dock_gap">Distanza dal dock</string>
     <string name="search_bar_top_gap">Distanza dall’alto</string>
     <string name="search_bar_gap_keywords">distanza, spazio, spaziatura, margine, più vicino, dock</string>
+    <string name="search_bar_height">Altezza</string>
+    <string name="search_bar_height_keywords">altezza, spessore, più sottile, più spessa, più alta, dimensione, spaziatura interna, margine</string>
     <string name="search_bar_removed">Barra di ricerca disattivata</string>
     <string name="search_window_low">Finestra sopra la tastiera</string>
     <string name="search_window_hint">Mostra “Cerca” nella finestra di ricerca</string>

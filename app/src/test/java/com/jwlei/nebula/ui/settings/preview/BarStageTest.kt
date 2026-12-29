@@ -74,12 +74,18 @@ class BarStageTest {
     // The label at the foot is 28dp tall, its 4dp off the card's edge with it.
     @Test
     fun aBarAtTheTopLeavesTheLabelItsRoom() {
-        for (gap in listOf(0, 6, 48)) {
+        for (gap in listOf(0, 6, 48)) for (height in listOf(40, 56, 72)) {
             assertEquals(24 + gap, BarStage.topMarginDp(gap))
-            assertTrue(BarStage.footMarginDp(gap) > 28, "gap $gap")
-            // The card is as tall at every gap.
-            assertEquals(102, BarStage.topMarginDp(gap) + BarStage.footMarginDp(gap))
+            assertTrue(BarStage.footMarginDp(gap, height) > 28, "gap $gap, height $height")
+            // The card is as tall at every gap and height.
+            assertEquals(174, BarStage.topMarginDp(gap) + height + BarStage.footMarginDp(gap, height))
         }
+    }
+
+    @Test
+    fun aBarAloneKeepsItsCardsHeight() {
+        assertEquals(28, BarStage.aloneMarginDp(56))
+        for (height in listOf(40, 56, 72)) assertEquals(112, height + 2 * BarStage.aloneMarginDp(height))
     }
 
     @Test

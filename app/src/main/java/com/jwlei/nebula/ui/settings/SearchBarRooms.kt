@@ -7,13 +7,14 @@ import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.ui.DesktopSearchBarConfig
 import com.jwlei.nebula.ui.DrawerSearchBarConfig
 import com.jwlei.nebula.ui.SearchBarGap
+import com.jwlei.nebula.ui.SearchBarHeight
 import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.isShown
 import com.jwlei.nebula.ui.place
 import com.jwlei.nebula.ui.theme.SurfaceSpacing
 
 // Nebula: what the search bars have of their own on the template
-// (SurfaceTemplate): each bar's corner, kept in its bar's settings
+// (SurfaceTemplate): each bar's corner and height, kept in its bar's settings
 // (searchBarConfig), and the home bar's side margin. Its top and bottom are the
 // dock's and the screen's (BottomChrome): in place of margins there it has its
 // distance from the one it is placed by (gaps).
@@ -62,6 +63,31 @@ internal class SearchBarRooms(private val context: Context, private val rows: Se
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { with(p, it, v) } }
     ).apply { maxBy = max }.hiddenWhen { gapHidden(it, place) }.searchableBy(R.string.search_bar_gap_keywords)
+
+    // How tall each bar is drawn (SearchBarHeight).
+    val homeHeight: SettingItem = height(
+        get = { SearchBarHeight.of(context, SearchBarPrefs.desktopBar(it)) },
+        set = { v -> rows.editDesktopBar { it.copy(height = SearchBarHeight.stored(v)) } },
+        preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(height = SearchBarHeight.stored(v)) } }
+    )
+
+    val drawerHeight: SettingItem = height(
+        get = { SearchBarHeight.of(context, SearchBarPrefs.drawerBar(it)) },
+        set = { v -> rows.editDrawerBar { it.copy(height = SearchBarHeight.stored(v)) } },
+        preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(height = SearchBarHeight.stored(v)) } }
+    )
+
+    private fun height(
+        get: (LauncherPrefs) -> Int,
+        set: (Int) -> Unit,
+        preview: (LauncherPrefs, Int) -> LauncherPrefs
+    ): SettingItem = SettingItem.Slider(
+        R.string.search_bar_height, min = SearchBarHeight.leastDp(context), max = SearchBarHeight.MAX_DP,
+        get = get,
+        set = set,
+        display = { context.getString(R.string.padding_dp_value, it) },
+        preview = preview
+    ).searchableBy(R.string.search_bar_height_keywords)
 
     // An unset radius draws as the full pill, so it reads as one.
     val drawer: SettingItem = SettingItem.Slider(

@@ -29,6 +29,30 @@ object TouchRoom {
         }
     }
 
+    // A search bar set thinner than a finger needs (SearchBarHeight), and its
+    // buttons: they answer over and under it too, where nothing in parent
+    // has the touch. Up to date with each layout of parent.
+    fun attachBar(parent: ViewGroup, bar: ViewGroup, buttons: () -> List<View>) {
+        val areas = Areas(parent)
+        parent.touchDelegate = areas
+        parent.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            areas.grown = if (shownIn(parent, bar)) barAreas(parent, bar, buttons()) else emptyList()
+        }
+    }
+
+    private fun barAreas(parent: ViewGroup, bar: ViewGroup, buttons: List<View>): List<Pair<Rect, View>> {
+        val inBar = areasOf(bar, buttons, emptyList())
+        val boxes = TouchRoomMath.bar(
+            boxIn(parent, bar),
+            inBar.map { (area, _) -> TouchRoomMath.Box(area.left, area.top, area.right, area.bottom) },
+            TouchRoomMath.Box(0, 0, parent.width, parent.height),
+            parent.dp(LEAST_DP)
+        )
+        return boxes.zip(inBar.map { it.second } + bar) { box, view ->
+            Rect(box.left, box.top, box.right, box.bottom) to view
+        }
+    }
+
     // The grid dialog's two counts, each a minus and a plus in its row.
     fun grid(binding: DialogDesktopGridBinding) {
         pair(binding.rowsDown, binding.rowsUp)

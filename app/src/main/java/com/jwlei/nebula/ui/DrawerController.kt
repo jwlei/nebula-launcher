@@ -1580,7 +1580,7 @@ class DrawerController(
     // navigation bar where it is the one resting on it.
     private fun padFoot(rowOnNavBar: Boolean, footOverKeyboard: Boolean) {
         val sheet = binding.drawerSheet
-        // The 56dp field: 16dp over it, 12dp under it.
+        // The field, as tall as it is set: 16dp over it, 12dp under it.
         binding.drawerSearchRow.setPadding(
             context.dp(16),
             context.dp(16),
@@ -1984,6 +1984,7 @@ class DrawerController(
         binding.drawerSearchField.setOnLongClickListener { onSearchBarLongPress(it); true }
         // Nebula: the pill's 36dp buttons answer over 48dp (IndexInBar).
         TouchRoom.attach(binding.drawerSearchField) { fieldButtons() }
+        TouchRoom.attachBar(binding.drawerSearchRow, binding.drawerSearchField) { fieldButtons() }
         binding.drawerSearch.setOnLongClickListener {
             if (!binding.drawerSearch.text.isNullOrEmpty()) return@setOnLongClickListener false
             onSearchBarLongPress(binding.drawerSearchField)
@@ -4930,8 +4931,15 @@ class DrawerController(
         // Field styling (C7): filled pill vs outline, radius, start icon.
         val resolvedField = styles.fieldOn(surface)
         val density = context.resources.displayMetrics.density
-        searchPill.cornerRadius =
-            (searchConfig.radius ?: DrawerSearchBarConfig.MAX_RADIUS).coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS) * density
+        val barHeight = SearchBarHeight.of(context, searchConfig)
+        val fieldParams = binding.drawerSearchField.layoutParams
+        // Rounded as the layout file's own height is.
+        val fieldHeight = (barHeight * density).roundToInt()
+        if (fieldParams.height != fieldHeight) {
+            fieldParams.height = fieldHeight
+            binding.drawerSearchField.layoutParams = fieldParams
+        }
+        searchPill.cornerRadius = SearchBarHeight.corner(searchConfig, barHeight) * density
         val glass = searchConfig.pane
         binding.drawerSearchField.background = if (glass == null) {
             searchPill

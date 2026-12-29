@@ -2884,6 +2884,9 @@ class LauncherActivity :
         binding.desktopSearchBar.onTap = { onHomeBarTap(binding.desktopSearchBar) }
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
+        com.jwlei.nebula.ui.TouchRoom.attachBar(
+            binding.root, binding.desktopSearchBar, binding.desktopSearchBar::buttons
+        )
     }
 
     // The home search bar tapped, in its fixed place or as a piece of the
@@ -4009,9 +4012,11 @@ class LauncherActivity :
         // screen page then (BarPiece).
         val barConfig = SearchBarConfig.decode(prefs.search.searchBarConfig).desktop
         val slot = com.jwlei.nebula.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dock.dockEnabled)
+        val barHeight = com.jwlei.nebula.ui.SearchBarHeight.of(this, barConfig)
         val topBar = if (slot == BarSlot.TOP) {
             BottomChrome.topBar(
-                resources.displayMetrics.density, systemInsets.top, com.jwlei.nebula.ui.SearchBarGap.top(barConfig)
+                resources.displayMetrics.density, systemInsets.top,
+                com.jwlei.nebula.ui.SearchBarGap.top(barConfig), barHeight
             )
         } else {
             null
@@ -4030,7 +4035,8 @@ class LauncherActivity :
                 com.jwlei.nebula.ui.theme.Styles.resolve(this, prefs)
                     .of(com.jwlei.nebula.ui.theme.SurfaceId.SEARCH_BAR),
                 com.jwlei.nebula.ui.theme.SurfaceShadows
-                    .of(prefs, com.jwlei.nebula.ui.theme.SurfaceId.SEARCH_BAR)
+                    .of(prefs, com.jwlei.nebula.ui.theme.SurfaceId.SEARCH_BAR),
+                barHeight
             )
         }
         // A phone on its side shares one row between the bar (left) and the
@@ -4103,7 +4109,8 @@ class LauncherActivity :
                 pagePadding = pagePaddingVPx(prefs.home.desktopPaddingV, density, isLandscape),
                 sideBySide = sideBySide,
                 dockLift = frame.lift,
-                barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density)
+                barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
+                barHeight = barHeight
             )
         )
         val dockParams = binding.dockBar.layoutParams as ViewGroup.MarginLayoutParams
@@ -4158,6 +4165,8 @@ class LauncherActivity :
             else -> barEdge
         }
         barParams.width = barWidth
+        // Rounded as the layout file's own height is.
+        barParams.height = (barHeight * density).roundToInt()
         (barParams as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
             ?.gravity = barGravity
         binding.desktopSearchBar.layoutParams = barParams
@@ -4168,6 +4177,7 @@ class LauncherActivity :
                 leftMargin = barParams.leftMargin
                 rightMargin = barParams.rightMargin
                 width = barWidth
+                height = barParams.height
                 (this as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)
                     ?.gravity = barGravity
             }

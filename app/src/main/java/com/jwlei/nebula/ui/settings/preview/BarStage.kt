@@ -5,6 +5,7 @@ import com.jwlei.nebula.ui.BottomChrome.BarSlot
 import com.jwlei.nebula.ui.DockShape
 import com.jwlei.nebula.ui.SearchBarConfig
 import com.jwlei.nebula.ui.SearchBarGap
+import com.jwlei.nebula.ui.SearchBarHeight
 import com.jwlei.nebula.ui.SearchBarPlacement
 import com.jwlei.nebula.ui.settings.PreviewFold
 import com.jwlei.nebula.ui.settings.PreviewKind
@@ -55,9 +56,17 @@ internal enum class BarStage {
         const val FOOT_DP = PreviewFold.ROOM_DP
 
         // How far down from the card's top a bar gap dp from the status bar
-        // is, and what is left under it: the same card at every gap.
+        // is, and what is left under it: the same card at every gap and height.
         fun topMarginDp(gap: Int): Int = StatusBand.HEIGHT_DP + gap
-        fun footMarginDp(gap: Int): Int = FOOT_DP + SearchBarGap.MAX_DP - gap
+        fun footMarginDp(gap: Int, height: Int): Int = FOOT_DP + SearchBarGap.MAX_DP - gap + spareDp(height)
+
+        // What a bar so tall leaves of the tallest.
+        fun spareDp(height: Int): Int = SearchBarHeight.MAX_DP - height
+
+        // Over and under a bar alone on its card, which is as tall at every
+        // height.
+        fun aloneMarginDp(height: Int): Int = (ALONE_CARD_DP - height) / 2
+        private const val ALONE_CARD_DP = 112
 
         // On the folded strip, how far in from the card's end the arrow's disc
         // reaches (activity_settings.xml), and a little more.

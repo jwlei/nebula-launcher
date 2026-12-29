@@ -417,7 +417,7 @@ class SearchController(
 
     private fun barCorner(): Float {
         val config = SearchBarConfig.decode(viewModel.searchPrefs().searchBarConfig).desktop
-        return binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
+        return binding.root.dp(SearchBarHeight.corner(config, SearchBarHeight.of(binding.root.context, config)))
     }
 
     private fun windowMode(): Boolean = SearchWindowLook.mode(viewModel.state.value.prefs).floats

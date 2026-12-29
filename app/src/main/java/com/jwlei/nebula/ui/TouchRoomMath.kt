@@ -20,6 +20,19 @@ object TouchRoomMath {
             room.grown()
         }
 
+    // A bar thinner than least takes touches a little over and under itself,
+    // with its buttons reaching as far in their own columns: their areas,
+    // then the bar's, for the first that holds a touch. Empty for a bar tall
+    // enough. buttons: as grown inside the bar, in its own pixels.
+    fun bar(bar: Box, buttons: List<Box>, bounds: Box, least: Int): List<Box> {
+        val short = least - (bar.bottom - bar.top)
+        if (short <= 0) return emptyList()
+        val top = (bar.top - short / 2).coerceAtLeast(bounds.top)
+        val bottom = (bar.bottom + short - short / 2).coerceAtMost(bounds.bottom)
+        return buttons.map { Box(bar.left + it.left, top, bar.left + it.right, bottom) } +
+            Box(bar.left, top, bar.right, bottom)
+    }
+
     private class Room(private val box: Box, bounds: Box, least: Int) {
         private val wide = (least - (box.right - box.left)).coerceAtLeast(0)
         private val tall = (least - (box.bottom - box.top)).coerceAtLeast(0)

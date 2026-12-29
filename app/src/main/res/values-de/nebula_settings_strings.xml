@@ -841,6 +841,8 @@
     <string name="search_bar_dock_gap">Abstand zum Dock</string>
     <string name="search_bar_top_gap">Abstand von oben</string>
     <string name="search_bar_gap_keywords">abstand, lücke, zwischenraum, rand, näher, dock</string>
+    <string name="search_bar_height">Höhe</string>
+    <string name="search_bar_height_keywords">höhe, dicke, dünner, dicker, höher, schmaler, größe, innenabstand, rand</string>
     <string name="search_bar_removed">Suchleiste ausgeschaltet</string>
     <string name="search_window_low">Fenster über der Tastatur</string>
     <string name="search_window_hint">„Suchen“ im Suchfenster anzeigen</string>

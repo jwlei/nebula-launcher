@@ -96,7 +96,9 @@ data class DesktopSearchBarConfig(
     // Nebula: its distance in dp from the dock under it (DOCK_ABOVE) and from
     // the status bar (TOP); null is where it always stood (SearchBarGap).
     val dockGap: Int? = null,
-    val topGap: Int? = null
+    val topGap: Int? = null,
+    // Nebula: how tall it is in dp; null is the 56 it always was (SearchBarHeight).
+    val height: Int? = null
 ) {
     // Its Glass setting, as PaneGlass reads and edits it.
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
@@ -158,7 +160,9 @@ data class DrawerSearchBarConfig(
     val indexPlace: IndexButtonPlace? = null,
     // Nebula: with the bar at the bottom, its results are laid out from it
     // up, the best one nearest (SearchGrowUp.inDrawer).
-    val resultsUp: Boolean = false
+    val resultsUp: Boolean = false,
+    // Nebula: as the home bar's.
+    val height: Int? = null
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 

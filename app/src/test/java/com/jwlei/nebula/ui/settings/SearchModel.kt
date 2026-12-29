@@ -343,7 +343,9 @@ internal object SearchModel {
         toggle(hint).waitsOn(R.string.search_bar_show) { false },
         toggle(R.string.search_bar_chip_voice).waitsOn(R.string.search_bar_show) { false },
         label(R.string.group_appearance),
-        colors(surface).waitsOn(R.string.search_bar_show) { false }
+        colors(surface).waitsOn(R.string.search_bar_show) { false },
+        row(R.string.search_bar_height).searchableBy(R.string.search_bar_height_keywords)
+            .waitsOn(R.string.search_bar_show) { false }
     )
 
     // The home bar's alone (SearchBarRooms.gaps), each hidden but at its place.

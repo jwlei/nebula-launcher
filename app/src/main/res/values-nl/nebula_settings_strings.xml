@@ -840,6 +840,8 @@
     <string name="search_bar_dock_gap">Afstand tot het dock</string>
     <string name="search_bar_top_gap">Afstand tot boven</string>
     <string name="search_bar_gap_keywords">afstand, ruimte, tussenruimte, marge, dichterbij, dock</string>
+    <string name="search_bar_height">Hoogte</string>
+    <string name="search_bar_height_keywords">hoogte, dikte, dunner, dikker, hoger, lager, grootte, opvulling, marge</string>
     <string name="search_bar_removed">Zoekbalk uitgezet</string>
     <string name="search_window_low">Venster boven het toetsenbord</string>
     <string name="search_window_hint">“Zoeken” tonen in het zoekvenster</string>

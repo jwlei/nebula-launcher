@@ -90,9 +90,13 @@ class SearchBarView @JvmOverloads constructor(
         // Nebula: the buttons take a touch a little around them too (2dp
         // apart, they share that gap); the rest of the bar still opens search.
         TouchRoom.attach(this) {
-            (0 until childCount).map(::getChildAt).filter { it.tag == CHIP_TAG || it === trailing }
+            buttons()
         }
     }
+
+    // Its buttons, for the room they are touched in (TouchRoom).
+    fun buttons(): List<View> =
+        (0 until childCount).map(::getChildAt).filter { it.tag == CHIP_TAG || it === trailing }
 
     // A host's own handling of a button (the feed's Settings opens the Feed
     // page); true when it took the tap, else the button does its usual.
@@ -125,15 +129,23 @@ class SearchBarView @JvmOverloads constructor(
     // Re-styles the pill from config + resolved SEARCH_BAR surface; guarded so
     // repeated chrome passes with unchanged inputs cost nothing. Nebula:
     // shadow, the bar's (SurfaceShadows.of): its old lift while it is the one
-    // built in, else painted round the pill.
-    fun apply(config: DesktopSearchBarConfig, resolved: ResolvedSurface, shadow: ShadowCast?) {
+    // built in, else painted round the pill. heightDp: how tall its host lays
+    // it out, for its corners.
+    fun apply(
+        config: DesktopSearchBarConfig,
+        resolved: ResolvedSurface,
+        shadow: ShadowCast?,
+        heightDp: Int = SearchBarHeight.DEFAULT_DP
+    ) {
         // The accent too: a coloured logo wears it, and changing the bar's
         // accent in the Style tab left the old colour on the logo.
-        val key = listOf(config, resolved.surface, resolved.text, resolved.accent, resolved.outline, shadow)
+        val key = listOf(
+            config, resolved.surface, resolved.text, resolved.accent, resolved.outline, shadow, heightDp
+        )
         if (key != applied) {
             applied = key
 
-            val radius = dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)).toFloat()
+            val radius = dp(SearchBarHeight.corner(config, heightDp))
             // Its own opacity, unless the style sets one (the general one).
             val alpha = ((resolved.styledAlpha ?: config.alpha).coerceIn(0f, 1f) * 255).toInt()
             foreground = PressScale.ripple(resolved.text, radius)

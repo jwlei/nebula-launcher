@@ -1411,7 +1411,9 @@ object SettingsCatalogue {
                     set = { on -> rows.editDesktopBar { it.copy(wireframe = on) } },
                     subtitle = R.string.search_bar_wireframe_summary
                 ).hiddenWhen(desktopGlassHidden).waitsOnDesktopBar(),
-                searchBars.home.waitsOnDesktopBar()
+                searchBars.home.waitsOnDesktopBar(),
+                // A launcher style has no home bar to be any height.
+                searchBars.homeHeight.waitsOnDesktopBar().shownFor(LauncherMode.GRID)
                 // Glass and the wireframe draw no border of their own.
             ) + template.border(SurfaceId.SEARCH_BAR, borderColor).map {
                 it.hiddenWhen(desktopGlassHidden).hiddenWhen(desktopWireframeHidden).waitsOnDesktopBar()
@@ -1460,7 +1462,8 @@ object SettingsCatalogue {
                     get = { SearchBarPrefs.drawerBar(it).filled },
                     set = { on -> rows.editDrawerBar { it.copy(filled = on) } }
                 ).hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
-                searchBars.drawer.waitsOnDrawerField()
+                searchBars.drawer.waitsOnDrawerField(),
+                searchBars.drawerHeight.waitsOnDrawerField()
                 // Only a filled field, not glass, draws a border.
             ) + template.border(SurfaceId.DRAWER_SEARCH_BAR, borderColor).map {
                 it.hiddenWhen(drawerGlassHidden).hiddenWhen(drawerOutlineHidden).waitsOnDrawerField()

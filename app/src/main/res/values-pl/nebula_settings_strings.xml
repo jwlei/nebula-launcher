@@ -857,6 +857,8 @@
     <string name="search_bar_dock_gap">Odstęp od docku</string>
     <string name="search_bar_top_gap">Odstęp od góry</string>
     <string name="search_bar_gap_keywords">odległość, odstęp, przerwa, margines, bliżej, dock</string>
+    <string name="search_bar_height">Wysokość</string>
+    <string name="search_bar_height_keywords">wysokość, grubość, cieńszy, grubszy, wyższy, niższy, rozmiar, dopełnienie, margines</string>
     <string name="search_bar_removed">Wyłączono pasek wyszukiwania</string>
     <string name="search_window_low">Okno nad klawiaturą</string>
     <string name="search_window_hint">Pokazuj „Szukaj” w oknie wyszukiwania</string>
