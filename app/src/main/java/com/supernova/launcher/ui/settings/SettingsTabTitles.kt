@@ -137,6 +137,8 @@ class SettingsTabTitles(context: Context, attrs: AttributeSet) : ViewGroup(conte
         mark.draw(canvas)
     }
 
+    // The first title's line is made once and kept.
+    @android.annotation.SuppressLint("DrawAllocation")
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val room = (width - paddingLeft - paddingRight).coerceAtLeast(0)

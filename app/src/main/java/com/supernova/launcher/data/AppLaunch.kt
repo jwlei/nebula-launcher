@@ -6,8 +6,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.Rect
-import android.net.Uri
 import android.os.Bundle
+import androidx.core.net.toUri
 
 // Launches an app by the activity it names, or, when the app has since
 // switched which of its launcher activities is on (an activity-alias per
@@ -85,7 +85,7 @@ internal fun <T> matchingProfile(serial: Long, profiles: List<T>, serialOf: (T) 
 
 fun AppCatalog.uninstallIntent(packageName: String, userSerial: Long): Intent =
     Intent(Intent.ACTION_DELETE).apply {
-        data = Uri.parse("package:$packageName")
+        data = "package:$packageName".toUri()
         userForSerial(userSerial)?.let { putExtra(Intent.EXTRA_USER, it) }
         flags = Intent.FLAG_ACTIVITY_NEW_TASK
     }

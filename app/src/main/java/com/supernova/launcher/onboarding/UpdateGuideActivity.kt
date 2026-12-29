@@ -112,6 +112,8 @@ class UpdateGuideActivity : AppCompatActivity() {
     private fun addRow(step: UpdateGuide.Step) {
         val look = LOOKS.getValue(step)
         val row = ItemUpdateGuideStepBinding.inflate(layoutInflater, binding.updateGuideSteps, true)
+        // In code: the layout attribute is read only from Android 12.
+        row.root.clipToOutline = true
         row.stepIcon.setImageResource(look.icon)
         row.stepTitle.setText(look.title)
         row.stepUse.setText(look.use)

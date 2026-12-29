@@ -750,7 +750,7 @@ class SupernovaPopupMenu(
         beginGroup(Group.SHORTCUT)
         val head = buildRow(label, MenuIcon.Glyph(R.drawable.ic_more_vert), sub = false) {}
         val inner = shortcuts.map {
-            shortcutRow(it.label, MenuIcon.Art(ColorDrawable(0)), sub = true, it.onLongPress, it.onClick)
+            shortcutRow(it.label, MenuIcon.Art(0.toDrawable()), sub = true, it.onLongPress, it.onClick)
         }
         var drawn = false
         folds.wire(head, inner) {

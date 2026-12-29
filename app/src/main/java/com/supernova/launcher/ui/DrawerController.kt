@@ -243,7 +243,7 @@ class DrawerController(
     // Nebula: tab: the one a page swipe came to, said with its page.
     private fun updatePageTitle(entering: Boolean, tab: CharSequence? = null) {
         val pages = pagerAdapter.pages.size
-        val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.visibility == View.VISIBLE
+        val paged = currentStyle == DrawerStyle.PAGED_GRID && binding.drawerPager.isVisible
         val page = if (paged && pages > 1) binding.drawerPager.currentItem % pages else null
         val change = drawerPages.select(page, pages, entering)
         if (change == PageAnnouncements.Change.SAME && tab == null) return
@@ -537,7 +537,7 @@ class DrawerController(
         } else {
             !prefs.drawerTabsNoSwipe
         }
-        return on && binding.drawerTabsRow.visibility == View.VISIBLE && binding.drawerTabs.tabCount >= 2
+        return on && binding.drawerTabsRow.isVisible && binding.drawerTabs.tabCount >= 2
     }
 
     // Nebula: whether the pager has a page that way, or a part of one still to
@@ -1391,7 +1391,7 @@ class DrawerController(
         binding.drawerSearchResults.visibility = if (show) View.VISIBLE else View.GONE
         applyListVisibility()
         if (show) {
-            if (binding.drawerTabsRow.visibility == View.VISIBLE) {
+            if (binding.drawerTabsRow.isVisible) {
                 tabsHiddenForSearch = true
                 binding.drawerTabsRow.visibility = View.GONE
             }
@@ -1438,7 +1438,7 @@ class DrawerController(
     private fun listOnTop(): Boolean {
         val sheet = binding.drawerSheet
         for (i in 0 until sheet.indexOfChild(binding.drawerListContainer)) {
-            if (sheet.getChildAt(i).visibility == View.VISIBLE) return false
+            if (sheet.getChildAt(i).isVisible) return false
         }
         return !searchRowLifted
     }
@@ -1620,7 +1620,7 @@ class DrawerController(
     private fun atFoot(view: View): Boolean {
         val sheet = binding.drawerSheet
         return (sheet.indexOfChild(view) + 1 until sheet.childCount).map(sheet::getChildAt).none { below ->
-            val shows = below.visibility == View.VISIBLE && below !== dockRow.view
+            val shows = below.isVisible && below !== dockRow.view
             shows || (below === binding.drawerTabsRow && tabsHiddenForSearch)
         }
     }
@@ -1631,7 +1631,7 @@ class DrawerController(
         val sheet = binding.drawerSheet
         val list = sheet.indexOfChild(binding.drawerListContainer)
         return footRow.on || listOf(dockRow.view, binding.drawerTabsRow).any {
-            it.visibility == View.VISIBLE && sheet.indexOfChild(it) > list
+            it.isVisible && sheet.indexOfChild(it) > list
         }
     }
 
@@ -1642,7 +1642,7 @@ class DrawerController(
     private fun placeTabsInPadding(endPad: Int): Pair<Int, Int> {
         val tabs = binding.drawerTabsRow
         val sheet = binding.drawerSheet
-        val shown = tabs.visibility == View.VISIBLE
+        val shown = tabs.isVisible
         val below = sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
         (tabs.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val top = if (below) 0 else endPad
@@ -1802,7 +1802,7 @@ class DrawerController(
         // counts read its width), then it waits expanded-and-GONE for the
         // first open or pull.
         binding.drawerSheet.doOnLayout {
-            if (!isVisible && !isPulling && binding.drawerSheet.visibility == View.VISIBLE) parkSheet()
+            if (!isVisible && !isPulling && binding.drawerSheet.isVisible) parkSheet()
         }
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(binding.drawerSheet) { _, insets ->
             val bars = insets.getInsets(
@@ -2031,7 +2031,7 @@ class DrawerController(
                     // outlives the sheet and sits over the workspace.
                     BottomSheetBehavior.STATE_DRAGGING -> beginKeyboardDismissal()
                     BottomSheetBehavior.STATE_EXPANDED -> {
-                        if (!expansion.onExpanded(bottomSheet.visibility == View.VISIBLE)) return
+                        if (!expansion.onExpanded(bottomSheet.isVisible)) return
                         // The drag settled back open instead of dismissing.
                         setProgress(1f, translate = false)
                         finishSwipeKeyboard(open = true)
@@ -2192,7 +2192,7 @@ class DrawerController(
     // The in-place transitions leave the sheet at STATE_EXPANDED while it is
     // closed, so both accessors gate on the view being on screen as well.
     val isExpanded: Boolean
-        get() = binding.drawerSheet.visibility == View.VISIBLE &&
+        get() = binding.drawerSheet.isVisible &&
             behavior.state == BottomSheetBehavior.STATE_EXPANDED
 
     // True while the sheet is on screen AT ALL, including drag/settle
@@ -2201,7 +2201,7 @@ class DrawerController(
     // and the swipe-down binding would fire the notification shade over a
     // half-closed drawer.
     val isVisible: Boolean
-        get() = binding.drawerSheet.visibility == View.VISIBLE &&
+        get() = binding.drawerSheet.isVisible &&
             behavior.state != BottomSheetBehavior.STATE_HIDDEN
 
     // forSearch: opened to type in (the home bar), keyboard setting or not.
@@ -2383,7 +2383,7 @@ class DrawerController(
             hideKeyboard()
         }
         val sheet = binding.drawerSheet
-        if (sheet.visibility == View.VISIBLE && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
+        if (sheet.isVisible && behavior.state != BottomSheetBehavior.STATE_HIDDEN) {
             val prefs = viewModel.state.value.prefs
             val own = !instant && DrawerClosing.of(prefs) != DrawerClosing.SAME
             if (transition.slides || own) slideOut(prefs, instant) else dismissInPlace(prefs, instant)
@@ -2897,7 +2897,7 @@ class DrawerController(
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         // Nebula: one caught closing comes back from where it had got to.
-        val caught = sheet.visibility == View.VISIBLE
+        val caught = sheet.isVisible
         ensureParkedExpanded()
         sheet.translationY = 0f
         // Default pivot is the view centre, which is what ZOOM wants.
@@ -4357,7 +4357,7 @@ class DrawerController(
     private fun headerAndListHeight(): Int {
         val sheet = binding.drawerSheet
         val bars = (0 until sheet.childCount).map(sheet::getChildAt).filter {
-            it !== listHeader && it !== binding.drawerListContainer && it.visibility == View.VISIBLE
+            it !== listHeader && it !== binding.drawerListContainer && it.isVisible
         }
         return sheet.height - sheet.paddingTop - sheet.paddingBottom - bars.sumOf {
             val margins = it.layoutParams as ViewGroup.MarginLayoutParams
@@ -4417,7 +4417,7 @@ class DrawerController(
         sortBars.show(prefs, sortPlace(prefs), topRow = rowInHeader, list = sortsList)
         // The bar's last button, which its date is lined up by, may have changed.
         alignSearchBarDate(binding.drawerSearchField, binding.drawerSearchIcon.layoutParams.width)
-        headerVisible = rowInHeader || sortBars.listBar.visibility == View.VISIBLE
+        headerVisible = rowInHeader || sortBars.listBar.isVisible
         placeListHeader()
     }
 
