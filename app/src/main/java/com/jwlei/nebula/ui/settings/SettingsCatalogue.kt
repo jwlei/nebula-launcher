@@ -21,6 +21,7 @@ import com.jwlei.nebula.data.SearchWindowMode
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
 import com.jwlei.nebula.data.withHome
+import com.jwlei.nebula.data.withIndex
 import kotlin.math.roundToInt
 import com.jwlei.nebula.ui.BadgePosition
 import com.jwlei.nebula.ui.BadgeStyle
@@ -1469,20 +1470,20 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.index_tiles_look),
                 rows.choice(
                     R.string.index_tile_style, com.jwlei.nebula.ui.IndexTileStyle.entries,
-                    { it.indexTileStyle }, { EnumLabels.of(it) }
+                    { it.index.indexTileStyle }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.indexTileStyle, it) },
                 rows.choice(
                     R.string.index_tile_shape, com.jwlei.nebula.ui.IndexTileShape.entries,
-                    { it.indexTileShape }, { EnumLabels.of(it) }
+                    { it.index.indexTileShape }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.indexTileShape, it) }.hiddenWhen { prefs ->
                     dependsOn(
                         R.string.index_tile_style,
-                        prefs.indexTileStyle == com.jwlei.nebula.ui.IndexTileStyle.PLAIN
+                        prefs.index.indexTileStyle == com.jwlei.nebula.ui.IndexTileStyle.PLAIN
                     )
                 },
                 SettingItem.Toggle(
                     R.string.index_button_shadow,
-                    get = { it.indexTileShadow },
+                    get = { it.index.indexTileShadow },
                     set = { viewModel.set(Pref.indexTileShadow, it) }
                 )
             ) + (
@@ -1493,7 +1494,7 @@ object SettingsCatalogue {
                 ).map {
                 // Only a filled button has a colour and a border of its own.
                 it.waitsOn(R.string.index_tile_style) { prefs ->
-                    prefs.indexTileStyle != com.jwlei.nebula.ui.IndexTileStyle.FILLED
+                    prefs.index.indexTileStyle != com.jwlei.nebula.ui.IndexTileStyle.FILLED
                 }
                 // Then how many there are, and how large.
             } + SettingItem.Header(R.string.index_tiles) + listOf(
@@ -1501,26 +1502,26 @@ object SettingsCatalogue {
                     R.string.index_tile_size,
                     min = com.jwlei.nebula.data.IndexGrid.SIZE_MIN,
                     max = com.jwlei.nebula.data.IndexGrid.SIZE_MAX,
-                    get = { it.indexTileSize },
+                    get = { it.index.indexTileSize },
                     set = { viewModel.set(Pref.indexTileSize, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> p.copy(indexTileSize = v) }
+                    preview = { p, v -> p.withIndex { copy(indexTileSize = v) } }
                 ),
                 SettingItem.Slider(
                     R.string.index_columns,
                     min = 0, max = com.jwlei.nebula.data.IndexGrid.COLUMNS_MAX,
-                    get = { it.indexColumns },
+                    get = { it.index.indexColumns },
                     set = { viewModel.set(Pref.indexColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
-                    preview = { p, v -> p.copy(indexColumns = v) }
+                    preview = { p, v -> p.withIndex { copy(indexColumns = v) } }
                 ),
                 SettingItem.Slider(
                     R.string.index_rows,
                     min = 0, max = com.jwlei.nebula.data.IndexGrid.ROWS_MAX,
-                    get = { it.indexRows },
+                    get = { it.index.indexRows },
                     set = { viewModel.set(Pref.indexRows, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
-                    preview = { p, v -> p.copy(indexRows = v) },
+                    preview = { p, v -> p.withIndex { copy(indexRows = v) } },
                     note = { context.getString(R.string.index_rows_summary) }
                 ),
                 SettingItem.Toggle(
@@ -1551,7 +1552,7 @@ object SettingsCatalogue {
                 template.look(SurfaceId.INDEX, borderColor, indexRoom) + listOf(
                 SettingItem.Toggle(
                     R.string.index_show_title,
-                    get = { it.indexTitle },
+                    get = { it.index.indexTitle },
                     set = { viewModel.set(Pref.indexTitle, it) }
                 )
             ) + SettingItem.Header(R.string.group_layout) + template.room(SurfaceId.INDEX, indexRoom)

@@ -238,6 +238,7 @@ data class LauncherPrefs(
     val home: HomePrefs = HomePrefs(),
     val dock: DockPrefs = DockPrefs(),
     val drawer: DrawerPrefs = DrawerPrefs(),
+    val index: IndexPrefs = IndexPrefs(),
     val iconScale: Float = 1f,
     val showLabels: Boolean = true,
     val iconPack: String = "",
@@ -262,15 +263,6 @@ data class LauncherPrefs(
     // Nebula: Grid precision, steps per cell across for widgets
     // (WidgetUnits); 0 is Same as icons.
     val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
-    // Nebula: Search by index's letter tiles (IndexSearchPanel): their size as
-    // a percent of a cell, the grid's columns and rows (0 = Auto, IndexGrid).
-    val indexTileStyle: com.jwlei.nebula.ui.IndexTileStyle = com.jwlei.nebula.ui.IndexTileStyle.FILLED,
-    val indexTileShape: com.jwlei.nebula.ui.IndexTileShape = com.jwlei.nebula.ui.IndexTileShape.ROUNDED,
-    val indexTileSize: Int = IndexGrid.SIZE_MAX,
-    val indexColumns: Int = 0,
-    val indexRows: Int = 0,
-    val indexTitle: Boolean = true,
-    val indexTileShadow: Boolean = false,
     // Expand notifications option (the gear by Swipe down): a tick as
     // a swipe down pulls the shade. On by default.
     val swipeDownHaptic: Boolean = true,

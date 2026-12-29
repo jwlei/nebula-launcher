@@ -212,7 +212,7 @@ class IndexPreview(
         val title = views.title(if (letter == null) IndexSearchViews.TITLE_SP else IndexSearchPanel.LETTER_SP)
         when {
             letter != null -> title.text = letter
-            prefs.indexTitle -> title.setText(R.string.action_index_search)
+            prefs.index.indexTitle -> title.setText(R.string.action_index_search)
         }
         val back = views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) {}
         val drawer = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {}

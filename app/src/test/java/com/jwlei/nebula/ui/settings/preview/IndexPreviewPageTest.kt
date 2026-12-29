@@ -1,6 +1,7 @@
 package com.jwlei.nebula.ui.settings.preview
 
 import com.jwlei.nebula.data.LauncherPrefs
+import com.jwlei.nebula.data.withIndex
 import com.jwlei.nebula.ui.IndexApps
 import com.jwlei.nebula.ui.IndexFill
 import com.jwlei.nebula.ui.theme.SurfaceId
@@ -26,7 +27,7 @@ class IndexPreviewPageTest {
         page.follow(apps)
         assertTrue(page.showsApps)
 
-        page.follow(apps.copy(indexTileSize = start.indexTileSize + 5))
+        page.follow(apps.withIndex { copy(indexTileSize = start.index.indexTileSize + 5) })
         assertFalse(page.showsApps)
     }
 
@@ -48,7 +49,7 @@ class IndexPreviewPageTest {
         assertTrue(page.showsApps)
         assertTrue(page.aboutPosition)
 
-        page.follow(bottom.copy(indexTileSize = start.indexTileSize + 5))
+        page.follow(bottom.withIndex { copy(indexTileSize = start.index.indexTileSize + 5) })
         assertFalse(page.aboutPosition)
     }
 

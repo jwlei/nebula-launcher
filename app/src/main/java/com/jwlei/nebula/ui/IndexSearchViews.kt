@@ -62,8 +62,8 @@ internal class IndexSearchViews(
     // The grid for so many letters in width, and the side of a tile in it.
     fun tileGrid(letters: Int, width: Int, prefs: LauncherPrefs): Pair<IndexGrid.Shape, Int> {
         val auto = IndexGrid.autoColumns((width / context.resources.displayMetrics.density).toInt())
-        val grid = IndexGrid.shape(letters, prefs.indexColumns, prefs.indexRows, auto)
-        val size = prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
+        val grid = IndexGrid.shape(letters, prefs.index.indexColumns, prefs.index.indexRows, auto)
+        val size = prefs.index.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
         return grid to cellSize(width, grid.columns) * size / IndexGrid.SIZE_MAX
     }
 
@@ -170,7 +170,7 @@ internal class IndexSearchViews(
                     PlateContrast.standOut(plate.surface, plate.text, styles.of(SurfaceId.INDEX).surface)
                 }
                 return TileLook(
-                    prefs.indexTileStyle, prefs.indexTileShape, prefs.indexTileShadow,
+                    prefs.index.indexTileStyle, prefs.index.indexTileShape, prefs.index.indexTileShadow,
                     fill, plate.text, BackdropStrength.of(prefs, SurfaceId.INDEX_TILE), plate.outline
                 )
             }

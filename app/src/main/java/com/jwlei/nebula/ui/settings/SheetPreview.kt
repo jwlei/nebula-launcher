@@ -5,6 +5,7 @@ import com.jwlei.nebula.data.IconGlass
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.withDock
 import com.jwlei.nebula.data.withDrawer
+import com.jwlei.nebula.data.withIndex
 import com.jwlei.nebula.ui.DockBgStyle
 import com.jwlei.nebula.ui.DrawerSearchShow
 import com.jwlei.nebula.ui.IndexTileStyle
@@ -123,7 +124,7 @@ class SheetPreview private constructor(
                         copy(drawerSearchShow = DrawerSearchShow.BAR)
                     }
                 }
-            surface == SurfaceId.INDEX_TILE -> prefs.copy(indexTileStyle = IndexTileStyle.FILLED)
+            surface == SurfaceId.INDEX_TILE -> prefs.withIndex { copy(indexTileStyle = IndexTileStyle.FILLED) }
             else -> prefs
         }
     }

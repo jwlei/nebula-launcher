@@ -113,7 +113,10 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                 Look(
                     host.textColor(), LabelStyler.typeface(prefs, LabelContext.DRAWER),
                     IndexSearchViews.TileLook.of(context, prefs),
-                    listOf(prefs.indexTileSize, prefs.indexColumns, prefs.indexRows, prefs.indexTitle),
+                    listOf(
+                        prefs.index.indexTileSize, prefs.index.indexColumns, prefs.index.indexRows,
+                        prefs.index.indexTitle
+                    ),
                     IndexApps.of(prefs)?.to(prefs.labelConfig),
                     room, host.bottomInset(), width - room.side * 2
                 )
@@ -232,7 +235,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val left = shownKey
         shownKey = null
         val prefs = host.prefs()
-        val title = if (prefs.indexTitle) {
+        val title = if (prefs.index.indexTitle) {
             views.title(IndexSearchViews.TITLE_SP).apply {
                 text = context.getString(R.string.action_index_search)
                 setAutoSizeTextTypeUniformWithConfiguration(

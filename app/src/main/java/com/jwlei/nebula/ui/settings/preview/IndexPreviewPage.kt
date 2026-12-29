@@ -60,8 +60,8 @@ class IndexPreviewPage {
     }
 
     private fun ofLetters(prefs: LauncherPrefs): List<Any?> = listOf(
-        prefs.indexTileSize, prefs.indexColumns, prefs.indexRows, prefs.indexTitle,
-        prefs.indexTileStyle, prefs.indexTileShape, prefs.indexTileShadow,
+        prefs.index.indexTileSize, prefs.index.indexColumns, prefs.index.indexRows, prefs.index.indexTitle,
+        prefs.index.indexTileStyle, prefs.index.indexTileShape, prefs.index.indexTileShadow,
         SurfaceSpacing.numbersTogether(prefs), SurfaceSpacing.index(prefs).gap,
         StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.INDEX_TILE)
     )

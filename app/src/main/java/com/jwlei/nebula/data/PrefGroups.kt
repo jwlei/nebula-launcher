@@ -244,6 +244,20 @@ data class DrawerPrefs(
     val drawerEvenRows: Boolean = false
 )
 
+// Search by index's letter tiles.
+@Serializable
+data class IndexPrefs(
+    // Nebula: Search by index's letter tiles (IndexSearchPanel): their size as
+    // a percent of a cell, the grid's columns and rows (0 = Auto, IndexGrid).
+    val indexTileStyle: com.jwlei.nebula.ui.IndexTileStyle = com.jwlei.nebula.ui.IndexTileStyle.FILLED,
+    val indexTileShape: com.jwlei.nebula.ui.IndexTileShape = com.jwlei.nebula.ui.IndexTileShape.ROUNDED,
+    val indexTileSize: Int = IndexGrid.SIZE_MAX,
+    val indexColumns: Int = 0,
+    val indexRows: Int = 0,
+    val indexTitle: Boolean = true,
+    val indexTileShadow: Boolean = false
+)
+
 // A copy with one group changed: prefs.withDock { copy(dockRows = 2) }.
 
 inline fun LauncherPrefs.withHome(change: HomePrefs.() -> HomePrefs): LauncherPrefs = copy(home = home.change())
@@ -252,3 +266,5 @@ inline fun LauncherPrefs.withDock(change: DockPrefs.() -> DockPrefs): LauncherPr
 
 inline fun LauncherPrefs.withDrawer(change: DrawerPrefs.() -> DrawerPrefs): LauncherPrefs =
     copy(drawer = drawer.change())
+
+inline fun LauncherPrefs.withIndex(change: IndexPrefs.() -> IndexPrefs): LauncherPrefs = copy(index = index.change())
