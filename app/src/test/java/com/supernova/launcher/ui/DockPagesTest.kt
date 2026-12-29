@@ -80,13 +80,25 @@ class DockPagesTest {
         val travel = 1000f
         val fling = 500f
         // A short drag with a fling the same way turns; a fling back doesn't.
-        assertTrue(DockPages.turnsOnLift(-60f, -900f, travel, fling))
-        assertFalse(DockPages.turnsOnLift(-60f, 900f, travel, fling))
+        assertTrue(DockPages.turnsOnLift(-60f, -900f, -1f, travel, fling))
+        assertFalse(DockPages.turnsOnLift(-60f, 900f, -1f, travel, fling))
         // Without a fling, the distance decides.
-        assertFalse(DockPages.turnsOnLift(-300f, -100f, travel, fling))
-        assertTrue(DockPages.turnsOnLift(450f, 0f, travel, fling))
+        assertFalse(DockPages.turnsOnLift(-300f, -100f, -1f, travel, fling))
+        assertTrue(DockPages.turnsOnLift(450f, 0f, 1f, travel, fling))
         // Most of the way but flung back: stays.
-        assertFalse(DockPages.turnsOnLift(700f, -900f, travel, fling))
-        assertFalse(DockPages.turnsOnLift(0f, -900f, travel, fling))
+        assertFalse(DockPages.turnsOnLift(700f, -900f, 1f, travel, fling))
+        assertFalse(DockPages.turnsOnLift(0f, -900f, -1f, travel, fling))
+    }
+
+    @Test
+    fun aDragBroughtBackPastItsStartStaysUnlessItWentFar() {
+        val travel = 1000f
+        val fling = 500f
+        for (setOut in listOf(-1f, 1f)) {
+            val back = -setOut
+            assertFalse(DockPages.turnsOnLift(back * 60f, back * 900f, setOut, travel, fling))
+            assertFalse(DockPages.turnsOnLift(back * 60f, 0f, setOut, travel, fling))
+            assertTrue(DockPages.turnsOnLift(back * 450f, back * 900f, setOut, travel, fling))
+        }
     }
 }

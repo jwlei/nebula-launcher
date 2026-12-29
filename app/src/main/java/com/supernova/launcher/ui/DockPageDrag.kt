@@ -48,6 +48,8 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
     // The finger's x the offset counts from: the press, moved on by the slop
     // so the page doesn't jump the slop's width when it starts to follow.
     private var startX = 0f
+    // Nebula: the way the drag set out, below 0 to the left (SwipeTurn).
+    private var setOut = 0f
     private var origin = 0
     private var target = 0
     private var side = 0
@@ -94,7 +96,8 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
 
     private fun start(x: Float, dx: Float) {
         owns = true
-        startX = downX + sign(dx) * host.touchSlop
+        setOut = sign(dx)
+        startX = downX + setOut * host.touchSlop
         origin = host.dockPage
         target = origin
         side = 0
@@ -165,7 +168,7 @@ class DockPageDrag(private val slide: DockSlide, private val host: Host) {
         }
         val travel = host.travel
         val turns = !cancelled && side != 0 &&
-            DockPages.turnsOnLift(offset, speed, travel, host.flingVelocity)
+            DockPages.turnsOnLift(offset, speed, setOut, travel, host.flingVelocity)
         when {
             side == 0 -> slide.settle(host.settleMs)
             turns -> {

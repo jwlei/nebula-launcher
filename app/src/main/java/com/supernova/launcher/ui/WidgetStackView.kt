@@ -31,9 +31,10 @@ internal object StackSwipe {
     fun neighbour(shown: Int, count: Int, dx: Float): Int = (shown + if (dx < 0f) 1 else -1).mod(count)
 
     // Far enough, or fast enough that way; a flick back leaves it. A third is
-    // enough: at half, a slow swipe over most of a widget sprang back.
-    fun turns(dx: Float, velocity: Float, width: Int, fling: Int): Boolean =
-        if (abs(velocity) >= fling) sign(velocity) == sign(dx) else abs(dx) > width / FAR_PART
+    // enough: at half, a slow swipe over most of a widget sprang back. One
+    // brought back past its start stays too, by the way it setOut (SwipeTurn).
+    fun turns(dx: Float, velocity: Float, setOut: Float, width: Int, fling: Int): Boolean =
+        SwipeTurn.side(dx, if (abs(velocity) >= fling) velocity else 0f, setOut, width / FAR_PART) != 0
 
     private const val FAR_PART = 3f
 }
@@ -114,6 +115,8 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     // Whose the stream is has been settled; swiping: the stack's.
     private var decided = false
     private var swiping = false
+    // The way the swipe set out: below 0 left, or up.
+    private var setOut = 0f
 
     // index: the one to show, asked for once a turn under way has ended. Read
     // before that it is the one turned from, and the stack sprang back to it.
@@ -190,6 +193,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         decided = true
         if (turns && vertical == this.vertical) {
             swiping = true
+            setOut = sign(if (vertical) ev.y - downY else ev.x - downX)
             // From here, so the widget doesn't jump by the slop.
             downX = ev.x
             downY = ev.y
@@ -228,7 +232,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
                 MotionEvent.ACTION_UP -> {
                     val tracker = velocity?.apply { computeCurrentVelocity(MS_PER_S) }
                     val speed = (if (vertical) tracker?.yVelocity else tracker?.xVelocity) ?: 0f
-                    finish(turn = offset != 0f && StackSwipe.turns(offset, speed, span.toInt(), fling))
+                    finish(turn = StackSwipe.turns(offset, speed, setOut, span.toInt(), fling))
                 }
                 MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> finish(turn = false)
             }

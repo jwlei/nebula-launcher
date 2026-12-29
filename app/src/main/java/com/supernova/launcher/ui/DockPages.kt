@@ -51,11 +51,12 @@ object DockPages {
     // Whether a drag let go at `offset` (the finger's travel, negative to the
     // left) with `velocity` lands on the next page, as Launcher3's pages do:
     // a fling that way, or most of the way there without a fling back.
-    fun turnsOnLift(offset: Float, velocity: Float, travel: Float, flingVelocity: Float): Boolean {
-        if (offset == 0f || travel <= 0f) return false
-        val fling = abs(velocity) > flingVelocity
-        val sameWay = velocity == 0f || (velocity < 0f) == (offset < 0f)
-        return if (fling) sameWay else abs(offset) > travel * TURN_SHARE
+    // Nebula: a fling back past the start stays, by the way the drag setOut
+    // (SwipeTurn).
+    fun turnsOnLift(offset: Float, velocity: Float, setOut: Float, travel: Float, flingVelocity: Float): Boolean {
+        if (travel <= 0f) return false
+        val fling = if (abs(velocity) > flingVelocity) velocity else 0f
+        return SwipeTurn.side(offset, fling, setOut, travel * TURN_SHARE) != 0
     }
 
     private const val TURN_SHARE = 0.4f
