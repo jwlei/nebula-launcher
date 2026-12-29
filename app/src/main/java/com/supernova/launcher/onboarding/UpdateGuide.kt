@@ -71,6 +71,12 @@ internal object UpdateGuide {
     fun stepsLeft(state: UpdateGuideState?, isDone: (Step) -> Boolean): Int =
         state?.steps.orEmpty().count { !isDone(it) }
 
+    // The step that has the help with Android's restricted settings. Android
+    // blocks both switches the same way and one yes allows both, so it is
+    // under one of them: the accessibility service while that is to do.
+    fun restrictedHelpUnder(toDo: Collection<Step>): Step? =
+        listOf(Step.ACCESSIBILITY, Step.NOTIFICATIONS).firstOrNull { it in toDo }
+
     // No release before the rename noted what it was allowed, so this reads it
     // off what Android still lists and what was set up. Of the settings, only
     // those that are off until someone turns them on count: notifications in

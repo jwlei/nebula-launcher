@@ -272,7 +272,7 @@
     <string name="onboarding_home_hint_list">The button now opens Android\'s list of home apps. Tap %1$s there.</string>
     <!-- The guide shown once after an update that changed parts of Nebula under the hood, which made Android forget what it was allowed. The app's full name once, in its title. -->
     <string name="update_guide_title">Finish updating Nebula Launcher</string>
-    <string name="update_guide_summary">Some parts of Nebula have changed under the hood, so Android needs a few things set again.\nYour layout and settings are safe.</string>
+    <string name="update_guide_summary">Some parts of Nebula have changed under the hood, so Android needs a few things set again. You only need to do this once.\nYour layout and settings are safe.</string>
     <string name="update_guide_done_title">Nebula is all set</string>
     <string name="update_guide_done_summary">Your layout and settings are as you left them.</string>
     <!-- Its steps, each a name over what it is for. -->
@@ -302,8 +302,8 @@
     <!-- The card in Settings while the guide is not finished. -->
     <string name="update_guide_card_title">Finish updating Nebula</string>
     <plurals name="update_guide_steps_left">
-        <item quantity="one">%1$d step left</item>
-        <item quantity="other">%1$d steps left</item>
+        <item quantity="one">One-time setup, %1$d step left</item>
+        <item quantity="other">One-time setup, %1$d steps left</item>
     </plurals>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>

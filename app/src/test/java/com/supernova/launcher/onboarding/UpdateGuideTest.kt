@@ -132,6 +132,14 @@ class UpdateGuideTest {
     }
 
     @Test
+    fun `the restricted access help is under accessibility, or notifications where only that is left`() {
+        assertEquals(Step.ACCESSIBILITY, UpdateGuide.restrictedHelpUnder(Step.entries))
+        assertEquals(Step.ACCESSIBILITY, UpdateGuide.restrictedHelpUnder(listOf(Step.ACCESSIBILITY)))
+        assertEquals(Step.NOTIFICATIONS, UpdateGuide.restrictedHelpUnder(listOf(Step.HOME, Step.NOTIFICATIONS)))
+        assertNull(UpdateGuide.restrictedHelpUnder(listOf(Step.HOME)))
+    }
+
+    @Test
     fun `what is left is kept as it was`() {
         val some = UpdateGuideState(hadAccessibility = true, widgets = OwnWidgets.WAITING, later = true)
         val all = UpdateGuideState(true, true, true, OwnWidgets.RESTORED, true)

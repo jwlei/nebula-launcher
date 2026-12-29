@@ -125,9 +125,7 @@ class UpdateGuideActivity : AppCompatActivity() {
     private fun refresh() {
         if (state == null) return
         rows.forEach { (step, row) -> show(row, UpdateGuideGate.isDone(this, step)) }
-        // Android blocks both switches the same way, and one yes allows both:
-        // the help stands under the first of them still to do.
-        val blocked = rows.keys.firstOrNull { it != UpdateGuide.Step.HOME && !UpdateGuideGate.isDone(this, it) }
+        val blocked = UpdateGuide.restrictedHelpUnder(rows.keys.filterNot { UpdateGuideGate.isDone(this, it) })
         val restricted = PermissionPrompts.mayBeRestricted(this)
         rows.forEach { (step, row) -> row.stepLink.isVisible = restricted && step == blocked }
         val next = next()
