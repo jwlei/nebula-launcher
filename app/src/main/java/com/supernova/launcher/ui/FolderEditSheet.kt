@@ -143,7 +143,6 @@ object FolderEditSheet {
                 FolderEditPreview.State(edit.name, edit.hideLabel, icon.copy(raw = icon.savedRaw))
             val preview = FolderEditPreview(
                 binding, scope,
-                opened = state(EditableFolder.Edit(folder.name, folder.hideLabel == true, icon)),
                 now = { state(edit()) }, shownName = folder::shown, draw = picks::drawn
             )
             binding.editLabel.doAfterTextChanged { preview.render() }

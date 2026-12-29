@@ -36,13 +36,6 @@ class ButtonRoomTest {
         lock("Settings, drawer lock", R.string.lock_drawer, R.id.lockDrawer),
         lock("Settings, drawer lock", R.string.unlock_drawer, R.id.lockDrawer),
         edit("Edit sheet", words(R.string.save)),
-        edit("Edit sheet, 1 change", changes(1)),
-        edit("Edit sheet, 2 changes", changes(2)),
-        edit("Edit sheet, 5 changes", changes(5)),
-        Place(
-            "Folder sheet, 3 changes", R.layout.sheet_app_edit, SHEET,
-            words(R.string.cancel) to R.id.cancelButton, changes(3) to R.id.saveButton
-        ),
         Place(
             "Card editor", R.layout.sheet_card_editor, SHEET,
             words(R.string.card_menu_remove) to R.id.cardRemove, words(R.string.cancel) to R.id.cardCancel,
@@ -176,9 +169,6 @@ class ButtonRoomTest {
     private class Words(val name: String, val text: (Context) -> String)
 
     private fun words(id: Int) = Words(nameOf(id)) { it.getString(id) }
-
-    private fun changes(count: Int) =
-        Words(nameOf(R.plurals.save_changes)) { it.resources.getQuantityString(R.plurals.save_changes, count, count) }
 
     private fun picked(count: Int) =
         Words(nameOf(R.string.save)) { it.getString(R.string.tray_save, it.getString(R.string.save), count) }

@@ -42,14 +42,6 @@ class TextFitTest {
         }
     }
 
-    // The longest text the Edit sheet's Save has is set in code.
-    @Test
-    fun theEditSheetsButtonsFitWithChangesToSave() = eachLanguage { context ->
-        val sheet = SheetAppEditBinding.inflate(LayoutInflater.from(context))
-        sheet.saveButton.text = context.resources.getQuantityString(R.plurals.save_changes, CHANGES, CHANGES)
-        faults(context, sheet.root)
-    }
-
     // Its labels are sized once it is laid out, in the frame after.
     @Test
     fun theEditBarsLabelsAreWhole() {
@@ -186,7 +178,6 @@ class TextFitTest {
     private companion object {
         const val WIDTH_DP = 360
         const val HEIGHT_DP = 720
-        const val CHANGES = 25
         const val COLUMNS = 4
         const val SIDE_DP = 16
         val TITLE_SCALES = listOf(1f, 1.3f, 2f)
