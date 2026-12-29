@@ -164,13 +164,6 @@ com.jwlei.nebula
 
 </details>
 
-## Super Launcher
-
-If you want the original app, get Super Launcher from
-[F-Droid](https://f-droid.org/packages/com.supernova.launcher) or
-[its releases](https://github.com/tanujnotes/Supernova/releases). Please
-report bugs in Nebula here, not to Super Launcher.
-
 ## Contribute
 
 Something not working? The guide's
