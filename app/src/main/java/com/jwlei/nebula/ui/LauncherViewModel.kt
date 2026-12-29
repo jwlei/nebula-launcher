@@ -1381,6 +1381,20 @@ class LauncherViewModel(
         widgets.mapIndexed { at, widget -> if (at == index) widget.copy(appWidgetId = appWidgetId) else widget }
     }
 
+    // Nebula: a waiting widget was bound under widgetId, and has its look back
+    // with it. refused: something else was bound there first, or it is gone.
+    internal fun bindWaiting(
+        waiting: com.jwlei.nebula.data.WaitingWidget, provider: String, widgetId: Int, refused: () -> Unit
+    ) = persist {
+        var given = false
+        try {
+            given = repository.bindWaiting(waiting, provider, widgetId)
+        } finally {
+            if (!given) refused()
+        }
+        if (given) com.jwlei.nebula.widget.KeptLooks.adopt(getApplication(), waiting.place, widgetId)
+    }
+
     fun editStack(
         itemId: String,
         edit: (List<com.jwlei.nebula.data.StackedWidget>) -> List<com.jwlei.nebula.data.StackedWidget>

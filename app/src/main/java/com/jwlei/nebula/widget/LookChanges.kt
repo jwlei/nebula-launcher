@@ -1,10 +1,11 @@
 package com.jwlei.nebula.widget
 
 import com.jwlei.nebula.data.LauncherItem
+import com.jwlei.nebula.data.WidgetPlace
 import com.jwlei.nebula.data.WidgetStacks
 
 // Nebula: what putting back a backup's looks does to the widgets here
-// (KeptLooks.restored), told before it is done.
+// (KeptLooks.restoring), told before it is done.
 internal object LookChanges {
 
     // Whether a widget that is here now, by its id or, bound again since, by
@@ -26,7 +27,7 @@ internal object LookChanges {
     }
 
     private fun places(items: List<LauncherItem>): Map<String, Int?> = items.flatMap { item ->
-        WidgetStacks.of(item).mapIndexed { index, widget -> KeptLooks.key(item.id, index) to widget.appWidgetId }
+        WidgetStacks.of(item).mapIndexed { index, widget -> WidgetPlace.item(item.id, index) to widget.appWidgetId }
     }.toMap()
 
     private fun KeptLook.isIn(now: KeptLook): Boolean = (look == null || look == now.look) &&

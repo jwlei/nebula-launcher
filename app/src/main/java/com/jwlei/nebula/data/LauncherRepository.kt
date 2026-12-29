@@ -1196,14 +1196,32 @@ class LauncherRepository(private val context: Context) {
             val after = LostWidgets.settings(before, lost, back)
             val layout = LostWidgets.layout(model, lost.keys, back)
             if (layout != model) stored[StoreKeys.model] = json.encodeToString(layout)
-            if (after != before) {
-                Pref.homeScreens.write(stored, after.home.homeScreens)
-                Pref.searchBarWidgetId.write(stored, after.search.searchBarWidgetId)
-                Pref.searchBarWidgetProvider.write(stored, after.search.searchBarWidgetProvider)
-                LauncherPreferences.editDrawerExtras(stored) { DrawerExtras.of(after) }
-            }
+            if (after != before) writeWidgetHolders(stored, after)
             stored.remove(StoreKeys.renameToFinish)
         }
+    }
+
+    // Nebula: the settings that keep a widget's id.
+    private fun writeWidgetHolders(stored: MutablePreferences, prefs: LauncherPrefs) {
+        Pref.homeScreens.write(stored, prefs.home.homeScreens)
+        Pref.searchBarWidgetId.write(stored, prefs.search.searchBarWidgetId)
+        Pref.searchBarWidgetProvider.write(stored, prefs.search.searchBarWidgetProvider)
+        LauncherPreferences.editDrawerExtras(stored) { DrawerExtras.of(prefs) }
+    }
+
+    // Nebula: the id a waiting widget was bound under. False, with nothing
+    // written, when none waits there any more (WaitingWidgets).
+    internal suspend fun bindWaiting(waiting: WaitingWidget, provider: String, id: Int): Boolean = lock.withLock {
+        var given = false
+        context.nebulaStore.edit { stored ->
+            val model = decode(stored[StoreKeys.model]) ?: return@edit
+            val layout = WaitingWidgets.layout(model, waiting, provider, id)
+            val prefs = WaitingWidgets.settings(LauncherPreferences.decode(stored), waiting, provider, id)
+            if (layout != null) stored[StoreKeys.model] = json.encodeToString(layout)
+            if (prefs != null) writeWidgetHolders(stored, prefs)
+            given = layout != null || prefs != null
+        }
+        given
     }
 
     // Nebula: what each automatic backup says of the drawer dock's widgets
@@ -1306,12 +1324,13 @@ class LauncherRepository(private val context: Context) {
 
     private fun encodeBackup(values: Preferences): String {
         val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
+        val prefs = withDockProviders(LauncherPreferences.decode(values))
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = withDockProviders(LauncherPreferences.decode(values)),
-            widgetLooks = com.jwlei.nebula.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model)),
+            prefs = prefs,
+            widgetLooks = com.jwlei.nebula.widget.KeptLooks.collect(context, WidgetPlace.all(model, prefs)),
             themes = com.jwlei.nebula.ui.theme.SavedThemes(context).all(),
             workProfiles = PhoneProfiles.workOf(context)
         )
@@ -1572,11 +1591,10 @@ class LauncherRepository(private val context: Context) {
         val restoredPrefs = restoredPrefs(payload.prefs, widgetBound)
 
         if (!preview) {
-            applyRestore(validated, restoredPrefs, snapshotFirst)
-            // Nebula: the widgets' looks and Clock styles the backup kept.
-            com.jwlei.nebula.widget.KeptLooks.restored(
-                context, LauncherModes.itemsOf(validated), payload.widgetLooks
-            )
+            // Nebula: with the widgets' looks and Clock styles the backup kept.
+            com.jwlei.nebula.widget.KeptLooks.restoring(
+                context, WidgetPlace.all(validated, restoredPrefs), payload.widgetLooks
+            ) { applyRestore(validated, restoredPrefs, snapshotFirst) }
             // Nebula: its saved themes, beside the ones here, checked as a
             // theme file is (ThemeFiles.restorable).
             val themes = com.jwlei.nebula.ui.theme.SavedThemes(context)

@@ -4,6 +4,7 @@ import com.jwlei.nebula.data.ContainerType
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.StackedWidget
+import com.jwlei.nebula.data.WidgetPlace
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,7 +26,9 @@ class KeptLooksTest {
     @Test
     fun aBackupKeepsEachWidgetsLookByItsPlace() {
         val items = listOf(widget("clock", 7), widget("stack", 8, 9), widget("plain", 10))
-        val kept = KeptLooks.collect(items, mapOf(7 to glass, 9 to tinted)::get, mapOf(7 to big)::get)
+        val kept = KeptLooks.collect(WidgetPlace.ofItems(items)) {
+            KeptLook(mapOf(7 to glass, 9 to tinted)[it], mapOf(7 to big)[it])
+        }
         assertEquals(
             mapOf("clock#0" to KeptLook(glass, big), "stack#1" to KeptLook(tinted)),
             kept
@@ -34,7 +37,8 @@ class KeptLooksTest {
 
     @Test
     fun aWidgetWithNoIdHasNothingToKeep() {
-        assertTrue(KeptLooks.collect(listOf(widget("gone", null)), { glass }, { big }).isEmpty())
+        val gone = WidgetPlace.ofItems(listOf(widget("gone", null)))
+        assertTrue(KeptLooks.collect(gone) { KeptLook(glass, big) }.isEmpty())
     }
 
     @Test
@@ -43,7 +47,7 @@ class KeptLooksTest {
             "clock#0" to KeptLook(glass, big), "stack#1" to KeptLook(tinted), "removed#0" to KeptLook(glass)
         )
         // The clock is still bound here; the stack's second widget is not.
-        val sorted = KeptLooks.sorted(listOf(widget("clock", 21), widget("stack", 22, null)), kept)
+        val sorted = KeptLooks.sorted(WidgetPlace.ofItems(listOf(widget("clock", 21), widget("stack", 22, null))), kept)
         assertEquals(mapOf(21 to KeptLook(glass, big)), sorted.bound)
         assertEquals(mapOf("stack#1" to KeptLook(tinted)), sorted.waiting)
     }

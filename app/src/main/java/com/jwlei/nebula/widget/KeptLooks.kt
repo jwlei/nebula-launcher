@@ -3,10 +3,7 @@ package com.jwlei.nebula.widget
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import androidx.core.content.edit
-import com.jwlei.nebula.data.LauncherItem
 import com.jwlei.nebula.data.WidgetPlace
-import com.jwlei.nebula.data.WidgetStacks
 import com.jwlei.nebula.widget.own.OwnWidget
 import com.jwlei.nebula.widget.own.OwnWidgets
 import com.jwlei.nebula.widget.own.PhotoStore
@@ -37,71 +34,60 @@ object KeptLooks {
     internal val json = Json { ignoreUnknownKeys = true }
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
-    fun key(itemId: String, index: Int): String = WidgetPlace.item(itemId, index)
-
-    // Every look and style the layout's widgets have, for a backup. Off the
-    // main thread: read from the stores, not from what the screen holds.
-    fun collect(context: Context, items: List<LauncherItem>): Map<String, KeptLook> {
+    // Every look and style these widgets have, for a backup, or wait for. Off
+    // the main thread: read from the stores, not from what the screen holds.
+    internal fun collect(context: Context, widgets: List<WidgetPlace.Placed>): Map<String, KeptLook> {
         val looks = BlurPanels.stored(context)
         val clocks = ClockStyles.stored(context)
-        return collect(items, looks::get, clocks::get, WidgetSettings.stored(context)::get)
+        val settings = WidgetSettings.stored(context)
+        return collect(widgets, waiting(context).all()) { KeptLook(looks[it], clocks[it], settings[it]) }
     }
 
     internal fun collect(
-        items: List<LauncherItem>,
-        look: (Int) -> BlurPanelConfig?,
-        clock: (Int) -> ClockStyle?,
-        settings: (Int) -> String? = { null }
-    ): Map<String, KeptLook> = buildMap {
-        items.forEach { item ->
-            WidgetStacks.of(item).forEachIndexed { index, widget ->
-                val id = widget.appWidgetId ?: return@forEachIndexed
-                val kept = KeptLook(look(id), clock(id), settings(id))
-                if (kept != KeptLook()) put(key(item.id, index), kept)
-            }
-        }
-    }
+        widgets: List<WidgetPlace.Placed>,
+        waiting: Map<String, KeptLook> = emptyMap(),
+        lookOf: (Int) -> KeptLook
+    ): Map<String, KeptLook> = widgets.mapNotNull { (place, id) ->
+        val kept = if (id == null) waiting[place] else lookOf(id)
+        kept?.takeIf { it != KeptLook() }?.let { place to it }
+    }.toMap()
 
     // A backup's looks, sorted by what its widgets came back as: bound, by
     // the id they have here; waiting to be bound again, by their place.
     internal class Sorted(val bound: Map<Int, KeptLook>, val waiting: Map<String, KeptLook>)
 
-    internal fun sorted(items: List<LauncherItem>, kept: Map<String, KeptLook>): Sorted {
+    internal fun sorted(widgets: List<WidgetPlace.Placed>, kept: Map<String, KeptLook>): Sorted {
         val bound = mutableMapOf<Int, KeptLook>()
         val waiting = mutableMapOf<String, KeptLook>()
-        items.forEach { item ->
-            WidgetStacks.of(item).forEachIndexed { index, widget ->
-                val look = kept[key(item.id, index)] ?: return@forEachIndexed
-                val id = widget.appWidgetId
-                if (id == null) waiting[key(item.id, index)] = look else bound[id] = look
-            }
+        widgets.forEach { (place, id) ->
+            val look = kept[place] ?: return@forEach
+            if (id == null) waiting[place] = look else bound[id] = look
         }
         return Sorted(bound, waiting)
     }
 
-    // A backup was read in (off the main thread): its looks go on the widgets
-    // still bound, and wait for the others. Looks waiting from a backup read
-    // before this one are dropped: their widgets are gone with its layout.
-    fun restored(context: Context, items: List<LauncherItem>, kept: Map<String, KeptLook>) {
+    // A backup is read in, off the main thread: change writes its layout. The
+    // looks wait before that, as a home screen can bind a widget the moment it
+    // is told of the layout. After it they go on the widgets still bound, and
+    // the ones waiting from a backup read before this one are dropped: their
+    // widgets are gone with its layout.
+    internal suspend fun restoring(
+        context: Context, widgets: List<WidgetPlace.Placed>, kept: Map<String, KeptLook>, change: suspend () -> Unit
+    ) {
+        val sorted = sorted(widgets, kept)
+        waiting(context).add(sorted.waiting)
+        change()
         PhotoStore.dropWaiting(context)
-        val waitingStore = context.getSharedPreferences(WAITING, Context.MODE_PRIVATE)
-        if (kept.isEmpty() && waitingStore.all.isEmpty()) return
-        val sorted = sorted(items, kept)
-        waitingStore.edit(commit = true) {
-            clear()
-            sorted.waiting.forEach { (key, look) -> putString(key, json.encodeToString(KeptLook.serializer(), look)) }
-        }
+        waiting(context).keepOnly(sorted.waiting.keys)
         if (sorted.bound.isNotEmpty()) main.post { sorted.bound.forEach { (id, look) -> put(context, id, look) } }
     }
+
+    private fun waiting(context: Context) = WaitingLooks(context.getSharedPreferences(WAITING, Context.MODE_PRIVATE))
 
     // A restored widget was bound again, under a new id: the look it waited
     // with is its own from here on. place: where it waited (WidgetPlace).
     fun adopt(context: Context, place: String, widgetId: Int) {
-        val store = context.getSharedPreferences(WAITING, Context.MODE_PRIVATE)
-        val kept = store.getString(place, null)
-            ?.let { runCatching { json.decodeFromString(KeptLook.serializer(), it) }.getOrNull() }
-        store.edit { remove(place) }
-        if (kept != null) put(context, widgetId, kept)
+        waiting(context).take(place)?.let { put(context, widgetId, it) }
         if (PhotoStore.adopt(context, place, widgetId)) OwnWidget.PHOTO.redraw(context, widgetId)
     }
 

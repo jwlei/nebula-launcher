@@ -28,14 +28,8 @@ internal object MovedLooks {
         val looks = BlurPanels.stored(context)
         val clocks = ClockStyles.stored(context)
         val settings = WidgetSettings.stored(context)
-        store(context, KeptLooks.WAITING).edit(commit = true) {
-            places.forEach { (id, place) ->
-                val kept = KeptLook(looks[id], clocks[id], settings[id])
-                if (kept != KeptLook()) {
-                    putString(place, KeptLooks.json.encodeToString(KeptLook.serializer(), kept))
-                }
-            }
-        }
+        val kept = places.entries.associate { (id, place) -> place to KeptLook(looks[id], clocks[id], settings[id]) }
+        WaitingLooks(store(context, KeptLooks.WAITING)).add(kept.filterValues { it != KeptLook() })
         places.forEach { (id, place) -> PhotoStore.wait(context, id, place) }
     }
 

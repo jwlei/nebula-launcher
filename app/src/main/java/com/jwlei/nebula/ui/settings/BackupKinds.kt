@@ -8,6 +8,7 @@ import com.jwlei.nebula.data.ComparedHomes
 import com.jwlei.nebula.data.LauncherPrefs
 import com.jwlei.nebula.data.PrefLeaves
 import com.jwlei.nebula.data.Setup
+import com.jwlei.nebula.data.WidgetPlace
 import com.jwlei.nebula.modes.LauncherModes
 import com.jwlei.nebula.ui.theme.SavedThemes
 import com.jwlei.nebula.widget.KeptLooks
@@ -19,7 +20,7 @@ internal class BackupKinds(private val context: Context, private val now: Setup)
 
     private val themes by lazy { SavedThemes(context).all() }
     private val items by lazy { LauncherModes.itemsOf(now.model) }
-    private val looks by lazy { KeptLooks.collect(context, items) }
+    private val looks by lazy { KeptLooks.collect(context, WidgetPlace.ofItems(items)) }
 
     fun of(payload: BackupPayload, homes: ComparedHomes): Set<BackupKind> {
         val model = payload.model
