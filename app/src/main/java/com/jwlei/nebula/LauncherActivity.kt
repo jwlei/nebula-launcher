@@ -1975,12 +1975,13 @@ class LauncherActivity :
     }
 
     // Nebula: now and then a one-time tip for a swipe (GestureHints): on the
-    // grid with nothing over it, and never before onboarding is done.
+    // grid with nothing over it, never before onboarding is done, nor with the
+    // "Finish updating" guide open or about to: that return isn't counted.
     private fun showGestureHintIfDue() {
         val prefs = viewModel.state.value.prefs
         if (HomeScreens.mode(prefs) != LauncherMode.GRID) return
         lifecycleScope.launch {
-            if (!viewModel.onboardingDone() || !homeIsClear()) return@launch
+            if (!viewModel.onboardingDone() || updateGuide.holdsTips() || !homeIsClear()) return@launch
             val feedOn = com.jwlei.nebula.ui.settings.FeedSwipe.opensFeed(prefs, workspaceAdapter.realPageCount)
             gestureHints.onHomeShown(
                 com.jwlei.nebula.ui.GestureHints.offered(viewModel.gestureBindings(), feedOn)

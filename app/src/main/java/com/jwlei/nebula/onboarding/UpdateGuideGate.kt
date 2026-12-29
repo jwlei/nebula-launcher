@@ -71,15 +71,24 @@ internal object UpdateGuideGate {
 // Nebula: the home screen's way into the guide.
 internal class UpdateGuideEntry(private val activity: ComponentActivity, private val viewModel: LauncherViewModel) {
 
+    private var opened = false
+
     // As the launcher starts, until the guide is finished or put off. That
     // covers a yes to the home app too, where the system starts the home
     // screen in a task of its own and the guide is left behind in the old one.
     suspend fun openIfDue(): Boolean {
-        val state = UpdateGuideGate.pending(activity, viewModel)
-        val opens = state != null && (!state.later || askedForHome)
+        val opens = opensItself()
         if (opens) open()
         return opens
     }
+
+    // Whether the home screen's one-time tips wait (GestureHints): a tip is a
+    // toast, and would lie over the guide's button. They do while the guide is
+    // about to open, and once it has, until the launcher next starts.
+    suspend fun holdsTips(): Boolean = opened || opensItself()
+
+    private suspend fun opensItself(): Boolean =
+        UpdateGuideGate.pending(activity, viewModel)?.opensItself(askedForHome) == true
 
     // The same yes with the home screen already up: it comes to the front
     // over the guide that asked.
@@ -89,6 +98,7 @@ internal class UpdateGuideEntry(private val activity: ComponentActivity, private
 
     private fun open() {
         askedForHome = false
+        opened = true
         activity.startActivity(Intent(activity, UpdateGuideActivity::class.java))
     }
 
