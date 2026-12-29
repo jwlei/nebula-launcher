@@ -38,7 +38,7 @@
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun launchWithAnimation(item: View?, launch: (Rect?, android.os.Bundle?) -&gt; Boolean)</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun observeState()</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun pressOnItem(rawX: Float, rawY: Float): Boolean</ID>
-    <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun resetToHome( animate: Boolean, keepDrawer: Boolean, keepPage: Boolean = false, animateFolder: Boolean = animate ): Boolean</ID>
+    <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun resetToHome( animate: Boolean, keepDrawer: Boolean, keepPage: Boolean = false, animateFolder: Boolean = animate, keepFolder: Boolean = false ): Boolean</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): NebulaPopupMenu</ID>
     <ID>CyclomaticComplexMethod:LauncherActivity.kt$LauncherActivity$private fun trackDrawerPull(ev: MotionEvent): Boolean</ID>
     <ID>CyclomaticComplexMethod:LauncherRepository.kt$LauncherRepository$suspend fun moveItemToWorkspace( itemId: String, page: Int, cellX: Int, cellY: Int, cols: Int, rows: Int, workspaceX: Float? = null, workspaceY: Float? = null, displace: List&lt;WorkspaceGeometry.ReorderMove&gt; = emptyList(), mergeFolders: Boolean = true, mergeTargetId: String? = null )</ID>

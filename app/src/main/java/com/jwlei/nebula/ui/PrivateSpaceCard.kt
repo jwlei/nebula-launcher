@@ -94,6 +94,9 @@ class PrivateSpaceCard(
     private var card: PopupWindow? = null
     private var appsById: Map<String, LaunchableApp> = emptyMap()
 
+    // Nebula: whether that window is this card, not a folder's.
+    fun isCard(window: PopupWindow): Boolean = window === card
+
     fun open(anchor: View?) {
         cancelPending()
         val space = viewModel.privateSpace()
