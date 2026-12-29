@@ -58,6 +58,11 @@ object FavoriteWidgets {
             }
         }
 
+    // One that waited for an id has one again.
+    fun boundAgain(favorites: List<Favorite>, waitingId: Int, id: Int): List<Favorite> = favorites.map {
+        if (it.widget?.id == waitingId) it.copy(widget = it.widget.copy(id = id)) else it
+    }
+
     // In place of `replaces` (an id) and as large, or last at its own size.
     fun placed(favorites: List<Favorite>, widget: FavoriteWidget, replaces: Int): List<Favorite> {
         if (favorites.none { it.widget?.id == replaces }) return favorites + Favorite(widget = widget)

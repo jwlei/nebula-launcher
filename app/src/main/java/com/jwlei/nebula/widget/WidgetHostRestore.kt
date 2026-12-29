@@ -31,20 +31,11 @@ internal object WidgetHostRestore {
         if (pairs.isEmpty()) return
         // Another part of the same restore may already be waiting.
         val merged = pending(context) + pairs
-        val text = merged.entries.joinToString(BETWEEN) { "${it.key}$WITHIN${it.value}" }
-        store(context).edit(commit = true) { putString(KEY, text) }
+        store(context).edit(commit = true) { putString(KEY, WidgetIdPairs.encode(merged)) }
     }
 
     fun pending(context: Context): Map<Int, Int> =
-        store(context).getString(KEY, null).orEmpty()
-            .split(BETWEEN)
-            .mapNotNull { pair ->
-                val parts = pair.split(WITHIN).takeIf { it.size == 2 } ?: return@mapNotNull null
-                val old = parts[0].toIntOrNull() ?: return@mapNotNull null
-                val new = parts[1].toIntOrNull() ?: return@mapNotNull null
-                old to new
-            }
-            .toMap()
+        WidgetIdPairs.decode(store(context).getString(KEY, null))
 
     fun clear(context: Context) {
         store(context).edit(commit = true) { remove(KEY) }
@@ -54,6 +45,24 @@ internal object WidgetHostRestore {
 
     private const val FILE = "widget_host_restore"
     private const val KEY = "old_to_new"
+}
+
+// Old widget ids to new, as the text both this and RenamedWidgets keep.
+internal object WidgetIdPairs {
+
     private const val WITHIN = ":"
     private const val BETWEEN = ","
+
+    fun encode(oldToNew: Map<Int, Int>): String =
+        oldToNew.entries.joinToString(BETWEEN) { "${it.key}$WITHIN${it.value}" }
+
+    fun decode(text: String?): Map<Int, Int> = text.orEmpty()
+        .split(BETWEEN)
+        .mapNotNull { pair ->
+            val parts = pair.split(WITHIN).takeIf { it.size == 2 } ?: return@mapNotNull null
+            val old = parts[0].toIntOrNull() ?: return@mapNotNull null
+            val new = parts[1].toIntOrNull() ?: return@mapNotNull null
+            old to new
+        }
+        .toMap()
 }

@@ -115,7 +115,7 @@ object OwnSettings {
 // (KeptLook.settings), since only the widget's kind can read it.
 object WidgetSettings {
 
-    private const val FILE = "nebula_widget_settings"
+    internal const val FILE = "nebula_widget_settings"
 
     fun raw(context: Context, widgetId: Int): String? = store(context).getString(widgetId.toString(), null)
 

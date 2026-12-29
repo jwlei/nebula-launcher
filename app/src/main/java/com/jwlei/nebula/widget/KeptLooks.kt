@@ -5,7 +5,9 @@ import android.os.Handler
 import android.os.Looper
 import androidx.core.content.edit
 import com.jwlei.nebula.data.LauncherItem
+import com.jwlei.nebula.data.WidgetPlace
 import com.jwlei.nebula.data.WidgetStacks
+import com.jwlei.nebula.widget.own.OwnWidget
 import com.jwlei.nebula.widget.own.OwnWidgets
 import com.jwlei.nebula.widget.own.PhotoStore
 import com.jwlei.nebula.widget.own.WidgetSettings
@@ -31,11 +33,11 @@ data class KeptLook(
 // (moved). A widget that goes for good takes its look with it (forget).
 object KeptLooks {
 
-    private const val WAITING = "nebula_waiting_looks"
-    private val json = Json { ignoreUnknownKeys = true }
+    internal const val WAITING = "nebula_waiting_looks"
+    internal val json = Json { ignoreUnknownKeys = true }
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
-    fun key(itemId: String, index: Int): String = "$itemId#$index"
+    fun key(itemId: String, index: Int): String = WidgetPlace.item(itemId, index)
 
     // Every look and style the layout's widgets have, for a backup. Off the
     // main thread: read from the stores, not from what the screen holds.
@@ -81,6 +83,7 @@ object KeptLooks {
     // still bound, and wait for the others. Looks waiting from a backup read
     // before this one are dropped: their widgets are gone with its layout.
     fun restored(context: Context, items: List<LauncherItem>, kept: Map<String, KeptLook>) {
+        PhotoStore.dropWaiting(context)
         val waitingStore = context.getSharedPreferences(WAITING, Context.MODE_PRIVATE)
         if (kept.isEmpty() && waitingStore.all.isEmpty()) return
         val sorted = sorted(items, kept)
@@ -92,14 +95,14 @@ object KeptLooks {
     }
 
     // A restored widget was bound again, under a new id: the look it waited
-    // with is its own from here on.
-    fun adopt(context: Context, itemId: String, index: Int, widgetId: Int) {
+    // with is its own from here on. place: where it waited (WidgetPlace).
+    fun adopt(context: Context, place: String, widgetId: Int) {
         val store = context.getSharedPreferences(WAITING, Context.MODE_PRIVATE)
-        val key = key(itemId, index)
-        val kept = store.getString(key, null)
+        val kept = store.getString(place, null)
             ?.let { runCatching { json.decodeFromString(KeptLook.serializer(), it) }.getOrNull() }
-        store.edit { remove(key) }
+        store.edit { remove(place) }
         if (kept != null) put(context, widgetId, kept)
+        if (PhotoStore.adopt(context, place, widgetId)) OwnWidget.PHOTO.redraw(context, widgetId)
     }
 
     private fun put(context: Context, widgetId: Int, kept: KeptLook) {

@@ -11,6 +11,7 @@ import com.jwlei.nebula.R
 import com.jwlei.nebula.runLogged
 import com.jwlei.nebula.widget.WidgetIntents
 import java.io.File
+import java.net.URLEncoder
 import java.time.ZoneId
 
 // Nebula: the Photo frame widget: one picture, or a few that take turns
@@ -106,6 +107,7 @@ object PhotoStore {
 
     const val MAX_PHOTOS = 12
     private const val DIR = "widget_photos"
+    private const val WAITING = "waiting-"
     private const val LONG_EDGE_PX = 1280
     private const val QUALITY = 88
 
@@ -150,5 +152,37 @@ object PhotoStore {
 
     fun remove(context: Context, widgetIds: IntArray) = widgetIds.forEach { dir(context, it).deleteRecursively() }
 
+    // Nebula: the pictures of a widget whose id Android dropped: to the id
+    // that took its place, or to wait for one by its place in the layout
+    // (KeptLooks). Copied, whole or not at all, so it can be done again.
+    fun copy(context: Context, from: Int, to: Int) = copy(dir(context, from), dir(context, to))
+
+    fun wait(context: Context, widgetId: Int, place: String) = copy(dir(context, widgetId), waiting(context, place))
+
+    // True when some waited there.
+    fun adopt(context: Context, place: String, widgetId: Int): Boolean {
+        val target = dir(context, widgetId)
+        val waited = waiting(context, place).takeIf { it.isDirectory } ?: return false
+        target.deleteRecursively()
+        return waited.renameTo(target)
+    }
+
+    fun dropWaiting(context: Context) {
+        File(context.filesDir, DIR).listFiles().orEmpty()
+            .filter { it.name.startsWith(WAITING) }.forEach { it.deleteRecursively() }
+    }
+
+    internal fun copy(from: File, to: File) {
+        if (!from.isDirectory) return
+        val fresh = File(to.parentFile, "${to.name}.new").apply { deleteRecursively() }
+        from.copyRecursively(fresh)
+        to.deleteRecursively()
+        fresh.renameTo(to)
+    }
+
     private fun dir(context: Context, widgetId: Int) = File(File(context.filesDir, DIR), widgetId.toString())
+
+    // A place can hold any character: a backup may come from anywhere.
+    private fun waiting(context: Context, place: String) =
+        File(File(context.filesDir, DIR), WAITING + URLEncoder.encode(place, "UTF-8"))
 }

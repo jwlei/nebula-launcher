@@ -17,7 +17,7 @@ val Context.nebulaStore by preferencesDataStore(
     produceMigrations = {
         listOf(
             // Nebula: first, so the others see today's names.
-            RenamedClasses.Migration(),
+            RenamedClasses.Migration { it[StoreKeys.renameToFinish] = true },
             BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration,
             FolderBehindMove.Migration, EvenRowsMove.Migration
         )
@@ -66,6 +66,11 @@ object StoreKeys {
     // could not be read and a change was written over them, for a build that
     // can read them, as unreadable_model.json is for the layout.
     val unreadDrawerExtras: Preferences.Key<String> = stringPreferencesKey("unread_drawer_extras")
+
+    // Nebula: this install is from before Nebula's classes were renamed, and
+    // what Android kept by them is still to be put back (widget/RenamedWidgets,
+    // which removes this as it is done).
+    val renameToFinish: Preferences.Key<Boolean> = booleanPreferencesKey("rename_to_finish")
 
     // Settings > Folders "Sort apps A-Z", retired (#156): it showed every
     // folder A-Z without changing its order, and kept apps from being

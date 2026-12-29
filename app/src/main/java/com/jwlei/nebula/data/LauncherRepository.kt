@@ -1181,6 +1181,40 @@ class LauncherRepository(private val context: Context) {
         return true
     }
 
+    // Nebula: both as stored; null while the layout can't be read.
+    internal suspend fun layoutAndSettings(): Pair<LauncherModel, LauncherPrefs>? {
+        val stored = context.nebulaStore.data.first()
+        return decode(stored[StoreKeys.model])?.let { it to LauncherPreferences.decode(stored) }
+    }
+
+    // Nebula: the widgets the rename lost, back under their new ids or waiting
+    // for one, and the rename done with, all in one write (RenamedWidgets).
+    internal suspend fun putWidgetsBack(lost: Map<Int, String>, back: Map<Int, Int>) = lock.withLock {
+        context.nebulaStore.edit { stored ->
+            val model = decode(stored[StoreKeys.model]) ?: return@edit
+            val before = LauncherPreferences.decode(stored)
+            val after = LostWidgets.settings(before, lost, back)
+            val layout = LostWidgets.layout(model, lost.keys, back)
+            if (layout != model) stored[StoreKeys.model] = json.encodeToString(layout)
+            if (after != before) {
+                Pref.homeScreens.write(stored, after.homeScreens)
+                Pref.searchBarWidgetId.write(stored, after.searchBarWidgetId)
+                Pref.searchBarWidgetProvider.write(stored, after.searchBarWidgetProvider)
+                LauncherPreferences.editDrawerExtras(stored) { DrawerExtras.of(after) }
+            }
+            stored.remove(StoreKeys.renameToFinish)
+        }
+    }
+
+    // Nebula: what each automatic backup says of the drawer dock's widgets
+    // (withDockProviders), the newest first, read as they are asked for.
+    internal fun dockProvidersInBackups(): Sequence<Map<String, String>> = autoBackups().asSequence().mapNotNull {
+        runLogged("read the dock's widgets in ${it.name}") {
+            val prefs = json.parseToJsonElement(RenamedClasses.text(it.readText())).jsonObject["prefs"]?.jsonObject
+            DrawerExtras.decode(prefs?.get("drawerExtras")?.jsonPrimitive?.content.orEmpty()).dock.providers
+        }.getOrNull()
+    }
+
     // Sets a bound widget as a card's featured content. The old host id (if
     // any) is freed by the caller before this runs.
     // Nebula: a widget item's widgets, one or a stack: one added, taken out,

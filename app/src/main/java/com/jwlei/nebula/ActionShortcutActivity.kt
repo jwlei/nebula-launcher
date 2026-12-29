@@ -1,6 +1,7 @@
 package com.jwlei.nebula
 
 import android.app.Dialog
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
@@ -68,17 +69,8 @@ class ActionShortcutActivity : AppCompatActivity() {
     // Both forms in one: the pinned-shortcut request a launcher on Android 8+
     // takes, and the legacy name, icon and intent extras gesture apps and
     // Tasker read (ShortcutManagerCompat adds those to the same intent).
-    private fun actionResult(action: GestureAction, label: String): Intent {
-        // Through the trampoline, as the app shortcuts are: a pinned shortcut
-        // starts with FLAG_ACTIVITY_CLEAR_TASK.
-        val target = Intent(ExternalActions.intentAction(action)).setClass(this, ActionTrampolineActivity::class.java)
-        val shortcut = ShortcutInfoCompat.Builder(this, "action-${action.name}")
-            .setShortLabel(label)
-            .setIcon(IconCompat.createWithResource(this, ActionIcons.of(action)))
-            .setIntent(target)
-            .build()
-        return ShortcutManagerCompat.createShortcutResultIntent(this, shortcut)
-    }
+    private fun actionResult(action: GestureAction, label: String): Intent =
+        ShortcutManagerCompat.createShortcutResultIntent(this, shortcut(this, action, label))
 
     // Jump to page has a target, which Nebula's intent actions have no room
     // for: it goes as upstream's shortcuts do (ui/ExternalActions).
@@ -87,5 +79,32 @@ class ActionShortcutActivity : AppCompatActivity() {
         val icon = AppCompatResources.getDrawable(this, ActionIcons.of(bound.action))
             ?.let(viewModel.appCatalog()::renderActionTile)
         return PageActions.result(this, bound, label, icon)
+    }
+
+    companion object {
+        private const val ID = "action-"
+
+        // Through the trampoline, as the app shortcuts are: a pinned shortcut
+        // starts with FLAG_ACTIVITY_CLEAR_TASK.
+        private fun shortcut(context: Context, action: GestureAction, label: CharSequence): ShortcutInfoCompat =
+            ShortcutInfoCompat.Builder(context, "$ID${action.name}")
+                .setShortLabel(label)
+                .setIcon(IconCompat.createWithResource(context, ActionIcons.of(action)))
+                .setIntent(
+                    Intent(ExternalActions.intentAction(action)).setClass(context, ActionTrampolineActivity::class.java)
+                )
+                .build()
+
+        // The ones other launchers have pinned open the trampoline by its
+        // class, which was renamed: written anew under today's.
+        fun repoint(context: Context) {
+            val pinned = ShortcutManagerCompat.getShortcuts(context, ShortcutManagerCompat.FLAG_MATCH_PINNED)
+                .mapNotNull { pin ->
+                    val name = pin.id.removePrefix(ID)
+                    GestureAction.entries.firstOrNull { pin.id != name && it.name == name }
+                        ?.let { shortcut(context, it, pin.shortLabel) }
+                }
+            if (pinned.isNotEmpty()) ShortcutManagerCompat.updateShortcuts(context, pinned)
+        }
     }
 }

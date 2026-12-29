@@ -16,6 +16,11 @@ object DockWidgetRestore {
         id.takeIf { if (provider == null) id in hostIds else bound(id, provider) }
     }.copy(providers = emptyMap())
 
+    // One left with a dead id and its provider (LostWidgets) has an id again.
+    fun boundAgain(dock: DrawerDock, dead: Int, id: Int): DrawerDock =
+        applied(dock) { old, _ -> if (old == dead) id else old }
+            .let { it.copy(providers = it.providers - DrawerDock.widgetKey(id)) }
+
     // Each widget under the id `to` gives for it and its provider (as a
     // backup wrote it, else null), its width and gestures with it; null
     // takes the widget out, its cell left empty. All at once: one's new id

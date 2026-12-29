@@ -94,7 +94,7 @@ data class ClockStyle(
 // launcher to ask.
 object ClockStyles {
 
-    private const val FILE = "nebula_clock_styles"
+    internal const val FILE = "nebula_clock_styles"
     private val json = Json { ignoreUnknownKeys = true }
 
     fun of(context: Context, widgetId: Int): ClockStyle =

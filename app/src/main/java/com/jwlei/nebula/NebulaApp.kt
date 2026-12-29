@@ -5,8 +5,12 @@ import android.content.res.Resources
 import android.os.LocaleList
 import android.util.Log
 import com.jwlei.nebula.data.DeviceProfile
+import com.jwlei.nebula.data.StoreKeys
+import com.jwlei.nebula.data.nebulaStore
 import com.jwlei.nebula.ui.theme.ThemeEngine
 import com.jwlei.nebula.ui.theme.ThemeMode
+import com.jwlei.nebula.widget.RenamedWidgets
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.io.File
 
@@ -66,10 +70,19 @@ class NebulaApp : Application() {
                 com.jwlei.nebula.data.StoreRecovery.recover(
                     this@NebulaApp, graph.repository, graph.catalog
                 )
+                finishRename()
                 preferences.snapshot()
             }
             ThemeEngine.applyMode(this@NebulaApp, prefs)
         }
+    }
+
+    // Nebula: once, on an install from before its classes were renamed: what
+    // Android kept by their old names. Before the home screen reads the layout.
+    private suspend fun finishRename() {
+        if (nebulaStore.data.first()[StoreKeys.renameToFinish] != true) return
+        runLogged("point shortcuts at the renamed classes") { ActionShortcutActivity.repoint(this) }
+        runLogged("put Nebula's own widgets back") { RenamedWidgets(this, graph.repository).putBack() }
     }
 
     private fun installCrashHandler() {

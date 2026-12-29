@@ -155,7 +155,7 @@ object BlurPanels {
     // (LauncherItem.widgetProvider is "package/class").
     const val PROVIDER_CLASS = "com.jwlei.nebula.widget.BlurPanelProvider"
 
-    private const val FILE = "nebula_blur_panels"
+    internal const val FILE = "nebula_blur_panels"
     private val json = Json { ignoreUnknownKeys = true }
 
     // Read from the thread Nebula's own widgets draw on too (LookInk).
