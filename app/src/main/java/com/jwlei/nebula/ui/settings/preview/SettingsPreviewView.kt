@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.children
+import androidx.core.view.isVisible
 import com.jwlei.nebula.R
 import com.jwlei.nebula.data.ItemType
 import com.jwlei.nebula.data.LaunchableApp
@@ -616,7 +617,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 strip.left.toFloat(), strip.right.toFloat(), (homeRow?.paddingLeft ?: 0).toFloat(),
                 strip.top.toFloat(), strip.bottom.toFloat()
             )
-            barTop && band != null && bar != null && bar.visibility == VISIBLE ->
+            barTop && band != null && bar != null && bar.isVisible ->
                 listOf(BandPlace.across(0f, width.toFloat(), band.bottom.toFloat(), bar.top.toFloat()))
             // No grid stands over the dock of a page of its own.
             measure != Measure.GRID_BOTTOM -> footBand(measure, this)?.let(::listOf)

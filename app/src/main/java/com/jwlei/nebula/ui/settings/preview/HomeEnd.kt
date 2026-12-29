@@ -103,10 +103,12 @@ internal class EndFrame(
         setMeasuredDimension(width, if (exact) MeasureSpec.getSize(heightMeasureSpec) else 0)
     }
 
+    private fun fit(): EndFit = EndFit.of(
+        end, Box(picture.measuredWidth, picture.measuredHeight), Box(strip.width(), strip.height()), grows, cut
+    )
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
-        val fit = EndFit.of(
-            end, Box(picture.measuredWidth, picture.measuredHeight), Box(strip.width(), strip.height()), grows, cut
-        )
+        val fit = fit()
         picture.pivotX = 0f
         picture.pivotY = 0f
         picture.scaleX = fit.scale

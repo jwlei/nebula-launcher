@@ -3,6 +3,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.tab_style_classic` appears to be unused"
+        errorLine1="    &lt;string name=&quot;tab_style_classic&quot;>Classic&lt;/string>"
+        errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="587"
+            column="13"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.drawable.ic_menu_padding` appears to be unused"
         errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
         errorLine2="^">
