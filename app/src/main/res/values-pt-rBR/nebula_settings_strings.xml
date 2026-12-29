@@ -901,7 +901,9 @@
     <string name="wallpaper_change">Papel de parede</string>
     <string name="wallpaper_change_summary">Escolha uma imagem ou um app de papel de parede</string>
     <string name="home_room_sides">Espaço nas laterais</string>
-    <string name="home_room_ends">Espaço em cima e embaixo</string>
+    <string name="home_room_top">Espaço em cima</string>
+    <string name="home_room_bottom">Espaço embaixo</string>
+    <string name="home_room_bottom_note">Até o dock ou a barra de pesquisa. O indicador de página mantém o espaço dele.</string>
     <string name="drag_actions">Mostrar ações ao arrastar</string>
     <string name="drop_overlap">Sobreposição de apps e widgets</string>
     <string name="drop_overlap_none">Não permitido</string>

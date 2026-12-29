@@ -893,7 +893,9 @@
     <string name="wallpaper_change">Hintergrundbild</string>
     <string name="wallpaper_change_summary">Wähle ein Bild oder eine App für Hintergrundbilder</string>
     <string name="home_room_sides">Abstand an den Seiten</string>
-    <string name="home_room_ends">Abstand oben und unten</string>
+    <string name="home_room_top">Abstand oben</string>
+    <string name="home_room_bottom">Abstand unten</string>
+    <string name="home_room_bottom_note">Bis zum Dock oder zur Suchleiste. Die Seitenanzeige behält ihren Platz.</string>
     <string name="drag_actions">Aktionen beim Ziehen anzeigen</string>
     <string name="drop_overlap">Überlappende Apps und Widgets</string>
     <string name="drop_overlap_none">Nicht erlaubt</string>

@@ -1516,7 +1516,6 @@ class LauncherViewModel(
     private fun pieceName(piece: com.jwlei.nebula.modes.HomePiece): String =
         getApplication<Application>().getString(com.jwlei.nebula.modes.HomePieceLabels.of(piece))
 
-    fun setDesktopPadding(horizontal: Int, vertical: Int) = persist { preferences.setDesktopPadding(horizontal, vertical) }
 
     // Keep newly assigned ids out of any sweep that began before the save.
     private val searchBarWidgetCommitIds = mutableSetOf<Int>()

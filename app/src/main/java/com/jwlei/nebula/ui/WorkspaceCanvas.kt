@@ -257,7 +257,7 @@ class WorkspaceCanvas @JvmOverloads constructor(
     private fun recordMargins() {
         val margins = layoutParams as? MarginLayoutParams ?: return
         IconFitRoom.desktopMarginHPx = margins.leftMargin
-        IconFitRoom.desktopMarginVPx = margins.topMargin
+        IconFitRoom.desktopEndsPx = margins.topMargin + margins.bottomMargin
     }
 
     // A size this canvas has not had before, told to whoever draws at the

@@ -644,26 +644,8 @@ object SettingsCatalogue {
                     }
                 ),
                 // Nebula (I1): the page's room, folded; its summary as every
-                // surface page's ("Padding 8 × 4", across by down).
-                SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.pair(context, R.string.padding, it.home.desktopPaddingH, it.home.desktopPaddingV)
-                },
-                SettingItem.Slider(
-                    R.string.home_room_sides,
-                    min = 0, max = 48,
-                    get = { it.home.desktopPaddingH },
-                    set = { viewModel.setDesktopPadding(it, viewModel.state.value.prefs.home.desktopPaddingV) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.withHome { copy(desktopPaddingH = v) } }
-                ).nested(),
-                SettingItem.Slider(
-                    R.string.home_room_ends,
-                    min = 0, max = 48,
-                    get = { it.home.desktopPaddingV },
-                    set = { viewModel.setDesktopPadding(viewModel.state.value.prefs.home.desktopPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.withHome { copy(desktopPaddingV = v) } }
-                ).nested(),
+                // the dock's ("Side 0 · Top 12 · Bottom 12").
+            ) + HomeRoomRows(context, viewModel).fold() + listOf(
                 // Nebula: which home screen it is, while Labs has the styles on.
                 LauncherStyleMenu(context, viewModel, actions).picker(),
                 SettingItem.Header(R.string.group_icons_labels),

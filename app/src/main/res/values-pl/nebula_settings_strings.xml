@@ -909,7 +909,9 @@
     <string name="wallpaper_change">Tapeta</string>
     <string name="wallpaper_change_summary">Wybierz obraz lub aplikację z tapetami</string>
     <string name="home_room_sides">Odstęp po bokach</string>
-    <string name="home_room_ends">Odstęp u góry i u dołu</string>
+    <string name="home_room_top">Odstęp u góry</string>
+    <string name="home_room_bottom">Odstęp u dołu</string>
+    <string name="home_room_bottom_note">Do docku lub paska wyszukiwania. Wskaźnik stron zachowuje swoje miejsce.</string>
     <string name="drag_actions">Pokazuj akcje podczas przeciągania</string>
     <string name="drop_overlap">Nakładanie się aplikacji i widżetów</string>
     <string name="drop_overlap_none">Niedozwolone</string>

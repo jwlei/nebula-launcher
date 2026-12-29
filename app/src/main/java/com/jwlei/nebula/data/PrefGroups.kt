@@ -67,6 +67,9 @@ data class HomePrefs(
     // columns span the whole width, 216px apiece on a 1080px phone.
     val desktopPaddingH: Int = 0,
     val desktopPaddingV: Int = 12,
+    // Nebula: the room under the grid, apart from the one over it (ui/GridRoom);
+    // -1: not set.
+    val desktopPaddingBottom: Int = -1,
     val desktopLocked: Boolean = false,
     // Unlocked from edit mode's padlock or the "locked" message, the layout
     // locks again after the next app launch or screen off (#539).

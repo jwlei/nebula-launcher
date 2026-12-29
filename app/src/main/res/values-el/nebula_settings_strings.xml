@@ -893,7 +893,9 @@
     <string name="wallpaper_change">Ταπετσαρία</string>
     <string name="wallpaper_change_summary">Επιλέξτε μια εικόνα ή μια εφαρμογή ταπετσαριών</string>
     <string name="home_room_sides">Χώρος στα πλάγια</string>
-    <string name="home_room_ends">Χώρος επάνω και κάτω</string>
+    <string name="home_room_top">Χώρος επάνω</string>
+    <string name="home_room_bottom">Χώρος κάτω</string>
+    <string name="home_room_bottom_note">Έως το Dock ή τη γραμμή αναζήτησης. Η ένδειξη σελίδας διατηρεί τον χώρο της.</string>
     <string name="drag_actions">Εμφάνιση ενεργειών κατά τη μεταφορά</string>
     <string name="drop_overlap">Επικάλυψη εφαρμογών και γραφικών στοιχείων</string>
     <string name="drop_overlap_none">Δεν επιτρέπεται</string>

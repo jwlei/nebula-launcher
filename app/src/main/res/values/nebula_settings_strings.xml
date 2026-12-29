@@ -1159,7 +1159,9 @@
     <string name="wallpaper_change">Wallpaper</string>
     <string name="wallpaper_change_summary">Choose a picture or a wallpaper app</string>
     <string name="home_room_sides">Space at the sides</string>
-    <string name="home_room_ends">Space at the top and bottom</string>
+    <string name="home_room_top">Space at the top</string>
+    <string name="home_room_bottom">Space at the bottom</string>
+    <string name="home_room_bottom_note">Down to the dock or search bar. The page indicator keeps its own room.</string>
     <string name="drag_actions">Show actions while dragging</string>
     <!-- Home screen: what an app or widget may lie over when it is dropped or resized, and the three choices. -->
     <string name="drop_overlap">Overlapping apps and widgets</string>

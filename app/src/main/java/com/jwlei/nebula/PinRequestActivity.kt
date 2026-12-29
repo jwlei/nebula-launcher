@@ -230,7 +230,8 @@ class PinRequestActivity : AppCompatActivity() {
             preferences.flow.first(), repository.modelFlow.first().screen
         )
         val (cellWidth, cellHeight) = estimatedCellSizePx(
-            prefs.home.gridCols, prefs.home.gridRows, prefs.home.desktopPaddingH, prefs.home.desktopPaddingV
+            prefs.home.gridCols, prefs.home.gridRows, prefs.home.desktopPaddingH,
+            prefs.home.desktopPaddingV + com.jwlei.nebula.ui.GridRoom.pageBottom(prefs)
         )
         val (spanX, spanY) = WidgetSizing.defaultSpans(
             this, info, cellWidth, cellHeight, prefs.home.gridCols, prefs.home.gridRows
@@ -387,10 +388,10 @@ class PinRequestActivity : AppCompatActivity() {
     // the window: the grid across the width, and down the part of the
     // height the pages get (the status bar, dock and search bar take the
     // rest). Only the choice of spans rests on it.
-    private fun estimatedCellSizePx(cols: Int, rows: Int, paddingHDp: Int, paddingVDp: Int): Pair<Int, Int> {
+    private fun estimatedCellSizePx(cols: Int, rows: Int, paddingHDp: Int, endsDp: Int): Pair<Int, Int> {
         val metrics = resources.displayMetrics
         val width = metrics.widthPixels - 2 * paddingHDp * metrics.density
-        val height = metrics.heightPixels * PAGE_HEIGHT_SHARE - 2 * paddingVDp * metrics.density
+        val height = metrics.heightPixels * PAGE_HEIGHT_SHARE - endsDp * metrics.density
         return (width / cols.coerceAtLeast(1)).toInt().coerceAtLeast(1) to
             (height / rows.coerceAtLeast(1)).toInt().coerceAtLeast(1)
     }

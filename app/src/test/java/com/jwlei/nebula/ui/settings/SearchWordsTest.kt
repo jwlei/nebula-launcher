@@ -70,7 +70,8 @@ class SearchWordsTest {
             R.string.desktop_grid, R.string.wallpaper_scroll, R.string.hide_status_bar, R.string.nav_bar_buttons,
             R.string.page_indicator, R.string.lock_home_layout, R.string.drop_overlap,
             R.string.home_infinite_scroll, R.string.wallpaper_change, R.string.home_tint, R.string.status_dock_shade,
-            R.string.home_room_sides, R.string.home_room_ends, R.string.drag_actions, R.string.home_labels,
+            R.string.home_room_sides, R.string.home_room_top, R.string.home_room_bottom, R.string.drag_actions,
+            R.string.home_labels,
             R.string.how_home_page, R.string.launcher_style
         ),
         R.string.edit_mode to listOf(R.string.previews_open),

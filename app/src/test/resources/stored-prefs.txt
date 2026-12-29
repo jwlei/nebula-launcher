@@ -29,6 +29,7 @@ infinite_scroll Boolean = false
 remove_empty_pages Boolean = true
 desktop_padding_h Int = 0
 desktop_padding_v Int = 12
+desktop_padding_bottom Int = -1
 desktop_locked Boolean = false
 desktop_auto_relock Boolean = true
 dock_enabled Boolean = true

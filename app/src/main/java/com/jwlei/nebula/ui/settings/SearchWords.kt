@@ -29,7 +29,9 @@ internal object SearchWords {
         R.string.theme_mode_keywords to listOf(R.string.theme_mode, R.string.theme_schedule_times),
         // Home screen and dock.
         R.string.grid_size_keywords to listOf(R.string.desktop_grid, R.string.drawer_grid),
-        R.string.home_room_keywords to listOf(R.string.home_room_sides, R.string.home_room_ends),
+        R.string.home_room_keywords to listOf(
+            R.string.home_room_sides, R.string.home_room_top, R.string.home_room_bottom
+        ),
         R.string.lock_layout_keywords to listOf(R.string.lock_home_layout),
         R.string.wallpaper_keywords to listOf(
             R.string.wallpaper_scroll, R.string.wallpaper_zoom, R.string.drawer_bg_dim

@@ -892,7 +892,9 @@
     <string name="wallpaper_change">Háttérkép</string>
     <string name="wallpaper_change_summary">Válasszon képet vagy háttérkép-alkalmazást</string>
     <string name="home_room_sides">Távolság két oldalt</string>
-    <string name="home_room_ends">Távolság felül és alul</string>
+    <string name="home_room_top">Távolság felül</string>
+    <string name="home_room_bottom">Távolság alul</string>
+    <string name="home_room_bottom_note">A dokkolóig vagy a keresősávig. Az oldaljelző megtartja a helyét.</string>
     <string name="drag_actions">Műveletek megjelenítése húzás közben</string>
     <string name="drop_overlap">Alkalmazások és modulok átfedése</string>
     <string name="drop_overlap_none">Nem engedélyezett</string>

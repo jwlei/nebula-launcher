@@ -215,6 +215,8 @@ object Pref {
     val removeEmptyPages = bool("remove_empty_pages")
     val desktopPaddingH = int("desktop_padding_h", 0..DESKTOP_PADDING_MAX)
     val desktopPaddingV = int("desktop_padding_v", 0..DESKTOP_PADDING_MAX)
+    val desktopPaddingBottom =
+        int("desktop_padding_bottom", com.jwlei.nebula.ui.GridRoom.UNSET..com.jwlei.nebula.ui.GridRoom.STORED_MAX_DP)
     val desktopLocked = bool("desktop_locked")
     val desktopAutoRelock = bool("desktop_auto_relock")
     val dockEnabled = bool("dock_enabled")

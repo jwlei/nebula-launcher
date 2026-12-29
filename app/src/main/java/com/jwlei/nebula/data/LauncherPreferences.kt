@@ -231,13 +231,6 @@ class LauncherPreferences(private val context: Context) {
         }
     }
 
-    suspend fun setDesktopPadding(horizontal: Int, vertical: Int) {
-        context.nebulaStore.edit {
-            it[Pref.desktopPaddingH.key] = Pref.desktopPaddingH.clamped(horizontal)
-            it[Pref.desktopPaddingV.key] = Pref.desktopPaddingV.clamped(vertical)
-        }
-    }
-
     suspend fun setSearchBarWidget(id: Int, provider: String, expectedId: Int? = null): Int {
         var previous = 0
         context.nebulaStore.edit {

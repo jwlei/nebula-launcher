@@ -432,7 +432,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         val prefs = state.prefs
         return "$items|$stack|${prefs.home.gridRows}x${prefs.home.gridCols}|${prefs.icons.iconScale}|" +
             "${prefs.labels.showLabels}|${prefs.home.subgrid}|" +
-            "${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV}|" +
+            "${prefs.home.desktopPaddingH},${prefs.home.desktopPaddingV},${GridRoom.pageBottom(prefs)}|" +
             "${WidgetRoom.margin(prefs)},${prefs.widgets.widgetCornerRadius}|" +
             "${prefs.labels.labelSize},${prefs.labels.labelColor},${prefs.labels.labelShadow}," +
             "${prefs.labels.labelFont},${prefs.labels.labelSingleLine}|" +
@@ -614,15 +614,16 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             val landscape = itemView.resources.configuration.orientation ==
                 Configuration.ORIENTATION_LANDSCAPE
             val padH = (state.prefs.home.desktopPaddingH * density).toInt()
-            val padV = pagePaddingVPx(state.prefs.home.desktopPaddingV, density, landscape)
+            val padTop = pagePaddingVPx(state.prefs.home.desktopPaddingV, density, landscape)
+            val padBottom = pagePaddingVPx(GridRoom.pageBottom(state.prefs), density, landscape)
             // Margins, not page padding: the drag grid's views around the
             // canvas span the whole page, so the marks on the grid's outer
             // edge are not clipped at the padding.
             val margins = canvas.layoutParams as ViewGroup.MarginLayoutParams
-            if (margins.leftMargin != padH || margins.topMargin != padV ||
-                margins.rightMargin != padH || margins.bottomMargin != padV
+            if (margins.leftMargin != padH || margins.topMargin != padTop ||
+                margins.rightMargin != padH || margins.bottomMargin != padBottom
             ) {
-                margins.setMargins(padH, padV, padH, padV)
+                margins.setMargins(padH, padTop, padH, padBottom)
                 canvas.layoutParams = margins
             }
 

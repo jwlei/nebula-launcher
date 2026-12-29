@@ -893,7 +893,9 @@
     <string name="wallpaper_change">Duvar kağıdı</string>
     <string name="wallpaper_change_summary">Bir resim veya duvar kağıdı uygulaması seçin</string>
     <string name="home_room_sides">Yanlardaki boşluk</string>
-    <string name="home_room_ends">Üstteki ve alttaki boşluk</string>
+    <string name="home_room_top">Üstteki boşluk</string>
+    <string name="home_room_bottom">Alttaki boşluk</string>
+    <string name="home_room_bottom_note">Dock\'a veya arama çubuğuna kadar. Sayfa göstergesi kendi yerini korur.</string>
     <string name="drag_actions">Sürüklerken işlemleri göster</string>
     <string name="drop_overlap">Üst üste binen uygulamalar ve widget\'lar</string>
     <string name="drop_overlap_none">İzin verilmez</string>

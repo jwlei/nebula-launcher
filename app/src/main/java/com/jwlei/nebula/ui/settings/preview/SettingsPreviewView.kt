@@ -674,8 +674,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun homeCell(prefs: LauncherPrefs): Pair<Int, Int> {
         val padH = dp(prefs.home.desktopPaddingH)
         val density = resources.displayMetrics.density
-        val padV = com.jwlei.nebula.ui.pagePaddingVPx(prefs.home.desktopPaddingV, density, false)
-        return IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows, padH, padV)
+        val ends = com.jwlei.nebula.ui.pagePaddingVPx(prefs.home.desktopPaddingV, density, false) +
+            com.jwlei.nebula.ui.pagePaddingVPx(com.jwlei.nebula.ui.GridRoom.pageBottom(prefs), density, false)
+        return IconFitRoom.desktopCell(prefs.home.gridCols, prefs.home.gridRows, padH, ends)
             ?: (cellSize(resources.displayMetrics.widthPixels - 2 * padH, prefs.home.gridCols) to Int.MAX_VALUE)
     }
 

@@ -71,7 +71,10 @@ internal object BottomChrome {
         // icons' padding does (DockFrame), in px; negative raises it.
         val dockLift: Int = 0,
         val barGap: Int? = null,
-        val barHeight: Int = SEARCH_BAR_HEIGHT_DP
+        val barHeight: Int = SEARCH_BAR_HEIGHT_DP,
+        // Nebula: pagePadding is the whole room under the grid (GridRoom), with
+        // no band of the bar's in it.
+        val pageRoomSet: Boolean = false
     )
 
     class Result(
@@ -148,7 +151,7 @@ internal object BottomChrome {
         // does its bar. A bar on top clears the grid by its band, not its
         // edge.
         val barReservesSpace = slot != null && (dockReservesSpace || !s.dockEnabled)
-        val bandAbove = if (s.landscape) 0 else barMargin
+        val bandAbove = if (s.landscape || s.pageRoomSet) 0 else barMargin
         val barTop = if (barReservesSpace) barEdge + bandAbove else 0
         val chromeTop = maxOf(if (dockReservesSpace) dockTop else 0, barTop)
         // The top of the chrome as drawn: what the workspace clears, or the
@@ -195,6 +198,9 @@ internal object BottomChrome {
         val clearance = dp(INDICATOR_CLEARANCE_DP) + markHalf
         val indicatorCenter = when {
             bareDockUnder -> dockTop - s.dockIconInset + dp(INDICATOR_OVER_ICONS_DP)
+            // Nebula: in a room of its own where the band had it, as far as
+            // the room reaches.
+            barOnTop && s.pageRoomSet -> chromeTop + maxOf(clearance, minOf(barMargin, s.pagePadding - clearance))
             barOnTop -> chromeTop + maxOf(0, clearance - bandAbove)
             visibleTop > 0 -> visibleTop + arrowSpace + clearance
             // Nothing under it: it rests on the navigation bar.

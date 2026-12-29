@@ -4004,6 +4004,7 @@ class LauncherActivity :
             prefs.dock.dockCount, prefs.icons.iconScale, prefs.dock.dockIconScale, prefs.dock.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labels.labelColor,
             prefs.home.pageIndicatorStyle != IndicatorStyle.NONE, prefs.home.desktopPaddingV,
+            prefs.home.desktopPaddingBottom,
             systemInsets, dockHeightPx, isLandscape,
             // The corners a behind-nav dock takes, and the icons it keeps clear of them.
             screenCorners, dockIconBoxPx(prefs)
@@ -4118,7 +4119,8 @@ class LauncherActivity :
                 arrowWanted = arrowWanted,
                 arrowHeight = arrow?.intrinsicHeight ?: 0,
                 indicatorOn = prefs.home.pageIndicatorStyle != IndicatorStyle.NONE,
-                pagePadding = pagePaddingVPx(prefs.home.desktopPaddingV, density, isLandscape),
+                pagePadding = pagePaddingVPx(com.jwlei.nebula.ui.GridRoom.pageBottom(prefs), density, isLandscape),
+                pageRoomSet = com.jwlei.nebula.ui.GridRoom.isSet(prefs),
                 sideBySide = sideBySide,
                 dockLift = frame.lift,
                 barGap = com.jwlei.nebula.ui.SearchBarGap.dockPx(barConfig, density),
@@ -8731,9 +8733,11 @@ class LauncherActivity :
         val width = (binding.workspacePager.width.takeIf { it > 0 }
             ?: resources.displayMetrics.widthPixels) - dp(prefs.home.desktopPaddingH) * 2
         // Nebula: the vertical padding as the pages have it, smaller in landscape.
-        val padV = pagePaddingVPx(prefs.home.desktopPaddingV, resources.displayMetrics.density, isLandscape)
+        val density = resources.displayMetrics.density
+        val padEnds = pagePaddingVPx(prefs.home.desktopPaddingV, density, isLandscape) +
+            pagePaddingVPx(com.jwlei.nebula.ui.GridRoom.pageBottom(prefs), density, isLandscape)
         val height = (binding.workspacePager.height.takeIf { it > 0 }
-            ?: resources.displayMetrics.heightPixels) - padV * 2
+            ?: resources.displayMetrics.heightPixels) - padEnds
         return max(1, width / max(1, prefs.home.gridCols)) to max(1, height / max(1, prefs.home.gridRows))
     }
 
