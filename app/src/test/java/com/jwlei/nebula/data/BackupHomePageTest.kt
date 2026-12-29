@@ -39,6 +39,20 @@ class BackupHomePageTest {
         )
     }
 
+    // The dock at rest: the rows always showing, not those it expands to.
+    @Test
+    fun thePictureShowsTheFoldedDock() {
+        val items = listOf(
+            app("low", ContainerType.DOCK, rank = 1), app("above", ContainerType.DOCK, rank = 6),
+            app("next", ContainerType.DOCK, rank = 16)
+        )
+        val prefs = LauncherPrefs(dock = DockPrefs(dockCount = 5, dockRows = 1, dockExpandedRows = 3, dockPages = 2))
+        val page = BackupHomePage.of(Setup(LauncherModel(items = items), prefs), emptySet())
+        assertEquals(1, page.dockRows)
+        val low = WorkspaceGeometry.cellRect(1, 0, 1, 1)
+        assertEquals(mapOf("low" to low), page.dock.associate { it.item.id to it.rect })
+    }
+
     @Test
     fun thePictureHidesAPrivateAppAlsoInsideAFolder() {
         val items = listOf(app("secret"), folder, member("b", "games", 1), member("secret2", "games", 0)

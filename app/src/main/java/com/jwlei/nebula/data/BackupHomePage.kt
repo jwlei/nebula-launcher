@@ -27,7 +27,8 @@ class BackupHomePage private constructor(
             val rows = prefs.home.gridRows.coerceAtLeast(1)
             val page = setup.model.defaultPage.coerceIn(0, setup.model.pageCount.coerceAtLeast(1) - 1)
             val columns = prefs.dock.dockCount.coerceAtLeast(1)
-            val dockRows = DockRows.rows(prefs)
+            // The folded dock's rows, as the home screen shows it at rest.
+            val dockRows = DockRows.shown(prefs)
             fun tile(item: LauncherItem, rect: WorkspaceGeometry.CellRect) =
                 Tile(item, rect, members(setup.model, item, unnamed), item.isIn(unnamed))
             return BackupHomePage(
