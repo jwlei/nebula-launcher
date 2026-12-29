@@ -645,11 +645,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val titleText = item.titleText
             if (titleText != null) binding.settingTitle.text = titleText else binding.settingTitle.setText(item.title)
             val blocked = item.blockedBy(prefs)
+            // Why it does nothing first, then the text made for these prefs:
+            // a row with both (Expandable dock) has the fixed one for search.
+            val subtitleText = item.subtitleText?.invoke(prefs).takeIf { blocked == null }
             val subtitle = blocked ?: item.subtitle
-            val subtitleText = item.subtitleText?.invoke(prefs)
             when {
-                subtitle != 0 -> binding.settingSubtitle.setText(subtitle)
                 subtitleText != null -> binding.settingSubtitle.text = subtitleText
+                subtitle != 0 -> binding.settingSubtitle.setText(subtitle)
             }
             binding.settingSubtitle.visibility = if (subtitle != 0 || subtitleText != null) View.VISIBLE else View.GONE
             // Detach the listener before syncing state so rebinding never
